@@ -1,4 +1,5 @@
 import { formatCount } from "./count.ts";
+import { SITE_COPY } from "./site.ts";
 
 function plural(count: number, one: string, many: string): string {
   if (count === 1) {
@@ -35,8 +36,7 @@ const ZOTERO_COPY = {
     disconnect: "Disconnect Zotero",
     disconnectConfirm: {
       title: "Disconnect Zotero?",
-      description:
-        "Project Buddy stops reaching your Zotero library. Your Zotero Collection scrolls stay, and show their last sync until you connect again.",
+      description: `${SITE_COPY.name} stops reaching your Zotero library. Your Zotero Collection scrolls stay, and show their last sync until you connect again.`,
       confirm: "Disconnect",
       cancel: "Cancel",
     },
@@ -69,8 +69,7 @@ const ZOTERO_COPY = {
   },
   // Why a sync or an import stopped, and what to do next.
   problems: {
-    "access-ended":
-      "Zotero no longer gives Project Buddy access to this library. Connect Zotero again, then sync.",
+    "access-ended": `Zotero no longer gives ${SITE_COPY.name} access to this library. Connect Zotero again, then sync.`,
     "collection-missing":
       "This collection is no longer in your Zotero library. You can keep the scroll as it is, or remove it.",
     "other-account":
@@ -85,12 +84,9 @@ const ZOTERO_COPY = {
   },
   // Why a scroll's collection can't be reached until a sync succeeds.
   unavailable: {
-    "access-ended":
-      "Project Buddy can’t reach this collection because Zotero access ended.",
-    "collection-missing":
-      "Project Buddy can’t reach this collection because it is no longer in the Zotero library.",
-    "other-account":
-      "Project Buddy can’t reach this collection because Zotero is connected to a different account.",
+    "access-ended": `${SITE_COPY.name} can’t reach this collection because Zotero access ended.`,
+    "collection-missing": `${SITE_COPY.name} can’t reach this collection because it is no longer in the Zotero library.`,
+    "other-account": `${SITE_COPY.name} can’t reach this collection because Zotero is connected to a different account.`,
   },
   list: {
     sync: "Sync",

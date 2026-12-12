@@ -98,12 +98,10 @@
       0 2px 6px color-mix(in oklab, var(--shadow) 15%, transparent);
     --focus-glow: 0 0 transparent;
 
-    /* Tailwind's text-4xl and text-5xl, text-3xl and text-xl, and for the
-       header's and a card's titles text-xl and text-lg, as the site had
-       before themes. A page's heading steps down to text-2xl on a phone,
-       so a long title leaves room for the page below it. */
-    --site-title-size: 2.25rem;
-    --site-title-wide-size: 3rem;
+    /* The sign-in panel limits how wide the site's name can be. */
+    --site-title-size: 2rem;
+    --site-title-wide-size: 2.25rem;
+    /* A page's heading steps down to text-2xl on a phone. */
     --page-heading-size: 1.875rem;
     --page-heading-phone-size: 1.5rem;
     --section-heading-size: 1.25rem;

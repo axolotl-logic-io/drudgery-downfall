@@ -270,7 +270,7 @@ function approvalPage(token: string, write: boolean): string {
 <html lang="en"><head><title>Fake Zotero: approve access</title></head>
 <body>
 <h1>Fake Zotero</h1>
-<p>Project Buddy asks to ${asks}.</p>
+<p>drudgery's downfall asks to ${asks}.</p>
 <form method="post">
 <input type="hidden" name="oauth_token" value="${token}">
 <label>Username <input name="username"></label>

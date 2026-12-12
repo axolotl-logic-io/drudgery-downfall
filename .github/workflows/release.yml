@@ -39,7 +39,7 @@ jobs:
       # API scripts in .github/scripts name the team and project with them.
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-      PRODUCTION_HOST: buddy.axolotl-logic.io
+      PRODUCTION_HOST: drudgery.fun
     defaults:
       run:
         # The site's folder, which holds vercel.json, .vercelignore and the

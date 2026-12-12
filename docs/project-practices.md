@@ -104,7 +104,7 @@ Use separate tests or pass explicit cases for different paths through a test.
 If a test needs a prerequisite to continue, assert it with
 `requireTestCondition` from `test/support/test-condition.ts`.
 
-See [Project Buddy test practices](project-practices-tests.md) for local test runs, product test categories, mock assertions, and the audit checklist.
+See [drudgery's downfall test practices](project-practices-tests.md) for local test runs, product test categories, mock assertions, and the audit checklist.
 
 - Give each use case a primary test in the lane that can observe its risk. Use the repository lane for behavior a component can establish on its own, UI integration tests for rendering and interaction, system tests for outcomes that depend on the built site and its router, acceptance tests for issue scenarios, and server tests for real server or database behavior that needs no page.
 - Add a second test only for a distinct risk. Run a regression test with the bug present and confirm it fails for the expected reason.
@@ -115,7 +115,7 @@ See [Project Buddy test practices](project-practices-tests.md) for local test ru
 
 ## Site production
 
-- Production serves <https://buddy.axolotl-logic.io>. The release workflow's `PRODUCTION_HOST` and `scripts/ops/deploy.ts` name that domain.
+- Production serves <https://drudgery.fun>. Before merging a change to the Release workflow's `PRODUCTION_HOST`, attach the new domain to the current production deployment in Vercel. The workflow checks the live deployment at that domain before it promotes the candidate.
 - Production needs exclusive access to its Neon database. Use separate database access for Preview and Development. Keep test data out of production. Keep Claude available during smoke tests.
 - Merging a pull request into `main` starts the Release workflow. The workflow promotes the candidate with production writes paused and waits for in-flight writes to finish before applying migrations. Pages and read requests can still run. The gate refuses Server Action submissions and other write requests, including the Zotero callback, until the schema and smoke checks pass. Only the deployment named in the open release state can write.
 
