@@ -1,4 +1,4 @@
-# drudgery's downfall test practices
+# Drudgery's Downfall test practices
 
 Use this guide to plan and audit the site's test suites. The [test levels](project-practices.md#tests) describe how much of the system a test runs. The categories below describe the behavior it protects. Use the smallest [site test lane](project-practices.md#site-tests) that can exercise the risk.
 

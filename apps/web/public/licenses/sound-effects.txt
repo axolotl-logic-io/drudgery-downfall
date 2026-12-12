@@ -1,6 +1,6 @@
-Sound effects for drudgery's downfall
+Sound effects for Drudgery's Downfall
 
-Every sound effect drudgery's downfall plays comes from one of three packs, each
+Every sound effect Drudgery's Downfall plays comes from one of three packs, each
 licensed under the Creative Commons Attribution 4.0 International License
 (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
@@ -24,6 +24,6 @@ https://opengameart.org/content/packsmithy-sfx-sampler-30-synthesised-sound-effe
 
   halloween-stingers-bell-toll.wav    /sounds/halloween-stingers-bell-toll.m4a
 
-Changes: drudgery's downfall converted each file from WAV to AAC, in an MPEG-4
+Changes: Drudgery's Downfall converted each file from WAV to AAC, in an MPEG-4
 audio file, and renamed it as listed. The sounds are otherwise unchanged;
 the site sets how loudly each one plays.

@@ -104,7 +104,7 @@ Use separate tests or pass explicit cases for different paths through a test.
 If a test needs a prerequisite to continue, assert it with
 `requireTestCondition` from `test/support/test-condition.ts`.
 
-See [drudgery's downfall test practices](project-practices-tests.md) for local test runs, product test categories, mock assertions, and the audit checklist.
+See [Drudgery's Downfall test practices](project-practices-tests.md) for local test runs, product test categories, mock assertions, and the audit checklist.
 
 - Give each use case a primary test in the lane that can observe its risk. Use the repository lane for behavior a component can establish on its own, UI integration tests for rendering and interaction, system tests for outcomes that depend on the built site and its router, acceptance tests for issue scenarios, and server tests for real server or database behavior that needs no page.
 - Add a second test only for a distinct risk. Run a regression test with the bug present and confirm it fails for the expected reason.

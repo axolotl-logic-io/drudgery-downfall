@@ -1,4 +1,4 @@
-# drudgery's downfall web app
+# Drudgery's Downfall web app
 
 ## Tests
 

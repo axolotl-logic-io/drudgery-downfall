@@ -127,7 +127,7 @@ describe("Timer preferences", () => {
       .toContain("theme=parchment.soot-brass");
     await expect.element(countdown()).toHaveTextContent("25:00");
     await expect
-      .element(page.getByText("drudgery's downfall · Timer", { exact: true }))
+      .element(page.getByText("Drudgery's Downfall · Timer", { exact: true }))
       .not.toBeInTheDocument();
 
     await shown.unmount();
