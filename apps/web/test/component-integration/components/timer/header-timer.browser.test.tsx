@@ -1,13 +1,13 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
 import { PageHeader } from "@/components/page-header.tsx";
 import { HeaderTimer } from "@/components/timer/header-timer.tsx";
 import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
 import { noteSavedWords } from "@/essays/saved-words.ts";
 import { USER_ID } from "@/ids.ts";
-import { readSprintWordsAction } from "@/timer/sprint-action.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { boxOfNow } from "../../../support/stable/browser.ts";
 import { containing, named } from "../../../support/stable/named.ts";

@@ -10,19 +10,20 @@ import {
   findUserByEmail,
   saveUserName,
 } from "@/accounts/users-store.ts";
-import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
-import { continueSignInAction } from "@/app/login/link/actions.ts";
+import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import {
+  answerInvitationAction,
+  inviteToQuestAction,
+  removeFromQuestAction,
+} from "@/actions/quests/membership-actions.ts";
+import { changeQuestStatusAction } from "@/actions/quests/quest-actions.ts";
+import { renameQuestAction } from "@/actions/quests/rename-quest-action.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { currentUser } from "@/auth/current-user.ts";
 import { readEmailOutboxDir } from "@/env.ts";
 import { writeListContents } from "@/lists/list-item-store.ts";
 import { readLists } from "@/lists/list-store.ts";
 import { INVITATIONS_PER_HOUR } from "@/quests/membership.ts";
-import {
-  answerInvitationAction,
-  inviteToQuestAction,
-  removeFromQuestAction,
-} from "@/quests/membership-actions.ts";
 import {
   answerInvitation,
   listPendingQuests,
@@ -31,7 +32,6 @@ import {
   removeFromQuest,
 } from "@/quests/membership-store.ts";
 import { readQuestEntries } from "@/quests/quest-index-store.ts";
-import { renameQuestAction } from "@/quests/rename-quest-action.ts";
 import { getQuest, listQuests, type Quest } from "@/quests/store.ts";
 import { HOME_PATH } from "@/routes.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";

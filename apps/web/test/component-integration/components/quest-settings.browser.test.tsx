@@ -1,14 +1,14 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
+import { changeQuestStatusAction } from "@/actions/quests/quest-actions.ts";
+import { renameQuestAction } from "@/actions/quests/rename-quest-action.ts";
 import { QuestSettings } from "@/components/quest-settings.tsx";
-import { renameQuestAction } from "@/quests/rename-quest-action.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { QUEST_COPY } from "@/ui/copy/quests.ts";
 import { settled } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "../app/(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../app/page-fixtures.ts";
 
 function settings(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("button", QUEST_COPY.settings));

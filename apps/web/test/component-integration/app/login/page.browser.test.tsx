@@ -5,9 +5,11 @@ import LoginPage from "@/app/login/page.tsx";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { named } from "../../../support/stable/named.ts";
 
-vi.mock(import("@/app/login/actions.ts"), () => ({
+vi.mock(import("@/actions/accounts/request-sign-in-link.ts"), () => ({
   requestSignInLinkAction:
-    vi.fn<typeof import("@/app/login/actions.ts").requestSignInLinkAction>(),
+    vi.fn<
+      typeof import("@/actions/accounts/request-sign-in-link.ts").requestSignInLinkAction
+    >(),
 }));
 
 describe("sign-in page", () => {

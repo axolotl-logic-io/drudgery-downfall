@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
 import { useSavedWords } from "@/essays/saved-words.ts";
 import type { QuestId, UserId } from "@/ids.ts";
 import { sprintStartMs, type TimerSchedule } from "@/timer/schedule.ts";
-import { readSprintWordsAction } from "@/timer/sprint-action.ts";
 import {
   type FollowedTimer,
   type SprintWords,

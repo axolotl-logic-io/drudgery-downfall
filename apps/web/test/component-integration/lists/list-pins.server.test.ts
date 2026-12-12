@@ -10,7 +10,7 @@ import type { User } from "@/accounts/users-store.ts";
 import {
   pinListAction,
   placePinnedListAction,
-} from "@/lists/list-pin-actions.ts";
+} from "@/actions/scrolls/list-pin-actions.ts";
 import { pinRows } from "@/lists/list-pin-layout.ts";
 import {
   pinList,

@@ -8,11 +8,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { commands, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import { ZoteroListPage } from "@/components/zotero/zotero-list-page.tsx";
 import { LIST_ID } from "@/lists/list.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { ZOTERO_REFERENCE_ID } from "@/zotero/zotero.ts";
-import { changeZoteroReferenceAction } from "@/zotero/zotero-actions.ts";
 import type { ZoteroReference } from "@/zotero/zotero-list-store.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 import {

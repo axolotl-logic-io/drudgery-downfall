@@ -161,4 +161,61 @@ async function checkLintFixture(
   }
 }
 
-export { checkLintFixture, type LintExample, type LintFixture };
+const ROOT = resolve(APP, "../..");
+const RULE = join(ROOT, "lint/web-layers.mjs");
+const ESLINT_TS = join(ROOT, "node_modules/typescript-eslint/dist/index.js");
+const ESLINT = join(ROOT, "node_modules/.bin/eslint");
+const ESLINT_REPORT = z.array(
+  z.object({
+    filePath: z.string(),
+    messages: z.array(z.object({ message: z.string() })),
+  }),
+);
+
+async function checkWebLayers(
+  sources: Readonly<Record<string, string>>,
+  signal: AbortSignal,
+): Promise<Record<string, string[]>> {
+  const fixture = scratchDirectory("web-layers");
+  const sourceRoot = join(fixture, "src");
+  try {
+    for (const [file, contents] of Object.entries(sources)) {
+      const target = join(sourceRoot, file);
+      ensureScratchDirectory(dirname(target));
+      writeFileSync(target, contents);
+    }
+    const config = join(fixture, "eslint.config.mjs");
+    writeFileSync(
+      config,
+      `import { webLayerRule } from ${JSON.stringify(RULE)};
+import tseslint from ${JSON.stringify(ESLINT_TS)};
+export default [{
+  files: ["**/*.{js,ts}"],
+  languageOptions: { parser: tseslint.parser },
+  plugins: { bounds: { rules: { layers: webLayerRule(${JSON.stringify(sourceRoot)}) } } },
+  rules: { "bounds/layers": "error" },
+}];`,
+    );
+    const { status, stdout, stderr } = await subprocesses().run(
+      ESLINT,
+      ["--config", config, "--format", "json", "src"],
+      { cwd: fixture, allowFailure: true, signal },
+    );
+    if (status !== 0 && status !== 1) {
+      throw new Error(`ESLint could not check module boundaries: ${stderr}`);
+    }
+    const results = ESLINT_REPORT.parse(JSON.parse(stdout));
+    return Object.fromEntries(
+      results
+        .filter(({ messages }) => messages.length > 0)
+        .map(({ filePath, messages }) => [
+          filePath.slice(sourceRoot.length + 1),
+          messages.map(({ message }) => message),
+        ]),
+    );
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+}
+
+export { checkLintFixture, checkWebLayers, type LintExample, type LintFixture };

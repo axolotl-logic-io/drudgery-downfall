@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requestSignInLinkAction } from "@/app/login/actions.ts";
-import { LinkRequestForm } from "@/app/login/link-request-form.tsx";
-import { SignInPanel } from "@/app/login/sign-in-panel.tsx";
+import { requestSignInLinkAction } from "@/actions/accounts/request-sign-in-link.ts";
+import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
+import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
 

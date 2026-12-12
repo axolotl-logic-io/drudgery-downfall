@@ -7,6 +7,10 @@ import {
   useState,
   useTransition,
 } from "react";
+import {
+  createZoteroListAction,
+  disconnectZoteroAction,
+} from "@/actions/zotero/zotero-actions.ts";
 import { CheckableFields } from "@/components/scroll-settings.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
@@ -19,10 +23,6 @@ import type { QuestId } from "@/ids.ts";
 import { formatCount } from "@/ui/copy/count.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import { romanNumeral } from "@/ui/roman-numeral.ts";
-import {
-  createZoteroListAction,
-  disconnectZoteroAction,
-} from "@/zotero/zotero-actions.ts";
 import type {
   CollectionNode,
   ZoteroSetup,

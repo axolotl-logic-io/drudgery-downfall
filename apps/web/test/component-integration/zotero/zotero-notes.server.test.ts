@@ -492,13 +492,21 @@ describe("use_case_note_zotero_reference", () => {
     await writeNote(member, quest, { author: "Austen" }, "Rowan's note");
     await writeNote(member, quest, { author: "Zola" }, "Another");
     await sync(quest);
-    const [first, second] = await noteWrites(quest);
+    const initialWrites = await noteWrites(quest);
+    const austen = initialWrites.find(
+      ({ note }) => note === "<p>Rowan's note</p>",
+    );
+    const zola = initialWrites.find(({ note }) => note === "<p>Another</p>");
+    requireTestCondition(
+      austen !== undefined && zola !== undefined,
+      "Both original notes were sent to Zotero",
+    );
 
-    // Someone edits the first in Zotero; its writer is the owner now.
-    await editZoteroNote(origin, zoteroUserId, first?.noteKey ?? "", {
+    // Someone edits the Austen note in Zotero; its writer is the owner now.
+    await editZoteroNote(origin, zoteroUserId, austen.noteKey, {
       note: "<p>Autumn's words</p>",
     });
-    // The second is edited here, then deleted in Zotero before the sync.
+    // The Zola note is edited here, then deleted in Zotero before the sync.
     const [zolaNote] = await notesOn(quest, "Zola");
     await writeNote(
       member,
@@ -506,7 +514,7 @@ describe("use_case_note_zotero_reference", () => {
       { author: "Zola", noteId: zolaNote?.id },
       "Another, longer",
     );
-    await editZoteroNote(origin, zoteroUserId, second?.noteKey ?? "", {
+    await editZoteroNote(origin, zoteroUserId, zola.noteKey, {
       remove: true,
     });
 
@@ -515,19 +523,20 @@ describe("use_case_note_zotero_reference", () => {
       { text: "Autumn's words", author: "Autumn", waiting: false },
     ]);
 
-    const writes = await noteWrites(quest);
+    const replacement = (await noteWrites(quest)).at(-1);
+    requireTestCondition(replacement !== undefined, "The edit was sent");
 
-    expect(writes.at(-1)).toMatchObject({
-      parentItem: second?.parentItem,
+    expect(replacement).toMatchObject({
+      parentItem: zola.parentItem,
       note: "<p>Another, longer</p>",
     });
-    expect(writes.at(-1)?.noteKey).not.toBe(second?.noteKey);
+    expect(replacement.noteKey).not.toBe(zola.noteKey);
     await expect(notesOn(quest, "Zola")).resolves.toMatchObject([
       { text: "Another, longer", waiting: false, author: "Rowan" },
     ]);
 
     // A note deleted in Zotero that waits for nothing goes.
-    await editZoteroNote(origin, zoteroUserId, writes.at(-1)?.noteKey ?? "", {
+    await editZoteroNote(origin, zoteroUserId, replacement.noteKey, {
       remove: true,
     });
 

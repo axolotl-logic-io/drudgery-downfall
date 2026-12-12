@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import type { PinChanger } from "@/components/folio-list.ts";
 import { Notes } from "@/components/notes.tsx";
 import { PinnedListCard } from "@/components/pinned-list-card.tsx";
@@ -45,7 +46,6 @@ import type {
   WorksCitedEntry,
   ZoteroReferenceId,
 } from "@/zotero/zotero.ts";
-import { changeZoteroReferenceAction } from "@/zotero/zotero-actions.ts";
 import type {
   ZoteroReference,
   ZoteroReferenceSummary,

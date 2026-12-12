@@ -2,14 +2,14 @@ import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import {
+  inviteToQuestAction,
+  removeFromQuestAction,
+} from "@/actions/quests/membership-actions.ts";
 import { PendingQuests } from "@/components/pending-quests.tsx";
 import { QuestMembers } from "@/components/quest-members.tsx";
 import { QuestSidePanel } from "@/components/quest-side-panel.tsx";
 import type { MembershipResult } from "@/quests/membership.ts";
-import {
-  inviteToQuestAction,
-  removeFromQuestAction,
-} from "@/quests/membership-actions.ts";
 import type { PendingQuest, QuestPeople } from "@/quests/membership-store.ts";
 import { THEME_MODES } from "@/themes/themes.ts";
 import { PENDING_COPY, QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
