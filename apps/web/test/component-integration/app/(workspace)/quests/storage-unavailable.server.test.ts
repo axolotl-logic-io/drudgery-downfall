@@ -14,8 +14,8 @@ import {
   test,
 } from "vitest";
 import { startQuestAction } from "@/actions/quests/quest-actions.ts";
-import QuestsPage from "@/app/(workspace)/quests/(list)/page.tsx";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
+import QuestsPage from "@/app/quests/page.tsx";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { spyOnErrorLog } from "../../../errors/error-log-spy.ts";
 import { signIn } from "../../../test-database/session-test-kit.ts";
 import {

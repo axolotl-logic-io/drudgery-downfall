@@ -4,9 +4,8 @@ import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import InvalidTimerPage from "@/app/(workspace)/timer/[...invalid]/page.tsx";
-import TimerPage from "@/app/(workspace)/timer/[work]/[break]/[start]/page.tsx";
-import TimerLayout from "@/app/(workspace)/timer/layout.tsx";
+import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
+import TimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import { PageHeader } from "@/components/page-header.tsx";
 import { TimerDisplay } from "@/components/timer/timer-display.tsx";
 import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
@@ -37,7 +36,7 @@ import {
   T,
   timerIllustration,
 } from "../../../support/timer/timer-test-kit.tsx";
-import { inWorkspace } from "../../app/workspace-test-kit.tsx";
+import { inPageFrame } from "../../app/page-frame-test-kit.tsx";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 vi.mock(
@@ -407,15 +406,10 @@ describe("visual Timer", () => {
         await render(
           <div className="flex min-h-dvh flex-col">
             <PageHeader />
-            {inWorkspace(
-              <TimerLayout>
-                <TimerPageBody running={true}>
-                  <TimerDisplay
-                    clock={halfMinuteIntoWork}
-                    schedule={FIFTY_TEN}
-                  />
-                </TimerPageBody>
-              </TimerLayout>,
+            {inPageFrame(
+              <TimerPageBody running={true}>
+                <TimerDisplay clock={halfMinuteIntoWork} schedule={FIFTY_TEN} />
+              </TimerPageBody>,
             )}
           </div>,
         );
@@ -439,8 +433,10 @@ describe("visual Timer", () => {
             main.left + main.width / 2,
             0,
           );
+          // The frame leaves more space below the content than above.
+          const insetDifference = 16;
           expect(timer.top + timer.height / 2).toBeCloseTo(
-            main.top + main.height / 2,
+            main.top + (main.height - insetDifference) / 2,
             0,
           );
           expect(timer.left).toBeGreaterThan(main.left);

@@ -1,12 +1,6 @@
-import BadlandsPage from "@/app/(workspace)/(standard)/badlands/page.tsx";
-import StandardLayout from "@/app/(workspace)/(standard)/layout.tsx";
-import { questPanel } from "../../support/parts/quest-panel/browser.ts";
-import { named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "./(workspace)/page-fixtures.ts";
-import { LINK_USER } from "./phone-pages-fixtures.ts";
 // Every page of the site, as the phone checks render it
 // (phone-pages.touch.browser.test.tsx): each page's components, from fixed
-// data, in its layouts and the site's frame. A new page gets an entry in
+// data, in the site's frame. A new page gets an entry in
 // PHONE_PAGES. The test file mocks the stores and actions these pages read,
 // and current-user.ts with current-user-test-kit.ts, so each entry sets the
 // stores' answers through vi.mocked and signs in or out.
@@ -15,21 +9,17 @@ import type { JSX } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
-import ProfilePage from "@/app/(workspace)/(standard)/profile/page.tsx";
-import SettingsPage from "@/app/(workspace)/(standard)/settings/page.tsx";
-import HomePage from "@/app/(workspace)/page.tsx";
-import QuestListLayout from "@/app/(workspace)/quests/(list)/layout.tsx";
-import QuestsPage from "@/app/(workspace)/quests/(list)/page.tsx";
-import QuestLayout from "@/app/(workspace)/quests/[questId]/(overview)/layout.tsx";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
-
-import TimerPage from "@/app/(workspace)/timer/[work]/[break]/[start]/page.tsx";
-import TimerLayout from "@/app/(workspace)/timer/layout.tsx";
-import TimerSetupPage from "@/app/(workspace)/timer/page.tsx";
+import BadlandsPage from "@/app/badlands/page.tsx";
 import CreditsPage from "@/app/credits/page.tsx";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import LoginPage from "@/app/login/page.tsx";
+import HomePage from "@/app/page.tsx";
+import ProfilePage from "@/app/profile/page.tsx";
+import QuestsPage from "@/app/quests/page.tsx";
+import SettingsPage from "@/app/settings/page.tsx";
 import SignUpPage from "@/app/signup/page.tsx";
+import TimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
+import TimerSetupPage from "@/app/timer/page.tsx";
 import {
   readEssayExport,
   readEssayOutline,
@@ -47,14 +37,15 @@ import {
 } from "@/quests/membership-store.ts";
 import { readQuestEntries } from "@/quests/quest-index-store.ts";
 import { getQuest, listQuests } from "@/quests/store.ts";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { readStreakTaskLists } from "@/streaks/streak-add-store.ts";
 import { readStreakQuests } from "@/streaks/streak-store.ts";
-
 import { QUEST_SIDEBAR_COPY } from "@/ui/copy/quest-sidebar.ts";
 import { NEW_QUEST_COPY, QUEST_COPY } from "@/ui/copy/quests.ts";
-
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
+import { questPanel } from "../../support/parts/quest-panel/browser.ts";
+import { named } from "../../support/stable/named.ts";
 import {
   SIGNED_IN_USER,
   signInAs,
@@ -63,15 +54,15 @@ import {
 import { MABEL_ACTIVITY } from "../health/health-store-test-kit.ts";
 import { mockQuestOverview } from "../quests/quest-overview-fixtures.ts";
 import { STREAK_QUEST } from "../streaks/streak-quest-fixtures.ts";
-import { inWorkspace } from "./workspace-test-kit.tsx";
+import { FOX_QUEST } from "./(workspace)/page-fixtures.ts";
+import { LINK_USER } from "./phone-pages-fixtures.ts";
 
 // One page as the phone checks render it.
 
 interface PhonePage {
   readonly wrappedTabRowsAt320?: readonly string[];
   readonly name: string;
-  // Sets the page's data, signs in or out, and returns the page in its
-  // layouts, without the site's frame.
+  // Sets the page's data, signs in or out, and returns its content.
   readonly render: () => Promise<JSX.Element>;
   // The page's path, which the header slot builds its trail band from, for
   // a signed-in page with a place in the site.
@@ -133,15 +124,15 @@ function linkPage(
   };
 }
 
-// A workspace page, signed in, once the stores answer as setUp makes them.
-function workspacePage(
+// A signed-in page with its test data.
+function signedInPage(
   setUp: () => void,
   content: () => JSX.Element | Promise<JSX.Element>,
 ): () => Promise<JSX.Element> {
   return async (): Promise<JSX.Element> => {
     signInAs(SIGNED_IN_USER);
     setUp();
-    return inWorkspace(await content());
+    return await content();
   };
 }
 
@@ -152,7 +143,7 @@ function noData(): void {
 
 // The Quests page, with Life, pinned, renamed to a long name, and one
 // shared quest under a long name.
-const questsPage = workspacePage(
+const questsPage = signedInPage(
   () => {
     vi.mocked(readQuestEntries).mockResolvedValue([
       {
@@ -178,14 +169,7 @@ const questsPage = workspacePage(
       },
     ]);
   },
-  async () =>
-    QuestListLayout({
-      params: NO_PARAMS,
-      children: await QuestsPage({
-        params: Promise.resolve({}),
-        searchParams: Promise.resolve({}),
-      }),
-    }),
+  () => QuestsPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
 );
 
 // A quest's page, as its owner sees it.
@@ -203,7 +187,7 @@ function questPageFor(
     readonly exporting?: string;
   } = {},
 ): () => Promise<JSX.Element> {
-  return workspacePage(
+  return signedInPage(
     () => {
       vi.mocked(getQuest).mockResolvedValue({
         ...FOX_QUEST,
@@ -220,20 +204,15 @@ function questPageFor(
       mockQuestOverview();
       setup();
     },
-    async () => (
-      <QuestLayout params={QUEST_PARAMS}>
-        {
-          await QuestContent({
-            params: QUEST_PARAMS,
-            searchParams: Promise.resolve({
-              section,
-              paragraph,
-              export: exporting,
-            }),
-          })
-        }
-      </QuestLayout>
-    ),
+    () =>
+      QuestContent({
+        params: QUEST_PARAMS,
+        searchParams: Promise.resolve({
+          section,
+          paragraph,
+          export: exporting,
+        }),
+      }),
   );
 }
 
@@ -253,7 +232,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "Home, with a quest's streaks and dates coming up",
     path: [],
-    render: workspacePage(
+    render: signedInPage(
       () => {
         vi.mocked(readComingUp).mockResolvedValue([
           {
@@ -286,7 +265,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "the Badlands, with monsters within reach",
     path: ["badlands"],
-    render: workspacePage(
+    render: signedInPage(
       () => {
         vi.mocked(readActivityNow).mockResolvedValue({
           ...MABEL_ACTIVITY,
@@ -294,11 +273,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
           atStake: [],
         });
       },
-      async () => (
-        <StandardLayout>
-          {await BadlandsPage({ params: NO_PARAMS, searchParams: NO_PARAMS })}
-        </StandardLayout>
-      ),
+      () => BadlandsPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
     ),
   },
   { name: "the Credits page", render: signedOut(CreditsPage) },
@@ -423,19 +398,15 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "the Timer's setup",
     path: ["timer"],
-    render: workspacePage(noData, () =>
-      TimerLayout({ children: TimerSetupPage() }),
-    ),
+    render: signedInPage(noData, TimerSetupPage),
   },
   {
     name: "a running timer",
     path: ["timer", "120", "60", "0"],
-    render: workspacePage(noData, async () =>
-      TimerLayout({
-        children: await TimerPage({
-          params: Promise.resolve({ work: "120", break: "60", start: "0" }),
-          searchParams: NO_PARAMS,
-        }),
+    render: signedInPage(noData, () =>
+      TimerPage({
+        params: Promise.resolve({ work: "120", break: "60", start: "0" }),
+        searchParams: NO_PARAMS,
       }),
     ),
     open: async (): Promise<void> => {
@@ -448,16 +419,12 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "the Profile page",
     path: ["profile"],
-    render: workspacePage(noData, async () =>
-      StandardLayout({ children: await ProfilePage() }),
-    ),
+    render: signedInPage(noData, ProfilePage),
   },
   {
     name: "the Settings page",
     path: ["settings"],
-    render: workspacePage(noData, () =>
-      Promise.resolve(StandardLayout({ children: SettingsPage() })),
-    ),
+    render: signedInPage(noData, SettingsPage),
   },
 ];
 

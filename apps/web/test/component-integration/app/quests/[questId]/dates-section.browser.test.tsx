@@ -8,8 +8,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
-import QuestLayout from "@/app/(workspace)/quests/[questId]/(overview)/layout.tsx";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
 import { dayWords } from "@/components/date-words.ts";
 import { LIST_ID } from "@/lists/list.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
@@ -18,38 +16,39 @@ import { readListPins } from "@/lists/list-pin-store.ts";
 import { type List, readLists } from "@/lists/list-store.ts";
 import { listQuestPeople } from "@/quests/membership-store.ts";
 import { getQuest } from "@/quests/store.ts";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { holdAction } from "../../../../../support/hold-action-test-kit.ts";
-import { newListKindName } from "../../../../../support/parts/new-list/names.ts";
+import { holdAction } from "../../../../support/hold-action-test-kit.ts";
+import { newListKindName } from "../../../../support/parts/new-list/names.ts";
 import {
   LAPTOP_VIEWPORT,
   setViewport,
-} from "../../../../../support/stable/browser.ts";
-import { named } from "../../../../../support/stable/named.ts";
+} from "../../../../support/stable/browser.ts";
+import { named } from "../../../../support/stable/named.ts";
 import {
   SIGNED_IN_USER,
   signInAs,
-} from "../../../../auth/current-user-test-kit.ts";
-import { savedWithHistory } from "../../../../lists/saved-list-change.ts";
+} from "../../../auth/current-user-test-kit.ts";
+import { savedWithHistory } from "../../../lists/saved-list-change.ts";
 import {
   mockQuestOverview,
   PHRASES,
   TASKS,
-} from "../../../../quests/quest-overview-fixtures.ts";
-import { inWorkspace } from "../../../workspace-test-kit.tsx";
-import { FOX_QUEST } from "../../page-fixtures.ts";
+} from "../../../quests/quest-overview-fixtures.ts";
+import { FOX_QUEST } from "../../(workspace)/page-fixtures.ts";
+import { inPageFrame } from "../../page-frame-test-kit.tsx";
 
 vi.mock(
   import("@/auth/current-user.ts"),
-  () => import("../../../../auth/current-user-test-kit.ts"),
+  () => import("../../../auth/current-user-test-kit.ts"),
 );
 vi.mock(import("@/quests/store.ts"), () => ({
   getQuest: vi.fn<typeof import("@/quests/store.ts").getQuest>(),
 }));
 vi.mock(
   import("next/navigation"),
-  () => import("../../../../components/router-test-kit.ts"),
+  () => import("../../../components/router-test-kit.ts"),
 );
 
 const TODAY = "2026-11-30";
@@ -99,9 +98,7 @@ async function openThesis(): Promise<void> {
     params,
     searchParams: Promise.resolve({ section: undefined }),
   });
-  await render(
-    inWorkspace(<QuestLayout params={params}>{content}</QuestLayout>),
-  );
+  await render(inPageFrame(content));
 }
 
 describe("dates section", () => {

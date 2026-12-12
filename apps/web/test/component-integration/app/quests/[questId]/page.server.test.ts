@@ -1,15 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
-import { questShowsNotFound } from "../../../../quests/missing-quest-test-kit.tsx";
-import { twoUsers } from "../../../../test-database/two-users-test-kit.ts";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
+import { questShowsNotFound } from "../../../quests/missing-quest-test-kit.tsx";
+import { twoUsers } from "../../../test-database/two-users-test-kit.ts";
 
 // The page renders here outside Next's App Router, which New list's dialog
 // navigates with; notFound and the rest stay Next's own.
 vi.mock(import("next/navigation"), async (importOriginal) => {
-  const { useRouter } = await import(
-    "../../../../components/router-test-kit.ts"
-  );
+  const { useRouter } = await import("../../../components/router-test-kit.ts");
   return { ...(await importOriginal()), useRouter };
 });
 

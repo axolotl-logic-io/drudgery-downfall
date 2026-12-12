@@ -5,7 +5,7 @@ import type {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/accounts/settings.ts";
-import SettingsError from "@/app/(workspace)/(standard)/settings/error.tsx";
+import SettingsError from "@/app/settings/error.tsx";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { named } from "../../../../../support/stable/named.ts";
 

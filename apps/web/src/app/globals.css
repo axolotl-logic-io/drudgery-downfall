@@ -11,7 +11,6 @@
 /* Keep classes used only by tests out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";
 
-@custom-variant in-page-frame (&:where([data-page-frame] *));
 @custom-variant in-menu-picker ([data-menu="picker"] &);
 @custom-variant flush-panel ([data-workspace-content] > &);
 @custom-variant in-button-icon (
@@ -87,6 +86,16 @@
     --page-header-height: 0px;
     --site-panel-width: 18rem;
     --quest-panel-width: 22rem;
+    --quest-dock-inset: max(
+      0px,
+      var(--quest-panel-width) -
+      var(--page-column-margin)
+    );
+    --timer-dock-inset: max(
+      0px,
+      var(--site-panel-width) -
+      var(--page-column-margin)
+    );
     --panel-slide-time: 125ms;
     --panel-slide-easing: ease-in;
     scroll-padding-top: var(--page-header-height);
@@ -112,6 +121,7 @@
     --target-size: 2.75rem;
     --page-column-width: 48rem;
     --page-column-wide-gutter: --spacing(6);
+    --page-column-margin: max(0px, (100vw - var(--page-column-width)) / 2);
     --frame-corner: 0px;
     --tile-columns: 1;
     --outline-indent: clamp(0.22rem, 1.8vw, 1.35rem);
@@ -158,6 +168,41 @@
   }
 }
 
+@layer components {
+  .page-frame {
+    --page-frame-top: --spacing(6);
+    --page-frame-bottom: --spacing(8);
+
+    display: flex;
+    inline-size: 100%;
+    max-inline-size: var(--page-column-width);
+    flex: 1;
+    flex-direction: column;
+    gap: --spacing(8);
+    margin-inline: auto;
+    padding-block: var(--page-frame-top) var(--page-frame-bottom);
+    padding-inline: --spacing(4);
+
+    header + main & {
+      --page-frame-top: --spacing(4);
+    }
+
+    @media (width >= 40rem) {
+      --page-frame-top: --spacing(8);
+      --page-frame-bottom: --spacing(10);
+      padding-inline: var(--page-column-wide-gutter);
+
+      header + main & {
+        --page-frame-top: --spacing(6);
+      }
+    }
+  }
+
+  [data-timer-focus="true"] {
+    --timer-page-header: 0px;
+  }
+}
+
 @theme inline {
   --container-fight-summary: 16rem;
   --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
@@ -186,10 +231,14 @@
     radial-gradient(circle at 50% 42%, rgb(170 98 82), rgb(76 37 46) 74%);
   --leading-monster-name: 1.1;
 
-  --container-timer-setup: 49rem;
   --breakpoint-timer-hourglass: 28.75rem;
-  --spacing-timer-page: calc(100dvh - var(--page-header-height));
   --spacing-timer-preview: clamp(17rem, 56vw, 24rem);
+  --spacing-timer-page: calc(
+    100dvh -
+    var(--timer-page-header, var(--page-header-height)) -
+    var(--page-frame-top) -
+    var(--page-frame-bottom)
+  );
   --spacing-timer-face: var(--timer-face-width);
   --spacing-timer-page-face: var(--timer-page-face-width);
   --spacing-timer-next-after-words: calc(

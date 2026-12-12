@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requireUser } from "@/auth/current-user.ts";
 import { NameForm } from "@/client/features/accounts/name-form.tsx";
+import { requireUser } from "@/auth/current-user.ts";
 import { BestiaryCard } from "@/components/bestiary-card.tsx";
 import { EventTiles } from "@/components/experience/event-tiles.tsx";
 import { ExperienceCard } from "@/components/experience/experience-card.tsx";

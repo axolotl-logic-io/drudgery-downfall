@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { timeZoneChoices } from "@/accounts/time-zone.ts";
-import { requireUser } from "@/auth/current-user.ts";
+import { SettingsSection } from "@/server/views/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
 import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
+import { requireUser } from "@/auth/current-user.ts";
 import { AppearanceChoices } from "@/components/appearance-choices.tsx";
 import { SoundChoices } from "@/components/sound-choices.tsx";
-import { SettingsSection } from "@/server/views/accounts/settings-section.tsx";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { SOUNDS_COPY } from "@/ui/copy/sounds.ts";

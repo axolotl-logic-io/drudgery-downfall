@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PageError } from "@/components/ui/page-error.tsx";
-import { PageFrame } from "@/components/ui/page-frame.tsx";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 import {
   boxOfNow,
@@ -14,10 +13,11 @@ import {
   setViewport,
 } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
-import { inWorkspace } from "../../app/workspace-test-kit.tsx";
+import { inPageFrame } from "../../app/page-frame-test-kit.tsx";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 const COPY = { navigation: "Navigation", heading: "Page" };
+const PHONE_GUTTER = 16;
 
 function shell(content: JSX.Element): JSX.Element {
   return (
@@ -25,7 +25,7 @@ function shell(content: JSX.Element): JSX.Element {
       <header>
         <a href="/quests">{COPY.navigation}</a>
       </header>
-      {inWorkspace(content)}
+      {inPageFrame(content)}
     </>
   );
 }
@@ -45,23 +45,19 @@ describe("page frame", () => {
       { tags: ["visual-pointer"] },
       async (viewport) => {
         await setViewport(viewport);
-        const screen = await render(
-          shell(
-            <PageFrame>
-              <h1>{COPY.heading}</h1>
-            </PageFrame>,
-          ),
-        );
+        const screen = await render(shell(<h1>{COPY.heading}</h1>));
         const navigation = page.getByRole(...named("link", COPY.navigation));
+        const heading = boxOfNow(page.getByRole("heading", { level: 1 }));
+        expect(heading.left).toBe(PHONE_GUTTER);
+        expect(heading.right).toBe(viewport.width - PHONE_GUTTER);
+
         navigation.element().focus();
         await screen.rerender(
           shell(
-            <PageFrame>
-              <PageError
-                error={new Error("Private server detail")}
-                retry={vi.fn<() => void>()}
-              />
-            </PageFrame>,
+            <PageError
+              error={new Error("Private server detail")}
+              retry={vi.fn<() => void>()}
+            />,
           ),
         );
 

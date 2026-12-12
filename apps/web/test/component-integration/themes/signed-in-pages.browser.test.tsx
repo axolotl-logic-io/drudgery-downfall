@@ -1,10 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import QuestLayout from "@/app/(workspace)/quests/[questId]/(overview)/layout.tsx";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
 import { HeaderPanel } from "@/components/header-panel-control.tsx";
 import type { getQuest, listQuests } from "@/quests/store.ts";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { THEME_IDS } from "@/themes/themes.ts";
 import { questPanel } from "../../support/parts/quest-panel/browser.ts";
 import {
@@ -14,8 +13,8 @@ import {
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { FOX_QUEST } from "../app/(workspace)/page-fixtures.ts";
+import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 import { siteHeaderAt } from "../app/site-header-test-kit.tsx";
-import { inWorkspace } from "../app/workspace-test-kit.tsx";
 import { SIGNED_IN_USER, signInAs } from "../auth/current-user-test-kit.ts";
 import { installThemeFonts, loadFonts } from "./theme-fonts-test-kit.ts";
 import { applyTheme } from "./theme-test-kit.ts";
@@ -68,7 +67,7 @@ async function renderQuest(name: string): Promise<void> {
   await render(
     <HeaderPanel>
       {await siteHeaderAt(QUEST_PATH)}
-      {inWorkspace(<QuestLayout params={params}>{content}</QuestLayout>)}
+      {inPageFrame(content)}
     </HeaderPanel>,
   );
 }

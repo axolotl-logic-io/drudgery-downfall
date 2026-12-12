@@ -9,7 +9,6 @@ import { SectionRule } from "@/components/section-rule.tsx";
 import { StreakTable } from "@/components/streak-table.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { PageFrame } from "@/components/ui/page-frame.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,
@@ -40,31 +39,26 @@ export default async function HomePage(): Promise<JSX.Element> {
     readDateLists(user.id),
   ]);
   return (
-    <PageFrame>
-      <PageWorkspace>
-        <WorkspaceContent spacing="gap-6" className="home-folio">
-          <div className="flex flex-col">
-            <HomePlaces />
-            <FolioDivider />
-          </div>
-          <section
-            aria-label={HEALTH_COPY.heading}
-            className="@container flex flex-col gap-3"
-          >
-            <Card as="div" className="flex flex-col gap-3">
-              <Vitals
-                experience={activity.experience}
-                health={activity.health}
-              />
-            </Card>
-            <FightCard onHome={true} view={fightView(activity)} />
-          </section>
-          <SectionRule />
-          <StreakTable quests={quests} taskLists={taskLists} />
-          <SectionRule />
-          <ComingUp dates={dates} lists={dateLists} />
-        </WorkspaceContent>
-      </PageWorkspace>
-    </PageFrame>
+    <PageWorkspace>
+      <WorkspaceContent spacing="gap-6" className="home-folio">
+        <div className="flex flex-col">
+          <HomePlaces />
+          <FolioDivider />
+        </div>
+        <section
+          aria-label={HEALTH_COPY.heading}
+          className="@container flex flex-col gap-3"
+        >
+          <Card as="div" className="flex flex-col gap-3">
+            <Vitals experience={activity.experience} health={activity.health} />
+          </Card>
+          <FightCard onHome={true} view={fightView(activity)} />
+        </section>
+        <SectionRule />
+        <StreakTable quests={quests} taskLists={taskLists} />
+        <SectionRule />
+        <ComingUp dates={dates} lists={dateLists} />
+      </WorkspaceContent>
+    </PageWorkspace>
   );
 }

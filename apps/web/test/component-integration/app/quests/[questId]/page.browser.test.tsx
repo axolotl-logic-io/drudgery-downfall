@@ -1,14 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { saveListAction } from "@/actions/scrolls/list-actions.ts";
-import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import {
   pinListAction,
   placePinnedListAction,
 } from "@/actions/scrolls/list-pin-actions.ts";
-import QuestLayout from "@/app/(workspace)/quests/[questId]/(overview)/layout.tsx";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
+import { saveListAction } from "@/actions/scrolls/list-actions.ts";
 import { readEssayOutline } from "@/essays/essay-store.ts";
 import { readEssayTools } from "@/essays/essay-word-store.ts";
 import { essayExportPath } from "@/essays/paragraph.ts";
@@ -19,6 +17,7 @@ import { readListPins } from "@/lists/list-pin-store.ts";
 import { type List, readLists } from "@/lists/list-store.ts";
 import { listQuestPeople } from "@/quests/membership-store.ts";
 import { getQuest, type Quest } from "@/quests/store.ts";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
@@ -30,10 +29,10 @@ import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
-import { holdAction } from "../../../../../support/hold-action-test-kit.ts";
-import { userIdFixture } from "../../../../../support/id-fixtures.ts";
-import { newListKindName } from "../../../../../support/parts/new-list/names.ts";
-import { questPanel } from "../../../../../support/parts/quest-panel/browser.ts";
+import { holdAction } from "../../../../support/hold-action-test-kit.ts";
+import { userIdFixture } from "../../../../support/id-fixtures.ts";
+import { newListKindName } from "../../../../support/parts/new-list/names.ts";
+import { questPanel } from "../../../../support/parts/quest-panel/browser.ts";
 import {
   boxOf,
   boxOfNow,
@@ -41,15 +40,15 @@ import {
   NARROWEST_VIEWPORT,
   reduceMotion,
   setViewport,
-} from "../../../../../support/stable/browser.ts";
-import { chooseOption } from "../../../../../support/stable/combobox.browser.ts";
-import { named } from "../../../../../support/stable/named.ts";
+} from "../../../../support/stable/browser.ts";
+import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
+import { named } from "../../../../support/stable/named.ts";
 import {
   SIGNED_IN_USER,
   signInAs,
-} from "../../../../auth/current-user-test-kit.ts";
-import { replace } from "../../../../components/router-test-kit.ts";
-import { savedWithHistory } from "../../../../lists/saved-list-change.ts";
+} from "../../../auth/current-user-test-kit.ts";
+import { replace } from "../../../components/router-test-kit.ts";
+import { savedWithHistory } from "../../../lists/saved-list-change.ts";
 import {
   DONE_TASK,
   FIRST_TASK,
@@ -57,25 +56,22 @@ import {
   mockQuestOverview,
   PHRASES,
   TASKS,
-} from "../../../../quests/quest-overview-fixtures.ts";
-import {
-  SKETCH,
-  SKETCH_ID,
-} from "../../../../streaks/streak-quest-fixtures.ts";
-import { applyTheme } from "../../../../themes/theme-test-kit.ts";
-import { inWorkspace } from "../../../workspace-test-kit.tsx";
-import { FOX_QUEST } from "../../page-fixtures.ts";
+} from "../../../quests/quest-overview-fixtures.ts";
+import { SKETCH, SKETCH_ID } from "../../../streaks/streak-quest-fixtures.ts";
+import { applyTheme } from "../../../themes/theme-test-kit.ts";
+import { FOX_QUEST } from "../../(workspace)/page-fixtures.ts";
+import { inPageFrame } from "../../page-frame-test-kit.tsx";
 
 vi.mock(
   import("@/auth/current-user.ts"),
-  () => import("../../../../auth/current-user-test-kit.ts"),
+  () => import("../../../auth/current-user-test-kit.ts"),
 );
 vi.mock(import("@/quests/store.ts"), () => ({
   getQuest: vi.fn<typeof import("@/quests/store.ts").getQuest>(),
 }));
 vi.mock(
   import("next/navigation"),
-  () => import("../../../../components/router-test-kit.ts"),
+  () => import("../../../components/router-test-kit.ts"),
 );
 
 const OTHER_USER = userIdFixture("8ce4bc3a-9c37-4ec4-860d-ee1a2d33a170");
@@ -149,9 +145,7 @@ async function open(
     params,
     searchParams: Promise.resolve({ section, panel }),
   });
-  await render(
-    inWorkspace(<QuestLayout params={params}>{content}</QuestLayout>),
-  );
+  await render(inPageFrame(content));
 }
 
 // The quest panel's link to the quest's Members, named and then hinted.

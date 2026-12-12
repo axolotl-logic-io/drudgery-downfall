@@ -6,32 +6,29 @@ import type {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/accounts/settings.ts";
-import StandardLayout from "@/app/(workspace)/(standard)/layout.tsx";
-import SettingsPage from "@/app/(workspace)/(standard)/settings/page.tsx";
+import SettingsPage from "@/app/settings/page.tsx";
 import { playSound } from "@/sounds/sound-effects.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { SOUNDS_COPY } from "@/ui/copy/sounds.ts";
 import { THEME_COPY } from "@/ui/copy/theme.ts";
 import { WORKSPACES_COPY } from "@/ui/copy/workspaces.ts";
-import {
-  effects,
-  listenForSounds,
-} from "../../../../../support/sound-test-kit.ts";
+import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   boxOfNow,
   LAPTOP_VIEWPORT,
   NARROWEST_VIEWPORT,
   setViewport,
-} from "../../../../../support/stable/browser.ts";
-import { chooseOption } from "../../../../../support/stable/combobox.browser.ts";
-import { named } from "../../../../../support/stable/named.ts";
+} from "../../../support/stable/browser.ts";
+import { chooseOption } from "../../../support/stable/combobox.browser.ts";
+import { named } from "../../../support/stable/named.ts";
 import {
   SIGNED_IN_USER,
   SIGNED_OUT_REDIRECT,
   signInAs,
   signOut,
-} from "../../../../auth/current-user-test-kit.ts";
-import { applyTheme } from "../../../../themes/theme-test-kit.ts";
+} from "../../auth/current-user-test-kit.ts";
+import { applyTheme } from "../../themes/theme-test-kit.ts";
+import { inPageFrame } from "../page-frame-test-kit.tsx";
 
 const actions = vi.hoisted(() => ({
   setTimeZoneAction: vi.fn<typeof setTimeZoneAction>(),
@@ -41,7 +38,7 @@ const actions = vi.hoisted(() => ({
 vi.mock(import("@/actions/accounts/settings.ts"), () => actions);
 vi.mock(
   import("@/auth/current-user.ts"),
-  () => import("../../../../auth/current-user-test-kit.ts"),
+  () => import("../../auth/current-user-test-kit.ts"),
 );
 
 describe("Settings", () => {
@@ -52,7 +49,7 @@ describe("Settings", () => {
   test("shows appearance and security together, without a name field", {
     tags: ["discoverability"],
   }, async () => {
-    await render(StandardLayout({ children: await SettingsPage() }));
+    await render(inPageFrame(await SettingsPage()));
 
     await expect
       .element(page.getByRole(...named("heading", WORKSPACES_COPY.appearance)))
@@ -77,10 +74,12 @@ describe("Settings", () => {
     try {
       const columnEdge = "Start of the page content";
       await render(
-        <StandardLayout>
-          <p>{columnEdge}</p>
-          {await SettingsPage()}
-        </StandardLayout>,
+        inPageFrame(
+          <>
+            <p>{columnEdge}</p>
+            {await SettingsPage()}
+          </>,
+        ),
       );
 
       const appearance = page.getByRole(
@@ -98,9 +97,7 @@ describe("Settings", () => {
 
   test("use_case_choose_sounds", async () => {
     const played = listenForSounds();
-    const screen = await render(
-      StandardLayout({ children: await SettingsPage() }),
-    );
+    const screen = await render(inPageFrame(await SettingsPage()));
 
     await expect
       .element(page.getByRole(...named("heading", SOUNDS_COPY.heading)))
@@ -130,7 +127,7 @@ describe("Settings", () => {
 
     // The browser keeps the choices for the next page.
     await screen.unmount();
-    await render(StandardLayout({ children: await SettingsPage() }));
+    await render(inPageFrame(await SettingsPage()));
 
     await expect
       .element(page.getByRole(...named("switch", SOUNDS_COPY.kinds.experience)))
@@ -143,7 +140,7 @@ describe("Settings", () => {
   test("use_case_set_time_zone", async () => {
     signInAs({ ...SIGNED_IN_USER, timeZone: "America/Chicago" });
     actions.setTimeZoneAction.mockResolvedValue({ kind: "saved" });
-    await render(StandardLayout({ children: await SettingsPage() }));
+    await render(inPageFrame(await SettingsPage()));
     const field = page.getByRole(
       ...named("combobox", ACCOUNT_COPY.timeZoneLabel),
     );
@@ -169,7 +166,7 @@ describe("Settings", () => {
       kind: "invalid",
       message: ACCOUNT_COPY.timeZoneUnknown,
     });
-    await render(StandardLayout({ children: await SettingsPage() }));
+    await render(inPageFrame(await SettingsPage()));
     await page.getByRole(...named("button", ACCOUNT_COPY.saveTimeZone)).click();
 
     await expect
