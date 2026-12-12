@@ -45,8 +45,8 @@ import { withAppErrors } from "@/errors/to-app-error.ts";
 import { parseQuestId, parseUserId, type QuestId, type UserId } from "@/ids.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/quests/membership.ts";
 import { keepQuestRead } from "@/quests/quest-reads.ts";
-import type { QuestStatus } from "@/quests/quest-status.ts";
 import { SIGN_IN_LINK_PATH } from "@/routes.ts";
+import type { QuestStatus } from "@/shared/domain/quests/quest-status.ts";
 
 const MS_PER_DAY = 86_400_000;
 

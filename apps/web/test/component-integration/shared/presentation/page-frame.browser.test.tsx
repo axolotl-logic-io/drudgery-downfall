@@ -18,6 +18,8 @@ import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 const COPY = { navigation: "Navigation", heading: "Page" };
 const PHONE_GUTTER = 16;
+const MAX_FRAME_WIDTH = 768;
+const WIDE_GUTTER = 24;
 
 function shell(content: JSX.Element): JSX.Element {
   return (
@@ -35,6 +37,28 @@ describe("page frame", () => {
     await setViewport(LAPTOP_VIEWPORT);
   });
 
+  test("centers the page and keeps the wide gutters when navigation is absent", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    await setViewport(LAPTOP_VIEWPORT);
+    const content = <h1>{COPY.heading}</h1>;
+    const screen = await render(shell(content));
+    const heading = page.getByRole("heading", { level: 1 });
+    const left = (LAPTOP_VIEWPORT.width - MAX_FRAME_WIDTH) / 2 + WIDE_GUTTER;
+
+    expect(boxOfNow(heading)).toMatchObject({
+      left,
+      right: LAPTOP_VIEWPORT.width - left,
+    });
+
+    await screen.rerender(inPageFrame(content));
+
+    expect(boxOfNow(heading)).toMatchObject({
+      left,
+      right: LAPTOP_VIEWPORT.width - left,
+    });
+  });
+
   describe.each(["light", "dark"])("page frames in %s", (mode) => {
     beforeEach(() => {
       applyTheme("parchment", mode);
@@ -48,6 +72,7 @@ describe("page frame", () => {
         const screen = await render(shell(<h1>{COPY.heading}</h1>));
         const navigation = page.getByRole(...named("link", COPY.navigation));
         const heading = boxOfNow(page.getByRole("heading", { level: 1 }));
+
         expect(heading.left).toBe(PHONE_GUTTER);
         expect(heading.right).toBe(viewport.width - PHONE_GUTTER);
 

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { saveListAction } from "@/actions/scrolls/list-actions.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import {
   pinListAction,
   placePinnedListAction,
 } from "@/actions/scrolls/list-pin-actions.ts";
-import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
-import { saveListAction } from "@/actions/scrolls/list-actions.ts";
 import { readEssayOutline } from "@/essays/essay-store.ts";
 import { readEssayTools } from "@/essays/essay-word-store.ts";
 import { essayExportPath } from "@/essays/paragraph.ts";
@@ -59,7 +59,7 @@ import {
 } from "../../../quests/quest-overview-fixtures.ts";
 import { SKETCH, SKETCH_ID } from "../../../streaks/streak-quest-fixtures.ts";
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
-import { FOX_QUEST } from "../../(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
 
 vi.mock(

@@ -308,7 +308,9 @@ describe("side panel slide", () => {
       const dialog = questPanel.frame();
       const content = page.getByText(OVERVIEW_TEXT, { exact: true });
       const docked = boxOfNow(content);
+
       expect(docked.right).toBeLessThan(boxOfNow(dialog).left);
+
       const openRows = rowsOf(dialog);
       const closing = nextSlide(dialog);
       await questPanel.closeButton(QUEST_PANEL_LABELS.collapse).click();
@@ -330,6 +332,7 @@ describe("side panel slide", () => {
       await settled(document, "The page");
 
       const undocked = boxOfNow(content);
+
       expect(undocked.left).toBe(docked.left);
       expect(undocked.width).toBeGreaterThan(docked.width);
       await expect
@@ -605,6 +608,7 @@ describe("side panel slide", () => {
     await timerPreferences.open();
 
     const docked = boxOfNow(content);
+
     expect(docked.right).toBeLessThan(boxOfNow(panel).left);
     expect(docked.left).toBe(undocked.left);
     expect(docked.width).toBeLessThan(undocked.width);

@@ -10,7 +10,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { QUEST_STATUSES } from "../../quests/quest-status.ts";
+import { QUEST_STATUSES } from "../../shared/domain/quests/quest-status.ts";
 import { users } from "./users.ts";
 
 const VALID_STATUSES = sql

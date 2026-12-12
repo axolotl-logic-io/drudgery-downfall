@@ -36,7 +36,7 @@ import {
   PHRASES,
   TASKS,
 } from "../../../quests/quest-overview-fixtures.ts";
-import { FOX_QUEST } from "../../(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
 
 vi.mock(

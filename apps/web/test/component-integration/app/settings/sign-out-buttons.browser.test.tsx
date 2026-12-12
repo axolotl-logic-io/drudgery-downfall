@@ -7,7 +7,7 @@ import type {
 } from "@/actions/accounts/settings.ts";
 import SettingsError from "@/app/settings/error.tsx";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { named } from "../../../../../support/stable/named.ts";
+import { named } from "../../../support/stable/named.ts";
 
 const actions = vi.hoisted(() => ({
   signOutAction: vi.fn<typeof signOutAction>(),

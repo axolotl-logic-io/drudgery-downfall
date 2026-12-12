@@ -12,7 +12,7 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "../app/(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../app/page-fixtures.ts";
 import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 import { siteHeaderAt } from "../app/site-header-test-kit.tsx";
 import { SIGNED_IN_USER, signInAs } from "../auth/current-user-test-kit.ts";

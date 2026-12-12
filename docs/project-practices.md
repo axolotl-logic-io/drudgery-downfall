@@ -74,6 +74,13 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 - Keep routes and pages thin. Put domain decisions in domain modules.
 - Render the not-found view directly when a page or its child cannot find its data. Calling Next.js's `notFound()` during rendering can abort a Suspense boundary after the response has started. When the document needs HTTP 404, decide it in the request gate before Next.js streams the page. The Biome rule also covers shared components and helpers. Server Action modules can still use `notFound()` to handle form submissions.
 
+### Web module boundaries
+
+- Keep Next.js entry points and route assets in `src/app/`. Route files import their implementation from other layers.
+- Put callable Server Actions in `src/actions/` and declare `"use server"` at the module level. Client code can import these entry points. Put types that cross between those entry points and their callers in `src/shared/contracts/`.
+- Keep project imports in global shared modules within `src/shared/`. Each layer's own `shared/` directory serves only that layer. Shared domain and contract modules do not depend on presentation.
+- Put database access behind feature operations. Pages and server views can render Client Components and call reads. Server code calls the operation it needs directly. Send writes through Server Actions or write handlers. Split mixed stores into read and write modules when rendering needs to import them.
+
 ## Site UI
 
 - Put new copy in its area module under `src/ui/copy/`. Give each section one `<SECTION>_COPY` export and import it directly.

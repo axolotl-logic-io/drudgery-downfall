@@ -54,7 +54,7 @@ import {
 import { MABEL_ACTIVITY } from "../health/health-store-test-kit.ts";
 import { mockQuestOverview } from "../quests/quest-overview-fixtures.ts";
 import { STREAK_QUEST } from "../streaks/streak-quest-fixtures.ts";
-import { FOX_QUEST } from "./(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "./page-fixtures.ts";
 import { LINK_USER } from "./phone-pages-fixtures.ts";
 
 // One page as the phone checks render it.

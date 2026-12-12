@@ -88,6 +88,12 @@
   // A rule group can be a severity or a rule map, not both, so rule-level
   // settings live in an override that applies to every file.
   "overrides": [
+    // The web import rule runs in ESLint's Node process. It inspects paths
+    // and distinguishes Node built-ins from packages in the browser graph.
+    {
+      "includes": ["lint/web-layers.mjs"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
+    },
     // ESLint loads its flat configuration from this default export.
     {
       "includes": ["eslint.config.mjs"],

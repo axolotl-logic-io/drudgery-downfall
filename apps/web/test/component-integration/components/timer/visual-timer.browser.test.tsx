@@ -433,8 +433,10 @@ describe("visual Timer", () => {
             main.left + main.width / 2,
             0,
           );
+
           // The frame leaves more space below the content than above.
           const insetDifference = 16;
+
           expect(timer.top + timer.height / 2).toBeCloseTo(
             main.top + (main.height - insetDifference) / 2,
             0,

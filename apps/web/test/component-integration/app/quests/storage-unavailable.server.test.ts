@@ -16,13 +16,13 @@ import {
 import { startQuestAction } from "@/actions/quests/quest-actions.ts";
 import QuestsPage from "@/app/quests/page.tsx";
 import { QuestContent } from "@/server/views/quests/quest-page.tsx";
-import { spyOnErrorLog } from "../../../errors/error-log-spy.ts";
-import { signIn } from "../../../test-database/session-test-kit.ts";
+import { spyOnErrorLog } from "../../errors/error-log-spy.ts";
+import { signIn } from "../../test-database/session-test-kit.ts";
 import {
   restoreStorage,
   stubStorageDown,
   unstoredUser,
-} from "../../../test-database/storage-down-test-kit.ts";
+} from "../../test-database/storage-down-test-kit.ts";
 
 // The storage failure, as the error boundary reads it.
 const UNREACHABLE = {

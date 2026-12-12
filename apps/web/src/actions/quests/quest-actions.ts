@@ -6,9 +6,9 @@ import { requireUser } from "@/auth/current-user.ts";
 import { AppError } from "@/errors/app-error.ts";
 import { QUEST_ID } from "@/ids.ts";
 import { checkQuestName, QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
-import { QUEST_STATUS } from "@/quests/quest-status.ts";
 import { QUEST_TEMPLATE_ID } from "@/quests/quest-template.ts";
 import { changeQuestStatus, startQuest } from "@/quests/store.ts";
+import { QUEST_STATUS } from "@/shared/domain/quests/quest-status.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { NEW_QUEST_COPY } from "@/ui/copy/quests.ts";
 

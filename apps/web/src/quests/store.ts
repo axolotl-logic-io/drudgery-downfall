@@ -21,12 +21,12 @@ import {
   type SharingRow,
   sharingOf,
 } from "@/quests/quest-sharing.ts";
-import type { QuestStatus } from "@/quests/quest-status.ts";
 import {
   DEFAULT_QUEST_LISTS,
   QUEST_TEMPLATES,
   type QuestTemplateId,
 } from "@/quests/quest-template.ts";
+import type { QuestStatus } from "@/shared/domain/quests/quest-status.ts";
 
 interface Quest {
   id: QuestId;

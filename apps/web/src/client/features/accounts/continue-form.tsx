@@ -10,7 +10,7 @@ import {
 } from "react";
 import { USER_NAME_MAX_LENGTH } from "@/accounts/user-name.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { TimeZoneField } from "@/components/time-zone-field.tsx";
+import { TimeZoneField } from "@/client/shared/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";

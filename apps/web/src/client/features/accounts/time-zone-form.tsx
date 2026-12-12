@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
-import { TimeZoneField } from "@/components/time-zone-field.tsx";
+import { TimeZoneField } from "@/client/shared/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { useFormAction } from "@/components/use-form-action.ts";
