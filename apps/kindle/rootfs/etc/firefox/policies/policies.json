@@ -1,7 +1,7 @@
 {
   "policies": {
     "Homepage": {
-      "URL": "https://buddy.axolotl-logic.io",
+      "URL": "https://drudgery.fun",
       "Locked": true,
       "StartPage": "homepage"
     },
@@ -13,7 +13,7 @@
     "DisablePocket": true,
     "WebsiteFilter": {
       "Block": ["<all_urls>"],
-      "Exceptions": ["https://buddy.axolotl-logic.io/*"]
+      "Exceptions": ["https://drudgery.fun/*"]
     },
     "Preferences": {
       "gfx.webrender.software": {"Value": true, "Status": "default"},

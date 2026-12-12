@@ -1,10 +1,10 @@
-# Project Buddy on Kindle Fire
+# drudgery's downfall on Kindle Fire
 
 This development image targets the first-generation Kindle Fire (Otter, also
 reported as Blaze by the stock firmware). It boots a Debian armhf kiosk from a
 file in shared media or from external USB storage. The session opens the hosted
-Project Buddy site in Firefox ESR. The bottom bar provides a link to
-Project Buddy, an on-screen keyboard and a Wi-Fi menu. NetworkManager saves
+drudgery's downfall site in Firefox ESR. The bottom bar provides a link to
+drudgery's downfall, an on-screen keyboard and a Wi-Fi menu. NetworkManager saves
 connections in the kiosk filesystem.
 
 The image uses the [KC1 Linux port][kc1] for the display, touch input and
@@ -36,7 +36,7 @@ shasum -a 256 -c SHA256SUMS
    This path requires the stock partition layout. To use external storage,
    prepare a spare USB drive with the uncompressed filesystem instead and
    connect it through a powered USB On-The-Go adapter or hub.
-3. Load `boot.img` into memory and check that the Project Buddy session opens.
+3. Load `boot.img` into memory and check that the drudgery's downfall session opens.
 4. Use the Wi-Fi menu and on-screen keyboard to join a WPA2 personal network.
    Check that it reconnects after reboot and that the site opens over HTTPS.
 5. Open the emailed sign-in link in the kiosk browser to test sign-in. Read the

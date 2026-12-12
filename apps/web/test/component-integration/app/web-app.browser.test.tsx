@@ -1,5 +1,5 @@
 // "use_case_install_app" in use-cases/notifications.md, in Chromium and
-// WebKit: the web app manifest names Project Buddy, opens the landing page
+// WebKit: the web app manifest names drudgery's downfall, opens the landing page
 // in its own window, and lists icons that are served at the sizes it gives;
 // the colours a phone shows outside the
 // pages are the default theme's backgrounds, as the browser renders them.
@@ -80,11 +80,11 @@ describe("web app installation", () => {
   });
 
   describe("use_case_install_app", () => {
-    test("the app is Project Buddy, opening the landing page in its own window", () => {
+    test("the app has its display name and opens the landing page in its own window", () => {
       const app = manifest();
 
-      expect(app.name).toBe("Project Buddy");
-      expect(app.short_name).toBe("Project Buddy");
+      expect(app.name).toBe("drudgery's downfall");
+      expect(app.short_name).toBe("drudgery's downfall");
       expect(app.start_url).toBe("/");
       expect(app.display).toBe("standalone");
     });

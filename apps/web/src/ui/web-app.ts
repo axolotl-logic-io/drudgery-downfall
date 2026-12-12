@@ -1,4 +1,4 @@
-// Project Buddy as an installed app: the colours and icons a phone shows
+// For the installed app, the colours and icons a phone shows
 // outside the site's pages. The manifest (src/app/manifest.ts) and the root
 // layout's metadata read them.
 

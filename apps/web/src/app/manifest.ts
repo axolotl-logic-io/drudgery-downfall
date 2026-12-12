@@ -16,7 +16,7 @@ function pngIcon(
 }
 
 // The web app manifest at /manifest.webmanifest, which lets a phone install
-// Project Buddy on its Home Screen and open it in its own window, at the
+// the app on its Home Screen and open it in its own window, at the
 // landing page.
 export default function manifest(): MetadataRoute.Manifest {
   return {
