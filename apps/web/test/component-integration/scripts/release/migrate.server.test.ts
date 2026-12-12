@@ -108,6 +108,7 @@ describe("Release migration", () => {
       await expect(migrationState(database.url, migrations)).resolves.toBe(
         "pending",
       );
+
       const unavailable = scratchDatabase("release_absent");
 
       await expect(
