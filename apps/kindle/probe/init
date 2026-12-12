@@ -43,7 +43,7 @@ mount_internal_kiosk() {
   return 1
 }
 
-echo 'Looking for the Project Buddy filesystem.'
+echo "Looking for the drudgery's downfall filesystem."
 while :; do
   if mount_internal_kiosk; then
     break

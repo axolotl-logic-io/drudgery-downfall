@@ -21,8 +21,7 @@ export const LOGIN_COPY = {
 
 export const LINK_PAGE_COPY = {
   title: pageTitle("Continue signing in"),
-  intro:
-    "Continue to verify your email and log in or create your Project Buddy account in this browser.",
+  intro: `Continue to verify your email and log in or create your ${SITE_COPY.name} account in this browser.`,
   continue: "Continue",
   signupIntro: "Enter your name to finish creating your account.",
   nameInvalid: "Enter a name of 1–60 characters on one line, without { or }.",

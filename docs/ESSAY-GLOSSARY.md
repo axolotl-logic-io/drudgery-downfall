@@ -1,6 +1,6 @@
 # Essay glossary
 
-This glossary adds the Essay scroll type's terms to the [Project Buddy glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _quest_, _reference_, _tally_ or _quest panel_, the word keeps its meaning there.
+This glossary adds the Essay scroll type's terms to the [drudgery's downfall glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _quest_, _reference_, _tally_ or _quest panel_, the word keeps its meaning there.
 
 ## Essays
 

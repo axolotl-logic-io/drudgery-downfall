@@ -1,4 +1,4 @@
-# Project Buddy web app
+# drudgery's downfall web app
 
 ## Tests
 

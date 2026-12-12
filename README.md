@@ -1,6 +1,6 @@
-# Project Buddy
+# drudgery's downfall
 
-Project Buddy is a web app that turns doing tasks and brainstorming into an adventure. Production runs at <https://buddy.axolotl-logic.io>.
+drudgery's downfall is a web app that turns doing tasks and brainstorming into an adventure. Production runs at <https://drudgery.fun>.
 
 [Glossary](docs/GLOSSARY.md)
 
@@ -104,7 +104,7 @@ mise run ops:env production
 mise run ops:query production "select count(*) from quests"
 ```
 
-`ops:link` links the local checkout to the Project Buddy Vercel project.
+`ops:link` links the local checkout to the `project-buddy` Vercel project.
 `ops:env` saves the environment variables to a private file outside the checkout.
 `ops:query` uses that file to run one SQL statement in a read-only transaction and prints the rows as JSON.
 `ops:env` and `ops:query` also accept `preview` and `development`.

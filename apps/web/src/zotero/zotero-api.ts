@@ -10,6 +10,7 @@ import { hmacSha1 } from "@/auth/hmac.ts";
 import { type Clock, systemNow } from "@/clock.ts";
 import { readZoteroClientIfSet, readZoteroOrigins } from "@/env.ts";
 import { logZoteroFailure } from "@/errors/error-log.ts";
+import { SITE_COPY } from "@/ui/copy/site.ts";
 import { entryFromBib, plainText } from "./works-cited.ts";
 import type { WorksCitedEntry } from "./zotero.ts";
 
@@ -20,7 +21,6 @@ const REQUEST_DEADLINE_MS = 20_000;
 const PAGE_SIZE = 100;
 // The Works Cited style: Zotero's name for MLA's CSL style.
 const STYLE = "modern-language-association";
-const APP_NAME = "Project Buddy";
 // What RFC 3986 reserves beyond encodeURIComponent's escapes.
 const UNRESERVED_EXTRA = /[!'()*]/gu;
 // How many random bytes make an OAuth nonce.
@@ -359,7 +359,7 @@ async function startAuthorization(
   );
   const authorize = new URL(`${readZoteroOrigins().oauth}/oauth/authorize`);
   authorize.searchParams.set("oauth_token", tokens.oauthToken);
-  authorize.searchParams.set("name", APP_NAME);
+  authorize.searchParams.set("name", SITE_COPY.name);
   authorize.searchParams.set("library_access", "1");
   authorize.searchParams.set("notes_access", "1");
   authorize.searchParams.set("write_access", String(Number(write)));
