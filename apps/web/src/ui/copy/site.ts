@@ -3,7 +3,7 @@
 // This module holds the site's own name and tagline, its panel's text, the
 // name its email is sent under, the home page's text, and pageTitle, which
 // every page's title goes through.
-const SITE_NAME = "drudgery's downfall";
+const SITE_NAME = "Drudgery's Downfall";
 
 export function pageTitle(page: string): string {
   return `${page} · ${SITE_NAME}`;

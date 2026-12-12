@@ -1,4 +1,4 @@
-# drudgery's downfall glossary
+# Drudgery's Downfall glossary
 
 Use these terms in code, copy, prompts, docs and issues so the same words describe the same behavior. Use the full term on first mention and in standalone labels. Shorten it when the surrounding text makes the meaning clear. For workflows and examples, see the [web use cases](../apps/web/use-cases/README.md).
 
@@ -98,15 +98,15 @@ See the [Zotero use cases](../apps/web/use-cases/zotero.md) for workflows.
 
 ### Zotero connection
 
-Permission a user grants drudgery's downfall through [Zotero's OAuth authorization flow](https://www.zotero.org/support/dev/web_api/v3/oauth). The quest owner chooses **Connect Zotero** in the New scroll dialog, after choosing Zotero Collection as the type, and approves access in Zotero. Each drudgery's downfall account has at most one Zotero connection, and drudgery's downfall keeps its credentials on the server. The connection lets drudgery's downfall read collections, their references and the references' notes, and asks for permission to change the library, so that **Sync** can send notes and checkmarks.
+Permission a user grants Drudgery's Downfall through [Zotero's OAuth authorization flow](https://www.zotero.org/support/dev/web_api/v3/oauth). The quest owner chooses **Connect Zotero** in the New scroll dialog, after choosing Zotero Collection as the type, and approves access in Zotero. Each Drudgery's Downfall account has at most one Zotero connection, and Drudgery's Downfall keeps its credentials on the server. The connection lets Drudgery's Downfall read collections, their references and the references' notes, and asks for permission to change the library, so that **Sync** can send notes and checkmarks.
 
 ### Zotero Collection scroll
 
-A scroll linked to one collection from the connected Zotero account. The quest owner chooses the collection from their personal library when they set up the scroll, and chooses **Create and sync** to import it. Each imported reference is a read-only imprint displayed as a Modern Language Association (MLA) Works Cited entry. The scroll's search box and its Filter menu narrow the references: the menu can hide checked references, show only the ones with notes, or show the unchecked ones and the ones with notes, for the person viewing the page alone. [Filter references use case](../apps/web/use-cases/zotero.md#use_case_filter_zotero_references) The references start in Works Cited order, and the quest owner and quest members can reorder them; everyone in the quest shares the order, which stays in drudgery's downfall. They can also [bury](#buried) references they are done with for now. The scroll takes no new imprints and stays out of Quick Add and moves. Zotero supplies the reference text and determines which references belong to the scroll.
+A scroll linked to one collection from the connected Zotero account. The quest owner chooses the collection from their personal library when they set up the scroll, and chooses **Create and sync** to import it. Each imported reference is a read-only imprint displayed as a Modern Language Association (MLA) Works Cited entry. The scroll's search box and its Filter menu narrow the references: the menu can hide checked references, show only the ones with notes, or show the unchecked ones and the ones with notes, for the person viewing the page alone. [Filter references use case](../apps/web/use-cases/zotero.md#use_case_filter_zotero_references) The references start in Works Cited order, and the quest owner and quest members can reorder them; everyone in the quest shares the order, which stays in Drudgery's Downfall. They can also [bury](#buried) references they are done with for now. The scroll takes no new imprints and stays out of Quick Add and moves. Zotero supplies the reference text and determines which references belong to the scroll.
 
 ### Buried
 
-The section under a Zotero Collection scroll that holds the references someone in the quest has set aside with **Bury**, like a task scroll's **Done**. A buried reference leaves the scroll's count on the Scroll page and Overview. It keeps its place in the scroll's order, so **Unbury** puts it back there. Burials are shared with the quest and stay in drudgery's downfall: Zotero never sees them. [Bury a reference use case](../apps/web/use-cases/zotero.md#use_case_bury_zotero_reference)
+The section under a Zotero Collection scroll that holds the references someone in the quest has set aside with **Bury**, like a task scroll's **Done**. A buried reference leaves the scroll's count on the Scroll page and Overview. It keeps its place in the scroll's order, so **Unbury** puts it back there. Burials are shared with the quest and stay in Drudgery's Downfall: Zotero never sees them. [Bury a reference use case](../apps/web/use-cases/zotero.md#use_case_bury_zotero_reference)
 
 ### Zotero sync
 

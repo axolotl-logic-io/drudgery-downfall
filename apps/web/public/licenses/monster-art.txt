@@ -1,6 +1,6 @@
-Monster art for drudgery's downfall
+Monster art for Drudgery's Downfall
 
-Every drawing drudgery's downfall shows comes from game-icons.net and is
+Every drawing Drudgery's Downfall shows comes from game-icons.net and is
 licensed under the Creative Commons Attribution 3.0 Unported License
 (CC BY 3.0):
 https://creativecommons.org/licenses/by/3.0/
@@ -35,7 +35,7 @@ Delapouite
   Half body crawling    https://game-icons.net/1x1/delapouite/half-body-crawling.html    /monsters/lapse-crawler.svg
   Alarm clock       https://game-icons.net/1x1/delapouite/alarm-clock.html    /monsters/alarm-clock.svg
 
-Changes: drudgery's downfall downloaded each drawing as a black shape on a
+Changes: Drudgery's Downfall downloaded each drawing as a black shape on a
 transparent background, renamed it as listed and added a title naming the
 drawing, its author and its licence. The site uses the shape as a mask, so
 each drawing takes its display colour on trading cards, medallions, portraits

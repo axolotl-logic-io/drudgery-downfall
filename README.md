@@ -1,6 +1,6 @@
-# drudgery's downfall
+# Drudgery's Downfall
 
-drudgery's downfall is a web app that turns doing tasks and brainstorming into an adventure. Production runs at <https://drudgery.fun>.
+Drudgery's Downfall is a web app that turns doing tasks and brainstorming into an adventure. Production runs at <https://drudgery.fun>.
 
 [Glossary](docs/GLOSSARY.md)
 

@@ -1,6 +1,6 @@
 # Use cases
 
-How users use drudgery's downfall, described from the user's side of the screen. Tests are derived from these cases.
+How users use Drudgery's Downfall, described from the user's side of the screen. Tests are derived from these cases.
 
 Choose each case's primary lane in `scripts/test-env/primary-use-case-lanes.ts`. Use the test levels and lane guidance in `docs/project-practices.md` to choose the lane that can observe the case's main risk.
 
