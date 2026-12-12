@@ -13,7 +13,6 @@ import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/tallies/tally-actions.ts";
-import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
@@ -33,9 +32,7 @@ const LIST: List = {
   type: "tally",
   version: 2,
 };
-const status = page
-  .getByRole(...named("form", LIST_PAGE_COPY.searchIn(LIST.type, LIST.name)))
-  .getByRole("status");
+const status = page.getByRole("status").filter({ hasText: TALLIES_COPY.saved });
 
 const CONTENTS: readonly ListItem[] = TALLY_QUEST.tallies.map(
   ({ id, text }) => ({
@@ -140,7 +137,7 @@ describe("use_case_tally_lists", () => {
     await expect
       .element(card(WORDS).getByText("247.25", { exact: true }))
       .toBeVisible();
-    await expect.element(status).toHaveTextContent(TALLIES_COPY.saved);
+    await expect.element(status).not.toBeInTheDocument();
 
     increment.answer({ kind: "saved" });
 
@@ -186,7 +183,7 @@ describe("use_case_tally_lists", () => {
     await expect
       .element(card(WORDS).getByText("250", { exact: true }))
       .toBeVisible();
-    await expect.element(status).toHaveTextContent("");
+    await expect.element(status).not.toBeInTheDocument();
   });
 
   test("editing today's total clears a refusal from Increment", {

@@ -1,7 +1,6 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { Dialog } from "radix-ui";
 import {
   type JSX,
   type SubmitEvent,
@@ -14,9 +13,9 @@ import {
 } from "react";
 import { startQuestAction } from "@/app/(workspace)/quests/actions.ts";
 import { Button } from "@/components/ui/button.tsx";
+import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
 import {
   DialogChoice,
-  DialogChoices,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
@@ -64,9 +63,9 @@ function TemplateStep({
   );
   return (
     <DialogStepForm onSubmit={next}>
-      <DialogChoices
-        className="min-w-0 grid-cols-1 gap-2.5"
-        label={NEW_QUEST_COPY.templateLegend}
+      <div
+        className="grid min-w-0 grid-cols-1 gap-2.5"
+        aria-label={NEW_QUEST_COPY.templateLegend}
         role="radiogroup"
       >
         {QUEST_TEMPLATES.map(({ id, name, summary, icon, lists }) => (
@@ -85,11 +84,9 @@ function TemplateStep({
             onChoose={onChoose}
           />
         ))}
-      </DialogChoices>
+      </div>
       <DialogStepFoot>
-        <Dialog.Close asChild={true}>
-          <Button variant="quiet">{NEW_QUEST_COPY.cancel}</Button>
-        </Dialog.Close>
+        <DialogCancel>{NEW_QUEST_COPY.cancel}</DialogCancel>
         <Button type="submit">
           {NEW_QUEST_COPY.next}
           <Icon name="chevron-right" />

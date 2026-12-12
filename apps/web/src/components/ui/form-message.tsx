@@ -36,20 +36,13 @@ function Alert({
   );
 }
 
-// Page state is static by default. Callers opt into an announcement only for
-// feedback, and can retain focus when the control that submitted it disappears.
+// Page state is static.
 function Notice({
   children,
   leading,
-  role,
-  ref,
-  tabIndex,
 }: {
   readonly children?: ReactNode;
   readonly leading?: ReactNode;
-  readonly role?: "alert";
-  readonly ref?: Ref<HTMLParagraphElement>;
-  readonly tabIndex?: number;
 }): JSX.Element {
   let content = children;
   let look = "border-s-3 border-primary bg-notice py-1.5 text-foreground";
@@ -65,9 +58,6 @@ function Notice({
   return (
     <p
       className={`${NOTICE_SURFACE} ${look} in-[.quest-sidebar-frame]:rounded-none in-[.quest-sidebar-frame]:border-0 in-[.quest-sidebar-frame]:bg-transparent in-[.quest-sidebar-frame]:p-0 in-[.quest-sidebar-frame]:shadow-none`}
-      role={role}
-      ref={ref}
-      tabIndex={tabIndex}
     >
       {content}
     </p>
@@ -89,15 +79,12 @@ const STATUS_LAYOUTS = {
     ...BOXED_STATUS,
     box: `${BOXED_STATUS_LAYOUT} py-2`,
   },
-  compact: {
+  notification: {
     ...BOXED_STATUS,
-    box: `${BOXED_STATUS_LAYOUT} py-1`,
-  },
-  inline: {
-    box: "max-w-full flex-nowrap gap-x-2 text-muted text-sm",
-    emblem: "grid",
-    message: "flex-auto",
-    actions: "shrink-0",
+    box: `${BOXED_STATUS_LAYOUT} py-1 shadow-raised data-[error=true]:border-danger`,
+    message:
+      "grow basis-32 [&_a]:pointer-events-auto [&_a]:inline-flex [&_a]:min-h-(--target-size) [&_a]:items-center",
+    actions: "pointer-events-auto",
   },
   banner: {
     box: `${STATUS_SURFACE} motion-safe:animate-experience-arrival flex-nowrap gap-x-1 px-2 py-2 text-xs shadow-raised sm:gap-x-2 sm:px-3 sm:text-sm`,
@@ -115,6 +102,7 @@ function FormStatus({
   icon = "check",
   announce = true,
   layout = "boxed",
+  error = false,
   ref,
   tabIndex,
 }: {
@@ -123,12 +111,24 @@ function FormStatus({
   readonly icon?: ComponentProps<typeof Icon>["name"];
   readonly announce?: boolean;
   readonly layout?: keyof typeof STATUS_LAYOUTS;
+  readonly error?: boolean;
   readonly ref?: Ref<HTMLDivElement>;
   readonly tabIndex?: number;
 }): JSX.Element {
-  let role: "status" | undefined;
-  if (announce === true) {
+  let role: "alert" | "status" | undefined;
+  let emblem = icon;
+  if (error === true) {
+    role = "alert";
+    emblem = "alert";
+  } else if (
+    announce === true &&
+    (layout !== "notification" || children !== undefined)
+  ) {
     role = "status";
+  }
+  let live: "polite" | undefined;
+  if (layout === "notification" && role !== "alert") {
+    live = "polite";
   }
   const appearance = STATUS_LAYOUTS[layout];
   let iconSize: ComponentProps<typeof Icon>["size"] = "text";
@@ -138,15 +138,17 @@ function FormStatus({
   return (
     <div
       className={`status-box not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:sr-only flex min-w-0 items-center gap-y-1 not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:[&>.status-emblem]:invisible ${appearance.box}`}
+      data-error={error}
     >
       <span
         className={`status-emblem shrink-0 place-items-center rounded-full text-primary ${appearance.emblem}`}
         aria-hidden={true}
       >
-        <Icon name={icon} size={iconSize} />
+        <Icon name={emblem} size={iconSize} />
       </span>
       <div
         className={`status-message wrap-anywhere min-w-0 ${appearance.message}`}
+        aria-live={live}
         role={role}
         ref={ref}
         tabIndex={tabIndex}

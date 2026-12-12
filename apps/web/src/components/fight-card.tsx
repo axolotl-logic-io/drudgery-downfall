@@ -9,8 +9,8 @@ import {
   use,
   useCallback,
   useId,
+  useLayoutEffect,
   useRef,
-  useState,
 } from "react";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
 import { MONSTER_NAME_CLASSES } from "@/components/fight-classes.ts";
@@ -25,19 +25,19 @@ import {
 import { QuestPanelNavigationContext } from "@/components/quest-panel-navigation-context.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { HealthChange } from "@/components/ui/health-change.tsx";
 import { HealthMeter } from "@/components/ui/health-meter.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { ProgressBar } from "@/components/ui/progress-bar.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import {
   VitalLabel,
   VitalRows,
   VitalValue,
 } from "@/components/ui/vital-rows.tsx";
 import { useQuestAction } from "@/components/use-quest-action.ts";
-import type { FightId, FightInProgress } from "@/fights/fight.ts";
+import type { FightInProgress } from "@/fights/fight.ts";
 import { changeFightAction } from "@/fights/fight-actions.ts";
 import { badlandsHref, type FightView } from "@/fights/fight-view.ts";
 import type { Monster } from "@/fights/monsters.ts";
@@ -346,20 +346,22 @@ function FightPortrait({
 }
 
 interface SoloFightActions {
-  readonly undoFight: FightId | undefined;
   readonly busy: boolean;
-  readonly status: string | undefined;
-  readonly problem: string | undefined;
   readonly flee: () => void;
-  readonly undo: () => void;
 }
 
 function useSoloFightActions(
   fight: FightInProgress | undefined,
   headingRef: RefObject<HTMLHeadingElement | null>,
 ): SoloFightActions {
-  const [undoFight, setUndoFight] = useState<FightId | undefined>(undefined);
-  const { start, busy, status, problem } = useQuestAction(
+  const show = useNotification();
+  useLayoutEffect(
+    () => (): void => {
+      show(undefined);
+    },
+    [show],
+  );
+  const { start, run, busy } = useQuestAction(
     changeFightAction,
     FIGHTS_COPY.unavailable,
   );
@@ -372,32 +374,35 @@ function useSoloFightActions(
     }
     const { id, monster } = fight;
     focusHeading();
+    show(undefined);
+    function formProblem(message: string): void {
+      show(message, { error: true });
+    }
     start(
       { kind: "flee", fight: id },
       {
         keep: () => {
-          setUndoFight(id);
+          show(FIGHTS_COPY.fled(monster.name), {
+            action: {
+              label: LISTS_COPY.undo,
+              run: (): Promise<boolean> =>
+                run(
+                  { kind: "undo-flee", fight: id },
+                  {
+                    keep: () => {
+                      show(FIGHTS_COPY.fleeUndone);
+                    },
+                    formProblem,
+                  },
+                ),
+            },
+          });
         },
-        savedStatus: FIGHTS_COPY.fled(monster.name),
+        formProblem,
       },
     );
-  }, [fight, focusHeading, start]);
-  const undo = useCallback((): void => {
-    if (undoFight === undefined) {
-      return;
-    }
-    focusHeading();
-    start(
-      { kind: "undo-flee", fight: undoFight },
-      {
-        keep: () => {
-          setUndoFight(undefined);
-        },
-        status: FIGHTS_COPY.fleeUndone,
-      },
-    );
-  }, [focusHeading, start, undoFight]);
-  return { undoFight, busy, status, problem, flee, undo };
+  }, [fight, focusHeading, run, show, start]);
+  return { busy, flee };
 }
 
 function FightIdentity({
@@ -562,68 +567,24 @@ function FightCardBody({
   );
 }
 
-function FightCardActions({
+function ChooseMonsterLink({
   quest,
   onHome,
-  fight,
-  hasResult,
-  blocked,
-  undoFight,
-  busy,
-  problem,
-  status,
-  undo,
-}: Pick<
-  SoloFightActions,
-  "busy" | "problem" | "status" | "undo" | "undoFight"
-> & {
+}: {
   readonly quest: QuestId | undefined;
   readonly onHome: boolean;
-  readonly fight: FightInProgress | undefined;
-  readonly hasResult: boolean;
-  readonly blocked: boolean;
 }): JSX.Element {
-  const canChoose = fight === undefined && !blocked && (!onHome || hasResult);
-  const canUndo = fight?.participating !== true && undoFight !== undefined;
   let chooseHref = badlandsHref(quest);
   if (onHome === true) {
     chooseHref = badlandsHref();
   }
   const follow = use(QuestPanelNavigationContext);
   return (
-    <>
-      {problem !== undefined && <Alert>{problem}</Alert>}
-      <div className="flex flex-wrap items-center gap-2">
-        {canChoose === true && (
-          <Button
-            asChild={true}
-            className="self-start text-sm"
-            variant="outline"
-          >
-            <Link href={chooseHref} onNavigate={follow}>
-              {FIGHTS_COPY.choose} <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-        )}
-        <FormStatus
-          layout="inline"
-          actions={
-            canUndo === true && (
-              <Button
-                className="text-sm"
-                disabled={busy}
-                onClick={undo}
-                variant="outline"
-              >
-                {LISTS_COPY.undo}
-              </Button>
-            )
-          }
-        >
-          {status}
-        </FormStatus>
-      </div>
-    </>
+    <Button asChild={true} className="self-start text-sm" variant="outline">
+      <Link href={chooseHref} onNavigate={follow}>
+        {FIGHTS_COPY.choose} <ArrowRight aria-hidden="true" />
+      </Link>
+    </Button>
   );
 }
 
@@ -704,17 +665,8 @@ function FightCardContents({
     shown = undefined;
   }
   const fightQuest = fight?.quest;
-  const { undoFight, busy, status, problem, flee, undo } = useSoloFightActions(
-    fight,
-    headingRef,
-  );
-  if (
-    onHome === true &&
-    fight === undefined &&
-    shown === undefined &&
-    status === undefined &&
-    problem === undefined
-  ) {
+  const { busy, flee } = useSoloFightActions(fight, headingRef);
+  if (onHome === true && fight === undefined && shown === undefined) {
     return null;
   }
   const monster = fight?.monster ?? shown?.monster;
@@ -772,18 +724,9 @@ function FightCardContents({
         work={work}
         blockers={blockers}
       />
-      <FightCardActions
-        fight={fight}
-        hasResult={shown !== undefined}
-        blocked={blockers.length > 0}
-        undoFight={undoFight}
-        quest={quest}
-        onHome={onHome}
-        busy={busy}
-        problem={problem}
-        status={status}
-        undo={undo}
-      />
+      {fight === undefined && blockers.length === 0 && (
+        <ChooseMonsterLink quest={quest} onHome={onHome} />
+      )}
     </FightCardLayout>
   );
 }

@@ -154,7 +154,9 @@ test.describe("use_case_home_add_date", () => {
       DATES_COPY.countdown({ kind: "days", days: 1 }),
     );
     await expect(row.getByRole(...named("link", "Life"))).toBeVisible();
-    await expect(comingUp(page).getByRole("status")).toHaveText(
+    await expect(
+      page.getByRole("status").filter({ hasText: BIRTHDAY }),
+    ).toHaveText(
       DATES_COPY.home.added(
         BIRTHDAY,
         "Life › Dates",
@@ -206,7 +208,7 @@ test.describe("use_case_home_add_date", () => {
     const row = dateRow(page, DEFENCE);
     await expect(row.getByRole(...named("link", "Thesis"))).toBeVisible();
 
-    await click(comingUp(page).getByRole(...named("button", LISTS_COPY.undo)));
+    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
 
     await expect(row).not.toBeAttached();
     await open(

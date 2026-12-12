@@ -76,8 +76,6 @@ export const TIMER_COPY = {
   shareHint: "Anyone who opens the link follows this schedule.",
   makeStreamUrl: "Make Stream URL",
   closeStreamUrl: "Close Make Stream URL",
-  streamWork: "Work (minutes)",
-  streamBreak: "Break (minutes)",
   streamTheme: "Focus theme",
   streamUrl: "Focus URL",
   streamCopy: "Copy URL",
@@ -90,8 +88,6 @@ export const TIMER_COPY = {
   streamInvalid: "Enter a supported whole number of minutes for each period.",
   copyLink: "Copy link",
   // What Copy link reads for a moment after a copy.
-  copiedLabel: "Copied",
-  copyFailedLabel: "Copy failed",
   // What a screen reader hears after a copy.
   copied: "Link copied.",
   copyFailed: "The link couldn't be copied. Copy it from the address bar.",

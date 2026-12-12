@@ -54,4 +54,5 @@ async function changeListItemAction(
   }
 }
 
+export type { SavedListChangeAction };
 export { changeListItemAction };

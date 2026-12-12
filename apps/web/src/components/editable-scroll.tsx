@@ -27,7 +27,6 @@ import { ListItemDialog } from "@/components/imprint-composer.tsx";
 import { keepFocus } from "@/components/keep-focus.ts";
 import {
   editorFor,
-  type ListChanges,
   type TallyOf,
   useListChanges,
   useTallyCards,
@@ -57,7 +56,6 @@ import {
 } from "@/components/ui/editable-list.tsx";
 import type { SplitOptions } from "@/components/ui/editable-list-contract.ts";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
@@ -121,41 +119,6 @@ function sizeOf(list: List, items: readonly ListItem[]): string {
 }
 
 type RunChange = (change: ListItemChange) => Promise<boolean>;
-
-// Shows the last list change's feedback and its available Undo or Redo.
-// Falls back to another change's status when there is no list feedback.
-function ListChangeNotices({
-  changes: { historyAction, busy, status, problem },
-  tally,
-}: {
-  readonly changes: ListChanges;
-  readonly tally: Pick<ReturnType<typeof useTallyCards>, "status" | "problem">;
-}): JSX.Element {
-  const statusRef = useRef<HTMLDivElement>(null);
-  const reverse = useCallback((): void => {
-    statusRef.current?.focus({ preventScroll: true });
-    reportAsyncEventFailure(historyAction?.run());
-  }, [historyAction]);
-  return (
-    <>
-      <FormStatus
-        ref={statusRef}
-        tabIndex={-1}
-        actions={
-          historyAction !== undefined && (
-            <Button variant="secondary" onClick={reverse} disabled={busy}>
-              {LISTS_COPY[historyAction.kind]}
-            </Button>
-          )
-        }
-      >
-        {status ?? tally.status}
-      </FormStatus>
-      {problem !== undefined && <Alert>{problem}</Alert>}
-      {tally.problem !== undefined && <Alert>{tally.problem}</Alert>}
-    </>
-  );
-}
 
 function ListItemRow({
   item,
@@ -330,7 +293,6 @@ function ScrollSearch({
   cadence,
   setCadence,
   busy,
-  notices,
 }: {
   readonly type: List["type"];
   readonly name: string;
@@ -346,7 +308,6 @@ function ScrollSearch({
   readonly cadence: Cadence | undefined;
   readonly setCadence: (value: Cadence | undefined) => void;
   readonly busy: boolean;
-  readonly notices: JSX.Element;
 }): JSX.Element {
   const hintId = useId();
   const isDate = type === "date";
@@ -398,7 +359,6 @@ function ScrollSearch({
       <AddBoxHint id={hintId} className={hintClass} aria-live="polite">
         {hint}
       </AddBoxHint>
-      {notices}
     </AddBox>
   );
 }
@@ -501,7 +461,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
   const [items, showCheck] = useOptimistic(contents, withCheck);
   const changes = useListChanges(questId);
   const { runOn, busy } = changes;
-  const tally = useTallyCards(questId, tallies, busy);
+  const tallyCardOf = useTallyCards(questId, tallies, busy);
   let addCadence: Cadence | undefined;
   if (type === "task") {
     addCadence = cadence;
@@ -650,7 +610,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
           run={run}
           busy={busy}
           dated={dated}
-          card={tally.cardOf(item)}
+          card={tallyCardOf(item)}
           match={search}
           showMove={showMove}
           onEditItem={editItem}
@@ -667,7 +627,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
       run,
       search,
       showMove,
-      tally,
+      tallyCardOf,
       today,
     ],
   );
@@ -692,7 +652,6 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
     },
     [isDate, layout, place, row, search],
   );
-  const notices = <ListChangeNotices changes={changes} tally={tally} />;
   let body: JSX.Element;
   if (props.view === "pinned") {
     const shown = shownItems(list, items, today);
@@ -704,10 +663,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
         onPin={props.onPin}
         ref={sectionRef}
       >
-        <NoticeSlot>
-          {group(shown, list.name, true)}
-          {notices}
-        </NoticeSlot>
+        <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>
         <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm [.pinned-head+&]:border-t-0">
           <Button
             ref={addRef}
@@ -742,7 +698,6 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
           cadence={addCadence}
           setCadence={setCadence}
           busy={busy}
-          notices={notices}
         />
         <FolioDivider />
         <ScrollSearchResults

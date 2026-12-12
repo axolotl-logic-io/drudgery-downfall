@@ -75,7 +75,7 @@ The user leaves their fight.
 - **Steps:**
   - They choose **Flee** on the Fight card on Home or in the quest panel.
   - They choose **Undo** if they want to return to the fight.
-- **Outcome:** Flee ends the fight immediately and damage stops. The Fight card shows the result as **Fled** with any health lost. The flee message and **Undo** clear when the card shows a different fight. Undo takes back Flee and the fight replays with the periods that ended since then. The undo confirmation clears when the user leaves the page. A timed fight can be restored only before its original deadline.
+- **Outcome:** Flee ends the fight immediately and damage stops. The Fight card shows the result as **Fled** with any health lost. The notification bar shows the flee message with **Undo**. Both clear when the card shows a different fight. Undo takes back Flee and the fight replays with the periods that ended since then. The undo confirmation clears when the user leaves the page. A timed fight can be restored only before its original deadline.
 
 ## use_case_word_fight
 

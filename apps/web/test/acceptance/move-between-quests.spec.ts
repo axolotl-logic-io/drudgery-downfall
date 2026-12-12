@@ -231,9 +231,11 @@ test.describe("use_case_quest_lists", () => {
     const sourceForm = page.getByRole(
       ...named("form", LIST_PAGE_COPY.searchIn("task", STARTING_TASKS_NAME)),
     );
-    await expect(sourceForm.getByRole("status")).toBeEmpty();
     await expect(
-      sourceForm.getByRole(...named("button", LISTS_COPY.undo)),
+      page.getByRole(...named("button", SITE_COPY.closeNotification)),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole(...named("button", LISTS_COPY.undo)),
     ).toHaveCount(0);
     await expect(sourceForm.getByRole("link")).toHaveCount(0);
     await open(page, pages.portugueseTasks);

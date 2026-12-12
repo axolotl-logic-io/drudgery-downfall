@@ -1,9 +1,10 @@
 "use client";
 
-import type { JSX } from "react";
+import { type JSX, useEffect, useRef } from "react";
 import { TimeZoneField } from "@/components/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { useFormAction } from "@/components/use-form-action.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { type SetTimeZoneState, setTimeZoneAction } from "./actions.ts";
@@ -27,10 +28,17 @@ export function TimeZoneForm({
   if (state.kind === "invalid") {
     error = state.message;
   }
-  let status = "";
-  if (state.kind === "saved") {
-    status = ACCOUNT_COPY.timeZoneSaved;
-  }
+  const notify = useNotification();
+  const notifiedRef = useRef<SetTimeZoneState>(undefined);
+  useEffect(() => {
+    if (pending) {
+      notifiedRef.current = undefined;
+      notify(undefined);
+    } else if (state.kind === "saved" && notifiedRef.current !== state) {
+      notifiedRef.current = state;
+      notify(ACCOUNT_COPY.timeZoneSaved);
+    }
+  }, [notify, pending, state]);
   return (
     <form
       action={nativeAction}
@@ -42,7 +50,9 @@ export function TimeZoneForm({
         <Button aria-busy={pending} disabled={pending} type="submit">
           {ACCOUNT_COPY.saveTimeZone}
         </Button>
-        <FormStatus>{status}</FormStatus>
+        {state.kind === "saved" && (
+          <noscript>{ACCOUNT_COPY.timeZoneSaved}</noscript>
+        )}
         {problem !== undefined && <Alert>{problem}</Alert>}
       </div>
     </form>

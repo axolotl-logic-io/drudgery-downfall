@@ -11,10 +11,13 @@ import {
   UnlockCircle,
 } from "@/components/monster-details.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { Notice } from "@/components/ui/form-message.tsx";
 import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
-import { useQuestAction } from "@/components/use-quest-action.ts";
+import {
+  useQuestAction,
+  useQuestActionNotification,
+} from "@/components/use-quest-action.ts";
 import type { BadlandsView } from "@/fights/badlands.ts";
 import type { BestiaryRow } from "@/fights/bestiary.ts";
 import { changeFightAction } from "@/fights/fight-actions.ts";
@@ -94,7 +97,8 @@ function MonsterTile({
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   const { quest, fight, result, blockers, work, withinReach, lockedCircles } =
     view;
-  const { start, busy, problem } = useQuestAction(
+  const report = useQuestActionNotification();
+  const { start, busy } = useQuestAction(
     changeFightAction,
     FIGHTS_COPY.unavailable,
   );
@@ -112,9 +116,9 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   }, []);
   const choose = useCallback(
     (monster: MonsterId): void => {
-      start({ kind: "start", monster }, { keep: showFight });
+      start({ kind: "start", monster }, { keep: showFight, report });
     },
-    [showFight, start],
+    [report, showFight, start],
   );
   let fightChoice: typeof choose | undefined;
   if (fight === undefined && blockers.length === 0) {
@@ -184,7 +188,6 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       {fight === undefined && result?.outcome === "expired" && (
         <Notice>{FIGHTS_COPY.expired(result.monster.name)}</Notice>
       )}
-      {problem !== undefined && <Alert>{problem}</Alert>}
       <p className="mt-2 border-line/45 border-t pt-2 text-muted text-xs">
         {FIGHTS_COPY.artCredit(
           <TextLink as="a" href={FIGHTS_COPY.artSource} key="source">

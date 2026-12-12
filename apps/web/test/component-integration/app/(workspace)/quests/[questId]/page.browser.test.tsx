@@ -348,16 +348,14 @@ describe("quest Overview", () => {
       await expect.element(dialog()).not.toBeInTheDocument();
       await expect.element(opener()).toHaveFocus();
       await expect
-        .element(tasks().getByText(LISTS_COPY.savedChange))
+        .element(page.getByText(LISTS_COPY.savedChange))
         .toBeVisible();
 
       const redoVersion = TASKS.version + 2;
       vi.mocked(changeListItemAction).mockResolvedValueOnce(
         savedWithHistory(FOX_QUEST.id, TASKS.id, redoVersion, "redo"),
       );
-      await tasks()
-        .getByRole(...named("button", LISTS_COPY.undo))
-        .click();
+      await page.getByRole(...named("button", LISTS_COPY.undo)).click();
 
       expect(changeListItemAction).toHaveBeenLastCalledWith({
         questId: FOX_QUEST.id,
@@ -366,15 +364,13 @@ describe("quest Overview", () => {
       });
 
       await expect
-        .element(tasks().getByText(LISTS_COPY.undoneChange))
+        .element(page.getByText(LISTS_COPY.undoneChange))
         .toBeVisible();
 
       vi.mocked(changeListItemAction).mockResolvedValueOnce(
         savedWithHistory(FOX_QUEST.id, TASKS.id, redoVersion + 1),
       );
-      await tasks()
-        .getByRole(...named("button", LISTS_COPY.redo))
-        .click();
+      await page.getByRole(...named("button", LISTS_COPY.redo)).click();
 
       expect(changeListItemAction).toHaveBeenLastCalledWith({
         questId: FOX_QUEST.id,
@@ -382,7 +378,7 @@ describe("quest Overview", () => {
         change: { kind: "redo", version: redoVersion },
       });
       await expect
-        .element(tasks().getByRole(...named("button", LISTS_COPY.undo)))
+        .element(page.getByRole(...named("button", LISTS_COPY.undo)))
         .toBeVisible();
     });
 
@@ -538,10 +534,10 @@ describe("quest Overview", () => {
         await expect.element(modal).not.toBeInTheDocument();
         await expect.element(trigger).toHaveFocus();
         await expect
-          .element(tasks().getByText(LISTS_COPY.savedChange))
+          .element(page.getByText(LISTS_COPY.savedChange))
           .toBeVisible();
         await expect
-          .element(tasks().getByRole(...named("button", LISTS_COPY.undo)))
+          .element(page.getByRole(...named("button", LISTS_COPY.undo)))
           .toBeEnabled();
       },
     );
@@ -895,7 +891,7 @@ describe("quest Overview", () => {
       vi.mocked(replace).mockReset();
     });
 
-    test("makes a list of the chosen kind and says so under All lists", async () => {
+    test("makes a scroll of the chosen kind and shows the notification", async () => {
       vi.mocked(saveListAction).mockReset().mockResolvedValue({ saved: true });
       await openNewList(FOX_QUEST);
 
@@ -934,8 +930,8 @@ describe("quest Overview", () => {
       await expect
         .element(
           page
-            .getByRole(...named("region", ALL_LISTS_SECTION))
-            .getByText(QUEST_OVERVIEW_COPY.allLists.made("Words")),
+            .getByRole("status")
+            .filter({ hasText: QUEST_OVERVIEW_COPY.allLists.made("Words") }),
         )
         .toBeVisible();
     });
@@ -1047,7 +1043,7 @@ describe("quest Overview", () => {
     });
   });
 
-  test("use_case_quest_panel: Timer is ready when the panel opens", {
+  test("use_case_quest_panel", {
     tags: ["discoverability"],
   }, async () => {
     await open(FOX_QUEST);

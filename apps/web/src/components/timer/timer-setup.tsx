@@ -1,86 +1,22 @@
 "use client";
 
-import { Combobox } from "@base-ui/react/combobox";
 import { useRouter } from "next/navigation";
-import { type JSX, useCallback, useEffect, useId, useState } from "react";
+import { type JSX, useCallback, useEffect, useId } from "react";
 import { systemNowMs } from "@/clock.ts";
 import { followTimer } from "@/components/timer/followed-timers.ts";
-import { useRememberedDurations } from "@/components/timer/remembered-durations.ts";
+import { useTimerDurationFields } from "@/components/timer/use-timer-duration-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
-import { SelectField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { useSettling } from "@/components/use-hydrated.ts";
 import type { UserId } from "@/ids.ts";
 import {
   GLOBAL_START_MS,
-  menuMinutes,
-  parseTimerMinutes,
   type TimerSchedule,
   timerPath,
 } from "@/timer/schedule.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
-
-function validMinutes(value: number | string): number | undefined {
-  if (typeof value === "number") {
-    return value;
-  }
-  return parseTimerMinutes(value);
-}
-
-function TimerLengthField({
-  period,
-  label,
-  value,
-  minutes,
-  remembered,
-  onChange,
-}: {
-  readonly period: "work" | "break";
-  readonly label: string;
-  readonly value: number | string;
-  readonly minutes: number | undefined;
-  readonly remembered: number;
-  readonly onChange: (value: number | string) => void;
-}): JSX.Element {
-  const options = menuMinutes(period, remembered, minutes ?? remembered).map(
-    (length) => ({ value: length, label: TIMER_COPY.minutes(length) }),
-  );
-  const { contains } = Combobox.useFilter();
-  const filter = useCallback(
-    (
-      option: { readonly label: string; readonly value: string | number },
-      query: string,
-    ): boolean =>
-      contains(option.label, query) ||
-      option.value === parseTimerMinutes(query),
-    [contains],
-  );
-  let inputValue = String(value);
-  if (typeof value === "number") {
-    inputValue = TIMER_COPY.minutes(value);
-  }
-  const choose = useCallback(
-    (option: string): void => {
-      onChange(Number(option));
-    },
-    [onChange],
-  );
-  return (
-    <SelectField
-      autoHighlight={true}
-      label={label}
-      hint={TIMER_COPY.minutesHint}
-      value={minutes ?? null}
-      options={options}
-      inputValue={inputValue}
-      filter={filter}
-      onInputValueChange={onChange}
-      onValueChange={choose}
-    />
-  );
-}
 
 function TimerSetup({
   account,
@@ -122,56 +58,26 @@ function TimerSettings({
   readonly onJoinGlobal?: (schedule: TimerSchedule) => void;
   readonly running?: boolean;
 }): JSX.Element {
-  const remembered = useRememberedDurations();
-  // The lengths this browser remembers show once hydrated.
+  const { durations, fields } = useTimerDurationFields();
   const settling = useSettling();
-  const [work, setWork] = useState<number | string | undefined>(undefined);
-  const [breakLength, setBreakLength] = useState<number | string | undefined>(
-    undefined,
-  );
-  const workValue = work ?? remembered.workMinutes;
-  const breakValue = breakLength ?? remembered.breakMinutes;
-  const workMinutes = validMinutes(workValue);
-  const breakMinutes = validMinutes(breakValue);
-  const canStart = workMinutes !== undefined && breakMinutes !== undefined;
   const startHintId = useId();
   const globalHintId = useId();
 
   const start = useCallback((): void => {
-    if (canStart) {
-      onStart({ workMinutes, breakMinutes, startMs: clock() });
+    if (durations !== undefined) {
+      onStart({ ...durations, startMs: clock() });
     }
-  }, [canStart, workMinutes, breakMinutes, clock, onStart]);
+  }, [durations, clock, onStart]);
   const joinGlobal = useCallback((): void => {
-    if (canStart) {
-      onJoinGlobal?.({ workMinutes, breakMinutes, startMs: GLOBAL_START_MS });
+    if (durations !== undefined) {
+      onJoinGlobal?.({ ...durations, startMs: GLOBAL_START_MS });
     }
-  }, [canStart, onJoinGlobal, workMinutes, breakMinutes]);
+  }, [durations, onJoinGlobal]);
 
   let fieldLayout = "grid gap-4";
   if (onJoinGlobal !== undefined) {
     fieldLayout += " sm:grid-cols-2";
   }
-  const fields = (
-    <div className={fieldLayout}>
-      <TimerLengthField
-        period="work"
-        label={TIMER_COPY.workLabel}
-        onChange={setWork}
-        value={workValue}
-        minutes={workMinutes}
-        remembered={remembered.workMinutes}
-      />
-      <TimerLengthField
-        period="break"
-        label={TIMER_COPY.breakLabel}
-        onChange={setBreakLength}
-        value={breakValue}
-        minutes={breakMinutes}
-        remembered={remembered.breakMinutes}
-      />
-    </div>
-  );
   if (onJoinGlobal === undefined) {
     let label: string = TIMER_COPY.start;
     if (running === true) {
@@ -179,8 +85,8 @@ function TimerSettings({
     }
     return (
       <div className="flex flex-col gap-3">
-        {fields}
-        <Button disabled={!canStart} onClick={start}>
+        <div className={fieldLayout}>{fields}</div>
+        <Button disabled={durations === undefined} onClick={start}>
           {label}
         </Button>
       </div>
@@ -188,13 +94,13 @@ function TimerSettings({
   }
   return (
     <div className="flex flex-col gap-5" data-settling={settling}>
-      {fields}
+      <div className={fieldLayout}>{fields}</div>
       <FolioDivider />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Button
             aria-describedby={startHintId}
-            disabled={!canStart}
+            disabled={durations === undefined}
             onClick={start}
           >
             {TIMER_COPY.start}
@@ -204,7 +110,7 @@ function TimerSettings({
         <div className="flex flex-col gap-2">
           <Button
             aria-describedby={globalHintId}
-            disabled={!canStart}
+            disabled={durations === undefined}
             onClick={joinGlobal}
             variant="secondary"
           >

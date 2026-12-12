@@ -8,7 +8,6 @@ import {
   useLayoutEffect,
   useOptimistic,
   useRef,
-  useState,
 } from "react";
 import { AllListsTable } from "@/components/all-lists-table.tsx";
 import { EditableScroll } from "@/components/editable-scroll.tsx";
@@ -25,12 +24,12 @@ import {
   FolioSection,
   FolioSectionHeading,
 } from "@/components/ui/folio-section.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import {
   ReorderableItem,
   ReorderableList,
 } from "@/components/ui/placement.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { PinnedZoteroReferences } from "@/components/zotero/zotero-references.tsx";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
@@ -187,9 +186,7 @@ function QuestFolio({
   readonly today: LocalDate | undefined;
 }): JSX.Element {
   const [pins, showPinChange] = useOptimistic(savedPins, withPinChange);
-  const [problem, setProblem] = useState<string | undefined>();
-  // Says which list New list made.
-  const [made, setMade] = useState<string | undefined>();
+  const notify = useNotification();
   // A list unpinned from its own pin, whose row's pin takes focus once its
   // pinned list is gone.
   const unpinnedRef = useRef<ListId | undefined>(undefined);
@@ -210,7 +207,7 @@ function QuestFolio({
   });
   const pin = useCallback(
     (id: ListId, pinned: boolean): void => {
-      setProblem(undefined);
+      notify(undefined);
       if (!pinned) {
         unpinnedRef.current = id;
       }
@@ -221,11 +218,11 @@ function QuestFolio({
           (message) => ({ ok: false, message }),
         );
         if (!result.ok) {
-          setProblem(result.message);
+          notify(result.message, { error: true });
         }
       });
     },
-    [questId, showPinChange],
+    [notify, questId, showPinChange],
   );
   const move = useCallback(
     (
@@ -238,7 +235,7 @@ function QuestFolio({
       if (moved === undefined || !destination.success) {
         return Promise.resolve(false);
       }
-      setProblem(undefined);
+      notify(undefined);
       return new Promise<boolean>((saved) => {
         startTransition(async () => {
           showPinChange({
@@ -252,17 +249,14 @@ function QuestFolio({
             (message) => ({ ok: false, message }),
           );
           if (!result.ok) {
-            setProblem(result.message);
+            notify(result.message, { error: true });
           }
           saved(result.ok);
         });
       });
     },
-    [questId, showPinChange],
+    [notify, questId, showPinChange],
   );
-  const showMade = useCallback((name: string): void => {
-    setMade(QUEST_OVERVIEW_COPY.allLists.made(name));
-  }, []);
   const byId = new Map(lists.map((folio) => [folio.list.id, folio]));
   const pinnedRows = pinRows(pins).map((row) =>
     row.flatMap((id) => {
@@ -275,7 +269,6 @@ function QuestFolio({
   );
   return (
     <>
-      {problem !== undefined && <Alert>{problem}</Alert>}
       <PinnedLists
         questId={questId}
         pinned={pinnedRows}
@@ -292,16 +285,7 @@ function QuestFolio({
         pins={pins.map(({ id }) => id)}
         today={today}
         onPin={pin}
-        newList={
-          <>
-            <FormStatus>{made}</FormStatus>
-            <NewListDialog
-              questId={questId}
-              zotero={newListZotero}
-              onMade={showMade}
-            />
-          </>
-        }
+        newList={<NewListDialog questId={questId} zotero={newListZotero} />}
       />
     </>
   );

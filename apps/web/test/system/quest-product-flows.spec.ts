@@ -188,8 +188,7 @@ test.describe("quest workflows", () => {
     await expect(row).toBeVisible();
     await expect(repeat).toHaveCount(0);
 
-    const pinned = page.getByRole(...named("region", LISTS_COPY.types.task));
-    await click(pinned.getByRole(...named("button", LISTS_COPY.undo)));
+    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
     await expect(repeat).toBeVisible();
   });
 

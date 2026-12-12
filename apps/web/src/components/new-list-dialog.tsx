@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Dialog } from "radix-ui";
 import {
   type JSX,
   type ReactNode,
@@ -14,9 +13,9 @@ import {
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import type { NewListZotero } from "@/components/new-list-zotero.ts";
 import { Button } from "@/components/ui/button.tsx";
+import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
 import {
   DialogChoice,
-  DialogChoices,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
@@ -24,6 +23,7 @@ import {
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { updatingMessage } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import type { ListType } from "@/lists/list.ts";
@@ -71,7 +71,8 @@ function KindStep({
   );
   return (
     <DialogStepForm onSubmit={next}>
-      <DialogChoices className="grid-cols-3 gap-2" label={COPY.kindLegend}>
+      <fieldset className="m-0 grid grid-cols-3 gap-2 border-0 p-0">
+        <legend className="sr-only">{COPY.kindLegend}</legend>
         {types.map((option) => {
           let className = "";
           if (option === "zotero-collection") {
@@ -91,11 +92,9 @@ function KindStep({
             />
           );
         })}
-      </DialogChoices>
+      </fieldset>
       <DialogStepFoot>
-        <Dialog.Close asChild={true}>
-          <Button variant="quiet">{COPY.cancel}</Button>
-        </Dialog.Close>
+        <DialogCancel>{COPY.cancel}</DialogCancel>
         <Button type="submit">
           {COPY.next}
           <Icon name="chevron-right" />
@@ -157,10 +156,6 @@ function NamedListForm({
   if (type === "essay") {
     label = ESSAY_COPY.title;
   }
-  let status = "";
-  if (making) {
-    status = COPY.creating;
-  }
   const submitNewList = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       reportAsyncEventFailure(make(event));
@@ -181,7 +176,7 @@ function NamedListForm({
           <span>{refused}</span>
         </Alert>
       )}
-      <FormStatus>{status}</FormStatus>
+      <FormStatus>{making === true && COPY.creating}</FormStatus>
       <DialogStepFoot>
         <Button aria-busy={making} disabled={making} type="submit">
           {COPY.create}
@@ -199,16 +194,13 @@ function NamedListForm({
 function NewListDialog({
   questId,
   zotero,
-  onMade,
 }: {
   readonly questId: QuestId;
   // Zotero setup, for the quest's owner alone.
   readonly zotero: NewListZotero | undefined;
-  // Called with the name of a new list that isn't an essay, which opens
-  // instead.
-  readonly onMade: (name: string) => void;
 }): JSX.Element {
   const router = useRouter();
+  const notify = useNotification();
   const setupShown = zotero?.setup !== undefined;
   const [open, setOpen] = useState(setupShown);
   const [type, setType] = useState<ListType>(() => {
@@ -259,10 +251,10 @@ function NewListDialog({
       setType("task");
       setStep("kind");
       if (!essay) {
-        onMade(name);
+        notify(QUEST_OVERVIEW_COPY.allLists.made(name));
       }
     },
-    [onMade],
+    [notify],
   );
   const types = TYPES.filter(
     (option) => option !== "zotero-collection" || zotero !== undefined,

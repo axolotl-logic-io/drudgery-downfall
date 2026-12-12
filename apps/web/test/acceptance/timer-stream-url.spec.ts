@@ -4,7 +4,13 @@ import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
-import { click, fill, open, select } from "../support/stable/playwright.ts";
+import {
+  click,
+  fill,
+  open,
+  press,
+  select,
+} from "../support/stable/playwright.ts";
 
 const STARTED_TIMER = "/timer/52/7/1760000000000";
 const PHONE_WIDTH = 320;
@@ -24,10 +30,10 @@ test.describe("use_case_timer_stream_url", () => {
       ...named("dialog", TIMER_COPY.makeStreamUrl),
     );
     const work = generator.getByRole(
-      ...named("spinbutton", TIMER_COPY.streamWork),
+      ...named("combobox", TIMER_COPY.workLabel),
     );
     const rest = generator.getByRole(
-      ...named("spinbutton", TIMER_COPY.streamBreak),
+      ...named("combobox", TIMER_COPY.breakLabel),
     );
     const theme = generator.getByRole(
       ...named("combobox", TIMER_COPY.streamTheme),
@@ -36,10 +42,15 @@ test.describe("use_case_timer_stream_url", () => {
     const copy = generator.getByRole(...named("button", TIMER_COPY.streamCopy));
 
     await fill(work, "0");
+    await press(work, "Escape");
+
     await expect(copy).toBeDisabled();
     await expect(url).toBeEmpty();
+
     await fill(work, "35");
+    await press(work, "Escape");
     await fill(rest, "8");
+    await press(rest, "Escape");
     await select(theme, { label: THEME_COPY.modes["soot-brass"] });
 
     await expect(theme).toHaveValue(THEME_COPY.modes["soot-brass"]);
@@ -66,11 +77,13 @@ test.describe("use_case_timer_stream_url", () => {
   test("the Timer preferences generator keeps the schedule's fixed start", {
     tag: "@navigation-context",
   }, async ({ page }) => {
+    await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
     await open(page, STARTED_TIMER);
     const preferences = await timerPreferences.open(page);
-    await click(
-      preferences.getByRole(...named("button", TIMER_COPY.makeStreamUrl)),
+    const opener = preferences.getByRole(
+      ...named("button", TIMER_COPY.makeStreamUrl),
     );
+    await click(opener);
     const generator = page.getByRole(
       ...named("dialog", TIMER_COPY.makeStreamUrl),
     );
@@ -83,5 +96,8 @@ test.describe("use_case_timer_stream_url", () => {
     await expect(
       generator.getByRole(...named("textbox", TIMER_COPY.streamUrl)),
     ).toHaveValue(GENERATED_FROM_TIMER);
+    await press(page, "Escape");
+    await expect(generator).toBeHidden();
+    await expect(opener).toBeFocused();
   });
 });

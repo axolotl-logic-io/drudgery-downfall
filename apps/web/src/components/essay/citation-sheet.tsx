@@ -13,8 +13,10 @@ import {
 } from "react";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { TextInput } from "@/components/ui/field-control.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { SearchField } from "@/components/ui/search-field.tsx";
 import { WorksCitedText } from "@/components/zotero/zotero-references.tsx";
 import {
   CITATION_TEXT,
@@ -96,13 +98,12 @@ function CitationPicker({
 }): JSX.Element {
   const [search, setSearch] = useState("");
   const [showBuried, setShowBuried] = useState(false);
-  const searchId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
     searchRef.current?.focus();
   }, []);
-  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
-    setSearch(event.currentTarget.value);
+  const change = useCallback((value: string): void => {
+    setSearch(value);
     setShowBuried(false);
   }, []);
   const toggleBuried = useCallback((): void => {
@@ -122,16 +123,11 @@ function CitationPicker({
   }
   return (
     <>
-      <label className="sr-only" htmlFor={searchId}>
-        {COPY.citationSearch}
-      </label>
-      <TextInput
-        ref={searchRef}
-        id={searchId}
-        type="search"
-        placeholder={COPY.citationSearch}
+      <SearchField
+        inputRef={searchRef}
+        label={COPY.citationSearch}
         value={search}
-        onChange={change}
+        onValueChange={change}
       />
       <CitationGroups groups={groups} choose={choose} />
       {!visible && buriedCount === 0 && (
@@ -225,7 +221,7 @@ function CitationDetails({
         </p>
         {invalid === true && <Alert boxed={false}>{COPY.citationLength}</Alert>}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <DialogActions>
         <Button variant="danger" onClick={remove}>
           {COPY.remove}
         </Button>
@@ -241,10 +237,8 @@ function CitationDetails({
             {COPY.replaceCitation}
           </Button>
         )}
-        <Button className="ms-auto" type="submit">
-          {COPY.citationDone}
-        </Button>
-      </div>
+        <Button type="submit">{COPY.citationDone}</Button>
+      </DialogActions>
     </form>
   );
 }
@@ -265,17 +259,17 @@ function CitationSheet({
     title = COPY.citationPicker;
   }
   const focusInput = useCallback((event: Event): void => {
-    const input = document.querySelector(".citation-sheet input");
-    if (input instanceof HTMLInputElement) {
-      event.preventDefault();
-      input.focus();
+    if (event.target instanceof HTMLElement) {
+      const input = event.target.querySelector("input");
+      if (input !== null) {
+        event.preventDefault();
+        input.focus();
+      }
     }
   }, []);
   return (
     <FormDialog
-      className="citation-sheet"
       sheet={true}
-      lightShade={true}
       title={title}
       closeLabel={COPY.close}
       trigger={null}

@@ -2,21 +2,15 @@
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { updatingMessage } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import type { AnswerInvitation } from "@/quests/membership.ts";
 import type { PendingQuest } from "@/quests/membership-store.ts";
 import { PENDING_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
-
-// What came of the last answer: who joined, with a link to the quest, or
-// which invitation was declined.
-type Answered =
-  | { readonly kind: "accepted"; readonly quest: PendingQuest }
-  | { readonly kind: "declined"; readonly quest: PendingQuest };
 
 // One invitation as a notice: who invited the user to which quest, with
 // Accept and Decline.
@@ -71,7 +65,7 @@ function PendingRow({
 // The quests the user is invited to and hasn't accepted, as notices at
 // the top of Quests, each with Accept and Decline. Answering one leaves
 // the others pending. Its notice goes with the answer, so focus moves to
-// the list's hidden heading, and the status line says what happened, with
+// the list's hidden heading, and the notification says what happened, with
 // a link to a joined quest. An invitation found to be gone, withdrawn or
 // answered elsewhere, goes too.
 function PendingQuests({
@@ -84,29 +78,39 @@ function PendingQuests({
   const [settled, setSettled] = useState<ReadonlySet<QuestId>>(() => new Set());
   const shown = quests.filter(({ questId }) => !settled.has(questId));
   const [busy, setBusy] = useState(false);
-  const [answered, setAnswered] = useState<Answered | undefined>();
-  const [failure, setFailure] = useState<string | undefined>();
+  const notify = useNotification();
   const headingRef = useRef<HTMLParagraphElement>(null);
   const onAnswer = useCallback(
     (quest: PendingQuest, accept: boolean): void => {
       setBusy(true);
-      setAnswered(undefined);
-      setFailure(undefined);
+      notify(undefined);
       answer({ questId: quest.questId, accept })
         .then((result) => {
           setSettled((before) => new Set(before).add(quest.questId));
           if (result.kind === "failed") {
-            setFailure(PENDING_COPY.failed);
+            notify(PENDING_COPY.failed, { error: true });
             return;
           }
-          let kind: Answered["kind"] = "declined";
           if (accept) {
-            kind = "accepted";
+            notify(
+              <>
+                {PENDING_COPY.accepted(
+                  quest.name,
+                  QUEST_STATUS_COPY.labels[quest.status],
+                )}{" "}
+                <TextLink href={`/quests/${quest.questId}`}>
+                  {PENDING_COPY.open}
+                </TextLink>
+              </>,
+            );
+          } else {
+            notify(PENDING_COPY.declined(quest.name));
           }
-          setAnswered({ kind, quest });
         })
         .catch((error: unknown) => {
-          setFailure(updatingMessage(error) ?? PENDING_COPY.failed);
+          notify(updatingMessage(error) ?? PENDING_COPY.failed, {
+            error: true,
+          });
         })
         .finally(() => {
           setBusy(false);
@@ -114,29 +118,13 @@ function PendingQuests({
           headingRef.current?.focus();
         });
     },
-    [answer],
+    [answer, notify],
   );
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <p className="sr-only" ref={headingRef} tabIndex={-1}>
         {PENDING_COPY.label}
       </p>
-      <FormStatus>
-        {answered?.kind === "accepted" && (
-          <>
-            {PENDING_COPY.accepted(
-              answered.quest.name,
-              QUEST_STATUS_COPY.labels[answered.quest.status],
-            )}{" "}
-            <TextLink href={`/quests/${answered.quest.questId}`}>
-              {PENDING_COPY.open}
-            </TextLink>
-          </>
-        )}
-        {answered?.kind === "declined" &&
-          PENDING_COPY.declined(answered.quest.name)}
-      </FormStatus>
-      {failure !== undefined && <Alert>{failure}</Alert>}
       {shown.length > 0 && (
         <ul aria-label={PENDING_COPY.label} className="flex flex-col gap-2">
           {shown.map((quest) => (

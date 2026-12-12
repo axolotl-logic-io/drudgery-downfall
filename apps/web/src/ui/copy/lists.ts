@@ -57,6 +57,8 @@ const LISTS_COPY = {
   redo: "Redo",
   checkOff: "Check off",
   uncheck: "Uncheck",
+  checkedOff: "Task checked off.",
+  unchecked: "Task unchecked.",
   savedChange: "Change saved.",
   undoneChange: "Change undone.",
   redoneChange: "Change reapplied.",
@@ -64,12 +66,14 @@ const LISTS_COPY = {
   editListItem: (type: ListType): string => `Edit ${itemName(type)}`,
   removeListItem: (type: ListType): string => `Remove ${itemName(type)}`,
   changed: (change: ListItemChange, type: ListType): string | undefined => {
-    if (
-      change.kind === "check" ||
-      change.kind === "move" ||
-      change.kind === "place"
-    ) {
+    if (change.kind === "move" || change.kind === "place") {
       return;
+    }
+    if (change.kind === "check") {
+      if (change.checkedOff) {
+        return LISTS_COPY.checkedOff;
+      }
+      return LISTS_COPY.unchecked;
     }
     if (change.kind === "split") {
       return `${itemLabel(type)} split into ${itemCount(type, change.texts.length)}.`;

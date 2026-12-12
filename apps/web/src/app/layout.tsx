@@ -4,6 +4,7 @@ import type { JSX, ReactNode } from "react";
 import { ExperienceFeedback } from "@/components/experience/experience-feedback.tsx";
 import { HeaderPanel } from "@/components/header-panel-control.tsx";
 import { HydrationMark } from "@/components/hydration-mark.tsx";
+import { NotificationProvider } from "@/components/ui/notification.tsx";
 import { PAGE_ADDRESS_HEADER } from "@/routes.ts";
 import { readSavedThemeChoice } from "@/themes/saved-theme-choice.ts";
 import { themeAttributes, timerThemeOverride } from "@/themes/theme-choice.ts";
@@ -38,10 +39,14 @@ export default async function RootLayout({
       suppressHydrationWarning={true}
     >
       <body className="flex min-h-full flex-col">
-        <HeaderPanel>
-          <ExperienceFeedback>{header}</ExperienceFeedback>
-          <main className="flex flex-1 flex-col">{children}</main>
-        </HeaderPanel>
+        <NotificationProvider>
+          <HeaderPanel>
+            <ExperienceFeedback>{header}</ExperienceFeedback>
+            <main className="flex flex-1 flex-col" tabIndex={-1}>
+              {children}
+            </main>
+          </HeaderPanel>
+        </NotificationProvider>
         <HydrationMark />
       </body>
     </html>

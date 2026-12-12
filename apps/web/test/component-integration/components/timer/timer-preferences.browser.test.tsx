@@ -144,52 +144,52 @@ describe("Timer preferences", () => {
     await expect.element(countdown()).toHaveTextContent("10:00");
   });
 
-  test("use_case_timer_copy_link", async () => {
-    await setViewport({ width: DESKTOP_WIDTH, height: HEIGHT });
-    await renderTimer(SCHEDULE);
+  describe("use_case_timer_copy_link", () => {
+    test.each([DESKTOP_WIDTH, PHONE_WIDTH])(
+      "reports the copy outcome at %i px",
+      async (width: number) => {
+        await setViewport({ width, height: HEIGHT });
+        await renderTimer(SCHEDULE);
 
-    await expect
-      .element(page.getByRole(...named("button", TIMER_COPY.copyLink)))
-      .not.toBeInTheDocument();
+        await expect
+          .element(page.getByRole(...named("button", TIMER_COPY.copyLink)))
+          .not.toBeInTheDocument();
 
-    await timerPreferences.open();
+        await timerPreferences.open();
 
-    await expect
-      .element(timerPreferences.dialog().getByRole("radio"))
-      .not.toBeInTheDocument();
+        await expect
+          .element(timerPreferences.dialog().getByRole("radio"))
+          .not.toBeInTheDocument();
 
-    const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-    await timerPreferences
-      .dialog()
-      .getByRole(...named("button", TIMER_COPY.copyLink))
-      .click();
-
-    expect(copy).toHaveBeenCalledWith(globalThis.location.href);
-    await expect
-      .element(
-        timerPreferences
+        const copy = vi
+          .spyOn(navigator.clipboard, "writeText")
+          .mockResolvedValue();
+        await timerPreferences
           .dialog()
-          .getByRole(...named("button", TIMER_COPY.copiedLabel)),
-      )
-      .toBeVisible();
+          .getByRole(...named("button", TIMER_COPY.copyLink))
+          .click();
 
-    copy.mockRejectedValue(new Error("Clipboard denied"));
-    await timerPreferences
-      .dialog()
-      .getByRole(...named("button", TIMER_COPY.copiedLabel))
-      .click();
+        expect(copy).toHaveBeenCalledWith(globalThis.location.href);
+        await expect
+          .element(
+            page.getByRole("status").filter({ hasText: TIMER_COPY.copied }),
+          )
+          .toBeVisible();
 
-    await expect
-      .element(
-        timerPreferences
+        copy.mockRejectedValue(new Error("Clipboard denied"));
+        await timerPreferences
           .dialog()
-          .getByRole(...named("button", TIMER_COPY.copyFailedLabel)),
-      )
-      .toBeVisible();
-    await expect
-      .element(timerPreferences.dialog().getByRole("status"))
-      .toHaveTextContent(TIMER_COPY.copyFailed);
-    await expect.element(countdown()).toBeVisible();
+          .getByRole(...named("button", TIMER_COPY.copyLink))
+          .click();
+
+        await expect
+          .element(
+            page.getByRole("alert").filter({ hasText: TIMER_COPY.copyFailed }),
+          )
+          .toBeVisible();
+        await expect.element(countdown()).toBeVisible();
+      },
+    );
   });
 
   test("silences the Timer when Timer sounds are off in Timer preferences", async () => {
@@ -282,8 +282,10 @@ describe("Timer preferences", () => {
         `${globalThis.location.origin}${timerPath(SCHEDULE)}?mode=focus&theme=soot-brass`,
       );
       await expect
-        .element(page.getByRole("status"))
-        .toHaveTextContent(TIMER_COPY.copied);
+        .element(
+          page.getByRole("status").filter({ hasText: TIMER_COPY.copied }),
+        )
+        .toBeVisible();
     } finally {
       copy.mockRestore();
     }

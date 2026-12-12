@@ -13,6 +13,7 @@ import {
 } from "react";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { formatCount } from "@/ui/copy/count.ts";
 
@@ -35,33 +36,6 @@ function StepMark({ className }: { readonly className: string }): JSX.Element {
 
 function DialogStepForm(props: ComponentProps<"form">): JSX.Element {
   return <form {...props} className={STEP_LAYOUT} />;
-}
-
-function DialogChoices({
-  className,
-  label,
-  children,
-  role,
-}: {
-  readonly className: string;
-  readonly label: string;
-  readonly children: ReactNode;
-  readonly role?: "radiogroup";
-}): JSX.Element {
-  const layout = `m-0 grid border-0 p-0 ${className}`;
-  if (role === "radiogroup") {
-    return (
-      <div aria-label={label} className={layout} role="radiogroup">
-        {children}
-      </div>
-    );
-  }
-  return (
-    <fieldset className={layout}>
-      <legend className="sr-only">{label}</legend>
-      {children}
-    </fieldset>
-  );
 }
 
 // Focus the active choice, the name field or the step's first action.
@@ -247,22 +221,16 @@ function DialogStepFoot({
   const back = use(StepBackContext);
   const goBack = onBack ?? back?.run;
   return (
-    <div className="sticky bottom-0 z-10 mt-1 flex flex-wrap items-center justify-end gap-2 border-line/30 border-t bg-surface pt-3">
+    <DialogActions sticky={true}>
       {goBack !== undefined && (
-        <Button variant="quiet" className="me-auto" onClick={goBack}>
+        <Button variant="quiet" className="sm:me-auto" onClick={goBack}>
           <Icon name="chevron-left" />
           {backLabel ?? back?.label}
         </Button>
       )}
       {children}
-    </div>
+    </DialogActions>
   );
 }
 
-export {
-  DialogChoice,
-  DialogChoices,
-  DialogStepFoot,
-  DialogStepForm,
-  StepDialog,
-};
+export { DialogChoice, DialogStepFoot, DialogStepForm, StepDialog };

@@ -1,10 +1,19 @@
 "use client";
 
-import { type JSX, useCallback, useRef, useState } from "react";
-import { DateDialog } from "@/components/date-dialog.tsx";
+import {
+  type JSX,
+  type SyntheticEvent,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
+import { chosenCalendarDay } from "@/components/date-calendar-focus.ts";
 import { dayWords } from "@/components/date-words.ts";
-import type { DateDialogPurpose, DateDraft } from "@/components/dated.ts";
-import type { ListChanges } from "@/components/list-changes.ts";
+import type { DateDraft } from "@/components/dated.ts";
+import { FormDialog } from "@/components/form-dialog.tsx";
+import { ImprintComposer } from "@/components/imprint-composer.tsx";
+import type { ImprintDraft, Refuse } from "@/components/imprint-draft.ts";
+import { editorFor, type ListChanges } from "@/components/list-changes.ts";
 import { sameText } from "@/lists/list.ts";
 import type { ListItemChange } from "@/lists/list-item.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
@@ -22,11 +31,13 @@ interface DateOperation {
   readonly list: List;
   readonly today: LocalDate;
   readonly draft: DateDraft;
-  readonly purpose: DateDialogPurpose;
+  readonly title: string;
+  readonly submit: string;
+  readonly saving?: string;
+  readonly fixedText?: true;
+  readonly validate?: (text: string) => { readonly text: string };
   readonly change: (draft: DateDraft) => ListItemChange;
   readonly status?: (text: string, day: string) => string;
-  readonly move?: true;
-  readonly editing?: ListItem["id"];
 }
 // A list's dialogs for its dates, one open at a time: Add a date, Change
 // date and a move into a Dates list. A successful save closes the dialog.
@@ -47,6 +58,29 @@ interface DateDialogs {
   // The date saved last, which the list marks.
   readonly fresh: DateDraft | undefined;
   readonly dialog: JSX.Element | undefined;
+}
+
+// The dialog's forms are in other forms in React's tree, such as the add
+// box's, so their submits stop here instead of reaching them.
+function stopSubmit(event: SyntheticEvent): void {
+  event.stopPropagation();
+}
+
+// The chosen day takes focus when the dialog opens.
+function focusChosenDay(event: Event): void {
+  const { target } = event;
+  if (!(target instanceof HTMLElement)) {
+    return;
+  }
+  const day = chosenCalendarDay(target);
+  if (day !== undefined) {
+    event.preventDefault();
+    day.focus();
+  }
+}
+
+function unchangedText(text: string): { readonly text: string } {
+  return { text };
 }
 
 function useDateDialogs({
@@ -92,11 +126,9 @@ function useDateDialogs({
             list,
             today,
             draft: { text, day: today },
-            purpose: {
-              title: COPY.addTitle(list.name),
-              submit: COPY.add,
-              saving: COPY.adding,
-            },
+            title: COPY.addTitle(list.name),
+            submit: COPY.add,
+            saving: COPY.adding,
             change: (draft: DateDraft): ListItemChange => ({
               kind: "add",
               ...draft,
@@ -117,18 +149,15 @@ function useDateDialogs({
             list,
             today,
             draft: { text, day },
-            purpose: {
-              title: COPY.changeTitle,
-              submit: COPY.save,
-              saving: COPY.saving,
-            },
+            title: COPY.changeTitle,
+            submit: COPY.save,
+            saving: COPY.saving,
             change: (draft: DateDraft): ListItemChange => ({
               kind: "date",
               id,
               ...draft,
             }),
             status: DATES_COPY.changed,
-            editing: id,
           },
           opener,
         );
@@ -152,10 +181,10 @@ function useDateDialogs({
           list,
           today: destinationDay,
           draft: { text, day: destinationDay },
-          purpose: {
-            title: LISTS_COPY.chooseMoveDay(destination.list.name),
-            submit: COPY.save,
-          },
+          title: LISTS_COPY.chooseMoveDay(destination.list.name),
+          submit: COPY.save,
+          fixedText: true,
+          validate: unchangedText,
           change: ({ day }: DateDraft): ListItemChange => ({
             kind: "move",
             id,
@@ -163,7 +192,6 @@ function useDateDialogs({
             destinationQuest,
             day,
           }),
-          move: true,
         },
         opener,
         fallback,
@@ -171,51 +199,41 @@ function useDateDialogs({
     },
     [list, show, today],
   );
-  // Another date in the list with the same text on the same day.
-  const check = useCallback(
-    ({ text, day }: DateDraft): string | undefined => {
-      if (opened === undefined || opened.move === true) {
-        return;
-      }
-      const same = contents.find(
-        (item) =>
-          item.day === day &&
-          sameText(item, text) &&
-          item.id !== opened.editing,
-      );
-      if (same === undefined) {
-        return;
-      }
-      return COPY.already(same.text, dayWords(day, opened.today).inStatus);
-    },
-    [contents, opened],
-  );
   const save = useCallback(
-    async (
-      draft: DateDraft,
-      formProblem: (problem: string) => void,
-    ): Promise<void> => {
-      if (opened === undefined) {
-        return;
+    async ({ text, day }: ImprintDraft, refuse: Refuse): Promise<boolean> => {
+      if (opened === undefined || day === undefined) {
+        return false;
       }
-      const status = opened.status?.(
-        draft.text,
-        dayWords(draft.day, opened.today).inStatus,
-      );
-      const saved = await runOn(opened.list, opened.change(draft), {
-        status,
-        formProblem,
+      const draft = { text, day };
+      const request = opened.change(draft);
+      const dayInStatus = dayWords(day, opened.today).inStatus;
+      if (request.kind !== "move") {
+        const same = contents.find(
+          (item) =>
+            item.day === day &&
+            sameText(item, text) &&
+            (request.kind !== "date" || item.id !== request.id),
+        );
+        if (same !== undefined) {
+          refuse(COPY.already(same.text, dayInStatus));
+          return false;
+        }
+      }
+      const saved = await runOn(opened.list, request, {
+        status: opened.status?.(text, dayInStatus),
+        formProblem: refuse,
       });
       if (!saved) {
-        return;
+        return false;
       }
       setOpen(false);
-      if (opened.move !== true) {
+      if (request.kind !== "move") {
         setFresh(draft);
         onSaved?.(draft);
       }
+      return true;
     },
-    [onSaved, opened, runOn],
+    [contents, onSaved, opened, runOn],
   );
   const closed = useCallback((event: Event): void => {
     const opener = openerRef.current;
@@ -230,17 +248,35 @@ function useDateDialogs({
   let dialog: JSX.Element | undefined;
   if (opened !== undefined) {
     dialog = (
-      <DateDialog
+      <FormDialog
+        title={opened.title}
+        closeLabel={COPY.close}
         open={open}
         onOpenChange={setOpen}
-        purpose={opened.purpose}
-        draft={opened.draft}
-        fixedText={opened.move === true}
-        today={opened.today}
-        check={check}
-        onSave={save}
-        onClosed={closed}
-      />
+        trigger={null}
+        onOpenAutoFocus={focusChosenDay}
+        onCloseAutoFocus={closed}
+      >
+        <div className="date-dialog" onSubmit={stopSubmit}>
+          <ImprintComposer
+            initial={opened.draft.text}
+            field={{ label: COPY.text }}
+            date={{
+              destination: "date",
+              today: opened.today,
+              initialDay: opened.draft.day,
+              fixedText: opened.fixedText,
+            }}
+            dialog={{
+              cancelLabel: COPY.cancel,
+              submitLabel: opened.submit,
+              ...(opened.saving !== undefined && { pending: opened.saving }),
+            }}
+            save={save}
+            validate={opened.validate ?? editorFor("date").validate}
+          />
+        </div>
+      </FormDialog>
     );
   }
   return { add, change, move, fresh, dialog };

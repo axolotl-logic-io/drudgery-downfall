@@ -123,7 +123,7 @@ Anyone in the quest, its owner or an accepted member, changes the quest title in
 
 - **Prerequisites:** signed in as the quest's owner or one of its members.
 - **Steps:** open **Quest settings** from the gear on Overview, enter the title, then choose **Save title** or press Enter.
-- **Outcome:** the trimmed title is saved and appears as the quest’s heading in the quest list. Cancel title edit or Escape discards the draft. Closing the dialog returns focus to the gear. Empty names and names longer than 80 characters are refused; failures retain the draft for retry. Pending saves prevent duplicate submissions and cancellation. Everyone in the quest sees the new name. Other users, a pending invitee or removed member included, cannot rename the quest.
+- **Outcome:** the trimmed title is saved and appears as the quest’s heading in the quest list. A notification at the bottom confirms the save. Cancel title edit, the close button, Escape, or a click outside discards the draft. Closing the dialog returns focus to the gear. Empty names and names longer than 80 characters are refused; failures retain the draft for retry. Pending saves prevent duplicate submissions and cancellation. Everyone in the quest sees the new name. Other users, a pending invitee or removed member included, cannot rename the quest.
 
 ## use_case_tailored_quest_overviews
 

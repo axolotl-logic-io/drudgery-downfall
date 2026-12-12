@@ -9,11 +9,14 @@ import {
   useTransition,
 } from "react";
 import { FormDialog } from "@/components/form-dialog.tsx";
+import { questOption } from "@/components/scroll-destination.ts";
 import { Button, SettingsButton } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { SelectField, TextField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert, FormStatus, Notice } from "@/components/ui/form-message.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { useFormAction } from "@/components/use-form-action.ts";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
 import { removeEssayAction } from "@/essays/essay-actions.ts";
@@ -25,7 +28,6 @@ import type { MoveQuest } from "@/lists/list-move-choices.ts";
 import type { List } from "@/lists/list-store.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_SHARING_COPY } from "@/ui/copy/quest-members.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import {
   discardZoteroChangesAction,
@@ -80,11 +82,9 @@ function ListMoveSettings({
         name="destination"
         value={destination}
         onValueChange={setChosenQuest}
-        options={quests.map(({ id, name, active, sharing }) => ({
-          value: id,
-          label: QUEST_SHARING_COPY.option(name, sharing),
-          disabled: !active && id !== questId,
-        }))}
+        options={quests.map((quest) =>
+          questOption(quest, !quest.active && quest.id !== questId),
+        )}
       />
       {target !== undefined && target.id !== source.id && (
         <Notice>
@@ -189,13 +189,10 @@ function RemoveSettings({
   readonly settings: Settings;
 }): JSX.Element | null {
   const [working, startWork] = useTransition();
-  const [outcome, setOutcome] = useState<{
-    readonly ok: boolean;
-    readonly message?: string;
-  }>({ ok: false });
+  const notify = useNotification();
   const change = useCallback(
     (discardWaiting: boolean): void => {
-      setOutcome({ ok: false });
+      notify(undefined);
       startWork(async () => {
         const next = await withUpdateFeedback(
           async () => {
@@ -219,10 +216,10 @@ function RemoveSettings({
           },
           (message: string) => ({ ok: false, message }),
         );
-        setOutcome(next);
+        notify(next.message, { error: !next.ok });
       });
     },
-    [settings],
+    [notify, settings],
   );
   const discard = useCallback((): void => {
     change(true);
@@ -271,15 +268,7 @@ function RemoveSettings({
   } else {
     return null;
   }
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-3">{destructive}</div>
-      {outcome.ok === true && <FormStatus>{outcome.message}</FormStatus>}
-      {outcome.ok === false && outcome.message !== undefined && (
-        <Alert>{outcome.message}</Alert>
-      )}
-    </>
-  );
+  return <div className="flex flex-wrap items-center gap-3">{destructive}</div>;
 }
 
 function SettingsForm({
@@ -287,21 +276,23 @@ function SettingsForm({
   onSaved,
 }: {
   readonly settings: Settings;
-  readonly onSaved?: () => void;
+  readonly onSaved: () => void;
 }): JSX.Element {
   const isZotero = "zotero" in settings;
+  let action: typeof saveListAction | typeof saveZoteroListSettingsAction =
+    saveListAction;
+  if (isZotero) {
+    action = saveZoteroListSettingsAction;
+  }
   const save = useCallback(
     async (_previous: FormState, form: FormData): Promise<FormState> => {
-      if (isZotero) {
-        return await saveZoteroListSettingsAction({}, form);
-      }
-      const result = await saveListAction({}, form);
-      if (result.saved === true) {
-        onSaved?.();
+      const result = await action({}, form);
+      if (result.saved === true || typeof result.saved === "string") {
+        onSaved();
       }
       return result;
     },
-    [isZotero, onSaved],
+    [action, onSaved],
   );
   const { state, nativeAction, submit, pending, problem } = useFormAction(
     save,
@@ -324,29 +315,19 @@ function SettingsForm({
   let nameLabel: string = LISTS_COPY.fields.name;
   let nameHint: string | undefined;
   let nameLimit: number | undefined;
-  let label: string = LISTS_COPY.settings;
-  let submitLabel: string = LISTS_COPY.save;
-  let formLayout = "grid gap-4";
-  let footerLayout = "flex justify-end border-line/30 border-t pt-3";
   let fields: ReactNode;
   if ("essay" in settings) {
     ({ questId, essayId: listId } = settings.essay);
     name = settings.title;
     nameLabel = ESSAY_COPY.title;
     nameLimit = LIST_WORD_MAX;
-    formLayout += " sm:grid-cols-row-actions sm:items-end";
-    footerLayout = "flex";
     fields = <input type="hidden" name="type" value="essay" />;
   } else if (isZotero) {
     ({ questId } = settings);
     const { zotero } = settings;
     ({ id: listId, name } = zotero.list);
     ({ name: nameLabel, nameHint } = ZOTERO);
-    label = ZOTERO.title;
     nameLimit = LIST_WORD_MAX;
-    submitLabel = ZOTERO.save;
-    formLayout = "flex flex-col gap-3";
-    footerLayout = "flex flex-wrap items-center gap-3";
     fields = (
       <>
         <FieldHint>{ZOTERO.collection(zotero.collectionName)}</FieldHint>
@@ -376,15 +357,13 @@ function SettingsForm({
     );
   }
   const error = problem ?? state.error;
-  const ordinary = "list" in settings;
-  const alert = error !== undefined && <Alert>{error}</Alert>;
   return (
     <div className="flex flex-col gap-3">
       <form
         action={nativeAction}
         onSubmit={submit}
-        className={formLayout}
-        aria-label={label}
+        className="grid gap-3"
+        aria-label={LISTS_COPY.settings}
       >
         <input name="questId" type="hidden" value={questId} />
         <input name="listId" type="hidden" value={listId} />
@@ -397,16 +376,12 @@ function SettingsForm({
           maxLength={nameLimit}
         />
         {fields}
-        {ordinary === true && alert}
-        <div className={footerLayout}>
+        {error !== undefined && <Alert>{error}</Alert>}
+        <DialogActions>
           <Button type="submit" aria-busy={pending} disabled={pending}>
-            {submitLabel}
+            {LISTS_COPY.save}
           </Button>
-        </div>
-        {ordinary === false && alert}
-        {typeof state.saved === "string" && (
-          <FormStatus>{state.saved}</FormStatus>
-        )}
+        </DialogActions>
       </form>
       <RemoveSettings settings={settings} />
     </div>
@@ -415,42 +390,26 @@ function SettingsForm({
 
 function ScrollSettings(settings: Settings): JSX.Element {
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const changeOpen = useCallback((next: boolean): void => {
-    if (next) {
-      setSaved(false);
-    }
-    setOpen(next);
-  }, []);
+  const notify = useNotification();
   const close = useCallback((): void => {
-    setSaved(true);
+    notify(LISTS_COPY.saved);
     setOpen(false);
-  }, []);
-  if ("zotero" in settings) {
-    return <SettingsForm settings={settings} />;
-  }
+  }, [notify]);
   const isEssay = "essay" in settings;
   let closeLabel: string = LISTS_COPY.closeSettings;
   if (isEssay) {
     closeLabel = ESSAY_COPY.close;
   }
   return (
-    <>
-      <FormDialog
-        title={LISTS_COPY.settings}
-        closeLabel={closeLabel}
-        open={open}
-        onOpenChange={changeOpen}
-        trigger={<SettingsButton label={LISTS_COPY.settings} />}
-      >
-        <SettingsForm settings={settings} onSaved={close} />
-      </FormDialog>
-      {!isEssay && (
-        <div className="sr-only">
-          <FormStatus>{saved === true && LISTS_COPY.saved}</FormStatus>
-        </div>
-      )}
-    </>
+    <FormDialog
+      title={LISTS_COPY.settings}
+      closeLabel={closeLabel}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<SettingsButton label={LISTS_COPY.settings} />}
+    >
+      <SettingsForm settings={settings} onSaved={close} />
+    </FormDialog>
   );
 }
 

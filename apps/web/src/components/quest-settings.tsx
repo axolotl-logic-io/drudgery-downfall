@@ -1,22 +1,25 @@
 "use client";
 
-import { Dialog } from "radix-ui";
 import {
-  type ChangeEvent,
   type JSX,
-  type KeyboardEvent,
   type ReactNode,
+  type SubmitEvent,
   useActionState,
   useCallback,
   useRef,
   useState,
+  useTransition,
 } from "react";
 import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
+import { FormDialog } from "@/components/form-dialog.tsx";
 import { Button, SettingsButton } from "@/components/ui/button.tsx";
-import { DialogShade, DialogSurface } from "@/components/ui/dialog-surface.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/ui/dialog-actions.tsx";
 import { TextField } from "@/components/ui/field.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
@@ -32,100 +35,6 @@ const STATUS_CONTROL = {
   deleted: { label: QUEST_STATUS_COPY.delete, variant: "quiet-danger" },
 } as const;
 
-function preventDismiss(event: Event): void {
-  event.preventDefault();
-}
-
-function NameEditor({
-  questId,
-  name,
-  onClose,
-}: {
-  readonly questId: QuestId;
-  readonly name: string;
-  readonly onClose: (saved?: boolean) => void;
-}): JSX.Element {
-  const [draft, setDraft] = useState(name);
-  const updateDraft = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      setDraft(event.target.value);
-    },
-    [],
-  );
-  const save = useCallback(
-    async (previous: RenameState, form: FormData): Promise<RenameState> => {
-      const result = await withUpdateFeedback<RenameState>(
-        () => renameQuestAction(previous, form),
-        (message) => ({ kind: "invalid", message }),
-      );
-      if (result.kind === "saved") {
-        onClose(true);
-      }
-      return result;
-    },
-    [onClose],
-  );
-  const [state, action, pending] = useActionState(save, IDLE);
-  const focus = useCallback((input: HTMLInputElement | null): void => {
-    input?.focus();
-    input?.select();
-  }, []);
-  const cancel = useCallback((): void => {
-    onClose();
-  }, [onClose]);
-  const cancelOnEscape = useCallback(
-    (event: KeyboardEvent<HTMLElement>): void => {
-      if (event.key === "Escape" && !pending) {
-        event.preventDefault();
-        onClose();
-      }
-    },
-    [onClose, pending],
-  );
-  let error: string | undefined;
-  if (state.kind === "invalid") {
-    error = state.message;
-  }
-  return (
-    <form
-      action={action}
-      className="flex min-w-0 flex-col gap-2"
-      noValidate={true}
-    >
-      <input type="hidden" name="questId" value={questId} />
-      <TextField
-        label={QUEST_COPY.titleLabel}
-        name="name"
-        value={draft}
-        onChange={updateDraft}
-        maxLength={QUEST_NAME_MAX_LENGTH}
-        error={error}
-        onKeyDown={cancelOnEscape}
-        readOnly={pending}
-        ref={focus}
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          aria-busy={pending}
-          disabled={pending}
-          onKeyDown={cancelOnEscape}
-        >
-          {QUEST_COPY.saveTitle}
-        </Button>
-        <Button
-          variant="quiet"
-          disabled={pending}
-          onClick={cancel}
-          onKeyDown={cancelOnEscape}
-        >
-          {QUEST_COPY.cancelTitle}
-        </Button>
-      </div>
-    </form>
-  );
-}
-
 function QuestStatusButton({
   questId,
   status,
@@ -136,16 +45,22 @@ function QuestStatusButton({
   readonly onSaved: () => void;
 }): JSX.Element {
   const { label, variant } = STATUS_CONTROL[status];
+  const notify = useNotification();
   const [problem, changeStatus, pending] = useActionState(
     async (): Promise<string | undefined> => {
+      notify(undefined);
       const error = await withUpdateFeedback(
         () => changeQuestStatusAction({ questId, status }),
         (message) => message,
       );
       if (error === undefined) {
         onSaved();
+      } else if (status === "active") {
+        notify(error, { error: true });
+      } else {
+        return error;
       }
-      return error;
+      return undefined;
     },
     undefined,
   );
@@ -176,15 +91,52 @@ function QuestSettings({
 }): JSX.Element {
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const changeOpen = useCallback((open: boolean): void => {
-    if (open) {
-      setSaved(false);
+  const notify = useNotification();
+  const [error, setError] = useState<string>();
+  const [pending, startSaving] = useTransition();
+  const changeOpen = useCallback(
+    (open: boolean): void => {
+      if (open) {
+        notify(undefined);
+        setError(undefined);
+      }
+      setEditing(open);
+    },
+    [notify],
+  );
+  const saveTitle = useCallback(
+    (event: SubmitEvent<HTMLFormElement>): void => {
+      event.preventDefault();
+      if (pending) {
+        return;
+      }
+      const form = new FormData(event.currentTarget);
+      startSaving(async (): Promise<void> => {
+        const result = await withUpdateFeedback<RenameState>(
+          () => renameQuestAction(IDLE, form),
+          (message) => ({ kind: "invalid", message }),
+        );
+        if (result.kind === "saved") {
+          notify(QUEST_COPY.titleSaved);
+          setEditing(false);
+        } else if (result.kind === "invalid") {
+          setError(result.message);
+        }
+      });
+    },
+    [notify, pending],
+  );
+  const selectTitle = useCallback((event: Event): void => {
+    if (event.target instanceof HTMLElement) {
+      const field = event.target.querySelector<HTMLInputElement>("[name=name]");
+      if (field !== null) {
+        event.preventDefault();
+        field.focus();
+        field.select();
+      }
     }
-    setEditing(open);
   }, []);
-  const close = useCallback((didSave = false): void => {
-    setSaved(didSave);
+  const close = useCallback((): void => {
     setEditing(false);
   }, []);
   const restoreFocus = useCallback((): void => {
@@ -200,38 +152,44 @@ function QuestSettings({
         />
       )}
       {membersLink}
-      <Dialog.Root open={editing} onOpenChange={changeOpen}>
-        <Dialog.Trigger asChild={true}>
+      <FormDialog
+        title={QUEST_COPY.settings}
+        closeLabel={QUEST_COPY.closeSettings}
+        closeDisabled={pending}
+        open={editing}
+        onOpenChange={changeOpen}
+        onOpenAutoFocus={selectTitle}
+        trigger={
           <SettingsButton
             label={QUEST_COPY.settings}
             iconSize="choice"
             ref={settingsRef}
           />
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <DialogShade />
-          <DialogSurface
-            aria-describedby={undefined}
-            onEscapeKeyDown={preventDismiss}
-            onPointerDownOutside={preventDismiss}
-          >
-            <Dialog.Title asChild={true}>
-              <Heading>{QUEST_COPY.settings}</Heading>
-            </Dialog.Title>
-            <NameEditor questId={id} name={name} onClose={close} />
-            {!life && status === "active" && (
-              <QuestStatusButton
-                questId={id}
-                status="deleted"
-                onSaved={close}
-              />
-            )}
-          </DialogSurface>
-        </Dialog.Portal>
-      </Dialog.Root>
-      <div className="sr-only">
-        <FormStatus>{saved === true && QUEST_COPY.titleSaved}</FormStatus>
-      </div>
+        }
+      >
+        <form className="grid gap-3" noValidate={true} onSubmit={saveTitle}>
+          <input type="hidden" name="questId" value={id} />
+          <TextField
+            label={QUEST_COPY.titleLabel}
+            name="name"
+            defaultValue={name}
+            maxLength={QUEST_NAME_MAX_LENGTH}
+            error={error}
+            readOnly={pending}
+          />
+          <DialogActions>
+            <DialogCancel disabled={pending}>
+              {QUEST_COPY.cancelTitle}
+            </DialogCancel>
+            <Button type="submit" aria-busy={pending} disabled={pending}>
+              {QUEST_COPY.saveTitle}
+            </Button>
+          </DialogActions>
+        </form>
+        {!life && status === "active" && (
+          <QuestStatusButton questId={id} status="deleted" onSaved={close} />
+        )}
+      </FormDialog>
     </div>
   );
 }

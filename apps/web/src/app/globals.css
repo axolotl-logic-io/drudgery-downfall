@@ -378,6 +378,10 @@
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
   --spacing-dialog-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
   --spacing-essay-dock-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  --spacing-notification-bottom: calc(
+    max(0.75rem, env(safe-area-inset-bottom)) +
+    var(--keyboard-inset)
+  );
   --spacing-outline-level-1: var(--outline-indent);
   --spacing-outline-level-2: calc(var(--outline-indent) * 2);
   --spacing-outline-level-3: calc(var(--outline-indent) * 3);

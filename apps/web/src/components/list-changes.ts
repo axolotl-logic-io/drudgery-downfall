@@ -2,10 +2,13 @@
 
 import { useCallback, useOptimistic } from "react";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import {
+  type Feedback,
   type Outcome,
   type QuestActionResult,
   useQuestAction,
+  useQuestActionNotification,
 } from "@/components/use-quest-action.ts";
 import type { QuestId } from "@/ids.ts";
 import { type ListType, listItemLimit, listItemText } from "@/lists/list.ts";
@@ -14,7 +17,10 @@ import type {
   ListItemChange,
   ListItemId,
 } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
+import {
+  changeListItemAction,
+  type SavedListChangeAction,
+} from "@/lists/list-item-actions.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
 import {
@@ -43,11 +49,6 @@ interface ChangeShown {
   readonly formProblem?: (problem: string) => void;
 }
 
-interface ListHistoryAction {
-  readonly kind: "undo" | "redo";
-  readonly run: () => Promise<boolean>;
-}
-
 // Changes to the quest's list items, with feedback and the available Undo
 // or Redo action.
 interface ListChanges {
@@ -58,10 +59,7 @@ interface ListChanges {
     change: ListItemChange,
     shown?: ChangeShown,
   ) => Promise<boolean>;
-  readonly historyAction: ListHistoryAction | undefined;
   readonly busy: boolean;
-  readonly status: string | undefined;
-  readonly problem: string | undefined;
 }
 
 interface ListChangeAction extends Omit<ListChanges, "runOn"> {
@@ -72,23 +70,43 @@ interface ListChangeAction extends Omit<ListChanges, "runOn"> {
 }
 
 function useListChangeAction(): ListChangeAction {
-  const { run, savedResult, busy, status, problem } =
-    useQuestAction(changeListItemAction);
-  let historyAction: ListHistoryAction | undefined;
-  const historyRequest = savedResult?.historyRequest;
-  if (historyRequest !== undefined) {
-    const { change } = historyRequest;
-    let savedStatus: string = LISTS_COPY.undoneChange;
-    if (change.kind === "redo") {
-      savedStatus = LISTS_COPY.redoneChange;
-    }
-    historyAction = {
-      kind: change.kind,
-      run: (): Promise<boolean> =>
-        run(historyRequest, { status: status ?? savedStatus, savedStatus }),
-    };
-  }
-  return { run, historyAction, status, busy, problem };
+  const show = useNotification();
+  const { run: save, busy } = useQuestAction(changeListItemAction);
+  const run = useCallback(
+    function runWithNotification(
+      request: ListChangeRequest,
+      outcome?: Outcome,
+    ): Promise<boolean> {
+      return save(request, {
+        ...outcome,
+        report: ({
+          status,
+          problem,
+          saved,
+        }: Feedback<SavedListChangeAction>): void => {
+          const history = saved?.historyRequest;
+          if (history === undefined) {
+            show(problem ?? status, { error: problem !== undefined });
+            return;
+          }
+          const { kind } = history.change;
+          let savedStatus: string = LISTS_COPY.undoneChange;
+          if (kind === "redo") {
+            savedStatus = LISTS_COPY.redoneChange;
+          }
+          show(status ?? LISTS_COPY.savedChange, {
+            action: {
+              label: LISTS_COPY[kind],
+              run: (): Promise<boolean> =>
+                runWithNotification(history, { savedStatus }),
+            },
+          });
+        },
+      });
+    },
+    [save, show],
+  );
+  return { run, busy };
 }
 
 function useListChanges(questId: QuestId): ListChanges {
@@ -102,16 +120,11 @@ function useListChanges(questId: QuestId): ListChanges {
         status = LISTS_COPY.changed(change, list.type),
         formProblem,
       }: ChangeShown = {},
-    ): Promise<boolean> => {
-      let outcome: Outcome = { status };
-      if (formProblem !== undefined) {
-        outcome = { savedStatus: status, formProblem };
-      }
-      if (show !== undefined) {
-        outcome = { ...outcome, show };
-      }
-      return run({ questId, listId: list.id, change }, outcome);
-    },
+    ): Promise<boolean> =>
+      run(
+        { questId, listId: list.id, change },
+        { savedStatus: status, formProblem, show },
+      ),
     [questId, run],
   );
   return { ...feedback, runOn };
@@ -142,21 +155,13 @@ function withChange(
   return withTallyChange(tallies, id, change);
 }
 
-// A tally list's counter cards: each list item's card, the tally changes'
-// status and problem. A card waits while a list change or a tally change
-// runs.
-interface TallyCards {
-  readonly cardOf: (item: ListItem) => TallyOf | undefined;
-  readonly status: string | undefined;
-  readonly problem: string | undefined;
-}
-
 function useTallyCards(
   questId: QuestId,
   tallies: TallyQuest | undefined,
   listBusy: boolean,
-): TallyCards {
-  const { start, busy, status, problem } = useQuestAction(
+): (item: ListItem) => TallyOf | undefined {
+  const report = useQuestActionNotification();
+  const { start, busy } = useQuestAction(
     ({ id, change }: ShownChange): Promise<QuestActionResult> => {
       if (change.kind === "increment") {
         return incrementTallyAction({ questId, id, amount: change.amount });
@@ -170,20 +175,22 @@ function useTallyCards(
     },
   );
   const [shown, showChange] = useOptimistic(tallies, withChange);
-  function cardOf(item: ListItem): TallyOf | undefined {
+  return function cardOf(item: ListItem): TallyOf | undefined {
     const tally = shown?.tallies.find((each) => each.id === item.id);
     if (shown === undefined || tally === undefined) {
       return;
     }
     const { today } = shown;
     function run(change: TallyChange, refused: () => void): void {
+      report({});
       const request = { id: item.id, change };
       start(request, {
-        status: TALLIES_COPY.saved,
+        savedStatus: TALLIES_COPY.saved,
         show: (): void => {
           showChange(request);
         },
         refused,
+        report,
       });
     }
     return {
@@ -199,8 +206,7 @@ function useTallyCards(
         },
       },
     };
-  }
-  return { cardOf, status, problem };
+  };
 }
 
 function editorFor(type: ListType): EditorOptions {
@@ -219,5 +225,5 @@ function editorFor(type: ListType): EditorOptions {
   };
 }
 
-export type { ListChangeAction, ListChanges, ListHistoryAction, TallyOf };
+export type { ListChangeAction, ListChanges, TallyOf };
 export { editorFor, useListChangeAction, useListChanges, useTallyCards };

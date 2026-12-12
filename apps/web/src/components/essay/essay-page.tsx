@@ -6,7 +6,6 @@ import {
   type JSX,
   type RefObject,
   useCallback,
-  useLayoutEffect,
   useOptimistic,
   useRef,
   useState,
@@ -20,7 +19,6 @@ import {
 } from "@/components/ui/actions-menu.tsx";
 import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import {
@@ -30,6 +28,7 @@ import {
 } from "@/components/ui/placement.tsx";
 import type { TreeEdge } from "@/components/ui/placement-types.ts";
 import { Heading } from "@/components/ui/typography.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
 import {
   type QuestActionResult,
@@ -68,16 +67,6 @@ import {
 } from "./outline-view.ts";
 
 type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
-
-const OUTLINE_STATUS: Readonly<
-  Record<OutlineChange["kind"], string | undefined>
-> = {
-  move: COPY.moved,
-  remove: COPY.removed,
-  undo: COPY.restored,
-  add: undefined,
-  rename: undefined,
-};
 
 async function editOutline(
   request: EssayAddress & { readonly change: OutlineChange },
@@ -370,19 +359,17 @@ function EssayPage({
     visit,
     busy: pending,
     problem = "",
-    status = "",
-    savedResult,
     clearProblem,
+    run,
     start,
   } = useQuestAction(editOutline, COPY.failed);
-  const undo = savedResult?.undo;
+  const show = useNotification();
   const [mode, setMode] = useState<OutlineDialogMode>();
   const [folds, setFolds] = useState<ReadonlySet<string> | undefined>(
     undefined,
   );
   const hydrated = useHydrated();
   const foldedKey = `essay-folds:${viewer}:${address.essayId}`;
-  const undoRef = useRef<HTMLButtonElement>(null);
   const topicRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const focusHandleRef = useRef<
@@ -402,11 +389,6 @@ function EssayPage({
     nodes = movePreview(nodes, id, to);
   }
   const busy = pending || moving;
-  useLayoutEffect(() => {
-    if (undo !== undefined && !busy) {
-      undoRef.current?.focus();
-    }
-  }, [busy, undo]);
 
   const toggle = useCallback(
     (id: NodeId): void => {
@@ -435,29 +417,48 @@ function EssayPage({
     [clearProblem],
   );
 
+  const reportProblem = useCallback(
+    (message: string): void => {
+      show(message, { error: true });
+    },
+    [show],
+  );
+  const restore = useCallback(
+    (undo: NonNullable<SavedOutline["undo"]>): Promise<boolean> =>
+      run(
+        { ...address, change: { kind: "undo", ...undo } },
+        {
+          keep: (): void => {
+            focusHandleRef.current = { visit, id: undo.id };
+            show(COPY.restored);
+          },
+          formProblem: reportProblem,
+        },
+      ),
+    [address, reportProblem, run, show, visit],
+  );
   const submit = useCallback(
     (change: OutlineChange): void => {
       if (busy) {
         return;
       }
+      show(undefined);
       start(
         { ...address, change },
         {
-          savedStatus: OUTLINE_STATUS[change.kind],
+          ...(mode === undefined && { formProblem: reportProblem }),
           show: (): void => {
             if (change.kind === "move") {
               focusHandleRef.current = { visit, id: change.id };
               preview({ visit, id: change.id, to: change.to });
             }
           },
-          keep: (): void => {
+          keep: ({ undo }: SavedOutline): void => {
             let parent: NodeId | null | undefined;
             if (change.kind === "move") {
               parent = change.to.parentId;
             } else if (change.kind === "add") {
               parent = change.inside;
-            } else if (change.kind === "undo") {
-              focusHandleRef.current = { visit, id: change.id };
             }
             if (parent !== undefined) {
               const opened = foldsShowing(savedFolds, outline.nodes, parent);
@@ -465,6 +466,17 @@ function EssayPage({
               saveFolds(foldedKey, opened);
             }
             setMode(undefined);
+            if (undo !== undefined) {
+              show(COPY.removed, {
+                action: {
+                  label: COPY.undo,
+                  run: (): Promise<boolean> => restore(undo),
+                },
+                focus: true,
+              });
+            } else if (change.kind === "move") {
+              show(COPY.moved);
+            }
           },
         },
       );
@@ -473,9 +485,13 @@ function EssayPage({
       address,
       busy,
       foldedKey,
+      mode,
       outline.nodes,
       preview,
+      reportProblem,
+      restore,
       savedFolds,
+      show,
       start,
       visit,
     ],
@@ -493,11 +509,6 @@ function EssayPage({
     },
     [submit],
   );
-  const restore = useCallback((): void => {
-    if (undo !== undefined) {
-      submit({ kind: "undo", ...undo });
-    }
-  }, [submit, undo]);
 
   function restoreFocus(): string | undefined {
     if (mode !== undefined) {
@@ -608,23 +619,6 @@ function EssayPage({
           />
         ))}
       </ReorderableList>
-      {problem !== "" && mode === undefined && <Alert>{problem}</Alert>}
-      <FormStatus
-        actions={
-          undo !== undefined && (
-            <Button
-              ref={undoRef}
-              variant="secondary"
-              disabled={busy}
-              onClick={restore}
-            >
-              {COPY.undo}
-            </Button>
-          )
-        }
-      >
-        {status}
-      </FormStatus>
       <OutlineDock
         address={address}
         nodes={nodes}

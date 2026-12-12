@@ -8,14 +8,6 @@ interface DateDraft {
   readonly day: LocalDate;
 }
 
-// What the date dialog is for: adding a date, changing one, or moving a
-// list item into a Dates list.
-interface DateDialogPurpose {
-  readonly title: string;
-  readonly submit: string;
-  readonly saving?: string;
-}
-
 // A date's row on its list: its day in words, whether it is the date just
 // saved, and what opens Change date from its leaf.
 interface DatedRow {
@@ -24,4 +16,4 @@ interface DatedRow {
   readonly change: (item: ListItem, opener: HTMLElement) => void;
 }
 
-export type { DateDialogPurpose, DateDraft, DatedRow };
+export type { DateDraft, DatedRow };

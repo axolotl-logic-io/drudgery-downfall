@@ -2,10 +2,8 @@
 
 import type { Route } from "next";
 import {
-  type ChangeEvent,
   type JSX,
   useCallback,
-  useId,
   useOptimistic,
   useState,
   useTransition,
@@ -14,15 +12,15 @@ import { LocalTime } from "@/components/local-time.tsx";
 import { ScrollEmpty, ScrollHeader } from "@/components/scroll-heading.tsx";
 import { ScrollSettings } from "@/components/scroll-settings.tsx";
 import { BackLink } from "@/components/ui/back-link.tsx";
-import { Button, SettingsButton } from "@/components/ui/button.tsx";
-import { TextInput } from "@/components/ui/field-control.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert, FormStatus, Notice } from "@/components/ui/form-message.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { SearchField } from "@/components/ui/search-field.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { useFormAction } from "@/components/use-form-action.ts";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import {
   NO_FILTERS,
@@ -61,6 +59,7 @@ function ReconnectForm({
     pending,
     problem: updateProblem,
   } = useFormAction(connectZoteroAction, {});
+  const problem = updateProblem ?? state.error;
   return (
     <form action={nativeAction} onSubmit={submit} className="zotero-reconnect">
       <input name="questId" type="hidden" value={questId} />
@@ -69,7 +68,7 @@ function ReconnectForm({
       <Button type="submit" disabled={pending}>
         {label}
       </Button>
-      <FormStatus icon="alert">{updateProblem ?? state.error}</FormStatus>
+      {problem !== undefined && <Alert>{problem}</Alert>}
     </form>
   );
 }
@@ -79,14 +78,12 @@ function ReconnectForm({
 function SyncSummary({ zotero }: { readonly zotero: ZoteroList }): JSX.Element {
   const { lastSync } = zotero;
   let summary = COPY.synced(lastSync);
-  let icon: "check" | "alert" = "check";
   if (lastSync.kind === "failed") {
-    icon = "alert";
     summary = `${COPY.failed(lastSync)} ${ZOTERO_COPY.problems[lastSync.problem]}`;
   }
   return (
     <div className="zotero-sync-summary">
-      <FormStatus icon={icon}>{summary}</FormStatus>
+      <Notice>{summary}</Notice>
       {lastSync.skipped.length > 0 && (
         <div>
           <p>{COPY.skipped}</p>
@@ -127,20 +124,20 @@ function SyncBar({
   readonly owner: boolean;
 }): JSX.Element {
   const [syncing, startSync] = useTransition();
-  const [problem, setProblem] = useState<string | undefined>();
+  const notify = useNotification();
   const { list } = zotero;
   const sync = useCallback((): void => {
-    setProblem(undefined);
+    notify(undefined);
     startSync(async () => {
       const result = await withUpdateFeedback(
         () => syncZoteroListAction(questId, list.id),
         (message) => ({ ok: false, message }),
       );
       if (!result.ok) {
-        setProblem(result.message);
+        notify(result.message, { error: true });
       }
     });
-  }, [list.id, questId]);
+  }, [list.id, notify, questId]);
   let label: string = COPY.sync;
   if (syncing) {
     label = COPY.syncing;
@@ -161,11 +158,6 @@ function SyncBar({
         {COPY.lastSynced}{" "}
         <LocalTime dateTime={zotero.syncedAt} detail="minute" />
       </FieldHint>
-      {problem !== undefined && (
-        <div className="basis-full">
-          <Alert>{problem}</Alert>
-        </div>
-      )}
     </div>
   );
 }
@@ -233,23 +225,11 @@ function ZoteroListPage({
   // Whether the viewer owns the quest.
   readonly owner: boolean;
 }): JSX.Element {
-  const settingsId = useId();
-  const searchId = useId();
-  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<ReferenceFilters>(NO_FILTERS);
   const clearFilters = useCallback((): void => {
     setFilters(NO_FILTERS);
   }, []);
-  const toggleSettings = useCallback((): void => {
-    setSettingsOpen((shown) => !shown);
-  }, []);
-  const changeSearch = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      setSearch(event.target.value);
-    },
-    [],
-  );
   const { list } = zotero;
   const [references, showChange] = useOptimistic(
     zotero.references,
@@ -284,39 +264,17 @@ function ZoteroListPage({
           </BackLink>
         }
         actions={
-          owner === true && (
-            <SettingsButton
-              label={LISTS_COPY.settings}
-              aria-expanded={settingsOpen}
-              aria-controls={settingsId}
-              onClick={toggleSettings}
-            />
-          )
+          owner === true && <ScrollSettings questId={questId} zotero={zotero} />
         }
-      >
-        {owner === true && (
-          <div
-            id={settingsId}
-            className="mt-4 rounded-box border border-line/70 bg-field/45 p-4"
-            hidden={!settingsOpen}
-          >
-            <ScrollSettings questId={questId} zotero={zotero} />
-          </div>
-        )}
-      </ScrollHeader>
+      />
       <SyncBar questId={questId} zotero={zotero} owner={owner} />
       <SyncSummary zotero={zotero} />
       <ListNotices questId={questId} zotero={zotero} owner={owner} />
-      <div className="@container flex items-center gap-2 [&>.input-field]:min-h-(--target-size) [&>.input-field]:min-w-0 [&>.input-field]:flex-1">
-        <label htmlFor={searchId} className="sr-only">
-          {COPY.search}
-        </label>
-        <TextInput
-          id={searchId}
-          type="search"
-          placeholder={COPY.search}
+      <div className="@container flex items-center gap-2">
+        <SearchField
+          label={COPY.search}
           value={search}
-          onChange={changeSearch}
+          onValueChange={setSearch}
         />
         <ZoteroFilterMenu
           filters={inEffect}

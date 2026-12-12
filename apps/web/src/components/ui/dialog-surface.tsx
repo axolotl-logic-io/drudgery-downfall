@@ -1,9 +1,11 @@
 "use client";
 
-import { AlertDialog, Dialog } from "radix-ui";
-import type { ComponentProps, JSX } from "react";
+import type { Dialog } from "radix-ui";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { FRAME_CLASSES } from "@/components/ui/frame-classes.ts";
 import { FrameCorners } from "@/components/ui/frame-corners.tsx";
+import { NotificationTarget } from "@/components/ui/notification.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 
 const DIALOG_APPEARANCE =
   "data-[state=closed]:motion-safe:animate-pop-out data-[state=open]:motion-safe:animate-pop-in";
@@ -14,79 +16,63 @@ const CENTERED_DIALOG =
 const BOTTOM_SHEET =
   "bottom-(--keyboard-inset) max-h-dialog-sheet-height w-full rounded-t-box pb-dialog-sheet-bottom sm:top-1/2 sm:bottom-auto sm:w-dialog-viewport-width sm:-translate-y-1/2 sm:rounded-box sm:pb-dialog-sheet-bottom";
 
-function DialogShade({
-  confirm,
-  light,
-}: {
-  readonly confirm?: boolean;
-  readonly light?: boolean | undefined;
+function DialogSurface({
+  parts: { Content, Overlay, Title, Description },
+  title,
+  description,
+  close,
+  wide,
+  sheet,
+  children,
+  ...content
+}: Omit<ComponentProps<typeof Dialog.Content>, "asChild"> & {
+  readonly parts: Pick<
+    typeof Dialog,
+    "Content" | "Overlay" | "Title" | "Description"
+  >;
+  readonly title: string;
+  readonly description?: string | undefined;
+  readonly close?: ReactNode;
+  readonly wide?: boolean | undefined;
+  readonly sheet?: boolean | undefined;
 }): JSX.Element {
-  let background = "bg-background/85";
-  if (light === true) {
-    background = "bg-background/60";
-  }
-  const className = `fixed inset-0 z-40 ${background} ${DIALOG_APPEARANCE}`;
-  if (confirm === true) {
-    return <AlertDialog.Overlay className={className} data-dialog-shade="" />;
-  }
-  return <Dialog.Overlay className={className} data-dialog-shade="" />;
-}
-
-type DialogSurfaceProps = (
-  | (Omit<ComponentProps<typeof Dialog.Content>, "asChild"> & {
-      readonly kind?: "dialog";
-    })
-  | (Omit<ComponentProps<typeof AlertDialog.Content>, "asChild"> & {
-      readonly kind: "confirm";
-    })
-  | (ComponentProps<"dialog"> & { readonly kind: "native" })
-) & { readonly wide?: boolean; readonly sheet?: boolean | undefined };
-
-// The same frame serves ordinary modals, confirmations and native dialogs,
-// while each kind keeps its own focus and dismissal behavior.
-function DialogSurface(props: DialogSurfaceProps): JSX.Element {
-  const { wide, sheet, className = "" } = props;
   let width = "max-w-md";
   if (wide === true) {
     width = "max-w-5xl";
   }
   let position = CENTERED_DIALOG;
+  let shade = "bg-background/85";
   if (sheet === true) {
     position = BOTTOM_SHEET;
+    shade = "bg-background/60";
   }
-  const layout = `${DIALOG_LAYOUT} ${FRAME_CLASSES} frame-corners-dialog ${position} ${width} ${className}`;
-  const contents = (
+  const layout = `${DIALOG_LAYOUT} ${FRAME_CLASSES} frame-corners-dialog ${position} ${width}`;
+  return (
     <>
-      <FrameCorners />
-      {props.children}
-    </>
-  );
-  if (props.kind === "native") {
-    const { kind: _kind, wide: _wide, sheet: _sheet, ...dialog } = props;
-    return (
-      <dialog
-        {...dialog}
-        className={`${layout} not-open:hidden backdrop:bg-background/85 [:root:has(&:modal)]:overflow-hidden`}
+      <Overlay
+        className={`fixed inset-0 z-40 ${shade} ${DIALOG_APPEARANCE}`}
+        data-dialog-shade=""
+      />
+      <Content
+        {...content}
+        className={`${layout} ${DIALOG_APPEARANCE}`}
         data-surface="dialog"
       >
-        {contents}
-      </dialog>
-    );
-  }
-  const { kind, wide: _wide, sheet: _sheet, ...dialog } = props;
-  let { Content } = Dialog;
-  if (kind === "confirm") {
-    ({ Content } = AlertDialog);
-  }
-  return (
-    <Content
-      {...dialog}
-      className={`${layout} ${DIALOG_APPEARANCE}`}
-      data-surface="dialog"
-    >
-      {contents}
-    </Content>
+        <FrameCorners />
+        <div className="flex items-center justify-between gap-3">
+          <Title asChild={true}>
+            <Heading>{title}</Heading>
+          </Title>
+          {close}
+        </div>
+        {description !== undefined && (
+          <Description className="text-muted">{description}</Description>
+        )}
+        {children}
+        <NotificationTarget className="sticky -bottom-3 z-10 -mt-3 h-0 empty:hidden" />
+      </Content>
+    </>
   );
 }
 
-export { DialogShade, DialogSurface };
+export { DialogSurface };

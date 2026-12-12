@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert, FormStatus, Notice } from "@/components/ui/form-message.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { useFormAction } from "@/components/use-form-action.ts";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
@@ -130,18 +131,19 @@ function ConnectedStep({
   readonly username: string;
 }): JSX.Element {
   const [busy, startBusy] = useTransition();
-  const [problem, setProblem] = useState<string | undefined>(undefined);
+  const notify = useNotification();
   const disconnect = useCallback((): void => {
+    notify(undefined);
     startBusy(async () => {
       const result = await withUpdateFeedback(
         disconnectZoteroAction,
         (message) => ({ ok: false, message }),
       );
       if (!result.ok) {
-        setProblem(result.message);
+        notify(result.message, { error: true });
       }
     });
-  }, []);
+  }, [notify]);
   const title = (
     <>
       {STEPS.connected}{" "}
@@ -169,11 +171,7 @@ function ConnectedStep({
       </small>
     </>
   );
-  return (
-    <SetupStep number={1} state="done" title={title}>
-      {problem !== undefined && <Alert>{problem}</Alert>}
-    </SetupStep>
-  );
+  return <SetupStep number={1} state="done" title={title} />;
 }
 
 // The Checkmarks step's title: its name, and that it is optional.
@@ -217,6 +215,7 @@ function CreateForm({
   } = state.draft ?? {};
   const [checkable, setCheckable] = useState<boolean>(checkableDraft === "on");
   const blocked = checkable && !writeAccess;
+  const problem = updateProblem ?? state.error;
   let createLabel: string = COPY.create;
   if (pending) {
     createLabel = COPY.creating;
@@ -252,7 +251,7 @@ function CreateForm({
           </SetupStep>
         </ol>
         {shared === true && <Notice>{COPY.shared}</Notice>}
-        <FormStatus icon="alert">{updateProblem ?? state.error}</FormStatus>
+        {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogStepFoot>
           <Button
             type="submit"

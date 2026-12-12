@@ -14,9 +14,7 @@ import {
   useTransition,
 } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
-import { FinderSearch } from "@/components/finder-search.tsx";
 import { takeLeftQuest } from "@/components/left-quest.ts";
-import { ListChangeNotice } from "@/components/list-change-notice.tsx";
 import { useListChangeAction } from "@/components/list-changes.ts";
 import { NewQuest } from "@/components/new-quest.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -28,17 +26,20 @@ import {
   FinderRow,
   FinderTag,
 } from "@/components/ui/finder-results.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { Seal } from "@/components/ui/seal.tsx";
+import { SearchField } from "@/components/ui/search-field.tsx";
+import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import type { ListItemId } from "@/lists/list-item.ts";
 import type { FinderQuest } from "@/quests/quest-finder-entries.ts";
 import type { FoundTask } from "@/tasks/task-search-store.ts";
 import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { formatCount } from "@/ui/copy/count.ts";
+import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import {
   QUEST_MEMBERS_COPY,
   QUEST_SHARING_COPY,
@@ -70,41 +71,6 @@ function checked(
 // The user's own Life stays first in the quest index's activity order.
 function isOwnLife({ quest }: FinderQuest): boolean {
   return quest.life && quest.sharing.kind !== "joined";
-}
-
-// The text with each place it holds the search marked. Matching ignores
-// case, as the search does; text whose letters change length when
-// lowercased is shown unmarked.
-function Highlighted({
-  text,
-  search,
-}: {
-  readonly text: string;
-  readonly search: string;
-}): JSX.Element {
-  const haystack = text.toLowerCase();
-  const needle = search.toLowerCase();
-  if (needle === "" || haystack.length !== text.length) {
-    return <>{text}</>;
-  }
-  const parts: JSX.Element[] = [];
-  let from = 0;
-  let at = haystack.indexOf(needle);
-  while (at !== -1) {
-    parts.push(<span key={`t${from}`}>{text.slice(from, at)}</span>);
-    parts.push(
-      <mark
-        className="rounded-bar bg-search-hit px-px text-inherit"
-        key={`m${at}`}
-      >
-        {text.slice(at, at + needle.length)}
-      </mark>,
-    );
-    from = at + needle.length;
-    at = haystack.indexOf(needle, from);
-  }
-  parts.push(<span key={`t${from}`}>{text.slice(from)}</span>);
-  return <>{parts}</>;
 }
 
 // A quest's seal: its name's initial, or a sun for Life.
@@ -152,7 +118,7 @@ function QuestHit({
       <div className="min-w-0">
         <FinderResultTitle>
           <FinderLink compact={true} href={`/quests/${quest.id}`}>
-            <Highlighted search={search} text={quest.name} />
+            <SearchHighlight query={search} text={quest.name} />
           </FinderLink>
           {isOwnLife(entry) && (
             <span
@@ -217,7 +183,7 @@ function TaskHit({
           onChange={toggle}
         />
         <span className="wrap-anywhere min-w-0 pt-1 text-sm group-data-[done=true]/task-hit:text-muted group-data-[done=true]/task-hit:line-through">
-          <Highlighted search={search} text={task.text} />
+          <SearchHighlight query={search} text={task.text} />
         </span>
       </label>
       <p className="wrap-anywhere col-start-2 row-start-2 -mt-1.5 flex min-w-0 items-center gap-1.5 pb-2 text-muted text-xs">
@@ -255,8 +221,7 @@ function TaskHits({
   const browsing = search === "";
   const [shown, showCheck] = useOptimistic(found, checked);
   const [earlierShown, setEarlierShown] = useState<boolean>(false);
-  const action = useListChangeAction();
-  const { run, busy } = action;
+  const { run, busy } = useListChangeAction();
   const onCheck = useCallback(
     (change: Check): void => {
       const task = found.find(({ id }) => id === change.id);
@@ -275,6 +240,7 @@ function TaskHits({
         run(
           { questId: task.quest.id, listId: task.listId, change: check },
           {
+            savedStatus: LISTS_COPY.changed(check, "task"),
             show: (): void => {
               showCheck(change);
             },
@@ -317,7 +283,6 @@ function TaskHits({
       >
         <SectionLabel>{title}</SectionLabel> <small>{counts}</small>
       </h2>
-      <ListChangeNotice feedback={action} focusStatus={true} />
       {listed.length === 0 && <FinderEmpty>{empty}</FinderEmpty>}
       {listed.length > 0 && (
         <ul className="flex min-w-0 flex-col group-aria-busy/finder:opacity-70">
@@ -408,32 +373,6 @@ function FinderResults({
   );
 }
 
-// Name the quest the user just left and focus the status.
-function LeftQuestStatus(): JSX.Element {
-  const [name, setName] = useState<string | undefined>(undefined);
-  const statusRef = useRef<HTMLDivElement | null>(null);
-  const attach = useCallback((element: HTMLDivElement | null): void => {
-    statusRef.current = element;
-    if (element === null) {
-      return;
-    }
-    const left = takeLeftQuest();
-    if (left !== undefined) {
-      setName(left);
-    }
-  }, []);
-  useEffect(() => {
-    if (name !== undefined) {
-      statusRef.current?.focus();
-    }
-  }, [name]);
-  return (
-    <FormStatus ref={attach} tabIndex={-1}>
-      {name !== undefined && QUEST_MEMBERS_COPY.left(name)}
-    </FormStatus>
-  );
-}
-
 // Quests' finder keeps the browse view and search in the address.
 function QuestFinder({
   quests,
@@ -448,6 +387,35 @@ function QuestFinder({
   readonly found: readonly FoundTask[];
 }): JSX.Element {
   const router = useRouter();
+  const show = useNotification();
+  useEffect(() => {
+    const left = takeLeftQuest();
+    if (left !== undefined) {
+      show(QUEST_MEMBERS_COPY.left(left), { focus: true });
+    }
+  }, [show]);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function onKey(event: globalThis.KeyboardEvent): void {
+      const { target, key, metaKey, ctrlKey, altKey } = event;
+      if (
+        key === QUEST_FINDER_COPY.searchKey &&
+        !metaKey &&
+        !ctrlKey &&
+        !altKey &&
+        target instanceof HTMLElement &&
+        !target.isContentEditable &&
+        !target.matches("input, textarea, select")
+      ) {
+        event.preventDefault();
+        fieldRef.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return (): void => {
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const query = draft ?? search;
   const [allQuests, setAllQuests] = useState<boolean>(initialAllQuests);
@@ -488,50 +456,49 @@ function QuestFinder({
     };
   }, [router, search, trimmed]);
   return (
-    <>
-      <div className="flex min-w-0 flex-col gap-3.5">
-        <div className="mx-auto flex w-full min-w-0 max-w-finder flex-col gap-2">
-          <FinderSearch
-            label={QUEST_FINDER_COPY.searchLabel}
-            onValueChange={setDraft}
-            placeholder={QUEST_FINDER_COPY.searchPlaceholder}
-            value={query}
-          />
-          <div className="flex flex-wrap items-end gap-2">
-            <fieldset
-              className="flex flex-wrap gap-2"
-              aria-label={QUEST_FINDER_COPY.viewsLabel}
-            >
-              <Button
-                aria-pressed={trimmed === "" && !allQuests}
-                onClick={selectView}
-                variant="secondary"
-              >
-                {QUEST_FINDER_COPY.tasksAvailable}
-              </Button>
-              <Button
-                aria-pressed={trimmed === "" && allQuests}
-                onClick={selectView}
-                value="all"
-                variant="secondary"
-              >
-                {QUEST_FINDER_COPY.allQuests}
-              </Button>
-            </fieldset>
-            <NewQuest />
-          </div>
-        </div>
-        <FinderResults
-          allQuests={allQuests}
-          busy={busy || trimmed !== search}
-          found={found}
-          quests={quests}
-          search={trimmed}
-          taskSearch={search}
+    <div className="flex min-w-0 flex-col gap-3.5">
+      <div className="mx-auto flex w-full min-w-0 max-w-finder flex-col gap-2">
+        <SearchField
+          inputRef={fieldRef}
+          shortcut={QUEST_FINDER_COPY.searchKey}
+          label={QUEST_FINDER_COPY.searchLabel}
+          onValueChange={setDraft}
+          placeholder={QUEST_FINDER_COPY.searchPlaceholder}
+          value={query}
         />
+        <div className="flex flex-wrap items-end gap-2">
+          <fieldset
+            className="flex flex-wrap gap-2"
+            aria-label={QUEST_FINDER_COPY.viewsLabel}
+          >
+            <Button
+              aria-pressed={trimmed === "" && !allQuests}
+              onClick={selectView}
+              variant="secondary"
+            >
+              {QUEST_FINDER_COPY.tasksAvailable}
+            </Button>
+            <Button
+              aria-pressed={trimmed === "" && allQuests}
+              onClick={selectView}
+              value="all"
+              variant="secondary"
+            >
+              {QUEST_FINDER_COPY.allQuests}
+            </Button>
+          </fieldset>
+          <NewQuest />
+        </div>
       </div>
-      <LeftQuestStatus />
-    </>
+      <FinderResults
+        allQuests={allQuests}
+        busy={busy || trimmed !== search}
+        found={found}
+        quests={quests}
+        search={trimmed}
+        taskSearch={search}
+      />
+    </div>
   );
 }
 

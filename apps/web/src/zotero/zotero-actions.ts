@@ -360,7 +360,7 @@ async function saveZoteroListSettingsAction(
   if (outcome === "needs-write") {
     return { draft, error: ZOTERO_COPY.setup.needsWrite };
   }
-  return { saved: ZOTERO_COPY.settings.saved };
+  return { saved: LISTS_COPY.saved };
 }
 
 // Drops the waiting checkmark changes in the owner's list.

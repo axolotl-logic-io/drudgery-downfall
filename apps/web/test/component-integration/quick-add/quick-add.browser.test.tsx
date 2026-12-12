@@ -153,11 +153,7 @@ describe("Quick Add", () => {
         .element(dialog.getByRole(...named("button", QUICK_ADD_COPY.saving)))
         .toBeDisabled();
       await expect.element(text).toHaveFocus();
-      await expect
-        .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToList(FOX_QUEST.name, "Sketches"),
-        );
+      await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
       await expect.element(text).toHaveValue("");
 
       reply.resolve({ kind: "saved" });
@@ -194,9 +190,6 @@ describe("Quick Add", () => {
       const text = quickAdd.text();
       await chooseOption(quickAdd.list(), "Deadlines");
       await text.fill("Grant deadline");
-      // The status region stays mounted through the Date step, so it
-      // announces the save when Add date returns to the text.
-      const region = dialog.getByRole(...named("status", "")).element();
       await quickAdd.submitButton().click();
 
       // The Date step, in the same dialog, starts on the quest's today.
@@ -238,7 +231,6 @@ describe("Quick Add", () => {
         .toHaveTextContent(
           QUICK_ADD_COPY.savedToList(FOX_QUEST.name, "Deadlines"),
         );
-      expect(dialog.getByRole(...named("status", "")).element()).toBe(region);
       await expect.element(text).toHaveValue("");
       await expect.element(text).toHaveFocus();
       expect(sent).toStrictEqual([
@@ -519,8 +511,10 @@ describe("Quick Add", () => {
         .toHaveTextContent(QUICK_ADD_COPY.listUnavailable);
       await expect.element(text).toHaveValue("Fire on Friday");
       await expect
-        .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent("");
+        .element(
+          dialog.getByRole(...named("button", SITE_COPY.closeNotification)),
+        )
+        .not.toBeInTheDocument();
 
       const save = quickAdd.submitButton();
 
@@ -543,14 +537,15 @@ describe("Quick Add", () => {
 
       await userEvent.keyboard("{Enter}");
 
-      await expect
-        .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToList(OTHER_QUEST.name, "Plans"),
-        );
+      await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
 
       retry.resolve({ kind: "saved" });
 
+      await expect
+        .element(dialog.getByRole("status"))
+        .toHaveTextContent(
+          QUICK_ADD_COPY.savedToList(OTHER_QUEST.name, "Plans"),
+        );
       await expect.element(save).toBeEnabled();
       await expect.element(text).toHaveValue("");
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
