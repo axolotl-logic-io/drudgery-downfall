@@ -26,15 +26,10 @@ function unmocked(name: string): () => never {
   };
 }
 
-vi.mock(import("@/app/(workspace)/quests/status-actions.ts"), () => ({
-  changeQuestStatusAction: vi.fn<
-    typeof import("@/app/(workspace)/quests/status-actions.ts").changeQuestStatusAction
-  >(unmocked("changeQuestStatusAction")),
-}));
-
-// New quest (src/components/new-quest.tsx) reaches this action from the
-// trail band on Quests; actions run on the server.
 vi.mock(import("@/app/(workspace)/quests/actions.ts"), () => ({
+  changeQuestStatusAction: vi.fn<
+    typeof import("@/app/(workspace)/quests/actions.ts").changeQuestStatusAction
+  >(unmocked("changeQuestStatusAction")),
   startQuestAction: vi.fn<
     typeof import("@/app/(workspace)/quests/actions.ts").startQuestAction
   >(unmocked("startQuestAction")),

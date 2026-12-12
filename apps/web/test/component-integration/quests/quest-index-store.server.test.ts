@@ -10,8 +10,8 @@ import { writeListContents } from "@/lists/list-item-store.ts";
 import { readLists } from "@/lists/list-store.ts";
 import { finderQuests } from "@/quests/quest-finder-entries.ts";
 import { readQuestEntries } from "@/quests/quest-index-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
 import {
+  changeQuestStatus,
   ensureLife,
   LIFE_NAME,
   listQuests,
@@ -87,14 +87,9 @@ describe("use_case_life", () => {
     const user = await testUser();
     const life = await lifeOf(user);
 
-    await expect(
-      changeQuestStatus(user.id, {
-        questId: life.id,
-        fromStatus: "active",
-        toStatus: "completed",
-        revision: life.statusRevision,
-      }),
-    ).resolves.toBeUndefined();
+    await expect(changeQuestStatus(user.id, life.id, "deleted")).resolves.toBe(
+      false,
+    );
     expect((await lifeOf(user)).status).toBe("active");
   });
 });
@@ -167,12 +162,7 @@ describe("use_case_find_quest", () => {
     const fence = await testData(user).task(garden, "Mend the BED frame");
     const finished = await testData(user).quest("Old garden");
     const old = await testData(user).task(finished, "Weed the old beds");
-    await changeQuestStatus(user.id, {
-      questId: finished.id,
-      fromStatus: "active",
-      toStatus: "completed",
-      revision: finished.statusRevision,
-    });
+    await changeQuestStatus(user.id, finished.id, "deleted");
 
     expect((await searchTasks(user.id, "")).map(({ id }) => id)).toStrictEqual([
       weed.id,

@@ -4,7 +4,7 @@ import { readExperience } from "@/experience/experience-store.ts";
 import type { QuestId } from "@/ids.ts";
 import type { ListId } from "@/lists/list.ts";
 import { readLists } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
+import { changeQuestStatus } from "@/quests/store.ts";
 import { readStreakTaskLists } from "@/streaks/streak-add-store.ts";
 import { readStreakQuests } from "@/streaks/streak-store.ts";
 import { matching } from "../../support/matchers.mts";
@@ -125,15 +125,10 @@ describe("use_case_home_add_recurring_task", () => {
     ).resolves.toStrictEqual({ result: "missing" });
   });
 
-  test("adding a recurring task to a Completed quest is refused", async () => {
+  test("adding a recurring task to a deleted quest is refused", async () => {
     const owner = await testUser();
     const { tasks } = await newQuestLists(owner);
-    await changeQuestStatus(owner.id, {
-      questId: tasks.questId,
-      revision: 0,
-      fromStatus: "active",
-      toStatus: "completed",
-    });
+    await changeQuestStatus(owner.id, tasks.questId, "deleted");
 
     await expect(
       addMonthly(owner, tasks, "Prune the roses"),
@@ -155,12 +150,7 @@ describe("use_case_home_add_recurring_task", () => {
       latest.id,
     );
 
-    await changeQuestStatus(member.id, {
-      questId: latest.questId,
-      revision: 0,
-      fromStatus: "active",
-      toStatus: "completed",
-    });
+    await changeQuestStatus(member.id, latest.questId, "deleted");
 
     expect((await readStreakTaskLists(member.id)).defaults.monthly).toBe(
       first.id,

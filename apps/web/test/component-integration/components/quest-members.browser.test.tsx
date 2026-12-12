@@ -72,7 +72,7 @@ const QUEST_A: PendingQuest = {
 const QUEST_B: PendingQuest = {
   questId: questIdFixture(),
   name: "Learn the banjo",
-  status: "completed",
+  status: "deleted",
   invitedBy: undefined,
   invitedAt: new Date("2026-11-04T10:00:00Z"),
 };

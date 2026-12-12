@@ -379,21 +379,26 @@ test.describe("use_case_rename_quest", () => {
   });
 });
 
-test.describe("use_case_change_quest_status", () => {
-  test("going Back to Quests after completing a quest shows it in All Quests with its Completed status", {
+test.describe("use_case_delete_quest", () => {
+  test("a deleted quest stays in All Quests and opens with its scrolls and Restore", {
     tag: ["@navigation-context", "@webkit"],
   }, async ({ account, page, testData }) => {
     const quest = await testData.quest("Garden");
     await testData.task(quest, "Order seeds");
     await logIn(page, account);
     await openFromQuests(page, "Garden");
-    const complete = page.getByRole(
-      ...named("button", QUEST_STATUS_COPY.complete),
+    const overview = `/quests/${quest.id}`;
+    await click(page.getByRole(...named("button", QUEST_COPY.settings)));
+    const settings = page.getByRole(...named("dialog", QUEST_COPY.settings));
+    await click(
+      settings.getByRole(...named("button", QUEST_STATUS_COPY.delete)),
     );
-    await click(complete);
-    await expect(
-      page.getByText(QUEST_STATUS_COPY.saved.completed),
-    ).toBeVisible();
+    const restore = page.getByRole(
+      ...named("button", QUEST_STATUS_COPY.restore),
+    );
+    await expect(settings).toBeHidden();
+    await expect(page).toHaveURL(overview);
+    await expect(restore).toBeVisible();
 
     await revisit(page, "back");
 
@@ -407,9 +412,37 @@ test.describe("use_case_change_quest_status", () => {
     await click(
       page.getByRole(...named("button", QUEST_FINDER_COPY.allQuests)),
     );
+    const garden = listedQuests(page).getByRole(...named("link", quest.name));
+    const row = listedQuests(page)
+      .getByRole("listitem")
+      .filter({ hasText: quest.name });
+    await expect(row).toContainText(QUEST_STATUS_COPY.labels.deleted);
+    await click(garden);
+    await expect(page).toHaveURL(overview);
+
+    const tasks = LISTS_COPY.types.task;
+    await click(
+      page
+        .getByRole(...named("region", tasks))
+        .getByRole(...named("link", tasks)),
+    );
+    await expect(page.getByText("Order seeds", { exact: true })).toBeVisible();
+    await click(
+      page
+        .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
+        .getByRole(...named("link", quest.name)),
+    );
+
+    await click(restore);
+    await expect(restore).toHaveCount(0);
     await expect(
-      listedQuests(page).getByRole(...named("link", "Garden")),
-    ).toBeVisible();
+      page.getByRole(...named("button", QUEST_COPY.settings)),
+    ).toBeFocused();
+    await expect(page).toHaveURL(overview);
+    await expect(page.getByText("Order seeds", { exact: true })).toBeVisible();
+
+    await openPage(page, "/quests");
+    await expect(garden).toBeVisible();
   });
 });
 

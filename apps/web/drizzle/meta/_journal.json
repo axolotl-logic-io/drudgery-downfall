@@ -876,6 +876,13 @@
       "when": 1797054631267,
       "tag": "0124_drop_timer_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1797058653210,
+      "tag": "0125_delete_quests",
+      "breakpoints": true
     }
   ]
 }

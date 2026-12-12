@@ -3,9 +3,13 @@
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
+import { quests } from "@/db/tables/quests.ts";
+import { AppError } from "@/errors/app-error.ts";
+import { QUEST_ID } from "@/ids.ts";
 import { checkQuestName, QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
 import { QUEST_TEMPLATE_ID } from "@/quests/quest-template.ts";
-import { startQuest } from "@/quests/store.ts";
+import { changeQuestStatus, startQuest } from "@/quests/store.ts";
+import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { NEW_QUEST_COPY } from "@/ui/copy/quests.ts";
 
 const START_REQUEST = z.object({
@@ -14,11 +18,15 @@ const START_REQUEST = z.object({
   motivation: z.string().trim().default(""),
   templateId: QUEST_TEMPLATE_ID,
 });
+const STATUS_REQUEST = z.object({
+  questId: QUEST_ID,
+  status: z.enum(quests.status.enumValues),
+});
 
 // Starts a new quest with its name and the user's optional Why, saved as
 // the quest's starting context, and opens the saved quest. A repeated
 // submission cannot start another quest.
-export async function startQuestAction(request: unknown): Promise<string> {
+async function startQuestAction(request: unknown): Promise<string> {
   const user = await requireUser();
   const parsed = START_REQUEST.safeParse(request);
   if (!parsed.success) {
@@ -42,3 +50,28 @@ export async function startQuestAction(request: unknown): Promise<string> {
   }
   redirect(`/quests/${quest.id}`, RedirectType.push);
 }
+
+// Returns the reason a change was refused, or undefined when it saved.
+async function changeQuestStatusAction(
+  request: unknown,
+): Promise<string | undefined> {
+  const user = await requireUser();
+  const input = STATUS_REQUEST.safeParse(request);
+  if (!input.success) {
+    return QUEST_STATUS_COPY.failed;
+  }
+  const { questId, status } = input.data;
+  try {
+    if (await changeQuestStatus(user.id, questId, status)) {
+      return undefined;
+    }
+    return QUEST_STATUS_COPY.failed;
+  } catch (error) {
+    if (error instanceof AppError) {
+      return error.message;
+    }
+    throw error;
+  }
+}
+
+export { changeQuestStatusAction, startQuestAction };

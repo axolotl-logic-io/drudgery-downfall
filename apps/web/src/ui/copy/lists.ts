@@ -64,7 +64,11 @@ const LISTS_COPY = {
   editListItem: (type: ListType): string => `Edit ${itemName(type)}`,
   removeListItem: (type: ListType): string => `Remove ${itemName(type)}`,
   changed: (change: ListItemChange, type: ListType): string | undefined => {
-    if (change.kind === "check") {
+    if (
+      change.kind === "check" ||
+      change.kind === "move" ||
+      change.kind === "place"
+    ) {
       return;
     }
     if (change.kind === "split") {
@@ -114,14 +118,6 @@ const LISTS_COPY = {
     }
     return `It will lose its task number when moved to ${name}.`;
   },
-  movedHere: (list: string): string => `Moved to ${list}.`,
-  movedAcross: (list: string, quest: string, number: number | null): string => {
-    if (number !== null) {
-      return `Moved to ${list} in ${quest}, as task #${formatCount(number)}.`;
-    }
-    return `Moved to ${list} in ${quest}.`;
-  },
-  openMovedItemList: (list: string): string => `Open ${list}`,
   chooseMoveDay: (list: string): string => `Choose a day for ${list}`,
   listLeaves: (
     { name: list, type }: { readonly name: string; readonly type: ListType },

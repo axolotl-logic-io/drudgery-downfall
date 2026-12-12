@@ -6,8 +6,8 @@ import { readListItemsNow } from "@/lists/list-item-store.ts";
 import { readLists, readQuestList, saveList } from "@/lists/list-store.ts";
 import { QUICK_ADD_MAX_LENGTH } from "@/lists/quick-add.ts";
 import { listQuickAddQuests, saveQuickAdd } from "@/lists/quick-add-actions.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
 import type { Quest } from "@/quests/store.ts";
+import { changeQuestStatus } from "@/quests/store.ts";
 import { addDays } from "@/streaks/streaks.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { matching } from "../../support/matchers.mts";
@@ -147,53 +147,34 @@ describe("Quick Add", () => {
     });
   });
 
-  test("use_case_quick_add: Completed and Abandoned quests aren't offered or saved to", async () => {
+  test("use_case_quick_add: deleted quests stay out of Quick Add", async () => {
     const { owner, quest: active } = await ownerWithQuest("Pottery");
-    const data = testData(owner);
-    const [completed, abandoned] = await Promise.all([
-      data.quest("Finished mugs"),
-      data.quest("Dropped kiln"),
-    ]);
-    await Promise.all([
-      changeQuestStatus(owner.id, {
-        questId: completed.id,
-        fromStatus: "active",
-        toStatus: "completed",
-        revision: 0,
-      }),
-      changeQuestStatus(owner.id, {
-        questId: abandoned.id,
-        fromStatus: "active",
-        toStatus: "abandoned",
-        revision: 0,
-      }),
-    ]);
+    const deleted = await testData(owner).quest("Old mugs");
+    await changeQuestStatus(owner.id, deleted.id, "deleted");
 
     expect((await listQuickAddQuests()).map(({ id }) => id)).toStrictEqual([
       active.id,
     ]);
 
-    // Saving to a closed quest is refused, and its list stays empty.
-    async function trySaving(closed: typeof completed): Promise<unknown> {
-      const [list] = await readLists(owner.id, closed.id);
-      if (list === undefined) {
-        throw new Error("The closed quest kept no lists");
-      }
-      const result = await saveQuickAdd({
-        questId: closed.id,
-        listId: list.id,
-        text: "Too late",
-      });
-      return [result, await readListItemsNow(owner.id, closed.id, list.id)];
-    }
-    const refused = [
-      { kind: "problem", text: QUICK_ADD_COPY.listUnavailable },
-      [],
-    ];
+    const [list] = await readLists(owner.id, deleted.id);
+    requireTestCondition(
+      list !== undefined,
+      "The deleted quest kept its scroll",
+    );
 
     await expect(
-      Promise.all([completed, abandoned].map(trySaving)),
-    ).resolves.toStrictEqual([refused, refused]);
+      saveQuickAdd({
+        questId: deleted.id,
+        listId: list.id,
+        text: "Too late",
+      }),
+    ).resolves.toStrictEqual({
+      kind: "problem",
+      text: QUICK_ADD_COPY.listUnavailable,
+    });
+    await expect(
+      readListItemsNow(owner.id, deleted.id, list.id),
+    ).resolves.toStrictEqual([]);
   });
 
   test("use_case_quick_add: empty or over-long text is refused with its reason", async () => {

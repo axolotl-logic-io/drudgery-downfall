@@ -7,7 +7,6 @@ import { databaseNow } from "@/db/database-clock.ts";
 import { moveBefore } from "@/db/move-before.ts";
 import { expireReads } from "@/db/read-cache.ts";
 import { listItems, lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
 import {
   latestCheckOff,
@@ -37,7 +36,7 @@ import {
   moveItemHistory,
   reserveTaskNumbers,
 } from "./list-moves.ts";
-import { type List, readList, toList } from "./list-store.ts";
+import { readList } from "./list-store.ts";
 import {
   CHECK_OFF,
   type Inverse,
@@ -58,13 +57,6 @@ import { retype } from "./retype.ts";
 
 type Row = typeof listItems.$inferSelect;
 type WriteRow = Row & { readonly savedCheckedOff: boolean };
-
-interface MoveDestination {
-  readonly questId: QuestId;
-  readonly list: List;
-  readonly questName: string;
-  readonly taskNumber: number | null;
-}
 
 function toListItem(row: Row): {
   id: ReturnType<typeof LIST_ITEM_ID.parse>;
@@ -681,7 +673,6 @@ type ListWriteResult =
   | {
       readonly result: "saved";
       readonly version: number;
-      readonly destination?: MoveDestination;
     };
 
 async function writeListContents(
@@ -705,37 +696,6 @@ async function writeListContents(
       );
       if (typeof version !== "number") {
         return { result: version };
-      }
-      if (change.kind === "move") {
-        const destinationQuest = change.destinationQuest ?? questId;
-        const [moved] = await tx
-          .select({
-            list: lists,
-            questName: quests.name,
-            taskNumber: listItems.taskNumber,
-          })
-          .from(listItems)
-          .innerJoin(lists, eq(lists.id, listItems.listId))
-          .innerJoin(quests, eq(quests.id, lists.questId))
-          .where(
-            and(
-              eq(listItems.id, change.id),
-              eq(lists.id, change.destination),
-              eq(quests.id, destinationQuest),
-              listItemOpenTo(user),
-            ),
-          );
-        if (moved !== undefined) {
-          return {
-            result: "saved",
-            version,
-            destination: {
-              questId: destinationQuest,
-              ...moved,
-              list: toList(moved.list),
-            },
-          };
-        }
       }
       return { result: "saved", version };
     }),

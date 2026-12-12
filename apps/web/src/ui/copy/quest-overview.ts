@@ -26,7 +26,6 @@ const NEW_LIST_TILES: Readonly<Record<ListType, string>> = {
 };
 
 const QUEST_OVERVIEW_COPY = {
-  status: "Quest status",
   private: "Private",
   // The quest's pinned scrolls under its name, each shown in full, in the
   // order everyone in the quest gave them. Its heading counts them,
@@ -105,7 +104,7 @@ const QUEST_OVERVIEW_COPY = {
     }
     return `${formatCount(count)} in this quest`;
   },
-  // The panel beside the quest: Members, the quest's status, and the Timer.
+  // The panel beside the quest with Members and Timer.
   panel: {
     label: "Quest panel",
     expand: "Open quest panel",

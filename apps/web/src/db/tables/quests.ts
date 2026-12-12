@@ -23,8 +23,9 @@ export const quests = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     startingContext: text("starting_context"),
-    status: text("status").notNull().default("active"),
-    statusRevision: integer("status_revision").notNull().default(0),
+    status: text("status", { enum: ["active", "deleted"] })
+      .notNull()
+      .default("active"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -38,10 +39,6 @@ export const quests = pgTable(
     uniqueIndex("quests_life_user_idx")
       .on(table.userId)
       .where(sql`${table.life}`),
-    check(
-      "quests_status_valid",
-      sql`${table.status} in ('active', 'completed', 'abandoned')`,
-    ),
-    check("quests_status_revision_valid", sql`${table.statusRevision} >= 0`),
+    check("quests_status_valid", sql`${table.status} in ('active', 'deleted')`),
   ],
 );

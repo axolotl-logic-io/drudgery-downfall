@@ -6,7 +6,6 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import QuestListLayout from "@/app/(workspace)/quests/(list)/layout.tsx";
-import { changeQuestStatusAction } from "@/app/(workspace)/quests/status-actions.ts";
 import { QuestFinder } from "@/components/quest-finder.tsx";
 import { LIST_ID } from "@/lists/list.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
@@ -163,7 +162,7 @@ describe("quest finder", () => {
     }, async () => {
       await render(
         finder([
-          row({ status: "completed" }),
+          row({ status: "deleted" }),
           BREAD,
           LIFE,
           { ...SHARED, openTasks: 0 },
@@ -190,7 +189,12 @@ describe("quest finder", () => {
         "Choir",
       ]);
       await expect
-        .element(page.getByRole(...named("button", QUEST_STATUS_COPY.restore)))
+        .element(
+          questList().getByText(
+            `${QUEST_STATUS_COPY.labels.deleted} · ${QUEST_FINDER_COPY.openTasks(OPEN_TASK_COUNT)} · active yesterday`,
+            { exact: true },
+          ),
+        )
         .toBeVisible();
       expect(new URL(globalThis.location.href).searchParams.get("view")).toBe(
         "all",
@@ -262,46 +266,6 @@ describe("quest finder", () => {
         }),
       );
     });
-
-    test("restoring from All Quests keeps Undo available when the Restore button goes away", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      vi.mocked(changeQuestStatusAction).mockResolvedValue({
-        kind: "saved",
-        message: "Quest restored.",
-        change: {
-          questId: FOX_QUEST.id,
-          fromStatus: "completed",
-          toStatus: "active",
-          revision: 2,
-        },
-      });
-      const view = await render(
-        finder([row({ status: "completed", statusRevision: 1 })], true),
-      );
-      page
-        .getByRole(...named("button", QUEST_STATUS_COPY.restore))
-        .element()
-        .focus();
-      await userEvent.keyboard("{Enter}");
-
-      await expect
-        .element(page.getByRole(...named("button", QUEST_STATUS_COPY.undo)))
-        .toBeVisible();
-
-      await view.rerender(
-        finder([row({ status: "active", statusRevision: 2 })], true),
-      );
-
-      await expect
-        .element(page.getByRole(...named("link", FOX_QUEST.name)))
-        .toBeVisible();
-      await expect.element(page.getByRole("status")).toHaveFocus();
-      expect(changeQuestStatusAction).toHaveBeenCalledTimes(1);
-      await expect
-        .element(page.getByRole(...named("button", QUEST_STATUS_COPY.undo)))
-        .toBeVisible();
-    });
   });
 
   describe("use_case_life", () => {
@@ -339,7 +303,7 @@ describe("quest finder", () => {
       expect.hasAssertions();
 
       await render(
-        finder([LIFE, row({ status: "abandoned" }), SHARED], false, "LI"),
+        finder([LIFE, row({ status: "deleted" }), SHARED], false, "LI"),
       );
       const quests = page.getByRole(
         ...named("region", `${QUEST_FINDER_COPY.questsHeading} 1`),
@@ -473,9 +437,9 @@ describe("quest finder", () => {
           .toBeVisible();
 
         const active = viewButton(QUEST_FINDER_COPY.tasksAvailable);
-        const completed = viewButton(QUEST_FINDER_COPY.allQuests);
+        const all = viewButton(QUEST_FINDER_COPY.allQuests);
         await settled();
-        for (const tab of [active.element(), completed.element()]) {
+        for (const tab of [active.element(), all.element()]) {
           const box = boxOfNow(tab);
 
           expect(box.left).toBeGreaterThanOrEqual(0);
@@ -484,7 +448,7 @@ describe("quest finder", () => {
         }
 
         expect(getComputedStyle(active.element()).backgroundColor).not.toBe(
-          getComputedStyle(completed.element()).backgroundColor,
+          getComputedStyle(all.element()).backgroundColor,
         );
         expect(pageScrollWidth()).toBeLessThanOrEqual(viewport.width);
         expect(smallTargets(await measureTargets())).toStrictEqual([]);

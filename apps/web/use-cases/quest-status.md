@@ -1,16 +1,15 @@
-# Quest status
+# Quest deletion and restoration
 
-## use_case_change_quest_status
+## use_case_delete_quest
 
-- **Intent:** Mark a quest completed or abandoned.
-- **Steps:** Open the quest's Overview, open the quest panel, and choose Complete or Abandon. The panel beside one of the quest's scrolls has no status controls.
-- **Outcome:** The quest shows its new status and keeps its work. Undo restores the previous status while its revision is current. The owner and members can change status.
+The quest owner or a member deletes a quest from its settings.
+
+- **Steps:** On Overview, open **Quest settings** and choose **Delete**.
+- **Outcome:** The dialog closes and Overview shows **Deleted** and **Restore**. The quest keeps its scrolls, imprints and members. Its Overview and scrolls still open from their existing addresses for everyone with access. All Quests and quest-name search still link to it and mark it **Deleted**. Active quest views such as Tasks Available and Quick Add omit it. Life stays Active.
 
 ## use_case_restore_quest
 
-The owner or a member finds a completed or abandoned quest and restores it.
+The quest owner or a member restores a deleted quest.
 
-- **Steps:** Open Quests, choose Completed or Abandoned, and choose Restore quest on a card. Alternatively, open the quest's Overview, open the quest panel, and choose Restore quest.
-- **Outcome:** The quest returns to Active with its contents intact. Any fight ended by the status change stays ended. The quest list offers Undo even after the restored card leaves the selected list. Status tabs support keyboard navigation; the selected status is preserved in the URL.
-
-Completed and Abandoned quests keep their scrolls. Status changes and Undo replace previous feedback and focus the current result, including when a restored card leaves the list.
+- **Steps:** Open the quest's Overview from All Quests, quest-name search or its address. Choose **Restore**.
+- **Outcome:** The quest returns to Active with its contents intact and appears again in Active quest views when it meets their criteria.

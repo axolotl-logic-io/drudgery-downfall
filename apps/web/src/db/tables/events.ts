@@ -11,9 +11,9 @@ import {
 import { quests } from "./quests.ts";
 import { users } from "./users.ts";
 
-// Each row records an event for its acting user. Removing a quest keeps
-// the experience it earned. Unchecking a task or restoring a quest takes
-// back the newest event for its source. gained_at is when the event counts:
+// Each row records an event for its acting user. Deleting or restoring a
+// quest keeps its historical experience. Unchecking a task takes back
+// the newest event for its source. gained_at is when the event counts:
 // for a check-off, a moment in the period it checks the task off for.
 // recorded_at is when the user did it, later than gained_at for a
 // check-off made from Home's recurring task grids for an earlier period

@@ -15,7 +15,6 @@ import { QuestPanel } from "@/components/quest-panel.tsx";
 import { QuestSettings } from "@/components/quest-settings.tsx";
 import { QuestSharingMark } from "@/components/quest-sharing-mark.tsx";
 import { QuestSidePanel } from "@/components/quest-side-panel.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { ZoteroListPage } from "@/components/zotero/zotero-list-page.tsx";
@@ -172,7 +171,7 @@ async function overviewOf(
               <QuestSharingMark sharing={quest.sharing} />
             </p>
           </div>
-          <QuestSettings key={quest.id} questId={quest.id} name={quest.name} />
+          <QuestSettings key={quest.id} quest={quest} />
         </div>
         {quest.startingContext !== undefined &&
           quest.startingContext !== "" && (
@@ -181,9 +180,6 @@ async function overviewOf(
             </p>
           )}
       </header>
-      {quest.status !== "active" && (
-        <Notice>{QUEST_STATUS_COPY.effects}</Notice>
-      )}
       <QuestFolio
         moveQuests={moveQuests}
         questId={quest.id}
@@ -389,9 +385,8 @@ async function QuestContent({
       panel={
         <QuestPanel
           account={user}
-          quest={quest}
+          questId={quest.id}
           people={1 + (people?.members.length ?? 0)}
-          onList={list !== undefined}
           essay={essayTools}
         />
       }
@@ -400,9 +395,6 @@ async function QuestContent({
         data-quest-workspace=""
         className="flex min-w-0 flex-1 flex-col gap-5"
       >
-        {quest.status !== "active" && !onOverview && (
-          <Notice>{QUEST_STATUS_COPY.effects}</Notice>
-        )}
         {content}
         {current === "members" && people !== undefined && (
           <QuestMembers

@@ -10,7 +10,7 @@ import {
   findUserByEmail,
   saveUserName,
 } from "@/accounts/users-store.ts";
-import { changeQuestStatusAction } from "@/app/(workspace)/quests/status-actions.ts";
+import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
 import { continueSignInAction } from "@/app/login/link/actions.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { currentUser } from "@/auth/current-user.ts";
@@ -666,19 +666,11 @@ describe("quest members", () => {
       renameQuestAction({ kind: "idle" }, formOf({ questId: first.id, name })),
     ).resolves.toMatchObject({ kind: "saved", name });
     await expect(
-      changeQuestStatusAction(
-        { kind: "idle" },
-        formOf({
-          questId: first.id,
-          fromStatus: "active",
-          toStatus: "completed",
-          revision: String(first.statusRevision),
-        }),
-      ),
-    ).resolves.toMatchObject({ kind: "saved" });
+      changeQuestStatusAction({ questId: first.id, status: "deleted" }),
+    ).resolves.toBeUndefined();
     await expect(getQuest(owner.id, first.id)).resolves.toMatchObject({
       name,
-      status: "completed",
+      status: "deleted",
     });
     await expect(
       inviteToQuestAction({ questId: first.id, email }),

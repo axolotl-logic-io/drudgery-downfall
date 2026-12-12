@@ -87,12 +87,6 @@ vi.mock(import("@/app/login/link/actions.ts"), () => ({
   continueSignInAction:
     vi.fn<typeof import("@/app/login/link/actions.ts").continueSignInAction>(),
 }));
-vi.mock(import("@/app/(workspace)/quests/actions.ts"), () => ({
-  startQuestAction:
-    vi.fn<
-      typeof import("@/app/(workspace)/quests/actions.ts").startQuestAction
-    >(),
-}));
 vi.mock(import("@/app/(workspace)/(standard)/profile/actions.ts"), () => ({
   setNameAction:
     vi.fn<

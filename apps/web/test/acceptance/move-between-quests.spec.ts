@@ -9,6 +9,7 @@ import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
+import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUESTS_COPY } from "@/ui/copy/quests.ts";
@@ -137,18 +138,8 @@ async function moveAcross(page: Page): Promise<void> {
     ),
   ).toBeVisible();
   await click(dialog.getByRole(...named("button", MOVE.title)));
-  await expect(
-    page.getByText(
-      LISTS_COPY.movedAcross(
-        LISTS_COPY.types.task,
-        "Learn Portuguese",
-        PHRASEBOOK_NUMBER,
-      ),
-      {
-        exact: true,
-      },
-    ),
-  ).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(task(page)).toHaveCount(0);
 }
 
 test.describe("use_case_quest_lists", () => {
@@ -206,9 +197,8 @@ test.describe("use_case_quest_lists", () => {
     await logIn(page, account, pages.tasks);
     const dialog = await chooseMove(page);
     await click(dialog.getByRole(...named("button", MOVE.title)));
-    await expect(
-      page.getByText(LISTS_COPY.movedHere("Ideas"), { exact: true }),
-    ).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await expect(task(page)).toHaveCount(0);
     await open(page, pages.ideas);
     const ideas = page.getByRole(...named("list", "Ideas"));
     await expect(ideas.getByRole("listitem")).toHaveText(
@@ -237,13 +227,15 @@ test.describe("use_case_quest_lists", () => {
   test("moving to another quest", async ({ account, page, pages }) => {
     await logIn(page, account, pages.tasks);
     await moveAcross(page);
-    await expect(task(page)).toHaveCount(0);
-    await click(
-      page.getByRole(
-        ...named("link", LISTS_COPY.openMovedItemList(LISTS_COPY.types.task)),
-      ),
+    const sourceForm = page.getByRole(
+      ...named("form", LIST_PAGE_COPY.searchIn("task", STARTING_TASKS_NAME)),
     );
-    await expect(page).toHaveURL(pages.portugueseTasks);
+    await expect(sourceForm.getByRole("status")).toBeEmpty();
+    await expect(
+      sourceForm.getByRole(...named("button", LISTS_COPY.undo)),
+    ).toHaveCount(0);
+    await expect(sourceForm.getByRole("link")).toHaveCount(0);
+    await open(page, pages.portugueseTasks);
     const tasks = page.getByRole(...named("list", LISTS_COPY.types.task));
     await expect(tasks.getByRole("listitem")).toHaveText(
       [
@@ -282,25 +274,10 @@ test.describe("use_case_quest_lists", () => {
     const checked = task(page).getByRole("checkbox", { checked: true });
     await expect(checked).toBeVisible();
     await moveAcross(page);
-    await click(
-      page.getByRole(
-        ...named("link", LISTS_COPY.openMovedItemList(LISTS_COPY.types.task)),
-      ),
-    );
+    await open(page, pages.portugueseTasks);
     await expect(checked).toBeVisible();
     await expect(
       task(page).getByRole(...named("img", CADENCE_COPY.repeats("weekly"))),
-    ).toBeVisible();
-  });
-
-  test("undo takes a move back", async ({ account, page, pages }) => {
-    await logIn(page, account, pages.tasks);
-    await moveAcross(page);
-    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
-    await expect(task(page)).toBeVisible();
-    const menu = await openMenu(page);
-    await expect(
-      menu.getByText(LISTS_COPY.taskNumber(PHRASEBOOK_NUMBER), { exact: true }),
     ).toBeVisible();
   });
 

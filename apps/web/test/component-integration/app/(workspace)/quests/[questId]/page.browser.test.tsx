@@ -1060,17 +1060,6 @@ describe("quest Overview", () => {
       .toHaveTextContent(
         `${QUEST_MEMBERS_COPY.heading} ${QUEST_OVERVIEW_COPY.membersHint(1)}`,
       );
-
-    const status = page.getByRole(
-      ...named("region", QUEST_OVERVIEW_COPY.status),
-    );
-
-    await expect
-      .element(status.getByRole(...named("button", QUEST_STATUS_COPY.complete)))
-      .toBeVisible();
-    await expect
-      .element(status.getByRole(...named("button", QUEST_STATUS_COPY.abandon)))
-      .toBeVisible();
   });
 
   test("the quest panel counts accepted members on a Scroll page", async () => {
@@ -1169,9 +1158,6 @@ describe("quest Overview", () => {
     await expect
       .element(panel.getByRole(...named("link", MEMBERS_LINK)))
       .toBeVisible();
-    await expect
-      .element(panel.getByRole(...named("button", QUEST_STATUS_COPY.complete)))
-      .not.toBeInTheDocument();
 
     await questPanel.closeButton().click();
     await questPanel.open();
@@ -1183,23 +1169,10 @@ describe("quest Overview", () => {
     await expect.element(quest).toBeVisible();
   });
 
-  test("use_case_quest_panel on Life has no status controls", {
-    tags: ["discoverability"],
-  }, async () => {
-    await open({ ...FOX_QUEST, life: true });
-
-    await expect
-      .element(page.getByRole(...named("link", MEMBERS_LINK)))
-      .toBeVisible();
-    await expect
-      .element(page.getByRole(...named("region", QUEST_OVERVIEW_COPY.status)))
-      .not.toBeInTheDocument();
-  });
-
   test("use_case_tailored_quest_overviews", {
     tags: ["discoverability"],
   }, async () => {
-    await open({ ...FOX_QUEST, name: "Morning", status: "completed" });
+    await open({ ...FOX_QUEST, name: "Morning", status: "deleted" });
 
     await expect
       .element(page.getByRole(...named("button", "Start Day")))

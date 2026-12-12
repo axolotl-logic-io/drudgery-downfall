@@ -19,8 +19,7 @@ import {
   writeListContents,
 } from "@/lists/list-item-store.ts";
 import { type List, readLists, saveList } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
-import { ensureLife } from "@/quests/store.ts";
+import { changeQuestStatus, ensureLife } from "@/quests/store.ts";
 import { addDays, type LocalDate } from "@/streaks/streaks.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
@@ -597,19 +596,14 @@ test.describe("use_case_home_dates", () => {
     await expect(comingUp(page).getByText("Committee meeting")).toHaveCount(0);
   });
 
-  test("dates of quests closed to the account stay off Home", async ({
+  test("dates of deleted quests stay off Home", async ({
     account,
     page,
     testData,
   }) => {
     const setup = await thesis(account, testData);
     await addDates(setup, setup.deadlines.id, [["Advisor check-in", 0]]);
-    await changeQuestStatus(account.id, {
-      questId: setup.questId,
-      fromStatus: "active",
-      toStatus: "completed",
-      revision: 0,
-    });
+    await changeQuestStatus(account.id, setup.questId, "deleted");
 
     await logIn(page, account);
 

@@ -6,6 +6,7 @@
 
 import { and, desc, eq, sql } from "drizzle-orm";
 import { questOpenTo } from "@/accounts/owner-scope.ts";
+import { lockAccountForWrite } from "@/accounts/users-store.ts";
 import { getDb, inTransaction } from "@/db/client.ts";
 import { expireReads, keepRead } from "@/db/read-cache.ts";
 import { quests } from "@/db/tables/quests.ts";
@@ -20,19 +21,19 @@ import {
   type SharingRow,
   sharingOf,
 } from "@/quests/quest-sharing.ts";
-import { QUEST_STATUS, type QuestStatus } from "@/quests/quest-status.ts";
 import {
   DEFAULT_QUEST_LISTS,
   QUEST_TEMPLATES,
   type QuestTemplateId,
 } from "@/quests/quest-template.ts";
 
+type QuestStatus = (typeof quests.$inferSelect)["status"];
+
 interface Quest {
   id: QuestId;
   name: string;
   createdAt: Date;
   status: QuestStatus;
-  statusRevision: number;
   startingContext?: string | undefined;
   // Whether it is its owner's Life, which stays Active.
   life: boolean;
@@ -44,8 +45,7 @@ interface QuestRow {
   readonly id: string;
   readonly name: string;
   readonly createdAt: Date;
-  readonly status: string;
-  readonly statusRevision: number;
+  readonly status: QuestStatus;
   readonly startingContext: string | null;
   readonly life: boolean;
 }
@@ -54,7 +54,6 @@ interface QuestRow {
 const QUEST_COLUMNS: {
   readonly startingContext: typeof quests.startingContext;
   readonly status: typeof quests.status;
-  readonly statusRevision: typeof quests.statusRevision;
   readonly id: typeof quests.id;
   readonly name: typeof quests.name;
   readonly createdAt: typeof quests.createdAt;
@@ -62,7 +61,6 @@ const QUEST_COLUMNS: {
 } = {
   startingContext: quests.startingContext,
   status: quests.status,
-  statusRevision: quests.statusRevision,
   id: quests.id,
   name: quests.name,
   createdAt: quests.createdAt,
@@ -86,8 +84,7 @@ function toQuests(
         name: row.name,
         startingContext: row.startingContext ?? undefined,
         createdAt: row.createdAt,
-        status: QUEST_STATUS.parse(row.status),
-        statusRevision: row.statusRevision,
+        status: row.status,
         life: row.life,
         sharing: sharingOf(viewer, row),
       },
@@ -297,8 +294,48 @@ async function renameQuest(
   return changed;
 }
 
-export type { Quest };
+// Deletes or restores an open quest, keeping its contents and membership.
+async function changeQuestStatus(
+  user: UserId,
+  id: QuestId,
+  status: QuestStatus,
+): Promise<boolean> {
+  const changed = await withAppErrors("change quest status", () =>
+    inTransaction(async (tx) => {
+      if (!(await lockAccountForWrite(tx, user))) {
+        return false;
+      }
+      const available = and(
+        eq(quests.id, id),
+        eq(quests.life, false),
+        questOpenTo(user),
+      );
+      const [quest] = await tx
+        .select({ id: quests.id })
+        .from(quests)
+        .where(available)
+        .for("no key update");
+      if (quest === undefined) {
+        return false;
+      }
+      // Recheck membership after obtaining the lock used by member removal.
+      const updated = await tx
+        .update(quests)
+        .set({ status })
+        .where(available)
+        .returning({ id: quests.id });
+      return updated.length > 0;
+    }),
+  );
+  if (changed) {
+    expireReads({ accounts: [user], quests: [id] });
+  }
+  return changed;
+}
+
+export type { Quest, QuestStatus };
 export {
+  changeQuestStatus,
   createQuest,
   ensureLife,
   getQuest,

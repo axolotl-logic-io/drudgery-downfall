@@ -66,7 +66,6 @@ import {
   addInvitee,
   addMember,
 } from "../../support/quests/quest-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -618,25 +617,19 @@ describe("use_case_quest_member_access", () => {
       ).resolves.toMatchObject(saved);
       await expect(
         change({ kind: "place", id: first.id, before: undefined }),
-      ).resolves.toMatchObject(saved);
+      ).resolves.toStrictEqual(saved);
 
-      const moved = await change({
-        kind: "move",
-        id: second.id,
-        destination: ideas.id,
-      });
-      requireTestCondition(
-        moved.kind === "saved" && moved.historyRequest !== undefined,
-        "The move offered no Undo",
-      );
-      const { historyRequest } = moved;
-
-      await expect(change(historyRequest.change)).resolves.toMatchObject(saved);
+      await expect(
+        change({ kind: "move", id: second.id, destination: ideas.id }),
+      ).resolves.toStrictEqual(saved);
       await expect(
         readListItemsNow(user.id, quest.id, tasks.id),
+      ).resolves.toMatchObject([{ id: first.id, text: "Wedge porcelain" }]);
+      await expect(
+        readListItemsNow(user.id, quest.id, ideas.id),
       ).resolves.toMatchObject([
-        { id: second.id, taskNumber: second.taskNumber },
-        { id: first.id, text: "Wedge porcelain" },
+        { text: "Bisque first" },
+        { id: second.id, text: second.text },
       ]);
 
       await expect(saveListAction({}, listForm(shared))).resolves.toStrictEqual(

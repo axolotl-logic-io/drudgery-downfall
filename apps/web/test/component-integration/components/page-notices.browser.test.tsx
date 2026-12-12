@@ -16,7 +16,7 @@ import { requireTestCondition } from "../../support/test-condition.ts";
 
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
-const WARNING = "This quest is completed. ";
+const WARNING = "This quest is deleted. ";
 const RESTORE = "Restore this quest";
 const SAVED = "Saved.";
 const FAILED = "Could not save. Try again.";
@@ -54,7 +54,7 @@ describe.each(["light", "dark"] satisfies readonly ("light" | "dark")[])(
         Number.parseFloat(ribbon.borderInlineEndWidth),
       );
 
-      const link = page.getByRole(...named("link", "Restore this quest"));
+      const link = page.getByRole(...named("link", RESTORE));
       await tabForward();
 
       await expect.element(link).toHaveFocus();

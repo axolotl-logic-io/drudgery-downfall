@@ -6,10 +6,10 @@ import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/components/header-breadcrumbs.ts";
+import { quests } from "@/db/tables/quests.ts";
 import { parseUserId, type UserId } from "@/ids.ts";
 import { LIST_ID } from "@/lists/list.ts";
 import type { List } from "@/lists/list-store.ts";
-import { QUEST_STATUSES } from "@/quests/quest-status.ts";
 import type { Quest } from "@/quests/store.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 
@@ -19,7 +19,6 @@ const MORNINGS: Quest = {
   name: "Mornings",
   createdAt: new Date("2026-10-09T12:00:00Z"),
   status: "active",
-  statusRevision: 0,
   life: false,
   sharing: { kind: "private" },
 };
@@ -156,7 +155,7 @@ describe("header breadcrumbs", () => {
     expect(stores.getQuest).not.toHaveBeenCalled();
   });
 
-  test.each(QUEST_STATUSES)(
+  test.each(quests.status.enumValues)(
     "a %s quest's crumb names the quest",
     async (status) => {
       stores.getQuest.mockResolvedValue({ ...MORNINGS, status });
