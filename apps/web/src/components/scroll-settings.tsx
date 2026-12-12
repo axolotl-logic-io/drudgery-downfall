@@ -8,6 +8,13 @@ import {
   useState,
   useTransition,
 } from "react";
+import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
+import { saveListAction } from "@/actions/scrolls/list-actions.ts";
+import {
+  discardZoteroChangesAction,
+  removeZoteroListAction,
+  saveZoteroListSettingsAction,
+} from "@/actions/zotero/zotero-actions.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import { questOption } from "@/components/scroll-destination.ts";
 import { Button, SettingsButton } from "@/components/ui/button.tsx";
@@ -19,21 +26,14 @@ import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { useFormAction } from "@/components/use-form-action.ts";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
-import { removeEssayAction } from "@/essays/essay-actions.ts";
 import type { EssayAddress } from "@/essays/essay-store.ts";
 import type { QuestId } from "@/ids.ts";
 import { ITEM_LIST_TYPE, LIST_WORD_MAX } from "@/lists/list.ts";
-import { saveListAction } from "@/lists/list-actions.ts";
 import type { MoveQuest } from "@/lists/list-move-choices.ts";
 import type { List } from "@/lists/list-store.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
-import {
-  discardZoteroChangesAction,
-  removeZoteroListAction,
-  saveZoteroListSettingsAction,
-} from "@/zotero/zotero-actions.ts";
 import type { ZoteroList } from "@/zotero/zotero-list-store.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;

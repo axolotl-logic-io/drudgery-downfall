@@ -1,6 +1,7 @@
 "use client";
 
 import { type JSX, useCallback, useId, useState } from "react";
+import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
 import { FightTimeLeft } from "@/components/fight-time-left.tsx";
 import { MonsterArt } from "@/components/monster-art.tsx";
@@ -20,7 +21,6 @@ import {
 } from "@/components/use-quest-action.ts";
 import type { BadlandsView } from "@/fights/badlands.ts";
 import type { BestiaryRow } from "@/fights/bestiary.ts";
-import { changeFightAction } from "@/fights/fight-actions.ts";
 import { fightPlace } from "@/fights/fight-view.ts";
 import { canHit, type MonsterId } from "@/fights/monsters.ts";
 import { formatCount } from "@/ui/copy/count.ts";

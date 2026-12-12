@@ -5,14 +5,14 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import {
+  incrementTallyAction,
+  setTallyDayAction,
+} from "@/actions/tallies/tally-actions.ts";
 import { EditableScroll } from "@/components/editable-scroll.tsx";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
 import { TALLY_DAYS } from "@/tallies/tally.ts";
-import {
-  incrementTallyAction,
-  setTallyDayAction,
-} from "@/tallies/tally-actions.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";

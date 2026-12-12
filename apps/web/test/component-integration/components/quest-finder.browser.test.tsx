@@ -5,11 +5,10 @@ import type { JSX } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import QuestListLayout from "@/app/(workspace)/quests/(list)/layout.tsx";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import { QuestFinder } from "@/components/quest-finder.tsx";
 import { LIST_ID } from "@/lists/list.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import type { FinderQuest } from "@/quests/quest-finder-entries.ts";
 import type { Quest } from "@/quests/store.ts";
 import type { FoundTask } from "@/tasks/task-search-store.ts";
@@ -26,7 +25,8 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "../app/(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../app/page-fixtures.ts";
+import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 import { savedWithHistory } from "../lists/saved-list-change.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 import {
@@ -116,18 +116,16 @@ describe("quest finder", () => {
   });
 
   describe("use_case_view_quests", () => {
-    test("keeps narrow side gutters and puts Quests before Open tasks as space allows", {
+    test("keeps results in the reading column and puts Quests before Open tasks as space allows", {
       tags: ["visual-pointer"],
     }, async () => {
       const viewport = { width: 960, height: 720 };
-      const gutter = 12;
+      const columnWidth = 768;
+      const gutter = (viewport.width - columnWidth) / 2 + 24;
       applyTheme("parchment");
       await setViewport(viewport);
-      const params = Promise.resolve({});
       const view = await render(
-        <QuestListLayout params={params}>
-          {finder([LIFE], false, "", [task("Water the ferns")])}
-        </QuestListLayout>,
+        inPageFrame(finder([LIFE], false, "", [task("Water the ferns")])),
       );
       const tasks = page.getByRole(
         ...named("region", `${QUEST_FINDER_COPY.openTasksHeading} 1`),
@@ -144,11 +142,7 @@ describe("quest finder", () => {
       const longTask = task(
         "Water the ferns in the atrium, refill the watering cans, and take the orchids from the greenhouse to the classroom before the afternoon workshop.",
       );
-      await view.rerender(
-        <QuestListLayout params={params}>
-          {finder([LIFE], false, "", [longTask])}
-        </QuestListLayout>,
-      );
+      await view.rerender(inPageFrame(finder([LIFE], false, "", [longTask])));
       const stackedQuests = boxOfNow(questList());
       const stackedTasks = boxOfNow(tasks);
 

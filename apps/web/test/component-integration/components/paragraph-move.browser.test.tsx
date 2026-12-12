@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
-import { changeOutlineAction } from "@/essays/essay-actions.ts";
 import { NODE_ID, type OutlineNode } from "@/essays/outline.ts";
 import type { ParagraphView } from "@/essays/paragraph.ts";
 import { LIST_ID } from "@/lists/list.ts";

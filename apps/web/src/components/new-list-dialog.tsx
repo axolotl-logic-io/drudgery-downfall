@@ -10,6 +10,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { saveListAction } from "@/actions/scrolls/list-actions.ts";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import type { NewListZotero } from "@/components/new-list-zotero.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -27,7 +28,6 @@ import { useNotification } from "@/components/ui/use-notification.ts";
 import { updatingMessage } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import type { ListType } from "@/lists/list.ts";
-import { saveListAction } from "@/lists/list-actions.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";

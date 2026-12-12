@@ -26,8 +26,7 @@ import {
   QUEST_TEMPLATES,
   type QuestTemplateId,
 } from "@/quests/quest-template.ts";
-
-type QuestStatus = (typeof quests.$inferSelect)["status"];
+import type { QuestStatus } from "@/shared/domain/quests/quest-status.ts";
 
 interface Quest {
   id: QuestId;
@@ -333,7 +332,7 @@ async function changeQuestStatus(
   return changed;
 }
 
-export type { Quest, QuestStatus };
+export type { Quest };
 export {
   changeQuestStatus,
   createQuest,

@@ -79,7 +79,7 @@ The combined production diff adds 1,595 lines and deletes 2,167, including the n
 - Editable Scroll pages share their search, Add form, row rendering and notices. Dates still group imprints by day. The Scroll page and pinned scroll share their imprint rows. Home shows recurring task streaks. [Editable scroll](../apps/web/src/components/editable-scroll.tsx)
 - A Date dialog opens with its source Scroll and the day its calendar needs. Add and Edit use the source quest's day. Move opens with the destination quest's day and keeps the source quest's date formatting in its save notice. [Date operations](../apps/web/src/components/date-dialogs.tsx)
 - Quick Add uses the task already returned by the write to check it off, removing a second lookup against the quest's task number counter. Undo reverses the check-off separately. [Quick Add write](../apps/web/src/lists/list-item-store.ts)
-- Zotero reference writes share access checks, locking and cache expiry. Sync and reference actions share validation and the conversion from store outcomes to feedback. Reordering still takes the collection lock first. [Reference writes](../apps/web/src/zotero/zotero-list-store.ts) and [Zotero actions](../apps/web/src/zotero/zotero-actions.ts)
+- Zotero reference writes share access checks, locking and cache expiry. Sync and reference actions share validation and the conversion from store outcomes to feedback. Reordering still takes the collection lock first. [Reference writes](../apps/web/src/zotero/zotero-list-store.ts) and [Zotero actions](../apps/web/src/actions/zotero/zotero-actions.ts)
 
 | Second-pass change | What disappeared | Net lines removed |
 | --- | --- | ---: |
@@ -179,7 +179,7 @@ In pilot B, try one gesture owner that supplies the source and final destination
 
 ### Keep edge cases that originate outside the app
 
-A second quest member can edit during Zotero sync. A writer can submit a stale paragraph draft carrying a citation already split into another paragraph. A sign-in link can expire after its page opens. A cleaner client state model cannot prevent any of these events. Retain server-side reconciliation, ownership checks or expiry checks even if the user interface predicts success. Likewise, allowing braces in account names would change an explicit signup rule, even if rite placeholder expansion could safely handle them. Flag such proposals for a product decision outside this feature-preserving plan. [Zotero sync](../apps/web/src/zotero/zotero-sync.ts), [Essay store](../apps/web/src/essays/essay-store.ts), [sign-in link action](../apps/web/src/app/login/link/actions.ts) and [account use cases](../apps/web/use-cases/accounts.md)
+A second quest member can edit during Zotero sync. A writer can submit a stale paragraph draft carrying a citation already split into another paragraph. A sign-in link can expire after its page opens. A cleaner client state model cannot prevent any of these events. Retain server-side reconciliation, ownership checks or expiry checks even if the user interface predicts success. Likewise, allowing braces in account names would change an explicit signup rule, even if rite placeholder expansion could safely handle them. Flag such proposals for a product decision outside this feature-preserving plan. [Zotero sync](../apps/web/src/zotero/zotero-sync.ts), [Essay store](../apps/web/src/essays/essay-store.ts), [sign-in link action](../apps/web/src/actions/accounts/continue-sign-in.ts) and [account use cases](../apps/web/use-cases/accounts.md)
 
 ## Second wave
 

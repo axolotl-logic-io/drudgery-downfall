@@ -9,18 +9,18 @@ import type { JSX } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import {
+  changeZoteroReferenceAction,
+  saveZoteroListSettingsAction,
+  saveZoteroNoteAction,
+  syncZoteroListAction,
+} from "@/actions/zotero/zotero-actions.ts";
 import { ZoteroListPage } from "@/components/zotero/zotero-list-page.tsx";
 import { LIST_ID } from "@/lists/list.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import { plainText } from "@/zotero/works-cited.ts";
-import {
-  changeZoteroReferenceAction,
-  saveZoteroListSettingsAction,
-  saveZoteroNoteAction,
-  syncZoteroListAction,
-} from "@/zotero/zotero-actions.ts";
 import type {
   ZoteroList,
   ZoteroReference,

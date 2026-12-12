@@ -9,6 +9,10 @@ import {
   useOptimistic,
   useRef,
 } from "react";
+import {
+  pinListAction,
+  placePinnedListAction,
+} from "@/actions/scrolls/list-pin-actions.ts";
 import { AllListsTable } from "@/components/all-lists-table.tsx";
 import { EditableScroll } from "@/components/editable-scroll.tsx";
 import { EssayListSection } from "@/components/essay/essay-list-section.tsx";
@@ -35,10 +39,6 @@ import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { LIST_ID, type ListId } from "@/lists/list.ts";
 import type { MoveQuest } from "@/lists/list-move-choices.ts";
-import {
-  pinListAction,
-  placePinnedListAction,
-} from "@/lists/list-pin-actions.ts";
 import {
   type ListPin,
   type PinEdge,

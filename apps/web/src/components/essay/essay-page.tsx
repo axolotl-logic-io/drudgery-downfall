@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { ScrollEmpty } from "@/components/scroll-heading.tsx";
 import { ScrollSettings } from "@/components/scroll-settings.tsx";
 import {
@@ -30,11 +31,7 @@ import type { TreeEdge } from "@/components/ui/placement-types.ts";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
-import {
-  type QuestActionResult,
-  useQuestAction,
-} from "@/components/use-quest-action.ts";
-import { changeOutlineAction } from "@/essays/essay-actions.ts";
+import { useQuestAction } from "@/components/use-quest-action.ts";
 import type {
   EssayAddress,
   EssayOutline,
@@ -52,6 +49,7 @@ import {
 } from "@/essays/outline.ts";
 import { paragraphPath } from "@/essays/paragraph.ts";
 import type { UserId } from "@/ids.ts";
+import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";

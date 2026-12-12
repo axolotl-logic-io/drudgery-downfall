@@ -31,7 +31,7 @@ import {
   tabForward,
 } from "../../support/stable/browser.ts";
 import { containing, named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "../app/(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../app/page-fixtures.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const TODAY = "2026-11-30";

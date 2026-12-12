@@ -6,10 +6,11 @@ import { HeaderPanel } from "@/components/header-panel-control.tsx";
 import { HydrationMark } from "@/components/hydration-mark.tsx";
 import { NotificationProvider } from "@/components/ui/notification.tsx";
 import { PAGE_ADDRESS_HEADER } from "@/routes.ts";
+import { SITE_METADATA, SITE_VIEWPORT } from "@/server/views/site-metadata.ts";
+import { PageFrame } from "@/shared/presentation/page-frame.tsx";
 import { readSavedThemeChoice } from "@/themes/saved-theme-choice.ts";
 import { themeAttributes, timerThemeOverride } from "@/themes/theme-choice.ts";
 import { THEME_FONT_VARIABLES } from "@/themes/theme-fonts.ts";
-import { SITE_METADATA, SITE_VIEWPORT } from "./site-metadata.ts";
 import "./globals.css";
 
 export const metadata: Metadata = SITE_METADATA;
@@ -43,7 +44,7 @@ export default async function RootLayout({
           <HeaderPanel>
             <ExperienceFeedback>{header}</ExperienceFeedback>
             <main className="flex flex-1 flex-col" tabIndex={-1}>
-              {children}
+              <PageFrame>{children}</PageFrame>
             </main>
           </HeaderPanel>
         </NotificationProvider>

@@ -11,6 +11,10 @@ import {
   useState,
   useTransition,
 } from "react";
+import {
+  changeOutlineAction,
+  saveParagraphAction,
+} from "@/actions/essays/essay-actions.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -28,10 +32,6 @@ import {
   type CitationReference,
   citationMarker,
 } from "@/essays/citation.ts";
-import {
-  changeOutlineAction,
-  saveParagraphAction,
-} from "@/essays/essay-actions.ts";
 import type { EssayAddress } from "@/essays/essay-store.ts";
 import {
   CITATION_MARKER,

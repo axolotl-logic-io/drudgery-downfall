@@ -1,12 +1,16 @@
 "use client";
 
 import { useCallback, useOptimistic } from "react";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
+import {
+  incrementTallyAction,
+  setTallyDayAction,
+} from "@/actions/tallies/tally-actions.ts";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import {
   type Feedback,
   type Outcome,
-  type QuestActionResult,
   useQuestAction,
   useQuestActionNotification,
 } from "@/components/use-quest-action.ts";
@@ -17,12 +21,9 @@ import type {
   ListItemChange,
   ListItemId,
 } from "@/lists/list-item.ts";
-import {
-  changeListItemAction,
-  type SavedListChangeAction,
-} from "@/lists/list-item-actions.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
+import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
 import {
   type Tally,
   type TallyChange,
@@ -30,10 +31,6 @@ import {
   type TallyQuest,
   withTallyChange,
 } from "@/tallies/tally.ts";
-import {
-  incrementTallyAction,
-  setTallyDayAction,
-} from "@/tallies/tally-actions.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
 
@@ -69,6 +66,11 @@ interface ListChangeAction extends Omit<ListChanges, "runOn"> {
   ) => Promise<boolean>;
 }
 
+type SavedListChange = Extract<
+  Awaited<ReturnType<typeof changeListItemAction>>,
+  { readonly kind: "saved" }
+>;
+
 function useListChangeAction(): ListChangeAction {
   const show = useNotification();
   const { run: save, busy } = useQuestAction(changeListItemAction);
@@ -83,7 +85,7 @@ function useListChangeAction(): ListChangeAction {
           status,
           problem,
           saved,
-        }: Feedback<SavedListChangeAction>): void => {
+        }: Feedback<SavedListChange>): void => {
           const history = saved?.historyRequest;
           if (history === undefined) {
             show(problem ?? status, { error: problem !== undefined });

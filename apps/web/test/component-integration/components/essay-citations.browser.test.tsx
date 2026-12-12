@@ -2,13 +2,13 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
 import {
   type CitationCollection,
   type CitationReference,
   citationMarker,
 } from "@/essays/citation.ts";
-import { saveParagraphAction } from "@/essays/essay-actions.ts";
 import { NODE_ID } from "@/essays/outline.ts";
 import type { ParagraphView } from "@/essays/paragraph.ts";
 import { LIST_ID } from "@/lists/list.ts";

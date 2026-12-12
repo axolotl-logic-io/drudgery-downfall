@@ -11,12 +11,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import { ComingUp } from "@/components/coming-up.tsx";
 import { dayWords } from "@/components/date-words.ts";
 import type { ComingDate, DateLists } from "@/lists/date-store.ts";
 import { LIST_ID } from "@/lists/list.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";

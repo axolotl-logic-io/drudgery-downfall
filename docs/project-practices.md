@@ -74,13 +74,20 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 - Keep routes and pages thin. Put domain decisions in domain modules.
 - Render the not-found view directly when a page or its child cannot find its data. Calling Next.js's `notFound()` during rendering can abort a Suspense boundary after the response has started. When the document needs HTTP 404, decide it in the request gate before Next.js streams the page. The Biome rule also covers shared components and helpers. Server Action modules can still use `notFound()` to handle form submissions.
 
+### Web module boundaries
+
+- Keep Next.js entry points and route assets in `src/app/`. Route files import their implementation from other layers.
+- Put callable Server Actions in `src/actions/` and declare `"use server"` at the module level. Client code can import these entry points. Put types that cross between those entry points and their callers in `src/shared/contracts/`.
+- Keep project imports in global shared modules within `src/shared/`. Each layer's own `shared/` directory serves only that layer. Shared domain and contract modules do not depend on presentation.
+- Put database access behind feature operations. Pages and server views can render Client Components and call reads. Server code calls the operation it needs directly. Send writes through Server Actions or write handlers. Split mixed stores into read and write modules when rendering needs to import them.
+
 ## Site UI
 
 - Put new copy in its area module under `src/ui/copy/`. Give each section one `<SECTION>_COPY` export and import it directly.
 - Size touch targets with `--target-size` so appearance spacing changes cannot shrink them.
 - Keep all CSS imports and rules in cascade layers. Declare every custom property you read.
 - Reuse the building blocks in `src/components/ui/` for shared UI patterns. Define recurring variants and interaction styles in the building block with token-backed Tailwind utilities. Keep feature layout at the point of use.
-- Choose a `PageFrame` in the route layout to set the page width and gutters. Use `PageWorkspace` for shared content insets, and set feature-specific grids and docks inside the feature.
+- The root layout uses `PageFrame` from `src/shared/presentation/` to set the page width and gutters. Use `PageWorkspace` for shared content insets, and set feature-specific grids and docks inside the feature.
 - Use the theme contract for color, typography, spacing and other appearance values. Set semantic token values where the theme defines each appearance. The contract exposes those tokens to Tailwind.
 - Use `useNotification` for completed actions and failures that need no inline correction. Put recovery actions such as Undo in the notification with its message. The notification stays above the bottom of the page until the user dismisses it, another notification replaces it, or the user navigates.
 - Use `Notice` for static page state, `FormStatus` for local progress and search feedback, and `Alert` for errors the user addresses in context. Keep field errors, hints, introductions and ordinary empty-state copy inline. Preserve focus if a submitted control disappears. Use `NoticeSlot` where content replacing other content would move the page below it.

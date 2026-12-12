@@ -277,6 +277,7 @@
         "src/components/ui/progress-arc.tsx",
         "src/components/appearance-choices.tsx",
         "src/components/quick-add.tsx",
+        "src/components/ui/button.tsx",
         "src/components/ui/field.tsx",
         "src/components/ui/form-message.tsx"
       ],

@@ -9,16 +9,11 @@ import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { usePanelLocation } from "@/components/use-panel-location.ts";
 import { updatingMessage } from "@/errors/action-error.ts";
+import type {
+  QuestActionResult,
+  SavedQuestAction,
+} from "@/shared/contracts/quest-action.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
-
-interface SavedQuestAction {
-  readonly kind: "saved";
-  readonly message?: string;
-}
-
-type QuestActionResult<Saved extends SavedQuestAction = SavedQuestAction> =
-  | Saved
-  | { readonly kind: "problem"; readonly text: string };
 
 interface Outcome<Saved extends SavedQuestAction = SavedQuestAction> {
   readonly show?: (() => void) | undefined;
@@ -191,5 +186,5 @@ function useQuestActionNotification(): NonNullable<Outcome["report"]> {
   );
 }
 
-export type { Feedback, Outcome, QuestActionResult, SavedQuestAction };
+export type { Feedback, Outcome };
 export { useQuestAction, useQuestActionNotification };

@@ -3,6 +3,10 @@
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { type JSX, type SubmitEvent, useCallback, useId, useRef } from "react";
+import {
+  inviteToQuestAction,
+  removeFromQuestAction,
+} from "@/actions/quests/membership-actions.ts";
 import { noteLeftQuest } from "@/components/left-quest.ts";
 import { ScrollTitle } from "@/components/scroll-heading.tsx";
 import {
@@ -19,17 +23,11 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Seal } from "@/components/ui/seal.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import {
-  type SavedQuestAction,
-  useQuestAction,
-} from "@/components/use-quest-action.ts";
+import { useQuestAction } from "@/components/use-quest-action.ts";
 import type { QuestId, UserId } from "@/ids.ts";
-import {
-  inviteToQuestAction,
-  removeFromQuestAction,
-} from "@/quests/membership-actions.ts";
 import type { QuestPeople, QuestPerson } from "@/quests/membership-store.ts";
 import { HOME_PATH } from "@/routes.ts";
+import type { SavedQuestAction } from "@/shared/contracts/quest-action.ts";
 import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 
 type Role = "owner" | "member" | "invited";

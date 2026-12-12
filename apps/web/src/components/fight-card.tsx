@@ -12,6 +12,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
 import { MONSTER_NAME_CLASSES } from "@/components/fight-classes.ts";
 import { FightTimeLeft } from "@/components/fight-time-left.tsx";
@@ -38,7 +39,6 @@ import {
 } from "@/components/ui/vital-rows.tsx";
 import { useQuestAction } from "@/components/use-quest-action.ts";
 import type { FightInProgress } from "@/fights/fight.ts";
-import { changeFightAction } from "@/fights/fight-actions.ts";
 import { badlandsHref, type FightView } from "@/fights/fight-view.ts";
 import type { Monster } from "@/fights/monsters.ts";
 import type { AtStake, FightResult } from "@/health/health.ts";

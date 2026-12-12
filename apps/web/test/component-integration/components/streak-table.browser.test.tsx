@@ -5,9 +5,9 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
+import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { StreakTable } from "@/components/streak-table.tsx";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
-import { markTaskPeriodAction } from "@/streaks/streak-actions.ts";
 import type { StreakTaskLists } from "@/streaks/streak-add-store.ts";
 import type { StreakQuest } from "@/streaks/streak-store.ts";
 import { CADENCES } from "@/streaks/streaks.ts";

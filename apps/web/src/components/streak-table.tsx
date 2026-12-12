@@ -8,7 +8,7 @@ import {
   useId,
   useOptimistic,
 } from "react";
-
+import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { periodName } from "@/components/calendar-days.ts";
 import { PeriodHeading } from "@/components/date-heading.tsx";
 import { HomeImprintAdd } from "@/components/imprint-composer.tsx";
@@ -26,7 +26,6 @@ import {
   useQuestActionNotification,
 } from "@/components/use-quest-action.ts";
 import type { QuestId } from "@/ids.ts";
-import { markTaskPeriodAction } from "@/streaks/streak-actions.ts";
 import type { StreakTaskLists } from "@/streaks/streak-add-store.ts";
 import type { StreakQuest } from "@/streaks/streak-store.ts";
 import {

@@ -1,22 +1,21 @@
-// Every signed-in page is one of the pages the stay-still system test and
-// the Lighthouse runs open, unless UNMEASURED says why not. A new page under
-// the workspace fails here until it is added to PAGE or listed below.
+// The Lighthouse runs open every page unless UNMEASURED explains its absence.
 import { describe, expect, test } from "vitest";
-import { PAGE, SIGNED_OUT_PAGE } from "../../lighthouse/options.ts";
+import { PAGE } from "../../lighthouse/options.ts";
 import { lighthousePages, type Seed } from "../../lighthouse/pages.ts";
 
 // The site's page files, by path from the site's folder.
 const PAGE_FILES = Object.keys(
   import.meta.glob("/src/app/**/page.tsx", { eager: false }),
 );
-const WORKSPACE = "/src/app/(workspace)/";
+const APP = "/src/app/";
 const PAGE_FILE = "page.tsx";
 const GROUP = /^\(.+\)$/u;
 const DYNAMIC = /^\[[^.\]][^\]]*\]$/u;
 const CATCH_ALL = /^\[\.\.\.[^\]]+\]$/u;
 
-// Signed-in pages no link change measures, by route, and why.
+// Pages no link change measures, by route, and why.
 const UNMEASURED: Readonly<Record<string, string>> = {
+  "login/link": "An emailed link opens this page with a one-time token.",
   "timer/[work]/[break]/[start]":
     "The running timer, which Start on the Timer opens: the start-timer action measures that change.",
   "timer/[...invalid]":
@@ -30,16 +29,12 @@ const SEED: Seed = {
   task: "Task",
 };
 
-// Each signed-in route by its folders, without route groups, such as
-// "quests/[questId]"; Home is "".
-function workspaceRoutes(): string[] {
-  return PAGE_FILES.filter((file) => file.startsWith(WORKSPACE))
-    .map((file) =>
-      file
-        .slice(WORKSPACE.length)
-        .split("/")
-        .filter((segment) => segment !== PAGE_FILE && !GROUP.test(segment))
-        .join("/"),
+// Parallel slots supply parts of a page. The other folders name routes.
+function pageRoutes(): string[] {
+  return PAGE_FILES.map((file) => file.slice(APP.length).split("/"))
+    .filter((parts) => parts.every((part) => !part.startsWith("@")))
+    .map((parts) =>
+      parts.filter((part) => part !== PAGE_FILE && !GROUP.test(part)).join("/"),
     )
     .sort((a, b) => a.localeCompare(b));
 }
@@ -64,17 +59,15 @@ function serves(route: string, address: string): boolean {
   return segments.length === parts.length;
 }
 
-function signedInAddresses(): string[] {
+function measuredAddresses(): string[] {
   const pages = lighthousePages(SEED);
-  return PAGE.options
-    .filter((name) => !SIGNED_OUT_PAGE.safeParse(name).success)
-    .map((name) => pages[name].path);
+  return PAGE.options.map((name) => pages[name].path);
 }
 
 describe("the measured pages", () => {
-  test("include every signed-in page or say why not", () => {
-    const addresses = signedInAddresses();
-    const missing = workspaceRoutes().filter(
+  test("include every page or say why not", () => {
+    const addresses = measuredAddresses();
+    const missing = pageRoutes().filter(
       (route) =>
         !(
           Object.hasOwn(UNMEASURED, route) ||
@@ -85,9 +78,9 @@ describe("the measured pages", () => {
     expect(missing).toStrictEqual([]);
   });
 
-  test("leave out only signed-in pages that none of them opens", () => {
-    const routes = workspaceRoutes();
-    const addresses = signedInAddresses();
+  test("leave out only pages that none of them opens", () => {
+    const routes = pageRoutes();
+    const addresses = measuredAddresses();
     const stale = Object.keys(UNMEASURED).filter(
       (route) =>
         !routes.includes(route) ||
@@ -97,9 +90,9 @@ describe("the measured pages", () => {
     expect(stale).toStrictEqual([]);
   });
 
-  test("open a signed-in page for each signed-in name", () => {
-    const routes = workspaceRoutes();
-    const strays = signedInAddresses().filter(
+  test("open a page for each measured name", () => {
+    const routes = pageRoutes();
+    const strays = measuredAddresses().filter(
       (address) => !routes.some((route) => serves(route, address)),
     );
 
