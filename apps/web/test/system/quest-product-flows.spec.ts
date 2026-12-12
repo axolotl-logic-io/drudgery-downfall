@@ -9,7 +9,6 @@ import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
@@ -202,15 +201,7 @@ test.describe("quest workflows", () => {
     const panel = page.getByRole(
       ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
     );
-    const status = panel.getByRole(
-      ...named("region", QUEST_OVERVIEW_COPY.status),
-    );
-    await expect(
-      status.getByRole(...named("button", QUEST_STATUS_COPY.complete)),
-    ).toBeVisible();
-    await expect(
-      status.getByRole(...named("button", QUEST_STATUS_COPY.abandon)),
-    ).toBeVisible();
+    await expect(panel.getByRole(...named("link", MEMBERS_LINK))).toBeVisible();
 
     await click(tasksLink(page));
     await expect(
@@ -219,6 +210,5 @@ test.describe("quest workflows", () => {
         .getByRole(...named("link", quest.name)),
     ).toBeVisible();
     await expect(panel.getByRole(...named("link", MEMBERS_LINK))).toBeVisible();
-    await expect(status).toHaveCount(0);
   });
 });

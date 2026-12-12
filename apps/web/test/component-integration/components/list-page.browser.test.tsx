@@ -313,6 +313,15 @@ describe("use_case_quest_lists", () => {
 
     await expect.element(announcement).toBeInTheDocument();
     await expect
+      .element(
+        page
+          .getByRole(
+            ...named("form", LIST_PAGE_COPY.searchIn(TASKS.type, TASKS.name)),
+          )
+          .getByRole("status"),
+      )
+      .toBeEmptyDOMElement();
+    await expect
       .poll(() =>
         tasks
           .getByRole("listitem")

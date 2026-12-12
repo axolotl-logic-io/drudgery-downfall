@@ -117,7 +117,7 @@ function DateDialog({
           dialog={{
             cancelLabel: COPY.cancel,
             submitLabel: purpose.submit,
-            pending: purpose.saving,
+            ...(purpose.saving !== undefined && { pending: purpose.saving }),
           }}
           save={save}
           validate={validate}

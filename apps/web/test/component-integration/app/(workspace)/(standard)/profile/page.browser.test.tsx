@@ -210,7 +210,11 @@ describe("Profile", () => {
   }, async () => {
     readActivityNow.mockResolvedValueOnce({
       ...MABEL_ACTIVITY,
-      experience: experienceOf({ ...MABEL_EXPERIENCE.counts, adding: 0 }),
+      experience: experienceOf({
+        ...MABEL_EXPERIENCE.counts,
+        adding: 0,
+        "completing-quests": 0,
+      }),
     });
     await renderProfile();
     const adding = page
@@ -229,6 +233,13 @@ describe("Profile", () => {
       .toBeVisible();
     await expect
       .element(adding.getByText(EXPERIENCE_COPY.worth(0)))
+      .not.toBeInTheDocument();
+    await expect
+      .element(
+        page.getByText(EXPERIENCE_COPY.events["completing-quests"], {
+          exact: true,
+        }),
+      )
       .not.toBeInTheDocument();
   });
 });

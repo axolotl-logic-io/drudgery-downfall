@@ -7,21 +7,29 @@ import {
   type KeyboardEvent,
   useActionState,
   useCallback,
+  useRef,
   useState,
 } from "react";
+import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
 import { Button, SettingsButton } from "@/components/ui/button.tsx";
 import { DialogShade, DialogSurface } from "@/components/ui/dialog-surface.tsx";
 import { TextField } from "@/components/ui/field.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
+import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
 import { renameQuestAction } from "@/quests/rename-quest-action.ts";
+import type { Quest, QuestStatus } from "@/quests/store.ts";
+import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { QUEST_COPY } from "@/ui/copy/quests.ts";
 import type { RenameState } from "@/ui/rename-state.ts";
 
 const IDLE: RenameState = { kind: "idle" };
+const STATUS_CONTROL = {
+  active: { label: QUEST_STATUS_COPY.restore, variant: "secondary" },
+  deleted: { label: QUEST_STATUS_COPY.delete, variant: "quiet-danger" },
+} as const;
 
 function preventDismiss(event: Event): void {
   event.preventDefault();
@@ -117,13 +125,53 @@ function NameEditor({
   );
 }
 
-function QuestSettings({
+function QuestStatusButton({
   questId,
-  name,
+  status,
+  onSaved,
 }: {
   readonly questId: QuestId;
-  readonly name: string;
+  readonly status: QuestStatus;
+  readonly onSaved: () => void;
 }): JSX.Element {
+  const { label, variant } = STATUS_CONTROL[status];
+  const [problem, changeStatus, pending] = useActionState(
+    async (): Promise<string | undefined> => {
+      const error = await withUpdateFeedback(
+        () => changeQuestStatusAction({ questId, status }),
+        (message) => message,
+      );
+      if (error === undefined) {
+        onSaved();
+      }
+      return error;
+    },
+    undefined,
+  );
+  return (
+    <form
+      action={changeStatus}
+      className="flex min-w-0 flex-col items-start gap-2"
+    >
+      <Button
+        type="submit"
+        variant={variant}
+        aria-busy={pending}
+        disabled={pending}
+      >
+        {label}
+      </Button>
+      {problem !== undefined && <Alert>{problem}</Alert>}
+    </form>
+  );
+}
+
+function QuestSettings({
+  quest: { id, name, life, status },
+}: {
+  readonly quest: Pick<Quest, "id" | "name" | "life" | "status">;
+}): JSX.Element {
+  const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
   const changeOpen = useCallback((open: boolean): void => {
@@ -136,11 +184,21 @@ function QuestSettings({
     setSaved(didSave);
     setEditing(false);
   }, []);
+  const restoreFocus = useCallback((): void => {
+    settingsRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
-    <>
+    <div className="flex min-w-0 items-start gap-2">
+      {status === "deleted" && (
+        <QuestStatusButton
+          questId={id}
+          status="active"
+          onSaved={restoreFocus}
+        />
+      )}
       <Dialog.Root open={editing} onOpenChange={changeOpen}>
         <Dialog.Trigger asChild={true}>
-          <SettingsButton label={QUEST_COPY.settings} />
+          <SettingsButton label={QUEST_COPY.settings} ref={settingsRef} />
         </Dialog.Trigger>
         <Dialog.Portal>
           <DialogShade />
@@ -152,14 +210,21 @@ function QuestSettings({
             <Dialog.Title asChild={true}>
               <Heading>{QUEST_COPY.settings}</Heading>
             </Dialog.Title>
-            <NameEditor questId={questId} name={name} onClose={close} />
+            <NameEditor questId={id} name={name} onClose={close} />
+            {!life && status === "active" && (
+              <QuestStatusButton
+                questId={id}
+                status="deleted"
+                onSaved={close}
+              />
+            )}
           </DialogSurface>
         </Dialog.Portal>
       </Dialog.Root>
       <div className="sr-only">
         <FormStatus>{saved === true && QUEST_COPY.titleSaved}</FormStatus>
       </div>
-    </>
+    </div>
   );
 }
 

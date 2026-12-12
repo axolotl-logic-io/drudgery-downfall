@@ -13,7 +13,7 @@ interface DateDraft {
 interface DateDialogPurpose {
   readonly title: string;
   readonly submit: string;
-  readonly saving: string;
+  readonly saving?: string;
 }
 
 // A date's row on its list: its day in words, whether it is the date just

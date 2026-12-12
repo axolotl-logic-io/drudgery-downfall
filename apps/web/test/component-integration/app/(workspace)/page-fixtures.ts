@@ -9,7 +9,6 @@ const FOX_QUEST: Quest = {
   name: "Low-poly fox",
   createdAt: new Date("2026-10-09T12:00:00Z"),
   status: "active",
-  statusRevision: 0,
   life: false,
   sharing: { kind: "private" },
 };

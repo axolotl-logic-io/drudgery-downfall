@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   type JSX,
   type MouseEvent,
-  use,
   useCallback,
   useEffect,
   useId,
@@ -20,11 +19,6 @@ import { takeLeftQuest } from "@/components/left-quest.ts";
 import { ListChangeNotice } from "@/components/list-change-notice.tsx";
 import { useListChangeAction } from "@/components/list-changes.ts";
 import { NewQuest } from "@/components/new-quest.tsx";
-import {
-  QuestStatusControls,
-  QuestStatusFeedback,
-} from "@/components/quest-status-controls.tsx";
-import { StatusFeedbackContext } from "@/components/quest-status-feedback-context.ts";
 import { Button } from "@/components/ui/button.tsx";
 import {
   FinderEmpty,
@@ -34,6 +28,7 @@ import {
   FinderRow,
   FinderTag,
 } from "@/components/ui/finder-results.tsx";
+import { FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { Seal } from "@/components/ui/seal.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
@@ -176,11 +171,6 @@ function QuestHit({
         <FinderMeta>{meta.join(" · ")}</FinderMeta>
       </div>
       <Icon className="text-muted" name="chevron-right" />
-      {search === "" && quest.status !== "active" && (
-        <div className="relative z-10 col-start-2 col-end-4 justify-self-start">
-          <QuestStatusControls quest={quest} />
-        </div>
-      )}
     </FinderRow>
   );
 }
@@ -418,17 +408,30 @@ function FinderResults({
   );
 }
 
-// Names, once, the quest the user just left, in the status line Quests
-// keeps for its feedback, which takes focus.
-function LeftQuestStatus(): null {
-  const publish = use(StatusFeedbackContext);
-  useEffect(() => {
-    const name = takeLeftQuest();
-    if (name !== undefined) {
-      publish?.({ kind: "saved", message: QUEST_MEMBERS_COPY.left(name) });
+// Name the quest the user just left and focus the status.
+function LeftQuestStatus(): JSX.Element {
+  const [name, setName] = useState<string | undefined>(undefined);
+  const statusRef = useRef<HTMLDivElement | null>(null);
+  const attach = useCallback((element: HTMLDivElement | null): void => {
+    statusRef.current = element;
+    if (element === null) {
+      return;
     }
-  }, [publish]);
-  return null;
+    const left = takeLeftQuest();
+    if (left !== undefined) {
+      setName(left);
+    }
+  }, []);
+  useEffect(() => {
+    if (name !== undefined) {
+      statusRef.current?.focus();
+    }
+  }, [name]);
+  return (
+    <FormStatus ref={attach} tabIndex={-1}>
+      {name !== undefined && QUEST_MEMBERS_COPY.left(name)}
+    </FormStatus>
+  );
 }
 
 // Quests' finder keeps the browse view and search in the address.
@@ -452,7 +455,6 @@ function QuestFinder({
     (event: MouseEvent<HTMLButtonElement>): void => {
       const all = event.currentTarget.value === "all";
       const url = new URL(globalThis.location.href);
-      url.searchParams.delete("status");
       if (all) {
         url.searchParams.set("view", "all");
       } else {
@@ -486,8 +488,7 @@ function QuestFinder({
     };
   }, [router, search, trimmed]);
   return (
-    <QuestStatusFeedback>
-      <LeftQuestStatus />
+    <>
       <div className="flex min-w-0 flex-col gap-3.5">
         <div className="mx-auto flex w-full min-w-0 max-w-finder flex-col gap-2">
           <FinderSearch
@@ -529,7 +530,8 @@ function QuestFinder({
           taskSearch={search}
         />
       </div>
-    </QuestStatusFeedback>
+      <LeftQuestStatus />
+    </>
   );
 }
 

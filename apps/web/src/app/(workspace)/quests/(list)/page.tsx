@@ -14,7 +14,6 @@ import {
   readFinderTime,
   readQuestEntries,
 } from "@/quests/quest-index-store.ts";
-import { QUEST_STATUS } from "@/quests/quest-status.ts";
 import { searchTasks } from "@/tasks/task-search-store.ts";
 import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 
@@ -33,17 +32,8 @@ export const metadata: Metadata = { title: QUESTS_COPY.title };
 export default async function QuestsPage({
   searchParams,
 }: PageProps<"/quests">): Promise<JSX.Element> {
-  const [{ q, view, status }, user] = await Promise.all([
-    searchParams,
-    requireUser(),
-  ]);
+  const [{ q, view }, user] = await Promise.all([searchParams, requireUser()]);
   const search = single(q).trim();
-  const previousStatus = QUEST_STATUS.safeParse(single(status)).data;
-  const allQuests =
-    single(view) === "all" ||
-    (single(view) === "" &&
-      previousStatus !== undefined &&
-      previousStatus !== "active");
   const [entries, pending, found, now] = await Promise.all([
     readQuestEntries(user.id),
     listPendingQuests(user.id),
@@ -56,7 +46,7 @@ export default async function QuestsPage({
         <PendingQuests answer={answerInvitationAction} quests={pending} />
         <QuestFinder
           found={found}
-          allQuests={allQuests}
+          allQuests={single(view) === "all"}
           quests={finderQuests(entries, now)}
           search={search}
         />

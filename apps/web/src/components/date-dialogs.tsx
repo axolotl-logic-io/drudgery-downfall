@@ -24,20 +24,14 @@ interface DateOperation {
   readonly draft: DateDraft;
   readonly purpose: DateDialogPurpose;
   readonly change: (draft: DateDraft) => ListItemChange;
-  readonly status: (text: string, day: string) => string;
+  readonly status?: (text: string, day: string) => string;
   readonly move?: true;
-  readonly statusDay?: LocalDate;
   readonly editing?: ListItem["id"];
 }
-const SAVE_DATE: Omit<DateDialogPurpose, "title"> = {
-  submit: COPY.save,
-  saving: COPY.saving,
-};
-
 // A list's dialogs for its dates, one open at a time: Add a date, Change
-// date and a move into a Dates list. Each saves through changes with a
-// status naming the day, and once saved closes, calls onSaved and marks the
-// date as fresh. Closing gives focus back to the control that opened it.
+// date and a move into a Dates list. A successful save closes the dialog.
+// Adding or changing a date names its day in the status and marks it as
+// fresh. Closing gives focus back to the control that opened the dialog.
 interface DateDialogs {
   // Opens Add a date with text.
   readonly add: (text: string, opener: HTMLElement | null) => void;
@@ -68,8 +62,8 @@ function useDateDialogs({
   // The quest's today, or undefined when no date is shown.
   readonly today: LocalDate | undefined;
   readonly changes: Pick<ListChanges, "runOn">;
-  // Called with each draft once it is saved, and the status that says so.
-  readonly onSaved?: (draft: DateDraft, status: string) => void;
+  // Called when a date is added or changed.
+  readonly onSaved?: (draft: DateDraft) => void;
 }): DateDialogs {
   const [opened, setOpened] = useState<DateOperation | undefined>();
   const [open, setOpen] = useState<boolean>(false);
@@ -123,7 +117,11 @@ function useDateDialogs({
             list,
             today,
             draft: { text, day },
-            purpose: { ...SAVE_DATE, title: COPY.changeTitle },
+            purpose: {
+              title: COPY.changeTitle,
+              submit: COPY.save,
+              saving: COPY.saving,
+            },
             change: (draft: DateDraft): ListItemChange => ({
               kind: "date",
               id,
@@ -153,11 +151,10 @@ function useDateDialogs({
         {
           list,
           today: destinationDay,
-          statusDay: today,
           draft: { text, day: destinationDay },
           purpose: {
-            ...SAVE_DATE,
             title: LISTS_COPY.chooseMoveDay(destination.list.name),
+            submit: COPY.save,
           },
           change: ({ day }: DateDraft): ListItemChange => ({
             kind: "move",
@@ -166,8 +163,6 @@ function useDateDialogs({
             destinationQuest,
             day,
           }),
-          status: (name: string, day: string): string =>
-            DATES_COPY.moved(name, destination.list.name, day),
           move: true,
         },
         opener,
@@ -203,9 +198,9 @@ function useDateDialogs({
       if (opened === undefined) {
         return;
       }
-      const status = opened.status(
+      const status = opened.status?.(
         draft.text,
-        dayWords(draft.day, opened.statusDay ?? opened.today).inStatus,
+        dayWords(draft.day, opened.today).inStatus,
       );
       const saved = await runOn(opened.list, opened.change(draft), {
         status,
@@ -217,8 +212,8 @@ function useDateDialogs({
       setOpen(false);
       if (opened.move !== true) {
         setFresh(draft);
+        onSaved?.(draft);
       }
-      onSaved?.(draft, status);
     },
     [onSaved, opened, runOn],
   );

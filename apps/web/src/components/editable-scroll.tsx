@@ -61,7 +61,6 @@ import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { TextLink } from "@/components/ui/typography.tsx";
 import { useEntry } from "@/components/use-entry.ts";
 import type { QuestId } from "@/ids.ts";
 import { isPast, splitPast } from "@/lists/dates.ts";
@@ -126,7 +125,7 @@ type RunChange = (change: ListItemChange) => Promise<boolean>;
 // Shows the last list change's feedback and its available Undo or Redo.
 // Falls back to another change's status when there is no list feedback.
 function ListChangeNotices({
-  changes: { historyAction, busy, status, problem, link },
+  changes: { historyAction, busy, status, problem },
   tally,
 }: {
   readonly changes: ListChanges;
@@ -143,16 +142,11 @@ function ListChangeNotices({
         ref={statusRef}
         tabIndex={-1}
         actions={
-          <>
-            {historyAction !== undefined && (
-              <Button variant="secondary" onClick={reverse} disabled={busy}>
-                {LISTS_COPY[historyAction.kind]}
-              </Button>
-            )}
-            {link !== undefined && (
-              <TextLink href={link.href}>{link.label}</TextLink>
-            )}
-          </>
+          historyAction !== undefined && (
+            <Button variant="secondary" onClick={reverse} disabled={busy}>
+              {LISTS_COPY[historyAction.kind]}
+            </Button>
+          )
         }
       >
         {status ?? tally.status}

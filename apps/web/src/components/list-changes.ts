@@ -3,7 +3,6 @@
 import { useCallback, useOptimistic } from "react";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import {
-  type ActionLink,
   type Outcome,
   type QuestActionResult,
   useQuestAction,
@@ -39,7 +38,7 @@ type ListOf = Pick<List, "id" | "type">;
 // status that says what it saved.
 interface ChangeShown {
   readonly show?: () => void;
-  readonly status?: string;
+  readonly status?: string | undefined;
   // The submitting form shows its own pending status and refusal.
   readonly formProblem?: (problem: string) => void;
 }
@@ -63,7 +62,6 @@ interface ListChanges {
   readonly busy: boolean;
   readonly status: string | undefined;
   readonly problem: string | undefined;
-  readonly link: ActionLink | undefined;
 }
 
 interface ListChangeAction extends Omit<ListChanges, "runOn"> {
@@ -74,7 +72,7 @@ interface ListChangeAction extends Omit<ListChanges, "runOn"> {
 }
 
 function useListChangeAction(): ListChangeAction {
-  const { run, savedResult, busy, status, problem, link } =
+  const { run, savedResult, busy, status, problem } =
     useQuestAction(changeListItemAction);
   let historyAction: ListHistoryAction | undefined;
   const historyRequest = savedResult?.historyRequest;
@@ -90,7 +88,7 @@ function useListChangeAction(): ListChangeAction {
         run(historyRequest, { status: status ?? savedStatus, savedStatus }),
     };
   }
-  return { run, historyAction, status, busy, problem, link };
+  return { run, historyAction, status, busy, problem };
 }
 
 function useListChanges(questId: QuestId): ListChanges {

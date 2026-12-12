@@ -99,7 +99,6 @@ async function renderLinkCard(): Promise<Locator> {
               name: QUEST_NAME,
               createdAt: new Date(),
               status: "active",
-              statusRevision: 0,
               life: false,
               sharing: { kind: "private" },
             },
