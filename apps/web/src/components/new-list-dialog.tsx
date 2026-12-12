@@ -25,7 +25,6 @@ import { TextField } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import type { ListType } from "@/lists/list.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
@@ -127,16 +126,11 @@ function NamedListForm({
       const name = String(form.get("name") ?? "").trim();
       setRefused(undefined);
       setMaking(true);
-      let result: Awaited<ReturnType<typeof saveListAction>> = {
-        error: COPY.failed,
-      };
+      let result: Awaited<ReturnType<typeof saveListAction>>;
       try {
         result = await saveListAction({}, form);
-      } catch (error) {
-        const message = updatingMessage(error);
-        if (message !== undefined) {
-          result = { error: message };
-        }
+      } catch {
+        result = { error: COPY.failed };
       }
       setMaking(false);
       if (result.saved !== true) {

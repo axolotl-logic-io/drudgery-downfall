@@ -2,17 +2,6 @@
 
 The conventions for these cases are in [the index](README.md#conventions).
 
-## use_case_act_during_update
-
-The user saves something while the app is updating.
-
-- **Prerequisites:** [`use_case_sign_in_by_link`](accounts.md#use_case_sign_in_by_link).
-- **Steps:**
-  - The user tries to save during a release.
-  - The site shows “App is updating, try again in a few minutes.”
-  - The user tries again once the release finishes.
-- **Outcome:** the page and the user's draft stay in place when the save is refused. The retry saves the change once.
-
 ## use_case_storage_unavailable
 
 The site cannot load or save the user's quests and scrolls.

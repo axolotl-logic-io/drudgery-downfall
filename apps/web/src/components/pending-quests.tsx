@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import type { AnswerInvitation } from "@/quests/membership.ts";
 import type { PendingQuest } from "@/quests/membership-store.ts";
@@ -107,8 +106,8 @@ function PendingQuests({
             notify(PENDING_COPY.declined(quest.name));
           }
         })
-        .catch((error: unknown) => {
-          notify(updatingMessage(error) ?? PENDING_COPY.failed, {
+        .catch(() => {
+          notify(PENDING_COPY.failed, {
             error: true,
           });
         })

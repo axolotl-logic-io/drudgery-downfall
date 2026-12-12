@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Promote the candidate, wait for the production domain to serve it, then
-# allow any legacy requests to finish before the workflow migrates.
+# Promote the candidate and wait for the production domain to serve it.
 # Set LIVE_ATTEMPTS and LIVE_DELAY_SECONDS to override the polling defaults.
 set -euo pipefail
 
@@ -18,11 +17,6 @@ for ((attempt = 1; attempt <= attempts; attempt++)); do
   live_id="$(jq -r '.id' <<< "$live")"
   if [ "$live_id" = "$DEPLOYMENT_ID" ]; then
     echo "$PRODUCTION_HOST serves $DEPLOYMENT_URL"
-    # A legacy build's requests in progress finish before Migrate.
-    if [ "${DRAIN_SECONDS:-0}" -gt 0 ]; then
-      echo "Waiting ${DRAIN_SECONDS}s for the legacy build's requests"
-      sleep "$DRAIN_SECONDS"
-    fi
     exit 0
   fi
   echo "Attempt $attempt: $PRODUCTION_HOST serves $live_id, not $DEPLOYMENT_ID"

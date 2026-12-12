@@ -2,7 +2,7 @@
 
 import {
   type JSX,
-  type SubmitEvent,
+  useActionState,
   useCallback,
   useEffect,
   useRef,
@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import { useFormAction } from "@/components/use-form-action.ts";
 import {
   IDLE,
   type LinkRequestState,
@@ -68,25 +67,15 @@ export function LinkRequestForm({
   readonly words: LinkRequestFormWords;
   readonly clearOnSent?: boolean;
 }): JSX.Element {
-  const {
-    state,
-    nativeAction,
-    submit: send,
-    pending,
-    problem,
-  } = useFormAction(action, IDLE);
+  const [state, submit, pending] = useActionState(action, IDLE);
   const formRef = useRef<HTMLFormElement>(null);
   const [edited, setEdited] = useState<boolean>(false);
   const edit = useCallback((): void => {
     setEdited(true);
   }, []);
-  const submit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      setEdited(false);
-      send(event);
-    },
-    [send],
-  );
+  const beginSubmission = useCallback((): void => {
+    setEdited(false);
+  }, []);
   useEffect(() => {
     if (clearOnSent === true && state.kind === "sent" && !pending) {
       const field = formRef.current?.elements.namedItem("email");
@@ -102,9 +91,9 @@ export function LinkRequestForm({
   return (
     <form
       ref={formRef}
-      action={nativeAction}
+      action={submit}
       onInput={edit}
-      onSubmit={submit}
+      onSubmit={beginSubmission}
       className="flex flex-col gap-5"
     >
       <TextField
@@ -117,7 +106,6 @@ export function LinkRequestForm({
         type="email"
       />
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      {problem !== undefined && <Alert>{problem}</Alert>}
       <Button aria-busy={pending} disabled={pending} type="submit">
         {words.send}
       </Button>

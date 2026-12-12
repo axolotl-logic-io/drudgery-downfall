@@ -3,6 +3,7 @@
 import {
   type ChangeEvent,
   type JSX,
+  useActionState,
   useCallback,
   useEffect,
   useRef,
@@ -13,8 +14,6 @@ import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { TimeZoneField } from "@/client/shared/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { useFormAction } from "@/components/use-form-action.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/routes.ts";
 import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
@@ -46,10 +45,7 @@ function ContinueForm({
     },
     [],
   );
-  const { state, nativeAction, submit, pending, problem } = useFormAction(
-    continueSignIn,
-    IDLE,
-  );
+  const [state, submit, pending] = useActionState(continueSignIn, IDLE);
   const nameRef = useRef<HTMLInputElement>(null);
   // Continue is disabled while it runs, which drops its focus; a refused
   // name takes focus, so its error, which describes the field, is read.
@@ -63,11 +59,7 @@ function ContinueForm({
     error = state.message;
   }
   return (
-    <form
-      action={nativeAction}
-      onSubmit={submit}
-      className="flex flex-col gap-4"
-    >
+    <form action={submit} className="flex flex-col gap-4">
       <input name="token" type="hidden" value={token} />
       {destination !== undefined && (
         <input
@@ -90,7 +82,6 @@ function ContinueForm({
         />
       )}
       {signup === true && <TimeZoneField choices={timeZones} />}
-      {problem !== undefined && <Alert>{problem}</Alert>}
       <Button type="submit" aria-busy={pending} disabled={pending}>
         {LINK_PAGE_COPY.continue}
       </Button>

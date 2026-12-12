@@ -4,7 +4,6 @@ const APP_ERROR_CASES = [
   "database-query-failed",
   "signed-out",
   "not-found",
-  "updating",
   "unknown",
 ] as const;
 
@@ -19,7 +18,6 @@ const USER_MESSAGES: Readonly<Record<AppErrorCase, string>> = {
   "signed-out": "You have been signed out. Sign in again to continue.",
   "not-found":
     "That quest can't be found. The link may be wrong, or the quest isn't open to you.",
-  updating: "App is updating, try again in a few minutes.",
   unknown: "Something went wrong. Please try again later.",
 };
 
@@ -49,21 +47,8 @@ function userMessage(errorCase: AppErrorCase): string {
   return USER_MESSAGES[errorCase];
 }
 
-// A failed response whose body is the case.
-function appErrorResponse(errorCase: AppErrorCase, status: number): Response {
-  return new Response(errorCase, {
-    status,
-    headers: { "content-type": "text/plain; charset=utf-8" },
-  });
-}
-
 export type { AppErrorCase };
-export {
-  appErrorResponse,
-  isUnrecognisedCaseName,
-  readAppErrorCase,
-  userMessage,
-};
+export { isUnrecognisedCaseName, readAppErrorCase, userMessage };
 
 // A failure with its case. The message is the case's static text, and the
 // original error is the cause. `digest` holds the case name and nothing

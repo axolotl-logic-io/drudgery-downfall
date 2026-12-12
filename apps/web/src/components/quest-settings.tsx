@@ -21,7 +21,6 @@ import {
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
 import type { Quest } from "@/quests/store.ts";
@@ -50,10 +49,7 @@ function QuestStatusButton({
   const [problem, changeStatus, pending] = useActionState(
     async (): Promise<string | undefined> => {
       notify(undefined);
-      const error = await withUpdateFeedback(
-        () => changeQuestStatusAction({ questId, status }),
-        (message) => message,
-      );
+      const error = await changeQuestStatusAction({ questId, status });
       if (error === undefined) {
         onSaved();
       } else if (status === "active") {
@@ -113,10 +109,7 @@ function QuestSettings({
       }
       const form = new FormData(event.currentTarget);
       startSaving(async (): Promise<void> => {
-        const result = await withUpdateFeedback<RenameState>(
-          () => renameQuestAction(IDLE, form),
-          (message) => ({ kind: "invalid", message }),
-        );
+        const result = await renameQuestAction(IDLE, form);
         if (result.kind === "saved") {
           notify(QUEST_COPY.titleSaved);
           setEditing(false);

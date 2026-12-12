@@ -35,7 +35,6 @@ import {
 } from "@/components/ui/placement.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { PinnedZoteroReferences } from "@/components/zotero/zotero-references.tsx";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { LIST_ID, type ListId } from "@/lists/list.ts";
 import type { MoveQuest } from "@/lists/list-move-choices.ts";
@@ -213,10 +212,7 @@ function QuestFolio({
       }
       startTransition(async () => {
         showPinChange({ kind: "pin", id, pinned });
-        const result = await withUpdateFeedback(
-          () => pinListAction(questId, id, pinned),
-          (message) => ({ ok: false, message }),
-        );
+        const result = await pinListAction(questId, id, pinned);
         if (!result.ok) {
           notify(result.message, { error: true });
         }
@@ -244,9 +240,11 @@ function QuestFolio({
             target: destination.data,
             edge,
           });
-          const result = await withUpdateFeedback(
-            () => placePinnedListAction(questId, moved, destination.data, edge),
-            (message) => ({ ok: false, message }),
+          const result = await placePinnedListAction(
+            questId,
+            moved,
+            destination.data,
+            edge,
           );
           if (!result.ok) {
             notify(result.message, { error: true });

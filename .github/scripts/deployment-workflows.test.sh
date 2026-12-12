@@ -105,9 +105,8 @@ export GITHUB_SERVER_URL=https://github.example GITHUB_REPOSITORY=owner/repo
 export GITHUB_RUN_ID=123 GITHUB_RUN_ATTEMPT=2
 export DEPLOYMENT_ID=dpl_new DEPLOYMENT_URL=new.example.test
 export PRODUCTION_HOST=live.example.test
-export LIVE_ATTEMPTS=2 LIVE_DELAY_SECONDS=3 DRAIN_SECONDS=17
-export BUILD=success CLOSE=success PROMOTE=cancelled MIGRATE=skipped
-export VERIFY=skipped SMOKE=skipped REOPEN=skipped
+export LIVE_ATTEMPTS=2 LIVE_DELAY_SECONDS=3
+export BUILD=success CHECK=success MIGRATE=success PROMOTE=cancelled SMOKE=skipped
 
 run() {
   rm -f "$GITHUB_OUTPUT" "$work/events" "$work/gh.log" "$work/issue.md" "$work/deploys"
@@ -185,15 +184,13 @@ expected="$(printf '%s\n' \
   'POST https://api.vercel.com/v10/projects/prj_test/promote/dpl_new?teamId=team_test' \
   'GET https://api.vercel.com/v13/deployments/live.example.test?teamId=team_test' \
   'sleep 3' \
-  'GET https://api.vercel.com/v13/deployments/live.example.test?teamId=team_test' \
-  'sleep 17')"
-[ "$(cat "$work/events")" = "$expected" ] || fail "promote, poll the domain, then wait for legacy requests"
+  'GET https://api.vercel.com/v13/deployments/live.example.test?teamId=team_test')"
+[ "$(cat "$work/events")" = "$expected" ] || fail "promote and poll the domain"
 
 printf '%s\n' "$old" "$old" "$ready" > "$work/replies"
 run bash "$here/vercel-go-live.sh"
 [ "$code" -ne 0 ] || fail "the domain must move within the attempt limit"
 [ "$(grep -c '^GET ' "$work/events")" -eq 2 ] || fail "honor the configured attempt limit"
-if grep -qxF 'sleep 17' "$work/events"; then fail "the drain must follow a successful domain check"; fi
 
 run env FAKE_PROMOTE_HTTP=403 bash "$here/vercel-go-live.sh"
 [ "$code" -ne 0 ] || fail "surface a promotion rejection"
@@ -206,7 +203,7 @@ grep -q '^issue comment 23 ' "$work/gh.log" || fail "comment on the exact issue 
 if grep -q '^issue create ' "$work/gh.log"; then fail "avoid a duplicate issue"; fi
 grep -qF 'was cancelled at step **Go live' "$work/issue.md" || fail "identify the cancelled step"
 grep -qF "$DEPLOYMENT_URL ($DEPLOYMENT_ID)" "$work/issue.md" || fail "identify the production candidate"
-grep -qF 'maintenance gate stays closed' "$work/issue.md" || fail "explain the gate state"
+grep -qF 'Migrations passed.' "$work/issue.md" || fail "explain the migration state"
 
 run env SMOKE=failure bash "$here/report-deployment-failure.sh" preview
 [ "$code" -eq 0 ] || fail "open a preview failure issue"

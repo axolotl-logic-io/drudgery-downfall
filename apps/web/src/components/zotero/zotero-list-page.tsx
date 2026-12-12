@@ -3,6 +3,7 @@
 import type { Route } from "next";
 import {
   type JSX,
+  useActionState,
   useCallback,
   useOptimistic,
   useState,
@@ -22,8 +23,6 @@ import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { useFormAction } from "@/components/use-form-action.ts";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import {
@@ -52,16 +51,10 @@ function ReconnectForm({
   readonly write: boolean;
   readonly label: string;
 }): JSX.Element {
-  const {
-    state,
-    nativeAction,
-    submit,
-    pending,
-    problem: updateProblem,
-  } = useFormAction(connectZoteroAction, {});
-  const problem = updateProblem ?? state.error;
+  const [state, submit, pending] = useActionState(connectZoteroAction, {});
+  const problem = state.error;
   return (
-    <form action={nativeAction} onSubmit={submit} className="zotero-reconnect">
+    <form action={submit} className="zotero-reconnect">
       <input name="questId" type="hidden" value={questId} />
       <input name="section" type="hidden" value={section} />
       {write === true && <input name="write" type="hidden" value="on" />}
@@ -129,10 +122,7 @@ function SyncBar({
   const sync = useCallback((): void => {
     notify(undefined);
     startSync(async () => {
-      const result = await withUpdateFeedback(
-        () => syncZoteroListAction(questId, list.id),
-        (message) => ({ ok: false, message }),
-      );
+      const result = await syncZoteroListAction(questId, list.id);
       if (!result.ok) {
         notify(result.message, { error: true });
       }

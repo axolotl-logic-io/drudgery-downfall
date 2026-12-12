@@ -30,7 +30,6 @@ import {
   useQuestAction,
   useQuestActionNotification,
 } from "@/components/use-quest-action.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import {
   checkQuickAddText,
   type QuickAddQuest,
@@ -295,10 +294,10 @@ function QuickAdd({
             questId: chosenQuest(quests, pathname),
           });
         })
-        .catch((error: unknown) => {
+        .catch(() => {
           show({
             kind: "failed",
-            message: updatingMessage(error) ?? QUICK_ADD_COPY.failed,
+            message: QUICK_ADD_COPY.failed,
           });
         });
     },

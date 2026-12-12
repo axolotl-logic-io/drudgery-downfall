@@ -8,7 +8,6 @@ import {
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { usePanelLocation } from "@/components/use-panel-location.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import type {
   QuestActionResult,
   SavedQuestAction,
@@ -59,8 +58,8 @@ async function send<Request, Saved extends SavedQuestAction>(
 ): Promise<QuestActionResult<Saved>> {
   try {
     return await action(request);
-  } catch (error) {
-    return { kind: "problem", text: updatingMessage(error) ?? failed };
+  } catch {
+    return { kind: "problem", text: failed };
   }
 }
 

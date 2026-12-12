@@ -7,19 +7,15 @@ import { argv, exit } from "node:process";
 import { readVercelBypassSecretIfSet } from "../../src/env.ts";
 import { smokeChecks, withProtectionBypass } from "./smoke-checks.ts";
 
-const [, , baseUrl, mode]: readonly (string | undefined)[] = argv;
+const [, , baseUrl]: readonly (string | undefined)[] = argv;
 if (baseUrl === undefined) {
-  console.error("Usage: mise run release:smoke -- <base url> [--release]");
+  console.error("Usage: mise run release:smoke -- <base url>");
   exit(2);
 }
 
 const failures: string[] = await smokeChecks(
   baseUrl,
-  withProtectionBypass(
-    fetch,
-    readVercelBypassSecretIfSet(),
-    mode === "--release",
-  ),
+  withProtectionBypass(fetch, readVercelBypassSecretIfSet()),
 );
 for (const failure of failures) {
   console.error(`Smoke check failed: ${failure}`);

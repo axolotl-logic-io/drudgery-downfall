@@ -96,7 +96,7 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 ## Site data
 
 - **Store reads are cached; store writes expire them.** A store read runs under `"use cache"`, keyed by the acting user, and calls `keepRead` or a `keepQuest*` helper (`src/db/read-cache.ts`, `src/quests/quest-reads.ts`), which tags it with the user's account and every quest it reads through, and gives a read of today a lifetime that ends at midnight. A store write calls `expireReads` with every account and quest it changed, after its transaction commits; a name, time zone or sign-up change calls `expireAccountReads`. Callers never name a tag. Server tests check that a write expires the reads it changes, for every user who reads them, with `writeExpiresRead` (`test/component-integration/test-database/read-cache-test-kit.ts`). Pages and layouts never write: a write while rendering is refused.
-- **Breaking migrations ship with the code that uses them in the same release.** The release gate pauses writes during migration.
+- **Migrations must work with the live build.** Add schema before deploying code that needs it. Drop schema in a later release after the live build stops using it.
 
 ## Site tests
 
@@ -117,9 +117,7 @@ See [drudgery's downfall test practices](project-practices-tests.md) for local t
 
 - Production serves <https://drudgery.fun>. Before merging a change to the Release workflow's `PRODUCTION_HOST`, attach the new domain to the current production deployment in Vercel. The workflow checks the live deployment at that domain before it promotes the candidate.
 - Production needs exclusive access to its Neon database. Use separate database access for Preview and Development. Keep test data out of production. Keep Claude available during smoke tests.
-- Merging a pull request into `main` starts the Release workflow. The workflow promotes the candidate with production writes paused and waits for in-flight writes to finish before applying migrations. Pages and read requests can still run. The gate refuses Server Action submissions and other write requests, including the Zotero callback, until the schema and smoke checks pass. Only the deployment named in the open release state can write.
-
-A retry checks the database even when the candidate already owns the production domain.
+- Merging a pull request into `main` starts the Release workflow. It builds the candidate, verifies that it includes the live commit, applies and verifies migrations, promotes the candidate, and runs smoke checks. A retry checks the database even when the candidate already owns the production domain.
 
 ### GitHub deployment environments
 
@@ -128,16 +126,14 @@ Configure the repository's GitHub Environments before changing the workflows tha
 | GitHub environment | Deployment branch rule | Secrets | Variables |
 | --- | --- | --- | --- |
 | `preview` | `refs/pull/*/merge` | `VERCEL_TOKEN`, `VERCEL_AUTOMATION_BYPASS_SECRET` | — |
-| `production` | `main` | `VERCEL_TOKEN`, `VERCEL_AUTOMATION_BYPASS_SECRET`, `VERCEL_RELEASE_CONFIG_TOKEN`, `PRODUCTION_DATABASE_URL` | `VERCEL_RELEASE_CONFIG_ID`, `PRODUCTION_DATABASE_ISOLATED` |
+| `production` | `main` | `VERCEL_TOKEN`, `VERCEL_AUTOMATION_BYPASS_SECRET`, `PRODUCTION_DATABASE_URL` | `PRODUCTION_DATABASE_ISOLATED` |
 
 Use **Selected branches and tags** with a branch rule in each environment. The `preview` job runs on ready pull requests from this repository into `main` and skips Dependabot. It builds the proposed merge. The `production` environment serves the Release workflow on pushes to `main`. Both jobs use the repository variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` to identify the shared Vercel project.
 
 GitHub controls which jobs receive these secrets. Vercel controls what the credentials can do. A Vercel token that can deploy to production keeps that access wherever GitHub stores it. An automation bypass secret can bypass Deployment Protection across its Vercel project. Give preview automation access only to code you trust with its Vercel credentials.
 
-### Production maintenance setup
+### Production database setup
 
-Create a [Vercel Global Config](https://vercel.com/global-config) for production. Set `RELEASE_CONFIG_URL` to its read connection string in Vercel's Production environment. In GitHub's `production` environment, set `VERCEL_RELEASE_CONFIG_ID` to the store ID. The project-scoped deployment token can't reach the team's store. Set `VERCEL_RELEASE_CONFIG_TOKEN` to an expiring team-scoped Vercel token with permission to update the store. Enable Vercel system environment variables and keep the project's automation bypass secret synced to both GitHub deployment environments.
+Protect generated deployment URLs. Move Preview and Development off the production database and revoke any old credentials they can still use. Then set `PRODUCTION_DATABASE_ISOLATED` to `true` in GitHub's `production` environment.
 
-Protect generated deployment URLs and prevent Skew Protection from routing requests to builds that predate the gate. Move Preview and Development off the production database and revoke any old credentials they can still use. Then set `PRODUCTION_DATABASE_ISOLATED` to `true` in GitHub's `production` environment.
-
-A live build from before the release gate accepts writes until the candidate takes over production. In that case, the workflow promotes the candidate with writes paused, then waits for the old build's requests to finish before migrating. If a migration or smoke check fails, fix the failure and retry the release. A Vercel rollback restores code only. Verify schema compatibility before reopening an earlier deployment.
+If a migration or smoke check fails, fix the failure and retry the release. A Vercel rollback restores code only. Check schema compatibility before restoring an earlier deployment.

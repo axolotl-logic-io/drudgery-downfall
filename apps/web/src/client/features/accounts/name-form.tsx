@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { SetNameState } from "@/shared/contracts/accounts/set-name-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 
@@ -39,10 +38,7 @@ function NameEditor({
   const [draft, setDraft] = useState(name ?? "");
   const save = useCallback(
     async (previous: SetNameState, form: FormData): Promise<SetNameState> => {
-      const result = await withUpdateFeedback<SetNameState>(
-        () => setNameAction(previous, form),
-        (message) => ({ kind: "invalid", message }),
-      );
+      const result = await setNameAction(previous, form);
       if (result.kind === "saved") {
         onSaved();
       }

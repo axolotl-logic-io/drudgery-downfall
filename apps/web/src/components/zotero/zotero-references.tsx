@@ -27,7 +27,6 @@ import {
 } from "@/components/ui/placement.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import type { ListId } from "@/lists/list.ts";
 import type { List } from "@/lists/list-store.ts";
@@ -375,9 +374,10 @@ function ZoteroReferences({
       }
       startTransition(async () => {
         showChange(change);
-        const result = await withUpdateFeedback(
-          () => changeZoteroReferenceAction(questId, listId, change),
-          (message) => ({ ok: false, message }),
+        const result = await changeZoteroReferenceAction(
+          questId,
+          listId,
+          change,
         );
         if (!result.ok) {
           notify(result.message, { error: true });

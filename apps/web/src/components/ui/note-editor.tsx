@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextArea } from "@/components/ui/field-control.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
-import { updatingMessage } from "@/errors/action-error.ts";
 import type { NoteSaveResult } from "@/notes/plain-note.ts";
 
 const NOTE_ROWS = 3;
@@ -74,8 +73,8 @@ function NoteEditor({
         } else {
           setProblem(result.message ?? copy.failed);
         }
-      } catch (error) {
-        setProblem(updatingMessage(error) ?? copy.failed);
+      } catch {
+        setProblem(copy.failed);
       }
     });
   }, [copy.failed, onDone, onSave, text]);

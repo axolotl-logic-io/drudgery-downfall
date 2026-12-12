@@ -23,7 +23,6 @@ import {
 import { TextAreaField, TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { updatingMessage } from "@/errors/action-error.ts";
 import { checkQuestName, QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
 import {
   DEFAULT_QUEST_TEMPLATE,
@@ -229,8 +228,6 @@ function NewQuest(): JSX.Element {
         } catch (error) {
           if (answeredByNext(error)) {
             refusal = undefined;
-          } else {
-            refusal = updatingMessage(error) ?? refusal;
           }
         }
         if (refusal === undefined) {

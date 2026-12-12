@@ -1,7 +1,6 @@
 // The app's addresses and the parameters carried with them.
 
 const PAGE_ADDRESS_HEADER = "x-pb-page-address";
-const SUBMISSION_PROBLEM = "submission";
 
 // Where a visitor without a session is sent.
 const SIGN_IN_PATH = "/login";
@@ -35,5 +34,4 @@ export {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
   SIGN_IN_PATH,
-  SUBMISSION_PROBLEM,
 };

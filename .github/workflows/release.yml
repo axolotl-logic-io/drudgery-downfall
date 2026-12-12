@@ -1,10 +1,5 @@
-# Releases each main push: build, close production, promote, migrate, verify,
-# and reopen. Vercel Git deployments stay disabled to avoid duplicate releases.
-#
-# The production environment supplies VERCEL_TOKEN, VERCEL_RELEASE_CONFIG_TOKEN,
-# PRODUCTION_DATABASE_URL and VERCEL_AUTOMATION_BYPASS_SECRET, plus the variables
-# VERCEL_RELEASE_CONFIG_ID and PRODUCTION_DATABASE_ISOLATED. The repository
-# supplies VERCEL_ORG_ID and VERCEL_PROJECT_ID.
+# Build, migrate, promote, and smoke-test each main push.
+# Vercel Git deployments stay disabled to avoid duplicate releases.
 name: Release
 
 on:
@@ -53,7 +48,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-          # The maintenance gate checks that the candidate includes the live commit.
+          # The release checks that the candidate includes the live commit.
           fetch-depth: 0
 
       # Cached setup took at most 4 seconds. Allow a cold tool download.
@@ -86,38 +81,21 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: mise exec -- bash .github/scripts/vercel-build.sh production
 
-      - name: Pause production writes
-        id: close
-        timeout-minutes: 7
+      - name: Check the live commit
+        id: check
+        timeout-minutes: 2
         working-directory: .
         env:
-          VERCEL_RELEASE_CONFIG_ID: ${{ vars.VERCEL_RELEASE_CONFIG_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_RELEASE_CONFIG_TOKEN: ${{ secrets.VERCEL_RELEASE_CONFIG_TOKEN }}
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
-          DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
-        run: bash .github/scripts/vercel-release-maintenance.sh close
+        run: |
+          live="$(.github/scripts/vercel-deployment.sh "$PRODUCTION_HOST")"
+          live_sha="$(jq -er '.meta.githubCommitSha | select(test("^[a-f0-9]{40}$"))' <<< "$live")"
+          if ! git merge-base --is-ancestor "$live_sha" HEAD; then
+            echo "::error::The candidate must include the live release commit."
+            exit 1
+          fi
 
-      # Give the new build the production domain behind its closed gate,
-      # then check that the domain serves it. Promotes through Vercel's REST
-      # API, because `vercel promote` answers "User not found" with this
-      # token (#239). Going live before migrating lets a legacy build with no
-      # gate stop serving before the schema changes.
-      - name: Go live
-        id: promote
-        # The promote request, up to 30 checks 10 seconds apart, then the
-        # legacy build's drain: its function limit plus 15 seconds.
-        timeout-minutes: 17
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
-          DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
-          DRAIN_SECONDS: ${{ steps.close.outputs.drain }}
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/vercel-go-live.sh"
-
-      # Check the database on every run. A previous attempt may have promoted
-      # this commit and stopped before its migrations were applied.
+      # The live build stays on the production domain during migration.
       - name: Migrate
         id: migrate
         timeout-minutes: 5
@@ -126,18 +104,14 @@ jobs:
           PRODUCTION_DATABASE_ISOLATED: ${{ vars.PRODUCTION_DATABASE_ISOLATED }}
         run: mise run release:migrate
 
-      - name: Allow release smoke checks
-        id: verify
-        timeout-minutes: 5
-        working-directory: .
+      - name: Go live
+        id: promote
+        timeout-minutes: 7
         env:
-          VERCEL_RELEASE_CONFIG_ID: ${{ vars.VERCEL_RELEASE_CONFIG_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_RELEASE_CONFIG_TOKEN: ${{ secrets.VERCEL_RELEASE_CONFIG_TOKEN }}
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
           DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
-        run: bash .github/scripts/vercel-release-maintenance.sh verify
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/vercel-go-live.sh"
 
       # Signed-out requests only: no database writes, no Claude calls.
       - name: Smoke test
@@ -145,20 +119,7 @@ jobs:
         timeout-minutes: 5
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run release:smoke -- "https://$PRODUCTION_HOST" --release
-
-      - name: Reopen production
-        id: reopen
-        timeout-minutes: 5
-        working-directory: .
-        env:
-          VERCEL_RELEASE_CONFIG_ID: ${{ vars.VERCEL_RELEASE_CONFIG_ID }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_RELEASE_CONFIG_TOKEN: ${{ secrets.VERCEL_RELEASE_CONFIG_TOKEN }}
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
-          DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
-        run: bash .github/scripts/vercel-release-maintenance.sh open
+        run: mise run release:smoke -- "https://$PRODUCTION_HOST"
 
       # Open an issue for this commit, or comment on the one already open.
       - name: Report the failure
@@ -169,12 +130,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           BUILD: ${{ steps.build.outcome }}
-          CLOSE: ${{ steps.close.outcome }}
+          CHECK: ${{ steps.check.outcome }}
           MIGRATE: ${{ steps.migrate.outcome }}
           PROMOTE: ${{ steps.promote.outcome }}
-          VERIFY: ${{ steps.verify.outcome }}
           SMOKE: ${{ steps.smoke.outcome }}
-          REOPEN: ${{ steps.reopen.outcome }}
           DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
           DEPLOYMENT_ID: ${{ steps.build.outputs.id }}
         run: bash "$GITHUB_WORKSPACE/.github/scripts/report-deployment-failure.sh" production

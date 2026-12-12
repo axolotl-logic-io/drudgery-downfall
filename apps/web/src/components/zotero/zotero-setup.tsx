@@ -3,6 +3,7 @@
 import {
   type JSX,
   type ReactNode,
+  useActionState,
   useCallback,
   useState,
   useTransition,
@@ -18,8 +19,6 @@ import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { useFormAction } from "@/components/use-form-action.ts";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { formatCount } from "@/ui/copy/count.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
@@ -135,10 +134,7 @@ function ConnectedStep({
   const disconnect = useCallback((): void => {
     notify(undefined);
     startBusy(async () => {
-      const result = await withUpdateFeedback(
-        disconnectZoteroAction,
-        (message) => ({ ok: false, message }),
-      );
+      const result = await disconnectZoteroAction();
       if (!result.ok) {
         notify(result.message, { error: true });
       }
@@ -201,13 +197,7 @@ function CreateForm({
   readonly writeAccess: boolean;
   readonly shared: boolean;
 }): JSX.Element {
-  const {
-    state,
-    nativeAction,
-    submit,
-    pending,
-    problem: updateProblem,
-  } = useFormAction(createZoteroListAction, {});
+  const [state, submit, pending] = useActionState(createZoteroListAction, {});
   const {
     collectionKey: collectionDraft,
     tag: tagDraft,
@@ -215,7 +205,7 @@ function CreateForm({
   } = state.draft ?? {};
   const [checkable, setCheckable] = useState<boolean>(checkableDraft === "on");
   const blocked = checkable && !writeAccess;
-  const problem = updateProblem ?? state.error;
+  const problem = state.error;
   let createLabel: string = COPY.create;
   if (pending) {
     createLabel = COPY.creating;
@@ -223,8 +213,7 @@ function CreateForm({
   return (
     <>
       <form
-        action={nativeAction}
-        onSubmit={submit}
+        action={submit}
         className="flex flex-col gap-3"
         aria-label={COPY.title}
       >

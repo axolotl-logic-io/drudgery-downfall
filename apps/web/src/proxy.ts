@@ -3,7 +3,6 @@ import { readSessionToken, SESSION_COOKIE_NAME } from "@/auth/session-token.ts";
 import { systemNow } from "@/clock.ts";
 import { readSessionSecret } from "@/env.ts";
 import { HTTP_STATUS } from "@/http-status.ts";
-import { releaseMaintenance } from "@/release-maintenance.ts";
 import { PAGE_ADDRESS_HEADER, SIGN_IN_PATH } from "@/routes.ts";
 import { TIMER_PATH } from "@/timer/schedule.ts";
 
@@ -35,10 +34,6 @@ function isPublicPath(pathname: string): boolean {
 // Private pages require a signed, unexpired session cookie. The page checks
 // the current user and session epoch. API routes handle their own sessions.
 export async function proxy(request: NextRequest): Promise<Response> {
-  const maintenance = await releaseMaintenance(request);
-  if (maintenance !== undefined) {
-    return maintenance;
-  }
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/")) {
     return NextResponse.next();

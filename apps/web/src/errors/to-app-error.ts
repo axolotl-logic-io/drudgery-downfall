@@ -8,8 +8,6 @@ import {
   databaseErrorSource,
 } from "@/errors/neon-errors.ts";
 
-import { releaseState } from "@/release-state.ts";
-
 // How many links of an error's cause chain are searched for Next's
 // control-flow errors.
 const MAX_CAUSE_DEPTH = 5;
@@ -76,26 +74,6 @@ function toAppError(error: unknown, operation: string): AppError {
   return appError;
 }
 
-// The query can reach a schema the deployment does not read yet. Keep its
-// original failure in the log and show the release case at the boundary.
-async function queryErrorDuringRelease(appError: AppError): Promise<AppError> {
-  if (
-    appError.errorCase === "database-query-failed" ||
-    appError.errorCase === "database-unreachable"
-  ) {
-    const release = await releaseState();
-    if (
-      release !== undefined &&
-      release.state !== undefined &&
-      (release.deployment === undefined ||
-        release.state !== `open:${release.deployment}`)
-    ) {
-      return new AppError("updating", appError);
-    }
-  }
-  return appError;
-}
-
 // Runs a call to an external API so that any failure becomes a logged AppError.
 async function withAppErrors<T>(
   operation: string,
@@ -105,7 +83,7 @@ async function withAppErrors<T>(
     return await call();
   } catch (error) {
     rethrowNextControlFlow(error);
-    throw await queryErrorDuringRelease(toAppError(error, operation));
+    throw toAppError(error, operation);
   }
 }
 

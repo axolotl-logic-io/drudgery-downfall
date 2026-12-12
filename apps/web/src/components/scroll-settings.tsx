@@ -25,7 +25,6 @@ import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { useFormAction } from "@/components/use-form-action.ts";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { EssayAddress } from "@/essays/essay-store.ts";
 import type { QuestId } from "@/ids.ts";
 import { ITEM_LIST_TYPE, LIST_WORD_MAX } from "@/lists/list.ts";
@@ -194,29 +193,22 @@ function RemoveSettings({
     (discardWaiting: boolean): void => {
       notify(undefined);
       startWork(async () => {
-        const next = await withUpdateFeedback(
-          async () => {
-            if ("essay" in settings) {
-              return {
-                ok: false,
-                message: await removeEssayAction(settings.essay),
-              };
-            }
-            if ("zotero" in settings) {
-              const {
-                questId,
-                zotero: { list },
-              } = settings;
-              if (discardWaiting) {
-                return await discardZoteroChangesAction(questId, list.id);
-              }
-              return await removeZoteroListAction(questId, list.id);
-            }
-            return { ok: false };
-          },
-          (message: string) => ({ ok: false, message }),
-        );
-        notify(next.message, { error: !next.ok });
+        if ("essay" in settings) {
+          notify(await removeEssayAction(settings.essay), { error: true });
+          return;
+        }
+        if ("zotero" in settings) {
+          const {
+            questId,
+            zotero: { list },
+          } = settings;
+          let action = removeZoteroListAction;
+          if (discardWaiting) {
+            action = discardZoteroChangesAction;
+          }
+          const result = await action(questId, list.id);
+          notify(result.message, { error: !result.ok });
+        }
       });
     },
     [notify, settings],
@@ -294,11 +286,7 @@ function SettingsForm({
     },
     [action, onSaved],
   );
-  const { state, nativeAction, submit, pending, problem } = useFormAction(
-    save,
-    {},
-    true,
-  );
+  const { state, nativeAction, submit, pending } = useFormAction(save, {});
   const {
     name: draftName,
     type: draftType,
@@ -356,7 +344,7 @@ function SettingsForm({
       </>
     );
   }
-  const error = problem ?? state.error;
+  const { error } = state;
   return (
     <div className="flex flex-col gap-3">
       <form

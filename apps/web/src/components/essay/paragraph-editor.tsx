@@ -25,7 +25,6 @@ import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import {
   type Citation,
   type CitationChange,
@@ -461,8 +460,8 @@ function useParagraphDraft(
             change = { ...prose, after: target.after, inside: target.inside };
           }
           result = await saveParagraphAction({ ...address, change });
-        } catch (error) {
-          setProblem(updatingMessage(error) ?? COPY.failed);
+        } catch {
+          setProblem(COPY.failed);
           return;
         }
         if (result.kind === "conflict") {
@@ -672,8 +671,8 @@ function useParagraphMove(
         let result: Awaited<ReturnType<typeof changeOutlineAction>>;
         try {
           result = await changeOutlineAction({ ...address, change });
-        } catch (error) {
-          setMoveProblem(updatingMessage(error) ?? COPY.failed);
+        } catch {
+          setMoveProblem(COPY.failed);
           return;
         }
         if (result.kind !== "saved") {
