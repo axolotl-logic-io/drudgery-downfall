@@ -11,11 +11,13 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
   changeZoteroReferenceAction,
+  saveZoteroListSettingsAction,
   saveZoteroNoteAction,
   syncZoteroListAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { ZoteroListPage } from "@/components/zotero/zotero-list-page.tsx";
 import { LIST_ID } from "@/lists/list.ts";
+import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import { plainText } from "@/zotero/works-cited.ts";
@@ -119,14 +121,18 @@ const NOTED: readonly ZoteroReference[] = [
 describe("Zotero Collection list page", () => {
   afterEach(() => {
     vi.mocked(changeZoteroReferenceAction).mockReset();
+    vi.mocked(saveZoteroListSettingsAction).mockReset();
     vi.mocked(saveZoteroNoteAction).mockReset();
     vi.mocked(syncZoteroListAction).mockReset();
   });
 
   describe("Zotero Collection list page", () => {
-    test("shows the entries with their italics, a link to each in Zotero, and a search", {
+    test("shows Works Cited entries and offers search and settings", {
       tags: ["discoverability"],
     }, async () => {
+      vi.mocked(saveZoteroListSettingsAction).mockResolvedValue({
+        saved: LISTS_COPY.saved,
+      });
       await renderPage(zoteroList(), true);
       const references = page.getByRole(...named("list", "Reading"));
 
@@ -152,6 +158,19 @@ describe("Zotero Collection list page", () => {
       await expect
         .element(page.getByText(COPY.noMatch("Beloved")))
         .toBeVisible();
+
+      const gear = page.getByRole(...named("button", LISTS_COPY.settings));
+      await userEvent.click(gear);
+      const dialog = page.getByRole(...named("dialog", LISTS_COPY.settings));
+      await userEvent.click(
+        dialog.getByRole(...named("button", LISTS_COPY.save)),
+      );
+
+      await expect.element(dialog).not.toBeInTheDocument();
+      await expect.element(gear).toHaveFocus();
+      await expect
+        .element(page.getByText(LISTS_COPY.saved))
+        .toBeInTheDocument();
     });
 
     test("the owner syncs from the page, which counts the waiting changes", async () => {
@@ -182,7 +201,7 @@ describe("Zotero Collection list page", () => {
         .element(page.getByRole(...named("button", COPY.sync)))
         .not.toBeInTheDocument();
       await expect
-        .element(page.getByRole(...named("button", ZOTERO_COPY.settings.title)))
+        .element(page.getByRole(...named("button", LISTS_COPY.settings)))
         .not.toBeInTheDocument();
       await expect.element(checkmark(AUSTEN)).toBeChecked();
       await expect.element(checkmark(BALDWIN)).toBeChecked();
@@ -263,10 +282,12 @@ describe("Zotero Collection list page", () => {
       );
 
       await expect
-        .element(page.getByRole("status").filter({ hasText: "failed" }))
-        .toHaveTextContent(
-          `${COPY.failed({ sent: 1, notesSent: 0, waiting: 1 })} ${ZOTERO_COPY.problems["zotero-unavailable"]}`,
-        );
+        .element(
+          page.getByText(
+            `${COPY.failed({ sent: 1, notesSent: 0, waiting: 1 })} ${ZOTERO_COPY.problems["zotero-unavailable"]}`,
+          ),
+        )
+        .toBeVisible();
     });
   });
 

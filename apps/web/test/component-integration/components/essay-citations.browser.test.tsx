@@ -130,6 +130,13 @@ describe("essay citations", () => {
 
     await expect.element(picker.getByText(COPY.buriedMatches(1))).toBeVisible();
 
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(picker).toBeVisible();
+    await expect.element(search).toHaveValue("");
+
+    await search.fill("barry");
+
     await picker.getByRole(...named("button", COPY.showBuried)).click();
 
     await expect.element(buried).toBeVisible();

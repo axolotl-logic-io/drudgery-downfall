@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import { slideFromNow } from "@/components/panel-slide.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
+import { NotificationTarget } from "@/components/ui/notification.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useSettling } from "@/components/use-hydrated.ts";
 
@@ -298,6 +299,9 @@ function SidePanel({
           </div>
           {children}
         </Body>
+        {open && !wide && (
+          <NotificationTarget className="absolute inset-x-2 bottom-notification-bottom" />
+        )}
       </dialog>
     </>
   );

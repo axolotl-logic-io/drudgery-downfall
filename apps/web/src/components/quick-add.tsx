@@ -7,6 +7,7 @@ import {
   type JSX,
   type MouseEvent,
   useCallback,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -16,20 +17,24 @@ import { FormDialog } from "@/components/form-dialog.tsx";
 import { ImprintComposer } from "@/components/imprint-composer.tsx";
 import type { ImprintDraft, Refuse } from "@/components/imprint-draft.ts";
 import { editorFor } from "@/components/list-changes.ts";
+import {
+  questOption,
+  useScrollDestination,
+} from "@/components/scroll-destination.ts";
 import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { useQuestAction } from "@/components/use-quest-action.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
+import {
+  useQuestAction,
+  useQuestActionNotification,
+} from "@/components/use-quest-action.ts";
 import {
   checkQuickAddText,
   type QuickAddQuest,
   type QuickAddRequest,
 } from "@/lists/quick-add.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_SHARING_COPY } from "@/ui/copy/quest-members.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 
 type SaveQuickAdd = (
@@ -115,27 +120,31 @@ function QuickAddForm({
   readonly questId: string;
   readonly saveAction: SaveQuickAdd;
 }): JSX.Element {
-  const [selectedQuest, setSelectedQuest] = useState<string | undefined>(
-    undefined,
+  const {
+    questId: chosenId,
+    quest: chosen,
+    scroll: chosenList,
+    chooseQuest,
+    scrollField,
+  } = useScrollDestination<QuickAddQuest["lists"][number], QuickAddQuest>(
+    quests,
+    questId,
   );
-  const [selectedList, setSelectedList] = useState<string | undefined>(
-    undefined,
-  );
-  const chosenId = selectedQuest ?? questId;
-  const chosen = quests.find(({ id }) => id === chosenId);
-  const listId = selectedList ?? chosen?.lists.at(0)?.id ?? "";
-  const chosenList = chosen?.lists.find(({ id }) => id === listId);
+  const { value: listId } = scrollField;
   const today = chosen?.today;
   const listType = chosenList?.type;
   // Kept as the list changes, like the quest and list, and sent only into
   // a task list.
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const addsCheckedOff = checkedOff && chosenList?.type === "task";
-  const { run, status } = useQuestAction(saveAction, QUICK_ADD_COPY.failed);
-  const chooseQuest = useCallback((id: string): void => {
-    setSelectedQuest(id);
-    setSelectedList(undefined);
-  }, []);
+  const { run } = useQuestAction(saveAction, QUICK_ADD_COPY.failed);
+  const report = useQuestActionNotification();
+  useEffect(
+    () => (): void => {
+      report({});
+    },
+    [report],
+  );
   const changeCheckedOff = useCallback(
     (event: ChangeEvent<HTMLInputElement>): void => {
       setCheckedOff(event.target.checked);
@@ -169,12 +178,14 @@ function QuickAddForm({
         request = { ...request, checkedOff: true };
         savedTo = QUICK_ADD_COPY.savedCheckedOff;
       }
+      report({});
       return run(request, {
-        status: savedTo(chosen?.name ?? "", chosenList?.name ?? ""),
+        savedStatus: savedTo(chosen?.name ?? "", chosenList?.name ?? ""),
         formProblem: refuse,
+        report,
       });
     },
-    [addsCheckedOff, chosen, chosenId, chosenList, listId, run],
+    [addsCheckedOff, chosen, chosenId, chosenList, listId, report, run],
   );
   let date: { today: QuickAddQuest["today"]; destination: string } | undefined;
   if (listType === "date" && today !== undefined) {
@@ -189,21 +200,12 @@ function QuickAddForm({
             name="questId"
             onValueChange={chooseQuest}
             value={chosenId}
-            options={quests.map((each) => ({
-              value: each.id,
-              label: QUEST_SHARING_COPY.option(each.name, each.sharing),
-            }))}
+            options={quests.map((each) => questOption(each))}
           />
           <SelectField
             label={QUICK_ADD_COPY.listLabel}
             name="listId"
-            value={listId}
-            onValueChange={setSelectedList}
-            options={(chosen?.lists ?? []).map(({ id, name, type }) => ({
-              value: id,
-              label: name,
-              description: LISTS_COPY.types[type],
-            }))}
+            {...scrollField}
           />
         </>
       }
@@ -223,7 +225,6 @@ function QuickAddForm({
       date={date}
       repeat={<AddLabel />}
       save={save}
-      status={status}
       validate={validate}
     />
   );
@@ -257,7 +258,6 @@ function QuickAdd({
   >("closed");
   const loading = state === "loading";
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const introId = useId();
 
   const openDialog = useCallback(
     (event: MouseEvent<HTMLButtonElement>): void => {
@@ -294,10 +294,10 @@ function QuickAdd({
             questId: chosenQuest(quests, pathname),
           });
         })
-        .catch((error: unknown) => {
+        .catch(() => {
           show({
             kind: "failed",
-            message: updatingMessage(error) ?? QUICK_ADD_COPY.failed,
+            message: QUICK_ADD_COPY.failed,
           });
         });
     },
@@ -328,15 +328,12 @@ function QuickAdd({
       <FormDialog
         title={QUICK_ADD_COPY.heading}
         closeLabel={QUICK_ADD_COPY.close}
-        descriptionId={introId}
+        description={QUICK_ADD_COPY.intro}
         trigger={null}
         open={typeof state === "object" && state.open}
         onOpenChange={closeDialog}
         onCloseAutoFocus={restoreFocus}
       >
-        <p className="text-muted" id={introId}>
-          {QUICK_ADD_COPY.intro}
-        </p>
         {ready && ready.quests.length === 0 && (
           <Notice>
             {QUICK_ADD_COPY.noQuests}{" "}

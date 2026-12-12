@@ -214,13 +214,10 @@ describe("quest finder", () => {
 
       await expect.element(box).not.toBeInTheDocument();
 
-      const tasks = page.getByRole(
-        ...named("region", `${QUEST_FINDER_COPY.openTasksHeading} 0`),
-      );
-      const undo = tasks.getByRole(...named("button", LISTS_COPY.undo));
+      const undo = page.getByRole(...named("button", LISTS_COPY.undo));
 
       await expect.element(undo).toBeVisible();
-      expect(tasks.getByRole("status").element()).toBeEmptyDOMElement();
+      await expect.element(page.getByText(LISTS_COPY.checkedOff)).toBeVisible();
 
       await undo.click();
       await rendered.rerender(finder([row()], false, "", [water]));

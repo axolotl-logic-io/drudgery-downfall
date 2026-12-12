@@ -15,8 +15,8 @@ import { LIST_ITEM_ID } from "@/lists/list-item.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import { SITE_COPY } from "@/ui/copy/site.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
@@ -145,13 +145,9 @@ describe("date move", () => {
       await expect.element(dialog).not.toBeInTheDocument();
       await expect
         .element(
-          page
-            .getByRole(
-              ...named("form", LIST_PAGE_COPY.searchIn(IDEAS.type, IDEAS.name)),
-            )
-            .getByRole("status"),
+          page.getByRole(...named("button", SITE_COPY.closeNotification)),
         )
-        .toBeEmptyDOMElement();
+        .not.toBeInTheDocument();
       await expect
         .element(page.getByRole(...named("button", LISTS_COPY.undo)))
         .not.toBeInTheDocument();
@@ -354,16 +350,9 @@ describe("date move", () => {
       await expect.element(submit).not.toBeInTheDocument();
       await expect
         .element(
-          page
-            .getByRole(
-              ...named(
-                "form",
-                LIST_PAGE_COPY.searchIn(DEADLINES.type, DEADLINES.name),
-              ),
-            )
-            .getByRole("status"),
+          page.getByRole(...named("button", SITE_COPY.closeNotification)),
         )
-        .toBeEmptyDOMElement();
+        .not.toBeInTheDocument();
       await expect
         .element(page.getByRole(...named("button", LISTS_COPY.undo)))
         .not.toBeInTheDocument();

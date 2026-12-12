@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import Link from "next/link";
 import type { JSX } from "react";
 import { z } from "zod";
 import type { User } from "@/accounts/users-store.ts";
@@ -15,6 +16,8 @@ import { QuestPanel } from "@/components/quest-panel.tsx";
 import { QuestSettings } from "@/components/quest-settings.tsx";
 import { QuestSharingMark } from "@/components/quest-sharing-mark.tsx";
 import { QuestSidePanel } from "@/components/quest-side-panel.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { ZoteroListPage } from "@/components/zotero/zotero-list-page.tsx";
@@ -42,6 +45,7 @@ import { listQuestPeople } from "@/quests/membership-store.ts";
 import { getQuest, type Quest } from "@/quests/store.ts";
 import type { LocalDate } from "@/streaks/streaks.ts";
 import { readQuestTallies } from "@/tallies/tally-store.ts";
+import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { readZoteroSetup } from "@/zotero/zotero-connection.ts";
@@ -171,7 +175,21 @@ async function overviewOf(
               <QuestSharingMark sharing={quest.sharing} />
             </p>
           </div>
-          <QuestSettings key={quest.id} quest={quest} />
+          <QuestSettings
+            key={quest.id}
+            quest={quest}
+            membersLink={
+              <Button asChild={true} variant="quiet" className="shrink-0 px-0">
+                <Link
+                  href={sectionPath(quest.id, "members")}
+                  aria-label={QUEST_MEMBERS_COPY.heading}
+                  title={QUEST_MEMBERS_COPY.heading}
+                >
+                  <Icon name="people" size="choice" />
+                </Link>
+              </Button>
+            }
+          />
         </div>
         {quest.startingContext !== undefined &&
           quest.startingContext !== "" && (
@@ -371,9 +389,7 @@ async function QuestContent({
     });
   }
   const [people, content, essayTools] = await Promise.all([
-    readWhen(current === "members" || quest.sharing.kind !== "private", () =>
-      listQuestPeople(user, quest.id),
-    ),
+    readWhen(current === "members", () => listQuestPeople(user, quest.id)),
     sectionContent,
     readPanelEssay(user, quest.id, list),
   ]);
@@ -383,12 +399,7 @@ async function QuestContent({
       initiallyOpen={false}
       labels={QUEST_OVERVIEW_COPY.panel}
       panel={
-        <QuestPanel
-          account={user}
-          questId={quest.id}
-          people={1 + (people?.members.length ?? 0)}
-          essay={essayTools}
-        />
+        <QuestPanel account={user} questId={quest.id} essay={essayTools} />
       }
     >
       <div

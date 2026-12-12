@@ -183,9 +183,11 @@ test.describe("use_case_home_add_recurring_task", () => {
       .getByRole("rowgroup")
       .filter({ has: page.getByRole(...named("link", "Life")) });
     await expect(life.getByRole(...named("rowheader", CLEAN))).toBeVisible();
-    await expect(card(page, "weekly").getByRole("status")).toHaveText(
-      HOME_COPY.taskAdded(CLEAN, "Life", "Tasks"),
-    );
+    await expect(
+      page
+        .getByRole("status")
+        .filter({ hasText: HOME_COPY.taskAdded(CLEAN, "Life", "Tasks") }),
+    ).toHaveText(HOME_COPY.taskAdded(CLEAN, "Life", "Tasks"));
     await expect(row).toBeHidden();
     await expect(
       card(page, "weekly").getByRole(
@@ -235,13 +237,11 @@ test.describe("use_case_home_add_recurring_task", () => {
     ).toBeVisible();
     await expect(row).toBeHidden();
 
-    await click(
-      card(page, "weekly").getByRole(...named("button", LISTS_COPY.undo)),
-    );
+    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
     await expect(garden).not.toBeAttached();
-    await expect(card(page, "weekly").getByRole("status")).toHaveText(
-      LISTS_COPY.undoneChange,
-    );
+    await expect(
+      page.getByRole("status").filter({ hasText: LISTS_COPY.undoneChange }),
+    ).toHaveText(LISTS_COPY.undoneChange);
     await open(page, listPage(background.chores));
     await expect(
       page.getByRole(...named("heading", "Chores", { level: 1 })),

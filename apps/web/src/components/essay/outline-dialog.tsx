@@ -3,6 +3,7 @@
 import { type JSX, type SubmitEvent, useCallback, useRef } from "react";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { SelectField, TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import {
@@ -105,6 +106,7 @@ function OutlineDialog({
     <FormDialog
       title={title}
       closeLabel={COPY.close}
+      closeDisabled={busy}
       trigger={null}
       open={true}
       onOpenChange={onOpenChange}
@@ -135,9 +137,11 @@ function OutlineDialog({
           />
         )}
         {problem !== "" && <Alert>{problem}</Alert>}
-        <Button className="justify-self-start" type="submit" disabled={busy}>
-          {COPY.save}
-        </Button>
+        <DialogActions>
+          <Button type="submit" aria-busy={busy} disabled={busy}>
+            {COPY.save}
+          </Button>
+        </DialogActions>
       </form>
     </FormDialog>
   );

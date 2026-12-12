@@ -235,13 +235,10 @@ const ZOTERO_COPY = {
     failed: "The note couldn’t be saved. Try again.",
   },
   settings: {
-    title: "Scroll settings",
     name: "Name",
     nameHint:
       "The scroll takes its collection’s name until you give it another one.",
     collection: (name: string): string => `Collection: ${name}`,
-    save: "Save",
-    saved: "Saved.",
     pending:
       "Sync or discard the waiting changes before you change the checkmark tag.",
     discard: "Discard waiting changes",

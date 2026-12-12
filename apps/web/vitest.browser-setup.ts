@@ -1,5 +1,6 @@
 // The browser tests (*.browser.test.tsx) render with the site's stylesheet,
 // Tailwind utilities included, as the root layout does.
+import { createElement, type ReactNode } from "react";
 import type { TestError } from "vitest";
 import { beforeEach, vi } from "vitest";
 import type * as EssayActions from "@/actions/essays/essay-actions.ts";
@@ -14,6 +15,37 @@ import type * as QuestIndexStore from "@/quests/quest-index-store.ts";
 import type * as StreakStore from "@/streaks/streak-store.ts";
 import { DEFAULT_THEME_ATTRIBUTES } from "@/themes/theme-choice.ts";
 import "./src/app/globals.css";
+
+vi.mock(import("vitest-browser-react"), async (importOriginal) => {
+  const browser = await importOriginal();
+  const { NotificationProvider } = await import(
+    "@/components/ui/notification.tsx"
+  );
+  return {
+    ...browser,
+    render: (
+      ui: ReactNode,
+      options?: Parameters<typeof browser.render>[1],
+    ): ReturnType<typeof browser.render> => {
+      const Inner = options?.wrapper;
+      function Wrapper({
+        children,
+      }: {
+        readonly children: ReactNode;
+      }): ReactNode {
+        if (Inner !== undefined) {
+          return createElement(
+            NotificationProvider,
+            null,
+            createElement(Inner, null, children),
+          );
+        }
+        return createElement(NotificationProvider, null, children);
+      }
+      return browser.render(ui, { ...options, wrapper: Wrapper });
+    },
+  };
+});
 
 // Server Actions are RPC boundaries in the site. Keep their server imports
 // out of browser component tests. Every action's default throws, naming

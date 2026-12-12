@@ -16,9 +16,6 @@
 @custom-variant in-button-icon (
   [data-button]:not([data-button="row"]) > [data-icon] > &
 );
-@custom-variant fourth-quest-tab (
-  [data-quest-panel-tabs]:has(> :nth-child(4)) &
-);
 @custom-variant panel-heading-hover (
   [data-side-panel]:has(
       > [data-side-panel-body] > [data-side-panel-heading]:hover
@@ -329,7 +326,6 @@
     }
   }
 
-  --container-quest-tabs-compact: 19rem;
   --container-works: 34rem;
   --container-zotero-filter: 18rem;
   --container-fight-progress: 22rem;
@@ -431,6 +427,10 @@
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
   --spacing-dialog-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
   --spacing-essay-dock-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  --spacing-notification-bottom: calc(
+    max(0.75rem, env(safe-area-inset-bottom)) +
+    var(--keyboard-inset)
+  );
   --spacing-outline-level-1: var(--outline-indent);
   --spacing-outline-level-2: calc(var(--outline-indent) * 2);
   --spacing-outline-level-3: calc(var(--outline-indent) * 3);

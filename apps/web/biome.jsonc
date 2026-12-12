@@ -193,7 +193,7 @@
                 "conventions": [
                   {
                     "selector": { "kind": "objectLiteralProperty" },
-                    "match": "PATH|NODE_NO_WARNINGS|NODE_ENV|NEXT_TELEMETRY_DISABLED|NEXT_PRIVATE_DEBUG_CACHE|__NEXT_TEST_MODE|NEXT_TEST_LOG_VALIDATION|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|LOCAL_VERCEL|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_(?:HOST|DATABASE_ISOLATED)|RELEASE_GATE_(?:DRAIN_PADDING_SECONDS|POLL_ATTEMPTS|POLL_DELAY_SECONDS)|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|RELEASE_CONFIG_ID|RELEASE_CONFIG_TOKEN|TOKEN)|(.+)"
+                    "match": "PATH|NODE_NO_WARNINGS|NODE_ENV|NEXT_TELEMETRY_DISABLED|NEXT_PRIVATE_DEBUG_CACHE|__NEXT_TEST_MODE|NEXT_TEST_LOG_VALIDATION|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_(?:HOST|DATABASE_ISOLATED)|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|TOKEN)|(.+)"
                   }
                 ]
               }
@@ -277,6 +277,7 @@
         "src/components/ui/progress-arc.tsx",
         "src/components/appearance-choices.tsx",
         "src/components/quick-add.tsx",
+        "src/components/ui/button.tsx",
         "src/components/ui/field.tsx",
         "src/components/ui/form-message.tsx"
       ],
@@ -650,18 +651,6 @@
           "style": {
             "noProcessEnv": "off"
           }
-        }
-      }
-    },
-
-    // The release scripts reach a local Vercel API over HTTP in their test.
-    {
-      "includes": [
-        "test/component-integration/scripts/release/release-vercel-test-kit.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" }
         }
       }
     },

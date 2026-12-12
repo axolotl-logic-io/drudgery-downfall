@@ -150,7 +150,7 @@ test.describe("use_case_health", () => {
     const dailies = page.getByRole(
       ...named("region", CADENCE_COPY.words("daily").heading),
     );
-    await expect(dailies.getByRole("status")).toBeEmpty();
+    await expect(dailies.getByRole("status")).toHaveCount(0);
   });
 
   test("unchecking the late check-off brings the damage back", async ({

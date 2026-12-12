@@ -11,6 +11,7 @@ import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
+import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -24,8 +25,6 @@ import {
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import { signInLinkIn, waitForEmailsTo } from "./outbox.ts";
-
-const MEMBERS_LINK = /^Members /u;
 
 // The name link of the quest Overview's pinned Tasks list.
 function tasksLink(page: Page): Locator {
@@ -57,7 +56,8 @@ test.describe("quest workflows", () => {
     testData,
   }) => {
     const quest = await testData.quest("Shared garden");
-    await logIn(page, account, `/quests/${quest.id}?section=members`);
+    await logIn(page, account, `/quests/${quest.id}`);
+    await click(page.getByRole(...named("link", QUEST_MEMBERS_COPY.heading)));
     await fill(
       page.getByRole(...named("textbox", QUEST_MEMBERS_COPY.emailLabel)),
       otherAccount.email,
@@ -188,8 +188,7 @@ test.describe("quest workflows", () => {
     await expect(row).toBeVisible();
     await expect(repeat).toHaveCount(0);
 
-    const pinned = page.getByRole(...named("region", LISTS_COPY.types.task));
-    await click(pinned.getByRole(...named("button", LISTS_COPY.undo)));
+    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
     await expect(repeat).toBeVisible();
   });
 
@@ -201,7 +200,9 @@ test.describe("quest workflows", () => {
     const panel = page.getByRole(
       ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
     );
-    await expect(panel.getByRole(...named("link", MEMBERS_LINK))).toBeVisible();
+    await expect(
+      panel.getByRole(...named("button", TIMER_COPY.start)),
+    ).toBeVisible();
 
     await click(tasksLink(page));
     await expect(
@@ -209,6 +210,8 @@ test.describe("quest workflows", () => {
         .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
         .getByRole(...named("link", quest.name)),
     ).toBeVisible();
-    await expect(panel.getByRole(...named("link", MEMBERS_LINK))).toBeVisible();
+    await expect(
+      panel.getByRole(...named("button", TIMER_COPY.start)),
+    ).toBeVisible();
   });
 });

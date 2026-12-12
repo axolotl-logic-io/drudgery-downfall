@@ -8,7 +8,6 @@ import { Panel } from "@/components/ui/panel.tsx";
 import { SavedChoices } from "@/components/ui/saved-choices.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useSettling } from "@/components/use-hydrated.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import {
   isUnrecognisedCaseName,
   readAppErrorCase,
@@ -70,9 +69,8 @@ function PageError({
     headingLevel = "h2";
   }
   const errorCase = readAppErrorCase(error.digest);
-  const update = updatingMessage(error);
-  let message = update ?? userMessage(errorCase);
-  if (errorCase === "unknown" && update === undefined) {
+  let message = userMessage(errorCase);
+  if (errorCase === "unknown") {
     message = PROBLEMS_COPY.unknownError;
   }
   return (

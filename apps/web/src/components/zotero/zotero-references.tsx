@@ -18,7 +18,7 @@ import { PinnedListCard } from "@/components/pinned-list-card.tsx";
 import { ScrollEmpty, ScrollSection } from "@/components/scroll-heading.tsx";
 import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import {
   ReorderableItem,
@@ -26,7 +26,7 @@ import {
   ReorderHandle,
 } from "@/components/ui/placement.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import type { QuestId } from "@/ids.ts";
 import type { ListId } from "@/lists/list.ts";
 import type { List } from "@/lists/list-store.ts";
@@ -364,27 +364,28 @@ function ZoteroReferences({
   readonly filters: ReferenceFilters;
   readonly onClearFilters: () => void;
 }): JSX.Element {
-  const [problem, setProblem] = useState<string | undefined>();
+  const notify = useNotification();
   const [arrived, setArrived] = useState<string | undefined>();
   const edit = useCallback(
     (change: ReferenceChange, done?: (ok: boolean) => void): void => {
-      setProblem(undefined);
+      notify(undefined);
       if (change.kind === "bury") {
         setArrived(change.id);
       }
       startTransition(async () => {
         showChange(change);
-        const result = await withUpdateFeedback(
-          () => changeZoteroReferenceAction(questId, listId, change),
-          (message) => ({ ok: false, message }),
+        const result = await changeZoteroReferenceAction(
+          questId,
+          listId,
+          change,
         );
         if (!result.ok) {
-          setProblem(result.message);
+          notify(result.message, { error: true });
         }
         done?.(result.ok);
       });
     },
-    [listId, questId, showChange],
+    [listId, notify, questId, showChange],
   );
   const move = useCallback(
     (id: string, before: string | undefined): Promise<boolean> =>
@@ -458,7 +459,6 @@ function ZoteroReferences({
           </div>
         </ScrollSection>
       )}
-      {problem !== undefined && <Alert>{problem}</Alert>}
     </>
   );
 }

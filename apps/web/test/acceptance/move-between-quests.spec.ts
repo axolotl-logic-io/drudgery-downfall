@@ -14,6 +14,7 @@ import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
+import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";
@@ -230,9 +231,11 @@ test.describe("use_case_quest_lists", () => {
     const sourceForm = page.getByRole(
       ...named("form", LIST_PAGE_COPY.searchIn("task", STARTING_TASKS_NAME)),
     );
-    await expect(sourceForm.getByRole("status")).toBeEmpty();
     await expect(
-      sourceForm.getByRole(...named("button", LISTS_COPY.undo)),
+      page.getByRole(...named("button", SITE_COPY.closeNotification)),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole(...named("button", LISTS_COPY.undo)),
     ).toHaveCount(0);
     await expect(sourceForm.getByRole("link")).toHaveCount(0);
     await open(page, pages.portugueseTasks);
@@ -409,9 +412,7 @@ test.describe("use_case_quest_panel", () => {
     await expect(panel).toBeVisible();
     await expect(panel.getByRole(...named("heading", "Life"))).toHaveCount(0);
     await expect(
-      panel.getByRole(
-        ...named("link", "Members Just you. Invite others by email."),
-      ),
+      panel.getByRole(...named("button", TIMER_COPY.start)),
     ).toBeVisible();
   });
 });

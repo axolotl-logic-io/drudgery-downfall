@@ -6,8 +6,8 @@ import {
   useState,
 } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { usePanelLocation } from "@/components/use-panel-location.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import type {
   QuestActionResult,
   SavedQuestAction,
@@ -15,12 +15,12 @@ import type {
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 
 interface Outcome<Saved extends SavedQuestAction = SavedQuestAction> {
-  readonly show?: () => void;
-  readonly status?: string | undefined;
+  readonly show?: (() => void) | undefined;
   readonly savedStatus?: string | undefined;
   readonly keep?: (result: Saved) => void;
   readonly refused?: () => void;
-  readonly formProblem?: (problem: string) => void;
+  readonly formProblem?: ((problem: string) => void) | undefined;
+  readonly report?: (feedback: Feedback<Saved>) => void;
 }
 
 interface Visit {
@@ -36,9 +36,7 @@ interface Feedback<Saved> {
 interface QuestAction<Request, Saved extends SavedQuestAction> {
   readonly visit: Visit;
   readonly busy: boolean;
-  readonly status: string | undefined;
   readonly problem: string | undefined;
-  readonly savedResult: Saved | undefined;
   readonly clearProblem: () => void;
   readonly start: (request: Request, outcome?: Outcome<Saved>) => void;
   readonly run: (
@@ -47,10 +45,10 @@ interface QuestAction<Request, Saved extends SavedQuestAction> {
   ) => Promise<boolean>;
 }
 
-interface EditState<Saved> {
+interface EditState {
   readonly visit: Visit;
   readonly pending: number;
-  readonly feedback: Feedback<Saved>;
+  readonly problem?: string | undefined;
 }
 
 async function send<Request, Saved extends SavedQuestAction>(
@@ -60,8 +58,8 @@ async function send<Request, Saved extends SavedQuestAction>(
 ): Promise<QuestActionResult<Saved>> {
   try {
     return await action(request);
-  } catch (error) {
-    return { kind: "problem", text: updatingMessage(error) ?? failed };
+  } catch {
+    return { kind: "problem", text: failed };
   }
 }
 
@@ -75,14 +73,13 @@ function useQuestAction<
   failed: string = LISTS_COPY.saveFailed,
 ): QuestAction<Request, Saved> {
   const location = usePanelLocation();
-  const [state, setState] = useState<EditState<Saved>>(() => ({
+  const [state, setState] = useState<EditState>(() => ({
     visit: { location },
     pending: 0,
-    feedback: {},
   }));
-  const { visit, pending, feedback } = state;
+  const { visit, pending, problem } = state;
   if (visit.location !== location) {
-    setState({ visit: { location }, pending: 0, feedback: {} });
+    setState({ visit: { location }, pending: 0, problem: undefined });
   }
 
   const activeRef = useRef<{ readonly visit: Visit } | undefined>(undefined);
@@ -98,7 +95,6 @@ function useQuestAction<
         return {
           visit: { location: visit.location },
           pending: 0,
-          feedback: {},
         };
       });
     };
@@ -107,7 +103,7 @@ function useQuestAction<
   const clearProblem = useCallback((): void => {
     setState((current) => ({
       ...current,
-      feedback: { ...current.feedback, problem: undefined },
+      problem: undefined,
     }));
   }, []);
 
@@ -118,7 +114,7 @@ function useQuestAction<
         setState((current) => ({
           ...current,
           pending: current.pending + 1,
-          feedback: { status: outcome.status },
+          problem: undefined,
         }));
         startTransition(async () => {
           outcome.show?.();
@@ -138,8 +134,7 @@ function useQuestAction<
               let next: Feedback<Saved> = {};
               if (result.kind === "saved") {
                 next = {
-                  status:
-                    result.message ?? outcome.savedStatus ?? outcome.status,
+                  status: result.message ?? outcome.savedStatus,
                   saved: result,
                 };
                 outcome.keep?.(result);
@@ -150,11 +145,12 @@ function useQuestAction<
                 outcome.refused?.();
                 outcome.formProblem?.(result.text);
               }
+              outcome.report?.(next);
               setState((current) => {
                 if (current.visit !== visit) {
                   return current;
                 }
-                return { ...current, feedback: next };
+                return { ...current, problem: next.problem };
               });
             });
           }
@@ -169,18 +165,25 @@ function useQuestAction<
     },
     [run],
   );
-  const { saved } = feedback;
   return {
     visit,
     busy: pending > 0,
-    status: feedback.status,
-    problem: feedback.problem,
-    savedResult: saved,
+    problem,
     clearProblem,
     run,
     start,
   };
 }
 
-export type { Outcome };
-export { useQuestAction };
+function useQuestActionNotification(): NonNullable<Outcome["report"]> {
+  const show = useNotification();
+  return useCallback(
+    ({ status, problem }): void => {
+      show(problem ?? status, { error: problem !== undefined });
+    },
+    [show],
+  );
+}
+
+export type { Feedback, Outcome };
+export { useQuestAction, useQuestActionNotification };

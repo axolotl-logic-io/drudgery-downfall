@@ -86,12 +86,10 @@ describe("release configuration", () => {
 
     expect(stages).toStrictEqual([
       "build",
-      "close",
-      "promote",
+      "check",
       "migrate",
-      "verify",
+      "promote",
       "smoke",
-      "reopen",
     ]);
     expect(textAt(stepOf(release, "release", "id", "migrate"), "if")).toBe("");
   });

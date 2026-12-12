@@ -54,7 +54,6 @@ function ContextSheet({
   return (
     <FormDialog
       sheet={true}
-      lightShade={true}
       title={COPY.contextTitle}
       closeLabel={COPY.close}
       trigger={trigger}

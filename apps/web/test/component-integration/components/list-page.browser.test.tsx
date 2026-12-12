@@ -21,6 +21,7 @@ import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
+import { SITE_COPY } from "@/ui/copy/site.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 import { tabForward } from "../../support/stable/browser.ts";
@@ -313,14 +314,8 @@ describe("use_case_quest_lists", () => {
 
     await expect.element(announcement).toBeInTheDocument();
     await expect
-      .element(
-        page
-          .getByRole(
-            ...named("form", LIST_PAGE_COPY.searchIn(TASKS.type, TASKS.name)),
-          )
-          .getByRole("status"),
-      )
-      .toBeEmptyDOMElement();
+      .element(page.getByRole(...named("button", SITE_COPY.closeNotification)))
+      .not.toBeInTheDocument();
     await expect
       .poll(() =>
         tasks

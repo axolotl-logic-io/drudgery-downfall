@@ -12,7 +12,6 @@ import { LIST_ID } from "@/lists/list.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
-import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 import { pasteText } from "../../support/stable/browser.ts";
@@ -27,9 +26,7 @@ const LIST: List = {
   type: "task",
   version: 3,
 };
-const status = page
-  .getByRole(...named("form", LIST_PAGE_COPY.searchIn(LIST.type, LIST.name)))
-  .getByRole("status");
+const status = page.getByRole("status").filter({ hasText: "split into" });
 const COPY = LISTS_COPY.split(LIST.type);
 const SHOP = "Buy flour, yeast and salt";
 // Parts beyond the two a split starts with, by number.

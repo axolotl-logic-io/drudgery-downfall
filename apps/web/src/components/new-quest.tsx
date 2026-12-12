@@ -1,7 +1,6 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { Dialog } from "radix-ui";
 import {
   type JSX,
   type SubmitEvent,
@@ -14,9 +13,9 @@ import {
 } from "react";
 import { startQuestAction } from "@/actions/quests/quest-actions.ts";
 import { Button } from "@/components/ui/button.tsx";
+import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
 import {
   DialogChoice,
-  DialogChoices,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
@@ -24,7 +23,6 @@ import {
 import { TextAreaField, TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { updatingMessage } from "@/errors/action-error.ts";
 import { checkQuestName, QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
 import {
   DEFAULT_QUEST_TEMPLATE,
@@ -64,9 +62,9 @@ function TemplateStep({
   );
   return (
     <DialogStepForm onSubmit={next}>
-      <DialogChoices
-        className="min-w-0 grid-cols-1 gap-2.5"
-        label={NEW_QUEST_COPY.templateLegend}
+      <div
+        className="grid min-w-0 grid-cols-1 gap-2.5"
+        aria-label={NEW_QUEST_COPY.templateLegend}
         role="radiogroup"
       >
         {QUEST_TEMPLATES.map(({ id, name, summary, icon, lists }) => (
@@ -85,11 +83,9 @@ function TemplateStep({
             onChoose={onChoose}
           />
         ))}
-      </DialogChoices>
+      </div>
       <DialogStepFoot>
-        <Dialog.Close asChild={true}>
-          <Button variant="quiet">{NEW_QUEST_COPY.cancel}</Button>
-        </Dialog.Close>
+        <DialogCancel>{NEW_QUEST_COPY.cancel}</DialogCancel>
         <Button type="submit">
           {NEW_QUEST_COPY.next}
           <Icon name="chevron-right" />
@@ -232,8 +228,6 @@ function NewQuest(): JSX.Element {
         } catch (error) {
           if (answeredByNext(error)) {
             refusal = undefined;
-          } else {
-            refusal = updatingMessage(error) ?? refusal;
           }
         }
         if (refusal === undefined) {

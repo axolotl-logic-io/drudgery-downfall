@@ -97,7 +97,7 @@ The user tells the site what to call them.
 - **Steps:**
   - On Profile, the user chooses Rename beside their name, types their name, such as "Mabel", and saves. A user with no saved name finds the field already open.
   - The page says it is saved, the field closes, and Profile's card shows their name, also after a reload.
-- **Outcome:** their name is saved trimmed. Other members see the saved name in Members.
+- **Outcome:** their name is saved trimmed. A notification at the bottom confirms the save. Other members see the saved name in Members.
 - **Variations:**
   - The user empties the field and saves: the form requires a name and keeps the previous saved name.
   - The user chooses Cancel: the field closes, their draft is dropped and the saved name stays.
@@ -110,7 +110,7 @@ The user changes the time zone whose midnight starts a new day in their quests.
 
 - **Prerequisites:** `use_case_sign_in_by_link`.
 - **Steps:** on Settings, under Time zone, the user chooses a time zone, such as America/Chicago, and chooses Save time zone.
-- **Outcome:** the page says the time zone is saved, and Settings shows it after a reload. From then on, a new day in each quest they own starts at midnight in that time zone, for every member: recurring tasks read as unchecked again at the start of their day, week or month, and streaks count periods there ([`use_case_recurring_tasks`](tasks.md#use_case_recurring_tasks)). Another user's time zone is never changed.
+- **Outcome:** a notification at the bottom confirms the save, and Settings shows the time zone after a reload. From then on, a new day in each quest they own starts at midnight in that time zone, for every member: recurring tasks read as unchecked again at the start of their day, week or month, and streaks count periods there ([`use_case_recurring_tasks`](tasks.md#use_case_recurring_tasks)). Another user's time zone is never changed.
 - **Variations:**
   - A time zone the site doesn't know is refused: the field says to choose one from the scroll, and the saved time zone stays.
   - An account made before time zones has UTC until the user changes it.

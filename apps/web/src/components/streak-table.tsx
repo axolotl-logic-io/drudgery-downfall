@@ -7,13 +7,11 @@ import {
   useCallback,
   useId,
   useOptimistic,
-  useState,
 } from "react";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { periodName } from "@/components/calendar-days.ts";
 import { PeriodHeading } from "@/components/date-heading.tsx";
 import { HomeImprintAdd } from "@/components/imprint-composer.tsx";
-import { ListChangeNotice } from "@/components/list-change-notice.tsx";
 import { useListChangeAction } from "@/components/list-changes.ts";
 import { SectionRule } from "@/components/section-rule.tsx";
 import { STREAKS_ID } from "@/components/streaks-id.ts";
@@ -23,7 +21,10 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { useBrowserToday } from "@/components/use-browser-today.ts";
 import { useSettling } from "@/components/use-hydrated.ts";
-import { useQuestAction } from "@/components/use-quest-action.ts";
+import {
+  useQuestAction,
+  useQuestActionNotification,
+} from "@/components/use-quest-action.ts";
 import type { QuestId } from "@/ids.ts";
 import type { StreakTaskLists } from "@/streaks/streak-add-store.ts";
 import type { StreakQuest } from "@/streaks/streak-store.ts";
@@ -101,12 +102,12 @@ function Square({
   readonly date: LocalDate;
   readonly mark: DayMark;
   readonly current: boolean;
-  readonly onMark: (change: Mark, cadence: Cadence) => void;
+  readonly onMark: (change: Mark) => void;
 }): JSX.Element {
   const done = mark === "done";
   const toggle = useCallback((): void => {
-    onMark({ questId, number, date, done: !done }, cadence);
-  }, [onMark, questId, number, date, done, cadence]);
+    onMark({ questId, number, date, done: !done });
+  }, [onMark, questId, number, date, done]);
   const period = periodName(cadence, date);
   let square = (
     <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
@@ -155,7 +156,7 @@ function QuestRows({
   readonly entry: StreakQuest;
   readonly cadence: Cadence;
   readonly dates: readonly LocalDate[];
-  readonly onMark: (change: Mark, cadence: Cadence) => void;
+  readonly onMark: (change: Mark) => void;
 }): JSX.Element {
   const { quest, history, tasks } = entry;
   const lengths = streakLengths(history, tasks);
@@ -229,7 +230,7 @@ function CadenceTable({
   readonly quests: readonly StreakQuest[];
   readonly today: string;
   readonly children: ReactNode;
-  readonly onMark: (change: Mark, cadence: Cadence) => void;
+  readonly onMark: (change: Mark) => void;
 }): JSX.Element {
   const headingId = useId();
   const { heading, starts } = CADENCE_COPY.words(cadence);
@@ -326,28 +327,21 @@ function StreakTable({
   const today = useBrowserToday();
   // Today, in the browser's time zone, is known once hydrated.
   const settling = useSettling();
-  const { start, ...mark } = useQuestAction(markTaskPeriodAction);
+  const { start } = useQuestAction(markTaskPeriodAction);
+  const report = useQuestActionNotification();
   const add = useListChangeAction();
-  const [latest, setLatest] = useState<{
-    readonly kind: "add" | "mark";
-    readonly cadence: Cadence;
-  } | null>(null);
-  const onAdding = useCallback((cadence: Cadence): void => {
-    setLatest({ kind: "add", cadence });
-  }, []);
   const onMark = useCallback(
-    (change: Mark, cadence: Cadence): void => {
-      setLatest({ kind: "mark", cadence });
+    (change: Mark): void => {
       start(change, {
         show: () => {
           showMark(change);
         },
+        report,
       });
     },
-    [showMark, start],
+    [report, showMark, start],
   );
 
-  const feedback = { add, mark };
   return (
     <div
       className="@container flex flex-col gap-3"
@@ -355,12 +349,6 @@ function StreakTable({
       id={STREAKS_ID}
     >
       {CADENCES.flatMap((cadence, index) => {
-        let kind: keyof typeof feedback | undefined;
-        let notice: (typeof feedback)[keyof typeof feedback] | undefined;
-        if (latest?.cadence === cadence) {
-          ({ kind } = latest);
-          notice = feedback[kind];
-        }
         const table = (
           <CadenceTable
             cadence={cadence}
@@ -371,9 +359,8 @@ function StreakTable({
           >
             <HomeImprintAdd
               action={add}
-              destination={{ lists: taskLists, cadence, onAdding }}
+              destination={{ lists: taskLists, cadence }}
             />
-            <ListChangeNotice feedback={notice} fresh={kind} />
           </CadenceTable>
         );
         if (index === 0) {

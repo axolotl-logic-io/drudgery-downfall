@@ -1,6 +1,5 @@
 "use client";
 
-import { Dialog } from "radix-ui";
 import {
   type ChangeEvent,
   type ComponentProps,
@@ -21,7 +20,6 @@ import { DateLeaf } from "@/components/date-leaf.tsx";
 import { dayWords } from "@/components/date-words.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import type { ImprintDraft, Refuse } from "@/components/imprint-draft.ts";
-import { ListChangeNotice } from "@/components/list-change-notice.tsx";
 import {
   editorFor,
   type ListChangeAction,
@@ -29,6 +27,10 @@ import {
   useListChangeAction,
 } from "@/components/list-changes.ts";
 import { Button } from "@/components/ui/button.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/ui/dialog-actions.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import {
   SelectControl,
@@ -86,7 +88,6 @@ interface ComposerProps {
   readonly blocked?: boolean;
   readonly before?: ReactNode;
   readonly after?: ReactNode;
-  readonly status?: string | undefined;
 }
 
 type ImprintComposerProps = ComposerProps &
@@ -159,7 +160,6 @@ function RepeatImprintForm({
   repeat,
   send,
   body,
-  status,
   problem,
 }: {
   readonly busy: boolean;
@@ -168,7 +168,6 @@ function RepeatImprintForm({
   readonly repeat: ReactNode;
   readonly send: (event: SubmitEvent<HTMLFormElement>) => void;
   readonly body: ReactNode;
-  readonly status: string | undefined;
   readonly problem: string | undefined;
 }): JSX.Element {
   let actions = (
@@ -198,10 +197,7 @@ function RepeatImprintForm({
     <>
       <form className="flex flex-col gap-3" noValidate={true} onSubmit={send}>
         {body}
-        <div className="flex min-w-0 items-start gap-x-4 [&>.status-box]:flex-1">
-          <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>
-          <FormStatus>{status}</FormStatus>
-        </div>
+        <div className="flex flex-wrap gap-2">{actions}</div>
       </form>
       {problem !== undefined && <Alert>{problem}</Alert>}
     </>
@@ -257,16 +253,12 @@ function ComposerDialogForm({
       {pending !== undefined && (
         <FormStatus icon="more">{saving === true && pending}</FormStatus>
       )}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Dialog.Close asChild={true}>
-          <Button disabled={modal !== undefined && saving} variant="secondary">
-            {cancelLabel}
-          </Button>
-        </Dialog.Close>
+      <DialogActions>
+        <DialogCancel disabled={saving}>{cancelLabel}</DialogCancel>
         <Button aria-busy={busy} disabled={busy} type="submit">
           {submitLabel}
         </Button>
-      </div>
+      </DialogActions>
     </form>
   );
   if (modal === undefined) {
@@ -329,7 +321,6 @@ function ImprintComposer({
   blocked = false,
   before,
   after,
-  status,
   dialog,
   repeat,
 }: ImprintComposerProps): JSX.Element {
@@ -564,7 +555,6 @@ function ImprintComposer({
         repeat={repeat}
         send={send}
         body={body}
-        status={status}
         problem={problem}
       />
     );
@@ -592,7 +582,6 @@ type HomeImprintDestination =
   | {
       readonly lists: StreakTaskLists;
       readonly cadence: Cadence;
-      readonly onAdding: (cadence: Cadence) => void;
     };
 
 function HomeImprintAdd({
@@ -652,7 +641,6 @@ function HomeImprintAdd({
           words,
         );
       } else {
-        destination.onAdding(destination.cadence);
         savedStatus = HOME_COPY.taskAdded(text, questName, name);
       }
       return run(
@@ -725,12 +713,7 @@ function ComingDateAdd({
   readonly dates: readonly ComingDate[];
 }): JSX.Element {
   const action = useListChangeAction();
-  return (
-    <>
-      <HomeImprintAdd action={action} destination={{ lists, dates }} />
-      <ListChangeNotice feedback={action} />
-    </>
-  );
+  return <HomeImprintAdd action={action} destination={{ lists, dates }} />;
 }
 
 type ListItemDialogChoice =

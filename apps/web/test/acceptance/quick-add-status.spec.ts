@@ -1,5 +1,5 @@
 // Issue #1320's scenarios, one test each, through the built site: Quick
-// Add's saved status shows beside its Add button and moves nothing. In
+// Add's saved status uses the bottom notification and moves nothing. In
 // each, the user's Active quest "Life" has its task list "Tasks", and the
 // user has opened Quick Add on Life's page, where Life and Tasks are chosen.
 
@@ -9,6 +9,7 @@ import type { QuestId } from "@/ids.ts";
 import { ensureLife } from "@/quests/store.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
+import { SITE_COPY } from "@/ui/copy/site.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -31,18 +32,11 @@ async function openQuickAdd(
   return quickAdd.open(page);
 }
 
-// The status is on the button's line, to its right.
-async function expectBeside(status: Locator, button: Locator): Promise<void> {
-  const words = await boxOf(status);
-  const beside = await boxOf(button);
-  expect(words.x).toBeGreaterThanOrEqual(beside.x + beside.width);
-  const middle = words.y + words.height / 2;
-  expect(middle).toBeGreaterThan(beside.y);
-  expect(middle).toBeLessThan(beside.y + beside.height);
-}
-
 test.describe("use_case_quick_add", () => {
-  test("the status shows beside Add", async ({ account, page }) => {
+  test("the status can be dismissed without closing Quick Add", async ({
+    account,
+    page,
+  }) => {
     const dialog = await openQuickAdd(page, account, await lifeOf(account));
 
     await quickAdd.add(dialog, "Buy milk");
@@ -51,7 +45,11 @@ test.describe("use_case_quick_add", () => {
     await expect(status).toHaveText(
       QUICK_ADD_COPY.savedToList("Life", "Tasks"),
     );
-    await expectBeside(status, quickAdd.submitButton(dialog));
+    await click(
+      dialog.getByRole(...named("button", SITE_COPY.closeNotification)),
+    );
+    await expect(status).toHaveCount(0);
+    await expect(dialog).toBeVisible();
   });
 
   test("the status doesn't move the dialog", async ({ account, page }) => {
@@ -69,7 +67,7 @@ test.describe("use_case_quick_add", () => {
     expect(await boxOf(quickAdd.submitButton(dialog))).toStrictEqual(addBefore);
   });
 
-  test("choosing Add date returns to the text with the status beside Add", async ({
+  test("choosing Add date returns to the text with the bottom notification", async ({
     account,
     page,
   }) => {
@@ -85,19 +83,17 @@ test.describe("use_case_quick_add", () => {
     await expect(status).toHaveText(
       QUICK_ADD_COPY.savedToList("Life", "Dates"),
     );
-    await expectBeside(status, quickAdd.submitButton(dialog));
+    await expect(quickAdd.submitButton(dialog)).toBeVisible();
   });
 
   test("a screen reader hears the status", async ({ account, page }) => {
     const dialog = await openQuickAdd(page, account, await lifeOf(account));
     const status = dialog.getByRole("status");
-    await expect(status).toBeAttached();
-    await expect(status).toHaveText("");
-
     await quickAdd.add(dialog, "Buy milk");
 
     await expect(status).toHaveText(
       QUICK_ADD_COPY.savedToList("Life", "Tasks"),
     );
+    await expect(status).toHaveAttribute("aria-live", "polite");
   });
 });

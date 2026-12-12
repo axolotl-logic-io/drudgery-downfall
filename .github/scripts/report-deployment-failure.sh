@@ -25,31 +25,23 @@ production_report() {
   if stopped "$BUILD"; then
     verb="$(verb_of "$BUILD")"
     step="Build (vercel deploy)"
-    state="This run did not change the maintenance gate or migrate the database."
-  elif stopped "$CLOSE"; then
-    verb="$(verb_of "$CLOSE")"
-    step="Pause production writes"
-    state="This run did not migrate the database. Check the maintenance gate before serving traffic."
-  elif stopped "$PROMOTE"; then
-    verb="$(verb_of "$PROMOTE")"
-    step="Go live (promote through Vercel's REST API)"
-    state="Nothing was migrated, and the maintenance gate stays closed. Check the production assignment of deployment ${DEPLOYMENT_URL:-unknown} (${DEPLOYMENT_ID:-unknown id}) before retrying."
+    state="This run did not migrate the database or promote a deployment."
+  elif stopped "$CHECK"; then
+    verb="$(verb_of "$CHECK")"
+    step="Check the live commit"
+    state="The candidate was not confirmed to include the live release. This run did not migrate the database or promote a deployment."
   elif stopped "$MIGRATE"; then
     verb="$(verb_of "$MIGRATE")"
     step="Migrate and verify the applied migration history"
-    state="The new build is live and the maintenance gate stays closed. Check the step log and the applied migration history before retrying."
-  elif stopped "$VERIFY"; then
-    verb="$(verb_of "$VERIFY")"
-    step="Allow release smoke checks"
-    state="Production writes stay paused. Check the gate and the promoted build."
+    state="The previous build still serves production. Check the step log and the applied migration history before retrying."
+  elif stopped "$PROMOTE"; then
+    verb="$(verb_of "$PROMOTE")"
+    step="Go live (promote through Vercel's REST API)"
+    state="Migrations passed. Check the production assignment of deployment ${DEPLOYMENT_URL:-unknown} (${DEPLOYMENT_ID:-unknown id}) before retrying."
   elif stopped "$SMOKE"; then
     verb="$(verb_of "$SMOKE")"
     step="Smoke test"
-    state="The new build failed its smoke test. Production writes stay paused."
-  elif stopped "$REOPEN"; then
-    verb="$(verb_of "$REOPEN")"
-    step="Reopen production"
-    state="The new build passed its smoke test. Check whether the maintenance gate reopened."
+    state="The new build is live and failed its smoke test."
   else
     verb=failed
     step="Setup (checkout, mise or npm ci)"

@@ -13,7 +13,6 @@ import { expect, type Page } from "@playwright/test";
 import { HTTP_STATUS } from "@/http-status.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
-import { FINDER_COPY } from "@/ui/copy/finder.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
@@ -25,6 +24,7 @@ import {
   QUEST_COPY,
   QUEST_FINDER_COPY,
 } from "@/ui/copy/quests.ts";
+import { SEARCH_COPY } from "@/ui/copy/search.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { addMember } from "../support/quests/quest-members-test-kit.ts";
@@ -153,7 +153,7 @@ test.describe("use_case_find_quest", () => {
     await expect(search).toHaveValue("Gard");
     const found = page.getByRole(...named("link", quest.name));
     await expect(found).toBeVisible();
-    await click(page.getByRole(...named("button", FINDER_COPY.clear)));
+    await click(page.getByRole(...named("button", SEARCH_COPY.clear)));
     await expect(allQuests).toHaveAttribute("aria-pressed", "true");
 
     await revisit(page, "back");

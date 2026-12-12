@@ -18,12 +18,13 @@ import {
 import { FormDialog } from "@/components/form-dialog.tsx";
 import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
-import { updatingMessage } from "@/errors/action-error.ts";
 import {
   type Citation,
   type CitationChange,
@@ -350,9 +351,7 @@ interface ParagraphDraft
   readonly busy: boolean;
   readonly startSave: TransitionStartFunction;
   readonly conflict: ParagraphConflict | undefined;
-  readonly status: string;
   readonly problem: string;
-  readonly report: (message: string) => void;
   readonly hydrated: boolean;
   readonly edit: (text: string) => void;
   readonly open: (id: NodeId) => void;
@@ -366,6 +365,7 @@ function useParagraphDraft(
   address: EssayAddress,
   target: ParagraphTarget,
   view: ParagraphEditorView,
+  show: ReturnType<typeof useNotification>,
 ): ParagraphDraft {
   const router = useRouter();
   const back = essayPath(address);
@@ -376,7 +376,6 @@ function useParagraphDraft(
   );
   const [leaving, setLeaving] = useState<LeaveTarget | undefined>(undefined);
   const [problem, setProblem] = useState("");
-  const [status, setStatus] = useState("");
   const [busy, startSave] = useTransition();
   const clickedRef = useRef<HTMLElement | null>(null);
   const bypassRef = useRef(false);
@@ -441,7 +440,7 @@ function useParagraphDraft(
       intentRef.current = request;
       setLeaving(undefined);
       setProblem("");
-      setStatus("");
+      show(undefined);
       startSave(async () => {
         let result: Awaited<ReturnType<typeof saveParagraphAction>>;
         try {
@@ -461,8 +460,8 @@ function useParagraphDraft(
             change = { ...prose, after: target.after, inside: target.inside };
           }
           result = await saveParagraphAction({ ...address, change });
-        } catch (error) {
-          setProblem(updatingMessage(error) ?? COPY.failed);
+        } catch {
+          setProblem(COPY.failed);
           return;
         }
         if (result.kind === "conflict") {
@@ -484,7 +483,7 @@ function useParagraphDraft(
         setSaved(result.current);
         clearCitations();
         setDraft(result.current?.text ?? "");
-        setStatus(COPY.paragraphSaved);
+        show(COPY.paragraphSaved);
         noteSavedWords();
         const { destination } = request;
         if (destination?.kind === "previous" || destination?.kind === "next") {
@@ -526,6 +525,7 @@ function useParagraphDraft(
       open,
       router,
       saved,
+      show,
       target,
     ],
   );
@@ -581,19 +581,20 @@ function useParagraphDraft(
       <FormDialog
         title={COPY.unsaved}
         closeLabel={COPY.keepWriting}
+        closeDisabled={busy}
         trigger={null}
         open={true}
         onOpenChange={dismissLeave}
         onCloseAutoFocus={restoreFocus}
       >
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={busy} onClick={saveAndLeave}>
-            {COPY.saveAndLeave}
-          </Button>
+        <DialogActions>
           <Button variant="secondary" disabled={busy} onClick={discardAndLeave}>
             {COPY.discard}
           </Button>
-        </div>
+          <Button aria-busy={busy} disabled={busy} onClick={saveAndLeave}>
+            {COPY.saveAndLeave}
+          </Button>
+        </DialogActions>
       </FormDialog>
     );
   }
@@ -605,9 +606,7 @@ function useParagraphDraft(
     busy,
     startSave,
     conflict,
-    status,
     problem,
-    report: setStatus,
     hydrated,
     edit,
     open,
@@ -628,11 +627,8 @@ function useParagraphDraft(
 function useParagraphMove(
   address: EssayAddress,
   view: ParagraphEditorView,
-  {
-    busy,
-    startSave,
-    report,
-  }: Pick<ParagraphDraft, "busy" | "startSave" | "report">,
+  show: ReturnType<typeof useNotification>,
+  { busy, startSave }: Pick<ParagraphDraft, "busy" | "startSave">,
 ): {
   readonly moveRef: RefObject<HTMLButtonElement | null>;
   readonly openMove: () => void;
@@ -670,13 +666,13 @@ function useParagraphMove(
         return;
       }
       setMoveProblem("");
-      report("");
+      show(undefined);
       startSave(async () => {
         let result: Awaited<ReturnType<typeof changeOutlineAction>>;
         try {
           result = await changeOutlineAction({ ...address, change });
-        } catch (error) {
-          setMoveProblem(updatingMessage(error) ?? COPY.failed);
+        } catch {
+          setMoveProblem(COPY.failed);
           return;
         }
         if (result.kind !== "saved") {
@@ -685,11 +681,11 @@ function useParagraphMove(
         }
         refocusMoveRef.current = true;
         setMoving(false);
-        report(COPY.moved);
+        show(COPY.moved);
         router.refresh();
       });
     },
-    [address, busy, report, router, startSave],
+    [address, busy, router, show, startSave],
   );
 
   let moveDialog: JSX.Element | undefined;
@@ -816,6 +812,7 @@ function ParagraphEditor({
   readonly target: ParagraphTarget;
   readonly view: ParagraphEditorView;
 }): JSX.Element {
+  const show = useNotification();
   const {
     back,
     draft,
@@ -824,9 +821,7 @@ function ParagraphEditor({
     busy,
     startSave,
     conflict,
-    status,
     problem,
-    report,
     hydrated,
     edit,
     open,
@@ -841,12 +836,16 @@ function ParagraphEditor({
     openCitation,
     rememberCaret,
     citationDialog,
-  } = useParagraphDraft(address, target, view);
-  const { moveRef, openMove, moveDialog } = useParagraphMove(address, view, {
-    busy,
-    startSave,
-    report,
-  });
+  } = useParagraphDraft(address, target, view, show);
+  const { moveRef, openMove, moveDialog } = useParagraphMove(
+    address,
+    view,
+    show,
+    {
+      busy,
+      startSave,
+    },
+  );
   const { paragraphs, index, current } = view;
   const {
     previous,
@@ -982,7 +981,6 @@ function ParagraphEditor({
         />
       ))}
       {problem !== "" && <Alert>{problem}</Alert>}
-      <FormStatus>{status}</FormStatus>
       <EssayDock label={COPY.paragraphDock} paragraph={true}>
         <Button
           className={DOCK_ACTION}

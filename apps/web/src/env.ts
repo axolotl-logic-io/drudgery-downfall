@@ -49,18 +49,6 @@ function readVercelBypassSecretIfSet(): string | undefined {
   return readIfSet("VERCEL_AUTOMATION_BYPASS_SECRET");
 }
 
-function isProductionDeployment(): boolean {
-  return readIfSet("VERCEL_ENV") === "production";
-}
-
-function readDeploymentId(): string | undefined {
-  return readIfSet("VERCEL_DEPLOYMENT_ID");
-}
-
-function readReleaseConfigUrl(): string | undefined {
-  return readIfSet("RELEASE_CONFIG_URL");
-}
-
 // How the site sends email: through Resend, unless EMAIL_TRANSPORT is
 // "outbox", which writes each email to a file in EMAIL_OUTBOX_DIR for the
 // end-to-end tests to read. A production deployment (VERCEL_ENV
@@ -188,16 +176,13 @@ export {
   emailFromAddressEnvironment,
   isContinuousIntegration,
   isNextServer,
-  isProductionDeployment,
   isSystemTestBuild,
   readDatabaseUrl,
   readDatabaseUrlForTooling,
-  readDeploymentId,
   readEmailFromAddress,
   readEmailOutboxDir,
   readEmailTransport,
   readProductionOrigin,
-  readReleaseConfigUrl,
   readResendApiKey,
   readSessionSecret,
   readVercelBypassSecretIfSet,

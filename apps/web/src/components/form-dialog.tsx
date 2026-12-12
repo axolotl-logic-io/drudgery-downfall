@@ -3,9 +3,9 @@
 import { Dialog } from "radix-ui";
 import type { FocusEvent, JSX, ReactNode } from "react";
 import { Button } from "@/components/ui/button.tsx";
-import { DialogShade, DialogSurface } from "@/components/ui/dialog-surface.tsx";
+import { DialogSurface } from "@/components/ui/dialog-surface.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { useDialogPortal } from "@/components/ui/use-dialog-portal.ts";
 
 // Radix wraps focus with preventScroll. Reveal controls inside this panel
 // without moving focus or changing the browser's selection in a field.
@@ -20,12 +20,15 @@ function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
   }
 }
 
-// An expanded combobox or an open note field handles Escape itself.
+// An expanded combobox, a populated search, or an open note handles Escape.
 function keepDialogForField(event: KeyboardEvent): void {
   const { target } = event;
   if (
     target instanceof HTMLElement &&
     (target.hasAttribute("data-note-field") ||
+      (target instanceof HTMLInputElement &&
+        target.type === "search" &&
+        target.value !== "") ||
       (target.getAttribute("role") === "combobox" &&
         target.getAttribute("aria-expanded") === "true"))
   ) {
@@ -33,81 +36,80 @@ function keepDialogForField(event: KeyboardEvent): void {
   }
 }
 
-// A modal form with a supplied trigger or a button named by the title.
+function preventDismiss(event: Event): void {
+  event.preventDefault();
+}
+
+// A modal form with a supplied trigger.
 // Focus stays inside while open and returns to the trigger on close.
 // With a null trigger, callers control open and can place focus using
 // onOpenAutoFocus and onCloseAutoFocus.
 export function FormDialog({
   title,
-  className = "",
-  lightShade,
   sheet,
-  descriptionId,
+  wide,
+  description,
   closeLabel,
   closeDisabled,
   children,
   trigger,
-  portalContainer,
   open,
   onOpenChange,
   onOpenAutoFocus,
   onCloseAutoFocus,
 }: {
   title: string;
-  className?: string;
-  lightShade?: boolean;
   sheet?: boolean;
-  descriptionId?: string;
+  wide?: boolean;
+  description?: string;
   closeLabel: string;
   closeDisabled?: boolean;
   children: ReactNode;
-  trigger?: ReactNode | null;
-  portalContainer?: HTMLElement | undefined;
+  trigger: ReactNode;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   onOpenAutoFocus?: ((event: Event) => void) | undefined;
   onCloseAutoFocus?: ((event: Event) => void) | undefined;
 }): JSX.Element {
-  let triggerButton = trigger;
-  if (triggerButton === undefined) {
-    triggerButton = (
-      <Button className="self-start">
-        <Icon name="plus" />
-        {title}
-      </Button>
-    );
+  const { triggerRef, container, changeOpen } = useDialogPortal(onOpenChange);
+  let handleEscape: (event: KeyboardEvent) => void = keepDialogForField;
+  let outside: ((event: Event) => void) | undefined;
+  if (closeDisabled === true) {
+    handleEscape = preventDismiss;
+    outside = preventDismiss;
   }
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      {triggerButton !== null && (
-        <Dialog.Trigger asChild={true}>{triggerButton}</Dialog.Trigger>
+    <Dialog.Root open={open} onOpenChange={changeOpen}>
+      {trigger !== null && (
+        <Dialog.Trigger asChild={true} ref={triggerRef}>
+          {trigger}
+        </Dialog.Trigger>
       )}
-      <Dialog.Portal container={portalContainer}>
-        <DialogShade light={lightShade} />
+      <Dialog.Portal container={container}>
         <DialogSurface
-          aria-describedby={descriptionId}
-          className={className}
-          sheet={sheet}
-          onFocusCapture={revealFocusedControl}
-          onEscapeKeyDown={keepDialogForField}
-          onOpenAutoFocus={onOpenAutoFocus}
-          onCloseAutoFocus={onCloseAutoFocus}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <Dialog.Title asChild={true}>
-              <Heading>{title}</Heading>
-            </Dialog.Title>
+          parts={Dialog}
+          title={title}
+          description={description}
+          close={
             <Dialog.Close asChild={true}>
               <Button
                 aria-label={closeLabel}
                 disabled={closeDisabled}
-                className="min-w-(--target-size)"
+                className="min-w-(--target-size) shrink-0"
                 variant="secondary"
               >
                 <Icon name="close" />
               </Button>
             </Dialog.Close>
-          </div>
+          }
+          sheet={sheet}
+          wide={wide}
+          onFocusCapture={revealFocusedControl}
+          onEscapeKeyDown={handleEscape}
+          onInteractOutside={outside}
+          onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
+        >
           {children}
         </DialogSurface>
       </Dialog.Portal>

@@ -204,13 +204,18 @@ describe("list settings", () => {
     const second = await data.task(quest, "Second");
     const first = await data.task(quest, "First");
 
-    await expect(
-      changeListItemAction({
-        questId,
-        listId: source.id,
-        change: { kind: "place", id: first.id, before: second.id },
-      }),
-    ).resolves.toMatchObject({ kind: "saved" });
+    const placement = {
+      questId,
+      listId: source.id,
+      change: { kind: "place", id: first.id, before: second.id },
+    };
+
+    await expect(changeListItemAction(placement)).resolves.toMatchObject({
+      kind: "saved",
+    });
+    await expect(changeListItemAction(placement)).resolves.toStrictEqual({
+      kind: "saved",
+    });
     await expect(
       changeListItemAction({
         questId,

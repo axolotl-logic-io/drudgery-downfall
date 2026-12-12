@@ -19,13 +19,15 @@ import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Seal } from "@/components/ui/seal.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import { useQuestAction } from "@/components/use-quest-action.ts";
 import type { QuestId, UserId } from "@/ids.ts";
 import type { QuestPeople, QuestPerson } from "@/quests/membership-store.ts";
 import { HOME_PATH } from "@/routes.ts";
+import type { SavedQuestAction } from "@/shared/contracts/quest-action.ts";
 import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 
 type Role = "owner" | "member" | "invited";
@@ -171,14 +173,23 @@ function PersonRow({
 }
 
 function InviteForm({ questId }: { readonly questId: QuestId }): JSX.Element {
-  const { run, busy, status, problem } = useQuestAction(inviteToQuestAction);
+  const { run, busy, problem } = useQuestAction(inviteToQuestAction);
+  const notify = useNotification();
   const emailRef = useRef<HTMLInputElement>(null);
   const submit = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       event.preventDefault();
       const form = event.currentTarget;
       const email = emailRef.current?.value.trim() ?? "";
-      run({ questId, email })
+      notify(undefined);
+      run(
+        { questId, email },
+        {
+          keep: ({ message }: SavedQuestAction): void => {
+            notify(message);
+          },
+        },
+      )
         .then((saved) => {
           if (saved) {
             form.reset();
@@ -190,7 +201,7 @@ function InviteForm({ questId }: { readonly questId: QuestId }): JSX.Element {
         // address.
         .finally(() => emailRef.current?.focus());
     },
-    [questId, run],
+    [notify, questId, run],
   );
   const hintId = useId();
   const errorId = useId();
@@ -228,7 +239,6 @@ function InviteForm({ questId }: { readonly questId: QuestId }): JSX.Element {
         {QUEST_MEMBERS_COPY.emailHint}
       </AddBoxHint>
       {problem !== undefined && <Alert id={errorId}>{problem}</Alert>}
-      <FormStatus>{status}</FormStatus>
     </AddBox>
   );
 }
@@ -252,13 +262,27 @@ function QuestMembers({
   // The quest's overview, which the link back returns to.
   readonly back: Route;
 }): JSX.Element {
-  const { run, busy, status, problem } = useQuestAction(removeFromQuestAction);
+  const { run, busy } = useQuestAction(removeFromQuestAction);
+  const notify = useNotification();
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const peopleId = useId();
   const removePerson = useCallback(
     (person: QuestPerson): void => {
-      run({ questId: quest.id, person: person.id })
+      notify(undefined);
+      run(
+        { questId: quest.id, person: person.id },
+        {
+          keep: ({ message }: SavedQuestAction): void => {
+            if (person.id !== viewer) {
+              notify(message);
+            }
+          },
+          formProblem: (message: string): void => {
+            notify(message, { error: true });
+          },
+        },
+      )
         .then((saved) => {
           if (saved && person.id === viewer) {
             noteLeftQuest(quest.name);
@@ -269,7 +293,7 @@ function QuestMembers({
         // The control that was used is gone or was disabled meanwhile.
         .finally(() => headingRef.current?.focus());
     },
-    [quest.id, quest.name, router, run, viewer],
+    [notify, quest.id, quest.name, router, run, viewer],
   );
   const rows: PersonWithRole[] = [
     { person: people.owner, role: "owner" },
@@ -291,8 +315,6 @@ function QuestMembers({
           {QUEST_MEMBERS_COPY.intro}
         </p>
       </header>
-      <FormStatus>{status}</FormStatus>
-      {problem !== undefined && <Alert>{problem}</Alert>}
       <InviteForm questId={quest.id} />
       <FolioDivider />
       <section

@@ -1,6 +1,5 @@
 "use client";
 
-import { Dialog } from "radix-ui";
 import {
   type ChangeEvent,
   type ClipboardEvent,
@@ -14,8 +13,12 @@ import {
   useState,
 } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
+import { FormDialog } from "@/components/form-dialog.tsx";
 import { AddRowButton, Button } from "@/components/ui/button.tsx";
-import { DialogShade, DialogSurface } from "@/components/ui/dialog-surface.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/ui/dialog-actions.tsx";
 import type {
   EditorOptions,
   SplitOptions,
@@ -24,15 +27,14 @@ import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
 import { formatCount } from "@/ui/copy/count.ts";
 
 const LINE_BREAK = /\r?\n/u;
 
-// The fewest parts a split makes: fewer would only be an edit.
 const SPLIT_LABEL =
   "font-(family-name:--label-font) font-semibold text-(color:--label-ink) text-sm tracking-(--label-tracking) label-caps label-case";
 
+// The fewest parts a split makes: fewer would only be an edit.
 const FEWEST_PARTS = 2;
 
 interface Part {
@@ -170,15 +172,21 @@ function SplitPart({
   );
 }
 
-// The dialog's content: the list item, its parts and the form's buttons.
-// It mounts each time the dialog opens, so every split starts afresh.
-function SplitForm({
-  subject: { text, editor, split },
-  onDone,
-}: {
-  readonly subject: SplitSubject;
-  readonly onDone: () => void;
+// Replaces a list item with parts. The caller mounts a new dialog for each
+// split so a cancelled draft is discarded.
+function SplitDialog({
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
+  text,
+  editor,
+  split,
+}: SplitSubject & {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly onCloseAutoFocus: (event: Event) => void;
 }): JSX.Element {
+  const [saving, setSaving] = useState(false);
   const { copy, maxParts, onSplit } = split;
   const nextKeyRef = useRef(FEWEST_PARTS);
   const focusRef = useRef<number | undefined>(undefined);
@@ -186,7 +194,6 @@ function SplitForm({
     Array.from({ length: FEWEST_PARTS }, (_, key) => ({ key, text: "" })),
   );
   const formRef = useRef<HTMLFormElement>(null);
-  const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   // A part added, removed, pasted into or found wrong takes focus.
   useLayoutEffect(() => {
@@ -292,14 +299,14 @@ function SplitForm({
       } catch {
         saved = false;
       }
+      setSaving(false);
       if (saved) {
-        onDone();
+        onOpenChange(false);
         return;
       }
-      setSaving(false);
       setFailed(true);
     },
-    [editor, onDone, onSplit, parts, saving],
+    [editor, onOpenChange, onSplit, parts, saving],
   );
   let hint: JSX.Element | undefined;
   if (editor.multiline !== true) {
@@ -311,25 +318,25 @@ function SplitForm({
     },
     [submit],
   );
+  // The first part takes focus, ready to write in.
+  const focusFirstPart = useCallback((event: Event): void => {
+    if (event.target instanceof HTMLElement) {
+      event.preventDefault();
+      event.target.querySelector<HTMLElement>("[data-part]")?.focus();
+    }
+  }, []);
   return (
-    <>
-      <div className="flex items-center justify-between gap-3">
-        <Dialog.Title asChild={true}>
-          <Heading>{copy.title}</Heading>
-        </Dialog.Title>
-        <Dialog.Close asChild={true}>
-          <Button
-            aria-label={copy.close}
-            className="min-w-(--target-size)"
-            variant="secondary"
-          >
-            <Icon name="close" />
-          </Button>
-        </Dialog.Close>
-      </div>
-      <Dialog.Description className="text-muted">
-        {copy.description}
-      </Dialog.Description>
+    <FormDialog
+      title={copy.title}
+      description={copy.description}
+      closeLabel={copy.close}
+      closeDisabled={saving}
+      trigger={null}
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenAutoFocus={focusFirstPart}
+      onCloseAutoFocus={onCloseAutoFocus}
+    >
       <figure className="flex min-w-0 flex-col gap-1.5">
         <figcaption className={SPLIT_LABEL}>{copy.original}</figcaption>
         <blockquote className="wrap-anywhere border-(color:--rubric) whitespace-pre-wrap border-s-3 py-1 ps-3">
@@ -372,63 +379,15 @@ function SplitForm({
           )}
         </fieldset>
         {failed === true && <Alert>{copy.failed}</Alert>}
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
-          <Dialog.Close asChild={true}>
-            <Button variant="secondary">{copy.cancel}</Button>
-          </Dialog.Close>
+        <DialogActions>
+          <DialogCancel disabled={saving}>{copy.cancel}</DialogCancel>
           <Button type="submit" aria-busy={saving} disabled={saving}>
             <Icon name="split" />
             {copy.submit(parts.length)}
           </Button>
-        </div>
+        </DialogActions>
       </form>
-    </>
-  );
-}
-
-// A modal dialog that replaces a list item with the parts the user writes.
-// It shows the item's text and starts with two empty parts; the user can add
-// parts up to the split's most and remove any beyond two. Pasting several
-// lines into a one-line part makes a part of each line. Every part must
-// pass the editor's check before onSplit runs; a failed split keeps the
-// dialog open with the parts as written. Escape, Cancel, the close button
-// or a click beside it closes it without a change. The first part takes
-// focus when it opens. Closing it calls
-// onCloseAutoFocus, where the opener returns focus, since a menu item that
-// opens it is gone by then.
-function SplitDialog({
-  open,
-  onOpenChange,
-  onCloseAutoFocus,
-  ...subject
-}: SplitSubject & {
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-  readonly onCloseAutoFocus: (event: Event) => void;
-}): JSX.Element {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const done = useCallback((): void => {
-    onOpenChange(false);
-  }, [onOpenChange]);
-  // The first part takes focus, ready to write in.
-  const focusFirstPart = useCallback((event: Event): void => {
-    event.preventDefault();
-    contentRef.current?.querySelector<HTMLElement>("[data-part]")?.focus();
-  }, []);
-  return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <DialogShade />
-        <DialogSurface
-          ref={contentRef}
-          className="split-dialog"
-          onOpenAutoFocus={focusFirstPart}
-          onCloseAutoFocus={onCloseAutoFocus}
-        >
-          <SplitForm subject={subject} onDone={done} />
-        </DialogSurface>
-      </Dialog.Portal>
-    </Dialog.Root>
+    </FormDialog>
   );
 }
 

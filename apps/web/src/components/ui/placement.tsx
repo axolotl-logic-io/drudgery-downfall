@@ -171,6 +171,16 @@ function itemIds(list: HTMLUListElement | null): string[] {
   ).filter((id) => id !== null);
 }
 
+function keepsRowOrder(
+  list: HTMLUListElement | null,
+  id: string,
+  target: string | undefined,
+): boolean {
+  const ids = itemIds(list);
+  const from = ids.indexOf(id);
+  return from >= 0 && target === ids[from + 1];
+}
+
 function ReorderableList({
   children,
   label,
@@ -281,7 +291,12 @@ function ReorderableList({
       if (layout === "tiles" && listRef.current !== null) {
         destination = tileAt(listRef.current, current.id, point.x, point.y);
       }
-      if (destination !== undefined) {
+      if (
+        destination !== undefined &&
+        (tree !== undefined ||
+          layout === "tiles" ||
+          !keepsRowOrder(listRef.current, current.id, destination.target))
+      ) {
         place(current.id, destination);
       }
     }

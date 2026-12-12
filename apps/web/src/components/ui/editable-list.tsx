@@ -13,6 +13,7 @@ import {
   ReorderableList,
   ReorderHandle,
 } from "@/components/ui/placement.tsx";
+import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { SplitDialog } from "@/components/ui/split-dialog.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
@@ -42,31 +43,6 @@ function EditableList({
     >
       {children}
     </ReorderableList>
-  );
-}
-
-// An item's text with the first place it holds match, ignoring case,
-// marked.
-function Marked({
-  text,
-  match,
-}: {
-  readonly text: string;
-  readonly match: string;
-}): JSX.Element {
-  const at = text.toLocaleLowerCase().indexOf(match.toLocaleLowerCase());
-  if (match === "" || at < 0) {
-    return <span>{text}</span>;
-  }
-  const end = at + match.length;
-  return (
-    <span>
-      {text.slice(0, at)}
-      <mark className="rounded-bar bg-primary/35 px-px text-inherit">
-        {text.slice(at, end)}
-      </mark>
-      {text.slice(end)}
-    </span>
   );
 }
 
@@ -122,10 +98,12 @@ function EditableListRow({
   readonly match?: string;
 }): JSX.Element {
   const [splitting, setSplitting] = useState(false);
+  const [splitDraft, setSplitDraft] = useState(0);
   const editRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
   const startSplitting = useCallback((): void => {
+    setSplitDraft((draft) => draft + 1);
     setSplitting(true);
   }, []);
   // The dialog takes focus from the closing menu, and gives it back to the
@@ -197,7 +175,7 @@ function EditableListRow({
         aria-haspopup="dialog"
         disabled={disabled}
       >
-        <Marked text={text} match={match} />
+        <SearchHighlight text={text} query={match} />
       </Button>
       <span className="flex items-center max-item-actions:col-start-1 max-item-actions:-col-end-1 max-item-actions:justify-end">
         {badge}
@@ -224,8 +202,9 @@ function EditableListRow({
           )}
           {afterMove}
         </ActionsMenu>
-        {split !== undefined && (
+        {split !== undefined && splitDraft > 0 && (
           <SplitDialog
+            key={splitDraft}
             open={splitting}
             onOpenChange={setSplitting}
             onCloseAutoFocus={returnFocus}

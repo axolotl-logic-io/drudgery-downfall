@@ -13,9 +13,8 @@ import { USER_NAME_MAX_LENGTH } from "@/accounts/user-name.ts";
 import { setNameAction } from "@/actions/accounts/profile.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { withUpdateFeedback } from "@/errors/action-error.ts";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import type { SetNameState } from "@/shared/contracts/accounts/set-name-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 
@@ -39,10 +38,7 @@ function NameEditor({
   const [draft, setDraft] = useState(name ?? "");
   const save = useCallback(
     async (previous: SetNameState, form: FormData): Promise<SetNameState> => {
-      const result = await withUpdateFeedback<SetNameState>(
-        () => setNameAction(previous, form),
-        (message) => ({ kind: "invalid", message }),
-      );
+      const result = await setNameAction(previous, form);
       if (result.kind === "saved") {
         onSaved();
       }
@@ -107,7 +103,7 @@ export function NameForm({
   readonly name: string | undefined;
 }): JSX.Element {
   const [editing, setEditing] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const notify = useNotification();
   const renameRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef(false);
   useEffect(() => {
@@ -117,21 +113,17 @@ export function NameForm({
     }
   }, [editing]);
   const open = useCallback((): void => {
-    setSaved(false);
+    notify(undefined);
     setEditing(true);
-  }, []);
+  }, [notify]);
   const close = useCallback((): void => {
     restoreFocusRef.current = true;
     setEditing(false);
   }, []);
   const closeSaved = useCallback((): void => {
-    setSaved(true);
+    notify(ACCOUNT_COPY.nameSaved);
     close();
-  }, [close]);
-  let status = "";
-  if (saved === true) {
-    status = ACCOUNT_COPY.nameSaved;
-  }
+  }, [close, notify]);
   let shown: JSX.Element;
   if (editing === true || name === undefined) {
     shown = (
@@ -156,7 +148,6 @@ export function NameForm({
   return (
     <div className="flex w-full flex-col items-center gap-2 sm:items-start">
       {shown}
-      <FormStatus>{status}</FormStatus>
     </div>
   );
 }

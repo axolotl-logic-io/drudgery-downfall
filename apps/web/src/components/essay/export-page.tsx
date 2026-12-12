@@ -13,10 +13,11 @@ import {
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Alert, FormStatus, Notice } from "@/components/ui/form-message.tsx";
+import { Notice } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
 import type { EssayExport } from "@/essays/essay-export.ts";
 import type { EssayAddress } from "@/essays/essay-store.ts";
 import {
@@ -31,12 +32,6 @@ import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 
 type Format = "rich" | "plain" | "markdown" | "word";
 const FORMATS: readonly Format[] = ["rich", "plain", "markdown", "word"];
-type Feedback =
-  | "copied"
-  | "clipboard-refused"
-  | "preparing"
-  | "download-failed";
-
 function saveDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -198,7 +193,8 @@ function ExportPage({
   const [format, setFormat] = useState<Format>("rich");
   const [headings, setHeadings] = useState(false);
   const switchId = useId();
-  const [feedback, setFeedback] = useState<Feedback>();
+  const [preparing, setPreparing] = useState(false);
+  const show = useNotification();
   const requestRef = useRef(0);
   const previewRef = useRef<HTMLDivElement>(null);
   const blocks = useMemo(
@@ -214,14 +210,16 @@ function ExportPage({
   let action: string = COPY.copy;
   if (!isCopy) {
     action = COPY.download(filename);
-  } else if (feedback === "copied") {
-    action = COPY.copied;
+  }
+  if (preparing === true) {
+    action = COPY.preparingDownload;
   }
 
   const resetFeedback = useCallback((): void => {
     requestRef.current += 1;
-    setFeedback(undefined);
-  }, []);
+    setPreparing(false);
+    show(undefined);
+  }, [show]);
 
   const chooseFormat = useCallback(
     (value: string): void => {
@@ -245,7 +243,7 @@ function ExportPage({
   const performExport = useCallback(async (): Promise<void> => {
     const attempt = requestRef.current + 1;
     requestRef.current = attempt;
-    setFeedback(undefined);
+    show(undefined);
     try {
       switch (format) {
         case "plain":
@@ -272,30 +270,31 @@ function ExportPage({
           );
           return;
         default: {
-          setFeedback("preparing");
+          setPreparing(true);
           const { exportWord } = await import("@/essays/export-word.ts");
           saveDownload(await exportWord(blocks), filename);
-          if (requestRef.current === attempt) {
-            setFeedback(undefined);
-          }
           return;
         }
       }
       if (requestRef.current === attempt) {
-        setFeedback("copied");
+        show(COPY.copied);
       }
     } catch {
       if (requestRef.current !== attempt) {
         return;
       }
       if (isCopy) {
-        setFeedback("clipboard-refused");
+        show(COPY.clipboardRefused, { error: true });
         selectPreview(previewRef.current);
       } else {
-        setFeedback("download-failed");
+        show(COPY.downloadFailed, { error: true });
+      }
+    } finally {
+      if (format === "word" && requestRef.current === attempt) {
+        setPreparing(false);
       }
     }
-  }, [blocks, filename, format, isCopy]);
+  }, [blocks, filename, format, isCopy, show]);
   const exportNow = useCallback((): void => {
     reportAsyncEventFailure(performExport());
   }, [performExport]);
@@ -369,20 +368,12 @@ function ExportPage({
             )}
           </Tabs.Content>
         ))}
-        <div className="grid gap-2 border-line border-t bg-surface p-2">
-          <p className="sr-only" role="status">
-            {feedback === "copied" && COPY.copied}
-          </p>
-          <FormStatus icon="more">
-            {feedback === "preparing" && COPY.preparingDownload}
-          </FormStatus>
-          {feedback === "clipboard-refused" && (
-            <Alert>{COPY.clipboardRefused}</Alert>
-          )}
-          {feedback === "download-failed" && (
-            <Alert>{COPY.downloadFailed}</Alert>
-          )}
-          <Button onClick={exportNow} disabled={feedback === "preparing"}>
+        <div className="grid border-line border-t bg-surface p-2">
+          <Button
+            onClick={exportNow}
+            aria-busy={preparing}
+            disabled={preparing}
+          >
             {action}
           </Button>
         </div>

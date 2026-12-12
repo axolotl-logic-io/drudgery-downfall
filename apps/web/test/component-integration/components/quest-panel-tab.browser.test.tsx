@@ -9,11 +9,11 @@ const KEY = "quest-panel-tab";
 
 describe("quest panel tab preference", () => {
   test("the quest panel responds to a tab choice from another browser tab", async () => {
-    localStorage.setItem(KEY, "fight");
+    localStorage.setItem(KEY, "quest");
     try {
-      const { act, result } = await renderHook(() => useQuestPanelTab(false));
+      const { act, result } = await renderHook(() => useQuestPanelTab(true));
 
-      expect(result.current).toBe("quest");
+      expect(result.current).toBe("essay");
 
       await act(() => {
         localStorage.setItem(KEY, "timer");

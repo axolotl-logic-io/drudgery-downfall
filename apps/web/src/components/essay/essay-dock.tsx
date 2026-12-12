@@ -21,7 +21,7 @@ export function EssayDock({
     layout = PARAGRAPH_DOCK;
   }
   return (
-    <fieldset className={`${DOCK_LAYOUT} ${layout}`}>
+    <fieldset className={`${DOCK_LAYOUT} ${layout}`} data-essay-dock="">
       <legend className="sr-only">{label}</legend>
       {children}
     </fieldset>

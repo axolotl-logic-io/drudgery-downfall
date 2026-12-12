@@ -16,6 +16,7 @@ export const QUESTS_COPY = {
 
 export const QUEST_COPY = {
   settings: "Quest settings",
+  closeSettings: "Close quest settings",
   titleLabel: "Quest title",
   saveTitle: "Save title",
   cancelTitle: "Cancel title edit",
@@ -56,6 +57,7 @@ export const NEW_QUEST_COPY = {
 
 // Finding a quest or a task on Quests (src/components/quest-finder.tsx).
 export const QUEST_FINDER_COPY = {
+  searchKey: "/",
   searchLabel: "Find a quest or task",
   searchPlaceholder: "Find a quest or task…",
   viewsLabel: "Browse quests",
