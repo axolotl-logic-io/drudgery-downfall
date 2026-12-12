@@ -9,8 +9,7 @@ import { readDateLists, readQuestToday } from "@/lists/date-store.ts";
 import type { ListId } from "@/lists/list.ts";
 import { writeListContents } from "@/lists/list-item-store.ts";
 import { readLists, saveList } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
-import { ensureLife, listQuests } from "@/quests/store.ts";
+import { changeQuestStatus, ensureLife, listQuests } from "@/quests/store.ts";
 import { addMember } from "../../support/quests/quest-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -73,12 +72,7 @@ describe("use_case_home_add_date", () => {
     const talks = await datesList(owner, thesis.id, "Talks");
     const done = await data.quest("Done");
     await datesList(owner, done.id, "Old");
-    await changeQuestStatus(owner.id, {
-      questId: done.id,
-      revision: 0,
-      fromStatus: "active",
-      toStatus: "completed",
-    });
+    await changeQuestStatus(owner.id, done.id, "deleted");
     const band = await testData(other).quest("Band");
     const gigs = await datesList(other, band.id, "Gigs");
     await addMember(other, band.id, owner);
@@ -118,12 +112,7 @@ describe("use_case_home_add_date", () => {
 
     expect((await readDateLists(member.id)).defaultList).toBe(latest.id);
 
-    await changeQuestStatus(member.id, {
-      questId: latest.questId,
-      revision: 0,
-      fromStatus: "active",
-      toStatus: "completed",
-    });
+    await changeQuestStatus(member.id, latest.questId, "deleted");
 
     expect((await readDateLists(member.id)).defaultList).toBe(life.id);
   });

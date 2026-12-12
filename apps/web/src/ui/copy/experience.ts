@@ -21,7 +21,7 @@ export const EXPERIENCE_COPY = {
   events: {
     adding: "Adding",
     "checking-off": "Checking off",
-    "completing-quests": "Completing quests",
+    "completing-quests": "Completed quests",
     writing: "Writing",
     slaying: "Slaying",
   } satisfies Record<Event, string>,
@@ -45,9 +45,8 @@ export const EXPERIENCE_COPY = {
   firstSteps: {
     adding: "Add your first imprint",
     "checking-off": "Check off your first task",
-    "completing-quests": "Complete your first quest",
     writing: "Write your first hundred words in an essay today",
-  } satisfies Record<RecordedEventKind, string>,
+  } satisfies Record<Exclude<RecordedEventKind, "completing-quests">, string>,
   untriedSlaying:
     "Not yet tried. Slay your first monster for experience equal to its hit points.",
   // What an event with no counts says: its first step (from firstSteps)

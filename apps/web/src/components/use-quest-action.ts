@@ -1,4 +1,3 @@
-import type { Route } from "next";
 import {
   startTransition,
   useCallback,
@@ -9,22 +8,11 @@ import {
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { usePanelLocation } from "@/components/use-panel-location.ts";
 import { updatingMessage } from "@/errors/action-error.ts";
+import type {
+  QuestActionResult,
+  SavedQuestAction,
+} from "@/shared/contracts/quest-action.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
-
-interface ActionLink {
-  readonly href: Route;
-  readonly label: string;
-}
-
-interface SavedQuestAction {
-  readonly kind: "saved";
-  readonly message?: string;
-  readonly link?: ActionLink;
-}
-
-type QuestActionResult<Saved extends SavedQuestAction = SavedQuestAction> =
-  | Saved
-  | { readonly kind: "problem"; readonly text: string };
 
 interface Outcome<Saved extends SavedQuestAction = SavedQuestAction> {
   readonly show?: () => void;
@@ -50,7 +38,6 @@ interface QuestAction<Request, Saved extends SavedQuestAction> {
   readonly busy: boolean;
   readonly status: string | undefined;
   readonly problem: string | undefined;
-  readonly link: ActionLink | undefined;
   readonly savedResult: Saved | undefined;
   readonly clearProblem: () => void;
   readonly start: (request: Request, outcome?: Outcome<Saved>) => void;
@@ -188,7 +175,6 @@ function useQuestAction<
     busy: pending > 0,
     status: feedback.status,
     problem: feedback.problem,
-    link: saved?.link,
     savedResult: saved,
     clearProblem,
     run,
@@ -196,5 +182,5 @@ function useQuestAction<
   };
 }
 
-export type { ActionLink, Outcome, QuestActionResult, SavedQuestAction };
+export type { Outcome };
 export { useQuestAction };

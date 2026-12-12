@@ -2,12 +2,12 @@ import type { JSX } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import TimerLayout from "@/app/(workspace)/timer/layout.tsx";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
 import { HeaderPanel } from "@/components/header-panel-control.tsx";
 import { PageHeader } from "@/components/page-header.tsx";
 import { QuestSidePanel } from "@/components/quest-side-panel.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
+import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
 import { TimerPreferences } from "@/components/timer/timer-preferences.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
 import {
@@ -36,6 +36,7 @@ import {
   tabForward,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
+import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
@@ -77,12 +78,14 @@ function questFrame(): JSX.Element {
   return (
     <HeaderPanel>
       <PageHeader trail={<TrailBand items={QUEST_TRAIL} />} />
-      <QuestSidePanel
-        labels={QUEST_PANEL_LABELS}
-        panel={<a href="/quests">{PANEL_TEXT}</a>}
-      >
-        <p>{OVERVIEW_TEXT}</p>
-      </QuestSidePanel>
+      {inPageFrame(
+        <QuestSidePanel
+          labels={QUEST_PANEL_LABELS}
+          panel={<a href="/quests">{PANEL_TEXT}</a>}
+        >
+          <p>{OVERVIEW_TEXT}</p>
+        </QuestSidePanel>,
+      )}
     </HeaderPanel>
   );
 }
@@ -102,9 +105,11 @@ function timerFrame(): JSX.Element {
           />
         }
       />
-      <TimerLayout>
-        <p>{PAGE_TEXT}</p>
-      </TimerLayout>
+      {inPageFrame(
+        <TimerPageBody>
+          <p>{PAGE_TEXT}</p>
+        </TimerPageBody>,
+      )}
     </>
   );
 }
@@ -301,6 +306,11 @@ describe("side panel slide", () => {
       );
 
       const dialog = questPanel.frame();
+      const content = page.getByText(OVERVIEW_TEXT, { exact: true });
+      const docked = boxOfNow(content);
+
+      expect(docked.right).toBeLessThan(boxOfNow(dialog).left);
+
       const openRows = rowsOf(dialog);
       const closing = nextSlide(dialog);
       await questPanel.closeButton(QUEST_PANEL_LABELS.collapse).click();
@@ -321,6 +331,10 @@ describe("side panel slide", () => {
 
       await settled(document, "The page");
 
+      const undocked = boxOfNow(content);
+
+      expect(undocked.left).toBe(docked.left);
+      expect(undocked.width).toBeGreaterThan(docked.width);
       await expect
         .poll(() => onScreen(dialog), {
           message: "it has gone once it slid out",
@@ -589,12 +603,15 @@ describe("side panel slide", () => {
     const shown = await render(timerFrame());
     const content = page.getByText(PAGE_TEXT, { exact: true });
     const panel = timerPreferences.dialog();
-    const fullWidth = boxOfNow(content).width;
+    const undocked = boxOfNow(content);
 
     await timerPreferences.open();
 
-    expect(boxOfNow(content).right).toBeLessThanOrEqual(boxOfNow(panel).left);
-    expect(boxOfNow(content).width).toBeLessThan(fullWidth);
+    const docked = boxOfNow(content);
+
+    expect(docked.right).toBeLessThan(boxOfNow(panel).left);
+    expect(docked.left).toBe(undocked.left);
+    expect(docked.width).toBeLessThan(undocked.width);
 
     await content.click();
 
@@ -603,7 +620,7 @@ describe("side panel slide", () => {
     await timerPreferences.closeButton().click();
 
     await expect.element(panel).not.toBeInTheDocument();
-    expect(boxOfNow(content).width).toBe(fullWidth);
+    expect(boxOfNow(content).width).toBe(undocked.width);
 
     await timerPreferences.open();
     await shown.unmount();
@@ -611,7 +628,7 @@ describe("side panel slide", () => {
 
     await expect.element(timerPreferences.trigger()).toBeVisible();
     await expect.element(panel).not.toBeInTheDocument();
-    expect(boxOfNow(content).width).toBe(fullWidth);
+    expect(boxOfNow(content).width).toBe(undocked.width);
   });
 
   describe("use_case_use_on_phone: side panels with reduced motion", () => {

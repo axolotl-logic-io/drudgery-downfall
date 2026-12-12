@@ -5,14 +5,14 @@ import type { JSX } from "react";
 import { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
 import { readSignUpEmail } from "@/accounts/sign-up-links.ts";
 import { timeZoneChoices } from "@/accounts/time-zone.ts";
-import { ContinueForm } from "@/app/login/link/continue-form.tsx";
-import { SignInPanel } from "@/app/login/sign-in-panel.tsx";
 import { currentUser } from "@/auth/current-user.ts";
+import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
 import { systemNow } from "@/clock.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { readInvitationLink } from "@/quests/membership-store.ts";
 import { localPath, SIGN_IN_PATH } from "@/routes.ts";
+import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 import { INVITATION_LINK_COPY } from "@/ui/copy/quest-members.ts";
 

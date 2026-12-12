@@ -1,12 +1,14 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeQuestStatusAction } from "@/actions/quests/quest-actions.ts";
+import { renameQuestAction } from "@/actions/quests/rename-quest-action.ts";
 import { QuestSettings } from "@/components/quest-settings.tsx";
-import { renameQuestAction } from "@/quests/rename-quest-action.ts";
+import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { QUEST_COPY } from "@/ui/copy/quests.ts";
 import { settled } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "../app/(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../app/page-fixtures.ts";
 
 function settings(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("button", QUEST_COPY.settings));
@@ -23,9 +25,7 @@ describe("use_case_rename_quest", () => {
       kind: "saved",
       name: "Fox den",
     });
-    await render(
-      <QuestSettings questId={FOX_QUEST.id} name={FOX_QUEST.name} />,
-    );
+    await render(<QuestSettings quest={FOX_QUEST} />);
     await settings().click();
 
     await expect.element(field()).toHaveFocus();
@@ -53,9 +53,7 @@ describe("use_case_rename_quest", () => {
         page.getByRole(...named("button", QUEST_COPY.cancelTitle)).click(),
     },
   ])("$method discards the draft", async ({ dismiss }) => {
-    await render(
-      <QuestSettings questId={FOX_QUEST.id} name={FOX_QUEST.name} />,
-    );
+    await render(<QuestSettings quest={FOX_QUEST} />);
     await settings().click();
     await field().fill("Discard me");
     await dismiss();
@@ -76,9 +74,7 @@ describe("use_case_rename_quest", () => {
         kind: "invalid",
         message,
       });
-      await render(
-        <QuestSettings questId={FOX_QUEST.id} name={FOX_QUEST.name} />,
-      );
+      await render(<QuestSettings quest={FOX_QUEST} />);
       await settings().click();
 
       const editor = page.getByRole("dialog");
@@ -111,9 +107,7 @@ describe("use_case_rename_quest", () => {
     const save =
       Promise.withResolvers<Awaited<ReturnType<typeof renameQuestAction>>>();
     vi.mocked(renameQuestAction).mockReturnValue(save.promise);
-    await render(
-      <QuestSettings questId={FOX_QUEST.id} name={FOX_QUEST.name} />,
-    );
+    await render(<QuestSettings quest={FOX_QUEST} />);
     await settings().click();
     await page.getByRole(...named("button", QUEST_COPY.saveTitle)).click();
 
@@ -132,6 +126,46 @@ describe("use_case_rename_quest", () => {
 
     save.resolve({ kind: "saved", name: FOX_QUEST.name });
 
+    await expect.element(settings()).toHaveFocus();
+  });
+});
+
+describe("quest deletion", () => {
+  test("settings on Life omit Delete", async () => {
+    await render(<QuestSettings quest={{ ...FOX_QUEST, life: true }} />);
+    await settings().click();
+
+    const dialog = page.getByRole(...named("dialog", QUEST_COPY.settings));
+
+    await expect.element(dialog).toBeVisible();
+    await expect
+      .element(dialog.getByRole(...named("button", QUEST_STATUS_COPY.delete)))
+      .not.toBeInTheDocument();
+  });
+
+  test("a refused deletion keeps settings open for retry", {
+    tags: ["feedback-recovery"],
+  }, async () => {
+    vi.mocked(changeQuestStatusAction)
+      .mockResolvedValueOnce("Quest unavailable.")
+      .mockResolvedValueOnce(undefined);
+    await render(<QuestSettings quest={FOX_QUEST} />);
+    await settings().click();
+
+    const dialog = page.getByRole(...named("dialog", QUEST_COPY.settings));
+    const remove = dialog.getByRole(
+      ...named("button", QUEST_STATUS_COPY.delete),
+    );
+    await remove.click();
+
+    await expect
+      .element(dialog.getByRole("alert"))
+      .toHaveTextContent("Quest unavailable.");
+    await expect.element(remove).toBeEnabled();
+
+    await remove.click();
+
+    await expect.element(dialog).not.toBeInTheDocument();
     await expect.element(settings()).toHaveFocus();
   });
 });

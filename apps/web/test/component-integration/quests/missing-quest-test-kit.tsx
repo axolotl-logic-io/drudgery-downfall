@@ -2,8 +2,8 @@
 // renders that itself rather than calling notFound(); its page.tsx says why.
 
 import { renderToStaticMarkup } from "react-dom/server";
-import { QuestNotFound } from "@/app/(workspace)/quests/[questId]/(overview)/quest-not-found.tsx";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
+import { QuestNotFound } from "@/server/views/quests/quest-not-found.tsx";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 
 // Opens the page of questId as the signed-in user, and reports whether it
 // is the missing quest's page.

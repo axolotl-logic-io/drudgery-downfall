@@ -14,7 +14,7 @@ A built-in choice that supplies the starting scrolls and imprints for a quest. *
 
 ### Quest panel
 
-The panel beside a quest's pages. Its top band holds only the toggle. While the quest's Timer runs, a button under the band shows the time left and opens the Timer tab. Folder tabs divide the panel. **Quest** holds a link to the quest's **Members** and the quest's status controls, and **Timer** holds the Timer. On an essay's pages an **Essay** tab comes first. The panel keeps its last tab in this browser. It has no fight controls. It docks on wide screens and opens as a drawer on phones. [Open quest use case](../apps/web/use-cases/quests.md#use_case_open_quest), [Quest panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
+The panel beside a quest's pages. Its top band holds only the toggle. While the quest's Timer runs, a button under the band shows the time left and opens the Timer tab. Folder tabs divide the panel. **Quest** links to the quest's **Members**. **Timer** holds the Timer. On an essay's pages an **Essay** tab comes first. The panel keeps its last tab in this browser. It has no fight controls. It docks on wide screens and opens as a drawer on phones. [Open quest use case](../apps/web/use-cases/quests.md#use_case_open_quest), [Quest panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
 
 ### Life
 
@@ -22,7 +22,7 @@ The quest every user has for the things they do every day. Each user has exactly
 
 ### Quest status
 
-The state of a quest: **Active** for ongoing work, **Completed** for finished work and **Abandoned** for work the user has stopped pursuing. **Complete** and **Abandon** keep the quest's contents. **Restore quest** returns it to Active. Pending describes an invitation. [Quest status use cases](../apps/web/use-cases/quest-status.md)
+A quest is **Active** or **Deleted**. **Delete** in Quest settings keeps the quest's contents and existing access. **Restore** on Overview returns it to Active. Pending describes an invitation. [Quest status use cases](../apps/web/use-cases/quest-status.md)
 
 ### Resting
 
@@ -34,7 +34,7 @@ The account that started the quest. The owner can work in the quest and manage s
 
 ### Quest member
 
-An account that has accepted an invitation to the quest. Members share the quest's scrolls with the owner. They can rename the quest, change its status, invite others and remove other members. A member's other quests keep their existing access rules. [Quest member access](../apps/web/use-cases/quest-members.md#use_case_quest_member_access)
+An account that has accepted an invitation to the quest. Members share the quest's scrolls with the owner. They can rename, delete or restore the quest, invite others and remove other members. A member's other quests keep their existing access rules. [Quest member access](../apps/web/use-cases/quest-members.md#use_case_quest_member_access)
 
 ### Private and shared quests
 
@@ -154,11 +154,11 @@ The signed-in state established when a user confirms an emailed link. Signing ou
 
 ### Event
 
-A tracked action that earns experience: adding an imprint, checking off a task, completing a quest, [writing](ESSAY-GLOSSARY.md#writing-experience) a hundred words of an essay in a day, or [Slaying](#slaying). An event belongs to the user who performed it, including in a shared quest. Unchecking a task or restoring a completed quest takes its event back. [Experience use case](../apps/web/use-cases/experience.md#use_case_experience)
+A tracked action that earns experience: adding an imprint, checking off a task, [writing](ESSAY-GLOSSARY.md#writing-experience) a hundred words of an essay in a day, or [Slaying](#slaying). An event belongs to the user who performed it, including in a shared quest. Unchecking a task takes its check-off event back. Earlier quest completions keep their events. [Experience use case](../apps/web/use-cases/experience.md#use_case_experience)
 
 ### Experience
 
-The weighted sum of a user's events. Adding an imprint earns 1 experience. Checking off a task earns 3, and completing a quest earns 9. Each Writing event earns 1 experience. Slaying earns the monster's hit points in experience. Midnight's uncheck of a recurring task preserves experience.
+The weighted sum of a user's events. Adding an imprint earns 1 experience. Checking off a task earns 3. Each earlier quest completion counts for 9. Each Writing event earns 1 experience. Slaying earns the monster's hit points in experience. Midnight's uncheck of a recurring task preserves experience.
 
 ### Circle
 

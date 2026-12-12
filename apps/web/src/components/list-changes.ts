@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useOptimistic } from "react";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import {
-  type ActionLink,
-  type Outcome,
-  type QuestActionResult,
-  useQuestAction,
-} from "@/components/use-quest-action.ts";
+  incrementTallyAction,
+  setTallyDayAction,
+} from "@/actions/tallies/tally-actions.ts";
+import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { type Outcome, useQuestAction } from "@/components/use-quest-action.ts";
 import type { QuestId } from "@/ids.ts";
 import { type ListType, listItemLimit, listItemText } from "@/lists/list.ts";
 import type {
@@ -15,9 +15,9 @@ import type {
   ListItemChange,
   ListItemId,
 } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
+import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
 import {
   type Tally,
   type TallyChange,
@@ -25,10 +25,6 @@ import {
   type TallyQuest,
   withTallyChange,
 } from "@/tallies/tally.ts";
-import {
-  incrementTallyAction,
-  setTallyDayAction,
-} from "@/tallies/tally-actions.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
 
@@ -39,7 +35,7 @@ type ListOf = Pick<List, "id" | "type">;
 // status that says what it saved.
 interface ChangeShown {
   readonly show?: () => void;
-  readonly status?: string;
+  readonly status?: string | undefined;
   // The submitting form shows its own pending status and refusal.
   readonly formProblem?: (problem: string) => void;
 }
@@ -63,7 +59,6 @@ interface ListChanges {
   readonly busy: boolean;
   readonly status: string | undefined;
   readonly problem: string | undefined;
-  readonly link: ActionLink | undefined;
 }
 
 interface ListChangeAction extends Omit<ListChanges, "runOn"> {
@@ -74,7 +69,7 @@ interface ListChangeAction extends Omit<ListChanges, "runOn"> {
 }
 
 function useListChangeAction(): ListChangeAction {
-  const { run, savedResult, busy, status, problem, link } =
+  const { run, savedResult, busy, status, problem } =
     useQuestAction(changeListItemAction);
   let historyAction: ListHistoryAction | undefined;
   const historyRequest = savedResult?.historyRequest;
@@ -90,7 +85,7 @@ function useListChangeAction(): ListChangeAction {
         run(historyRequest, { status: status ?? savedStatus, savedStatus }),
     };
   }
-  return { run, historyAction, status, busy, problem, link };
+  return { run, historyAction, status, busy, problem };
 }
 
 function useListChanges(questId: QuestId): ListChanges {

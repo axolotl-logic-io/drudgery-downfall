@@ -34,12 +34,12 @@ const PRIMARY_USE_CASE_LANES = {
   server: [
     "use_case_accept_pending_quest",
     "use_case_bury_zotero_reference",
-    "use_case_change_quest_status",
     "use_case_change_tasks",
     "use_case_change_zotero_checkmark_tag",
     "use_case_check_zotero_reference",
     "use_case_connect_zotero",
     "use_case_daily_streaks",
+    "use_case_delete_quest",
     "use_case_essay_word_count",
     "use_case_experience",
     "use_case_export_essay",

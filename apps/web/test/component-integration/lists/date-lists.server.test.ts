@@ -1,3 +1,4 @@
+import { changeQuestStatus } from "@/quests/store.ts";
 // "use_case_date_lists" in use-cases/lists.md and "use_case_home_dates" in
 // use-cases/home.md, against the database: a Dates list keeps each date's
 // day, in day order, through every change a list item takes; and Home's
@@ -18,7 +19,6 @@ import {
   writeListContents,
 } from "@/lists/list-item-store.ts";
 import { type List, readLists, saveList } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
 import { addDays, type LocalDate } from "@/streaks/streaks.ts";
 import {
   addMember,
@@ -340,7 +340,7 @@ describe("date lists", () => {
       text: "Mom's birthday",
       day: addDays(today, BIRTHDAY),
     });
-    // A Completed quest's dates never show.
+    // A deleted quest's dates stay off Home.
     const done = await data.quest("Done");
     const old = saved(
       await saveList(owner.id, done.id, { name: "Old", type: "date" }),
@@ -350,12 +350,7 @@ describe("date lists", () => {
       text: "Old deadline",
       day: addDays(today, TOMORROW),
     });
-    await changeQuestStatus(owner.id, {
-      questId: done.id,
-      fromStatus: "active",
-      toStatus: "completed",
-      revision: 0,
-    });
+    await changeQuestStatus(owner.id, done.id, "deleted");
 
     expect(
       (await readComingUp(owner.id)).map(({ text, day, quest }) => ({

@@ -71,13 +71,11 @@ function QuestSidePanel({
   }, [changeOpen, wide]);
   return (
     <div
-      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:has-[>.quest-sidebar-frame[data-slides]]:transition-panel-gutter lg:data-[sidebar-open=auto]:pe-(--quest-panel-width) lg:data-[sidebar-open=true]:pe-(--quest-panel-width)"
+      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:has-[>.quest-sidebar-frame[data-slides]]:transition-panel-gutter lg:data-[sidebar-open=auto]:pe-(--quest-dock-inset) lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
       data-settling={settling}
       data-sidebar-open={expanded ?? "auto"}
     >
-      <div className="mx-auto flex w-full min-w-0 max-w-(--page-column-width) flex-1 flex-col gap-8">
-        {children}
-      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-8">{children}</div>
       <SidePanel
         kind="quest"
         className="quest-sidebar-frame side-panel-quest side-panel-sidebar text-sm lg:z-20"

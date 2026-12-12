@@ -26,8 +26,18 @@ import {
   tallyDayOpenTo,
 } from "@/accounts/owner-scope.ts";
 import type { User } from "@/accounts/users-store.ts";
-import QuestsPage from "@/app/(workspace)/quests/(list)/page.tsx";
-import { QuestContent } from "@/app/(workspace)/quests/[questId]/(overview)/quest-page.tsx";
+import { saveListAction } from "@/actions/scrolls/list-actions.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
+import {
+  listQuickAddQuests,
+  saveQuickAdd,
+} from "@/actions/scrolls/quick-add-actions.ts";
+import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
+import {
+  incrementTallyAction,
+  setTallyDayAction,
+} from "@/actions/tallies/tally-actions.ts";
+import QuestsPage from "@/app/quests/page.tsx";
 import { getDb } from "@/db/client.ts";
 import { events } from "@/db/tables/events.ts";
 import { listChanges } from "@/db/tables/list-changes.ts";
@@ -38,24 +48,17 @@ import { tallyDays } from "@/db/tables/tallies.ts";
 import { readExperience } from "@/experience/experience-store.ts";
 import type { UserId } from "@/ids.ts";
 import { readComingUp, readQuestToday } from "@/lists/date-store.ts";
-import { saveListAction } from "@/lists/list-actions.ts";
 import type { ListItemChange } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import {
   readListItemsNow,
   writeListContents,
 } from "@/lists/list-item-store.ts";
 import { readLists, readQuestList } from "@/lists/list-store.ts";
-import { listQuickAddQuests, saveQuickAdd } from "@/lists/quick-add-actions.ts";
 import { removeFromQuest } from "@/quests/membership-store.ts";
 import { getQuest, listQuests, type Quest } from "@/quests/store.ts";
-import { markTaskPeriodAction } from "@/streaks/streak-actions.ts";
+import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { readStreakQuests } from "@/streaks/streak-store.ts";
 import { localDate } from "@/streaks/streaks.ts";
-import {
-  incrementTallyAction,
-  setTallyDayAction,
-} from "@/tallies/tally-actions.ts";
 import { readQuestTallies } from "@/tallies/tally-store.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
@@ -66,7 +69,6 @@ import {
   addInvitee,
   addMember,
 } from "../../support/quests/quest-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -618,25 +620,19 @@ describe("use_case_quest_member_access", () => {
       ).resolves.toMatchObject(saved);
       await expect(
         change({ kind: "place", id: first.id, before: undefined }),
-      ).resolves.toMatchObject(saved);
+      ).resolves.toStrictEqual(saved);
 
-      const moved = await change({
-        kind: "move",
-        id: second.id,
-        destination: ideas.id,
-      });
-      requireTestCondition(
-        moved.kind === "saved" && moved.historyRequest !== undefined,
-        "The move offered no Undo",
-      );
-      const { historyRequest } = moved;
-
-      await expect(change(historyRequest.change)).resolves.toMatchObject(saved);
+      await expect(
+        change({ kind: "move", id: second.id, destination: ideas.id }),
+      ).resolves.toStrictEqual(saved);
       await expect(
         readListItemsNow(user.id, quest.id, tasks.id),
+      ).resolves.toMatchObject([{ id: first.id, text: "Wedge porcelain" }]);
+      await expect(
+        readListItemsNow(user.id, quest.id, ideas.id),
       ).resolves.toMatchObject([
-        { id: second.id, taskNumber: second.taskNumber },
-        { id: first.id, text: "Wedge porcelain" },
+        { text: "Bisque first" },
+        { id: second.id, text: second.text },
       ]);
 
       await expect(saveListAction({}, listForm(shared))).resolves.toStrictEqual(

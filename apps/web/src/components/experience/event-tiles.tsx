@@ -32,7 +32,7 @@ function EventTile({
 }): JSX.Element {
   const { event, counts, experience } = standing;
   let hint: string = EXPERIENCE_COPY.untriedSlaying;
-  if (counts === 0 && event !== "slaying") {
+  if (counts === 0 && event !== "slaying" && event !== "completing-quests") {
     hint = EXPERIENCE_COPY.untried(
       EXPERIENCE_COPY.firstSteps[event],
       EVENT_KIND_WEIGHTS[event],
@@ -79,7 +79,7 @@ export function EventTiles({
   const standings = eventsByExperience(
     experience.counts,
     experience.slayingExperience,
-  );
+  ).filter(({ event, counts }) => event !== "completing-quests" || counts > 0);
   return (
     <section aria-labelledby={EVENTS_HEADING_ID} className="flex flex-col">
       <Heading id={EVENTS_HEADING_ID}>{EXPERIENCE_COPY.eventsLabel}</Heading>

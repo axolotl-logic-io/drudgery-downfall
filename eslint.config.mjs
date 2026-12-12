@@ -8,6 +8,7 @@ import playwright from "eslint-plugin-playwright";
 import reactHooks from "eslint-plugin-react-hooks";
 import testingLibrary from "eslint-plugin-testing-library";
 import tseslint from "typescript-eslint";
+import { webLayerRule } from "./lint/web-layers.mjs";
 
 const WEB_SOURCES = ["apps/web/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 const PLAYWRIGHT_FIXTURES =
@@ -162,6 +163,17 @@ export default defineConfig(
         { ...templateExpressions, allowNumber: false },
       ],
     },
+  },
+  {
+    files: ["apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    plugins: {
+      "web-architecture": {
+        rules: {
+          layers: webLayerRule(),
+        },
+      },
+    },
+    rules: { "web-architecture/layers": "error" },
   },
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],

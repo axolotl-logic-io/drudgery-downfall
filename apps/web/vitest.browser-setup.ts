@@ -2,17 +2,17 @@
 // Tailwind utilities included, as the root layout does.
 import type { TestError } from "vitest";
 import { beforeEach, vi } from "vitest";
-import type * as EssayActions from "@/essays/essay-actions.ts";
+import type * as EssayActions from "@/actions/essays/essay-actions.ts";
+import type * as MembershipActions from "@/actions/quests/membership-actions.ts";
+import type * as SprintAction from "@/actions/timer/sprint-action.ts";
+import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
 import type * as EssayStore from "@/essays/essay-store.ts";
 import type * as EssayWordStore from "@/essays/essay-word-store.ts";
 import type * as ListItemStore from "@/lists/list-item-store.ts";
-import type * as MembershipActions from "@/quests/membership-actions.ts";
 import type * as MembershipStore from "@/quests/membership-store.ts";
 import type * as QuestIndexStore from "@/quests/quest-index-store.ts";
 import type * as StreakStore from "@/streaks/streak-store.ts";
 import { DEFAULT_THEME_ATTRIBUTES } from "@/themes/theme-choice.ts";
-import type * as SprintAction from "@/timer/sprint-action.ts";
-import type * as ZoteroActions from "@/zotero/zotero-actions.ts";
 import "./src/app/globals.css";
 
 // Server Actions are RPC boundaries in the site. Keep their server imports
@@ -26,23 +26,18 @@ function unmocked(name: string): () => never {
   };
 }
 
-vi.mock(import("@/app/(workspace)/quests/status-actions.ts"), () => ({
+vi.mock(import("@/actions/quests/quest-actions.ts"), () => ({
   changeQuestStatusAction: vi.fn<
-    typeof import("@/app/(workspace)/quests/status-actions.ts").changeQuestStatusAction
+    typeof import("@/actions/quests/quest-actions.ts").changeQuestStatusAction
   >(unmocked("changeQuestStatusAction")),
-}));
-
-// New quest (src/components/new-quest.tsx) reaches this action from the
-// trail band on Quests; actions run on the server.
-vi.mock(import("@/app/(workspace)/quests/actions.ts"), () => ({
   startQuestAction: vi.fn<
-    typeof import("@/app/(workspace)/quests/actions.ts").startQuestAction
+    typeof import("@/actions/quests/quest-actions.ts").startQuestAction
   >(unmocked("startQuestAction")),
 }));
 
-vi.mock(import("@/quests/rename-quest-action.ts"), () => ({
+vi.mock(import("@/actions/quests/rename-quest-action.ts"), () => ({
   renameQuestAction: vi.fn<
-    typeof import("@/quests/rename-quest-action.ts").renameQuestAction
+    typeof import("@/actions/quests/rename-quest-action.ts").renameQuestAction
   >(unmocked("renameQuestAction")),
 }));
 
@@ -52,9 +47,9 @@ vi.mock(
   () => import("./test/component-integration/health/health-store-test-kit.ts"),
 );
 
-vi.mock(import("@/fights/fight-actions.ts"), () => ({
+vi.mock(import("@/actions/fights/fight-actions.ts"), () => ({
   changeFightAction: vi.fn<
-    typeof import("@/fights/fight-actions.ts").changeFightAction
+    typeof import("@/actions/fights/fight-actions.ts").changeFightAction
   >(unmocked("changeFightAction")),
 }));
 
@@ -148,7 +143,7 @@ beforeEach(({ onTestFailed }) => {
 // The site panel's Quick Note dialog and a quest's Quick Notes tab reach these
 // from every signed-in page. Tests of those flows supply their own results.
 
-vi.mock(import("@/timer/sprint-action.ts"), () => ({
+vi.mock(import("@/actions/timer/sprint-action.ts"), () => ({
   readSprintWordsAction: vi.fn<typeof SprintAction.readSprintWordsAction>(
     unmocked("readSprintWordsAction"),
   ),
@@ -157,7 +152,7 @@ vi.mock(import("@/timer/sprint-action.ts"), () => ({
 // Quests and a quest's Members tab reach these. Tests of membership flows
 // supply their own results; by default a quest shows no Members tab, the
 // user has no pending invitations, and no emailed link is an invitation's.
-vi.mock(import("@/quests/membership-actions.ts"), () => ({
+vi.mock(import("@/actions/quests/membership-actions.ts"), () => ({
   inviteToQuestAction: vi.fn<typeof MembershipActions.inviteToQuestAction>(
     unmocked("inviteToQuestAction"),
   ),
@@ -200,12 +195,12 @@ vi.mock(import("@/lists/list-pin-store.ts"), () => ({
   ),
 }));
 
-vi.mock(import("@/lists/list-pin-actions.ts"), () => ({
+vi.mock(import("@/actions/scrolls/list-pin-actions.ts"), () => ({
   pinListAction: vi.fn<
-    typeof import("@/lists/list-pin-actions.ts").pinListAction
+    typeof import("@/actions/scrolls/list-pin-actions.ts").pinListAction
   >(unmocked("pinListAction")),
   placePinnedListAction: vi.fn<
-    typeof import("@/lists/list-pin-actions.ts").placePinnedListAction
+    typeof import("@/actions/scrolls/list-pin-actions.ts").placePinnedListAction
   >(unmocked("placePinnedListAction")),
 }));
 
@@ -215,9 +210,9 @@ vi.mock(import("@/lists/list-move-choices.ts"), () => ({
   >(() => Promise.resolve([])),
 }));
 
-vi.mock(import("@/lists/list-actions.ts"), () => ({
+vi.mock(import("@/actions/scrolls/list-actions.ts"), () => ({
   saveListAction: vi.fn<
-    typeof import("@/lists/list-actions.ts").saveListAction
+    typeof import("@/actions/scrolls/list-actions.ts").saveListAction
   >(unmocked("saveListAction")),
 }));
 
@@ -230,24 +225,24 @@ vi.mock(import("@/lists/list-item-store.ts"), () => ({
   ),
 }));
 
-vi.mock(import("@/lists/list-item-actions.ts"), () => ({
+vi.mock(import("@/actions/scrolls/list-item-actions.ts"), () => ({
   changeListItemAction: vi.fn<
-    typeof import("@/lists/list-item-actions.ts").changeListItemAction
+    typeof import("@/actions/scrolls/list-item-actions.ts").changeListItemAction
   >(unmocked("changeListItemAction")),
 }));
 
-vi.mock(import("@/lists/quick-add-actions.ts"), () => ({
+vi.mock(import("@/actions/scrolls/quick-add-actions.ts"), () => ({
   listQuickAddQuests: vi.fn<
-    typeof import("@/lists/quick-add-actions.ts").listQuickAddQuests
+    typeof import("@/actions/scrolls/quick-add-actions.ts").listQuickAddQuests
   >(unmocked("listQuickAddQuests")),
   saveQuickAdd: vi.fn<
-    typeof import("@/lists/quick-add-actions.ts").saveQuickAdd
+    typeof import("@/actions/scrolls/quick-add-actions.ts").saveQuickAdd
   >(unmocked("saveQuickAdd")),
 }));
 
-vi.mock(import("@/streaks/streak-actions.ts"), () => ({
+vi.mock(import("@/actions/streaks/streak-actions.ts"), () => ({
   markTaskPeriodAction: vi.fn<
-    typeof import("@/streaks/streak-actions.ts").markTaskPeriodAction
+    typeof import("@/actions/streaks/streak-actions.ts").markTaskPeriodAction
   >(unmocked("markTaskPeriodAction")),
 }));
 vi.mock(import("@/streaks/streak-add-store.ts"), () => ({
@@ -268,12 +263,12 @@ vi.mock(import("@/streaks/streak-store.ts"), () => ({
   ),
 }));
 
-vi.mock(import("@/tallies/tally-actions.ts"), () => ({
+vi.mock(import("@/actions/tallies/tally-actions.ts"), () => ({
   incrementTallyAction: vi.fn<
-    typeof import("@/tallies/tally-actions.ts").incrementTallyAction
+    typeof import("@/actions/tallies/tally-actions.ts").incrementTallyAction
   >(unmocked("incrementTallyAction")),
   setTallyDayAction: vi.fn<
-    typeof import("@/tallies/tally-actions.ts").setTallyDayAction
+    typeof import("@/actions/tallies/tally-actions.ts").setTallyDayAction
   >(unmocked("setTallyDayAction")),
 }));
 vi.mock(import("@/tallies/tally-store.ts"), () => ({
@@ -331,7 +326,7 @@ vi.mock(import("@/zotero/zotero-connection.ts"), () => ({
     typeof import("@/zotero/zotero-connection.ts").readZoteroSetup
   >(() => Promise.resolve({ kind: "not-connected" })),
 }));
-vi.mock(import("@/zotero/zotero-actions.ts"), () => ({
+vi.mock(import("@/actions/zotero/zotero-actions.ts"), () => ({
   changeZoteroReferenceAction: vi.fn<
     typeof ZoteroActions.changeZoteroReferenceAction
   >(unmocked("changeZoteroReferenceAction")),
@@ -374,7 +369,7 @@ vi.mock(import("@/essays/essay-word-store.ts"), () => ({
   ),
 }));
 
-vi.mock(import("@/essays/essay-actions.ts"), () => ({
+vi.mock(import("@/actions/essays/essay-actions.ts"), () => ({
   changeOutlineAction: vi.fn<typeof EssayActions.changeOutlineAction>(
     unmocked("changeOutlineAction"),
   ),

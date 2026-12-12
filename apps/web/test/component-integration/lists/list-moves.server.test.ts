@@ -7,8 +7,8 @@ import {
   writeListContents,
 } from "@/lists/list-item-store.ts";
 import { type List, readLists, saveList } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
 import type { Quest } from "@/quests/store.ts";
+import { changeQuestStatus } from "@/quests/store.ts";
 import { readTaskHistory } from "@/streaks/streak-store.ts";
 import type { Cadence } from "@/streaks/streaks.ts";
 import { BURNOUT_WISP } from "../../support/fights-test-kit.ts";
@@ -77,12 +77,7 @@ describe("use_case_quest_lists", () => {
       ),
     ).resolves.toBeUndefined();
 
-    await changeQuestStatus(owner.id, {
-      questId: destination.id,
-      revision: destination.statusRevision,
-      fromStatus: "active",
-      toStatus: "completed",
-    });
+    await changeQuestStatus(owner.id, destination.id, "deleted");
 
     await expect(
       writeListContents(owner.id, origin.id, tasks.id, change),

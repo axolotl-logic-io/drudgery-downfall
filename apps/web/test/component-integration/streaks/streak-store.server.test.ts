@@ -1,3 +1,4 @@
+import { changeQuestStatus } from "@/quests/store.ts";
 // "use_case_recurring_tasks" and "use_case_daily_streaks" in
 // use-cases/tasks.md, against the test database: a recurring task checked
 // off before its period ends in its quest owner's time zone (midnight, or
@@ -8,12 +9,12 @@ import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { User } from "@/accounts/users-store.ts";
 import { saveTimeZone } from "@/accounts/users-store.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import { getDb } from "@/db/client.ts";
 import { events } from "@/db/tables/events.ts";
 import { listItems } from "@/db/tables/lists.ts";
 import { readExperience } from "@/experience/experience-store.ts";
 import type { ListHistoryRequest } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import {
   readListItems,
@@ -21,7 +22,6 @@ import {
   writeListContents,
 } from "@/lists/list-item-store.ts";
 import { readLists } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
 import type { Quest } from "@/quests/store.ts";
 import {
   markTaskPeriod,
@@ -670,7 +670,7 @@ describe("use_case_home_streaks", () => {
     ]);
   });
 
-  test("a mark is refused for a future date, a date out of the table, a one-off task, a closed quest or a stranger", async () => {
+  test("a mark is refused for a future date, a date out of the table, a one-off task, a deleted quest or a stranger", async () => {
     const { owner, quest, stretch, water } = await morningTasks();
     const stranger = await testUser();
     await addedAt(quest, ADDED);
@@ -709,12 +709,7 @@ describe("use_case_home_streaks", () => {
       ]),
     ).resolves.toStrictEqual([false, false, false, false]);
 
-    await changeQuestStatus(owner.id, {
-      questId: quest.id,
-      fromStatus: "active",
-      toStatus: "completed",
-      revision: quest.statusRevision,
-    });
+    await changeQuestStatus(owner.id, quest.id, "deleted");
 
     await expect(markTaskPeriod(owner.id, quest.id, mark, NOW)).resolves.toBe(
       false,

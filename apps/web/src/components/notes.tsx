@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
 import { AddNoteButton, NoteEditor } from "@/components/ui/note-editor.tsx";
 import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
 import type { QuestId } from "@/ids.ts";
@@ -15,7 +16,6 @@ import type { ListId } from "@/lists/list.ts";
 import { NOTE_MAX } from "@/notes/plain-note.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
-import { saveZoteroNoteAction } from "@/zotero/zotero-actions.ts";
 import type { ZoteroReferenceNote } from "@/zotero/zotero-list-store.ts";
 
 const COPY: typeof ZOTERO_COPY.notes = ZOTERO_COPY.notes;

@@ -1,3 +1,4 @@
+import { changeQuestStatus } from "@/quests/store.ts";
 // Health and Badlands fight replay through the real stores.
 
 import { and, eq, isNull } from "drizzle-orm";
@@ -25,7 +26,6 @@ import type { ListItem } from "@/lists/list-item-store.ts";
 import { writeListContents } from "@/lists/list-item-store.ts";
 import { readLists, saveList } from "@/lists/list-store.ts";
 import { removeFromQuest } from "@/quests/membership-store.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
 import type { Quest } from "@/quests/store.ts";
 import { markTaskPeriod } from "@/streaks/streak-store.ts";
 import {
@@ -560,19 +560,14 @@ describe("use_case_health", () => {
     expect(health).toBeLessThan(slain.health);
   });
 
-  test("a completed quest does no damage", async () => {
+  test("a deleted quest does no damage", async () => {
     const { owner, quest } = await morning();
 
     await expect(
       changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
     ).resolves.toBe(true);
 
-    await changeQuestStatus(owner.id, {
-      questId: quest.id,
-      fromStatus: "active",
-      toStatus: "completed",
-      revision: quest.statusRevision,
-    });
+    await changeQuestStatus(owner.id, quest.id, "deleted");
     const activity = await readActivityNow(owner.id);
 
     expect(activity.atStake).toStrictEqual([

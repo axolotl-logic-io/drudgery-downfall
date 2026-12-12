@@ -79,12 +79,9 @@ const DATES_COPY = {
   // A date's leaf on its scroll, which opens Change date.
   changeDay: (text: string, day: string): string =>
     `Change date of ${text}, ${day}`,
-  // The status once a date is added, changed, or moved in from another
-  // scroll.
+  // The status once a date is added or changed.
   added: (text: string, day: string): string => `Added “${text}” for ${day}.`,
   changed: (text: string, day: string): string => `Saved “${text}” for ${day}.`,
-  moved: (text: string, list: string, day: string): string =>
-    `Moved “${text}” to ${list} for ${day}.`,
   // Under a Dates scroll's search box.
   hint: "Type to find an imprint. Add or Enter chooses the day of a new one.",
   matches: (count: number, text: string): string => {

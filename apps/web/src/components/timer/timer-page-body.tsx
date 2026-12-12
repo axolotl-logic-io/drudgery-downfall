@@ -12,15 +12,14 @@ function TimerPageBody({
   readonly children: ReactNode;
 }): JSX.Element {
   let viewport: "page" | undefined;
-  let layout = "mx-auto my-8 w-full max-w-timer-setup px-4 sm:my-10 sm:px-6";
+  let layout = "";
   if (running === true) {
     viewport = "page";
-    layout =
-      "timer-viewport-container h-timer-page data-[timer-focus=true]:h-dvh";
+    layout = "timer-viewport-container h-timer-page";
   }
   return (
     <div
-      className={`flex min-w-0 flex-col ${layout}`}
+      className={`flex min-w-0 flex-col motion-safe:timer-panel-slides:transition-panel-gutter lg:timer-panel-open:pe-(--timer-dock-inset) ${layout}`}
       data-timer-focus={focus}
       data-timer-viewport={viewport}
     >

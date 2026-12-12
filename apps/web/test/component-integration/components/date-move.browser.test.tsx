@@ -7,11 +7,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import { dayWords } from "@/components/date-words.ts";
 import { EditableScroll } from "@/components/editable-scroll.tsx";
 import { LIST_ID } from "@/lists/list.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
@@ -21,7 +21,6 @@ import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { savedWithHistory } from "../lists/saved-list-change.ts";
 
 const QUEST_ID = questIdFixture();
 const TODAY = "2026-11-30";
@@ -119,9 +118,10 @@ describe("date move", () => {
 
       await dayButton("2026-12-03").click();
       const move = holdAction(vi.mocked(changeListItemAction));
-      await dialog
-        .getByRole(...named("button", DATES_COPY.dialog.save))
-        .click();
+      const submit = dialog.getByRole(
+        ...named("button", DATES_COPY.dialog.save),
+      );
+      await submit.click();
 
       await expect(move.called).resolves.toStrictEqual([
         {
@@ -137,7 +137,10 @@ describe("date move", () => {
         },
       ]);
 
-      move.answer(savedWithHistory(QUEST_ID, IDEAS.id, IDEAS.version + 1));
+      await expect.element(submit).toHaveAttribute("aria-busy", "true");
+      await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
+
+      move.answer({ kind: "saved" });
 
       await expect.element(dialog).not.toBeInTheDocument();
       await expect
@@ -148,13 +151,10 @@ describe("date move", () => {
             )
             .getByRole("status"),
         )
-        .toHaveTextContent(
-          DATES_COPY.moved(
-            ABSTRACT.text,
-            DEADLINES.name,
-            dayWords("2026-12-03", TODAY).inStatus,
-          ),
-        );
+        .toBeEmptyDOMElement();
+      await expect
+        .element(page.getByRole(...named("button", LISTS_COPY.undo)))
+        .not.toBeInTheDocument();
     });
 
     test("keeps the chosen day after a refusal and reports it only in the dialog", {
@@ -182,12 +182,9 @@ describe("date move", () => {
 
       await expect(retry.called).resolves.toStrictEqual(request);
 
-      retry.answer(savedWithHistory(QUEST_ID, IDEAS.id, IDEAS.version + 1));
+      retry.answer({ kind: "saved" });
 
       await expect.element(dialog).not.toBeInTheDocument();
-      await expect
-        .element(page.getByRole(...named("button", LISTS_COPY.undo)))
-        .toBeVisible();
     });
 
     test("moves a date from another Dates list at once, keeping its day", async () => {
@@ -237,9 +234,7 @@ describe("date move", () => {
         },
       ]);
 
-      move.answer(
-        savedWithHistory(QUEST_ID, DEADLINES.id, DEADLINES.version + 1),
-      );
+      move.answer({ kind: "saved" });
 
       await expect
         .element(
@@ -268,7 +263,7 @@ describe("date move", () => {
         .toBeVisible();
     });
 
-    test("keeps the move dialog and destination after refusal, then closes with Undo on retry", {
+    test("keeps the move dialog and destination after refusal, then closes quietly on retry", {
       tags: ["feedback-recovery"],
     }, async () => {
       await render(
@@ -353,10 +348,7 @@ describe("date move", () => {
         },
       ]);
 
-      retry.answer({
-        ...savedWithHistory(QUEST_ID, DEADLINES.id, DEADLINES.version + 1),
-        message: LISTS_COPY.movedHere(BIRTHDAYS.name),
-      });
+      retry.answer({ kind: "saved" });
 
       await expect.element(moveDialog).not.toBeInTheDocument();
       await expect.element(submit).not.toBeInTheDocument();
@@ -371,10 +363,10 @@ describe("date move", () => {
             )
             .getByRole("status"),
         )
-        .toHaveTextContent(LISTS_COPY.movedHere(BIRTHDAYS.name));
+        .toBeEmptyDOMElement();
       await expect
         .element(page.getByRole(...named("button", LISTS_COPY.undo)))
-        .toBeVisible();
+        .not.toBeInTheDocument();
     });
   });
 });

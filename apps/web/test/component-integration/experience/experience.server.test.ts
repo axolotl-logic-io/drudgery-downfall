@@ -1,10 +1,11 @@
 import { describe, expect, test } from "vitest";
+import { saveQuickAdd } from "@/actions/scrolls/quick-add-actions.ts";
+import { getDb } from "@/db/client.ts";
 import { removeEssay, saveParagraph } from "@/essays/essay-store.ts";
-import { NO_EVENTS } from "@/experience/experience.ts";
-import { readExperience } from "@/experience/experience-store.ts";
+import { EVENT_KIND_WEIGHTS, NO_EVENTS } from "@/experience/experience.ts";
+import { readExperience, recordEvents } from "@/experience/experience-store.ts";
 import { readLists, saveList } from "@/lists/list-store.ts";
-import { saveQuickAdd } from "@/lists/quick-add-actions.ts";
-import { changeQuestStatus } from "@/quests/quest-status-store.ts";
+import { changeQuestStatus } from "@/quests/store.ts";
 import { addMember } from "../../support/quests/quest-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
@@ -39,6 +40,14 @@ describe("experience", () => {
     const [owner, member] = await Promise.all([testUser(), testUser()]);
     const quest = await testData(owner).quest();
     await addMember(owner, quest.id, member);
+    await getDb().transaction((tx) =>
+      recordEvents(
+        tx,
+        { user: member.id, questId: quest.id },
+        "completing-quests",
+        [quest.id],
+      ),
+    );
     const [list] = await readLists(member.id, quest.id);
     requireTestCondition(list !== undefined, "Missing list");
     const added = await writeAndReadList(member.id, quest.id, list.id, {
@@ -52,12 +61,7 @@ describe("experience", () => {
       id: task.id,
       checkedOff: true,
     });
-    await changeQuestStatus(member.id, {
-      questId: quest.id,
-      fromStatus: "active",
-      toStatus: "completed",
-      revision: 0,
-    });
+    await changeQuestStatus(member.id, quest.id, "deleted");
 
     expect((await readExperience(member.id)).counts).toMatchObject({
       adding: 1,
@@ -70,14 +74,11 @@ describe("experience", () => {
       id: task.id,
       checkedOff: false,
     });
-    await changeQuestStatus(owner.id, {
-      questId: quest.id,
-      fromStatus: "completed",
-      toStatus: "active",
-      revision: 1,
-    });
+    await changeQuestStatus(owner.id, quest.id, "active");
 
-    expect((await readExperience(member.id)).experience).toBe(1);
+    expect((await readExperience(member.id)).experience).toBe(
+      1 + EVENT_KIND_WEIGHTS["completing-quests"],
+    );
     expect((await readExperience(owner.id)).experience).toBe(0);
 
     const version = unchecked.list?.version;

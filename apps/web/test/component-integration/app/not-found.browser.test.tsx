@@ -7,9 +7,9 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { QuestNotFound } from "@/app/(workspace)/quests/[questId]/(overview)/quest-not-found.tsx";
 import NotFound from "@/app/not-found.tsx";
 import { userMessage } from "@/errors/app-error.ts";
+import { QuestNotFound } from "@/server/views/quests/quest-not-found.tsx";
 import {
   DEFAULT_THEME_ATTRIBUTES,
   MODE_ATTRIBUTE,

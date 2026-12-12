@@ -5,12 +5,10 @@ import type { JSX } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import QuestListLayout from "@/app/(workspace)/quests/(list)/layout.tsx";
-import { changeQuestStatusAction } from "@/app/(workspace)/quests/status-actions.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import { QuestFinder } from "@/components/quest-finder.tsx";
 import { LIST_ID } from "@/lists/list.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import type { FinderQuest } from "@/quests/quest-finder-entries.ts";
 import type { Quest } from "@/quests/store.ts";
 import type { FoundTask } from "@/tasks/task-search-store.ts";
@@ -27,7 +25,8 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "../app/(workspace)/page-fixtures.ts";
+import { FOX_QUEST } from "../app/page-fixtures.ts";
+import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 import { savedWithHistory } from "../lists/saved-list-change.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 import {
@@ -117,18 +116,16 @@ describe("quest finder", () => {
   });
 
   describe("use_case_view_quests", () => {
-    test("keeps narrow side gutters and puts Quests before Open tasks as space allows", {
+    test("keeps results in the reading column and puts Quests before Open tasks as space allows", {
       tags: ["visual-pointer"],
     }, async () => {
       const viewport = { width: 960, height: 720 };
-      const gutter = 12;
+      const columnWidth = 768;
+      const gutter = (viewport.width - columnWidth) / 2 + 24;
       applyTheme("parchment");
       await setViewport(viewport);
-      const params = Promise.resolve({});
       const view = await render(
-        <QuestListLayout params={params}>
-          {finder([LIFE], false, "", [task("Water the ferns")])}
-        </QuestListLayout>,
+        inPageFrame(finder([LIFE], false, "", [task("Water the ferns")])),
       );
       const tasks = page.getByRole(
         ...named("region", `${QUEST_FINDER_COPY.openTasksHeading} 1`),
@@ -145,11 +142,7 @@ describe("quest finder", () => {
       const longTask = task(
         "Water the ferns in the atrium, refill the watering cans, and take the orchids from the greenhouse to the classroom before the afternoon workshop.",
       );
-      await view.rerender(
-        <QuestListLayout params={params}>
-          {finder([LIFE], false, "", [longTask])}
-        </QuestListLayout>,
-      );
+      await view.rerender(inPageFrame(finder([LIFE], false, "", [longTask])));
       const stackedQuests = boxOfNow(questList());
       const stackedTasks = boxOfNow(tasks);
 
@@ -163,7 +156,7 @@ describe("quest finder", () => {
     }, async () => {
       await render(
         finder([
-          row({ status: "completed" }),
+          row({ status: "deleted" }),
           BREAD,
           LIFE,
           { ...SHARED, openTasks: 0 },
@@ -190,7 +183,12 @@ describe("quest finder", () => {
         "Choir",
       ]);
       await expect
-        .element(page.getByRole(...named("button", QUEST_STATUS_COPY.restore)))
+        .element(
+          questList().getByText(
+            `${QUEST_STATUS_COPY.labels.deleted} · ${QUEST_FINDER_COPY.openTasks(OPEN_TASK_COUNT)} · active yesterday`,
+            { exact: true },
+          ),
+        )
         .toBeVisible();
       expect(new URL(globalThis.location.href).searchParams.get("view")).toBe(
         "all",
@@ -262,46 +260,6 @@ describe("quest finder", () => {
         }),
       );
     });
-
-    test("restoring from All Quests keeps Undo available when the Restore button goes away", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      vi.mocked(changeQuestStatusAction).mockResolvedValue({
-        kind: "saved",
-        message: "Quest restored.",
-        change: {
-          questId: FOX_QUEST.id,
-          fromStatus: "completed",
-          toStatus: "active",
-          revision: 2,
-        },
-      });
-      const view = await render(
-        finder([row({ status: "completed", statusRevision: 1 })], true),
-      );
-      page
-        .getByRole(...named("button", QUEST_STATUS_COPY.restore))
-        .element()
-        .focus();
-      await userEvent.keyboard("{Enter}");
-
-      await expect
-        .element(page.getByRole(...named("button", QUEST_STATUS_COPY.undo)))
-        .toBeVisible();
-
-      await view.rerender(
-        finder([row({ status: "active", statusRevision: 2 })], true),
-      );
-
-      await expect
-        .element(page.getByRole(...named("link", FOX_QUEST.name)))
-        .toBeVisible();
-      await expect.element(page.getByRole("status")).toHaveFocus();
-      expect(changeQuestStatusAction).toHaveBeenCalledTimes(1);
-      await expect
-        .element(page.getByRole(...named("button", QUEST_STATUS_COPY.undo)))
-        .toBeVisible();
-    });
   });
 
   describe("use_case_life", () => {
@@ -339,7 +297,7 @@ describe("quest finder", () => {
       expect.hasAssertions();
 
       await render(
-        finder([LIFE, row({ status: "abandoned" }), SHARED], false, "LI"),
+        finder([LIFE, row({ status: "deleted" }), SHARED], false, "LI"),
       );
       const quests = page.getByRole(
         ...named("region", `${QUEST_FINDER_COPY.questsHeading} 1`),
@@ -473,9 +431,9 @@ describe("quest finder", () => {
           .toBeVisible();
 
         const active = viewButton(QUEST_FINDER_COPY.tasksAvailable);
-        const completed = viewButton(QUEST_FINDER_COPY.allQuests);
+        const all = viewButton(QUEST_FINDER_COPY.allQuests);
         await settled();
-        for (const tab of [active.element(), completed.element()]) {
+        for (const tab of [active.element(), all.element()]) {
           const box = boxOfNow(tab);
 
           expect(box.left).toBeGreaterThanOrEqual(0);
@@ -484,7 +442,7 @@ describe("quest finder", () => {
         }
 
         expect(getComputedStyle(active.element()).backgroundColor).not.toBe(
-          getComputedStyle(completed.element()).backgroundColor,
+          getComputedStyle(all.element()).backgroundColor,
         );
         expect(pageScrollWidth()).toBeLessThanOrEqual(viewport.width);
         expect(smallTargets(await measureTargets())).toStrictEqual([]);

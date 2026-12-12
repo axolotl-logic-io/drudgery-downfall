@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
 import { requestSignInLink } from "@/accounts/sign-in-links.ts";
 import { findUserByEmail } from "@/accounts/users-store.ts";
-import { continueSignInAction } from "@/app/login/link/actions.ts";
+import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { currentUser } from "@/auth/current-user.ts";
 import { getDb } from "@/db/client.ts";
 import { signInLinks } from "@/db/tables/users.ts";

@@ -10,11 +10,11 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { saveListAction } from "@/actions/scrolls/list-actions.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import { EditableScroll } from "@/components/editable-scroll.tsx";
 import { LIST_ID } from "@/lists/list.ts";
-import { saveListAction } from "@/lists/list-actions.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
@@ -312,6 +312,15 @@ describe("use_case_quest_lists", () => {
     place.answer({ kind: "saved" });
 
     await expect.element(announcement).toBeInTheDocument();
+    await expect
+      .element(
+        page
+          .getByRole(
+            ...named("form", LIST_PAGE_COPY.searchIn(TASKS.type, TASKS.name)),
+          )
+          .getByRole("status"),
+      )
+      .toBeEmptyDOMElement();
     await expect
       .poll(() =>
         tasks

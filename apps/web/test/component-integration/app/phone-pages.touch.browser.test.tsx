@@ -79,38 +79,30 @@ vi.mock(
 );
 
 // The pages' forms post to Server Actions, which these tests never run.
-vi.mock(import("@/app/login/actions.ts"), () => ({
+vi.mock(import("@/actions/accounts/request-sign-in-link.ts"), () => ({
   requestSignInLinkAction:
-    vi.fn<typeof import("@/app/login/actions.ts").requestSignInLinkAction>(),
+    vi.fn<
+      typeof import("@/actions/accounts/request-sign-in-link.ts").requestSignInLinkAction
+    >(),
 }));
-vi.mock(import("@/app/login/link/actions.ts"), () => ({
+vi.mock(import("@/actions/accounts/continue-sign-in.ts"), () => ({
   continueSignInAction:
-    vi.fn<typeof import("@/app/login/link/actions.ts").continueSignInAction>(),
-}));
-vi.mock(import("@/app/(workspace)/quests/actions.ts"), () => ({
-  startQuestAction:
     vi.fn<
-      typeof import("@/app/(workspace)/quests/actions.ts").startQuestAction
+      typeof import("@/actions/accounts/continue-sign-in.ts").continueSignInAction
     >(),
 }));
-vi.mock(import("@/app/(workspace)/(standard)/profile/actions.ts"), () => ({
+vi.mock(import("@/actions/accounts/profile.ts"), () => ({
   setNameAction:
-    vi.fn<
-      typeof import("@/app/(workspace)/(standard)/profile/actions.ts").setNameAction
-    >(),
+    vi.fn<typeof import("@/actions/accounts/profile.ts").setNameAction>(),
 }));
-vi.mock(import("@/app/(workspace)/(standard)/settings/actions.ts"), () => ({
+vi.mock(import("@/actions/accounts/settings.ts"), () => ({
   setTimeZoneAction:
-    vi.fn<
-      typeof import("@/app/(workspace)/(standard)/settings/actions.ts").setTimeZoneAction
-    >(),
+    vi.fn<typeof import("@/actions/accounts/settings.ts").setTimeZoneAction>(),
   signOutAction:
-    vi.fn<
-      typeof import("@/app/(workspace)/(standard)/settings/actions.ts").signOutAction
-    >(),
+    vi.fn<typeof import("@/actions/accounts/settings.ts").signOutAction>(),
   signOutEverywhereAction:
     vi.fn<
-      typeof import("@/app/(workspace)/(standard)/settings/actions.ts").signOutEverywhereAction
+      typeof import("@/actions/accounts/settings.ts").signOutEverywhereAction
     >(),
 }));
 
