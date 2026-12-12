@@ -3,14 +3,14 @@
 import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
 import { QUEST_ID } from "@/ids.ts";
+import { readQuestToday } from "@/lists/date-store.ts";
+import { ITEM_LIST_TYPE, LIST_ID } from "@/lists/list.ts";
+import { LIST_ITEM_DAY } from "@/lists/list-item.ts";
+import { writeListContents } from "@/lists/list-item-store.ts";
+import { readLists } from "@/lists/list-store.ts";
 import { checkQuickAddText, type QuickAddQuest } from "@/lists/quick-add.ts";
 import { listQuests } from "@/quests/store.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { readQuestToday } from "./date-store.ts";
-import { ITEM_LIST_TYPE, LIST_ID } from "./list.ts";
-import { LIST_ITEM_DAY } from "./list-item.ts";
-import { writeListContents } from "./list-item-store.ts";
-import { readLists } from "./list-store.ts";
 
 type QuickAddResult =
   | { readonly kind: "saved" }

@@ -1,16 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
+import { changeQuestStatusAction } from "@/actions/quests/quest-actions.ts";
 import { changeQuestStatus, getQuest } from "@/quests/store.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import {
   addInvitee,
   addMember,
   addRemovedMember,
-} from "../../support/quests/quest-members-test-kit.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
-import { signIn } from "../test-database/session-test-kit.ts";
+} from "../../../support/quests/quest-members-test-kit.ts";
+import { testData } from "../../../support/test-database/data-test-kit.ts";
+import { testUser } from "../../../support/test-database/user-test-kit.ts";
+import { writeExpiresRead } from "../../test-database/read-cache-test-kit.ts";
+import { signIn } from "../../test-database/session-test-kit.ts";
 
 describe("quest deletion", () => {
   test("use_case_delete_quest: a member can delete a quest and the owner's reads update", async () => {

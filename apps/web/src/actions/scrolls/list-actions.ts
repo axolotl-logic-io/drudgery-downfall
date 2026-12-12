@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/auth/current-user.ts";
 import { AppError } from "@/errors/app-error.ts";
 import { QUEST_ID } from "@/ids.ts";
+import { LIST_ID, type ListId, NAMED_LIST_SETTINGS } from "@/lists/list.ts";
+import { saveList } from "@/lists/list-store.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { LIST_ID, type ListId, NAMED_LIST_SETTINGS } from "./list.ts";
-import { saveList } from "./list-store.ts";
 
 interface ListFormState {
   readonly draft?: Partial<Record<string, string>>;

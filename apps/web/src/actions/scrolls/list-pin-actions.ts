@@ -4,10 +4,10 @@ import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
 import { AppError } from "@/errors/app-error.ts";
 import { QUEST_ID } from "@/ids.ts";
+import { LIST_ID } from "@/lists/list.ts";
+import { PIN_EDGE } from "@/lists/list-pin-layout.ts";
+import { pinList, placePinnedList } from "@/lists/list-pin-store.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { LIST_ID } from "./list.ts";
-import { PIN_EDGE } from "./list-pin-layout.ts";
-import { pinList, placePinnedList } from "./list-pin-store.ts";
 
 // What a pin button or a pinned list's move shows once it was sent.
 interface PinResult {

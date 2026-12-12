@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
-import type { QuestActionResult } from "@/components/use-quest-action.ts";
 import { FIGHT_ID } from "@/fights/fight.ts";
 import { MONSTER_ID } from "@/fights/monsters.ts";
 import { changeFight } from "@/health/health-store.ts";
+import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 
 const CHANGE = z.discriminatedUnion("kind", [

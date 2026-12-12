@@ -22,11 +22,11 @@ import {
   ZOTERO_KEY,
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
-} from "./zotero.ts";
+} from "@/zotero/zotero.ts";
 import {
   beginZoteroConnection,
   disconnectZotero,
-} from "./zotero-connection.ts";
+} from "@/zotero/zotero-connection.ts";
 import {
   buryZoteroReference,
   discardZoteroChanges,
@@ -35,8 +35,11 @@ import {
   removeZoteroList,
   saveZoteroListSettings,
   saveZoteroNote,
-} from "./zotero-list-store.ts";
-import { importZoteroCollection, syncZoteroList } from "./zotero-sync.ts";
+} from "@/zotero/zotero-list-store.ts";
+import {
+  importZoteroCollection,
+  syncZoteroList,
+} from "@/zotero/zotero-sync.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,
 // when they stay for another try, and what happened.

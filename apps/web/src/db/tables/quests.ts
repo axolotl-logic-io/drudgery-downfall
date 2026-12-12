@@ -10,7 +10,15 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { QUEST_STATUSES } from "../../quests/quest-status.ts";
 import { users } from "./users.ts";
+
+const VALID_STATUSES = sql
+  .join(
+    QUEST_STATUSES.map((status) => sql`${status}`),
+    sql`, `,
+  )
+  .inlineParams();
 
 // A quest belongs to its owner and is open to them and its accepted members
 // (quest_members, src/accounts/owner-scope.ts).
@@ -23,7 +31,7 @@ export const quests = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     startingContext: text("starting_context"),
-    status: text("status", { enum: ["active", "deleted"] })
+    status: text("status", { enum: QUEST_STATUSES })
       .notNull()
       .default("active"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -39,6 +47,6 @@ export const quests = pgTable(
     uniqueIndex("quests_life_user_idx")
       .on(table.userId)
       .where(sql`${table.life}`),
-    check("quests_status_valid", sql`${table.status} in ('active', 'deleted')`),
+    check("quests_status_valid", sql`${table.status} in (${VALID_STATUSES})`),
   ],
 );

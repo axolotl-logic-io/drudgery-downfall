@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
+import { renameQuestAction } from "@/actions/quests/rename-quest-action.ts";
 import { QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
-import { renameQuestAction } from "@/quests/rename-quest-action.ts";
 import { getQuest } from "@/quests/store.ts";
-import { expectNotFound } from "../test-database/navigation-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
-import { signIn } from "../test-database/session-test-kit.ts";
-import { twoUsers } from "../test-database/two-users-test-kit.ts";
+import { expectNotFound } from "../../test-database/navigation-test-kit.ts";
+import { writeExpiresRead } from "../../test-database/read-cache-test-kit.ts";
+import { signIn } from "../../test-database/session-test-kit.ts";
+import { twoUsers } from "../../test-database/two-users-test-kit.ts";
 
 function form(questId: string, name: string): FormData {
   const data = new FormData();

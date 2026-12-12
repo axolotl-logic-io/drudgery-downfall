@@ -13,13 +13,16 @@ import {
 } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import {
+  listQuickAddQuests,
+  saveQuickAdd,
+} from "@/actions/scrolls/quick-add-actions.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
 import { AccountLinks, PageHeader } from "@/components/page-header.tsx";
 import { QuickAdd } from "@/components/quick-add.tsx";
 import { SignedInHeader } from "@/components/signed-in-header.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
-import { listQuickAddQuests, saveQuickAdd } from "@/lists/quick-add-actions.ts";
 import { THEME_IDS } from "@/themes/themes.ts";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";

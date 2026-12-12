@@ -10,6 +10,10 @@ import {
   useState,
   useTransition,
 } from "react";
+import {
+  connectZoteroAction,
+  syncZoteroListAction,
+} from "@/actions/zotero/zotero-actions.ts";
 import { LocalTime } from "@/components/local-time.tsx";
 import { ScrollEmpty, ScrollHeader } from "@/components/scroll-heading.tsx";
 import { ScrollSettings } from "@/components/scroll-settings.tsx";
@@ -30,10 +34,6 @@ import {
   splitReferences,
   withReferenceChange,
 } from "@/zotero/reference-view.ts";
-import {
-  connectZoteroAction,
-  syncZoteroListAction,
-} from "@/zotero/zotero-actions.ts";
 import type { ZoteroList } from "@/zotero/zotero-list-store.ts";
 import { ZoteroFilterMenu } from "./zotero-filters.tsx";
 import { ZoteroReferences } from "./zotero-references.tsx";

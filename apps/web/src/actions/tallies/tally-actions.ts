@@ -2,16 +2,16 @@
 
 import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
-import type { QuestActionResult } from "@/components/use-quest-action.ts";
 import { QUEST_ID } from "@/ids.ts";
 import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
-import { TALLY_AMOUNT } from "./tally.ts";
+import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
+import { TALLY_AMOUNT } from "@/tallies/tally.ts";
 import {
   incrementTally,
   setTallyDay,
   type TallyResult,
-} from "./tally-store.ts";
+} from "@/tallies/tally-store.ts";
+import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
   questId: QUEST_ID,

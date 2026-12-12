@@ -1,13 +1,13 @@
 import { describe, expect, test, vi } from "vitest";
-import { changeFightAction } from "@/fights/fight-actions.ts";
+import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { changeFight } from "@/health/health-store.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { requireUser, signInAs } from "../auth/current-user-test-kit.ts";
+import { testUser } from "../../../support/test-database/user-test-kit.ts";
+import { requireUser, signInAs } from "../../auth/current-user-test-kit.ts";
 
 vi.mock(
   import("@/auth/current-user.ts"),
-  () => import("../auth/current-user-test-kit.ts"),
+  () => import("../../auth/current-user-test-kit.ts"),
 );
 vi.mock(import("@/health/health-store.ts"), () => ({
   changeFight: vi.fn<typeof changeFight>(),

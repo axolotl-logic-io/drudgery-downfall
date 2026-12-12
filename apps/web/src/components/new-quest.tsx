@@ -12,7 +12,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { startQuestAction } from "@/app/(workspace)/quests/actions.ts";
+import { startQuestAction } from "@/actions/quests/quest-actions.ts";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogChoice,

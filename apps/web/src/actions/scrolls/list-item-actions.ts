@@ -1,14 +1,17 @@
 "use server";
 
 import { requireUser } from "@/auth/current-user.ts";
+import { AppError } from "@/errors/app-error.ts";
+import {
+  LIST_CHANGE_REQUEST,
+  type ListHistoryRequest,
+} from "@/lists/list-item.ts";
+import { writeListContents } from "@/lists/list-item-store.ts";
 import type {
   QuestActionResult,
   SavedQuestAction,
-} from "@/components/use-quest-action.ts";
-import { AppError } from "@/errors/app-error.ts";
+} from "@/shared/contracts/quest-action.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { LIST_CHANGE_REQUEST, type ListHistoryRequest } from "./list-item.ts";
-import { writeListContents } from "./list-item-store.ts";
 
 interface SavedListChangeAction extends SavedQuestAction {
   readonly historyRequest?: ListHistoryRequest;

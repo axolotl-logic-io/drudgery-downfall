@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useOptimistic } from "react";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import {
-  type Outcome,
-  type QuestActionResult,
-  useQuestAction,
-} from "@/components/use-quest-action.ts";
+  incrementTallyAction,
+  setTallyDayAction,
+} from "@/actions/tallies/tally-actions.ts";
+import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { type Outcome, useQuestAction } from "@/components/use-quest-action.ts";
 import type { QuestId } from "@/ids.ts";
 import { type ListType, listItemLimit, listItemText } from "@/lists/list.ts";
 import type {
@@ -14,9 +15,9 @@ import type {
   ListItemChange,
   ListItemId,
 } from "@/lists/list-item.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import type { List } from "@/lists/list-store.ts";
+import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
 import {
   type Tally,
   type TallyChange,
@@ -24,10 +25,6 @@ import {
   type TallyQuest,
   withTallyChange,
 } from "@/tallies/tally.ts";
-import {
-  incrementTallyAction,
-  setTallyDayAction,
-} from "@/tallies/tally-actions.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
 

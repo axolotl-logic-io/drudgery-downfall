@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
-import type { QuestActionResult } from "@/components/use-quest-action.ts";
 import { QUEST_ID } from "@/ids.ts";
+import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
+import { markTaskPeriod } from "@/streaks/streak-store.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
-import { markTaskPeriod } from "./streak-store.ts";
 
 const MARK_REQUEST = z.object({
   questId: QUEST_ID,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import { answerInvitationAction } from "@/actions/quests/membership-actions.ts";
 import { requireUser } from "@/auth/current-user.ts";
 import { PendingQuests } from "@/components/pending-quests.tsx";
 import { QuestFinder } from "@/components/quest-finder.tsx";
@@ -7,7 +8,6 @@ import {
   PageWorkspace,
   WorkspaceContent,
 } from "@/components/ui/page-workspace.tsx";
-import { answerInvitationAction } from "@/quests/membership-actions.ts";
 import { listPendingQuests } from "@/quests/membership-store.ts";
 import { finderQuests } from "@/quests/quest-finder-entries.ts";
 import {

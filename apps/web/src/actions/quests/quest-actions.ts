@@ -3,10 +3,10 @@
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
-import { quests } from "@/db/tables/quests.ts";
 import { AppError } from "@/errors/app-error.ts";
 import { QUEST_ID } from "@/ids.ts";
 import { checkQuestName, QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
+import { QUEST_STATUS } from "@/quests/quest-status.ts";
 import { QUEST_TEMPLATE_ID } from "@/quests/quest-template.ts";
 import { changeQuestStatus, startQuest } from "@/quests/store.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
@@ -20,7 +20,7 @@ const START_REQUEST = z.object({
 });
 const STATUS_REQUEST = z.object({
   questId: QUEST_ID,
-  status: z.enum(quests.status.enumValues),
+  status: QUEST_STATUS,
 });
 
 // Starts a new quest with its name and the user's optional Why, saved as

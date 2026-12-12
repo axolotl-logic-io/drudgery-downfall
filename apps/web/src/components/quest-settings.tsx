@@ -10,7 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
+import { changeQuestStatusAction } from "@/actions/quests/quest-actions.ts";
+import { renameQuestAction } from "@/actions/quests/rename-quest-action.ts";
 import { Button, SettingsButton } from "@/components/ui/button.tsx";
 import { DialogShade, DialogSurface } from "@/components/ui/dialog-surface.tsx";
 import { TextField } from "@/components/ui/field.tsx";
@@ -19,8 +20,8 @@ import { Heading } from "@/components/ui/typography.tsx";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
 import type { QuestId } from "@/ids.ts";
 import { QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
-import { renameQuestAction } from "@/quests/rename-quest-action.ts";
-import type { Quest, QuestStatus } from "@/quests/store.ts";
+import type { QuestStatus } from "@/quests/quest-status.ts";
+import type { Quest } from "@/quests/store.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { QUEST_COPY } from "@/ui/copy/quests.ts";
 import type { RenameState } from "@/ui/rename-state.ts";

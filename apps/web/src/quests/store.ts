@@ -21,13 +21,12 @@ import {
   type SharingRow,
   sharingOf,
 } from "@/quests/quest-sharing.ts";
+import type { QuestStatus } from "@/quests/quest-status.ts";
 import {
   DEFAULT_QUEST_LISTS,
   QUEST_TEMPLATES,
   type QuestTemplateId,
 } from "@/quests/quest-template.ts";
-
-type QuestStatus = (typeof quests.$inferSelect)["status"];
 
 interface Quest {
   id: QuestId;
@@ -333,7 +332,7 @@ async function changeQuestStatus(
   return changed;
 }
 
-export type { Quest, QuestStatus };
+export type { Quest };
 export {
   changeQuestStatus,
   createQuest,

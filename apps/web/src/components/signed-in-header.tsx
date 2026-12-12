@@ -1,4 +1,8 @@
 import type { JSX, ReactNode } from "react";
+import {
+  listQuickAddQuests,
+  saveQuickAdd,
+} from "@/actions/scrolls/quick-add-actions.ts";
 import { currentUser } from "@/auth/current-user.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
 import { ReportExperienceTotal } from "@/components/experience/experience-feedback.tsx";
@@ -12,7 +16,6 @@ import { SitePanel } from "@/components/site-panel.tsx";
 import { HeaderTimer } from "@/components/timer/header-timer.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
 import { readFeedbackTotals } from "@/experience/experience-store.ts";
-import { listQuickAddQuests, saveQuickAdd } from "@/lists/quick-add-actions.ts";
 
 interface HeaderAccount {
   readonly links: JSX.Element;

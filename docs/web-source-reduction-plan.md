@@ -79,7 +79,7 @@ The combined production diff adds 1,595 lines and deletes 2,167, including the n
 - Editable Scroll pages share their search, Add form, row rendering and notices. Dates still group imprints by day. The Scroll page and pinned scroll share their imprint rows. Home shows recurring task streaks. [Editable scroll](../apps/web/src/components/editable-scroll.tsx)
 - A Date dialog opens with its source Scroll and the day its calendar needs. Add and Edit use the source quest's day. Move opens with the destination quest's day and keeps the source quest's date formatting in its save notice. [Date operations](../apps/web/src/components/date-dialogs.tsx)
 - Quick Add uses the task already returned by the write to check it off, removing a second lookup against the quest's task number counter. Undo reverses the check-off separately. [Quick Add write](../apps/web/src/lists/list-item-store.ts)
-- Zotero reference writes share access checks, locking and cache expiry. Sync and reference actions share validation and the conversion from store outcomes to feedback. Reordering still takes the collection lock first. [Reference writes](../apps/web/src/zotero/zotero-list-store.ts) and [Zotero actions](../apps/web/src/zotero/zotero-actions.ts)
+- Zotero reference writes share access checks, locking and cache expiry. Sync and reference actions share validation and the conversion from store outcomes to feedback. Reordering still takes the collection lock first. [Reference writes](../apps/web/src/zotero/zotero-list-store.ts) and [Zotero actions](../apps/web/src/actions/zotero/zotero-actions.ts)
 
 | Second-pass change | What disappeared | Net lines removed |
 | --- | --- | ---: |

@@ -3,16 +3,16 @@
 
 import { describe, expect, test } from "vitest";
 import type { User } from "@/accounts/users-store.ts";
-import { startQuestAction } from "@/app/(workspace)/quests/actions.ts";
+import { startQuestAction } from "@/actions/quests/quest-actions.ts";
 import { readLists } from "@/lists/list-store.ts";
 import { QUEST_NAME_MAX_LENGTH } from "@/quests/quest-name.ts";
 import { listQuests, type Quest } from "@/quests/store.ts";
 import { NEW_QUEST_COPY, QUESTS_COPY } from "@/ui/copy/quests.ts";
-import { requireTestCondition } from "../../../../support/test-condition.ts";
-import { testData } from "../../../../support/test-database/data-test-kit.ts";
-import { testUser } from "../../../../support/test-database/user-test-kit.ts";
-import { expectRedirect } from "../../../test-database/navigation-test-kit.ts";
-import { signIn } from "../../../test-database/session-test-kit.ts";
+import { requireTestCondition } from "../../../support/test-condition.ts";
+import { testData } from "../../../support/test-database/data-test-kit.ts";
+import { testUser } from "../../../support/test-database/user-test-kit.ts";
+import { expectRedirect } from "../../test-database/navigation-test-kit.ts";
+import { signIn } from "../../test-database/session-test-kit.ts";
 
 interface StartRequest {
   readonly submissionId: string;

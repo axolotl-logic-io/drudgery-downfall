@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { saveListAction } from "@/actions/scrolls/list-actions.ts";
+import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
 import { readExperience } from "@/experience/experience-store.ts";
-import { saveListAction } from "@/lists/list-actions.ts";
-import { changeListItemAction } from "@/lists/list-item-actions.ts";
 import { readListItemsNow } from "@/lists/list-item-store.ts";
 import { type List, readLists } from "@/lists/list-store.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
