@@ -10,13 +10,14 @@ import {
   useState,
 } from "react";
 import { USER_NAME_MAX_LENGTH } from "@/accounts/user-name.ts";
+import { setNameAction } from "@/actions/accounts/profile.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { withUpdateFeedback } from "@/errors/action-error.ts";
+import type { SetNameState } from "@/shared/contracts/accounts/set-name-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { type SetNameState, setNameAction } from "./actions.ts";
 
 const IDLE: SetNameState = { kind: "idle" };
 

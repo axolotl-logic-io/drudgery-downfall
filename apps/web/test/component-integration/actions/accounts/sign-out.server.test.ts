@@ -2,18 +2,18 @@ import { describe, expect, test } from "vitest";
 import {
   signOutAction,
   signOutEverywhereAction,
-} from "@/app/(workspace)/(standard)/settings/actions.ts";
+} from "@/actions/accounts/settings.ts";
 import { currentUser } from "@/auth/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/auth/session-token.ts";
 import { SIGN_IN_PATH } from "@/routes.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { expectRedirect } from "../test-database/navigation-test-kit.ts";
+import { requireTestCondition } from "../../../support/test-condition.ts";
+import { testUser } from "../../../support/test-database/user-test-kit.ts";
+import { expectRedirect } from "../../test-database/navigation-test-kit.ts";
 import {
   lapsed,
   sessionCookies,
   signIn,
-} from "../test-database/session-test-kit.ts";
+} from "../../test-database/session-test-kit.ts";
 
 describe("sign out", () => {
   test("sign out deletes this session while another session remains usable", async () => {

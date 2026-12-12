@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import type { setNameAction } from "@/actions/accounts/profile.ts";
 import StandardLayout from "@/app/(workspace)/(standard)/layout.tsx";
-import type { setNameAction } from "@/app/(workspace)/(standard)/profile/actions.ts";
 import ProfilePage from "@/app/(workspace)/(standard)/profile/page.tsx";
 import {
   EVENT_KIND_WEIGHTS,
@@ -23,10 +23,7 @@ import {
 const actions = vi.hoisted(() => ({
   setNameAction: vi.fn<typeof setNameAction>(),
 }));
-vi.mock(
-  import("@/app/(workspace)/(standard)/profile/actions.ts"),
-  () => actions,
-);
+vi.mock(import("@/actions/accounts/profile.ts"), () => actions);
 vi.mock(import("@/auth/current-user.ts"), () => ({
   requireUser: vi.fn<typeof import("@/auth/current-user.ts").requireUser>(() =>
     Promise.resolve({

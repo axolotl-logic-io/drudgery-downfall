@@ -34,9 +34,11 @@ vi.mock(
   () => import("../../auth/current-user-test-kit.ts"),
 );
 // The rendered controls do not submit Server Actions in this case.
-vi.mock(import("@/app/login/actions.ts"), () => ({
+vi.mock(import("@/actions/accounts/request-sign-in-link.ts"), () => ({
   requestSignInLinkAction:
-    vi.fn<typeof import("@/app/login/actions.ts").requestSignInLinkAction>(),
+    vi.fn<
+      typeof import("@/actions/accounts/request-sign-in-link.ts").requestSignInLinkAction
+    >(),
 }));
 
 // Pages whose site panel offers Credits: public pages for a visitor, and a

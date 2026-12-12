@@ -13,13 +13,10 @@ import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
 } from "@/routes.ts";
+import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 
 // A missing or non-text token reads as an empty one, which no link holds.
-type ContinueSignInState =
-  | { readonly kind: "idle" }
-  | { readonly kind: "invalid"; readonly message: string };
-
 const TOKEN_FIELD = z.string().catch("");
 
 const NAME_INVALID: ContinueSignInState = {
@@ -39,7 +36,7 @@ const NAME_INVALID: ContinueSignInState = {
 // continues from.
 // If the link has expired since its page opened, or no longer works, shows
 // that page again, which says so.
-export async function continueSignInAction(
+async function continueSignInAction(
   formData: FormData,
 ): Promise<ContinueSignInState> {
   const token = TOKEN_FIELD.parse(formData.get("token"));
@@ -68,4 +65,4 @@ export async function continueSignInAction(
   return redirect(destination ?? HOME_PATH);
 }
 
-export type { ContinueSignInState };
+export { continueSignInAction };

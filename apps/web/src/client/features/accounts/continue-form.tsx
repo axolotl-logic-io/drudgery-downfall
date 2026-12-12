@@ -9,16 +9,14 @@ import {
   useState,
 } from "react";
 import { USER_NAME_MAX_LENGTH } from "@/accounts/user-name.ts";
-import {
-  type ContinueSignInState,
-  continueSignInAction,
-} from "@/app/login/link/actions.ts";
+import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { TimeZoneField } from "@/components/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { useFormAction } from "@/components/use-form-action.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/routes.ts";
+import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 

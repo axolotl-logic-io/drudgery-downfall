@@ -10,8 +10,8 @@ import {
   findUserByEmail,
   saveUserName,
 } from "@/accounts/users-store.ts";
+import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { changeQuestStatusAction } from "@/app/(workspace)/quests/actions.ts";
-import { continueSignInAction } from "@/app/login/link/actions.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { currentUser } from "@/auth/current-user.ts";
 import { readEmailOutboxDir } from "@/env.ts";

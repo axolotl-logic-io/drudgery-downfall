@@ -9,18 +9,13 @@ import {
 } from "@/accounts/user-name.ts";
 import { saveUserName } from "@/accounts/users-store.ts";
 import { requireUser } from "@/auth/current-user.ts";
+import type {
+  SetNameResult,
+  SetNameState,
+} from "@/shared/contracts/accounts/set-name-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 
 const SET_NAME_FORM = z.object({ name: z.string() });
-
-// What saving her name did: saved it, or refused it, saying
-// why. A storage failure throws, for the error boundary.
-type SetNameResult =
-  | { readonly kind: "saved" }
-  | { readonly kind: "invalid"; readonly message: string };
-
-// The name form's state: as first shown, or after a save.
-type SetNameState = { readonly kind: "idle" } | SetNameResult;
 
 // What the form says for a refused name.
 function refusal(problem: UserNameProblem): string {
@@ -38,12 +33,10 @@ function refusal(problem: UserNameProblem): string {
   }
 }
 
-export type { SetNameState };
-
 // Saves their name, trimmed, or says why
 // the name won't do. It saves only the signed-in user's own name: the form
 // names no user.
-export async function setNameAction(
+async function setNameAction(
   _state: SetNameState,
   formData: FormData,
 ): Promise<SetNameResult> {
@@ -63,3 +56,5 @@ export async function setNameAction(
   await saveUserName(user.id, check.name);
   return { kind: "saved" };
 }
+
+export { setNameAction };

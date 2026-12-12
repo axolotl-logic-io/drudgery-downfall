@@ -8,11 +8,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { IDLE, type LinkRequestState } from "@/app/login/link-request-state.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { useFormAction } from "@/components/use-form-action.ts";
+import {
+  IDLE,
+  type LinkRequestState,
+} from "@/shared/contracts/accounts/link-request-state.ts";
 
 interface LinkRequestFormWords {
   readonly emailLabel: string;

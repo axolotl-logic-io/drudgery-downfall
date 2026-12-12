@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import StandardLayout from "@/app/(workspace)/(standard)/layout.tsx";
 import type {
   setTimeZoneAction,
   signOutAction,
   signOutEverywhereAction,
-} from "@/app/(workspace)/(standard)/settings/actions.ts";
+} from "@/actions/accounts/settings.ts";
+import StandardLayout from "@/app/(workspace)/(standard)/layout.tsx";
 import SettingsPage from "@/app/(workspace)/(standard)/settings/page.tsx";
 import { playSound } from "@/sounds/sound-effects.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
@@ -38,10 +38,7 @@ const actions = vi.hoisted(() => ({
   signOutAction: vi.fn<typeof signOutAction>(),
   signOutEverywhereAction: vi.fn<typeof signOutEverywhereAction>(),
 }));
-vi.mock(
-  import("@/app/(workspace)/(standard)/settings/actions.ts"),
-  () => actions,
-);
+vi.mock(import("@/actions/accounts/settings.ts"), () => actions);
 vi.mock(
   import("@/auth/current-user.ts"),
   () => import("../../../../auth/current-user-test-kit.ts"),

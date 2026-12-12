@@ -1,12 +1,13 @@
 "use client";
 
 import type { JSX } from "react";
+import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
 import { TimeZoneField } from "@/components/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { useFormAction } from "@/components/use-form-action.ts";
+import type { SetTimeZoneState } from "@/shared/contracts/accounts/set-time-zone-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { type SetTimeZoneState, setTimeZoneAction } from "./actions.ts";
 
 const IDLE: SetTimeZoneState = { kind: "idle" };
 

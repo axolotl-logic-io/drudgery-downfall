@@ -3,7 +3,7 @@
 // unreachable, each fails with the database-unreachable case, which the
 // error boundary shows as its fixed message (error.test.tsx, and
 // @header/error.test.tsx for the empty header), and saves nothing. The
-// sign-in form's part is test/component-integration/app/login/storage-unavailable.server.test.ts's.
+// sign-in form's part is test/component-integration/actions/accounts/storage-unavailable.server.test.ts's.
 
 import {
   afterAll,

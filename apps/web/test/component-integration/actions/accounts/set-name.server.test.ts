@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { findUserByEmail } from "@/accounts/users-store.ts";
-import { setNameAction } from "@/app/(workspace)/(standard)/profile/actions.ts";
+import { setNameAction } from "@/actions/accounts/profile.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { testUser } from "../../../../../support/test-database/user-test-kit.ts";
+import { testUser } from "../../../support/test-database/user-test-kit.ts";
 
-import { signIn } from "../../../../test-database/session-test-kit.ts";
+import { signIn } from "../../test-database/session-test-kit.ts";
 
 describe("set name", () => {
   test("use_case_set_name", async () => {

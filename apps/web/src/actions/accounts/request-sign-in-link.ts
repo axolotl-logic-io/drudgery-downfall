@@ -1,19 +1,26 @@
 "use server";
 
 import { headers } from "next/headers";
-import {
-  answerLinkRequest,
-  EMAIL_FIELD,
-  typedEmail,
-} from "@/app/login/link-request.ts";
-import type { LinkRequestState } from "@/app/login/link-request-state.ts";
+import { requestSignInLink } from "@/accounts/sign-in-links.ts";
+import { AppError } from "@/errors/app-error.ts";
 import {
   localPath,
   PAGE_ADDRESS_HEADER,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
 } from "@/routes.ts";
+import type { LinkRequestState } from "@/shared/contracts/accounts/link-request-state.ts";
+import { EMAIL_FIELD } from "@/shared/domain/accounts/email.ts";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
+
+// Keep the address as typed so the form can show it again.
+function typedEmail(formData: FormData): string {
+  const email = formData.get("email");
+  if (typeof email === "string") {
+    return email;
+  }
+  return "";
+}
 
 // Read the submitted page address set by the request gate.
 // The action can also run on Sign up, where the form has no destination.
@@ -42,7 +49,7 @@ function signInDestination(
 // answer reveals neither. Or says the address is not one, or why the
 // request couldn't be taken. A local path the sign-in address carries as its
 // destination is where the emailed link leads once continued.
-export async function requestSignInLinkAction(
+async function requestSignInLinkAction(
   _state: LinkRequestState,
   formData: FormData,
 ): Promise<LinkRequestState> {
@@ -57,12 +64,20 @@ export async function requestSignInLinkAction(
     };
   }
   const requestHeaders = await headers();
-  return answerLinkRequest(
-    {
+  const destination = signInDestination(requestHeaders);
+  try {
+    await requestSignInLink({
       email: email.data,
       requestHeaders,
-      destination: signInDestination(requestHeaders),
-    },
-    LOGIN_COPY.checkEmail,
-  );
+      destination,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { kind: "error", message: error.message, email: email.data };
+    }
+    throw error;
+  }
+  return { kind: "sent", message: LOGIN_COPY.checkEmail, email: email.data };
 }
+
+export { requestSignInLinkAction };
