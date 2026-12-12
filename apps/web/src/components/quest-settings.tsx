@@ -5,6 +5,7 @@ import {
   type ChangeEvent,
   type JSX,
   type KeyboardEvent,
+  type ReactNode,
   useActionState,
   useCallback,
   useRef,
@@ -168,8 +169,10 @@ function QuestStatusButton({
 
 function QuestSettings({
   quest: { id, name, life, status },
+  membersLink,
 }: {
   readonly quest: Pick<Quest, "id" | "name" | "life" | "status">;
+  readonly membersLink?: ReactNode;
 }): JSX.Element {
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
@@ -196,9 +199,14 @@ function QuestSettings({
           onSaved={restoreFocus}
         />
       )}
+      {membersLink}
       <Dialog.Root open={editing} onOpenChange={changeOpen}>
         <Dialog.Trigger asChild={true}>
-          <SettingsButton label={QUEST_COPY.settings} ref={settingsRef} />
+          <SettingsButton
+            label={QUEST_COPY.settings}
+            iconSize="choice"
+            ref={settingsRef}
+          />
         </Dialog.Trigger>
         <Dialog.Portal>
           <DialogShade />

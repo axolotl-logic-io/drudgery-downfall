@@ -14,7 +14,7 @@ A built-in choice that supplies the starting scrolls and imprints for a quest. *
 
 ### Quest panel
 
-The panel beside a quest's pages. Its top band holds only the toggle. While the quest's Timer runs, a button under the band shows the time left and opens the Timer tab. Folder tabs divide the panel. **Quest** links to the quest's **Members**. **Timer** holds the Timer. On an essay's pages an **Essay** tab comes first. The panel keeps its last tab in this browser. It has no fight controls. It docks on wide screens and opens as a drawer on phones. [Open quest use case](../apps/web/use-cases/quests.md#use_case_open_quest), [Quest panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
+The panel beside a quest's pages. Its top band holds only the toggle. While the quest's Timer runs, a button under the band shows the time left and opens the Timer tab. **Timer** holds the Timer. On an essay's pages an **Essay** tab comes first. The panel keeps its last tab in this browser. It has no fight controls. It docks on wide screens and opens as a drawer on phones. [Open quest use case](../apps/web/use-cases/quests.md#use_case_open_quest), [Quest panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
 
 ### Life
 

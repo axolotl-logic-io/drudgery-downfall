@@ -17,9 +17,6 @@
 @custom-variant in-button-icon (
   [data-button]:not([data-button="row"]) > [data-icon] > &
 );
-@custom-variant fourth-quest-tab (
-  [data-quest-panel-tabs]:has(> :nth-child(4)) &
-);
 @custom-variant panel-heading-hover (
   [data-side-panel]:has(
       > [data-side-panel-body] > [data-side-panel-heading]:hover
@@ -280,7 +277,6 @@
     }
   }
 
-  --container-quest-tabs-compact: 19rem;
   --container-works: 34rem;
   --container-zotero-filter: 18rem;
   --container-fight-progress: 22rem;

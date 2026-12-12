@@ -25,6 +25,9 @@ async function changeListItemAction(
   try {
     const { questId, listId, change } = input.data;
     const written = await writeListContents(user.id, questId, listId, change);
+    if (change.kind === "place" && written.result === "unchanged") {
+      return { kind: "saved" };
+    }
     if (written.result !== "saved") {
       return {
         kind: "problem",

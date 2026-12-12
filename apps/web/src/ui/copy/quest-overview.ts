@@ -96,15 +96,7 @@ const QUEST_OVERVIEW_COPY = {
     cancel: "Cancel",
     loadingZotero: "Opening Zotero setup…",
   },
-  // Under the quest panel's link to Members: how many are in the quest,
-  // the owner included.
-  membersHint: (count: number): string => {
-    if (count === 1) {
-      return "Just you. Invite others by email.";
-    }
-    return `${formatCount(count)} in this quest`;
-  },
-  // The panel beside the quest with Members and Timer.
+  // The panel beside the quest with its Timer and Essay tools.
   panel: {
     label: "Quest panel",
     expand: "Open quest panel",

@@ -113,9 +113,11 @@ function AddRowButton({
 
 function SettingsButton({
   label,
+  iconSize = "text",
   ...props
 }: Omit<ButtonProps, "asChild" | "variant" | "children"> & {
   readonly label: string;
+  readonly iconSize?: ComponentProps<typeof Icon>["size"];
 }): JSX.Element {
   return (
     <Button
@@ -125,7 +127,7 @@ function SettingsButton({
       aria-label={label}
       title={label}
     >
-      <Icon name="settings" />
+      <Icon name="settings" size={iconSize} />
     </Button>
   );
 }

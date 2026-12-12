@@ -31,7 +31,6 @@ import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import { holdAction } from "../../../../../support/hold-action-test-kit.ts";
-import { userIdFixture } from "../../../../../support/id-fixtures.ts";
 import { newListKindName } from "../../../../../support/parts/new-list/names.ts";
 import { questPanel } from "../../../../../support/parts/quest-panel/browser.ts";
 import {
@@ -77,8 +76,6 @@ vi.mock(
   import("next/navigation"),
   () => import("../../../../components/router-test-kit.ts"),
 );
-
-const OTHER_USER = userIdFixture("8ce4bc3a-9c37-4ec4-860d-ee1a2d33a170");
 
 const LIST: List = {
   id: LIST_ID.parse("a0c7c952-9f82-4640-9584-45e01b0c2513"),
@@ -154,8 +151,6 @@ async function open(
   );
 }
 
-// The quest panel's link to the quest's Members, named and then hinted.
-const MEMBERS_LINK = new RegExp(`^${QUEST_MEMBERS_COPY.heading}`, "u");
 // The pinned time left while the quest's Timer runs its first work.
 const TIME_LEFT = new RegExp(
   `^${QUEST_SIDEBAR_COPY.timeLeft(TIMER_COPY.phase("work"), String.raw`\d+:\d{2}`)}$`,
@@ -202,7 +197,7 @@ describe("quest Overview", () => {
       )
       .toHaveAttribute("href", `/quests/${FOX_QUEST.id}?section=${LIST.id}`);
     await expect
-      .element(page.getByRole(...named("link", MEMBERS_LINK)))
+      .element(page.getByRole(...named("link", QUEST_MEMBERS_COPY.heading)))
       .toHaveAttribute("href", `/quests/${FOX_QUEST.id}?section=members`);
   });
 
@@ -1052,53 +1047,23 @@ describe("quest Overview", () => {
     });
   });
 
-  test("use_case_quest_panel", { tags: ["discoverability"] }, async () => {
-    await open(FOX_QUEST);
-
-    await expect
-      .element(page.getByRole(...named("link", MEMBERS_LINK)))
-      .toHaveTextContent(
-        `${QUEST_MEMBERS_COPY.heading} ${QUEST_OVERVIEW_COPY.membersHint(1)}`,
-      );
-  });
-
-  test("the quest panel counts accepted members on a Scroll page", async () => {
-    vi.mocked(listQuestPeople).mockResolvedValue({
-      owner: { id: SIGNED_IN_USER.id, displayName: "Owner" },
-      members: [
-        {
-          id: OTHER_USER,
-          displayName: "Member",
-          joinedAt: FOX_QUEST.createdAt,
-        },
-      ],
-      invited: [],
-    });
-    await open({ ...FOX_QUEST, sharing: { kind: "shared" } }, LIST.id);
-
-    await expect
-      .element(page.getByRole(...named("link", MEMBERS_LINK)))
-      .toHaveTextContent(
-        `${QUEST_MEMBERS_COPY.heading} ${QUEST_OVERVIEW_COPY.membersHint(2)}`,
-      );
-  });
-
-  test("use_case_quest_panel: the Quest and Timer tabs", {
+  test("use_case_quest_panel: Timer is ready when the panel opens", {
     tags: ["discoverability"],
   }, async () => {
     await open(FOX_QUEST);
     const panel = questPanel.dialog();
-    const quest = questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.quest);
+    const timer = questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.timer);
 
-    await expect.element(quest).toHaveAttribute("aria-selected", "true");
+    await expect.element(timer).toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(panel.getByRole(...named("link", QUEST_MEMBERS_COPY.heading)))
+      .not.toBeInTheDocument();
     await expect
       .element(panel.getByRole(...named("tab", FIGHTS_COPY.fight)))
       .not.toBeInTheDocument();
     await expect
       .element(questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.essay))
       .not.toBeInTheDocument();
-
-    await questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.timer).click();
 
     await expect
       .element(panel.getByRole(...named("button", TIMER_COPY.start)))
@@ -1125,7 +1090,6 @@ describe("quest Overview", () => {
     const panel = questPanel.dialog();
     const essay = questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.essay);
     const timer = questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.timer);
-    const quest = questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.quest);
     await questPanel.open();
 
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
@@ -1153,20 +1117,18 @@ describe("quest Overview", () => {
       .element(panel.getByRole(...named("button", TIMER_COPY.start)))
       .toBeVisible();
 
-    await quest.click();
-
-    await expect
-      .element(panel.getByRole(...named("link", MEMBERS_LINK)))
-      .toBeVisible();
+    await panel.getByRole(...named("button", TIMER_COPY.start)).click();
+    await essay.click();
+    await panel.getByRole(...named("button", TIME_LEFT)).click();
 
     await questPanel.closeButton().click();
     await questPanel.open();
 
-    await expect.element(quest).toHaveAttribute("aria-selected", "true");
+    await expect.element(timer).toHaveAttribute("aria-selected", "true");
 
     await setViewport(LAPTOP_VIEWPORT);
 
-    await expect.element(quest).toBeVisible();
+    await expect.element(timer).toBeVisible();
   });
 
   test("use_case_tailored_quest_overviews", {
@@ -1293,11 +1255,6 @@ describe("quest Overview", () => {
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
         NARROWEST_VIEWPORT.width,
       );
-
-      await questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.quest).click();
-      await panel.getByRole(...named("button", TIME_LEFT)).click();
-
-      await expect.element(timerTab).toHaveAttribute("aria-selected", "true");
     });
   });
 });
