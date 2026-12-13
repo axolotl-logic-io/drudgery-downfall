@@ -4,14 +4,12 @@ import {
   type JSX,
   type ReactNode,
   useCallback,
-  useEffect,
   useMemo,
   useState,
 } from "react";
 import { z } from "zod";
 import { startCurrentTimerAction } from "@/actions/timer/current-timer-actions.ts";
 import { systemNowMs } from "@/clock.ts";
-import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { USER_ID, type UserId } from "@/ids.ts";
 import type { CurrentTimer, TimerSchedule } from "@/shared/contracts/timer.ts";
@@ -22,8 +20,8 @@ import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { TimerContext } from "./account-timer-context.ts";
 import { useTimerNow } from "./use-timer-now.ts";
 import { useTimerSounds } from "./use-timer-sounds.ts";
+import { useTimerSync } from "./use-timer-sync.ts";
 
-const SYNC_INTERVAL_MS = 5000;
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 
 function TimerSounds({ schedule }: { readonly schedule: TimerSchedule }): null {
@@ -51,42 +49,16 @@ function CurrentTimerProvider({
       return next;
     });
   }, []);
-  useEffect(() => {
-    const request = new AbortController();
-    let pending = false;
-    async function refresh(): Promise<void> {
-      if (pending) {
-        return;
+  const receive = useCallback(
+    (data: unknown): void => {
+      const update = TIMER_RESPONSE.safeParse(data).data;
+      if (update?.account === account) {
+        accept(update.timer);
       }
-      pending = true;
-      try {
-        const response = await fetch("/api/timer", { signal: request.signal });
-        if (!response.ok) {
-          return;
-        }
-        const update = TIMER_RESPONSE.safeParse(await response.json()).data;
-        if (!request.signal.aborted && update?.account === account) {
-          accept(update.timer);
-        }
-      } catch {
-        // Keep showing the last schedule while the device reconnects.
-      } finally {
-        pending = false;
-      }
-    }
-    function sync(): void {
-      reportAsyncEventFailure(refresh());
-    }
-    const interval = setInterval(sync, SYNC_INTERVAL_MS);
-    document.addEventListener("visibilitychange", sync);
-    globalThis.addEventListener("focus", sync);
-    return (): void => {
-      request.abort();
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", sync);
-      globalThis.removeEventListener("focus", sync);
-    };
-  }, [account, accept]);
+    },
+    [account, accept],
+  );
+  useTimerSync("/api/timer", receive);
 
   const start = useCallback(
     async (next: TimerSchedule): Promise<TimerSchedule | undefined> => {

@@ -376,7 +376,7 @@ describe("visual Timer", () => {
           .toBeVisible();
         await expect
           .element(page.getByRole(...named("link", TIMER_COPY.invalidAction)))
-          .toHaveAttribute("href", "/timer");
+          .toHaveAttribute("href", "/timer/setup");
         await expect.element(countdown()).not.toBeInTheDocument();
         await expect
           .element(page.getByRole(...named("region", TIMER_COPY.displayLabel)))
@@ -394,7 +394,7 @@ describe("visual Timer", () => {
         .toBeVisible();
       await expect
         .element(page.getByRole(...named("link", TIMER_COPY.invalidAction)))
-        .toHaveAttribute("href", "/timer");
+        .toHaveAttribute("href", "/timer/setup");
       await expect.element(countdown()).not.toBeInTheDocument();
     });
 

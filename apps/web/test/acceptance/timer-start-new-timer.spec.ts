@@ -1,5 +1,5 @@
 import { expect, type Locator } from "@playwright/test";
-import { TIMER_PATH } from "@/timer/schedule.ts";
+import { TIMER_SETUP_PATH } from "@/timer/schedule.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questPanel } from "../support/parts/quest-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
@@ -30,7 +30,7 @@ const NEW_TIMER = /\/timer\/25\/10\/\d+$/u;
 async function expectFirstRow(panel: Locator): Promise<void> {
   const startNew = timerPreferences.startNewTimer(panel);
   await expect(startNew).toBeVisible();
-  await expect(startNew).toHaveAttribute("href", TIMER_PATH);
+  await expect(startNew).toHaveAttribute("href", TIMER_SETUP_PATH);
   const box = await boxOf(startNew);
   const copy = await boxOf(
     panel.getByRole(...named("button", TIMER_COPY.copyLink)),
@@ -66,7 +66,7 @@ test.describe("use_case_timer_return_to_setup", () => {
         timerPreferences.startNewTimer(await timerPreferences.open(page)),
       );
 
-      await expect(page).toHaveURL(TIMER_PATH);
+      await expect(page).toHaveURL(TIMER_SETUP_PATH);
       await expect(
         page.getByRole(...named("combobox", TIMER_COPY.workLabel)),
       ).toHaveValue(TIMER_COPY.minutes(work));
@@ -98,7 +98,7 @@ test.describe("use_case_timer_return_to_setup", () => {
 
       await tap(startNew);
 
-      await expect(page).toHaveURL(TIMER_PATH);
+      await expect(page).toHaveURL(TIMER_SETUP_PATH);
       await expect(drawer).toBeHidden();
       await expect(
         page.getByRole(...named("combobox", TIMER_COPY.workLabel)),
@@ -122,7 +122,7 @@ test.describe("use_case_timer_return_to_setup", () => {
       context.waitForEvent("page"),
       click(startNew, { modifiers: ["ControlOrMeta"] }),
     ]);
-    await expect(newTab).toHaveURL(TIMER_PATH);
+    await expect(newTab).toHaveURL(TIMER_SETUP_PATH);
     await expect(page).toHaveURL(SHARED_TIMER);
     await expect(panel).toBeVisible();
   });
@@ -161,7 +161,7 @@ test.describe("use_case_timer_return_to_setup", () => {
     await open(page, UNKNOWN_TIMER);
     await expect(
       page.getByRole(...named("link", TIMER_COPY.invalidAction)),
-    ).toHaveAttribute("href", TIMER_PATH);
+    ).toHaveAttribute("href", TIMER_SETUP_PATH);
     await expect(timerPreferences.trigger(page)).toHaveCount(0);
   });
 

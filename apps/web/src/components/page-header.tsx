@@ -117,7 +117,8 @@ function PageHeader({
         {trail}
         {timer}
         {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
-        <HeaderPanelControl className="absolute inset-y-0 end-0 empty:hidden has-[.quest-sidebar-expand]:w-panel-tab-width" />
+        {/* The quest tab accepts clicks. Its host can outlive the active quest. */}
+        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[.quest-sidebar-expand]:w-panel-tab-width" />
       </PageChangeBand>
     </header>
   );

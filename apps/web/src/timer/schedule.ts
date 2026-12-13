@@ -75,6 +75,7 @@ const START_CLOCK_SKEW_MS: number = MS_PER_MINUTE;
 
 // The path segments of a timer link: /timer/<work>/<break>/<start>.
 const TIMER_PATH = "/timer";
+const TIMER_SETUP_PATH = "/timer/setup";
 const DIGITS = /^\d{1,15}$/u;
 
 // A period's length: a whole number of minutes from 1 up to LONGEST_MINUTES.
@@ -261,6 +262,7 @@ export {
   SCHEDULE,
   sprintStartMs,
   TIMER_PATH,
+  TIMER_SETUP_PATH,
   type TimerDurations,
   type TimerPhase,
   timerPath,

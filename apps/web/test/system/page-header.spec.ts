@@ -71,8 +71,8 @@ test.describe("use_case_new_quest", () => {
     expect(await roomAfterNewQuest(page)).toBe(room);
   });
 
-  test("leaving a quest with its panel closed takes its tab out of the header, and Back brings it back", {
-    tag: "@navigation-context",
+  test("the Timer panel opens after leaving a quest and the quest panel opens after Back", {
+    tag: ["@navigation-context", "@webkit"],
   }, async ({ account, page, testData }) => {
     await page.setViewportSize(WIDE_SCREEN);
     await testData.quest("Garden");
@@ -87,12 +87,16 @@ test.describe("use_case_new_quest", () => {
     await openQuests(page);
     expect(await roomAfterNewQuest(page)).toBe(room);
     await expect(questPanel.trigger(page.getByRole("banner"))).toHaveCount(0);
-    await expect(
-      page.getByRole(...named("button", TIMER_COPY.openPanel)),
-    ).toBeVisible();
+    await click(page.getByRole(...named("button", TIMER_COPY.openPanel)));
+    const timer = page.getByRole(...named("dialog", TIMER_COPY.panelLabel));
+    await expect(timer).toBeVisible();
+    await click(timer.getByRole(...named("button", TIMER_COPY.closePanel)));
 
     await revisit(page, "back");
-    await expect(questPanel.trigger(page.getByRole("banner"))).toBeVisible();
+    await questPanel.open(page);
+    await expect(
+      page.getByRole(...named("dialog", QUEST_OVERVIEW_COPY.panel.label)),
+    ).toBeVisible();
   });
 });
 

@@ -17,7 +17,11 @@ const CATCH_ALL = /^\[\.\.\.[^\]]+\]$/u;
 const UNMEASURED: Readonly<Record<string, string>> = {
   "login/link": "An emailed link opens this page with a one-time token.",
   "timer/[work]/[break]/[start]":
-    "The running timer, which Start on the Timer opens: the start-timer action measures that change.",
+    "A fixed schedule link. The start-timer action measures the running timer.",
+  "timer/setup":
+    "Start new timer opens the same setup form measured on Timer before the first start.",
+  "timer/user/[account]":
+    "A public Stream URL comes from a signed-in account's Timer preferences. The signed-out Lighthouse run has no link to this page.",
   "timer/[...invalid]":
     "Recovery for a broken timer link, which no link on the site leads to.",
 };

@@ -12,6 +12,7 @@ import {
   type TimerSchedule,
   timerPhaseAt,
 } from "@/timer/schedule.ts";
+import { isSharedTimerPath } from "@/timer/shared-timer.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 import { PROFILE_COPY } from "@/ui/copy/profile.ts";
@@ -97,6 +98,12 @@ async function publicBreadcrumbs(
   }
   if (id === undefined) {
     return [{ label: TIMER_ROOT.label }];
+  }
+  if (id === "setup" && path.length === 2) {
+    return [TIMER_ROOT, { label: TIMER_COPY.startNewTimer }];
+  }
+  if (isSharedTimerPath(`/${path.join("/")}`)) {
+    return [TIMER_ROOT, { label: TIMER_COPY.sharedHeading }];
   }
   return await timerLinkBreadcrumbs(TIMER_ROOT, path, clock);
 }

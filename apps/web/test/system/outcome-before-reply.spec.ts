@@ -18,11 +18,10 @@ import {
   revisit,
   whenHydrated,
 } from "../support/stable/playwright.ts";
-import { holdPageResponse, holdServerAction } from "./hold-page-response.ts";
+import { holdServerAction } from "./hold-page-response.ts";
 
 const STARTED_QUEST =
   /\/quests\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u;
-const TIMER_PAGE = /\/timer\/50\/10\/\d+/u;
 
 // The trail band's heading, which names the page.
 function trailHeading(page: Page): ReturnType<Page["getByRole"]> {
@@ -146,21 +145,17 @@ test.describe("use_case_timer_start", () => {
     const start = page.getByRole(...named("button", TIMER_COPY.start));
     await whenHydrated(start);
 
-    await holdPageResponse(
-      page,
-      TIMER_PAGE,
-      async ({ start: startNavigation, release }) => {
-        await startNavigation(() => click(start, { state: "pending" }));
-        await expect(start).toBeVisible();
-        await expect(
-          page.getByRole(...named("region", TIMER_COPY.displayLabel)),
-        ).toBeHidden();
-        release();
-      },
-    );
+    await holdServerAction(page, async ({ requested, answer }) => {
+      await click(start, { state: "pending" });
+      expect(new URL((await requested).url()).pathname).toBe("/timer");
+      await expect(start).toBeVisible();
+      await expect(
+        page.getByRole(...named("region", TIMER_COPY.displayLabel)),
+      ).toBeHidden();
+      answer("continue");
+    });
 
-    // The link's URL comes with the server's page.
-    await expect(page).toHaveURL(TIMER_PAGE);
+    await expect(page).toHaveURL("/timer");
     await expect(
       page.getByRole(...named("region", TIMER_COPY.displayLabel)),
     ).toBeVisible();

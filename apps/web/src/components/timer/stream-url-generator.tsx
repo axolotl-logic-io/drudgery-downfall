@@ -10,18 +10,16 @@ import {
 } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import { TIMER_STAGE_CLASSES } from "@/components/timer/timer-classes.ts";
 import { TimerFace } from "@/components/timer/timer-display.tsx";
-import { useTimerDurationFields } from "@/components/timer/use-timer-duration-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { SelectField, TextAreaField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
+import type { UserId } from "@/ids.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,
@@ -29,20 +27,10 @@ import {
 } from "@/themes/theme-choice.ts";
 import { THEME_MODES, type ThemeMode } from "@/themes/themes.ts";
 import { useThemeChoice } from "@/themes/use-theme-choice.ts";
-import {
-  GLOBAL_START_MS,
-  TIMER_MODE_PARAM,
-  TIMER_ONLY_VALUE,
-  type TimerSchedule,
-  timerPath,
-  timerPhaseAt,
-} from "@/timer/schedule.ts";
+import { type TimerSchedule, timerPhaseAt } from "@/timer/schedule.ts";
+import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { THEME_COPY } from "@/ui/copy/theme.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
-
-// What opens the generator: a button of its own, or a row in a group of
-// panel rows (.panel-rows).
-type StreamUrlTrigger = "button" | "row";
 
 function StreamPreview({
   schedule,
@@ -70,15 +58,14 @@ function StreamPreview({
   );
 }
 
-// Makes a Focus URL for a streaming app's browser source, in a dialog that
-// its trigger opens.
+// Shares the account's current timer with a browser source or another visitor.
 function StreamUrlGenerator({
-  initialSchedule,
-  trigger = "button",
+  account,
+  schedule,
 }: {
-  readonly initialSchedule?: TimerSchedule | undefined;
-  readonly trigger?: StreamUrlTrigger;
-} = {}): JSX.Element {
+  readonly account: UserId;
+  readonly schedule: TimerSchedule | undefined;
+}): JSX.Element {
   const hydrated = useHydrated();
   const preference = useThemeChoice();
   const [opened, setOpened] = useState(false);
@@ -88,19 +75,10 @@ function StreamUrlGenerator({
   const show = useNotification();
   const copyAttemptRef = useRef(0);
   const mode = selectedMode ?? preference.mode;
-  const initial = useAccountTimer()?.schedule ?? initialSchedule;
-  const { durations, defaults, fields } = useTimerDurationFields(initial);
-  const schedule = {
-    ...(durations ?? defaults),
-    startMs: initial?.startMs ?? GLOBAL_START_MS,
-  };
-  const query = {
-    [TIMER_MODE_PARAM]: TIMER_ONLY_VALUE,
-    [TIMER_THEME_PARAM]: mode,
-  };
-  const path = timerPath(schedule);
+  const query = { [TIMER_THEME_PARAM]: mode };
+  const path = sharedTimerPath(account);
   let url = "";
-  if (hydrated && durations !== undefined) {
+  if (hydrated) {
     url = new URL(
       `${path}?${new URLSearchParams(query).toString()}`,
       globalThis.location.origin,
@@ -141,35 +119,23 @@ function StreamUrlGenerator({
     setOpened(false);
   }, []);
 
-  let opener = (
-    <Button className="self-start" variant="secondary">
-      {TIMER_COPY.makeStreamUrl}
-    </Button>
-  );
-  if (trigger === "row") {
-    opener = (
-      <Button variant="row">
-        <Icon name="screen" />
-        {TIMER_COPY.makeStreamUrl}
-        <Icon className="ms-auto text-muted" name="chevron-right" />
-      </Button>
-    );
-  }
   return (
     <FormDialog
       title={TIMER_COPY.makeStreamUrl}
       closeLabel={TIMER_COPY.closeStreamUrl}
       wide={true}
-      trigger={opener}
+      trigger={
+        <Button variant="row">
+          <Icon name="screen" />
+          {TIMER_COPY.makeStreamUrl}
+          <Icon className="ms-auto text-muted" name="chevron-right" />
+        </Button>
+      }
       open={opened}
       onOpenChange={setOpened}
     >
       <div className="grid min-w-0 gap-5 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3">{fields}</div>
-          {durations === undefined && (
-            <Alert boxed={false}>{TIMER_COPY.streamInvalid}</Alert>
-          )}
           <SelectField
             label={TIMER_COPY.streamTheme}
             onValueChange={changeMode}
@@ -186,20 +152,20 @@ function StreamUrlGenerator({
             value={url}
           />
           <DialogActions>
-            {durations !== undefined && (
-              <Button asChild={true} variant="secondary">
-                <Link href={{ pathname: path, query }} onNavigate={close}>
-                  {TIMER_COPY.streamOpen}
-                </Link>
-              </Button>
-            )}
+            <Button asChild={true} variant="secondary">
+              <Link href={{ pathname: path, query }} onNavigate={close}>
+                {TIMER_COPY.streamOpen}
+              </Link>
+            </Button>
             <Button disabled={url === ""} onClick={copyUrl}>
               {TIMER_COPY.streamCopy}
             </Button>
           </DialogActions>
           <FieldHint>{TIMER_COPY.streamHint}</FieldHint>
         </div>
-        <StreamPreview schedule={schedule} theme={{ ...preference, mode }} />
+        {schedule !== undefined && (
+          <StreamPreview schedule={schedule} theme={{ ...preference, mode }} />
+        )}
       </div>
     </FormDialog>
   );

@@ -19,7 +19,9 @@ import QuestsPage from "@/app/quests/page.tsx";
 import SettingsPage from "@/app/settings/page.tsx";
 import SignUpPage from "@/app/signup/page.tsx";
 import TimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
-import TimerSetupPage from "@/app/timer/page.tsx";
+import CurrentTimerPage from "@/app/timer/page.tsx";
+import TimerSetupPage from "@/app/timer/setup/page.tsx";
+import { SharedTimerPage } from "@/components/timer/shared-timer-page.tsx";
 import {
   readEssayExport,
   readEssayOutline,
@@ -394,9 +396,25 @@ const PHONE_PAGES: readonly PhonePage[] = [
     },
   },
   {
-    name: "the Timer's setup",
+    name: "the Timer before the first start",
     path: ["timer"],
+    render: signedInPage(noData, CurrentTimerPage),
+  },
+  {
+    name: "the Timer's setup",
+    path: ["timer", "setup"],
     render: signedInPage(noData, TimerSetupPage),
+  },
+  {
+    name: "a shared timer",
+    path: ["timer", "user", SIGNED_IN_USER.id],
+    render: signedOut(() => (
+      <SharedTimerPage
+        account={SIGNED_IN_USER.id}
+        initial={{ workMinutes: 120, breakMinutes: 60, startMs: 0 }}
+        theme={undefined}
+      />
+    )),
   },
   {
     name: "a running timer",

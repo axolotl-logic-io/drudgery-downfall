@@ -175,7 +175,7 @@ test.describe("use_case_timer_join_link", () => {
       ).toBeVisible();
       await expect(
         page.getByRole(...named("link", TIMER_COPY.invalidAction)),
-      ).toHaveAttribute("href", "/timer");
+      ).toHaveAttribute("href", "/timer/setup");
       await expect(countdown(page)).toHaveCount(0);
     });
   }

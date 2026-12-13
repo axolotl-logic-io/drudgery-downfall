@@ -31,8 +31,13 @@ async function HeaderLinksAt({
   } else {
     resolved = await headerBreadcrumbs(user, path, { quest: questId, section });
   }
+  const timerHome =
+    user !== undefined && path.length === 1 && path[0] === "timer";
   const breadcrumbs: readonly Breadcrumb[] = resolved.map(
-    ({ timer, ...item }) => {
+    ({ timer, ...item }, index) => {
+      if (timerHome && index === resolved.length - 1) {
+        return { ...item, action: <TimerTrailTools /> };
+      }
       if (timer !== undefined) {
         return {
           ...item,
@@ -46,7 +51,8 @@ async function HeaderLinksAt({
   const compactTitle = path.length === 2 && path[0] === "quests";
   const [, , quest] = resolved;
   const hasQuestPanel = compactTitle && quest !== undefined;
-  const hasTimerPreferences = resolved.some(({ timer }) => timer !== undefined);
+  const hasTimerPreferences =
+    timerHome || resolved.some(({ timer }) => timer !== undefined);
   return SignedInHeader({
     breadcrumbs,
     compactTitle,

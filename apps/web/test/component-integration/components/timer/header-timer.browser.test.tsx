@@ -12,10 +12,10 @@ import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { boxOfNow } from "../../../support/stable/browser.ts";
 import { containing, named } from "../../../support/stable/named.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("../../../support/timer/timer-router.ts"),
-);
+vi.mock(import("next/navigation"), async () => ({
+  ...(await import("../../../support/timer/timer-router.ts")),
+  usePathname: (): string => "/",
+}));
 
 const SCHEDULE = { workMinutes: 50, breakMinutes: 10, startMs: 0 };
 const START = Date.parse("2026-11-15T09:00:00Z");

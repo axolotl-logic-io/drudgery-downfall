@@ -22,7 +22,7 @@ const PUBLIC_PATHS: ReadonlySet<string> = new Set([
 
 // Whether anyone may open pathname: a page of PUBLIC_PATHS, or the Timer,
 // its setup and every timer link, which people share with others who may
-// have no account. A timer link reaches no quest or account data.
+// have no account. A shared timer publishes the account’s current schedule.
 function isPublicPath(pathname: string): boolean {
   return (
     PUBLIC_PATHS.has(pathname) ||
