@@ -122,7 +122,7 @@ test.describe("use_case_bestiary", () => {
     await expect(imp.getByText(HOME_COPY.heading)).toBeVisible();
     await expect(imp.getByText(SNOOZE_IMP.line)).toBeVisible();
     await expect(
-      imp.getByText("Deals 3 damage per missed recurring task", {
+      imp.getByText("Deals 3 damage per missed enchantment", {
         exact: true,
       }),
     ).toBeVisible();

@@ -5,7 +5,7 @@
 The grimoire owner or a member deletes a grimoire from its settings.
 
 - **Steps:** On Overview, open **Grimoire settings** and choose **Delete**.
-- **Outcome:** The dialog closes and Overview shows **Deleted** and **Restore**. The grimoire keeps its passages, scrits and members. Its Overview and passages still open from their existing addresses for everyone with access. It still appears in All Grimoires and in search results by name, marked **Deleted**. Active grimoire views such as Tasks Available and Quick Add omit it. Life stays Active.
+- **Outcome:** The dialog closes and Overview shows **Deleted** and **Restore**. The grimoire keeps its passages, scrits and members. Its Overview and passages still open from their existing addresses for everyone with access. It still appears in All Grimoires and in search results by name, marked **Deleted**. Active grimoire views such as Spells Available and Quick Add omit it. Life stays Active.
 
 ## use_case_restore_quest
 

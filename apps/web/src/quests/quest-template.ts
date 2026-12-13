@@ -36,9 +36,9 @@ const QUEST_TEMPLATES: readonly [QuestTemplate, ...QuestTemplate[]] = [
       {
         ...tasks,
         items: [
-          { text: "Add a task" },
+          { text: "Add a spell" },
           { text: "Add an idea" },
-          { text: "Add a date" },
+          { text: "Add a prophecy" },
         ],
       },
       ideas,

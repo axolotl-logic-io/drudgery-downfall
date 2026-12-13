@@ -43,7 +43,7 @@ const CALL = "Call grandma";
 const REVIEW = "Review the budget";
 
 // The quest with a weekly and a monthly task in place of its daily ones.
-// Its today is Tuesday 24 November, in the week from Monday the 23rd.
+// Its today is Tuesday 24 November, in the week from Sunday the 22nd.
 const LONGER_QUEST: StreakQuest = {
   quest: {
     id: questIdFixture("9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"),
@@ -287,26 +287,27 @@ describe("use_case_home_streaks", () => {
       .toHaveLength(CADENCES.length);
 
     await Promise.all(
-      ["Dailies", "Weeklies", "Monthlies"].map(async (name) => {
+      [
+        { name: "Daily Spells", reset: "Resets at midnight" },
+        { name: "Weekly Spells", reset: "Resets Sunday at midnight" },
+        { name: "Monthly Spells", reset: "Resets the 1st of each month" },
+      ].map(async ({ name, reset }) => {
         await expect
           .element(page.getByRole(...named("heading", name, { level: 2 })))
           .toBeVisible();
         await expect
           .element(page.getByRole(...named("table", name)))
           .toBeVisible();
+        await expect.element(page.getByText(reset)).toBeVisible();
       }),
     );
-
-    await expect
-      .element(page.getByText(CADENCE_COPY.words("weekly").starts))
-      .toBeVisible();
 
     const weeks = page.getByRole(
       ...named("table", CADENCE_COPY.words("weekly").heading),
     );
 
     await expect
-      .element(weeks.getByRole(...named("columnheader", "Mon 23 Nov")))
+      .element(weeks.getByRole(...named("columnheader", "Sun 22 Nov")))
       .toBeVisible();
     await expect
       .element(weeks.getByRole(...named("link", LONGER_QUEST.quest.name)))
@@ -318,10 +319,10 @@ describe("use_case_home_streaks", () => {
       .element(call.getByRole(...named("cell", "2 weeks")))
       .toHaveTextContent("2weeks");
     await expect
-      .element(square(CALL, "week of Mon 16 Nov"))
+      .element(square(CALL, "week of Sun 15 Nov"))
       .toHaveAttribute("aria-pressed", "true");
     await expect
-      .element(square(CALL, "week of Mon 23 Nov"))
+      .element(square(CALL, "week of Sun 22 Nov"))
       .toHaveAttribute("aria-pressed", "false");
     // Added on 15 September, and August, before it, can still be checked
     // off.
@@ -338,12 +339,12 @@ describe("use_case_home_streaks", () => {
       .element(review.getByRole(...named("cell", "2 months")))
       .toHaveTextContent("2months");
 
-    await square(CALL, "week of Mon 9 Nov").click();
+    await square(CALL, "week of Sun 8 Nov").click();
 
     await expect(mark.called).resolves.toStrictEqual([
       {
         questId: LONGER_QUEST.quest.id,
-        date: "2026-11-09",
+        date: "2026-11-08",
         number: 3,
         done: false,
       },

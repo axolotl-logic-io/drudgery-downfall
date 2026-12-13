@@ -31,7 +31,7 @@ The user signs in with a link the site emails them, on this device or another.
   - The site signs them in and shows Home.
 - **Outcome:** the user is on Home, with their experience and streaks, in the browser where the user continued. Every page now opens there without signing in again, and the sign-in lasts 30 days. Opening the link alone does not sign anyone in; only continuing does, so a mail program that opens the link to check it gets nothing. An address with no account gets the same answer and a verification link to create an account.
 - **Next:**
-  - [`use_case_home_streaks`](home.md#use_case_home_streaks): keep up their daily tasks.
+  - [`use_case_home_streaks`](home.md#use_case_home_streaks): keep up their daily enchantments.
   - [`use_case_view_quests`](quests.md#use_case_view_quests): see what the user has been working on.
   - [`use_case_new_quest`](quests.md#use_case_new_quest): start learning something new.
   - [`use_case_return_signed_in`](access.md#use_case_return_signed_in): come back another day without signing in again.
@@ -110,7 +110,7 @@ The user changes the time zone whose midnight starts a new day in their grimoire
 
 - **Prerequisites:** `use_case_sign_in_by_link`.
 - **Steps:** on Settings, under Time zone, the user chooses a time zone, such as America/Chicago, and chooses Save time zone.
-- **Outcome:** a notification at the bottom confirms the save, and Settings shows the time zone after a reload. From then on, a new day in each grimoire they own starts at midnight in that time zone, for every member: recurring tasks read as unchecked again at the start of their day, week or month, and streaks count periods there ([`use_case_recurring_tasks`](tasks.md#use_case_recurring_tasks)). Another user's time zone is never changed.
+- **Outcome:** a notification at the bottom confirms the save, and Settings shows the time zone after a reload. From then on, a new day in each grimoire they own starts at midnight in that time zone, for every member: enchantments read as unchecked again at the start of their day, week or month, and streaks count periods there ([`use_case_recurring_tasks`](tasks.md#use_case_recurring_tasks)). Another user's time zone is never changed.
 - **Variations:**
   - A time zone the site doesn't know is refused: the field says to choose one from the passage, and the saved time zone stays.
   - An account made before time zones has UTC until the user changes it.

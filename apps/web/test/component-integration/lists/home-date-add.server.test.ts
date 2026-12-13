@@ -83,7 +83,7 @@ describe("use_case_home_add_date", () => {
     expect(
       choices.map(({ questName, name, id }) => ({ questName, name, id })),
     ).toStrictEqual([
-      { questName: "Life", name: "Dates", id: life.id },
+      { questName: "Life", name: "Prophecies", id: life.id },
       { questName: "Thesis", name: "Deadlines", id: deadlines.id },
       { questName: "Thesis", name: "Talks", id: talks.id },
       { questName: "Band", name: "Gigs", id: gigs.id },
@@ -115,6 +115,23 @@ describe("use_case_home_add_date", () => {
     await changeQuestStatus(member.id, latest.questId, "deleted");
 
     expect((await readDateLists(member.id)).defaultList).toBe(life.id);
+  });
+
+  test("defaults to the original Life passage ahead of an older grimoire", async () => {
+    const owner = await testUser();
+    const older = await testData(owner).quest("Trips");
+    await datesList(owner, older.id, "Flights");
+    const life = await lifeDates(owner);
+
+    await expect(
+      saveList(
+        owner.id,
+        life.questId,
+        { name: "Dates", type: "date" },
+        { listId: life.id },
+      ),
+    ).resolves.toMatchObject({ id: life.id });
+    expect((await readDateLists(owner.id)).defaultList).toBe(life.id);
   });
 
   test("without a Dates list there is nothing to offer", async () => {

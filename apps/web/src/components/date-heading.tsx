@@ -39,10 +39,10 @@ function DateHeading({
 }
 
 // A period's column heading in Home's tables of streaks, by its first
-// date: a day as DateHeading names it, a week by its Monday's weekday, day
+// date: a day as DateHeading names it, a week by its Sunday's weekday, day
 // and month, and a month by its name. The period that holds the browser's
 // own date stands out. On a phone a week drops its weekday, since every
-// week starts on Monday.
+// week starts on Sunday.
 function PeriodHeading({
   cadence,
   start,

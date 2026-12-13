@@ -25,7 +25,7 @@ export const QUICK_ADD_COPY = {
   questLabel: "Quick Add to",
   textLabel: LISTS_COPY.itemLabel,
   checkedOffLabel: "Add it checked off",
-  checkedOffHint: "Adds the task as done today.",
+  checkedOffHint: "Adds the spell as done today.",
   textHint: `Up to ${formatCount(QUICK_ADD_MAX_LENGTH)} characters.`,
   save: "Add",
   saving: "Adding…",

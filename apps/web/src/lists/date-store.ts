@@ -198,9 +198,12 @@ async function readDateLists(user: UserId, now?: Date): Promise<DateLists> {
     if (offered !== undefined) {
       return { choices, defaultList: offered.id };
     }
+    // Existing Life passages can still have the original default name.
     const life = rows.find(
       ({ life: ownLife, owner, name }) =>
-        ownLife && owner === user && name === STARTING_DATES_NAME,
+        ownLife &&
+        owner === user &&
+        (name === STARTING_DATES_NAME || name === "Dates"),
     );
     const fallback = choices.find(({ id }) => id === life?.id) ?? choices[0];
     return { choices, defaultList: fallback?.id };

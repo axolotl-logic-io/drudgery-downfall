@@ -39,8 +39,8 @@ const NAMED_LIST_SETTINGS = LIST_SETTINGS.extend({
 });
 type NamedListSettings = z.infer<typeof NAMED_LIST_SETTINGS>;
 
-const STARTING_TASKS_NAME = "Tasks";
-const STARTING_DATES_NAME = "Dates";
+const STARTING_TASKS_NAME = "Spells";
+const STARTING_DATES_NAME = "Prophecies";
 
 type StartingList = ListSettings & {
   readonly items?: readonly { readonly text: string; readonly day?: string }[];

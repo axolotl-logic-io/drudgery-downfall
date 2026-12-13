@@ -8,11 +8,11 @@ Based on the [Google developer documentation style guide](https://developers.goo
 
 ## Content
 - Give each paragraph one idea. Keep sentences short, and split any paragraph longer than about five sentences.
-- Put the condition or goal before the instruction: _To rerun a task, run…_.
+- Put the condition or goal before the instruction: _To rerun a spell, run…_.
 - Define jargon and abbreviations the first time you use them, or link to a definition. Write around team slang when you can.
 
 ## Structure
-- Use a noun phrase for a concept heading (_Quest invitations_) and a bare verb for a task heading (_Accept a grimoire invitation_). Don't use _-ing_ headings. Only use "the" in a header when it clarifies an ambiguous count.
+- Use a noun phrase for a concept heading (_Quest invitations_) and a bare verb for a spell heading (_Accept a grimoire invitation_). Don't use _-ing_ headings. Only use "the" in a header when it clarifies an ambiguous count.
 - Keep list items parallel in grammar. Make each procedure step one action, and mark optional steps _Optional:_.
 - Use few notices. Write the point in body text first, and add a **Note:** or **Warning:** only when readers would miss it otherwise.
 
@@ -27,4 +27,4 @@ Based on the [Google developer documentation style guide](https://developers.goo
 
 ## Contextual shortening
 
-Use the full domain term on first mention and in labels that stand alone. Shorten later mentions only when the subject remains unambiguous. For example, use “Dates passage” first. “The passage” is sufficient later in the same explanation. Keep full names when several subjects could fit the shorter term.
+Use the full domain term on first mention and in labels that stand alone. Shorten later mentions only when the subject remains unambiguous. For example, use “Prophecies passage” first. “The passage” is sufficient later in the same explanation. Keep full names when several subjects could fit the shorter term.

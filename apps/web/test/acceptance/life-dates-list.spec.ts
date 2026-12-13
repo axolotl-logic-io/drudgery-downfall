@@ -32,9 +32,9 @@ import { ownLife } from "./life-test-kit.ts";
 
 // How many days from the quest's today Mom's birthday is.
 const BIRTHDAY = 11;
-const TASKS = /^Tasks\b/u;
+const TASKS = /^Spells\b/u;
 const IDEAS = /^Ideas\b/u;
-const DATES = /^Dates\b/u;
+const DATES = /^Prophecies\b/u;
 
 const ALL_LISTS = new RegExp(`^${QUEST_OVERVIEW_COPY.allLists.title}\\b`, "u");
 
@@ -85,9 +85,9 @@ test.describe("use_case_life", () => {
         type,
       })),
     ).toStrictEqual([
-      { name: "Tasks", type: "task" },
+      { name: "Spells", type: "task" },
       { name: "Ideas", type: "plain" },
-      { name: "Dates", type: "date" },
+      { name: "Prophecies", type: "date" },
     ]);
   });
 
@@ -106,7 +106,7 @@ test.describe("use_case_life", () => {
     await expect(listNames(page)).toHaveText([TASKS, IDEAS]);
     expect(
       (await readLists(account.id, life)).map(({ name }) => name),
-    ).toStrictEqual(["Tasks", "Ideas"]);
+    ).toStrictEqual(["Spells", "Ideas"]);
   });
 });
 
@@ -115,7 +115,7 @@ test.describe("use_case_home_dates", () => {
     await ensureLife(account.id);
     const life = await lifeOf(account.id);
     const dates = (await readLists(account.id, life)).find(
-      ({ name }) => name === "Dates",
+      ({ name }) => name === "Prophecies",
     );
     const today = await readQuestToday(account.id, life);
     requireTestCondition(
