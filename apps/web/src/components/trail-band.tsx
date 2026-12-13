@@ -32,7 +32,7 @@ function TrailBand({
     nearest?.href.startsWith("/quests/") === true;
   return (
     <div
-      className="trail-content group/trail ms-trail-start me-(--trail-end) trail-has-timer:me-0 flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-trail-compact:trail-has-timer:ms-trail-timed-start max-trail-compact:trail-has-timer:gap-1 max-trail-compact:data-[compact-phone=true]:gap-0 lg:trail-site-docked:ms-trail-docked-start"
+      className="trail-content group/trail ms-trail-start me-(--trail-end) trail-has-timer:me-0 flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 max-trail-compact:data-[compact-phone=true]:gap-0 lg:trail-site-docked:ms-trail-docked-start"
       data-compact-phone={compactOnPhone}
       data-compact-title={compactTitle}
     >
@@ -41,7 +41,7 @@ function TrailBand({
           aria-label={SITE_COPY.breadcrumbs}
           className="shrink-1000 text-muted text-sm max-trail-compact:trail-has-timer:min-w-(--target-size)"
         >
-          <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5 max-trail-compact:trail-has-timer:auto-cols-breadcrumb-targets">
+          <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5 max-trail-compact:auto-cols-breadcrumb-targets">
             {parents.map((parent) => (
               <li
                 className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:first:not-last:hidden"
@@ -57,7 +57,7 @@ function TrailBand({
                 {parent.action}
                 <span
                   aria-hidden="true"
-                  className="shrink-0 max-trail-compact:trail-has-timer:hidden"
+                  className="shrink-0 max-trail-compact:hidden"
                 >
                   {SITE_COPY.breadcrumbSeparator}
                 </span>
