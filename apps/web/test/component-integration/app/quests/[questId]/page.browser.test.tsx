@@ -55,7 +55,11 @@ import {
   PHRASES,
   TASKS,
 } from "../../../quests/quest-overview-fixtures.ts";
-import { SKETCH, SKETCH_ID } from "../../../streaks/streak-quest-fixtures.ts";
+import {
+  SKETCH,
+  SKETCH_ID,
+  STRETCH,
+} from "../../../streaks/streak-quest-fixtures.ts";
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
 import { FOX_QUEST } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
@@ -206,80 +210,57 @@ describe("quest Overview", () => {
     expect(card.right).toBeCloseTo(section.right);
   });
 
-  test("use_case_open_quest: a pinned list shows only its open tasks and drops one once it is checked off", async () => {
-    mockQuestOverview();
-    const checkOff = holdAction(vi.mocked(changeListItemAction));
-    await open(FOX_QUEST);
-    const section = page.getByRole(...named("region", TASKS.name));
-    const openTasks = section.getByRole(...named("list", TASKS.name));
+  test.each([
+    { kind: "one-off", text: FIRST_TASK.text, id: FIRST_TASK.id },
+    { kind: "recurring", text: SKETCH, id: SKETCH_ID },
+  ])(
+    "use_case_open_quest: checking off a $kind task hides it from its pinned scroll",
+    async ({ text, id }) => {
+      mockQuestOverview();
+      const checkOff = holdAction(vi.mocked(changeListItemAction));
+      await open(FOX_QUEST);
+      const section = page.getByRole(...named("region", TASKS.name));
+      const openTasks = section.getByRole(...named("list", TASKS.name));
 
-    await expect.element(section.getByText("5 open")).toBeVisible();
-    await expect.element(openTasks.getByText(FOURTH_TASK.text)).toBeVisible();
-    await expect
-      .element(section.getByText(DONE_TASK.text))
-      .not.toBeInTheDocument();
-    await expect
-      .element(section.getByRole(...named("list", LISTS_COPY.done)))
-      .not.toBeInTheDocument();
-    await expect
-      .element(section.getByRole(...named("link", TASKS.name)))
-      .toHaveAttribute("href", `/quests/${FOX_QUEST.id}?section=${TASKS.id}`);
+      await expect.element(section.getByText("5 open")).toBeVisible();
 
-    await section
-      .getByRole("listitem")
-      .filter({ hasText: FIRST_TASK.text })
-      .getByRole(...named("checkbox", LISTS_COPY.checkOff))
-      .click();
+      await openTasks
+        .getByRole("listitem")
+        .filter({ hasText: text })
+        .getByRole(...named("checkbox", LISTS_COPY.checkOff))
+        .click();
 
-    // Until the saved check-off comes back with the page.
-    await expect
-      .element(section.getByText(FIRST_TASK.text))
-      .not.toBeInTheDocument();
-    await expect.element(openTasks.getByText(FOURTH_TASK.text)).toBeVisible();
-    await expect.element(section.getByText("4 open")).toBeVisible();
-    await expect(checkOff.called).resolves.toStrictEqual([
-      {
-        questId: FOX_QUEST.id,
-        listId: TASKS.id,
-        change: { kind: "check", id: FIRST_TASK.id, checkedOff: true },
-      },
-    ]);
+      // Until the saved check-off comes back with the page.
+      await expect.element(section.getByText(text)).not.toBeInTheDocument();
+      await expect.element(section.getByText("4 open")).toBeVisible();
+      await expect.element(openTasks.getByText(FOURTH_TASK.text)).toBeVisible();
+      await expect
+        .element(section.getByText(DONE_TASK.text))
+        .not.toBeInTheDocument();
+      await expect.element(section.getByText(STRETCH)).not.toBeInTheDocument();
+      await expect
+        .element(section.getByRole(...named("list", LISTS_COPY.done)))
+        .not.toBeInTheDocument();
+      await expect
+        .element(section.getByRole(...named("link", TASKS.name)))
+        .toHaveAttribute("href", `/quests/${FOX_QUEST.id}?section=${TASKS.id}`);
+      await expect
+        .element(page.getByRole(...named("heading", TODAY_HEADING)))
+        .not.toBeInTheDocument();
+      await expect
+        .element(section.getByText(STRETCH_STREAK))
+        .not.toBeInTheDocument();
+      await expect(checkOff.called).resolves.toStrictEqual([
+        {
+          questId: FOX_QUEST.id,
+          listId: TASKS.id,
+          change: { kind: "check", id, checkedOff: true },
+        },
+      ]);
 
-    checkOff.answer({ kind: "saved" });
-  });
-
-  test("use_case_open_quest: a list section checks off recurring tasks in place", async () => {
-    mockQuestOverview();
-    const checkOff = holdAction(vi.mocked(changeListItemAction));
-    await open(FOX_QUEST);
-
-    await expect
-      .element(page.getByRole(...named("heading", TODAY_HEADING)))
-      .not.toBeInTheDocument();
-
-    const section = page.getByRole(...named("region", TASKS.name));
-
-    await expect
-      .element(section.getByText(STRETCH_STREAK))
-      .not.toBeInTheDocument();
-
-    const sketch = section.getByRole("listitem").filter({ hasText: SKETCH });
-    await sketch.getByRole(...named("checkbox", LISTS_COPY.checkOff)).click();
-
-    await expect
-      .element(sketch.getByRole(...named("checkbox", LISTS_COPY.uncheck)))
-      .toBeChecked();
-    await expect.element(section.getByText("4 open")).toBeVisible();
-    await expect(checkOff.called).resolves.toStrictEqual([
-      {
-        questId: FOX_QUEST.id,
-        listId: TASKS.id,
-        change: { kind: "check", id: SKETCH_ID, checkedOff: true },
-      },
-    ]);
-
-    checkOff.answer({ kind: "saved" });
-  });
+      checkOff.answer({ kind: "saved" });
+    },
+  );
 
   describe("use_case_open_quest: pinned list item dialogs", () => {
     const Adder = QUEST_OVERVIEW_COPY.adder;

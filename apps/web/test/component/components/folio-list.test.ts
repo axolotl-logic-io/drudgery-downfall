@@ -70,10 +70,10 @@ const ESSAY_FOLIO: FolioList = {
 describe("use_case_open_quest: a list's size in the All lists table", () => {
   test("counts a list's items, and a task list's open tasks", () => {
     expect(folioSize(QUOTES_FOLIO, undefined)).toBe(
-      QUEST_OVERVIEW_COPY.listSize("plain", { total: 2, open: 2 }),
+      QUEST_OVERVIEW_COPY.listSize("plain", 2),
     );
     expect(folioSize(TASKS_FOLIO, undefined)).toBe(
-      QUEST_OVERVIEW_COPY.listSize("task", { total: 1, open: 0 }),
+      QUEST_OVERVIEW_COPY.listSize("task", 0),
     );
   });
 

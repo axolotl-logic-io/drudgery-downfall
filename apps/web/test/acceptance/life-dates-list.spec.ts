@@ -76,9 +76,7 @@ test.describe("use_case_life", () => {
       allLists(page)
         .getByRole("row")
         .filter({ has: page.getByRole(...named("link", DATES)) }),
-    ).toContainText(
-      QUEST_OVERVIEW_COPY.listSize("date", { total: 0, open: 0 }),
-    );
+    ).toContainText(QUEST_OVERVIEW_COPY.listSize("date", 0));
     expect(
       (await readLists(user.id, life)).map(({ name, type }) => ({
         name,

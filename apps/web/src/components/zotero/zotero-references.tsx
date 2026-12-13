@@ -4,10 +4,12 @@ import type { Route } from "next";
 import {
   type JSX,
   type ReactNode,
+  type Ref,
   startTransition,
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -238,8 +240,7 @@ function noteNumerals(
 
 // One reference: its checkmark, when the list shows them, its entry keyed
 // to its notes, a link to the item in Zotero, its actions, and its notes
-// beside it. A reference that has just been buried or unburied takes
-// focus on its actions button as it arrives in its new section.
+// beside it.
 function ReferenceRow({
   questId,
   listId,
@@ -247,7 +248,7 @@ function ReferenceRow({
   checkmarks,
   numerals,
   notesOpen,
-  arrived,
+  actionsRef,
   onEdit,
 }: {
   readonly questId: QuestId;
@@ -256,23 +257,17 @@ function ReferenceRow({
   readonly checkmarks: "markable" | "shown" | "hidden";
   readonly numerals: readonly string[];
   readonly notesOpen: boolean;
-  readonly arrived: boolean;
+  readonly actionsRef: Ref<HTMLButtonElement>;
   readonly onEdit: (change: ReferenceChange) => void;
 }): JSX.Element {
   const text = plainText(reference.entry);
   const checked = shownCheck(reference);
-  const moreRef = useRef<HTMLButtonElement>(null);
   const toggle = useCallback((): void => {
     onEdit({ kind: "mark", id: reference.id, checked: !checked });
   }, [checked, onEdit, reference.id]);
   const bury = useCallback((): void => {
     onEdit({ kind: "bury", id: reference.id, buried: !reference.buried });
   }, [onEdit, reference.buried, reference.id]);
-  useEffect(() => {
-    if (arrived) {
-      moreRef.current?.focus();
-    }
-  }, [arrived]);
   let burialIcon: "bury" | "unbury" = "bury";
   let burialLabel = COPY.bury;
   if (reference.buried) {
@@ -317,7 +312,7 @@ function ReferenceRow({
       </ReferenceEntry>
       <span className="editable-actions">
         <ReorderHandle id={reference.id} text={text} />
-        <ActionsMenu label={COPY.actions(text)} triggerRef={moreRef}>
+        <ActionsMenu label={COPY.actions(text)} triggerRef={actionsRef}>
           <MenuAction icon={burialIcon} onSelect={bury}>
             {burialLabel}
           </MenuAction>
@@ -365,12 +360,29 @@ function ZoteroReferences({
   readonly onClearFilters: () => void;
 }): JSX.Element {
   const notify = useNotification();
-  const [arrived, setArrived] = useState<string | undefined>();
+  const [requestedFocus, setRequestedFocus] = useState<
+    | {
+        readonly change: Extract<ReferenceChange, { kind: "bury" }>;
+        readonly targetId: string;
+      }
+    | undefined
+  >(undefined);
+  const targetRef = useRef<HTMLButtonElement>(null);
+  const view = useMemo(() => {
+    const { searched, inView } = referencesInView(references, search, filters);
+    return { searched, inView, ...splitReferences(inView) };
+  }, [filters, references, search]);
   const edit = useCallback(
     (change: ReferenceChange, done?: (ok: boolean) => void): void => {
       notify(undefined);
       if (change.kind === "bury") {
-        setArrived(change.id);
+        let targetId = change.id;
+        if (change.buried) {
+          const { open } = view;
+          const index = open.findIndex(({ id }) => id === change.id);
+          targetId = (open[index + 1] ?? open[index - 1])?.id ?? change.id;
+        }
+        setRequestedFocus({ change, targetId });
       }
       startTransition(async () => {
         showChange(change);
@@ -385,7 +397,7 @@ function ZoteroReferences({
         done?.(result.ok);
       });
     },
-    [listId, notify, questId, showChange],
+    [listId, notify, questId, showChange, view],
   );
   const move = useCallback(
     (id: string, before: string | undefined): Promise<boolean> =>
@@ -394,17 +406,37 @@ function ZoteroReferences({
       }),
     [edit],
   );
-  const { searched, inView } = referencesInView(references, search, filters);
+  const { searched, inView, open, buried } = view;
   // Moving a reference among some of them would leave the hidden ones out
   // of place, so the references reorder only while nothing narrows them.
   let onMove: typeof move | undefined = move;
   if (search.trim() !== "" || filtersOn(filters) > 0) {
     onMove = undefined;
   }
-  const { open, buried } = splitReferences(inView);
+  // Wait for the reference's move to commit so the closing menu has released focus.
+  let readyFocus: typeof requestedFocus;
+  if (
+    requestedFocus !== undefined &&
+    references.some(
+      (reference) =>
+        reference.id === requestedFocus.change.id &&
+        reference.buried === requestedFocus.change.buried,
+    )
+  ) {
+    readyFocus = requestedFocus;
+  }
+  useEffect(() => {
+    if (readyFocus !== undefined) {
+      targetRef.current?.focus({ preventScroll: readyFocus.change.buried });
+    }
+  }, [readyFocus]);
   // The notes are numbered down the page: the list, then Buried.
   const numerals = noteNumerals([...open, ...buried]);
   function row(reference: ZoteroReference): JSX.Element {
+    let actionsRef: Ref<HTMLButtonElement> = null;
+    if (readyFocus?.targetId === reference.id) {
+      actionsRef = targetRef;
+    }
     return (
       <ReferenceRow
         key={reference.id}
@@ -414,7 +446,7 @@ function ZoteroReferences({
         checkmarks={checkmarks}
         numerals={numerals.get(reference.id) ?? []}
         notesOpen={notesOpen}
-        arrived={reference.id === arrived}
+        actionsRef={actionsRef}
         onEdit={edit}
       />
     );

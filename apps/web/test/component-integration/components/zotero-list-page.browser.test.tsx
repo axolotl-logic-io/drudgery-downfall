@@ -551,12 +551,16 @@ describe("Zotero Collection list page", () => {
       );
     }
 
-    test("burying a reference moves it under Buried, keeping focus on its actions", {
+    test("burying a reference focuses the next reference's actions without scrolling", {
       tags: ["keyboard-focus"],
     }, async () => {
       const bury = holdAction(vi.mocked(changeZoteroReferenceAction));
-      const view = await render(shown([austen, bronte, carroll]));
+      const later = Array.from({ length: 24 }, (_, index) =>
+        reference("Dickens, Charles", `Volume ${index + 1}`),
+      );
+      const view = await render(shown([austen, bronte, carroll, ...later]));
       await userEvent.click(actionsOf(bronte));
+      const scrollBefore = window.scrollY;
       await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
 
       await expect(bury.called).resolves.toStrictEqual([
@@ -565,7 +569,7 @@ describe("Zotero Collection list page", () => {
         { kind: "bury", id: bronte.id, buried: true },
       ]);
       await expect
-        .element(page.getByText("2 references", { exact: true }))
+        .element(page.getByText(COPY.count(2 + later.length), { exact: true }))
         .toBeVisible();
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
       await expect.element(references).not.toMatchTextContent(BRONTE);
@@ -573,15 +577,17 @@ describe("Zotero Collection list page", () => {
         .element(page.getByRole(...named("heading", `${COPY.buried} 1`)))
         .toBeVisible();
       await expect.element(buried).toMatchTextContent(BRONTE);
-      await expect.element(actionsOf(bronte)).toHaveFocus();
+      await expect.element(actionsOf(carroll)).toHaveFocus();
+      expect(window.scrollY).toBe(scrollBefore);
 
       await view.rerender(
-        shown([austen, { ...bronte, buried: true }, carroll]),
+        shown([austen, { ...bronte, buried: true }, carroll, ...later]),
       );
       bury.answer({ ok: true });
 
       await expect.element(buried).toMatchTextContent(BRONTE);
-      await expect.element(actionsOf(bronte)).toHaveFocus();
+      await expect.element(actionsOf(carroll)).toHaveFocus();
+      expect(window.scrollY).toBe(scrollBefore);
     });
 
     test("unburying a reference puts it back in its place, without handles under Buried", async () => {
