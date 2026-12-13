@@ -4,7 +4,7 @@
 // dates, compared as text, and a quest's today is its owner's
 // (src/lists/quest-today.ts). It imports nothing from the server, so
 // pages, dialogs and tests can use it.
-import { addDays, type LocalDate, periodOf } from "@/streaks/streaks.ts";
+import { addDays, type LocalDate } from "@/streaks/streaks.ts";
 
 const DAY_MS = 86_400_000;
 const WEEK_DAYS = 7;
@@ -26,6 +26,11 @@ function utc(day: LocalDate): number {
   return Date.parse(`${day}T00:00:00Z`);
 }
 
+function calendarWeekStart(day: LocalDate): LocalDate {
+  const weekday = new Date(utc(day)).getUTCDay();
+  return addDays(day, -((weekday + WEEK_DAYS - 1) % WEEK_DAYS));
+}
+
 // Days from one date to another, negative when it comes before.
 function daysBetween(from: LocalDate, to: LocalDate): number {
   return Math.round((utc(to) - utc(from)) / DAY_MS);
@@ -44,8 +49,8 @@ function distance(day: LocalDate, today: LocalDate): DateDistance {
   if (days < 0) {
     return { kind: "past", days: -days };
   }
-  const nextWeek = addDays(periodOf(today, "weekly"), WEEK_DAYS);
-  if (periodOf(day, "weekly") <= nextWeek) {
+  const nextWeek = addDays(calendarWeekStart(today), WEEK_DAYS);
+  if (calendarWeekStart(day) <= nextWeek) {
     return { kind: "days", days };
   }
   if (days < MONTHS_FROM) {
@@ -85,7 +90,7 @@ function monthWeeks(day: LocalDate): LocalDate[][] {
   const last = addDays(addMonths(first, 1), -1);
   const weeks: LocalDate[][] = [];
   for (
-    let monday = periodOf(first, "weekly");
+    let monday = calendarWeekStart(first);
     monday <= last;
     monday = addDays(monday, WEEK_DAYS)
   ) {

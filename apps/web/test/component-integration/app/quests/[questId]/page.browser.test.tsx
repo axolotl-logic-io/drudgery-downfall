@@ -1119,7 +1119,7 @@ describe("quest Overview", () => {
       .toBeVisible();
     await expect
       .element(
-        page.getByRole(...named("searchbox", "Search or add a task to Bench")),
+        page.getByRole(...named("searchbox", "Search or add a spell to Bench")),
       )
       .toBeVisible();
   });

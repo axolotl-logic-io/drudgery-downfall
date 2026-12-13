@@ -132,14 +132,14 @@ test.describe("use_case_home_add_date", () => {
     await expect(menu(page)).toHaveValue(background.lifeLabel);
     await click(menu(page));
     await expect(page.getByRole("option")).toHaveText([
-      "Life › Dates",
+      "Life › Prophecies",
       "Thesis › Deadlines",
     ]);
     await press(menu(page), "Escape");
     await expect(menu(page)).toHaveAttribute("aria-expanded", "false");
 
     await press(field(page), "Enter");
-    const adding = dialog(page, "Life › Dates");
+    const adding = dialog(page, "Life › Prophecies");
     const today = dayWords(background.today, background.today);
     await expect(
       adding.getByRole(...named("button", today.name)),
@@ -159,7 +159,7 @@ test.describe("use_case_home_add_date", () => {
     ).toHaveText(
       DATES_COPY.home.added(
         BIRTHDAY,
-        "Life › Dates",
+        "Life › Prophecies",
         dayWords(tomorrow, background.today).inStatus,
       ),
     );

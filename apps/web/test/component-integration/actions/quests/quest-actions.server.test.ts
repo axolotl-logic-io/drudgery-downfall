@@ -76,9 +76,9 @@ describe("use_case_new_quest", () => {
         type,
       })),
     ).toStrictEqual([
-      { name: "Tasks", type: "task" },
+      { name: "Spells", type: "task" },
       { name: "Ideas", type: "plain" },
-      { name: "Dates", type: "date" },
+      { name: "Prophecies", type: "date" },
     ]);
   });
 

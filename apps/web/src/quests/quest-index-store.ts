@@ -17,7 +17,11 @@ import { listItems, lists } from "@/db/tables/lists.ts";
 import { quests } from "@/db/tables/quests.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
 import type { UserId } from "@/ids.ts";
-import { CHECKED_OFF_NOW } from "@/lists/quest-today.ts";
+import {
+  CHECKED_OFF_NOW,
+  dateInTimeZone,
+  sundayOf,
+} from "@/lists/quest-today.ts";
 import { keepQuestsReadToday } from "@/quests/quest-reads.ts";
 import { SHARING_COLUMNS } from "@/quests/quest-sharing.ts";
 import { QUEST_COLUMNS, type Quest, toQuests } from "@/quests/store.ts";
@@ -30,7 +34,7 @@ interface QuestEntry {
   readonly lastActive: Date;
   // Its tasks not checked off now, in its task lists.
   readonly openTasks: number;
-  // Its check-offs in the owner's week, from Monday, by anyone in it: each
+  // Its check-offs in the owner's week, from Sunday, by anyone in it: each
   // task once a day, so a daily task counts each day it was done. A
   // check-off taken back is not counted.
   readonly doneThisWeek: number;
@@ -41,7 +45,7 @@ interface QuestEntry {
 const OUTER_QUEST = sql.raw(`"quests"."id"`);
 
 // The time zone of the outer quest's owner, whose days, from midnight, and
-// weeks, from Monday, every member's count shares.
+// weeks, from Sunday, every member's count shares.
 const OUTER_QUEST_ZONE = sql.raw(
   `(select "owner"."time_zone" from "users" as "owner" where "owner"."id" = "quests"."user_id")`,
 );
@@ -82,17 +86,18 @@ async function readQuestEntries(
           not(CHECKED_OFF_NOW),
         ),
       );
-    const checkedOffOn = sql`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone ${OUTER_QUEST_ZONE})::date)::timestamp`;
+    const checkedOffOn = sql`coalesce(${events.checkOffDay}, ${dateInTimeZone(sql`${events.gainedAt}`, OUTER_QUEST_ZONE)})`;
+    const today = dateInTimeZone(databaseInstant(now), OUTER_QUEST_ZONE);
     const doneThisWeek = db
       .select({
-        count: sql`count(distinct (${events.source}, ${checkedOffOn}::date))`,
+        count: sql`count(distinct (${events.source}, ${checkedOffOn}))`,
       })
       .from(events)
       .where(
         and(
           sql`${events.questId} = ${OUTER_QUEST}`,
           checkOffInQuestOpenTo(user),
-          sql`date_trunc('week', ${checkedOffOn}) = date_trunc('week', ${databaseInstant(now)} at time zone ${OUTER_QUEST_ZONE})`,
+          eq(sundayOf(checkedOffOn), sundayOf(today)),
         ),
       );
     const lastActive = sql`greatest(${quests.createdAt}, (${imprintAdded}), (${event}))`;

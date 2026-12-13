@@ -153,7 +153,7 @@ test.describe("use_case_badlands_fight", () => {
     const [desktopCard, attack] = await Promise.all([
       boxOf(card),
       boxOf(
-        card.getByText("Deals 4 damage per missed recurring task", {
+        card.getByText("Deals 4 damage per missed enchantment", {
           exact: true,
         }),
       ),
@@ -191,7 +191,7 @@ test.describe("use_case_badlands_fight", () => {
       Math.min(label.y + label.height, count.y + count.height),
     );
     await expect(
-      card.getByText("Recurring check-offs", { exact: true }),
+      card.getByText("Enchantment check-offs", { exact: true }),
     ).toBeVisible();
     const flee = card.getByRole(...named("button", FIGHTS_COPY.flee));
     await expect(flee).toBeEnabled();

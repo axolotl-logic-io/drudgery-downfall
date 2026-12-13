@@ -121,10 +121,10 @@ describe("streakLengths", () => {
   });
 
   test("a weekly task counts weeks, with any day of each week", () => {
-    // Today is Friday 20 November; its week started on Monday the 16th.
-    // Sunday 25 October ends a week, and the next week has no check-off.
+    // Today is Friday 20 November, in the week that started on Sunday the 15th.
+    // The two previous weeks have check-offs. The week before them has none.
     const checkOffs = history({
-      [STRETCH]: ["2026-10-25", "2026-11-04", "2026-11-13"],
+      [STRETCH]: ["2026-10-24", "2026-11-01", "2026-11-14"],
     });
 
     expect(
@@ -153,11 +153,11 @@ describe("streakLengths", () => {
 });
 
 describe("periods", () => {
-  test("a week starts on Monday and a month on the 1st", () => {
+  test("a week starts on Sunday and a month on the 1st", () => {
     expect(periodOf(TODAY, "daily")).toBe(TODAY);
-    expect(periodOf(TODAY, "weekly")).toBe("2026-11-16");
-    expect(periodOf("2026-11-16", "weekly")).toBe("2026-11-16");
-    expect(periodOf("2026-11-22", "weekly")).toBe("2026-11-16");
+    expect(periodOf(TODAY, "weekly")).toBe("2026-11-15");
+    expect(periodOf("2026-11-21", "weekly")).toBe("2026-11-15");
+    expect(periodOf("2026-11-22", "weekly")).toBe("2026-11-22");
     expect(periodOf(TODAY, "monthly")).toBe("2026-11-01");
   });
 
@@ -166,7 +166,7 @@ describe("periods", () => {
     const twoOn = 2;
 
     expect(addPeriods(TODAY, "daily", -WEEK)).toBe("2026-11-13");
-    expect(addPeriods(TODAY, "weekly", threeBack)).toBe("2026-10-26");
+    expect(addPeriods(TODAY, "weekly", threeBack)).toBe("2026-10-25");
     expect(addPeriods("2026-01-31", "monthly", -1)).toBe("2025-12-01");
     expect(addPeriods(TODAY, "monthly", twoOn)).toBe("2027-01-01");
   });
@@ -183,8 +183,8 @@ describe("Home's table", () => {
 
   test("weeks and months are shared up to the newest of the todays", () => {
     expect(
-      sharedPeriods(["2026-11-22", "2026-11-23"], "weekly", 2),
-    ).toStrictEqual(["2026-11-16", "2026-11-23"]);
+      sharedPeriods(["2026-11-21", "2026-11-22"], "weekly", 2),
+    ).toStrictEqual(["2026-11-15", "2026-11-22"]);
     expect(sharedPeriods([TODAY], "monthly", 2)).toStrictEqual([
       "2026-10-01",
       "2026-11-01",

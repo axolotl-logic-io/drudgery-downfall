@@ -59,11 +59,11 @@ The user acts on a signed-in page, or follows a link to another, while reading i
 
 - **Prerequisites:** the user is signed in.
 - **Steps:**
-  - On Home, the user marks and unmarks a recurring task's period or adds a task with Quick Add.
+  - On Home, the user marks and unmarks an enchantment's period or adds a spell with Quick Add.
   - On a grimoire's Overview, the user increments a tally.
   - The user starts the Timer, or starts a new grimoire.
   - The user follows a link to each signed-in page.
-- **Outcome:** nothing on the page moves that the user didn't change, while the action saves and once the server replies. A notice takes the place of what it replaces, such as the amount field that saving a tally closes, and its room stays when it goes, so what follows it stays put. Content the user didn't change moves only when a scrit they added pushes what follows it in its own passage, such as the tasks below a new task.
+- **Outcome:** nothing on the page moves that the user didn't change, while the action saves and once the server replies. A notice takes the place of what it replaces, such as the amount field that saving a tally closes, and its room stays when it goes, so what follows it stays put. Content the user didn't change moves only when a scrit they added pushes what follows it in its own passage, such as the spells below a new spell.
 
 ## use_case_open_missing_page
 

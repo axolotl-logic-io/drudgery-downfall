@@ -8,7 +8,7 @@ interface CadenceWords {
   // The period, as in "3-week streak".
   readonly one: string;
   readonly many: string;
-  // Home's grid of the recurring tasks with this cadence, and when their
+  // Home's grid of the enchantments with this cadence, and when their
   // periods start.
   readonly heading: string;
   readonly starts: string;
@@ -20,29 +20,29 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Daily",
     one: "day",
     many: "days",
-    heading: "Dailies",
-    starts: "Starts again at midnight",
+    heading: "Daily Spells",
+    starts: "Resets at midnight",
   },
   weekly: {
     adverb: "weekly",
     label: "Weekly",
     one: "week",
     many: "weeks",
-    heading: "Weeklies",
-    starts: "Starts again on Monday at midnight",
+    heading: "Weekly Spells",
+    starts: "Resets Sunday at midnight",
   },
   monthly: {
     adverb: "monthly",
     label: "Monthly",
     one: "month",
     many: "months",
-    heading: "Monthlies",
-    starts: "Starts again on the 1st at midnight",
+    heading: "Monthly Spells",
+    starts: "Resets the 1st of each month",
   },
 };
 
-// How often a recurring task repeats, and the day, week or month it
-// repeats in, wherever a task's cadence or its streak is shown.
+// How often an enchantment repeats, and the day, week or month it
+// repeats in, wherever a spell's cadence or its streak is shown.
 const CADENCE_COPY = {
   words: (cadence: Cadence): CadenceWords => WORDS[cadence],
   // The cadence picker's options and the recurring badge's name.
@@ -58,8 +58,8 @@ const CADENCE_COPY = {
   // A streak's length as a modifier: "3-week streak".
   streak: (cadence: Cadence, count: number): string =>
     `${formatCount(count)}-${WORDS[cadence].one} streak`,
-  // A week by its Monday, for screen readers and labels.
-  weekOf: (monday: string): string => `week of ${monday}`,
+  // A week by its Sunday, for screen readers and labels.
+  weekOf: (sunday: string): string => `week of ${sunday}`,
 } as const;
 
 export { CADENCE_COPY };

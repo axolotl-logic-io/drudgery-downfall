@@ -3,33 +3,48 @@ import type { ListType } from "@/lists/list.ts";
 import type { ListItemChange } from "@/lists/list-item.ts";
 import { formatCount } from "./count.ts";
 
-function itemName(type: ListType | undefined): "task" | "scrit" {
+function itemName(type: ListType | undefined): "spell" | "prophecy" | "scrit" {
   if (type === "task") {
-    return "task";
+    return "spell";
+  }
+  if (type === "date") {
+    return "prophecy";
   }
   return "scrit";
 }
 
-function itemLabel(type: ListType | undefined): "Task" | "Scrit" {
+function itemLabel(type: ListType | undefined): "Spell" | "Prophecy" | "Scrit" {
   if (type === "task") {
-    return "Task";
+    return "Spell";
+  }
+  if (type === "date") {
+    return "Prophecy";
   }
   return "Scrit";
 }
 
-function itemWithArticle(type: ListType): "a task" | "a scrit" {
+function itemWithArticle(type: ListType): "a spell" | "a prophecy" | "a scrit" {
   if (type === "task") {
-    return "a task";
+    return "a spell";
+  }
+  if (type === "date") {
+    return "a prophecy";
   }
   return "a scrit";
 }
 
-function itemCount(type: ListType, count: number): string {
-  const noun = itemName(type);
-  if (count === 1) {
-    return `1 ${noun}`;
+function itemPlural(type: ListType): string {
+  if (type === "date") {
+    return "prophecies";
   }
-  return `${formatCount(count)} ${noun}s`;
+  return `${itemName(type)}s`;
+}
+
+function itemCount(type: ListType, count: number): string {
+  if (count === 1) {
+    return `1 ${itemName(type)}`;
+  }
+  return `${formatCount(count)} ${itemPlural(type)}`;
 }
 
 const LISTS_COPY = {
@@ -57,8 +72,8 @@ const LISTS_COPY = {
   redo: "Redo",
   checkOff: "Check off",
   uncheck: "Uncheck",
-  checkedOff: "Task checked off.",
-  unchecked: "Task unchecked.",
+  checkedOff: "Spell checked off.",
+  unchecked: "Spell unchecked.",
   savedChange: "Change saved.",
   undoneChange: "Change undone.",
   redoneChange: "Change reapplied.",
@@ -86,7 +101,7 @@ const LISTS_COPY = {
       title: `Split ${noun}`,
       description: `Write each part as its own ${noun}. The parts replace this ${noun} in the same place.`,
       original: `This ${noun}`,
-      parts: `New ${noun}s`,
+      parts: `New ${itemPlural(type)}`,
       part: (number: number): string =>
         `${itemLabel(type)} ${formatCount(number)}`,
       removePart: (number: number): string =>
@@ -111,16 +126,16 @@ const LISTS_COPY = {
   thisQuest: (name: string): string => `${name} (this grimoire)`,
   noMoveLists: "No passages available.",
   sameTaskNumber: (name: string, number: number): string =>
-    `It stays task #${formatCount(number)} in ${name}.`,
+    `It stays spell #${formatCount(number)} in ${name}.`,
   newTaskNumber: (name: string, number: number): string =>
-    `In ${name} it becomes task #${formatCount(number)}. Its repeat, checkmarks and streak come with it.`,
+    `In ${name} it becomes spell #${formatCount(number)}. Its repeat, checkmarks and streak come with it.`,
   becomesTask: (name: string, number: number): string =>
-    `In ${name} it becomes task #${formatCount(number)}.`,
+    `In ${name} it becomes spell #${formatCount(number)}.`,
   leavesTasks: (name: string, hasCheckmarks: boolean): string => {
     if (hasCheckmarks) {
-      return `Its task number, repeat, checkmarks and streak won’t carry over to ${name}.`;
+      return `Its spell number, repeat, checkmarks and streak won’t carry over to ${name}.`;
     }
-    return `It will lose its task number when moved to ${name}.`;
+    return `It will lose its spell number when moved to ${name}.`;
   },
   chooseMoveDay: (list: string): string => `Choose a day for ${list}`,
   listLeaves: (
@@ -145,7 +160,7 @@ const LISTS_COPY = {
   itemCount,
   typeTooLong:
     "Some scrits are too long for that type. Shorten them to one line of 200 characters or fewer first.",
-  taskNumber: (number: number): string => `Task #${formatCount(number)}`,
+  taskNumber: (number: number): string => `Spell #${formatCount(number)}`,
   fields: {
     name: "Passage name",
     type: "Type",
@@ -155,10 +170,10 @@ const LISTS_COPY = {
   types: {
     essay: "Essay",
     plain: "Plain",
-    task: "Tasks",
+    task: "Spells",
     "quick-note": "Notes",
     tally: "Tallies",
-    date: "Dates",
+    date: "Prophecies",
     "zotero-collection": "Zotero Collection",
   },
 } as const;

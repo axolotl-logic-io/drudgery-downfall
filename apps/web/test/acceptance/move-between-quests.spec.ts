@@ -314,7 +314,7 @@ test.describe("use_case_list_types", () => {
     await select(
       dialog.getByRole(...named("combobox", LISTS_COPY.fields.list)),
       {
-        label: "Dates",
+        label: "Prophecies",
       },
     );
     await click(dialog.getByRole(...named("button", MOVE.title)));

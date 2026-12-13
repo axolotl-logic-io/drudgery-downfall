@@ -308,14 +308,12 @@ function questsOf(
   });
 }
 
-// The streaks of every recurring task across the user's Active quests, in
-// a grid for each cadence: Dailies, Weeklies and Monthlies, each in its own
-// card with quiet rules between them, each ending with a row that adds a task
-// of its cadence to a chosen task list.
-// Each grid covers the last seven periods and groups tasks by quest.
-// Checking a square in its quest's current period checks off the task.
+// Enchantment streaks across the user's Active grimoires. Each cadence has
+// a grid of the last seven periods, grouped by grimoire, and a row for
+// adding an enchantment of that cadence to a chosen Spells passage.
+// Checking a square in its grimoire's current period checks off the spell.
 // In an earlier period, the square adds or takes back that period's
-// check-off. On a phone each task's name stands above its squares.
+// check-off. On a phone each spell's name stands above its squares.
 function StreakTable({
   quests,
   taskLists,

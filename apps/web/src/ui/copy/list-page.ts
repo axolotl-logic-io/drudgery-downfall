@@ -13,7 +13,7 @@ const LIST_PAGE_COPY = {
   add: "Add",
   hint: (type: ListType, cadence?: Cadence): string => {
     if (cadence !== undefined) {
-      return `Type to find ${LISTS_COPY.itemWithArticle(type)}. Enter adds one that repeats ${CADENCE_COPY.words(cadence).adverb} if it isn’t there.`;
+      return `Type to find ${LISTS_COPY.itemWithArticle(type)}. Enter adds an enchantment that repeats ${CADENCE_COPY.words(cadence).adverb} if it isn’t there.`;
     }
     return `Type to find ${LISTS_COPY.itemWithArticle(type)}. Enter adds it if it isn’t there.`;
   },
@@ -24,11 +24,10 @@ const LIST_PAGE_COPY = {
     text: string,
     cadence?: Cadence,
   ): string => {
-    let repeats = "";
+    let adds = `Enter adds “${text}” as a new ${LISTS_COPY.itemName(type)}.`;
     if (cadence !== undefined) {
-      repeats = ` that repeats ${CADENCE_COPY.words(cadence).adverb}`;
+      adds = `Enter adds “${text}” as an enchantment that repeats ${CADENCE_COPY.words(cadence).adverb}.`;
     }
-    const adds = `Enter adds “${text}” as a new ${LISTS_COPY.itemName(type)}${repeats}.`;
     if (count === 0) {
       return adds;
     }

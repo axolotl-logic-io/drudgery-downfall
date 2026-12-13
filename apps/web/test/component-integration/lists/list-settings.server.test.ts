@@ -32,7 +32,7 @@ describe("list settings", () => {
     expect(draftType).toBe("task");
     expect(
       (await readLists(owner.id, questId)).map(({ name }) => name),
-    ).toStrictEqual(["Tasks", "Ideas"]);
+    ).toStrictEqual(["Spells", "Ideas"]);
 
     await expect(saveListAction({}, formOf(fields))).resolves.toStrictEqual({
       saved: true,
@@ -43,7 +43,7 @@ describe("list settings", () => {
     requireTestCondition(added !== undefined, "The new list was not listed");
 
     expect(lists.map(({ name }) => name)).toStrictEqual([
-      "Tasks",
+      "Spells",
       "Ideas",
       "Plans",
     ]);
@@ -68,7 +68,7 @@ describe("list settings", () => {
     await signIn(stranger);
 
     expect((await saveListAction({}, edit)).error).toBe(
-      "This scroll is unavailable.",
+      "This passage is unavailable.",
     );
     await expect(readLists(stranger.id, questId)).resolves.toStrictEqual([]);
   });

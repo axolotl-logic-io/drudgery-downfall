@@ -17,7 +17,7 @@ import { check, click, fill, press } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 
 const QUEST_PATH = /\/quests\/[^/]+$/u;
-const TASKS_HEADING = /^Tasks\b/u;
+const TASKS_HEADING = /^Spells\b/u;
 const STARTER = "Starter";
 const BLANK = "Blank";
 const CHECK_OFF_EXPERIENCE = 3;
@@ -94,7 +94,7 @@ test.describe("use_case_new_quest", () => {
     await fill(nameField(details), "Thesis");
     await start(details);
 
-    await expect(taskRow(page, "Add a task")).toBeVisible();
+    await expect(taskRow(page, "Add a spell")).toBeVisible();
 
     const questId = parseQuestId(
       new URL(page.url()).pathname.split("/").at(-1) ?? "",
@@ -102,9 +102,9 @@ test.describe("use_case_new_quest", () => {
     requireTestCondition(questId !== undefined, "The quest did not open");
     const lists = await readLists(account.id, questId);
     expect(lists.map(({ name, type }) => [name, type])).toStrictEqual([
-      ["Tasks", "task"],
+      ["Spells", "task"],
       ["Ideas", "plain"],
-      ["Dates", "date"],
+      ["Prophecies", "date"],
     ]);
     const [tasks, ideas, dates] = lists;
     requireTestCondition(
@@ -121,7 +121,7 @@ test.describe("use_case_new_quest", () => {
       })),
     ).toStrictEqual([
       {
-        text: "Add a task",
+        text: "Add a spell",
         taskNumber: 1,
         checkedOff: false,
         recurring: false,
@@ -133,7 +133,7 @@ test.describe("use_case_new_quest", () => {
         recurring: false,
       },
       {
-        text: "Add a date",
+        text: "Add a prophecy",
         taskNumber: 3,
         checkedOff: false,
         recurring: false,
@@ -148,11 +148,11 @@ test.describe("use_case_new_quest", () => {
 
     await click(
       page.getByRole(
-        ...named("button", QUEST_OVERVIEW_COPY.addTo("task", "Tasks")),
+        ...named("button", QUEST_OVERVIEW_COPY.addTo("task", "Spells")),
       ),
     );
     const adder = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.addTo("task", "Tasks")),
+      ...named("dialog", QUEST_OVERVIEW_COPY.addTo("task", "Spells")),
     );
     await fill(
       adder.getByRole(
@@ -167,7 +167,7 @@ test.describe("use_case_new_quest", () => {
     await click(
       added.getByRole(...named("button", LISTS_COPY.actions("task"))),
     );
-    await expect(page.getByRole("menu").getByText("Task #4")).toBeVisible();
+    await expect(page.getByRole("menu").getByText("Spell #4")).toBeVisible();
   });
 
   test("starting tasks earn experience when checked off", async ({
@@ -179,7 +179,7 @@ test.describe("use_case_new_quest", () => {
     const details = await next(page, await openNewQuest(page), STARTER);
     await fill(nameField(details), "Thesis");
     await start(details);
-    const first = taskRow(page, "Add a task");
+    const first = taskRow(page, "Add a spell");
     const checkOff = first.getByRole(...named("checkbox", LISTS_COPY.checkOff));
     await expect(checkOff).toBeVisible();
 

@@ -3,8 +3,8 @@ import type { User } from "@/accounts/users-store.ts";
 import { readExperience } from "@/experience/experience-store.ts";
 import type { QuestId } from "@/ids.ts";
 import type { ListId } from "@/lists/list.ts";
-import { readLists } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/store.ts";
+import { readLists, saveList } from "@/lists/list-store.ts";
+import { changeQuestStatus, ensureLife, listQuests } from "@/quests/store.ts";
 import { readStreakTaskLists } from "@/streaks/streak-add-store.ts";
 import { readStreakQuests } from "@/streaks/streak-store.ts";
 import { matching } from "../../support/matchers.mts";
@@ -133,6 +133,29 @@ describe("use_case_home_add_recurring_task", () => {
     await expect(
       addMonthly(owner, tasks, "Prune the roses"),
     ).resolves.toStrictEqual({ result: "missing" });
+  });
+
+  test("defaults to the original Life passage ahead of an older grimoire", async () => {
+    const owner = await testUser();
+    await newQuestLists(owner);
+    await ensureLife(owner.id);
+    const life = (await listQuests(owner.id)).find((quest) => quest.life);
+    requireTestCondition(life !== undefined, "No Life was made");
+    const passages = await readLists(owner.id, life.id);
+    const spells = passages.find(({ type }) => type === "task");
+    requireTestCondition(spells !== undefined, "Life has no Spells passage");
+
+    await expect(
+      saveList(
+        owner.id,
+        life.id,
+        { name: "Tasks", type: "task" },
+        { listId: spells.id },
+      ),
+    ).resolves.toMatchObject({ id: spells.id });
+    expect((await readStreakTaskLists(owner.id)).defaults.daily).toBe(
+      spells.id,
+    );
   });
 
   test("the default ignores other people's adds and falls back when the user's newest list is unavailable", async () => {

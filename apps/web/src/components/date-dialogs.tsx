@@ -39,23 +39,23 @@ interface DateOperation {
   readonly change: (draft: DateDraft) => ListItemChange;
   readonly status?: (text: string, day: string) => string;
 }
-// A list's dialogs for its dates, one open at a time: Add a date, Change
-// date and a move into a Dates list. A successful save closes the dialog.
-// Adding or changing a date names its day in the status and marks it as
+// A Prophecies passage's dialogs for adding or editing a prophecy or moving
+// a scrit into the passage. A successful save closes the dialog.
+// Adding or changing a prophecy names its day in the status and marks it as
 // fresh. Closing gives focus back to the control that opened the dialog.
 interface DateDialogs {
-  // Opens Add a date with text.
+  // Opens Add prophecy with text.
   readonly add: (text: string, opener: HTMLElement | null) => void;
-  // Opens Change date on one of the list's dates.
+  // Opens Edit prophecy on one of the passage's prophecies.
   readonly change: (item: ListItem, opener: HTMLElement | null) => void;
-  // Opens the dialog that moves a list item into a Dates list.
+  // Opens the dialog that moves a scrit into a Prophecies passage.
   readonly move: (
     item: ListItem,
     destination: MoveList,
     opener: HTMLElement | null,
     fallback: HTMLElement | null,
   ) => void;
-  // The date saved last, which the list marks.
+  // The prophecy saved last, which the passage marks.
   readonly fresh: DateDraft | undefined;
   readonly dialog: JSX.Element | undefined;
 }

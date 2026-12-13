@@ -644,7 +644,7 @@ describe("use_case_quest_member_access", () => {
         (await readLists(shared.users.owner.id, quest.id)).map(
           ({ name }) => name,
         ),
-      ).toStrictEqual(["Tasks", "Ideas", "Firings"]);
+      ).toStrictEqual(["Spells", "Ideas", "Firings"]);
     },
   );
 });
