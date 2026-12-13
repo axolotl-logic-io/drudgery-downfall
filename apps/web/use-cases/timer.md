@@ -10,7 +10,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
   - They open Timer from the site panel, or open `/timer` when signed out.
   - In the Timer setup card, they open each length picker and choose a preset or type their own whole number of minutes. Typing filters the list as they go.
   - They choose Start once both lengths are valid. Typed minutes work directly, including when they skip choosing an option from the list.
-- **Outcome:** Work for offers 10, 15, 25, 30, 45, 50, 60 and 120 minutes, and Break for offers 3, 5, 10, 15, 25, 30, 45, 50, 60 and 120 minutes, shortest first; the Timer in the quest panel offers the same. A tab that has shown no timer offers 50 minutes of work and 10 of break. Start starts the work period and opens the timer's link. Setup stays visible with the trail band's loading indicator until the running timer is ready. The running timer shows the time left from the chosen start. An hourglass drains in Ivory Vellum; a large ring fills in the darker appearances. The period's name, Work or Break, and the time left, as MM:SS or from an hour HH:MM:SS, accompany the illustration. The Timer page centers the running timer and scales its illustration to fit the available width and height with padding. The timer moves between work and break by itself. Setup has no Timer preferences panel, since it has no timer to share yet; the running timer has one.
+- **Outcome:** Work for offers 10, 15, 25, 30, 45, 50, 60 and 120 minutes, and Break for offers 3, 5, 10, 15, 25, 30, 45, 50, 60 and 120 minutes, shortest first; the Timer in the quest panel offers the same. A tab that has shown no timer offers 50 minutes of work and 10 of break. Start starts the work period and opens the timer's link. Setup stays visible with the trail band's loading indicator until the running timer is ready. The running timer shows the time left from the chosen start. An hourglass drains in Ivory Vellum; a large ring fills in the darker appearances. The period's name, Work or Break, and the time left, as MM:SS or from an hour HH:MM:SS, accompany the illustration. The Timer page centers the running timer and scales its illustration to fit the available width and height with padding. The timer moves between work and break by itself. A running Timer page has Timer preferences. Setup has a Timer panel with the same controls as the quest panel.
 - **Next:**
   - [`use_case_timer_follow_cycle`](#use_case_timer_follow_cycle): work and rest by the timer.
   - [`use_case_timer_join_link`](#use_case_timer_join_link): share the page's link so someone else follows the same schedule.
@@ -21,7 +21,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 - **Prerequisites:** someone shared a timer's link with them ([`use_case_timer_start`](#use_case_timer_start) or [`use_case_timer_join_global`](#use_case_timer_join_global)).
 - **Steps:**
   - They open the link, at any time after the timer began, signed in or not.
-- **Outcome:** they see the schedule's current period and the time left of it, not a new countdown, and refreshing keeps the same schedule. A signed-out visitor sees the same timer and Copy link in Timer preferences, with no sign-in first. A link may name any whole number of minutes from 1 up for either period, written in digits, such as `/timer/52/7/START_MS` for 52 minutes of work and a 7-minute break, where `START_MS` is the start in milliseconds since the Unix epoch; leading zeros are allowed, so `05` means 5. Such a timer runs, plays its sounds and copies its link like one with the menus' lengths. A link that doesn't name a timer, such as one with a missing part, a length of 0, a length that isn't all digits (such as `-5`, `2.5` or `ten`), a length too long for the timer to work out, or a start more than a minute ahead of their clock, says so and offers the way to set up a timer, with no countdown. Opening a link changes no one else's timer.
+- **Outcome:** The link shows its schedule's current period and time left. A signed-in user with a current timer sees their account's schedule instead. A signed-out visitor sees the same timer and Copy link in Timer preferences, with no sign-in first. A link may name any whole number of minutes from 1 up for either period, written in digits, such as `/timer/52/7/START_MS` for 52 minutes of work and a 7-minute break, where `START_MS` is the start in milliseconds since the Unix epoch; leading zeros are allowed, so `05` means 5. Such a timer runs, plays its sounds and copies its link like one with the menus' lengths. A link that doesn't name a timer, such as one with a missing part, a length of 0, a length that isn't all digits (such as `-5`, `2.5` or `ten`), a length too long for the timer to work out, or a start more than a minute ahead of their clock, says so and offers the way to set up a timer, with no countdown. Opening a link changes no one else's timer.
 - **Next:**
   - [`use_case_timer_follow_cycle`](#use_case_timer_follow_cycle): follow the cycle.
   - [`use_case_timer_return_to_setup`](#use_case_timer_return_to_setup): leave it for another schedule.
@@ -75,7 +75,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 - **Prerequisites:** a running timer is open, signed in or not.
 - **Steps:**
   - They open Timer preferences and choose Copy link.
-- **Outcome:** Timer preferences shows Start new timer first. Below it, a Share group holds Copy link and Make Stream URL, each on its own row, with a line saying that anyone who opens the link follows the schedule. A Sounds group with the Timer sounds switch ([`use_case_choose_sounds`](appearance.md#use_case_choose_sounds)) comes last. The order and rows are the same in the drawer and the docked panel. On wide screens, the Timer and breadcrumbs make room for Timer preferences. A click beside it leaves it docked, and the browser remembers whether it was docked when the user returns. Copy link copies the current address. The notification bar says whether the link copied and announces the result to a screen reader. A failed copy leaves the countdown running.
+- **Outcome:** Timer preferences shows Start new timer first. Below it, a Share group holds Copy link and Make Stream URL, each on its own row, with a line explaining that the link includes the current work and break schedule. A Sounds group with the Timer sounds switch ([`use_case_choose_sounds`](appearance.md#use_case_choose_sounds)) comes last. The order and rows are the same in the drawer and the docked panel. On wide screens, the Timer and breadcrumbs make room for Timer preferences. The panel starts closed. A click beside it leaves it docked. Copy link copies the schedule shown on the page. The notification bar says whether the link copied and announces the result to a screen reader. A failed copy leaves the countdown running.
 
 ## use_case_timer_stream_url
 
@@ -84,7 +84,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
   - The user chooses Make Stream URL in Timer setup or from a running timer's preferences. The dialog opens on the current page.
   - They enter the work and break lengths and choose a Focus theme. The preview shows the Focus Timer in that theme at the start of a work period.
   - They copy the Focus URL into an OBS Browser Source or open it in the browser.
-- **Outcome:** Work for and Break for offer the same presets and custom lengths as Timer setup. The Focus URL opens the timer alone in the chosen theme. From a running timer, the generator starts with that timer's lengths and keeps its fixed start time. From Timer setup, the URL follows the global schedule for the chosen lengths. Reloading the browser source follows the same schedule. The notification bar says whether the Focus URL copied. The close button, Escape, or a click outside closes the dialog and returns focus to Make Stream URL.
+- **Outcome:** Work for and Break for offer the same presets and custom lengths as Timer setup. The Focus URL opens the timer in the chosen theme, with its Timer panel closed and without the site header. A signed-in viewer follows their current timer. A signed-out viewer follows the schedule in the URL. The generator starts with the current timer's lengths and fixed start time when the account has one. A running timer supplies those values for visitors. From Timer setup without a current timer, the URL follows the global schedule for the chosen lengths. Reloading the browser source follows the same schedule. The notification bar says whether the Focus URL copied. The close button, Escape, or a click outside closes the dialog and returns focus to Make Stream URL.
 - **Next:**
   - [`use_case_timer_link_theme`](#use_case_timer_link_theme): leave the Focus Timer and return to the browser's saved theme.
 
@@ -99,11 +99,20 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 
 ## use_case_timer_header
 
-- **Prerequisites:** `use_case_timer_join_global`.
-- **Steps:** Join the global timer, then go to any other page of the site.
-- **Outcome:** The site's header shows the global timer's phase and time remaining on every page, kept small so the page's own content leads. During Work it also shows the current sprint's words so far, and during Break the words of the sprint just ended, such as _Break · 4:12 · +212 words_, when the user has an essay, as [`use_case_sprint_words`](essays.md#use_case_sprint_words) describes. It follows the schedule without a reload, and choosing it opens the Timer page. Leaving the global timer on the Timer page removes it from the header. This browser keeps following until it leaves. On a phone it fits the header without pushing the page sideways, and a screen reader hears the phase change, not every second.
+- **Prerequisites:** `use_case_current_timer`.
+- **Steps:** Start a timer, then go to another page of the site.
+- **Outcome:** The site's header shows the current timer's phase and time remaining, kept small so the page's own content leads. During Work it also shows the current sprint's words so far, and during Break the words of the sprint just ended, such as _Break · 4:12 · +212 words_, when the user has an essay, as [`use_case_sprint_words`](essays.md#use_case_sprint_words) describes. It follows the schedule without a reload, and choosing it opens the Timer page. The account keeps following the schedule until the user starts another or joins a global timer. On a phone it fits the header without pushing the page sideways, and a screen reader hears the phase change, not every second.
 
 ## use_case_timer_quest_panel
 
-- **Steps:** Open the quest panel on a quest and choose its Timer tab. Set Work for and Break for, then choose Start.
-- **Outcome:** The phase and countdown run on the quest panel's Timer tab, using the site's selected appearance and the Timer page's schedule rules. On a phone the panel opens as a drawer.
+- **Steps:** Open the quest panel. On an Essay page, choose its **Timer** tab. Set **Work for** and **Break for**, then choose **Start**.
+- **Outcome:** The quest panel shows the timer's phase and countdown. It shows the Timer directly on Overview, Members and non-Essay Scroll pages. On a phone the panel opens as a drawer.
+
+## use_case_current_timer
+
+- **Intent:** Follow the same timer across the site and on another device.
+- **Prerequisites:** The user is signed in.
+- **Steps:**
+  - Start a timer from the Timer page or a right-side panel, or join a global timer.
+  - Open another page with a Timer panel, or open a Focus URL while signed in to the same account.
+- **Outcome:** The account keeps one current timer. The Timer page, right-side panels, header and Focus URLs follow that schedule. Starting another timer updates open views on other devices. Right-side panels start closed. On pages without the quest panel or Timer preferences, the Timer panel shows the countdown and setup directly.

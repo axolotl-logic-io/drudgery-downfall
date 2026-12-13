@@ -1,16 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type JSX, useCallback, useEffect, useId } from "react";
+import { type JSX, useCallback, useId } from "react";
 import { systemNowMs } from "@/clock.ts";
-import { followTimer } from "@/components/timer/followed-timers.ts";
+import { reportAsyncEventFailure } from "@/components/async-event.ts";
+import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import { useTimerDurationFields } from "@/components/timer/use-timer-duration-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { useSettling } from "@/components/use-hydrated.ts";
-import type { UserId } from "@/ids.ts";
 import {
   GLOBAL_START_MS,
   type TimerSchedule,
@@ -19,30 +19,36 @@ import {
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 function TimerSetup({
-  account,
   clock = systemNowMs,
 }: {
-  readonly account?: UserId | undefined;
   readonly clock?: () => number;
 }): JSX.Element {
   const router = useRouter();
-  useEffect(() => {
-    if (account !== undefined) {
-      followTimer(account, undefined, clock());
-    }
-  }, [account, clock]);
+  const timer = useAccountTimer();
   const open = useCallback(
     (schedule: TimerSchedule): void => {
-      if (account !== undefined && schedule.startMs === GLOBAL_START_MS) {
-        followTimer(account, schedule, clock());
+      if (timer === undefined) {
+        router.push(timerPath(schedule));
+        return;
       }
-      router.push(timerPath(schedule));
+      reportAsyncEventFailure(
+        timer.start(schedule).then((saved) => {
+          if (saved !== undefined) {
+            router.push(timerPath(saved));
+          }
+        }),
+      );
     },
-    [account, clock, router],
+    [router, timer],
   );
   return (
     <Card as="div">
-      <TimerSettings onStart={open} onJoinGlobal={open} clock={clock} />
+      <TimerSettings
+        onStart={open}
+        onJoinGlobal={open}
+        clock={clock}
+        schedule={timer?.schedule}
+      />
     </Card>
   );
 }
@@ -51,14 +57,14 @@ function TimerSettings({
   clock = systemNowMs,
   onStart,
   onJoinGlobal,
-  running = false,
+  schedule,
 }: {
   readonly clock?: () => number;
   readonly onStart: (schedule: TimerSchedule) => void;
   readonly onJoinGlobal?: (schedule: TimerSchedule) => void;
-  readonly running?: boolean;
+  readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
-  const { durations, fields } = useTimerDurationFields();
+  const { durations, fields } = useTimerDurationFields(schedule);
   const settling = useSettling();
   const startHintId = useId();
   const globalHintId = useId();
@@ -80,7 +86,7 @@ function TimerSettings({
   }
   if (onJoinGlobal === undefined) {
     let label: string = TIMER_COPY.start;
-    if (running === true) {
+    if (schedule !== undefined) {
       label = TIMER_COPY.startAgain;
     }
     return (

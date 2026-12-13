@@ -40,7 +40,6 @@ import { getQuest, listQuests } from "@/quests/store.ts";
 import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { readStreakTaskLists } from "@/streaks/streak-add-store.ts";
 import { readStreakQuests } from "@/streaks/streak-store.ts";
-import { QUEST_SIDEBAR_COPY } from "@/ui/copy/quest-sidebar.ts";
 import { NEW_QUEST_COPY, QUEST_COPY } from "@/ui/copy/quests.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
@@ -375,7 +374,6 @@ const PHONE_PAGES: readonly PhonePage[] = [
     render: questPage,
     open: async (): Promise<void> => {
       await questPanel.open();
-      await questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.timer).click();
       await page.getByRole(...named("button", TIMER_COPY.start)).click();
     },
   },

@@ -175,6 +175,13 @@ beforeEach(({ onTestFailed }) => {
 // The site panel's Quick Note dialog and a quest's Quick Notes tab reach these
 // from every signed-in page. Tests of those flows supply their own results.
 
+vi.mock(import("@/actions/timer/current-timer-actions.ts"), () => ({
+  startCurrentTimerAction:
+    vi.fn<
+      typeof import("@/actions/timer/current-timer-actions.ts").startCurrentTimerAction
+    >(),
+}));
+
 vi.mock(import("@/actions/timer/sprint-action.ts"), () => ({
   readSprintWordsAction: vi.fn<typeof SprintAction.readSprintWordsAction>(
     unmocked("readSprintWordsAction"),

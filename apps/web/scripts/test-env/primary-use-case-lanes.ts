@@ -76,6 +76,7 @@ const PRIMARY_USE_CASE_LANES = {
     "use_case_content_stays_still",
     "use_case_create_essay",
     "use_case_create_zotero_collection_list",
+    "use_case_current_timer",
     "use_case_date_lists",
     "use_case_defeated",
     "use_case_flee",

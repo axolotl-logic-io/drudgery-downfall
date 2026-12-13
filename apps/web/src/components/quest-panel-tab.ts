@@ -5,7 +5,7 @@ import {
 } from "@/browser-preferences.ts";
 
 // The quest panel's tabs. Older saved Quest and Fight values use the
-// default for the current page.
+// default Essay tab.
 const QUEST_PANEL_TAB = z.enum(["essay", "timer"]);
 type QuestPanelTab = z.infer<typeof QUEST_PANEL_TAB>;
 const STORAGE_KEY = "quest-panel-tab";
@@ -24,21 +24,8 @@ function selectQuestPanelTab(value: string): void {
   preferences.write(STORAGE_KEY, tab);
 }
 
-// The tab the quest panel shows: the last one chosen in this browser, or
-// Essay beside an essay and Timer elsewhere. Essay falls back to Timer
-// where there is no essay.
-function useQuestPanelTab(essay: boolean): QuestPanelTab {
-  const tab = useBrowserPreference(preferences, STORAGE_KEY);
-  if (tab === undefined) {
-    if (essay) {
-      return "essay";
-    }
-    return "timer";
-  }
-  if (tab === "essay" && !essay) {
-    return "timer";
-  }
-  return tab;
+function useQuestPanelTab(): QuestPanelTab {
+  return useBrowserPreference(preferences, STORAGE_KEY) ?? "essay";
 }
 
 export type { QuestPanelTab };

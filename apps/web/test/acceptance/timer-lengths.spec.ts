@@ -5,7 +5,7 @@
 // moved on where time passes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { QUEST_SIDEBAR_COPY } from "@/ui/copy/quest-sidebar.ts";
+import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questPanel } from "../support/parts/quest-panel/playwright.ts";
@@ -118,9 +118,8 @@ test.describe("use_case_timer_quest_panel", () => {
     const quest = await testData.quest("Thesis");
     await logIn(page, account, `/quests/${quest.id}`);
     await questPanel.open(page);
-    await questPanel.show(page, "timer");
     const timer = page.getByRole(
-      ...named("tabpanel", QUEST_SIDEBAR_COPY.tabNames.timer),
+      ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
     );
     const { work, rest } = menus(timer);
     await expect(rest).toBeVisible();

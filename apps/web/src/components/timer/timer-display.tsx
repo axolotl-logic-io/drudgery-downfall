@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type JSX, useEffect, useId } from "react";
 import { systemNowMs } from "@/clock.ts";
+import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import { rememberDurations } from "@/components/timer/remembered-durations.ts";
 import { TIMER_STAGE_CLASSES } from "@/components/timer/timer-classes.ts";
 import { TimerDial } from "@/components/timer/timer-dial.tsx";
@@ -17,14 +18,14 @@ import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { ProgressArc } from "@/components/ui/progress-arc.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
-import type { QuestId, UserId } from "@/ids.ts";
+import type { QuestId } from "@/ids.ts";
 import {
   formatRemaining,
   TIMER_PATH,
   type TimerPhase,
   type TimerSchedule,
 } from "@/timer/schedule.ts";
-import type { FollowedTimer, SprintWords } from "@/timer/sprints.ts";
+import type { SprintWords } from "@/timer/sprints.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 // The ring's centre in the face's view. Each appearance sets the ring's
@@ -33,7 +34,7 @@ const RING_CENTRE = 210;
 const RING_RADIUS = 173;
 const MS_PER_HOUR = 3_600_000;
 const FACE_CLASSES =
-  "timer-face @container relative grid aspect-(--timer-face-ratio) min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) has-[.timer-sprint-words]:mb-(--timer-words-height) timer-in-quest:gap-0 timer-viewport:timer-face-container timer-viewport:timer-page-dimensions timer-viewport:mb-(--timer-page-footer) timer-viewport:min-h-0 timer-viewport:w-timer-page-face timer-viewport:max-w-full timer-viewport:flex-none timer-viewport:grid-cols-timer-page timer-viewport:gap-(--timer-page-gap) timer-viewport:p-0 timer-viewport:has-[.timer-sprint-words]:timer-face-sprint-line timer-viewport:has-[.timer-sprint-words]:mb-(--timer-page-footer) timer-viewport:timer-viewport-compact:timer-face-column timer-dial-viewport:timer-face-column timer-dial-viewport:timer-face-dial-width";
+  "timer-face @container relative grid aspect-(--timer-face-ratio) min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) has-[.timer-sprint-words]:mb-(--timer-words-height) timer-in-panel:gap-0 timer-viewport:timer-face-container timer-viewport:timer-page-dimensions timer-viewport:mb-(--timer-page-footer) timer-viewport:min-h-0 timer-viewport:w-timer-page-face timer-viewport:max-w-full timer-viewport:flex-none timer-viewport:grid-cols-timer-page timer-viewport:gap-(--timer-page-gap) timer-viewport:p-0 timer-viewport:has-[.timer-sprint-words]:timer-face-sprint-line timer-viewport:has-[.timer-sprint-words]:mb-(--timer-page-footer) timer-viewport:timer-viewport-compact:timer-face-column timer-dial-viewport:timer-face-column timer-dial-viewport:timer-face-dial-width";
 
 // The appearance chooses an hourglass or dial. Both illustrations follow
 // the same phase; the shared name and countdown provide its accessible text.
@@ -70,7 +71,7 @@ function TimerFace({
       <TimerHourglass elapsedFraction={phase.elapsedFraction} />
       <svg
         aria-hidden="true"
-        className="timer-ring display-(--timer-ring-display) absolute inset-0 timer-in-quest:col-start-1 timer-in-quest:row-start-1 size-full"
+        className="timer-ring display-(--timer-ring-display) absolute inset-0 timer-in-panel:col-start-1 timer-in-panel:row-start-1 size-full"
         viewBox="0 0 420 420"
       >
         <defs>
@@ -99,7 +100,7 @@ function TimerFace({
           radius={RING_RADIUS}
         />
       </svg>
-      <div className="flex timer-in-quest:max-w-full flex-col justify-self-stretch align-timer-readout timer-viewport:align-timer-page-readout">
+      <div className="flex timer-in-panel:max-w-full flex-col justify-self-stretch align-timer-readout timer-viewport:align-timer-page-readout">
         <div className="relative">
           <h2 className="position-(--timer-phase-position) text-(length:--timer-phase-size) inset-x-0 bottom-full font-normal font-timer-phase timer-viewport:text-timer-page-phase leading-timer-phase">
             {TIMER_COPY.phase(phase.kind)}
@@ -118,7 +119,7 @@ function TimerFace({
             {sprint}
           </p>
         )}
-        <p className="position-(--timer-next-position) before:display-(--timer-next-rule) timer-in-quest:inset-x-0 top-(--timer-next-offset) mt-(--timer-next-margin) timer-in-quest:mt-2 pt-(--timer-next-padding) font-timer-next text-foreground text-sm timer-in-quest:text-align-timer-panel tracking-timer-next before:absolute timer-viewport:timer-viewport-compact:before:start-timer-next-rule before:top-0 before:w-12 before:border-line before:border-t max-timer-hourglass:before:start-timer-next-rule [.timer-sprint-words+&]:top-timer-next-after-words">
+        <p className="position-(--timer-next-position) before:display-(--timer-next-rule) timer-in-panel:inset-x-0 top-(--timer-next-offset) mt-(--timer-next-margin) timer-in-panel:mt-2 pt-(--timer-next-padding) font-timer-next text-foreground text-sm timer-in-panel:text-align-timer-panel tracking-timer-next before:absolute timer-viewport:timer-viewport-compact:before:start-timer-next-rule before:top-0 before:w-12 before:border-line before:border-t max-timer-hourglass:before:start-timer-next-rule [.timer-sprint-words+&]:top-timer-next-after-words">
           {next}
         </p>
       </div>
@@ -175,37 +176,37 @@ function SprintList({
   );
 }
 
-interface SprintScope {
-  readonly account: UserId;
-  readonly history: readonly FollowedTimer[];
-  readonly questId?: QuestId | undefined;
-}
-
 // A running timer: the schedule's current phase, the time left of it and
 // its progress, kept to the browser's clock. Timer preferences are in the trail band (timer-trail-tools.tsx). It
 // plays the timer's sound as each period begins, and remembers the
 // schedule's durations for setup in this tab. A schedule that hasn't
 // started yet shows no countdown.
 function TimerDisplay({
-  schedule,
+  schedule: linkedSchedule,
   clock = systemNowMs,
   showNextDuration = false,
-  sprintScope,
+  questId,
 }: {
   readonly schedule: TimerSchedule;
   readonly showNextDuration?: boolean;
-  readonly sprintScope?: SprintScope | undefined;
+  readonly questId?: QuestId | undefined;
   // The current time in milliseconds since the epoch.
   readonly clock?: () => number;
 }): JSX.Element {
+  const accountTimer = useAccountTimer();
+  const schedule = accountTimer?.schedule ?? linkedSchedule;
   const timer = useTimerNow(schedule, clock);
   const now = timer?.now;
   const phase = timer?.phase;
-  useTimerSounds(schedule, now, phase);
+  let soundTime = now;
+  if (accountTimer?.schedule !== undefined) {
+    soundTime = undefined;
+  }
+  useTimerSounds(schedule, soundTime, phase);
   const words = useSprintWords(
-    sprintScope?.account,
-    sprintScope?.history,
-    sprintScope?.questId,
+    accountTimer?.account,
+    accountTimer?.history,
+    questId,
   );
   const { workMinutes, breakMinutes } = schedule;
 

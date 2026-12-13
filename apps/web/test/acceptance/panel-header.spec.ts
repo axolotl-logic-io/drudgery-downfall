@@ -14,7 +14,8 @@ async function openQuestOverview(
 ): Promise<void> {
   const quest = await testData.quest("Fox quest");
   await logIn(page, account, `/quests/${quest.id}`);
-  await questPanel.open(page, { docked: true });
+  await questPanel.open(page);
+  await page.getByRole("main").hover();
 }
 
 test.describe("use_case_use_on_phone", () => {

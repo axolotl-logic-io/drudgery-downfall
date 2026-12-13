@@ -93,14 +93,12 @@ function members(viewer = OWNER.id): JSX.Element {
 }
 
 // Opens a drawer with member controls to test confirmation dialogs inside it.
-function sidebarMembers(viewer = OWNER.id): JSX.Element {
-  return (
-    <QuestSidePanel
-      initiallyOpen={true}
-      labels={MEMBERS_PANEL_LABELS}
-      panel={members(viewer)}
-    />
+async function openSidebarMembers(viewer = OWNER.id): Promise<void> {
+  await render(
+    <QuestSidePanel labels={MEMBERS_PANEL_LABELS} panel={members(viewer)} />,
   );
+  await page.getByRole(...named("button", MEMBERS_PANEL_LABELS.expand)).click();
+  await animationsDone();
 }
 
 // Once the page's animations, such as a dialog's pop-in, have finished.
@@ -356,12 +354,8 @@ describe("quest members", () => {
         tags: ["keyboard-focus"],
       },
       async (viewport) => {
-        remove.mockResolvedValue({
-          kind: "saved",
-          message: QUEST_MEMBERS_COPY.removed,
-        });
         await setViewport(viewport);
-        await render(sidebarMembers());
+        await openSidebarMembers();
         const drawer = page.getByRole(
           ...named("dialog", MEMBERS_PANEL_LABELS.label),
         );
@@ -405,6 +399,7 @@ describe("quest members", () => {
         await drawer
           .getByRole(...named("button", QUEST_MEMBERS_COPY.removeLabel("Rae")))
           .click();
+        await animationsDone();
 
         await expect.element(cancel).toHaveFocus();
 
@@ -412,15 +407,20 @@ describe("quest members", () => {
 
         await expect.element(confirm).toHaveFocus();
 
+        const removing = holdAction(remove);
         await userEvent.keyboard("{Enter}");
+
+        await expect(removing.called).resolves.toStrictEqual([
+          { questId: QUEST_ID, person: MEMBER.id },
+        ]);
+
+        await expect.element(question).not.toBeInTheDocument();
+
+        removing.answer({ kind: "saved", message: QUEST_MEMBERS_COPY.removed });
 
         await expect
           .element(drawer.getByText(QUEST_MEMBERS_COPY.removed))
           .toBeVisible();
-        expect(remove).toHaveBeenCalledWith({
-          questId: QUEST_ID,
-          person: MEMBER.id,
-        });
       },
     );
 
@@ -428,7 +428,7 @@ describe("quest members", () => {
       tags: ["keyboard-focus"],
     }, async () => {
       await setViewport(PHONE_VIEWPORT);
-      await render(sidebarMembers(MEMBER.id));
+      await openSidebarMembers(MEMBER.id);
       const drawer = page.getByRole(
         ...named("dialog", MEMBERS_PANEL_LABELS.label),
       );
@@ -485,7 +485,7 @@ describe("quest members", () => {
         message: QUEST_MEMBERS_COPY.removed,
       });
       await setViewport(LAPTOP_VIEWPORT);
-      await render(sidebarMembers());
+      await openSidebarMembers();
       await page
         .getByRole(...named("button", QUEST_MEMBERS_COPY.removeLabel("Rae")))
         .click();

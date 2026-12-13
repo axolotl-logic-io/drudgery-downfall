@@ -79,7 +79,7 @@ async function sectionsAlongsideLongName(): Promise<boolean> {
   await loadFonts();
   window.scrollTo(0, 0);
   const heading = page.getByRole(...named("heading", LONG_NAME, { level: 1 }));
-  const toggle = questPanel.closeButton();
+  const toggle = questPanel.trigger();
   const header = page.getByRole("banner");
   const sectionBounds = boxOfNow(toggle);
   return (

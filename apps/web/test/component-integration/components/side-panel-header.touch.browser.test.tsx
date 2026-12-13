@@ -4,10 +4,7 @@ import { render } from "vitest-browser-react";
 import { PageHeader } from "@/components/page-header.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
 import { panelHeader } from "../../support/parts/side-panel/browser.ts";
-import {
-  PANEL_HEADER,
-  toggleColors,
-} from "../../support/parts/side-panel/header.ts";
+import { toggleColors } from "../../support/parts/side-panel/header.ts";
 import {
   closeButton,
   panelButton,
@@ -52,7 +49,7 @@ describe("use_case_use_on_phone: a drawer header on touch", () => {
 
     expect(toggleColors(toggle.element())).toStrictEqual(afterTap);
 
-    await commands.tap(PANEL_HEADER);
+    await commands.tap(panelHeader(panel).selector);
 
     await expect.element(toggle).not.toBeInTheDocument();
     await expect.element(panelButton()).toHaveFocus();

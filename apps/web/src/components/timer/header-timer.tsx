@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import { systemNowMs } from "@/clock.ts";
-import { useFollowedTimers } from "@/components/timer/followed-timers.ts";
+import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import {
   currentSprintWords,
   useSprintWords,
@@ -40,10 +40,7 @@ function RunningHeaderTimer({
   }
   const total = currentSprintWords(words, schedule, timer?.now);
   return (
-    <div
-      data-header-timer=""
-      className="header-timer ms-1 me-(--trail-end) max-w-header-timer flex-none max-trail-compact:min-w-24 max-trail-compact:max-w-header-timer-phone"
-    >
+    <>
       <Link
         href={href}
         className="flex min-h-(--target-size) flex-wrap place-content-center items-center gap-x-1 rounded-control px-2 text-center text-foreground text-xs tabular-nums hover:bg-field max-trail-compact:grid max-trail-compact:place-items-center"
@@ -68,28 +65,36 @@ function RunningHeaderTimer({
           {TIMER_COPY.phaseStarted(phase.kind)}
         </p>
       )}
-    </div>
+    </>
   );
 }
 
 function HeaderTimer({
-  account,
   clock = systemNowMs,
 }: {
-  readonly account: UserId;
   readonly clock?: () => number;
-}): JSX.Element | null {
-  const { schedule, history } = useFollowedTimers(account);
-  if (schedule === undefined) {
+} = {}): JSX.Element | null {
+  const timer = useAccountTimer();
+  const path = usePathname();
+  const onTimerPage = path === "/timer" || path.startsWith("/timer/");
+  if (timer === undefined || (timer.schedule === undefined && !onTimerPage)) {
     return null;
   }
   return (
-    <RunningHeaderTimer
-      account={account}
-      history={history}
-      schedule={schedule}
-      clock={clock}
-    />
+    // The Timer page keeps the countdown's space before the first Start.
+    <div
+      className="header-timer ms-1 me-(--trail-end) w-44 max-w-header-timer flex-none max-trail-compact:w-24 max-trail-compact:max-w-header-timer-phone"
+      data-header-timer-slot=""
+    >
+      {timer.schedule !== undefined && (
+        <RunningHeaderTimer
+          account={timer.account}
+          history={timer.history}
+          schedule={timer.schedule}
+          clock={clock}
+        />
+      )}
+    </div>
   );
 }
 

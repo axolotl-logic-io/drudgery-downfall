@@ -36,7 +36,7 @@
     )
     &
 );
-@custom-variant timer-in-quest ([data-quest-timer] &);
+@custom-variant timer-in-panel ([data-panel-timer] &);
 @custom-variant timer-focus (html:has([data-timer-focus="true"]) &);
 @custom-variant timer-panel-open (
   html:has([data-side-panel-kind="timer"][open]) &
@@ -49,7 +49,9 @@
 @custom-variant quest-panel-open (
   html:has([data-side-panel-kind="quest"][open]) &
 );
-@custom-variant trail-has-timer ([data-trail-band]:has([data-header-timer]) &);
+@custom-variant trail-has-timer (
+  [data-trail-band]:has([data-header-timer-slot]) &
+);
 @custom-variant trail-shell-slide (
   [data-trail-band]:has([data-side-panel][data-slides]) &,
   html:has([data-side-panel-kind="quest"][data-slides])
@@ -69,6 +71,7 @@
     --header-gutter: --spacing(4);
     --trail-band-padding: --spacing(1);
     --panel-tab-width: var(--target-size);
+    --trail-compact-inset: calc(var(--panel-tab-width) + --spacing(2));
     --trail-row-min-height: calc(
       var(--target-size) +
       2 *
@@ -195,6 +198,26 @@
     }
   }
 
+  @media (width >= 64rem) {
+    html:has([data-side-panel-kind="site-timer"][open]) .page-frame {
+      padding-inline-end: calc(
+        var(--page-column-wide-gutter) +
+        var(--timer-dock-inset)
+      );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html:has([data-side-panel-kind="site-timer"][data-slides]) .page-frame {
+        transition: padding-inline-end var(--panel-slide-time)
+          var(--panel-slide-easing);
+      }
+    }
+  }
+
+  [data-side-panel-heading] + [data-panel-timer] {
+    margin-block-start: --spacing(3);
+  }
+
   [data-timer-focus="true"] {
     --timer-page-header: 0px;
   }
@@ -281,7 +304,7 @@
     var(--panel-tab-width) +
     var(--header-gutter)
   );
-  --spacing-trail-timed-start: calc(var(--panel-tab-width) + --spacing(2));
+  --spacing-trail-compact-inset: var(--trail-compact-inset);
   --spacing-trail-loading: calc(2 * var(--line-width));
   --spacing-trail-loading-mark: 35%;
   --spacing-trail-feedback: calc(var(--page-header-height) + --spacing(3));
@@ -613,6 +636,10 @@
 
 @utility trail-end-tab {
   --trail-end: calc(var(--panel-tab-width) + var(--header-gutter));
+
+  @variant max-trail-compact {
+    --trail-end: var(--trail-compact-inset);
+  }
 }
 
 @utility trail-end-timer-dock {
@@ -747,7 +774,7 @@
 }
 
 /* A quest's timer uses the same face, dial and readout with panel dimensions. */
-@utility timer-quest-dimensions {
+@utility timer-panel-dimensions {
   --timer-stage-padding: 0;
   --timer-face-height: auto;
   --timer-face-width: min(100%, 15rem);

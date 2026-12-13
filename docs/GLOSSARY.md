@@ -14,7 +14,7 @@ A built-in choice that supplies the starting scrolls and imprints for a quest. *
 
 ### Quest panel
 
-The panel beside a quest's pages. Its top band holds only the toggle. While the quest's Timer runs, a button under the band shows the time left and opens the Timer tab. **Timer** holds the Timer. On an essay's pages an **Essay** tab comes first. The panel keeps its last tab in this browser. It has no fight controls. It docks on wide screens and opens as a drawer on phones. [Open quest use case](../apps/web/use-cases/quests.md#use_case_open_quest), [Quest panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
+The panel beside a quest's pages. It shows the [current timer](#current-timer) directly on Overview, Members and non-Essay Scroll pages. On an essay's pages, **Essay** comes before **Timer**, and the panel keeps its last tab in this browser. While the timer runs on an essay's pages, a button above the tabs shows the time left and opens **Timer**. The panel starts closed. It docks on wide screens and opens as a drawer on phones. [Quest panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
 
 ### Life
 
@@ -262,15 +262,19 @@ The action that takes the user out of their fight. Undo takes back Flee while th
 
 ### Timer schedule
 
-A repeating work and break cycle defined by a fixed start time and the two period lengths. Anyone with its link sees the current period and time remaining. The same schedule can run on the **Timer** page or in a quest's **quest panel**. Sharing the link shares only the schedule. A link may fine-tune either length to any whole number of minutes. [Timer use cases](../apps/web/use-cases/timer.md)
+A repeating work and break cycle defined by a fixed start time and the two period lengths. A timer link gives visitors a schedule to follow. The **Timer** page, right-side panels and Focus URLs follow the account’s **current timer** when one is saved. Sharing the link shares only the schedule. A link may fine-tune either length to any whole number of minutes. [Timer use cases](../apps/web/use-cases/timer.md)
 
 ### Global timer
 
 A shared schedule with a common fixed start at the Unix epoch. Signed-in users who choose **Join global timer** with the same work and break lengths join the same schedule at its current period. [Global timer use case](../apps/web/use-cases/timer.md#use_case_timer_join_global)
 
+### Current timer
+
+The one schedule a signed-in account follows across its devices. The Timer page, right-side panels, header timer and Focus URLs show that schedule. Starting a timer or choosing **Join global timer** changes the current timer. [Current timer use case](../apps/web/use-cases/timer.md#use_case_current_timer)
+
 ### Header timer
 
-The global timer's phase and time remaining in the site's header, on every page, while this browser follows the global timer. When the user has an essay, it also shows the current [sprint](ESSAY-GLOSSARY.md#sprint)'s words. It links to the Timer page, where the user can stop following. [Header timer use case](../apps/web/use-cases/timer.md#use_case_timer_header)
+The current timer's phase and time remaining in the site's header. When the user has an essay, it also shows the current [sprint](ESSAY-GLOSSARY.md#sprint)'s words. It links to the Timer page. [Header timer use case](../apps/web/use-cases/timer.md#use_case_timer_header)
 
 ## Sounds
 

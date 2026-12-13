@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUEST_SIDEBAR_COPY } from "@/ui/copy/quest-sidebar.ts";
 import { named } from "../../stable/named.ts";
-import { click, settled } from "../../stable/playwright.ts";
+import { click } from "../../stable/playwright.ts";
 import { panelHeader } from "../side-panel/playwright.ts";
 
 const { expand, collapse }: typeof QUEST_OVERVIEW_COPY.panel =
@@ -22,17 +22,7 @@ function header(page: Page): Locator {
   );
 }
 
-async function open(page: Page, { docked = false } = {}): Promise<void> {
-  // The wide layout opens the dock after hydration.
-  if (docked) {
-    await test.step("questPanel.waitForDock", async () => {
-      await settled(page);
-      await expect(closeButton(page)).toBeVisible();
-    });
-
-    return;
-  }
-
+async function open(page: Page): Promise<void> {
   await test.step("questPanel.open", async () => {
     await click(trigger(page));
     await expect(closeButton(page)).toBeVisible();

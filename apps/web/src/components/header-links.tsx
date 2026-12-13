@@ -7,7 +7,10 @@ import {
   publicBreadcrumbs,
 } from "@/components/header-breadcrumbs.ts";
 import { SignedInHeader } from "@/components/signed-in-header.tsx";
-import { TimerTrailTools } from "@/components/timer/timer-trail-tools.tsx";
+import {
+  TimerScheduleLabel,
+  TimerTrailTools,
+} from "@/components/timer/timer-trail-tools.tsx";
 
 // A signed-out visitor gets the trail of a page anyone may open,
 // such as a timer link's, and no other. A quest names the quest a
@@ -34,13 +37,21 @@ async function HeaderLinksAt({
         return {
           ...item,
           action: <TimerTrailTools schedule={timer} />,
+          displayLabel: <TimerScheduleLabel schedule={timer} />,
         };
       }
       return item;
     },
   );
   const compactTitle = path.length === 2 && path[0] === "quests";
-  return SignedInHeader({ breadcrumbs, compactTitle });
+  const [, , quest] = resolved;
+  const hasQuestPanel = compactTitle && quest !== undefined;
+  const hasTimerPreferences = resolved.some(({ timer }) => timer !== undefined);
+  return SignedInHeader({
+    breadcrumbs,
+    compactTitle,
+    showTimerPanel: !(hasQuestPanel || hasTimerPreferences),
+  });
 }
 
 export { HeaderLinksAt };

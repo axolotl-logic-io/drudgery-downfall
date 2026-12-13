@@ -103,7 +103,7 @@ The user opens the Timer from beside the quest's pages.
 
 - **Prerequisites:** `use_case_open_quest`.
 - **Steps:** Open the quest panel.
-- **Outcome:** the quest panel has no heading. Its top band holds its toggle. The **Timer** tab holds the quest's Timer. On an essay's pages, an **Essay** tab comes first and the panel opens on the tab last chosen in this browser, or on Essay. While the quest's Timer runs, a button above the tabs shows the time left and opens the Timer tab.
+- **Outcome:** the quest panel has no heading. Its top band holds its toggle. The panel starts closed and shows the current timer directly on Overview, Members and non-Essay Scroll pages. On an essay's pages, the **Essay** and **Timer** tabs appear, and the panel opens on the last tab chosen in this browser, or on Essay. While the timer runs, a button above the tabs shows the time left and opens the Timer tab.
 
 ## use_case_life
 

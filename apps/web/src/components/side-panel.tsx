@@ -80,10 +80,10 @@ function SidePanel({
   readonly triggerClassName: string;
   readonly triggerHost?: HTMLElement | null;
   readonly side: "left" | "right";
-  readonly kind: "quest" | "site" | "timer";
+  readonly kind: "quest" | "site" | "site-timer" | "timer";
   readonly title?: string;
   readonly headingIcon?: IconName | undefined;
-  readonly label?: string;
+  readonly label?: string | undefined;
   readonly openLabel: string;
   readonly closeLabel: string;
   readonly open: boolean;
