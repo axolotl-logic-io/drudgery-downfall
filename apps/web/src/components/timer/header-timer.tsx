@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import { systemNowMs } from "@/clock.ts";
-import { useFollowedTimers } from "@/components/timer/followed-timers.ts";
+import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import {
   currentSprintWords,
   useSprintWords,
@@ -73,21 +73,19 @@ function RunningHeaderTimer({
 }
 
 function HeaderTimer({
-  account,
   clock = systemNowMs,
 }: {
-  readonly account: UserId;
   readonly clock?: () => number;
-}): JSX.Element | null {
-  const { schedule, history } = useFollowedTimers(account);
-  if (schedule === undefined) {
+} = {}): JSX.Element | null {
+  const timer = useAccountTimer();
+  if (timer?.schedule === undefined) {
     return null;
   }
   return (
     <RunningHeaderTimer
-      account={account}
-      history={history}
-      schedule={schedule}
+      account={timer.account}
+      history={timer.history}
+      schedule={timer.schedule}
       clock={clock}
     />
   );

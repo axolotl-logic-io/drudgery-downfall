@@ -11,7 +11,7 @@ describe("quest panel tab preference", () => {
   test("the quest panel responds to a tab choice from another browser tab", async () => {
     localStorage.setItem(KEY, "quest");
     try {
-      const { act, result } = await renderHook(() => useQuestPanelTab(true));
+      const { act, result } = await renderHook(useQuestPanelTab);
 
       expect(result.current).toBe("essay");
 
@@ -28,7 +28,7 @@ describe("quest panel tab preference", () => {
 
   test("the quest panel keeps the last choice if storage reads become blocked", async () => {
     try {
-      const { act, result } = await renderHook(() => useQuestPanelTab(false));
+      const { act, result } = await renderHook(useQuestPanelTab);
       await act(() => {
         selectQuestPanelTab("timer");
       });

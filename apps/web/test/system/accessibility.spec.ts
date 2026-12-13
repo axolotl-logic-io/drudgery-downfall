@@ -398,18 +398,8 @@ test.describe("use_case_accessible_pages", () => {
           );
           await expectClosed(page, rename);
 
-          await questPanel.open(page, {
-            docked: viewport.width !== PHONE_WIDTH,
-          });
-          await expectNoAccessibilityViolations(
-            page,
-            "Quest panel with Quest tab",
-          );
-          await questPanel.show(page, "timer");
-          await expectNoAccessibilityViolations(
-            page,
-            "Quest panel with Timer tab",
-          );
+          await questPanel.open(page);
+          await expectNoAccessibilityViolations(page, "Quest panel");
           await questPanel.close(page);
           await expect(
             page.getByRole(...named("region", TASKS_SECTION)),

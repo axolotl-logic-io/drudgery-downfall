@@ -12,6 +12,7 @@ import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { questPanel } from "../support/parts/quest-panel/playwright.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -196,13 +197,14 @@ test.describe("quest workflows", () => {
     const quest = await testData.quest("Garden");
     await testData.task(quest, "Water the beans");
     await logIn(page, account, `/quests/${quest.id}`);
-    // Desktop browsers dock the quest panel beside the page.
+    await questPanel.open(page);
     const panel = page.getByRole(
       ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
     );
     await expect(
       panel.getByRole(...named("button", TIMER_COPY.start)),
     ).toBeVisible();
+    await expect(panel.getByRole("tablist")).toHaveCount(0);
 
     await click(tasksLink(page));
     await expect(
@@ -213,5 +215,18 @@ test.describe("quest workflows", () => {
     await expect(
       panel.getByRole(...named("button", TIMER_COPY.start)),
     ).toBeVisible();
+    await expect(panel.getByRole("tablist")).toHaveCount(0);
+
+    await open(page, `/quests/${quest.id}?section=members`);
+    await expect(
+      page.getByRole(...named("heading", QUEST_MEMBERS_COPY.heading)),
+    ).toBeVisible();
+    await expect(panel).toBeHidden();
+
+    await questPanel.open(page);
+    await expect(
+      panel.getByRole(...named("button", TIMER_COPY.start)),
+    ).toBeVisible();
+    await expect(panel.getByRole("tablist")).toHaveCount(0);
   });
 });

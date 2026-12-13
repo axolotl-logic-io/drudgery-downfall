@@ -1,7 +1,8 @@
 import { z } from "zod";
+import type { FollowedTimer } from "@/shared/contracts/timer.ts";
 import { INSTANT_MS, SCHEDULE, type TimerSchedule } from "./schedule.ts";
 
-const FOLLOWED_TIMER = z.object({
+const FOLLOWED_TIMER: z.ZodType<FollowedTimer> = z.object({
   schedule: SCHEDULE,
   fromMs: INSTANT_MS,
   untilMs: INSTANT_MS.optional(),
@@ -19,8 +20,6 @@ const FOLLOWED_TIMERS = z.array(FOLLOWED_TIMER).refine((timers) =>
     return previousEnd !== undefined && previousEnd <= fromMs;
   }),
 );
-
-type FollowedTimer = z.infer<typeof FOLLOWED_TIMER>;
 
 interface Sprint {
   readonly startMs: number;
@@ -91,11 +90,11 @@ function activeTimer(
   return undefined;
 }
 
+export type { FollowedTimer } from "@/shared/contracts/timer.ts";
 export {
   activeTimer,
   changeFollowedTimer,
   FOLLOWED_TIMERS,
-  type FollowedTimer,
   type Sprint,
   type SprintWords,
   sameSchedule,

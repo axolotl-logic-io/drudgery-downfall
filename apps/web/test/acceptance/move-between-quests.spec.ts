@@ -15,6 +15,7 @@ import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { questPanel } from "../support/parts/quest-panel/playwright.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";
@@ -24,7 +25,6 @@ import {
   open,
   press,
   select,
-  whenHydrated,
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
@@ -405,7 +405,7 @@ test.describe("use_case_move_list", () => {
 test.describe("use_case_quest_panel", () => {
   test("the quest panel has no header", async ({ account, page, pages }) => {
     await logIn(page, account, pages.life);
-    await whenHydrated(page);
+    await questPanel.open(page);
     const panel = page.getByRole(
       ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
     );

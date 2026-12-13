@@ -3,22 +3,19 @@
 import { type JSX, useCallback } from "react";
 import { systemNowMs } from "@/clock.ts";
 import { selectQuestPanelTab } from "@/components/quest-panel-tab.ts";
-import { useFollowedTimers } from "@/components/timer/followed-timers.ts";
+import { usePanelSchedule } from "@/components/timer/panel-schedule.ts";
 import { useTimerNow } from "@/components/timer/use-timer-now.ts";
 import { Icon } from "@/components/ui/icon.tsx";
-import type { QuestId, UserId } from "@/ids.ts";
 import { formatRemaining, type TimerSchedule } from "@/timer/schedule.ts";
 import { QUEST_SIDEBAR_COPY } from "@/ui/copy/quest-sidebar.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 function RunningTimeLeft({
   schedule,
-  clock,
 }: {
   readonly schedule: TimerSchedule;
-  readonly clock: () => number;
 }): JSX.Element | null {
-  const phase = useTimerNow(schedule, clock)?.phase;
+  const phase = useTimerNow(schedule, systemNowMs)?.phase;
   const showTimer = useCallback((): void => {
     selectQuestPanelTab("timer");
   }, []);
@@ -43,20 +40,12 @@ function RunningTimeLeft({
 }
 
 // The time left in the quest's running Timer, as a button to the Timer tab.
-function QuestPanelTimeLeft({
-  account,
-  questId,
-  clock = systemNowMs,
-}: {
-  readonly account: UserId;
-  readonly questId: QuestId;
-  readonly clock?: () => number;
-}): JSX.Element | null {
-  const { schedule } = useFollowedTimers(account, questId);
+function QuestPanelTimeLeft(): JSX.Element | null {
+  const schedule = usePanelSchedule();
   if (schedule === undefined) {
     return null;
   }
-  return <RunningTimeLeft schedule={schedule} clock={clock} />;
+  return <RunningTimeLeft schedule={schedule} />;
 }
 
 export { QuestPanelTimeLeft };

@@ -396,11 +396,8 @@ async function QuestContent({
 
   return (
     <QuestSidePanel
-      initiallyOpen={false}
       labels={QUEST_OVERVIEW_COPY.panel}
-      panel={
-        <QuestPanel account={user} questId={quest.id} essay={essayTools} />
-      }
+      panel={<QuestPanel questId={quest.id} essay={essayTools} />}
     >
       <div
         data-quest-workspace=""

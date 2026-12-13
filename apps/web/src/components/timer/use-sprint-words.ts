@@ -24,7 +24,7 @@ function useSprintWords(
   questId?: QuestId,
 ): SprintWords | undefined {
   const saved = useSavedWords();
-  const [read, setRead] = useState<SprintRead>();
+  const [read, setRead] = useState<SprintRead | undefined>(undefined);
   const [day, setDay] = useState(0);
   let words: SprintWords | undefined;
   const matches =
@@ -54,14 +54,15 @@ function useSprintWords(
     ) {
       return;
     }
-    const timers = history;
     let active = true;
-    async function refresh(user: UserId): Promise<void> {
+    async function refresh(
+      user: UserId,
+      timers: readonly FollowedTimer[],
+    ): Promise<void> {
       try {
         const answer = await readSprintWordsAction({
           account: user,
           questId,
-          timers,
         });
         if (active) {
           setRead({
@@ -77,7 +78,7 @@ function useSprintWords(
         // A failed read leaves the countdown and previous totals visible.
       }
     }
-    refresh(account).catch(() => undefined);
+    refresh(account, history).catch(() => undefined);
     return (): void => {
       active = false;
     };

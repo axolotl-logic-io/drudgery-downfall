@@ -36,7 +36,7 @@
     )
     &
 );
-@custom-variant timer-in-quest ([data-quest-timer] &);
+@custom-variant timer-in-panel ([data-panel-timer] &);
 @custom-variant timer-focus (html:has([data-timer-focus="true"]) &);
 @custom-variant timer-panel-open (
   html:has([data-side-panel-kind="timer"][open]) &
@@ -193,6 +193,26 @@
         --page-frame-top: --spacing(6);
       }
     }
+  }
+
+  @media (width >= 64rem) {
+    html:has([data-side-panel-kind="site-timer"][open]) .page-frame {
+      padding-inline-end: calc(
+        var(--page-column-wide-gutter) +
+        var(--timer-dock-inset)
+      );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html:has([data-side-panel-kind="site-timer"][data-slides]) .page-frame {
+        transition: padding-inline-end var(--panel-slide-time)
+          var(--panel-slide-easing);
+      }
+    }
+  }
+
+  [data-side-panel-heading] + [data-panel-timer] {
+    margin-block-start: --spacing(3);
   }
 
   [data-timer-focus="true"] {
@@ -747,7 +767,7 @@
 }
 
 /* A quest's timer uses the same face, dial and readout with panel dimensions. */
-@utility timer-quest-dimensions {
+@utility timer-panel-dimensions {
   --timer-stage-padding: 0;
   --timer-face-height: auto;
   --timer-face-width: min(100%, 15rem);

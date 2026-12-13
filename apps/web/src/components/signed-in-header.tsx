@@ -30,7 +30,7 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
   }
   const totals = await readFeedbackTotals(user.id);
   return {
-    timer: <HeaderTimer account={user.id} key={user.id} />,
+    timer: <HeaderTimer />,
     links: (
       <AccountLinks
         quickAdd={
@@ -50,9 +50,11 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
 async function SignedInHeader({
   breadcrumbs,
   compactTitle = false,
+  showTimerPanel = true,
 }: {
   readonly breadcrumbs?: readonly Breadcrumb[];
   readonly compactTitle?: boolean;
+  readonly showTimerPanel?: boolean;
 } = {}): Promise<JSX.Element> {
   const { links, feedback, timer } = await readHeaderAccount();
   let trail: ReactNode;
@@ -65,6 +67,7 @@ async function SignedInHeader({
         panel={<SitePanel links={links} />}
         trail={trail}
         timer={timer}
+        showTimerPanel={showTimerPanel}
       />
       {feedback}
     </>

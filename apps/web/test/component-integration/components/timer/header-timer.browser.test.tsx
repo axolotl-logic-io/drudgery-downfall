@@ -3,15 +3,14 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
 import { PageHeader } from "@/components/page-header.tsx";
+import { CurrentTimerProvider } from "@/components/timer/current-timer-provider.tsx";
 import { HeaderTimer } from "@/components/timer/header-timer.tsx";
-import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
 import { noteSavedWords } from "@/essays/saved-words.ts";
 import { USER_ID } from "@/ids.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { boxOfNow } from "../../../support/stable/browser.ts";
 import { containing, named } from "../../../support/stable/named.ts";
-import { pushTimerRoute } from "../../../support/timer/timer-router.ts";
 
 vi.mock(
   import("next/navigation"),
@@ -41,21 +40,20 @@ describe("header timer", () => {
       return now;
     }
     await page.viewport(PHONE.width, PHONE.height);
-    const setup = await render(<TimerSetup account={account} clock={clock} />);
-    await page.getByRole(...named("button", TIMER_COPY.joinGlobal)).click();
-
-    expect(pushTimerRoute).toHaveBeenCalledWith("/timer/50/10/0");
-
-    await setup.unmount();
-
     const home = await render(
-      <>
+      <CurrentTimerProvider
+        account={account}
+        initial={{
+          revision: 1,
+          history: [{ schedule: SCHEDULE, fromMs: START }],
+        }}
+      >
         <PageHeader
           trail={<TrailBand items={[{ label: "Home" }]} />}
-          timer={<HeaderTimer account={account} clock={clock} />}
+          timer={<HeaderTimer clock={clock} />}
         />
         <main>{CONTENT}</main>
-      </>,
+      </CurrentTimerProvider>,
     );
     const chip = page.getByRole(
       ...named("link", containing(TIMER_COPY.headerLabel)),
@@ -101,13 +99,6 @@ describe("header timer", () => {
     expect(boxOfNow(body).top).toBe(top);
     expect(document.documentElement.scrollWidth).toBe(PHONE.width);
 
-    const controls = await render(
-      <TimerSetup account={account} clock={clock} />,
-    );
-
-    await expect.element(chip).not.toBeInTheDocument();
-
-    await controls.unmount();
     await home.unmount();
   });
 });

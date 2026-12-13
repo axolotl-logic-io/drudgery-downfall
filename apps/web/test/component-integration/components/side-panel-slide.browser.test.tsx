@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/page-header.tsx";
 import { QuestSidePanel } from "@/components/quest-side-panel.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
 import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
-import { TimerPreferences } from "@/components/timer/timer-preferences.tsx";
+import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
 import {
   questLayoutContent,
@@ -77,7 +77,10 @@ function siteFrame(): JSX.Element {
 function questFrame(): JSX.Element {
   return (
     <HeaderPanel>
-      <PageHeader trail={<TrailBand items={QUEST_TRAIL} />} />
+      <PageHeader
+        showTimerPanel={false}
+        trail={<TrailBand items={QUEST_TRAIL} />}
+      />
       {inPageFrame(
         <QuestSidePanel
           labels={QUEST_PANEL_LABELS}
@@ -94,12 +97,13 @@ function timerFrame(): JSX.Element {
   return (
     <>
       <PageHeader
+        showTimerPanel={false}
         trail={
           <TrailBand
             items={[
               {
                 label: "Timer",
-                action: <TimerPreferences />,
+                action: <TimerSidePanel kind="timer" />,
               },
             ]}
           />
@@ -287,16 +291,14 @@ describe("side panel slide", () => {
       },
     );
 
-    test("the quest panel docked as the page loads shows at once, and slides out and back when the user closes and opens it", {
+    test("the quest panel starts closed and the dock slides when the user closes and opens it", {
       tags: ["visual-pointer"],
     }, async () => {
       await setViewport(LAPTOP_VIEWPORT);
       const loading = recordSlides();
       await render(questFrame());
 
-      await expect
-        .element(page.elementLocator(questPanel.frame()))
-        .toHaveAttribute("open");
+      await expect.element(questPanel.dialog()).not.toBeInTheDocument();
 
       await nextRenderingUpdate();
       loading.stop();
@@ -305,6 +307,7 @@ describe("side panel slide", () => {
         [],
       );
 
+      await questPanel.open();
       const dialog = questPanel.frame();
       const content = page.getByText(OVERVIEW_TEXT, { exact: true });
       const docked = boxOfNow(content);
@@ -460,6 +463,7 @@ describe("side panel slide", () => {
     }, async () => {
       await render(questFrame());
       const panel = questPanel.dialog(QUEST_PANEL_LABELS.label);
+      await questPanel.open();
 
       await expect.element(panel).toBeVisible();
 
@@ -535,11 +539,7 @@ describe("side panel slide", () => {
       {
         name: "quest panel",
         frame: questFrame,
-        open: async (width: number): Promise<void> => {
-          if (width === PHONE_VIEWPORT.width) {
-            await questPanel.open();
-          }
-        },
+        open: questPanel.open,
         dialog: questPanel.dialog,
         toggle: questPanel.closeButton,
       },
@@ -566,7 +566,7 @@ describe("side panel slide", () => {
       async ({ frame, open, dialog, toggle, viewport }) => {
         await setViewport(viewport);
         await render(frame());
-        await open(viewport.width);
+        await open();
         const panel = dialog();
         const button = toggle();
         await settled(panel, "The side panel");

@@ -5,7 +5,6 @@ import {
   type ReactNode,
   use,
   useCallback,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -19,12 +18,10 @@ import { useWideScreen } from "@/components/use-wide-screen.ts";
 function QuestSidePanel({
   children,
   panel,
-  initiallyOpen = false,
   labels,
 }: {
   readonly children?: ReactNode;
   readonly panel: ReactNode;
-  readonly initiallyOpen?: boolean;
   readonly labels: {
     readonly label: string;
     readonly expand: string;
@@ -44,20 +41,11 @@ function QuestSidePanel({
       }
     | undefined
   >(undefined);
-  let expanded: boolean | undefined;
-  let open: boolean = wide || initiallyOpen === true;
+  let open = false;
   if (choice !== undefined && (wide || choice.location === location)) {
-    ({ expanded } = choice);
-    open = expanded;
+    open = choice.expanded;
   }
   const dialogRef = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    if (open === true && initiallyOpen === true) {
-      dialogRef.current
-        ?.querySelector("[data-side-panel-body]")
-        ?.scrollTo({ top: 0 });
-    }
-  }, [initiallyOpen, open]);
   const changeOpen = useCallback(
     (next: boolean): void => {
       setChoice({ location, expanded: next });
@@ -71,9 +59,9 @@ function QuestSidePanel({
   }, [changeOpen, wide]);
   return (
     <div
-      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:has-[>.quest-sidebar-frame[data-slides]]:transition-panel-gutter lg:data-[sidebar-open=auto]:pe-(--quest-dock-inset) lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
+      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:has-[>.quest-sidebar-frame[data-slides]]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
       data-settling={settling}
-      data-sidebar-open={expanded ?? "auto"}
+      data-sidebar-open={open}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-8">{children}</div>
       <SidePanel

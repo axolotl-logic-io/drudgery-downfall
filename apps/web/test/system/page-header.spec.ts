@@ -2,6 +2,7 @@
 // App Router keeps a page the user left mounted but hidden.
 
 import { expect, type Locator, type Page } from "@playwright/test";
+import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import {
   NEW_QUEST_COPY,
   QUEST_COPY,
@@ -13,17 +14,19 @@ import { questPanel } from "../support/parts/quest-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { named } from "../support/stable/named.ts";
+import { containing, named } from "../support/stable/named.ts";
 import {
   boxOf,
   click,
   open,
   revisit,
+  select,
   whenHydrated,
 } from "../support/stable/playwright.ts";
 
 // Wide enough that a quest's panel docks beside the page.
 const WIDE_SCREEN = { width: 1280, height: 720 };
+const ACCOUNT_TIMER_LINK = /^\/timer\/25\/10\/\d+$/u;
 
 function newQuest(page: Page): Locator {
   return page
@@ -61,6 +64,7 @@ test.describe("use_case_new_quest", () => {
     await openQuests(page);
     const room = await roomAfterNewQuest(page);
     await openQuest(page, "Garden");
+    await questPanel.open(page);
 
     await openQuests(page);
 
@@ -76,12 +80,16 @@ test.describe("use_case_new_quest", () => {
     await openQuests(page);
     const room = await roomAfterNewQuest(page);
     await openQuest(page, "Garden");
+    await questPanel.open(page);
     await questPanel.close(page);
     await expect(questPanel.trigger(page.getByRole("banner"))).toBeVisible();
 
     await openQuests(page);
     expect(await roomAfterNewQuest(page)).toBe(room);
     await expect(questPanel.trigger(page.getByRole("banner"))).toHaveCount(0);
+    await expect(
+      page.getByRole(...named("button", TIMER_COPY.openPanel)),
+    ).toBeVisible();
 
     await revisit(page, "back");
     await expect(questPanel.trigger(page.getByRole("banner"))).toBeVisible();
@@ -93,11 +101,87 @@ test.describe("use_case_timer_start", () => {
     page,
   }) => {
     await open(page, "/timer");
-    const start = page.getByRole(...named("button", TIMER_COPY.start));
+    const start = page
+      .getByRole("main")
+      .getByRole(...named("button", TIMER_COPY.start));
     await whenHydrated(start);
     await expect(timerPreferences.trigger(page)).toHaveCount(0);
+    await expect(
+      page.getByRole(...named("button", TIMER_COPY.openPanel)),
+    ).toBeVisible();
 
     await click(start);
     await expect(timerPreferences.trigger(page)).toBeVisible();
+  });
+});
+
+test.describe("use_case_current_timer", () => {
+  test("a quest, the right panel on Home, and an open Focus URL use the account timer", async ({
+    account,
+    page,
+    newDevice,
+    testData,
+  }) => {
+    await page.setViewportSize(WIDE_SCREEN);
+    const quest = await testData.quest("Garden");
+    const focus = await (await newDevice()).newPage();
+    const focusLink = "/timer/50/10/0?mode=focus";
+    await logIn(focus, account, focusLink);
+    const focusPanel = focus.getByRole(
+      ...named("dialog", TIMER_COPY.panelLabel),
+    );
+    await expect(focusPanel).toBeHidden();
+
+    await logIn(page, account, `/quests/${quest.id}`);
+    const panel = page.getByRole(
+      ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
+    );
+    await expect(panel).toBeHidden();
+    await questPanel.open(page);
+    await expect(panel.getByRole("tablist")).toHaveCount(0);
+    const work = panel.getByRole(...named("combobox", TIMER_COPY.workLabel));
+    await select(work, { label: "25 minutes" });
+    await click(panel.getByRole(...named("button", TIMER_COPY.start)));
+    await expect(
+      panel.getByRole(...named("button", TIMER_COPY.startAgain)),
+    ).toBeVisible();
+
+    await click(focus.getByRole(...named("button", TIMER_COPY.openPanel)));
+    await expect(
+      focusPanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
+    ).toHaveValue("25 minutes");
+    const current = page.getByRole(
+      ...named("link", containing(TIMER_COPY.headerLabel)),
+    );
+    await expect(current).toHaveAttribute("href", ACCOUNT_TIMER_LINK);
+    const startMs = await current.evaluate((link) =>
+      Number(
+        new URL(link.getAttribute("href") ?? "", location.origin).pathname
+          .split("/")
+          .at(-1),
+      ),
+    );
+    expect(startMs).toBeGreaterThan(0);
+    await focus.bringToFront();
+    await focus.clock.setFixedTime(startMs);
+    await focus.evaluate(() =>
+      document.dispatchEvent(new Event("visibilitychange")),
+    );
+    await click(
+      focusPanel.getByRole(...named("button", TIMER_COPY.closePanel)),
+    );
+    await expect(focus.getByRole("main").getByRole("timer")).toHaveText(
+      "25:00",
+    );
+    await expect(focus).toHaveURL(focusLink);
+
+    await open(page, "/");
+    const homePanel = page.getByRole(...named("dialog", TIMER_COPY.panelLabel));
+    await expect(homePanel).toBeHidden();
+    await click(page.getByRole(...named("button", TIMER_COPY.openPanel)));
+    await expect(homePanel.getByRole("tablist")).toHaveCount(0);
+    await expect(
+      homePanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
+    ).toHaveValue("25 minutes");
   });
 });

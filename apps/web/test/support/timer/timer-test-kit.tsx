@@ -63,6 +63,7 @@ async function renderTimer(
   const screen = await render(
     <>
       <PageHeader
+        showTimerPanel={false}
         trail={
           <TrailBand
             items={[

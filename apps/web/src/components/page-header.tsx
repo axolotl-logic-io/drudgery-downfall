@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from "react";
 import { HeaderPanelControl } from "@/components/header-panel-control.tsx";
 import { PageChangeBand } from "@/components/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/components/site-panel.tsx";
+import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { PanelLabel, PanelRule } from "@/components/ui/panel-section.tsx";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
@@ -102,10 +103,12 @@ function PageHeader({
   panel = VISITOR_PANEL,
   trail,
   timer,
+  showTimerPanel = true,
 }: {
   readonly panel?: ReactNode;
   readonly trail?: ReactNode;
   readonly timer?: ReactNode;
+  readonly showTimerPanel?: boolean;
 }): JSX.Element {
   return (
     <header className="page-header sticky top-0 z-20 timer-focus:hidden shadow-raised">
@@ -113,6 +116,7 @@ function PageHeader({
         {panel}
         {trail}
         {timer}
+        {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
         <HeaderPanelControl className="absolute inset-y-0 end-0 empty:hidden has-[.quest-sidebar-expand]:w-panel-tab-width" />
       </PageChangeBand>
     </header>

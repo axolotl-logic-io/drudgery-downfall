@@ -10,6 +10,7 @@ import {
 } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
+import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import { TIMER_STAGE_CLASSES } from "@/components/timer/timer-classes.ts";
 import { TimerFace } from "@/components/timer/timer-display.tsx";
 import { useTimerDurationFields } from "@/components/timer/use-timer-duration-fields.tsx";
@@ -87,11 +88,11 @@ function StreamUrlGenerator({
   const show = useNotification();
   const copyAttemptRef = useRef(0);
   const mode = selectedMode ?? preference.mode;
-  const { durations, defaults, fields } =
-    useTimerDurationFields(initialSchedule);
+  const initial = useAccountTimer()?.schedule ?? initialSchedule;
+  const { durations, defaults, fields } = useTimerDurationFields(initial);
   const schedule = {
     ...(durations ?? defaults),
-    startMs: initialSchedule?.startMs ?? GLOBAL_START_MS,
+    startMs: initial?.startMs ?? GLOBAL_START_MS,
   };
   const query = {
     [TIMER_MODE_PARAM]: TIMER_ONLY_VALUE,

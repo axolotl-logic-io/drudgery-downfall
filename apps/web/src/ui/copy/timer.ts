@@ -34,6 +34,9 @@ const PHASES = { work: "Work", break: "Break" } as const;
 
 export const TIMER_COPY = {
   heading: "Timer",
+  panelLabel: "Timer panel",
+  openPanel: "Open Timer panel",
+  closePanel: "Close Timer panel",
   preferences: "Timer preferences",
   closePreferences: "Close timer preferences",
   displayLabel: "Running timer",
@@ -55,6 +58,7 @@ export const TIMER_COPY = {
   minutes: minutesLabel,
   start: "Start",
   startAgain: "Start again",
+  startFailed: "Couldn't start the timer. Try again.",
   startHint: "Starts a new schedule now, beginning with work.",
   joinGlobal: "Join global timer",
   joinGlobalHint:
@@ -63,7 +67,7 @@ export const TIMER_COPY = {
     `Work ${formatCount(workMinutes)} · Break ${formatCount(breakMinutes)}`,
   phase: (kind: keyof typeof PHASES): string => PHASES[kind],
   remainingLabel: "Time left",
-  headerLabel: "Global timer",
+  headerLabel: "Current timer",
   headerSeparator: " · ",
   sprintsToday: "Today’s sprints",
   sprintWords,
@@ -73,7 +77,7 @@ export const TIMER_COPY = {
   startNewTimer: "Start new timer",
   // The Timer preferences group that holds Copy link and Make Stream URL.
   share: "Share",
-  shareHint: "Anyone who opens the link follows this schedule.",
+  shareHint: "The link includes the current work and break schedule.",
   makeStreamUrl: "Make Stream URL",
   closeStreamUrl: "Close Make Stream URL",
   streamTheme: "Focus theme",

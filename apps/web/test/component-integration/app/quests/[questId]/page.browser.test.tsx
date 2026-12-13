@@ -20,7 +20,6 @@ import { getQuest, type Quest } from "@/quests/store.ts";
 import { QuestContent } from "@/server/views/quests/quest-page.tsx";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
@@ -1042,17 +1041,14 @@ describe("quest Overview", () => {
   }, async () => {
     await open(FOX_QUEST);
     const panel = questPanel.dialog();
-    const timer = questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.timer);
 
-    await expect.element(timer).toHaveAttribute("aria-selected", "true");
+    await expect.element(panel).not.toBeInTheDocument();
+
+    await questPanel.open();
+
+    await expect.element(panel.getByRole("tab")).not.toBeInTheDocument();
     await expect
       .element(panel.getByRole(...named("link", QUEST_MEMBERS_COPY.heading)))
-      .not.toBeInTheDocument();
-    await expect
-      .element(panel.getByRole(...named("tab", FIGHTS_COPY.fight)))
-      .not.toBeInTheDocument();
-    await expect
-      .element(questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.essay))
       .not.toBeInTheDocument();
 
     await expect
@@ -1160,7 +1156,6 @@ describe("quest Overview", () => {
 
     const panel = questPanel.dialog();
     const expand = questPanel.trigger();
-    const timerTab = questPanel.tab(QUEST_SIDEBAR_COPY.tabNames.timer);
     const start = panel.getByRole(...named("button", TIMER_COPY.start));
     const countdown = panel.getByRole(
       ...named("timer", TIMER_COPY.remainingLabel),
@@ -1171,7 +1166,7 @@ describe("quest Overview", () => {
     }, async ({ onTestFinished }) => {
       await open(FOX_QUEST);
 
-      await timerTab.click();
+      await questPanel.open();
       await chooseOption(
         panel.getByLabelText(TIMER_COPY.workLabel),
         "25 minutes",
@@ -1225,7 +1220,6 @@ describe("quest Overview", () => {
       await open(FOX_QUEST);
 
       await questPanel.open();
-      await timerTab.click();
       await start.click();
 
       await expect

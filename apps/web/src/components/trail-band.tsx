@@ -71,7 +71,7 @@ function TrailBand({
         className="wrap-anywhere font-(family-name:--display-font) line-clamp-2 min-w-0 font-(--display-weight) text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) group-data-[compact-title=true]/trail:text-section-heading group-data-[compact-title=true]/trail:leading-trail-title-compact max-trail-compact:trail-has-timer:block max-trail-compact:trail-has-timer:truncate max-trail-compact:trail-has-timer:text-base max-trail-compact:group-data-[compact-phone=true]/trail:block max-trail-compact:group-data-[compact-phone=true]/trail:truncate max-trail-compact:group-data-[compact-phone=true]/trail:text-base sm:text-page-heading-phone"
         data-trail-heading=""
       >
-        {current.label}
+        {current.displayLabel ?? current.label}
       </h1>
       {current.action}
     </div>

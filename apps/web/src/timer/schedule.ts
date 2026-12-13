@@ -1,11 +1,12 @@
 // A timer schedule: work and break periods that repeat forever from a fixed
 // start instant. A schedule is immutable and is all a timer link holds, so
-// anyone who opens the same link follows the same periods. The phase is
+// a viewer using the link's schedule follows those same periods. The phase is
 // worked out from the time elapsed since the start, never from counted
 // ticks, so a refresh, a late join or a sleeping device shows the current
 // phase without replaying the ones it missed.
 import type { Route } from "next";
 import { z } from "zod";
+import type { TimerSchedule } from "@/shared/contracts/timer.ts";
 
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
@@ -79,22 +80,21 @@ const DIGITS = /^\d{1,15}$/u;
 // A period's length: a whole number of minutes from 1 up to LONGEST_MINUTES.
 const MINUTES = z.coerce.number().int().min(1).max(LONGEST_MINUTES);
 
-const SCHEDULE = z.object({
+// The durations a schedule is set up with, without its start.
+type TimerDurations = Pick<TimerSchedule, "workMinutes" | "breakMinutes">;
+
+const PERIOD_LENGTHS: Record<keyof TimerDurations, typeof MINUTES> = {
   workMinutes: MINUTES,
   breakMinutes: MINUTES,
+};
+
+const SCHEDULE: z.ZodType<TimerSchedule> = z.object({
+  ...PERIOD_LENGTHS,
   // Milliseconds since the Unix epoch, a whole number from 0.
   startMs: INSTANT_MS,
 });
 
-type TimerSchedule = z.infer<typeof SCHEDULE>;
-
-// The durations a schedule is set up with, without its start.
-type TimerDurations = Pick<TimerSchedule, "workMinutes" | "breakMinutes">;
-
-const DURATIONS: z.ZodType<TimerDurations> = SCHEDULE.pick({
-  workMinutes: true,
-  breakMinutes: true,
-});
+const DURATIONS: z.ZodType<TimerDurations> = z.object(PERIOD_LENGTHS);
 
 const DEFAULT_DURATIONS: TimerDurations = {
   workMinutes: DEFAULT_WORK_MINUTES,
@@ -245,6 +245,7 @@ function formatRemaining(remainingMs: number): string {
   return `${twoDigits(minutes)}:${twoDigits(seconds)}`;
 }
 
+export type { TimerSchedule } from "@/shared/contracts/timer.ts";
 export {
   DEFAULT_DURATIONS,
   formatRemaining,
@@ -262,7 +263,6 @@ export {
   TIMER_PATH,
   type TimerDurations,
   type TimerPhase,
-  type TimerSchedule,
   timerPath,
   timerPhaseAt,
 };
