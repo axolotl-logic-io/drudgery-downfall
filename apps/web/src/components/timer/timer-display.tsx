@@ -21,7 +21,7 @@ import { Heading } from "@/components/ui/typography.tsx";
 import type { QuestId } from "@/ids.ts";
 import {
   formatRemaining,
-  TIMER_PATH,
+  TIMER_SETUP_PATH,
   type TimerPhase,
   type TimerSchedule,
 } from "@/timer/schedule.ts";
@@ -186,20 +186,26 @@ function TimerDisplay({
   clock = systemNowMs,
   showNextDuration = false,
   questId,
+  shared = false,
 }: {
   readonly schedule: TimerSchedule;
+  readonly shared?: boolean;
   readonly showNextDuration?: boolean;
   readonly questId?: QuestId | undefined;
   // The current time in milliseconds since the epoch.
   readonly clock?: () => number;
 }): JSX.Element {
-  const accountTimer = useAccountTimer();
+  const current = useAccountTimer();
+  let accountTimer = current;
+  if (shared === true) {
+    accountTimer = undefined;
+  }
   const schedule = accountTimer?.schedule ?? linkedSchedule;
   const timer = useTimerNow(schedule, clock);
   const now = timer?.now;
   const phase = timer?.phase;
   let soundTime = now;
-  if (accountTimer?.schedule !== undefined) {
+  if (current?.schedule !== undefined) {
     soundTime = undefined;
   }
   useTimerSounds(schedule, soundTime, phase);
@@ -211,8 +217,10 @@ function TimerDisplay({
   const { workMinutes, breakMinutes } = schedule;
 
   useEffect(() => {
-    rememberDurations({ workMinutes, breakMinutes });
-  }, [workMinutes, breakMinutes]);
+    if (shared === false) {
+      rememberDurations({ workMinutes, breakMinutes });
+    }
+  }, [shared, workMinutes, breakMinutes]);
 
   if (phase?.kind === "not-started") {
     return <InvalidTimer />;
@@ -255,7 +263,7 @@ function InvalidTimer(): JSX.Element {
       <Heading>{TIMER_COPY.invalidHeading}</Heading>
       <Notice>{TIMER_COPY.invalid}</Notice>
       <Button asChild={true}>
-        <Link href={TIMER_PATH}>{TIMER_COPY.invalidAction}</Link>
+        <Link href={TIMER_SETUP_PATH}>{TIMER_COPY.invalidAction}</Link>
       </Button>
     </div>
   );

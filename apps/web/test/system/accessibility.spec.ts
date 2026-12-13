@@ -435,7 +435,7 @@ test.describe("use_case_accessible_pages", () => {
             page.getByRole(...named("region", TIMER_COPY.displayLabel)),
           ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Running timer", {
-            title: TIMER_COPY.runningTitle,
+            title: TIMER_COPY.title,
           });
           await timerPreferences.open(page);
           await expectNoAccessibilityViolations(page, "Timer preferences");

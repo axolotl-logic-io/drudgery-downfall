@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type JSX, useCallback, useId } from "react";
+import { type JSX, useCallback, useId, useTransition } from "react";
 import { systemNowMs } from "@/clock.ts";
-import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import { useTimerDurationFields } from "@/components/timer/use-timer-duration-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -13,6 +12,7 @@ import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { useSettling } from "@/components/use-hydrated.ts";
 import {
   GLOBAL_START_MS,
+  TIMER_PATH,
   type TimerSchedule,
   timerPath,
 } from "@/timer/schedule.ts";
@@ -25,24 +25,24 @@ function TimerSetup({
 }): JSX.Element {
   const router = useRouter();
   const timer = useAccountTimer();
+  const [starting, startTimer] = useTransition();
   const open = useCallback(
     (schedule: TimerSchedule): void => {
       if (timer === undefined) {
         router.push(timerPath(schedule));
         return;
       }
-      reportAsyncEventFailure(
-        timer.start(schedule).then((saved) => {
-          if (saved !== undefined) {
-            router.push(timerPath(saved));
-          }
-        }),
-      );
+      startTimer(async () => {
+        const saved = await timer.start(schedule);
+        if (saved !== undefined) {
+          router.push(TIMER_PATH);
+        }
+      });
     },
     [router, timer],
   );
   return (
-    <Card as="div">
+    <Card as="div" aria-busy={starting}>
       <TimerSettings
         onStart={open}
         onJoinGlobal={open}

@@ -11,8 +11,9 @@ import {
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { StreamUrlGenerator } from "@/components/timer/stream-url-generator.tsx";
+import { USER_ID } from "@/ids.ts";
 import { THEME_MODES } from "@/themes/themes.ts";
-import { timerPath } from "@/timer/schedule.ts";
+import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { SOUNDS_COPY } from "@/ui/copy/sounds.ts";
 import { THEME_COPY } from "@/ui/copy/theme.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
@@ -52,6 +53,7 @@ vi.mock(
   () => import("../../../support/timer/timer-router.ts"),
 );
 
+const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000001");
 const SCHEDULE = { workMinutes: 50, breakMinutes: 10, startMs: T } as const;
 const PHONE_WIDTH = 320;
 const DESKTOP_WIDTH = 1280;
@@ -225,7 +227,7 @@ describe("Timer preferences", () => {
   }, async () => {
     await reduceMotion();
     await setViewport({ width: PHONE_WIDTH, height: HEIGHT });
-    await renderTimer(SCHEDULE);
+    await renderTimer(SCHEDULE, T, ACCOUNT);
     await timerPreferences.open();
     const close = timerPreferences.closeButton();
 
@@ -269,8 +271,8 @@ describe("Timer preferences", () => {
     await expect.element(timerPreferences.trigger()).toHaveFocus();
   });
 
-  test("copies the Focus URL selected for a running timer", async () => {
-    await render(<StreamUrlGenerator initialSchedule={SCHEDULE} />);
+  test("copies the Stream URL selected for a running timer", async () => {
+    await render(<StreamUrlGenerator account={ACCOUNT} schedule={SCHEDULE} />);
     await page.getByRole(...named("button", TIMER_COPY.makeStreamUrl)).click();
     const theme = page.getByRole(...named("combobox", TIMER_COPY.streamTheme));
     await chooseOption(theme, THEME_COPY.modes["soot-brass"]);
@@ -279,7 +281,7 @@ describe("Timer preferences", () => {
       await page.getByRole(...named("button", TIMER_COPY.streamCopy)).click();
 
       expect(copy).toHaveBeenCalledWith(
-        `${globalThis.location.origin}${timerPath(SCHEDULE)}?mode=focus&theme=soot-brass`,
+        `${globalThis.location.origin}${sharedTimerPath(ACCOUNT)}?theme=soot-brass`,
       );
       await expect
         .element(
@@ -301,7 +303,9 @@ describe("Timer preferences", () => {
     async ({ mode, countdownBeside, nextBelow }) => {
       await setViewport({ width: DESKTOP_WIDTH, height: HEIGHT });
       applyTheme("parchment", "dark");
-      await render(<StreamUrlGenerator initialSchedule={SCHEDULE} />);
+      await render(
+        <StreamUrlGenerator account={ACCOUNT} schedule={SCHEDULE} />,
+      );
       await page
         .getByRole(...named("button", TIMER_COPY.makeStreamUrl))
         .click();
@@ -333,7 +337,7 @@ describe("Timer preferences", () => {
       await reduceMotion();
       await setViewport({ width, height: HEIGHT });
       applyTheme("parchment", "dark");
-      await renderTimer(SCHEDULE);
+      await renderTimer(SCHEDULE, T, ACCOUNT);
       await timerPreferences.open();
 
       const panel = timerPreferences.dialog();

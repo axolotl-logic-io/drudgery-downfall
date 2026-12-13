@@ -8,6 +8,8 @@ import {
   type ThemeMode,
 } from "@/themes/themes.ts";
 
+import { isSharedTimerPath } from "@/timer/shared-timer.ts";
+
 const COOKIE_NAME = "theme";
 const TIMER_THEME_PARAM = "theme";
 const TIMER_LINK_PATH = /^\/timer\/[^/]+\/[^/]+\/[^/]+$/u;
@@ -84,7 +86,7 @@ function timerThemeOverride(
   pathname: string,
   search: Pick<URLSearchParams, "get">,
 ): ThemeMode | undefined {
-  if (!TIMER_LINK_PATH.test(pathname)) {
+  if (!(TIMER_LINK_PATH.test(pathname) || isSharedTimerPath(pathname))) {
     return undefined;
   }
   return parseTimerTheme(search.get(TIMER_THEME_PARAM));

@@ -43,7 +43,6 @@ const QUEST_RESULTS = /^Quests /u;
 const GARD_SEARCH = /[?&]q=Gard(?:&|$)/u;
 const ALL_QUESTS_VIEW = /[?&]view=all(?:&|$)/u;
 const QUEST_PAGE = /\/quests\/[^/?]+$/u;
-const TIMER_25_15 = /^[^?]*\/timer\/25\/15\/\d+/u;
 const SIGN_IN_PAGE = /\/login/u;
 
 // The trail band's heading, which names the page.
@@ -259,19 +258,18 @@ test.describe("use_case_timer_return_to_setup", () => {
   test("going Back from a timer offers its lengths, and Forward returns to the same timer", {
     tag: ["@navigation-context", "@webkit"],
   }, async ({ account, page }) => {
-    await logIn(page, account);
-    await click(page.getByRole(...named("link", TIMER_COPY.panelLink)));
+    await logIn(page, account, "/timer/setup");
     const work = page.getByRole(...named("combobox", TIMER_COPY.workLabel));
     const rest = page.getByRole(...named("combobox", TIMER_COPY.breakLabel));
     await select(work, { label: "25 minutes" });
     await select(rest, { label: "15 minutes" });
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
-    await expect(page).toHaveURL(TIMER_25_15);
+    await expect(page).toHaveURL("/timer");
     const timerUrl = page.url();
 
     await revisit(page, "back");
 
-    await expect(page).toHaveURL("/timer");
+    await expect(page).toHaveURL("/timer/setup");
     await expect(work).toHaveValue("25 minutes");
     await expect(rest).toHaveValue("15 minutes");
 

@@ -12,7 +12,11 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import type { SoundKind } from "@/sounds/sound-effects.ts";
-import { TIMER_PATH, type TimerSchedule, timerPath } from "@/timer/schedule.ts";
+import {
+  TIMER_SETUP_PATH,
+  type TimerSchedule,
+  timerPath,
+} from "@/timer/schedule.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 // Timer preferences switch the timer's sound alone; Settings has the rest.
@@ -49,27 +53,35 @@ function CopyLink({
   );
 }
 
-// The ways to share a schedule: its link, and a Stream URL for a streaming
-// app, in a group named Share. Like Sounds beside it, the group has a
-// legend, not a heading, so the panel's headings don't depend on the page's.
-function ShareSchedule({
-  schedule,
+function ShareTimer({
+  schedule: linkedSchedule,
 }: {
-  readonly schedule: TimerSchedule;
-}): JSX.Element {
-  const current = useAccountTimer()?.schedule;
-  let path: string | undefined;
-  if (current !== undefined) {
-    path = timerPath(current);
+  readonly schedule?: TimerSchedule | undefined;
+}): JSX.Element | null {
+  const timer = useAccountTimer();
+  const schedule = timer?.schedule ?? linkedSchedule;
+  if (timer === undefined && schedule === undefined) {
+    return null;
+  }
+  let copyPath: string | undefined;
+  if (timer?.schedule !== undefined) {
+    copyPath = timerPath(timer.schedule);
   }
   return (
     <fieldset className="m-0 mt-3 flex min-w-0 flex-col border-0 p-0">
       <PanelLabel as="legend">{TIMER_COPY.share}</PanelLabel>
       <PanelRows>
-        <CopyLink path={path} />
-        <StreamUrlGenerator initialSchedule={schedule} trigger="row" />
+        {schedule !== undefined && <CopyLink path={copyPath} />}
+        {timer !== undefined && (
+          <StreamUrlGenerator
+            account={timer.account}
+            schedule={timer.schedule}
+          />
+        )}
       </PanelRows>
-      <p className="px-2 pt-1 text-muted text-sm">{TIMER_COPY.shareHint}</p>
+      {schedule !== undefined && (
+        <p className="px-2 pt-1 text-muted text-sm">{TIMER_COPY.shareHint}</p>
+      )}
     </fieldset>
   );
 }
@@ -86,13 +98,18 @@ function TimerScheduleLabel({
 function TimerTrailTools({
   schedule,
 }: {
-  readonly schedule: TimerSchedule;
+  readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
+  const current = useAccountTimer()?.schedule ?? schedule;
   return (
     <div className="ms-auto flex min-w-min items-center gap-3 self-center">
       <TimerSidePanel kind="timer">
-        <PanelLink href={TIMER_PATH}>{TIMER_COPY.startNewTimer}</PanelLink>
-        <ShareSchedule schedule={schedule} />
+        {current !== undefined && (
+          <PanelLink href={TIMER_SETUP_PATH}>
+            {TIMER_COPY.startNewTimer}
+          </PanelLink>
+        )}
+        <ShareTimer schedule={schedule} />
         <SoundChoices kinds={TIMER_SOUNDS} />
       </TimerSidePanel>
     </div>

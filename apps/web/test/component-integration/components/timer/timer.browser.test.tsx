@@ -128,7 +128,7 @@ describe("Timer", () => {
       await expect.element(countdown()).not.toBeInTheDocument();
       await expect
         .element(page.getByRole(...named("link", TIMER_COPY.invalidAction)))
-        .toHaveAttribute("href", "/timer");
+        .toHaveAttribute("href", "/timer/setup");
     });
 
     test("the running timer offers its link in preferences", async () => {

@@ -50,6 +50,10 @@ export const TIMER_COPY = {
   title: pageTitle("Timer"),
   panelLink: "Timer",
   runningTitle: pageTitle("Running timer"),
+  setupTitle: pageTitle("Start new timer"),
+  sharedHeading: "Shared timer",
+  sharedTitle: pageTitle("Shared timer"),
+  sharedWaiting: "This timer hasn’t started yet.",
   // A timer link's place in the trail when it names no schedule.
   unknownTrail: "Unknown timer",
   workLabel: "Work for",
@@ -80,16 +84,15 @@ export const TIMER_COPY = {
   shareHint: "The link includes the current work and break schedule.",
   makeStreamUrl: "Make Stream URL",
   closeStreamUrl: "Close Make Stream URL",
-  streamTheme: "Focus theme",
-  streamUrl: "Focus URL",
+  streamTheme: "Timer theme",
+  streamUrl: "Stream URL",
   streamCopy: "Copy URL",
   streamCopyFailed:
-    "The URL couldn't be copied. Select and copy it from the Focus URL field.",
-  streamOpen: "Open Focus Timer",
+    "The URL couldn't be copied. Select and copy it from the Stream URL field.",
+  streamOpen: "Open shared timer",
   streamPreview: "Browser Source preview",
   streamHint:
-    "Paste the Focus URL into an OBS Browser Source or another streaming app.",
-  streamInvalid: "Enter a supported whole number of minutes for each period.",
+    "This public link follows your current timer. Paste it into an OBS Browser Source or share it with anyone.",
   copyLink: "Copy link",
   // What Copy link reads for a moment after a copy.
   // What a screen reader hears after a copy.

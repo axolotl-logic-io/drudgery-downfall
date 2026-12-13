@@ -68,7 +68,7 @@ function QuestSidePanel({
         kind="quest"
         className="quest-sidebar-frame side-panel-quest side-panel-sidebar text-sm lg:z-20"
         dialogRef={dialogRef}
-        triggerClassName="quest-sidebar-expand side-panel-sidebar quest-panel-open:invisible end-0"
+        triggerClassName="quest-sidebar-expand side-panel-sidebar quest-panel-open:invisible pointer-events-auto end-0"
         triggerHost={triggerHost}
         side="right"
         label={labels.label}

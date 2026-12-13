@@ -13,6 +13,7 @@ import { useTimerNow } from "@/components/timer/use-timer-now.ts";
 import type { UserId } from "@/ids.ts";
 import {
   formatRemaining,
+  TIMER_PATH,
   type TimerSchedule,
   timerPath,
 } from "@/timer/schedule.ts";
@@ -60,7 +61,7 @@ function RunningHeaderTimer({
           </span>
         )}
       </Link>
-      {path !== href && (
+      {path !== href && path !== TIMER_PATH && (
         <p className="sr-only" role="status">
           {TIMER_COPY.phaseStarted(phase.kind)}
         </p>

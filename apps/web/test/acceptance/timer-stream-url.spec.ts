@@ -1,84 +1,45 @@
 import { expect } from "@playwright/test";
 import { THEME_COPY } from "@/ui/copy/theme.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
+import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
-import {
-  click,
-  fill,
-  open,
-  press,
-  select,
-} from "../support/stable/playwright.ts";
+import { click, open, press, select } from "../support/stable/playwright.ts";
 
-const STARTED_TIMER = "/timer/52/7/1760000000000";
 const PHONE_WIDTH = 320;
 const PHONE_HEIGHT = 568;
-const FOCUS_LINK = /\/timer\/35\/8\/0\?mode=focus&theme=soot-brass$/u;
-const GENERATED_FROM_TIMER =
-  /\/timer\/52\/7\/1760000000000\?mode=focus&theme=dark$/u;
+const DEFAULT_WORK_MINUTES = 50;
+const DEFAULT_BREAK_MINUTES = 10;
+const NEW_BREAK_MINUTES = 5;
+const STARTED_TIMER = "/timer/52/7/1760000000000";
 
 test.describe("use_case_timer_stream_url", () => {
-  test("setup generates a Focus URL with custom lengths and theme", {
-    tag: "@webkit",
-  }, async ({ page }) => {
+  test("the Timer page opens the current timer and its Stream URL follows it while signed out", {
+    tag: ["@navigation-context", "@webkit"],
+  }, async ({ account, page, newDevice }) => {
+    const path = `/timer/user/${account.id}?theme=soot-brass`;
+    const visitor = await (await newDevice()).newPage();
+    await open(visitor, path);
+    const shared = visitor.getByRole("main");
+    await expect(shared.getByText(TIMER_COPY.sharedWaiting)).toBeVisible();
+
     await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
-    await open(page, "/timer");
-    await click(page.getByRole(...named("button", TIMER_COPY.makeStreamUrl)));
-    const generator = page.getByRole(
-      ...named("dialog", TIMER_COPY.makeStreamUrl),
-    );
-    const work = generator.getByRole(
-      ...named("combobox", TIMER_COPY.workLabel),
-    );
-    const rest = generator.getByRole(
-      ...named("combobox", TIMER_COPY.breakLabel),
-    );
-    const theme = generator.getByRole(
-      ...named("combobox", TIMER_COPY.streamTheme),
-    );
-    const url = generator.getByRole(...named("textbox", TIMER_COPY.streamUrl));
-    const copy = generator.getByRole(...named("button", TIMER_COPY.streamCopy));
+    await logIn(page, account, "/timer");
+    await click(page.getByRole(...named("button", TIMER_COPY.start)));
+    const ownCountdown = page.getByRole("main").getByRole("timer");
+    await expect(ownCountdown).toBeVisible();
 
-    await fill(work, "0");
-    await press(work, "Escape");
+    await open(page, "/");
+    const places = await sitePanel.open(page);
+    await click(places.getByRole(...named("link", TIMER_COPY.panelLink)));
+    await expect(page).toHaveURL("/timer");
+    await expect(ownCountdown).toBeVisible();
+    await expect(
+      page.getByRole(...named("button", TIMER_COPY.makeStreamUrl)),
+    ).toBeHidden();
 
-    await expect(copy).toBeDisabled();
-    await expect(url).toBeEmpty();
-
-    await fill(work, "35");
-    await press(work, "Escape");
-    await fill(rest, "8");
-    await press(rest, "Escape");
-    await select(theme, { label: THEME_COPY.modes["soot-brass"] });
-
-    await expect(theme).toHaveValue(THEME_COPY.modes["soot-brass"]);
-    await expect(generator.getByRole("timer")).toHaveCSS(
-      "color",
-      "rgb(238, 228, 210)",
-    );
-    await expect(generator.getByRole("timer")).toHaveText("35:00");
-    await expect(url).toHaveValue(FOCUS_LINK);
-    await expect(copy).toBeEnabled();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(PHONE_WIDTH);
-    await click(generator.getByRole(...named("link", TIMER_COPY.streamOpen)));
-    await expect(page).toHaveURL(FOCUS_LINK);
-    await expect(page.getByRole("timer")).toBeVisible();
-    await expect(timerPreferences.trigger(page)).toBeHidden();
-    await expect(page.getByRole("main")).toHaveCSS(
-      "color",
-      "rgb(238, 228, 210)",
-    );
-  });
-
-  test("the Timer preferences generator keeps the schedule's fixed start", {
-    tag: "@navigation-context",
-  }, async ({ page }) => {
-    await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
-    await open(page, STARTED_TIMER);
     const preferences = await timerPreferences.open(page);
     const opener = preferences.getByRole(
       ...named("button", TIMER_COPY.makeStreamUrl),
@@ -87,17 +48,61 @@ test.describe("use_case_timer_stream_url", () => {
     const generator = page.getByRole(
       ...named("dialog", TIMER_COPY.makeStreamUrl),
     );
-    await expect(generator).toBeVisible();
-    await expect(page).toHaveURL(STARTED_TIMER);
     await select(
       generator.getByRole(...named("combobox", TIMER_COPY.streamTheme)),
-      { label: THEME_COPY.modes.dark },
+      { label: THEME_COPY.modes["soot-brass"] },
     );
     await expect(
       generator.getByRole(...named("textbox", TIMER_COPY.streamUrl)),
-    ).toHaveValue(GENERATED_FROM_TIMER);
+    ).toHaveValue(new URL(path, page.url()).href);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(PHONE_WIDTH);
+
+    await expect(shared.getByRole("timer")).toBeVisible();
+    await expect(shared).toHaveCSS("color", "rgb(238, 228, 210)");
+    await expect(
+      shared.getByText(
+        TIMER_COPY.nextWithMinutes(
+          TIMER_COPY.next("break"),
+          DEFAULT_BREAK_MINUTES,
+        ),
+      ),
+    ).toBeVisible();
+
     await press(page, "Escape");
-    await expect(generator).toBeHidden();
     await expect(opener).toBeFocused();
+    await click(timerPreferences.startNewTimer(preferences));
+    await select(page.getByRole(...named("combobox", TIMER_COPY.breakLabel)), {
+      label: TIMER_COPY.minutes(NEW_BREAK_MINUTES),
+    });
+    await click(page.getByRole(...named("button", TIMER_COPY.start)));
+    await expect(ownCountdown).toBeVisible();
+    await expect(
+      shared.getByText(
+        TIMER_COPY.nextWithMinutes(TIMER_COPY.next("break"), NEW_BREAK_MINUTES),
+      ),
+    ).toBeVisible();
+    await expect(visitor).toHaveURL(path);
+    const response = await visitor.request.get(`/api/timer/${account.id}`);
+    await expect(response).toBeOK();
+    expect(await response.json()).toStrictEqual({
+      workMinutes: DEFAULT_WORK_MINUTES,
+      breakMinutes: NEW_BREAK_MINUTES,
+      startMs: expect.any(Number),
+    });
+  });
+
+  test("a signed-out visitor can copy a schedule link from Timer preferences", {
+    tag: "@navigation-context",
+  }, async ({ page }) => {
+    await open(page, STARTED_TIMER);
+    const preferences = await timerPreferences.open(page);
+    await expect(
+      preferences.getByRole(...named("button", TIMER_COPY.copyLink)),
+    ).toBeVisible();
+    await expect(
+      preferences.getByRole(...named("button", TIMER_COPY.makeStreamUrl)),
+    ).toBeHidden();
   });
 });

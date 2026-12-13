@@ -3,13 +3,16 @@
 // view, which makes the timer read the clock again. The test file mocks
 // next/navigation with timer-router.ts.
 
+import type { ReactNode } from "react";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PageHeader } from "@/components/page-header.tsx";
+import { TimerContext } from "@/components/timer/account-timer-context.ts";
 import { TimerDisplay } from "@/components/timer/timer-display.tsx";
 import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { TimerTrailTools } from "@/components/timer/timer-trail-tools.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
+import type { UserId } from "@/ids.ts";
 import type { TimerSchedule } from "@/timer/schedule.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import {
@@ -58,9 +61,10 @@ interface RunningTimer extends Pick<TestClock, "returnToTabAt"> {
 async function renderTimer(
   schedule: TimerSchedule,
   nowMs: number = schedule.startMs,
+  account?: UserId,
 ): Promise<RunningTimer> {
   const { read, returnToTabAt } = createTimerClock(nowMs);
-  const screen = await render(
+  let view: ReactNode = (
     <>
       <PageHeader
         showTimerPanel={false}
@@ -79,8 +83,24 @@ async function renderTimer(
         }
       />
       <TimerDisplay clock={read} schedule={schedule} />
-    </>,
+    </>
   );
+  if (account !== undefined) {
+    view = (
+      <TimerContext
+        value={{
+          account,
+          schedule,
+          history: [],
+          start: (next: TimerSchedule): Promise<TimerSchedule> =>
+            Promise.resolve(next),
+        }}
+      >
+        {view}
+      </TimerContext>
+    );
+  }
+  const screen = await render(view);
   return {
     returnToTabAt,
     unmount: (): Promise<void> => Promise.resolve(screen.unmount()),
