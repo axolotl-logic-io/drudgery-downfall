@@ -8,10 +8,8 @@ function holds({ text }: ListItem, search: string): boolean {
   return text.toLocaleLowerCase().includes(search.toLocaleLowerCase());
 }
 
-// What a list section shows of its list: a task list's open one-off tasks
-// and every recurring task, done in its current period or not; a Dates
-// list's dates of today, the quest's, or later; and every item of any
-// other list.
+// What a pinned scroll shows: open tasks, dates from the quest's today
+// onward, and every imprint of other scrolls.
 function shownItems(
   list: List,
   contents: readonly ListItem[],
@@ -23,9 +21,7 @@ function shownItems(
   if (list.type !== "task") {
     return [...contents];
   }
-  return contents.filter(
-    ({ checkedOff, recurring }) => recurring || !checkedOff,
-  );
+  return contents.filter(({ checkedOff }) => !checkedOff);
 }
 
 export { holds, shownItems };

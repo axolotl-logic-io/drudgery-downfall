@@ -40,11 +40,10 @@ function folioSize(
   if (zotero !== undefined) {
     return ZOTERO_COPY.list.count(splitReferences(zotero).open.length);
   }
-  const shown = shownItems(list, contents, today);
-  return QUEST_OVERVIEW_COPY.listSize(list.type, {
-    total: shown.length,
-    open: shown.filter(({ checkedOff }) => !checkedOff).length,
-  });
+  return QUEST_OVERVIEW_COPY.listSize(
+    list.type,
+    shownItems(list, contents, today).length,
+  );
 }
 
 export type { FolioList, PinChanger };

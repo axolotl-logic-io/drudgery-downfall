@@ -104,17 +104,14 @@ const QUEST_OVERVIEW_COPY = {
   },
   // A scroll's size beside its name: a task scroll counts its open tasks.
   // A Zotero Collection scroll counts its references.
-  listSize: (
-    type: ListType,
-    { total, open }: { readonly total: number; readonly open: number },
-  ): string => {
+  listSize: (type: ListType, count: number): string => {
     if (type === "task") {
-      return `${formatCount(open)} open`;
+      return `${formatCount(count)} open`;
     }
     if (type === "zotero-collection") {
-      return ZOTERO_COPY.list.count(total);
+      return ZOTERO_COPY.list.count(count);
     }
-    return LISTS_COPY.itemCount(type, total);
+    return LISTS_COPY.itemCount(type, count);
   },
 };
 

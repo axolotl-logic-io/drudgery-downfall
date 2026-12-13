@@ -111,13 +111,6 @@ function withCheck(
   });
 }
 
-function sizeOf(list: List, items: readonly ListItem[]): string {
-  return QUEST_OVERVIEW_COPY.listSize(list.type, {
-    total: items.length,
-    open: items.filter(({ checkedOff }) => !checkedOff).length,
-  });
-}
-
 type RunChange = (change: ListItemChange) => Promise<boolean>;
 
 function ListItemRow({
@@ -528,17 +521,14 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
       if (!pinned || change.kind !== "check") {
         return runOn(list, change);
       }
-      const item = items.find(({ id }) => id === change.id);
-      if (item?.recurring === false) {
-        keepFocus(sectionRef.current, addRef.current);
-      }
+      keepFocus(sectionRef.current, addRef.current);
       return runOn(list, change, {
         show: (): void => {
           showCheck(change);
         },
       });
     },
-    [items, list, pinned, runOn, showCheck],
+    [list, pinned, runOn, showCheck],
   );
   const place = useCallback(
     (id: string, before: string | undefined): Promise<boolean> => {
@@ -659,7 +649,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
       <PinnedListCard
         list={list}
         href={props.href}
-        size={sizeOf(list, shown)}
+        size={QUEST_OVERVIEW_COPY.listSize(list.type, shown.length)}
         onPin={props.onPin}
         ref={sectionRef}
       >
@@ -738,11 +728,15 @@ function EditableScroll(props: ScrollProps): JSX.Element {
   if (props.view === "pinned") {
     return <ScrollImprints {...props} />;
   }
+  let count = contents.length;
+  if (list.type === "task") {
+    count = contents.filter(({ checkedOff }) => !checkedOff).length;
+  }
   return (
     <PageWorkspace inset="quest" className="list-page">
       <ScrollHeader
         title={list.name}
-        count={sizeOf(list, contents)}
+        count={QUEST_OVERVIEW_COPY.listSize(list.type, count)}
         actions={
           <ScrollSettings
             questId={questId}
