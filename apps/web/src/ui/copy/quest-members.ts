@@ -1,4 +1,4 @@
-// The text of multi-user quests: a quest's Members page, the Quests page's
+// The text of multi-user grimoires: a grimoire's Members page, the Grimoires page's
 // invitation notices, the page an invitation's acceptance link opens, and the
 // invitation email.
 
@@ -12,9 +12,9 @@ import { formatCount } from "./count.ts";
 
 export const QUEST_MEMBERS_COPY = {
   heading: "Members",
-  // The link back to the quest, named for it.
+  // The link back to the grimoire, named for it.
   back: (quest: string): string => `Back to ${quest}`,
-  // The people section's heading, and how many are in the quest.
+  // The people section's heading, and how many are in the grimoire.
   people: "People",
   peopleCount: (count: number): string => {
     if (count === 1) {
@@ -22,47 +22,47 @@ export const QUEST_MEMBERS_COPY = {
     }
     return `${formatCount(count)} people`;
   },
-  listLabel: "People in this quest",
+  listLabel: "People in this grimoire",
   owner: "Owner",
   member: "Member",
   invalidEmail: "Enter an email address.",
   invitationResult: {
-    invited: (email: string): string => `Invited ${email} to this quest.`,
+    invited: (email: string): string => `Invited ${email} to this grimoire.`,
     unsent: (email: string): string =>
       `Saved the invitation for ${email}. The email could not be sent.`,
   },
   invited: "Invited, not accepted yet",
   you: (name: string): string => `${name} (you)`,
   intro:
-    "Everyone here shares this quest's scrolls. Members can do everything the owner can, except remove the owner.",
+    "Everyone here shares this grimoire's passages. Members can do everything the owner can, except remove the owner.",
   inviteLabel: "Invite someone",
   emailLabel: "Invite by email",
   emailHint:
     "They'll get an email with a link to join. People without an account get one when you invite them.",
   invite: "Invite",
   inviting: "Inviting…",
-  inQuest: (email: string): string => `${email} is already in this quest.`,
+  inQuest: (email: string): string => `${email} is already in this grimoire.`,
   limited: `You can send up to ${formatCount(INVITATIONS_PER_HOUR)} invitations an hour, and you've reached that. Try again later.`,
-  notFound: "This quest is no longer available to you.",
-  removed: "Quest access updated.",
+  notFound: "This grimoire is no longer available to you.",
+  removed: "Grimoire access updated.",
   remove: "Remove",
-  removeLabel: (name: string): string => `Remove ${name} from this quest`,
+  removeLabel: (name: string): string => `Remove ${name} from this grimoire`,
   removeConfirm: (name: string): string =>
-    `${name} loses access to this quest's scrolls. What they wrote stays. Anyone in the quest can invite them again.`,
+    `${name} loses access to this grimoire's passages. What they wrote stays. Anyone in the grimoire can invite them again.`,
   removeCancel: "Keep member",
   withdraw: "Withdraw",
   withdrawLabel: (name: string): string => `Withdraw ${name}'s invitation`,
-  leave: "Leave quest",
+  leave: "Leave grimoire",
   leaveConfirm:
-    "Leave this quest? You'll lose access to it. What you wrote stays. Someone in the quest can invite you again.",
-  leaveCancel: "Stay in quest",
-  leaveConfirmButton: "Leave quest",
+    "Leave this grimoire? You'll lose access to it. What you wrote stays. Someone in the grimoire can invite you again.",
+  leaveCancel: "Stay in grimoire",
+  leaveConfirmButton: "Leave grimoire",
   failed: "That change couldn't be made. Refresh and try again.",
-  left: (name: string): string => `You left the quest "${name}".`,
+  left: (name: string): string => `You left the grimoire "${name}".`,
 } as const;
 
-// The marker a multi-user quest carries wherever quests are listed or
-// chosen; a private quest has none.
+// The marker a multi-user grimoire carries wherever grimoires are listed or
+// chosen; a private grimoire has none.
 export const QUEST_SHARING_COPY = {
   mark: (sharing: QuestSharing): string | undefined => {
     switch (sharing.kind) {
@@ -101,7 +101,7 @@ export const PENDING_COPY = {
   declineLabel: (name: string): string => `Decline the invitation to ${name}`,
   accepted: (name: string, status: string): string =>
     `You joined ${name}. It's now in ${status}.`,
-  open: "Open the quest",
+  open: "Open the grimoire",
   declined: (name: string): string => `Declined the invitation to ${name}.`,
   failed:
     "That invitation is no longer available. It may have been withdrawn or answered elsewhere.",
@@ -110,9 +110,9 @@ export const PENDING_COPY = {
 export const INVITATION_LINK_COPY = {
   intro: (invitedBy: string | undefined, questName: string): string => {
     if (invitedBy === undefined) {
-      return `You're invited to join the quest "${questName}". Continue to join it in this browser.`;
+      return `You're invited to join the grimoire "${questName}". Continue to join it in this browser.`;
     }
-    return `${invitedBy} invited you to join the quest "${questName}". Continue to join it in this browser.`;
+    return `${invitedBy} invited you to join the grimoire "${questName}". Continue to join it in this browser.`;
   },
   needsName: "Enter your name to finish creating your account.",
   otherAccount: (email: string): string =>
@@ -121,7 +121,7 @@ export const INVITATION_LINK_COPY = {
 
 export const QUEST_INVITATION_EMAIL_COPY = {
   subject: (questName: string): string =>
-    `You're invited to join the quest "${questName}" on ${SITE_COPY.name}`,
+    `You're invited to join the grimoire "${questName}" on ${SITE_COPY.name}`,
   greeting: "Greetings, traveller.",
   intro: ({
     invitedBy,
@@ -132,19 +132,19 @@ export const QUEST_INVITATION_EMAIL_COPY = {
     readonly owner: string | undefined;
     readonly questName: string;
   }): string => {
-    let quest = `the quest "${questName}"`;
+    let quest = `the grimoire "${questName}"`;
     if (owner !== undefined) {
-      quest = `${owner}'s quest "${questName}"`;
+      quest = `${owner}'s grimoire "${questName}"`;
     }
-    return `${invitedBy} invited you to join ${quest} on ${SITE_COPY.name}. Everyone in the quest shares its scrolls. Open the link to join:`;
+    return `${invitedBy} invited you to join ${quest} on ${SITE_COPY.name}. Everyone in the grimoire shares its passages. Open the link to join:`;
   },
-  linkText: "Join the quest",
-  expiry: `The link works once, for ${formatCount(INVITATION_LINK_LIFETIME_DAYS)} days, on any device. It signs you in and joins only this quest.`,
-  pending: `Until you join, the quest waits at the top of your Quests page whenever you log in to ${SITE_COPY.name}.`,
+  linkText: "Join the grimoire",
+  expiry: `The link works once, for ${formatCount(INVITATION_LINK_LIFETIME_DAYS)} days, on any device. It signs you in and joins only this grimoire.`,
+  pending: `Until you join, the grimoire waits at the top of your Grimoires page whenever you log in to ${SITE_COPY.name}.`,
   notExpected:
     "If you weren't expecting this, you can set this email aside. An account was set aside for this address so you could join, and it stays unused unless you do.",
   notExpectedMember:
-    "If you weren't expecting this, you can set this email aside. You stay out of the quest unless you join.",
+    "If you weren't expecting this, you can set this email aside. You stay out of the grimoire unless you join.",
   signOff: "Safe travels,",
   signature: EMAIL_SENDER_COPY.name,
 } as const;

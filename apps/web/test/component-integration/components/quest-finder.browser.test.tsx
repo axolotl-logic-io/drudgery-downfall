@@ -37,7 +37,7 @@ import {
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
-const QUEST_RESULTS = /^Quests /u;
+const QUEST_RESULTS = /^Grimoires /u;
 const TAB_TARGET_PX = 24;
 const OPEN_TASK_COUNT = 3;
 

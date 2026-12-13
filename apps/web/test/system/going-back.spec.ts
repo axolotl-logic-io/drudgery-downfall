@@ -39,7 +39,7 @@ import {
 import { testData as dataOf } from "../support/test-database/data-test-kit.ts";
 
 // Tab names, which end in their counts, and addresses the tests wait for.
-const QUEST_RESULTS = /^Quests /u;
+const QUEST_RESULTS = /^Grimoires /u;
 const GARD_SEARCH = /[?&]q=Gard(?:&|$)/u;
 const ALL_QUESTS_VIEW = /[?&]view=all(?:&|$)/u;
 const QUEST_PAGE = /\/quests\/[^/?]+$/u;

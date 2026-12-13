@@ -48,7 +48,7 @@ const BESIDE = 8;
 const EASING = "ease-in";
 
 const PAGE_TEXT = "The page";
-const QUESTS_LINK = "Quests";
+const QUESTS_LINK = "Grimoires";
 const PANEL_TEXT = "Members";
 const OVERVIEW_TEXT = "Overview";
 
@@ -56,9 +56,9 @@ const QUEST_TITLE = "Fox quest";
 const QUEST_TRAIL: readonly Breadcrumb[] = [{ label: QUEST_TITLE }];
 
 const QUEST_PANEL_LABELS = {
-  label: "Quest panel",
-  expand: "Open quest panel",
-  collapse: "Close quest panel",
+  label: "Grimoire panel",
+  expand: "Open grimoire panel",
+  collapse: "Close grimoire panel",
 };
 
 function siteFrame(): JSX.Element {
@@ -533,7 +533,7 @@ describe("side panel slide", () => {
         toggle: closeButton,
       },
       {
-        name: "quest panel",
+        name: "grimoire panel",
         frame: questFrame,
         open: async (width: number): Promise<void> => {
           if (width === PHONE_VIEWPORT.width) {

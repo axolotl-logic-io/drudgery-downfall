@@ -20,7 +20,7 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 
-const QUESTS_LINK = "Quests";
+const QUESTS_LINK = "Grimoires";
 
 describe("use_case_use_on_phone: a drawer header on touch", () => {
   test("tapping the header closes the drawer without hover", {

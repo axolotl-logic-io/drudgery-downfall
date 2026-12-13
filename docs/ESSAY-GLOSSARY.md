@@ -1,12 +1,12 @@
 # Essay glossary
 
-This glossary adds the Essay scroll type's terms to the [Drudgery's Downfall glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _quest_, _reference_, _tally_ or _quest panel_, the word keeps its meaning there.
+This glossary adds the Essay passage type's terms to the [Drudgery's Downfall glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _quest_, _reference_, _tally_ or _quest panel_, the word keeps its meaning there.
 
 ## Essays
 
 ### Essay
 
-A scroll whose content is one piece of writing, kept as an [outline](#outline) of topics and paragraphs. The scroll's name is the essay's title. The quest owner and quest members write, cite and export it. An essay cites references from the quest's Zotero Collection scrolls. Like a Zotero Collection scroll, an essay can't change to another scroll type, and it stays out of Quick Add and moves.
+A passage whose content is one piece of writing, kept as an [outline](#outline) of topics and paragraphs. The passage's name is the essay's title. The grimoire owner and grimoire members write, cite and export it. An essay cites references from the grimoire's Zotero Collection passages. Like a Zotero Collection passage, an essay can't change to another passage type, and it stays out of Quick Add and moves.
 
 ### Outline
 
@@ -14,7 +14,7 @@ The tree that holds an essay. The essay is its root. Below the root, [topics](#t
 
 ### Essay page
 
-The essay's Scroll page: its outline, with topics that fold open and closed and paragraphs shown by their first words and word counts. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Topic**.
+The essay's Passage page: its outline, with topics that fold open and closed and paragraphs shown by their first words and word counts. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Topic**.
 
 ### Topic
 
@@ -38,13 +38,13 @@ When someone else saved the paragraph after the writer opened it, the site refus
 
 ### Citation
 
-A link from a place in a paragraph to one reference in a Zotero Collection scroll of the same quest. The writer adds one with **Cite** in the paragraph editor, at the cursor, usually at the end of the sentence it supports. In the paragraph editor, a citation reads as its citation text in brackets, such as _[Barry 112]_. A citation keeps its place as the text around it changes, and deleting it from the text removes it. Tapping it shows its reference, its citation text, **Remove** and **Open in Zotero**.
+A link from a place in a paragraph to one reference in a Zotero Collection passage of the same grimoire. The writer adds one with **Cite** in the paragraph editor, at the cursor, usually at the end of the sentence it supports. In the paragraph editor, a citation reads as its citation text in brackets, such as _[Barry 112]_. A citation keeps its place as the text around it changes, and deleting it from the text removes it. Tapping it shows its reference, its citation text, **Remove** and **Open in Zotero**.
 
-A citation keeps a copy of its reference's Works Cited entry and default citation text. That way it still exports after its reference leaves Zotero or its scroll is removed, and the essay marks it **no longer in Zotero**.
+A citation keeps a copy of its reference's Works Cited entry and default citation text. That way it still exports after its reference leaves Zotero or its passage is removed, and the essay marks it **no longer in Zotero**.
 
 ### Citation picker
 
-What **Cite** opens: a sheet with a search of every Zotero Collection scroll in the essay's quest, matching the references' Works Cited entries. It leaves out buried references until the writer's search matches one. It shows a work that is in several scrolls once.
+What **Cite** opens: a sheet with a search of every Zotero Collection passage in the essay's grimoire, matching the references' Works Cited entries. It leaves out buried references until the writer's search matches one. It shows a work that is in several passages once.
 
 ### Citation text
 
@@ -56,19 +56,19 @@ The writer can give one citation **own citation text**, which replaces the defau
 
 ### Essay tools
 
-The **Essay** tab of the [quest panel](GLOSSARY.md#quest-panel) on an essay's pages, before its **Timer** tab. It shows the word count, the day totals of the last seven quest days, how many words remain until the next [writing experience](#writing-experience), and **Export**. The quest panel keeps its last tab in this browser.
+The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Timer** tab. It shows the word count, the day totals of the last seven grimoire days, how many words remain until the next [writing experience](#writing-experience), and **Export**. The grimoire panel keeps its last tab in this browser.
 
 ### Word count
 
-The number of words in the essay's paragraphs. Topic names and citations don't count. Like a [tally](GLOSSARY.md#tally), an essay has a **day total** on each quest day: how much its word count rose or fell since the end of the previous quest day. The Essay tab of the quest panel shows those totals.
+The number of words in the essay's paragraphs. Topic names and citations don't count. Like a [tally](GLOSSARY.md#tally), an essay has a **day total** on each grimoire day: how much its word count rose or fell since the end of the previous grimoire day. The Essay tab of the grimoire panel shows those totals.
 
 ### Writing experience
 
-The [experience](GLOSSARY.md#experience) an essay earns: 1 for each hundred words of the highest day total it reaches in a quest day. When a save lifts that highest day total past a new hundred, the writer who saved earns 1 experience for each hundred passed, as an [event](GLOSSARY.md#event). A day that loses words takes no experience back, so cutting is never punished. Words cut and written again on the same day earn nothing until the day total passes its highest point.
+The [experience](GLOSSARY.md#experience) an essay earns: 1 for each hundred words of the highest day total it reaches in a grimoire day. When a save lifts that highest day total past a new hundred, the writer who saved earns 1 experience for each hundred passed, as an [event](GLOSSARY.md#event). A day that loses words takes no experience back, so cutting is never punished. Words cut and written again on the same day earn nothing until the day total passes its highest point.
 
 ### Sprint
 
-One work period of a [timer schedule](GLOSSARY.md#timer-schedule) that the user follows, and the words they wrote in it. A sprint's **sprint words** are how far the user's own saves raised or lowered the word count of the essays that timer covers, from the period's start to its end. A quest panel's Timer covers the quest's essays. The [global timer](GLOSSARY.md#global-timer) covers every essay open to the user. During Work, the Timer shows the sprint words so far, and during Break it shows the words of the sprint just ended. The Timer also lists the day's sprints that had writing, each with its sprint words. Sprints earn no experience of their own.
+One work period of a [timer schedule](GLOSSARY.md#timer-schedule) that the user follows, and the words they wrote in it. A sprint's **sprint words** are how far the user's own saves raised or lowered the word count of the essays that timer covers, from the period's start to its end. A grimoire panel's Timer covers the grimoire's essays. The [global timer](GLOSSARY.md#global-timer) covers every essay open to the user. During Work, the Timer shows the sprint words so far, and during Break it shows the words of the sprint just ended. The Timer also lists the day's sprints that had writing, each with its sprint words. Sprints earn no experience of their own.
 
 ### Export
 

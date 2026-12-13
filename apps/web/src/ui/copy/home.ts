@@ -4,7 +4,7 @@ import { pageTitle } from "@/ui/copy/site.ts";
 
 // Home, the signed-in landing page: the user's health and experience
 // (src/ui/copy/health.ts), then the streaks of every recurring task
-// across their quests, in a grid for each cadence (src/ui/copy/cadence.ts),
+// across their grimoires, in a grid for each cadence (src/ui/copy/cadence.ts),
 // and the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "done",
@@ -14,7 +14,7 @@ const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   untracked: "not started yet",
 };
 
-// A scroll in a Home add row's menu, by its quest.
+// A passage in a Home add row's menu, by its grimoire.
 function listName(quest: string, list: string): string {
   return `${quest} › ${list}`;
 }
@@ -49,7 +49,7 @@ const HOME_COPY = {
   cancel: "Cancel",
   close: "Close",
   taskField: "Task",
-  listField: "Scroll",
+  listField: "Passage",
   listName,
   taskAdded: (text: string, quest: string, list: string): string =>
     `Added “${text}” to ${listName(quest, list)}.`,

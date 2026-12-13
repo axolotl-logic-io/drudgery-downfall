@@ -1,4 +1,4 @@
-// The counter cards of a tally list in a quest.
+// The counter cards of a tally list in a grimoire.
 export const TALLIES_COPY = {
   today: "Today",
   total: "Total",
@@ -17,7 +17,7 @@ export const TALLIES_COPY = {
   problems: {
     "invalid-amount":
       "Enter a number with at most 12 digits before the decimal point and 6 after it.",
-    missing: "This imprint is unavailable.",
+    missing: "This scrit is unavailable.",
     "out-of-range": "Only the last seven days can be changed.",
     "too-large": "That would make the day’s total too large.",
   },

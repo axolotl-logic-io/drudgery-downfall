@@ -4,7 +4,7 @@ import { CADENCE_COPY } from "./cadence.ts";
 import { formatCount } from "./count.ts";
 import { LISTS_COPY } from "./lists.ts";
 
-// A scroll’s search field and feedback on adding and finding imprints.
+// A passage’s search field and feedback on adding and finding scrits.
 const LIST_PAGE_COPY = {
   search: (type: ListType): string =>
     `Search or add ${LISTS_COPY.itemWithArticle(type)}`,
@@ -17,7 +17,7 @@ const LIST_PAGE_COPY = {
     }
     return `Type to find ${LISTS_COPY.itemWithArticle(type)}. Enter adds it if it isn’t there.`;
   },
-  // Under the field while it holds text that no imprint has exactly.
+  // Under the field while it holds text that no scrit has exactly.
   matches: (
     type: ListType,
     count: number,
@@ -37,15 +37,15 @@ const LIST_PAGE_COPY = {
     }
     return `${formatCount(count)} matches. ${adds}`;
   },
-  // Under the field while it holds an imprint's text exactly, which Enter
+  // Under the field while it holds a scrit's text exactly, which Enter
   // won't add again.
   already: (text: string, done: boolean): string => {
     if (done) {
       return `“${text}” is already done. Escape clears the search.`;
     }
-    return `“${text}” is already in this scroll. Escape clears the search.`;
+    return `“${text}” is already in this passage. Escape clears the search.`;
   },
-  // In place of the imprints while nothing matches the search.
+  // In place of the scrits while nothing matches the search.
   noMatch: (type: ListType, text: string): string =>
     `No ${LISTS_COPY.itemName(type)} matches “${text}”.`,
   added: (text: string, list: string): string => `Added “${text}” to ${list}.`,

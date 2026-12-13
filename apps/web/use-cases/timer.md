@@ -1,6 +1,6 @@
 # Timer
 
-The conventions for these cases are in [the index](README.md#conventions). The Timer is a destination of its own in the site panel's Places, apart from every quest. A timer repeats a work period and a break period forever from a fixed start. Its link holds only the durations and the start, so following it reaches no quest or scroll. Anyone may open the Timer and its links without signing in.
+The conventions for these cases are in [the index](README.md#conventions). The Timer is a destination of its own in the site panel's Places, apart from every grimoire. A timer repeats a work period and a break period forever from a fixed start. Its link holds only the durations and the start, so following it reaches no grimoire or passage. Anyone may open the Timer and its links without signing in.
 
 ## use_case_timer_start
 
@@ -10,7 +10,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
   - They open Timer from the site panel, or open `/timer` when signed out.
   - In the Timer setup card, they open each length picker and choose a preset or type their own whole number of minutes. Typing filters the list as they go.
   - They choose Start once both lengths are valid. Typed minutes work directly, including when they skip choosing an option from the list.
-- **Outcome:** Work for offers 10, 15, 25, 30, 45, 50, 60 and 120 minutes, and Break for offers 3, 5, 10, 15, 25, 30, 45, 50, 60 and 120 minutes, shortest first; the Timer in the quest panel offers the same. A tab that has shown no timer offers 50 minutes of work and 10 of break. Start starts the work period and opens the timer's link. Setup stays visible with the trail band's loading indicator until the running timer is ready. The running timer shows the time left from the chosen start. An hourglass drains in Ivory Vellum; a large ring fills in the darker appearances. The period's name, Work or Break, and the time left, as MM:SS or from an hour HH:MM:SS, accompany the illustration. The Timer page centers the running timer and scales its illustration to fit the available width and height with padding. The timer moves between work and break by itself. Setup has no Timer preferences panel, since it has no timer to share yet; the running timer has one.
+- **Outcome:** Work for offers 10, 15, 25, 30, 45, 50, 60 and 120 minutes, and Break for offers 3, 5, 10, 15, 25, 30, 45, 50, 60 and 120 minutes, shortest first; the Timer in the grimoire panel offers the same. A tab that has shown no timer offers 50 minutes of work and 10 of break. Start starts the work period and opens the timer's link. Setup stays visible with the trail band's loading indicator until the running timer is ready. The running timer shows the time left from the chosen start. An hourglass drains in Ivory Vellum; a large ring fills in the darker appearances. The period's name, Work or Break, and the time left, as MM:SS or from an hour HH:MM:SS, accompany the illustration. The Timer page centers the running timer and scales its illustration to fit the available width and height with padding. The timer moves between work and break by itself. Setup has no Timer preferences panel, since it has no timer to share yet; the running timer has one.
 - **Next:**
   - [`use_case_timer_follow_cycle`](#use_case_timer_follow_cycle): work and rest by the timer.
   - [`use_case_timer_join_link`](#use_case_timer_join_link): share the page's link so someone else follows the same schedule.
@@ -105,5 +105,5 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 
 ## use_case_timer_quest_panel
 
-- **Steps:** Open the quest panel on a quest and choose its Timer tab. Set Work for and Break for, then choose Start.
-- **Outcome:** The phase and countdown run on the quest panel's Timer tab, using the site's selected appearance and the Timer page's schedule rules. On a phone the panel opens as a drawer.
+- **Steps:** Open the grimoire panel on a grimoire and choose its Timer tab. Set Work for and Break for, then choose Start.
+- **Outcome:** The phase and countdown run on the grimoire panel's Timer tab, using the site's selected appearance and the Timer page's schedule rules. On a phone the panel opens as a drawer.

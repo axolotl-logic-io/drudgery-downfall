@@ -16,11 +16,11 @@ Exercise the documented paths through the app in each of the site's three appear
 
 - Successful actions produce the expected result and persist after reloading or reopening.
 - Invalid input and disallowed actions are rejected without unintended changes.
-- Relevant actors and variants behave correctly, including quest owners, unrelated users, admins, built-in definitions, own definitions and quest conversations. A quest is open to its owner and its accepted members only; a pending invitee, a removed member and an unrelated user get no access, and former membership grants none.
+- Relevant actors and variants behave correctly, including grimoire owners, unrelated users, admins, built-in definitions, own definitions and grimoire conversations. A grimoire is open to its owner and its accepted members only; a pending invitee, a removed member and an unrelated user get no access, and former membership grants none.
 - Connected effects agree: conversation snapshots, tasks steps, Ideas, recorded milestones, Quick Add and saved images change only as documented.
 - Empty states, failures, interrupted requests, repeated submission, stale drafts, concurrent edits and lost access preserve the documented guarantees.
 - Retry, cancellation, restoration, retirement and permanent deletion have their documented effects, including what remains unchanged.
-- Scroll and task changes fulfill the applicable use cases. Check both saved changes and visible feedback.
+- Passage and task changes fulfill the applicable use cases. Check both saved changes and visible feedback.
 - Documented compatibility behavior remains intact where it can be assessed in the available environment.
 
 Use code inspection and existing automated tests to supplement direct checks, especially for failures or concurrency that cannot be safely reproduced through the UI. Follow the repository's test commands and boundaries. A test title establishes traceability, not verification of every outcome. Record the environment, revision, accounts or roles used, widths and appearances, and checks actually run without exposing credentials or private data.

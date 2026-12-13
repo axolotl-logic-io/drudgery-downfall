@@ -4,7 +4,7 @@ import { named } from "../../stable/named.ts";
 import { click, fill, select } from "../../stable/playwright.ts";
 import { sitePanel } from "../site-panel/playwright.ts";
 
-const TEXT_FIELD = /^Task$|^Imprint$/u;
+const TEXT_FIELD = /^Task$|^Scrit$/u;
 
 function trigger(panel: Locator): Locator {
   return panel.getByRole(...named("button", QUICK_ADD_COPY.panelItem));
