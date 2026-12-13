@@ -16,7 +16,7 @@ const NEW_BREAK_MINUTES = 5;
 const STARTED_TIMER = "/timer/52/7/1760000000000";
 
 test.describe("use_case_timer_stream_url", () => {
-  test("Timer opens the current timer and its Stream URL follows it while signed out", {
+  test("the Timer page opens the current timer and its Stream URL follows it while signed out", {
     tag: ["@navigation-context", "@webkit"],
   }, async ({ account, page, newDevice }) => {
     const path = `/timer/user/${account.id}?theme=soot-brass`;
