@@ -15,7 +15,7 @@ export const SITE_COPY = {
   closeNotification: "Dismiss notification",
   loading: "Loading page…",
   name: SITE_NAME,
-  tagline: "Work through your own quests and ideas.",
+  tagline: "Work through your own grimoires and ideas.",
 } as const;
 
 // The site panel, which a button under the header opens on the left: its

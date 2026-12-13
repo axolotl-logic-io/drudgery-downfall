@@ -1,6 +1,6 @@
 const QUEST_SIDEBAR_COPY = {
-  // The quest panel's folder tabs.
-  tabs: "Quest panel sections",
+  // The grimoire panel's folder tabs.
+  tabs: "Grimoire panel sections",
   tabNames: { essay: "Essay", timer: "Timer" },
   // The shortcut to the Timer tab while the Timer runs.
   timeLeft: (phase: string, left: string): string =>

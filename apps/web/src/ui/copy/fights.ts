@@ -142,9 +142,9 @@ function requiredWork(monster: Monster, quest: boolean): string {
   if (words > 0) {
     work.push("an essay");
   }
-  let place = "an Active quest";
+  let place = "an Active grimoire";
   if (quest) {
-    place = "this quest";
+    place = "this grimoire";
   }
   return `Add ${ALTERNATIVES.format(work)} to ${place} to fight the ${name}.`;
 }
@@ -193,7 +193,7 @@ const OUTCOME_NAMES = {
 
 type Outcome = keyof typeof OUTCOME_NAMES;
 
-// A fight's result in a sentence. A quest fight's is the fight's own, which
+// A fight's result in a sentence. A grimoire fight's is the fight's own, which
 // its fighters share.
 function resultSentence(
   outcome: Outcome,
@@ -218,7 +218,7 @@ function resultSentence(
   return `The ${monster} defeated you.`;
 }
 
-// What happened to the reader in a quest fight that ended another way.
+// What happened to the reader in a grimoire fight that ended another way.
 function yourOutcome(outcome: Outcome, monster: string): string {
   if (outcome === "defeated") {
     return `The ${monster} defeated you before the fight ended.`;
@@ -242,13 +242,13 @@ function fighterNames(names: readonly FighterName[]): string {
 
 const FIGHTS_COPY = {
   heading: "Badlands fight",
-  questHeading: "Quest fight",
+  questHeading: "Grimoire fight",
   resultHeading: "Fight result",
   badlands: "Badlands",
-  questFights: "Quest fights",
+  questFights: "Grimoire fights",
   questLabelSeparator: " · ",
   questHasFight:
-    "This quest already has a fight. You can join it under Quest fights.",
+    "This grimoire already has a fight. You can join it under Grimoire fights.",
   emptyQuestFight: "No monster yet.",
   join: "Join",
   joinMonster: (monster: string): string => `Join the ${monster} fight`,
@@ -262,10 +262,10 @@ const FIGHTS_COPY = {
   fleeToStart: (fight: FightInProgress): string =>
     `${elsewhere(fight)} Flee from it to start a fight here.`,
   healToJoin: "Heal by checking off recurring tasks to join a fight.",
-  inactiveJoin: "Restore the quest to join its fight.",
+  inactiveJoin: "Restore the grimoire to join its fight.",
   joined: (monster: string): string => `You joined the ${monster} fight.`,
   defeated: (monster: string): string => `The ${monster} defeated you.`,
-  inactive: "Restore the quest to start a fight.",
+  inactive: "Restore the grimoire to start a fight.",
   choose: "Fight a monster",
   fight: "Fight",
   fightMonster: (monster: string): string => `Fight ${monster}`,
@@ -357,7 +357,7 @@ const FIGHTS_COPY = {
   artSourceName: "game-icons.net",
   artLicense: "CC BY 3.0",
   scopePreview: (work: DamageKinds): string =>
-    `No monster yet. This quest’s fight would cover ${workCount(work.recurring + work.oneOff, work.words)}.`,
+    `No monster yet. This grimoire’s fight would cover ${workCount(work.recurring + work.oneOff, work.words)}.`,
   noHealth: "Heal by checking off recurring tasks to start a fight.",
   flee: "Flee",
   fled: (monster: string): string => `You fled from the ${monster}.`,

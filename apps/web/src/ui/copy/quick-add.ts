@@ -12,12 +12,12 @@ export const QUICK_ADD_COPY = {
   panelItem: "Quick Add",
   heading: "Quick Add",
   close: "Close Quick Add",
-  intro: "Add an imprint to one of your quest's scrolls without opening it.",
-  listLabel: "Scroll",
-  chooseList: "Choose a quest and a scroll.",
-  listUnavailable: "That scroll is no longer available in an Active quest.",
+  intro: "Add a scrit to one of your grimoire's passages without opening it.",
+  listLabel: "Passage",
+  chooseList: "Choose a grimoire and a passage.",
+  listUnavailable: "That passage is no longer available in an Active grimoire.",
   tooLongForList:
-    "That scroll takes one line of up to 200 characters. Shorten the text or choose a Notes scroll.",
+    "That passage takes one line of up to 200 characters. Shorten the text or choose a Notes passage.",
   savedToList: (quest: string, list: string): string =>
     `Saved to ${list} in ${quest}.`,
   savedCheckedOff: (quest: string, list: string): string =>
@@ -37,6 +37,6 @@ export const QUICK_ADD_COPY = {
   },
   failed: "The text couldn't be added. Try again.",
   noQuests:
-    "Quick Add adds to an Active quest. Start a quest or restore one from Quests first.",
-  noQuestsLink: "Go to Quests",
+    "Quick Add adds to an Active grimoire. Start a grimoire or restore one from Grimoires first.",
+  noQuestsLink: "Go to Grimoires",
 } as const;

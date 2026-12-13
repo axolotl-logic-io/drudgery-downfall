@@ -339,7 +339,7 @@ test.describe("use_case_move_list", () => {
     );
     await expect(
       page.getByText(
-        "Ideas and its 1 imprint will leave Life for Learn Portuguese.",
+        "Ideas and its 1 scrit will leave Life for Learn Portuguese.",
         { exact: true },
       ),
     ).toBeVisible();
@@ -395,8 +395,8 @@ test.describe("use_case_move_list", () => {
     await expect(listRow(allLists, STARTING_TASKS_NAME)).toContainText(
       "3 open",
     );
-    await expect(listRow(allLists, "Ideas")).toContainText("0 imprints");
-    await expect(listRow(allLists, "Poetry")).toContainText("1 imprint");
+    await expect(listRow(allLists, "Ideas")).toContainText("0 scrits");
+    await expect(listRow(allLists, "Poetry")).toContainText("1 scrit");
     await open(page, pages.life);
     await expect(listNames.filter({ hasText: "Ideas" })).toHaveCount(0);
   });

@@ -66,7 +66,7 @@ describe("use_case_rename_quest", () => {
     await expect.element(field()).toHaveValue(FOX_QUEST.name);
   });
 
-  test.each(["A quest needs a name.", "Storage is unavailable."])(
+  test.each(["A grimoire needs a name.", "Storage is unavailable."])(
     "keeps the draft after %s and allows retry",
     { tags: ["feedback-recovery"] },
     async (message) => {

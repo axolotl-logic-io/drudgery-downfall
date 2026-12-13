@@ -5,7 +5,7 @@
 ### Test a PostgreSQL upgrade
 
 When a pull request changes `drizzle/`, CI applies the base branch's
-migrations to a scratch database, seeds accounts, quests and tasks, then runs
+migrations to a scratch database, seeds accounts, grimoires and tasks, then runs
 the candidate's Release migration command. It checks the saved records and
 reads the account through the application store.
 

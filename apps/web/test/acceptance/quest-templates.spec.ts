@@ -78,7 +78,7 @@ test.describe("use_case_new_quest", () => {
 
     await expect(radios).toHaveCount(2);
     await expect(choice).toMatchAriaSnapshot(`
-      - radiogroup "Quest template":
+      - radiogroup "Grimoire template":
         - radio "Starter" [checked]
         - radio "Blank"
     `);
