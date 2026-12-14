@@ -327,79 +327,115 @@ function LibraryResults({
   const nameHits = entries.filter(({ quest }) =>
     quest.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
   );
+  const grimoiresHeadingId = useId();
+  const passagesHeadingId = useId();
+  const spellHits = matches.reduce(
+    (count, match) => count + match.matches.length,
+    0,
+  );
   return (
-    <FolioSection aria-label={LIBRARY_COPY.results}>
-      <Heading>{LIBRARY_COPY.results}</Heading>
+    <FolioSection aria-label={LIBRARY_COPY.results} className="gap-4">
       {nameHits.length === 0 && matches.length === 0 && (
         <Notice>{LIBRARY_COPY.noMatches}</Notice>
       )}
       {nameHits.length > 0 && (
-        <Card as="div" className="px-3 py-1">
-          <ul aria-label={LIBRARY_COPY.all}>
-            {nameHits.map((entry) => (
-              <FinderRow key={entry.quest.id} compact={true}>
-                <QuestSeal quest={entry.quest} />
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <FinderLink href={`/quests/${entry.quest.id}`} compact={true}>
-                    <SearchHighlight text={entry.quest.name} query={query} />
-                  </FinderLink>
-                  <GrimoireMarks entry={entry} />
-                </div>
-              </FinderRow>
-            ))}
-          </ul>
-        </Card>
+        <section
+          aria-labelledby={grimoiresHeadingId}
+          className="flex flex-col gap-2"
+        >
+          <SectionHead
+            id={grimoiresHeadingId}
+            title={LIBRARY_COPY.grimoires}
+            detail={LIBRARY_COPY.pinCount(nameHits.length)}
+          />
+          <Card as="div" className="px-3 py-1">
+            <ul aria-label={LIBRARY_COPY.grimoires}>
+              {nameHits.map((entry) => (
+                <FinderRow key={entry.quest.id} compact={true}>
+                  <QuestSeal quest={entry.quest} />
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <FinderLink
+                      href={`/quests/${entry.quest.id}`}
+                      compact={true}
+                    >
+                      <SearchHighlight text={entry.quest.name} query={query} />
+                    </FinderLink>
+                    <GrimoireMarks entry={entry} />
+                  </div>
+                </FinderRow>
+              ))}
+            </ul>
+          </Card>
+        </section>
       )}
-      {matches.map(
-        ({
-          quest,
-          listId,
-          passage,
-          folio,
-          matches: ids,
-          today,
-          tallies,
-          moveQuests,
-        }) => {
-          const name = passage?.name ?? folio?.list.name;
-          if (name === undefined) {
-            return null;
-          }
-          return (
-            <Card key={listId} className="px-3 py-1">
-              <h3 className="flex flex-wrap items-center gap-x-2 font-heading font-semibold text-sm">
-                <QuestSeal quest={quest} />
-                <Link
-                  className="inline-flex min-h-(--target-size) items-center hover:underline"
-                  href={`/quests/${quest.id}`}
-                >
-                  {quest.name}
-                </Link>
-                <Icon name="chevron-right" />
-                <Link
-                  className="wrap-anywhere inline-flex min-h-(--target-size) items-center hover:underline"
-                  href={`/quests/${quest.id}?section=${listId}`}
-                >
-                  <SearchHighlight text={name} query={query} />
-                </Link>
-              </h3>
-              {folio !== undefined && (
-                <EditableScroll
-                  key={listId}
-                  view="matches"
-                  query={query}
-                  matches={ids}
-                  questId={quest.id}
-                  list={folio.list}
-                  contents={folio.contents}
-                  today={today}
-                  tallies={tallies}
-                  moveQuests={moveQuests}
-                />
-              )}
-            </Card>
-          );
-        },
+      {matches.length > 0 && (
+        <section
+          aria-labelledby={passagesHeadingId}
+          className="flex flex-col gap-2"
+        >
+          <SectionHead
+            id={passagesHeadingId}
+            title={LIBRARY_COPY.passageMatches}
+            detail={
+              <>
+                {LIBRARY_COPY.passageCount(matches.length)}
+                {LIBRARY_COPY.separator}
+                {LIBRARY_COPY.spellCount(spellHits)}
+              </>
+            }
+          />
+          {matches.map(
+            ({
+              quest,
+              listId,
+              passage,
+              folio,
+              matches: ids,
+              today,
+              tallies,
+              moveQuests,
+            }) => {
+              const name = passage?.name ?? folio?.list.name;
+              if (name === undefined) {
+                return null;
+              }
+              return (
+                <Card key={listId} className="px-3 py-1">
+                  <h3 className="flex flex-wrap items-center gap-x-2 font-heading font-semibold text-sm">
+                    <QuestSeal quest={quest} />
+                    <Link
+                      className="inline-flex min-h-(--target-size) items-center hover:underline"
+                      href={`/quests/${quest.id}`}
+                    >
+                      {quest.name}
+                    </Link>
+                    <Icon name="chevron-right" />
+                    <Link
+                      className="wrap-anywhere inline-flex min-h-(--target-size) items-center hover:underline"
+                      href={`/quests/${quest.id}?section=${listId}`}
+                    >
+                      <SearchHighlight text={name} query={query} />
+                    </Link>
+                  </h3>
+                  {folio !== undefined && (
+                    <EditableScroll
+                      key={listId}
+                      view="matches"
+                      query={query}
+                      matches={ids}
+                      questId={quest.id}
+                      list={folio.list}
+                      contents={folio.contents}
+                      today={today}
+                      tallies={tallies}
+                      moveQuests={moveQuests}
+                    />
+                  )}
+                </Card>
+              );
+            },
+          )}
+        </section>
       )}
     </FolioSection>
   );

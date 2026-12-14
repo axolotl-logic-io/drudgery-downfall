@@ -12,6 +12,14 @@ const LIBRARY_COPY = {
   searching: "Searching the Library…",
   noMatches: "No grimoires, passages or spells match.",
   results: "Search results",
+  grimoires: "Grimoires",
+  passageMatches: "Passages and spells",
+  spellCount: (count: number): string => {
+    if (count === 1) {
+      return "1 spell";
+    }
+    return `${formatCount(count)} spells`;
+  },
   summary: (grimoires: number, spells: number): string =>
     `${formatCount(grimoires)} grimoires open to you · ${formatCount(spells)} spells`,
   pinned: "Pinned",

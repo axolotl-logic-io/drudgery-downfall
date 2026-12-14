@@ -134,7 +134,7 @@ function LibraryRows({
                 </td>
                 <th scope="row" className="pe-1 text-start font-normal">
                   <div className="flex min-w-0 items-center gap-2">
-                    <QuestSeal quest={quest} />
+                    <QuestSeal quest={quest} resting={resting} />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2">
                         <Link
