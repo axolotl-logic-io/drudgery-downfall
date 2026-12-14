@@ -117,6 +117,7 @@ export {
   CHECKED_OFF_NOW,
   checkedOffAt,
   checkedOffOn,
+  checkedOffOnDate,
   dateInTimeZone,
   LIST_ITEM_COLUMNS,
   listItemColumnsAt,
