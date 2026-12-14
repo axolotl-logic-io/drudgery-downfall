@@ -4,9 +4,13 @@ Use these terms in code, copy, prompts, docs and issues so the same words descri
 
 ## Grimoires and sharing
 
+### Library
+
+The page at `/quests` where the user finds a grimoire, passage or spell. Unanswered invitations appear above its heading and search box. **Pinned** shows the user's pinned grimoires, and **All grimoires** lists the grimoires open to them in order of newest activity. **Show deleted grimoires** reveals deleted grimoires in that table. [Library use case](../apps/web/use-cases/quests.md#use_case_view_quests)
+
 ### Grimoire
 
-A workspace for something the user wants to learn, make or do, or for their daily work. A grimoire has an owner, a status and its passages. Spells belong to the grimoire's passages. [Grimoire use cases](../apps/web/use-cases/quests.md)
+A workspace for something the user wants to learn, make or do, or for their daily work. A grimoire has an owner, a status and its passages. Spells belong to the grimoire's passages. Users can find grimoires open to them in the Library and open each grimoire on Overview. [Grimoire use cases](../apps/web/use-cases/quests.md)
 
 ### Grimoire template
 
@@ -18,7 +22,11 @@ The panel beside a grimoire's pages. It shows the [current timer](#current-timer
 
 ### Life
 
-The grimoire every user has for the things they do every day. Each user has exactly one, made when they sign up or sign in without one, named Life, with a Tasks passage, an Ideas passage and a Prophecies passage. The Grimoires page pins its row first among their Active grimoires, whatever the sort. Life stays Active. [Life use case](../apps/web/use-cases/quests.md#use_case_life)
+The grimoire every user has for the things they do every day. Each user has exactly one, made when they sign up or sign in without one, named Life, with a Tasks passage, an Ideas passage and a Prophecies passage. The user's own Life starts pinned in the Library, where they can unpin it like any other grimoire. Life stays Active. [Life use case](../apps/web/use-cases/quests.md#use_case_life)
+
+### Pinned grimoire
+
+A grimoire the user keeps as a card under **Pinned** in the Library. The pins, their arrangement and each card's **Shows** choices are personal to that user. The card previews spells from the chosen passages, defaulting to the grimoire's pinned passages. The row's pin in **All grimoires** adds or removes its card. [Pin grimoires use case](../apps/web/use-cases/quests.md#use_case_pin_quests)
 
 ### Grimoire status
 
@@ -26,7 +34,7 @@ A grimoire is **Active** or **Deleted**. **Delete** in Grimoire settings keeps t
 
 ### Resting
 
-An Active grimoire with nothing happening in it for 30 days. The Grimoires page marks it Resting. It stays Active. [Grimoires use case](../apps/web/use-cases/quests.md#use_case_view_quests)
+An Active grimoire with nothing happening in it for 30 days. The Library marks it **Resting**. It stays Active. [Library use case](../apps/web/use-cases/quests.md#use_case_view_quests)
 
 ### Grimoire owner
 
@@ -86,7 +94,7 @@ The dialog that a pinned passage's Add opens on a grimoire's Overview, which add
 
 ### Pinned passage
 
-A passage a grimoire shows in full under **Pinned** on its Overview, under the grimoire's name, in full-width rows or side-by-side pairs on a wide screen. Pins and their arrangement are shared by everyone in the grimoire. Under Pinned, **All passages** is a table of all the grimoire's passages, where each row's pin pins its passage at the end of Pinned or unpins it. **New passage**, under the table, opens a two-step dialog: the first step chooses the passage's type, and the second names the passage or sets up a Zotero Collection passage. A grimoire's first passage starts pinned; a passage made later starts unpinned. A pinned passage is not a pinned grimoire, which is Life on Grimoires. [Pin passages use case](../apps/web/use-cases/quests.md#use_case_pin_lists)
+A passage a grimoire shows in full under **Pinned** on its Overview, under the grimoire's name, in full-width rows or side-by-side pairs on a wide screen. Pins and their arrangement are shared by everyone in the grimoire. Under Pinned, **All passages** is a table of all the grimoire's passages, where each row's pin pins its passage at the end of Pinned or unpins it. **New passage**, under the table, opens a two-step dialog: the first step chooses the passage's type, and the second names the passage or sets up a Zotero Collection passage. A grimoire's first passage starts pinned, and a passage made later starts unpinned. A pinned grimoire's card in the Library shows its pinned passages by default. [Pin passages use case](../apps/web/use-cases/quests.md#use_case_pin_lists)
 
 ### Passage page
 
@@ -140,7 +148,7 @@ A run of consecutive periods of a recurring task's cadence (days, weeks or month
 
 ### Home
 
-The signed-in landing page at the site's root, above Grimoires, the Timer and the [Badlands](#badlands) in the breadcrumbs. It links to those places, then shows the user's health and experience as two bars. During a solo Badlands [fight](#fight), its Fight card follows the bars. Then **Daily Spells**, **Weekly Spells** and **Monthly Spells** always show, each with the recurring tasks of its cadence in the Active grimoires open to them. Each grid covers the last seven periods of its cadence. The user can check off tasks in those periods, including before the task was added. Each can add a recurring task of its cadence to a chosen task passage. **Coming Up** follows with every prophecy of today or later in those grimoires, in day order, each with its grimoire's name. It can add a prophecy to a chosen Prophecies passage, asking for its day as Quick Add does. [Home streaks use case](../apps/web/use-cases/home.md#use_case_home_streaks), [Home prophecies use case](../apps/web/use-cases/home.md#use_case_home_dates), [Add a prophecy from Home use case](../apps/web/use-cases/home.md#use_case_home_add_date)
+The signed-in landing page at the site's root, above the Library, the Timer and the [Badlands](#badlands) in the breadcrumbs. It links to those places, then shows the user's health and experience as two bars. During a solo Badlands [fight](#fight), its Fight card follows the bars. Then **Daily Spells**, **Weekly Spells** and **Monthly Spells** always show, each with the recurring tasks of its cadence in the Active grimoires open to them. Each grid covers the last seven periods of its cadence. The user can check off tasks in those periods, including before the task was added. Each can add a recurring task of its cadence to a chosen task passage. **Coming Up** follows with every prophecy of today or later in those grimoires, in day order, each with its grimoire's name. It can add a prophecy to a chosen Prophecies passage, asking for its day as Quick Add does. [Home streaks use case](../apps/web/use-cases/home.md#use_case_home_streaks), [Home prophecies use case](../apps/web/use-cases/home.md#use_case_home_dates), [Add a prophecy from Home use case](../apps/web/use-cases/home.md#use_case_home_add_date)
 
 ## Accounts and personal progress
 
