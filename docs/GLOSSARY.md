@@ -6,7 +6,7 @@ Use these terms in code, copy, prompts, docs and issues so the same words descri
 
 ### Library
 
-The page at `/quests` where the user finds a grimoire, passage or spell. Unanswered invitations appear above its heading and search box. **Pinned** shows the user's pinned grimoires, and **All grimoires** lists the grimoires open to them in order of newest activity. **Show deleted grimoires** reveals deleted grimoires in that table. [Library use case](../apps/web/use-cases/quests.md#use_case_view_quests)
+The page at `/quests` where the user finds a grimoire, passage or spell. Unanswered invitations appear above its search box. **Pinned** shows the user's pinned grimoires, and **All grimoires** lists the grimoires open to them in order of newest activity. **Show deleted grimoires** reveals deleted grimoires in that table. [Library use case](../apps/web/use-cases/quests.md#use_case_view_quests)
 
 ### Grimoire
 
@@ -278,15 +278,11 @@ A shared schedule with a common fixed start at the Unix epoch. Signed-in users w
 
 ### Current timer
 
-The one schedule a signed-in account follows across its devices. The Timer page, right-side panels, header timer and Focus URLs show that schedule. Starting a timer or choosing **Join global timer** changes the current timer. [Current timer use case](../apps/web/use-cases/timer.md#use_case_current_timer)
+The one schedule a signed-in account follows across its devices. The Timer page, right-side panels and Focus URLs show that schedule. Starting a timer or choosing **Join global timer** changes the current timer. [Current timer use case](../apps/web/use-cases/timer.md#use_case_current_timer)
 
 ### Stream URL
 
 The public link to an account’s current timer. The account can copy it in Timer preferences on the Timer page. Visitors can watch the countdown without signing in, and the link follows the account when it changes schedules. [Stream URL use case](../apps/web/use-cases/timer.md#use_case_timer_stream_url)
-
-### Header timer
-
-The current timer's phase and time remaining in the site's header outside the Timer pages. When the user has an essay, it also shows the current [sprint](ESSAY-GLOSSARY.md#sprint)'s words. It links to the Timer page with Timer preferences open. [Header timer use case](../apps/web/use-cases/timer.md#use_case_timer_header)
 
 ## Sounds
 

@@ -16,7 +16,6 @@ import {
 import type { QuestId, UserId } from "@/ids.ts";
 import { readLibraryPins } from "@/library/library-pin-reads.ts";
 import {
-  countLibrarySpells,
   type LibrarySearch,
   searchLibrary,
 } from "@/library/library-search-store.ts";
@@ -182,10 +181,9 @@ async function LibraryView({
 }: PageProps<"/quests">): Promise<JSX.Element> {
   const [{ q }, user] = await Promise.all([searchParams, requireUser()]);
   const query = first(q).trim();
-  const [entries, pending, count, pins, found, now] = await Promise.all([
+  const [entries, pending, pins, found, now] = await Promise.all([
     readQuestEntries(user.id),
     listPendingQuests(user.id),
-    countLibrarySpells(user.id),
     readLibraryPins(user.id),
     searchLibrary(user.id, query),
     readLibraryTime(user.id),
@@ -205,7 +203,6 @@ async function LibraryView({
             )
           }
           entries={entries.map((entry) => libraryEntry(entry, now))}
-          spellCount={count}
           pins={pins}
           folios={folios}
           query={query}

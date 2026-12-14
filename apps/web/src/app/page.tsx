@@ -39,7 +39,7 @@ export default async function HomePage(): Promise<JSX.Element> {
     readDateLists(user.id),
   ]);
   return (
-    <PageWorkspace>
+    <PageWorkspace className="mx-(--home-column-inset) lg:site-timer-panel-open:me-home-docked-inset lg:motion-safe:site-timer-panel-slides:transition-trail-panels">
       <WorkspaceContent spacing="gap-6">
         <div className="flex flex-col">
           <HomePlaces />

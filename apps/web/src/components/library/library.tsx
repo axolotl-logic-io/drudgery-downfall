@@ -46,7 +46,6 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { QUEST_ID, type QuestId } from "@/ids.ts";
 import type { LibraryPin } from "@/library/library-pin-reads.ts";
@@ -440,7 +439,6 @@ function LibraryResults({
 
 function Library({
   entries,
-  spellCount,
   needsLife = false,
   pins,
   folios,
@@ -448,7 +446,6 @@ function Library({
   matches,
 }: {
   readonly entries: readonly LibraryEntry[];
-  readonly spellCount: number;
   readonly needsLife?: boolean;
   readonly pins: readonly LibraryPin[];
   readonly folios: readonly LibraryFolio[];
@@ -529,17 +526,6 @@ function Library({
   }, [query, router, search]);
   return (
     <div className="flex min-w-0 flex-col gap-5" data-settling={settling}>
-      <header>
-        <Heading size="page" className="leading-tight">
-          {LIBRARY_COPY.name}
-        </Heading>
-        <p className="text-muted text-xs">
-          {LIBRARY_COPY.summary(
-            entries.filter(({ quest }) => quest.status === "active").length,
-            spellCount,
-          )}
-        </p>
-      </header>
       <SearchField
         frame="library"
         label={LIBRARY_COPY.search}

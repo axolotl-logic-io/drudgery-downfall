@@ -19,7 +19,7 @@ import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 const COPY = { navigation: "Navigation", heading: "Page" };
 const PHONE_GUTTER = 16;
-const MAX_FRAME_WIDTH = 768;
+const MAX_FRAME_WIDTH = 1024;
 const WIDE_GUTTER = 24;
 
 function shell(content: JSX.Element): JSX.Element {

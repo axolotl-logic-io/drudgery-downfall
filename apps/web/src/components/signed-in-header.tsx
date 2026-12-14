@@ -13,14 +13,12 @@ import {
 } from "@/components/page-header.tsx";
 import { QuickAdd } from "@/components/quick-add.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
-import { HeaderTimer } from "@/components/timer/header-timer.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
 import { readFeedbackTotals } from "@/experience/experience-store.ts";
 
 interface HeaderAccount {
   readonly links: JSX.Element;
   readonly feedback: JSX.Element;
-  readonly timer?: JSX.Element;
 }
 
 async function readHeaderAccount(): Promise<HeaderAccount> {
@@ -30,7 +28,6 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
   }
   const totals = await readFeedbackTotals(user.id);
   return {
-    timer: <HeaderTimer />,
     links: (
       <AccountLinks
         quickAdd={
@@ -56,7 +53,7 @@ async function SignedInHeader({
   readonly compactTitle?: boolean;
   readonly showTimerPanel?: boolean;
 } = {}): Promise<JSX.Element> {
-  const { links, feedback, timer } = await readHeaderAccount();
+  const { links, feedback } = await readHeaderAccount();
   let trail: ReactNode;
   if (breadcrumbs !== undefined) {
     trail = <TrailBand items={breadcrumbs} compactTitle={compactTitle} />;
@@ -66,7 +63,6 @@ async function SignedInHeader({
       <PageHeader
         panel={<SitePanel links={links} />}
         trail={trail}
-        timer={timer}
         showTimerPanel={showTimerPanel}
       />
       {feedback}

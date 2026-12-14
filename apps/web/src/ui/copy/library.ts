@@ -20,8 +20,6 @@ const LIBRARY_COPY = {
     }
     return `${formatCount(count)} spells`;
   },
-  summary: (grimoires: number, spells: number): string =>
-    `${formatCount(grimoires)} grimoires open to you · ${formatCount(spells)} spells`,
   pinned: "Pinned",
   pinCount: (count: number): string => {
     if (count === 1) {

@@ -1,10 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { saveTimeZone, type User } from "@/accounts/users-store.ts";
 import { saveParagraph } from "@/essays/essay-store.ts";
-import {
-  countLibrarySpells,
-  searchLibrary,
-} from "@/library/library-search-store.ts";
+import { searchLibrary } from "@/library/library-search-store.ts";
 import type { ItemListType } from "@/lists/list.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import { type List, saveList } from "@/lists/list-store.ts";
@@ -126,12 +123,6 @@ describe("Library search", () => {
       day: addDays(today, -1),
     });
 
-    const spellsAcrossAllTypes = 9;
-
-    await expect(countLibrarySpells(owner.id)).resolves.toBe(
-      spellsAcrossAllTypes,
-    );
-
     const result = await searchLibrary(owner.id, "rain");
 
     expect(result.spells).toMatchObject([
@@ -232,7 +223,6 @@ describe("Library search", () => {
       { id: listId, type: "zotero-collection", size: 1 },
       { id: essay.essayId, type: "essay", size: 3 },
     ]);
-    await expect(countLibrarySpells(owner.id)).resolves.toBe(0);
     await expect(searchLibrary(owner.id, "orchard")).resolves.toStrictEqual({
       passages: [],
       spells: [],
@@ -264,7 +254,7 @@ describe("Library search", () => {
     },
   );
 
-  test("groups across grimoires open to the user and counts only Active spells", async () => {
+  test("groups across grimoires open to the user", async () => {
     const [viewer, owner] = await Promise.all([testUser(), testUser()]);
     await ensureLife(viewer.id);
     const life = (await listQuests(viewer.id)).find((quest) => quest.life);
@@ -312,16 +302,6 @@ describe("Library search", () => {
       { id: deletedSpell.id, quest: { id: deleted.id } },
     ]);
 
-    const activeSpells = 2;
-
-    await expect(countLibrarySpells(viewer.id)).resolves.toBe(activeSpells);
-    await expect(
-      writeExpiresRead(
-        () => countLibrarySpells(viewer.id),
-        () => addSpell(owner, shared, joined, { text: "More flowers" }),
-      ),
-    ).resolves.toBe(true);
-    await expect(countLibrarySpells(viewer.id)).resolves.toBe(activeSpells + 1);
     await expect(
       writeExpiresRead(
         () => searchLibrary(viewer.id, "never seen"),

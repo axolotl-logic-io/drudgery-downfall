@@ -312,8 +312,9 @@ function FightPortrait({
   let portraitStyle =
     "aspect-square rounded-box border border-line bg-background";
   if (showStatSheet) {
-    figureLayout = "w-fight-illustration";
-    portraitStyle = `min-h-16 flex-1 ${MONSTER_INK}`;
+    figureLayout =
+      "aspect-trading-card h-full max-h-fight-illustration-max-height min-w-fight-illustration";
+    portraitStyle = `min-h-0 flex-1 ${MONSTER_INK}`;
   } else if (result) {
     portraitStyle += " text-muted";
     if (onHome === true) {
@@ -333,7 +334,7 @@ function FightPortrait({
       </div>
       {canFlee === true && (
         <Button
-          className="w-full rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-2"
+          className="w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-2"
           disabled={busy}
           onClick={flee}
           variant="outline"

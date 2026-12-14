@@ -2,20 +2,19 @@ import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 // The page header across client navigation in the built site, where the
 // App Router keeps a page the user left mounted but hidden.
 
-import {
-  expect,
-  type Locator,
-  type Page,
-  type ViewportSize,
-} from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { getDb } from "@/db/client.ts";
+import { readTimer } from "@/timer/current-timer-reads.ts";
+import { activeTimer } from "@/timer/sprints.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { NEW_QUEST_COPY, QUEST_COPY } from "@/ui/copy/quests.ts";
+import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questPanel } from "../support/parts/quest-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { containing, named } from "../support/stable/named.ts";
+import { named } from "../support/stable/named.ts";
 import {
   boxOf,
   click,
@@ -25,18 +24,10 @@ import {
   whenHydrated,
 } from "../support/stable/playwright.ts";
 
+import { requireTestCondition } from "../support/test-condition.ts";
+
 // Wide enough that a quest's panel docks beside the page.
 const WIDE_SCREEN = { width: 1280, height: 720 };
-const ACCOUNT_TIMER_LINK = /^\/timer\/25\/10\/\d+\?preferences=open$/u;
-const TIMER_WITH_PREFERENCES = /\/timer\/50\/10\/0\?preferences=open$/u;
-const TIMER_HEADER_VIEWPORTS: readonly {
-  readonly name: string;
-  readonly viewport: ViewportSize;
-  readonly modal: boolean;
-}[] = [
-  { name: "dock", viewport: WIDE_SCREEN, modal: false },
-  { name: "drawer", viewport: { width: 320, height: 568 }, modal: true },
-];
 
 function newQuest(page: Page): Locator {
   return page
@@ -62,6 +53,29 @@ async function openQuest(page: Page, name: string): Promise<void> {
   await click(page.getByRole(...named("link", name)));
   await whenHydrated(page.getByRole(...named("button", QUEST_COPY.settings)));
 }
+
+test.describe("page widths", () => {
+  test("keeps Home narrower across navigation to the Library and back", {
+    tag: "@visual-pointer",
+  }, async ({ account, page }) => {
+    await page.setViewportSize(WIDE_SCREEN);
+    await logIn(page, account);
+    const places = page
+      .getByRole("main")
+      .getByRole(...named("navigation", SITE_PANEL_COPY.placesLabel));
+    const pinned = page.getByRole(...named("region", LIBRARY_COPY.pinned));
+    const homeContentWidth = 720;
+    const libraryContentWidth = 976;
+
+    expect((await boxOf(places)).width).toBe(homeContentWidth);
+
+    await openQuests(page);
+    expect((await boxOf(pinned)).width).toBe(libraryContentWidth);
+
+    await revisit(page, "back");
+    expect((await boxOf(places)).width).toBe(homeContentWidth);
+  });
+});
 
 test.describe("use_case_new_quest", () => {
   test("keeps New quest in place in the Library after leaving a quest with its panel docked", {
@@ -128,44 +142,6 @@ test.describe("use_case_timer_start", () => {
   });
 });
 
-test.describe("use_case_timer_header", () => {
-  for (const { name, viewport, modal } of TIMER_HEADER_VIEWPORTS) {
-    test(`the header timer opens Timer preferences as a ${name}`, {
-      tag: ["@navigation-context", "@webkit"],
-    }, async ({ account, page }) => {
-      await page.setViewportSize(viewport);
-      await logIn(page, account, "/timer/setup");
-      await click(page.getByRole(...named("button", TIMER_COPY.joinGlobal)));
-      await expect(page).toHaveURL("/timer");
-      await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
-      await open(page, "/");
-      const headerTimer = page
-        .getByRole("banner")
-        .getByRole(...named("link", containing(TIMER_COPY.headerLabel)));
-      const preferences = page.getByRole(
-        ...named("dialog", TIMER_COPY.preferences),
-      );
-
-      await click(headerTimer);
-
-      await expect(page).toHaveURL(TIMER_WITH_PREFERENCES);
-      await expect(preferences).toBeVisible();
-      await expect(headerTimer).toHaveCount(0);
-      expect(
-        await preferences.evaluate((panel) => panel.matches(":modal")),
-      ).toBe(modal);
-
-      await click(
-        preferences.getByRole(...named("button", TIMER_COPY.closePreferences)),
-      );
-      await expect(preferences).toBeHidden();
-      await expect(page).toHaveURL("/timer/50/10/0");
-      await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
-      await expect(headerTimer).toHaveCount(0);
-    });
-  }
-});
-
 test.describe("use_case_current_timer", () => {
   test("a quest, the right panel on Home, and an open Focus URL use the account timer", async ({
     account,
@@ -201,20 +177,11 @@ test.describe("use_case_current_timer", () => {
     await expect(
       focusPanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
     ).toHaveValue("25 minutes");
-    const current = page.getByRole(
-      ...named("link", containing(TIMER_COPY.headerLabel)),
-    );
-    await expect(current).toHaveAttribute("href", ACCOUNT_TIMER_LINK);
-    const startMs = await current.evaluate((link) =>
-      Number(
-        new URL(link.getAttribute("href") ?? "", location.origin).pathname
-          .split("/")
-          .at(-1),
-      ),
-    );
-    expect(startMs).toBeGreaterThan(0);
+    const { history } = await readTimer(getDb(), account.id);
+    const schedule = activeTimer(history);
+    requireTestCondition(schedule !== undefined, "The timer was not saved");
     await focus.bringToFront();
-    await focus.clock.setFixedTime(startMs);
+    await focus.clock.setFixedTime(schedule.startMs);
     await focus.evaluate(() =>
       document.dispatchEvent(new Event("visibilitychange")),
     );
