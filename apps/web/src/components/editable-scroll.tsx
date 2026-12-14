@@ -727,13 +727,10 @@ function EditableScroll(props: ScrollProps): JSX.Element {
   const { list, contents, moveQuests, questId } = props;
   if (props.view === "pinned") {
     return <PassageSpells {...props} />;
-<<<<<<< HEAD
   }
   let count = contents.length;
   if (list.type === "task") {
     count = contents.filter(({ checkedOff }) => !checkedOff).length;
-=======
->>>>>>> f98e8f63bc238ecac98140dcdd91a9164f0b2237
   }
   return (
     <PageWorkspace inset="quest" className="list-page">

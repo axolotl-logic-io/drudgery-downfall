@@ -14,11 +14,7 @@ A built-in choice that supplies the starting passages and spells for a grimoire.
 
 ### Grimoire panel
 
-<<<<<<< HEAD
 The panel beside a grimoire's pages. It shows the [current timer](#current-timer) directly on Overview, Members and non-Essay Passage pages. On an essay's pages, **Essay** comes before **Timer**, and the panel keeps its last tab in this browser. While the timer runs on an essay's pages, a button above the tabs shows the time left and opens **Timer**. The panel starts closed. It docks on wide screens and opens as a drawer on phones. [Grimoire panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
-=======
-The panel beside a grimoire's pages. Its top band holds only the toggle. While the grimoire's Timer runs, a button under the band shows the time left and opens the Timer tab. **Timer** holds the Timer. On an essay's pages an **Essay** tab comes first. The panel keeps its last tab in this browser. It has no fight controls. It docks on wide screens and opens as a drawer on phones. [Open grimoire use case](../apps/web/use-cases/quests.md#use_case_open_quest), [Grimoire panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
->>>>>>> f98e8f63bc238ecac98140dcdd91a9164f0b2237
 
 ### Life
 
@@ -266,11 +262,7 @@ The action that takes the user out of their fight. Undo takes back Flee while th
 
 ### Timer schedule
 
-<<<<<<< HEAD
 A repeating work and break cycle defined by a fixed start time and the two period lengths. A timer link gives visitors a schedule to follow. The **Timer** page, right-side panels and Focus URLs follow the signed-in account’s **current timer** when one is saved. A schedule link shares a fixed schedule. A link may fine-tune either length to any whole number of minutes. [Timer use cases](../apps/web/use-cases/timer.md)
-=======
-A repeating work and break cycle defined by a fixed start time and the two period lengths. Anyone with its link sees the current period and time remaining. The same schedule can run on the **Timer** page or in a grimoire's **grimoire panel**. Sharing the link shares only the schedule. A link may fine-tune either length to any whole number of minutes. [Timer use cases](../apps/web/use-cases/timer.md)
->>>>>>> f98e8f63bc238ecac98140dcdd91a9164f0b2237
 
 ### Global timer
 
