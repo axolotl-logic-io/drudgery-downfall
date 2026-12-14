@@ -1,19 +1,43 @@
 "use client";
 
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
 import { SidePanel } from "@/components/side-panel.tsx";
 import { PanelTimer } from "@/components/timer/panel-timer.tsx";
 import { useWideScreen } from "@/components/use-wide-screen.ts";
+import {
+  TIMER_PREFERENCES_OPEN,
+  TIMER_PREFERENCES_PARAM,
+} from "@/timer/schedule.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 type TimerSidePanelProps =
   | { readonly kind: "timer"; readonly children?: ReactNode }
   | { readonly kind: "site-timer" };
 
+function opensPreferences(search: URLSearchParams | null): boolean {
+  return search?.get(TIMER_PREFERENCES_PARAM) === TIMER_PREFERENCES_OPEN;
+}
+
 function TimerSidePanel(props: TimerSidePanelProps): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useWideScreen();
-  const [open, setOpen] = useState(false);
+  const search = useSearchParams();
+  const [opened, setOpened] = useState<boolean>(false);
+  const openOnArrival = props.kind === "timer" && opensPreferences(search);
+  const changeOpen = useCallback(
+    (next: boolean): void => {
+      setOpened(next);
+      if (!next && openOnArrival) {
+        const address = new URL(globalThis.location.href);
+        if (opensPreferences(address.searchParams)) {
+          address.searchParams.delete(TIMER_PREFERENCES_PARAM);
+          globalThis.history.replaceState(null, "", address);
+        }
+      }
+    },
+    [openOnArrival],
+  );
   let openLabel: string = TIMER_COPY.openPanel;
   let closeLabel: string = TIMER_COPY.closePanel;
   let label: string | undefined = TIMER_COPY.panelLabel;
@@ -35,9 +59,9 @@ function TimerSidePanel(props: TimerSidePanelProps): JSX.Element {
       label={label}
       openLabel={openLabel}
       closeLabel={closeLabel}
-      open={open}
+      open={opened || openOnArrival}
       wide={wide}
-      onOpenChange={setOpen}
+      onOpenChange={changeOpen}
     >
       {contents}
     </SidePanel>

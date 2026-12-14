@@ -26,9 +26,10 @@ test.describe("use_case_timer_stream_url", () => {
     await expect(shared.getByText(TIMER_COPY.sharedWaiting)).toBeVisible();
 
     await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
-    await logIn(page, account, "/timer");
+    await logIn(page, account, "/timer/setup");
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
     const ownCountdown = page.getByRole("main").getByRole("timer");
+    await expect(page).toHaveURL("/timer");
     await expect(ownCountdown).toBeVisible();
 
     await open(page, "/");
