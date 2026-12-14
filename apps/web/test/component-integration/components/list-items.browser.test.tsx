@@ -69,7 +69,7 @@ function row(text: string): ReturnType<typeof page.getByRole> {
 
 async function openMenu(text: string): Promise<void> {
   await row(text)
-    .getByRole(...named("button", "Actions for this spell"))
+    .getByRole(...named("button", "Actions for this task"))
     .click();
 }
 
@@ -111,7 +111,7 @@ describe("list items", () => {
       await expect
         .element(field)
         .toHaveAccessibleDescription(
-          `Enter adds “${STRETCH}” as an enchantment that repeats daily.`,
+          `Enter adds “${STRETCH}” as a daily task.`,
         );
 
       await userEvent.keyboard("{Escape}");
@@ -179,7 +179,7 @@ describe("list items", () => {
       ).toBeGreaterThanOrEqual(add.height);
     });
 
-    test("an enchantment's actions menu offers Edit spell", async () => {
+    test("a recurring task's actions menu offers Edit task", async () => {
       await render(list([task(STRETCH, 1, { recurring: true })]));
       await openMenu(STRETCH);
       const actions = page.getByRole("menu");
@@ -218,7 +218,7 @@ describe("list items", () => {
       });
     });
 
-    test("a plain imprint's editor has no Repeat picker", {
+    test("a plain spell's editor has no Repeat picker", {
       tags: ["discoverability"],
     }, async () => {
       await render(

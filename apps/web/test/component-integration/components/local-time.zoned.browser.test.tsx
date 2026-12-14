@@ -164,7 +164,7 @@ describe("local time formatting", () => {
     vi.restoreAllMocks();
   });
 
-  test(`an imprint's day uses the browser zone, in ${browserZone()}`, async () => {
+  test(`a spell's day uses the browser zone, in ${browserZone()}`, async () => {
     const hydration = serverRenderThenHydrate(
       <LocalTime dateTime={INSTANT} detail="day" />,
     );

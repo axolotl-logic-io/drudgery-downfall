@@ -32,7 +32,7 @@ import { ownLife } from "./life-test-kit.ts";
 
 // How many days from the quest's today Mom's birthday is.
 const BIRTHDAY = 11;
-const TASKS = /^Spells\b/u;
+const TASKS = /^Tasks\b/u;
 const IDEAS = /^Ideas\b/u;
 const DATES = /^Prophecies\b/u;
 
@@ -85,7 +85,7 @@ test.describe("use_case_life", () => {
         type,
       })),
     ).toStrictEqual([
-      { name: "Spells", type: "task" },
+      { name: "Tasks", type: "task" },
       { name: "Ideas", type: "plain" },
       { name: "Prophecies", type: "date" },
     ]);
@@ -106,7 +106,7 @@ test.describe("use_case_life", () => {
     await expect(listNames(page)).toHaveText([TASKS, IDEAS]);
     expect(
       (await readLists(account.id, life)).map(({ name }) => name),
-    ).toStrictEqual(["Spells", "Ideas"]);
+    ).toStrictEqual(["Tasks", "Ideas"]);
   });
 });
 

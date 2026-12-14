@@ -2,7 +2,7 @@ import Link from "next/link";
 import { type JSX, useId } from "react";
 import { DateLeaf } from "@/components/date-leaf.tsx";
 import { dayWords } from "@/components/date-words.ts";
-import { ComingDateAdd } from "@/components/imprint-composer.tsx";
+import { ComingDateAdd } from "@/components/spell-composer.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import type { ComingDate, DateLists } from "@/lists/date-store.ts";

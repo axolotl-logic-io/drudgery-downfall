@@ -80,11 +80,11 @@ const test = base.extend<{ background: Background }>({
   ): Promise<void> => {
     await ensureLife(account.id);
     const life = await ownLife(account.id);
-    const tasks = await listNamed(account, life.id, "Spells");
+    const tasks = await listNamed(account, life.id, "Tasks");
     await makeRecurring(account, tasks, CALL, "weekly");
 
     const garden = await testData.quest("Garden");
-    const starting = await listNamed(account, garden.id, "Spells");
+    const starting = await listNamed(account, garden.id, "Tasks");
     const ideas = await listNamed(account, garden.id, "Ideas");
     const chores = await saveList(
       account.id,
@@ -104,7 +104,7 @@ const test = base.extend<{ background: Background }>({
       { listId: ideas.id },
     );
     await use({
-      tasksLabel: HOME_COPY.listName(life.name, "Spells"),
+      tasksLabel: HOME_COPY.listName(life.name, "Tasks"),
       choresLabel: HOME_COPY.listName(garden.name, chores.name),
       tasks,
       chores: { id: chores.id, questId: garden.id },
@@ -164,7 +164,7 @@ test.describe("use_case_home_add_recurring_task", () => {
     await expect(menu(row)).toHaveValue(background.tasksLabel);
     await click(menu(row));
     await expect(page.getByRole("option")).toHaveText([
-      "Life › Spells",
+      "Life › Tasks",
       "Garden › Chores",
       "Garden › Planting",
     ]);
@@ -186,8 +186,8 @@ test.describe("use_case_home_add_recurring_task", () => {
     await expect(
       page
         .getByRole("status")
-        .filter({ hasText: HOME_COPY.taskAdded(CLEAN, "Life", "Spells") }),
-    ).toHaveText(HOME_COPY.taskAdded(CLEAN, "Life", "Spells"));
+        .filter({ hasText: HOME_COPY.taskAdded(CLEAN, "Life", "Tasks") }),
+    ).toHaveText(HOME_COPY.taskAdded(CLEAN, "Life", "Tasks"));
     await expect(row).toBeHidden();
     await expect(
       card(page, "weekly").getByRole(

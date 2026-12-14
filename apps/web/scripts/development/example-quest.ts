@@ -11,7 +11,7 @@ import type { Cadence } from "../../src/streaks/streaks.ts";
 // keeps later sign-ins from changing it, even after it has been renamed.
 const EXAMPLE_QUEST_ID = "7bc0165b-a767-45c3-a1bd-58d1a7823423";
 
-interface ExampleImprint {
+interface ExampleSpell {
   readonly text: string;
   readonly cadence?: Cadence;
   readonly daysFromToday?: number;
@@ -21,7 +21,7 @@ interface ExampleScroll {
   readonly type: ItemListType;
   readonly name: string;
   readonly pinned?: boolean;
-  readonly imprints: readonly ExampleImprint[];
+  readonly spells: readonly ExampleSpell[];
 }
 
 const EXAMPLE_SCROLLS: readonly ExampleScroll[] = [
@@ -29,7 +29,7 @@ const EXAMPLE_SCROLLS: readonly ExampleScroll[] = [
     type: "task",
     name: "Garden tasks",
     pinned: true,
-    imprints: [
+    spells: [
       { text: "Measure the balcony for planters" },
       { text: "Pick up potting soil" },
       { text: "Check whether the seedlings need water", cadence: "daily" },
@@ -40,7 +40,7 @@ const EXAMPLE_SCROLLS: readonly ExampleScroll[] = [
   {
     type: "plain",
     name: "Plant ideas",
-    imprints: [
+    spells: [
       { text: "Basil for the sunny corner" },
       { text: "Mint in a pot of its own" },
     ],
@@ -48,7 +48,7 @@ const EXAMPLE_SCROLLS: readonly ExampleScroll[] = [
   {
     type: "quick-note",
     name: "Garden journal",
-    imprints: [
+    spells: [
       {
         text: "The balcony gets direct sun until early afternoon.\nThe corner by the door stays cooler.",
       },
@@ -57,13 +57,13 @@ const EXAMPLE_SCROLLS: readonly ExampleScroll[] = [
   {
     type: "tally",
     name: "Seedlings planted",
-    imprints: [{ text: "Herbs" }, { text: "Flowers" }],
+    spells: [{ text: "Herbs" }, { text: "Flowers" }],
   },
   {
     type: "date",
     name: "Garden dates",
     pinned: true,
-    imprints: [
+    spells: [
       { text: "Plan the first round of planting", daysFromToday: -3 },
       { text: "Start seeds indoors", daysFromToday: 0 },
       { text: "Visit the seed swap", daysFromToday: 7 },
@@ -108,40 +108,38 @@ async function seedExampleQuest(
   )::date`;
 
   let nextTaskNumber = 1;
-  const items = EXAMPLE_SCROLLS.flatMap(
-    ({ type, imprints }, scrollPosition) => {
-      const listId = scrollIds.get(scrollPosition);
-      if (listId === undefined) {
-        throw new Error("The example scroll was not saved.");
+  const items = EXAMPLE_SCROLLS.flatMap(({ type, spells }, scrollPosition) => {
+    const listId = scrollIds.get(scrollPosition);
+    if (listId === undefined) {
+      throw new Error("The example scroll was not saved.");
+    }
+    return spells.map(({ text, cadence, daysFromToday }, position) => {
+      let taskNumber: number | undefined;
+      if (type === "task") {
+        taskNumber = nextTaskNumber;
+        nextTaskNumber += 1;
       }
-      return imprints.map(({ text, cadence, daysFromToday }, position) => {
-        let taskNumber: number | undefined;
-        if (type === "task") {
-          taskNumber = nextTaskNumber;
-          nextTaskNumber += 1;
-        }
-        let day: typeof today | undefined;
-        if (daysFromToday !== undefined) {
-          day = sql`${today} + ${daysFromToday}::int`;
-        }
-        let recurringSince: typeof today | undefined;
-        if (cadence !== undefined) {
-          recurringSince = sql`now()`;
-        }
-        return {
-          questId: quest.id,
-          listId,
-          position,
-          text,
-          taskNumber,
-          day,
-          cadence,
-          recurring: cadence !== undefined,
-          recurringSince,
-        };
-      });
-    },
-  );
+      let day: typeof today | undefined;
+      if (daysFromToday !== undefined) {
+        day = sql`${today} + ${daysFromToday}::int`;
+      }
+      let recurringSince: typeof today | undefined;
+      if (cadence !== undefined) {
+        recurringSince = sql`now()`;
+      }
+      return {
+        questId: quest.id,
+        listId,
+        position,
+        text,
+        taskNumber,
+        day,
+        cadence,
+        recurring: cadence !== undefined,
+        recurringSince,
+      };
+    });
+  });
   await db.insert(listItems).values(items);
   await db
     .update(quests)

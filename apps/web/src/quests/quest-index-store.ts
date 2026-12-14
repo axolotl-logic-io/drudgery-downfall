@@ -29,7 +29,7 @@ import { QUEST_COLUMNS, type Quest, toQuests } from "@/quests/store.ts";
 // One quest as Quests lists it.
 interface QuestEntry {
   readonly quest: Quest;
-  // The newest of the quest's start, an imprint added, or the user's own
+  // The newest of the quest's start, a spell added, or the user's own
   // activity in the quest.
   readonly lastActive: Date;
   // Its tasks not checked off now, in its task lists.
@@ -63,7 +63,7 @@ async function readQuestEntries(
   await keepQuestsReadToday(user);
   return await withAppErrors("readQuestEntries", async () => {
     const db = getDb();
-    const imprintAdded = db
+    const spellAdded = db
       .select({ time: sql`max(${listItems.createdAt})` })
       .from(listItems)
       .where(
@@ -100,7 +100,7 @@ async function readQuestEntries(
           eq(sundayOf(checkedOffOn), sundayOf(today)),
         ),
       );
-    const lastActive = sql`greatest(${quests.createdAt}, (${imprintAdded}), (${event}))`;
+    const lastActive = sql`greatest(${quests.createdAt}, (${spellAdded}), (${event}))`;
     const rows = await db
       .select({
         ...QUEST_COLUMNS,

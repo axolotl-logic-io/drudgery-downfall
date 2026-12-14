@@ -49,7 +49,7 @@ export default async function HomePage(): Promise<JSX.Element> {
           aria-label={HEALTH_COPY.heading}
           className="@container flex flex-col gap-3"
         >
-          <Card as="div" className="flex flex-col gap-3">
+          <Card as="div">
             <Vitals experience={activity.experience} health={activity.health} />
           </Card>
           <FightCard onHome={true} view={fightView(activity)} />

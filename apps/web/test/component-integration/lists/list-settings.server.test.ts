@@ -32,7 +32,7 @@ describe("list settings", () => {
     expect(draftType).toBe("task");
     expect(
       (await readLists(owner.id, questId)).map(({ name }) => name),
-    ).toStrictEqual(["Spells", "Ideas"]);
+    ).toStrictEqual(["Tasks", "Ideas"]);
 
     await expect(saveListAction({}, formOf(fields))).resolves.toStrictEqual({
       saved: true,
@@ -43,7 +43,7 @@ describe("list settings", () => {
     requireTestCondition(added !== undefined, "The new list was not listed");
 
     expect(lists.map(({ name }) => name)).toStrictEqual([
-      "Spells",
+      "Tasks",
       "Ideas",
       "Plans",
     ]);

@@ -77,7 +77,7 @@ describe("use_case_life", () => {
         type,
       })),
     ).toStrictEqual([
-      { name: "Spells", type: "task" },
+      { name: "Tasks", type: "task" },
       { name: "Ideas", type: "plain" },
       { name: "Prophecies", type: "date" },
     ]);

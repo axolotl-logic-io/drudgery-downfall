@@ -85,10 +85,10 @@ async function incrementTally(page: Page): Promise<Action> {
 
 async function addTask(page: Page): Promise<Action> {
   const dialog = await quickAdd.open(page);
-  await quickAdd.prepare(dialog, "Buy gloves", "Spells");
+  await quickAdd.prepare(dialog, "Buy gloves", "Tasks");
   return visible(
     quickAdd.submitButton(dialog),
-    dialog.getByText(QUICK_ADD_COPY.savedToList(QUEST, "Spells"), {
+    dialog.getByText(QUICK_ADD_COPY.savedToList(QUEST, "Tasks"), {
       exact: true,
     }),
   );

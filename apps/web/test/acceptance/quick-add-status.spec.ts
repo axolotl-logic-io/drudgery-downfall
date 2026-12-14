@@ -1,6 +1,6 @@
 // Issue #1320's scenarios, one test each, through the built site: Quick
 // Add's saved status uses the bottom notification and moves nothing. In
-// each, the user's Active quest "Life" has its task list "Spells", and the
+// each, the user's Active quest "Life" has its task list "Tasks", and the
 // user has opened Quick Add on Life's page, where Life and Tasks are chosen.
 
 import { expect, type Locator, type Page } from "@playwright/test";
@@ -43,7 +43,7 @@ test.describe("use_case_quick_add", () => {
 
     const status = dialog.getByRole("status");
     await expect(status).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Spells"),
+      QUICK_ADD_COPY.savedToList("Life", "Tasks"),
     );
     await click(
       dialog.getByRole(...named("button", SITE_COPY.closeNotification)),
@@ -60,7 +60,7 @@ test.describe("use_case_quick_add", () => {
     await quickAdd.add(dialog, "Buy milk");
 
     await expect(dialog.getByRole("status")).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Spells"),
+      QUICK_ADD_COPY.savedToList("Life", "Tasks"),
     );
     await expect(quickAdd.submitButton(dialog)).toBeEnabled();
     expect((await boxOf(dialog)).height).toBe(before.height);
@@ -92,7 +92,7 @@ test.describe("use_case_quick_add", () => {
     await quickAdd.add(dialog, "Buy milk");
 
     await expect(status).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Spells"),
+      QUICK_ADD_COPY.savedToList("Life", "Tasks"),
     );
     await expect(status).toHaveAttribute("aria-live", "polite");
   });

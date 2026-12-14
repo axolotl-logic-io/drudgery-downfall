@@ -13,7 +13,7 @@ import { click, fill } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import { ownLife } from "./life-test-kit.ts";
 
-const NAME_TAKEN = "Life already has a passage named Spells.";
+const NAME_TAKEN = "Life already has a passage named Tasks.";
 const NEW_LIST: typeof QUEST_OVERVIEW_COPY.newList =
   QUEST_OVERVIEW_COPY.newList;
 
@@ -41,7 +41,7 @@ async function createList(page: Page, name: string): Promise<Locator> {
 test.describe("use_case_set_up_list", () => {
   test("a new list can't reuse a name", async ({ account, page }) => {
     const life = await lifeOf(account);
-    const draft = "  spells  ";
+    const draft = "  tasks  ";
     await logIn(page, account, `/quests/${life}`);
 
     const dialog = await createList(page, draft);
@@ -50,7 +50,7 @@ test.describe("use_case_set_up_list", () => {
     await expect(nameField(dialog)).toHaveValue(draft);
     expect(
       (await readLists(account.id, life)).map(({ name }) => name),
-    ).toStrictEqual(["Spells", "Ideas", "Prophecies"]);
+    ).toStrictEqual(["Tasks", "Ideas", "Prophecies"]);
   });
 
   test("a rename can't reuse a name", async ({ account, page }) => {
@@ -62,14 +62,14 @@ test.describe("use_case_set_up_list", () => {
     await logIn(page, account, `/quests/${life}?section=${ideas.id}`);
     await click(page.getByRole(...named("button", LISTS_COPY.settings)));
     const settings = page.getByRole(...named("form", LISTS_COPY.settings));
-    await fill(nameField(settings), "Spells");
+    await fill(nameField(settings), "Tasks");
     await click(settings.getByRole(...named("button", LISTS_COPY.save)));
 
     await expect(settings.getByText(NAME_TAKEN)).toBeVisible();
-    await expect(nameField(settings)).toHaveValue("Spells");
+    await expect(nameField(settings)).toHaveValue("Tasks");
     expect(
       (await readLists(account.id, life)).map(({ name }) => name),
-    ).toStrictEqual(["Spells", "Ideas", "Prophecies"]);
+    ).toStrictEqual(["Tasks", "Ideas", "Prophecies"]);
   });
 
   test("another quest can use the name", async ({
@@ -81,7 +81,7 @@ test.describe("use_case_set_up_list", () => {
     const quest = await testData.quest("Learn Portuguese");
     const [tasks] = await readLists(account.id, quest.id);
     requireTestCondition(
-      tasks?.name === "Spells",
+      tasks?.name === "Tasks",
       "The quest has no starting Tasks list",
     );
     await saveList(
@@ -92,11 +92,11 @@ test.describe("use_case_set_up_list", () => {
     );
     await logIn(page, account, `/quests/${quest.id}`);
 
-    const dialog = await createList(page, "Spells");
+    const dialog = await createList(page, "Tasks");
 
     await expect(dialog).toBeHidden();
     expect(
       (await readLists(account.id, quest.id)).map(({ name }) => name),
-    ).toStrictEqual(["Practice", "Ideas", "Spells"]);
+    ).toStrictEqual(["Practice", "Ideas", "Tasks"]);
   });
 });

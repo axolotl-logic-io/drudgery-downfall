@@ -262,7 +262,7 @@ const MONSTERS: readonly Monster[] = [
   {
     id: "busywork-hydra",
     name: "Busywork Hydra",
-    line: "Finish one small spell and two more grow back.",
+    line: "Finish one small task and two more grow back.",
     circle: 30,
     damageMultipliers: { recurring: 1, oneOff: 0, words: 0 },
     missedRecurring: 24,

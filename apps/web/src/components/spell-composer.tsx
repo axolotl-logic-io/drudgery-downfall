@@ -19,13 +19,13 @@ import { chosenCalendarDay } from "@/components/date-calendar-focus.ts";
 import { DateLeaf } from "@/components/date-leaf.tsx";
 import { dayWords } from "@/components/date-words.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import type { ImprintDraft, Refuse } from "@/components/imprint-draft.ts";
 import {
   editorFor,
   type ListChangeAction,
   type ListChanges,
   useListChangeAction,
 } from "@/components/list-changes.ts";
+import type { Refuse, SpellDraft } from "@/components/spell-draft.ts";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
@@ -81,7 +81,7 @@ interface ComposerProps {
   readonly initial?: string;
   readonly multiline?: boolean;
   readonly validate: EditorOptions["validate"];
-  readonly save: (draft: ImprintDraft, refuse: Refuse) => Promise<boolean>;
+  readonly save: (draft: SpellDraft, refuse: Refuse) => Promise<boolean>;
   readonly defaultCadence?: Cadence | undefined;
   readonly offerCadence?: boolean;
   readonly date?: DateStep | undefined;
@@ -90,7 +90,7 @@ interface ComposerProps {
   readonly after?: ReactNode;
 }
 
-type ImprintComposerProps = ComposerProps &
+type SpellComposerProps = ComposerProps &
   (
     | { readonly dialog: ComposerDialog; readonly repeat?: undefined }
     | {
@@ -99,7 +99,7 @@ type ImprintComposerProps = ComposerProps &
       }
   );
 
-function ImprintCalendar({
+function SpellCalendar({
   date,
   chosen,
   textProps,
@@ -153,7 +153,7 @@ function ImprintCalendar({
   );
 }
 
-function RepeatImprintForm({
+function RepeatSpellForm({
   busy,
   inCalendar,
   back,
@@ -280,7 +280,7 @@ function ComposerDialogForm({
   );
 }
 
-function ImprintTextField({
+function SpellTextField({
   multiline,
   inputRef,
   areaRef,
@@ -309,7 +309,7 @@ function ImprintTextField({
 // Enter text, choose a day when the destination is a Dates scroll, and save
 // through the caller. A dialog closes on save. Quick Add clears the entry
 // immediately while keeping its destination controls available.
-function ImprintComposer({
+function SpellComposer({
   field,
   initial = "",
   multiline,
@@ -323,7 +323,7 @@ function ImprintComposer({
   after,
   dialog,
   repeat,
-}: ImprintComposerProps): JSX.Element {
+}: SpellComposerProps): JSX.Element {
   const [open, setOpen] = useState(dialog?.modal?.initiallyOpen ?? false);
   const [text, setText] = useState(initial);
   const [invalid, setInvalid] = useState<string | undefined>(undefined);
@@ -514,7 +514,7 @@ function ImprintComposer({
   let body = (
     <>
       {before}
-      <ImprintTextField
+      <SpellTextField
         multiline={multiline}
         inputRef={inputRef}
         areaRef={areaRef}
@@ -535,7 +535,7 @@ function ImprintComposer({
   );
   if (chosen !== undefined && inCalendar) {
     body = (
-      <ImprintCalendar
+      <SpellCalendar
         date={date}
         chosen={chosen}
         textProps={textProps}
@@ -548,7 +548,7 @@ function ImprintComposer({
   }
   if (dialog === undefined) {
     return (
-      <RepeatImprintForm
+      <RepeatSpellForm
         busy={busy}
         inCalendar={inCalendar}
         back={back}
@@ -577,18 +577,18 @@ function ImprintComposer({
   );
 }
 
-type HomeImprintDestination =
+type HomeSpellDestination =
   | { readonly lists: DateLists; readonly dates: readonly ComingDate[] }
   | {
       readonly lists: StreakTaskLists;
       readonly cadence: Cadence;
     };
 
-function HomeImprintAdd({
+function HomeSpellAdd({
   destination,
   action: { run, busy },
 }: {
-  readonly destination: HomeImprintDestination;
+  readonly destination: HomeSpellDestination;
   readonly action: ListChangeAction;
 }): JSX.Element | null {
   const [picked, setPicked] = useState<string | undefined>();
@@ -611,7 +611,7 @@ function HomeImprintAdd({
   const list =
     choices.find(({ id }) => id === (picked ?? defaultList)) ?? choices[0];
   const save = useCallback(
-    (draft: ImprintDraft, refuse: Refuse): Promise<boolean> => {
+    (draft: SpellDraft, refuse: Refuse): Promise<boolean> => {
       if (list === undefined) {
         return Promise.resolve(false);
       }
@@ -664,7 +664,7 @@ function HomeImprintAdd({
     };
   }
   return (
-    <ImprintComposer
+    <SpellComposer
       field={field}
       validate={editorFor(type).validate}
       blocked={busy}
@@ -713,7 +713,7 @@ function ComingDateAdd({
   readonly dates: readonly ComingDate[];
 }): JSX.Element {
   const action = useListChangeAction();
-  return <HomeImprintAdd action={action} destination={{ lists, dates }} />;
+  return <HomeSpellAdd action={action} destination={{ lists, dates }} />;
 }
 
 type ListItemDialogChoice =
@@ -771,7 +771,7 @@ function ListItemDialog({
     [contents, editor, initial],
   );
   const save = useCallback(
-    ({ text, cadence }: ImprintDraft, refuse: Refuse): Promise<boolean> => {
+    ({ text, cadence }: SpellDraft, refuse: Refuse): Promise<boolean> => {
       let change: ListItemChange;
       if (choice.kind === "edit") {
         const cadenceChanged = type === "task" && cadence !== initialCadence;
@@ -809,7 +809,7 @@ function ListItemDialog({
     [fallback, choice, onClose],
   );
   return (
-    <ImprintComposer
+    <SpellComposer
       initial={initial}
       field={{ label: ADD_COPY.text(type), maxLength: editor.maxLength }}
       multiline={editor.multiline === true}
@@ -833,4 +833,4 @@ function ListItemDialog({
   );
 }
 
-export { ComingDateAdd, HomeImprintAdd, ImprintComposer, ListItemDialog };
+export { ComingDateAdd, HomeSpellAdd, ListItemDialog, SpellComposer };

@@ -36,9 +36,9 @@ function elsewhere(fight: FightInProgress): string {
 
 function taskCount(count: number): string {
   if (count === 1) {
-    return "1 spell";
+    return "1 task";
   }
-  return `${formatCount(count)} spells`;
+  return `${formatCount(count)} tasks`;
 }
 
 const ALTERNATIVES = new Intl.ListFormat("en", { type: "disjunction" });
@@ -55,7 +55,7 @@ function workCount(tasks: number, essays: number): string {
 
 const WEAKNESSES: Readonly<Record<Weakness, string>> = {
   "any-check-off": "Any check-off",
-  "recurring-check-off": "Enchantment check-offs",
+  "recurring-check-off": "Recurring task check-offs",
   "essay-words": "Essay words",
 };
 
@@ -85,10 +85,10 @@ function hitByWork(monster: Monster): string {
     work.push(withResistance("any check-off", recurring));
   } else {
     if (recurring > 0) {
-      work.push(withResistance("enchantment check-offs", recurring));
+      work.push(withResistance("recurring task check-offs", recurring));
     }
     if (oneOff > 0) {
-      work.push(withResistance("one-off spell check-offs", oneOff));
+      work.push(withResistance("one-off task check-offs", oneOff));
     }
   }
   if (words > 0) {
@@ -111,7 +111,7 @@ function attackRules(monster: Monster): readonly string[] {
   }
   if (monster.missedRecurring > 0) {
     rules.push(
-      `Deals ${formatCount(monster.missedRecurring)} damage per missed enchantment`,
+      `Deals ${formatCount(monster.missedRecurring)} damage per missed recurring task`,
     );
   }
   const { wordShortfall } = monster;
@@ -135,9 +135,9 @@ function requiredWork(monster: Monster, quest: boolean): string {
   const { recurring, oneOff, words } = damageMultipliers(monster);
   const work: string[] = [];
   if (oneOff > 0) {
-    work.push("a spell");
+    work.push("a task");
   } else if (recurring > 0) {
-    work.push("an enchantment");
+    work.push("a recurring task");
   }
   if (words > 0) {
     work.push("an essay");
@@ -256,12 +256,12 @@ const FIGHTS_COPY = {
     `Fighting: ${fighterNames(names)}`,
   fighterNames,
   openQuest: (quest: string): string => `Open ${quest}`,
-  healAction: "Check off an enchantment",
+  healAction: "Check off a recurring task",
   fleeToJoin: (fight: FightInProgress): string =>
     `${elsewhere(fight)} Flee from it to join.`,
   fleeToStart: (fight: FightInProgress): string =>
     `${elsewhere(fight)} Flee from it to start a fight here.`,
-  healToJoin: "Heal by checking off enchantments to join a fight.",
+  healToJoin: "Heal by checking off recurring tasks to join a fight.",
   inactiveJoin: "Restore the grimoire to join its fight.",
   joined: (monster: string): string => `You joined the ${monster} fight.`,
   defeated: (monster: string): string => `The ${monster} defeated you.`,
@@ -358,7 +358,7 @@ const FIGHTS_COPY = {
   artLicense: "CC BY 3.0",
   scopePreview: (work: DamageKinds): string =>
     `No monster yet. This grimoire’s fight would cover ${workCount(work.recurring + work.oneOff, work.words)}.`,
-  noHealth: "Heal by checking off enchantments to start a fight.",
+  noHealth: "Heal by checking off recurring tasks to start a fight.",
   flee: "Flee",
   fled: (monster: string): string => `You fled from the ${monster}.`,
   fleeUndone: "Flee undone.",

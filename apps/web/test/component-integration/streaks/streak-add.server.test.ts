@@ -135,27 +135,25 @@ describe("use_case_home_add_recurring_task", () => {
     ).resolves.toStrictEqual({ result: "missing" });
   });
 
-  test("defaults to the original Life passage ahead of an older grimoire", async () => {
+  test("defaults to the previously named Spells passage in Life ahead of an older grimoire", async () => {
     const owner = await testUser();
     await newQuestLists(owner);
     await ensureLife(owner.id);
     const life = (await listQuests(owner.id)).find((quest) => quest.life);
     requireTestCondition(life !== undefined, "No Life was made");
     const passages = await readLists(owner.id, life.id);
-    const spells = passages.find(({ type }) => type === "task");
-    requireTestCondition(spells !== undefined, "Life has no Spells passage");
+    const tasks = passages.find(({ type }) => type === "task");
+    requireTestCondition(tasks !== undefined, "Life has no Tasks passage");
 
     await expect(
       saveList(
         owner.id,
         life.id,
-        { name: "Tasks", type: "task" },
-        { listId: spells.id },
+        { name: "Spells", type: "task" },
+        { listId: tasks.id },
       ),
-    ).resolves.toMatchObject({ id: spells.id });
-    expect((await readStreakTaskLists(owner.id)).defaults.daily).toBe(
-      spells.id,
-    );
+    ).resolves.toMatchObject({ id: tasks.id });
+    expect((await readStreakTaskLists(owner.id)).defaults.daily).toBe(tasks.id);
   });
 
   test("the default ignores other people's adds and falls back when the user's newest list is unavailable", async () => {

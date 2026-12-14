@@ -3,34 +3,34 @@ import type { ListType } from "@/lists/list.ts";
 import type { ListItemChange } from "@/lists/list-item.ts";
 import { formatCount } from "./count.ts";
 
-function itemName(type: ListType | undefined): "spell" | "prophecy" | "scrit" {
+function itemName(type: ListType | undefined): "task" | "prophecy" | "spell" {
   if (type === "task") {
-    return "spell";
+    return "task";
   }
   if (type === "date") {
     return "prophecy";
   }
-  return "scrit";
+  return "spell";
 }
 
-function itemLabel(type: ListType | undefined): "Spell" | "Prophecy" | "Scrit" {
+function itemLabel(type: ListType | undefined): "Task" | "Prophecy" | "Spell" {
   if (type === "task") {
-    return "Spell";
+    return "Task";
   }
   if (type === "date") {
     return "Prophecy";
   }
-  return "Scrit";
+  return "Spell";
 }
 
-function itemWithArticle(type: ListType): "a spell" | "a prophecy" | "a scrit" {
+function itemWithArticle(type: ListType): "a task" | "a prophecy" | "a spell" {
   if (type === "task") {
-    return "a spell";
+    return "a task";
   }
   if (type === "date") {
     return "a prophecy";
   }
-  return "a scrit";
+  return "a spell";
 }
 
 function itemPlural(type: ListType): string {
@@ -62,7 +62,7 @@ const LISTS_COPY = {
   unavailable: "This passage is unavailable.",
   invalidChange: "This change is invalid.",
   changeProblems: {
-    missing: "This passage or scrit is unavailable.",
+    missing: "This passage or spell is unavailable.",
     "invalid-text":
       "Use 1 to 200 characters on one line. A Notes passage allows up to 1000 characters across lines.",
     unchanged: "Nothing changed.",
@@ -72,8 +72,8 @@ const LISTS_COPY = {
   redo: "Redo",
   checkOff: "Check off",
   uncheck: "Uncheck",
-  checkedOff: "Spell checked off.",
-  unchecked: "Spell unchecked.",
+  checkedOff: "Task checked off.",
+  unchecked: "Task unchecked.",
   savedChange: "Change saved.",
   undoneChange: "Change undone.",
   redoneChange: "Change reapplied.",
@@ -126,16 +126,16 @@ const LISTS_COPY = {
   thisQuest: (name: string): string => `${name} (this grimoire)`,
   noMoveLists: "No passages available.",
   sameTaskNumber: (name: string, number: number): string =>
-    `It stays spell #${formatCount(number)} in ${name}.`,
+    `It stays task #${formatCount(number)} in ${name}.`,
   newTaskNumber: (name: string, number: number): string =>
-    `In ${name} it becomes spell #${formatCount(number)}. Its repeat, checkmarks and streak come with it.`,
+    `In ${name} it becomes task #${formatCount(number)}. Its repeat, checkmarks and streak come with it.`,
   becomesTask: (name: string, number: number): string =>
-    `In ${name} it becomes spell #${formatCount(number)}.`,
+    `In ${name} it becomes task #${formatCount(number)}.`,
   leavesTasks: (name: string, hasCheckmarks: boolean): string => {
     if (hasCheckmarks) {
-      return `Its spell number, repeat, checkmarks and streak won’t carry over to ${name}.`;
+      return `Its task number, repeat, checkmarks and streak won’t carry over to ${name}.`;
     }
-    return `It will lose its spell number when moved to ${name}.`;
+    return `It will lose its task number when moved to ${name}.`;
   },
   chooseMoveDay: (list: string): string => `Choose a day for ${list}`,
   listLeaves: (
@@ -159,8 +159,8 @@ const LISTS_COPY = {
   itemWithArticle,
   itemCount,
   typeTooLong:
-    "Some scrits are too long for that type. Shorten them to one line of 200 characters or fewer first.",
-  taskNumber: (number: number): string => `Spell #${formatCount(number)}`,
+    "Some spells are too long for that type. Shorten them to one line of 200 characters or fewer first.",
+  taskNumber: (number: number): string => `Task #${formatCount(number)}`,
   fields: {
     name: "Passage name",
     type: "Type",
@@ -170,7 +170,7 @@ const LISTS_COPY = {
   types: {
     essay: "Essay",
     plain: "Plain",
-    task: "Spells",
+    task: "Tasks",
     "quick-note": "Notes",
     tally: "Tallies",
     date: "Prophecies",

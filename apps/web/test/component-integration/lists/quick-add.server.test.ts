@@ -67,7 +67,7 @@ describe("Quick Add", () => {
     expect(offered).toMatchObject({
       id: quest.id,
       lists: [
-        { name: "Spells", type: "task" },
+        { name: "Tasks", type: "task" },
         { name: "Ideas", type: "plain" },
       ],
     });

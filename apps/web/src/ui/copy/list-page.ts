@@ -4,7 +4,7 @@ import { CADENCE_COPY } from "./cadence.ts";
 import { formatCount } from "./count.ts";
 import { LISTS_COPY } from "./lists.ts";
 
-// A passage’s search field and feedback on adding and finding scrits.
+// A passage’s search field and feedback on adding and finding spells.
 const LIST_PAGE_COPY = {
   search: (type: ListType): string =>
     `Search or add ${LISTS_COPY.itemWithArticle(type)}`,
@@ -13,11 +13,11 @@ const LIST_PAGE_COPY = {
   add: "Add",
   hint: (type: ListType, cadence?: Cadence): string => {
     if (cadence !== undefined) {
-      return `Type to find ${LISTS_COPY.itemWithArticle(type)}. Enter adds an enchantment that repeats ${CADENCE_COPY.words(cadence).adverb} if it isn’t there.`;
+      return `Type to find ${LISTS_COPY.itemWithArticle(type)}. Enter adds a ${CADENCE_COPY.words(cadence).adverb} task if it isn’t there.`;
     }
     return `Type to find ${LISTS_COPY.itemWithArticle(type)}. Enter adds it if it isn’t there.`;
   },
-  // Under the field while it holds text that no scrit has exactly.
+  // Under the field while it holds text that no spell has exactly.
   matches: (
     type: ListType,
     count: number,
@@ -26,7 +26,7 @@ const LIST_PAGE_COPY = {
   ): string => {
     let adds = `Enter adds “${text}” as a new ${LISTS_COPY.itemName(type)}.`;
     if (cadence !== undefined) {
-      adds = `Enter adds “${text}” as an enchantment that repeats ${CADENCE_COPY.words(cadence).adverb}.`;
+      adds = `Enter adds “${text}” as a ${CADENCE_COPY.words(cadence).adverb} task.`;
     }
     if (count === 0) {
       return adds;
@@ -36,7 +36,7 @@ const LIST_PAGE_COPY = {
     }
     return `${formatCount(count)} matches. ${adds}`;
   },
-  // Under the field while it holds a scrit's text exactly, which Enter
+  // Under the field while it holds a spell's text exactly, which Enter
   // won't add again.
   already: (text: string, done: boolean): string => {
     if (done) {
@@ -44,7 +44,7 @@ const LIST_PAGE_COPY = {
     }
     return `“${text}” is already in this passage. Escape clears the search.`;
   },
-  // In place of the scrits while nothing matches the search.
+  // In place of the spells while nothing matches the search.
   noMatch: (type: ListType, text: string): string =>
     `No ${LISTS_COPY.itemName(type)} matches “${text}”.`,
   added: (text: string, list: string): string => `Added “${text}” to ${list}.`,

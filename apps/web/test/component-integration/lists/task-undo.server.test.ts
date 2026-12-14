@@ -300,7 +300,7 @@ describe("task undo", () => {
     ]);
   });
 
-  test("a placed imprint can return before its old neighbour and move again", async () => {
+  test("a placed spell can return before its old neighbour and move again", async () => {
     const owner = await testUser();
     const quest = await testData(owner).quest();
     const [list] = await readLists(owner.id, quest.id);

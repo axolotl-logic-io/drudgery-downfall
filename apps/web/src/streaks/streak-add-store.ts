@@ -1,4 +1,4 @@
-// Home's destinations for an enchantment, in grimoire and passage order.
+// Home's destinations for a recurring task, in grimoire and passage order.
 import { and, desc, eq, sql } from "drizzle-orm";
 import {
   eventOwnedBy,
@@ -87,7 +87,7 @@ async function readStreakTaskLists(user: UserId): Promise<StreakTaskLists> {
       ({ life: ownLife, owner, name }) =>
         ownLife &&
         owner === user &&
-        (name === STARTING_TASKS_NAME || name === "Tasks"),
+        (name === STARTING_TASKS_NAME || name === "Spells"),
     );
     const fallback = choices.find(({ id }) => id === life?.id) ?? choices[0];
     const defaults: Partial<Record<Cadence, ListId>> = {};
