@@ -5,23 +5,23 @@ const PIN_EDGE = z.enum(["above", "below", "left", "right"]);
 
 type PinEdge = z.infer<typeof PIN_EDGE>;
 
-interface ListPin {
-  readonly id: ListId;
+interface ListPin<Id extends string = ListId> {
+  readonly id: Id;
   // Explicit rows share a number. Unarranged pins use consecutive pairs.
   readonly row: number | null;
 }
 
-type PinChange =
-  | { readonly kind: "pin"; readonly id: ListId; readonly pinned: boolean }
+type PinChange<Id extends string> =
+  | { readonly kind: "pin"; readonly id: Id; readonly pinned: boolean }
   | {
       readonly kind: "move";
-      readonly id: ListId;
-      readonly target: ListId | undefined;
+      readonly id: Id;
+      readonly target: Id | undefined;
       readonly edge?: PinEdge | undefined;
     };
 
-function pinRows(pins: readonly ListPin[]): ListId[][] {
-  const rows: ListId[][] = [];
+function pinRows<Id extends string>(pins: readonly ListPin<Id>[]): Id[][] {
+  const rows: Id[][] = [];
   let previousRow: number | null = null;
   for (const { id, row } of pins) {
     const last = rows.at(-1);
@@ -38,12 +38,12 @@ function pinRows(pins: readonly ListPin[]): ListId[][] {
 // Moves a pin to a row above or below its target, or pairs it with the
 // target. When the target already has a neighbor, that neighbor keeps
 // its side of the new pair in reading order, in a row of its own.
-function tilePin(
-  pins: readonly ListPin[],
-  id: ListId,
-  target: ListId,
+function tilePin<Id extends string>(
+  pins: readonly ListPin<Id>[],
+  id: Id,
+  target: Id,
   edge: PinEdge,
-): readonly ListPin[] {
+): readonly ListPin<Id>[] {
   const rows = pinRows(pins)
     .map((row) => row.filter((pin) => pin !== id))
     .filter((row) => row.length > 0);
@@ -73,10 +73,18 @@ function tilePin(
 }
 
 // Applies the same layout change on Overview and during the save.
+function withPinChange<Id extends string>(
+  pins: readonly ListPin<Id>[],
+  change: PinChange<Id>,
+): readonly ListPin<Id>[];
 function withPinChange(
   pins: readonly ListPin[],
-  change: PinChange,
-): readonly ListPin[] {
+  change: PinChange<ListId>,
+): readonly ListPin[];
+function withPinChange<Id extends string>(
+  pins: readonly ListPin<Id>[],
+  change: PinChange<Id>,
+): readonly ListPin<Id>[] {
   const from = pins.findIndex(({ id }) => id === change.id);
   if (change.kind === "pin") {
     if (from >= 0 === change.pinned) {

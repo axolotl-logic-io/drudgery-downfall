@@ -156,6 +156,7 @@ const questsPage = signedInPage(
         },
         lastActive: FOX_QUEST.createdAt,
         openTasks: 3,
+        listCount: 3,
         doneThisWeek: 0,
       },
       {
@@ -166,6 +167,7 @@ const questsPage = signedInPage(
         },
         lastActive: FOX_QUEST.createdAt,
         openTasks: 12,
+        listCount: 2,
         doneThisWeek: 4,
       },
     ]);

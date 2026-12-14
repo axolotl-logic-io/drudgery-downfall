@@ -34,6 +34,7 @@ interface QuestEntry {
   readonly lastActive: Date;
   // Its tasks not checked off now, in its task lists.
   readonly openTasks: number;
+  readonly listCount: number;
   // Its check-offs in the owner's week, from Sunday, by anyone in it: each
   // task once a day, so a daily task counts each day it was done. A
   // check-off taken back is not counted.
@@ -86,6 +87,10 @@ async function readQuestEntries(
           not(CHECKED_OFF_NOW),
         ),
       );
+    const listCount = db
+      .select({ count: sql`count(*)` })
+      .from(lists)
+      .where(and(sql`${lists.questId} = ${OUTER_QUEST}`, listOpenTo(user)));
     const checkedOffOn = sql`coalesce(${events.checkOffDay}, ${dateInTimeZone(sql`${events.gainedAt}`, OUTER_QUEST_ZONE)})`;
     const today = dateInTimeZone(databaseInstant(now), OUTER_QUEST_ZONE);
     const doneThisWeek = db
@@ -107,6 +112,7 @@ async function readQuestEntries(
         ...SHARING_COLUMNS,
         lastActive: lastActive.mapWith(quests.createdAt),
         openTasks: sql`(${open})`.mapWith(Number),
+        listCount: sql`(${listCount})`.mapWith(Number),
         doneThisWeek: sql`(${doneThisWeek})`.mapWith(Number),
       })
       .from(quests)
@@ -123,6 +129,7 @@ async function readQuestEntries(
           quest,
           lastActive: row.lastActive,
           openTasks: row.openTasks,
+          listCount: row.listCount,
           doneThisWeek: row.doneThisWeek,
         },
       ];
