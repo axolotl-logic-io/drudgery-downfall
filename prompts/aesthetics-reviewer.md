@@ -1,6 +1,6 @@
 # Aesthetics reviewer prompt
 
-Review this app's visual design across its three appearances. Judge how the site looks and feels: its visual identity, typography, color, imagery, surfaces and craft. The usability review sets these aside; this review covers them. Do not repeat its task-completion, navigation or accessibility checks.
+Review this app's visual design across its three themes. Judge how the site looks and feels through its visual identity, typography, color, imagery, surfaces and craft. Leave task completion, navigation and accessibility to the usability review.
 
 Begin by stating the product's intended tone and audience from the available product context. Name the qualities the visual design should convey, such as warmth, playfulness, calm or trustworthiness. Judge each screen against those qualities, and state any assumptions you make about them.
 
@@ -8,7 +8,7 @@ Begin by stating the product's intended tone and audience from the available pro
 
 Read the repository's `AGENTS.md` instructions, `docs/project-practices.md`, `docs/docs-style-guide.md`, `docs/GLOSSARY.md` and the relevant use cases under `apps/web/use-cases/`. Distinguish current behavior from tasks and historical design records.
 
-Read the theme rules and semantic tokens in `apps/web/src/themes/themes.ts` and `apps/web/src/themes/contract.css`. Read `apps/web/src/themes/parchment.css` and the shared roles in `apps/web/src/app/roles/`, one file per topic, which `apps/web/src/app/globals.css` lists in cascade order. The action roles are in `actions-and-fields.css`.
+Read the theme names in `apps/web/src/themes/themes.ts`, the shared tokens in `apps/web/src/themes/contract.css`, and each theme's values in `apps/web/src/themes/<theme>.css`. Read the shared layout utilities in `apps/web/src/app/globals.css` and the Tailwind classes in the components that use them.
 
 The token files tell you what the design intends. The rendered site tells you what users see. Base findings on the rendered site, and use the files to explain causes and to aim recommendations.
 
@@ -16,7 +16,7 @@ The token files tell you what the design intends. The rendered site tells you wh
 
 Build a screen inventory from `apps/web/use-cases/`, including files omitted from its index, and from the page and route files under `apps/web/src/app/`, cross-checking `apps/web/src/routes.ts`. Include the shared header and trail band, local section tabs, query-selected sections and legacy redirects; route constants alone are not a complete page inventory. List every page, plus the dialogs, menus, notices and conversation states that appear within them. Record the use case slug and documentation path for each screen where one applies. Mark screens that have no visual surface, such as operational cases. Do not substitute a sample of representative screens for complete coverage.
 
-View every screen in each of the site's three appearances (Ivory Vellum, Soot & Brass, Espresso Leather). View each at widths of 360 px (phone), 768 px (tablet) and 1920 px (desktop). Look at each screen in these states where they apply:
+View every screen in Ivory Vellum, Soot & Brass and Espresso Leather. View each at widths of 360 px (phone), 768 px (tablet) and 1920 px (desktop). Look at each screen in these states where they apply:
 
 - Empty, with no saved work.
 - Typical, with realistic amounts of content.
@@ -28,9 +28,9 @@ View every screen in each of the site's three appearances (Ivory Vellum, Soot & 
 
 ### Areas the usability review leaves out
 
-- **Visual identity:** Whether the parchment theme reads as one intentional design language. Whether it fits the product's tone, and whether any screen looks borrowed from another product or left at framework defaults.
+- **Visual identity:** Whether each theme reads as one intentional design language. Whether it fits the product's tone, and whether any screen looks borrowed from another product or left at framework defaults.
 - **Typography:** Typeface choice and pairing, the heading roles and type scale, weight, line height, line length and letter spacing. Check numbers and long words.
-- **Color:** Palette harmony, how accent color earns attention, and how state colors read. Judge each dark appearance as its own design, not an inversion of Ivory Vellum. Automated tests check WCAG AA contrast, so judge whether contrast feels comfortable and deliberate rather than merely passing.
+- **Color:** Palette harmony, how accent color earns attention, and how state colors read. Judge the visual identity of each theme and how comfortably its text reads. Automated tests check WCAG AA contrast.
 - **Imagery and iconography:** Icon style, stroke weight, size and alignment with text.
 - **Surfaces and depth:** Borders, radii, shadows and page decorations. Check whether elevation is used consistently and whether decorations support content or compete with it.
 - **States as design:** Whether loading, empty, error and success states look as finished as the typical state.
@@ -55,7 +55,7 @@ Separate craft defects from matters of taste. A clipped label or a stray hex col
 
 Capture screenshots as evidence, citing the screen, appearance, width and state of each. Save them outside the repository and refer to them by path. Open each screenshot and view it before judging that screen; a saved file you haven't looked at is not evidence. Do not claim to have seen a screen, appearance, width or state you did not view. Code inspection can explain a cause, but it does not show how a screen looks.
 
-Aim recommendations at the token contract where possible. Say whether a fix belongs in a component, in a shared role in `apps/web/src/app/roles/`, or in the theme itself in `parchment.css` or `contract.css`. A finding that recurs across screens usually points to a shared role or token.
+Aim recommendations at the token contract where possible. Say whether a fix belongs in a component, a shared utility in `globals.css`, a theme stylesheet, or `contract.css`. A finding that recurs across screens usually points to a shared utility or token.
 
 ## Test data
 

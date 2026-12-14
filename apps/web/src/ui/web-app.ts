@@ -2,11 +2,12 @@
 // outside the site's pages. The manifest (src/app/manifest.ts) and the root
 // layout's metadata read them.
 
-// The parchment theme's backgrounds (src/themes/parchment.css), as rgb()
-// because not every browser reads oklch() in a
-// manifest or a theme-color meta tag. The light one is behind the splash
-// screen and colours the browser's bar in light mode; the dark one colours
-// it in dark mode. web-app.test.ts checks they match the theme.
+// The page backgrounds of Ivory Vellum (src/themes/ivory-vellum.css) and
+// Espresso Leather (src/themes/espresso-leather.css), as rgb() because not
+// every browser reads oklch() in a manifest or a theme-color meta tag. The
+// light one is behind the splash screen and colours the browser's bar in
+// light mode; the dark one colours it in dark mode. web-app.test.ts checks
+// they match the themes.
 const APP_COLORS = {
   lightBackground: "rgb(246, 229, 194)",
   darkBackground: "rgb(36, 24, 17)",

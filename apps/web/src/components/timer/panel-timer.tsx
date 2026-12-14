@@ -32,7 +32,7 @@ function PanelTimer({
   return (
     <div
       data-panel-timer=""
-      className="timer-panel-dimensions grid min-w-0 gap-3"
+      className="grid min-w-0 gap-3 [:is([data-side-panel-heading])+&]:mt-3"
     >
       {schedule !== undefined && (
         <TimerDisplay

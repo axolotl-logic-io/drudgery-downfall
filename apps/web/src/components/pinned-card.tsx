@@ -73,7 +73,6 @@ function PinnedCard<Id extends string>({
   const headingId = useId();
   return (
     <Card
-      corners="soft"
       aria-labelledby={headingId}
       className={`flex min-w-0 flex-col bg-surface p-0 shadow-control group-data-[tile-selected=true]/pinned-tile:border-primary ${className}`}
       ref={ref}

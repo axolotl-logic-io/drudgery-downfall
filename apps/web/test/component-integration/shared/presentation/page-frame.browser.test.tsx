@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PageError } from "@/components/ui/page-error.tsx";
+import { THEMES } from "@/themes/themes.ts";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 import {
   boxOfNow,
@@ -59,9 +60,9 @@ describe("page frame", () => {
     });
   });
 
-  describe.each(["light", "dark"])("page frames in %s", (mode) => {
+  describe.each(THEMES)("page frames in %s", (theme) => {
     beforeEach(() => {
-      applyTheme("parchment", mode);
+      applyTheme(theme);
     });
 
     test.each([NARROWEST_VIEWPORT, PHONE_VIEWPORT])(

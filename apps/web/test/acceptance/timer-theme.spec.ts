@@ -6,7 +6,7 @@ import { named } from "../support/stable/named.ts";
 import { click, open, revisit } from "../support/stable/playwright.ts";
 
 const TIMER = "/timer/50/10/0";
-const FOCUS_TIMER = `${TIMER}?mode=focus&theme=dark`;
+const FOCUS_TIMER = `${TIMER}?mode=focus&theme=espresso-leather`;
 const ESPRESSO = "rgb(246, 228, 192)";
 const SOOT = "rgb(238, 228, 210)";
 const IVORY = "rgb(52, 32, 18)";
@@ -19,7 +19,7 @@ async function saveSootAndBrass(
   const { origin } = new URL(page.url());
   const response = await context.request.put(`${origin}/api/appearance`, {
     headers: { origin },
-    data: { theme: "parchment", mode: "soot-brass" },
+    data: { theme: "soot-brass" },
   });
   await expect(response).toBeOK();
 }
@@ -44,7 +44,7 @@ test.describe("use_case_timer_link_theme", () => {
     tag: ["@navigation-context", "@webkit"],
   }, async ({ context, page }) => {
     await saveSootAndBrass(context, page);
-    await open(page, `${TIMER}?theme=light`);
+    await open(page, `${TIMER}?theme=ivory-vellum`);
     await expect(page.getByRole("main")).toHaveCSS("color", IVORY);
     await click(
       timerPreferences.startNewTimer(await timerPreferences.open(page)),

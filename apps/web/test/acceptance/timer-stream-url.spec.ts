@@ -28,6 +28,7 @@ test.describe("use_case_timer_stream_url", () => {
     await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
     await logIn(page, account, "/timer/setup");
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
+    await expect(page).toHaveURL("/timer");
     const ownCountdown = page.getByRole("main").getByRole("timer");
     await expect(page).toHaveURL("/timer");
     await expect(ownCountdown).toBeVisible();
@@ -51,7 +52,7 @@ test.describe("use_case_timer_stream_url", () => {
     );
     await select(
       generator.getByRole(...named("combobox", TIMER_COPY.streamTheme)),
-      { label: THEME_COPY.modes["soot-brass"] },
+      { label: THEME_COPY.themes["soot-brass"] },
     );
     await expect(
       generator.getByRole(...named("textbox", TIMER_COPY.streamUrl)),
@@ -78,6 +79,7 @@ test.describe("use_case_timer_stream_url", () => {
       label: TIMER_COPY.minutes(NEW_BREAK_MINUTES),
     });
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
+    await expect(page).toHaveURL("/timer");
     await expect(ownCountdown).toBeVisible();
     await expect(
       shared.getByText(

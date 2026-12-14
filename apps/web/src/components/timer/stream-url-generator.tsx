@@ -25,7 +25,7 @@ import {
   TIMER_THEME_PARAM,
   themeAttributes,
 } from "@/themes/theme-choice.ts";
-import { THEME_MODES, type ThemeMode } from "@/themes/themes.ts";
+import { THEMES, type Theme } from "@/themes/themes.ts";
 import { useThemeChoice } from "@/themes/use-theme-choice.ts";
 import { type TimerSchedule, timerPhaseAt } from "@/timer/schedule.ts";
 import { sharedTimerPath } from "@/timer/shared-timer.ts";
@@ -37,7 +37,7 @@ function StreamPreview({
   theme,
 }: {
   readonly schedule: TimerSchedule;
-  readonly theme: Parameters<typeof themeAttributes>[0];
+  readonly theme: Theme;
 }): JSX.Element {
   const preview = timerPhaseAt(schedule, schedule.startMs);
   return (
@@ -69,13 +69,11 @@ function StreamUrlGenerator({
   const hydrated = useHydrated();
   const preference = useThemeChoice();
   const [opened, setOpened] = useState(false);
-  const [selectedMode, setSelectedMode] = useState<ThemeMode | undefined>(
-    undefined,
-  );
+  const [selected, setSelected] = useState<Theme | undefined>(undefined);
   const show = useNotification();
   const copyAttemptRef = useRef(0);
-  const mode = selectedMode ?? preference.mode;
-  const query = { [TIMER_THEME_PARAM]: mode };
+  const theme = selected ?? preference;
+  const query = { [TIMER_THEME_PARAM]: theme };
   const path = sharedTimerPath(account);
   let url = "";
   if (hydrated) {
@@ -112,8 +110,8 @@ function StreamUrlGenerator({
     reportAsyncEventFailure(copy());
   }, [copy]);
 
-  const changeMode = useCallback((value: string): void => {
-    setSelectedMode(parseTimerTheme(value));
+  const changeTheme = useCallback((value: string): void => {
+    setSelected(parseTimerTheme(value));
   }, []);
   const close = useCallback((): void => {
     setOpened(false);
@@ -138,11 +136,11 @@ function StreamUrlGenerator({
         <div className="flex min-w-0 flex-col gap-3">
           <SelectField
             label={TIMER_COPY.streamTheme}
-            onValueChange={changeMode}
-            value={mode}
-            options={THEME_MODES.map((option) => ({
+            onValueChange={changeTheme}
+            value={theme}
+            options={THEMES.map((option) => ({
               value: option,
-              label: THEME_COPY.modes[option],
+              label: THEME_COPY.themes[option],
             }))}
           />
           <TextAreaField
@@ -164,7 +162,7 @@ function StreamUrlGenerator({
           <FieldHint>{TIMER_COPY.streamHint}</FieldHint>
         </div>
         {schedule !== undefined && (
-          <StreamPreview schedule={schedule} theme={{ ...preference, mode }} />
+          <StreamPreview schedule={schedule} theme={theme} />
         )}
       </div>
     </FormDialog>

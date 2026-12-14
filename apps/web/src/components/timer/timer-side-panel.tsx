@@ -54,7 +54,7 @@ function TimerSidePanel(props: TimerSidePanelProps): JSX.Element {
       kind={props.kind}
       className="timer-panel side-panel-sidebar"
       dialogRef={dialogRef}
-      triggerClassName="timer-panel-toggle end-0 bg-sidebar-surface"
+      triggerClassName="end-0 bg-sidebar-surface"
       side="right"
       label={label}
       openLabel={openLabel}

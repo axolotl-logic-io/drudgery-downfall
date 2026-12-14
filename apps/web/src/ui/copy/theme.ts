@@ -1,9 +1,9 @@
-// The three fixed appearances, shown as texture swatches.
+// The three themes, shown as texture swatches.
 export const THEME_COPY = {
-  modeLabel: "Theme",
-  modes: {
-    light: "Ivory Vellum",
+  label: "Theme",
+  themes: {
+    "ivory-vellum": "Ivory Vellum",
     "soot-brass": "Soot & Brass",
-    dark: "Espresso Leather",
+    "espresso-leather": "Espresso Leather",
   },
 } as const;

@@ -15,7 +15,7 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
 import type { getQuest, listQuests } from "@/quests/store.ts";
-import { THEME_IDS, type ThemeId } from "@/themes/themes.ts";
+import { THEMES, type Theme } from "@/themes/themes.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import {
   boxOfNow,
@@ -208,7 +208,7 @@ function measureWideDialogs(): string[] {
 async function measureOnPhone(
   phonePage: PhonePage,
   viewport: ViewportSize,
-  theme: ThemeId,
+  theme: Theme,
 ): Promise<PhoneMeasures> {
   applyTheme(theme);
   await setViewport(viewport);
@@ -258,7 +258,7 @@ describe("phone pages", () => {
     describe.each(widths)(
       "at $viewport.width px",
       ({ viewport, wrappedTabs }) => {
-        const phonePages = THEME_IDS.flatMap((theme) =>
+        const phonePages = THEMES.flatMap((theme) =>
           PHONE_PAGES.map((phonePage) => {
             let expectedWrappedRows: readonly string[] = [];
             if (wrappedTabs) {

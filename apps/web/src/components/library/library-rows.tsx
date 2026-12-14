@@ -49,11 +49,7 @@ function LibraryRows({
   readonly headingId: string;
 }): JSX.Element {
   return (
-    <Card
-      corners="soft"
-      as="div"
-      className="@container bg-surface p-0 shadow-control"
-    >
+    <Card as="div" className="@container bg-surface p-0 shadow-control">
       <table
         aria-labelledby={headingId}
         className="w-full border-collapse text-start text-sm"

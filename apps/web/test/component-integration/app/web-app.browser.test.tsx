@@ -8,8 +8,8 @@
 
 import { afterEach, describe, expect, test } from "vitest";
 import manifest from "@/app/manifest.ts";
-import { MODE_ATTRIBUTE, THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
-import { DEFAULT_THEME_CHOICE } from "@/themes/themes.ts";
+import { THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
+import type { Theme } from "@/themes/themes.ts";
 import { APP_COLORS, APP_ICONS } from "@/ui/web-app.ts";
 
 const RGB = /^rgb\((?<red>\d+), (?<green>\d+), (?<blue>\d+)\)$/u;
@@ -38,13 +38,9 @@ function channels(color: string): readonly number[] {
   return [red, green, blue].map(Number);
 }
 
-// The default theme's page background in mode, as the browser paints it.
-function paintedBackground(mode: "light" | "dark"): readonly number[] {
-  document.documentElement.setAttribute(
-    THEME_ATTRIBUTE,
-    DEFAULT_THEME_CHOICE.theme,
-  );
-  document.documentElement.setAttribute(MODE_ATTRIBUTE, mode);
+// A theme's page background, as the browser paints it.
+function paintedBackground(theme: Theme): readonly number[] {
+  document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
   const page = document.createElement("div");
   page.className = "bg-background";
   document.body.append(page);
@@ -76,7 +72,6 @@ function channelDifference(
 describe("web app installation", () => {
   afterEach(() => {
     document.documentElement.removeAttribute(THEME_ATTRIBUTE);
-    document.documentElement.removeAttribute(MODE_ATTRIBUTE);
   });
 
   describe("use_case_install_app", () => {
@@ -122,13 +117,13 @@ describe("web app installation", () => {
       expect(manifest().theme_color).toBe(APP_COLORS.lightBackground);
       expect(
         channelDifference(
-          paintedBackground("light"),
+          paintedBackground("ivory-vellum"),
           channels(APP_COLORS.lightBackground),
         ),
       ).toBeLessThanOrEqual(CHANNEL_TOLERANCE);
       expect(
         channelDifference(
-          paintedBackground("dark"),
+          paintedBackground("espresso-leather"),
           channels(APP_COLORS.darkBackground),
         ),
       ).toBeLessThanOrEqual(CHANNEL_TOLERANCE);

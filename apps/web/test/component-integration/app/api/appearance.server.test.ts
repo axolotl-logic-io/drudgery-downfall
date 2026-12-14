@@ -7,32 +7,34 @@ import { APPEARANCE_PREFERENCE_PATH } from "@/themes/theme-choice.ts";
 
 const SITE = "http://localhost:3000";
 
-function preference(origin: string, mode: string): NextRequest {
+function preference(origin: string, theme: string): NextRequest {
   return new NextRequest(new URL(APPEARANCE_PREFERENCE_PATH, SITE), {
     method: "PUT",
     headers: { origin, "content-type": "application/json" },
-    body: JSON.stringify({ theme: "parchment", mode }),
+    body: JSON.stringify({ theme }),
   });
 }
 
 describe("appearance", () => {
-  test("a signed-out visitor can save an appearance on browsers without Cookie Store", async () => {
-    expect((await proxy(preference(SITE, "dark"))).status).toBe(HTTP_STATUS.ok);
+  test("a signed-out visitor can save a theme", async () => {
+    expect((await proxy(preference(SITE, "espresso-leather"))).status).toBe(
+      HTTP_STATUS.ok,
+    );
 
-    const response = await PUT(preference(SITE, "dark"));
+    const response = await PUT(preference(SITE, "espresso-leather"));
 
     expect(response.status).toBe(HTTP_STATUS.noContent);
 
     const cookie = response.headers.get("set-cookie");
 
-    expect(cookie).toContain("theme=parchment.dark");
+    expect(cookie).toContain("theme=espresso-leather");
     expect(cookie).toContain("Path=/");
     expect(cookie?.toLowerCase()).toContain("samesite=lax");
   });
 
-  test("refuses other origins and unknown appearances", async () => {
+  test("refuses other origins and unknown themes", async () => {
     const [foreign, invalid] = await Promise.all([
-      PUT(preference("https://elsewhere.example", "dark")),
+      PUT(preference("https://elsewhere.example", "espresso-leather")),
       PUT(preference(SITE, "unknown")),
     ]);
 

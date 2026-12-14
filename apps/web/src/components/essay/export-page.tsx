@@ -304,7 +304,7 @@ function ExportPage({
       inset="quest"
       as="article"
       flow="grid gap-2"
-      className="mx-auto w-full max-w-3xl list-page"
+      className="list-page"
     >
       <header>
         <BackLink href={essayPath(address)}>{essay.title}</BackLink>

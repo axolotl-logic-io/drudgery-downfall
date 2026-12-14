@@ -206,7 +206,7 @@ function SidePanel({
       aria-controls={panelId}
       aria-expanded={open}
       aria-label={openLabel}
-      className={`${PANEL_TAB} has-[+.side-panel[open]]:invisible ${triggerClassName}`}
+      className={`${PANEL_TAB} has-[+[data-side-panel][open]]:invisible ${triggerClassName}`}
       data-side={side}
       data-quest-panel-toggle={kind === "quest" || undefined}
       onClick={expand}
@@ -237,7 +237,7 @@ function SidePanel({
       <dialog
         aria-label={name}
         aria-labelledby={labelledBy}
-        className={`side-panel bg-(image:--panel-decoration) motion-safe:data-slides:panel-sliding motion-safe:data-slides:not-open:panel-closing fixed start-0 end-auto top-0 m-0 h-dvh max-h-none w-side-panel max-w-none overflow-visible border-line border-e bg-(--side-panel-surface) p-0 text-foreground shadow-raised backdrop:bg-transparent data-[side=right]:start-auto data-[side=right]:end-0 data-[side=right]:border-s data-[side=right]:border-e-0 motion-safe:data-slides:not-open:data-[side=left]:translate-x-panel-left motion-safe:data-slides:not-open:data-[side=right]:translate-x-panel-right motion-safe:data-slides:not-open:invisible motion-safe:data-slides:not-open:block [:root:has(&:modal)]:overflow-hidden ${className}`}
+        className={`bg-(image:--panel-decoration) motion-safe:data-slides:panel-sliding motion-safe:data-slides:not-open:panel-closing fixed start-0 end-auto top-0 m-0 h-dvh max-h-none w-side-panel max-w-none overflow-visible border-line border-e bg-(--side-panel-surface) p-0 text-foreground shadow-raised backdrop:bg-transparent data-[side=right]:start-auto data-[side=right]:end-0 data-[side=right]:border-s data-[side=right]:border-e-0 motion-safe:data-slides:not-open:data-[side=left]:translate-x-panel-left motion-safe:data-slides:not-open:data-[side=right]:translate-x-panel-right motion-safe:data-slides:not-open:invisible motion-safe:data-slides:not-open:block [:root:has(&:modal)]:overflow-hidden ${className}`}
         data-side-panel=""
         data-side-panel-kind={kind}
         closedby={closedBy}

@@ -200,7 +200,7 @@ async function checkAccount(page: Page, seed: Seed): Promise<void> {
     await expect(
       quickAdd.quest(dialog),
       "account check: Quick Add must show the signed-in account's seeded quest",
-    ).toHaveValue(seed.questId);
+    ).toHaveValue(seed.quest);
   } finally {
     await quickAdd.close(dialog);
   }

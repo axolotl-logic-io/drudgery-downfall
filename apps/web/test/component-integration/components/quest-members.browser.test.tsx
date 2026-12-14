@@ -11,7 +11,7 @@ import { QuestMembers } from "@/components/quest-members.tsx";
 import { QuestSidePanel } from "@/components/quest-side-panel.tsx";
 import type { MembershipResult } from "@/quests/membership.ts";
 import type { PendingQuest, QuestPeople } from "@/quests/membership-store.ts";
-import { THEME_MODES } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { PENDING_COPY, QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
@@ -512,7 +512,7 @@ describe("quest members", () => {
       },
       async (viewport) => {
         await setViewport(viewport);
-        applyTheme("parchment");
+        applyTheme();
         await render(members());
         await settled();
         const row = boxOfNow(
@@ -626,16 +626,16 @@ describe("quest members", () => {
 
   describe("members and invitations on phones", () => {
     const cases = [NARROWEST_VIEWPORT, PHONE_VIEWPORT].flatMap((viewport) =>
-      THEME_MODES.map((mode) => ({ viewport, mode })),
+      THEMES.map((theme) => ({ viewport, theme })),
     );
 
     test.for(cases)(
-      "fit $viewport.width px in $mode",
+      "fit $viewport.width px in $theme",
       {
         tags: ["visual-pointer"],
       },
-      async ({ viewport, mode }) => {
-        applyTheme("parchment", mode);
+      async ({ viewport, theme }) => {
+        applyTheme(theme);
         await setViewport(viewport);
         const view = await render(members(MEMBER.id));
 

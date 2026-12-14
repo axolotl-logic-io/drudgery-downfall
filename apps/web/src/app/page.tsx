@@ -40,7 +40,7 @@ export default async function HomePage(): Promise<JSX.Element> {
   ]);
   return (
     <PageWorkspace>
-      <WorkspaceContent spacing="gap-6" className="home-folio">
+      <WorkspaceContent spacing="gap-6">
         <div className="flex flex-col">
           <HomePlaces />
           <FolioDivider />

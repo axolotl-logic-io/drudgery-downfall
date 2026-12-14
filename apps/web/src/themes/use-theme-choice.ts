@@ -1,37 +1,21 @@
 import { useSyncExternalStore } from "react";
 import {
-  readAppliedTheme,
-  readPreferredMode,
+  readPreferredTheme,
   subscribeToThemeChoice,
 } from "@/themes/theme-choice.ts";
-import {
-  DEFAULT_THEME_CHOICE,
-  parseThemeChoice,
-  type ThemeChoice,
-  type ThemeId,
-  type ThemeMode,
-} from "@/themes/themes.ts";
+import { DEFAULT_THEME, findTheme, type Theme } from "@/themes/themes.ts";
 
-function serverTheme(): ThemeId {
-  return DEFAULT_THEME_CHOICE.theme;
+function serverTheme(): Theme {
+  return DEFAULT_THEME;
 }
 
-function serverMode(): ThemeMode {
-  return DEFAULT_THEME_CHOICE.mode;
-}
-
-// The browser's appearance preference, kept current as it changes. A
-// Timer link can change what the page displays while the picker edits this.
-export function useThemeChoice(): ThemeChoice {
+// The browser's theme, kept current as it changes. A Timer link can change
+// what the page shows while the picker edits this.
+export function useThemeChoice(): Theme {
   const theme = useSyncExternalStore(
     subscribeToThemeChoice,
-    readAppliedTheme,
+    readPreferredTheme,
     serverTheme,
   );
-  const mode = useSyncExternalStore(
-    subscribeToThemeChoice,
-    readPreferredMode,
-    serverMode,
-  );
-  return parseThemeChoice({ theme, mode });
+  return findTheme(theme) ?? DEFAULT_THEME;
 }

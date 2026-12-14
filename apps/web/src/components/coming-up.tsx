@@ -63,7 +63,7 @@ function ComingUp({
     );
   }
   return (
-    <Card aria-labelledby={headingId} className="streak-panel">
+    <Card aria-labelledby={headingId}>
       <Heading id={headingId}>{COPY.heading}</Heading>
       {body}
       <ComingDateAdd dates={dates} lists={lists} />

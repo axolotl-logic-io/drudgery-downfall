@@ -59,16 +59,16 @@ function QuestSidePanel({
   }, [changeOpen, wide]);
   return (
     <div
-      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:has-[>.quest-sidebar-frame[data-slides]]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
+      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:has-[>[data-side-panel-kind=quest][data-slides]]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
       data-settling={settling}
       data-sidebar-open={open}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-8">{children}</div>
       <SidePanel
         kind="quest"
-        className="quest-sidebar-frame side-panel-quest side-panel-sidebar text-sm lg:z-20"
+        className="side-panel-quest side-panel-sidebar text-sm lg:z-20"
         dialogRef={dialogRef}
-        triggerClassName="quest-sidebar-expand side-panel-sidebar quest-panel-open:invisible pointer-events-auto end-0"
+        triggerClassName="side-panel-sidebar quest-panel-open:invisible pointer-events-auto end-0"
         triggerHost={triggerHost}
         side="right"
         label={labels.label}

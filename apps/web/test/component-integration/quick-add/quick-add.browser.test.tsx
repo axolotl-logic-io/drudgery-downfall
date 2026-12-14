@@ -104,7 +104,7 @@ async function openQuickAdd(
 
 describe("Quick Add", () => {
   beforeEach(() => {
-    applyTheme("parchment");
+    applyTheme();
   });
 
   describe("use_case_quick_add", () => {

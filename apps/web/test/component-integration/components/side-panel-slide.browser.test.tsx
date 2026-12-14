@@ -228,7 +228,7 @@ function questLayout(): Element {
 
 describe("side panel slide", () => {
   beforeEach(() => {
-    applyTheme("parchment");
+    applyTheme();
   });
 
   describe("use_case_use_on_phone: side panels slide", () => {

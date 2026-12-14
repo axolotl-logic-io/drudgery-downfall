@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
-import { THEME_IDS, type ThemeId } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
@@ -35,11 +35,8 @@ interface FocusShadows {
   readonly glow: boolean;
 }
 
-// What each theme draws around focus beside its outline. Only Ghost
-// Hasslers glows.
-const FOCUS_SHADOWS: Readonly<Record<ThemeId, FocusShadows>> = {
-  parchment: { glow: false },
-};
+// No theme draws a glow around focus beside its outline.
+const FOCUS_SHADOWS: FocusShadows = { glow: false };
 
 const BEFORE_BUTTON: JSX.Element = (
   <button type="button">{BEFORE_LABEL}</button>
@@ -125,7 +122,7 @@ function drawnLinkCardFocus(
 }
 
 describe("use_case_choose_theme", () => {
-  describe.each(THEME_IDS)("the %s theme", (id) => {
+  describe.each(THEMES)("the %s theme", (id) => {
     beforeEach(() => {
       applyTheme(id);
     });
@@ -141,7 +138,7 @@ describe("use_case_choose_theme", () => {
 
       expect(focus.overlayOff).toBeLessThanOrEqual(OVERLAY_TOLERANCE);
       expect({ ...focus, overlayOff: 0 }).toStrictEqual({
-        ...expectedFocus(FOCUS_SHADOWS[id]),
+        ...expectedFocus(FOCUS_SHADOWS),
         overlayOff: 0,
       });
     });

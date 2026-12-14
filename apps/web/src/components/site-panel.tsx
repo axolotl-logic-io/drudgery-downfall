@@ -150,7 +150,7 @@ function SitePanelShell({
       kind="site"
       className="site-panel"
       dialogRef={dialogRef}
-      triggerClassName="site-panel-toggle start-0 bg-navigation-surface"
+      triggerClassName="start-0 bg-navigation-surface"
       side="left"
       open={open}
       wide={wide}

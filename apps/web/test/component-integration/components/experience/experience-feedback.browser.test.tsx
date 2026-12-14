@@ -94,7 +94,7 @@ async function frame(
 
 describe("experience feedback", () => {
   test("shows only the values gained in the notice", async () => {
-    applyTheme("parchment");
+    applyTheme();
     signInAs(SIGNED_IN_USER);
     await setViewport(NARROWEST_VIEWPORT);
     // These gains stay inside circle 2, so no circle line joins them.

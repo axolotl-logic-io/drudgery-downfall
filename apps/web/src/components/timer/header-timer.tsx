@@ -84,7 +84,7 @@ function HeaderTimer({
   }
   return (
     <div
-      className="header-timer ms-1 me-(--trail-end) w-44 max-w-header-timer flex-none max-trail-compact:w-24 max-trail-compact:max-w-header-timer-phone"
+      className="ms-1 me-(--trail-end) w-44 max-w-header-timer flex-none max-trail-compact:w-24 max-trail-compact:max-w-header-timer-phone"
       data-header-timer-slot=""
     >
       <RunningHeaderTimer

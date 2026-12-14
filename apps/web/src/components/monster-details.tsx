@@ -130,7 +130,7 @@ function MonsterDetails({
 }): JSX.Element {
   return (
     <div className="min-w-0">
-      <div className="fight-monster-heading">
+      <div>
         <h3 className="font-heading font-semibold text-base">{monster.name}</h3>
       </div>
       {monster.line !== "" && (
@@ -158,6 +158,5 @@ export {
   MonsterBadge,
   MonsterDetails,
   MonsterMedallion,
-  MonsterStats,
   UnlockCircle,
 };

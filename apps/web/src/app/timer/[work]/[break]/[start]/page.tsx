@@ -36,7 +36,7 @@ export default async function TimerPage({
   return (
     <>
       <TimerPageBody running={schedule !== undefined} focus={timerOnly}>
-        {theme !== undefined && <TimerLinkTheme mode={theme} />}
+        {theme !== undefined && <TimerLinkTheme theme={theme} />}
         {display}
       </TimerPageBody>
       {timerOnly && <TimerSidePanel kind="site-timer" />}

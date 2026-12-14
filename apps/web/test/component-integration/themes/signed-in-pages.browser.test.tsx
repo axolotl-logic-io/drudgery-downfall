@@ -4,7 +4,7 @@ import { render } from "vitest-browser-react";
 import { HeaderPanel } from "@/components/header-panel-control.tsx";
 import type { getQuest, listQuests } from "@/quests/store.ts";
 import { QuestContent } from "@/server/views/quests/quest-page.tsx";
-import { THEME_IDS } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { questPanel } from "../../support/parts/quest-panel/browser.ts";
 import {
   boxOfNow,
@@ -100,7 +100,7 @@ describe("signed in pages", () => {
 
   // One set of tests per theme, under the use case's slug.
   describe("use_case_choose_theme", () => {
-    describe.each(THEME_IDS)("the %s theme, signed in", (id) => {
+    describe.each(THEMES)("the %s theme, signed in", (id) => {
       beforeEach(() => {
         applyTheme(id);
       });

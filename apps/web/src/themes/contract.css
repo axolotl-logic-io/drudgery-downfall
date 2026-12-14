@@ -1,6 +1,8 @@
-/* The token contract exposes the tokens to Tailwind and sets the base styles
-   every theme shares. src/themes/themes.ts documents each token’s role.
-   A theme’s CSS supplies the token values for each appearance. */
+/* The token contract: the tokens a theme sets, the Tailwind utilities that
+   read them, and the values every theme shares. A theme
+   (src/themes/<theme>.css) sets each colour and overrides any shared value
+   it draws differently. Components use only these utilities and tokens, so
+   they never name a theme. */
 
 /* Tailwind's own scales of colours (--color-*), corner radii (--radius-*),
    shadows (--shadow-*, --inset-shadow-*, --drop-shadow-*, --text-shadow-*)
@@ -21,8 +23,6 @@
 }
 
 @theme inline {
-  --font-timer: var(--timer-body-font);
-
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-navigation-surface: var(--navigation-surface);
@@ -30,7 +30,6 @@
   --color-sidebar-surface: var(--sidebar-surface);
   --color-secondary-surface: var(--secondary-surface);
   --color-header-ink: var(--header-ink);
-  --color-header-paper: var(--header-paper);
   --color-header-gold: var(--header-gold);
 
   --color-action-fill: var(--action-fill);
@@ -63,8 +62,6 @@
 
   --radius-control: var(--control-radius);
   --radius-box: var(--box-radius);
-  --radius-library-card: var(--library-card-radius);
-  --radius-library-search: var(--library-search-radius);
   --default-border-width: var(--line-width);
   --shadow-control: var(--control-shadow);
   --shadow-raised: var(--raised-shadow);
@@ -90,8 +87,6 @@
   /* Compact quest names match the approved phone folder list. */
   --text-quest-title: 1.0625rem;
   --text-quest-title--line-height: 1.3;
-  --text-card-title: var(--card-title-size);
-  --text-card-title--line-height: calc(1.75 / 1.125);
 }
 
 /* Menus and popovers open and close with these, under motion-safe:. */
@@ -114,201 +109,175 @@
   }
 }
 
-/* Match native form controls to the selected appearance. */
-@layer modes {
-  :root,
-  [data-mode="light"] {
-    color-scheme: light;
+/* The values every theme shares. They are declared on each [data-theme]
+   element too, so a swatch or preview of another theme resolves its own. */
+@layer defaults {
+  /* next/font sets the typefaces on <html> (theme-fonts.ts); these are the
+     fallbacks until it does. */
+  :root {
+    --typeface-im-fell-english: Georgia, serif;
+    --typeface-im-fell-english-italic: Georgia, serif;
+    --typeface-cormorant-garamond: Georgia, serif;
+    --typeface-unifrakturmaguntia: Georgia, serif;
+    --typeface-source-serif-4: Georgia, "Times New Roman", serif;
+    --typeface-nunito: ui-rounded, system-ui, sans-serif;
+    --typeface-jetbrains-mono: ui-monospace, monospace;
   }
 
-  [data-mode="soot-brass"],
-  [data-mode="dark"] {
-    color-scheme: dark;
-  }
-}
-
-@layer ornament-roles {
   :root,
-  [data-mode] {
-    /* ---- New: type roles ------------------------------------------------ */
-
-    /* The face for the site's title, a page's heading and the sign-in
-       title. Body copy and controls never use it. */
-    --display-font: var(--heading-font);
-    --display-weight: 600;
-    /* Extra letter spacing for display text, as an em length. */
-    --display-tracking: 0em;
-    /* Small labels: the current quest label, a menu's
-       label, a date in a dated list, the progress ring's caption. The site
-       panel's group labels also use label-font, label-ink and label-caps,
-       and keep the existing panel-label-case and panel-label-tracking. */
-    --label-font: var(--heading-font);
-    /* The colour of labels. A theme may set the
-       rubric here for red-letter labels; it must reach 4.5:1. */
-    --label-ink: var(--muted);
-    /* text-transform: none, uppercase or lowercase. */
-    --label-case: none;
-    /* font-variant-caps: normal, small-caps or all-small-caps. */
-    --label-caps: normal;
-    /* Letter spacing as an em length. */
-    --label-tracking: 0em;
-    /* The weight of the current quest label, a menu's label and a date in
-       a dated list. A light face may need 500 or 600 to stay readable. */
-    --label-weight: 400;
-
-    /* Numerals set as figures: the circle in the progress ring, an
-       event's points, a collection tab's count. The Timer keeps its own
-       timer-numeral-font. */
-    --numeral-font: var(--heading-font);
-
-    /* A rubricated initial: the first letter of an empty state's or the
-       sign-in page's lede. */
-    --initial-font: var(--display-font);
-    --initial-size: 1.75em;
-    --initial-float: none;
-    /* The space after the initial. A face whose capitals overhang their
-       box, such as a blackletter, needs more. */
-    --initial-gap: 0.08em;
-
-    /* ---- New: colour roles for ornament --------------------------------
-       Each is a role, never a palette name. Ornament is decorative, so
-       ornament inks need no contrast pair; rule-ink meets the 3:1
-       boundary pair against the surfaces it divides. */
-
-    /* Rubric: a red-letter accent for initials and the heading mark. */
-    --rubric: var(--accent);
-    /* The main ink of every ornament slot. */
-    --ornament-ink: var(--line);
-    /* The second ink of a two-ink ornament slot. */
-    --ornament-accent-ink: var(--primary);
-    /* Rules and dividers between content. */
-    --rule-ink: var(--line);
-    /* The line around a framed component: card, panel, dialog. */
-    --frame-ink: var(--line);
-    /* The dimmed page behind a modal dialog. */
-    --scrim: color-mix(in oklab, var(--shadow) 45%, transparent);
-
-    /* ---- New: rules and frames ----------------------------------------- */
-
-    /* A rule's border style: solid, double, dashed or dotted. */
-    --rule-style: solid;
-    --rule-width: 1px;
-    /* Border measurements are shared by every appearance. */
-    --line-width: 1px;
-
-    /* A framed component's border and an optional inner keyline, drawn
-       inside the border with a gap of frame-inset. 0px turns it off. */
-    --frame-style: solid;
-    --frame-width: var(--line-width);
-    --frame-radius: var(--box-radius);
-    --frame-inset: 0px;
-    --frame-keyline: 1px;
-
-    /* Decoration for the trail band and the dialog panel. */
-    --trail-decoration: none;
-    --frame-decoration: none;
-
-    /* The tint over the page texture and the fills for content that sits
-       on it. Text must meet WCAG AA over the texture's full range. */
-    --page-veil: color-mix(in srgb, var(--surface) 50%, transparent);
-    --content-surface: color-mix(in srgb, var(--surface) 55%, transparent);
-    --card-paper: color-mix(in srgb, var(--field) 55%, transparent);
-
-    /* ---- New: ornament assets ------------------------------------------
-       Each --orn-* token holds url() of an SVG used as a mask: the
-       component paints it with ornament-ink, and the matching -accent
-       token with ornament-accent-ink. The build (and the production
-       generator) writes these from themes/<appearance>/ornaments.svg.
-       A blank image means "no ornament". Each slot's size token defaults
-       to 0, so an empty slot takes no room. */
-    --orn-blank: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E");
-
-    /* Frame corners: the build rotates one top-left corner into four. */
-    --orn-corner-tl: var(--orn-blank);
-    --orn-corner-tr: var(--orn-blank);
-    --orn-corner-bl: var(--orn-blank);
-    --orn-corner-br: var(--orn-blank);
-    --orn-corner-accent-tl: var(--orn-blank);
-    --orn-corner-accent-tr: var(--orn-blank);
-    --orn-corner-accent-bl: var(--orn-blank);
-    --orn-corner-accent-br: var(--orn-blank);
-    --orn-corner-size: 0px;
-    /* Corner size per frame kind; 0px turns a kind's corners off. Corners
-       belong on outer frames only, so a plain card has none by default,
-       and a frame inside another frame or a list never has any. */
-    --orn-corner-panel-size: var(--orn-corner-size);
-    --orn-corner-dialog-size: var(--orn-corner-size);
-    --orn-corner-feature-size: var(--orn-corner-size);
-    --orn-corner-card-size: 0px;
-
-    /* The glyph at a divider's centre (a fleuron, a star, a knot). */
-    --orn-divider: var(--orn-blank);
-    --orn-divider-accent: var(--orn-blank);
-    --orn-divider-width: 0px;
-
-    /* The mark before a section heading. */
-    --orn-heading: var(--orn-blank);
-    --orn-heading-accent: var(--orn-blank);
-    --orn-heading-width: 0px;
-
-    /* A repeating border band along the page header's foot. */
-    --orn-band: var(--orn-blank);
-    --orn-band-accent: var(--orn-blank);
-    --orn-band-height: 0px;
-
-    /* The emblem of an empty state and the sign-in card. */
-    --orn-emblem: var(--orn-blank);
-    --orn-emblem-accent: var(--orn-blank);
-    --orn-emblem-size: 0px;
-    /* The emblem's size in an empty state only. A theme that shows a
-       vignette there sets it to 0px, so the empty state has one picture,
-       and the sign-in card keeps its emblem. */
-    --orn-empty-emblem-size: var(--orn-emblem-size);
-
-    /* The ornament on an appearance swatch, over its texture. */
-    --orn-swatch: var(--orn-blank);
-    --orn-swatch-accent: var(--orn-blank);
-
-    /* Optional: the picture of an empty state. It may be wide; the build
-       writes its width-to-height ratio from the symbol's viewBox. The
-       slot's height follows from vignette-width and the ratio. */
-    --orn-vignette: var(--orn-blank);
-    --orn-vignette-accent: var(--orn-blank);
-    --orn-vignette-width: 0px;
-    --orn-vignette-ratio: 2.5;
-
-    /* Optional: the mark set on a notice's top start corner. */
-    --orn-notice: var(--orn-blank);
-    --orn-notice-accent: var(--orn-blank);
-    --orn-notice-size: 0px;
-
-    /* Optional: the terminal at each end of a free-standing rule. The
-       symbol draws the left end; the build mirrors it for the right end
-       and writes its ratio. */
-    --orn-rule-end-l: var(--orn-blank);
-    --orn-rule-end-r: var(--orn-blank);
-    --orn-rule-end-accent-l: var(--orn-blank);
-    --orn-rule-end-accent-r: var(--orn-blank);
-    --orn-rule-end-height: 0px;
-    --orn-rule-end-ratio: 3;
-
-    /* ---- New: progress ring -------------------------------------------- */
-    /* The experience ring on Home and Profile. The track and arc are
-       inks; the disc is the ring's centre. */
-    --ring-disc: var(--surface);
-    --ring-ink: var(--foreground);
-
-    /* Player health, monster hit points and combat damage share the
-       danger red; healing keeps its own green. */
+  [data-theme] {
+    /* Colours, set by each theme. Each on- colour is the text on the fill
+       it names; theme-tokens.browser.test.tsx checks every pair for WCAG
+       AA. background, surface, the -surface fills, field, foreground,
+       muted, line, primary, accent, danger, focus, experience-ink,
+       heal-ink, shadow (shadows only), header-ink and header-gold (the
+       experience badges), action-fill and action-paper (buttons). */
     --health-ink: var(--danger);
-
-    /* Progress and fight meter tracks use a faint tint of their fill. */
+    --hud-ink: var(--header-ink);
+    --hud-gold: var(--header-gold);
     --experience-track: color-mix(
       in oklab,
       var(--experience-ink) 14%,
       transparent
     );
     --health-track: color-mix(in oklab, var(--health-ink) 14%, transparent);
+    --rubric: var(--accent);
+    --ornament-ink: var(--line);
+    --ornament-accent-ink: var(--primary);
+    --rule-ink: var(--line);
+    --frame-ink: var(--line);
+
+    /* The tint over the page's texture, and the fills of content on it.
+       Text must meet WCAG AA over the texture's full range. */
+    --page-veil: color-mix(in srgb, var(--surface) 50%, transparent);
+    --content-surface: color-mix(in srgb, var(--surface) 55%, transparent);
+    --card-paper: color-mix(
+      in srgb,
+      color-mix(in oklab, var(--surface), var(--foreground) 7%) 55%,
+      transparent
+    );
+    --trail-decoration: none;
+    --frame-decoration: none;
+    --panel-decoration: linear-gradient(
+      110deg,
+      transparent,
+      color-mix(in oklab, var(--primary) 5%, transparent)
+    );
+    --panel-separator: linear-gradient(
+      to right,
+      transparent,
+      var(--line),
+      transparent
+    );
+    --panel-separator-size: 1px;
+
+    /* Type. */
+    --body-font: var(--typeface-source-serif-4);
+    --heading-font: var(--typeface-source-serif-4);
+    --mono-font: var(--typeface-jetbrains-mono);
+    /* The site's title, a page's heading and the sign-in title. */
+    --display-font: var(--typeface-im-fell-english);
+    --display-weight: 400;
+    --display-tracking: 0.01em;
+    /* Small labels: the current quest, a menu's label, a dated list's date,
+       the progress ring's caption and the site panel's groups. */
+    --label-font: var(--heading-font);
+    --label-ink: var(--muted);
+    --label-case: none;
+    --label-caps: all-small-caps;
+    --label-tracking: 0.08em;
+    --panel-label-case: none;
+    --panel-label-tracking: 0.04em;
+    /* Figures: the progress ring's circle, an event's points, a tab's count. */
+    --numeral-font: var(--typeface-cormorant-garamond);
+    /* The rubricated first letter of an empty state's or sign-in's lede. */
+    --initial-font: var(--display-font);
+    --initial-size: 1.75em;
+    --initial-gap: 0.08em;
+    /* Sizes in rem, each larger than body text, a page's heading at least
+       1.2 times a section's. Each line height is a ratio (see @theme). */
+    --site-title-size: 2rem;
+    --site-title-wide-size: 2.25rem;
+    --page-heading-size: 1.875rem;
+    --page-heading-phone-size: 1.5rem;
+    --section-heading-size: 1.25rem;
+    --header-title-size: 1.25rem;
+
+    /* Shape and depth. */
+    --space-unit: 0.25rem;
+    --line-width: 1px;
+    --rule-width: 1px;
+    --rule-style: solid;
+    --control-radius: 3px;
+    --box-radius: 3px;
+    --control-shadow: 0 2px 0
+      color-mix(in oklab, var(--shadow) 22%, transparent);
+    --raised-shadow:
+      0 10px 28px -8px color-mix(in oklab, var(--shadow) 35%, transparent),
+      0 2px 6px color-mix(in oklab, var(--shadow) 15%, transparent);
+    /* A box-shadow layer added to the focus outline, or none. */
+    --focus-glow: 0 0 transparent;
+    --focus-outline: 2px solid var(--focus);
+    --focus-offset: 2px;
+    /* Letterpress actions: buttons and action links. */
+    --action-font: var(--typeface-source-serif-4);
+    --action-radius: 2px;
+    --action-line-width: 1px;
+    --action-hover-shadow: 0 2px 5px
+      color-mix(in srgb, var(--shadow) 18%, transparent);
+    --action-pressed-shadow: inset 0 1px 2px
+      color-mix(in srgb, var(--shadow) 20%, transparent);
+
+    /* A framed component (card, panel, dialog): its border and an inner
+       keyline frame-inset inside it. */
+    --frame-style: solid;
+    --frame-width: var(--line-width);
+    --frame-radius: var(--box-radius);
+    --frame-inset: 3px;
+    --frame-keyline: 1px;
+
+    /* Ornaments: each --orn-* image is a mask, painted with ornament-ink
+       and its -accent twin with ornament-accent-ink. design/build.py writes
+       them from design/themes/<theme>/ornaments.svg. A size of 0px hides
+       a slot. Corners belong on outer frames only. */
+    --orn-corner-panel-size: var(--orn-corner-size);
+    --orn-corner-dialog-size: var(--orn-corner-size);
+    --orn-emblem-size: 3.5rem;
+
+    /* The experience ring on Home and Profile. */
+    --ring-disc: var(--surface);
+    --ring-ink: var(--foreground);
+
+    /* The Timer's illustrations: the hourglass's sand, and the dial's ring
+       and guides (radii in the face's 420-unit view). */
+    --timer-body-font: var(--typeface-im-fell-english);
+    --timer-phase-font: var(--typeface-im-fell-english-italic);
+    --timer-numeral-font: var(--typeface-cormorant-garamond);
+    --timer-blackletter-font: var(--typeface-unifrakturmaguntia);
+    --timer-sand: rgb(165 119 40);
+    --timer-arc: var(--primary);
+    --timer-track: var(--line);
+    --timer-ornament-ink: var(--muted);
+    --timer-marker-active: var(--foreground);
+    --timer-mark-glow: drop-shadow(
+      0 0 3px color-mix(in srgb, var(--timer-marker-active) 45%, transparent)
+    );
+    --timer-radius: 164px;
+    --timer-stroke: 10px;
+    --timer-hatch-opacity: 0;
+    --timer-guide-outer: 186px;
+    --timer-guide-middle: 176px;
+    --timer-guide-inner: 151px;
+    --timer-inscription-display: none;
+    --timer-sigil-display: none;
+    --timer-chapter-display: none;
+    --timer-seal-display: none;
+    --timer-phase-size: clamp(1.25rem, 5vw, 2rem);
+    --timer-number-size: clamp(4.25rem, 14vw, 6rem);
+    --timer-hours-size: clamp(2.25rem, 10vw, 4.75rem);
+    --timer-hours-fit: var(--timer-hours-size);
+    --timer-panel-phase-size: 1.25rem;
+    --timer-panel-number-size: 2.5rem;
   }
 }
 
@@ -336,15 +305,6 @@
   h5,
   h6 {
     font-family: var(--heading-font);
-  }
-
-  /* The focus ring, declared once and read below. */
-  :root {
-    --hud-ink: var(--header-ink);
-    --hud-paper: var(--header-paper);
-    --hud-gold: var(--header-gold);
-    --focus-outline: 2px solid var(--focus);
-    --focus-offset: 2px;
   }
 
   /* Focus is always visible, whatever the element. The theme's glow is a

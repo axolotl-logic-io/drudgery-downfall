@@ -3,7 +3,7 @@
 // theme-fonts.ts as text.
 
 import { describe, expect, test } from "vitest";
-import { THEME_IDS } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { themeReads } from "../../support/themes/theme-stylesheets.ts";
 
 const { "./theme-fonts.ts": FONTS_SOURCE = "" } = import.meta.glob<string>(
@@ -61,8 +61,8 @@ describe("theme fonts", () => {
     expect.hasAssertions();
 
     const defined = new Set(FONTS.map(({ typeface }) => typeface));
-    for (const id of THEME_IDS) {
-      const used = [...themeReads(id)].filter((name) =>
+    for (const theme of THEMES) {
+      const used = [...themeReads(theme)].filter((name) =>
         name.startsWith("typeface-"),
       );
 

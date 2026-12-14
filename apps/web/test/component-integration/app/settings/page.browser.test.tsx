@@ -55,7 +55,11 @@ describe("Settings", () => {
       .element(page.getByRole(...named("heading", WORKSPACES_COPY.appearance)))
       .toBeVisible();
     await expect
-      .element(page.getByRole(...named("radio", THEME_COPY.modes.dark)))
+      .element(
+        page.getByRole(
+          ...named("radio", THEME_COPY.themes["espresso-leather"]),
+        ),
+      )
       .toBeVisible();
     await expect
       .element(page.getByRole(...named("button", ACCOUNT_COPY.signOut)))
@@ -69,7 +73,7 @@ describe("Settings", () => {
   test("aligns the Settings panels with the page column on a phone", {
     tags: ["visual-pointer"],
   }, async () => {
-    applyTheme("parchment");
+    applyTheme();
     await setViewport(NARROWEST_VIEWPORT);
     try {
       const columnEdge = "Start of the page content";

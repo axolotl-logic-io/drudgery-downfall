@@ -10,7 +10,7 @@ import { NotificationProvider } from "@/components/ui/notification.tsx";
 import { PAGE_ADDRESS_HEADER } from "@/routes.ts";
 import { SITE_METADATA, SITE_VIEWPORT } from "@/server/views/site-metadata.ts";
 import { PageFrame } from "@/shared/presentation/page-frame.tsx";
-import { readSavedThemeChoice } from "@/themes/saved-theme-choice.ts";
+import { readSavedTheme } from "@/themes/saved-theme-choice.ts";
 import { themeAttributes, timerThemeOverride } from "@/themes/theme-choice.ts";
 import { THEME_FONT_VARIABLES } from "@/themes/theme-fonts.ts";
 import { readCurrentTimer } from "@/timer/current-timer-reads.ts";
@@ -27,8 +27,8 @@ export default async function RootLayout({
   readonly children: ReactNode;
   readonly header: ReactNode;
 }): Promise<JSX.Element> {
-  const [appearance, requestHeaders, user] = await Promise.all([
-    readSavedThemeChoice(),
+  const [theme, requestHeaders, user] = await Promise.all([
+    readSavedTheme(),
     headers(),
     currentUser(),
   ]);
@@ -57,7 +57,7 @@ export default async function RootLayout({
 
   return (
     <html
-      {...themeAttributes(appearance, timerThemeOverride(pathname, search))}
+      {...themeAttributes(theme, timerThemeOverride(pathname, search))}
       className={`${THEME_FONT_VARIABLES} h-full antialiased`}
       lang="en"
       suppressHydrationWarning={true}

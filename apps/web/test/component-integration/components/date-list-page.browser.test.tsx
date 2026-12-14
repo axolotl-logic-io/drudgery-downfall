@@ -127,7 +127,7 @@ function pageShape(): { readonly top: number; readonly width: number } {
 
 describe("date list page", () => {
   beforeEach(async () => {
-    applyTheme("parchment");
+    applyTheme();
     await setViewport(PHONE_VIEWPORT);
   });
 
