@@ -48,10 +48,9 @@ function RowPin({
   readonly pinned: boolean;
   readonly onPin: (id: QuestId, pinned: boolean) => void;
 }): JSX.Element {
-  const toggle = useCallback(
-    (): void => onPin(id, !pinned),
-    [id, onPin, pinned],
-  );
+  const toggle = useCallback((): void => {
+    onPin(id, !pinned);
+  }, [id, onPin, pinned]);
   return (
     <FolioPin
       id={id}

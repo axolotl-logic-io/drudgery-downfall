@@ -101,13 +101,17 @@ describe("list items", () => {
       await expect.element(oneOff).toHaveFocus();
 
       await userEvent.keyboard("{ArrowDown}");
+
       await expect
         .element(page.getByRole(...named("menuitemradio", "One-off")))
         .toHaveFocus();
+
       await userEvent.keyboard("{ArrowDown}");
+
       await expect
         .element(page.getByRole(...named("menuitemradio", "Repeat daily")))
         .toHaveFocus();
+
       await userEvent.keyboard("{Enter}");
 
       const daily = page.getByRole(...named("button", "Repeat: Daily"));

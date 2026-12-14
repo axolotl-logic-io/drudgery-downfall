@@ -58,6 +58,17 @@ function libraryEntry(entry: QuestEntry, now: Date): LibraryEntry {
   };
 }
 
+// Read only when the condition holds; otherwise there is nothing to read.
+async function readWhen<T>(
+  condition: boolean,
+  read: () => Promise<T>,
+): Promise<T | undefined> {
+  if (!condition) {
+    return undefined;
+  }
+  return await read();
+}
+
 async function readFolio(user: UserId, id: QuestId): Promise<LibraryFolio> {
   const [lists, pins, today] = await Promise.all([
     readLists(user, id),
@@ -66,14 +77,17 @@ async function readFolio(user: UserId, id: QuestId): Promise<LibraryFolio> {
   ]);
   const [folios, tallies] = await Promise.all([
     Promise.all(lists.map((list) => folioList(user, id, list))),
-    lists.some(({ type }) => type === "tally") && readQuestTallies(user, id),
+    readWhen(
+      lists.some(({ type }) => type === "tally"),
+      async () => await readQuestTallies(user, id),
+    ),
   ]);
   return {
     id,
     lists: folios,
     defaultLists: pins.map((pin) => pin.id),
     today,
-    tallies: tallies || undefined,
+    tallies,
   };
 }
 
@@ -127,8 +141,14 @@ function readMatches(
         }
         const [list, today, tallies, moveQuests] = await Promise.all([
           ids.length > 0 && readQuestList(user, quest.id, listId),
-          type === "date" && readQuestToday(user, quest.id),
-          type === "tally" && readQuestTallies(user, quest.id),
+          readWhen(
+            type === "date",
+            async () => await readQuestToday(user, quest.id),
+          ),
+          readWhen(
+            type === "tally",
+            async () => await readQuestTallies(user, quest.id),
+          ),
           choices,
         ]);
         let folio: LibraryMatch["folio"];
@@ -141,8 +161,8 @@ function readMatches(
           passage,
           folio,
           matches: ids,
-          today: today || undefined,
-          tallies: tallies || undefined,
+          today,
+          tallies,
           moveQuests: moveQuests ?? NO_MOVE_QUESTS,
         };
       },

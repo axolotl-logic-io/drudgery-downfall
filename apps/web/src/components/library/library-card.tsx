@@ -138,9 +138,13 @@ function LibraryCard({
   const headingId = useId();
   const { quest, openTasks, listCount } = entry;
   const { id } = quest;
-  const unpin = useCallback((): void => onUnpin(id), [id, onUnpin]);
+  const unpin = useCallback((): void => {
+    onUnpin(id);
+  }, [id, onUnpin]);
   const save = useCallback(
-    (lists: readonly ListId[] | null): void => onShow(id, lists),
+    (lists: readonly ListId[] | null): void => {
+      onShow(id, lists);
+    },
     [id, onShow],
   );
   const [first] = shown;

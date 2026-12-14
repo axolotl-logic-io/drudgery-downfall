@@ -491,7 +491,9 @@ describe("use_case_daily_streaks", () => {
 
   test("a weekly task resets at the owner's Sunday midnight", async () => {
     const { owner, quest, stretch } = await morningTasks("weekly");
+
     await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe(true);
+
     await addedAt(quest, ADDED);
 
     const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
@@ -520,6 +522,7 @@ describe("use_case_daily_streaks", () => {
       at: sundayMidnight,
       timeZone: NEW_YORK,
     });
+
     await expect(
       streakAt(owner, quest, NEW_YORK_MONDAY),
     ).resolves.toStrictEqual({

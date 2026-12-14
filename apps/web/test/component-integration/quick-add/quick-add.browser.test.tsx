@@ -190,9 +190,11 @@ describe("Quick Add", () => {
       const dialog = quickAdd.dialog();
       const text = quickAdd.text();
       await chooseOption(quickAdd.list(), "Deadlines");
+
       await expect
         .element(text)
         .toHaveAccessibleName(QUICK_ADD_COPY.textLabel("date"));
+
       await text.fill("Grant deadline");
       await quickAdd.submitButton().click();
 

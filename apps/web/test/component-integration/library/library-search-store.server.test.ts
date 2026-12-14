@@ -104,6 +104,7 @@ describe("Library search", () => {
     const tally = await addSpell(owner, quest, tallyList, {
       text: "Rain drops",
     });
+
     await expect(
       incrementTally(owner.id, quest.id, { id: tally.id, amount: "2.25" }),
     ).resolves.toBe("saved");
@@ -114,6 +115,7 @@ describe("Library search", () => {
         total: "3",
       }),
     ).resolves.toBe("saved");
+
     const dates = await passage(owner, quest, "Rain calendar", "date");
     const future = await addSpell(owner, quest, dates, {
       text: "Rain tomorrow",
@@ -125,10 +127,13 @@ describe("Library search", () => {
     });
 
     const spellsAcrossAllTypes = 9;
+
     await expect(countLibrarySpells(owner.id)).resolves.toBe(
       spellsAcrossAllTypes,
     );
+
     const result = await searchLibrary(owner.id, "rain");
+
     expect(result.spells).toMatchObject([
       {
         id: daily.id,
@@ -205,6 +210,7 @@ describe("Library search", () => {
     });
     const [buried] = await readZoteroReferences(owner.id, questId, listId);
     requireTestCondition(buried !== undefined, "Reference was not imported");
+
     await expect(
       buryZoteroReference(
         owner.id,
@@ -212,6 +218,7 @@ describe("Library search", () => {
         true,
       ),
     ).resolves.toBe("saved");
+
     const essay = await testEssay(owner.id, questId, "Reading notes");
     savedParagraph(
       await saveParagraph(owner.id, essay, {
@@ -220,6 +227,7 @@ describe("Library search", () => {
       }),
     );
     const search = await searchLibrary(owner.id, "reading");
+
     expect(search.passages).toMatchObject([
       { id: listId, type: "zotero-collection", size: 1 },
       { id: essay.essayId, type: "essay", size: 3 },
@@ -246,6 +254,7 @@ describe("Library search", () => {
       const match = await addSpell(owner, quest, exact, { text: literal });
       await addSpell(owner, quest, other, { text: other.name });
       const results = await searchLibrary(owner.id, pattern);
+
       expect(results.passages.map(({ id }) => id)).toStrictEqual([exact.id]);
       expect(results.spells.map(({ id }) => id)).toStrictEqual([match.id]);
       await expect(searchLibrary(owner.id, " ")).resolves.toStrictEqual({
@@ -288,6 +297,7 @@ describe("Library search", () => {
     await addInvitee(owner, privateQuest.id, viewer);
 
     const search = await searchLibrary(viewer.id, "garden");
+
     expect(search.passages.map(({ id }) => id)).toStrictEqual([
       own.id,
       joined.id,
@@ -301,7 +311,9 @@ describe("Library search", () => {
       },
       { id: deletedSpell.id, quest: { id: deleted.id } },
     ]);
+
     const activeSpells = 2;
+
     await expect(countLibrarySpells(viewer.id)).resolves.toBe(activeSpells);
     await expect(
       writeExpiresRead(

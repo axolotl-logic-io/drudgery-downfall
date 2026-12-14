@@ -189,10 +189,9 @@ function LibraryBrowse({
     },
     [save],
   );
-  const toggleDeleted = useCallback(
-    (): void => setShowDeleted((shown) => !shown),
-    [],
-  );
+  const toggleDeleted = useCallback((): void => {
+    setShowDeleted((shown) => !shown);
+  }, []);
   const move = useCallback(
     (
       id: string,
@@ -509,7 +508,9 @@ function Library({
       }
     }
     document.addEventListener("keydown", focusSearch);
-    return (): void => document.removeEventListener("keydown", focusSearch);
+    return (): void => {
+      document.removeEventListener("keydown", focusSearch);
+    };
   }, []);
   useEffect(() => {
     if (search === query) {
@@ -520,9 +521,13 @@ function Library({
       if (search !== "") {
         href += `?q=${encodeURIComponent(search)}`;
       }
-      startSearch(() => router.replace(href, { scroll: false }));
+      startSearch(() => {
+        router.replace(href, { scroll: false });
+      });
     }, SEARCH_DELAY_MS);
-    return (): void => clearTimeout(timer);
+    return (): void => {
+      clearTimeout(timer);
+    };
   }, [query, router, search]);
   return (
     <div

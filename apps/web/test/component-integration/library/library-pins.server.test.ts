@@ -176,7 +176,9 @@ describe("personal grimoire pins", () => {
     await expect(
       setLibraryPinListsAction(quest.id, null),
     ).resolves.toStrictEqual({ ok: false });
+
     await addMember(other, quest.id, her);
+
     await expect(read()).resolves.toStrictEqual([
       { id: quest.id, row: null, shownListIds: null },
     ]);

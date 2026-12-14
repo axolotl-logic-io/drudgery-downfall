@@ -88,12 +88,16 @@ describe("use_case_life", () => {
     await expect(
       writeExpiresRead(read, () => ensureLife(user.id)),
     ).resolves.toBe(true);
+
     const life = await lifeOf(user);
+
     await expect(read()).resolves.toStrictEqual([
       { id: life.id, row: null, shownListIds: null },
     ]);
+
     await pinLibraryQuest(user.id, life.id, false);
     await ensureLife(user.id);
+
     await expect(read()).resolves.toStrictEqual([]);
   });
 
