@@ -7,7 +7,7 @@ import {
   folioSize,
   type PinChanger,
 } from "@/components/folio-list.ts";
-import { PinToggle } from "@/components/pinned-list-card.tsx";
+import { FolioPin } from "@/components/pinned-card.tsx";
 import { ScrollCount } from "@/components/scroll-heading.tsx";
 import {
   FolioSection,
@@ -82,8 +82,9 @@ function AllListsTable({
                   data-pinned={isPinned}
                 >
                   <td className="w-(--target-size)">
-                    <PinToggle
-                      list={list}
+                    <FolioPin
+                      id={list.id}
+                      name={list.name}
                       pinned={isPinned}
                       place="all-lists"
                       onPin={onPin}

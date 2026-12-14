@@ -14,6 +14,8 @@ import type { UserId } from "@/ids.ts";
 import {
   formatRemaining,
   TIMER_PATH,
+  TIMER_PREFERENCES_OPEN,
+  TIMER_PREFERENCES_PARAM,
   type TimerSchedule,
   timerPath,
 } from "@/timer/schedule.ts";
@@ -31,11 +33,9 @@ function RunningHeaderTimer({
   readonly schedule: TimerSchedule;
   readonly clock: () => number;
 }): JSX.Element | null {
-  const path = usePathname();
   const timer = useTimerNow(schedule, clock);
   const phase = timer?.phase;
   const words = useSprintWords(account, history);
-  const href = timerPath(schedule);
   if (phase === undefined || phase.kind === "not-started") {
     return null;
   }
@@ -43,7 +43,10 @@ function RunningHeaderTimer({
   return (
     <>
       <Link
-        href={href}
+        href={{
+          pathname: timerPath(schedule),
+          query: { [TIMER_PREFERENCES_PARAM]: TIMER_PREFERENCES_OPEN },
+        }}
         className="flex min-h-(--target-size) flex-wrap place-content-center items-center gap-x-1 rounded-control px-2 text-center text-foreground text-xs tabular-nums hover:bg-field max-trail-compact:grid max-trail-compact:place-items-center"
       >
         <span className="sr-only">{TIMER_COPY.headerLabel} </span>
@@ -61,11 +64,9 @@ function RunningHeaderTimer({
           </span>
         )}
       </Link>
-      {path !== href && path !== TIMER_PATH && (
-        <p className="sr-only" role="status">
-          {TIMER_COPY.phaseStarted(phase.kind)}
-        </p>
-      )}
+      <p className="sr-only" role="status">
+        {TIMER_COPY.phaseStarted(phase.kind)}
+      </p>
     </>
   );
 }
@@ -77,24 +78,21 @@ function HeaderTimer({
 } = {}): JSX.Element | null {
   const timer = useAccountTimer();
   const path = usePathname();
-  const onTimerPage = path === "/timer" || path.startsWith("/timer/");
-  if (timer === undefined || (timer.schedule === undefined && !onTimerPage)) {
+  const onTimerPage = path === TIMER_PATH || path.startsWith(`${TIMER_PATH}/`);
+  if (timer?.schedule === undefined || onTimerPage) {
     return null;
   }
   return (
-    // The Timer page keeps the countdown's space before the first Start.
     <div
       className="ms-1 me-(--trail-end) w-44 max-w-header-timer flex-none max-trail-compact:w-24 max-trail-compact:max-w-header-timer-phone"
       data-header-timer-slot=""
     >
-      {timer.schedule !== undefined && (
-        <RunningHeaderTimer
-          account={timer.account}
-          history={timer.history}
-          schedule={timer.schedule}
-          clock={clock}
-        />
-      )}
+      <RunningHeaderTimer
+        account={timer.account}
+        history={timer.history}
+        schedule={timer.schedule}
+        clock={clock}
+      />
     </div>
   );
 }

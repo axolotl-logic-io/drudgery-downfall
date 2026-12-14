@@ -24,7 +24,6 @@ import {
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { EditableScroll } from "@/components/editable-scroll.tsx";
 import { takeLeftQuest } from "@/components/left-quest.ts";
-import { LibraryCard } from "@/components/library/library-card.tsx";
 import {
   type LibraryEntry,
   type LibraryFolio,
@@ -35,6 +34,7 @@ import {
   GrimoireMarks,
   LibraryRows,
 } from "@/components/library/library-rows.tsx";
+import { PinnedGrimoireCard } from "@/components/library/pinned-grimoire-card.tsx";
 import { QuestSeal } from "@/components/library/quest-seal.tsx";
 import { NewQuest } from "@/components/new-quest.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -43,7 +43,7 @@ import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
 import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { FormStatus, Notice } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { PinnedTile, PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
+import { PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
@@ -172,10 +172,10 @@ function LibraryBrowse({
     },
     [save],
   );
-  const unpinFromCard = useCallback(
-    (id: QuestId): void => {
+  const pinFromCard = useCallback(
+    (id: QuestId, pinned: boolean): void => {
       pinFocusRef.current = id;
-      pin(id, false);
+      pin(id, pinned);
     },
     [pin],
   );
@@ -247,41 +247,39 @@ function LibraryBrowse({
             label={LIBRARY_COPY.pinned}
             onMove={move}
             className="items-stretch"
-          >
-            {pinRows(pins).flatMap((row) =>
-              row.map((id) => {
+            tiles={pinRows(pins).flatMap((row) =>
+              row.flatMap((id) => {
                 const entry = byId.get(id);
                 if (entry === undefined) {
-                  return null;
+                  return [];
                 }
                 const folio = folioById.get(id);
                 const selected = pinById.get(id)?.shownListIds ?? null;
                 const shown = shownById.get(id) ?? [];
-                return (
-                  <PinnedTile
-                    key={id}
-                    id={id}
-                    tileLabel={entry.quest.name}
-                    paired={
+                return [
+                  {
+                    id,
+                    label: entry.quest.name,
+                    paired:
                       row.length === 2 &&
                       row.every(
                         (each) => (shownById.get(each)?.length ?? 0) < 2,
-                      )
-                    }
-                  >
-                    <LibraryCard
-                      entry={entry}
-                      folio={folio}
-                      selected={selected}
-                      shown={shown}
-                      onUnpin={unpinFromCard}
-                      onShow={choosePassages}
-                    />
-                  </PinnedTile>
-                );
+                      ),
+                    card: (
+                      <PinnedGrimoireCard
+                        entry={entry}
+                        folio={folio}
+                        selected={selected}
+                        shown={shown}
+                        onPin={pinFromCard}
+                        onShow={choosePassages}
+                      />
+                    ),
+                  },
+                ];
               }),
             )}
-          </PinnedTiles>
+          />
         )}
       </FolioSection>
       <FolioSection aria-labelledby={tableHeadingId} className="gap-2">

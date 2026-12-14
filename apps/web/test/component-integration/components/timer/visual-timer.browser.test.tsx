@@ -4,15 +4,18 @@ import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
 import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
 import TimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import { PageHeader } from "@/components/page-header.tsx";
+import { CurrentTimerProvider } from "@/components/timer/current-timer-provider.tsx";
 import { TimerDisplay } from "@/components/timer/timer-display.tsx";
 import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
 import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { USER_ID } from "@/ids.ts";
 import { THEMES } from "@/themes/themes.ts";
 import { parseTimerSchedule, type TimerSchedule } from "@/timer/schedule.ts";
+import type { SprintWords } from "@/timer/sprints.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
@@ -163,6 +166,64 @@ describe("visual Timer", () => {
   });
 
   describe("Feature: Visual work and break timer", () => {
+    test.each(THEMES)(
+      "keeps the %s Timer steady when sprint words load",
+      async (theme) => {
+        applyTheme(theme);
+        await setViewport(SHORT_TIMER_VIEWPORT);
+        const sprintWords = Promise.withResolvers<SprintWords>();
+        vi.mocked(readSprintWordsAction).mockReturnValueOnce(
+          sprintWords.promise,
+        );
+        const account = USER_ID.parse(crypto.randomUUID());
+        await render(
+          <CurrentTimerProvider
+            account={account}
+            initial={{
+              revision: 1,
+              history: [{ schedule: FIFTY_TEN, fromMs: T }],
+            }}
+          >
+            <div className="flex min-h-dvh flex-col">
+              <PageHeader showTimerPanel={false} />
+              {inPageFrame(
+                <TimerPageBody running={true}>
+                  <TimerDisplay clock={startTime} schedule={FIFTY_TEN} />
+                </TimerPageBody>,
+              )}
+            </div>
+          </CurrentTimerProvider>,
+        );
+        const sprint = page.getByText(TIMER_COPY.thisSprint(0), {
+          exact: true,
+        });
+
+        await expect.element(countdown()).toHaveTextContent("50:00");
+        await expect.element(sprint).not.toBeInTheDocument();
+
+        await settled();
+        const illustration = boxOfNow(timerIllustration());
+        const time = boxOfNow(countdown().element());
+
+        sprintWords.resolve({
+          timeZone: "UTC",
+          msUntilNextDay: minutesAfter(FIFTY_TEN, CYCLE) - T,
+          sprints: [],
+        });
+
+        await expect.element(sprint).toBeVisible();
+
+        await settled();
+
+        expect(boxOfNow(timerIllustration()).toJSON()).toStrictEqual(
+          illustration.toJSON(),
+        );
+        expect(boxOfNow(countdown().element()).toJSON()).toStrictEqual(
+          time.toJSON(),
+        );
+      },
+    );
+
     test("configures a fresh Timer", async () => {
       await renderSetup();
 

@@ -16,7 +16,7 @@ import {
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import type { PinChanger } from "@/components/folio-list.ts";
 import { Notes } from "@/components/notes.tsx";
-import { PinnedListCard } from "@/components/pinned-list-card.tsx";
+import { PinnedPassageCard } from "@/components/pinned-passage-card.tsx";
 import { ScrollEmpty, ScrollSection } from "@/components/scroll-heading.tsx";
 import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -152,7 +152,7 @@ function PinnedZoteroReferences({
     );
   }
   return (
-    <PinnedListCard
+    <PinnedPassageCard
       list={list}
       href={href}
       size={COPY.count(open.length)}
@@ -161,7 +161,7 @@ function PinnedZoteroReferences({
       {open.length > 0 && rows(list.name, open)}
       {buried.length > 0 && (
         <>
-          <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm [.pinned-head+&]:border-t-0">
+          <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
             <Button
               variant="quiet"
               className="group ms-auto gap-1 px-2 font-normal text-muted text-sm no-underline hover:text-foreground"
@@ -185,7 +185,7 @@ function PinnedZoteroReferences({
           </div>
         </>
       )}
-    </PinnedListCard>
+    </PinnedPassageCard>
   );
 }
 

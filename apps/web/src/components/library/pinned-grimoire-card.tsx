@@ -1,7 +1,8 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
-import { type JSX, useCallback, useId } from "react";
+import { type JSX, useCallback } from "react";
 import { EditableScroll } from "@/components/editable-scroll.tsx";
 import { type FolioList, folioSize } from "@/components/folio-list.ts";
 import {
@@ -10,16 +11,14 @@ import {
   NO_MOVE_QUESTS,
 } from "@/components/library/library-data.ts";
 import { QuestSeal } from "@/components/library/quest-seal.tsx";
-import { FolioPin } from "@/components/pinned-list-card.tsx";
+import { PinnedCard } from "@/components/pinned-card.tsx";
 import {
   ActionsMenu,
   MenuCheck,
   MenuSeparator,
 } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Card } from "@/components/ui/card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { ReorderHandle } from "@/components/ui/placement.tsx";
 import type { QuestId } from "@/ids.ts";
 import type { ListId } from "@/lists/list.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
@@ -72,9 +71,12 @@ function ShowsMenu({
   readonly save: (ids: readonly ListId[] | null) => void;
 }): JSX.Element {
   const follow = useCallback(
-    (event: Event): void => {
-      keepMenuOpen(event);
-      save(null);
+    (checked: boolean): void => {
+      if (checked) {
+        save(null);
+      } else {
+        save([]);
+      }
     },
     [save],
   );
@@ -103,7 +105,11 @@ function ShowsMenu({
         </Button>
       }
     >
-      <MenuCheck checked={selected === null} onSelect={follow}>
+      <MenuCheck
+        checked={selected === null}
+        onSelect={keepMenuOpen}
+        onCheckedChange={follow}
+      >
         {LIBRARY_COPY.followsPins}
       </MenuCheck>
       <MenuSeparator />
@@ -120,27 +126,23 @@ function ShowsMenu({
   );
 }
 
-function LibraryCard({
+function PinnedGrimoireCard({
   entry,
   folio,
   selected,
   shown,
-  onUnpin,
+  onPin,
   onShow,
 }: {
   readonly entry: LibraryEntry;
   readonly folio: LibraryFolio | undefined;
   readonly selected: readonly ListId[] | null;
   readonly shown: readonly FolioList[];
-  readonly onUnpin: (id: QuestId) => void;
+  readonly onPin: (id: QuestId, pinned: boolean) => void;
   readonly onShow: (id: QuestId, lists: readonly ListId[] | null) => void;
 }): JSX.Element {
-  const headingId = useId();
   const { quest, openTasks, listCount } = entry;
   const { id } = quest;
-  const unpin = useCallback((): void => {
-    onUnpin(id);
-  }, [id, onUnpin]);
   const save = useCallback(
     (lists: readonly ListId[] | null): void => {
       onShow(id, lists);
@@ -156,9 +158,10 @@ function LibraryCard({
   if (first?.list.type === "task") {
     summary = LIBRARY_COPY.taskCount(openTasks);
   }
+  const overviewHref: Route = `/quests/${id}`;
   const open = (
     <Link
-      href={`/quests/${quest.id}`}
+      href={overviewHref}
       aria-label={LIBRARY_COPY.openNamed(quest.name)}
       className="ms-auto inline-flex min-h-(--target-size) items-center gap-1 hover:underline"
     >
@@ -167,40 +170,26 @@ function LibraryCard({
     </Link>
   );
   return (
-    <Card
-      aria-labelledby={headingId}
-      className="flex h-full min-w-0 flex-col bg-surface p-0 shadow-control group-data-[tile-selected=true]/pinned-tile:border-primary"
-    >
-      <div className="pinned-head flex flex-wrap items-center gap-x-1 border-line/50 border-b px-1.5 py-1">
-        <ReorderHandle id={quest.id} text={quest.name} />
-        <QuestSeal quest={quest} />
-        <h3
-          id={headingId}
-          className="wrap-anywhere min-w-0 flex-1 ps-1 font-heading font-semibold text-base leading-snug"
-        >
-          <Link
-            href={`/quests/${quest.id}`}
-            className="inline-flex min-h-(--target-size) items-center hover:underline"
-          >
-            {quest.name}
-          </Link>
-        </h3>
-        {folio !== undefined && (
+    <PinnedCard
+      id={id}
+      name={quest.name}
+      href={overviewHref}
+      heading="h3"
+      leading={<QuestSeal quest={quest} />}
+      details={
+        folio !== undefined && (
           <ShowsMenu
             folio={folio}
             selected={selected}
             shown={shown}
             save={save}
           />
-        )}
-        <FolioPin
-          id={quest.id}
-          name={quest.name}
-          pinned={true}
-          place="library-card"
-          onToggle={unpin}
-        />
-      </div>
+        )
+      }
+      place="library-card"
+      onPin={onPin}
+      className="h-full"
+    >
       <div className="grid min-w-0 flex-1 @folio:grid-cols-2 grid-cols-1 content-start">
         {shown.map((passage, index) => {
           const { list, href, contents, essay, zotero } = passage;
@@ -256,8 +245,8 @@ function LibraryCard({
           </div>
         )}
       </div>
-    </Card>
+    </PinnedCard>
   );
 }
 
-export { LibraryCard };
+export { PinnedGrimoireCard };

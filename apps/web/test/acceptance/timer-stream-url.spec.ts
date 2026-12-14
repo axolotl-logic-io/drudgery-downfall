@@ -30,6 +30,7 @@ test.describe("use_case_timer_stream_url", () => {
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
     await expect(page).toHaveURL("/timer");
     const ownCountdown = page.getByRole("main").getByRole("timer");
+    await expect(page).toHaveURL("/timer");
     await expect(ownCountdown).toBeVisible();
 
     await open(page, "/");

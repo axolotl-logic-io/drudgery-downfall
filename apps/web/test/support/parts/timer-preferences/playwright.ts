@@ -8,7 +8,7 @@ function trigger(page: Page): Locator {
 }
 
 function startNewTimer(panel: Locator): Locator {
-  return panel.getByRole(...named("link", TIMER_COPY.startNewTimer));
+  return panel.getByRole(...named("button", TIMER_COPY.startNewTimer));
 }
 
 async function open(page: Page): Promise<Locator> {

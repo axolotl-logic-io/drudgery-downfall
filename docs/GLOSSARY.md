@@ -286,7 +286,7 @@ The public link to an account’s current timer. The account can copy it in Time
 
 ### Header timer
 
-The current timer's phase and time remaining in the site's header. When the user has an essay, it also shows the current [sprint](ESSAY-GLOSSARY.md#sprint)'s words. It links to the Timer page. [Header timer use case](../apps/web/use-cases/timer.md#use_case_timer_header)
+The current timer's phase and time remaining in the site's header outside the Timer pages. When the user has an essay, it also shows the current [sprint](ESSAY-GLOSSARY.md#sprint)'s words. It links to the Timer page with Timer preferences open. [Header timer use case](../apps/web/use-cases/timer.md#use_case_timer_header)
 
 ## Sounds
 

@@ -52,7 +52,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 - **Intent:** Leave a timer and choose another schedule.
 - **Prerequisites:** an open timer.
 - **Steps:**
-  - They open Timer preferences and choose Start new timer.
+  - They open Timer preferences and press **Start new timer**.
   - They may change the lengths and start again.
 - **Outcome:** on phones, Start new timer closes the drawer. Setup offers the lengths of the timer last shown in this browser tab. Each tab or device remembers its own lengths. If a remembered length isn't in its menu, the menu inserts it in order, such as 7 minutes between 5 and 10, and selects it for Start and Join global timer. A new Start makes a new schedule with a new link. Schedule links already shared keep their original schedule. The account’s Stream URL shows the new current timer.
 - **Next:**
@@ -75,7 +75,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 - **Prerequisites:** a running timer is open, signed in or not.
 - **Steps:**
   - They open Timer preferences and choose Copy link.
-- **Outcome:** Timer preferences shows Start new timer first. Below it, a Share group holds Copy link. For an account, the group also offers Make Stream URL on its own row. A Sounds group with the Timer sounds switch ([`use_case_choose_sounds`](appearance.md#use_case_choose_sounds)) comes last. The order and rows are the same in the drawer and the docked panel. On wide screens, the Timer and breadcrumbs make room for Timer preferences. The panel starts closed. A click beside it leaves it docked. Copy link copies the schedule shown on the page. The notification bar says whether the link copied and announces the result to a screen reader. A failed copy leaves the countdown running.
+- **Outcome:** Timer preferences shows the **Start new timer** button first. Below it, a Share group holds Copy link. For an account, the group also offers Make Stream URL on its own row. A Sounds group with the Timer sounds switch ([`use_case_choose_sounds`](appearance.md#use_case_choose_sounds)) comes last. The order and rows are the same in the drawer and the docked panel. On wide screens, the Timer and breadcrumbs make room for Timer preferences. The panel starts closed unless the user arrives from the header timer. A click beside it leaves it docked. Copy link copies the schedule shown on the page. The notification bar says whether the link copied and announces the result to a screen reader. A failed copy leaves the countdown running.
 
 ## use_case_timer_stream_url
 
@@ -100,7 +100,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 
 - **Prerequisites:** `use_case_current_timer`.
 - **Steps:** Start a timer, then go to another page of the site.
-- **Outcome:** The site's header shows the current timer's phase and time remaining, kept small so the page's own content leads. During Work it also shows the current sprint's words so far, and during Break the words of the sprint just ended, such as _Break · 4:12 · +212 words_, when the user has an essay, as [`use_case_sprint_words`](essays.md#use_case_sprint_words) describes. It follows the schedule without a reload, and choosing it opens the Timer page. The account keeps following the schedule until the user starts another or joins a global timer. On a phone it fits the header without pushing the page sideways, and a screen reader hears the phase change, not every second.
+- **Outcome:** Outside the Timer pages, the site's header shows the current timer's phase and time remaining. During Work it also shows the current sprint's words so far, and during Break the words of the sprint just ended, such as _Break · 4:12 · +212 words_, when the user has an essay, as [`use_case_sprint_words`](essays.md#use_case_sprint_words) describes. It follows the schedule without a reload. Choosing it opens the Timer page with Timer preferences open on the right. The account keeps following the schedule until the user starts another or joins a global timer. On a phone it fits the header without pushing the page sideways, and a screen reader hears the phase change, not every second.
 
 ## use_case_timer_quest_panel
 
@@ -114,4 +114,4 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 - **Steps:**
   - Start a timer from the Timer page or a right-side panel, or join a global timer.
   - Open **Timer** from the site panel, open another page with a Timer panel, or open a Focus URL while signed in to the same account.
-- **Outcome:** The account keeps one current timer. The Timer page, right-side panels, header and Focus URLs follow that schedule. The Timer page opens setup until the account has a current timer. Starting another timer updates open views on other devices. Right-side panels start closed. On pages without the grimoire panel or Timer preferences, the Timer panel shows the countdown and setup directly.
+- **Outcome:** The account keeps one current timer. The Timer page, right-side panels, header timer and Focus URLs follow that schedule. The Timer page opens setup until the account has a current timer. Starting another timer updates open views on other devices. Right-side panels start closed when the user opens the Timer from the site panel or visits another page directly. On pages without the grimoire panel or Timer preferences, the Timer panel shows the countdown and setup directly.

@@ -60,7 +60,9 @@ describe("header timer", () => {
     );
 
     await expect.element(chip).toMatchTextContent(FIRST_COUNTDOWN);
-    await expect.element(chip).toHaveAttribute("href", "/timer/50/10/0");
+    await expect
+      .element(chip)
+      .toHaveAttribute("href", "/timer/50/10/0?preferences=open");
     await expect.element(chip).not.toMatchTextContent(WORDS);
 
     readWords.mockResolvedValue({

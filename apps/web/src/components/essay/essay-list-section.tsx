@@ -3,7 +3,7 @@
 import type { Route } from "next";
 import type { JSX } from "react";
 import type { PinChanger } from "@/components/folio-list.ts";
-import { PinnedListCard } from "@/components/pinned-list-card.tsx";
+import { PinnedPassageCard } from "@/components/pinned-passage-card.tsx";
 import type { outlineSummary } from "@/essays/outline.ts";
 import type { List } from "@/lists/list-store.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
@@ -36,8 +36,7 @@ function EssayListSection({
   readonly onPin: PinChanger;
 }): JSX.Element {
   return (
-    <PinnedListCard
-      className="essay-summary"
+    <PinnedPassageCard
       list={list}
       href={href}
       size={ESSAY_COPY.words(essay.words)}
@@ -53,7 +52,7 @@ function EssayListSection({
           ))}
         </ol>
       )}
-    </PinnedListCard>
+    </PinnedPassageCard>
   );
 }
 

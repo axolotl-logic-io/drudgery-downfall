@@ -1,8 +1,8 @@
 "use client";
 
-import { type JSX, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { type JSX, type MouseEvent, useCallback } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
-import { PanelLink } from "@/components/site-panel.tsx";
 import { SoundChoices } from "@/components/sound-choices.tsx";
 import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import { StreamUrlGenerator } from "@/components/timer/stream-url-generator.tsx";
@@ -13,6 +13,7 @@ import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import type { SoundKind } from "@/sounds/sound-effects.ts";
 import {
+  TIMER_PREFERENCES_PARAM,
   TIMER_SETUP_PATH,
   type TimerSchedule,
   timerPath,
@@ -35,6 +36,7 @@ function CopyLink({
       if (path !== undefined) {
         url.pathname = path;
       }
+      url.searchParams.delete(TIMER_PREFERENCES_PARAM);
       await navigator.clipboard.writeText(url.href);
     } catch {
       show(TIMER_COPY.copyFailed, { error: true });
@@ -101,13 +103,24 @@ function TimerTrailTools({
   readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
   const current = useAccountTimer()?.schedule ?? schedule;
+  const router = useRouter();
+  const startNew = useCallback(
+    (event: MouseEvent<HTMLButtonElement>): void => {
+      event.currentTarget.closest("dialog")?.close();
+      router.push(TIMER_SETUP_PATH);
+    },
+    [router],
+  );
   return (
     <div className="ms-auto flex min-w-min items-center gap-3 self-center">
       <TimerSidePanel kind="timer">
         {current !== undefined && (
-          <PanelLink href={TIMER_SETUP_PATH}>
-            {TIMER_COPY.startNewTimer}
-          </PanelLink>
+          <PanelRows>
+            <Button variant="row" onClick={startNew}>
+              <Icon name="plus" />
+              {TIMER_COPY.startNewTimer}
+            </Button>
+          </PanelRows>
         )}
         <ShareTimer schedule={schedule} />
         <SoundChoices kinds={TIMER_SOUNDS} />
