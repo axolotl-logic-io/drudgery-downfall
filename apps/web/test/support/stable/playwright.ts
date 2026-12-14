@@ -133,7 +133,9 @@ async function select(
   choice: { readonly label: string },
 ): Promise<void> {
   if (
-    await target.evaluate((element) => element instanceof HTMLSelectElement)
+    (await target.evaluate(
+      (element): boolean => element instanceof HTMLSelectElement,
+    )) === true
   ) {
     await act(target, () => target.selectOption(choice));
     return;

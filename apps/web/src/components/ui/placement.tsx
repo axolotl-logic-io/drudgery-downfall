@@ -501,10 +501,9 @@ function TilePlacementButton({
   readonly place: Reorder["placeTile"];
   readonly onKeyDown: (event: KeyboardEvent) => void;
 }): JSX.Element {
-  const choose = useCallback(
-    (): void => place(target.id, edge),
-    [edge, place, target.id],
-  );
+  const choose = useCallback((): void => {
+    place(target.id, edge);
+  }, [edge, place, target.id]);
   const name = REORDER_COPY.place(edge, target.label);
   return (
     <Button
