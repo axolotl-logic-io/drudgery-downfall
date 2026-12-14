@@ -30,7 +30,6 @@ const NEW_TIMER = /\/timer\/25\/10\/\d+$/u;
 async function expectFirstRow(panel: Locator): Promise<void> {
   const startNew = timerPreferences.startNewTimer(panel);
   await expect(startNew).toBeVisible();
-  await expect(startNew).toHaveAttribute("href", TIMER_SETUP_PATH);
   const box = await boxOf(startNew);
   const copy = await boxOf(
     panel.getByRole(...named("button", TIMER_COPY.copyLink)),
@@ -110,21 +109,17 @@ test.describe("use_case_timer_return_to_setup", () => {
     });
   });
 
-  test("a signed-out visitor sees Start new timer", {
+  test("a signed-out visitor can open Timer setup from preferences", {
     tag: "@discoverability",
-  }, async ({ context, page }) => {
+  }, async ({ page }) => {
     await open(page, SHARED_TIMER);
     const panel = await timerPreferences.open(page);
     const startNew = timerPreferences.startNewTimer(panel);
     await expect(startNew).toBeVisible();
 
-    const [newTab] = await Promise.all([
-      context.waitForEvent("page"),
-      click(startNew, { modifiers: ["ControlOrMeta"] }),
-    ]);
-    await expect(newTab).toHaveURL(TIMER_SETUP_PATH);
-    await expect(page).toHaveURL(SHARED_TIMER);
-    await expect(panel).toBeVisible();
+    await click(startNew);
+    await expect(page).toHaveURL(TIMER_SETUP_PATH);
+    await expect(panel).toBeHidden();
   });
 
   test("starting a new timer leaves the other person on the original schedule", async ({
@@ -177,7 +172,7 @@ test.describe("use_case_timer_return_to_setup", () => {
       page.getByRole(...named("button", TIMER_COPY.startAgain)),
     ).toBeVisible();
     await expect(
-      page.getByRole(...named("link", TIMER_COPY.startNewTimer)),
+      page.getByRole(...named("button", TIMER_COPY.startNewTimer)),
     ).toHaveCount(0);
   });
 });

@@ -42,10 +42,12 @@ function TimerFace({
   phase,
   upcoming,
   words,
+  reserveSprintSpace = false,
 }: {
   readonly words: number | undefined;
   readonly upcoming?: number | undefined;
   readonly phase: Extract<TimerPhase, { kind: "work" | "break" }>;
+  readonly reserveSprintSpace?: boolean;
 }): JSX.Element {
   const giltId = useId();
   let arc = "";
@@ -114,8 +116,11 @@ function TimerFace({
             {formatRemaining(phase.remainingMs)}
           </p>
         </div>
-        {sprint !== undefined && (
-          <p className="timer-sprint-words position-(--timer-words-position) inset-x-0 top-(--timer-next-offset) mt-1 font-semibold text-sm tabular-nums">
+        {(reserveSprintSpace === true || sprint !== undefined) && (
+          <p
+            aria-hidden={sprint === undefined}
+            className="timer-sprint-words position-(--timer-words-position) inset-x-0 top-(--timer-next-offset) mt-1 min-h-lh font-semibold text-sm tabular-nums"
+          >
             {sprint}
           </p>
         )}
@@ -243,6 +248,7 @@ function TimerDisplay({
       {phase !== undefined && (
         <TimerFace
           phase={phase}
+          reserveSprintSpace={accountTimer !== undefined}
           upcoming={upcoming}
           words={currentSprintWords(words, schedule, now)}
         />
