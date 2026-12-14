@@ -530,10 +530,7 @@ function Library({
     };
   }, [query, router, search]);
   return (
-    <div
-      className="library-workspace flex min-w-0 flex-col gap-5"
-      data-settling={settling}
-    >
+    <div className="flex min-w-0 flex-col gap-5" data-settling={settling}>
       <header>
         <Heading size="page" className="leading-tight">
           {LIBRARY_COPY.name}

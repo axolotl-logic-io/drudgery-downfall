@@ -1,4 +1,6 @@
-/* The semantic token contract and site theme. */
+/* The token contract, then each theme's values (later wins). */
 @import "./contract.css" layer(contract);
-@import "./parchment.css" layer(themes);
+@import "./ivory-vellum.css" layer(themes);
+@import "./soot-brass.css" layer(themes);
+@import "./espresso-leather.css" layer(themes);
 @import "./ornaments.generated.css" layer(ornaments);

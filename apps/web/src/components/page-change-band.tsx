@@ -14,7 +14,7 @@ import { subscribeToPageChanges } from "@/instrumentation-client.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 
 // Controls mark themselves aria-busy while they work.
-const BUSY_ELSEWHERE = '[aria-busy="true"]:not(.trail-band)';
+const BUSY_ELSEWHERE = '[aria-busy="true"]:not([data-trail-band])';
 
 function subscribeToBusy(notify: () => void): () => void {
   const observer = new MutationObserver(notify);
@@ -100,7 +100,7 @@ function PageChangeBand({
       <section
         aria-busy={busy}
         aria-label={SITE_COPY.breadcrumbs}
-        className="trail-band trail-end bg-(image:--trail-decoration) has-[:is(.quest-sidebar-expand,.timer-panel)]:trail-end-tab lg:has-[.timer-panel[open]]:trail-end-timer-dock lg:has-[.quest-sidebar-expand[aria-expanded=true]]:trail-end-dock relative flex min-h-(--trail-band-min-height) min-w-0 items-center border-line border-b bg-trail-surface py-(--trail-band-padding) text-foreground"
+        className="peer/band trail-end bg-(image:--trail-decoration) has-[:is([data-quest-panel-toggle],.timer-panel)]:trail-end-tab lg:has-[.timer-panel[open]]:trail-end-timer-dock lg:has-[:is([data-quest-panel-toggle][aria-expanded=true])]:trail-end-dock relative flex min-h-(--trail-band-min-height) min-w-0 items-center border-line border-b bg-trail-surface py-(--trail-band-padding) text-foreground"
         data-trail-band=""
         data-loading={animating}
         data-settling={settling}
@@ -110,7 +110,7 @@ function PageChangeBand({
       </section>
       {/* A busy region can defer live announcements from its children. */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden [.trail-band[data-loading]+&]:after:block [.trail-band[data-loading]+&]:after:h-full [.trail-band[data-loading]+&]:after:w-trail-loading-mark [.trail-band[data-loading]+&]:after:bg-(--hud-gold) motion-safe:[.trail-band[data-loading]+&]:after:animate-trail-loading"
+        className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-(--hud-gold) motion-safe:peer-data-loading/band:after:animate-trail-loading"
         role="status"
       >
         <span className="sr-only">{busy === true && SITE_COPY.loading}</span>

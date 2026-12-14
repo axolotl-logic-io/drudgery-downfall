@@ -310,7 +310,7 @@ function ReferenceRow({
           )}
         </span>
       </ReferenceEntry>
-      <span className="editable-actions">
+      <span>
         <ReorderHandle id={reference.id} text={text} />
         <ActionsMenu label={COPY.actions(text)} triggerRef={actionsRef}>
           <MenuAction icon={burialIcon} onSelect={bury}>

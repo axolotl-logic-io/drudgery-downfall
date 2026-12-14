@@ -16,7 +16,7 @@ import {
 import { page } from "vitest/browser";
 import { LocalTime } from "@/components/local-time.tsx";
 import { formatTime, type TimeDetail } from "@/components/time-format.ts";
-import { DEFAULT_THEME_CHOICE } from "@/themes/themes.ts";
+import { DEFAULT_THEME } from "@/themes/themes.ts";
 import { boxOf, boxOfNow } from "../../support/stable/browser.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
@@ -152,7 +152,7 @@ describe("local time formatting", () => {
 
   beforeEach(async () => {
     zoneTimes();
-    applyTheme(DEFAULT_THEME_CHOICE.theme);
+    applyTheme(DEFAULT_THEME);
     await loadFonts();
   });
 

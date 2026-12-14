@@ -11,6 +11,7 @@ import { TimerDisplay } from "@/components/timer/timer-display.tsx";
 import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
 import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { USER_ID } from "@/ids.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { parseTimerSchedule, type TimerSchedule } from "@/timer/schedule.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
@@ -398,11 +399,11 @@ describe("visual Timer", () => {
       await expect.element(countdown()).not.toBeInTheDocument();
     });
 
-    test.each(["light", "soot-brass", "dark"])(
+    test.each(THEMES)(
       "centers and scales the running Timer with its page in %s",
       { tags: ["visual-pointer"] },
-      async (mode) => {
-        applyTheme("parchment", mode);
+      async (theme) => {
+        applyTheme(theme);
         await render(
           <div className="flex min-h-dvh flex-col">
             <PageHeader />

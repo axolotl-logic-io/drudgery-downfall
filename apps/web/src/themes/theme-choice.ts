@@ -1,176 +1,141 @@
-// The document renders the appearance saved in the browser's cookie. The
-// Site panel updates the document and cookie together.
+// The document renders the theme saved in the browser's cookie. The Site
+// panel updates the document and cookie together.
 import {
-  DEFAULT_THEME_CHOICE,
-  parseThemeChoice,
-  THEME_MODES,
-  type ThemeChoice,
-  type ThemeMode,
+  DEFAULT_THEME,
+  findTheme,
+  THEMES,
+  type Theme,
 } from "@/themes/themes.ts";
-
 import { isSharedTimerPath } from "@/timer/shared-timer.ts";
 
 const COOKIE_NAME = "theme";
 const TIMER_THEME_PARAM = "theme";
 const TIMER_LINK_PATH = /^\/timer\/[^/]+\/[^/]+\/[^/]+$/u;
 const APPEARANCE_PREFERENCE_PATH = "/api/appearance";
-// The cookie's value is "<theme>.<mode>", such as "parchment.dark".
-const COOKIE_VALUE_SEPARATOR = ".";
 const SECONDS_PER_DAY = 86_400;
 const DAYS_PER_YEAR = 365;
 
-// The attributes on <html> that contract.css and the theme files select on.
-// Exported for choose-theme.ts and for the tests that check the CSS and the
-// applied choice; the rest of the app goes through the functions below.
+// The attribute on <html> (and on each swatch and preview) that the theme
+// files select on. While a Timer link shows another theme, the browser's own
+// stays in the preferred attribute.
 const THEME_ATTRIBUTE = "data-theme";
-const MODE_ATTRIBUTE = "data-mode";
-const PREFERRED_MODE_ATTRIBUTE = "data-preferred-mode";
+const PREFERRED_THEME_ATTRIBUTE = "data-preferred-theme";
 
 function themeAttributes(
-  choice: ThemeChoice,
-  override?: ThemeMode,
+  theme: Theme,
+  override?: Theme,
 ): {
-  readonly [THEME_ATTRIBUTE]: ThemeChoice["theme"];
-  readonly [MODE_ATTRIBUTE]: ThemeMode;
-  readonly [PREFERRED_MODE_ATTRIBUTE]?: ThemeMode;
+  readonly [THEME_ATTRIBUTE]: Theme;
+  readonly [PREFERRED_THEME_ATTRIBUTE]?: Theme;
 } {
   if (override !== undefined) {
     return {
-      [THEME_ATTRIBUTE]: choice.theme,
-      [MODE_ATTRIBUTE]: override,
-      [PREFERRED_MODE_ATTRIBUTE]: choice.mode,
+      [THEME_ATTRIBUTE]: override,
+      [PREFERRED_THEME_ATTRIBUTE]: theme,
     };
   }
-  return { [THEME_ATTRIBUTE]: choice.theme, [MODE_ATTRIBUTE]: choice.mode };
+  return { [THEME_ATTRIBUTE]: theme };
 }
 
-const DEFAULT_THEME_ATTRIBUTES = themeAttributes(DEFAULT_THEME_CHOICE);
+const DEFAULT_THEME_ATTRIBUTES = themeAttributes(DEFAULT_THEME);
 
-// Each preview resolves its own palette without changing the page's choice.
-// The picker receives opaque attributes; their names remain in this module.
-const THEME_SWATCHES = THEME_MODES.map((mode) => ({
-  mode,
-  attributes: {
-    [THEME_ATTRIBUTE]: DEFAULT_THEME_CHOICE.theme,
-    [MODE_ATTRIBUTE]: mode,
-  },
+// Each swatch shows its own theme without changing the page's.
+const THEME_SWATCHES = THEMES.map((theme) => ({
+  theme,
+  attributes: themeAttributes(theme),
 }));
 
-// Missing, invalid and retired values resolve through the appearance catalog.
-function parseThemeChoiceCookie(value: string | undefined): ThemeChoice {
-  const [theme, mode] = (value ?? "").split(COOKIE_VALUE_SEPARATOR);
-  return parseThemeChoice({ theme, mode });
+function parseThemeCookie(value: string | undefined): Theme {
+  return findTheme(value) ?? DEFAULT_THEME;
 }
 
-function applyThemePreference(choice: ThemeChoice): void {
+function applyThemePreference(theme: Theme): void {
   const root = document.documentElement;
-  root.setAttribute(THEME_ATTRIBUTE, choice.theme);
-  if (root.hasAttribute(PREFERRED_MODE_ATTRIBUTE)) {
-    root.setAttribute(PREFERRED_MODE_ATTRIBUTE, choice.mode);
+  if (root.hasAttribute(PREFERRED_THEME_ATTRIBUTE)) {
+    root.setAttribute(PREFERRED_THEME_ATTRIBUTE, theme);
     return;
   }
-  root.setAttribute(MODE_ATTRIBUTE, choice.mode);
+  root.setAttribute(THEME_ATTRIBUTE, theme);
 }
 
 function parseTimerTheme(
   raw: string | readonly string[] | null | undefined,
-): ThemeMode | undefined {
-  let mode = raw;
-  if (typeof raw !== "string") {
-    mode = raw?.[0];
+): Theme | undefined {
+  if (typeof raw === "string" || raw === null || raw === undefined) {
+    return findTheme(raw);
   }
-  return THEME_MODES.find((candidate) => candidate === mode);
+  return findTheme(raw[0]);
 }
 
 function timerThemeOverride(
   pathname: string,
   search: Pick<URLSearchParams, "get">,
-): ThemeMode | undefined {
+): Theme | undefined {
   if (!(TIMER_LINK_PATH.test(pathname) || isSharedTimerPath(pathname))) {
     return undefined;
   }
   return parseTimerTheme(search.get(TIMER_THEME_PARAM));
 }
 
-// While a Timer link sets the visible mode, the document keeps the browser's
-// preference so leaving the link can restore it even during a pending save.
-function applyThemeOverride(mode: ThemeMode | undefined): void {
+// While a Timer link sets the visible theme, the document keeps the
+// browser's preference so leaving the link can restore it.
+function applyThemeOverride(theme: Theme | undefined): void {
   const root = document.documentElement;
-  const preferred = root.getAttribute(PREFERRED_MODE_ATTRIBUTE);
-  if (mode !== undefined) {
-    const current = preferred ?? readAppliedMode() ?? DEFAULT_THEME_CHOICE.mode;
-    root.setAttribute(PREFERRED_MODE_ATTRIBUTE, current);
-    root.setAttribute(MODE_ATTRIBUTE, mode);
+  const preferred = root.getAttribute(PREFERRED_THEME_ATTRIBUTE);
+  if (theme !== undefined) {
+    root.setAttribute(
+      PREFERRED_THEME_ATTRIBUTE,
+      preferred ?? readAppliedTheme() ?? DEFAULT_THEME,
+    );
+    root.setAttribute(THEME_ATTRIBUTE, theme);
   } else if (preferred !== null) {
-    root.removeAttribute(PREFERRED_MODE_ATTRIBUTE);
-    root.setAttribute(MODE_ATTRIBUTE, preferred);
+    root.removeAttribute(PREFERRED_THEME_ATTRIBUTE);
+    root.setAttribute(THEME_ATTRIBUTE, preferred);
   }
 }
 
-// Both save paths use the same cookie name, scope and lifetime.
-function themeChoiceCookie(choice: ThemeChoice): {
-  readonly name: string;
-  readonly value: string;
-  readonly path: string;
-  readonly sameSite: "lax";
-  readonly maxAge: number;
-} {
-  return {
-    name: COOKIE_NAME,
-    value: [choice.theme, choice.mode].join(COOKIE_VALUE_SEPARATOR),
-    path: "/",
-    sameSite: "lax",
-    maxAge: DAYS_PER_YEAR * SECONDS_PER_DAY,
-  };
-}
-
-function readThemeChoiceCookie(): string | undefined {
-  const prefix = `${COOKIE_NAME}=`;
-  return document.cookie
-    .split("; ")
-    .find((entry) => entry.startsWith(prefix))
-    ?.slice(prefix.length);
+// The Set-Cookie header that saves a theme for a year.
+function themeCookieHeader(theme: Theme): string {
+  const maxAge = DAYS_PER_YEAR * SECONDS_PER_DAY;
+  return `${COOKIE_NAME}=${theme}; Path=/; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
 // A client-rendered error recovery can start with a fresh document.
 function applySavedThemeChoice(): void {
-  const saved = readThemeChoiceCookie();
+  const prefix = `${COOKIE_NAME}=`;
+  const saved = document.cookie
+    .split("; ")
+    .find((entry) => entry.startsWith(prefix))
+    ?.slice(prefix.length);
   if (saved !== undefined) {
-    applyThemePreference(parseThemeChoiceCookie(saved));
+    applyThemePreference(parseThemeCookie(saved));
   }
   const { pathname, search } = globalThis.location;
   applyThemeOverride(timerThemeOverride(pathname, new URLSearchParams(search)));
 }
 
-// For useThemeChoice: calls onChange whenever the applied choice changes, and
+// For useThemeChoice: calls onChange whenever the applied theme changes, and
 // returns the function that stops it.
 function subscribeToThemeChoice(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
-    attributeFilter: [
-      THEME_ATTRIBUTE,
-      MODE_ATTRIBUTE,
-      PREFERRED_MODE_ATTRIBUTE,
-    ],
+    attributeFilter: [THEME_ATTRIBUTE, PREFERRED_THEME_ATTRIBUTE],
   });
   return (): void => {
     observer.disconnect();
   };
 }
 
-// The attributes as applied to the page, unchecked.
+// The theme the page shows, unchecked.
 function readAppliedTheme(): string | null {
   return document.documentElement.getAttribute(THEME_ATTRIBUTE);
 }
 
-function readAppliedMode(): string | null {
-  return document.documentElement.getAttribute(MODE_ATTRIBUTE);
-}
-
-function readPreferredMode(): string | null {
+// The browser's own theme, even while a Timer link shows another.
+function readPreferredTheme(): string | null {
   return (
-    document.documentElement.getAttribute(PREFERRED_MODE_ATTRIBUTE) ??
-    readAppliedMode()
+    document.documentElement.getAttribute(PREFERRED_THEME_ATTRIBUTE) ??
+    readAppliedTheme()
   );
 }
 
@@ -181,16 +146,14 @@ export {
   applyThemePreference,
   COOKIE_NAME as THEME_COOKIE_NAME,
   DEFAULT_THEME_ATTRIBUTES,
-  MODE_ATTRIBUTE,
-  parseThemeChoiceCookie,
+  parseThemeCookie,
   parseTimerTheme,
-  readAppliedTheme,
-  readPreferredMode,
+  readPreferredTheme,
   subscribeToThemeChoice,
   THEME_ATTRIBUTE,
   THEME_SWATCHES,
   TIMER_THEME_PARAM,
   themeAttributes,
-  themeChoiceCookie,
+  themeCookieHeader,
   timerThemeOverride,
 };

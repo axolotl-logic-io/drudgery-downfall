@@ -10,7 +10,7 @@ import { commands, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { AppearanceChoices } from "@/components/appearance-choices.tsx";
 import { DEFAULT_THEME_ATTRIBUTES } from "@/themes/theme-choice.ts";
-import { THEME_MODES } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { THEME_COPY } from "@/ui/copy/theme.ts";
 import {
   boxOf,
@@ -38,15 +38,15 @@ describe("appearance choices", () => {
     }
   });
 
-  test.each(THEME_MODES)(
+  test.each(THEMES)(
     "a tap names, selects and saves %s at 320 px",
     { tags: ["visual-pointer"] },
-    async (mode) => {
+    async (theme) => {
       await render(<AppearanceChoices settings={true} />);
-      const name = THEME_COPY.modes[mode];
+      const name = THEME_COPY.themes[theme];
       const radio = page.getByRole(...named("radio", name));
       await commands.tap(
-        page.getByRole(...named("radio", THEME_COPY.modes["soot-brass"]))
+        page.getByRole(...named("radio", THEME_COPY.themes["soot-brass"]))
           .selector,
       );
       await commands.tap(radio.selector);
@@ -72,7 +72,7 @@ describe("appearance choices", () => {
       );
       await expect
         .poll(() => document.cookie.split("; "))
-        .toContain(`theme=parchment.${mode}`);
+        .toContain(`theme=${theme}`);
     },
   );
 });

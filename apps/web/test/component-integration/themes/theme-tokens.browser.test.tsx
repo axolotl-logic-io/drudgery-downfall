@@ -1,5 +1,4 @@
-// Every registered theme sets, for each selectable appearance, every token
-// the contract reads; every colour token shows a colour in sRGB; each pair of
+// Every theme sets every token the contract reads; every colour token shows a colour in sRGB; each pair of
 // colour tokens that meet on the page passes WCAG AA, as does the page's text
 // on its veil and translucent content over the darkest and lightest parts
 // of its texture. Its headings step down in size from the site's title
@@ -20,7 +19,7 @@ import {
   wcagLuminance,
 } from "culori";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { THEME_IDS, THEME_MODES, type ThemeId } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   colorTokens,
@@ -79,9 +78,8 @@ const PAIRS: readonly Pair[] = [
   ...pairs("label-ink", ["background", "field", "surface"], TEXT_CONTRAST),
   ...pairs("ring-ink", ["ring-disc"], TEXT_CONTRAST),
   ...pairs("experience-ink", ["ring-disc"], BOUNDARY_CONTRAST),
-  ...pairs("header-paper", ["header-ink"], TEXT_CONTRAST),
+  // Seals and experience labels use gold text on header ink.
   ...pairs("header-gold", ["header-ink"], TEXT_CONTRAST),
-  ...pairs("header-ink", ["header-gold"], TEXT_CONTRAST),
 ];
 
 // The page's text and rules on the veil and translucent content fills.
@@ -126,11 +124,8 @@ const WIDE_SITE_TITLE = "site-title-wide-size";
 const PAGE_HEADING = "page-heading-size";
 const PHONE_PAGE_HEADING = "page-heading-phone-size";
 const SECTION_HEADING = "section-heading-size";
-// The titles that aren't a page's headings: the site panel's heading,
-// smaller than a page's heading, and a card's title, such as a quest's name
-// in the list, smaller than a section's heading.
+// The site panel's heading sits between page headings and body text.
 const HEADER_TITLE = "header-title-size";
-const CARD_TITLE = "card-title-size";
 
 // A page's heading stands clearly above a section's heading: at least this
 // many times its size.
@@ -138,7 +133,7 @@ const PAGE_OVER_SECTION_HEADING = 1.2;
 
 const THIS_FILE = "theme-tokens.browser.test.tsx";
 // The colour tokens: those the contract's colour utilities read, and the
-// colour of shadows, which only the shadow tokens read (themes.ts).
+// colour of shadows, which only the shadow tokens read.
 const COLOR_TOKENS: readonly string[] = [
   ...colorTokens(),
   "shadow",
@@ -199,12 +194,12 @@ function pixelAt(data: Uint8ClampedArray, at: number): Rgb {
   };
 }
 
-// The darkest and lightest pixels of the applied appearance's page texture.
+// The darkest and lightest pixels of the applied theme's page texture.
 async function textureExtremes(): Promise<Rgb[]> {
   const { url } = PAINT_URL.exec(tokenValue("page-decoration"))?.groups ?? {};
   requireTestCondition(
     url !== undefined,
-    "This appearance's page decoration is not an image",
+    "This theme's page decoration is not an image",
   );
   const image = new Image();
   image.src = url;
@@ -269,88 +264,84 @@ describe("theme tokens", () => {
     probe.remove();
   });
 
-  describe.each(THEME_IDS)("the %s theme", (themeId: ThemeId) => {
-    describe.each(THEME_MODES)("in %s mode", (mode) => {
-      beforeEach(() => {
-        applyTheme(themeId, mode);
-      });
+  describe.each(THEMES)("the %s theme", (theme) => {
+    beforeEach(() => {
+      applyTheme(theme);
+    });
 
-      test("sets every token the contract reads", {
-        tags: ["visual-pointer"],
-      }, () => {
-        expect(THEME_SET_TOKENS.length).toBeGreaterThan(0);
-        expect(
-          THEME_SET_TOKENS.filter((token) => tokenValue(token) === ""),
-          "tokens the contract reads that this appearance leaves unset",
-        ).toStrictEqual([]);
-      });
+    test("sets every token the contract reads", {
+      tags: ["visual-pointer"],
+    }, () => {
+      expect(THEME_SET_TOKENS.length).toBeGreaterThan(0);
+      expect(
+        THEME_SET_TOKENS.filter((token) => tokenValue(token) === ""),
+        "tokens the contract reads that this theme leaves unset",
+      ).toStrictEqual([]);
+    });
 
-      test("sets every colour token to a colour in sRGB", {
-        tags: ["visual-pointer"],
-      }, () => {
-        expect(COLOR_TOKENS.length).toBeGreaterThan(0);
+    test("sets every colour token to a colour in sRGB", {
+      tags: ["visual-pointer"],
+    }, () => {
+      expect(COLOR_TOKENS.length).toBeGreaterThan(0);
 
-        for (const token of COLOR_TOKENS) {
-          expect(tokenValue(token), `--${token} is set`).not.toBe("");
+      for (const token of COLOR_TOKENS) {
+        expect(tokenValue(token), `--${token} is set`).not.toBe("");
 
-          const value = color(token);
+        const value = color(token);
 
-          expect(parse(value), `--${token}: ${value}`).toBeDefined();
-          expect(displayable(value), `--${token} (${value}) is in sRGB`).toBe(
-            true,
-          );
-        }
-      });
+        expect(parse(value), `--${token}: ${value}`).toBeDefined();
+        expect(displayable(value), `--${token} (${value}) is in sRGB`).toBe(
+          true,
+        );
+      }
+    });
 
-      test("passes WCAG AA", { tags: ["visual-pointer"] }, () => {
-        for (const { front, back, minimum } of PAIRS) {
-          const ratio = wcagContrast(color(front), color(back));
+    test("passes WCAG AA", { tags: ["visual-pointer"] }, () => {
+      for (const { front, back, minimum } of PAIRS) {
+        const ratio = wcagContrast(color(front), color(back));
 
-          expect(ratio, `${front} on ${back}`).toBeGreaterThanOrEqual(minimum);
-        }
-      });
+        expect(ratio, `${front} on ${back}`).toBeGreaterThanOrEqual(minimum);
+      }
+    });
 
-      test("keeps text and controls legible over the page texture", {
-        tags: ["visual-pointer"],
-      }, async () => {
-        const veil = rgbColor("page-veil");
-        const surface = rgbColor("content-surface");
-        const paper = rgbColor("card-paper");
-        const pixels = [...(await textureExtremes()), rgbColor("background")];
+    test("keeps text and controls legible over the page texture", {
+      tags: ["visual-pointer"],
+    }, async () => {
+      const veil = rgbColor("page-veil");
+      const surface = rgbColor("content-surface");
+      const paper = rgbColor("card-paper");
+      const pixels = [...(await textureExtremes()), rgbColor("background")];
 
-        for (const pixel of pixels) {
-          const page = paintOver(veil, pixel);
-          const content = paintOver(surface, page);
-          const grounds = {
-            page,
-            content,
-            card: paintOver(paper, page),
-            nestedCard: paintOver(paper, content),
-          };
-          for (const [name, ground] of Object.entries(grounds)) {
-            for (const { front, minimum } of ON_TEXTURE) {
-              const ratio = wcagContrast(color(front), ground);
+      for (const pixel of pixels) {
+        const page = paintOver(veil, pixel);
+        const content = paintOver(surface, page);
+        const grounds = {
+          page,
+          content,
+          card: paintOver(paper, page),
+          nestedCard: paintOver(paper, content),
+        };
+        for (const [name, ground] of Object.entries(grounds)) {
+          for (const { front, minimum } of ON_TEXTURE) {
+            const ratio = wcagContrast(color(front), ground);
 
-              expect(
-                ratio,
-                `${front} on ${name} (${formatHex(ground)})`,
-              ).toBeGreaterThanOrEqual(minimum);
-            }
+            expect(
+              ratio,
+              `${front} on ${name} (${formatHex(ground)})`,
+            ).toBeGreaterThanOrEqual(minimum);
           }
         }
-      });
+      }
     });
 
     test("orders heading sizes from the site's title to body text", {
       tags: ["visual-pointer"],
     }, () => {
-      applyTheme(themeId);
       const site = size(SITE_TITLE);
       const page = size(PAGE_HEADING);
       const phone = size(PHONE_PAGE_HEADING);
       const section = size(SECTION_HEADING);
       const header = size(HEADER_TITLE);
-      const card = size(CARD_TITLE);
       const body = bodySize();
 
       expect(size(WIDE_SITE_TITLE)).toBeGreaterThanOrEqual(site);
@@ -361,58 +352,55 @@ describe("theme tokens", () => {
       expect(section).toBeGreaterThan(body);
       expect(header).toBeLessThan(page);
       expect(header).toBeGreaterThan(body);
-      expect(card).toBeLessThan(section);
-      expect(card).toBeGreaterThanOrEqual(body);
     });
+  });
 
-    test("keeps text sizes and border widths consistent across appearances", {
-      tags: ["visual-pointer"],
-    }, () => {
-      const sizes = THEME_MODES.map((mode) => {
-        applyTheme(themeId, mode);
-        return [
-          bodySize(),
-          ...[
-            SITE_TITLE,
-            WIDE_SITE_TITLE,
-            PAGE_HEADING,
-            PHONE_PAGE_HEADING,
-            SECTION_HEADING,
-            HEADER_TITLE,
-            CARD_TITLE,
-            "initial-size",
-            "timer-phase-size",
-            "timer-number-size",
-            "timer-hours-size",
-          ].map(size),
-          ...[
-            "line-width",
-            "action-line-width",
-            "frame-width",
-            "frame-keyline",
-            "rule-width",
-          ].map(tokenValue),
-        ];
-      });
-      for (const appearance of sizes) {
-        expect(appearance).toStrictEqual(sizes[0]);
-      }
+  test("keeps text sizes and border widths consistent across themes", {
+    tags: ["visual-pointer"],
+  }, () => {
+    const sizes = THEMES.map((theme) => {
+      applyTheme(theme);
+      return [
+        bodySize(),
+        ...[
+          SITE_TITLE,
+          WIDE_SITE_TITLE,
+          PAGE_HEADING,
+          PHONE_PAGE_HEADING,
+          SECTION_HEADING,
+          HEADER_TITLE,
+          "initial-size",
+          "timer-phase-size",
+          "timer-number-size",
+          "timer-hours-size",
+        ].map(size),
+        ...[
+          "line-width",
+          "action-line-width",
+          "frame-width",
+          "frame-keyline",
+          "rule-width",
+        ].map(tokenValue),
+      ];
     });
+    for (const themeSizes of sizes) {
+      expect(themeSizes).toStrictEqual(sizes[0]);
+    }
+  });
 
-    test("gives each appearance a palette of its own", {
-      tags: ["visual-pointer"],
-    }, () => {
-      const palettes = THEME_MODES.map((mode) => {
-        applyTheme(themeId, mode);
-        return { mode, colors: palette().join(" ") };
-      });
-      for (const [index, { mode, colors }] of palettes.entries()) {
-        for (const other of palettes.slice(index + 1)) {
-          expect(colors, `${mode} and ${other.mode} differ`).not.toBe(
-            other.colors,
-          );
-        }
-      }
+  test("gives each theme a palette of its own", {
+    tags: ["visual-pointer"],
+  }, () => {
+    const palettes = THEMES.map((theme) => {
+      applyTheme(theme);
+      return { theme, colors: palette().join(" ") };
     });
+    for (const [index, { theme, colors }] of palettes.entries()) {
+      for (const other of palettes.slice(index + 1)) {
+        expect(colors, `${theme} and ${other.theme} differ`).not.toBe(
+          other.colors,
+        );
+      }
+    }
   });
 });

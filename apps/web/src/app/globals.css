@@ -26,15 +26,16 @@
 @custom-variant timer-viewport-compact (
   @container timer-viewport (width <= 28.75rem)
 );
-@custom-variant timer-dial-viewport (
-  :root:is([data-mode="soot-brass"], [data-mode="dark"])
-    [data-timer-viewport="page"]
-    &,
-  [data-timer-viewport="preview"]:is(
-      [data-mode="soot-brass"],
-      [data-mode="dark"]
+/* Soot & Brass and Espresso Leather draw the Timer as a dial, Ivory Vellum
+   as an hourglass. The nearest theme decides, so a Timer link's preview
+   of one theme follows its own inside a page of another. */
+@custom-variant timer-dial (
+  :is([data-theme="soot-brass"], [data-theme="espresso-leather"])
+    &:not(
+      :is([data-theme="soot-brass"], [data-theme="espresso-leather"])
+        [data-theme="ivory-vellum"]
+        *
     )
-    &
 );
 @custom-variant timer-in-panel ([data-panel-timer] &);
 @custom-variant timer-focus (html:has([data-timer-focus="true"]) &);
@@ -44,11 +45,18 @@
 @custom-variant timer-panel-slides (
   html:has([data-side-panel-kind="timer"][data-slides]) &
 );
+@custom-variant site-timer-panel-open (
+  html:has([data-side-panel-kind="site-timer"][open]) &
+);
+@custom-variant site-timer-panel-slides (
+  html:has([data-side-panel-kind="site-timer"][data-slides]) &
+);
 @custom-variant hover-capable (@media (hover: hover));
 
 @custom-variant quest-panel-open (
   html:has([data-side-panel-kind="quest"][open]) &
 );
+@custom-variant in-quest-panel ([data-side-panel-kind="quest"] &);
 @custom-variant trail-has-timer (
   [data-trail-band]:has([data-header-timer-slot]) &
 );
@@ -98,6 +106,9 @@
     );
     --panel-slide-time: 125ms;
     --panel-slide-easing: ease-in;
+    /* The Timer fits its dial between the page frame's insets. */
+    --page-frame-top: --spacing(6);
+    --page-frame-bottom: --spacing(8);
     scroll-padding-top: var(--page-header-height);
   }
 
@@ -105,10 +116,20 @@
     --page-header-height: var(--trail-band-min-height);
   }
 
+  html:has(header + main) {
+    --page-frame-top: --spacing(4);
+  }
+
   @media (width >= 40rem) {
     html {
       --header-gutter: --spacing(6);
       --trail-heading-leading: 1.2;
+      --page-frame-top: --spacing(8);
+      --page-frame-bottom: --spacing(10);
+    }
+
+    html:has(header + main) {
+      --page-frame-top: --spacing(6);
     }
   }
 
@@ -125,7 +146,7 @@
     --frame-corner: 0px;
     --tile-columns: 1;
     --outline-indent: clamp(0.22rem, 1.8vw, 1.35rem);
-    --timer-page-sprint-line: 0px;
+    --timer-page-header: var(--page-header-height);
     --mask-skeleton: url("/monsters/skeleton.svg");
     --mask-ghoul: url("/monsters/ghoul.svg");
     --mask-draugr: url("/monsters/draugr.svg");
@@ -151,6 +172,21 @@
     --export-indent: 2em;
     --export-topic-unit: 0.75em;
     --export-topic-limit: 100%;
+    /* The Timer's hourglass layout; timer-layout overrides it. */
+    --timer-stage-padding: 1.5rem 4rem;
+    --timer-face-columns: 1fr 1.12fr;
+    --timer-face-width: 100%;
+    --timer-face-height: 35.625rem;
+    --timer-face-padding: 2.5rem 3.4375rem;
+    --timer-readout-align: start;
+    --timer-next-offset: auto;
+    --timer-next-margin: 2.1875rem;
+    --timer-next-padding: 1.0625rem;
+    --timer-words-height: 0px;
+    --timer-page-next-line: 0px;
+    --timer-page-number-fit: 22cqi;
+    --timer-page-hours-fit: 16cqi;
+    --timer-page-sprint-line: 0px;
     --timer-page-face-width: var(--timer-face-width);
     --timer-page-hourglass-width: 100%;
     --timer-page-footer: 0px;
@@ -168,61 +204,6 @@
   }
 }
 
-@layer components {
-  .page-frame {
-    --page-frame-top: --spacing(6);
-    --page-frame-bottom: --spacing(8);
-
-    display: flex;
-    inline-size: 100%;
-    max-inline-size: var(--page-column-width);
-    flex: 1;
-    flex-direction: column;
-    gap: --spacing(8);
-    margin-inline: auto;
-    padding-block: var(--page-frame-top) var(--page-frame-bottom);
-    padding-inline: --spacing(4);
-
-    header + main & {
-      --page-frame-top: --spacing(4);
-    }
-
-    @media (width >= 40rem) {
-      --page-frame-top: --spacing(8);
-      --page-frame-bottom: --spacing(10);
-      padding-inline: var(--page-column-wide-gutter);
-
-      header + main & {
-        --page-frame-top: --spacing(6);
-      }
-    }
-  }
-
-  @media (width >= 64rem) {
-    html:has([data-side-panel-kind="site-timer"][open]) .page-frame {
-      padding-inline-end: calc(
-        var(--page-column-wide-gutter) +
-        var(--timer-dock-inset)
-      );
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      html:has([data-side-panel-kind="site-timer"][data-slides]) .page-frame {
-        transition: padding-inline-end var(--panel-slide-time)
-          var(--panel-slide-easing);
-      }
-    }
-  }
-
-  [data-side-panel-heading] + [data-panel-timer] {
-    margin-block-start: --spacing(3);
-  }
-
-  [data-timer-focus="true"] {
-    --timer-page-header: 0px;
-  }
-}
-
 @theme inline {
   --container-fight-summary: 16rem;
   --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
@@ -237,7 +218,6 @@
     var(--tile-columns),
     minmax(0, 1fr)
   );
-  --grid-template-columns-fight-tile: auto 1fr;
   --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
   --border-width-medallion: 1.5px;
   --color-monster-ink: rgb(246 229 189);
@@ -255,7 +235,7 @@
   --spacing-timer-preview: clamp(17rem, 56vw, 24rem);
   --spacing-timer-page: calc(
     100dvh -
-    var(--timer-page-header, var(--page-header-height)) -
+    var(--timer-page-header) -
     var(--page-frame-top) -
     var(--page-frame-bottom)
   );
@@ -275,7 +255,6 @@
   --font-timer-body: var(--timer-body-font);
   --font-timer-phase: var(--timer-phase-font);
   --font-timer-numeral: var(--timer-numeral-font);
-  --font-timer-next: var(--timer-next-font);
   --text-timer-hours: min(
     var(--timer-hours-size),
     var(--timer-hours-fit, var(--timer-hours-size))
@@ -308,6 +287,10 @@
   --spacing-trail-loading: calc(2 * var(--line-width));
   --spacing-trail-loading-mark: 35%;
   --spacing-trail-feedback: calc(var(--page-header-height) + --spacing(3));
+  --spacing-timer-docked-gutter: calc(
+    var(--page-column-wide-gutter) +
+    var(--timer-dock-inset)
+  );
   --spacing-quest-feedback: calc(
     var(--quest-panel-width) +
     var(--header-gutter)
@@ -358,19 +341,11 @@
     0 0 0 3px var(--field),
     0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
   --shadow-add-box-field: 0 1px 0 var(--primary);
-  --breakpoint-phone-title: 22.5rem;
   --text-seal: 1.2rem;
   --text-finder-name: 1.03rem;
   --text-finder-name-compact: 0.94rem;
-  --text-finder-meta: 0.8rem;
-  --text-finder-count: 1.06rem;
   --color-rubric: var(--rubric);
   --color-search-hit: color-mix(in oklab, var(--header-gold) 50%, transparent);
-  --spacing-finder: calc(
-    var(--page-column-width) -
-    2 *
-    var(--page-column-wide-gutter)
-  );
   --grid-template-columns-finder-row: auto minmax(0, 1fr) auto 0.875rem;
   --container-streak-table: 30rem;
   --grid-template-columns-streak: minmax(0, 1fr) repeat(7, 3.25rem)
@@ -431,19 +406,7 @@
     color-mix(in oklab, var(--health-ink) 70%, white),
     var(--health-ink)
   );
-  --background-image-stripes-at-stake: repeating-linear-gradient(
-    -45deg,
-    color-mix(in oklab, var(--health-ink) 7%, transparent) 0 6px,
-    transparent 6px 12px
-  );
-  --border-width-log-heading: 1.5px;
-  --spacing-log-cell: 0.4375rem;
   --content-log-date: "· ";
-  --background-image-radio-dot: radial-gradient(
-    circle,
-    var(--primary) 0 45%,
-    var(--field) 50%
-  );
   --color-ledger-tab: color-mix(in oklab, var(--line) 14%, var(--surface));
   --inset-shadow-ledger-tab: 0 3px 0 var(--header-gold);
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
@@ -475,7 +438,6 @@
   --spacing-zotero-notes: 2.25rem;
   --spacing-citation: max(24px, calc(var(--target-size) * 0.65));
   --spacing-dialog-viewport-width: calc(100% - 2rem);
-  --spacing-three-targets: calc(3 * var(--target-size));
   --spacing-two-targets: calc(2 * var(--target-size));
   --spacing-half-viewport: 50vh;
   --spacing-note-key: 1.1rem;
@@ -688,19 +650,8 @@
   --side-panel-surface: var(--sidebar-surface);
 }
 
-/* The transcript's scroll controller keeps the reader's place. */
-@utility overflow-anchor-none {
-  @supports (overflow-anchor: none) {
-    overflow-anchor: none;
-  }
-}
-
 @utility display-* {
   display: --value([*]);
-}
-
-@utility position-* {
-  position: --value([*]);
 }
 
 @utility svg-radius-timer-outer {
@@ -732,15 +683,10 @@
     max(4.5rem, calc((var(--timer-page-room) - 10rem) * 230 / 400))
   );
   --timer-page-gap: --spacing(2.5);
-  --timer-page-readout-align: center;
 }
 
 @utility timer-viewport-container {
   container: timer-viewport / size;
-}
-
-@utility timer-face-container {
-  container-type: var(--timer-page-face-container);
 }
 
 @utility timer-page-dimensions {
@@ -773,23 +719,67 @@
   );
 }
 
-/* A quest's timer uses the same face, dial and readout with panel dimensions. */
-@utility timer-panel-dimensions {
-  --timer-stage-padding: 0;
-  --timer-face-height: auto;
-  --timer-face-width: min(100%, 15rem);
-  --timer-face-padding: 0;
-  --timer-face-columns: var(--timer-panel-columns);
-  --timer-readout-align: var(--timer-panel-align);
-  --timer-phase-size: var(--timer-panel-phase-size);
-  --timer-number-size: var(--timer-panel-number-size);
-  --timer-sprints-room: var(--timer-panel-sprints-room);
-  --timer-next-offset: 100%;
-  --timer-hours-size: 2rem;
-  --timer-next-position: var(--timer-panel-next-position);
-  --timer-next-margin: 0;
-  --timer-next-padding: 0;
-  --timer-next-rule: none;
+/* The Timer's layout: an hourglass beside its readout, or the readout
+   inside a dial, on a page and, smaller, in a quest's panel. */
+@utility timer-layout {
+  /* The hourglass stacks above its readout on a narrow page, and keeps the
+     whole readout below the header on a short phone. */
+  @media (width <= 28.75rem) {
+    --timer-face-columns: 1fr;
+    --timer-face-height: 32.5rem;
+    --timer-face-padding: 2.5rem 1.5rem;
+    --timer-readout-align: center;
+    --timer-next-margin: 1.125rem;
+    --timer-next-padding: 0.75rem;
+  }
+  @media (width <= 28.75rem) and (height <= 42rem) {
+    --timer-face-height: auto;
+    --timer-face-padding: 0 1.5rem;
+    --timer-stage-padding: 0;
+    --timer-next-margin: 0.75rem;
+    --timer-next-padding: 0.5rem;
+  }
+
+  /* The countdown sits at the dial's centre with the phase above it, and
+     the sprint's words and the next period below the dial. */
+  @variant timer-dial {
+    --timer-face-columns: 1fr;
+    --timer-face-width: min(100%, 30rem);
+    --timer-face-height: auto;
+    --timer-face-padding: 0;
+    --timer-stage-padding: 1.5rem 4rem;
+    --timer-readout-align: center;
+    --timer-next-offset: calc(100% + 1.25rem);
+    --timer-next-margin: 0;
+    --timer-next-padding: 0;
+    --timer-words-height: 1.75rem;
+    --timer-page-next-line: 2.5rem;
+    --timer-page-number-fit: 18cqi;
+    --timer-page-hours-fit: 13cqi;
+  }
+
+  @variant timer-in-panel {
+    --timer-stage-padding: 0;
+    --timer-face-columns: auto minmax(0, 1fr);
+    --timer-face-width: min(100%, 15rem);
+    --timer-face-height: auto;
+    --timer-face-padding: 0;
+    --timer-readout-align: start;
+    --timer-next-offset: 100%;
+    --timer-next-margin: 0;
+    --timer-next-padding: 0;
+    --timer-phase-size: var(--timer-panel-phase-size);
+    --timer-number-size: var(--timer-panel-number-size);
+    --timer-hours-size: 2rem;
+
+    @variant timer-dial {
+      --timer-stage-padding: 0;
+      --timer-face-columns: 1fr;
+      --timer-face-width: min(100%, 15rem);
+      --timer-readout-align: center;
+      --timer-next-offset: 100%;
+    }
+  }
 }
 
 @utility stroke-timer-marker-active {
@@ -801,12 +791,8 @@
   text-align: var(--timer-readout-align);
 }
 
-@utility align-timer-page-readout {
-  align-items: var(--timer-page-readout-align);
-}
-
-@utility text-align-timer-panel {
-  text-align: var(--timer-panel-align);
+@utility text-align-timer-readout {
+  text-align: var(--timer-readout-align);
 }
 
 @utility grid-fight-summary {
@@ -856,14 +842,6 @@
 
 @utility tile-columns-two {
   --tile-columns: 2;
-}
-
-@utility basis-max-content {
-  flex-basis: max-content;
-}
-
-@utility library-workspace {
-  --target-size: var(--library-target-size);
 }
 
 @utility library-passage-heading {

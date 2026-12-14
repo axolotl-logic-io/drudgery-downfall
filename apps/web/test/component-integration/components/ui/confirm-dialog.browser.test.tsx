@@ -8,6 +8,7 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
+import { THEMES } from "@/themes/themes.ts";
 import { named } from "../../../support/stable/named.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 import { paintOf, tokenColor } from "./button-fill-test-kit.ts";
@@ -46,29 +47,26 @@ async function openDialog(shown: JSX.Element): Promise<Element> {
   return await confirm.findElement();
 }
 
-describe.each(["light", "dark"] satisfies readonly ("light" | "dark")[])(
-  "a confirm dialog in %s mode",
-  (mode) => {
-    beforeEach(() => {
-      applyTheme("parchment", mode);
-    });
+describe.each(THEMES)("a confirm dialog in %s", (theme) => {
+  beforeEach(() => {
+    applyTheme(theme);
+  });
 
-    test("confirms with the primary button by default", {
-      tags: ["discoverability"],
-    }, async () => {
-      expect(paintOf(await openDialog(dialog()))).toStrictEqual({
-        fill: tokenColor("action-fill"),
-        text: tokenColor("on-action"),
-      });
+  test("confirms with the primary button by default", {
+    tags: ["discoverability"],
+  }, async () => {
+    expect(paintOf(await openDialog(dialog()))).toStrictEqual({
+      fill: tokenColor("action-fill"),
+      text: tokenColor("on-action"),
     });
+  });
 
-    test("confirms a removal in the danger colour", {
-      tags: ["visual-pointer"],
-    }, async () => {
-      expect(paintOf(await openDialog(dialog("danger")))).toStrictEqual({
-        fill: tokenColor("danger"),
-        text: tokenColor("on-danger"),
-      });
+  test("confirms a removal in the danger colour", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    expect(paintOf(await openDialog(dialog("danger")))).toStrictEqual({
+      fill: tokenColor("danger"),
+      text: tokenColor("on-danger"),
     });
-  },
-);
+  });
+});

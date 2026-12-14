@@ -1,6 +1,7 @@
 // A page that fails while rendering reaches the browser as a bare document
 // without the server-rendered appearance, and React renders <html> with the
-// default theme attributes. PageError applies the saved mode itself, so the error page looks like every other page.
+// default theme attributes. PageError applies the saved theme
+// itself, so the error page looks like every other page.
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -9,17 +10,14 @@ import { PageHeader } from "@/components/page-header.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
 import { PageError } from "@/components/ui/page-error.tsx";
 import { userMessage } from "@/errors/app-error.ts";
-import {
-  DEFAULT_THEME_ATTRIBUTES,
-  MODE_ATTRIBUTE,
-  THEME_ATTRIBUTE,
-} from "@/themes/theme-choice.ts";
+import { THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
+import { DEFAULT_THEME } from "@/themes/themes.ts";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 
-// The browser's cookies when Dark is saved, beside a stale cookie from the
+// The browser's cookies when Espresso Leather is saved, beside a stale cookie from the
 // removed Extras switches, which must hide nothing.
-const SAVED_COOKIES = "theme=parchment.dark; hidden-extras=page-decorations";
+const SAVED_COOKIES = "theme=espresso-leather; hidden-extras=page-decorations";
 
 const FAILURE = Object.assign(new Error("failed"), { digest: "unknown" });
 
@@ -29,7 +27,7 @@ function noRetry(): void {
 
 function renderErrorPage(cookies: string): ReturnType<typeof render> {
   vi.spyOn(Document.prototype, "cookie", "get").mockReturnValue(cookies);
-  applyTheme(DEFAULT_THEME_ATTRIBUTES[THEME_ATTRIBUTE]);
+  applyTheme();
   return render(<PageError error={FAILURE} retry={noRetry} />);
 }
 
@@ -96,13 +94,12 @@ describe("page error", () => {
   });
 
   describe("use_case_choose_theme", () => {
-    test("an error page keeps the saved mode and hides nothing", async () => {
+    test("an error page keeps the saved theme and hides nothing", async () => {
       await renderErrorPage(SAVED_COOKIES);
 
       const root = document.documentElement;
 
-      expect(root).toHaveAttribute(THEME_ATTRIBUTE, "parchment");
-      expect(root).toHaveAttribute(MODE_ATTRIBUTE, "dark");
+      expect(root).toHaveAttribute(THEME_ATTRIBUTE, "espresso-leather");
       expect(root).not.toHaveAttribute("data-hide");
     });
 
@@ -113,10 +110,7 @@ describe("page error", () => {
 
       const root = document.documentElement;
 
-      expect(root).toHaveAttribute(
-        MODE_ATTRIBUTE,
-        DEFAULT_THEME_ATTRIBUTES[MODE_ATTRIBUTE],
-      );
+      expect(root).toHaveAttribute(THEME_ATTRIBUTE, DEFAULT_THEME);
     });
   });
 });

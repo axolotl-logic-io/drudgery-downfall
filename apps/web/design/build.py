@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Write the appearance ornaments the site uses.
+"""Write the theme ornaments the site uses.
 
-Reads each appearance's themes/<folder>/ornaments.svg and writes
+Reads each theme's themes/<folder>/ornaments.svg and writes
 apps/web/src/themes/ornaments.generated.css. Python 3 standard library only.
 
 Run it from anywhere:
@@ -22,26 +22,17 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[2]
 
-# (theme folder, mode: the data-mode and theme cookie value, display name)
-APPEARANCES = [
-    ("ivory-vellum", "light", "Ivory Vellum"),
-    ("soot-brass", "soot-brass", "Soot & Brass"),
-    ("espresso-leather", "dark", "Espresso Leather"),
-]
+# In the order Settings offers them. The first is the default.
+THEMES = ["ivory-vellum", "soot-brass", "espresso-leather"]
 
-ORNAMENT_SLOTS = ["divider", "heading", "band", "emblem", "swatch", "vignette",
-                  "notice"]
-# Every theme draws these. The others are optional: a theme that leaves one
-# out gets a blank image, and the slot's size token keeps it at 0.
-REQUIRED_SYMBOLS = ["orn-corner", "orn-divider", "orn-heading", "orn-band",
-                    "orn-emblem", "orn-swatch"]
-OPTIONAL_SYMBOLS = ["orn-vignette", "orn-notice", "orn-rule-end"]
+ORNAMENT_SLOTS = ["divider", "emblem", "swatch"]
+# Every theme draws these.
+REQUIRED_SYMBOLS = ["orn-corner", *(f"orn-{slot}" for slot in ORNAMENT_SLOTS)]
 
 
 def fail(message: str) -> None:
     print(f"build.py: {message}", file=sys.stderr)
     sys.exit(1)
-
 
 
 def strip_ns(element: ET.Element) -> None:
@@ -83,7 +74,7 @@ def svg_uri(view_box: str, children: list[ET.Element], transform: str = "") -> s
 
 
 def ornament_tokens(svg_path: Path) -> dict[str, str]:
-    """Return --orn-* declarations for one appearance's ornaments.svg."""
+    """Return --orn-* declarations for one theme's ornaments.svg."""
     # Comments are dropped first: a stray "--" inside one is not valid XML.
     source = re.sub(r"<!--.*?-->", "", svg_path.read_text(), flags=re.S)
     try:
@@ -103,75 +94,52 @@ def ornament_tokens(svg_path: Path) -> dict[str, str]:
             (accent if ink == "accent" else main).append(child)
         return main, accent
 
-    corner = symbols.get("orn-corner")
-    if corner is not None:
-        vb = corner.get("viewBox", "0 0 24 24")
-        _, _, w, h = vb.split()
-        main, accent = split(corner)
-        turns = {"tl": "", "tr": f"translate({w} 0) scale(-1 1)",
-                 "bl": f"translate(0 {h}) scale(1 -1)",
-                 "br": f"translate({w} {h}) scale(-1 -1)"}
-        for corner_name, transform in turns.items():
-            tokens[f"--orn-corner-{corner_name}"] = (
-                svg_uri(vb, main, transform) if main else "var(--orn-blank)")
-            tokens[f"--orn-corner-accent-{corner_name}"] = (
-                svg_uri(vb, accent, transform) if accent else "var(--orn-blank)")
+    # A missing symbol still needs a transparent mask for its own theme.
+    blank = ET.Element("symbol")
+    corner = symbols.get("orn-corner", blank)
+    vb = corner.get("viewBox", "0 0 24 24")
+    _, _, w, h = vb.split()
+    main, accent = split(corner)
+    turns = {"tl": "", "tr": f"translate({w} 0) scale(-1 1)",
+             "bl": f"translate(0 {h}) scale(1 -1)",
+             "br": f"translate({w} {h}) scale(-1 -1)"}
+    for corner_name, transform in turns.items():
+        tokens[f"--orn-corner-{corner_name}"] = svg_uri(vb, main, transform)
+        tokens[f"--orn-corner-accent-{corner_name}"] = svg_uri(vb, accent, transform)
 
     for slot in ORNAMENT_SLOTS:
-        symbol = symbols.get(f"orn-{slot}")
-        if symbol is None:
-            continue
+        symbol = symbols.get(f"orn-{slot}", blank)
         vb = symbol.get("viewBox", "0 0 16 16")
         main, accent = split(symbol)
-        tokens[f"--orn-{slot}"] = svg_uri(vb, main) if main else "var(--orn-blank)"
-        tokens[f"--orn-{slot}-accent"] = (
-            svg_uri(vb, accent) if accent else "var(--orn-blank)")
+        tokens[f"--orn-{slot}"] = svg_uri(vb, main)
+        tokens[f"--orn-{slot}-accent"] = svg_uri(vb, accent)
 
     for name in REQUIRED_SYMBOLS:
         if name not in symbols:
             print(f"  warning: {svg_path} has no {name}; the slot stays blank")
     for name in symbols:
-        if name not in REQUIRED_SYMBOLS + OPTIONAL_SYMBOLS:
+        if name not in REQUIRED_SYMBOLS:
             print(f"  warning: {svg_path} has {name}, which no component reads")
-
-    def ratio(vb: str) -> str:
-        _, _, w, h = (float(v) for v in vb.split())
-        return f"{w / h:.4g}"
-
-    vignette = symbols.get("orn-vignette")
-    if vignette is not None:
-        tokens["--orn-vignette-ratio"] = ratio(vignette.get("viewBox", "0 0 120 48"))
-
-    rule_end = symbols.get("orn-rule-end")
-    if rule_end is not None:
-        vb = rule_end.get("viewBox", "0 0 24 8")
-        _, _, w, _ = vb.split()
-        main, accent = split(rule_end)
-        for side, transform in {"l": "", "r": f"translate({w} 0) scale(-1 1)"}.items():
-            tokens[f"--orn-rule-end-{side}"] = (
-                svg_uri(vb, main, transform) if main else "var(--orn-blank)")
-            tokens[f"--orn-rule-end-accent-{side}"] = (
-                svg_uri(vb, accent, transform) if accent else "var(--orn-blank)")
-        tokens["--orn-rule-end-ratio"] = ratio(vb)
 
     return tokens
 
 
 
-def ornament_css(directory: Path, mode: str) -> str:
-    tokens = ornament_tokens(directory / "ornaments.svg")
-    selector = f':root,\n[data-mode="{mode}"]' if mode == "light" else f'[data-mode="{mode}"]'
+def ornament_css(theme: str) -> str:
+    tokens = ornament_tokens(OUT / "themes" / theme / "ornaments.svg")
+    selector = f'[data-theme="{theme}"]'
+    if theme == THEMES[0]:
+        selector = f":root,\n{selector}"
     declarations = "\n".join(f"  {key}: {value};" for key, value in tokens.items())
     return f"{selector} {{\n{declarations}\n}}\n"
 
 
 def write_app_ornaments() -> None:
-    lines = ["/* Generated by apps/web/design/build.py --app-ornaments. */\n@layer masks {"]
-    for folder, mode, _ in APPEARANCES:
-        css = ornament_css(OUT / "themes" / folder, mode)
-        lines.append("\n".join(f"  {line}" for line in css.splitlines()))
-    lines.append("}\n")
-    write_atomic(ROOT / "apps/web/src/themes/ornaments.generated.css", "\n".join(lines))
+    blocks = "\n".join(ornament_css(theme) for theme in THEMES)
+    indented = "\n".join(f"  {line}" if line else "" for line in blocks.splitlines())
+    css = ("/* Generated by apps/web/design/build.py --app-ornaments. */\n"
+           f"@layer masks {{\n{indented}\n}}\n")
+    write_atomic(ROOT / "apps/web/src/themes/ornaments.generated.css", css)
 
 
 if __name__ == "__main__":

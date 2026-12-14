@@ -37,7 +37,7 @@ This catalog applies 16 proposed review rules to the working tree based on `48b3
 
 **Pass fight actions as one value (rule 11).** `FightCardContents` takes apart the object returned by `useSoloFightActions` and forwards five members to `FightCardActions`. Use an actions prop and keep the child’s narrow type if it should only see those five members. Verify Flee, Undo, focus, and the difference between the Home card and the grimoire panel. [Fight card](../apps/web/src/components/fight-card.tsx)
 
-**Remove the unused response decision (rule 9).** `persist` checks `response.ok` after saving the appearance choice, but its failure branch contains only a comment. Await the fetch directly and document best-effort persistence at the call. Preserve the ordering of rapid saves, the Cookie Store fallback, and the locally applied choice after a failed request. [Appearance persistence](../apps/web/src/themes/choose-theme.ts)
+**Simplify theme persistence (rule 9).** The browser sends the chosen theme name to the appearance endpoint, which sets the cookie. Saves run in the order the user makes them. If the request fails, the page keeps the theme the user chose for the current visit. [Theme persistence](../apps/web/src/themes/choose-theme.ts)
 
 ## Other findings from the rule audit
 

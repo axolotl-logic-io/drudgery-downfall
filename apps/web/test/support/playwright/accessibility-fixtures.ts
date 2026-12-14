@@ -7,14 +7,14 @@ import {
 import { HTTP_STATUS } from "@/http-status.ts";
 import {
   APPEARANCE_PREFERENCE_PATH,
-  MODE_ATTRIBUTE,
+  THEME_ATTRIBUTE,
 } from "@/themes/theme-choice.ts";
-import { DEFAULT_THEME_CHOICE, type ThemeMode } from "@/themes/themes.ts";
+import { DEFAULT_THEME, type Theme } from "@/themes/themes.ts";
 import { requireTestCondition } from "../test-condition.ts";
 import { test as base } from "./fixtures.ts";
 
 interface AccessibilityFixtures {
-  readonly themeMode: ThemeMode;
+  readonly theme: Theme;
   readonly auditedAppearance: undefined;
 }
 
@@ -22,13 +22,13 @@ interface AppearanceDependencies
   extends Pick<PlaywrightTestOptions, "baseURL"> {
   readonly context: BrowserContext;
   readonly page: Page;
-  readonly themeMode: ThemeMode;
+  readonly theme: Theme;
 }
 
-// Set the appearance for this test's browser and verify that the audited
+// Set the theme for this test's browser and verify that the audited
 // document actually used it. The default browser context owns the cookie.
 async function useAuditedAppearance(
-  { baseURL, context, page, themeMode }: AppearanceDependencies,
+  { baseURL, context, page, theme }: AppearanceDependencies,
   use: (value: undefined) => Promise<void>,
 ): Promise<void> {
   requireTestCondition(
@@ -37,7 +37,7 @@ async function useAuditedAppearance(
   );
   const response = await context.request.put(APPEARANCE_PREFERENCE_PATH, {
     headers: { origin: baseURL },
-    data: { ...DEFAULT_THEME_CHOICE, mode: themeMode },
+    data: { theme },
   });
   expect(response.status()).toBe(HTTP_STATUS.noContent);
 
@@ -47,14 +47,14 @@ async function useAuditedAppearance(
     .poll(() =>
       page.evaluate(
         (attribute) => document.documentElement.getAttribute(attribute),
-        MODE_ATTRIBUTE,
+        THEME_ATTRIBUTE,
       ),
     )
-    .toBe(themeMode);
+    .toBe(theme);
 }
 
 const test = base.extend<AccessibilityFixtures>({
-  themeMode: [DEFAULT_THEME_CHOICE.mode, { option: true }],
+  theme: [DEFAULT_THEME, { option: true }],
   auditedAppearance: [useAuditedAppearance, { auto: true }],
 });
 

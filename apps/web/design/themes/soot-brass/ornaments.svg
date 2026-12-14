@@ -4,12 +4,6 @@
        third-party artwork. Each symbol is a mask drawn in black; only
        opacity counts. data-ink="accent" marks the second ornament ink. -->
 
-  <!-- The mark before a section heading: the dial's chapter mark as a pointed arch. -->
-  <symbol id="orn-heading" viewBox="0 0 16 16">
-    <path d="M3 10A7 7 0 0 1 8 3.29A7 7 0 0 1 13 10M3 10V15M13 10V15" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
-    <path data-ink="accent" d="M8 7L10 9.6L8 12.2L6 9.6Z" fill="#000"/>
-  </symbol>
-
   <!-- A divider's centre: a quatrefoil in a lozenge between chapter ticks. -->
   <symbol id="orn-divider" viewBox="0 0 48 24">
     <path d="M24 2L34 12L24 22L14 12Z" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/>
@@ -25,12 +19,6 @@
     <path d="M2 22V2H22" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
     <path d="M2 15A13 13 0 0 1 15 2" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
     <path data-ink="accent" d="M6.6 3.6L9.6 6.6L6.6 9.6L3.6 6.6Z" fill="#000"/>
-  </symbol>
-
-  <!-- One bay of the blind arcade under the trail band. -->
-  <symbol id="orn-band" viewBox="0 0 12 8">
-    <path d="M1 8A6 6 0 0 1 6 2.08A6 6 0 0 1 11 8" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
-    <path data-ink="accent" d="M6 3.6L7.2 5.2L6 6.8L4.8 5.2Z" fill="#000"/>
   </symbol>
 
   <!-- Empty state and sign-in emblem: a rose window of eight cusped openings. -->
@@ -81,27 +69,4 @@
     <path data-ink="accent" d="M3.1 32L5.5 30.1L7.9 32L5.5 33.9Z" fill="#000"/>
   </symbol>
 
-  <!-- A rule's left end: a finial and chapter lozenge. The build mirrors it. -->
-  <symbol id="orn-rule-end" viewBox="0 0 24 8">
-    <path d="M1 4H3M11 4H24" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
-    <path d="M3 4L7 1L11 4L7 7Z" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
-    <path data-ink="accent" d="M7 2.7L8.3 4L7 5.3L5.7 4Z" fill="#000"/>
-  </symbol>
-
-  <!-- Empty-state vignette: a hood mould with crockets and a finial over the emblem. -->
-  <symbol id="orn-vignette" viewBox="0 0 120 52">
-    <path d="M33 52A40 40 0 0 1 60 14.17A40 40 0 0 1 87 52" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-    <path d="M38 52A35 35 0 0 1 60 19.5A35 35 0 0 1 82 52" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.8"/>
-    <path d="M33.28 36.49L34.88 38.69L33.28 40.89L31.68 38.69ZM86.72 36.49L88.32 38.69L86.72 40.89L85.12 38.69ZM39 25.15L40.6 27.35L39 29.55L37.4 27.35ZM81 25.15L82.6 27.35L81 29.55L79.4 27.35Z" fill="#000"/>
-    <path d="M60 14.17V10.67" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/>
-    <path data-ink="accent" d="M60 3.97L62.2 7.17L60 10.37L57.8 7.17Z" fill="#000"/>
-    <path d="M8 48H29M91 48H112" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
-    <path data-ink="accent" d="M5 45L7.4 48L5 51L2.6 48ZM115 45L117.4 48L115 51L112.6 48Z" fill="#000"/>
-  </symbol>
-
-  <!-- A notice marker: a solid lancet plaque with a gilt lozenge. -->
-  <symbol id="orn-notice" viewBox="0 0 12 12">
-    <path d="M1.5 7A6 6 0 0 1 6 1.19A6 6 0 0 1 10.5 7V11H1.5Z" fill="#000"/>
-    <path data-ink="accent" d="M6 4.8L7.6 7L6 9.2L4.4 7Z" fill="#000"/>
-  </symbol>
 </svg>

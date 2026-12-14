@@ -10,18 +10,14 @@ import { render } from "vitest-browser-react";
 import NotFound from "@/app/not-found.tsx";
 import { userMessage } from "@/errors/app-error.ts";
 import { QuestNotFound } from "@/server/views/quests/quest-not-found.tsx";
-import {
-  DEFAULT_THEME_ATTRIBUTES,
-  MODE_ATTRIBUTE,
-  THEME_ATTRIBUTE,
-} from "@/themes/theme-choice.ts";
+import { THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 import { named } from "../../support/stable/named.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
-// The browser's cookies when Dark is saved, beside a stale cookie from the
+// The browser's cookies when Espresso Leather is saved, beside a stale cookie from the
 // removed Extras switches, which must hide nothing.
-const SAVED_COOKIES = "theme=parchment.dark; hidden-extras=page-decorations";
+const SAVED_COOKIES = "theme=espresso-leather; hidden-extras=page-decorations";
 
 describe("not found", () => {
   afterEach(() => {
@@ -54,18 +50,18 @@ describe("not found", () => {
   });
 
   describe("use_case_choose_theme", () => {
-    test("a page that isn't found keeps the saved mode and hides nothing", {
+    test("a page that isn't found keeps the saved theme and hides nothing", {
       tags: ["visual-pointer"],
     }, async () => {
       vi.spyOn(Document.prototype, "cookie", "get").mockReturnValue(
         SAVED_COOKIES,
       );
-      applyTheme(DEFAULT_THEME_ATTRIBUTES[THEME_ATTRIBUTE]);
+      applyTheme();
       await render(<NotFound />);
 
       const root = document.documentElement;
 
-      expect(root).toHaveAttribute(MODE_ATTRIBUTE, "dark");
+      expect(root).toHaveAttribute(THEME_ATTRIBUTE, "espresso-leather");
       expect(root).not.toHaveAttribute("data-hide");
     });
   });

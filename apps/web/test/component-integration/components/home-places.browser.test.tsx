@@ -40,7 +40,7 @@ describe("place names on Home", () => {
   });
 
   beforeEach(() => {
-    applyTheme("parchment");
+    applyTheme();
   });
 
   describe("use_case_home_streaks", () => {

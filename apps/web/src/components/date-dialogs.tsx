@@ -257,7 +257,7 @@ function useDateDialogs({
         onOpenAutoFocus={focusChosenDay}
         onCloseAutoFocus={closed}
       >
-        <div className="date-dialog" onSubmit={stopSubmit}>
+        <div onSubmit={stopSubmit}>
           <SpellComposer
             initial={opened.draft.text}
             field={{ label: COPY.text }}

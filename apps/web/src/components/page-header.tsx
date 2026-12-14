@@ -111,14 +111,14 @@ function PageHeader({
   readonly showTimerPanel?: boolean;
 }): JSX.Element {
   return (
-    <header className="page-header sticky top-0 z-20 timer-focus:hidden shadow-raised">
+    <header className="sticky top-0 z-20 timer-focus:hidden shadow-raised">
       <PageChangeBand>
         {panel}
         {trail}
         {timer}
         {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
-        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[.quest-sidebar-expand]:w-panel-tab-width" />
+        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is([data-quest-panel-toggle])]:w-panel-tab-width" />
       </PageChangeBand>
     </header>
   );

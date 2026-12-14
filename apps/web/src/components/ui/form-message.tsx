@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui/icon.tsx";
 
 const NOTICE_SURFACE =
   "notice min-w-0 wrap-anywhere rounded-box px-4 text-sm empty:absolute empty:border-0 empty:p-0 [&_a]:inline-flex [&_a]:min-h-(--target-size) [&_a]:max-w-full [&_a]:items-center [&_a]:underline [&_a]:underline-offset-4";
-const ALERT_TEXT = "error-text font-medium text-danger text-sm";
+const ALERT_TEXT = "font-medium text-danger text-sm";
 
 // What went wrong, such as with a form or one of its fields.
 // It is an alert, so a screen reader reads it as soon as it appears. A field
@@ -57,7 +57,7 @@ function Notice({
   }
   return (
     <p
-      className={`${NOTICE_SURFACE} ${look} in-[.quest-sidebar-frame]:rounded-none in-[.quest-sidebar-frame]:border-0 in-[.quest-sidebar-frame]:bg-transparent in-[.quest-sidebar-frame]:p-0 in-[.quest-sidebar-frame]:shadow-none`}
+      className={`${NOTICE_SURFACE} ${look} in-quest-panel:rounded-none in-quest-panel:border-0 in-quest-panel:bg-transparent in-quest-panel:p-0 in-quest-panel:shadow-none`}
     >
       {content}
     </p>
@@ -137,7 +137,7 @@ function FormStatus({
   }
   return (
     <div
-      className={`status-box not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:sr-only flex min-w-0 items-center gap-y-1 not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:[&>.status-emblem]:invisible ${appearance.box}`}
+      className={`not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:sr-only flex min-w-0 items-center gap-y-1 not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:[&>.status-emblem]:invisible ${appearance.box}`}
       data-error={error}
     >
       <span

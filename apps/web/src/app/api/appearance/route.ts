@@ -1,14 +1,11 @@
 import { z } from "zod";
 import { HTTP_STATUS } from "@/http-status.ts";
-import { themeChoiceCookie } from "@/themes/theme-choice.ts";
-import { THEME_IDS, THEME_MODES } from "@/themes/themes.ts";
+import { themeCookieHeader } from "@/themes/theme-choice.ts";
+import { THEMES } from "@/themes/themes.ts";
 
-const CHOICE = z.object({
-  theme: z.enum(THEME_IDS),
-  mode: z.enum(THEME_MODES),
-});
+const CHOICE = z.object({ theme: z.enum(THEMES) });
 
-// Saves only this browser's appearance. Signed-out pages use this route too.
+// Saves only this browser's theme. Signed-out pages use this route too.
 export async function PUT(request: Request): Promise<Response> {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return new Response(null, { status: HTTP_STATUS.forbidden });
@@ -22,13 +19,8 @@ export async function PUT(request: Request): Promise<Response> {
   if (!choice.success) {
     return new Response(null, { status: HTTP_STATUS.badRequest });
   }
-  const { name, value, path, sameSite, maxAge } = themeChoiceCookie(
-    choice.data,
-  );
   return new Response(null, {
     status: HTTP_STATUS.noContent,
-    headers: {
-      "set-cookie": `${name}=${value}; Path=${path}; SameSite=${sameSite}; Max-Age=${maxAge}`,
-    },
+    headers: { "set-cookie": themeCookieHeader(choice.data.theme) },
   });
 }

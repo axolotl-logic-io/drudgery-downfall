@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Icon } from "@/components/ui/icon.tsx";
+import { THEMES } from "@/themes/themes.ts";
 import { decorativeIcon } from "../../../support/parts/icon/browser.ts";
 import { boxOf, tabForward } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
@@ -17,12 +18,12 @@ const SYMBOLS = [
 ] as const;
 
 describe("icon", () => {
-  test.each(["light", "dark"] as const)(
-    "ordinary icons fit 16 px and leave control names and keyboard focus intact in %s mode",
-    async (mode) => {
+  test.each(THEMES)(
+    "ordinary icons fit 16 px and leave control names and keyboard focus intact in %s",
+    async (theme) => {
       expect.hasAssertions();
 
-      applyTheme("parchment", mode);
+      applyTheme(theme);
       await render(
         <div>
           {SYMBOLS.map(({ name, label }) => (

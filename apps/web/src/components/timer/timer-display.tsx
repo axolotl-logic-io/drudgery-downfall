@@ -28,15 +28,15 @@ import {
 import type { SprintWords } from "@/timer/sprints.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
-// The ring's centre in the face's view. Each appearance sets the ring's
-// radius and stroke in CSS; this radius is the first appearance's.
+// The ring's centre in the face's view. Each theme sets the ring's radius
+// and stroke in CSS; this radius is the contract's default.
 const RING_CENTRE = 210;
-const RING_RADIUS = 173;
+const RING_RADIUS = 164;
 const MS_PER_HOUR = 3_600_000;
 const FACE_CLASSES =
-  "timer-face @container relative grid aspect-(--timer-face-ratio) min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) has-[.timer-sprint-words]:mb-(--timer-words-height) timer-in-panel:gap-0 timer-viewport:timer-face-container timer-viewport:timer-page-dimensions timer-viewport:mb-(--timer-page-footer) timer-viewport:min-h-0 timer-viewport:w-timer-page-face timer-viewport:max-w-full timer-viewport:flex-none timer-viewport:grid-cols-timer-page timer-viewport:gap-(--timer-page-gap) timer-viewport:p-0 timer-viewport:has-[.timer-sprint-words]:timer-face-sprint-line timer-viewport:has-[.timer-sprint-words]:mb-(--timer-page-footer) timer-viewport:timer-viewport-compact:timer-face-column timer-dial-viewport:timer-face-column timer-dial-viewport:timer-face-dial-width";
+  "@container relative grid timer-dial:aspect-square min-h-(--timer-face-height) w-timer-face grid-cols-timer-face place-items-center gap-2.5 p-(--timer-face-padding) has-[.timer-sprint-words]:mb-(--timer-words-height) timer-in-panel:gap-0 timer-viewport:@container-normal timer-viewport:timer-dial:@container timer-viewport:timer-page-dimensions timer-viewport:mb-(--timer-page-footer) timer-viewport:min-h-0 timer-viewport:w-timer-page-face timer-viewport:max-w-full timer-viewport:flex-none timer-viewport:grid-cols-timer-page timer-viewport:gap-(--timer-page-gap) timer-viewport:p-0 timer-viewport:has-[.timer-sprint-words]:timer-face-sprint-line timer-viewport:has-[.timer-sprint-words]:mb-(--timer-page-footer) timer-viewport:timer-viewport-compact:timer-face-column timer-viewport:timer-dial:timer-face-column timer-viewport:timer-dial:timer-face-dial-width";
 
-// The appearance chooses an hourglass or dial. Both illustrations follow
+// The theme chooses an hourglass or dial. Both illustrations follow
 // the same phase; the shared name and countdown provide its accessible text.
 function TimerFace({
   phase,
@@ -71,7 +71,7 @@ function TimerFace({
       <TimerHourglass elapsedFraction={phase.elapsedFraction} />
       <svg
         aria-hidden="true"
-        className="timer-ring display-(--timer-ring-display) absolute inset-0 timer-in-panel:col-start-1 timer-in-panel:row-start-1 size-full"
+        className="absolute inset-0 timer-in-panel:col-start-1 timer-in-panel:row-start-1 timer-dial:block hidden size-full"
         viewBox="0 0 420 420"
       >
         <defs>
@@ -100,9 +100,9 @@ function TimerFace({
           radius={RING_RADIUS}
         />
       </svg>
-      <div className="flex timer-in-panel:max-w-full flex-col justify-self-stretch align-timer-readout timer-viewport:align-timer-page-readout">
+      <div className="flex timer-in-panel:max-w-full flex-col timer-viewport:timer-dial:items-center timer-viewport:timer-viewport-compact:items-center timer-viewport:items-stretch justify-self-stretch align-timer-readout">
         <div className="relative">
-          <h2 className="position-(--timer-phase-position) text-(length:--timer-phase-size) inset-x-0 bottom-full font-normal font-timer-phase timer-viewport:text-timer-page-phase leading-timer-phase">
+          <h2 className="text-(length:--timer-phase-size) timer-dial:absolute inset-x-0 bottom-full font-normal font-timer-phase timer-viewport:text-timer-page-phase leading-timer-phase">
             {TIMER_COPY.phase(phase.kind)}
           </h2>
           <p
@@ -115,11 +115,11 @@ function TimerFace({
           </p>
         </div>
         {sprint !== undefined && (
-          <p className="timer-sprint-words position-(--timer-words-position) inset-x-0 top-(--timer-next-offset) mt-1 font-semibold text-sm tabular-nums">
+          <p className="timer-sprint-words timer-dial:absolute inset-x-0 top-(--timer-next-offset) mt-1 font-semibold text-sm tabular-nums">
             {sprint}
           </p>
         )}
-        <p className="position-(--timer-next-position) before:display-(--timer-next-rule) timer-in-panel:inset-x-0 top-(--timer-next-offset) mt-(--timer-next-margin) timer-in-panel:mt-2 pt-(--timer-next-padding) font-timer-next text-foreground text-sm timer-in-panel:text-align-timer-panel tracking-timer-next before:absolute timer-viewport:timer-viewport-compact:before:start-timer-next-rule before:top-0 before:w-12 before:border-line before:border-t max-timer-hourglass:before:start-timer-next-rule [.timer-sprint-words+&]:top-timer-next-after-words">
+        <p className="timer-in-panel:static timer-dial:absolute relative timer-in-panel:inset-x-0 top-(--timer-next-offset) mt-(--timer-next-margin) timer-in-panel:mt-2 pt-(--timer-next-padding) timer-dial:font-heading text-foreground text-sm timer-in-panel:text-align-timer-readout tracking-timer-next before:absolute timer-viewport:timer-viewport-compact:before:start-timer-next-rule before:top-0 timer-dial:before:hidden timer-in-panel:before:hidden before:w-12 before:border-line before:border-t max-timer-hourglass:before:start-timer-next-rule [.timer-sprint-words+&]:top-timer-next-after-words">
           {next}
         </p>
       </div>
@@ -155,7 +155,7 @@ function SprintList({
   const time = sprintClock(words.timeZone);
   return (
     <section
-      className="mt-(--timer-sprints-room) w-full max-w-80 border-line/50 border-t pt-3 text-sm tabular-nums"
+      className="timer-dial:mt-9 timer-in-panel:timer-dial:mt-6 w-full max-w-80 border-line/50 border-t pt-3 text-sm tabular-nums"
       aria-label={TIMER_COPY.sprintsToday}
     >
       <h3 className="font-semibold">{TIMER_COPY.sprintsToday}</h3>

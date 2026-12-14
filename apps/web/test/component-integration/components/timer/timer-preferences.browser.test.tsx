@@ -12,7 +12,7 @@ import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { StreamUrlGenerator } from "@/components/timer/stream-url-generator.tsx";
 import { USER_ID } from "@/ids.ts";
-import { THEME_MODES } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { SOUNDS_COPY } from "@/ui/copy/sounds.ts";
 import { THEME_COPY } from "@/ui/copy/theme.ts";
@@ -94,7 +94,7 @@ describe("Timer preferences", () => {
   beforeAll(() => commands.serveAppearancePreference());
 
   beforeEach(() => {
-    applyTheme("parchment");
+    applyTheme();
   });
 
   afterEach(async () => {
@@ -112,13 +112,13 @@ describe("Timer preferences", () => {
     await openPanel();
 
     await expect
-      .element(selectedAppearance(THEME_COPY.modes.light))
+      .element(selectedAppearance(THEME_COPY.themes["ivory-vellum"]))
       .toBeChecked();
 
-    await selectSiteAppearance(THEME_COPY.modes["soot-brass"]);
+    await selectSiteAppearance(THEME_COPY.themes["soot-brass"]);
 
     await expect
-      .element(selectedAppearance(THEME_COPY.modes["soot-brass"]))
+      .element(selectedAppearance(THEME_COPY.themes["soot-brass"]))
       .toBeChecked();
     expect(getComputedStyle(countdown().element()).color).not.toBe(initialInk);
     expect(getComputedStyle(countdown().element()).color).toBe(
@@ -126,7 +126,7 @@ describe("Timer preferences", () => {
     );
     await expect
       .poll(() => document.cookie.split("; "))
-      .toContain("theme=parchment.soot-brass");
+      .toContain("theme=soot-brass");
     await expect.element(countdown()).toHaveTextContent("25:00");
     await expect
       .element(page.getByText("Drudgery's Downfall · Timer", { exact: true }))
@@ -140,7 +140,7 @@ describe("Timer preferences", () => {
     await openPanel();
 
     await expect
-      .element(selectedAppearance(THEME_COPY.modes["soot-brass"]))
+      .element(selectedAppearance(THEME_COPY.themes["soot-brass"]))
       .toBeChecked();
     await expect.element(phaseHeading("Break")).toBeVisible();
     await expect.element(countdown()).toHaveTextContent("10:00");
@@ -275,7 +275,7 @@ describe("Timer preferences", () => {
     await render(<StreamUrlGenerator account={ACCOUNT} schedule={SCHEDULE} />);
     await page.getByRole(...named("button", TIMER_COPY.makeStreamUrl)).click();
     const theme = page.getByRole(...named("combobox", TIMER_COPY.streamTheme));
-    await chooseOption(theme, THEME_COPY.modes["soot-brass"]);
+    await chooseOption(theme, THEME_COPY.themes["soot-brass"]);
     const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     try {
       await page.getByRole(...named("button", TIMER_COPY.streamCopy)).click();
@@ -294,15 +294,15 @@ describe("Timer preferences", () => {
   });
 
   test.each([
-    { mode: "light", countdownBeside: true, nextBelow: false },
-    { mode: "soot-brass", countdownBeside: false, nextBelow: true },
-    { mode: "dark", countdownBeside: false, nextBelow: true },
+    { theme: "ivory-vellum", countdownBeside: true, nextBelow: false },
+    { theme: "soot-brass", countdownBeside: false, nextBelow: true },
+    { theme: "espresso-leather", countdownBeside: false, nextBelow: true },
   ] as const)(
-    "the $mode preview lays out the readout like a running Timer",
+    "the $theme preview lays out the readout like a running Timer",
     { tags: ["visual-pointer"] },
-    async ({ mode, countdownBeside, nextBelow }) => {
+    async ({ theme, countdownBeside, nextBelow }) => {
       await setViewport({ width: DESKTOP_WIDTH, height: HEIGHT });
-      applyTheme("parchment", "dark");
+      applyTheme("espresso-leather");
       await render(
         <StreamUrlGenerator account={ACCOUNT} schedule={SCHEDULE} />,
       );
@@ -314,7 +314,7 @@ describe("Timer preferences", () => {
       );
       await chooseOption(
         dialog.getByRole(...named("combobox", TIMER_COPY.streamTheme)),
-        THEME_COPY.modes[mode],
+        THEME_COPY.themes[theme],
       );
       const preview = dialog.getByRole("figure");
       const art = boxOfNow(timerIllustration(preview.element()));
@@ -336,7 +336,7 @@ describe("Timer preferences", () => {
     async (width) => {
       await reduceMotion();
       await setViewport({ width, height: HEIGHT });
-      applyTheme("parchment", "dark");
+      applyTheme("espresso-leather");
       await renderTimer(SCHEDULE, T, ACCOUNT);
       await timerPreferences.open();
 
@@ -367,14 +367,14 @@ describe("Timer preferences", () => {
     },
   );
 
-  test.each(THEME_MODES)(
+  test.each(THEMES)(
     "%s fits on phones in work, break, and hour-long periods",
     { tags: ["visual-pointer"] },
-    async (mode) => {
+    async (theme) => {
       await reduceMotion();
       await setViewport({ width: PHONE_WIDTH, height: HEIGHT });
       const longSchedule = { ...SCHEDULE, workMinutes: TWO_HOURS } as const;
-      applyTheme("parchment", mode);
+      applyTheme(theme);
       const { returnToTabAt } = await renderTimer(longSchedule);
       await timerPreferences.open();
 
@@ -423,12 +423,12 @@ describe("Timer preferences", () => {
     },
   );
 
-  test.each(["soot-brass", "dark"] as const)(
+  test.each(["soot-brass", "espresso-leather"] as const)(
     "%s lights symbols as the arc passes them and resets with the next period",
     { tags: ["discoverability"] },
-    async (mode) => {
+    async (theme) => {
       await reduceMotion();
-      applyTheme("parchment", mode);
+      applyTheme(theme);
       await setViewport({ width: PHONE_WIDTH, height: HEIGHT });
       const { returnToTabAt } = await renderTimer(SCHEDULE);
       await settled();

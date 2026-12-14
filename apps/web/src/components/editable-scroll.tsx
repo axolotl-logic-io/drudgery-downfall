@@ -467,7 +467,7 @@ function ScrollSearchResults({
   return (
     <>
       {datesByDay !== undefined && (
-        <div ref={listRef} className="date-list">
+        <div ref={listRef}>
           {datesByDay.past.length > 0 && (
             <details
               aria-labelledby={pastHeadingId}

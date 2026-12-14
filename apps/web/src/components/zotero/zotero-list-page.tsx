@@ -54,7 +54,7 @@ function ReconnectForm({
   const [state, submit, pending] = useActionState(connectZoteroAction, {});
   const problem = state.error;
   return (
-    <form action={submit} className="zotero-reconnect">
+    <form action={submit}>
       <input name="questId" type="hidden" value={questId} />
       <input name="section" type="hidden" value={section} />
       {write === true && <input name="write" type="hidden" value="on" />}
@@ -75,7 +75,7 @@ function SyncSummary({ zotero }: { readonly zotero: ZoteroList }): JSX.Element {
     summary = `${COPY.failed(lastSync)} ${ZOTERO_COPY.problems[lastSync.problem]}`;
   }
   return (
-    <div className="zotero-sync-summary">
+    <div>
       <Notice>{summary}</Notice>
       {lastSync.skipped.length > 0 && (
         <div>

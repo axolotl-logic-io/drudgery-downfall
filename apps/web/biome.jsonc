@@ -264,11 +264,13 @@
 
     // The site frame uses Tailwind
     // utilities like every other file. These rules follow imports, so they
-    // check only the root layouts' document, the frame it renders (header, the site
-    // panel, its appearance choices, experience feedback and Quick Add).
+    // check only the root layouts' document, the frame it renders (header, page
+    // frame, the site panel, its appearance choices, experience feedback and
+    // Quick Add).
     {
       "includes": [
         "src/app/layout.tsx",
+        "src/shared/presentation/page-frame.tsx",
         "src/components/page-header.tsx",
         "src/components/site-panel.tsx",
         "src/components/close-panel-around.ts",

@@ -42,7 +42,7 @@ const VARIANT_CLASSES: Readonly<Record<ButtonVariant, string>> = {
   quiet: `button-quiet text-action-ink ${QUIET_ACTION}`,
   icon: `button-quiet shrink-0 text-muted hover:text-foreground hover:no-underline ${QUIET_ACTION}`,
   danger: `button-danger border-danger bg-danger text-on-danger ${FILLED_ACTION}`,
-  "quiet-danger": `button-quiet-danger text-danger ${QUIET_ACTION}`,
+  "quiet-danger": `text-danger ${QUIET_ACTION}`,
   row: "button-row flex min-h-(--target-size) w-full items-center gap-2.5 wrap-anywhere border-0 bg-transparent px-3 py-2 text-start font-action text-action-ink text-base leading-tight not-disabled:hover:bg-field not-disabled:hover:underline not-disabled:hover:underline-offset-4 focus-visible:outline-offset-(--row-focus-offset)",
 };
 

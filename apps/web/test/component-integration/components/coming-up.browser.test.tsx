@@ -98,7 +98,7 @@ function row({
 
 describe("Coming up", () => {
   beforeEach(async () => {
-    applyTheme("parchment");
+    applyTheme();
     await setViewport(PHONE_VIEWPORT);
   });
 

@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { saveUserName, type User } from "@/accounts/users-store.ts";
 import type { Quest } from "@/quests/store.ts";
 import type { Cadence } from "@/streaks/streaks.ts";
-import { THEME_MODES } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
@@ -84,10 +84,10 @@ async function openQuestForAudit(
 }
 
 test.describe("use_case_accessible_pages", () => {
-  for (const mode of THEME_MODES) {
+  for (const theme of THEMES) {
     for (const viewport of VIEWPORTS) {
-      test.describe(`${mode} at ${viewport.width} px`, () => {
-        test.use({ viewport, themeMode: mode });
+      test.describe(`${theme} at ${viewport.width} px`, () => {
+        test.use({ viewport, theme });
 
         for (const [path, title] of [
           ["/login", LOGIN_COPY.title],

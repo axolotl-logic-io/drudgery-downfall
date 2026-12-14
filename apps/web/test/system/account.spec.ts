@@ -154,7 +154,7 @@ test.describe("account sessions", () => {
   });
 
   test.describe("use_case_sign_out", () => {
-    test("sign out submits without JavaScript and keeps the saved appearance", {
+    test("sign out submits without JavaScript and keeps the saved theme", {
       tag: "@webkit",
     }, async ({ account, newDevice }) => {
       const device = await newDevice({ javaScriptEnabled: false });
@@ -163,7 +163,7 @@ test.describe("account sessions", () => {
       const { origin } = new URL(page.url());
       const preference = await device.request.put(
         `${origin}${APPEARANCE_PREFERENCE_PATH}`,
-        { headers: { origin }, data: { theme: "parchment", mode: "dark" } },
+        { headers: { origin }, data: { theme: "espresso-leather" } },
       );
       await expect(preference).toBeOK();
       await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)), {

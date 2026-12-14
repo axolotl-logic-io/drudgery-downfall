@@ -50,7 +50,7 @@ function SearchField({
   );
   let border = "rounded-control";
   if (frame === "library") {
-    border = "min-h-10 rounded-library-search shadow-control";
+    border = "rounded-control shadow-control";
   }
   return (
     <search

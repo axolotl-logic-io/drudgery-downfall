@@ -2,17 +2,17 @@
 
 import { useLayoutEffect } from "react";
 import { applyThemeOverride } from "./theme-choice.ts";
-import type { ThemeMode } from "./themes.ts";
+import type { Theme } from "./themes.ts";
 
 // Only the visible Timer can hold a link override. The router may keep
 // the Timer mounted in a hidden Activity after the user leaves.
-function TimerLinkTheme({ mode }: { readonly mode: ThemeMode }): null {
+function TimerLinkTheme({ theme }: { readonly theme: Theme }): null {
   useLayoutEffect(() => {
-    applyThemeOverride(mode);
+    applyThemeOverride(theme);
     return (): void => {
       applyThemeOverride(undefined);
     };
-  }, [mode]);
+  }, [theme]);
   return null;
 }
 

@@ -24,7 +24,7 @@ import { QuickAdd } from "@/components/quick-add.tsx";
 import { SignedInHeader } from "@/components/signed-in-header.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
-import { THEME_IDS } from "@/themes/themes.ts";
+import { THEMES } from "@/themes/themes.ts";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
@@ -203,7 +203,7 @@ describe("site header", () => {
   });
 
   beforeEach(() => {
-    applyTheme("parchment");
+    applyTheme();
     usePathname.mockReset();
     useSearchParams.mockReset();
   });
@@ -214,7 +214,7 @@ describe("site header", () => {
 
   describe("use_case_use_on_phone", () => {
     describe.each(SCREENS)("the signed-in header on $name", (screen) => {
-      test.for(THEME_IDS)(
+      test.for(THEMES)(
         "in %s",
         { tags: ["discoverability"] },
         async (theme) => {
@@ -312,7 +312,7 @@ describe("site header", () => {
         page.getByText(WORKSPACES_COPY.appearance, { exact: true }).elements(),
       ).toHaveLength(0);
       await expect
-        .element(page.getByRole(...named("group", THEME_COPY.modeLabel)))
+        .element(page.getByRole(...named("group", THEME_COPY.label)))
         .toBeVisible();
       expect(
         page.getByRole("dialog").getByRole("link").elements().at(-1),
@@ -628,7 +628,7 @@ describe("site header", () => {
         )
         .toHaveAttribute("href", "/credits");
       await expect
-        .element(page.getByRole(...named("group", THEME_COPY.modeLabel)))
+        .element(page.getByRole(...named("group", THEME_COPY.label)))
         .toBeVisible();
     });
   });
@@ -636,13 +636,13 @@ describe("site header", () => {
   describe("the trail band", () => {
     test.each(
       [NARROWEST_VIEWPORT, IPHONE_15_VIEWPORT, LAPTOP_VIEWPORT].flatMap(
-        (viewport) => ["light", "dark"].map((mode) => ({ viewport, mode })),
+        (viewport) => THEMES.map((theme) => ({ viewport, theme })),
       ),
     )(
-      "keeps the main origin and header footprint from Quests to Settings at $viewport.width px in $mode",
+      "keeps the main origin and header footprint from Quests to Settings at $viewport.width px in $theme",
       { tags: ["visual-pointer"] },
-      async ({ viewport, mode }) => {
-        applyTheme("parchment", mode);
+      async ({ viewport, theme }) => {
+        applyTheme(theme);
         signInAs(SIGNED_IN_USER);
         await setViewport(viewport);
         async function location(quests: boolean): Promise<JSX.Element> {
@@ -711,7 +711,7 @@ describe("site header", () => {
     test("leads the parent links into the page's one heading", {
       tags: ["discoverability"],
     }, async () => {
-      applyTheme("parchment");
+      applyTheme();
       await setViewport(LAPTOP_VIEWPORT);
       await render(
         bandedHeader([
@@ -761,7 +761,7 @@ describe("site header", () => {
     test("stays pinned while the page scrolls", {
       tags: ["visual-pointer"],
     }, async () => {
-      applyTheme("parchment");
+      applyTheme();
       await setViewport(IPHONE_15_VIEWPORT);
       await render(
         <>
@@ -807,13 +807,13 @@ describe("site header", () => {
       window.scrollTo(0, 0);
     });
 
-    test.for(["light", "dark"] satisfies readonly ("light" | "dark")[])(
+    test.for(THEMES)(
       "long names shorten the parents, keep the heading's words and fit 320 px in %s",
       {
         tags: ["visual-pointer"],
       },
-      async (mode) => {
-        applyTheme("parchment", mode);
+      async (theme) => {
+        applyTheme(theme);
         await setViewport(NARROWEST_VIEWPORT);
         const screen = await render(
           bandedHeader([

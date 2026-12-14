@@ -1,11 +1,10 @@
 import { swatchLabel } from "../appearance/browser.ts";
 // For the site panel's browser tests: the panel the way the user meets it
-// (open it, choose a theme or a mode, close it), and the choice the page
-// has applied. On a wide screen, such as the tests' own laptop, the panel
+// (open it, choose a theme, close it), and the theme the page has applied. On a wide screen, such as the tests' own laptop, the panel
 // docks over the page; narrower, it is a modal drawer.
 
 import { type Locator, page } from "vitest/browser";
-import { MODE_ATTRIBUTE, THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
+import { THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
 import {
   checked,
@@ -17,18 +16,9 @@ import {
 } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
 
-// The theme and mode on <html>, as the page applies them.
-interface AppliedChoice {
-  readonly theme: string | null;
-  readonly mode: string | null;
-}
-
-function appliedChoice(): AppliedChoice {
-  const root = document.documentElement;
-  return {
-    theme: root.getAttribute(THEME_ATTRIBUTE),
-    mode: root.getAttribute(MODE_ATTRIBUTE),
-  };
+// The theme on <html>, as the page applies it.
+function appliedTheme(): string | null {
+  return document.documentElement.getAttribute(THEME_ATTRIBUTE);
 }
 
 // The button under the header that opens the site panel.
@@ -95,7 +85,7 @@ async function choose(group: string, name: string): Promise<void> {
 }
 
 export {
-  appliedChoice,
+  appliedTheme,
   choice,
   choose,
   closeButton,

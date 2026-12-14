@@ -74,7 +74,7 @@ function stayOnThisPage(event: MouseEvent): void {
 
 describe("Credits", () => {
   beforeEach(() => {
-    applyTheme("parchment");
+    applyTheme();
   });
 
   describe("use_case_see_icon_credit", () => {
