@@ -8,7 +8,7 @@ The user opens a page that requires sign-in without being signed in.
 
 - **Prerequisites:** none.
 - **Steps:**
-  - The user opens a page, either from a bookmark or by typing the address. The address requires sign-in, such as Grimoires or a grimoire, or does not exist.
+  - The user opens a page, either from a bookmark or by typing the address. The address requires sign-in, such as the Library or a grimoire, or does not exist.
   - The site shows the sign-in page instead of the page.
 - **Outcome:** the sign-in page shows the site's name, the email field, a link to the sign-up page and the site panel's button. The site panel offers Sign up and Log in links under You. It also offers Ivory Vellum, Soot & Brass and Espresso Leather appearances and a Credits link. Timer, Credits, sign-up and emailed sign-in pages remain public. It doesn't ask for a shared code. No one's grimoires or passages appear.
 - **Next:**

@@ -1,30 +1,74 @@
-# Grimoires
+# Library and grimoires
 
 The conventions for these cases are in [the index](README.md#conventions).
 
 ## use_case_view_quests
 
-The user looks over their grimoires to find the one they want.
+The user visits the Library to find a grimoire or spell.
 
 - **Prerequisites:** [`use_case_sign_in_by_link`](accounts.md#use_case_sign_in_by_link).
 - **Steps:**
-  - They go to Grimoires.
-- **Outcome:** the trail band reads Grimoires. Unanswered invitations appear first, each with Accept and Decline ([`use_case_accept_pending_quest`](quest-members.md#use_case_accept_pending_quest)). The finder card holds the search, two browse buttons and New grimoire at the bottom right (`use_case_new_quest`). The page uses the available width with a small gutter on each side. Grimoires sits to the left of Open tasks when both sections fit without wrapping their text. Otherwise Open tasks moves below Grimoires. Tasks Available opens by default. It shows Active grimoires with open tasks and lets the user check those tasks off in place. A checked-off task leaves Open tasks and the page offers **Undo**. All Grimoires shows their grimoires and those they belong to, of every status, including grimoires with no open tasks. The same compact grimoire rows appear in browse and search. Their own Life comes first when it matches. Each grimoire opens on Overview and shows its seal, open task count, activity and any status or sharing details. All Grimoires and the grimoire name search mark deleted grimoires **Deleted**. Their Overview offers **Restore**. Opening the page creates nothing but their Life, if they have none yet, and makes no model call.
+  - They choose **Library** in the site header or open `/quests`.
+- **Outcome:**
+  - The header link, page title and trail band read **Library**. Unanswered invitations appear first, each with **Accept** and **Decline**. [`use_case_accept_pending_quest`](quest-members.md#use_case_accept_pending_quest)
+  - The **Library** heading shows “N grimoires open to you · M spells” underneath, followed by the search box labeled “Find a grimoire or spell…”.
+  - **Pinned** follows the search box and shows the user's pinned grimoires as cards. With no pins, it tells the user to pin a grimoire from **All grimoires**.
+  - **All grimoires** follows Pinned. It lists the grimoires the user owns or has joined, newest activity first, including those with no open tasks. Each row has a pin, the grimoire's seal and name, its passage and open task counts, and when it was last active. The name opens Overview and carries the applicable **Shared**, **Shared by NAME**, **Resting** or **Deleted** marks.
+  - Below the table, **New grimoire** sits on the left and **Show deleted grimoires** sits on the right. The Library has one browse layout at `/quests`, with no `view` parameter.
+  - If the user has no Life yet, opening the Library creates it. Opening the Library makes no model call.
+- **Variations:**
+  - **Show deleted grimoires** reveals deleted grimoires in the table with the **Deleted** mark. Their Overview offers **Restore**.
+  - Entering a search replaces **Pinned** and **All grimoires** with results.
 - **Next:**
-  - `use_case_open_quest`: work on one of them.
-  - `use_case_find_quest`: search for a grimoire or a task.
-  - `use_case_new_quest`: start another.
-  - [`use_case_storage_unavailable`](when-things-go-wrong.md#use_case_storage_unavailable): the grimoire list will not load.
+  - `use_case_open_quest`: open a grimoire.
+  - `use_case_find_quest`: search for a grimoire, passage or spell.
+  - [`use_case_pin_quests`](#use_case_pin_quests): pin a grimoire and choose what its card shows.
+  - `use_case_new_quest`: start a grimoire.
+  - [`use_case_storage_unavailable`](when-things-go-wrong.md#use_case_storage_unavailable): the Library will not load.
 
 ## use_case_find_quest
 
-The user searches for a grimoire or a task and checks a task off where it is found.
+The user searches across the Library and acts on matching spells in place.
 
 - **Prerequisites:** `use_case_view_quests`.
 - **Steps:**
-  - On Grimoires, they press / or choose the search, and type part of a grimoire's name or a task's text.
-  - They check off a task in the results, or open its grimoire.
-- **Outcome:** as they pause typing, the results update in place across both browse views. The search stays in the address as `?q=`. Grimoires lists the grimoires open to them whose names hold the search, of any status, their Life included. Tasks lists the tasks of their grimoires whose text holds the search, from task passages only, with how many are open and how many were done today. Grimoires sits to the left of Tasks when both sections fit without wrapping their text. Otherwise Tasks moves below Grimoires. Passages and other spells are never searched. Matching ignores case, and the matching text is marked. Each task shows its grimoire, a recurring task how often it repeats and its streak, and Open leads to its grimoire. Its checkbox checks it off or unchecks it in place and the page offers **Undo**. One-off tasks checked off before today are folded under Show N tasks checked off earlier. Clear, or Escape in the search, empties it and brings back the last browse view.
+  - They press `/` to focus the search box or select “Find a grimoire or spell…”.
+  - They type part of a grimoire or passage name, or part of a spell's text.
+  - They open a matching grimoire or passage, or act on a matching spell in the results.
+- **Outcome:**
+  - While the search holds text, its results replace **Pinned** and **All grimoires**. The results update as the user pauses typing. The address saves the search as `?q=`, and opening that address restores the search.
+  - Matching ignores case and marks the matching text. The results list matching grimoire names and group passage name matches and spell matches under “grimoire › passage”. A grimoire name opens Overview and a passage name opens its Passage page.
+  - The search matches spell text in **Plain**, **Tasks**, **Notes**, **Tallies** and **Prophecies** passages. A Zotero Collection or Essay passage can match by its name. Search excludes Zotero references and essay contents.
+  - Spells offer the same actions in the results as in their passage. The user can check off a task and use **Undo**, increment a tally, or edit a spell without leaving the results.
+- **Variations:**
+  - **Clear** or Escape in the search box empties it, removes `q` from the address and brings back **Pinned** and **All grimoires**.
+  - The search omits grimoires closed to the user. A deleted grimoire can still match by name and carries the **Deleted** mark.
+- **Next:**
+  - `use_case_open_quest`: work in a matching grimoire.
+
+## use_case_pin_quests
+
+The user keeps their most-used grimoires in view and chooses which passages each card shows.
+
+- **Prerequisites:** `use_case_view_quests`.
+- **Steps:**
+  - In **All grimoires**, they choose the pin in a grimoire's row.
+  - They drag a card by its handle above, below or beside another card, or focus its handle and use Up or Down to move it one place in reading order.
+  - They open **Shows** on a card and choose the passages to show.
+- **Outcome:**
+  - Pinning adds a card at the end of **Pinned** and fills the row's pin. A drop above or below another card puts the dragged card in its own row. A drop to the left or right pairs the two cards. On a wide screen, each row holds one full-width card or two side by side. On a narrow screen, cards stack in reading order.
+  - Each card's heading row has a handle, the grimoire's seal, its name linked to Overview, a **Shows** menu and a filled pin. The menu defaults to the grimoire's pinned passages. The user can choose which of that grimoire's passages the card shows.
+  - The card previews the first few spells of each shown passage using the passage's Overview presentation. It shows only open tasks and prophecies of today or later. Each tally shows today's total and an increment button. When the card shows several passages, each has a small heading.
+  - The footer offers **Add** to the first shown passage using that passage's Add dialog and a link to open the grimoire.
+  - Pins, their arrangement and the **Shows** choices belong to the user and persist after a reload. Grimoire members share pinned passages on Overview.
+- **Variations:**
+  - The user's own Life starts pinned. They can unpin it and pin it again like any other grimoire.
+  - Choosing the filled pin on a card or in its table row removes the card and empties the row's pin. When the last card leaves **Pinned**, it tells the user to pin a grimoire from **All grimoires**.
+  - Deleted grimoires and grimoires closed to the user are omitted from **Pinned**.
+  - A card without a shown passage still links to the grimoire. **Add** requires a first shown passage that accepts spells.
+- **Next:**
+  - `use_case_open_quest`: open a pinned grimoire.
+  - `use_case_pin_lists`: choose which passages appear in full on a grimoire's Overview.
 
 ## use_case_new_quest
 
@@ -32,10 +76,10 @@ The user starts a grimoire to learn, make or do something.
 
 - **Prerequisites:** [`use_case_sign_in_by_link`](accounts.md#use_case_sign_in_by_link).
 - **Steps:**
-  - On Grimoires, they choose New grimoire at the bottom right of the finder. The Template step shows Starter first, already chosen, and Blank below it. Each choice shows what it starts with and which passages it gives the grimoire.
+  - In the Library, they choose **New grimoire** below **All grimoires**. The Template step shows Starter first, already chosen, and Blank below it. Each choice shows what it starts with and which passages it gives the grimoire.
   - They choose a template and select Next. The Details step names the chosen template and asks for the grimoire's name and an optional Why.
   - They name the grimoire, optionally fill in Why, and choose Start grimoire.
-- **Outcome:** the dialog closes and Grimoires stays visible while the grimoire is created. The trail band shows its loading indicator. The new grimoire's name and Overview appear together. The Why becomes the grimoire's starting context. The grimoire is listed first under Active on Grimoires.
+- **Outcome:** the dialog closes and the Library stays visible while the grimoire is created. The trail band shows its loading indicator. The new grimoire's name and Overview appear together. The Why becomes the grimoire's starting context. The new grimoire appears first in **All grimoires**, in newest activity order.
   - Starter has Tasks, Ideas and Prophecies, in that order. Tasks is a task passage with three open one-off tasks: Add a task, Add an idea and Add a prophecy. They take task numbers 1 to 3. Ideas is an empty plain passage and Prophecies is an empty Prophecies passage. Tasks starts pinned.
   - Blank has no passages. Overview shows no pinned passages and no All passages table, only New passage.
 - **Variations:**
@@ -44,7 +88,7 @@ The user starts a grimoire to learn, make or do something.
   - The site refuses a request for an unknown template without making a grimoire.
   - Life gets its passages when it is made for the account, as described in `use_case_life`.
   - The page is still loading when they choose New grimoire: it shows as unavailable until it can open the dialog, and then opens it when chosen, so no click is lost.
-  - The server refuses the grimoire, because storage is unavailable or for any other reason: Grimoires comes back with Details open and the template, name and Why kept. The dialog says why nothing was saved ([`use_case_storage_unavailable`](when-things-go-wrong.md#use_case_storage_unavailable)). No grimoire is made.
+  - The server refuses the grimoire, because storage is unavailable or for any other reason: the Library comes back with Details open and the template, name and Why kept. The dialog says why nothing was saved ([`use_case_storage_unavailable`](when-things-go-wrong.md#use_case_storage_unavailable)). No grimoire is made.
 - **Next:**
   - `use_case_new_quest_without_name`: the name is empty.
 
@@ -111,9 +155,13 @@ Every user has one Life, a grimoire for the things they do every day.
 
 - **Prerequisites:** [`use_case_sign_in_by_link`](accounts.md#use_case_sign_in_by_link).
 - **Steps:**
-  - They go to Grimoires.
-  - On Grimoires, they open Life from its row.
-- **Outcome:** a user signing in or signing up without a Life gets one, named Life, with an empty Tasks passage, Ideas passage and Prophecies passage, in that order. They never have two. They are ordinary passages, which the user can rename or retype, and signing in again never adds them back. On Grimoires, its row comes first under Active, whatever the sort, with a sun on its seal and a small pin, named Pinned, beside its name. Like any row, it shows its open tasks and how long ago something last happened in it, and the whole row opens it. Members can join Life, and any of its tasks can be made to repeat daily, weekly or monthly. Life stays Active and its settings omit **Delete**.
+  - They go to the Library.
+  - They open Life from its card in **Pinned** or its row in **All grimoires**.
+- **Outcome:** a user signing in or signing up without a Life gets one, named Life, with an empty Tasks passage, Ideas passage and Prophecies passage, in that order. They can rename or retype those passages. Later sign-ins keep their one Life and their passage choices.
+  - Their own Life starts pinned in the Library and has a sun on its seal. Its row in **All grimoires** follows the same activity order as other rows.
+  - Members can join Life, and any of its tasks can be made to repeat daily, weekly or monthly. Life stays Active and its settings omit **Delete**.
+- **Variations:**
+  - They can unpin Life like any other grimoire and still open it from **All grimoires**. Later sign-ins keep their pin choice.
 - **Next:**
   - [`use_case_recurring_tasks`](tasks.md#use_case_recurring_tasks): make tasks repeat daily, weekly or monthly.
 
@@ -123,7 +171,7 @@ Anyone in the grimoire, its owner or an accepted member, changes the grimoire ti
 
 - **Prerequisites:** signed in as the grimoire's owner or one of its members.
 - **Steps:** open **Grimoire settings** from the gear on Overview, enter the title, then choose **Save title** or press Enter.
-- **Outcome:** the trimmed title is saved and appears as the grimoire’s heading in the grimoire list. A notification at the bottom confirms the save. Cancel title edit, the close button, Escape, or a click outside discards the draft. Closing the dialog returns focus to the gear. Empty names and names longer than 80 characters are refused; failures retain the draft for retry. Pending saves prevent duplicate submissions and cancellation. Everyone in the grimoire sees the new name. Other users, a pending invitee or removed member included, cannot rename the grimoire.
+- **Outcome:** the trimmed title is saved and appears as the grimoire’s name in the Library. A notification at the bottom confirms the save. Cancel title edit, the close button, Escape, or a click outside discards the draft. Closing the dialog returns focus to the gear. Empty names and names longer than 80 characters are refused; failures retain the draft for retry. Pending saves prevent duplicate submissions and cancellation. Everyone in the grimoire sees the new name. Other users, a pending invitee or removed member included, cannot rename the grimoire.
 
 ## use_case_tailored_quest_overviews
 

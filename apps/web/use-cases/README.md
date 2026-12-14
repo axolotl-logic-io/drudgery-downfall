@@ -39,7 +39,7 @@ Each area's cases are in their own file:
 - [Access](access.md)
 - [Home](home.md): health, experience, every recurring task's streaks, checked off in place, and the prophecies coming up, with rows that add to them.
 - [Accounts](accounts.md)
-- [Grimoires](quests.md)
+- [Library and grimoires](quests.md)
 - [Grimoire status](quest-status.md)
 - [Grimoire members](quest-members.md): invite people, join by link or from Pending, and remove members.
 - [Passages](lists.md): passages, their types and spells, and Quick Add.
