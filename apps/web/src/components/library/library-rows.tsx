@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import type { LibraryEntry } from "@/components/library/library-data.ts";
 import { QuestSeal } from "@/components/library/quest-seal.tsx";
-import { FolioPin } from "@/components/pinned-list-card.tsx";
+import { FolioPin } from "@/components/pinned-card.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { FinderTag } from "@/components/ui/finder-results.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
@@ -34,31 +34,6 @@ function GrimoireMarks({
         <FinderTag>{QUEST_STATUS_COPY.labels.deleted}</FinderTag>
       )}
     </>
-  );
-}
-
-function RowPin({
-  id,
-  name,
-  pinned,
-  onPin,
-}: {
-  readonly id: QuestId;
-  readonly name: string;
-  readonly pinned: boolean;
-  readonly onPin: (id: QuestId, pinned: boolean) => void;
-}): JSX.Element {
-  const toggle = useCallback((): void => {
-    onPin(id, !pinned);
-  }, [id, onPin, pinned]);
-  return (
-    <FolioPin
-      id={id}
-      name={name}
-      pinned={pinned}
-      place="library-table"
-      onToggle={toggle}
-    />
   );
 }
 
@@ -123,10 +98,11 @@ function LibraryRows({
               >
                 <td>
                   {quest.status === "active" && (
-                    <RowPin
+                    <FolioPin
                       id={quest.id}
                       name={quest.name}
                       pinned={isPinned}
+                      place="library-table"
                       onPin={onPin}
                     />
                   )}

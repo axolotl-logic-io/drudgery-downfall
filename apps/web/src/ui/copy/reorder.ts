@@ -4,6 +4,7 @@ const REORDER_COPY = {
   reorder: (text: string): string => `Reorder “${text}”`,
   dragHint: "Drag to reorder, or use the up and down arrow keys",
   tileHint: "Drag to arrange, or choose a placement with this handle",
+  relativeTo: "Relative to",
   place: (edge: "above" | "below" | "left" | "right", text: string): string => {
     if (edge === "left" || edge === "right") {
       return `Place to the ${edge} of “${text}”`;
