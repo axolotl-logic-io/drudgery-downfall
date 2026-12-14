@@ -132,6 +132,12 @@ async function select(
   target: Locator,
   choice: { readonly label: string },
 ): Promise<void> {
+  if (
+    await target.evaluate((element) => element instanceof HTMLSelectElement)
+  ) {
+    await act(target, () => target.selectOption(choice));
+    return;
+  }
   await click(target);
   await fill(target, choice.label);
   await click(target.page().getByRole(...named("option", choice.label)));

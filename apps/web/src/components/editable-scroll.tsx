@@ -34,7 +34,7 @@ import {
 import { holds, shownItems } from "@/components/list-filters.ts";
 import { LocalTime } from "@/components/local-time.tsx";
 import { type ItemMove, useItemMove } from "@/components/move-item-dialog.tsx";
-import { PinnedListCard } from "@/components/pinned-list-card.tsx";
+import { PinnedPassageCard } from "@/components/pinned-passage-card.tsx";
 import {
   ScrollEmpty,
   ScrollHeader,
@@ -720,7 +720,7 @@ function PassageSpells(props: ScrollProps): JSX.Element {
   if (props.view === "pinned") {
     const shown = shownItems(list, items, today);
     body = (
-      <PinnedListCard
+      <PinnedPassageCard
         list={list}
         href={props.href}
         size={QUEST_OVERVIEW_COPY.listSize(list.type, shown.length)}
@@ -728,7 +728,7 @@ function PassageSpells(props: ScrollProps): JSX.Element {
         ref={sectionRef}
       >
         <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>
-        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm [.pinned-head+&]:border-t-0">
+        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
           <Button
             ref={addRef}
             variant="quiet"
@@ -741,7 +741,7 @@ function PassageSpells(props: ScrollProps): JSX.Element {
             {LISTS_COPY.addListItem(type)}
           </Button>
         </div>
-      </PinnedListCard>
+      </PinnedPassageCard>
     );
   } else if (props.view === "preview") {
     const shown = shownItems(list, items, today);

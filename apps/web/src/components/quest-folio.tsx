@@ -29,7 +29,7 @@ import {
   FolioSectionHeading,
 } from "@/components/ui/folio-section.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { PinnedTile, PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
+import { PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { PinnedZoteroReferences } from "@/components/zotero/zotero-references.tsx";
 import type { QuestId } from "@/ids.ts";
@@ -97,8 +97,10 @@ function PinnedLists({
       {count === 0 && hasLists && (
         <p className="text-muted text-sm">{PINNED_COPY.none}</p>
       )}
-      <PinnedTiles label={PINNED_COPY.title} onMove={onMove}>
-        {pinned.flatMap((row) =>
+      <PinnedTiles
+        label={PINNED_COPY.title}
+        onMove={onMove}
+        tiles={pinned.flatMap((row) =>
           row.map(({ list, contents, href, zotero, essay }) => {
             let card: JSX.Element;
             if (essay !== undefined) {
@@ -134,19 +136,15 @@ function PinnedLists({
                 />
               );
             }
-            return (
-              <PinnedTile
-                key={list.id}
-                id={list.id}
-                tileLabel={list.name}
-                paired={row.length === 2}
-              >
-                {card}
-              </PinnedTile>
-            );
+            return {
+              id: list.id,
+              label: list.name,
+              paired: row.length === 2,
+              card,
+            };
           }),
         )}
-      </PinnedTiles>
+      />
     </FolioSection>
   );
 }

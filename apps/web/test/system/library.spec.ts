@@ -14,6 +14,7 @@ import {
   focus,
   open,
   press,
+  select,
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 
@@ -80,6 +81,89 @@ test.describe("use_case_pin_quests", () => {
     );
     await expect(rowPin).toBeFocused();
     await expect(card).toHaveCount(0);
+  });
+
+  test("turns the grimoire’s pinned passages off and back on", async ({
+    account,
+    page,
+    testData,
+  }) => {
+    const garden = await testData.quest("Garden");
+    await testData.task(garden, "Water the plants");
+    await logIn(page, account, "/quests");
+    await click(
+      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(garden.name))),
+    );
+
+    const card = pinned(page).getByRole(...named("region", garden.name));
+    const task = card.getByRole(...named("button", "Water the plants"));
+    const followsPins = page.getByRole(
+      ...named("menuitemcheckbox", LIBRARY_COPY.followsPins),
+    );
+    await click(
+      card.getByRole(...named("button", LIBRARY_COPY.showing("Tasks"))),
+    );
+    await expect(followsPins).toBeChecked();
+    await click(followsPins);
+    await expect(followsPins).not.toBeChecked();
+    await expect(task).toHaveCount(0);
+    await press(followsPins, "Escape");
+
+    await open(page, "/quests");
+    await expect(task).toHaveCount(0);
+    await click(
+      card.getByRole(
+        ...named("button", LIBRARY_COPY.showing(LIBRARY_COPY.noPassages)),
+      ),
+    );
+    await expect(followsPins).not.toBeChecked();
+    await click(followsPins);
+    await expect(followsPins).toBeChecked();
+    await expect(task).toBeVisible();
+  });
+
+  test("opens placement controls on the grimoire being moved", async ({
+    account,
+    page,
+    testData,
+  }) => {
+    const garden = await testData.quest("Garden");
+    const meadow = await testData.quest("Meadow");
+    await logIn(page, account, "/quests");
+    await click(
+      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(meadow.name))),
+    );
+    await click(
+      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(garden.name))),
+    );
+
+    const card = pinned(page).getByRole(...named("region", garden.name));
+    const handle = card.getByRole(
+      ...named("button", REORDER_COPY.reorder(garden.name)),
+    );
+    await click(handle);
+    const aboveLife = card.getByRole(
+      ...named("button", REORDER_COPY.place("above", "Life")),
+    );
+    await expect(aboveLife).toBeVisible();
+    const target = card.getByRole(
+      ...named("combobox", REORDER_COPY.relativeTo),
+    );
+    await select(target, { label: meadow.name });
+    const leftOfMeadow = card.getByRole(
+      ...named("button", REORDER_COPY.place("left", meadow.name)),
+    );
+    await click(leftOfMeadow);
+    await expect(handle).toBeFocused();
+    await expect(target).toHaveCount(0);
+    await expect(pinned(page).getByText(REORDER_COPY.reordered)).toBeAttached();
+
+    await open(page, "/quests");
+    await expect(pinned(page).getByRole("heading", { level: 3 })).toHaveText([
+      "Life",
+      garden.name,
+      meadow.name,
+    ]);
   });
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type ChangeEvent,
   type ComponentPropsWithoutRef,
   createContext,
   type JSX,
@@ -15,13 +16,15 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/ui/button.tsx";
+import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
-import type { TreeEdge } from "./placement-types.ts";
+import type { ReorderTile, TreeEdge } from "./placement-types.ts";
 
 const DRAG_THRESHOLD = 4;
 const OUTER_DROP_FRACTION = 0.25;
 const MIDPOINT = 0.5;
+const NO_TILES: readonly ReorderTile[] = [];
 
 interface Point {
   readonly x: number;
@@ -56,6 +59,7 @@ interface Drag {
 interface Reorder {
   readonly drag: Drag | undefined;
   readonly selected: string | undefined;
+  readonly tiles: readonly ReorderTile[];
   readonly select?: ((id: string) => void) | undefined;
   readonly placeTile: (target: string, edge: TileEdge) => void;
   readonly closePlacement: () => void;
@@ -186,6 +190,7 @@ function ReorderableList({
   label,
   className,
   layout = "rows",
+  tiles = NO_TILES,
   onMove,
   tree,
 }: {
@@ -193,6 +198,7 @@ function ReorderableList({
   readonly label: string;
   readonly className: string;
   readonly layout?: "rows" | "cards" | "tiles";
+  readonly tiles?: readonly ReorderTile[];
   readonly onMove?:
     | ((
         id: string,
@@ -316,7 +322,7 @@ function ReorderableList({
     }
   }
   function selectTile(id: string): void {
-    if (itemIds(listRef.current).length > 1) {
+    if (tiles.length > 1) {
       setSelected((previous) => {
         if (previous === id) {
           return;
@@ -342,6 +348,7 @@ function ReorderableList({
     context = {
       drag,
       selected,
+      tiles,
       start,
       move,
       drop,
@@ -382,13 +389,11 @@ function ReorderableList({
 function ReorderableItem({
   id,
   children,
-  tileLabel,
   className = "",
   ...attributes
 }: Omit<ComponentPropsWithoutRef<"li">, "id"> & {
   readonly id: string;
   readonly children: ReactNode;
-  readonly tileLabel?: string;
 }): JSX.Element {
   const reorder = use(ReorderContext);
   const dragging = reorder?.drag?.id === id;
@@ -411,58 +416,103 @@ function ReorderableItem({
         destination.tile === undefined
       }
     >
-      {tileLabel !== undefined &&
-        reorder?.selected !== undefined &&
-        reorder.selected !== id && (
-          <div className="flex flex-wrap items-center justify-center gap-1 rounded-control border border-line bg-field">
-            {TILE_EDGES.map(({ edge, icon }) => (
-              <TilePlacement
-                key={edge}
-                target={id}
-                edge={edge}
-                icon={icon}
-                label={tileLabel}
-              />
-            ))}
-          </div>
-        )}
       {children}
     </li>
   );
 }
 
-function TilePlacement({
-  target,
-  edge,
-  icon,
-  label,
-}: {
-  readonly target: string;
-  readonly edge: TileEdge;
-  readonly icon: (typeof TILE_EDGES)[number]["icon"];
-  readonly label: string;
-}): JSX.Element {
+function TilePlacement({ id }: { readonly id: string }): JSX.Element | null {
   const reorder = use(ReorderContext);
-  const choose = useCallback(
-    (): void => reorder?.placeTile(target, edge),
-    [edge, reorder, target],
-  );
+  if (reorder?.selected !== id) {
+    return null;
+  }
+  return <TilePlacementControls id={id} reorder={reorder} />;
+}
+
+function TilePlacementControls({
+  id,
+  reorder,
+}: {
+  readonly id: string;
+  readonly reorder: Reorder;
+}): JSX.Element | null {
+  const [targetId, setTargetId] = useState<string | undefined>();
+  const source = reorder.tiles.find((tile) => tile.id === id);
+  const targets = reorder.tiles.filter((tile) => tile.id !== id);
+  const target = targets.find((tile) => tile.id === targetId) ?? targets[0];
+  const select = useCallback((event: ChangeEvent<HTMLSelectElement>): void => {
+    setTargetId(event.currentTarget.value);
+  }, []);
   const keyDown = useCallback(
-    (event: KeyboardEvent<HTMLButtonElement>): void => {
+    (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
-        reorder?.closePlacement();
+        reorder.closePlacement();
       }
     },
     [reorder],
   );
-  const name = REORDER_COPY.place(edge, label);
+  if (source === undefined || target === undefined) {
+    return null;
+  }
+  return (
+    <fieldset className="flex min-w-0 flex-wrap items-center gap-y-1 rounded-control border border-primary bg-field px-2">
+      <legend className="sr-only">{REORDER_COPY.reorder(source.label)}</legend>
+      <label className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm">
+        <span className="shrink-0">{REORDER_COPY.relativeTo}</span>
+        <select
+          className={`${FIELD_CONTROL} min-h-(--target-size) min-w-0 truncate`}
+          value={target.id}
+          onChange={select}
+          onKeyDown={keyDown}
+        >
+          {targets.map((tile) => (
+            <option key={tile.id} value={tile.id}>
+              {tile.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="flex flex-wrap">
+        {TILE_EDGES.map(({ edge, icon }) => (
+          <TilePlacementButton
+            key={edge}
+            target={target}
+            edge={edge}
+            icon={icon}
+            place={reorder.placeTile}
+            onKeyDown={keyDown}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function TilePlacementButton({
+  target,
+  edge,
+  icon,
+  place,
+  onKeyDown,
+}: {
+  readonly target: ReorderTile;
+  readonly edge: TileEdge;
+  readonly icon: (typeof TILE_EDGES)[number]["icon"];
+  readonly place: Reorder["placeTile"];
+  readonly onKeyDown: (event: KeyboardEvent) => void;
+}): JSX.Element {
+  const choose = useCallback(
+    (): void => place(target.id, edge),
+    [edge, place, target.id],
+  );
+  const name = REORDER_COPY.place(edge, target.label);
   return (
     <Button
       variant="quiet"
       title={name}
       aria-label={name}
       onClick={choose}
-      onKeyDown={keyDown}
+      onKeyDown={onKeyDown}
     >
       <Icon name={icon} />
     </Button>
@@ -586,4 +636,4 @@ function ReorderHandle({
   );
 }
 
-export { ReorderableItem, ReorderableList, ReorderHandle };
+export { ReorderableItem, ReorderableList, ReorderHandle, TilePlacement };
