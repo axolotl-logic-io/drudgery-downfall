@@ -11,7 +11,7 @@ The user visits the Library to find a grimoire or spell.
   - They choose **Library** in the site header or open `/quests`.
 - **Outcome:**
   - The header link, page title and trail band read **Library**. Unanswered invitations appear first, each with **Accept** and **Decline**. [`use_case_accept_pending_quest`](quest-members.md#use_case_accept_pending_quest)
-  - The **Library** heading shows “N grimoires open to you · M spells” underneath, followed by the search box labeled “Find a grimoire or spell…”.
+  - The search box labeled “Find a grimoire or spell…” follows any unanswered invitations.
   - **Pinned** follows the search box and shows the user's pinned grimoires as cards. With no pins, it tells the user to pin a grimoire from **All grimoires**.
   - **All grimoires** follows Pinned. It lists the grimoires the user owns or has joined, newest activity first, including those with no open tasks. Each row has a pin, the grimoire's seal and name, its passage and open task counts, and when it was last active. The name opens Overview and carries the applicable **Shared**, **Shared by NAME**, **Resting** or **Deleted** marks.
   - Below the table, **New grimoire** sits on the left and **Show deleted grimoires** sits on the right. The Library has one browse layout at `/quests`, with no `view` parameter.

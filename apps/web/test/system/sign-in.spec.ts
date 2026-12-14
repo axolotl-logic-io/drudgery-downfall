@@ -143,7 +143,7 @@ test.describe("sign-in links", () => {
 
       await open(page, "/quests");
       await expect(
-        page.getByRole(...named("heading", LIBRARY_COPY.name, { level: 1 })),
+        page.getByRole(...named("searchbox", LIBRARY_COPY.search)),
       ).toBeVisible();
     });
   });

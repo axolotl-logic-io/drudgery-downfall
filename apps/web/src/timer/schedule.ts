@@ -273,6 +273,6 @@ export {
 export const TIMER_MODE_PARAM = "mode";
 export const TIMER_ONLY_VALUE = "focus";
 
-// The header timer's link opens Timer preferences on arrival.
+// Existing timer links can open Timer preferences on arrival.
 export const TIMER_PREFERENCES_PARAM = "preferences";
 export const TIMER_PREFERENCES_OPEN = "open";

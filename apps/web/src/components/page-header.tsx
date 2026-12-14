@@ -102,12 +102,10 @@ const VISITOR_PANEL: JSX.Element = <SitePanel links={<VisitorLinks />} />;
 function PageHeader({
   panel = VISITOR_PANEL,
   trail,
-  timer,
   showTimerPanel = true,
 }: {
   readonly panel?: ReactNode;
   readonly trail?: ReactNode;
-  readonly timer?: ReactNode;
   readonly showTimerPanel?: boolean;
 }): JSX.Element {
   return (
@@ -115,7 +113,6 @@ function PageHeader({
       <PageChangeBand>
         {panel}
         {trail}
-        {timer}
         {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is([data-quest-panel-toggle])]:w-panel-tab-width" />

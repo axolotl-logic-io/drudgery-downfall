@@ -349,9 +349,6 @@ vi.mock(import("@/actions/library/library-pin-actions.ts"), () => ({
   >(() => Promise.resolve()),
 }));
 vi.mock(import("@/library/library-search-store.ts"), () => ({
-  countLibrarySpells: vi.fn<
-    typeof import("@/library/library-search-store.ts").countLibrarySpells
-  >(() => Promise.resolve(0)),
   searchLibrary: vi.fn<
     typeof import("@/library/library-search-store.ts").searchLibrary
   >(() => Promise.resolve({ passages: [], spells: [] })),

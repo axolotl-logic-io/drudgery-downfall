@@ -1,6 +1,6 @@
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
-import { listOpenTo, questOpenTo } from "@/accounts/owner-scope.ts";
+import { listOpenTo } from "@/accounts/owner-scope.ts";
 import { getDb } from "@/db/client.ts";
 import { containsText } from "@/db/contains-text.ts";
 import { databaseInstant, databaseNow } from "@/db/database-clock.ts";
@@ -23,7 +23,7 @@ import {
 } from "@/lists/list.ts";
 import { LIST_ITEM_ID, type ListItemId } from "@/lists/list-item.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/lists/quest-today.ts";
-import { keepQuestsRead, keepQuestsReadToday } from "@/quests/quest-reads.ts";
+import { keepQuestsReadToday } from "@/quests/quest-reads.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,
@@ -325,27 +325,6 @@ async function searchLibrary(
   });
 }
 
-// Counts spells in the Active grimoires open to the user.
-async function countLibrarySpells(user: UserId): Promise<number> {
-  "use cache";
-  await keepQuestsRead(user);
-  return withAppErrors("count Library spells", async () => {
-    const [row] = await getDb()
-      .select({ count: count() })
-      .from(listItems)
-      .innerJoin(lists, eq(lists.id, listItems.listId))
-      .innerJoin(quests, eq(quests.id, listItems.questId))
-      .where(
-        and(
-          questOpenTo(user),
-          eq(quests.status, "active"),
-          inArray(lists.type, ITEM_LIST_TYPE.options),
-        ),
-      );
-    return row?.count ?? 0;
-  });
-}
-
 export type {
   LibraryList,
   LibraryPassage,
@@ -353,4 +332,4 @@ export type {
   LibrarySearch,
   LibrarySpell,
 };
-export { countLibrarySpells, searchLibrary };
+export { searchLibrary };

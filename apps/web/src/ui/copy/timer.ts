@@ -71,8 +71,6 @@ export const TIMER_COPY = {
     `Work ${formatCount(workMinutes)} · Break ${formatCount(breakMinutes)}`,
   phase: (kind: keyof typeof PHASES): string => PHASES[kind],
   remainingLabel: "Time left",
-  headerLabel: "Current timer",
-  headerSeparator: " · ",
   sprintsToday: "Today’s sprints",
   sprintWords,
   thisSprint: (words: number): string => `${sprintWords(words)} this sprint`,

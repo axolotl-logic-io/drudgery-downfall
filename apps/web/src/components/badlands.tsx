@@ -48,8 +48,8 @@ function MonsterTile({
     choose?.(monster.id);
   }, [choose, monster.id]);
   return (
-    <li className="bg-(color:--content-surface) flex w-full min-w-0 max-w-60 flex-col overflow-hidden rounded-control border-2 border-line">
-      <div className={`relative aspect-monster ${MONSTER_INK}`}>
+    <li className="bg-(color:--content-surface) flex aspect-trading-card min-h-min w-full min-w-0 max-w-60 flex-col overflow-clip rounded-control border-2 border-line">
+      <div className={`relative min-h-12 flex-1 ${MONSTER_INK}`}>
         <MonsterArt layout="tile" monster={monster} />
       </div>
       <div className="flex items-center justify-between gap-2 border-line border-y-2 bg-monster-heading px-3 py-1.5 text-monster-ink">
@@ -69,7 +69,7 @@ function MonsterTile({
           </Button>
         )}
       </div>
-      <dl className="bg-(color:--card-paper) [&_dd]:wrap-anywhere grid flex-1 content-start gap-2 p-2.5 text-sm [&_dd]:font-semibold [&_dt]:text-muted [&_dt]:text-xs">
+      <dl className="bg-(color:--card-paper) [&_dd]:wrap-anywhere grid gap-1 p-2.5 text-sm leading-tight [&_dd]:font-semibold [&_dt]:text-muted [&_dt]:text-xs">
         <div>
           <dt>{FIGHTS_COPY.hitPointsLabel}</dt>
           <dd>{formatCount(monster.hitPoints)}</dd>
@@ -155,7 +155,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       )}
       <ul
         aria-label={FIGHTS_COPY.monstersLabel}
-        className="grid grid-cols-badlands-monsters gap-3"
+        className="grid grid-cols-badlands-monsters items-start gap-3"
       >
         {withinReach.map((row) => {
           let reason: string | undefined;
@@ -174,7 +174,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
         })}
         {lockedCircles.map((circle) => (
           <li
-            className="bg-(color:--content-surface) flex min-h-28 w-full min-w-0 max-w-60 flex-col items-center justify-center gap-1 rounded-control border-2 border-line border-dashed p-3 text-muted"
+            className="bg-(color:--content-surface) flex aspect-trading-card w-full min-w-0 max-w-60 flex-col items-center justify-center gap-1 rounded-control border-2 border-line border-dashed p-3 text-muted"
             key={circle}
           >
             <h2 className="font-heading font-semibold">{FIGHTS_COPY.locked}</h2>

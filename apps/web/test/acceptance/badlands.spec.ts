@@ -44,6 +44,7 @@ const UNLOCK_LABELS = [
 ];
 const CARD_EDGE_INSET = 4;
 const NAME_ROW_CONTENT_HEIGHT = 44;
+const TRADING_CARD_HEIGHT_TO_WIDTH = 1.4;
 const ILLUSTRATION_GREEN_MIN = 200;
 const PORTRAIT_CORNER_INSET = 8;
 const PORTRAIT_BACKGROUND_GREEN_MAX = 145;
@@ -141,11 +142,9 @@ test.describe("use_case_badlands_fight", () => {
     await expect(monsterGrid(page)).toBeVisible();
   });
 
-  test("the Fight card appears on Home during a Badlands fight", async ({
-    account,
-    page,
-    testData,
-  }) => {
+  test("the Fight card appears on Home during a Badlands fight", {
+    tag: "@webkit",
+  }, async ({ account, page, testData }) => {
     const setup = await life(account, testData);
     await seedFight(account, GHOUL.id, daysAgo(setup, 0, 1));
     await logIn(page, account);
@@ -161,6 +160,21 @@ test.describe("use_case_badlands_fight", () => {
     expect(
       desktopCard.y + desktopCard.height - attack.y - attack.height,
     ).toBeLessThan(24);
+    const flee = card.getByRole(...named("button", FIGHTS_COPY.flee));
+    const artwork = fightPortrait(card);
+    const [desktopPortrait, desktopFlee] = await Promise.all([
+      boxOf(artwork),
+      boxOf(flee),
+    ]);
+    expect(
+      (desktopPortrait.height + desktopFlee.height) / desktopFlee.width,
+    ).toBeCloseTo(TRADING_CARD_HEIGHT_TO_WIDTH);
+    const bottomBorder = await card.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).borderBottomWidth),
+    );
+    expect(desktopFlee.y + desktopFlee.height + bottomBorder).toBeCloseTo(
+      desktopCard.y + desktopCard.height,
+    );
 
     await page.setViewportSize({ width: 320, height: PHONE.height });
     const screenshot = await card.screenshot({ scale: "css" });
@@ -193,16 +207,17 @@ test.describe("use_case_badlands_fight", () => {
     await expect(
       card.getByText("Recurring task check-offs", { exact: true }),
     ).toBeVisible();
-    const flee = card.getByRole(...named("button", FIGHTS_COPY.flee));
     await expect(flee).toBeEnabled();
-    const artwork = fightPortrait(card);
     const [portrait, fleeButton] = await Promise.all([
       boxOf(artwork),
       boxOf(flee),
     ]);
-    expect(fleeButton.y).toBe(portrait.y + portrait.height);
+    expect(fleeButton.y).toBeCloseTo(portrait.y + portrait.height);
     expect(fleeButton.x).toBe(portrait.x);
     expect(fleeButton.width).toBe(portrait.width);
+    expect((portrait.height + fleeButton.height) / portrait.width).toBeCloseTo(
+      TRADING_CARD_HEIGHT_TO_WIDTH,
+    );
     const border = await flee.evaluate(
       (button) => getComputedStyle(button).borderLeft,
     );
@@ -232,6 +247,9 @@ test.describe("use_case_badlands_fight", () => {
     });
     expect((await boxOf(hitPoints)).y).toBeLessThan((await boxOf(weakness)).y);
     const cardBounds = await boxOf(skeleton);
+    expect(cardBounds.height / cardBounds.width).toBeCloseTo(
+      TRADING_CARD_HEIGHT_TO_WIDTH,
+    );
     const nameBounds = await boxOf(heading);
     const fightButton = choose(page, SKELETON.name);
     const fightBounds = await boxOf(fightButton);
@@ -269,6 +287,12 @@ test.describe("use_case_badlands_fight", () => {
     const locked = cards.filter({
       has: page.getByRole(...named("heading", FIGHTS_COPY.locked)),
     });
+    const lockedBounds = await boxOf(
+      locked.filter({ has: page.getByText("Circle 6", { exact: true }) }),
+    );
+    expect(lockedBounds.height / lockedBounds.width).toBeCloseTo(
+      TRADING_CARD_HEIGHT_TO_WIDTH,
+    );
     await expect(locked.getByText(CIRCLE_LABEL)).toHaveText(UNLOCK_LABELS);
     await expect(locked.getByText(FIGHTS_COPY.weakAgainstLabel)).toHaveCount(0);
     await expect(locked.getByRole("button")).toHaveCount(0);

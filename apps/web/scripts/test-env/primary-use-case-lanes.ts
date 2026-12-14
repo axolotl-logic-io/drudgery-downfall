@@ -23,7 +23,6 @@ const PRIMARY_USE_CASE_LANES = {
     "use_case_timer_choose_appearance",
     "use_case_timer_copy_link",
     "use_case_timer_follow_cycle",
-    "use_case_timer_header",
     "use_case_timer_join_global",
     "use_case_timer_join_link",
     "use_case_timer_quest_panel",

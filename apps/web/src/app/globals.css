@@ -57,9 +57,6 @@
   html:has([data-side-panel-kind="quest"][open]) &
 );
 @custom-variant in-quest-panel ([data-side-panel-kind="quest"] &);
-@custom-variant trail-has-timer (
-  [data-trail-band]:has([data-header-timer-slot]) &
-);
 @custom-variant trail-shell-slide (
   [data-trail-band]:has([data-side-panel][data-slides]) &,
   html:has([data-side-panel-kind="quest"][data-slides])
@@ -140,9 +137,14 @@
   :root {
     /* Keep controls at 44 CSS px regardless of the theme's spacing unit. */
     --target-size: 2.75rem;
-    --page-column-width: 48rem;
+    --page-column-width: 64rem;
     --page-column-wide-gutter: --spacing(6);
     --page-column-margin: max(0px, (100vw - var(--page-column-width)) / 2);
+    --home-column-inset: max(
+      0px,
+      (min(100vw, var(--page-column-width)) - 48rem) /
+      2
+    );
     --frame-corner: 0px;
     --tile-columns: 1;
     --outline-indent: clamp(0.22rem, 1.8vw, 1.35rem);
@@ -208,11 +210,13 @@
   --container-fight-summary: 16rem;
   --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
   --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
-  --aspect-monster: 5 / 4;
+  /* Reserve at least 70% of the card for the details, including on phones. */
+  --spacing-fight-illustration-max-height: 42cqi;
+  --aspect-trading-card: 5 / 7;
   --breakpoint-fight-feedback: 22.5rem;
   --grid-template-columns-badlands-monsters: repeat(
     auto-fill,
-    minmax(min(100%, 12rem), 1fr)
+    minmax(min(100%, 14rem), 1fr)
   );
   --grid-template-columns-folio-tiles: repeat(
     var(--tile-columns),
@@ -291,13 +295,16 @@
     var(--page-column-wide-gutter) +
     var(--timer-dock-inset)
   );
+  --spacing-home-docked-inset: max(
+    0px,
+    var(--home-column-inset) -
+    var(--timer-dock-inset)
+  );
   --spacing-quest-feedback: calc(
     var(--quest-panel-width) +
     var(--header-gutter)
   );
   --spacing-target-reach: calc((var(--target-size) - 1lh) / 2);
-  --spacing-header-timer: 45%;
-  --spacing-header-timer-phone: 35%;
   --leading-trail-title-compact: calc(var(--target-size) / 2);
   --animate-trail-loading: trail-loading 1.2s linear infinite;
   --animate-experience-arrival: experience-arrival 360ms ease-out;
