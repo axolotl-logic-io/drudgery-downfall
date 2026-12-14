@@ -1,3 +1,4 @@
+import { readLibraryPins } from "@/library/library-pin-reads.ts";
 // Every page of the site, as the phone checks render it
 // (phone-pages.touch.browser.test.tsx): each page's components, from fixed
 // data, in the site's frame. A new page gets an entry in
@@ -146,6 +147,7 @@ function noData(): void {
 // shared quest under a long name.
 const questsPage = signedInPage(
   () => {
+    vi.mocked(readLibraryPins).mockResolvedValue([]);
     vi.mocked(readQuestEntries).mockResolvedValue([
       {
         quest: {
@@ -157,7 +159,6 @@ const questsPage = signedInPage(
         lastActive: FOX_QUEST.createdAt,
         openTasks: 3,
         listCount: 3,
-        doneThisWeek: 0,
       },
       {
         quest: {
@@ -168,7 +169,6 @@ const questsPage = signedInPage(
         lastActive: FOX_QUEST.createdAt,
         openTasks: 12,
         listCount: 2,
-        doneThisWeek: 4,
       },
     ]);
   },
@@ -284,7 +284,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   { name: "the sign-up page", render: signedOut(SignUpPage) },
   { name: "a sign-in link's page", render: linkPage(LINK_USER) },
   { name: "an expired sign-in link's page", render: linkPage(undefined) },
-  { name: "the Quests page", path: QUESTS_PATH, render: questsPage },
+  { name: "the Library", path: QUESTS_PATH, render: questsPage },
   {
     name: "the Template step of New quest",
     path: QUESTS_PATH,

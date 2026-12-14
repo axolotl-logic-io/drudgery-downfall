@@ -8,6 +8,7 @@ import { CREDITS_COPY } from "@/ui/copy/credits.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { PROFILE_COPY } from "@/ui/copy/profile.ts";
@@ -241,7 +242,7 @@ test.describe("use_case_accessible_pages", () => {
             page.getByRole(...named("link", "Garden")),
           ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Quests", {
-            title: QUESTS_COPY.title,
+            title: LIBRARY_COPY.title,
           });
           await click(page.getByRole(...named("button", NEW_QUEST_COPY.open)));
           const dialog = page.getByRole(

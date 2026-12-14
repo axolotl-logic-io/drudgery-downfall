@@ -6,9 +6,9 @@ import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { PanelLabel, PanelRule } from "@/components/ui/panel-section.tsx";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
@@ -27,7 +27,7 @@ const PLACES: readonly {
   readonly opens: "anyone" | "signed-in";
 }[] = [
   { href: "/", label: HOME_COPY.headerLink, opens: "signed-in" },
-  { href: "/quests", label: QUESTS_COPY.headerLink, opens: "signed-in" },
+  { href: "/quests", label: LIBRARY_COPY.name, opens: "signed-in" },
   { href: "/timer", label: TIMER_COPY.panelLink, opens: "anyone" },
   { href: "/badlands", label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];

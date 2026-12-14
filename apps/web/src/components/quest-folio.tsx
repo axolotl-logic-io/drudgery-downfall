@@ -29,10 +29,7 @@ import {
   FolioSectionHeading,
 } from "@/components/ui/folio-section.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import {
-  ReorderableItem,
-  ReorderableList,
-} from "@/components/ui/placement.tsx";
+import { PinnedTile, PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { PinnedZoteroReferences } from "@/components/zotero/zotero-references.tsx";
 import type { QuestId } from "@/ids.ts";
@@ -100,64 +97,56 @@ function PinnedLists({
       {count === 0 && hasLists && (
         <p className="text-muted text-sm">{PINNED_COPY.none}</p>
       )}
-      <div className="@container">
-        <ReorderableList
-          label={PINNED_COPY.title}
-          className="@folio:tile-columns-two grid grid-cols-folio-tiles items-start gap-3"
-          layout="tiles"
-          onMove={onMove}
-        >
-          {pinned.flatMap((row) =>
-            row.map(({ list, contents, href, zotero, essay }) => {
-              let card: JSX.Element;
-              if (essay !== undefined) {
-                card = (
-                  <EssayListSection
-                    list={list}
-                    href={href}
-                    essay={essay}
-                    onPin={onPin}
-                  />
-                );
-              } else if (zotero === undefined) {
-                card = (
-                  <EditableScroll
-                    view="pinned"
-                    questId={questId}
-                    list={list}
-                    contents={contents}
-                    moveQuests={moveQuests}
-                    href={href}
-                    tallies={tallies}
-                    today={today}
-                    onPin={onPin}
-                  />
-                );
-              } else {
-                card = (
-                  <PinnedZoteroReferences
-                    list={list}
-                    references={zotero}
-                    href={href}
-                    onPin={onPin}
-                  />
-                );
-              }
-              return (
-                <ReorderableItem
-                  key={list.id}
-                  id={list.id}
-                  className="group/pinned-tile flex min-w-0 flex-col @folio:data-[tile-paired=false]:col-span-full data-drop-edge:after:pointer-events-none data-drop-edge:after:absolute data-[drop-edge=above]:after:inset-x-0 data-[drop-edge=below]:after:inset-x-0 data-[drop-edge=left]:after:inset-y-0 data-[drop-edge=right]:after:inset-y-0 data-[drop-edge=above]:after:top-0 data-[drop-edge=right]:after:right-0 data-[drop-edge=below]:after:bottom-0 data-[drop-edge=left]:after:left-0 data-drop-edge:after:z-10 data-[drop-edge=above]:after:h-1 data-[drop-edge=below]:after:h-1 data-[drop-edge=left]:after:w-1 data-[drop-edge=right]:after:w-1 data-drop-edge:after:rounded-control data-drop-edge:after:bg-primary"
-                  tileLabel={list.name}
-                  data-tile-paired={row.length === 2}
-                >
-                  {card}
-                </ReorderableItem>
+      <PinnedTiles label={PINNED_COPY.title} onMove={onMove}>
+        {pinned.flatMap((row) =>
+          row.map(({ list, contents, href, zotero, essay }) => {
+            let card: JSX.Element;
+            if (essay !== undefined) {
+              card = (
+                <EssayListSection
+                  list={list}
+                  href={href}
+                  essay={essay}
+                  onPin={onPin}
+                />
               );
-            }),
-          )}
-        </ReorderableList>
-      </div>
+            } else if (zotero === undefined) {
+              card = (
+                <EditableScroll
+                  view="pinned"
+                  questId={questId}
+                  list={list}
+                  contents={contents}
+                  moveQuests={moveQuests}
+                  href={href}
+                  tallies={tallies}
+                  today={today}
+                  onPin={onPin}
+                />
+              );
+            } else {
+              card = (
+                <PinnedZoteroReferences
+                  list={list}
+                  references={zotero}
+                  href={href}
+                  onPin={onPin}
+                />
+              );
+            }
+            return (
+              <PinnedTile
+                key={list.id}
+                id={list.id}
+                tileLabel={list.name}
+                paired={row.length === 2}
+              >
+                {card}
+              </PinnedTile>
+            );
+          }),
+        )}
+      </PinnedTiles>
     </FolioSection>
   );
 }

@@ -37,6 +37,6 @@ export const QUICK_ADD_COPY = {
   },
   failed: "The text couldn't be added. Try again.",
   noQuests:
-    "Quick Add adds to an Active grimoire. Start a grimoire or restore one from Grimoires first.",
-  noQuestsLink: "Go to Grimoires",
+    "Quick Add adds to an Active grimoire. Start a grimoire or restore one from the Library first.",
+  noQuestsLink: "Go to the Library",
 } as const;

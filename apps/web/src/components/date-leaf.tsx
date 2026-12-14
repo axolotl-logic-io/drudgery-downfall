@@ -7,13 +7,21 @@ import type { DayWords } from "@/components/date-words.ts";
 function DateLeaf({
   words,
   label,
+  compact = false,
 }: {
+  readonly compact?: boolean;
   readonly label?: string;
   readonly words: Pick<DayWords, "month" | "dayOfMonth" | "past">;
 }): JSX.Element {
+  let width = "w-10";
+  let day = "text-lg";
+  if (compact === true) {
+    width = "w-8";
+    day = "text-sm";
+  }
   return (
     <span
-      className="group/date-leaf flex w-10 shrink-0 flex-col overflow-hidden rounded-control border border-line bg-surface text-center"
+      className={`group/date-leaf flex ${width} shrink-0 flex-col overflow-hidden rounded-control border border-line bg-surface text-center`}
       data-past={words.past}
       role="img"
       aria-label={label}
@@ -21,8 +29,10 @@ function DateLeaf({
     >
       <span className="bg-primary font-bold text-month-label text-on-primary uppercase tracking-month-label group-data-[past=true]/date-leaf:bg-muted group-data-[past=true]/date-leaf:text-surface">
         {words.month}
-      </span>
-      <span className="py-0.5 font-bold font-heading text-foreground text-lg leading-tight">
+      </span>{" "}
+      <span
+        className={`py-0.5 font-bold font-heading text-foreground ${day} leading-tight`}
+      >
         {words.dayOfMonth}
       </span>
     </span>

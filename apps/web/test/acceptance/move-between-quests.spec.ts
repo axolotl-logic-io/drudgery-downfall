@@ -9,10 +9,10 @@ import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questPanel } from "../support/parts/quest-panel/playwright.ts";
@@ -291,7 +291,7 @@ test.describe("use_case_quest_lists", () => {
     );
     await expect(breadcrumbs.getByRole("link")).toHaveText([
       HOME_COPY.heading,
-      QUESTS_COPY.heading,
+      LIBRARY_COPY.name,
       "Life",
     ]);
     await expect(

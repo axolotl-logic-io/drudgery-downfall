@@ -444,7 +444,7 @@ test.describe("use_case_date_lists", () => {
     const leaf = page.getByRole(
       ...named(
         "button",
-        DATES_COPY.changeDay("Abstract due", dayWords(abstract, today).name),
+        DATES_COPY.changeDay("Abstract due", dayWords(abstract, today)),
       ),
     );
     await click(leaf);

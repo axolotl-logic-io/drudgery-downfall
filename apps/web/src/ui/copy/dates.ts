@@ -77,8 +77,15 @@ const DATES_COPY = {
   past: "Past",
   pastCount: (count: number): string => `Past · ${formatCount(count)}`,
   // A prophecy's leaf on its passage, which opens Edit prophecy.
-  changeDay: (text: string, day: string): string =>
-    `Change date of ${text}, ${day}`,
+  changeDay: (
+    text: string,
+    day: {
+      readonly month: string;
+      readonly dayOfMonth: string;
+      readonly name: string;
+    },
+  ): string =>
+    `Change date of ${text}, ${day.month} ${day.dayOfMonth} (${day.name})`,
   // The status once a prophecy is added or changed.
   added: (text: string, day: string): string => `Added “${text}” for ${day}.`,
   changed: (text: string, day: string): string => `Saved “${text}” for ${day}.`,

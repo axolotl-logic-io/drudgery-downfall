@@ -1,5 +1,7 @@
 // The counter cards of a tally list in a grimoire.
 export const TALLIES_COPY = {
+  todayAmount: (amount: string): string => `${amount} today`,
+  incrementOne: (name: string): string => `Increment ${name}`,
   today: "Today",
   total: "Total",
   // A tally's last seven days, for screen readers.

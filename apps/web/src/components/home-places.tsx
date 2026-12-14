@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 import { Icon } from "@/components/ui/icon.tsx";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
@@ -33,7 +33,7 @@ function HomePlaces(): JSX.Element {
       <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
         <HomePlace href="/quests">
           <Icon name="compass" />
-          {QUESTS_COPY.headerLink}
+          {LIBRARY_COPY.name}
         </HomePlace>
         <HomePlace href="/timer">
           <Icon name="hourglass" />

@@ -5,10 +5,11 @@ import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { PROFILE_COPY } from "@/ui/copy/profile.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { NEW_QUEST_COPY, QUESTS_COPY } from "@/ui/copy/quests.ts";
+import { NEW_QUEST_COPY } from "@/ui/copy/quests.ts";
 import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
@@ -134,7 +135,7 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
       change: {
         from: "/",
         openScope: sitePanel.open,
-        link: QUESTS_COPY.headerLink,
+        link: LIBRARY_COPY.name,
       },
       dialog: { open: NEW_QUEST_COPY.open, name: NEW_QUEST_COPY.title },
     },

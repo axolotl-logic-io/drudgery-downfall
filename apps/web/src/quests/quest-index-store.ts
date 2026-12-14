@@ -1,32 +1,24 @@
-// What Quests shows of each quest open to the user: the quest, when
-// something last happened in it, how many tasks it has open, how many were
-// checked off this week.
+// Each grimoire open to the user, with its passage count, open tasks and last activity.
 import { and, desc, eq, not, sql } from "drizzle-orm";
 import {
-  checkOffInQuestOpenTo,
   eventOwnedBy,
   listItemOpenTo,
   listOpenTo,
   questOpenTo,
 } from "@/accounts/owner-scope.ts";
 import { getDb } from "@/db/client.ts";
-import { databaseInstant, databaseNow } from "@/db/database-clock.ts";
+import { databaseNow } from "@/db/database-clock.ts";
 import { keepRead } from "@/db/read-cache.ts";
 import { events } from "@/db/tables/events.ts";
 import { listItems, lists } from "@/db/tables/lists.ts";
 import { quests } from "@/db/tables/quests.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
 import type { UserId } from "@/ids.ts";
-import {
-  CHECKED_OFF_NOW,
-  dateInTimeZone,
-  sundayOf,
-} from "@/lists/quest-today.ts";
+import { CHECKED_OFF_NOW } from "@/lists/quest-today.ts";
 import { keepQuestsReadToday } from "@/quests/quest-reads.ts";
 import { SHARING_COLUMNS } from "@/quests/quest-sharing.ts";
 import { QUEST_COLUMNS, type Quest, toQuests } from "@/quests/store.ts";
 
-// One quest as Quests lists it.
 interface QuestEntry {
   readonly quest: Quest;
   // The newest of the quest's start, a spell added, or the user's own
@@ -35,31 +27,17 @@ interface QuestEntry {
   // Its tasks not checked off now, in its task lists.
   readonly openTasks: number;
   readonly listCount: number;
-  // Its check-offs in the owner's week, from Sunday, by anyone in it: each
-  // task once a day, so a daily task counts each day it was done. A
-  // check-off taken back is not counted.
-  readonly doneThisWeek: number;
 }
 
 // The outer quest of a correlated subquery, written in full so the
 // subquery refers to it.
 const OUTER_QUEST = sql.raw(`"quests"."id"`);
 
-// The time zone of the outer quest's owner, whose days, from midnight, and
-// weeks, from Sunday, every member's count shares.
-const OUTER_QUEST_ZONE = sql.raw(
-  `(select "owner"."time_zone" from "users" as "owner" where "owner"."id" = "quests"."user_id")`,
-);
-
-// How long the time Quests' words count to is kept, in seconds: they count
-// whole minutes at the finest.
+// Keep the Library activity clock for one minute.
 const COUNTED_TO_SECONDS = 60;
 
 // Every quest open to the user, newest activity first.
-async function readQuestEntries(
-  user: UserId,
-  now?: Date,
-): Promise<readonly QuestEntry[]> {
+async function readQuestEntries(user: UserId): Promise<readonly QuestEntry[]> {
   "use cache";
   await keepQuestsReadToday(user);
   return await withAppErrors("readQuestEntries", async () => {
@@ -91,20 +69,6 @@ async function readQuestEntries(
       .select({ count: sql`count(*)` })
       .from(lists)
       .where(and(sql`${lists.questId} = ${OUTER_QUEST}`, listOpenTo(user)));
-    const checkedOffOn = sql`coalesce(${events.checkOffDay}, ${dateInTimeZone(sql`${events.gainedAt}`, OUTER_QUEST_ZONE)})`;
-    const today = dateInTimeZone(databaseInstant(now), OUTER_QUEST_ZONE);
-    const doneThisWeek = db
-      .select({
-        count: sql`count(distinct (${events.source}, ${checkedOffOn}))`,
-      })
-      .from(events)
-      .where(
-        and(
-          sql`${events.questId} = ${OUTER_QUEST}`,
-          checkOffInQuestOpenTo(user),
-          eq(sundayOf(checkedOffOn), sundayOf(today)),
-        ),
-      );
     const lastActive = sql`greatest(${quests.createdAt}, (${spellAdded}), (${event}))`;
     const rows = await db
       .select({
@@ -113,7 +77,6 @@ async function readQuestEntries(
         lastActive: lastActive.mapWith(quests.createdAt),
         openTasks: sql`(${open})`.mapWith(Number),
         listCount: sql`(${listCount})`.mapWith(Number),
-        doneThisWeek: sql`(${doneThisWeek})`.mapWith(Number),
       })
       .from(quests)
       .where(questOpenTo(user))
@@ -130,21 +93,18 @@ async function readQuestEntries(
           lastActive: row.lastActive,
           openTasks: row.openTasks,
           listCount: row.listCount,
-          doneThisWeek: row.doneThisWeek,
         },
       ];
     });
   });
 }
 
-// The time the user's Quests counts its words to, by the database's
-// clock, which its times are written by. It is kept for a minute, or until
-// the user's next change.
-async function readFinderTime(user: UserId): Promise<Date> {
+// Use the same clock as the stored activity timestamps.
+async function readLibraryTime(user: UserId): Promise<Date> {
   "use cache";
   keepRead(user, [], COUNTED_TO_SECONDS);
   return await databaseNow();
 }
 
 export type { QuestEntry };
-export { readFinderTime, readQuestEntries };
+export { readLibraryTime, readQuestEntries };

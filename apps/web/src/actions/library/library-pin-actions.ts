@@ -11,6 +11,7 @@ import {
 } from "@/library/library-pin-writes.ts";
 import { LIST_ID } from "@/lists/list.ts";
 import { PIN_EDGE } from "@/lists/list-pin-layout.ts";
+import { ensureLife } from "@/quests/store.ts";
 import type {
   LibraryPinActionResult,
   LibraryPinResult,
@@ -83,8 +84,14 @@ async function setLibraryPinListsAction(
   );
 }
 
+async function prepareLibraryLifeAction(): Promise<void> {
+  const user = await requireUser();
+  await ensureLife(user.id);
+}
+
 export {
   pinLibraryQuestAction,
   placeLibraryPinAction,
+  prepareLibraryLifeAction,
   setLibraryPinListsAction,
 };

@@ -63,6 +63,8 @@
 
   --radius-control: var(--control-radius);
   --radius-box: var(--box-radius);
+  --radius-library-card: var(--library-card-radius);
+  --radius-library-search: var(--library-search-radius);
   --default-border-width: var(--line-width);
   --shadow-control: var(--control-shadow);
   --shadow-raised: var(--raised-shadow);

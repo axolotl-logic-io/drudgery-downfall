@@ -48,7 +48,7 @@ const BESIDE = 8;
 const EASING = "ease-in";
 
 const PAGE_TEXT = "The page";
-const QUESTS_LINK = "Grimoires";
+const QUESTS_LINK = "Library";
 const PANEL_TEXT = "Members";
 const OVERVIEW_TEXT = "Overview";
 

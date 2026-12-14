@@ -62,7 +62,7 @@ function signedIn(): { readonly id: UserId } {
 
 const MEMBER = signedIn();
 const HOME = { label: "Home", href: "/" };
-const QUESTS = { label: "Grimoires", href: "/quests" };
+const QUESTS = { label: "Library", href: "/quests" };
 // A schedule that started at the Unix epoch, so it is running now.
 const RUNNING = ["timer", "25", "15", "0"];
 const DAY_MS = 86_400_000;
@@ -82,7 +82,7 @@ describe("header breadcrumbs", () => {
   });
 
   test.each([
-    { section: "quests", label: "Grimoires" },
+    { section: "quests", label: "Library" },
     { section: "timer", label: "Timer" },
   ])("$label sits under Home", async ({ section, label }) => {
     await expect(headerBreadcrumbs(MEMBER, [section])).resolves.toStrictEqual([

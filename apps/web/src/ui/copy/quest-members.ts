@@ -1,4 +1,4 @@
-// The text of multi-user grimoires: a grimoire's Members page, the Grimoires page's
+// The text of multi-user grimoires: a grimoire's Members page, the Library's
 // invitation notices, the page an invitation's acceptance link opens, and the
 // invitation email.
 
@@ -140,7 +140,7 @@ export const QUEST_INVITATION_EMAIL_COPY = {
   },
   linkText: "Join the grimoire",
   expiry: `The link works once, for ${formatCount(INVITATION_LINK_LIFETIME_DAYS)} days, on any device. It signs you in and joins only this grimoire.`,
-  pending: `Until you join, the grimoire waits at the top of your Grimoires page whenever you log in to ${SITE_COPY.name}.`,
+  pending: `Until you join, the grimoire waits at the top of your Library whenever you log in to ${SITE_COPY.name}.`,
   notExpected:
     "If you weren't expecting this, you can set this email aside. An account was set aside for this address so you could join, and it stays unused unless you do.",
   notExpectedMember:

@@ -1,3 +1,4 @@
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 // use-cases/accounts.md: signing in by an emailed link, on this device or
 // another, and what happens to a link that is late or used again. Another
 // device is a browser from newDevice, which shares nothing with the test's.
@@ -11,7 +12,6 @@ import {
   SIGN_IN_PATH,
 } from "@/routes.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/ui/copy/login.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
@@ -59,7 +59,7 @@ test.describe("sign-in links", () => {
 
       await expect(phone).toHaveURL(HOME_PATH);
       await expectSignedInFor30Days(device);
-      await open(phone, "/quests?view=all");
+      await open(phone, "/quests");
       // Exact: Continue also links to the quest, labelled with its name.
       await expect(phone.getByRole(...named("link", quest.name))).toBeVisible();
     });
@@ -143,7 +143,7 @@ test.describe("sign-in links", () => {
 
       await open(page, "/quests");
       await expect(
-        page.getByRole(...named("heading", QUESTS_COPY.heading, { level: 1 })),
+        page.getByRole(...named("heading", LIBRARY_COPY.name, { level: 1 })),
       ).toBeVisible();
     });
   });

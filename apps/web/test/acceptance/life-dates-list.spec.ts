@@ -20,6 +20,7 @@ import { HOME_PATH } from "@/routes.ts";
 import { addDays } from "@/streaks/streaks.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -69,7 +70,10 @@ test.describe("use_case_life", () => {
     requireTestCondition(user !== undefined, "No account was made");
     const life = await lifeOf(user.id);
 
-    await openPage(page, `/quests/${life}`);
+    await openPage(page, "/quests");
+    const pinned = page.getByRole(...named("region", LIBRARY_COPY.pinned));
+    await click(pinned.getByRole(...named("link", LIFE_NAME)));
+    await expect(page).toHaveURL(`/quests/${life}`);
 
     await expect(listNames(page)).toHaveText([TASKS, IDEAS, DATES]);
     await expect(

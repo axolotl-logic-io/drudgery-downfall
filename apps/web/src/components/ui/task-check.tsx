@@ -12,11 +12,13 @@ function TaskCheck({
   onChange,
   label,
   disabled = false,
+  compact = false,
 }: {
   readonly id?: string;
   readonly checked: boolean;
   readonly onChange: (() => void) | undefined;
   readonly label?: string | undefined;
+  readonly compact?: boolean;
   readonly disabled?: boolean;
 }): JSX.Element {
   let mark: JSX.Element | undefined;
@@ -38,6 +40,7 @@ function TaskCheck({
       />
       <CheckSquare
         mark={appearance}
+        compact={compact}
         className="group-has-[:enabled:hover]/task:border-primary"
       >
         {mark}

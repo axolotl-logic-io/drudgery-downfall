@@ -861,3 +861,11 @@
 @utility basis-max-content {
   flex-basis: max-content;
 }
+
+@utility library-workspace {
+  --target-size: var(--library-target-size);
+}
+
+@utility library-passage-heading {
+  font-variant: small-caps;
+}

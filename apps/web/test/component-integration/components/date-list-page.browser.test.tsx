@@ -185,12 +185,12 @@ describe("date list page", () => {
           "button",
           DATES_COPY.changeDay(
             "Conference abstract due",
-            "Thursday 3 December 2026",
+            dayWords("2026-12-03", TODAY),
           ),
         ),
       );
 
-      await expect.element(leaf).toHaveTextContent("Dec3");
+      await expect.element(leaf).toHaveTextContent("Dec 3");
       await expect
         .element(row("Conference abstract due"))
         .toMatchTextContent("Thursday · in 3 days");
@@ -218,10 +218,7 @@ describe("date list page", () => {
           page.getByRole(
             ...named(
               "button",
-              DATES_COPY.changeDay(
-                "Advisor check-in",
-                dayWords(TODAY, TODAY).name,
-              ),
+              DATES_COPY.changeDay("Advisor check-in", dayWords(TODAY, TODAY)),
             ),
           ),
         )
@@ -435,7 +432,7 @@ describe("date list page", () => {
             "button",
             DATES_COPY.changeDay(
               "Conference abstract due",
-              dayWords("2026-12-03", TODAY).name,
+              dayWords("2026-12-03", TODAY),
             ),
           ),
         )
