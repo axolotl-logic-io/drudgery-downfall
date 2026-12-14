@@ -1,5 +1,7 @@
-// The counter cards of a tally list in a quest.
+// The counter cards of a tally list in a grimoire.
 export const TALLIES_COPY = {
+  todayAmount: (amount: string): string => `${amount} today`,
+  incrementOne: (name: string): string => `Increment ${name}`,
   today: "Today",
   total: "Total",
   // A tally's last seven days, for screen readers.
@@ -17,7 +19,7 @@ export const TALLIES_COPY = {
   problems: {
     "invalid-amount":
       "Enter a number with at most 12 digits before the decimal point and 6 after it.",
-    missing: "This imprint is unavailable.",
+    missing: "This spell is unavailable.",
     "out-of-range": "Only the last seven days can be changed.",
     "too-large": "That would make the day’s total too large.",
   },

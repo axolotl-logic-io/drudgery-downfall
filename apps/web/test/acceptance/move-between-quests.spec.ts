@@ -9,10 +9,10 @@ import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questPanel } from "../support/parts/quest-panel/playwright.ts";
@@ -291,7 +291,7 @@ test.describe("use_case_quest_lists", () => {
     );
     await expect(breadcrumbs.getByRole("link")).toHaveText([
       HOME_COPY.heading,
-      QUESTS_COPY.heading,
+      LIBRARY_COPY.name,
       "Life",
     ]);
     await expect(
@@ -314,7 +314,7 @@ test.describe("use_case_list_types", () => {
     await select(
       dialog.getByRole(...named("combobox", LISTS_COPY.fields.list)),
       {
-        label: "Dates",
+        label: "Prophecies",
       },
     );
     await click(dialog.getByRole(...named("button", MOVE.title)));
@@ -339,7 +339,7 @@ test.describe("use_case_move_list", () => {
     );
     await expect(
       page.getByText(
-        "Ideas and its 1 imprint will leave Life for Learn Portuguese.",
+        "Ideas and its 1 spell will leave Life for Learn Portuguese.",
         { exact: true },
       ),
     ).toBeVisible();
@@ -395,8 +395,8 @@ test.describe("use_case_move_list", () => {
     await expect(listRow(allLists, STARTING_TASKS_NAME)).toContainText(
       "3 open",
     );
-    await expect(listRow(allLists, "Ideas")).toContainText("0 imprints");
-    await expect(listRow(allLists, "Poetry")).toContainText("1 imprint");
+    await expect(listRow(allLists, "Ideas")).toContainText("0 spells");
+    await expect(listRow(allLists, "Poetry")).toContainText("1 spell");
     await open(page, pages.life);
     await expect(listNames.filter({ hasText: "Ideas" })).toHaveCount(0);
   });

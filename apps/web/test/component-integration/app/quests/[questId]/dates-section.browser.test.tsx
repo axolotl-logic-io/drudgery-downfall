@@ -148,7 +148,7 @@ describe("dates section", () => {
               "button",
               DATES_COPY.changeDay(
                 "Conference abstract due",
-                dayWords("2026-12-03", TODAY).name,
+                dayWords("2026-12-03", TODAY),
               ),
             ),
           ),

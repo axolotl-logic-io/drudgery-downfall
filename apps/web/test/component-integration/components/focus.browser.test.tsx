@@ -12,7 +12,7 @@ import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { QuestFinder } from "@/components/quest-finder.tsx";
+import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
 import { THEME_IDS, type ThemeId } from "@/themes/themes.ts";
 import { questIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
@@ -89,27 +89,13 @@ async function renderLinkCard(): Promise<Locator> {
   await render(
     <>
       {BEFORE_BUTTON}
-      <QuestFinder
-        found={[]}
-        allQuests={false}
-        quests={[
-          {
-            quest: {
-              id: questIdFixture(),
-              name: QUEST_NAME,
-              createdAt: new Date(),
-              status: "active",
-              life: false,
-              sharing: { kind: "private" },
-            },
-            seal: "L",
-            openTasks: 2,
-            activity: "active just now",
-            resting: false,
-          },
-        ]}
-        search=""
-      />
+      <ul>
+        <FinderRow compact={true}>
+          <FinderLink compact={true} href={`/quests/${questIdFixture()}`}>
+            {QUEST_NAME}
+          </FinderLink>
+        </FinderRow>
+      </ul>
     </>,
   );
   await focusBefore();

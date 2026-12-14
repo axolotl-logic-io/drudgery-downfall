@@ -2,7 +2,7 @@ import { changeQuestStatus } from "@/quests/store.ts";
 // "use_case_recurring_tasks" and "use_case_daily_streaks" in
 // use-cases/tasks.md, against the test database: a recurring task checked
 // off before its period ends in its quest owner's time zone (midnight, or
-// Monday for a weekly one) reads unchecked after it, and the quest's
+// Sunday for a weekly one) reads unchecked after it, and the quest's
 // history gives each task's check-off dates in that time zone.
 
 import { and, eq, sql } from "drizzle-orm";
@@ -150,9 +150,9 @@ const TOKYO_MIDNIGHT = new Date("2026-03-10T15:00:00Z");
 // UTC on the 9th, not 05:00 as the midnight that started it was.
 const NEW_YORK = "America/New_York";
 const NEW_YORK_MONDAY = new Date("2026-03-09T04:00:00Z");
-// Days after a week's Monday.
-const THURSDAY = 3;
-const SUNDAY = 6;
+// Days after a week's Sunday.
+const THURSDAY = 4;
+const SATURDAY = 6;
 
 // Moves the quest's check-offs, and the dates they were saved on, a day
 // back, as though midnight had passed since.
@@ -235,7 +235,7 @@ describe("use_case_recurring_tasks", () => {
     "a %s task stays checked off until its period ends",
     async (cadence) => {
       const { owner, quest, tasks } = await morning(cadence);
-      // The Monday or the 1st this period started on.
+      // The Sunday or the 1st this period started on.
       const start = periodOf(localDate(NOW, "UTC"), cadence);
       async function checkedOn(date: string): Promise<boolean | undefined> {
         await getDb()
@@ -489,6 +489,49 @@ describe("use_case_daily_streaks", () => {
     });
   });
 
+  test("a weekly task resets at the owner's Sunday midnight", async () => {
+    const { owner, quest, stretch } = await morningTasks("weekly");
+
+    await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe(true);
+
+    await addedAt(quest, ADDED);
+
+    const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
+    const sundayMidnight = new Date("2026-03-08T05:00:00Z");
+    await checkOffAt(owner, quest, task, {
+      at: new Date("2026-03-07T17:00:00Z"),
+      timeZone: NEW_YORK,
+    });
+
+    await expect(
+      streakAt(owner, quest, new Date(sundayMidnight.getTime() - 1)),
+    ).resolves.toStrictEqual({
+      today: "2026-03-07",
+      dates: ["2026-03-07"],
+      done: true,
+    });
+    await expect(streakAt(owner, quest, sundayMidnight)).resolves.toStrictEqual(
+      {
+        today: "2026-03-08",
+        dates: ["2026-03-07"],
+        done: false,
+      },
+    );
+
+    await checkOffAt(owner, quest, task, {
+      at: sundayMidnight,
+      timeZone: NEW_YORK,
+    });
+
+    await expect(
+      streakAt(owner, quest, NEW_YORK_MONDAY),
+    ).resolves.toStrictEqual({
+      today: "2026-03-09",
+      dates: ["2026-03-07", "2026-03-08"],
+      done: true,
+    });
+  });
+
   test("a member reads the owner's history, with the member's check-offs, and a stranger reads none", async () => {
     const { owner, quest, stretch } = await morningTasks();
     const [member, stranger] = [await testUser(), await testUser()];
@@ -736,7 +779,7 @@ describe("use_case_home_streaks with weeks", () => {
     const today = localDate(now, "UTC");
     const lastWeek = addPeriods(today, "weekly", -1);
 
-    // Any date in the week marks it, at its Monday.
+    // Any date in the week marks it, at its Sunday.
     await expect(
       markTaskPeriod(
         owner.id,
@@ -774,7 +817,7 @@ describe("use_case_home_streaks with weeks", () => {
       markTaskPeriod(
         owner.id,
         quest.id,
-        { date: addDays(lastWeek, SUNDAY), number, done: false },
+        { date: addDays(lastWeek, SATURDAY), number, done: false },
         now,
       ),
     ).resolves.toBe(true);

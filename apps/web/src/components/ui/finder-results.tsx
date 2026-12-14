@@ -1,26 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, JSX, ReactNode } from "react";
 
-function FinderResultTitle({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-2.25 gap-y-1">
-      {children}
-    </div>
-  );
-}
-
-function FinderEmpty({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return <p className="px-2 py-6 text-center text-muted text-sm">{children}</p>;
-}
-
 function FinderRow({
   compact = false,
   children,
@@ -58,31 +38,16 @@ function FinderLink({
   );
 }
 
-function FinderMeta({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return <p className="text-finder-meta text-muted">{children}</p>;
-}
-
 function FinderTag({
   children,
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <span className="inline-flex items-center gap-1 rounded-control border border-line px-1.5 text-muted text-xs leading-4.5">
+    <span className="inline-flex items-center gap-1 rounded-full border border-line px-1.5 text-muted text-xs leading-4.5">
       {children}
     </span>
   );
 }
 
-export {
-  FinderEmpty,
-  FinderLink,
-  FinderMeta,
-  FinderResultTitle,
-  FinderRow,
-  FinderTag,
-};
+export { FinderLink, FinderRow, FinderTag };

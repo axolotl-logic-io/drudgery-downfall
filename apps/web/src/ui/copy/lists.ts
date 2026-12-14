@@ -3,53 +3,68 @@ import type { ListType } from "@/lists/list.ts";
 import type { ListItemChange } from "@/lists/list-item.ts";
 import { formatCount } from "./count.ts";
 
-function itemName(type: ListType | undefined): "task" | "imprint" {
+function itemName(type: ListType | undefined): "task" | "prophecy" | "spell" {
   if (type === "task") {
     return "task";
   }
-  return "imprint";
+  if (type === "date") {
+    return "prophecy";
+  }
+  return "spell";
 }
 
-function itemLabel(type: ListType | undefined): "Task" | "Imprint" {
+function itemLabel(type: ListType | undefined): "Task" | "Prophecy" | "Spell" {
   if (type === "task") {
     return "Task";
   }
-  return "Imprint";
+  if (type === "date") {
+    return "Prophecy";
+  }
+  return "Spell";
 }
 
-function itemWithArticle(type: ListType): "a task" | "an imprint" {
+function itemWithArticle(type: ListType): "a task" | "a prophecy" | "a spell" {
   if (type === "task") {
     return "a task";
   }
-  return "an imprint";
+  if (type === "date") {
+    return "a prophecy";
+  }
+  return "a spell";
+}
+
+function itemPlural(type: ListType): string {
+  if (type === "date") {
+    return "prophecies";
+  }
+  return `${itemName(type)}s`;
 }
 
 function itemCount(type: ListType, count: number): string {
-  const noun = itemName(type);
   if (count === 1) {
-    return `1 ${noun}`;
+    return `1 ${itemName(type)}`;
   }
-  return `${formatCount(count)} ${noun}s`;
+  return `${formatCount(count)} ${itemPlural(type)}`;
 }
 
 const LISTS_COPY = {
-  settings: "Scroll settings",
-  closeSettings: "Close scroll settings",
-  save: "Save scroll",
-  saved: "Scroll saved.",
+  settings: "Passage settings",
+  closeSettings: "Close passage settings",
+  save: "Save passage",
+  saved: "Passage saved.",
   nameTaken: ({
     questName,
     listName,
   }: {
     readonly questName: string;
     readonly listName: string;
-  }): string => `${questName} already has a scroll named ${listName.trim()}.`,
-  unavailable: "This scroll is unavailable.",
+  }): string => `${questName} already has a passage named ${listName.trim()}.`,
+  unavailable: "This passage is unavailable.",
   invalidChange: "This change is invalid.",
   changeProblems: {
-    missing: "This scroll or imprint is unavailable.",
+    missing: "This passage or spell is unavailable.",
     "invalid-text":
-      "Use 1 to 200 characters on one line. A Notes scroll allows up to 1000 characters across lines.",
+      "Use 1 to 200 characters on one line. A Notes passage allows up to 1000 characters across lines.",
     unchanged: "Nothing changed.",
   },
   saveFailed: "The change could not be saved. Try again.",
@@ -86,7 +101,7 @@ const LISTS_COPY = {
       title: `Split ${noun}`,
       description: `Write each part as its own ${noun}. The parts replace this ${noun} in the same place.`,
       original: `This ${noun}`,
-      parts: `New ${noun}s`,
+      parts: `New ${itemPlural(type)}`,
       part: (number: number): string =>
         `${itemLabel(type)} ${formatCount(number)}`,
       removePart: (number: number): string =>
@@ -104,12 +119,12 @@ const LISTS_COPY = {
     return {
       title: `Move ${noun}`,
       menu: `Move ${noun}…`,
-      description: `Choose a scroll in this quest or another. The ${noun} goes to the end of it.`,
+      description: `Choose a passage in this grimoire or another. The ${noun} goes to the end of it.`,
       original: `This ${noun}`,
     };
   },
-  thisQuest: (name: string): string => `${name} (this quest)`,
-  noMoveLists: "No scrolls available.",
+  thisQuest: (name: string): string => `${name} (this grimoire)`,
+  noMoveLists: "No passages available.",
   sameTaskNumber: (name: string, number: number): string =>
     `It stays task #${formatCount(number)} in ${name}.`,
   newTaskNumber: (name: string, number: number): string =>
@@ -144,13 +159,13 @@ const LISTS_COPY = {
   itemWithArticle,
   itemCount,
   typeTooLong:
-    "Some imprints are too long for that type. Shorten them to one line of 200 characters or fewer first.",
+    "Some spells are too long for that type. Shorten them to one line of 200 characters or fewer first.",
   taskNumber: (number: number): string => `Task #${formatCount(number)}`,
   fields: {
-    name: "Scroll name",
+    name: "Passage name",
     type: "Type",
-    quest: "Quest",
-    list: "Scroll",
+    quest: "Grimoire",
+    list: "Passage",
   },
   types: {
     essay: "Essay",
@@ -158,7 +173,7 @@ const LISTS_COPY = {
     task: "Tasks",
     "quick-note": "Notes",
     tally: "Tallies",
-    date: "Dates",
+    date: "Prophecies",
     "zotero-collection": "Zotero Collection",
   },
 } as const;

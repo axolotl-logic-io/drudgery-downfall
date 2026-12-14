@@ -8,7 +8,6 @@ import { EditableScroll } from "@/components/editable-scroll.tsx";
 import { EssayPage } from "@/components/essay/essay-page.tsx";
 import { ExportPage } from "@/components/essay/export-page.tsx";
 import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
-import type { FolioList } from "@/components/folio-list.ts";
 import type { NewListZotero } from "@/components/new-list-zotero.ts";
 import { QuestFolio } from "@/components/quest-folio.tsx";
 import { QuestMembers } from "@/components/quest-members.tsx";
@@ -26,7 +25,6 @@ import {
   type EssayAddress,
   readEssayExport,
   readEssayOutline,
-  readEssaySummary,
   readParagraphEditor,
 } from "@/essays/essay-store.ts";
 import { readEssayTools } from "@/essays/essay-word-store.ts";
@@ -49,10 +47,8 @@ import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 import { readZoteroSetup } from "@/zotero/zotero-connection.ts";
-import {
-  readZoteroList,
-  readZoteroReferences,
-} from "@/zotero/zotero-list-store.ts";
+import { readZoteroList } from "@/zotero/zotero-list-store.ts";
+import { folioList } from "./folio-list.ts";
 import { QuestNotFound } from "./quest-not-found.tsx";
 
 const SECTION = z.enum(["members", "zotero"]);
@@ -83,31 +79,6 @@ function readWhen<T>(
     return read();
   }
   return undefined;
-}
-
-async function folioList(
-  user: UserId,
-  questId: QuestId,
-  list: List,
-): Promise<FolioList> {
-  const href = sectionPath(questId, list.id);
-  if (list.type === "essay") {
-    return {
-      list,
-      href,
-      contents: [],
-      essay: await readEssaySummary(user, questId, list.id),
-    };
-  }
-  if (list.type === "zotero-collection") {
-    const zotero = await readZoteroReferences(user, questId, list.id);
-    return { list, href, contents: [], zotero };
-  }
-  return {
-    list,
-    href,
-    contents: await readListItemsNow(user, questId, list.id),
-  };
 }
 
 async function newListSetup(

@@ -1,14 +1,11 @@
-// "use_case_life", "use_case_view_quests" and "use_case_find_quest" in
-// use-cases/quests.md, against the test database: the Life every user
-// has, and what Quests lists and finds.
-
 import { describe, expect, test } from "vitest";
 import type { User } from "@/accounts/users-store.ts";
+import { readLibraryPins } from "@/library/library-pin-reads.ts";
+import { pinLibraryQuest } from "@/library/library-pin-writes.ts";
 import type { ListId } from "@/lists/list.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
 import { writeListContents } from "@/lists/list-item-store.ts";
-import { readLists } from "@/lists/list-store.ts";
-import { finderQuests } from "@/quests/quest-finder-entries.ts";
+import { readLists, saveList } from "@/lists/list-store.ts";
 import { readQuestEntries } from "@/quests/quest-index-store.ts";
 import {
   changeQuestStatus,
@@ -17,12 +14,11 @@ import {
   listQuests,
   type Quest,
 } from "@/quests/store.ts";
-import { searchTasks } from "@/tasks/task-search-store.ts";
-import { QUEST_FINDER_COPY } from "@/ui/copy/quests.ts";
+import { addMember } from "../../support/quests/quest-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 
 // The user's Life, made if they have none.
 async function lifeOf(user: User): Promise<Quest> {
@@ -56,7 +52,7 @@ async function checkOff(
 }
 
 describe("use_case_life", () => {
-  test("each user gets one Life, with its Tasks, Ideas and Dates lists, however often it is asked for", async () => {
+  test("each user gets one Life with Tasks, Ideas and Prophecies, however often it is asked for", async () => {
     const user = await testUser();
 
     await Promise.all([ensureLife(user.id), ensureLife(user.id)]);
@@ -79,8 +75,30 @@ describe("use_case_life", () => {
     ).toStrictEqual([
       { name: "Tasks", type: "task" },
       { name: "Ideas", type: "plain" },
-      { name: "Dates", type: "date" },
+      { name: "Prophecies", type: "date" },
     ]);
+  });
+
+  test("pins new Life and keeps it unpinned after the user removes the pin", async () => {
+    const user = await testUser();
+    function read(): ReturnType<typeof readLibraryPins> {
+      return readLibraryPins(user.id);
+    }
+
+    await expect(
+      writeExpiresRead(read, () => ensureLife(user.id)),
+    ).resolves.toBe(true);
+
+    const life = await lifeOf(user);
+
+    await expect(read()).resolves.toStrictEqual([
+      { id: life.id, row: null, shownListIds: null },
+    ]);
+
+    await pinLibraryQuest(user.id, life.id, false);
+    await ensureLife(user.id);
+
+    await expect(read()).resolves.toStrictEqual([]);
   });
 
   test("refuses to complete Life", async () => {
@@ -95,7 +113,42 @@ describe("use_case_life", () => {
 });
 
 describe("use_case_view_quests", () => {
-  test("lists each quest with its open tasks, newest activity first, sealed with its name's initial", async () => {
+  test("counts passages in the grimoires open to the reader", async () => {
+    const owner = await testUser();
+    const member = await testUser();
+    const data = testData(owner);
+    const shared = await data.quest("Garden");
+    await data.quest("Private notes");
+    await addMember(owner, shared.id, member);
+    function read(): ReturnType<typeof readQuestEntries> {
+      return readQuestEntries(member.id);
+    }
+    const before = await read();
+    const [entry] = before;
+    requireTestCondition(
+      entry !== undefined,
+      "The member can read the shared grimoire",
+    );
+
+    expect(
+      before.map(({ quest, listCount }) => ({ id: quest.id, listCount })),
+    ).toStrictEqual([
+      {
+        id: shared.id,
+        listCount: (await readLists(owner.id, shared.id)).length,
+      },
+    ]);
+    await expect(
+      writeExpiresRead(read, () =>
+        saveList(owner.id, shared.id, { name: "Planting", type: "plain" }),
+      ),
+    ).resolves.toBe(true);
+    expect((await read()).map(({ listCount }) => listCount)).toStrictEqual([
+      entry.listCount + 1,
+    ]);
+  });
+
+  test("lists each grimoire with its open tasks, newest activity first", async () => {
     const user = await testUser();
     const older = await testData(user).quest("Older");
     const newer = await testData(user).quest("Newer");
@@ -110,109 +163,6 @@ describe("use_case_view_quests", () => {
     ).toStrictEqual([
       { id: older.id, openTasks: 1 },
       { id: newer.id, openTasks: 0 },
-    ]);
-    expect(
-      finderQuests(entries, await testDatabaseTime()).map(({ seal }) => seal),
-    ).toStrictEqual(["O", "N"]);
-  });
-
-  test("counts each quest's check-offs this week, but not one taken back", async () => {
-    const user = await testUser();
-    const busy = await testData(user).quest("Busy");
-    const idle = await testData(user).quest("Idle");
-    const prune = await testData(user).task(busy, "Prune");
-    const plant = await testData(user).task(busy, "Plant");
-    await checkOff(user, busy, prune);
-    await checkOff(user, busy, plant);
-    await writeListContents(user.id, busy.id, await tasksOf(user, busy), {
-      kind: "check",
-      id: plant.id,
-      checkedOff: false,
-    });
-
-    const now = await testDatabaseTime();
-    const entries = await readQuestEntries(user.id, now);
-    const rows = finderQuests(entries, now);
-
-    expect(
-      entries.map(({ quest, doneThisWeek }) => ({
-        id: quest.id,
-        doneThisWeek,
-      })),
-    ).toStrictEqual(
-      expect.arrayContaining([
-        { id: busy.id, doneThisWeek: 1 },
-        { id: idle.id, doneThisWeek: 0 },
-      ]),
-    );
-    expect(rows.find(({ quest }) => quest.id === busy.id)?.activity).toBe(
-      `${QUEST_FINDER_COPY.active(QUEST_FINDER_COPY.justNow)} · ${QUEST_FINDER_COPY.doneThisWeek(1)}`,
-    );
-    expect(rows.find(({ quest }) => quest.id === idle.id)?.activity).toBe(
-      QUEST_FINDER_COPY.active(QUEST_FINDER_COPY.justNow),
-    );
-  });
-});
-
-describe("use_case_find_quest", () => {
-  test("finds tasks across quest statuses by text, ignoring case, with recurring cadence", async () => {
-    const user = await testUser();
-    const garden = await testData(user).quest("Garden");
-    const weed = await testData(user).task(garden, "Weed the beds", "weekly");
-    const fence = await testData(user).task(garden, "Mend the BED frame");
-    const finished = await testData(user).quest("Old garden");
-    const old = await testData(user).task(finished, "Weed the old beds");
-    await changeQuestStatus(user.id, finished.id, "deleted");
-
-    expect((await searchTasks(user.id, "")).map(({ id }) => id)).toStrictEqual([
-      weed.id,
-      fence.id,
-    ]);
-
-    const found = await searchTasks(user.id, "bed");
-
-    expect(found.map(({ id }) => id)).toStrictEqual([
-      weed.id,
-      fence.id,
-      old.id,
-    ]);
-    expect(found).toStrictEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          id: weed.id,
-          quest: { id: garden.id, name: "Garden", shared: false },
-          repeats: { cadence: "weekly", streak: 0 },
-          done: false,
-        }),
-        expect.objectContaining({ id: fence.id, repeats: undefined }),
-        expect.objectContaining({ id: old.id, repeats: undefined }),
-      ]),
-    );
-  });
-
-  test("takes % and _ as themselves, and never finds another user's tasks", async () => {
-    const [user, stranger] = await Promise.all([testUser(), testUser()]);
-    const quest = await testData(user).quest();
-    const theirs = await testData(stranger).quest();
-    const percent = await testData(user).task(quest, "Save 10% of pay");
-    await testData(user).task(quest, "Save 100 of pay");
-    await testData(stranger).task(theirs, "Save 10% too");
-
-    expect(
-      (await searchTasks(user.id, "10%")).map(({ id }) => id),
-    ).toStrictEqual([percent.id]);
-    await expect(searchTasks(user.id, "_")).resolves.toStrictEqual([]);
-  });
-
-  test("a one-off task checked off is done, and not yet earlier", async () => {
-    const user = await testUser();
-    const quest = await testData(user).quest();
-    const task = await testData(user).task(quest, "Buy seeds");
-    await checkOff(user, quest, task);
-
-    await expect(searchTasks(user.id, "")).resolves.toStrictEqual([]);
-    await expect(searchTasks(user.id, "seeds")).resolves.toMatchObject([
-      { id: task.id, done: true, earlier: false },
     ]);
   });
 });

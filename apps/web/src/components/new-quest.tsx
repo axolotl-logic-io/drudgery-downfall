@@ -169,7 +169,11 @@ function NewQuestForm({
 
 // Starting a quest closes the dialog until the server opens the quest.
 // A refusal restores the draft and shows the reason.
-function NewQuest(): JSX.Element {
+function NewQuest({
+  disabled = false,
+}: {
+  readonly disabled?: boolean;
+}): JSX.Element {
   const [starting, startQuest] = useTransition();
   const [open, setOpen] = useState(false);
   // Each refusal opens a new dialog. A refusal can come back while the
@@ -281,9 +285,11 @@ function NewQuest(): JSX.Element {
       steps={STEPS}
       trigger={
         <Button
+          disabled={disabled}
           aria-busy={starting}
           aria-disabled={starting}
-          className="ms-auto shrink-0"
+          className="shrink-0 py-0 font-normal text-sm"
+          variant="outline"
         >
           <Icon name="plus" />
           {NEW_QUEST_COPY.open}

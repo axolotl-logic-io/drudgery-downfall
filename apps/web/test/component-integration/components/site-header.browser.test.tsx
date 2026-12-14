@@ -1,4 +1,5 @@
 import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 // The pinned page header and its site panel in Chromium, WebKit and Firefox.
 
 import type { JSX } from "react";
@@ -30,7 +31,6 @@ import { HOME_COPY } from "@/ui/copy/home.ts";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { PROFILE_COPY } from "@/ui/copy/profile.ts";
 import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
@@ -84,7 +84,7 @@ const MAX_SINGLE_ROW_HEIGHT_PX = 56;
 // The site panel's links, in their groups and order, by their names.
 const PLACES = [
   HOME_COPY.headerLink,
-  QUESTS_COPY.headerLink,
+  LIBRARY_COPY.name,
   TIMER_COPY.panelLink,
   FIGHTS_COPY.badlands,
 ] as const;
@@ -168,7 +168,7 @@ const LONG_NAME_REPEATS = 20;
 const LONG_NAME = "Long quest name ".repeat(LONG_NAME_REPEATS);
 // Enough lines to scroll the page on any screen.
 const SCROLL_LINES = Array.from({ length: 200 }, (_, line) => `Line ${line}`);
-const QUESTS: Breadcrumb = { label: QUESTS_COPY.heading, href: "/quests" };
+const QUESTS: Breadcrumb = { label: LIBRARY_COPY.name, href: "/quests" };
 
 function bannerBounds(): Omit<DOMRectReadOnly, "toJSON"> {
   const { x, y, width, height, top, right, bottom, left } = boxOfNow(
@@ -286,15 +286,13 @@ describe("site header", () => {
       const header = page.getByRole("banner");
 
       expect(
-        header.getByRole(...named("link", QUESTS_COPY.headerLink)).query(),
+        header.getByRole(...named("link", LIBRARY_COPY.name)).query(),
       ).toBeNull();
 
       await openPanel();
 
       await expect
-        .element(
-          sitePanel().getByRole(...named("link", QUESTS_COPY.headerLink)),
-        )
+        .element(sitePanel().getByRole(...named("link", LIBRARY_COPY.name)))
         .toHaveAttribute("href", "/quests");
 
       await closePanel();
@@ -394,7 +392,7 @@ describe("site header", () => {
         globalThis.addEventListener("click", stayOnThisPage);
         try {
           await sitePanel()
-            .getByRole(...named("link", QUESTS_COPY.headerLink))
+            .getByRole(...named("link", LIBRARY_COPY.name))
             .click();
         } finally {
           globalThis.removeEventListener("click", stayOnThisPage);
@@ -479,7 +477,7 @@ describe("site header", () => {
       globalThis.addEventListener("click", stayOnThisPage);
       try {
         await sitePanel()
-          .getByRole(...named("link", QUESTS_COPY.headerLink))
+          .getByRole(...named("link", LIBRARY_COPY.name))
           .click();
       } finally {
         globalThis.removeEventListener("click", stayOnThisPage);
@@ -491,7 +489,7 @@ describe("site header", () => {
       expect(trailStart(), "the breadcrumbs stay put").toBe(docked);
 
       usePathname.mockReturnValue("/quests");
-      await screen.rerender(framed(QUESTS_COPY.heading));
+      await screen.rerender(framed(LIBRARY_COPY.name));
 
       await expect.poll(trailStart).not.toBe(docked);
     });
@@ -509,7 +507,7 @@ describe("site header", () => {
         globalThis.addEventListener("click", stayOnThisPage);
         try {
           await sitePanel()
-            .getByRole(...named("link", QUESTS_COPY.headerLink))
+            .getByRole(...named("link", LIBRARY_COPY.name))
             .click();
         } finally {
           globalThis.removeEventListener("click", stayOnThisPage);
@@ -648,7 +646,7 @@ describe("site header", () => {
         signInAs(SIGNED_IN_USER);
         await setViewport(viewport);
         async function location(quests: boolean): Promise<JSX.Element> {
-          let trail: readonly Breadcrumb[] = [{ label: QUESTS_COPY.heading }];
+          let trail: readonly Breadcrumb[] = [{ label: LIBRARY_COPY.name }];
           if (!quests) {
             trail = [QUESTS, { label: SETTINGS_COPY.heading }];
           }
@@ -664,7 +662,7 @@ describe("site header", () => {
 
         await expect
           .element(pageHeading())
-          .toHaveTextContent(QUESTS_COPY.heading);
+          .toHaveTextContent(LIBRARY_COPY.name);
         expect(
           page
             .getByRole("banner")
@@ -693,7 +691,7 @@ describe("site header", () => {
         expect(boxOfNow(main).y).toBe(origin);
         await expect
           .element(
-            trailNavigation().getByRole(...named("link", QUESTS_COPY.heading)),
+            trailNavigation().getByRole(...named("link", LIBRARY_COPY.name)),
           )
           .toHaveAttribute("href", "/quests");
 
@@ -726,7 +724,7 @@ describe("site header", () => {
       const links = trailNavigation().getByRole("link").all();
 
       expect(links.map((link) => link.element().textContent)).toStrictEqual([
-        QUESTS_COPY.heading,
+        LIBRARY_COPY.name,
         "Our quest",
       ]);
       await expect
@@ -784,7 +782,7 @@ describe("site header", () => {
       await expect.element(pageHeading()).toBeInViewport({ ratio: 1 });
       await expect
         .element(
-          trailNavigation().getByRole(...named("link", QUESTS_COPY.heading)),
+          trailNavigation().getByRole(...named("link", LIBRARY_COPY.name)),
         )
         .toBeInViewport({ ratio: 1 });
       // The panel's expand button stays pinned with the breadcrumbs.
@@ -829,7 +827,7 @@ describe("site header", () => {
         await expect.element(trailNavigation()).toBeVisible();
         await expect
           .element(
-            trailNavigation().getByRole(...named("link", QUESTS_COPY.heading)),
+            trailNavigation().getByRole(...named("link", LIBRARY_COPY.name)),
           )
           .not.toBeInTheDocument();
 
@@ -863,7 +861,7 @@ describe("site header", () => {
 
         await expect
           .element(
-            trailNavigation().getByRole(...named("link", QUESTS_COPY.heading)),
+            trailNavigation().getByRole(...named("link", LIBRARY_COPY.name)),
           )
           .toBeVisible();
 
@@ -911,7 +909,7 @@ describe("site header", () => {
 
       await expect
         .element(
-          trailNavigation().getByRole(...named("link", QUESTS_COPY.heading)),
+          trailNavigation().getByRole(...named("link", LIBRARY_COPY.name)),
         )
         .toBeVisible();
     });

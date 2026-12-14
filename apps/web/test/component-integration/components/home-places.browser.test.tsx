@@ -1,3 +1,4 @@
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 // Home's places stay in one row on the narrowest phone.
 
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
@@ -5,7 +6,6 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { HomePlaces } from "@/components/home-places.tsx";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import {
@@ -22,7 +22,7 @@ import {
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const PLACES = [
-  { name: QUESTS_COPY.headerLink, href: "/quests" },
+  { name: LIBRARY_COPY.name, href: "/quests" },
   { name: TIMER_COPY.panelLink, href: "/timer" },
   { name: FIGHTS_COPY.badlands, href: "/badlands" },
 ] as const;
@@ -78,7 +78,7 @@ describe("place names on Home", () => {
 
       const nav = boxOfNow(ribbon());
       const quests = boxOfNow(
-        ribbon().getByRole(...named("link", QUESTS_COPY.headerLink)),
+        ribbon().getByRole(...named("link", LIBRARY_COPY.name)),
       );
       const badlands = boxOfNow(
         ribbon().getByRole(...named("link", FIGHTS_COPY.badlands)),

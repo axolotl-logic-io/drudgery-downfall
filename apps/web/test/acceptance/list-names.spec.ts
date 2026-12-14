@@ -13,7 +13,7 @@ import { click, fill } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import { ownLife } from "./life-test-kit.ts";
 
-const NAME_TAKEN = "Life already has a scroll named Tasks.";
+const NAME_TAKEN = "Life already has a passage named Tasks.";
 const NEW_LIST: typeof QUEST_OVERVIEW_COPY.newList =
   QUEST_OVERVIEW_COPY.newList;
 
@@ -50,7 +50,7 @@ test.describe("use_case_set_up_list", () => {
     await expect(nameField(dialog)).toHaveValue(draft);
     expect(
       (await readLists(account.id, life)).map(({ name }) => name),
-    ).toStrictEqual(["Tasks", "Ideas", "Dates"]);
+    ).toStrictEqual(["Tasks", "Ideas", "Prophecies"]);
   });
 
   test("a rename can't reuse a name", async ({ account, page }) => {
@@ -69,7 +69,7 @@ test.describe("use_case_set_up_list", () => {
     await expect(nameField(settings)).toHaveValue("Tasks");
     expect(
       (await readLists(account.id, life)).map(({ name }) => name),
-    ).toStrictEqual(["Tasks", "Ideas", "Dates"]);
+    ).toStrictEqual(["Tasks", "Ideas", "Prophecies"]);
   });
 
   test("another quest can use the name", async ({

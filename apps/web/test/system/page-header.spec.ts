@@ -1,14 +1,10 @@
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 // The page header across client navigation in the built site, where the
 // App Router keeps a page the user left mounted but hidden.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import {
-  NEW_QUEST_COPY,
-  QUEST_COPY,
-  QUEST_FINDER_COPY,
-  QUESTS_COPY,
-} from "@/ui/copy/quests.ts";
+import { NEW_QUEST_COPY, QUEST_COPY } from "@/ui/copy/quests.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { questPanel } from "../support/parts/quest-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
@@ -43,19 +39,18 @@ async function roomAfterNewQuest(page: Page): Promise<number> {
 
 // Opens Quests from the trail band or the site panel's link.
 async function openQuests(page: Page): Promise<void> {
-  await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
+  await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
   await whenHydrated(newQuest(page));
 }
 
 // Opens the quest from Quests and waits for its page to be interactive.
 async function openQuest(page: Page, name: string): Promise<void> {
-  await click(page.getByRole(...named("button", QUEST_FINDER_COPY.allQuests)));
   await click(page.getByRole(...named("link", name)));
   await whenHydrated(page.getByRole(...named("button", QUEST_COPY.settings)));
 }
 
 test.describe("use_case_new_quest", () => {
-  test("keeps New quest in place in the finder after leaving a quest with its panel docked", {
+  test("keeps New quest in place in the Library after leaving a quest with its panel docked", {
     tag: "@visual-pointer",
   }, async ({ account, page, testData }) => {
     await page.setViewportSize(WIDE_SCREEN);

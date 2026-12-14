@@ -101,7 +101,17 @@ describe("list items", () => {
       await expect.element(oneOff).toHaveFocus();
 
       await userEvent.keyboard("{ArrowDown}");
+
+      await expect
+        .element(page.getByRole(...named("menuitemradio", "One-off")))
+        .toHaveFocus();
+
       await userEvent.keyboard("{ArrowDown}");
+
+      await expect
+        .element(page.getByRole(...named("menuitemradio", "Repeat daily")))
+        .toHaveFocus();
+
       await userEvent.keyboard("{Enter}");
 
       const daily = page.getByRole(...named("button", "Repeat: Daily"));
@@ -111,7 +121,7 @@ describe("list items", () => {
       await expect
         .element(field)
         .toHaveAccessibleDescription(
-          `Enter adds “${STRETCH}” as a new task that repeats daily.`,
+          `Enter adds “${STRETCH}” as a daily task.`,
         );
 
       await userEvent.keyboard("{Escape}");
@@ -218,7 +228,7 @@ describe("list items", () => {
       });
     });
 
-    test("a plain imprint's editor has no Repeat picker", {
+    test("a plain spell's editor has no Repeat picker", {
       tags: ["discoverability"],
     }, async () => {
       await render(

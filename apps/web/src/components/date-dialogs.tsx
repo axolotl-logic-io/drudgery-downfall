@@ -11,9 +11,9 @@ import { chosenCalendarDay } from "@/components/date-calendar-focus.ts";
 import { dayWords } from "@/components/date-words.ts";
 import type { DateDraft } from "@/components/dated.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { ImprintComposer } from "@/components/imprint-composer.tsx";
-import type { ImprintDraft, Refuse } from "@/components/imprint-draft.ts";
 import { editorFor, type ListChanges } from "@/components/list-changes.ts";
+import { SpellComposer } from "@/components/spell-composer.tsx";
+import type { Refuse, SpellDraft } from "@/components/spell-draft.ts";
 import { sameText } from "@/lists/list.ts";
 import type { ListItemChange } from "@/lists/list-item.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
@@ -39,23 +39,23 @@ interface DateOperation {
   readonly change: (draft: DateDraft) => ListItemChange;
   readonly status?: (text: string, day: string) => string;
 }
-// A list's dialogs for its dates, one open at a time: Add a date, Change
-// date and a move into a Dates list. A successful save closes the dialog.
-// Adding or changing a date names its day in the status and marks it as
+// A Prophecies passage's dialogs for adding or editing a prophecy or moving
+// a spell into the passage. A successful save closes the dialog.
+// Adding or changing a prophecy names its day in the status and marks it as
 // fresh. Closing gives focus back to the control that opened the dialog.
 interface DateDialogs {
-  // Opens Add a date with text.
+  // Opens Add prophecy with text.
   readonly add: (text: string, opener: HTMLElement | null) => void;
-  // Opens Change date on one of the list's dates.
+  // Opens Edit prophecy on one of the passage's prophecies.
   readonly change: (item: ListItem, opener: HTMLElement | null) => void;
-  // Opens the dialog that moves a list item into a Dates list.
+  // Opens the dialog that moves a spell into a Prophecies passage.
   readonly move: (
     item: ListItem,
     destination: MoveList,
     opener: HTMLElement | null,
     fallback: HTMLElement | null,
   ) => void;
-  // The date saved last, which the list marks.
+  // The prophecy saved last, which the passage marks.
   readonly fresh: DateDraft | undefined;
   readonly dialog: JSX.Element | undefined;
 }
@@ -200,7 +200,7 @@ function useDateDialogs({
     [list, show, today],
   );
   const save = useCallback(
-    async ({ text, day }: ImprintDraft, refuse: Refuse): Promise<boolean> => {
+    async ({ text, day }: SpellDraft, refuse: Refuse): Promise<boolean> => {
       if (opened === undefined || day === undefined) {
         return false;
       }
@@ -258,7 +258,7 @@ function useDateDialogs({
         onCloseAutoFocus={closed}
       >
         <div className="date-dialog" onSubmit={stopSubmit}>
-          <ImprintComposer
+          <SpellComposer
             initial={opened.draft.text}
             field={{ label: COPY.text }}
             date={{

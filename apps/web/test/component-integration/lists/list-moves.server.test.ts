@@ -184,7 +184,7 @@ describe("use_case_quest_lists", () => {
       destinationQuest: destination.id,
     });
 
-    requireTestCondition(moved.result === "saved", "The imprint was moved");
+    requireTestCondition(moved.result === "saved", "The spell was moved");
     const sourceAfterMove = (await readLists(owner.id, origin.id)).find(
       ({ id }) => id === tasks.id,
     );
@@ -284,7 +284,7 @@ describe("use_case_move_list", () => {
     ).resolves.toMatchObject([{ id: task.id }]);
   });
 
-  test("an imprint move can be undone and redone across both scroll versions", async () => {
+  test("a spell move can be undone and redone across both scroll versions", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoQuests();
     const moved = await writeListContents(owner.id, origin.id, tasks.id, {
@@ -346,7 +346,7 @@ describe("use_case_move_list", () => {
     ).resolves.toMatchObject([{ id: task.id, taskNumber: 1 }]);
   });
 
-  test("undo leaves a moved imprint in place after its destination changes", async () => {
+  test("undo leaves a moved spell in place after its destination changes", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoQuests();
     await writeListContents(owner.id, origin.id, tasks.id, {

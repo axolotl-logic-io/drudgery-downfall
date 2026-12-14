@@ -165,7 +165,7 @@ const OUTSIDERS = ["pending invitee", "removed member", "stranger"] as const;
 
 // The owner's quest shared with a member, with a pending invitee and a
 // removed member, and a stranger beside it: two tasks in its Tasks list,
-// the change version of the second, an imprint the removed member added to
+// the change version of the second, a spell the removed member added to
 // Ideas before their removal, and the member's
 // check-off of the first task.
 async function sharedQuest(): Promise<{
@@ -225,7 +225,7 @@ async function sharedQuest(): Promise<{
     text: "Bisque first",
   });
   if (kept.result !== "saved") {
-    throw new Error("The member's imprint was not saved");
+    throw new Error("The member's spell was not saved");
   }
   if (
     !(await removeFromQuest(owner.id, {

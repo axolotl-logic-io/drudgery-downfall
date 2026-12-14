@@ -91,6 +91,9 @@
       color-mix(in srgb, var(--shadow) 20%, transparent);
     --control-radius: 0.625rem;
     --box-radius: 1rem;
+    --library-target-size: 2rem;
+    --library-card-radius: 1rem;
+    --library-search-radius: 0.625rem;
     --control-shadow: 0 2px 0
       color-mix(in oklab, var(--shadow) 22%, transparent);
     --raised-shadow:

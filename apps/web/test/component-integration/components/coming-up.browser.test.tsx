@@ -134,7 +134,7 @@ describe("Coming up", () => {
         ...named("img", "Thursday 3 December 2026"),
       );
 
-      await expect.element(leaf).toHaveTextContent("Dec3");
+      await expect.element(leaf).toHaveTextContent("Dec 3");
       await expect
         .element(row(BIRTHDAY).getByRole(...named("link", LIFE.name)))
         .toHaveAttribute("href", `/quests/${LIFE.id}`);

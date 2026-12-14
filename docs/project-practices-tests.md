@@ -193,7 +193,7 @@ To draw random inputs, use `seededRandom` (`test/component/seeded-random-test-ki
 
 ### Quick Add and server email pilot
 
-Exercise the real behavior that owns the contract. Supply controlled inputs, clocks, and local service substitutes at its boundaries. Render Quick Add with controlled replies to check pending feedback, success, draft recovery, and focus. Use the built site to check that the Server Action saves the imprint in the intended scroll.
+Exercise the real behavior that owns the contract. Supply controlled inputs, clocks, and local service substitutes at its boundaries. Render Quick Add with controlled replies to check pending feedback, success, draft recovery, and focus. Use the built site to check that the Server Action saves the spell in the intended passage.
 
 For the server email cases, let the real email code deliver to the test outbox. Read the delivered message or check that the outbox received none for the request. Cause a failure at the transport boundary when the test covers recovery.
 
@@ -214,7 +214,7 @@ For readiness that has no event or observable DOM state, such as ornament masks 
 
 In Vitest browser tests, use `expect.element` to wait for an observable state, `setViewport` to resize the page and `tabForward` for keyboard focus. Use `boxOf` for a finished layout and `boxOfNow` when measuring motion or taking several readings after one call to `settled`.
 
-Use the kits under `apps/web/test/support/parts/` to work with the site panel, quest panel, Quick Add and Timer preferences. The kits own the controls' locators and use the runner's stable verbs. Playwright reports each kit action as a named test step.
+Use the kits under `apps/web/test/support/parts/` to work with the site panel, grimoire panel, Quick Add and Timer preferences. The kits own the controls' locators and use the runner's stable verbs. Playwright reports each kit action as a named test step.
 
 Use `syncZoteroList(page)` from the Zotero Playwright kit to choose **Sync**. The kit waits for the sync reply and for the List page to re-enable **Sync**. Then assert the references, notes or feedback the scenario expects.
 
@@ -226,7 +226,7 @@ Keep CSS selectors in the part kit and comment on the product gap each one cover
 
 Pass an explicit instant to date calculations and stores that already accept a `Date`. When a workflow reads the time at more than one point, pass a `Clock` from `src/clock.ts` so the test controls those reads. A fixed calendar date is suitable for formatting, leap-day and time-zone cases when the test controls the clock that reads it.
 
-When the site reads rows against PostgreSQL time, seed them with [`testDatabaseTime`](../apps/web/test/support/test-database/clock-test-kit.ts). It samples the active test database's `now()` and can offset it by a number of days. For related rows, sample once and derive their dates and expected output from that instant. Use the appropriate quest owner's time zone to derive a quest day. If a product read already exposes the quest's today, you can use that value directly.
+When the site reads rows against PostgreSQL time, seed them with [`testDatabaseTime`](../apps/web/test/support/test-database/clock-test-kit.ts). It samples the active test database's `now()` and can offset it by a number of days. For related rows, sample once and derive their dates and expected output from that instant. Use the appropriate grimoire owner's time zone to derive a grimoire day. If a product read already exposes the grimoire's today, you can use that value directly.
 
 A repository guard checks date inputs to live entry points, Playwright fills and navigations, and timestamps on fixture writes. It follows local variables and object properties. When introducing a date input to a live entry point, add it to the guard's boundary list. Run the guard with `mise run //apps/web:test:repository -- test-clock`. [Clock guard](../apps/web/test/component-integration/scripts/test-env/test-clock.test.ts)
 

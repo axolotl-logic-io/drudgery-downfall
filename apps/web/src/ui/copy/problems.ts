@@ -7,9 +7,9 @@ export const PROBLEMS_COPY = {
   unknownError: "Please try again later.",
   retry: "Try again",
   notFoundHeading: "Not found",
-  // Any page that isn't found; a missing quest has the
+  // Any page that isn't found; a missing grimoire has the
   // not-found case's own message (src/errors/app-error.ts).
   pageNotFound:
     "That page can't be found. The link may be wrong, or it may have been deleted.",
-  questsLink: "Quests",
+  questsLink: "Library",
 } as const;

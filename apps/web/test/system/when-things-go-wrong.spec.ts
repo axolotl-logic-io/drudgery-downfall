@@ -1,9 +1,9 @@
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 // "use_case_session_expired" in use-cases/access.md: the signed-out access
 // gate for a session that lapsed, which only the built site's proxy shows.
 
 import { expect } from "@playwright/test";
 import { HTTP_STATUS } from "@/http-status.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { addSession, logIn } from "../support/playwright/log-in.ts";
@@ -42,7 +42,7 @@ test.describe("recovery from an expired session", () => {
     await test.step("every page shows the sign-in page", async () => {
       const quests = page
         .getByRole("main")
-        .getByRole(...named("link", QUESTS_COPY.headerLink));
+        .getByRole(...named("link", LIBRARY_COPY.name));
       await click(quests);
       await expect(page).toHaveURL("/login");
       await expect(

@@ -247,8 +247,8 @@ async function startQuest(
 // The name a new Life starts with.
 const LIFE_NAME = "Life";
 
-// Makes the owner's Life, with its starting lists, unless they have one.
-// Two at once make one: the second insert finds the first's row.
+// Makes the owner's Life with its starting lists unless they have one.
+// Inserting Life also creates its personal pin in this transaction.
 async function ensureLife(owner: UserId): Promise<void> {
   const made = await withAppErrors("ensureLife", () =>
     inTransaction(async (tx) => {
@@ -264,11 +264,11 @@ async function ensureLife(owner: UserId): Promise<void> {
       if (id !== undefined) {
         await seedLists(tx, id, LIFE_STARTING_LISTS);
       }
-      return id !== undefined;
+      return id;
     }),
   );
-  if (made) {
-    expireReads({ accounts: [owner] });
+  if (made !== undefined) {
+    expireReads({ accounts: [owner], quests: [made] });
   }
 }
 

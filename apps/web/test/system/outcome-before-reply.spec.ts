@@ -1,3 +1,4 @@
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 // A Server Action or navigation can finish while the user is still on the
 // current page. Hold the response to check what they see while they wait.
 
@@ -56,14 +57,14 @@ test.describe("use_case_new_quest", () => {
     tag: "@webkit",
   }, async ({ account, page }) => {
     await logIn(page, account);
-    await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
+    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
     const dialog = await fillNewQuest(page, "Pottery");
     await holdServerAction(page, async ({ requested, answer }) => {
       await click(dialog.getByRole(...named("button", NEW_QUEST_COPY.start)), {
         state: "pending",
       });
       await expect(dialog).toHaveCount(0);
-      await expect(trailHeading(page)).toHaveText(QUESTS_COPY.headerLink);
+      await expect(trailHeading(page)).toHaveText(LIBRARY_COPY.name);
       expect(new URL((await requested).url()).pathname).toBe("/quests");
       answer("continue");
     });
@@ -80,7 +81,7 @@ test.describe("use_case_new_quest", () => {
     ).toBeVisible();
     await revisit(page, "back");
     await expect(page).toHaveURL("/quests");
-    await expect(trailHeading(page)).toHaveText(QUESTS_COPY.headerLink);
+    await expect(trailHeading(page)).toHaveText(LIBRARY_COPY.name);
   });
 
   test("a refused start reopens the dialog with the draft and explains why", {
@@ -91,7 +92,7 @@ test.describe("use_case_new_quest", () => {
       const submission = crypto.randomUUID();
       Object.defineProperty(crypto, "randomUUID", { value: () => submission });
     });
-    await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
+    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
     const first = await fillNewQuest(page, "Ceramics");
     await click(first.getByRole(...named("button", NEW_QUEST_COPY.start)));
     await expect(trailHeading(page)).toHaveText("Ceramics");
@@ -110,7 +111,7 @@ test.describe("use_case_new_quest", () => {
       await click(dialog.getByRole(...named("button", NEW_QUEST_COPY.start)), {
         state: "pending",
       });
-      await expect(trailHeading(page)).toHaveText(QUESTS_COPY.headerLink);
+      await expect(trailHeading(page)).toHaveText(LIBRARY_COPY.name);
       await requested;
       answer("continue");
     });
@@ -130,7 +131,7 @@ test.describe("use_case_new_quest", () => {
     await expect(
       page.getByRole(...named("button", NEW_QUEST_COPY.open)),
     ).toBeFocused();
-    await expect(trailHeading(page)).toHaveText(QUESTS_COPY.headerLink);
+    await expect(trailHeading(page)).toHaveText(LIBRARY_COPY.name);
     await revisit(page, "back");
     await expect(page).toHaveURL("/");
   });

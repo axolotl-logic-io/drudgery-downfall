@@ -14,13 +14,13 @@ import {
 } from "react";
 import { closePanelAround } from "@/components/close-panel-around.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { ImprintComposer } from "@/components/imprint-composer.tsx";
-import type { ImprintDraft, Refuse } from "@/components/imprint-draft.ts";
 import { editorFor } from "@/components/list-changes.ts";
 import {
   questOption,
   useScrollDestination,
 } from "@/components/scroll-destination.ts";
+import { SpellComposer } from "@/components/spell-composer.tsx";
+import type { Refuse, SpellDraft } from "@/components/spell-draft.ts";
 import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
@@ -168,7 +168,7 @@ function QuickAddForm({
     [listType],
   );
   const save = useCallback(
-    ({ text, day }: ImprintDraft, refuse: Refuse): Promise<boolean> => {
+    ({ text, day }: SpellDraft, refuse: Refuse): Promise<boolean> => {
       let request: QuickAddRequest = { questId: chosenId, listId, text };
       if (day !== undefined) {
         request = { ...request, day };
@@ -192,7 +192,7 @@ function QuickAddForm({
     date = { today, destination: listId };
   }
   return (
-    <ImprintComposer
+    <SpellComposer
       before={
         <>
           <SelectField

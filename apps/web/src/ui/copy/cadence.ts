@@ -20,24 +20,24 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Daily",
     one: "day",
     many: "days",
-    heading: "Dailies",
-    starts: "Starts again at midnight",
+    heading: "Daily Spells",
+    starts: "Resets at midnight",
   },
   weekly: {
     adverb: "weekly",
     label: "Weekly",
     one: "week",
     many: "weeks",
-    heading: "Weeklies",
-    starts: "Starts again on Monday at midnight",
+    heading: "Weekly Spells",
+    starts: "Resets Sunday at midnight",
   },
   monthly: {
     adverb: "monthly",
     label: "Monthly",
     one: "month",
     many: "months",
-    heading: "Monthlies",
-    starts: "Starts again on the 1st at midnight",
+    heading: "Monthly Spells",
+    starts: "Resets the 1st of each month",
   },
 };
 
@@ -58,8 +58,8 @@ const CADENCE_COPY = {
   // A streak's length as a modifier: "3-week streak".
   streak: (cadence: Cadence, count: number): string =>
     `${formatCount(count)}-${WORDS[cadence].one} streak`,
-  // A week by its Monday, for screen readers and labels.
-  weekOf: (monday: string): string => `week of ${monday}`,
+  // A week by its Sunday, for screen readers and labels.
+  weekOf: (sunday: string): string => `week of ${sunday}`,
 } as const;
 
 export { CADENCE_COPY };

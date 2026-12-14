@@ -4,7 +4,7 @@ import { click, shown } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
 import { openPanel, sitePanel } from "../site-panel/browser.ts";
 
-const TEXT_FIELD = /^Task$|^Imprint$/u;
+const TEXT_FIELD = /^(?:Task|Spell|Prophecy)$/u;
 
 function trigger(): Locator {
   return sitePanel().getByRole(...named("button", QUICK_ADD_COPY.panelItem));

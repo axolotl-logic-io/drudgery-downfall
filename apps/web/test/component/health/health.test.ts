@@ -231,7 +231,7 @@ describe("activity replay", () => {
       expect(checkedOff.fight?.hitPointsLeft).toBe(SNOOZE_IMP.hitPoints - 1);
     });
 
-    test("for a week sits at the end of that week, on its Sunday", () => {
+    test("for a week sits at the end of that week, on its Saturday", () => {
       const activity = fixtureActivity(
         facts({
           since: new Date("2026-11-09T00:00:00Z"),
@@ -252,7 +252,7 @@ describe("activity replay", () => {
       expect(activity.entries).toContainEqual(
         expect.objectContaining({
           kind: "checking-off",
-          at: new Date("2026-11-15T23:59:59.999Z"),
+          at: new Date("2026-11-14T23:59:59.999Z"),
         }),
       );
     });
@@ -538,7 +538,7 @@ describe("activity replay", () => {
     expect(activity.entries).toStrictEqual([]);
   });
 
-  test("puts unchecked daily tasks at stake tonight by quest", () => {
+  test("puts unchecked daily and weekly tasks at stake on Saturday night by grimoire", () => {
     const activity = fixtureActivity(
       facts({
         tasks: [
@@ -546,6 +546,7 @@ describe("activity replay", () => {
           daily("Stretch", { done: true }),
           daily("Repaso", { quest: SPANISH }),
           daily("Water plants", { cadence: "weekly" }),
+          daily("Pay rent", { cadence: "monthly" }),
         ],
       }),
     );
@@ -554,8 +555,11 @@ describe("activity replay", () => {
       {
         kind: "missing",
         quest: LIFE,
-        tasks: [{ text: "Floss", list: HABITS }],
-        health: -SNOOZE_IMP.missedRecurring,
+        tasks: [
+          { text: "Floss", list: HABITS },
+          { text: "Water plants", list: HABITS },
+        ],
+        health: -2 * SNOOZE_IMP.missedRecurring,
         monster: SNOOZE_IMP,
         fightId: fixtureFight(SINCE).id,
       },

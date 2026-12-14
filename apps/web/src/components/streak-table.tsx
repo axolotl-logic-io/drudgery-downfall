@@ -11,9 +11,9 @@ import {
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { periodName } from "@/components/calendar-days.ts";
 import { PeriodHeading } from "@/components/date-heading.tsx";
-import { HomeImprintAdd } from "@/components/imprint-composer.tsx";
 import { useListChangeAction } from "@/components/list-changes.ts";
 import { SectionRule } from "@/components/section-rule.tsx";
+import { HomeSpellAdd } from "@/components/spell-composer.tsx";
 import { STREAKS_ID } from "@/components/streaks-id.ts";
 import { Card } from "@/components/ui/card.tsx";
 import { CheckSquare } from "@/components/ui/check-square.tsx";
@@ -308,12 +308,10 @@ function questsOf(
   });
 }
 
-// The streaks of every recurring task across the user's Active quests, in
-// a grid for each cadence: Dailies, Weeklies and Monthlies, each in its own
-// card with quiet rules between them, each ending with a row that adds a task
-// of its cadence to a chosen task list.
-// Each grid covers the last seven periods and groups tasks by quest.
-// Checking a square in its quest's current period checks off the task.
+// Recurring task streaks across the user's Active grimoires. Each cadence has
+// a grid of the last seven periods, grouped by grimoire, and a row for
+// adding a recurring task of that cadence to a chosen Tasks passage.
+// Checking a square in its grimoire's current period checks off the task.
 // In an earlier period, the square adds or takes back that period's
 // check-off. On a phone each task's name stands above its squares.
 function StreakTable({
@@ -357,7 +355,7 @@ function StreakTable({
             quests={questsOf(shown, cadence)}
             today={today}
           >
-            <HomeImprintAdd
+            <HomeSpellAdd
               action={add}
               destination={{ lists: taskLists, cadence }}
             />

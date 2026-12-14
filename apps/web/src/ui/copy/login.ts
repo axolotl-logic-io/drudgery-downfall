@@ -26,9 +26,9 @@ export const LINK_PAGE_COPY = {
   signupIntro: "Enter your name to finish creating your account.",
   nameInvalid: "Enter a name of 1–60 characters on one line, without { or }.",
   expired: "This link has expired or no longer works.",
-  expiredNext: `A sign-in link works for 30 minutes, and a quest invitation link works once, for ${formatCount(INVITATION_LINK_LIFETIME_DAYS)} days. If your invitation is still pending, it's waiting at the top of Quests.`,
+  expiredNext: `A sign-in link works for 30 minutes, and a grimoire invitation link works once, for ${formatCount(INVITATION_LINK_LIFETIME_DAYS)} days. If your invitation is still pending, it's waiting at the top of the Library.`,
   logIn: "Log in",
-  openQuests: "Open Quests",
+  openQuests: "Open Library",
 } as const;
 
 // The email is Vellum's (EMAIL_SENDER_COPY), for signing in and signing

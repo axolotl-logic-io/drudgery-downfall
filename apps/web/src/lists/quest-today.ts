@@ -1,5 +1,5 @@
 // A quest's day starts at midnight in its owner's time zone (users.
-// time_zone), for every member alike, and so do its weeks, from Monday, and
+// time_zone), for every member alike, and so do its weeks, from Sunday, and
 // its months. Nothing runs at midnight: a recurring task stays checked off
 // only in the day, week or month, by its cadence, that holds the date it
 // was checked off (list_items.checked_off_on), so each read after that
@@ -45,14 +45,24 @@ function questTodayOf(questId: string, now?: Date): SQL<string> {
 )`;
 }
 
-// The Postgres date_trunc field of a recurring task's period.
-const PERIOD_FIELD: SQL<string> = sql<string>`(case ${listItems.cadence} when 'weekly' then 'week' when 'monthly' then 'month' else 'day' end)`;
+// The Sunday of the week containing a local calendar date.
+function sundayOf(date: SQL): SQL<string> {
+  return sql<string>`(${date}::date - extract(dow from ${date}::date)::int)`;
+}
+
+function periodStart(date: SQL): SQL<string> {
+  return sql<string>`(case ${listItems.cadence}
+    when 'weekly' then ${sundayOf(date)}
+    when 'monthly' then date_trunc('month', ${date}::timestamp)::date
+    else ${date}::date
+  end)`;
+}
 
 // Whether a list item counts as checked off on a date of its quest's: a
-// one-off task once checked off, and a recurring task only in the period
-// it was. Postgres weeks start on Monday.
+// one-off task once checked off, and a recurring task only in its check-off
+// period.
 function checkedOffOnDate(date: SQL<string>): SQL<boolean> {
-  return sql<boolean>`(${listItems.checkedOff} and (not ${listItems.recurring} or date_trunc(${PERIOD_FIELD}, ${listItems.checkedOffOn}::timestamp) = date_trunc(${PERIOD_FIELD}, ${date}::timestamp)))`;
+  return sql<boolean>`(${listItems.checkedOff} and (not ${listItems.recurring} or ${periodStart(sql`${listItems.checkedOffOn}`)} = ${periodStart(date)}))`;
 }
 
 // Whether a list item counts as checked off now, by the database's clock.
@@ -107,9 +117,11 @@ export {
   CHECKED_OFF_NOW,
   checkedOffAt,
   checkedOffOn,
+  checkedOffOnDate,
   dateInTimeZone,
   LIST_ITEM_COLUMNS,
   listItemColumnsAt,
   QUEST_TODAY,
   questTodayOf,
+  sundayOf,
 };

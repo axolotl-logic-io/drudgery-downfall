@@ -1,6 +1,6 @@
 // The streaks of a quest's recurring tasks. A recurring task repeats daily,
 // weekly or monthly: its cadence. Its period is the day, the week from
-// Monday or the month that holds a date, each starting at midnight in the
+// Sunday or the month that holds a date, each starting at midnight in the
 // quest owner's time zone (src/lists/quest-today.ts). A task was done in a
 // period when someone checked it off on a date in it. A streak is a
 // recurring task's run of consecutive periods with it done, and its chain
@@ -113,12 +113,11 @@ function startOfDate(date: LocalDate, timeZone: string): Date {
 }
 
 // The first date of the period that holds date: the date itself, the
-// Monday of its week, or the 1st of its month.
+// Sunday of its week, or the 1st of its month.
 function periodOf(date: LocalDate, cadence: Cadence): LocalDate {
   if (cadence === "weekly") {
-    // Days since Monday: getUTCDay counts from Sunday.
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-    return addDays(date, -((weekday + WEEK_DAYS - 1) % WEEK_DAYS));
+    return addDays(date, -weekday);
   }
   if (cadence === "monthly") {
     return `${date.slice(0, YEAR_AND_MONTH)}-01`;

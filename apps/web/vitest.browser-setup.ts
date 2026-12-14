@@ -339,14 +339,27 @@ vi.mock(import("@/quests/quest-index-store.ts"), () => ({
   readQuestEntries: vi.fn<typeof QuestIndexStore.readQuestEntries>(() =>
     Promise.resolve([]),
   ),
-  readFinderTime: vi.fn<typeof QuestIndexStore.readFinderTime>(() =>
+  readLibraryTime: vi.fn<typeof QuestIndexStore.readLibraryTime>(() =>
     Promise.resolve(new Date()),
   ),
 }));
-vi.mock(import("@/tasks/task-search-store.ts"), () => ({
-  searchTasks: vi.fn<typeof import("@/tasks/task-search-store.ts").searchTasks>(
-    () => Promise.resolve([]),
-  ),
+vi.mock(import("@/actions/library/library-pin-actions.ts"), () => ({
+  prepareLibraryLifeAction: vi.fn<
+    typeof import("@/actions/library/library-pin-actions.ts").prepareLibraryLifeAction
+  >(() => Promise.resolve()),
+}));
+vi.mock(import("@/library/library-search-store.ts"), () => ({
+  countLibrarySpells: vi.fn<
+    typeof import("@/library/library-search-store.ts").countLibrarySpells
+  >(() => Promise.resolve(0)),
+  searchLibrary: vi.fn<
+    typeof import("@/library/library-search-store.ts").searchLibrary
+  >(() => Promise.resolve({ passages: [], spells: [] })),
+}));
+vi.mock(import("@/library/library-pin-reads.ts"), () => ({
+  readLibraryPins: vi.fn<
+    typeof import("@/library/library-pin-reads.ts").readLibraryPins
+  >(() => Promise.resolve([])),
 }));
 
 // A quest's page reads its Zotero Collection lists and Zotero setup. Tests

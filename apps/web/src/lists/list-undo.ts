@@ -153,8 +153,8 @@ function sameTask(a: Row, b: SavedRow): boolean {
   );
 }
 
-// Whether an imprint still has the content and task state saved for reversal.
-function sameImprint(current: Row, saved: SavedRow): boolean {
+// Whether a spell still has the content and task state saved for reversal.
+function sameSpell(current: Row, saved: SavedRow): boolean {
   return (
     current.text === saved.text &&
     current.listId === saved.listId &&
@@ -201,7 +201,7 @@ async function unsplit(
     .from(listItems)
     .where(parts);
   const unchanged = added.every((part) =>
-    present.some((row) => row.id === part.id && sameImprint(row, part)),
+    present.some((row) => row.id === part.id && sameSpell(row, part)),
   );
   if (!unchanged) {
     return false;
@@ -451,7 +451,7 @@ async function reverse(
     }
     return { ...flipped(inverse), after: saved, neighbour };
   }
-  if (!sameImprint(current, after)) {
+  if (!sameSpell(current, after)) {
     return;
   }
   const neighbour = await nextItem(tx, user, current);

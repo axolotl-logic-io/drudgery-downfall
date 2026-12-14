@@ -8,8 +8,8 @@ function holds({ text }: ListItem, search: string): boolean {
   return text.toLocaleLowerCase().includes(search.toLocaleLowerCase());
 }
 
-// What a pinned scroll shows: open tasks, dates from the quest's today
-// onward, and every imprint of other scrolls.
+// Pinned passages show open tasks, prophecies from the current grimoire day
+// onward, and all spells in other passage types.
 function shownItems(
   list: List,
   contents: readonly ListItem[],

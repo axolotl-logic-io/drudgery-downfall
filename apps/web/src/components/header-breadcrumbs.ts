@@ -15,8 +15,8 @@ import {
 import { isSharedTimerPath } from "@/timer/shared-timer.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
 import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
@@ -34,7 +34,7 @@ const HOME: Breadcrumb & { readonly href: Route } = {
   href: "/",
 };
 const QUESTS: Breadcrumb & { readonly href: Route } = {
-  label: QUESTS_COPY.heading,
+  label: LIBRARY_COPY.name,
   href: "/quests",
 };
 const BADLANDS: Breadcrumb & { readonly href: Route } = {

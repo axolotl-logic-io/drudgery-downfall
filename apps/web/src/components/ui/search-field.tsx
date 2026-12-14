@@ -13,12 +13,14 @@ import { SEARCH_COPY } from "@/ui/copy/search.ts";
 
 function SearchField({
   label,
+  frame = "standard",
   placeholder = label,
   shortcut,
   inputRef,
   value,
   onValueChange,
 }: {
+  readonly frame?: "standard" | "library";
   readonly label: string;
   readonly placeholder?: string;
   readonly shortcut?: string;
@@ -46,8 +48,14 @@ function SearchField({
     },
     [onValueChange],
   );
+  let border = "rounded-control";
+  if (frame === "library") {
+    border = "min-h-10 rounded-library-search shadow-control";
+  }
   return (
-    <search className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control border border-line bg-field ps-3 pe-1 text-muted focus-within:border-primary focus-within:text-foreground focus-within:ring-2 focus-within:ring-primary/25">
+    <search
+      className={`flex min-w-0 flex-1 items-center gap-2.5 border border-line bg-field ps-3 pe-1 text-muted focus-within:border-primary focus-within:text-foreground focus-within:ring-2 focus-within:ring-primary/25 ${border}`}
+    >
       <Icon name="search" />
       <input
         aria-label={label}

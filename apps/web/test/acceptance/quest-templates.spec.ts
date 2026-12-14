@@ -78,7 +78,7 @@ test.describe("use_case_new_quest", () => {
 
     await expect(radios).toHaveCount(2);
     await expect(choice).toMatchAriaSnapshot(`
-      - radiogroup "Quest template":
+      - radiogroup "Grimoire template":
         - radio "Starter" [checked]
         - radio "Blank"
     `);
@@ -104,7 +104,7 @@ test.describe("use_case_new_quest", () => {
     expect(lists.map(({ name, type }) => [name, type])).toStrictEqual([
       ["Tasks", "task"],
       ["Ideas", "plain"],
-      ["Dates", "date"],
+      ["Prophecies", "date"],
     ]);
     const [tasks, ideas, dates] = lists;
     requireTestCondition(
@@ -133,7 +133,7 @@ test.describe("use_case_new_quest", () => {
         recurring: false,
       },
       {
-        text: "Add a date",
+        text: "Add a prophecy",
         taskNumber: 3,
         checkedOff: false,
         recurring: false,

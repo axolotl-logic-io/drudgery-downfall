@@ -16,7 +16,7 @@ An existing user enters their address on Sign up.
 
 - **Prerequisites:** `use_case_sign_up`.
 - **Steps:** Enter the same email, optionally with different casing or surrounding whitespace, and request a link. Open it and continue.
-- **Outcome:** The address receives a normal reusable sign-in link. The user reaches the same account with its role and data unchanged. No duplicate account is created. The form gives the same confirmation as for a new address. An account a quest invitation created gets a sign-in link too; continuing from it asks for a name and completes sign-up ([`use_case_join_quest_by_link`](quest-members.md#use_case_join_quest_by_link)).
+- **Outcome:** The address receives a normal reusable sign-in link. The user reaches the same account with its role and data unchanged. No duplicate account is created. The form gives the same confirmation as for a new address. An account a grimoire invitation created gets a sign-in link too; continuing from it asks for a name and completes sign-up ([`use_case_join_quest_by_link`](quest-members.md#use_case_join_quest_by_link)).
 
 ## use_case_sign_in_by_link
 
@@ -82,11 +82,11 @@ The user, or someone else, asks for many sign-in emails in a short time.
 
 ## use_case_private_data
 
-Two users each see only the quests open to them, their own and those they are an accepted member of, with their scrolls and imprints.
+Two users each see only the grimoires open to them, their own and those they are an accepted member of, with their passages and spells.
 
-- **Prerequisites:** two signed-in accounts, each with a quest.
-- **Steps:** the second user tries to open and change the first user's quest, scrolls and imprints, including by using their addresses directly.
-- **Outcome:** foreign data looks exactly like missing data. Reads reveal nothing and writes change nothing. Scrolls and choices include only the quests open to the user: their own and those they are a member of ([`use_case_quest_member_access`](quest-members.md#use_case_quest_member_access)).
+- **Prerequisites:** two signed-in accounts, each with a grimoire.
+- **Steps:** the second user tries to open and change the first user's grimoire, passages and spells, including by using their addresses directly.
+- **Outcome:** foreign data looks exactly like missing data. Reads reveal nothing and writes change nothing. Passages and choices include only the grimoires open to the user: their own and those they are a member of ([`use_case_quest_member_access`](quest-members.md#use_case_quest_member_access)).
 - **Next:** [`use_case_view_quests`](quests.md#use_case_view_quests).
 
 ## use_case_set_name
@@ -106,13 +106,13 @@ The user tells the site what to call them.
 
 ## use_case_set_time_zone
 
-The user changes the time zone whose midnight starts a new day in their quests.
+The user changes the time zone whose midnight starts a new day in their grimoires.
 
 - **Prerequisites:** `use_case_sign_in_by_link`.
 - **Steps:** on Settings, under Time zone, the user chooses a time zone, such as America/Chicago, and chooses Save time zone.
-- **Outcome:** a notification at the bottom confirms the save, and Settings shows the time zone after a reload. From then on, a new day in each quest they own starts at midnight in that time zone, for every member: recurring tasks read as unchecked again at the start of their day, week or month, and streaks count periods there ([`use_case_recurring_tasks`](tasks.md#use_case_recurring_tasks)). Another user's time zone is never changed.
+- **Outcome:** a notification at the bottom confirms the save, and Settings shows the time zone after a reload. From then on, a new day in each grimoire they own starts at midnight in that time zone, for every member: recurring tasks read as unchecked again at the start of their day, week or month, and streaks count periods there ([`use_case_recurring_tasks`](tasks.md#use_case_recurring_tasks)). Another user's time zone is never changed.
 - **Variations:**
-  - A time zone the site doesn't know is refused: the field says to choose one from the scroll, and the saved time zone stays.
+  - A time zone the site doesn't know is refused: the field says to choose one from the passage, and the saved time zone stays.
   - An account made before time zones has UTC until the user changes it.
 
 ## use_case_sign_out

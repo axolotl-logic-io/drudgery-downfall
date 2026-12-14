@@ -1,4 +1,4 @@
-import { QUESTS_COPY } from "@/ui/copy/quests.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
@@ -19,11 +19,7 @@ import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
-import {
-  NEW_QUEST_COPY,
-  QUEST_COPY,
-  QUEST_FINDER_COPY,
-} from "@/ui/copy/quests.ts";
+import { NEW_QUEST_COPY, QUEST_COPY } from "@/ui/copy/quests.ts";
 import { SEARCH_COPY } from "@/ui/copy/search.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -39,9 +35,7 @@ import {
 import { testData as dataOf } from "../support/test-database/data-test-kit.ts";
 
 // Tab names, which end in their counts, and addresses the tests wait for.
-const QUEST_RESULTS = /^Quests /u;
 const GARD_SEARCH = /[?&]q=Gard(?:&|$)/u;
-const ALL_QUESTS_VIEW = /[?&]view=all(?:&|$)/u;
 const QUEST_PAGE = /\/quests\/[^/?]+$/u;
 const SIGN_IN_PAGE = /\/login/u;
 
@@ -67,14 +61,14 @@ async function expectTrail(
 
 // The quest rows in the finder.
 function listedQuests(page: Page): ReturnType<Page["getByRole"]> {
-  return page.getByRole(...named("region", QUEST_RESULTS));
+  return page.getByRole(...named("region", LIBRARY_COPY.all));
 }
 
-// Opens the quest from Quests, from Tasks Available.
+// Opens the quest from the Library.
 async function openFromQuests(page: Page, name: string): Promise<void> {
-  await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
+  await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
   await click(listedQuests(page).getByRole(...named("link", name)));
-  await expectTrail(page, name, [HOME_COPY.headerLink, QUESTS_COPY.headerLink]);
+  await expectTrail(page, name, [HOME_COPY.headerLink, LIBRARY_COPY.name]);
 }
 
 test.describe("use_case_open_quest", () => {
@@ -86,12 +80,14 @@ test.describe("use_case_open_quest", () => {
     await logIn(page, account);
 
     await test.step("going forward through the site", async () => {
-      await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
-      await expectTrail(page, QUESTS_COPY.headerLink, [HOME_COPY.headerLink]);
-      await click(listedQuests(page).getByRole(...named("link", "Garden")));
+      await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
+      await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
+      const garden = listedQuests(page).getByRole(...named("link", "Garden"));
+      await settled(page, { destination: garden, title: LIBRARY_COPY.title });
+      await click(garden);
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
-        QUESTS_COPY.headerLink,
+        LIBRARY_COPY.name,
       ]);
       await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
       await expectTrail(page, HOME_COPY.heading, []);
@@ -101,17 +97,17 @@ test.describe("use_case_open_quest", () => {
       await revisit(page, "back");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
-        QUESTS_COPY.headerLink,
+        LIBRARY_COPY.name,
       ]);
       await revisit(page, "back");
-      await expectTrail(page, QUESTS_COPY.headerLink, [HOME_COPY.headerLink]);
+      await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
     });
 
     await test.step("Forward walks it forward again", async () => {
       await revisit(page, "forward");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
-        QUESTS_COPY.headerLink,
+        LIBRARY_COPY.name,
       ]);
       await revisit(page, "forward");
       await expectTrail(page, HOME_COPY.heading, []);
@@ -122,38 +118,30 @@ test.describe("use_case_open_quest", () => {
 });
 
 test.describe("use_case_find_quest", () => {
-  test("going Back from a found quest brings the search and browse view back, and typing added no steps to Back", {
+  test("going Back from a found quest brings the search back, and typing added no steps to Back", {
     tag: ["@navigation-context", "@webkit"],
   }, async ({ account, page, testData }) => {
     const quest = await testData.quest("Garden");
     await logIn(page, account);
-    await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
-    const allQuests = page.getByRole(
-      ...named("button", QUEST_FINDER_COPY.allQuests),
-    );
-    await click(allQuests);
-    await expect(page).toHaveURL("/quests?view=all");
-    const search = page.getByRole(
-      ...named("searchbox", QUEST_FINDER_COPY.searchLabel),
-    );
+    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
+    const search = page.getByRole(...named("searchbox", LIBRARY_COPY.search));
     await search.pressSequentially("Gard");
     await expect(page).toHaveURL(GARD_SEARCH);
-    await expect(page).toHaveURL(ALL_QUESTS_VIEW);
 
     await click(page.getByRole(...named("link", quest.name)));
     await expectTrail(page, quest.name, [
       HOME_COPY.headerLink,
-      QUESTS_COPY.headerLink,
+      LIBRARY_COPY.name,
     ]);
     await revisit(page, "back");
 
     await expect(page).toHaveURL(GARD_SEARCH);
-    await expect(page).toHaveURL(ALL_QUESTS_VIEW);
     await expect(search).toHaveValue("Gard");
     const found = page.getByRole(...named("link", quest.name));
     await expect(found).toBeVisible();
     await click(page.getByRole(...named("button", SEARCH_COPY.clear)));
-    await expect(allQuests).toHaveAttribute("aria-pressed", "true");
+    await expect(listedQuests(page)).toBeVisible();
+    await expect(page).toHaveURL("/quests");
 
     await revisit(page, "back");
     await expectTrail(page, HOME_COPY.heading, []);
@@ -161,49 +149,25 @@ test.describe("use_case_find_quest", () => {
 });
 
 test.describe("use_case_view_quests", () => {
-  test("checking off the last available task removes it and Undo brings it back", {
-    tag: "@feedback-recovery",
-  }, async ({ account, page, testData }) => {
+  test("the Library lists a grimoire with no open tasks and starts with Life pinned", async ({
+    account,
+    page,
+    testData,
+  }) => {
     const quest = await testData.quest("Garden");
-    await testData.task(quest, "Order seeds");
     await logIn(page, account, "/quests");
 
-    const questLink = listedQuests(page).getByRole(
-      ...named("link", quest.name),
-    );
-    const task = page.getByRole(...named("checkbox", "Order seeds"));
-    await expect(questLink).toBeVisible();
-    await click(task);
-
-    await expect(task).toHaveCount(0);
-    await expect(questLink).toHaveCount(0);
-    await expect(page).toHaveURL("/quests");
-    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
-
     await expect(
-      page.getByRole("status").filter({ hasText: LISTS_COPY.undoneChange }),
+      listedQuests(page).getByRole(...named("link", quest.name)),
     ).toBeVisible();
-    await expect(questLink).toBeVisible();
-    await expect(task).not.toBeChecked();
-  });
-
-  test("going Back to Quests keeps the browse view chosen there", {
-    tag: ["@navigation-context", "@webkit"],
-  }, async ({ account, page }) => {
-    await logIn(page, account);
-    await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
-    const allQuests = page.getByRole(
-      ...named("button", QUEST_FINDER_COPY.allQuests),
-    );
-    await click(allQuests);
-    await expect(page).toHaveURL("/quests?view=all");
-
-    await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
-    await expectTrail(page, HOME_COPY.heading, []);
-    await revisit(page, "back");
-
-    await expect(page).toHaveURL("/quests?view=all");
-    await expect(allQuests).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page
+        .getByRole(...named("region", LIBRARY_COPY.pinned))
+        .getByRole(...named("link", "Life")),
+    ).toBeVisible();
+    await expect(
+      page.getByRole(...named("button", NEW_QUEST_COPY.open)),
+    ).toBeVisible();
   });
 });
 
@@ -214,14 +178,11 @@ test.describe("use_case_remove_quest_member", () => {
     const quest = await dataOf(otherAccount).quest("Shared garden");
     await addMember(otherAccount, quest.id, account);
     await logIn(page, account);
-    await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
-    await click(
-      page.getByRole(...named("button", QUEST_FINDER_COPY.allQuests)),
-    );
+    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
     await click(listedQuests(page).getByRole(...named("link", quest.name)));
     await expectTrail(page, quest.name, [
       HOME_COPY.headerLink,
-      QUESTS_COPY.headerLink,
+      LIBRARY_COPY.name,
     ]);
     await openPage(page, `/quests/${quest.id}?section=members`);
     const leave = page.getByRole(...named("button", QUEST_MEMBERS_COPY.leave));
@@ -287,7 +248,7 @@ test.describe("use_case_sign_out", () => {
     await openPage(page, `/quests/${quest.id}`);
     await expectTrail(page, quest.name, [
       HOME_COPY.headerLink,
-      QUESTS_COPY.headerLink,
+      LIBRARY_COPY.name,
     ]);
     await openPage(page, "/settings#security");
     const signOut = page.getByRole(...named("button", ACCOUNT_COPY.signOut));
@@ -314,7 +275,7 @@ test.describe("use_case_new_quest", () => {
     tag: ["@navigation-context", "@webkit"],
   }, async ({ account, page }) => {
     await logIn(page, account);
-    await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
+    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
     const open = page.getByRole(...named("button", NEW_QUEST_COPY.open));
     await click(open);
     const dialog = page.getByRole(...named("dialog", NEW_QUEST_COPY.title));
@@ -333,7 +294,7 @@ test.describe("use_case_new_quest", () => {
     await expect(page).toHaveURL(QUEST_PAGE);
     await expectTrail(page, "Pottery", [
       HOME_COPY.headerLink,
-      QUESTS_COPY.headerLink,
+      LIBRARY_COPY.name,
     ]);
 
     await revisit(page, "back");
@@ -402,17 +363,12 @@ test.describe("use_case_delete_quest", () => {
 
     await expect(page).toHaveURL("/quests");
     await expect(
-      page.getByRole(...named("button", QUEST_FINDER_COPY.tasksAvailable)),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expect(
       listedQuests(page).getByRole(...named("link", "Garden")),
     ).toHaveCount(0);
-    await click(
-      page.getByRole(...named("button", QUEST_FINDER_COPY.allQuests)),
-    );
+    await click(page.getByRole(...named("button", LIBRARY_COPY.showDeleted)));
     const garden = listedQuests(page).getByRole(...named("link", quest.name));
     const row = listedQuests(page)
-      .getByRole("listitem")
+      .getByRole("row")
       .filter({ hasText: quest.name });
     await expect(row).toContainText(QUEST_STATUS_COPY.labels.deleted);
     await click(garden);
@@ -451,8 +407,8 @@ test.describe("use_case_open_missing_page", () => {
     const quest = await testData.quest("Garden");
     await testData.task(quest, "Order seeds");
     await logIn(page, account);
-    await click(page.getByRole(...named("link", QUESTS_COPY.headerLink)));
-    await expectTrail(page, QUESTS_COPY.headerLink, [HOME_COPY.headerLink]);
+    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
+    await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
     await expect(
       listedQuests(page).getByRole(...named("link", "Garden")),
     ).toBeVisible();
@@ -464,7 +420,7 @@ test.describe("use_case_open_missing_page", () => {
 
     await revisit(page, "back");
 
-    await expectTrail(page, QUESTS_COPY.headerLink, [HOME_COPY.headerLink]);
+    await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
     await expect(
       page.getByRole(...named("heading", PROBLEMS_COPY.notFoundHeading)),
     ).toHaveCount(0);

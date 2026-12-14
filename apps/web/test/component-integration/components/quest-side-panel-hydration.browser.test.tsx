@@ -13,9 +13,9 @@ import { QuestPage } from "./quest-side-panel-hydration-test-kit.tsx";
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const QUEST_PANEL_LABELS = {
-  label: "Quest panel",
-  expand: "Open quest panel",
-  collapse: "Close quest panel",
+  label: "Grimoire panel",
+  expand: "Open grimoire panel",
+  collapse: "Close grimoire panel",
 };
 
 const HEADER_HEIGHT = "--page-header-height";

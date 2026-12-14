@@ -73,7 +73,7 @@ test.describe("use_case_quick_add", () => {
   }) => {
     const lifeId = await lifeOf(account);
     const dialog = await openQuickAdd(page, account, lifeId);
-    await quickAdd.add(dialog, "Dentist", "Dates");
+    await quickAdd.add(dialog, "Dentist", "Prophecies");
     await expect(
       dialog.getByRole(...named("group", DATES_COPY.quickAdd.step)),
     ).toBeVisible();
@@ -81,7 +81,7 @@ test.describe("use_case_quick_add", () => {
 
     const status = dialog.getByRole("status");
     await expect(status).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Dates"),
+      QUICK_ADD_COPY.savedToList("Life", "Prophecies"),
     );
     await expect(quickAdd.submitButton(dialog)).toBeVisible();
   });

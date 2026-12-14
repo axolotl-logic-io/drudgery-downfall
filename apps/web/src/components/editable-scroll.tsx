@@ -6,6 +6,7 @@ import {
   type JSX,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   type RefObject,
   type SubmitEvent,
   type SyntheticEvent,
@@ -23,7 +24,6 @@ import { DateLeaf } from "@/components/date-leaf.tsx";
 import { dayWords } from "@/components/date-words.ts";
 import type { DateDraft, DatedRow } from "@/components/dated.ts";
 import type { PinChanger } from "@/components/folio-list.ts";
-import { ListItemDialog } from "@/components/imprint-composer.tsx";
 import { keepFocus } from "@/components/keep-focus.ts";
 import {
   editorFor,
@@ -41,7 +41,8 @@ import {
   ScrollSection,
 } from "@/components/scroll-heading.tsx";
 import { ScrollSettings } from "@/components/scroll-settings.tsx";
-import { TallyCard } from "@/components/tally-card.tsx";
+import { ListItemDialog } from "@/components/spell-composer.tsx";
+import { TallyCard, TallyPreview } from "@/components/tally-card.tsx";
 import { MenuAction } from "@/components/ui/actions-menu.tsx";
 import {
   AddBox,
@@ -59,6 +60,8 @@ import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
+import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { useEntry } from "@/components/use-entry.ts";
 import type { QuestId } from "@/ids.ts";
 import { isPast, splitPast } from "@/lists/dates.ts";
@@ -76,9 +79,12 @@ import type { Cadence, LocalDate } from "@/streaks/streaks.ts";
 import type { TallyQuest } from "@/tallies/tally.ts";
 import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
 import { LISTS_COPY } from "@/ui/copy/lists.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+
+const PREVIEW_SPELLS = 3;
 
 interface ScrollData {
   readonly questId: QuestId;
@@ -91,6 +97,17 @@ interface ScrollData {
 
 type ScrollView =
   | { readonly view: "page" }
+  | {
+      readonly view: "preview";
+      readonly heading?: boolean;
+      readonly className?: string;
+      readonly footer?: ReactNode;
+    }
+  | {
+      readonly view: "matches";
+      readonly query: string;
+      readonly matches: readonly ListItemId[];
+    }
   | {
       readonly view: "pinned";
       readonly href: Route;
@@ -121,6 +138,8 @@ function ListItemRow({
   busy,
   card,
   match = "",
+  compact = false,
+  showNumber = true,
   dated,
   onEditItem,
 }: {
@@ -131,6 +150,8 @@ function ListItemRow({
   readonly card?: TallyOf | undefined;
   // Text being searched for, marked in the item's text.
   readonly match?: string;
+  readonly compact?: boolean;
+  readonly showNumber?: boolean;
   // A date's leaf and when it is.
   readonly dated?: DatedRow | undefined;
   readonly showMove: ItemMove["show"];
@@ -167,6 +188,9 @@ function ListItemRow({
   const toggle = useCallback(async (): Promise<void> => {
     await run({ kind: "check", id, checkedOff: !checkedOff });
   }, [id, run, checkedOff]);
+  const togglePreview = useCallback((): void => {
+    reportAsyncEventFailure(toggle());
+  }, [toggle]);
   let badge: JSX.Element | undefined;
   if (item.recurring) {
     badge = (
@@ -220,16 +244,57 @@ function ListItemRow({
         <button
           type="button"
           className="grid min-h-(--target-size) min-w-(--target-size) cursor-pointer place-items-center rounded-control disabled:cursor-not-allowed"
-          aria-label={DATES_COPY.changeDay(item.text, words.name)}
+          aria-label={DATES_COPY.changeDay(item.text, words)}
           title={DATES_COPY.dialog.changeTitle}
           disabled={busy}
           onClick={openChange}
         >
-          <DateLeaf words={words} />
+          <DateLeaf words={words} compact={compact} />
         </button>
       </span>
     );
     when = <span className="block text-muted text-xs">{words.when}</span>;
+  }
+  if (compact === true) {
+    return (
+      <li className="flex min-w-0 items-center gap-1.5 border-line/35 not-last:border-b">
+        {checked !== undefined && (
+          <TaskCheck
+            compact={true}
+            checked={checked}
+            disabled={busy}
+            label={`${toggleLabel} ${item.text}`}
+            onChange={togglePreview}
+          />
+        )}
+        {leading}
+        {showNumber === true && item.taskNumber !== null && (
+          <span className="text-muted text-xs">
+            {LIBRARY_COPY.taskNumber(item.taskNumber)}
+          </span>
+        )}
+        <Button
+          variant="quiet"
+          className="min-w-0 flex-1 justify-start px-0 py-1 text-start font-body font-normal text-sm no-underline hover:underline data-completed:line-through"
+          data-completed={checkedOff || undefined}
+          onClick={openChange}
+          disabled={busy}
+          aria-haspopup="dialog"
+        >
+          <span className="wrap-anywhere">
+            <SearchHighlight text={item.text} query={match} />
+          </span>
+        </Button>
+        {badge}
+        {added}
+        {dated !== undefined && (
+          <span className="text-end text-muted text-xs">
+            {dated.words.countdown}
+          </span>
+        )}
+        {card !== undefined && <TallyPreview {...card} />}
+      </li>
+    );
   }
   return (
     <EditableListRow
@@ -265,7 +330,7 @@ function ListItemRow({
   );
 }
 
-type ImprintGroup = (
+type SpellGroup = (
   items: readonly ListItem[],
   label: string,
   reorder?: boolean,
@@ -374,7 +439,7 @@ function ScrollSearchResults({
   readonly fresh: ReturnType<typeof useDateDialogs>["fresh"];
   readonly pastOpen: boolean;
   readonly setPastOpen: (value: boolean) => void;
-  readonly group: ImprintGroup;
+  readonly group: SpellGroup;
   readonly search: string;
 }): JSX.Element {
   const listRef = useRef<HTMLDivElement>(null);
@@ -439,12 +504,14 @@ function ScrollSearchResults({
   );
 }
 
-// Overview and the Scroll page share the imprint groups and their dialogs.
-function ScrollImprints(props: ScrollProps): JSX.Element {
+// Overview and the Passage page share the spell groups and their dialogs.
+function PassageSpells(props: ScrollProps): JSX.Element {
   const { questId, list, contents, moveQuests, tallies, today, view } = props;
   const { type } = list;
   const isDate = type === "date";
-  const pinned = view === "pinned";
+  const preview = view === "preview";
+  const showNumber = !(preview && props.heading === true);
+  const pinned = view === "pinned" || preview;
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [pastOpen, setPastOpen] = useState(false);
@@ -521,7 +588,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
       if (!pinned || change.kind !== "check") {
         return runOn(list, change);
       }
-      keepFocus(sectionRef.current, addRef.current);
+      keepFocus(sectionRef.current, addRef.current ?? sectionRef.current);
       return runOn(list, change, {
         show: (): void => {
           showCheck(change);
@@ -577,7 +644,10 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
     },
     [clear, text],
   );
-  const search = text.trim();
+  let search = text.trim();
+  if (props.view === "matches") {
+    search = props.query;
+  }
   let layout: "rows" | "cards" = "rows";
   if (type === "tally") {
     layout = "cards";
@@ -602,6 +672,8 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
           dated={dated}
           card={tallyCardOf(item)}
           match={search}
+          compact={preview}
+          showNumber={showNumber}
           showMove={showMove}
           onEditItem={editItem}
         />
@@ -616,7 +688,9 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
       list,
       run,
       search,
+      preview,
       showMove,
+      showNumber,
       tallyCardOf,
       today,
     ],
@@ -642,7 +716,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
     },
     [isDate, layout, place, row, search],
   );
-  let body: JSX.Element;
+  let body: JSX.Element | null;
   if (props.view === "pinned") {
     const shown = shownItems(list, items, today);
     body = (
@@ -668,6 +742,54 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
           </Button>
         </div>
       </PinnedListCard>
+    );
+  } else if (props.view === "preview") {
+    const shown = shownItems(list, items, today);
+    body = (
+      <>
+        <section
+          ref={sectionRef}
+          tabIndex={-1}
+          aria-label={list.name}
+          className={`min-w-0 px-3 pt-1 pb-2 ${props.className ?? ""}`}
+        >
+          {props.heading === true && (
+            <h4 className="library-passage-heading font-heading font-semibold text-sm">
+              {list.name}
+              {type === "task" && (
+                <>
+                  {LIBRARY_COPY.separator}
+                  {QUEST_OVERVIEW_COPY.listSize(type, shown.length)}
+                </>
+              )}
+            </h4>
+          )}
+          <ul className="min-w-0" aria-label={list.name}>
+            {shown.slice(0, PREVIEW_SPELLS).map(row)}
+          </ul>
+        </section>
+        {props.footer !== undefined && (
+          <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-line/35 border-t px-3 text-muted text-xs">
+            <Button
+              ref={addRef}
+              variant="quiet"
+              className="gap-1 p-0 font-body font-normal text-xs no-underline hover:underline"
+              aria-haspopup="dialog"
+              onClick={startAdding}
+            >
+              <Icon name="plus" />
+              {LIBRARY_COPY.addTo(list.name)}
+            </Button>
+            {props.footer}
+          </div>
+        )}
+      </>
+    );
+  } else if (props.view === "matches") {
+    const matchingIds = new Set(props.matches);
+    body = group(
+      contents.filter(({ id }) => matchingIds.has(id)),
+      list.name,
     );
   } else {
     const found = contents.filter((item) => holds(item, search));
@@ -725,8 +847,8 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
 
 function EditableScroll(props: ScrollProps): JSX.Element {
   const { list, contents, moveQuests, questId } = props;
-  if (props.view === "pinned") {
-    return <ScrollImprints {...props} />;
+  if (props.view !== "page") {
+    return <PassageSpells {...props} />;
   }
   let count = contents.length;
   if (list.type === "task") {
@@ -747,7 +869,7 @@ function EditableScroll(props: ScrollProps): JSX.Element {
         }
       />
       {(list.type !== "date" || props.today !== undefined) && (
-        <ScrollImprints key={String(list.type === "date")} {...props} />
+        <PassageSpells key={String(list.type === "date")} {...props} />
       )}
     </PageWorkspace>
   );

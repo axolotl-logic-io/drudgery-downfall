@@ -60,7 +60,7 @@ function monthName(date: LocalDate): string {
 }
 
 // The day, week or month whose first date is start, by name: "Wed 25 Nov",
-// "week of Mon 23 Nov" or "November 2026".
+// "week of Sun 22 Nov" or "November 2026".
 function periodName(cadence: Cadence, start: LocalDate): string {
   if (cadence === "monthly") {
     return MONTH_AND_YEAR.format(moment(start));

@@ -20,6 +20,7 @@ import { HOME_PATH } from "@/routes.ts";
 import { addDays } from "@/streaks/streaks.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -34,7 +35,7 @@ import { ownLife } from "./life-test-kit.ts";
 const BIRTHDAY = 11;
 const TASKS = /^Tasks\b/u;
 const IDEAS = /^Ideas\b/u;
-const DATES = /^Dates\b/u;
+const DATES = /^Prophecies\b/u;
 
 const ALL_LISTS = new RegExp(`^${QUEST_OVERVIEW_COPY.allLists.title}\\b`, "u");
 
@@ -69,7 +70,10 @@ test.describe("use_case_life", () => {
     requireTestCondition(user !== undefined, "No account was made");
     const life = await lifeOf(user.id);
 
-    await openPage(page, `/quests/${life}`);
+    await openPage(page, "/quests");
+    const pinned = page.getByRole(...named("region", LIBRARY_COPY.pinned));
+    await click(pinned.getByRole(...named("link", LIFE_NAME)));
+    await expect(page).toHaveURL(`/quests/${life}`);
 
     await expect(listNames(page)).toHaveText([TASKS, IDEAS, DATES]);
     await expect(
@@ -85,7 +89,7 @@ test.describe("use_case_life", () => {
     ).toStrictEqual([
       { name: "Tasks", type: "task" },
       { name: "Ideas", type: "plain" },
-      { name: "Dates", type: "date" },
+      { name: "Prophecies", type: "date" },
     ]);
   });
 
@@ -113,7 +117,7 @@ test.describe("use_case_home_dates", () => {
     await ensureLife(account.id);
     const life = await lifeOf(account.id);
     const dates = (await readLists(account.id, life)).find(
-      ({ name }) => name === "Dates",
+      ({ name }) => name === "Prophecies",
     );
     const today = await readQuestToday(account.id, life);
     requireTestCondition(

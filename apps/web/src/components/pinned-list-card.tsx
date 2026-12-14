@@ -28,10 +28,34 @@ function PinToggle({
   const toggle = useCallback((): void => {
     onPin(list.id, !pinned);
   }, [list.id, onPin, pinned]);
-  let label = QUEST_OVERVIEW_COPY.pin(list.name);
+  return (
+    <FolioPin
+      id={list.id}
+      name={list.name}
+      pinned={pinned}
+      place={place}
+      onToggle={toggle}
+    />
+  );
+}
+
+function FolioPin({
+  id,
+  name,
+  pinned,
+  place,
+  onToggle,
+}: {
+  readonly id: string;
+  readonly name: string;
+  readonly pinned: boolean;
+  readonly place: string;
+  readonly onToggle: () => void;
+}): JSX.Element {
+  let label = QUEST_OVERVIEW_COPY.pin(name);
   let icon: "pin" | "pinned" = "pin";
   if (pinned) {
-    label = QUEST_OVERVIEW_COPY.unpin(list.name);
+    label = QUEST_OVERVIEW_COPY.unpin(name);
     icon = "pinned";
   }
   return (
@@ -40,10 +64,10 @@ function PinToggle({
       className="in-[.pinned-head]:w-8 in-[.pinned-head]:min-w-8 shrink-0 px-0 text-muted hover:text-primary data-[pinned=true]:text-primary"
       aria-label={label}
       title={label}
-      data-pin-toggle={list.id}
+      data-pin-toggle={id}
       data-place={place}
       data-pinned={pinned}
-      onClick={toggle}
+      onClick={onToggle}
     >
       <Icon name={icon} />
     </Button>
@@ -102,4 +126,4 @@ function PinnedListCard({
   );
 }
 
-export { PinnedListCard, PinToggle };
+export { FolioPin, PinnedListCard, PinToggle };
