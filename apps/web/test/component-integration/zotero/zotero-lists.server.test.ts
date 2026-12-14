@@ -275,14 +275,14 @@ describe("use_case_sync_zotero_collection_list", () => {
       fakeZoteroOrigin(),
       quest.account.zoteroUserId,
       quest.collectionKey,
-      "Spells",
+      "Tasks",
     );
 
     await expect(sync(quest)).resolves.toBe("synced");
 
     const list = await zoteroListOf(owner, quest);
 
-    expect(list.collectionName).toBe("Spells");
+    expect(list.collectionName).toBe("Tasks");
     expect(list.list.name).toBe("Reading");
   });
 
@@ -780,7 +780,7 @@ describe("Zotero Collection list names", () => {
     const collectionKey = await addZoteroCollection(
       fakeZoteroOrigin(),
       quest.account.zoteroUserId,
-      "spells",
+      "tasks",
     );
     await signIn(owner);
     const form = new FormData();
@@ -789,11 +789,11 @@ describe("Zotero Collection list names", () => {
 
     await expect(createZoteroListAction({}, form)).resolves.toMatchObject({
       draft: { collectionKey },
-      error: "Thesis already has a passage named Spells.",
+      error: "Thesis already has a passage named Tasks.",
     });
     expect(
       (await readLists(owner.id, quest.questId)).map(({ name }) => name),
-    ).toStrictEqual(["Spells", "Ideas", "Reading"]);
+    ).toStrictEqual(["Tasks", "Ideas", "Reading"]);
   });
 
   test("a rename refuses a name that is already in use", async () => {
@@ -803,12 +803,12 @@ describe("Zotero Collection list names", () => {
     const form = new FormData();
     form.set("questId", quest.questId);
     form.set("listId", quest.listId);
-    form.set("name", "  spells  ");
+    form.set("name", "  tasks  ");
 
     await expect(saveZoteroListSettingsAction({}, form)).resolves.toMatchObject(
       {
-        draft: { name: "  spells  " },
-        error: "Thesis already has a passage named Spells.",
+        draft: { name: "  tasks  " },
+        error: "Thesis already has a passage named Tasks.",
       },
     );
     expect((await zoteroListOf(owner, quest)).list.name).toBe("Reading");
@@ -1176,7 +1176,7 @@ describe("Zotero Collection lists", () => {
 
     expect(lists.at(-1)?.id).toBe(quest.listId);
 
-    // The list takes no new Imprints and stays out of Quick Add.
+    // The list takes no new spells and stays out of Quick Add.
     expect(
       (
         await writeListContents(owner.id, quest.questId, quest.listId, {

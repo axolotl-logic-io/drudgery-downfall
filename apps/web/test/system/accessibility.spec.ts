@@ -44,7 +44,7 @@ const VIEWPORTS: readonly { width: number; height: number }[] = [
   { width: PHONE_WIDTH, height: 720 },
 ];
 const SIGNUP_REQUEST = /\/signup(?:\?|$)/u;
-const TASKS_SECTION = /^Spells/u;
+const TASKS_SECTION = /^Tasks/u;
 async function expectNoAccessibilityViolations(
   page: Page,
   state: string,
@@ -354,7 +354,7 @@ test.describe("use_case_accessible_pages", () => {
           await click(editor.getByRole(...named("button", LISTS_COPY.cancel)));
           await expect(editor).toBeHidden();
 
-          const addLabel = QUEST_OVERVIEW_COPY.addTo("task", "Spells");
+          const addLabel = QUEST_OVERVIEW_COPY.addTo("task", "Tasks");
           await click(page.getByRole(...named("button", addLabel)));
           const add = page.getByRole(...named("dialog", addLabel));
           await expect(add).toBeVisible();

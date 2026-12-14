@@ -43,8 +43,8 @@ export const EXPERIENCE_COPY = {
   slew: (monster: string): string => `Slew the ${monster}`,
   // The first thing to do in each event, for an untried event's tile.
   firstSteps: {
-    adding: "Add your first scrit",
-    "checking-off": "Check off your first spell",
+    adding: "Add your first spell",
+    "checking-off": "Check off your first task",
     writing: "Write your first hundred words in an essay today",
   } satisfies Record<Exclude<RecordedEventKind, "completing-quests">, string>,
   untriedSlaying:

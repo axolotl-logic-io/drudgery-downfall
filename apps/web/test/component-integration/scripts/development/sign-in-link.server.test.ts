@@ -105,14 +105,14 @@ describe("sign in link", () => {
         tasks !== undefined,
         "The example task scroll was saved",
       );
-      const [imprints] = contents;
+      const [spells] = contents;
       requireTestCondition(
-        imprints !== undefined,
+        spells !== undefined,
         "The example tasks were saved",
       );
 
       expect(
-        imprints
+        spells
           .filter(({ recurring }) => recurring)
           .map(({ cadence }) => cadence),
       ).toStrictEqual(["daily", "weekly", "monthly"]);
@@ -135,10 +135,10 @@ describe("sign in link", () => {
 
       const after = await readListItemsNow(developer.id, quest.id, tasks.id);
 
-      expect(after).toHaveLength(imprints.length + 1);
+      expect(after).toHaveLength(spells.length + 1);
       expect(after).toStrictEqual(
         expect.arrayContaining([
-          expect.objectContaining({ text, taskNumber: imprints.length + 1 }),
+          expect.objectContaining({ text, taskNumber: spells.length + 1 }),
         ]),
       );
     } finally {

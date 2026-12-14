@@ -38,7 +38,7 @@ export const NEW_QUEST_COPY = {
   back: "Back",
   noLists: "No passages",
   templates: {
-    starter: { name: "Starter", summary: "Three passages and three spells." },
+    starter: { name: "Starter", summary: "Three passages and three tasks." },
     blank: { name: "Blank", summary: "Make your own passages." },
   },
   nameLabel: "Name",
@@ -55,18 +55,18 @@ export const NEW_QUEST_COPY = {
   },
 } as const;
 
-// Finding a grimoire or a spell on Grimoires (src/components/quest-finder.tsx).
+// Finding a grimoire or a task on Grimoires (src/components/quest-finder.tsx).
 export const QUEST_FINDER_COPY = {
   searchKey: "/",
-  searchLabel: "Find a grimoire or spell",
-  searchPlaceholder: "Find a grimoire or spell…",
+  searchLabel: "Find a grimoire or task",
+  searchPlaceholder: "Find a grimoire or task…",
   viewsLabel: "Browse grimoires",
-  tasksAvailable: "Spells Available",
+  tasksAvailable: "Tasks Available",
   allQuests: "All Grimoires",
   searchResults: "Search results",
-  openTasksHeading: "Open spells",
-  noOpenQuests: "No Active grimoires have open spells.",
-  noOpenTasks: "No open spells.",
+  openTasksHeading: "Open tasks",
+  noOpenQuests: "No Active grimoires have open tasks.",
+  noOpenTasks: "No open tasks.",
   justNow: "just now",
   resting: "Resting",
   // The mark on the user's own Life, which comes first whatever the sort.
@@ -78,23 +78,23 @@ export const QUEST_FINDER_COPY = {
     `${formatCount(count)} done this week`,
   openTasks: (count: number): string => {
     if (count === 1) {
-      return "1 open spell";
+      return "1 open task";
     }
-    return `${formatCount(count)} open spells`;
+    return `${formatCount(count)} open tasks`;
   },
   questsHeading: "Grimoires",
-  tasksHeading: "Spells",
+  tasksHeading: "Tasks",
   taskCounts: (open: number, doneNow: number): string =>
     `${formatCount(open)} open · ${formatCount(doneNow)} done today`,
   noQuests: "No grimoires match.",
-  noTasks: "No spells match.",
+  noTasks: "No tasks match.",
   showEarlier: (count: number): string => {
     if (count === 1) {
-      return "Show 1 spell checked off earlier";
+      return "Show 1 task checked off earlier";
     }
-    return `Show ${formatCount(count)} spells checked off earlier`;
+    return `Show ${formatCount(count)} tasks checked off earlier`;
   },
-  hideEarlier: "Hide spells checked off earlier",
+  hideEarlier: "Hide tasks checked off earlier",
   openTask: "Open",
   openTaskLabel: (quest: string): string => `Open ${quest}`,
 } as const;

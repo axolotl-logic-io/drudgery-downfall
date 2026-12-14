@@ -538,7 +538,7 @@ describe("activity replay", () => {
     expect(activity.entries).toStrictEqual([]);
   });
 
-  test("puts unchecked daily and weekly spells at stake on Saturday night by grimoire", () => {
+  test("puts unchecked daily and weekly tasks at stake on Saturday night by grimoire", () => {
     const activity = fixtureActivity(
       facts({
         tasks: [

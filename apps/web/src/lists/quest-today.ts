@@ -1,6 +1,6 @@
 // A quest's day starts at midnight in its owner's time zone (users.
 // time_zone), for every member alike, and so do its weeks, from Sunday, and
-// its months. Nothing runs at midnight: an enchantment stays checked off
+// its months. Nothing runs at midnight: a recurring task stays checked off
 // only in the day, week or month, by its cadence, that holds the date it
 // was checked off (list_items.checked_off_on), so each read after that
 // period finds it unchecked. Its check-off events stay, and give its
@@ -59,7 +59,7 @@ function periodStart(date: SQL): SQL<string> {
 }
 
 // Whether a list item counts as checked off on a date of its quest's: a
-// one-off spell once checked off, and an enchantment only in its check-off
+// one-off task once checked off, and a recurring task only in its check-off
 // period.
 function checkedOffOnDate(date: SQL<string>): SQL<boolean> {
   return sql<boolean>`(${listItems.checkedOff} and (not ${listItems.recurring} or ${periodStart(sql`${listItems.checkedOffOn}`)} = ${periodStart(date)}))`;

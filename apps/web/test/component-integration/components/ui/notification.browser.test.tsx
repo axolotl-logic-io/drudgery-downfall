@@ -15,9 +15,9 @@ import { NotificationExample } from "./notification-test-kit.tsx";
 
 vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
 
-const SAVE = "Save imprint";
-const SAVED = "Imprint added.";
-const UNDONE = "Imprint removed.";
+const SAVE = "Save spell";
+const SAVED = "Spell added.";
+const UNDONE = "Spell removed.";
 const UNDO = "Undo";
 const OPEN = "Open editor";
 const CLOSE = "Close editor";

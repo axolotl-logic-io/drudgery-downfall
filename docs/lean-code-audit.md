@@ -52,4 +52,4 @@ This catalog applies 16 proposed review rules to the working tree based on `48b3
 
 Five rule scouts returned reports covering Essay editing, Essay storage and export, fights and health, membership and accounts, and streaks and timers. Seven other assignments received an orchestration error. Their areas included passage writes, Zotero, navigation, shared UI, infrastructure, tests and Kindle tooling. Earlier feature audits and local spot checks cover parts of those areas. They do not establish full rule coverage.
 
-The four scrit changes selected separately for implementation concern standalone cadence writes, period marks, Undo requests and Quick Add. Track their savings against their shared baseline. The 26-line citation prototype is the only measured opportunity in this catalog. The other entries have no combined savings estimate.
+The four spell changes selected separately for implementation concern standalone cadence writes, period marks, Undo requests and Quick Add. Track their savings against their shared baseline. The 26-line citation prototype is the only measured opportunity in this catalog. The other entries have no combined savings estimate.

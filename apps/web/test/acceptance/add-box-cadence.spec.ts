@@ -31,7 +31,7 @@ const test = base.extend<{ life: LifePages }>({
     await ensureLife(account.id);
     const life = await ownLife(account.id);
     const tasks = (await readLists(account.id, life.id)).find(
-      ({ name }) => name === "Spells",
+      ({ name }) => name === "Tasks",
     );
     requireTestCondition(tasks !== undefined, "Life has no Tasks list");
     const overview = `/quests/${life.id}`;
@@ -41,7 +41,7 @@ const test = base.extend<{ life: LifePages }>({
 
 function taskField(page: Page): Locator {
   return page.getByRole(
-    ...named("searchbox", LIST_PAGE_COPY.searchIn("task", "Spells")),
+    ...named("searchbox", LIST_PAGE_COPY.searchIn("task", "Tasks")),
   );
 }
 
@@ -126,11 +126,11 @@ test.describe("use_case_recurring_tasks", () => {
     await logIn(page, account);
     await open(page, life.overview);
     const addTask = page.getByRole(
-      ...named("button", QUEST_OVERVIEW_COPY.addTo("task", "Spells")),
+      ...named("button", QUEST_OVERVIEW_COPY.addTo("task", "Tasks")),
     );
     await click(addTask);
     const dialog = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.addTo("task", "Spells")),
+      ...named("dialog", QUEST_OVERVIEW_COPY.addTo("task", "Tasks")),
     );
     await chooseRepeat(page, "weekly");
     await fill(

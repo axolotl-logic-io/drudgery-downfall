@@ -6,7 +6,7 @@ import { ZOTERO_COPY } from "./zotero.ts";
 // Under each type's name in the New passage dialog.
 const NEW_LIST_HINTS: Readonly<Record<ListType, string>> = {
   essay: "Outline topics and write paragraphs.",
-  task: "Check off one-off spells or repeat them as enchantments.",
+  task: "Check off tasks once or set them to repeat.",
   plain: "Anything to keep, one line each.",
   "quick-note": "Thoughts of up to 1000 characters, each with its date.",
   tally: "Counts of something done each day.",
@@ -61,13 +61,13 @@ const QUEST_OVERVIEW_COPY = {
   // title, named for its passage.
   addTo: (type: ListType, list: string): string =>
     `${LISTS_COPY.addListItem(type)} to ${list}`,
-  // The dialog a pinned passage's Add opens, which adds one scrit.
+  // The dialog a pinned passage's Add opens, which adds one spell.
   adder: {
-    text: (type: ListType): "Spell" | "Prophecy" | "Scrit" =>
+    text: (type: ListType): "Task" | "Prophecy" | "Spell" =>
       LISTS_COPY.itemLabel(type),
     add: "Add",
     adding: "Adding…",
-    // Why the text is refused: the passage has a scrit with that text.
+    // Why the text is refused: the passage has a spell with that text.
     already: (text: string, done: boolean): string => {
       if (done) {
         return `“${text}” is already done.`;
@@ -103,7 +103,7 @@ const QUEST_OVERVIEW_COPY = {
     expand: "Open grimoire panel",
     collapse: "Close grimoire panel",
   },
-  // A passage's size beside its name: a spell passage counts its open spells.
+  // A passage's size beside its name: a task passage counts its open tasks.
   // A Zotero Collection passage counts its references.
   listSize: (type: ListType, count: number): string => {
     if (type === "task") {

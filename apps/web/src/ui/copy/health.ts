@@ -9,9 +9,4 @@ export const HEALTH_COPY = {
   outOf: `/ ${formatCount(MAX_HEALTH)}`,
   circle: (circle: number): string => `Circle ${formatCount(circle)}`,
   experienceUnit: "experience",
-  // Under the bars: the circle's title, the experience the next circle
-  // needs, and the link to Profile.
-  standing: (title: string, needed: number, next: number): string =>
-    `${title} · ${formatCount(needed)} experience to circle ${formatCount(next)} ·`,
-  profileLink: "Profile",
 } as const;

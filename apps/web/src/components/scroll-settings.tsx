@@ -43,7 +43,7 @@ interface ZoteroSettings {
 }
 
 type Settings =
-  | ImprintScrollSettings
+  | SpellScrollSettings
   | { readonly essay: EssayAddress; readonly title: string }
   | ZoteroSettings;
 
@@ -52,7 +52,7 @@ interface FormState {
   readonly error?: string;
   readonly saved?: boolean | string;
 }
-interface ImprintScrollSettings {
+interface SpellScrollSettings {
   readonly questId: QuestId;
   readonly list: List;
   // The quests the list can move to, its own among them.
@@ -66,7 +66,7 @@ function ListMoveSettings({
   list,
   quests,
   count,
-}: ImprintScrollSettings): JSX.Element | null {
+}: SpellScrollSettings): JSX.Element | null {
   const [chosenQuest, setChosenQuest] = useState<string | undefined>(undefined);
   const destination = chosenQuest ?? questId;
   const source = quests.find(({ id }) => id === questId);

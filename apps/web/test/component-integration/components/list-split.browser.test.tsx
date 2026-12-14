@@ -118,7 +118,7 @@ describe("list split", () => {
       await expect.element(actions()).toHaveFocus();
       await expect
         .element(status)
-        .toHaveTextContent(`Spell split into ${THIRD} spells.`);
+        .toHaveTextContent(`Task split into ${THIRD} tasks.`);
     });
 
     test("an empty part is refused with the reason, and a part beyond two can go", {

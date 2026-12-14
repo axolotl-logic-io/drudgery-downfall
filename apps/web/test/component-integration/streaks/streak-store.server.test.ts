@@ -489,7 +489,7 @@ describe("use_case_daily_streaks", () => {
     });
   });
 
-  test("a weekly enchantment resets at the owner's Sunday midnight", async () => {
+  test("a weekly task resets at the owner's Sunday midnight", async () => {
     const { owner, quest, stretch } = await morningTasks("weekly");
     await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe(true);
     await addedAt(quest, ADDED);

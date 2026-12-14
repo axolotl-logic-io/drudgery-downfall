@@ -37,18 +37,18 @@ Browser tests cover visible behavior. Server tests check data access and persist
 Each area's cases are in their own file:
 
 - [Access](access.md)
-- [Home](home.md): health, experience, every enchantment's streaks, checked off in place, and the prophecies coming up, with rows that add to them.
+- [Home](home.md): health, experience, every recurring task's streaks, checked off in place, and the prophecies coming up, with rows that add to them.
 - [Accounts](accounts.md)
 - [Grimoires](quests.md)
 - [Grimoire status](quest-status.md)
 - [Grimoire members](quest-members.md): invite people, join by link or from Pending, and remove members.
-- [Passages](lists.md): passages, their types and scrits, and Quick Add.
+- [Passages](lists.md): passages, their types and spells, and Quick Add.
 - [Zotero](zotero.md): import a Zotero collection as a passage of Works Cited entries, sync it, share its checkmarks, write notes beside its references and filter them.
 - [Essays](essays.md): outline an essay, write it a paragraph at a time, cite Zotero references in place and export it with MLA citations.
-- [Spells](tasks.md)
+- [Tasks](tasks.md)
 - [Experience](experience.md): events, experience and circles.
 - [Fights](fights.md): start a solo Badlands fight, slay a monster, recover from defeat or flee.
-- [Health](health.md): how monsters deal damage and enchantment check-offs restore health.
+- [Health](health.md): how monsters deal damage and recurring task check-offs restore health.
 - [Profile](profile.md): the Bestiary.
 - [Timer](timer.md): a repeating work and break timer, shared by its link.
 - [When things go wrong](when-things-go-wrong.md)

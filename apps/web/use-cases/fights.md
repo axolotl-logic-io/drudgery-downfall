@@ -4,17 +4,17 @@ The conventions for these cases are in [the index](README.md#conventions).
 
 ## use_case_badlands_fight
 
-The user fights a monster while keeping up their spells.
+The user fights a monster while keeping up their tasks.
 
 - **Prerequisites:** the user has health above 0, no fight in progress and work in scope that can hit the monster.
 - **Steps:**
   - They choose **Badlands** from Home or the site panel.
   - They choose **Fight** for an unlocked monster.
-- **Outcome:** the Badlands fight starts immediately and focus moves to **View fight on Home**. The Fight card shows the monster's Badlands artwork, name and meter, with **Flee** below the artwork. Like the player's health bar, the monster's meter has its label, bar and count on one row. The meter counts words for monsters that are weak only to saved essay words. The stat sheet lists the monster's weakness and attack. The fight covers the user's spells and essays in Active grimoires open to them.
+- **Outcome:** the Badlands fight starts immediately and focus moves to **View fight on Home**. The Fight card shows the monster's Badlands artwork, name and meter, with **Flee** below the artwork. Like the player's health bar, the monster's meter has its label, bar and count on one row. The meter counts words for monsters that are weak only to saved essay words. The stat sheet lists the monster's weakness and attack. The fight covers the user's tasks and essays in Active grimoires open to them.
 - **Variations:**
   - The monster grid starts with the cards. On unlocked cards, the monster's name is on the left and its **Fight** button, when shown, is on the right of the same row. The cards list hit points first in the stat sheet and show any Slayings at the foot. Locked cards show their unlock circles. The foot of the page credits the art.
-  - The Badlands disables a monster's Fight button when its scope offers no work that hits it and says what to add. At 0 health it links to enchantments on Home below the grid.
-  - A one-off spell checked off before the fight can hit if the user unchecks it and checks it off again during the fight.
+  - The Badlands disables a monster's Fight button when its scope offers no work that hits it and says what to add. At 0 health it links to recurring tasks on Home below the grid.
+  - A one-off task checked off before the fight can hit if the user unchecks it and checks it off again during the fight.
   - When the user is already fighting, a notice above the grid shows the current monster's portrait, tells them to finish their fight before choosing another and links to their Fight card on Home.
 - **Next:**
   - `use_case_slay_monster`: wear down the monster's hit points.
@@ -26,10 +26,10 @@ The Badlands shows each unlocked monster as a trading card with its artwork abov
 | Circle | Monster | Weak against | Hit points | Attack |
 | --- | --- | --- | --- | --- |
 | 1 | Skeleton | Any check-off | 6 | Deals 7 damage at midnight |
-| 6 | Ghoul | Enchantment check-offs | 9 | Deals 4 damage per missed enchantment |
+| 6 | Ghoul | Recurring task check-offs | 9 | Deals 4 damage per missed recurring task |
 | 11 | Draugr | Essay words | 15 | Deals 1 damage per 50 words below the daily goal of 350 (round up) |
 | 16 | Revenant | Any check-off | 24 | Deals 14 damage at midnight |
-| 21 | Wraith | Enchantment check-offs | 30 | Deals 7 damage per missed enchantment |
+| 21 | Wraith | Recurring task check-offs | 30 | Deals 7 damage per missed recurring task |
 | 26 | Lich | Essay words | 45 | Deals 1 damage per 50 words below the daily goal of 700 (round up) |
 
 New fights have no deadline. The Bestiary includes recorded Slayings of earlier monsters. Existing fights keep their original monster and deadline.
@@ -44,7 +44,7 @@ The user slays a monster by dealing enough damage with work in scope.
   - They check the Fight card on Home.
 - **Outcome:** the fight ends at the last hit. The user earns the monster's total hit points in experience and keeps their current health, including any healing from the last check-off. The Fight card shows the fight result in the monster's place: **Slain**, the experience earned and any health lost during the fight, with **Fight a monster** to start another. The Badlands offers another fight if they can start one.
 - **Variations:**
-  - Unchecking the last hit while the fight’s result can still change reopens it and takes back the Slaying and its experience, unless later hits still suffice. Unchecking an enchantment also takes back its healing for everyone who received it.
+  - Unchecking the last hit while the fight’s result can still change reopens it and takes back the Slaying and its experience, unless later hits still suffice. Unchecking a recurring task also takes back its healing for everyone who received it.
   - Starting another solo fight closes the previous slot.
   - Every solo fight result uses the same layout on the Fight card: **Slain**, **Defeated**, **Fled** or **Escaped**, a sentence about how it ended and its effects on the user.
 - **Next:** [`use_case_bestiary`](profile.md#use_case_bestiary) to see how many of each monster they have slain.
@@ -65,7 +65,7 @@ The user sees that a monster defeated them and learns how to recover.
 - **Steps:**
   - A midnight attack brings their health to 0.
   - They open the Badlands and see how to heal.
-- **Outcome:** the fight ends at the attack. The Fight card shows the result as **Defeated** with the health lost. The Fight card and the Badlands tell them to check off enchantments to heal and link to the streaks on Home. An enchantment check-off in a grimoire open to them can heal them even after defeat. They can start another fight once their health is above 0 and they have work in scope that can hit the monster.
+- **Outcome:** the fight ends at the attack. The Fight card shows the result as **Defeated** with the health lost. The Fight card and the Badlands tell them to check off recurring tasks to heal and link to the streaks on Home. A recurring task check-off in a grimoire open to them can heal them even after defeat. They can start another fight once their health is above 0 and they have work in scope that can hit the monster.
 
 ## use_case_flee
 

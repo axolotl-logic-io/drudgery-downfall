@@ -11,9 +11,9 @@ import { chosenCalendarDay } from "@/components/date-calendar-focus.ts";
 import { dayWords } from "@/components/date-words.ts";
 import type { DateDraft } from "@/components/dated.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { ImprintComposer } from "@/components/imprint-composer.tsx";
-import type { ImprintDraft, Refuse } from "@/components/imprint-draft.ts";
 import { editorFor, type ListChanges } from "@/components/list-changes.ts";
+import { SpellComposer } from "@/components/spell-composer.tsx";
+import type { Refuse, SpellDraft } from "@/components/spell-draft.ts";
 import { sameText } from "@/lists/list.ts";
 import type { ListItemChange } from "@/lists/list-item.ts";
 import type { ListItem } from "@/lists/list-item-store.ts";
@@ -40,7 +40,7 @@ interface DateOperation {
   readonly status?: (text: string, day: string) => string;
 }
 // A Prophecies passage's dialogs for adding or editing a prophecy or moving
-// a scrit into the passage. A successful save closes the dialog.
+// a spell into the passage. A successful save closes the dialog.
 // Adding or changing a prophecy names its day in the status and marks it as
 // fresh. Closing gives focus back to the control that opened the dialog.
 interface DateDialogs {
@@ -48,7 +48,7 @@ interface DateDialogs {
   readonly add: (text: string, opener: HTMLElement | null) => void;
   // Opens Edit prophecy on one of the passage's prophecies.
   readonly change: (item: ListItem, opener: HTMLElement | null) => void;
-  // Opens the dialog that moves a scrit into a Prophecies passage.
+  // Opens the dialog that moves a spell into a Prophecies passage.
   readonly move: (
     item: ListItem,
     destination: MoveList,
@@ -200,7 +200,7 @@ function useDateDialogs({
     [list, show, today],
   );
   const save = useCallback(
-    async ({ text, day }: ImprintDraft, refuse: Refuse): Promise<boolean> => {
+    async ({ text, day }: SpellDraft, refuse: Refuse): Promise<boolean> => {
       if (opened === undefined || day === undefined) {
         return false;
       }
@@ -258,7 +258,7 @@ function useDateDialogs({
         onCloseAutoFocus={closed}
       >
         <div className="date-dialog" onSubmit={stopSubmit}>
-          <ImprintComposer
+          <SpellComposer
             initial={opened.draft.text}
             field={{ label: COPY.text }}
             date={{

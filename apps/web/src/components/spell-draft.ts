@@ -1,6 +1,6 @@
 import type { Cadence, LocalDate } from "@/streaks/streaks.ts";
 
-interface ImprintDraft {
+interface SpellDraft {
   readonly text: string;
   readonly cadence: Cadence | undefined;
   readonly day: LocalDate | undefined;
@@ -8,4 +8,4 @@ interface ImprintDraft {
 
 type Refuse = (message: string) => void;
 
-export type { ImprintDraft, Refuse };
+export type { Refuse, SpellDraft };

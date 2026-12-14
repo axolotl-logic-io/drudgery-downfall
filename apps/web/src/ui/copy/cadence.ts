@@ -8,7 +8,7 @@ interface CadenceWords {
   // The period, as in "3-week streak".
   readonly one: string;
   readonly many: string;
-  // Home's grid of the enchantments with this cadence, and when their
+  // Home's grid of the recurring tasks with this cadence, and when their
   // periods start.
   readonly heading: string;
   readonly starts: string;
@@ -41,8 +41,8 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
   },
 };
 
-// How often an enchantment repeats, and the day, week or month it
-// repeats in, wherever a spell's cadence or its streak is shown.
+// How often a recurring task repeats, and the day, week or month it
+// repeats in, wherever a task's cadence or its streak is shown.
 const CADENCE_COPY = {
   words: (cadence: Cadence): CadenceWords => WORDS[cadence],
   // The cadence picker's options and the recurring badge's name.

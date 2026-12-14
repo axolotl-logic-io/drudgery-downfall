@@ -23,7 +23,6 @@ import { DateLeaf } from "@/components/date-leaf.tsx";
 import { dayWords } from "@/components/date-words.ts";
 import type { DateDraft, DatedRow } from "@/components/dated.ts";
 import type { PinChanger } from "@/components/folio-list.ts";
-import { ListItemDialog } from "@/components/imprint-composer.tsx";
 import { keepFocus } from "@/components/keep-focus.ts";
 import {
   editorFor,
@@ -41,6 +40,7 @@ import {
   ScrollSection,
 } from "@/components/scroll-heading.tsx";
 import { ScrollSettings } from "@/components/scroll-settings.tsx";
+import { ListItemDialog } from "@/components/spell-composer.tsx";
 import { TallyCard } from "@/components/tally-card.tsx";
 import { MenuAction } from "@/components/ui/actions-menu.tsx";
 import {
@@ -265,7 +265,7 @@ function ListItemRow({
   );
 }
 
-type ImprintGroup = (
+type SpellGroup = (
   items: readonly ListItem[],
   label: string,
   reorder?: boolean,
@@ -374,7 +374,7 @@ function ScrollSearchResults({
   readonly fresh: ReturnType<typeof useDateDialogs>["fresh"];
   readonly pastOpen: boolean;
   readonly setPastOpen: (value: boolean) => void;
-  readonly group: ImprintGroup;
+  readonly group: SpellGroup;
   readonly search: string;
 }): JSX.Element {
   const listRef = useRef<HTMLDivElement>(null);
@@ -439,8 +439,8 @@ function ScrollSearchResults({
   );
 }
 
-// Overview and the Scroll page share the imprint groups and their dialogs.
-function ScrollImprints(props: ScrollProps): JSX.Element {
+// Overview and the Passage page share the spell groups and their dialogs.
+function PassageSpells(props: ScrollProps): JSX.Element {
   const { questId, list, contents, moveQuests, tallies, today, view } = props;
   const { type } = list;
   const isDate = type === "date";
@@ -726,7 +726,7 @@ function ScrollImprints(props: ScrollProps): JSX.Element {
 function EditableScroll(props: ScrollProps): JSX.Element {
   const { list, contents, moveQuests, questId } = props;
   if (props.view === "pinned") {
-    return <ScrollImprints {...props} />;
+    return <PassageSpells {...props} />;
   }
   let count = contents.length;
   if (list.type === "task") {
@@ -747,7 +747,7 @@ function EditableScroll(props: ScrollProps): JSX.Element {
         }
       />
       {(list.type !== "date" || props.today !== undefined) && (
-        <ScrollImprints key={String(list.type === "date")} {...props} />
+        <PassageSpells key={String(list.type === "date")} {...props} />
       )}
     </PageWorkspace>
   );
