@@ -114,9 +114,15 @@ The user checks on their writing and keeps time while writing.
 
 - **Prerequisites:** `use_case_create_essay`.
 - **Steps:**
+<<<<<<< HEAD
   - On the Essay page or in the paragraph editor, they open the grimoire panel from the page header.
   - They choose the **Essay** or **Timer** tab.
 - **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, today's day total, the day totals of the last seven grimoire days, how many words remain until the next writing experience, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_quest_panel`](timer.md#use_case_timer_quest_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
+=======
+  - On the Essay page or in the paragraph editor, they open the grimoire panel from the page header, or look at it on a wide screen.
+  - They choose the **Essay**, **Timer** or **Grimoire** tab.
+- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, today's day total, the day totals of the last seven grimoire days, how many words remain until the next writing experience, and **Export**. **Timer** shows the grimoire's Timer, as [`use_case_timer_quest_panel`](timer.md#use_case_timer_quest_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
+>>>>>>> f98e8f63bc238ecac98140dcdd91a9164f0b2237
 - **Next:**
   - `use_case_export_essay`: export the essay.
 
@@ -124,11 +130,19 @@ The user checks on their writing and keeps time while writing.
 
 The user writes in timed sprints and sees how many words each sprint gave.
 
+<<<<<<< HEAD
 - **Prerequisites:** `use_case_write_paragraph` and a running [current timer](timer.md#use_case_current_timer).
 - **Steps:**
   - During a work period, they write and save paragraphs.
   - The work period ends and a break begins.
 - **Outcome:** during Work, the Timer shows the sprint's words so far under the countdown, such as _+140 words this sprint_, and it follows each save. During Break, it shows the words of the sprint just ended, such as _+212 words_. Sprint words count only the user's own saves, and they are net: words cut during the sprint lower them, and they can be below zero, shown with a minus sign. The grimoire panel counts the user's saves in the grimoire's essays. The Timer page and header count their saves in every essay open to them. A save counts in the sprint during which the site received it. The Timer lists the day's sprints that had writing, in order, each with its time and sprint words; the day is the grimoire's grimoire day in the grimoire panel and the user's time zone on the Timer page and in the header. A sprint that had writing today shows its full net words, even if it started before midnight. After a schedule change, earlier saves still count in the Work periods the user followed when those saves arrived. A user with no essay sees no sprint words. Sprint words earn no experience of their own.
+=======
+- **Prerequisites:** `use_case_write_paragraph`, and the Timer running in the grimoire panel, as [`use_case_timer_quest_panel`](timer.md#use_case_timer_quest_panel) describes, or the global timer, as [`use_case_timer_join_global`](timer.md#use_case_timer_join_global) describes.
+- **Steps:**
+  - During a work period, they write and save paragraphs.
+  - The work period ends and a break begins.
+- **Outcome:** during Work, the Timer shows the sprint's words so far under the countdown, such as _+140 words this sprint_, and it follows each save. During Break, it shows the words of the sprint just ended, such as _+212 words_. Sprint words count only the user's own saves, and they are net: words cut during the sprint lower them, and they can be below zero, shown with a minus sign. The grimoire panel's Timer counts the user's saves in the grimoire's essays, and the global timer counts their saves in every essay open to them, so the same save can count in both. A save counts in the sprint during which the site received it. The Timer lists the day's sprints that had writing, in order, each with its time and sprint words; the day is the grimoire's grimoire day in the grimoire panel and the user's time zone on the Timer page and in the header. A sprint that had writing today shows its full net words, even if it started before midnight. After a schedule change, earlier saves still count in the Work periods the user followed when those saves arrived. A user with no essay sees no sprint words. Sprint words earn no experience of their own.
+>>>>>>> f98e8f63bc238ecac98140dcdd91a9164f0b2237
 - **Next:**
   - [`use_case_timer_header`](timer.md#use_case_timer_header): follow the current timer's sprints from the header.
 

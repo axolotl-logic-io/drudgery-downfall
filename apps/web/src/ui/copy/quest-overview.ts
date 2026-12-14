@@ -105,7 +105,14 @@ const QUEST_OVERVIEW_COPY = {
   },
   // A passage's size beside its name: a task passage counts its open tasks.
   // A Zotero Collection passage counts its references.
+<<<<<<< HEAD
   listSize: (type: ListType, count: number): string => {
+=======
+  listSize: (
+    type: ListType,
+    { total, open }: { readonly total: number; readonly open: number },
+  ): string => {
+>>>>>>> f98e8f63bc238ecac98140dcdd91a9164f0b2237
     if (type === "task") {
       return `${formatCount(count)} open`;
     }

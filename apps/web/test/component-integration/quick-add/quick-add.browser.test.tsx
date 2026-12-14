@@ -190,9 +190,13 @@ describe("Quick Add", () => {
       const dialog = quickAdd.dialog();
       const text = quickAdd.text();
       await chooseOption(quickAdd.list(), "Deadlines");
+<<<<<<< HEAD
       await expect
         .element(text)
         .toHaveAccessibleName(QUICK_ADD_COPY.textLabel("date"));
+=======
+      await expect.element(text).toHaveAccessibleName("Prophecy");
+>>>>>>> f98e8f63bc238ecac98140dcdd91a9164f0b2237
       await text.fill("Grant deadline");
       await quickAdd.submitButton().click();
 
@@ -320,7 +324,7 @@ describe("Quick Add", () => {
 
       await checkedOff.click();
       await dialog
-        .getByRole(...named("textbox", QUICK_ADD_COPY.textLabel("task")))
+        .getByRole(...named("textbox", "Task"))
         .fill("Wedge the clay");
       await quickAdd.submitButton().click();
 
