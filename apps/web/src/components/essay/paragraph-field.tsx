@@ -7,10 +7,12 @@ import {
   type SyntheticEvent,
   useCallback,
   useEffectEvent,
+  useId,
   useLayoutEffect,
   useRef,
 } from "react";
 import { type Citation, citationMarker } from "@/essays/citation.ts";
+import { wordCount } from "@/essays/outline.ts";
 import { citationParts } from "@/essays/paragraph.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 
@@ -74,6 +76,7 @@ function ParagraphField({
   readonly onText: (text: string) => void;
   readonly onCitation: (marker: string, chip: HTMLButtonElement) => void;
 }): JSX.Element {
+  const countId = useId();
   const composingRef = useRef<boolean>(false);
   useLayoutEffect(() => {
     const field = fieldRef.current;
@@ -184,22 +187,28 @@ function ParagraphField({
   }, [fieldRef]);
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations.
-    <div
-      ref={fieldRef}
-      className="wrap-anywhere supports-[field-sizing:content]:field-sizing-content max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto whitespace-pre-wrap rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 supports-[field-sizing:content]:min-h-40"
-      tabIndex={0}
-      role="textbox"
-      aria-label={COPY.paragraphText}
-      aria-multiline="true"
-      aria-readonly={busy}
-      contentEditable={!busy}
-      onInput={input}
-      onCompositionStart={startComposition}
-      onCompositionEnd={endComposition}
-      onPaste={paste}
-      onBlur={rememberCaret}
-    />
+    <div className="grid min-w-0 content-start gap-1">
+      {/* biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations. */}
+      <div
+        ref={fieldRef}
+        className="wrap-anywhere supports-[field-sizing:content]:field-sizing-content max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto whitespace-pre-wrap rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 supports-[field-sizing:content]:min-h-40"
+        tabIndex={0}
+        role="textbox"
+        aria-label={COPY.paragraphText}
+        aria-describedby={countId}
+        aria-multiline="true"
+        aria-readonly={busy}
+        contentEditable={!busy}
+        onInput={input}
+        onCompositionStart={startComposition}
+        onCompositionEnd={endComposition}
+        onPaste={paste}
+        onBlur={rememberCaret}
+      />
+      <p id={countId} className="text-end text-muted text-sm tabular-nums">
+        {COPY.words(wordCount(draft))}
+      </p>
+    </div>
   );
 }
 

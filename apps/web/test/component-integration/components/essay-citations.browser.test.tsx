@@ -105,6 +105,10 @@ describe("essay citations", () => {
 
     const text = `${PROSE} Towns waited.`;
     await render(editor({ ...PARAGRAPH, text }));
+    const fiveWords = page.getByText("5 words", { exact: true });
+
+    await expect.element(fiveWords).toBeVisible();
+
     const field = page.getByRole(...named("textbox", COPY.paragraphText));
     field.element().focus();
     const prose = field.element().firstChild;
@@ -148,6 +152,7 @@ describe("essay citations", () => {
     );
 
     await expect.element(chip).toBeVisible();
+    await expect.element(fiveWords).toBeVisible();
     await expect
       .element(field)
       .toHaveTextContent(`${PROSE}[Barry] Towns waited.`);
@@ -160,6 +165,9 @@ describe("essay citations", () => {
 
     pasteText(field, " Plain paste.", "<strong>Rich paste.</strong>");
 
+    await expect
+      .element(page.getByText("7 words", { exact: true }))
+      .toBeVisible();
     await expect
       .element(field)
       .toHaveTextContent(`${PROSE} Plain paste. Towns waited.`);
