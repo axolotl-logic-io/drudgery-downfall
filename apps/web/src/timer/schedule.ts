@@ -196,18 +196,6 @@ function timerPhaseAt(schedule: TimerSchedule, nowMs: number): TimerPhase {
   };
 }
 
-// The start of the work period at nowMs, or the preceding work period
-// when nowMs falls in a break.
-function sprintStartMs(
-  schedule: TimerSchedule,
-  nowMs: number,
-): number | undefined {
-  if (nowMs < schedule.startMs) {
-    return undefined;
-  }
-  return nowMs - timeIntoCycle(schedule, nowMs - schedule.startMs);
-}
-
 // How long until the phase at nowMs next shows a different whole second.
 function msUntilNextSecond(schedule: TimerSchedule, nowMs: number): number {
   // Every period is a whole number of minutes, so its seconds line up
@@ -251,7 +239,6 @@ export {
   DEFAULT_DURATIONS,
   formatRemaining,
   GLOBAL_START_MS,
-  INSTANT_MS,
   LONGEST_MINUTES,
   MINUTES_PER_HOUR,
   menuMinutes,
@@ -260,7 +247,6 @@ export {
   parseTimerMinutes,
   parseTimerSchedule,
   SCHEDULE,
-  sprintStartMs,
   TIMER_PATH,
   TIMER_SETUP_PATH,
   type TimerDurations,

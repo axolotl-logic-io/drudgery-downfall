@@ -184,11 +184,8 @@
     --timer-next-offset: auto;
     --timer-next-margin: 2.1875rem;
     --timer-next-padding: 1.0625rem;
-    --timer-words-height: 0px;
-    --timer-page-next-line: 0px;
     --timer-page-number-fit: 22cqi;
     --timer-page-hours-fit: 16cqi;
-    --timer-page-sprint-line: 0px;
     --timer-page-face-width: var(--timer-face-width);
     --timer-page-hourglass-width: 100%;
     --timer-page-footer: 0px;
@@ -245,10 +242,6 @@
   );
   --spacing-timer-face: var(--timer-face-width);
   --spacing-timer-page-face: var(--timer-page-face-width);
-  --spacing-timer-next-after-words: calc(
-    var(--timer-next-offset) +
-    var(--timer-words-height)
-  );
   --spacing-hourglass: 14.375rem;
   --spacing-hourglass-compact: 8.25rem;
   --spacing-timer-next-rule: calc(50% - 1.5rem);
@@ -697,11 +690,6 @@
 }
 
 @utility timer-page-dimensions {
-  --timer-page-sprint-line: 0px;
-  --timer-page-footer: calc(
-    var(--timer-page-next-line) +
-    var(--timer-page-sprint-line)
-  );
   /* Reserve the countdown column while fonts load and the text changes. */
   --timer-page-columns: var(--timer-page-hourglass-width) minmax(0, 1fr);
   --timer-page-face-width: calc(
@@ -709,10 +697,6 @@
     var(--timer-page-gap) +
     16rem
   );
-}
-
-@utility timer-face-sprint-line {
-  --timer-page-sprint-line: var(--timer-words-height);
 }
 
 @utility timer-face-column {
@@ -748,7 +732,7 @@
   }
 
   /* The countdown sits at the dial's centre with the phase above it, and
-     the sprint's words and the next period below the dial. */
+     the next period below the dial. */
   @variant timer-dial {
     --timer-face-columns: 1fr;
     --timer-face-width: min(100%, 30rem);
@@ -759,8 +743,7 @@
     --timer-next-offset: calc(100% + 1.25rem);
     --timer-next-margin: 0;
     --timer-next-padding: 0;
-    --timer-words-height: 1.75rem;
-    --timer-page-next-line: 2.5rem;
+    --timer-page-footer: 2.5rem;
     --timer-page-number-fit: 18cqi;
     --timer-page-hours-fit: 13cqi;
   }

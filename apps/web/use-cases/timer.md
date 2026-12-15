@@ -85,7 +85,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
   - They open Timer from the site panel.
   - In Timer preferences on the right, they choose **Make Stream URL** and choose a theme.
   - They copy the Stream URL to share or paste into an OBS Browser Source, or choose **Open shared timer** to visit it.
-- **Outcome:** The Stream URL opens the account’s shared timer in the chosen theme. It shows the same countdown whether the visitor is signed out or signed in to another account. The link stays the same when the account starts another timer, and open pages switch to the new schedule. Before the first start, the shared page says the timer hasn’t started yet. The shared page shows the current schedule and leaves the account’s sprint words and timer history private. The visitor can open their own Timer in the right-side panel while the shared countdown keeps running. The notification bar says whether the URL copied. The close button, Escape, or a click outside closes the dialog and returns focus to Make Stream URL.
+- **Outcome:** The Stream URL opens the account’s shared timer in the chosen theme. It shows the same countdown whether the visitor is signed out or signed in to another account. The link stays the same when the account starts another timer, and open pages switch to the new schedule. Before the first start, the shared page says the timer hasn’t started yet. The visitor can open their own Timer in the right-side panel while the shared countdown keeps running. The notification bar says whether the URL copied. The close button, Escape, or a click outside closes the dialog and returns focus to Make Stream URL.
 
 ## use_case_timer_link_theme
 

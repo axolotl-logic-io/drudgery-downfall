@@ -9,14 +9,9 @@ import {
 } from "@/components/timer/panel-schedule.ts";
 import { TimerDisplay } from "@/components/timer/timer-display.tsx";
 import { TimerSettings } from "@/components/timer/timer-setup.tsx";
-import type { QuestId } from "@/ids.ts";
 import type { TimerSchedule } from "@/timer/schedule.ts";
 
-function PanelTimer({
-  questId,
-}: {
-  readonly questId?: QuestId;
-} = {}): JSX.Element {
+function PanelTimer(): JSX.Element {
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
   const start = useCallback(
@@ -35,11 +30,7 @@ function PanelTimer({
       className="grid min-w-0 gap-3 [:is([data-side-panel-heading])+&]:mt-3"
     >
       {schedule !== undefined && (
-        <TimerDisplay
-          schedule={schedule}
-          showNextDuration={true}
-          questId={questId}
-        />
+        <TimerDisplay schedule={schedule} showNextDuration={true} />
       )}
       <TimerSettings onStart={start} schedule={schedule} />
     </div>

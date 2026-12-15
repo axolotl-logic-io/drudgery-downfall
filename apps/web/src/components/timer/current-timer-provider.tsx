@@ -15,7 +15,6 @@ import { USER_ID, type UserId } from "@/ids.ts";
 import type { CurrentTimer, TimerSchedule } from "@/shared/contracts/timer.ts";
 import { CURRENT_TIMER } from "@/timer/current-timer.ts";
 import { GLOBAL_START_MS } from "@/timer/schedule.ts";
-import { activeTimer } from "@/timer/sprints.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { TimerContext } from "./account-timer-context.ts";
 import { useTimerNow } from "./use-timer-now.ts";
@@ -70,7 +69,7 @@ function CurrentTimerProvider({
         });
         if (saved !== undefined) {
           accept(saved);
-          return activeTimer(saved.history);
+          return saved.schedule;
         }
       } catch {
         // Keep the current timer on a failed start.
@@ -81,14 +80,13 @@ function CurrentTimerProvider({
     [account, accept, notify],
   );
 
-  let { history } = initial;
+  let { schedule } = initial;
   if (received.revision > initial.revision) {
-    ({ history } = received);
+    ({ schedule } = received);
   }
-  const schedule = activeTimer(history);
   const value = useMemo(
-    () => ({ account, schedule, history, start }),
-    [account, schedule, history, start],
+    () => ({ account, schedule, start }),
+    [account, schedule, start],
   );
   return (
     <TimerContext value={value}>

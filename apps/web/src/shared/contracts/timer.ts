@@ -4,15 +4,9 @@ interface TimerSchedule {
   readonly startMs: number;
 }
 
-interface FollowedTimer {
-  readonly schedule: TimerSchedule;
-  readonly fromMs: number;
-  readonly untilMs?: number | undefined;
-}
-
 interface CurrentTimer {
   readonly revision: number;
-  readonly history: readonly FollowedTimer[];
+  readonly schedule?: TimerSchedule | undefined;
 }
 
-export type { CurrentTimer, FollowedTimer, TimerSchedule };
+export type { CurrentTimer, TimerSchedule };

@@ -62,7 +62,6 @@ const PRIMARY_USE_CASE_LANES = {
     "use_case_set_time_zone",
     "use_case_set_up_list",
     "use_case_split_list_item",
-    "use_case_sprint_words",
     "use_case_storage_unavailable",
     "use_case_sync_zotero_collection_list",
     "use_case_tally_lists",

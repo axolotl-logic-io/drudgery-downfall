@@ -37,7 +37,7 @@ const DELTA: SQL = sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.words
 
 // The running total at the end of each whole change, in the order the
 // essay lock let those changes through. The day comes from the receipt
-// time, which also puts each row in its sprint.
+// time.
 function dayProgress(essay: SQL, day: SQL): SQL {
   return sql`
     select coalesce(sum(delta), 0)::int as total,

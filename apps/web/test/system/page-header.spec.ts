@@ -5,7 +5,6 @@ import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { getDb } from "@/db/client.ts";
 import { readTimer } from "@/timer/current-timer-reads.ts";
-import { activeTimer } from "@/timer/sprints.ts";
 import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
 import { NEW_QUEST_COPY, QUEST_COPY } from "@/ui/copy/quests.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
@@ -177,8 +176,7 @@ test.describe("use_case_current_timer", () => {
     await expect(
       focusPanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
     ).toHaveValue("25 minutes");
-    const { history } = await readTimer(getDb(), account.id);
-    const schedule = activeTimer(history);
+    const { schedule } = await readTimer(getDb(), account.id);
     requireTestCondition(schedule !== undefined, "The timer was not saved");
     await focus.bringToFront();
     await focus.clock.setFixedTime(schedule.startMs);

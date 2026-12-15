@@ -8,7 +8,6 @@ import type { UserId } from "@/ids.ts";
 import type { CurrentTimer } from "@/shared/contracts/timer.ts";
 import { readTimer } from "./current-timer-reads.ts";
 import { GLOBAL_START_MS, type TimerDurations } from "./schedule.ts";
-import { changeFollowedTimer } from "./sprints.ts";
 
 async function startCurrentTimer(
   account: UserId,
@@ -31,20 +30,22 @@ async function startCurrentTimer(
     if (global) {
       startMs = GLOBAL_START_MS;
     }
-    const history = changeFollowedTimer(
-      previous.history,
-      { ...durations, startMs },
-      now,
-    );
-    if (history === previous.history) {
+    const schedule = { ...durations, startMs };
+    if (
+      previous.schedule?.startMs === startMs &&
+      previous.schedule.workMinutes === schedule.workMinutes &&
+      previous.schedule.breakMinutes === schedule.breakMinutes
+    ) {
       return previous;
     }
-    const next = { revision: previous.revision + 1, history };
+    const revision = previous.revision + 1;
+    // Keep the existing storage format with only the current schedule.
+    const savedTimer = { revision, history: [{ schedule, fromMs: now }] };
     await tx
       .insert(accountTimers)
-      .values({ userId: account, ...next })
-      .onConflictDoUpdate({ target: accountTimers.userId, set: next });
-    return next;
+      .values({ userId: account, ...savedTimer })
+      .onConflictDoUpdate({ target: accountTimers.userId, set: savedTimer });
+    return { revision, schedule };
   });
   if (saved !== undefined) {
     expireReads({ accounts: [account] });

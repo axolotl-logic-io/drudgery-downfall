@@ -66,10 +66,6 @@ The number of words in the essay's paragraphs. Topic names and citations don't c
 
 The [experience](GLOSSARY.md#experience) an essay earns: 1 for each hundred words of the highest day total it reaches in a grimoire day. When a save lifts that highest day total past a new hundred, the writer who saved earns 1 experience for each hundred passed, as an [event](GLOSSARY.md#event). A day that loses words takes no experience back, so cutting is never punished. Words cut and written again on the same day earn nothing until the day total passes its highest point.
 
-### Sprint
-
-One work period of a [timer schedule](GLOSSARY.md#timer-schedule) that the user follows, and the words they wrote in it. A sprint's **sprint words** are how far the user's own saves raised or lowered the word count of the essays that timer covers, from the period's start to its end. A grimoire panel's Timer covers the grimoire's essays. The [global timer](GLOSSARY.md#global-timer) covers every essay open to the user. During Work, the Timer shows the sprint words so far, and during Break it shows the words of the sprint just ended. The Timer also lists the day's sprints that had writing, each with its sprint words. Sprints earn no experience of their own.
-
 ### Export
 
 The essay flattened into readable prose. Export puts the essay's title first, then each paragraph in outline order. Citations that sit together share one parenthetical, with their citation text joined by semicolons, as in _(Smith 23; Lee)_. A parenthetical placed just after a sentence's closing punctuation moves before it, so _sharply. [Smith 23]_ exports as _sharply (Smith 23)._

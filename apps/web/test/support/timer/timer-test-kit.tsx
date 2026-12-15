@@ -91,7 +91,6 @@ async function renderTimer(
         value={{
           account,
           schedule,
-          history: [],
           start: (next: TimerSchedule): Promise<TimerSchedule> =>
             Promise.resolve(next),
         }}

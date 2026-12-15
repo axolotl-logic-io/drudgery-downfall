@@ -5,7 +5,6 @@ import type { TestError } from "vitest";
 import { beforeEach, vi } from "vitest";
 import type * as EssayActions from "@/actions/essays/essay-actions.ts";
 import type * as MembershipActions from "@/actions/quests/membership-actions.ts";
-import type * as SprintAction from "@/actions/timer/sprint-action.ts";
 import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
 import type * as EssayStore from "@/essays/essay-store.ts";
 import type * as EssayWordStore from "@/essays/essay-word-store.ts";
@@ -180,12 +179,6 @@ vi.mock(import("@/actions/timer/current-timer-actions.ts"), () => ({
     vi.fn<
       typeof import("@/actions/timer/current-timer-actions.ts").startCurrentTimerAction
     >(),
-}));
-
-vi.mock(import("@/actions/timer/sprint-action.ts"), () => ({
-  readSprintWordsAction: vi.fn<typeof SprintAction.readSprintWordsAction>(
-    unmocked("readSprintWordsAction"),
-  ),
 }));
 
 // Quests and a quest's Members tab reach these. Tests of membership flows

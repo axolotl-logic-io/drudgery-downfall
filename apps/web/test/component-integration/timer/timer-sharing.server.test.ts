@@ -28,7 +28,7 @@ describe("Timer schedule sharing", () => {
 });
 
 describe("Current timer", () => {
-  test("a new schedule expires the account timer read and keeps the previous sprint interval", async () => {
+  test("a new schedule expires the account timer read", async () => {
     const [user, guest] = await Promise.all([testUser(), testUser()]);
     const first = { workMinutes: 25, breakMinutes: 5 };
     const second = { workMinutes: 50, breakMinutes: 10 };
@@ -44,14 +44,10 @@ describe("Current timer", () => {
     ).resolves.toBe(true);
     await expect(readCurrentTimer(user.id)).resolves.toStrictEqual({
       revision: 2,
-      history: [
-        { schedule: { ...first, startMs }, fromMs: startMs, untilMs: nextMs },
-        { schedule: { ...second, startMs: 0 }, fromMs: nextMs },
-      ],
+      schedule: { ...second, startMs: 0 },
     });
     await expect(readCurrentTimer(guest.id)).resolves.toStrictEqual({
       revision: 0,
-      history: [],
     });
   });
 });

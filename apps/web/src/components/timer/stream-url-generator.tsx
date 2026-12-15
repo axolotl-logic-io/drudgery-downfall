@@ -49,9 +49,7 @@ function StreamPreview({
         {...themeAttributes(theme)}
       >
         <div className={TIMER_STAGE_CLASSES}>
-          {preview.kind !== "not-started" && (
-            <TimerFace phase={preview} words={undefined} />
-          )}
+          {preview.kind !== "not-started" && <TimerFace phase={preview} />}
         </div>
       </div>
     </figure>
