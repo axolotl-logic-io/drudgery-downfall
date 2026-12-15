@@ -14,17 +14,17 @@ const USER_ID = z
   .regex(CANONICAL_UUID)
   .toLowerCase()
   .brand<"UserId">();
-const QUEST_ID = z
+const GRIMOIRE_ID = z
   .string()
   .regex(CANONICAL_UUID)
   .toLowerCase()
-  .brand<"QuestId">();
+  .brand<"GrimoireId">();
 
 // A user's id, as `parseUserId` returns it.
 type UserId = z.infer<typeof USER_ID>;
 
 // A quest's id, as `parseQuestId` returns it.
-type QuestId = z.infer<typeof QUEST_ID>;
+type GrimoireId = z.infer<typeof GRIMOIRE_ID>;
 
 // The value as a lowercase UserId, or undefined unless it is a canonical
 // UUID.
@@ -34,9 +34,9 @@ function parseUserId(value: string): UserId | undefined {
 
 // The value as a lowercase QuestId, or undefined unless it is a canonical
 // UUID.
-function parseQuestId(value: string): QuestId | undefined {
-  return QUEST_ID.safeParse(value).data;
+function parseGrimoireId(value: string): GrimoireId | undefined {
+  return GRIMOIRE_ID.safeParse(value).data;
 }
 
-export type { QuestId, UserId };
-export { parseQuestId, parseUserId, QUEST_ID, USER_ID };
+export type { GrimoireId, UserId };
+export { GRIMOIRE_ID, parseGrimoireId, parseUserId, USER_ID };

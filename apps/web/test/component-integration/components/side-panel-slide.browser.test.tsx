@@ -3,18 +3,18 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
+import { GrimoireSidePanel } from "@/components/grimoire-side-panel.tsx";
 import { HeaderPanel } from "@/components/header-panel-control.tsx";
 import { PageHeader } from "@/components/page-header.tsx";
-import { QuestSidePanel } from "@/components/quest-side-panel.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
-import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
+import { TimerLayout } from "@/components/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
+import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
-  questLayoutContent,
+  grimoireLayoutContent,
   trailContent,
 } from "../../support/parts/header/browser.ts";
-import { questPanel } from "../../support/parts/quest-panel/browser.ts";
 import { panelHeader } from "../../support/parts/side-panel/browser.ts";
 import { toggleColors } from "../../support/parts/side-panel/header.ts";
 import {
@@ -48,14 +48,14 @@ const BESIDE = 8;
 const EASING = "ease-in";
 
 const PAGE_TEXT = "The page";
-const QUESTS_LINK = "Library";
+const GRIMOIRES_LINK = "Library";
 const PANEL_TEXT = "Members";
 const OVERVIEW_TEXT = "Overview";
 
-const QUEST_TITLE = "Fox quest";
-const QUEST_TRAIL: readonly Breadcrumb[] = [{ label: QUEST_TITLE }];
+const GRIMOIRE_TITLE = "Fox quest";
+const GRIMOIRE_TRAIL: readonly Breadcrumb[] = [{ label: GRIMOIRE_TITLE }];
 
-const QUEST_PANEL_LABELS = {
+const GRIMOIRE_PANEL_LABELS = {
   label: "Grimoire panel",
   expand: "Open grimoire panel",
   collapse: "Close grimoire panel",
@@ -65,7 +65,7 @@ function siteFrame(): JSX.Element {
   return (
     <>
       <PageHeader
-        panel={<SitePanel links={<a href="/quests">{QUESTS_LINK}</a>} />}
+        panel={<SitePanel links={<a href="/library">{GRIMOIRES_LINK}</a>} />}
       />
       <main>
         <p>{PAGE_TEXT}</p>
@@ -74,20 +74,20 @@ function siteFrame(): JSX.Element {
   );
 }
 
-function questFrame(): JSX.Element {
+function grimoireFrame(): JSX.Element {
   return (
     <HeaderPanel>
       <PageHeader
         showTimerPanel={false}
-        trail={<TrailBand items={QUEST_TRAIL} />}
+        trail={<TrailBand items={GRIMOIRE_TRAIL} />}
       />
       {inPageFrame(
-        <QuestSidePanel
-          labels={QUEST_PANEL_LABELS}
-          panel={<a href="/quests">{PANEL_TEXT}</a>}
+        <GrimoireSidePanel
+          labels={GRIMOIRE_PANEL_LABELS}
+          panel={<a href="/library">{PANEL_TEXT}</a>}
         >
           <p>{OVERVIEW_TEXT}</p>
-        </QuestSidePanel>,
+        </GrimoireSidePanel>,
       )}
     </HeaderPanel>
   );
@@ -110,9 +110,9 @@ function timerFrame(): JSX.Element {
         }
       />
       {inPageFrame(
-        <TimerPageBody>
+        <TimerLayout>
           <p>{PAGE_TEXT}</p>
-        </TimerPageBody>,
+        </TimerLayout>,
       )}
     </>
   );
@@ -218,8 +218,8 @@ function breadcrumbs(): Element {
 }
 
 // The page beside the quest panel, which gives it room.
-function questLayout(): Element {
-  const layout = questLayoutContent();
+function grimoireLayout(): Element {
+  const layout = grimoireLayoutContent();
   if (layout === null) {
     throw new Error("The quest page is not in the page");
   }
@@ -296,9 +296,9 @@ describe("side panel slide", () => {
     }, async () => {
       await setViewport(LAPTOP_VIEWPORT);
       const loading = recordSlides();
-      await render(questFrame());
+      await render(grimoireFrame());
 
-      await expect.element(questPanel.dialog()).not.toBeInTheDocument();
+      await expect.element(grimoirePanel.dialog()).not.toBeInTheDocument();
 
       await nextRenderingUpdate();
       loading.stop();
@@ -307,8 +307,8 @@ describe("side panel slide", () => {
         [],
       );
 
-      await questPanel.open();
-      const dialog = questPanel.frame();
+      await grimoirePanel.open();
+      const dialog = grimoirePanel.frame();
       const content = page.getByText(OVERVIEW_TEXT, { exact: true });
       const docked = boxOfNow(content);
 
@@ -316,7 +316,7 @@ describe("side panel slide", () => {
 
       const openRows = rowsOf(dialog);
       const closing = nextSlide(dialog);
-      await questPanel.closeButton(QUEST_PANEL_LABELS.collapse).click();
+      await grimoirePanel.closeButton(GRIMOIRE_PANEL_LABELS.collapse).click();
 
       expect((await closing).onScreen, "it slides out").toBe(true);
       expect(rowsOf(dialog), "its rows keep their spacing").toStrictEqual(
@@ -324,7 +324,7 @@ describe("side panel slide", () => {
       );
       expect(slideOf(dialog)).toStrictEqual({ ms: SLIDE_MS, easing: EASING });
       expect(
-        motionOf(questLayout(), "padding-inline-end"),
+        motionOf(grimoireLayout(), "padding-inline-end"),
         "the page takes the room back at the panel's pace",
       ).toStrictEqual({ ms: SLIDE_MS, easing: EASING });
       expect(
@@ -348,12 +348,12 @@ describe("side panel slide", () => {
       );
 
       const opening = nextSlide(dialog);
-      await questPanel.trigger(QUEST_PANEL_LABELS.expand).click();
+      await grimoirePanel.trigger(GRIMOIRE_PANEL_LABELS.expand).click();
       await opening;
 
       expect(slideOf(dialog)).toStrictEqual({ ms: SLIDE_MS, easing: EASING });
       expect(
-        motionOf(questLayout(), "padding-inline-end"),
+        motionOf(grimoireLayout(), "padding-inline-end"),
         "the page makes room at the panel's pace",
       ).toStrictEqual({ ms: SLIDE_MS, easing: EASING });
       expect(
@@ -373,16 +373,16 @@ describe("side panel slide", () => {
     beforeEach(async () => {
       await reduceMotion();
       await setViewport(PHONE_VIEWPORT);
-      await render(questFrame());
+      await render(grimoireFrame());
     });
 
     test("wraps keyboard focus and returns it to the opening tab on Escape", {
       tags: ["keyboard-focus"],
     }, async () => {
-      await questPanel.open();
-      const close = questPanel.closeButton(QUEST_PANEL_LABELS.collapse);
-      const members = questPanel
-        .dialog(QUEST_PANEL_LABELS.label)
+      await grimoirePanel.open();
+      const close = grimoirePanel.closeButton(GRIMOIRE_PANEL_LABELS.collapse);
+      const members = grimoirePanel
+        .dialog(GRIMOIRE_PANEL_LABELS.label)
         .getByRole(...named("link", PANEL_TEXT));
 
       await expect.element(close).toHaveFocus();
@@ -398,15 +398,15 @@ describe("side panel slide", () => {
       await userEvent.keyboard("{Escape}");
 
       await expect
-        .element(questPanel.trigger(QUEST_PANEL_LABELS.expand))
+        .element(grimoirePanel.trigger(GRIMOIRE_PANEL_LABELS.expand))
         .toHaveFocus();
     });
 
     test("closes when the user taps beside it", {
       tags: ["visual-pointer"],
     }, async () => {
-      await questPanel.open();
-      const panel = questPanel.dialog(QUEST_PANEL_LABELS.label);
+      await grimoirePanel.open();
+      const panel = grimoirePanel.dialog(GRIMOIRE_PANEL_LABELS.label);
       const bounds = boxOfNow(panel);
       // Below the drawer's tab, which stands beside its top edge.
       await userEvent.click(page.elementLocator(document.documentElement), {
@@ -419,7 +419,7 @@ describe("side panel slide", () => {
 
       await expect.element(panel).not.toBeInTheDocument();
       await expect
-        .element(questPanel.trigger(QUEST_PANEL_LABELS.expand))
+        .element(grimoirePanel.trigger(GRIMOIRE_PANEL_LABELS.expand))
         .toHaveFocus();
     });
   });
@@ -461,21 +461,21 @@ describe("side panel slide", () => {
     test("the docked quest panel has no heading and its toggle closes it", {
       tags: ["visual-pointer"],
     }, async () => {
-      await render(questFrame());
-      const panel = questPanel.dialog(QUEST_PANEL_LABELS.label);
-      await questPanel.open();
+      await render(grimoireFrame());
+      const panel = grimoirePanel.dialog(GRIMOIRE_PANEL_LABELS.label);
+      await grimoirePanel.open();
 
       await expect.element(panel).toBeVisible();
 
       expect(panel.getByRole("heading").query()).toBeNull();
 
       await panel
-        .getByRole(...named("button", QUEST_PANEL_LABELS.collapse))
+        .getByRole(...named("button", GRIMOIRE_PANEL_LABELS.collapse))
         .click();
 
       await expect.element(panel).not.toBeInTheDocument();
       await expect
-        .element(questPanel.trigger(QUEST_PANEL_LABELS.expand))
+        .element(grimoirePanel.trigger(GRIMOIRE_PANEL_LABELS.expand))
         .toHaveFocus();
     });
 
@@ -483,19 +483,19 @@ describe("side panel slide", () => {
       tags: ["visual-pointer"],
     }, async () => {
       await setViewport(PHONE_VIEWPORT);
-      await render(questFrame());
-      await questPanel.open();
-      const panel = questPanel.dialog(QUEST_PANEL_LABELS.label);
+      await render(grimoireFrame());
+      await grimoirePanel.open();
+      const panel = grimoirePanel.dialog(GRIMOIRE_PANEL_LABELS.label);
 
       expect(panel.getByRole("heading").query()).toBeNull();
 
       await panel
-        .getByRole(...named("button", QUEST_PANEL_LABELS.collapse))
+        .getByRole(...named("button", GRIMOIRE_PANEL_LABELS.collapse))
         .click();
 
       await expect.element(panel).not.toBeInTheDocument();
       await expect
-        .element(questPanel.trigger(QUEST_PANEL_LABELS.expand))
+        .element(grimoirePanel.trigger(GRIMOIRE_PANEL_LABELS.expand))
         .toHaveFocus();
     });
 
@@ -538,10 +538,10 @@ describe("side panel slide", () => {
       },
       {
         name: "grimoire panel",
-        frame: questFrame,
-        open: questPanel.open,
-        dialog: questPanel.dialog,
-        toggle: questPanel.closeButton,
+        frame: grimoireFrame,
+        open: grimoirePanel.open,
+        dialog: grimoirePanel.dialog,
+        toggle: grimoirePanel.closeButton,
       },
       {
         name: "Timer preferences",

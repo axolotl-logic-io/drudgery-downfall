@@ -38,7 +38,7 @@ test.describe("account sessions", () => {
   test("use_case_sign_out", async ({ account, newDevice, page }) => {
     const link = await newSignInLink(page, account.email);
     await logIn(page, account, SECURITY_PATH);
-    const other = await anotherBrowser(newDevice, account, "/quests");
+    const other = await anotherBrowser(newDevice, account, "/library");
 
     await test.step("Sign out shows the sign-in page", async () => {
       await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)));
@@ -54,7 +54,7 @@ test.describe("account sessions", () => {
     });
 
     await test.step("every page in this browser shows the sign-in page", async () => {
-      await open(page, "/quests", { destinationUrl: "/login" });
+      await open(page, "/library", { destinationUrl: "/login" });
       await expect(page).toHaveURL("/login");
       await open(page, "/settings", { destinationUrl: "/login" });
       await expect(page).toHaveURL("/login");
@@ -63,7 +63,7 @@ test.describe("account sessions", () => {
     await test.step("her other browser stays signed in", async () => {
       await revisit(other, "reload");
 
-      await expect(other).toHaveURL("/quests");
+      await expect(other).toHaveURL("/library");
     });
 
     await test.step("a link from the last 30 minutes still signs her in", async () => {
@@ -112,7 +112,7 @@ test.describe("account sessions", () => {
     const other = await anotherBrowser(
       newDevice,
       account,
-      `/quests/${quest.id}`,
+      `/grimoires/${quest.id}`,
     );
 
     await test.step("cancelling changes nothing", async () => {
@@ -131,7 +131,7 @@ test.describe("account sessions", () => {
     });
 
     await test.step("the other browser shows the sign-in page at its next page", async () => {
-      await open(other, "/quests", { destinationUrl: "/login" });
+      await open(other, "/library", { destinationUrl: "/login" });
 
       await expect(other).toHaveURL("/login");
     });

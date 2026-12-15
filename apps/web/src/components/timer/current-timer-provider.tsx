@@ -58,7 +58,6 @@ function CurrentTimerProvider({
     },
     [account, accept],
   );
-  useTimerSync("/api/timer", receive);
 
   const start = useCallback(
     async (next: TimerSchedule): Promise<TimerSchedule | undefined> => {
@@ -86,6 +85,7 @@ function CurrentTimerProvider({
     ({ history } = received);
   }
   const schedule = activeTimer(history);
+  useTimerSync("/api/timer", receive, schedule !== undefined);
   const value = useMemo(
     () => ({ account, schedule, history, start }),
     [account, schedule, history, start],

@@ -22,7 +22,7 @@ import { useSettling } from "@/components/use-hydrated.ts";
 
 const PANEL_CONTROLS = "button, a[href], input, select, textarea, [tabindex]";
 const PANEL_TAB =
-  "absolute top-0 m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-(--side-panel-surface) p-0 ps-(--line-width) text-foreground focus-visible:-outline-offset-(--focus-offset) hover:text-primary hover:no-underline data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width)";
+  "absolute top-0 m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-(--side-panel-surface) p-0 ps-(--line-width) text-foreground transition-none focus-visible:-outline-offset-(--focus-offset) hover:transform-none hover:text-primary active:transform-none data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width)";
 
 // Native dialogs can send the last Tab to the document body.
 function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
@@ -205,13 +205,12 @@ function SidePanel({
       ref={triggerRef}
       aria-controls={panelId}
       aria-expanded={open}
-      aria-label={openLabel}
+      label={openLabel}
       className={`${PANEL_TAB} has-[+[data-side-panel][open]]:invisible ${triggerClassName}`}
       data-side={side}
-      data-quest-panel-toggle={kind === "quest" || undefined}
+      data-grimoire-panel-toggle={kind === "quest" || undefined}
       onClick={expand}
-      title={openLabel}
-      variant="quiet"
+      variant="icon"
     >
       <Icon name={icon} size="panel" />
     </Button>
@@ -255,14 +254,13 @@ function SidePanel({
         <Button
           aria-controls={panelId}
           aria-expanded={open}
-          aria-label={closeLabel}
-          className={`${PANEL_TAB} start-full hover-capable:panel-heading-hover:text-primary hover-capable:panel-heading-hover:no-underline data-[side=right]:start-auto data-[side=right]:end-full`}
+          label={closeLabel}
+          className={`${PANEL_TAB} start-full hover-capable:panel-heading-hover:text-primary data-[side=right]:start-auto data-[side=right]:end-full`}
           data-side={side}
           id={closeId}
           onClick={collapse}
           ref={closeRef}
-          title={closeLabel}
-          variant="quiet"
+          variant="icon"
         >
           <Icon name={icon} size="panel" />
         </Button>

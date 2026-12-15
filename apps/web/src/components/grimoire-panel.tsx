@@ -1,0 +1,38 @@
+import type { JSX } from "react";
+import { EssayTools } from "@/components/essay/essay-tools.tsx";
+import { GrimoirePanelTabs } from "@/components/grimoire-panel-tabs.tsx";
+import { GrimoirePanelTimeLeft } from "@/components/grimoire-panel-time-left.tsx";
+import { PanelTimer } from "@/components/timer/panel-timer.tsx";
+import type { EssayAddress } from "@/essays/essay-store.ts";
+import type { EssayToolsView } from "@/essays/essay-words.ts";
+import type { GrimoireId } from "@/ids.ts";
+
+// The panel beside a quest. It shows a shortcut to the running Timer and
+// the Timer, with Essay tools in a separate tab beside an essay.
+function GrimoirePanel({
+  questId,
+  essay,
+}: {
+  readonly questId: GrimoireId;
+  readonly essay?:
+    | { readonly address: EssayAddress; readonly view: EssayToolsView }
+    | undefined;
+}): JSX.Element {
+  const timer = <PanelTimer questId={questId} />;
+  if (essay === undefined) {
+    return timer;
+  }
+  return (
+    <>
+      <GrimoirePanelTimeLeft />
+      <GrimoirePanelTabs
+        pages={{
+          essay: <EssayTools {...essay} />,
+          timer,
+        }}
+      />
+    </>
+  );
+}
+
+export { GrimoirePanel };

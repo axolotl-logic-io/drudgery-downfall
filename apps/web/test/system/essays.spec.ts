@@ -2,17 +2,17 @@ import { expect } from "@playwright/test";
 import { changeOutline, readEssayOutline } from "@/essays/essay-store.ts";
 import { essayPath } from "@/essays/paragraph.ts";
 import { readExperience } from "@/experience/experience-store.ts";
-import { saveList } from "@/lists/list-store.ts";
+import { savePassage } from "@/passages/passage-store.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
-import { newListKindName } from "../support/parts/new-list/names.ts";
+import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
+import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { addMember } from "../support/quests/quest-members-test-kit.ts";
 import { containing, named } from "../support/stable/named.ts";
 import {
   check,
@@ -25,8 +25,8 @@ import {
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 
-const NEW_LIST: typeof QUEST_OVERVIEW_COPY.newList =
-  QUEST_OVERVIEW_COPY.newList;
+const NEW_PASSAGE: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
+  GRIMOIRE_OVERVIEW_COPY.newPassage;
 const TITLE = "Rivers Remembered";
 
 test.describe("essays", () => {
@@ -40,18 +40,22 @@ test.describe("essays", () => {
     await addMember(account, quest.id, otherAccount);
     const before = await readExperience(otherAccount.id);
     await logIn(page, otherAccount);
-    await open(page, `/quests/${quest.id}`);
+    await open(page, `/grimoires/${quest.id}`);
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.allLists.newList)),
+      page.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
+      ),
     );
-    const kinds = page.getByRole(...named("dialog", NEW_LIST.title));
-    await check(kinds.getByRole(...named("radio", newListKindName("essay"))));
-    await click(kinds.getByRole(...named("button", NEW_LIST.next)));
+    const kinds = page.getByRole(...named("dialog", NEW_PASSAGE.title));
+    await check(
+      kinds.getByRole(...named("radio", newPassageKindName("essay"))),
+    );
+    await click(kinds.getByRole(...named("button", NEW_PASSAGE.next)));
     const details = page.getByRole(
-      ...named("dialog", NEW_LIST.titleOf("essay")),
+      ...named("dialog", NEW_PASSAGE.titleOf("essay")),
     );
     await fill(details.getByRole(...named("textbox", ESSAY_COPY.title)), TITLE);
-    await click(details.getByRole(...named("button", NEW_LIST.create)));
+    await click(details.getByRole(...named("button", NEW_PASSAGE.create)));
     await expect(
       page.getByRole(...named("heading", TITLE, { level: 1 })),
     ).toBeVisible();
@@ -71,25 +75,25 @@ test.describe("essays", () => {
     await click(page.getByRole(...named("link", ESSAY_COPY.back(quest.name))));
     // A new essay starts unpinned, in All lists; pinned, it shows in full.
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(TITLE))),
+      page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(TITLE))),
     );
     const card = page.getByRole(...named("region", TITLE));
     await expect(card).toContainText("0 words");
     await expect(card).toContainText("Introduction");
     await click(card.getByRole("link"));
 
-    const settings = page.getByRole(...named("button", LISTS_COPY.settings));
-    const dialog = page.getByRole(...named("dialog", LISTS_COPY.settings));
+    const settings = page.getByRole(...named("button", PASSAGES_COPY.settings));
+    const dialog = page.getByRole(...named("dialog", PASSAGES_COPY.settings));
     await click(settings);
     await expect(dialog).toBeVisible();
     await expect(
-      page.getByRole(...named("combobox", LISTS_COPY.fields.type)),
+      page.getByRole(...named("combobox", PASSAGES_COPY.fields.kind)),
     ).toHaveCount(0);
     await fill(
       page.getByRole(...named("textbox", ESSAY_COPY.title)),
       "Rivers Revisited",
     );
-    await click(page.getByRole(...named("button", LISTS_COPY.save)));
+    await click(page.getByRole(...named("button", PASSAGES_COPY.save)));
     await expect(
       page.getByRole(...named("heading", "Rivers Revisited", { level: 1 })),
     ).toBeVisible();
@@ -103,7 +107,9 @@ test.describe("essays", () => {
     await click(confirm.getByRole(...named("button", ESSAY_COPY.removeEssay)));
     // The quest's only list is gone, so Overview offers New list alone.
     await expect(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.allLists.newList)),
+      page.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
+      ),
     ).toBeVisible();
     await expect(
       page.getByRole(...named("region", "Rivers Revisited")),
@@ -115,7 +121,7 @@ test.describe("essays", () => {
       tag: ["@navigation-context", "@webkit"],
     }, async ({ account, page, testData }) => {
       const quest = await testData.quest("Delta history");
-      const essay = await saveList(account.id, quest.id, {
+      const essay = await savePassage(account.id, quest.id, {
         type: "essay",
         name: TITLE,
       });
@@ -130,17 +136,29 @@ test.describe("essays", () => {
         kind: "add",
         node: { kind: "topic", name: parent },
       });
-      const [topic] = (await readEssayOutline(account.id, quest.id, essay.id))
-        .nodes;
-      requireTestCondition(topic !== undefined, "Topic not created");
       await changeOutline(account.id, address, {
         kind: "add",
-        inside: topic.id,
         node: { kind: "topic", name: child },
       });
+      const [parentTopic, childTopic] = (
+        await readEssayOutline(account.id, quest.id, essay.id)
+      ).nodes;
+      requireTestCondition(
+        parentTopic !== undefined && childTopic !== undefined,
+        "Outline topics not created",
+      );
 
       await logIn(page, account);
       await open(page, essayPath(address));
+      // Another edit puts the destination inside the source after this
+      // browser has loaded the outline.
+      await expect(
+        changeOutline(account.id, address, {
+          kind: "move",
+          id: childTopic.id,
+          to: { parentId: parentTopic.id },
+        }),
+      ).resolves.toMatchObject({ kind: "saved" });
       await drag(
         page.getByRole(...named("button", REORDER_COPY.reorder(parent))),
         page.getByRole(...named("button", child)),
@@ -174,7 +192,7 @@ test.describe("essays", () => {
     tag: "@webkit",
   }, async ({ account, page, testData }) => {
     const quest = await testData.quest("Delta history");
-    const essay = await saveList(account.id, quest.id, {
+    const essay = await savePassage(account.id, quest.id, {
       type: "essay",
       name: TITLE,
     });

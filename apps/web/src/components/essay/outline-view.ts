@@ -1,4 +1,3 @@
-import type { TreeEdge } from "@/components/ui/placement-types.ts";
 import {
   type Destination,
   moveOutline,
@@ -77,24 +76,6 @@ function siblingMove(
   return undefined;
 }
 
-function dropDestination(
-  nodes: readonly OutlineNode[],
-  target: OutlineNode,
-  edge: TreeEdge,
-): Destination {
-  if (edge === "inside") {
-    return { parentId: target.id };
-  }
-  if (edge === "before") {
-    return { parentId: target.parentId, before: target.id };
-  }
-  const siblings = nodes.filter(({ parentId }) => parentId === target.parentId);
-  return {
-    parentId: target.parentId,
-    before: siblings[siblings.indexOf(target) + 1]?.id,
-  };
-}
-
 function movePreview(
   nodes: readonly OutlineNode[],
   id: NodeId,
@@ -111,10 +92,4 @@ function movePreview(
 }
 
 export type { OutlineDialogMode, OutlineRow };
-export {
-  dropDestination,
-  movePreview,
-  OUTLINE_PROBLEMS,
-  outlineRows,
-  siblingMove,
-};
+export { movePreview, OUTLINE_PROBLEMS, outlineRows, siblingMove };

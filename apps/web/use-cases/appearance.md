@@ -13,7 +13,7 @@ The user picks a fixed textured appearance for this browser.
   - They reload the page, return in the same browser, sign out, or open the sign-in page.
 - **Outcome:** the chosen swatch has an accessible name, a solid selection outline outside the texture, and a separate dashed keyboard focus outline. Swatches pair their background texture with a decorative mark that adds nothing to the accessible name. Named tooltips appear on hover, focus, or selection by touch; Escape dismisses the tooltip without changing focus or selection. The site panel and Settings offer the same three swatches, with no Light, Dark, or System control. Ivory Vellum uses the approved L1 parchment and light palette; Soot & Brass uses burgundy leather, warm charcoal surfaces, ivory text, and restrained brass; Espresso Leather uses the approved D1 leather with sepia and gold. The selection belongs to this browser and appears before the first paint, including failed pages. Operating system changes never change it. New visitors start with Ivory Vellum. Older Light and System choices use Ivory Vellum; older Dark choices use Espresso Leather. Unknown values use Ivory Vellum. The self-hosted fonts start loading with the page. The page header uses the same typography across themes. All three palettes keep readable headings, controls, syntax colors, and focus rings. Their textures scroll with the page and repeat down long pages. The texture shows through the page tint, cards, and in-page panels. Text meets WCAG AA over the texture's darkest and lightest parts. Panels, dialogs and cards keep their frames. The three swatches fit a 320 px phone with 44 px touch targets.
 - **Next:**
-  - [`use_case_view_quests`](quests.md#use_case_view_quests): carry on in the chosen appearance.
+  - [`use_case_view_library`](library-and-grimoires.md#use_case_view_library): carry on in the chosen appearance.
 
 ## use_case_choose_sounds
 
@@ -51,6 +51,6 @@ The user reads pages and operates controls in their chosen appearance.
   - The user opens the sign-in, sign-up and Credits pages, and reads the sign-in page while sign-up loads.
   - After signing in, they visit Home, the Library, a grimoire's Overview, the Timer, Profile and Settings.
   - They open the available dialogs, menus and editors, and read any errors those forms show.
-- **Outcome:** page content, controls and feedback remain accessible in all three appearances, on a desktop and at 320 px.
+- **Outcome:** page content, controls and feedback remain accessible in all three appearances, on a desktop and at 320 px. Buttons show a solid keyboard focus outline. Hover gives icon buttons the paper surface and edge of a secondary action. Compact buttons have a 44 px touch target. A busy action shows progress, and with reduced motion, standalone buttons stay in place.
 - **Next:**
   - [`use_case_choose_theme`](#use_case_choose_theme): choose another appearance.

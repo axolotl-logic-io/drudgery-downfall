@@ -13,20 +13,24 @@ vi.mock(import("@/health/health-store.ts"), () => ({
   changeFight: vi.fn<typeof changeFight>(),
 }));
 
-const QUEST_ID = "123e4567-e89b-42d3-a456-426614174000";
+const GRIMOIRE_ID = "123e4567-e89b-42d3-a456-426614174000";
 const FIGHT_ID = "123e4567-e89b-42d3-a456-426614174001";
 
 describe("retired quest fight submissions", () => {
   test.each([
     {
       kind: "start",
-      monster: "snooze-imp",
-      quest: QUEST_ID,
+      monster: "skeleton",
+      quest: GRIMOIRE_ID,
     },
     {
       kind: "join",
       fight: FIGHT_ID,
-      quest: QUEST_ID,
+      quest: GRIMOIRE_ID,
+    },
+    {
+      kind: "start",
+      monster: "snooze-imp",
     },
   ])("rejects the old $kind request without writing", async (request) => {
     const user = await testUser();

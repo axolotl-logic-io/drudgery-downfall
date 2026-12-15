@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
-import { listOpenTo, questOpenTo } from "@/accounts/owner-scope.ts";
+import { grimoireOpenTo, passageOpenTo } from "@/accounts/owner-scope.ts";
 import { lockAccountForWrite } from "@/accounts/users-store.ts";
 import { getDb, inTransaction, type Transaction } from "@/db/client.ts";
 import { expireReads } from "@/db/read-cache.ts";
@@ -8,13 +8,13 @@ import {
   essayWordChanges,
   outlineNodes,
 } from "@/db/tables/essays.ts";
-import { lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passages } from "@/db/tables/passages.ts";
 import { users } from "@/db/tables/users.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
-import { keepQuestRead } from "@/quests/quest-reads.ts";
+import { keepGrimoireRead } from "@/grimoires/grimoire-reads.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import type { PassageId } from "@/passages/passage.ts";
 import { type CitationChange, citationMarker } from "./citation.ts";
 import {
   citationCollections,
@@ -51,8 +51,8 @@ import {
 } from "./paragraph.ts";
 
 interface EssayAddress {
-  readonly questId: QuestId;
-  readonly essayId: ListId;
+  readonly questId: GrimoireId;
+  readonly essayId: PassageId;
 }
 
 interface EssayOutline {
@@ -73,10 +73,10 @@ function essayScope(
   { questId, essayId }: EssayAddress,
 ): ReturnType<typeof and> {
   return and(
-    eq(lists.questId, questId),
-    eq(lists.id, essayId),
-    eq(lists.type, "essay"),
-    listOpenTo(user),
+    eq(passages.questId, questId),
+    eq(passages.id, essayId),
+    eq(passages.type, "essay"),
+    passageOpenTo(user),
   );
 }
 
@@ -108,11 +108,11 @@ function toNode(row: Row): StoredNode {
 
 async function readEssaySummary(
   user: UserId,
-  questId: QuestId,
-  essayId: ListId,
+  questId: GrimoireId,
+  essayId: PassageId,
 ): Promise<ReturnType<typeof outlineSummary>> {
   "use cache";
-  keepQuestRead(user, questId);
+  keepGrimoireRead(user, questId);
   return await withAppErrors("readEssaySummary", async () => {
     const rows = await getDb()
       .select({
@@ -123,7 +123,7 @@ async function readEssaySummary(
         content: outlineNodes.content,
       })
       .from(outlineNodes)
-      .innerJoin(lists, eq(lists.id, outlineNodes.essayId))
+      .innerJoin(passages, eq(passages.id, outlineNodes.essayId))
       .where(
         and(
           essayScope(user, { questId, essayId }),
@@ -139,11 +139,11 @@ async function readEssaySummary(
 
 async function readEssayOutline(
   user: UserId,
-  questId: QuestId,
-  essayId: ListId,
+  questId: GrimoireId,
+  essayId: PassageId,
 ): Promise<EssayOutline> {
   "use cache";
-  keepQuestRead(user, questId);
+  keepGrimoireRead(user, questId);
   return await withAppErrors("readEssayOutline", async () => {
     const db = getDb();
     const scope = essayScope(user, { questId, essayId });
@@ -155,7 +155,7 @@ async function readEssayOutline(
           order: essayWordChanges.id,
         })
         .from(essayWordChanges)
-        .innerJoin(lists, eq(lists.id, essayWordChanges.essayId))
+        .innerJoin(passages, eq(passages.id, essayWordChanges.essayId))
         .where(
           and(
             scope,
@@ -218,14 +218,14 @@ async function lockEssay(
   const [quest] = await tx
     .select({ id: quests.id })
     .from(quests)
-    .where(and(eq(quests.id, address.questId), questOpenTo(user)))
+    .where(and(eq(quests.id, address.questId), grimoireOpenTo(user)))
     .for("key share");
   if (quest === undefined) {
     return false;
   }
   const [essay] = await tx
-    .select({ id: lists.id })
-    .from(lists)
+    .select({ id: passages.id })
+    .from(passages)
     .where(essayScope(user, address))
     .for("update");
   return essay !== undefined;
@@ -401,9 +401,9 @@ async function removeEssay(
 ): Promise<boolean> {
   const removed = await withAppErrors("removeEssay", () =>
     getDb()
-      .delete(lists)
+      .delete(passages)
       .where(essayScope(user, address))
-      .returning({ id: lists.id }),
+      .returning({ id: passages.id }),
   );
   if (removed.length > 0) {
     expireReads({ quests: [address.questId] });
@@ -502,14 +502,14 @@ async function readEssaySnapshot(
 > {
   const rows = await getDb()
     .select({
-      title: lists.name,
+      title: passages.name,
       node: outlineNodes,
       citation: essayCitations,
     })
-    .from(lists)
+    .from(passages)
     .leftJoin(
       outlineNodes,
-      and(eq(outlineNodes.essayId, lists.id), isNull(outlineNodes.removal)),
+      and(eq(outlineNodes.essayId, passages.id), isNull(outlineNodes.removal)),
     )
     .leftJoin(essayCitations, eq(essayCitations.nodeId, outlineNodes.id))
     .where(essayScope(user, address))
@@ -536,7 +536,7 @@ async function readEssayExport(
   address: EssayAddress,
 ): Promise<EssayExport | undefined> {
   "use cache";
-  keepQuestRead(user, address.questId);
+  keepGrimoireRead(user, address.questId);
   return await withAppErrors("readEssayExport", async () => {
     const snapshot = await readEssaySnapshot(user, address);
     if (snapshot === undefined) {
@@ -564,7 +564,7 @@ async function readParagraphEditor(
   target: ParagraphTarget,
 ): Promise<ParagraphEditorView | undefined> {
   "use cache";
-  keepQuestRead(user, address.questId);
+  keepGrimoireRead(user, address.questId);
   return await withAppErrors("readParagraphEditor", async () => {
     const snapshot = await readEssaySnapshot(user, address);
     if (snapshot === undefined) {

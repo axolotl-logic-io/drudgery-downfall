@@ -1,13 +1,16 @@
 import { and, eq, gte, lt, ne, type SQL, sql } from "drizzle-orm";
-import { listOpenTo, questOpenTo } from "@/accounts/owner-scope.ts";
+import { grimoireOpenTo, passageOpenTo } from "@/accounts/owner-scope.ts";
 import { getDb } from "@/db/client.ts";
 import { essayWordChanges } from "@/db/tables/essays.ts";
-import { lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passages } from "@/db/tables/passages.ts";
 import { users } from "@/db/tables/users.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import { keepQuestRead, keepQuestsRead } from "@/quests/quest-reads.ts";
+import {
+  keepGrimoireRead,
+  keepGrimoiresRead,
+} from "@/grimoires/grimoire-reads.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
 import { addDays, localDate, startOfDate } from "@/streaks/streaks.ts";
 import { sprintStartMs, timerPath, timerPhaseAt } from "@/timer/schedule.ts";
 import {
@@ -19,24 +22,24 @@ import {
 
 async function sprintTimeZone(
   user: UserId,
-  questId: QuestId | undefined,
+  questId: GrimoireId | undefined,
 ): Promise<string | undefined> {
   "use cache";
   const db = getDb();
   if (questId === undefined) {
-    await keepQuestsRead(user);
+    await keepGrimoiresRead(user);
     const [account] = await db
       .select({ timeZone: users.timeZone })
       .from(users)
       .where(eq(users.id, user));
     return account?.timeZone;
   }
-  keepQuestRead(user, questId);
+  keepGrimoireRead(user, questId);
   const [owner] = await db
     .select({ timeZone: users.timeZone })
     .from(quests)
     .innerJoin(users, eq(users.id, quests.userId))
-    .where(and(eq(quests.id, questId), questOpenTo(user)));
+    .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
   return owner?.timeZone;
 }
 
@@ -47,22 +50,26 @@ interface SaveDelta {
 
 async function sprintChanges(
   user: UserId,
-  questId: QuestId | undefined,
+  questId: GrimoireId | undefined,
   since: number,
   until: number,
 ): Promise<readonly SaveDelta[] | undefined> {
   "use cache";
   if (questId === undefined) {
-    await keepQuestsRead(user);
+    await keepGrimoiresRead(user);
   } else {
-    keepQuestRead(user, questId);
+    keepGrimoireRead(user, questId);
   }
   const db = getDb();
-  let scopedQuest: SQL | undefined;
+  let scopedGrimoire: SQL | undefined;
   if (questId !== undefined) {
-    scopedQuest = eq(lists.questId, questId);
+    scopedGrimoire = eq(passages.questId, questId);
   }
-  const scope = and(listOpenTo(user), eq(lists.type, "essay"), scopedQuest);
+  const scope = and(
+    passageOpenTo(user),
+    eq(passages.type, "essay"),
+    scopedGrimoire,
+  );
   const rows = await db
     .select({
       at: essayWordChanges.at,
@@ -72,7 +79,7 @@ async function sprintChanges(
         ),
     })
     .from(essayWordChanges)
-    .innerJoin(lists, eq(lists.id, essayWordChanges.essayId))
+    .innerJoin(passages, eq(passages.id, essayWordChanges.essayId))
     .where(
       and(
         scope,
@@ -87,8 +94,8 @@ async function sprintChanges(
     .orderBy(essayWordChanges.at);
   if (rows.length === 0) {
     const [essay] = await db
-      .select({ id: lists.id })
-      .from(lists)
+      .select({ id: passages.id })
+      .from(passages)
       .where(scope)
       .limit(1);
     if (essay === undefined) {
@@ -159,7 +166,7 @@ function countSprints(
 // its window's half-open work period. The same ledger serves both scopes.
 function readSprintWords(
   user: UserId,
-  questId: QuestId | undefined,
+  questId: GrimoireId | undefined,
   timers: readonly FollowedTimer[],
   now: Date,
 ): Promise<SprintWords | undefined> {

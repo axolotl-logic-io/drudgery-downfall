@@ -8,6 +8,7 @@ import {
   useCallback,
   useRef,
 } from "react";
+import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { SEARCH_COPY } from "@/ui/copy/search.ts";
 
@@ -75,14 +76,13 @@ function SearchField({
         </kbd>
       )}
       {value !== "" && (
-        <button
-          aria-label={SEARCH_COPY.clear}
-          className="grid size-(--target-size) shrink-0 place-items-center rounded-control text-muted hover:text-foreground"
+        <Button
+          variant="icon"
+          icon="close"
+          size="sm"
+          label={SEARCH_COPY.clear}
           onClick={clear}
-          type="button"
-        >
-          <Icon name="close" />
-        </button>
+        />
       )}
     </search>
   );

@@ -20,7 +20,7 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Daily",
     one: "day",
     many: "days",
-    heading: "Daily Spells",
+    heading: "Daily Tasks",
     starts: "Resets at midnight",
   },
   weekly: {
@@ -28,7 +28,7 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Weekly",
     one: "week",
     many: "weeks",
-    heading: "Weekly Spells",
+    heading: "Weekly Tasks",
     starts: "Resets Sunday at midnight",
   },
   monthly: {
@@ -36,7 +36,7 @@ const WORDS: Readonly<Record<Cadence, CadenceWords>> = {
     label: "Monthly",
     one: "month",
     many: "months",
-    heading: "Monthly Spells",
+    heading: "Monthly Tasks",
     starts: "Resets the 1st of each month",
   },
 };

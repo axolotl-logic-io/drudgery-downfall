@@ -21,7 +21,7 @@
 
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { isNextServer } from "@/env.ts";
-import type { QuestId, UserId } from "@/ids.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
 
 const READ_STALE_SECONDS = 300;
 // Reads change only through the app's writes, which expire them, so a kept
@@ -36,7 +36,7 @@ function accountTag(user: UserId): string {
   return `account:${user}`;
 }
 
-function questTag(quest: QuestId): string {
+function grimoireTag(quest: GrimoireId): string {
   return `quest:${quest}`;
 }
 
@@ -47,7 +47,7 @@ function questTag(quest: QuestId): string {
 // seeding data, nothing is kept.
 function keepRead(
   user: UserId,
-  quests: readonly QuestId[],
+  quests: readonly GrimoireId[],
   secondsLeft?: number,
   accounts: readonly UserId[] = [],
 ): void {
@@ -57,7 +57,7 @@ function keepRead(
   const tags = new Set([
     accountTag(user),
     ...accounts.map(accountTag),
-    ...quests.map(questTag),
+    ...quests.map(grimoireTag),
   ]);
   if (tags.size > MAX_TAGS) {
     cacheTag(accountTag(user), WIDE_READ_TAG);
@@ -81,7 +81,7 @@ function keepRead(
 // What a write changed: the accounts and quests whose reads it expires.
 interface Changed {
   readonly accounts?: readonly UserId[];
-  readonly quests?: readonly QuestId[];
+  readonly quests?: readonly GrimoireId[];
 }
 
 // Expires every kept read of the changed accounts and quests. Inside a
@@ -93,7 +93,10 @@ function expireReads({ accounts = [], quests = [] }: Changed): void {
   if (!isNextServer()) {
     return;
   }
-  const tags = new Set([...accounts.map(accountTag), ...quests.map(questTag)]);
+  const tags = new Set([
+    ...accounts.map(accountTag),
+    ...quests.map(grimoireTag),
+  ]);
   if (tags.size > 0) {
     tags.add(WIDE_READ_TAG);
   }

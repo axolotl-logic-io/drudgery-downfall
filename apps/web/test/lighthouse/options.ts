@@ -6,7 +6,7 @@ const SIGNED_OUT_PAGE = z.enum(["login", "signup", "credits"]);
 const PAGE = z.enum([
   ...SIGNED_OUT_PAGE.options,
   "home",
-  "quests",
+  "library",
   "overview",
   "badlands",
   "timer",
@@ -19,7 +19,7 @@ const ACTION = z.enum([
   "increment-tally",
   "quick-add-task",
   "start-timer",
-  "start-quest",
+  "start-grimoire",
 ]);
 const PROFILE = z.enum(["desktop", "phone"]);
 const CATEGORY = z.enum([

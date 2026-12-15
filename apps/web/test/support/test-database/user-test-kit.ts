@@ -12,7 +12,7 @@ import {
   type User,
 } from "@/accounts/users-store.ts";
 import { getDb } from "@/db/client.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
 import { users } from "@/db/tables/users.ts";
 
 // The users this test has made and not yet deleted.

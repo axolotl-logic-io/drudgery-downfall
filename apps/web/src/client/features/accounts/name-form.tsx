@@ -13,7 +13,6 @@ import { USER_NAME_MAX_LENGTH } from "@/accounts/user-name.ts";
 import { setNameAction } from "@/actions/accounts/profile.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import type { SetNameState } from "@/shared/contracts/accounts/set-name-state.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
@@ -80,7 +79,7 @@ function NameEditor({
         value={draft}
       />
       <div className="flex flex-wrap gap-2">
-        <Button aria-busy={pending} disabled={pending} type="submit">
+        <Button busy={pending} disabled={pending} type="submit">
           {ACCOUNT_COPY.saveName}
         </Button>
         {name !== undefined && (
@@ -138,8 +137,7 @@ export function NameForm({
     shown = (
       <div className="flex flex-wrap items-center justify-center gap-x-3 sm:justify-start">
         <h2 className="min-w-0 break-words font-bold text-3xl">{name}</h2>
-        <Button onClick={open} ref={renameRef} variant="quiet">
-          <Icon name="pencil" />
+        <Button onClick={open} ref={renameRef} variant="link" icon="pencil">
           {ACCOUNT_COPY.rename}
         </Button>
       </div>

@@ -14,27 +14,27 @@ import {
 } from "react";
 import { closePanelAround } from "@/components/close-panel-around.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { editorFor } from "@/components/list-changes.ts";
+import { editorFor } from "@/components/passage-changes.ts";
 import {
-  questOption,
-  useScrollDestination,
-} from "@/components/scroll-destination.ts";
+  grimoireOption,
+  usePassageDestination,
+} from "@/components/passage-destination.ts";
 import { SpellComposer } from "@/components/spell-composer.tsx";
 import type { Refuse, SpellDraft } from "@/components/spell-draft.ts";
 import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import {
-  useQuestAction,
-  useQuestActionNotification,
-} from "@/components/use-quest-action.ts";
+  useGrimoireAction,
+  useGrimoireActionNotification,
+} from "@/components/use-grimoire-action.ts";
 import {
   checkQuickAddText,
-  type QuickAddQuest,
+  type QuickAddGrimoire,
   type QuickAddRequest,
-} from "@/lists/quick-add.ts";
+} from "@/passages/quick-add.ts";
+import { LIBRARY_PATH } from "@/routes.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 
 type SaveQuickAdd = (
@@ -44,17 +44,20 @@ type SaveQuickAdd = (
   | { readonly kind: "problem"; readonly text: string }
 >;
 
-const QUEST_PATH = /^\/quests\/(?<questId>[^/]+)$/u;
+const GRIMOIRE_PATH = /^\/grimoires\/(?<grimoireId>[^/]+)$/u;
 
 // The quest Quick Add adds to: the quest whose page is open, if it is
 // one of the offered quests, or else the newest.
-function chosenQuest(
-  quests: readonly QuickAddQuest[],
+function chosenGrimoire(
+  quests: readonly QuickAddGrimoire[],
   pathname: string,
 ): string {
-  const { questId } = QUEST_PATH.exec(pathname)?.groups ?? {};
-  if (quests.some((quest) => quest.id === questId) && questId !== undefined) {
-    return questId;
+  const { grimoireId } = GRIMOIRE_PATH.exec(pathname)?.groups ?? {};
+  if (
+    quests.some((quest) => quest.id === grimoireId) &&
+    grimoireId !== undefined
+  ) {
+    return grimoireId;
   }
   return quests[0]?.id ?? "";
 }
@@ -89,22 +92,6 @@ function QuickAddCheckedOff({
   );
 }
 
-// Add's label and Adding…, with its busy mark, in one cell: the button
-// shows the one that fits its aria-busy, and keeps one width as it saves so
-// nothing in it or beside it moves.
-function AddLabel(): JSX.Element {
-  return (
-    <span className="grid justify-items-center">
-      <span className="col-start-1 row-start-1 group-aria-busy/quick-add:invisible">
-        {QUICK_ADD_COPY.save}
-      </span>
-      <span className="invisible col-start-1 row-start-1 inline-flex items-center gap-2 before:size-4 before:shrink-0 before:rounded-full before:border-2 before:border-current before:border-t-transparent group-aria-busy/quick-add:visible">
-        {QUICK_ADD_COPY.saving}
-      </span>
-    </span>
-  );
-}
-
 // The text to add and the list to add it to, in a quest Quick Add offers.
 // Into a Dates list, Add moves on to the Date step, which asks for its day.
 // Into a task list, the task can be added checked off.
@@ -116,29 +103,29 @@ function QuickAddForm({
   questId,
   saveAction,
 }: {
-  readonly quests: readonly QuickAddQuest[];
+  readonly quests: readonly QuickAddGrimoire[];
   readonly questId: string;
   readonly saveAction: SaveQuickAdd;
 }): JSX.Element {
   const {
     questId: chosenId,
     quest: chosen,
-    scroll: chosenList,
-    chooseQuest,
-    scrollField,
-  } = useScrollDestination<QuickAddQuest["lists"][number], QuickAddQuest>(
-    quests,
-    questId,
-  );
-  const { value: listId } = scrollField;
+    scroll: chosenPassage,
+    chooseGrimoire,
+    passageField,
+  } = usePassageDestination<
+    QuickAddGrimoire["passages"][number],
+    QuickAddGrimoire
+  >(quests, questId);
+  const { value: listId } = passageField;
   const today = chosen?.today;
-  const listType = chosenList?.type;
+  const passageKind = chosenPassage?.type;
   // Kept as the list changes, like the quest and list, and sent only into
   // a task list.
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
-  const addsCheckedOff = checkedOff && chosenList?.type === "task";
-  const { run } = useQuestAction(saveAction, QUICK_ADD_COPY.failed);
-  const report = useQuestActionNotification();
+  const addsCheckedOff = checkedOff && chosenPassage?.type === "task";
+  const { run } = useGrimoireAction(saveAction, QUICK_ADD_COPY.failed);
+  const report = useGrimoireActionNotification();
   useEffect(
     () => (): void => {
       report({});
@@ -158,14 +145,14 @@ function QuickAddForm({
         return { problem: QUICK_ADD_COPY.problem(checked.problem) };
       }
       if (
-        listType === "date" &&
+        passageKind === "date" &&
         "problem" in editorFor("date").validate(text)
       ) {
-        return { problem: QUICK_ADD_COPY.tooLongForList };
+        return { problem: QUICK_ADD_COPY.tooLongForPassage };
       }
       return { text };
     },
-    [listType],
+    [passageKind],
   );
   const save = useCallback(
     ({ text, day }: SpellDraft, refuse: Refuse): Promise<boolean> => {
@@ -173,22 +160,24 @@ function QuickAddForm({
       if (day !== undefined) {
         request = { ...request, day };
       }
-      let savedTo = QUICK_ADD_COPY.savedToList;
+      let savedTo = QUICK_ADD_COPY.savedToPassage;
       if (addsCheckedOff) {
         request = { ...request, checkedOff: true };
         savedTo = QUICK_ADD_COPY.savedCheckedOff;
       }
       report({});
       return run(request, {
-        savedStatus: savedTo(chosen?.name ?? "", chosenList?.name ?? ""),
+        savedStatus: savedTo(chosen?.name ?? "", chosenPassage?.name ?? ""),
         formProblem: refuse,
         report,
       });
     },
-    [addsCheckedOff, chosen, chosenId, chosenList, listId, report, run],
+    [addsCheckedOff, chosen, chosenId, chosenPassage, listId, report, run],
   );
-  let date: { today: QuickAddQuest["today"]; destination: string } | undefined;
-  if (listType === "date" && today !== undefined) {
+  let date:
+    | { today: QuickAddGrimoire["today"]; destination: string }
+    | undefined;
+  if (passageKind === "date" && today !== undefined) {
     date = { today, destination: listId };
   }
   return (
@@ -196,26 +185,26 @@ function QuickAddForm({
       before={
         <>
           <SelectField
-            label={QUICK_ADD_COPY.questLabel}
+            label={QUICK_ADD_COPY.grimoireLabel}
             name="questId"
-            onValueChange={chooseQuest}
+            onValueChange={chooseGrimoire}
             value={chosenId}
-            options={quests.map((each) => questOption(each))}
+            options={quests.map((each) => grimoireOption(each))}
           />
           <SelectField
-            label={QUICK_ADD_COPY.listLabel}
+            label={QUICK_ADD_COPY.passageLabel}
             name="listId"
-            {...scrollField}
+            {...passageField}
           />
         </>
       }
       field={{
-        label: QUICK_ADD_COPY.textLabel(listType),
+        label: QUICK_ADD_COPY.textLabel(passageKind),
         hint: QUICK_ADD_COPY.textHint,
       }}
       multiline={true}
       after={
-        listType === "task" && (
+        passageKind === "task" && (
           <QuickAddCheckedOff
             checked={checkedOff}
             onChange={changeCheckedOff}
@@ -223,7 +212,7 @@ function QuickAddForm({
         )
       }
       date={date}
-      repeat={<AddLabel />}
+      repeat={{ save: QUICK_ADD_COPY.save, saving: QUICK_ADD_COPY.saving }}
       save={save}
       validate={validate}
     />
@@ -233,7 +222,7 @@ function QuickAddForm({
 type QuickAddReply =
   | {
       readonly kind: "ready";
-      readonly quests: readonly QuickAddQuest[];
+      readonly quests: readonly QuickAddGrimoire[];
       readonly questId: string;
     }
   | { readonly kind: "failed"; readonly message: string };
@@ -249,7 +238,7 @@ function QuickAdd({
   loadAction,
   saveAction,
 }: {
-  readonly loadAction: () => Promise<readonly QuickAddQuest[]>;
+  readonly loadAction: () => Promise<readonly QuickAddGrimoire[]>;
   readonly saveAction: SaveQuickAdd;
 }): JSX.Element {
   const pathname = usePathname();
@@ -291,7 +280,7 @@ function QuickAdd({
           show({
             kind: "ready",
             quests,
-            questId: chosenQuest(quests, pathname),
+            questId: chosenGrimoire(quests, pathname),
           });
         })
         .catch(() => {
@@ -318,11 +307,11 @@ function QuickAdd({
   return (
     <>
       <Button
-        aria-busy={loading}
+        busy={loading}
         className="w-full justify-start"
         onClick={openDialog}
+        icon="plus"
       >
-        <Icon name="plus" />
         {QUICK_ADD_COPY.panelItem}
       </Button>
       <FormDialog
@@ -336,9 +325,9 @@ function QuickAdd({
       >
         {ready && ready.quests.length === 0 && (
           <Notice>
-            {QUICK_ADD_COPY.noQuests}{" "}
-            <Link href="/quests" onClick={closeDialog}>
-              {QUICK_ADD_COPY.noQuestsLink}
+            {QUICK_ADD_COPY.noGrimoires}{" "}
+            <Link href={LIBRARY_PATH} onClick={closeDialog}>
+              {QUICK_ADD_COPY.noGrimoiresLink}
             </Link>
           </Notice>
         )}

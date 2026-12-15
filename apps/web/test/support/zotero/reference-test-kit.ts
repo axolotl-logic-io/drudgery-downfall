@@ -2,7 +2,7 @@ import { ZOTERO_NOTE_ID, ZOTERO_REFERENCE_ID } from "@/zotero/zotero.ts";
 import type {
   ZoteroReference,
   ZoteroReferenceNote,
-} from "@/zotero/zotero-list-store.ts";
+} from "@/zotero/zotero-passage-store.ts";
 
 function reference(
   author: string,

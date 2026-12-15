@@ -9,17 +9,17 @@ import {
   useTransition,
 } from "react";
 import {
-  createZoteroListAction,
+  createZoteroPassageAction,
   disconnectZoteroAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { CheckableFields } from "@/components/scroll-settings.tsx";
+import { CheckableFields } from "@/components/passage-settings.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import type { QuestId } from "@/ids.ts";
+import type { GrimoireId } from "@/ids.ts";
 import { formatCount } from "@/ui/copy/count.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import { romanNumeral } from "@/ui/roman-numeral.ts";
@@ -27,7 +27,7 @@ import type {
   CollectionNode,
   ZoteroSetup,
 } from "@/zotero/zotero-connection.ts";
-import { ReconnectForm } from "./zotero-list-page.tsx";
+import { ReconnectForm } from "./zotero-passage-page.tsx";
 
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;
 const STEPS: typeof ZOTERO_COPY.setup.steps = ZOTERO_COPY.setup.steps;
@@ -148,14 +148,15 @@ function ConnectedStep({
         <span aria-hidden="true">{STEPS.connectedAs(username)}</span>
         <ConfirmDialog
           trigger={
-            <button
-              type="button"
-              className="ms-1.5 cursor-pointer border-0 bg-transparent p-0 text-muted underline underline-offset-2 before:inline-block before:whitespace-pre before:no-underline before:content-log-date hover:text-foreground"
+            <Button
+              variant="link"
+              size="sm"
+              tone="danger"
               disabled={busy}
               aria-label={COPY.disconnect}
             >
               {STEPS.change}
-            </button>
+            </Button>
           }
           title={COPY.disconnectConfirm.title}
           description={COPY.disconnectConfirm.description}
@@ -191,13 +192,16 @@ function CreateForm({
   writeAccess,
   shared,
 }: {
-  readonly questId: QuestId;
+  readonly questId: GrimoireId;
   readonly username: string;
   readonly collections: readonly CollectionNode[];
   readonly writeAccess: boolean;
   readonly shared: boolean;
 }): JSX.Element {
-  const [state, submit, pending] = useActionState(createZoteroListAction, {});
+  const [state, submit, pending] = useActionState(
+    createZoteroPassageAction,
+    {},
+  );
   const {
     collectionKey: collectionDraft,
     tag: tagDraft,
@@ -242,11 +246,7 @@ function CreateForm({
         {shared === true && <Notice>{COPY.shared}</Notice>}
         {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogStepFoot>
-          <Button
-            type="submit"
-            disabled={pending || blocked}
-            aria-busy={pending}
-          >
+          <Button type="submit" disabled={pending || blocked} busy={pending}>
             {createLabel}
           </Button>
         </DialogStepFoot>
@@ -269,7 +269,7 @@ function WaitingSteps({
   questId,
   setup,
 }: {
-  readonly questId: QuestId;
+  readonly questId: GrimoireId;
   readonly setup: ZoteroSetup;
 }): JSX.Element {
   let connect: JSX.Element;
@@ -327,7 +327,7 @@ function ZoteroSetupPanel({
   outcome,
   shared,
 }: {
-  readonly questId: QuestId;
+  readonly questId: GrimoireId;
   readonly setup: ZoteroSetup;
   // What Zotero answered when it sent the user back, if it just did.
   readonly outcome: "connected" | "failed" | undefined;

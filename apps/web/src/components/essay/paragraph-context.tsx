@@ -21,15 +21,11 @@ function ContextChoice({
   const choose = useCallback((): void => {
     select(choice);
   }, [choice, select]);
-  let variant: "primary" | "secondary" = "secondary";
-  if (selected) {
-    variant = "primary";
-  }
   return (
     <Button
       className="justify-start text-start"
-      variant={variant}
-      aria-pressed={selected}
+      variant="secondary"
+      pressed={selected}
       onClick={choose}
     >
       {selected === true && <Icon name="check" />}
@@ -95,8 +91,8 @@ function ContextParagraph({
   }
   return (
     <Button
-      variant="quiet"
-      className="wrap-anywhere block min-w-0 rounded-none border-0 border-line/50 border-s-2 px-3 py-1 text-start font-normal text-muted no-underline"
+      variant="item"
+      className="block border-line/50 border-s-2"
       disabled={busy}
       onClick={select}
     >

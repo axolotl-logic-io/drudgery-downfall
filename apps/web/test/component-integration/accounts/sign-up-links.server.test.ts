@@ -17,8 +17,8 @@ import { type Clock, systemNow } from "@/clock.ts";
 import { getDb } from "@/db/client.ts";
 import { signUpLinks } from "@/db/tables/sign-up-links.ts";
 import { users } from "@/db/tables/users.ts";
+import { LIFE_NAME, listGrimoires } from "@/grimoires/store.ts";
 import type { UserId } from "@/ids.ts";
-import { LIFE_NAME, listQuests } from "@/quests/store.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -48,7 +48,7 @@ function newAddress(): string {
 
 // The names of the user's Lives.
 async function livesOf(user: UserId): Promise<string[]> {
-  const quests = await listQuests(user);
+  const quests = await listGrimoires(user);
   return quests.filter(({ life }) => life).map(({ name }) => name);
 }
 

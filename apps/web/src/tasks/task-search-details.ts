@@ -1,7 +1,7 @@
 import { type SQL, sql } from "drizzle-orm";
-import { listItems } from "@/db/tables/lists.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import { checkedOffOnDate, QUEST_TODAY } from "@/lists/quest-today.ts";
+import { spells } from "@/db/tables/passages.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import { checkedOffOnDate, GRIMOIRE_TODAY } from "@/passages/grimoire-today.ts";
 import { readTaskHistory } from "@/streaks/streak-store.ts";
 import { type Cadence, streakLengths } from "@/streaks/streaks.ts";
 
@@ -13,29 +13,29 @@ interface Repeats {
 interface TaskDetails {
   readonly text: string;
   readonly done: boolean;
-  readonly quest: { readonly id: QuestId };
+  readonly quest: { readonly id: GrimoireId };
   readonly number: number | null;
   readonly createdAt: Date;
   readonly recurring: boolean;
   readonly cadence: Cadence;
 }
 
-function taskSearchColumns(today: SQL<string> = QUEST_TODAY): {
-  readonly number: typeof listItems.taskNumber;
-  readonly createdAt: typeof listItems.createdAt;
-  readonly recurring: typeof listItems.recurring;
-  readonly cadence: typeof listItems.cadence;
+function taskSearchColumns(today: SQL<string> = GRIMOIRE_TODAY): {
+  readonly number: typeof spells.taskNumber;
+  readonly createdAt: typeof spells.createdAt;
+  readonly recurring: typeof spells.recurring;
+  readonly cadence: typeof spells.cadence;
   readonly done: SQL<boolean>;
   readonly earlier: SQL<boolean>;
 } {
   return {
-    number: listItems.taskNumber,
-    createdAt: listItems.createdAt,
-    recurring: listItems.recurring,
-    cadence: listItems.cadence,
+    number: spells.taskNumber,
+    createdAt: spells.createdAt,
+    recurring: spells.recurring,
+    cadence: spells.cadence,
     done: checkedOffOnDate(today).mapWith(Boolean),
     earlier:
-      sql`(${listItems.checkedOff} and not ${listItems.recurring} and ${listItems.checkedOffOn} is distinct from ${today})`.mapWith(
+      sql`(${spells.checkedOff} and not ${spells.recurring} and ${spells.checkedOffOn} is distinct from ${today})`.mapWith(
         Boolean,
       ),
   };

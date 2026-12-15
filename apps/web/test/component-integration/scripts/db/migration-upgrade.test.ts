@@ -69,9 +69,9 @@ async function seedOverlappingFights(
       SELECT shared.id, guest.id, '2025-01-05'::timestamptz FROM shared, guest WHERE name = 'Early'
     )
     INSERT INTO fights (user_id, quest_id, started_by, monster, started_at)
-    SELECT id, null::uuid, id, 'ink-imp', '2025-01-03'::timestamptz FROM owner
+    SELECT id, null::uuid, id, 'skeleton', '2025-01-03'::timestamptz FROM owner
     UNION ALL
-    SELECT null::uuid, id, user_id, 'candle-moth',
+    SELECT null::uuid, id, user_id, 'ghoul',
            CASE name WHEN 'Early' THEN '2025-01-04'::timestamptz ELSE '2025-01-06'::timestamptz END
     FROM shared
   `);
@@ -375,9 +375,7 @@ describe("database migration upgrade", () => {
     }
   });
 
-  test("releases active quest fighters without deleting their fight history", async ({
-    signal,
-  }) => {
+  test("removes shared fights and frees their fighters", async ({ signal }) => {
     const directory = scratchDirectory("pre-fighters-migrations");
     const suffix = randomBytes(DATABASE_SUFFIX_BYTES).toString("hex");
     const database = scratchDatabase(`upg_${suffix}`);
@@ -403,52 +401,10 @@ describe("database migration upgrade", () => {
         ).rows,
       ).toStrictEqual([
         {
-          name: "Guest",
-          scope: "Early",
-          reason: "release",
-          joined: "2025-01-05",
-          closed: false,
-        },
-        {
-          name: "Member",
-          scope: "Early",
-          reason: "release",
-          joined: "2025-01-04",
-          closed: false,
-        },
-        {
-          name: "Member",
-          scope: "Recent",
-          reason: "release",
-          joined: "2025-01-06",
-          closed: false,
-        },
-        {
-          name: "Owner",
-          scope: "Early",
-          reason: "release",
-          joined: "2025-01-04",
-          closed: false,
-        },
-        {
-          name: "Owner",
-          scope: "Empty",
-          reason: "release",
-          joined: "2025-01-06",
-          closed: true,
-        },
-        {
           name: "Owner",
           scope: "Home",
           reason: null,
           joined: "2025-01-03",
-          closed: false,
-        },
-        {
-          name: "Owner",
-          scope: "Recent",
-          reason: "release",
-          joined: "2025-01-06",
           closed: false,
         },
       ]);
@@ -456,7 +412,7 @@ describe("database migration upgrade", () => {
       const solo = await pool.query(`
         WITH home AS (
           INSERT INTO fights (user_id, started_by, monster, started_at)
-          SELECT id, id, 'ink-imp', now() FROM users
+          SELECT id, id, 'skeleton', now() FROM users
           WHERE email = 'overlap-member@example.test'
           RETURNING id, user_id
         )
@@ -478,7 +434,7 @@ describe("database migration upgrade", () => {
     }
   });
 
-  test("moves stored fights to the new roster at release", async ({
+  test("removes old roster fights during a release upgrade", async ({
     signal,
   }) => {
     const directory = scratchDirectory("pre-roster-migrations");
@@ -501,42 +457,22 @@ describe("database migration upgrade", () => {
            )))
     FROM owner CROSS JOIN (VALUES
       ('ink-imp'), ('candle-moth'), ('dust-wraith'), ('margin-gremlin'),
-      ('hollow-clerk'), ('ledger-wyrm'), ('snooze-hydra'), ('the-unfinished')
+      ('hollow-clerk'), ('ledger-wyrm'), ('snooze-hydra'), ('the-unfinished'), ('skeleton')
     ) old(monster)
   `);
 
       await migrateRelease(database.url, signal);
 
-      const { rows } = await pool.query<{
-        readonly monster: string;
-        readonly deadline: Date | null;
-      }>("SELECT monster, deadline FROM fights ORDER BY monster");
-
+      const fights = await pool.query("SELECT monster FROM fights");
       const participation = await pool.query(`
         SELECT f.monster, p.reason
         FROM fighters p JOIN fights f ON f.id = p.fight_id
-        WHERE f.monster = 'snooze-imp' AND f.closed_at IS NOT NULL
       `);
 
+      expect(fights.rows).toStrictEqual([{ monster: "skeleton" }]);
       expect(participation.rows).toStrictEqual([
-        { monster: "snooze-imp", reason: "closed" },
+        { monster: "skeleton", reason: "closed" },
       ]);
-
-      expect(rows.map(({ monster }) => monster)).toStrictEqual([
-        "backlog-wyvern",
-        "blank-book",
-        "burnout-wisp",
-        "busywork-hydra",
-        "clutter-gnome",
-        "lapse-crawler",
-        "snooze-imp",
-        "someday-spectre",
-      ]);
-      expect(
-        rows
-          .filter(({ deadline }) => deadline !== null)
-          .map(({ monster }) => monster),
-      ).toStrictEqual(["backlog-wyvern", "burnout-wisp", "someday-spectre"]);
     } finally {
       try {
         await pool.end();

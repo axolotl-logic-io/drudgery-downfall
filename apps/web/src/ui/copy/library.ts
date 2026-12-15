@@ -44,8 +44,8 @@ const LIBRARY_COPY = {
     }
     return `${formatCount(count)} open tasks`;
   },
-  rowSummary: (lists: number, tasks: number, activity: string): string =>
-    `${formatCount(lists)} passages · ${formatCount(tasks)} open tasks · ${activity}`,
+  rowSummary: (passages: number, tasks: number, activity: string): string =>
+    `${formatCount(passages)} passages · ${formatCount(tasks)} open tasks · ${activity}`,
   passages: "Passages",
   openTasks: "Open tasks",
   lastActive: "Last active",

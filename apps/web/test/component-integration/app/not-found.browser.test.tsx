@@ -8,8 +8,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import NotFound from "@/app/not-found.tsx";
+import { PageNotFound } from "@/components/ui/page-not-found.tsx";
 import { userMessage } from "@/errors/app-error.ts";
-import { QuestNotFound } from "@/server/views/quests/quest-not-found.tsx";
 import { THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 import { named } from "../../support/stable/named.ts";
@@ -34,14 +34,14 @@ describe("not found", () => {
         .element(page.getByText(PROBLEMS_COPY.pageNotFound))
         .toBeVisible();
       await expect
-        .element(page.getByRole(...named("link", PROBLEMS_COPY.questsLink)))
-        .toHaveAttribute("href", "/quests");
+        .element(page.getByRole(...named("link", PROBLEMS_COPY.grimoiresLink)))
+        .toHaveAttribute("href", "/library");
     });
 
     test("a missing quest says the quest can't be found", {
       tags: ["feedback-recovery"],
     }, async () => {
-      await render(<QuestNotFound />);
+      await render(<PageNotFound message={userMessage("not-found")} />);
 
       await expect
         .element(page.getByText(userMessage("not-found")))

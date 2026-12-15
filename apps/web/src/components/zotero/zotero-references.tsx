@@ -14,10 +14,10 @@ import {
   useState,
 } from "react";
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
-import type { PinChanger } from "@/components/folio-list.ts";
 import { Notes } from "@/components/notes.tsx";
+import { PassageEmpty, PassageSection } from "@/components/passage-heading.tsx";
+import type { PinChanger } from "@/components/passage-summary.ts";
 import { PinnedPassageCard } from "@/components/pinned-passage-card.tsx";
-import { ScrollEmpty, ScrollSection } from "@/components/scroll-heading.tsx";
 import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
@@ -29,10 +29,10 @@ import {
 } from "@/components/ui/placement.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import type { QuestId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
-import type { List } from "@/lists/list-store.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import type { GrimoireId } from "@/ids.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import type { Passage } from "@/passages/passage-store.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import { romanNumeral } from "@/ui/roman-numeral.ts";
 import {
@@ -51,7 +51,7 @@ import type {
 import type {
   ZoteroReference,
   ZoteroReferenceSummary,
-} from "@/zotero/zotero-list-store.ts";
+} from "@/zotero/zotero-passage-store.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
@@ -126,7 +126,7 @@ function PinnedZoteroReferences({
   href,
   onPin,
 }: {
-  readonly list: List;
+  readonly list: Passage;
   readonly references: readonly ZoteroReferenceSummary[];
   readonly href: Route;
   readonly onPin: PinChanger;
@@ -163,8 +163,9 @@ function PinnedZoteroReferences({
         <>
           <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
             <Button
-              variant="quiet"
-              className="group ms-auto gap-1 px-2 font-normal text-muted text-sm no-underline hover:text-foreground"
+              variant="chip"
+              size="sm"
+              className="group ms-auto"
               aria-expanded={expanded}
               aria-controls={buriedId}
               onClick={toggle}
@@ -173,7 +174,7 @@ function PinnedZoteroReferences({
                 className="group-aria-expanded:rotate-90"
                 name="chevron-right"
               />
-              {QUEST_OVERVIEW_COPY.pinned.buried(buried.length)}
+              {GRIMOIRE_OVERVIEW_COPY.pinned.buried(buried.length)}
             </Button>
           </div>
           <div
@@ -251,8 +252,8 @@ function ReferenceRow({
   actionsRef,
   onEdit,
 }: {
-  readonly questId: QuestId;
-  readonly listId: ListId;
+  readonly questId: GrimoireId;
+  readonly listId: PassageId;
   readonly reference: ZoteroReference;
   readonly checkmarks: "markable" | "shown" | "hidden";
   readonly numerals: readonly string[];
@@ -346,8 +347,8 @@ function ZoteroReferences({
   filters,
   onClearFilters,
 }: {
-  readonly questId: QuestId;
-  readonly listId: ListId;
+  readonly questId: GrimoireId;
+  readonly listId: PassageId;
   readonly label: string;
   readonly references: readonly ZoteroReference[];
   readonly showChange: (change: ReferenceChange) => void;
@@ -477,19 +478,19 @@ function ZoteroReferences({
         </div>
       )}
       {searched.length === 0 && search.trim() !== "" && (
-        <ScrollEmpty>{COPY.noMatch(search.trim())}</ScrollEmpty>
+        <PassageEmpty>{COPY.noMatch(search.trim())}</PassageEmpty>
       )}
       {inView.length === 0 && searched.length > 0 && (
-        <ScrollEmpty>{FILTERS_COPY.noMatch}</ScrollEmpty>
+        <PassageEmpty>{FILTERS_COPY.noMatch}</PassageEmpty>
       )}
       {buried.length > 0 && (
-        <ScrollSection title={COPY.buried} count={buried.length}>
+        <PassageSection title={COPY.buried} count={buried.length}>
           <div className={WORKS_COLUMNS}>
             <ReorderableList label={COPY.buried} className={REFERENCE_LIST}>
               {buried.map(row)}
             </ReorderableList>
           </div>
-        </ScrollSection>
+        </PassageSection>
       )}
     </>
   );

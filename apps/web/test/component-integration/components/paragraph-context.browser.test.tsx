@@ -5,15 +5,15 @@ import { render } from "vitest-browser-react";
 import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
 import { NODE_ID } from "@/essays/outline.ts";
 import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
-const QUEST = questIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const GRIMOIRE = grimoireIdFixture();
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const CITATION = crypto.randomUUID();
 const first: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
@@ -54,7 +54,7 @@ const after: ParagraphView = {
 function editor(essayId = ESSAY): JSX.Element {
   return (
     <ParagraphEditor
-      address={{ questId: QUEST, essayId }}
+      address={{ questId: GRIMOIRE, essayId }}
       title="Rivers Remembered"
       target={{ id: current.id }}
       view={{
@@ -125,7 +125,7 @@ describe("paragraph context", () => {
 
     await view.unmount();
 
-    await render(editor(LIST_ID.parse(crypto.randomUUID())));
+    await render(editor(PASSAGE_ID.parse(crypto.randomUUID())));
 
     await expect.element(earlier).toBeVisible();
     await expect.element(later).toBeVisible();

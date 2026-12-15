@@ -5,19 +5,22 @@ import { render } from "vitest-browser-react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { EssayPage } from "@/components/essay/essay-page.tsx";
 import { NODE_ID, type OutlineNode } from "@/essays/outline.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
+import { dropLineBelow } from "../../support/parts/reorderable-list/browser.ts";
+import { boxOfNow } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
+import { requireTestCondition } from "../../support/test-condition.ts";
 import { usePathname } from "./router-test-kit.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
-const QUEST = questIdFixture();
+const GRIMOIRE = grimoireIdFixture();
 const VIEWER = userIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const INTRO: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
   kind: "topic",
@@ -46,16 +49,17 @@ const NODES: readonly OutlineNode[] = [INTRO, FIRST, SECOND, FLOODS];
 const MARKS_FIRST = /Marks on the wall.*Maps of the river/su;
 const MAPS_FIRST = /Maps of the river.*Marks on the wall/su;
 const FLOODS_FIRST = /Floods.*Maps of the river/su;
+const DROP_INSET = 3;
 const Activity: typeof React.Activity = React.Activity;
 
 function shown(nodes = NODES): JSX.Element {
   return (
     <EssayPage
-      address={{ questId: QUEST, essayId: ESSAY }}
+      address={{ questId: GRIMOIRE, essayId: ESSAY }}
       viewer={VIEWER}
       quest="Delta history"
       title="Rivers Remembered"
-      back={`/quests/${QUEST}`}
+      back={`/grimoires/${GRIMOIRE}`}
       outline={{ nodes, lastEdited: SECOND.id }}
     />
   );
@@ -147,11 +151,109 @@ describe("essay outline", () => {
     await expect.element(handle).toHaveFocus();
   });
 
+  test("dropping below a topic previews and places the paragraph after its branch", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    const save = holdAction(vi.mocked(changeOutlineAction));
+    const view = await render(shown());
+    const outline = page.getByRole(...named("list", ESSAY_COPY.outline));
+    const intro = outline.getByRole("listitem").filter({ hasText: INTRO.name });
+    const lastChild = outline
+      .getByRole("listitem")
+      .filter({ hasText: SECOND.content });
+    const source = outline.getByRole(
+      ...named("button", REORDER_COPY.reorder(FIRST.content)),
+    );
+    const topicBox = boxOfNow(intro);
+    const childBox = boxOfNow(lastChild);
+    const preview = Promise.withResolvers<DOMRect>();
+    outline.element().addEventListener(
+      "pointerup",
+      (): void => {
+        try {
+          const marker = dropLineBelow(outline.element());
+          requireTestCondition(
+            marker !== null,
+            "There is no line below the drop target",
+          );
+          preview.resolve(boxOfNow(marker));
+        } catch (error) {
+          preview.reject(error);
+        }
+      },
+      { capture: true, once: true },
+    );
+
+    const [line] = await Promise.all([
+      preview.promise,
+      userEvent.dragAndDrop(source, intro, {
+        targetPosition: { x: 8, y: topicBox.height - DROP_INSET },
+      }),
+    ]);
+
+    expect(line.bottom).toBeGreaterThan(topicBox.bottom);
+    expect(line.bottom).toBeGreaterThanOrEqual(childBox.bottom - 2);
+    expect(line.left).toBeCloseTo(topicBox.left);
+    await expect(save.called).resolves.toMatchObject([
+      {
+        change: {
+          kind: "move",
+          id: FIRST.id,
+          to: { parentId: null, before: FLOODS.id },
+        },
+      },
+    ]);
+
+    await view.rerender(
+      shown([INTRO, SECOND, { ...FIRST, parentId: null }, FLOODS]),
+    );
+    save.answer({ kind: "saved" });
+
+    await expect.element(source).toHaveFocus();
+  });
+
+  test("dropping below the last child appends inside its topic", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    const save = holdAction(vi.mocked(changeOutlineAction));
+    const view = await render(shown());
+    const outline = page.getByRole(...named("list", ESSAY_COPY.outline));
+    const lastChild = outline
+      .getByRole("listitem")
+      .filter({ hasText: SECOND.content });
+    const source = outline.getByRole(
+      ...named("button", REORDER_COPY.reorder(FLOODS.name)),
+    );
+
+    await userEvent.dragAndDrop(source, lastChild, {
+      targetPosition: { x: 8, y: boxOfNow(lastChild).height - DROP_INSET },
+    });
+
+    await expect(save.called).resolves.toStrictEqual([
+      {
+        questId: GRIMOIRE,
+        essayId: ESSAY,
+        change: {
+          kind: "move",
+          id: FLOODS.id,
+          to: { parentId: INTRO.id, before: undefined },
+        },
+      },
+    ]);
+
+    await view.rerender(
+      shown([INTRO, FIRST, SECOND, { ...FLOODS, parentId: INTRO.id }]),
+    );
+    save.answer({ kind: "saved" });
+
+    await expect.element(source).toHaveFocus();
+  });
+
   test("a late refusal stays with the visit that started the move", {
     tags: ["navigation-context"],
   }, async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
-    const essay = `/quests/${QUEST}`;
+    const essay = `/grimoires/${GRIMOIRE}`;
     usePathname.mockReturnValue(essay);
     const view = await render(shown());
     const handle = page.getByRole(
@@ -211,7 +313,7 @@ describe("essay outline", () => {
       )
       .toHaveAttribute(
         "href",
-        `/quests/${QUEST}?section=${ESSAY}&paragraph=new&inside=${FLOODS.id}`,
+        `/grimoires/${GRIMOIRE}?section=${ESSAY}&paragraph=new&inside=${FLOODS.id}`,
       );
 
     await page
@@ -243,7 +345,7 @@ describe("essay outline", () => {
       .element(page.getByRole(...named("link", ESSAY_COPY.paragraph)))
       .toHaveAttribute(
         "href",
-        `/quests/${QUEST}?section=${ESSAY}&paragraph=new`,
+        `/grimoires/${GRIMOIRE}?section=${ESSAY}&paragraph=new`,
       );
 
     await page.getByRole(...named("button", ESSAY_COPY.topic)).click();

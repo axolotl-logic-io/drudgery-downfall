@@ -5,8 +5,8 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { User } from "@/accounts/users-store.ts";
-import type { QuestId } from "@/ids.ts";
-import { ensureLife } from "@/quests/store.ts";
+import { ensureLife } from "@/grimoires/store.ts";
+import type { GrimoireId } from "@/ids.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
@@ -14,10 +14,10 @@ import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
-import { boxOf, click } from "../support/stable/playwright.ts";
+import { boxOf, click, reduceMotion } from "../support/stable/playwright.ts";
 import { ownLife } from "./life-test-kit.ts";
 
-async function lifeOf(user: User): Promise<QuestId> {
+async function lifeOf(user: User): Promise<GrimoireId> {
   await ensureLife(user.id);
   return (await ownLife(user.id)).id;
 }
@@ -26,9 +26,9 @@ async function lifeOf(user: User): Promise<QuestId> {
 async function openQuickAdd(
   page: Page,
   user: User,
-  questId: QuestId,
+  questId: GrimoireId,
 ): Promise<Locator> {
-  await logIn(page, user, `/quests/${questId}`);
+  await logIn(page, user, `/grimoires/${questId}`);
   return quickAdd.open(page);
 }
 
@@ -43,7 +43,7 @@ test.describe("use_case_quick_add", () => {
 
     const status = dialog.getByRole("status");
     await expect(status).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Tasks"),
+      QUICK_ADD_COPY.savedToPassage("Life", "Tasks"),
     );
     await click(
       dialog.getByRole(...named("button", SITE_COPY.closeNotification)),
@@ -53,6 +53,7 @@ test.describe("use_case_quick_add", () => {
   });
 
   test("the status doesn't move the dialog", async ({ account, page }) => {
+    await reduceMotion(page);
     const dialog = await openQuickAdd(page, account, await lifeOf(account));
     const before = await boxOf(dialog);
     const addBefore = await boxOf(quickAdd.submitButton(dialog));
@@ -60,7 +61,7 @@ test.describe("use_case_quick_add", () => {
     await quickAdd.add(dialog, "Buy milk");
 
     await expect(dialog.getByRole("status")).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Tasks"),
+      QUICK_ADD_COPY.savedToPassage("Life", "Tasks"),
     );
     await expect(quickAdd.submitButton(dialog)).toBeEnabled();
     expect((await boxOf(dialog)).height).toBe(before.height);
@@ -81,7 +82,7 @@ test.describe("use_case_quick_add", () => {
 
     const status = dialog.getByRole("status");
     await expect(status).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Prophecies"),
+      QUICK_ADD_COPY.savedToPassage("Life", "Prophecies"),
     );
     await expect(quickAdd.submitButton(dialog)).toBeVisible();
   });
@@ -92,7 +93,7 @@ test.describe("use_case_quick_add", () => {
     await quickAdd.add(dialog, "Buy milk");
 
     await expect(status).toHaveText(
-      QUICK_ADD_COPY.savedToList("Life", "Tasks"),
+      QUICK_ADD_COPY.savedToPassage("Life", "Tasks"),
     );
     await expect(status).toHaveAttribute("aria-live", "polite");
   });

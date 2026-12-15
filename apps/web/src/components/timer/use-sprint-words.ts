@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
 import { useSavedWords } from "@/essays/saved-words.ts";
-import type { QuestId, UserId } from "@/ids.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
 import { sprintStartMs, type TimerSchedule } from "@/timer/schedule.ts";
 import {
   type FollowedTimer,
@@ -11,7 +11,7 @@ import {
 
 interface SprintRead {
   readonly account: UserId;
-  readonly questId: QuestId | undefined;
+  readonly questId: GrimoireId | undefined;
   readonly history: readonly FollowedTimer[];
   readonly saved: string;
   readonly day: number;
@@ -21,7 +21,7 @@ interface SprintRead {
 function useSprintWords(
   account: UserId | undefined,
   history: readonly FollowedTimer[] | undefined,
-  questId?: QuestId,
+  questId?: GrimoireId,
 ): SprintWords | undefined {
   const saved = useSavedWords();
   const [read, setRead] = useState<SprintRead | undefined>(undefined);

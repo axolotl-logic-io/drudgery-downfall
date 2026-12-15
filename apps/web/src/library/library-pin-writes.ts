@@ -1,31 +1,31 @@
 import { and, asc, eq, inArray, max, sql } from "drizzle-orm";
-import { questOpenTo } from "@/accounts/owner-scope.ts";
+import { grimoireOpenTo } from "@/accounts/owner-scope.ts";
 import { inTransaction, type Transaction } from "@/db/client.ts";
 import { expireReads } from "@/db/read-cache.ts";
+import { quests } from "@/db/tables/grimoires.ts";
 import { libraryPins } from "@/db/tables/library-pins.ts";
-import { lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { passages } from "@/db/tables/passages.ts";
 import { users } from "@/db/tables/users.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
-import { QUEST_ID, type QuestId, type UserId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
-import { lockListQuests } from "@/lists/list-moves.ts";
-import { type PinEdge, withPinChange } from "@/lists/list-pin-layout.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/ids.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import { lockPassageGrimoires } from "@/passages/passage-moves.ts";
+import { type PinEdge, withPinChange } from "@/passages/passage-pin-layout.ts";
 import type { LibraryPinResult } from "@/shared/contracts/library-pins.ts";
 
 interface LibraryPinPlacement {
-  readonly questId: QuestId;
-  readonly target?: QuestId | undefined;
+  readonly questId: GrimoireId;
+  readonly target?: GrimoireId | undefined;
   readonly edge?: PinEdge | undefined;
 }
 
-type PinWrite = "missing" | "unchanged" | readonly QuestId[];
+type PinWrite = "missing" | "unchanged" | readonly GrimoireId[];
 
 // Appends a pin under the same account lock used by Life creation.
 async function appendLibraryPin(
   tx: Transaction,
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
 ): Promise<void> {
   const [last] = await tx
     .select({ position: max(libraryPins.position) })
@@ -53,7 +53,7 @@ async function movePin(
     .from(quests)
     .where(
       and(
-        questOpenTo(user),
+        grimoireOpenTo(user),
         eq(quests.status, "active"),
         inArray(
           quests.id,
@@ -67,7 +67,7 @@ async function movePin(
     return "missing";
   }
   const pins = slots.map(({ questId: id, row }) => ({
-    id: QUEST_ID.parse(id),
+    id: GRIMOIRE_ID.parse(id),
     row,
   }));
   const arranged = withPinChange(pins, {
@@ -134,7 +134,7 @@ async function movePin(
 // membership, status and passage moves stable while validating a write.
 async function changeLibraryPin(
   user: UserId,
-  ids: readonly QuestId[],
+  ids: readonly GrimoireId[],
   write: (tx: Transaction) => Promise<PinWrite>,
 ): Promise<LibraryPinResult> {
   const outcome = await withAppErrors("changeLibraryPin", () =>
@@ -147,7 +147,7 @@ async function changeLibraryPin(
       if (account === undefined) {
         return "missing";
       }
-      const locked = await lockListQuests(tx, user, ids);
+      const locked = await lockPassageGrimoires(tx, user, ids);
       if (
         locked.length !== ids.length ||
         locked.some(({ status }) => status !== "active")
@@ -164,9 +164,9 @@ async function changeLibraryPin(
   return "saved";
 }
 
-function pinLibraryQuest(
+function pinLibraryGrimoire(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   pinned: boolean,
 ): Promise<LibraryPinResult> {
   return changeLibraryPin(user, [questId], async (tx) => {
@@ -208,10 +208,10 @@ function placeLibraryPin(
 
 // Saves an ordered selection of passages, or follows the grimoire's pins
 // when passed null. A selection containing a missing passage changes nothing.
-function setLibraryPinLists(
+function setLibraryPinPassages(
   user: UserId,
-  questId: QuestId,
-  listIds: readonly ListId[] | null,
+  questId: GrimoireId,
+  listIds: readonly PassageId[] | null,
 ): Promise<LibraryPinResult> {
   return changeLibraryPin(user, [questId], async (tx) => {
     const here = and(
@@ -219,35 +219,37 @@ function setLibraryPinLists(
       eq(libraryPins.questId, questId),
     );
     const [pin] = await tx
-      .select({ shownListIds: libraryPins.shownListIds })
+      .select({ shownPassageIds: libraryPins.shownPassageIds })
       .from(libraryPins)
       .where(here);
     if (pin === undefined) {
       return "missing";
     }
-    let checked: ListId[] | null = null;
+    let checked: PassageId[] | null = null;
     if (listIds !== null) {
       checked = [...new Set(listIds)];
       const found = await tx
-        .select({ id: lists.id })
-        .from(lists)
-        .where(and(eq(lists.questId, questId), inArray(lists.id, checked)));
+        .select({ id: passages.id })
+        .from(passages)
+        .where(
+          and(eq(passages.questId, questId), inArray(passages.id, checked)),
+        );
       if (found.length !== checked.length) {
         return "missing";
       }
       if (
-        pin.shownListIds?.length === checked.length &&
-        checked.every((id, index) => id === pin.shownListIds?.[index])
+        pin.shownPassageIds?.length === checked.length &&
+        checked.every((id, index) => id === pin.shownPassageIds?.[index])
       ) {
         return "unchanged";
       }
-    } else if (pin.shownListIds === null) {
+    } else if (pin.shownPassageIds === null) {
       return "unchanged";
     }
-    await tx.update(libraryPins).set({ shownListIds: checked }).where(here);
+    await tx.update(libraryPins).set({ shownPassageIds: checked }).where(here);
     return [questId];
   });
 }
 
 export type { LibraryPinPlacement };
-export { pinLibraryQuest, placeLibraryPin, setLibraryPinLists };
+export { pinLibraryGrimoire, placeLibraryPin, setLibraryPinPassages };

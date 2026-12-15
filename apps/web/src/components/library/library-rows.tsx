@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import type { JSX } from "react";
+import { GrimoireSeal } from "@/components/library/grimoire-seal.tsx";
 import type { LibraryEntry } from "@/components/library/library-data.ts";
-import { QuestSeal } from "@/components/library/quest-seal.tsx";
 import { FolioPin } from "@/components/pinned-card.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { FinderTag } from "@/components/ui/finder-results.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import type { QuestId } from "@/ids.ts";
+import type { GrimoireId } from "@/ids.ts";
+import { grimoirePath } from "@/routes.ts";
 import { formatCount } from "@/ui/copy/count.ts";
+import { GRIMOIRE_SHARING_COPY } from "@/ui/copy/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/ui/copy/grimoire-status.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
-import { QUEST_SHARING_COPY } from "@/ui/copy/quest-members.ts";
-import { QUEST_STATUS_COPY } from "@/ui/copy/quest-status.ts";
 
 function GrimoireMarks({
   entry,
@@ -20,7 +21,7 @@ function GrimoireMarks({
   readonly entry: LibraryEntry;
 }): JSX.Element {
   const { quest, resting } = entry;
-  const sharing = QUEST_SHARING_COPY.mark(quest.sharing);
+  const sharing = GRIMOIRE_SHARING_COPY.mark(quest.sharing);
   return (
     <>
       {sharing !== undefined && (
@@ -31,7 +32,7 @@ function GrimoireMarks({
       )}
       {resting === true && <FinderTag>{LIBRARY_COPY.resting}</FinderTag>}
       {quest.status === "deleted" && (
-        <FinderTag>{QUEST_STATUS_COPY.labels.deleted}</FinderTag>
+        <FinderTag>{GRIMOIRE_STATUS_COPY.labels.deleted}</FinderTag>
       )}
     </>
   );
@@ -44,12 +45,12 @@ function LibraryRows({
   headingId,
 }: {
   readonly entries: readonly LibraryEntry[];
-  readonly pinned: ReadonlySet<QuestId>;
-  readonly onPin: (id: QuestId, pinned: boolean) => void;
+  readonly pinned: ReadonlySet<GrimoireId>;
+  readonly onPin: (id: GrimoireId, pinned: boolean) => void;
   readonly headingId: string;
 }): JSX.Element {
   return (
-    <Card as="div" className="@container bg-surface p-0 shadow-control">
+    <Card as="div" className="@container p-0">
       <table
         aria-labelledby={headingId}
         className="w-full border-collapse text-start text-sm"
@@ -84,7 +85,7 @@ function LibraryRows({
         </thead>
         <tbody>
           {entries.map((entry) => {
-            const { quest, activity, listCount, openTasks, resting } = entry;
+            const { quest, activity, passageCount, openTasks, resting } = entry;
             const isPinned = pinned.has(quest.id);
             return (
               <tr
@@ -105,12 +106,12 @@ function LibraryRows({
                 </td>
                 <th scope="row" className="pe-1 text-start font-normal">
                   <div className="flex min-w-0 items-center gap-2">
-                    <QuestSeal quest={quest} resting={resting} />
+                    <GrimoireSeal quest={quest} resting={resting} />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2">
                         <Link
                           className="wrap-anywhere inline-flex min-h-(--target-size) min-w-0 items-center hover:underline"
-                          href={`/quests/${quest.id}`}
+                          href={grimoirePath(quest.id)}
                         >
                           {quest.name}
                         </Link>
@@ -118,7 +119,7 @@ function LibraryRows({
                       </div>
                       <span className="block @folio:hidden pb-1 text-muted text-xs">
                         {LIBRARY_COPY.rowSummary(
-                          listCount,
+                          passageCount,
                           openTasks,
                           activity,
                         )}
@@ -127,7 +128,7 @@ function LibraryRows({
                   </div>
                 </th>
                 <td className="@max-folio:hidden px-1.5 text-end tabular-nums">
-                  {formatCount(listCount)}
+                  {formatCount(passageCount)}
                 </td>
                 <td className="@max-folio:hidden px-1.5 text-end tabular-nums">
                   {formatCount(openTasks)}

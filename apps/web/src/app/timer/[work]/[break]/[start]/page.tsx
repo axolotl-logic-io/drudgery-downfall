@@ -4,7 +4,7 @@ import {
   InvalidTimer,
   TimerDisplay,
 } from "@/components/timer/timer-display.tsx";
-import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
+import { TimerLayout } from "@/components/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { parseTimerTheme, TIMER_THEME_PARAM } from "@/themes/theme-choice.ts";
 import { TimerLinkTheme } from "@/themes/timer-link-theme.tsx";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 // A timer link: the schedule its path names, running, or why it names
 // none. The link holds only the schedule, so opening it reaches no quest,
 // and anyone may open it, signed in or not.
-export default async function TimerPage({
+export default async function FixedTimerPage({
   params,
   searchParams,
 }: PageProps<"/timer/[work]/[break]/[start]">): Promise<JSX.Element> {
@@ -35,10 +35,10 @@ export default async function TimerPage({
   }
   return (
     <>
-      <TimerPageBody running={schedule !== undefined} focus={timerOnly}>
+      <TimerLayout running={schedule !== undefined} focus={timerOnly}>
         {theme !== undefined && <TimerLinkTheme theme={theme} />}
         {display}
-      </TimerPageBody>
+      </TimerLayout>
       {timerOnly && <TimerSidePanel kind="site-timer" />}
     </>
   );

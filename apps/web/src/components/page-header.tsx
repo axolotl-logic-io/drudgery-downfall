@@ -4,6 +4,7 @@ import { PageChangeBand } from "@/components/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/components/site-panel.tsx";
 import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { PanelLabel, PanelRule } from "@/components/ui/panel-section.tsx";
+import { LIBRARY_PATH } from "@/routes.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
@@ -27,7 +28,7 @@ const PLACES: readonly {
   readonly opens: "anyone" | "signed-in";
 }[] = [
   { href: "/", label: HOME_COPY.headerLink, opens: "signed-in" },
-  { href: "/quests", label: LIBRARY_COPY.name, opens: "signed-in" },
+  { href: LIBRARY_PATH, label: LIBRARY_COPY.name, opens: "signed-in" },
   { href: "/timer", label: TIMER_COPY.panelLink, opens: "anyone" },
   { href: "/badlands", label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
@@ -115,7 +116,7 @@ function PageHeader({
         {trail}
         {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
-        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is([data-quest-panel-toggle])]:w-panel-tab-width" />
+        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is([data-grimoire-panel-toggle])]:w-panel-tab-width" />
       </PageChangeBand>
     </header>
   );

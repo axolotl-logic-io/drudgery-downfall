@@ -4,21 +4,15 @@ import sharp from "sharp";
 import type { User } from "@/accounts/users-store.ts";
 import { getDb } from "@/db/client.ts";
 import { recordEvents } from "@/experience/experience-store.ts";
-import { badlandsHref } from "@/fights/fight-view.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HEALTH_COPY } from "@/ui/copy/health.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
-import {
-  BURNOUT_WISP,
-  fixtureMonster,
-  SKELETON,
-  SNOOZE_IMP,
-} from "../support/fights-test-kit.ts";
+import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
 import { fightPortrait } from "../support/parts/fight-card/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";
-import { boxOf, click, open } from "../support/stable/playwright.ts";
+import { boxOf, click } from "../support/stable/playwright.ts";
 import {
   checkOffAt,
   taskIdentity,
@@ -53,11 +47,8 @@ const HIT_POINTS_LABEL = /^Hit points\b/u;
 const FIRST_SLAYING = 24;
 const SECOND_SLAYING = 22;
 const SLAYING_DAYS = [FIRST_SLAYING, SECOND_SLAYING] as const;
-const GHOUL = fixtureMonster("ghoul");
-const WISP_DAYS = 3;
-const EXPIRED_FIGHT_AGE = 4;
 const MISSES_BEFORE_FIGHT = 17;
-const MISSES_TO_DEFEAT = 34;
+const MISSES_TO_DEFEAT = 25;
 const PHONE = { width: 390, height: 844 };
 
 async function prepare(
@@ -115,7 +106,7 @@ test.describe("use_case_home_streaks", () => {
     const link = page
       .getByRole(...named("navigation", SITE_PANEL_COPY.placesLabel))
       .getByRole(...named("link", FIGHTS_COPY.badlands));
-    await expect(link).toHaveAttribute("href", badlandsHref());
+    await expect(link).toHaveAttribute("href", "/badlands");
     await expect(
       page.getByRole(...named("heading", FIGHTS_COPY.heading)),
     ).toHaveCount(0);
@@ -131,12 +122,12 @@ test.describe("use_case_badlands_fight", () => {
   }, async ({ account, page, testData }) => {
     await prepare(account, testData);
     await logIn(page, account);
-    const card = page.getByRole(...named("region", SNOOZE_IMP.name));
+    const card = page.getByRole(...named("region", GHOUL.name));
     await expect(
       card.getByText(FIGHTS_COPY.outcome.fled, { exact: true }),
     ).toBeVisible();
     await expect(
-      card.getByText(FIGHTS_COPY.result("fled", SNOOZE_IMP.name, false)),
+      card.getByText(FIGHTS_COPY.result("fled", GHOUL.name)),
     ).toBeVisible();
     await click(card.getByRole(...named("link", FIGHTS_COPY.choose)));
     await expect(monsterGrid(page)).toBeVisible();
@@ -228,7 +219,7 @@ test.describe("use_case_badlands_fight", () => {
     tag: ["@discoverability", "@webkit"],
   }, async ({ account, page, testData }) => {
     await prepare(account, testData);
-    await logIn(page, account, badlandsHref());
+    await logIn(page, account, "/badlands");
     await expect(
       page.getByRole(...named("heading", FIGHTS_COPY.monstersLabel)),
     ).toHaveCount(0);
@@ -302,7 +293,7 @@ test.describe("use_case_badlands_fight", () => {
     tag: "@discoverability",
   }, async ({ account, page, testData }) => {
     await prepare(account, testData);
-    await logIn(page, account, badlandsHref());
+    await logIn(page, account, "/badlands");
     await expect(
       page.getByText("Monster art by Lorc, from game-icons.net, CC BY 3.0"),
     ).toBeVisible();
@@ -315,7 +306,7 @@ test.describe("use_case_badlands_fight", () => {
     tag: "@keyboard-focus",
   }, async ({ account, page, testData }) => {
     await prepare(account, testData);
-    await logIn(page, account, badlandsHref());
+    await logIn(page, account, "/badlands");
     await click(choose(page, SKELETON.name));
     const currentFight = page.getByRole(
       ...named("link", FIGHTS_COPY.fightOnHome),
@@ -342,38 +333,11 @@ test.describe("use_case_badlands_fight", () => {
     ).toHaveAttribute("value", String(SKELETON.hitPoints));
   });
 
-  test("an expired Badlands fight shows its result and frees the user to fight again", {
-    tag: "@feedback-recovery",
-  }, async ({ account, page, testData }) => {
-    const setup = await life(account, testData);
-    await seedFight(
-      account,
-      BURNOUT_WISP.id,
-      daysAgo(setup, EXPIRED_FIGHT_AGE, 1),
-      {
-        deadline: daysAgo(setup, EXPIRED_FIGHT_AGE - WISP_DAYS, 1),
-      },
-    );
-    await logIn(page, account);
-    await expect(
-      page.getByText(FIGHTS_COPY.expired(BURNOUT_WISP.name)),
-    ).toBeVisible();
-    await open(page, badlandsHref());
-    await expect(
-      page.getByText(FIGHTS_COPY.expired(BURNOUT_WISP.name)),
-    ).toBeVisible();
-    await click(choose(page, SKELETON.name));
-    await click(page.getByRole(...named("link", FIGHTS_COPY.fightOnHome)));
-    await expect(
-      page.getByRole(...named("meter", FIGHTS_COPY.meter(SKELETON))),
-    ).toHaveAttribute("value", String(SKELETON.hitPoints));
-  });
-
   test("the Badlands says why a fight can't start", {
     tag: "@feedback-recovery",
   }, async ({ account, page, testData }) => {
     await prepare(account, testData, true);
-    await logIn(page, account, badlandsHref());
+    await logIn(page, account, "/badlands");
     await expect(page.getByText(FIGHTS_COPY.noHealth)).toBeVisible();
     await expect(fightButtons(page)).toHaveCount(0);
   });
@@ -393,7 +357,7 @@ test.describe("use_case_bestiary", () => {
         }),
       ),
     );
-    await logIn(page, account, badlandsHref());
+    await logIn(page, account, "/badlands");
     const skeleton = monsterGrid(page)
       .getByRole("listitem")
       .filter({
@@ -408,8 +372,8 @@ test.describe("use_case_flee", () => {
     tag: "@feedback-recovery",
   }, async ({ account, page, testData }) => {
     const setup = await prepare(account, testData);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, 0, 1));
-    await logIn(page, account, badlandsHref());
+    await seedFight(account, GHOUL.id, daysAgo(setup, 0, 1));
+    await logIn(page, account, "/badlands");
     await click(page.getByRole(...named("link", FIGHTS_COPY.fightOnHome)));
     await click(page.getByRole(...named("button", FIGHTS_COPY.flee)));
     await click(page.getByRole(...named("link", FIGHTS_COPY.badlands)));

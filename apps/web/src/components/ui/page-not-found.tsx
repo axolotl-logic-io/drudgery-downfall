@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Panel } from "@/components/ui/panel.tsx";
 import { SavedChoices } from "@/components/ui/saved-choices.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
+import { LIBRARY_PATH } from "@/routes.ts";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 
 // What a page that isn't found shows: the message saying what can't be
@@ -19,7 +20,7 @@ function PageNotFound({ message }: { readonly message: string }): JSX.Element {
       </Heading>
       <p>{message}</p>
       <Button asChild={true} variant="secondary">
-        <Link href="/quests">{PROBLEMS_COPY.questsLink}</Link>
+        <Link href={LIBRARY_PATH}>{PROBLEMS_COPY.grimoiresLink}</Link>
       </Button>
     </Panel>
   );

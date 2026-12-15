@@ -100,7 +100,7 @@ function PageChangeBand({
       <section
         aria-busy={busy}
         aria-label={SITE_COPY.breadcrumbs}
-        className="peer/band trail-end bg-(image:--trail-decoration) has-[:is([data-quest-panel-toggle],.timer-panel)]:trail-end-tab lg:has-[.timer-panel[open]]:trail-end-timer-dock lg:has-[:is([data-quest-panel-toggle][aria-expanded=true])]:trail-end-dock relative flex min-h-(--trail-band-min-height) min-w-0 items-center border-line border-b bg-trail-surface py-(--trail-band-padding) text-foreground"
+        className="peer/band trail-end bg-(image:--trail-decoration) has-[:is([data-grimoire-panel-toggle],.timer-panel)]:trail-end-tab lg:has-[.timer-panel[open]]:trail-end-timer-dock lg:has-[:is([data-grimoire-panel-toggle][aria-expanded=true])]:trail-end-dock relative flex min-h-(--trail-band-min-height) min-w-0 items-center border-line border-b bg-trail-surface py-(--trail-band-padding) text-foreground"
         data-trail-band=""
         data-loading={animating}
         data-settling={settling}

@@ -11,11 +11,11 @@ import {
 } from "@/essays/citation.ts";
 import { NODE_ID } from "@/essays/outline.ts";
 import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { ZOTERO_REFERENCE_ID } from "@/zotero/zotero.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { pasteText } from "../../support/stable/browser.ts";
 import { containing, named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -43,20 +43,20 @@ const BURIED: CitationReference = {
 };
 const COLLECTIONS: readonly CitationCollection[] = [
   {
-    id: LIST_ID.parse(crypto.randomUUID()),
+    id: PASSAGE_ID.parse(crypto.randomUUID()),
     name: "Flood sources",
     references: [BARRY, BURIED],
   },
   {
-    id: LIST_ID.parse(crypto.randomUUID()),
+    id: PASSAGE_ID.parse(crypto.randomUUID()),
     name: "History",
     references: [
       { ...BARRY, id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()) },
     ],
   },
 ];
-const QUEST = questIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const GRIMOIRE = grimoireIdFixture();
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const TOO_LONG = 81;
 const PROSE = "The water rose.";
 const PARAGRAPH: ParagraphView = {
@@ -73,7 +73,7 @@ function editor(
 ): JSX.Element {
   return (
     <ParagraphEditor
-      address={{ questId: QUEST, essayId: ESSAY }}
+      address={{ questId: GRIMOIRE, essayId: ESSAY }}
       title="Floods and memory"
       target={{ id: current.id }}
       view={{

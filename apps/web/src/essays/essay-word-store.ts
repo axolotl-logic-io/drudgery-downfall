@@ -1,17 +1,17 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import { listOpenTo } from "@/accounts/owner-scope.ts";
+import { passageOpenTo } from "@/accounts/owner-scope.ts";
 import { getDb, type Transaction } from "@/db/client.ts";
 import { databaseInstant } from "@/db/database-clock.ts";
 import { essayWordChanges } from "@/db/tables/essays.ts";
-import { lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passages } from "@/db/tables/passages.ts";
 import { users } from "@/db/tables/users.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
 import { recordEvents } from "@/experience/experience-store.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import { LIST_ID, type ListId } from "@/lists/list.ts";
-import { dateInTimeZone } from "@/lists/quest-today.ts";
-import { keepQuestReadToday } from "@/quests/quest-reads.ts";
+import { keepGrimoireReadToday } from "@/grimoires/grimoire-reads.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import { dateInTimeZone } from "@/passages/grimoire-today.ts";
+import { PASSAGE_ID, type PassageId } from "@/passages/passage.ts";
 import { datesUpTo } from "@/streaks/streaks.ts";
 import { TALLY_DAYS } from "@/tallies/tally.ts";
 import type { EssayAddress } from "./essay-store.ts";
@@ -113,46 +113,46 @@ async function recordWords(
 // word count is visible.
 async function essayCounts(
   user: UserId,
-  questId: QuestId,
-  essayId: ListId,
+  questId: GrimoireId,
+  essayId: PassageId,
   now?: Date,
 ): Promise<readonly EssayToolsView[]> {
-  const questToday = dateInTimeZone(
+  const grimoireToday = dateInTimeZone(
     databaseInstant(now),
     sql`${users.timeZone}`,
   );
-  const summaryDate = sql`greatest(${dateInTimeZone(sql`${essayWordChanges.at}`, sql`${users.timeZone}`)}, ${questToday} - ${TALLY_DAYS}::int)`;
-  const dayHigh = sql<number>`(select high from (${dayProgress(sql`${lists.id}`, questToday)}) as progress)`;
+  const summaryDate = sql`greatest(${dateInTimeZone(sql`${essayWordChanges.at}`, sql`${users.timeZone}`)}, ${grimoireToday} - ${TALLY_DAYS}::int)`;
+  const dayHigh = sql<number>`(select high from (${dayProgress(sql`${passages.id}`, grimoireToday)}) as progress)`;
   const rows = await getDb()
     .select({
-      id: lists.id,
-      title: lists.name,
-      today: sql<string>`${questToday}::text`,
+      id: passages.id,
+      title: passages.name,
+      today: sql<string>`${grimoireToday}::text`,
       date: sql<string | null>`days.date`,
       total: sql<number>`coalesce(days.total, 0)`,
       high: dayHigh,
     })
-    .from(lists)
-    .innerJoin(quests, eq(quests.id, lists.questId))
+    .from(passages)
+    .innerJoin(quests, eq(quests.id, passages.questId))
     .innerJoin(users, eq(users.id, quests.userId))
     .leftJoin(
       sql`lateral (
         select ${summaryDate}::text as date, sum(${DELTA})::int as total
         from ${essayWordChanges}
-        where ${essayWordChanges.essayId} = ${lists.id}
+        where ${essayWordChanges.essayId} = ${passages.id}
         group by 1
       ) as days`,
       sql`true`,
     )
     .where(
       and(
-        eq(lists.questId, questId),
-        eq(lists.type, "essay"),
-        listOpenTo(user),
-        eq(lists.id, essayId),
+        eq(passages.questId, questId),
+        eq(passages.type, "essay"),
+        passageOpenTo(user),
+        eq(passages.id, essayId),
       ),
     )
-    .orderBy(lists.position, lists.id);
+    .orderBy(passages.position, passages.id);
   return Array.from(
     Map.groupBy(rows, ({ id }) => id),
     ([id, entries]) => {
@@ -163,7 +163,7 @@ async function essayCounts(
       const { title, today, high } = essay;
       const totals = new Map(entries.map(({ date, total }) => [date, total]));
       return {
-        id: LIST_ID.parse(id),
+        id: PASSAGE_ID.parse(id),
         title,
         today,
         count: entries.reduce((sum, { total }) => sum + total, 0),
@@ -185,7 +185,7 @@ async function readEssayTools(
   now?: Date,
 ): Promise<EssayToolsView | undefined> {
   "use cache";
-  await keepQuestReadToday(user, address.questId);
+  await keepGrimoireReadToday(user, address.questId);
   return withAppErrors("readEssayTools", async () => {
     const [essay] = await essayCounts(
       user,

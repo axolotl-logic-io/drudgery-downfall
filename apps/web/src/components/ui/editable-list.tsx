@@ -8,43 +8,11 @@ import type {
   EditorOptions,
   SplitOptions,
 } from "@/components/ui/editable-list-contract.ts";
-import {
-  ReorderableItem,
-  ReorderableList,
-  ReorderHandle,
-} from "@/components/ui/placement.tsx";
+import { ReorderableItem, ReorderHandle } from "@/components/ui/placement.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { SplitDialog } from "@/components/ui/split-dialog.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
-
-// A list of editable rows, which people may reorder when onMove is given
-// (ReorderableList). As cards, the rows wrap into a grid, such as a tally
-// list's counter cards.
-function EditableList({
-  children,
-  label,
-  layout = "rows",
-  onMove,
-}: {
-  readonly children: ReactNode;
-  readonly label: string;
-  readonly layout?: "rows" | "cards";
-  readonly onMove?:
-    | ((id: string, before: string | undefined) => Promise<boolean>)
-    | undefined;
-}): JSX.Element {
-  return (
-    <ReorderableList
-      label={label}
-      className="editable-list flex min-w-0 flex-col gap-0 font-body in-[:is(.list-page,.list-section)]:text-base text-sm data-[layout=cards]:grid data-[layout=cards]:grid-cols-editable-cards data-[layout=cards]:gap-3"
-      layout={layout}
-      onMove={onMove}
-    >
-      {children}
-    </ReorderableList>
-  );
-}
 
 function EditableListRow({
   id,
@@ -144,7 +112,7 @@ function EditableListRow({
     toggle = toggleItem;
   }
   const textStyle =
-    "min-w-0 wrap-anywhere whitespace-pre-wrap font-body font-normal text-foreground group-data-[completed=true]/edit-row:text-muted group-data-[completed=true]/edit-row:line-through group-has-[.date-mark[data-today=true]]/edit-row:font-bold in-[.date-past]:text-muted in-[.editable-list[data-layout=cards]]:font-semibold";
+    "min-w-0 whitespace-pre-wrap group-has-[.date-mark[data-today=true]]/edit-row:font-bold in-[.date-past]:text-muted in-[.editable-list[data-layout=cards]]:font-semibold";
   const rowStyle =
     "editable-row group/edit-row in-[:is(.list-page,.list-section)]:[.editable-row+&]:border-line/30 in-[:is(.list-page,.list-section)]:[.editable-row+&]:border-t relative grid min-w-0 grid-cols-row-actions max-item-actions:grid-cols-1 max-item-actions:has-[.task-check]:grid-cols-row-leading max-item-actions:has-[.editable-leading]:grid-cols-row-leading items-start rounded-control hover:bg-field/60 focus-within:bg-field/60 has-[.task-check]:grid-cols-control-row has-[:is([data-text-list-marker])]:grid-cols-control-row has-[:is([data-text-list-marker])]:gap-x-2 has-[.date-mark]:grid-cols-control-row has-[.date-mark]:gap-x-1 has-[.date-mark]:py-0.5 has-[.date-mark[data-today=true]]:bg-accent/14 has-[.date-mark[data-fresh=true]]:inset-ring-2 has-[.date-mark[data-fresh=true]]:inset-ring-accent in-[.editable-list[data-layout=cards]]:border in-[.editable-list[data-layout=cards]]:border-line/60 in-[.editable-list[data-layout=cards]]:bg-surface in-[.editable-list[data-layout=cards]]:px-3 in-[.editable-list[data-layout=cards]]:pb-3 in-[.editable-list[data-layout=cards]]:hover:bg-surface in-[.editable-list[data-layout=cards]]:focus-within:bg-surface";
   return (
@@ -168,8 +136,9 @@ function EditableListRow({
       )}
       <Button
         ref={editRef}
-        variant="quiet"
-        className={`${textStyle} justify-start px-0 py-2.5 text-start`}
+        variant="item"
+        data-completed={checked}
+        className={textStyle}
         aria-label={EDITABLE_LIST_COPY.edit(editLabel, text)}
         onClick={editText}
         aria-haspopup="dialog"
@@ -192,7 +161,7 @@ function EditableListRow({
           </MenuAction>
           {split !== undefined && (
             <MenuAction icon="split" onSelect={startSplitting}>
-              {split.label}
+              {split.copy.title}
             </MenuAction>
           )}
           {move !== undefined && (
@@ -223,4 +192,4 @@ function EditableListRow({
   );
 }
 
-export { EditableList, EditableListRow };
+export { EditableListRow };

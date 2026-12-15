@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { ReorderHandle, TilePlacement } from "@/components/ui/placement.tsx";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 
 interface FolioPinProps<Id extends string> {
   readonly id: Id;
@@ -27,18 +27,18 @@ function FolioPin<Id extends string>({
   const toggle = useCallback((): void => {
     onPin(id, !pinned);
   }, [id, onPin, pinned]);
-  let label = QUEST_OVERVIEW_COPY.pin(name);
+  let label = GRIMOIRE_OVERVIEW_COPY.pin(name);
   let icon: "pin" | "pinned" = "pin";
   if (pinned) {
-    label = QUEST_OVERVIEW_COPY.unpin(name);
+    label = GRIMOIRE_OVERVIEW_COPY.unpin(name);
     icon = "pinned";
   }
   return (
     <Button
-      variant="quiet"
-      className="in-[.pinned-head]:w-8 in-[.pinned-head]:min-w-8 shrink-0 px-0 text-muted hover:text-primary data-[pinned=true]:text-primary"
-      aria-label={label}
-      title={label}
+      variant="icon"
+      size="sm"
+      label={label}
+      data-selected={pinned}
       data-pin-toggle={id}
       data-place={place}
       data-pinned={pinned}
@@ -74,7 +74,7 @@ function PinnedCard<Id extends string>({
   return (
     <Card
       aria-labelledby={headingId}
-      className={`flex min-w-0 flex-col bg-surface p-0 shadow-control group-data-[tile-selected=true]/pinned-tile:border-primary ${className}`}
+      className={`flex min-w-0 flex-col p-0 group-data-[tile-selected=true]/pinned-tile:border-primary ${className}`}
       ref={ref}
     >
       <div className="pinned-head flex flex-wrap items-center gap-x-1 border-line/50 border-b px-1.5 py-1">

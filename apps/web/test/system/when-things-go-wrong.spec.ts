@@ -27,7 +27,7 @@ test.describe("recovery from an expired session", () => {
     await addSession(page, account, signedInAt);
 
     await test.step("an expired session stops background page prefetches", async () => {
-      const response = await page.request.get("/quests", {
+      const response = await page.request.get("/library", {
         headers: {
           rsc: "1",
           "next-router-prefetch": "1",
@@ -59,8 +59,8 @@ test.describe("recovery from an expired session", () => {
       await signInByLink(page, account.email);
 
       await expectSignedInFor30Days(context);
-      await open(page, "/quests");
-      await expect(page).toHaveURL("/quests");
+      await open(page, "/library");
+      await expect(page).toHaveURL("/library");
     });
   });
 });

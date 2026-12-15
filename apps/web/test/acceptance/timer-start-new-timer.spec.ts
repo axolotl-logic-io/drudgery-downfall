@@ -1,7 +1,7 @@
 import { expect, type Locator } from "@playwright/test";
 import { TIMER_SETUP_PATH } from "@/timer/schedule.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { questPanel } from "../support/parts/quest-panel/playwright.ts";
+import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -165,8 +165,8 @@ test.describe("use_case_timer_return_to_setup", () => {
   }, async ({ page, testData }) => {
     await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
     const quest = await testData.quest("Garden");
-    await logIn(page, testData.account, `/quests/${quest.id}`);
-    await questPanel.open(page);
+    await logIn(page, testData.account, `/grimoires/${quest.id}`);
+    await grimoirePanel.open(page);
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
     await expect(
       page.getByRole(...named("button", TIMER_COPY.startAgain)),

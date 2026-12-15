@@ -1,9 +1,9 @@
-import type { ListType } from "@/lists/list.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import type { PassageKind } from "@/passages/passage.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 
-function newListKindName(type: ListType): string {
-  return `${LISTS_COPY.types[type]} ${QUEST_OVERVIEW_COPY.newList.tiles(type)}`;
+function newPassageKindName(type: PassageKind): string {
+  return `${PASSAGES_COPY.kinds[type]} ${GRIMOIRE_OVERVIEW_COPY.newPassage.tiles(type)}`;
 }
 
-export { newListKindName };
+export { newPassageKindName };

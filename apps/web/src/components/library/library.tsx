@@ -16,14 +16,15 @@ import {
   useTransition,
 } from "react";
 import {
-  pinLibraryQuestAction,
+  pinLibraryGrimoireAction,
   placeLibraryPinAction,
   prepareLibraryLifeAction,
-  setLibraryPinListsAction,
+  setLibraryPinPassagesAction,
 } from "@/actions/library/library-pin-actions.ts";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
-import { EditableScroll } from "@/components/editable-scroll.tsx";
-import { takeLeftQuest } from "@/components/left-quest.ts";
+import { EditablePassage } from "@/components/editable-passage.tsx";
+import { takeLeftGrimoire } from "@/components/left-grimoire.ts";
+import { GrimoireSeal } from "@/components/library/grimoire-seal.tsx";
 import {
   type LibraryEntry,
   type LibraryFolio,
@@ -35,8 +36,7 @@ import {
   LibraryRows,
 } from "@/components/library/library-rows.tsx";
 import { PinnedGrimoireCard } from "@/components/library/pinned-grimoire-card.tsx";
-import { QuestSeal } from "@/components/library/quest-seal.tsx";
-import { NewQuest } from "@/components/new-quest.tsx";
+import { NewGrimoire } from "@/components/new-grimoire.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
@@ -47,26 +47,27 @@ import { PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
-import { QUEST_ID, type QuestId } from "@/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/ids.ts";
 import type { LibraryPin } from "@/library/library-pin-reads.ts";
-import type { ListId } from "@/lists/list.ts";
+import type { PassageId } from "@/passages/passage.ts";
 import {
   type PinEdge,
   pinRows,
   withPinChange,
-} from "@/lists/list-pin-layout.ts";
+} from "@/passages/passage-pin-layout.ts";
+import { grimoirePath, LIBRARY_PATH } from "@/routes.ts";
 import type { LibraryPinActionResult } from "@/shared/contracts/library-pins.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/ui/copy/grimoire-members.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
-import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 
 const SEARCH_DELAY_MS = 250;
-type Arrangement = Parameters<typeof withPinChange<QuestId>>[1];
+type Arrangement = Parameters<typeof withPinChange<GrimoireId>>[1];
 type LibraryChange =
   | Arrangement
   | {
       readonly kind: "shows";
-      readonly id: QuestId;
-      readonly lists: readonly ListId[] | null;
+      readonly id: GrimoireId;
+      readonly passages: readonly PassageId[] | null;
     };
 
 function withLibraryChange(
@@ -76,15 +77,15 @@ function withLibraryChange(
   if (change.kind === "shows") {
     return pins.map((pin) => {
       if (pin.id === change.id) {
-        return { ...pin, shownListIds: change.lists };
+        return { ...pin, shownPassageIds: change.passages };
       }
       return pin;
     });
   }
-  const selections = new Map(pins.map((pin) => [pin.id, pin.shownListIds]));
+  const selections = new Map(pins.map((pin) => [pin.id, pin.shownPassageIds]));
   return withPinChange(pins, change).map((pin) => ({
     ...pin,
-    shownListIds: selections.get(pin.id) ?? null,
+    shownPassageIds: selections.get(pin.id) ?? null,
   }));
 }
 
@@ -123,7 +124,7 @@ function LibraryBrowse({
   const notify = useNotification();
   const pinnedHeadingId = useId();
   const tableHeadingId = useId();
-  const pinFocusRef = useRef<QuestId | undefined>(undefined);
+  const pinFocusRef = useRef<GrimoireId | undefined>(undefined);
   useLayoutEffect(() => {
     const id = pinFocusRef.current;
     if (id === undefined || pins.some((each) => each.id === id)) {
@@ -162,27 +163,27 @@ function LibraryBrowse({
     [changePins, notify],
   );
   const pin = useCallback(
-    (id: QuestId, pinned: boolean): void => {
+    (id: GrimoireId, pinned: boolean): void => {
       reportAsyncEventFailure(
         save({ kind: "pin", id, pinned }, () =>
-          pinLibraryQuestAction(id, pinned),
+          pinLibraryGrimoireAction(id, pinned),
         ),
       );
     },
     [save],
   );
   const pinFromCard = useCallback(
-    (id: QuestId, pinned: boolean): void => {
+    (id: GrimoireId, pinned: boolean): void => {
       pinFocusRef.current = id;
       pin(id, pinned);
     },
     [pin],
   );
   const choosePassages = useCallback(
-    (id: QuestId, lists: readonly ListId[] | null): void => {
+    (id: GrimoireId, passages: readonly PassageId[] | null): void => {
       reportAsyncEventFailure(
-        save({ kind: "shows", id, lists }, () =>
-          setLibraryPinListsAction(id, lists),
+        save({ kind: "shows", id, passages }, () =>
+          setLibraryPinPassagesAction(id, passages),
         ),
       );
     },
@@ -197,8 +198,8 @@ function LibraryBrowse({
       target: string | undefined,
       edge?: PinEdge,
     ): Promise<boolean> => {
-      const source = QUEST_ID.safeParse(id).data;
-      const destination = QUEST_ID.optional().safeParse(target);
+      const source = GRIMOIRE_ID.safeParse(id).data;
+      const destination = GRIMOIRE_ID.optional().safeParse(target);
       if (source === undefined || !destination.success) {
         return Promise.resolve(false);
       }
@@ -213,9 +214,9 @@ function LibraryBrowse({
   const folioById = new Map(folios.map((folio) => [folio.id, folio]));
   const pinById = new Map(pins.map((each) => [each.id, each]));
   const shownById = new Map(
-    pins.map(({ id, shownListIds }) => [
+    pins.map(({ id, shownPassageIds }) => [
       id,
-      shownFolios(folioById.get(id), shownListIds),
+      shownFolios(folioById.get(id), shownPassageIds),
     ]),
   );
   let deletedLabel: string = LIBRARY_COPY.showDeleted;
@@ -253,7 +254,7 @@ function LibraryBrowse({
                   return [];
                 }
                 const folio = folioById.get(id);
-                const selected = pinById.get(id)?.shownListIds ?? null;
+                const selected = pinById.get(id)?.shownPassageIds ?? null;
                 const shown = shownById.get(id) ?? [];
                 return [
                   {
@@ -296,10 +297,10 @@ function LibraryBrowse({
           onPin={pin}
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <NewQuest disabled={preparingLife} />
+          <NewGrimoire disabled={preparingLife} />
           <Button
-            variant="quiet"
-            className="px-0 font-body font-normal text-muted text-xs"
+            variant="link"
+            size="sm"
             onClick={toggleDeleted}
             aria-expanded={showDeleted}
           >
@@ -348,10 +349,10 @@ function LibraryResults({
             <ul aria-label={LIBRARY_COPY.grimoires}>
               {nameHits.map((entry) => (
                 <FinderRow key={entry.quest.id} compact={true}>
-                  <QuestSeal quest={entry.quest} />
+                  <GrimoireSeal quest={entry.quest} />
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <FinderLink
-                      href={`/quests/${entry.quest.id}`}
+                      href={grimoirePath(entry.quest.id)}
                       compact={true}
                     >
                       <SearchHighlight text={entry.quest.name} query={query} />
@@ -389,7 +390,7 @@ function LibraryResults({
               matches: ids,
               today,
               tallies,
-              moveQuests,
+              moveGrimoires,
             }) => {
               const name = passage?.name ?? folio?.list.name;
               if (name === undefined) {
@@ -398,23 +399,23 @@ function LibraryResults({
               return (
                 <Card key={listId} className="px-3 py-1">
                   <h3 className="flex flex-wrap items-center gap-x-2 font-heading font-semibold text-sm">
-                    <QuestSeal quest={quest} />
+                    <GrimoireSeal quest={quest} />
                     <Link
                       className="inline-flex min-h-(--target-size) items-center hover:underline"
-                      href={`/quests/${quest.id}`}
+                      href={grimoirePath(quest.id)}
                     >
                       {quest.name}
                     </Link>
                     <Icon name="chevron-right" />
                     <Link
                       className="wrap-anywhere inline-flex min-h-(--target-size) items-center hover:underline"
-                      href={`/quests/${quest.id}?section=${listId}`}
+                      href={grimoirePath(quest.id, listId)}
                     >
                       <SearchHighlight text={name} query={query} />
                     </Link>
                   </h3>
                   {folio !== undefined && (
-                    <EditableScroll
+                    <EditablePassage
                       key={listId}
                       view="matches"
                       query={query}
@@ -424,7 +425,7 @@ function LibraryResults({
                       contents={folio.contents}
                       today={today}
                       tallies={tallies}
-                      moveQuests={moveQuests}
+                      moveGrimoires={moveGrimoires}
                     />
                   )}
                 </Card>
@@ -480,9 +481,9 @@ function Library({
     }
   }, [preparingLife, notify]);
   useEffect(() => {
-    const left = takeLeftQuest();
+    const left = takeLeftGrimoire();
     if (left !== undefined) {
-      notify(QUEST_MEMBERS_COPY.left(left), { focus: true });
+      notify(GRIMOIRE_MEMBERS_COPY.left(left), { focus: true });
     }
   }, [notify]);
   useEffect(() => {
@@ -512,7 +513,7 @@ function Library({
       return;
     }
     const timer = setTimeout(() => {
-      let href = "/quests";
+      let href: string = LIBRARY_PATH;
       if (search !== "") {
         href += `?q=${encodeURIComponent(search)}`;
       }

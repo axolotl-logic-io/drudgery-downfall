@@ -11,24 +11,27 @@ import { chosenCalendarDay } from "@/components/date-calendar-focus.ts";
 import { dayWords } from "@/components/date-words.ts";
 import type { DateDraft } from "@/components/dated.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { editorFor, type ListChanges } from "@/components/list-changes.ts";
+import {
+  editorFor,
+  type PassageChanges,
+} from "@/components/passage-changes.ts";
 import { SpellComposer } from "@/components/spell-composer.tsx";
 import type { Refuse, SpellDraft } from "@/components/spell-draft.ts";
-import { sameText } from "@/lists/list.ts";
-import type { ListItemChange } from "@/lists/list-item.ts";
-import type { ListItem } from "@/lists/list-item-store.ts";
-import type { MoveList } from "@/lists/list-move-choices.ts";
-import type { List } from "@/lists/list-store.ts";
+import { sameText } from "@/passages/passage.ts";
+import type { MovePassage } from "@/passages/passage-move-choices.ts";
+import type { Passage } from "@/passages/passage-store.ts";
+import type { SpellChange } from "@/passages/spell.ts";
+import type { Spell } from "@/passages/spell-store.ts";
 import type { LocalDate } from "@/streaks/streaks.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 
 const COPY: typeof DATES_COPY.dialog = DATES_COPY.dialog;
 
 // Capture the scroll and day when an operation opens. Only the draft
 // changes while the dialog is open.
 interface DateOperation {
-  readonly list: List;
+  readonly list: Passage;
   readonly today: LocalDate;
   readonly draft: DateDraft;
   readonly title: string;
@@ -36,7 +39,7 @@ interface DateOperation {
   readonly saving?: string;
   readonly fixedText?: true;
   readonly validate?: (text: string) => { readonly text: string };
-  readonly change: (draft: DateDraft) => ListItemChange;
+  readonly change: (draft: DateDraft) => SpellChange;
   readonly status?: (text: string, day: string) => string;
 }
 // A Prophecies passage's dialogs for adding or editing a prophecy or moving
@@ -47,11 +50,11 @@ interface DateDialogs {
   // Opens Add prophecy with text.
   readonly add: (text: string, opener: HTMLElement | null) => void;
   // Opens Edit prophecy on one of the passage's prophecies.
-  readonly change: (item: ListItem, opener: HTMLElement | null) => void;
+  readonly change: (item: Spell, opener: HTMLElement | null) => void;
   // Opens the dialog that moves a spell into a Prophecies passage.
   readonly move: (
-    item: ListItem,
-    destination: MoveList,
+    item: Spell,
+    destination: MovePassage,
     opener: HTMLElement | null,
     fallback: HTMLElement | null,
   ) => void;
@@ -90,12 +93,12 @@ function useDateDialogs({
   changes,
   onSaved,
 }: {
-  readonly list: List;
+  readonly list: Passage;
   // The list's items, which a new date mustn't repeat.
-  readonly contents: readonly ListItem[];
+  readonly contents: readonly Spell[];
   // The quest's today, or undefined when no date is shown.
   readonly today: LocalDate | undefined;
-  readonly changes: Pick<ListChanges, "runOn">;
+  readonly changes: Pick<PassageChanges, "runOn">;
   // Called when a date is added or changed.
   readonly onSaved?: (draft: DateDraft) => void;
 }): DateDialogs {
@@ -129,7 +132,7 @@ function useDateDialogs({
             title: COPY.addTitle(list.name),
             submit: COPY.add,
             saving: COPY.adding,
-            change: (draft: DateDraft): ListItemChange => ({
+            change: (draft: DateDraft): SpellChange => ({
               kind: "add",
               ...draft,
             }),
@@ -142,7 +145,7 @@ function useDateDialogs({
     [list, show, today],
   );
   const change = useCallback(
-    ({ id, text, day }: ListItem, opener: HTMLElement | null): void => {
+    ({ id, text, day }: Spell, opener: HTMLElement | null): void => {
       if (today !== undefined && day !== null) {
         show(
           {
@@ -152,7 +155,7 @@ function useDateDialogs({
             title: COPY.changeTitle,
             submit: COPY.save,
             saving: COPY.saving,
-            change: (draft: DateDraft): ListItemChange => ({
+            change: (draft: DateDraft): SpellChange => ({
               kind: "date",
               id,
               ...draft,
@@ -167,29 +170,30 @@ function useDateDialogs({
   );
   const move = useCallback(
     (
-      { id, text }: ListItem,
-      destination: MoveList,
+      { id, text }: Spell,
+      destination: MovePassage,
       opener: HTMLElement | null,
       fallback: HTMLElement | null,
     ): void => {
       if (today === undefined) {
         return;
       }
-      const { today: destinationDay, id: destinationQuest } = destination.quest;
+      const { today: destinationDay, id: destinationGrimoire } =
+        destination.quest;
       show(
         {
           list,
           today: destinationDay,
           draft: { text, day: destinationDay },
-          title: LISTS_COPY.chooseMoveDay(destination.list.name),
+          title: PASSAGES_COPY.chooseMoveDay(destination.list.name),
           submit: COPY.save,
           fixedText: true,
           validate: unchangedText,
-          change: ({ day }: DateDraft): ListItemChange => ({
+          change: ({ day }: DateDraft): SpellChange => ({
             kind: "move",
             id,
             destination: destination.list.id,
-            destinationQuest,
+            destinationGrimoire,
             day,
           }),
         },

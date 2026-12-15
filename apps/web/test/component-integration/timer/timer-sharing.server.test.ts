@@ -1,6 +1,6 @@
 // A shared timer link grants no access to the owner’s quest.
 import { describe, expect, test } from "vitest";
-import { getQuest } from "@/quests/store.ts";
+import { getGrimoire } from "@/grimoires/store.ts";
 import { readCurrentTimer } from "@/timer/current-timer-reads.ts";
 import { startCurrentTimer } from "@/timer/current-timer-store.ts";
 import { type TimerSchedule, timerPath } from "@/timer/schedule.ts";
@@ -23,7 +23,7 @@ describe("Timer schedule sharing", () => {
       `/timer/${schedule.workMinutes}/${schedule.breakMinutes}/${schedule.startMs}`,
     );
     expect(link).not.toContain(quest.id);
-    await expect(getQuest(guest.id, quest.id)).resolves.toBeUndefined();
+    await expect(getGrimoire(guest.id, quest.id)).resolves.toBeUndefined();
   });
 });
 

@@ -59,7 +59,7 @@ test.describe("sign-in links", () => {
 
       await expect(phone).toHaveURL(HOME_PATH);
       await expectSignedInFor30Days(device);
-      await open(phone, "/quests");
+      await open(phone, "/library");
       // Exact: Continue also links to the quest, labelled with its name.
       await expect(phone.getByRole(...named("link", quest.name))).toBeVisible();
     });
@@ -90,7 +90,7 @@ test.describe("sign-in links", () => {
         test("the emailed sign-in link includes the requested page", {
           tag: "@webkit",
         }, async ({ account, page }) => {
-          const destination = "/quests";
+          const destination = "/library";
           const query = new URLSearchParams({
             [SIGN_IN_DESTINATION_PARAMETER]: destination,
           });
@@ -129,19 +129,19 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("the first browser stays signed in", async () => {
-      await open(page, "/quests");
+      await open(page, "/library");
 
-      await expect(page).toHaveURL("/quests");
+      await expect(page).toHaveURL("/library");
     });
 
     await test.step("it signs her in again in the same browser after signing out", async () => {
       await context.clearCookies({ name: SESSION_COOKIE_NAME });
-      await open(page, "/quests", { destinationUrl: "/login" });
+      await open(page, "/library", { destinationUrl: "/login" });
       await expect(page).toHaveURL("/login");
 
       await continueSignIn(page, link);
 
-      await open(page, "/quests");
+      await open(page, "/library");
       await expect(
         page.getByRole(...named("searchbox", LIBRARY_COPY.search)),
       ).toBeVisible();
@@ -164,7 +164,7 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("she is still signed out", async () => {
-      await open(page, "/quests", { destinationUrl: "/login" });
+      await open(page, "/library", { destinationUrl: "/login" });
 
       await expect(page).toHaveURL("/login");
     });
@@ -185,8 +185,8 @@ test.describe("sign-in links", () => {
 
       await signInByLink(page, account.email);
 
-      await open(page, "/quests");
-      await expect(page).toHaveURL("/quests");
+      await open(page, "/library");
+      await expect(page).toHaveURL("/library");
     });
   });
 });

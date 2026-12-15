@@ -3,11 +3,11 @@ import { eq } from "drizzle-orm";
 import { saveTimeZone, type User } from "@/accounts/users-store.ts";
 import { periodName } from "@/components/calendar-days.ts";
 import { getDb } from "@/db/client.ts";
-import { listItems } from "@/db/tables/lists.ts";
-import type { ListId } from "@/lists/list.ts";
-import type { ListItem } from "@/lists/list-item-store.ts";
-import { readLists } from "@/lists/list-store.ts";
-import type { Quest } from "@/quests/store.ts";
+import { spells } from "@/db/tables/passages.ts";
+import type { Grimoire } from "@/grimoires/store.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import { readPassages } from "@/passages/passage-store.ts";
+import type { Spell } from "@/passages/spell-store.ts";
 import {
   addDays,
   type Cadence,
@@ -16,7 +16,7 @@ import {
   startOfDate,
 } from "@/streaks/streaks.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
-import { SNOOZE_IMP } from "../support/fights-test-kit.ts";
+import { GHOUL } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {
   checkOffAt,
@@ -39,10 +39,10 @@ const BANK = "Call the bank";
 
 interface Life {
   readonly account: User;
-  readonly quest: Quest;
-  readonly stretch: ListItem;
-  readonly bank: ListItem;
-  readonly tasksId: ListId;
+  readonly quest: Grimoire;
+  readonly stretch: Spell;
+  readonly bank: Spell;
+  readonly tasksId: PassageId;
   readonly today: LocalDate;
   readonly timeZone: string;
 }
@@ -63,7 +63,7 @@ async function life(account: User, data: TestData, hour = NOON): Promise<Life> {
   const quest = await data.quest("Life");
   const stretch = await data.task(quest, STRETCH, "daily");
   const bank = await data.task(quest, BANK);
-  const tasks = (await readLists(account.id, quest.id)).at(0);
+  const tasks = (await readPassages(account.id, quest.id)).at(0);
   if (tasks === undefined) {
     throw new Error("Life has no Tasks list");
   }
@@ -78,9 +78,9 @@ async function life(account: User, data: TestData, hour = NOON): Promise<Life> {
   };
   const added = daysAgo(setup, WEEK);
   await getDb()
-    .update(listItems)
+    .update(spells)
     .set({ createdAt: added, recurringSince: added })
-    .where(eq(listItems.id, stretch.id));
+    .where(eq(spells.id, stretch.id));
   return setup;
 }
 
@@ -105,10 +105,10 @@ async function seedHits(
 async function seedWounds(setup: Life, missed: number): Promise<void> {
   const startedAt = daysAgo(setup, missed + 2);
   await getDb()
-    .update(listItems)
+    .update(spells)
     .set({ createdAt: startedAt, recurringSince: startedAt })
-    .where(eq(listItems.id, setup.stretch.id));
-  await seedFight(setup.account, SNOOZE_IMP.id, startedAt, {
+    .where(eq(spells.id, setup.stretch.id));
+  await seedFight(setup.account, GHOUL.id, startedAt, {
     fledAt: daysAgo(setup, 2),
   });
 }

@@ -13,7 +13,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import { lists } from "./lists.ts";
+import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 import { zoteroReferences } from "./zotero.ts";
 
@@ -23,7 +23,7 @@ const outlineNodes = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     essayId: uuid("essay_id")
       .notNull()
-      .references(() => lists.id, { onDelete: "cascade" }),
+      .references(() => passages.id, { onDelete: "cascade" }),
     parentId: uuid("parent_id"),
     position: integer("position").notNull(),
     kind: text("kind", { enum: ["topic", "paragraph"] }).notNull(),
@@ -99,7 +99,7 @@ const essayWordChanges = pgTable(
       .generatedAlwaysAsIdentity(),
     essayId: uuid("essay_id")
       .notNull()
-      .references(() => lists.id, { onDelete: "cascade" }),
+      .references(() => passages.id, { onDelete: "cascade" }),
     nodeId: uuid("node_id").references(() => outlineNodes.id, {
       onDelete: "set null",
     }),

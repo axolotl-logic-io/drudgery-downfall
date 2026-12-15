@@ -45,14 +45,9 @@ function ActionsMenu({
       </DropdownMenu.RadioGroup>
     );
   }
-  let appearance = "z-30 min-w-40 border-line/40 bg-surface";
-  if (menu === "picker") {
-    appearance =
-      "z-50 mt-1 min-w-48 max-w-dialog-viewport-width border-line bg-field max-sm:in-[.add-box-row]:w-menu-anchor";
-  }
   let popup = (
     <DropdownMenu.Content
-      className={`rounded-control border p-1 text-sm shadow-raised ${appearance}`}
+      className="z-30 min-w-40 data-[menu=picker]:z-50 data-[menu=picker]:mt-1 data-[menu=picker]:min-w-48"
       align={align}
       data-menu={menu}
       onCloseAutoFocus={onCloseAutoFocus}
@@ -75,24 +70,18 @@ function ActionsMenu({
       <DropdownMenu.Trigger asChild={true}>
         {trigger ?? (
           <Button
-            ref={triggerRef}
             variant="icon"
-            className="in-[.essay-node]:w-(--target-size) in-[.essay-node]:px-0"
-            aria-label={label}
-            title={label}
+            icon="more"
+            ref={triggerRef}
+            label={label}
             disabled={disabled}
-          >
-            <Icon name="more" />
-          </Button>
+          />
         )}
       </DropdownMenu.Trigger>
       {popup}
     </DropdownMenu.Root>
   );
 }
-
-const MENU_ITEM =
-  "flex min-h-(--target-size) cursor-pointer items-center gap-2 rounded-action px-3 text-action-ink outline-none data-highlighted:bg-field data-highlighted:underline data-highlighted:underline-offset-4 data-disabled:cursor-not-allowed data-disabled:opacity-50 in-menu-picker:data-highlighted:bg-secondary-surface";
 
 // A heading in an actions menu, over the choices after it.
 function MenuHeading({
@@ -101,9 +90,7 @@ function MenuHeading({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <DropdownMenu.Label className="px-3 py-1 text-muted text-xs">
-      {children}
-    </DropdownMenu.Label>
+    <DropdownMenu.Label data-menu-heading="">{children}</DropdownMenu.Label>
   );
 }
 
@@ -111,6 +98,7 @@ function MenuHeading({
 function MenuAction({
   children,
   icon,
+  tone,
   onSelect,
   disabled = false,
   label,
@@ -118,6 +106,7 @@ function MenuAction({
 }: {
   readonly children: ReactNode;
   readonly icon?: Parameters<typeof Icon>[0]["name"];
+  readonly tone?: "danger";
   readonly onSelect: () => void;
   readonly disabled?: boolean;
   readonly label?: string;
@@ -128,7 +117,8 @@ function MenuAction({
   if (value !== undefined) {
     return (
       <DropdownMenu.RadioItem
-        className={`${MENU_ITEM} in-menu-picker:data-[state=checked]:bg-secondary-surface`}
+        data-button="row"
+        data-button-tone={tone}
         value={value}
         onSelect={onSelect}
         disabled={disabled}
@@ -146,7 +136,8 @@ function MenuAction({
   }
   return (
     <DropdownMenu.Item
-      className={MENU_ITEM}
+      data-button="row"
+      data-button-tone={tone}
       onSelect={onSelect}
       disabled={disabled}
       aria-label={label}
@@ -172,11 +163,7 @@ function MenuCheck({
     mark = "checked";
   }
   return (
-    <DropdownMenu.CheckboxItem
-      {...props}
-      checked={checked}
-      className={MENU_ITEM}
-    >
+    <DropdownMenu.CheckboxItem {...props} checked={checked} data-button="row">
       <CheckSquare mark={mark} compact={true}>
         <DropdownMenu.ItemIndicator>
           <Icon name="check" />
@@ -199,7 +186,7 @@ function MenuLink({
   readonly onSelect?: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <DropdownMenu.Item asChild={true} className={MENU_ITEM} onSelect={onSelect}>
+    <DropdownMenu.Item asChild={true} data-button="row" onSelect={onSelect}>
       <Link href={href}>
         <Icon name={icon} />
         {children}
@@ -209,9 +196,7 @@ function MenuLink({
 }
 
 function MenuSeparator(): JSX.Element {
-  return (
-    <DropdownMenu.Separator className="border-t-(length:--rule-width) my-1 border-line" />
-  );
+  return <DropdownMenu.Separator className="my-1 border-line/40 border-t" />;
 }
 
 export {

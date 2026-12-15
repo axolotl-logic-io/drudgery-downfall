@@ -18,7 +18,6 @@ type IconName = Parameters<typeof Icon>[0]["name"];
 const EVENT_KIND_ICONS: Readonly<Record<Event, IconName>> = {
   adding: "plus",
   "checking-off": "check",
-  "completing-quests": "flag",
   writing: "pencil",
   slaying: "sparkle",
 };
@@ -32,7 +31,7 @@ function EventTile({
 }): JSX.Element {
   const { event, counts, experience } = standing;
   let hint: string = EXPERIENCE_COPY.untriedSlaying;
-  if (counts === 0 && event !== "slaying" && event !== "completing-quests") {
+  if (counts === 0 && event !== "slaying") {
     hint = EXPERIENCE_COPY.untried(
       EXPERIENCE_COPY.firstSteps[event],
       EVENT_KIND_WEIGHTS[event],
@@ -79,7 +78,7 @@ export function EventTiles({
   const standings = eventsByExperience(
     experience.counts,
     experience.slayingExperience,
-  ).filter(({ event, counts }) => event !== "completing-quests" || counts > 0);
+  );
   return (
     <section aria-labelledby={EVENTS_HEADING_ID} className="flex flex-col">
       <Heading id={EVENTS_HEADING_ID}>{EXPERIENCE_COPY.eventsLabel}</Heading>

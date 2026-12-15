@@ -1,26 +1,26 @@
 import { describe, expect, test } from "vitest";
 import { saveTimeZone, type User } from "@/accounts/users-store.ts";
 import { saveParagraph } from "@/essays/essay-store.ts";
-import { searchLibrary } from "@/library/library-search-store.ts";
-import type { ItemListType } from "@/lists/list.ts";
-import type { ListItem } from "@/lists/list-item-store.ts";
-import { type List, saveList } from "@/lists/list-store.ts";
 import {
-  changeQuestStatus,
+  changeGrimoireStatus,
   ensureLife,
-  listQuests,
-  type Quest,
-} from "@/quests/store.ts";
+  type Grimoire,
+  listGrimoires,
+} from "@/grimoires/store.ts";
+import { searchLibrary } from "@/library/library-search-store.ts";
+import type { SpellPassageKind } from "@/passages/passage.ts";
+import { type Passage, savePassage } from "@/passages/passage-store.ts";
+import type { Spell } from "@/passages/spell-store.ts";
 import { addDays, type LocalDate, localDate } from "@/streaks/streaks.ts";
 import { incrementTally, setTallyDay } from "@/tallies/tally-store.ts";
 import {
   buryZoteroReference,
   readZoteroReferences,
-} from "@/zotero/zotero-list-store.ts";
+} from "@/zotero/zotero-passage-store.ts";
 import {
   addInvitee,
   addMember,
-} from "../../support/quests/quest-members-test-kit.ts";
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   checkOffAt,
@@ -32,20 +32,23 @@ import {
 } from "../../support/test-database/clock-test-kit.ts";
 import {
   testData,
-  writeAndReadList,
+  writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { bookBib, zoteroQuest } from "../../support/zotero/zotero-test-kit.ts";
+import {
+  bookBib,
+  zoteroGrimoire,
+} from "../../support/zotero/zotero-test-kit.ts";
 import { savedParagraph, testEssay } from "../essays/essay-test-kit.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 
 async function passage(
   owner: User,
-  quest: Quest,
+  quest: Grimoire,
   name: string,
-  type: ItemListType,
-): Promise<List> {
-  const list = await saveList(owner.id, quest.id, { name, type });
+  type: SpellPassageKind,
+): Promise<Passage> {
+  const list = await savePassage(owner.id, quest.id, { name, type });
   requireTestCondition(
     typeof list === "object" && "id" in list,
     "Passage was not saved",
@@ -55,16 +58,21 @@ async function passage(
 
 async function addSpell(
   owner: User,
-  quest: Quest,
-  list: List,
+  quest: Grimoire,
+  list: Passage,
   { text, day }: { readonly text: string; readonly day?: LocalDate },
-): Promise<ListItem> {
-  const { list: saved } = await writeAndReadList(owner.id, quest.id, list.id, {
-    kind: "add",
-    text,
-    day,
-  });
-  const spell = saved?.listItems.find((item) => item.text === text);
+): Promise<Spell> {
+  const { list: saved } = await writeAndReadPassage(
+    owner.id,
+    quest.id,
+    list.id,
+    {
+      kind: "add",
+      text,
+      day,
+    },
+  );
+  const spell = saved?.spells.find((item) => item.text === text);
   requireTestCondition(spell !== undefined, "Spell was not saved");
   return spell;
 }
@@ -93,12 +101,17 @@ describe("Library search", () => {
     const plain = await passage(owner, quest, "Rain plans", "plain");
     const first = await addSpell(owner, quest, plain, { text: "Rain dance" });
     const second = await addSpell(owner, quest, plain, { text: "Rain walk" });
-    const noteList = await passage(owner, quest, "Rain journal", "quick-note");
-    const note = await addSpell(owner, quest, noteList, {
+    const notePassage = await passage(
+      owner,
+      quest,
+      "Rain journal",
+      "quick-note",
+    );
+    const note = await addSpell(owner, quest, notePassage, {
       text: "Rain arrived",
     });
-    const tallyList = await passage(owner, quest, "Rain totals", "tally");
-    const tally = await addSpell(owner, quest, tallyList, {
+    const tallyPassage = await passage(owner, quest, "Rain totals", "tally");
+    const tally = await addSpell(owner, quest, tallyPassage, {
       text: "Rain drops",
     });
 
@@ -181,8 +194,8 @@ describe("Library search", () => {
         quest: { id: quest.id },
         size: 2,
       },
-      { id: noteList.id, type: "quick-note", size: 1 },
-      { id: tallyList.id, type: "tally", size: 1 },
+      { id: notePassage.id, type: "quick-note", size: 1 },
+      { id: tallyPassage.id, type: "tally", size: 1 },
       { id: dates.id, type: "date", size: 1 },
     ]);
     expect((await searchLibrary(owner.id, "tasks")).passages).toMatchObject([
@@ -192,7 +205,7 @@ describe("Library search", () => {
 
   test("searches essay and Zotero passage names, with their sizes", async () => {
     const owner = await testUser();
-    const { questId, listId } = await zoteroQuest(owner, {
+    const { questId, listId } = await zoteroGrimoire(owner, {
       collection: "Reading",
       items: [
         { bib: bookBib("Austen, Jane", "Orchard") },
@@ -257,7 +270,7 @@ describe("Library search", () => {
   test("groups across grimoires open to the user", async () => {
     const [viewer, owner] = await Promise.all([testUser(), testUser()]);
     await ensureLife(viewer.id);
-    const life = (await listQuests(viewer.id)).find((quest) => quest.life);
+    const life = (await listGrimoires(viewer.id)).find((quest) => quest.life);
     requireTestCondition(life !== undefined, "Life was not created");
     const own = await passage(viewer, life, "Garden", "plain");
     const ownSpell = await addSpell(viewer, life, own, {
@@ -280,11 +293,11 @@ describe("Library search", () => {
     const deletedSpell = await addSpell(viewer, deleted, deletedPassage, {
       text: "Garden tools",
     });
-    await changeQuestStatus(viewer.id, deleted.id, "deleted");
-    const privateQuest = await testData(owner).quest("Private");
-    const closed = await passage(owner, privateQuest, "Garden", "plain");
-    await addSpell(owner, privateQuest, closed, { text: "Garden gate" });
-    await addInvitee(owner, privateQuest.id, viewer);
+    await changeGrimoireStatus(viewer.id, deleted.id, "deleted");
+    const privateGrimoire = await testData(owner).quest("Private");
+    const closed = await passage(owner, privateGrimoire, "Garden", "plain");
+    await addSpell(owner, privateGrimoire, closed, { text: "Garden gate" });
+    await addInvitee(owner, privateGrimoire.id, viewer);
 
     const search = await searchLibrary(viewer.id, "garden");
 

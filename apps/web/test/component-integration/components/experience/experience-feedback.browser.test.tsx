@@ -12,7 +12,7 @@ import type {
 import { chooseSound } from "@/sounds/sound-effects.ts";
 import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
 import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { SNOOZE_IMP } from "../../../support/fights-test-kit.ts";
+import { GHOUL } from "../../../support/fights-test-kit.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   boxOfNow,
@@ -43,7 +43,6 @@ vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
 const BEFORE = experienceOf({
   adding: 2,
   "checking-off": 0,
-  "completing-quests": 0,
   writing: 0,
   slaying: 0,
 });
@@ -70,11 +69,11 @@ async function frame(
 ): Promise<JSX.Element> {
   const hits: MonsterDamage[] = [];
   if (damage > 0) {
-    hits.push({ monster: SNOOZE_IMP, amount: damage });
+    hits.push({ monster: GHOUL, amount: damage });
   }
   const slain: MonsterSlayings[] = [];
   if (slayings > 0) {
-    slain.push({ monster: SNOOZE_IMP, count: slayings });
+    slain.push({ monster: GHOUL, count: slayings });
   }
   readFeedbackTotals.mockResolvedValueOnce({
     experience: experience.experience,
@@ -113,7 +112,7 @@ describe("experience feedback", () => {
       .element(status.getByText("1 damage dealt"))
       .toBeInViewport({ ratio: 1 });
 
-    const drawing = status.getByRole(...named("img", SNOOZE_IMP.name));
+    const drawing = status.getByRole(...named("img", GHOUL.name));
 
     await expect.element(drawing).toBeInTheDocument();
 
@@ -152,9 +151,7 @@ describe("experience feedback", () => {
     await expect.element(status.getByText("+1 experience")).toBeVisible();
     expect(status.element()).not.toHaveTextContent("health");
     expect(status.element()).not.toHaveTextContent("damage");
-    expect(
-      status.getByRole(...named("img", SNOOZE_IMP.name)).query(),
-    ).toBeNull();
+    expect(status.getByRole(...named("img", GHOUL.name)).query()).toBeNull();
   });
 
   test("names the circle a gain reaches and its title", async () => {
@@ -198,7 +195,7 @@ describe("experience feedback", () => {
 
     await expect.element(status.getByText("1 damage dealt")).toBeVisible();
     await expect
-      .element(status.getByText(`Slew the ${SNOOZE_IMP.name}`))
+      .element(status.getByText(`Slew the ${GHOUL.name}`))
       .toBeVisible();
 
     await screen.rerender(

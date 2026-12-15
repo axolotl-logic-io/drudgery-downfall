@@ -1,34 +1,34 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
-import { listOpenTo } from "@/accounts/owner-scope.ts";
+import { passageOpenTo } from "@/accounts/owner-scope.ts";
 import { getDb } from "@/db/client.ts";
 import { containsText } from "@/db/contains-text.ts";
 import { databaseInstant, databaseNow } from "@/db/database-clock.ts";
-import { listItems, lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passages, spells } from "@/db/tables/passages.ts";
 import { tallyDays } from "@/db/tables/tallies.ts";
 import { users } from "@/db/tables/users.ts";
 import { zoteroReferences } from "@/db/tables/zotero.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
 import { readEssaySummary } from "@/essays/essay-store.ts";
-import { parseQuestId, type QuestId, type UserId } from "@/ids.ts";
-import { type DateDistance, distance, isPast } from "@/lists/dates.ts";
-import {
-  ITEM_LIST_TYPE,
-  type ItemListType,
-  LIST_ID,
-  LIST_TYPE,
-  type ListId,
-  type ListType,
-} from "@/lists/list.ts";
-import { LIST_ITEM_ID, type ListItemId } from "@/lists/list-item.ts";
-import { checkedOffOnDate, dateInTimeZone } from "@/lists/quest-today.ts";
-import { keepQuestsReadToday } from "@/quests/quest-reads.ts";
+import { keepGrimoiresReadToday } from "@/grimoires/grimoire-reads.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,
   sharingOf,
-} from "@/quests/quest-sharing.ts";
+} from "@/grimoires/grimoire-sharing.ts";
+import { type GrimoireId, parseGrimoireId, type UserId } from "@/ids.ts";
+import { type DateDistance, distance, isPast } from "@/passages/dates.ts";
+import { checkedOffOnDate, dateInTimeZone } from "@/passages/grimoire-today.ts";
+import {
+  PASSAGE_ID,
+  PASSAGE_KIND,
+  type PassageId,
+  type PassageKind,
+  SPELL_PASSAGE_KIND,
+  type SpellPassageKind,
+} from "@/passages/passage.ts";
+import { SPELL_ID, type SpellId } from "@/passages/spell.ts";
 import type { LocalDate } from "@/streaks/streaks.ts";
 import {
   type Repeats,
@@ -37,48 +37,48 @@ import {
 } from "@/tasks/task-search-details.ts";
 
 const MAX_MATCHES = 200;
-const QUEST_COLUMNS: typeof SHARING_COLUMNS & {
+const GRIMOIRE_COLUMNS: typeof SHARING_COLUMNS & {
   readonly questId: typeof quests.id;
-  readonly questName: typeof quests.name;
+  readonly grimoireName: typeof quests.name;
   readonly life: typeof quests.life;
 } = {
   questId: quests.id,
-  questName: quests.name,
+  grimoireName: quests.name,
   life: quests.life,
   ...SHARING_COLUMNS,
 };
-const QUEST_ORDER: readonly PgColumn[] = [
+const GRIMOIRE_ORDER: readonly PgColumn[] = [
   quests.createdAt,
   quests.id,
-  lists.position,
+  passages.position,
 ];
 
-interface LibraryQuest {
-  readonly id: QuestId;
+interface LibraryGrimoire {
+  readonly id: GrimoireId;
   readonly name: string;
   readonly shared: boolean;
   readonly life: boolean;
 }
 
-interface LibraryList<Type extends ListType = ListType> {
-  readonly id: ListId;
+interface LibrarySpellPassage<Type extends PassageKind = PassageKind> {
+  readonly id: PassageId;
   readonly name: string;
   readonly type: Type;
 }
 
-interface LibraryPassage extends LibraryList {
-  readonly quest: LibraryQuest;
+interface LibraryPassage extends LibrarySpellPassage {
+  readonly quest: LibraryGrimoire;
   // Open tasks, upcoming prophecies, unburied references, essay words,
   // or all spells for Plain, Notes and Tallies.
   readonly size: number;
 }
 
-interface SpellMatch<Type extends ItemListType> {
+interface SpellMatch<Type extends SpellPassageKind> {
   readonly type: Type;
-  readonly id: ListItemId;
+  readonly id: SpellId;
   readonly text: string;
-  readonly list: LibraryList<Type>;
-  readonly quest: LibraryQuest;
+  readonly list: LibrarySpellPassage<Type>;
+  readonly quest: LibraryGrimoire;
 }
 
 type LibrarySpell =
@@ -106,21 +106,21 @@ interface LibrarySearch {
   readonly spells: readonly LibrarySpell[];
 }
 
-function questOf(
+function grimoireOf(
   user: UserId,
   row: SharingRow & {
     readonly questId: string;
-    readonly questName: string;
+    readonly grimoireName: string;
     readonly life: boolean;
   },
-): LibraryQuest | undefined {
-  const id = parseQuestId(row.questId);
+): LibraryGrimoire | undefined {
+  const id = parseGrimoireId(row.questId);
   if (id === undefined) {
     return undefined;
   }
   return {
     id,
-    name: row.questName,
+    name: row.grimoireName,
     shared: sharingOf(user, row).kind !== "private",
     life: row.life,
   };
@@ -134,44 +134,44 @@ async function findPassages(
   const today = dateInTimeZone(databaseInstant(now), sql`${users.timeZone}`);
   const rows = await getDb()
     .select({
-      ...QUEST_COLUMNS,
-      id: lists.id,
-      name: lists.name,
-      type: lists.type,
-      size: sql`case when ${lists.type} = 'zotero-collection' then (
+      ...GRIMOIRE_COLUMNS,
+      id: passages.id,
+      name: passages.name,
+      type: passages.type,
+      size: sql`case when ${passages.type} = 'zotero-collection' then (
         select count(*) from ${zoteroReferences}
-        where ${zoteroReferences.listId} = ${lists.id} and not ${zoteroReferences.buried}
+        where ${zoteroReferences.listId} = ${passages.id} and not ${zoteroReferences.buried}
       ) else (
-        select count(*) from ${listItems}
-        where ${listItems.listId} = ${lists.id}
-          and (${lists.type} <> 'task' or not ${checkedOffOnDate(today)})
-          and (${lists.type} <> 'date' or ${listItems.day} is null or ${listItems.day} >= ${today})
+        select count(*) from ${spells}
+        where ${spells.listId} = ${passages.id}
+          and (${passages.type} <> 'task' or not ${checkedOffOnDate(today)})
+          and (${passages.type} <> 'date' or ${spells.day} is null or ${spells.day} >= ${today})
       ) end`.mapWith(Number),
     })
-    .from(lists)
-    .innerJoin(quests, eq(quests.id, lists.questId))
+    .from(passages)
+    .innerJoin(quests, eq(quests.id, passages.questId))
     .innerJoin(users, eq(users.id, quests.userId))
-    .where(and(listOpenTo(user), containsText(lists.name, query)))
-    .orderBy(...QUEST_ORDER)
+    .where(and(passageOpenTo(user), containsText(passages.name, query)))
+    .orderBy(...GRIMOIRE_ORDER)
     .limit(MAX_MATCHES);
 
-  const passages = rows.flatMap((row): LibraryPassage[] => {
-    const quest = questOf(user, row);
+  const matches = rows.flatMap((row): LibraryPassage[] => {
+    const quest = grimoireOf(user, row);
     if (quest === undefined) {
       return [];
     }
     return [
       {
-        id: LIST_ID.parse(row.id),
+        id: PASSAGE_ID.parse(row.id),
         name: row.name,
-        type: LIST_TYPE.parse(row.type),
+        type: PASSAGE_KIND.parse(row.type),
         quest,
         size: row.size,
       },
     ];
   });
   return Promise.all(
-    passages.map(async (passage): Promise<LibraryPassage> => {
+    matches.map(async (passage): Promise<LibraryPassage> => {
       if (passage.type !== "essay") {
         return passage;
       }
@@ -190,49 +190,52 @@ async function findSpells(
   query: string,
   now: Date,
 ): Promise<LibrarySpell[]> {
-  const questDay = dateInTimeZone(databaseInstant(now), sql`${users.timeZone}`);
+  const grimoireDay = dateInTimeZone(
+    databaseInstant(now),
+    sql`${users.timeZone}`,
+  );
   const rows = await getDb()
     .select({
-      ...QUEST_COLUMNS,
-      id: listItems.id,
-      text: listItems.text,
-      listId: lists.id,
-      listName: lists.name,
-      type: lists.type,
-      day: listItems.day,
-      today: sql<string>`${questDay}::text`,
-      ...taskSearchColumns(questDay),
-      dayTotal: sql<string>`case when ${lists.type} = 'tally' then coalesce((
+      ...GRIMOIRE_COLUMNS,
+      id: spells.id,
+      text: spells.text,
+      listId: passages.id,
+      passageName: passages.name,
+      type: passages.type,
+      day: spells.day,
+      today: sql<string>`${grimoireDay}::text`,
+      ...taskSearchColumns(grimoireDay),
+      dayTotal: sql<string>`case when ${passages.type} = 'tally' then coalesce((
         select ${tallyDays.total} from ${tallyDays}
-        where ${tallyDays.listItemId} = ${listItems.id}
-          and ${tallyDays.questId} = ${listItems.questId}
-          and ${tallyDays.localDate} = ${questDay}
+        where ${tallyDays.listItemId} = ${spells.id}
+          and ${tallyDays.questId} = ${spells.questId}
+          and ${tallyDays.localDate} = ${grimoireDay}
       ), 0)::text else '0' end`,
-      total: sql<string>`case when ${lists.type} = 'tally' then coalesce((
+      total: sql<string>`case when ${passages.type} = 'tally' then coalesce((
         select sum(${tallyDays.total}) from ${tallyDays}
-        where ${tallyDays.listItemId} = ${listItems.id}
-          and ${tallyDays.questId} = ${listItems.questId}
+        where ${tallyDays.listItemId} = ${spells.id}
+          and ${tallyDays.questId} = ${spells.questId}
       ), 0)::text else '0' end`,
     })
-    .from(listItems)
-    .innerJoin(lists, eq(lists.id, listItems.listId))
-    .innerJoin(quests, eq(quests.id, listItems.questId))
+    .from(spells)
+    .innerJoin(passages, eq(passages.id, spells.listId))
+    .innerJoin(quests, eq(quests.id, spells.questId))
     .innerJoin(users, eq(users.id, quests.userId))
     .where(
       and(
-        listOpenTo(user),
-        inArray(lists.type, ITEM_LIST_TYPE.options),
-        containsText(listItems.text, query),
+        passageOpenTo(user),
+        inArray(passages.type, SPELL_PASSAGE_KIND.options),
+        containsText(spells.text, query),
       ),
     )
-    .orderBy(...QUEST_ORDER, listItems.day, listItems.position, listItems.id)
+    .orderBy(...GRIMOIRE_ORDER, spells.day, spells.position, spells.id)
     .limit(MAX_MATCHES);
 
   const found = await withTaskRepeats(
     user,
     now,
     rows.flatMap((row) => {
-      const quest = questOf(user, row);
+      const quest = grimoireOf(user, row);
       if (quest === undefined) {
         return [];
       }
@@ -255,12 +258,12 @@ async function findSpells(
       dayTotal,
     } = row;
     const spell = {
-      id: LIST_ITEM_ID.parse(row.id),
+      id: SPELL_ID.parse(row.id),
       text: row.text,
       quest: row.quest,
     };
-    const list = { id: LIST_ID.parse(row.listId), name: row.listName };
-    const type = ITEM_LIST_TYPE.parse(row.type);
+    const list = { id: PASSAGE_ID.parse(row.listId), name: row.passageName };
+    const type = SPELL_PASSAGE_KIND.parse(row.type);
     switch (type) {
       case "task":
         return {
@@ -314,22 +317,16 @@ async function searchLibrary(
   if (search === "") {
     return { passages: [], spells: [] };
   }
-  await keepQuestsReadToday(user);
+  await keepGrimoiresReadToday(user);
   return withAppErrors("searchLibrary", async () => {
     const now = await databaseNow();
-    const [passages, spells] = await Promise.all([
+    const [matchingPassages, matchingSpells] = await Promise.all([
       findPassages(user, search, now),
       findSpells(user, search, now),
     ]);
-    return { passages, spells };
+    return { passages: matchingPassages, spells: matchingSpells };
   });
 }
 
-export type {
-  LibraryList,
-  LibraryPassage,
-  LibraryQuest,
-  LibrarySearch,
-  LibrarySpell,
-};
+export type { LibraryGrimoire, LibraryPassage, LibrarySearch, LibrarySpell };
 export { searchLibrary };

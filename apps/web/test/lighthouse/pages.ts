@@ -1,20 +1,21 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { User } from "@/accounts/users-store.ts";
+import { ensureLife } from "@/grimoires/store.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { NEW_QUEST_COPY } from "@/ui/copy/quests.ts";
 import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { WORKSPACES_COPY } from "@/ui/copy/workspaces.ts";
-import { SNOOZE_IMP } from "../support/fights-test-kit.ts";
+import { GHOUL } from "../support/fights-test-kit.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { named } from "../support/stable/named.ts";
@@ -45,17 +46,18 @@ interface LighthousePage {
   readonly dialog?: { readonly open: string; readonly name: string };
 }
 
-// A signed-in user's data for every page: a quest with a recurring task,
-// and a fight in progress.
+// A signed-in user's data for every page, including the Life grimoire
+// that sign-in normally creates.
 async function seedPages(
   testData: TestData & { readonly account: User },
 ): Promise<Seed> {
   const { account } = testData;
+  await ensureLife(account.id);
   const suffix = crypto.randomUUID().slice(0, SEED_SUFFIX_LENGTH);
   const quest = await testData.quest(`Lighthouse garden ${suffix}`);
   const task = `Order seeds ${suffix}`;
   await testData.task(quest, task, "daily");
-  await seedFight(account, SNOOZE_IMP.id, await testDatabaseTime());
+  await seedFight(account, GHOUL.id, await testDatabaseTime());
   return {
     questId: quest.id,
     quest: quest.name,
@@ -95,7 +97,7 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
         .getByText(seed.task, { exact: true }),
     ownContent: true,
     change: {
-      from: "/quests",
+      from: "/library",
       openScope: sitePanel.open,
       link: HOME_COPY.headerLink,
     },
@@ -128,8 +130,8 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
       },
     },
     home,
-    quests: {
-      path: "/quests",
+    library: {
+      path: "/library",
       marker: mainLink(seed.quest),
       ownContent: true,
       change: {
@@ -137,16 +139,16 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
         openScope: sitePanel.open,
         link: LIBRARY_COPY.name,
       },
-      dialog: { open: NEW_QUEST_COPY.open, name: NEW_QUEST_COPY.title },
+      dialog: { open: NEW_GRIMOIRE_COPY.open, name: NEW_GRIMOIRE_COPY.title },
     },
     overview: {
-      path: `/quests/${seed.questId}`,
+      path: `/grimoires/${seed.questId}`,
       marker: mainItem(seed.task),
       ownContent: true,
-      change: { from: "/quests", openScope: main, link: seed.quest },
+      change: { from: "/library", openScope: main, link: seed.quest },
       dialog: {
-        open: QUEST_OVERVIEW_COPY.allLists.newList,
-        name: QUEST_OVERVIEW_COPY.newList.title,
+        open: GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage,
+        name: GRIMOIRE_OVERVIEW_COPY.newPassage.title,
       },
     },
     badlands: {

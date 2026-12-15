@@ -77,8 +77,8 @@ function ZoteroFilterMenu({
       trigger={
         <Button
           variant="secondary"
-          className="min-h-(--target-size) shrink-0 gap-2 data-[on=true]:border-primary data-[on=true]:bg-secondary-surface"
-          data-on={on > 0}
+          className="shrink-0"
+          data-selected={on > 0}
           aria-label={COPY.openWith(on)}
           title={COPY.open}
         >

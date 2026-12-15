@@ -3,14 +3,17 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { type JSX, useCallback } from "react";
-import { EditableScroll } from "@/components/editable-scroll.tsx";
-import { type FolioList, folioSize } from "@/components/folio-list.ts";
+import { EditablePassage } from "@/components/editable-passage.tsx";
+import { GrimoireSeal } from "@/components/library/grimoire-seal.tsx";
 import {
   type LibraryEntry,
   type LibraryFolio,
-  NO_MOVE_QUESTS,
+  NO_MOVE_GRIMOIRES,
 } from "@/components/library/library-data.ts";
-import { QuestSeal } from "@/components/library/quest-seal.tsx";
+import {
+  type PassageSummary,
+  passageSize,
+} from "@/components/passage-summary.ts";
 import { PinnedCard } from "@/components/pinned-card.tsx";
 import {
   ActionsMenu,
@@ -19,8 +22,9 @@ import {
 } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import type { QuestId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
+import type { GrimoireId } from "@/ids.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import { grimoirePath } from "@/routes.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 
 function keepMenuOpen(event: Event): void {
@@ -33,10 +37,10 @@ function PassageChoice({
   ids,
   save,
 }: {
-  readonly id: ListId;
+  readonly id: PassageId;
   readonly name: string;
-  readonly ids: readonly ListId[];
-  readonly save: (ids: readonly ListId[] | null) => void;
+  readonly ids: readonly PassageId[];
+  readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
   const toggle = useCallback(
     (checked: boolean): void => {
@@ -66,9 +70,9 @@ function ShowsMenu({
   save,
 }: {
   readonly folio: LibraryFolio;
-  readonly selected: readonly ListId[] | null;
-  readonly shown: readonly FolioList[];
-  readonly save: (ids: readonly ListId[] | null) => void;
+  readonly selected: readonly PassageId[] | null;
+  readonly shown: readonly PassageSummary[];
+  readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
   const follow = useCallback(
     (checked: boolean): void => {
@@ -96,8 +100,9 @@ function ShowsMenu({
       portal={true}
       trigger={
         <Button
-          variant="quiet"
-          className="min-w-0 max-w-full gap-1 rounded-full border-line border-dashed px-2 py-0 font-body font-normal text-muted text-xs no-underline"
+          variant="chip"
+          size="sm"
+          className="min-w-0"
           aria-label={LIBRARY_COPY.showing(text)}
         >
           <span className="truncate">{trigger}</span>
@@ -113,7 +118,7 @@ function ShowsMenu({
         {LIBRARY_COPY.followsPins}
       </MenuCheck>
       <MenuSeparator />
-      {folio.lists.map(({ list }) => (
+      {folio.passages.map(({ list }) => (
         <PassageChoice
           key={list.id}
           id={list.id}
@@ -136,16 +141,19 @@ function PinnedGrimoireCard({
 }: {
   readonly entry: LibraryEntry;
   readonly folio: LibraryFolio | undefined;
-  readonly selected: readonly ListId[] | null;
-  readonly shown: readonly FolioList[];
-  readonly onPin: (id: QuestId, pinned: boolean) => void;
-  readonly onShow: (id: QuestId, lists: readonly ListId[] | null) => void;
+  readonly selected: readonly PassageId[] | null;
+  readonly shown: readonly PassageSummary[];
+  readonly onPin: (id: GrimoireId, pinned: boolean) => void;
+  readonly onShow: (
+    id: GrimoireId,
+    passages: readonly PassageId[] | null,
+  ) => void;
 }): JSX.Element {
-  const { quest, openTasks, listCount } = entry;
+  const { quest, openTasks, passageCount } = entry;
   const { id } = quest;
   const save = useCallback(
-    (lists: readonly ListId[] | null): void => {
-      onShow(id, lists);
+    (passages: readonly PassageId[] | null): void => {
+      onShow(id, passages);
     },
     [id, onShow],
   );
@@ -154,11 +162,11 @@ function PinnedGrimoireCard({
     first !== undefined &&
     first.essay === undefined &&
     first.zotero === undefined;
-  let summary = LIBRARY_COPY.passageCount(listCount);
+  let summary = LIBRARY_COPY.passageCount(passageCount);
   if (first?.list.type === "task") {
     summary = LIBRARY_COPY.taskCount(openTasks);
   }
-  const overviewHref: Route = `/quests/${id}`;
+  const overviewHref: Route = grimoirePath(id);
   const open = (
     <Link
       href={overviewHref}
@@ -175,7 +183,7 @@ function PinnedGrimoireCard({
       name={quest.name}
       href={overviewHref}
       heading="h3"
-      leading={<QuestSeal quest={quest} />}
+      leading={<GrimoireSeal quest={quest} />}
       details={
         folio !== undefined && (
           <ShowsMenu
@@ -207,7 +215,7 @@ function PinnedGrimoireCard({
                   {list.name}
                 </Link>
                 {LIBRARY_COPY.separator}
-                {folioSize(passage, folio?.today)}
+                {passageSize(passage, folio?.today)}
               </div>
             );
           }
@@ -223,7 +231,7 @@ function PinnedGrimoireCard({
             );
           }
           return (
-            <EditableScroll
+            <EditablePassage
               key={list.id}
               view="preview"
               questId={quest.id}
@@ -231,7 +239,7 @@ function PinnedGrimoireCard({
               contents={contents}
               tallies={folio?.tallies}
               today={folio?.today}
-              moveQuests={NO_MOVE_QUESTS}
+              moveGrimoires={NO_MOVE_GRIMOIRES}
               heading={shown.length > 1}
               footer={footer}
               className={columns}

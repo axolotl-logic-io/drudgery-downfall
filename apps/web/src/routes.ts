@@ -1,4 +1,6 @@
 // The app's addresses and the parameters carried with them.
+import type { Route } from "next";
+import type { GrimoireId } from "@/ids.ts";
 
 const PAGE_ADDRESS_HEADER = "x-pb-page-address";
 
@@ -7,6 +9,8 @@ const SIGN_IN_PATH = "/login";
 
 // Home is the signed-in landing destination.
 const HOME_PATH = "/";
+const LIBRARY_PATH = "/library";
+const GRIMOIRES_SEGMENT = "grimoires";
 
 // The page a sign-in link opens, and its parameter naming where continuing
 // leads, when not home.
@@ -27,8 +31,19 @@ function localPath(value: unknown): string | undefined {
   return undefined;
 }
 
+function grimoirePath(id: GrimoireId, section?: string): Route {
+  const path = `/${GRIMOIRES_SEGMENT}/${id}` as const;
+  if (section === undefined) {
+    return path;
+  }
+  return `${path}?section=${section}`;
+}
+
 export {
+  GRIMOIRES_SEGMENT,
+  grimoirePath,
   HOME_PATH,
+  LIBRARY_PATH,
   localPath,
   PAGE_ADDRESS_HEADER,
   SIGN_IN_DESTINATION_PARAMETER,

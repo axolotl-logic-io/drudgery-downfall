@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { writeListContents } from "@/lists/list-item-store.ts";
-import { readLists } from "@/lists/list-store.ts";
+import { readPassages } from "@/passages/passage-store.ts";
+import { writePassageContents } from "@/passages/spell-store.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -22,7 +22,7 @@ function pinned(page: Page): Locator {
   return page.getByRole(...named("region", LIBRARY_COPY.pinned));
 }
 
-test.describe("use_case_pin_quests", () => {
+test.describe("use_case_pin_grimoires", () => {
   test("pins a grimoire, changes its passages and saves its arrangement", async ({
     account,
     page,
@@ -30,17 +30,19 @@ test.describe("use_case_pin_quests", () => {
   }) => {
     const garden = await testData.quest("Garden");
     await testData.task(garden, "Order seeds");
-    const ideas = (await readLists(account.id, garden.id)).find(
+    const ideas = (await readPassages(account.id, garden.id)).find(
       (list) => list.type === "plain",
     );
     requireTestCondition(ideas !== undefined, "The grimoire needs Ideas");
-    await writeListContents(account.id, garden.id, ideas.id, {
+    await writePassageContents(account.id, garden.id, ideas.id, {
       kind: "add",
       text: "Try raised beds",
     });
-    await logIn(page, account, "/quests");
+    await logIn(page, account, "/library");
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(garden.name))),
+      page.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(garden.name)),
+      ),
     );
     const card = pinned(page).getByRole(...named("region", garden.name));
     await expect(
@@ -62,7 +64,7 @@ test.describe("use_case_pin_quests", () => {
     await focus(handle);
     await press(handle, "ArrowUp");
     await expect(pinned(page).getByText(REORDER_COPY.reordered)).toBeAttached();
-    await open(page, "/quests");
+    await open(page, "/library");
     await expect(pinned(page).getByRole("heading", { level: 3 })).toHaveText([
       garden.name,
       "Life",
@@ -73,11 +75,11 @@ test.describe("use_case_pin_quests", () => {
 
     await click(
       card.getByRole(
-        ...named("button", QUEST_OVERVIEW_COPY.unpin(garden.name)),
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(garden.name)),
       ),
     );
     const rowPin = page.getByRole(
-      ...named("button", QUEST_OVERVIEW_COPY.pin(garden.name)),
+      ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(garden.name)),
     );
     await expect(rowPin).toBeFocused();
     await expect(card).toHaveCount(0);
@@ -90,9 +92,11 @@ test.describe("use_case_pin_quests", () => {
   }) => {
     const garden = await testData.quest("Garden");
     await testData.task(garden, "Water the plants");
-    await logIn(page, account, "/quests");
+    await logIn(page, account, "/library");
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(garden.name))),
+      page.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(garden.name)),
+      ),
     );
 
     const card = pinned(page).getByRole(...named("region", garden.name));
@@ -109,7 +113,7 @@ test.describe("use_case_pin_quests", () => {
     await expect(task).toHaveCount(0);
     await press(followsPins, "Escape");
 
-    await open(page, "/quests");
+    await open(page, "/library");
     await expect(task).toHaveCount(0);
     await click(
       card.getByRole(
@@ -129,12 +133,16 @@ test.describe("use_case_pin_quests", () => {
   }) => {
     const garden = await testData.quest("Garden");
     const meadow = await testData.quest("Meadow");
-    await logIn(page, account, "/quests");
+    await logIn(page, account, "/library");
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(meadow.name))),
+      page.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(meadow.name)),
+      ),
     );
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(garden.name))),
+      page.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(garden.name)),
+      ),
     );
 
     const card = pinned(page).getByRole(...named("region", garden.name));
@@ -158,7 +166,7 @@ test.describe("use_case_pin_quests", () => {
     await expect(target).toHaveCount(0);
     await expect(pinned(page).getByText(REORDER_COPY.reordered)).toBeAttached();
 
-    await open(page, "/quests");
+    await open(page, "/library");
     await expect(pinned(page).getByRole("heading", { level: 3 })).toHaveText([
       "Life",
       garden.name,
@@ -167,7 +175,7 @@ test.describe("use_case_pin_quests", () => {
   });
 });
 
-test.describe("use_case_find_quest", () => {
+test.describe("use_case_find_grimoire", () => {
   test("finds spells, checks off a task, offers Undo and clears the address", async ({
     account,
     page,
@@ -175,21 +183,21 @@ test.describe("use_case_find_quest", () => {
   }) => {
     const garden = await testData.quest("Garden");
     await testData.task(garden, "Order seeds");
-    const ideas = (await readLists(account.id, garden.id)).find(
+    const ideas = (await readPassages(account.id, garden.id)).find(
       (list) => list.type === "plain",
     );
     requireTestCondition(ideas !== undefined, "The grimoire needs Ideas");
-    await writeListContents(account.id, garden.id, ideas.id, {
+    await writePassageContents(account.id, garden.id, ideas.id, {
       kind: "add",
       text: "Share seeds",
     });
-    await logIn(page, account, "/quests");
+    await logIn(page, account, "/library");
 
     const search = page.getByRole(...named("searchbox", LIBRARY_COPY.search));
     await press(page, LIBRARY_COPY.shortcut);
     await expect(search).toBeFocused();
     await fill(search, "SEEDS");
-    await expect(page).toHaveURL("/quests?q=SEEDS");
+    await expect(page).toHaveURL("/library?q=SEEDS");
     await expect(pinned(page)).toHaveCount(0);
     const results = page.getByRole(...named("region", LIBRARY_COPY.results));
     await expect(
@@ -198,10 +206,10 @@ test.describe("use_case_find_quest", () => {
     const task = results.getByRole("checkbox");
     await click(task);
     await expect(task).toBeChecked();
-    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
+    await click(page.getByRole(...named("button", PASSAGES_COPY.undo)));
     await expect(task).not.toBeChecked();
     await press(search, "Escape");
-    await expect(page).toHaveURL("/quests");
+    await expect(page).toHaveURL("/library");
     await expect(pinned(page)).toBeVisible();
   });
 });

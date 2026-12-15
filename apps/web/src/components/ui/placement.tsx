@@ -17,20 +17,30 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
-import { Icon } from "@/components/ui/icon.tsx";
+import type { Icon } from "@/components/ui/icon.tsx";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
-import type { ReorderTile, TreeEdge } from "./placement-types.ts";
+import type { ReorderTile } from "./placement-types.ts";
 
 const DRAG_THRESHOLD = 4;
 const OUTER_DROP_FRACTION = 0.25;
 const MIDPOINT = 0.5;
 const NO_TILES: readonly ReorderTile[] = [];
 
+const ROW_INDENT = [
+  ["", "start-0"],
+  ["ms-outline-level-1", "-start-outline-level-1"],
+  ["ms-outline-level-2", "-start-outline-level-2"],
+  ["ms-outline-level-3", "-start-outline-level-3"],
+  ["ms-outline-level-4", "-start-outline-level-4"],
+  ["ms-outline-level-5", "-start-outline-level-5"],
+];
+
 interface Point {
   readonly x: number;
   readonly y: number;
 }
 
+type RowEdge = "before" | "after" | "inside";
 type TileEdge = "above" | "below" | "left" | "right";
 
 const TILE_EDGES: readonly {
@@ -46,7 +56,12 @@ const TILE_EDGES: readonly {
 interface Drop {
   readonly target: string | undefined;
   readonly tile?: TileEdge;
-  readonly tree?: TreeEdge;
+  readonly row?: {
+    readonly edge: RowEdge;
+    readonly marker: string;
+    readonly parentId: string | null;
+    readonly indent: number;
+  };
 }
 
 type Direction = "up" | "down";
@@ -131,41 +146,123 @@ function tileAt(
   return { target, tile: "right" };
 }
 
-function treeAt(list: HTMLUListElement, { x, y }: Point): Drop | undefined {
-  const hit = document.elementFromPoint(x, y);
-  if (hit === null || !list.contains(hit)) {
-    return undefined;
-  }
-  const row = hit.closest<HTMLElement>("[data-reorder-item]");
-  if (row === null || !list.contains(row)) {
-    return { target: undefined, tree: "after" };
-  }
-  const { top, height } = row.getBoundingClientRect();
-  const fraction = (y - top) / height;
-  const { reorderItem: target, reorderBranch } = row.dataset;
-  if (
-    reorderBranch === "true" &&
-    fraction >= OUTER_DROP_FRACTION &&
-    fraction <= 1 - OUTER_DROP_FRACTION
-  ) {
-    return { target, tree: "inside" };
-  }
-  if (fraction < MIDPOINT) {
-    return { target, tree: "before" };
-  }
-  return { target, tree: "after" };
-}
-
-function rowAt(list: HTMLUListElement, { x, y }: Point): Drop | undefined {
+function rowAt(
+  list: HTMLUListElement,
+  dragged: string,
+  { x, y }: Point,
+): Drop | undefined {
   const bounds = list.getBoundingClientRect();
   if (x < bounds.left || x > bounds.right) {
     return undefined;
   }
-  const row = Array.from(list.children).find((item) => {
-    const box = item.getBoundingClientRect();
-    return y < box.top + box.height / 2;
+  const rows = Array.from(list.children).flatMap((item) => {
+    if (!(item instanceof HTMLElement)) {
+      return [];
+    }
+    const {
+      reorderItem: id,
+      reorderContainer,
+      reorderDepth,
+      reorderParent,
+    } = item.dataset;
+    if (id === undefined) {
+      return [];
+    }
+    return [
+      {
+        id,
+        box: item.getBoundingClientRect(),
+        depth: Number(reorderDepth ?? 0),
+        parentId: reorderParent ?? null,
+        container: reorderContainer === "true",
+      },
+    ];
   });
-  return { target: row?.getAttribute("data-reorder-item") ?? undefined };
+  let index = rows.findIndex(({ box }) => y < box.top + box.height * MIDPOINT);
+  if (index === -1) {
+    index = rows.length;
+  }
+  const previous = rows[index - 1];
+  let edge: RowEdge = "before";
+  if (
+    previous !== undefined &&
+    (index === rows.length || y <= previous.box.bottom)
+  ) {
+    index -= 1;
+    edge = "after";
+    if (y > previous.box.bottom) {
+      index = rows.findLastIndex(({ depth }) => depth === 0);
+    }
+  }
+  const target = rows[index];
+  if (target === undefined || target.id === dragged) {
+    return undefined;
+  }
+  const fraction = (y - target.box.top) / target.box.height;
+  if (
+    target.container &&
+    fraction >= OUTER_DROP_FRACTION &&
+    fraction <= 1 - OUTER_DROP_FRACTION
+  ) {
+    edge = "inside";
+  }
+  // The visible rows of a branch are contiguous in display order.
+  function afterBranch(start: number, depth: number): number {
+    let end = start + 1;
+    while ((rows[end]?.depth ?? 0) > depth) {
+      end += 1;
+    }
+    return end;
+  }
+
+  function siblingIdAt(
+    position: number,
+    parent: string | null,
+  ): string | undefined {
+    const row = rows[position];
+    if (row?.parentId === parent) {
+      return row.id;
+    }
+    return undefined;
+  }
+
+  const source = rows.findIndex(({ id }) => id === dragged);
+  const sourceRow = rows[source];
+  if (sourceRow === undefined) {
+    return undefined;
+  }
+  const sourceEnd = afterBranch(source, sourceRow.depth);
+  if (index > source && index < sourceEnd) {
+    return undefined;
+  }
+  let marker = target;
+  let { parentId } = target;
+  let before: string | undefined = target.id;
+  if (edge === "after") {
+    const end = afterBranch(index, target.depth);
+    marker = rows[end - 1] ?? target;
+    before = siblingIdAt(end, parentId);
+  } else if (edge === "inside") {
+    parentId = target.id;
+    before = undefined;
+  }
+  if (
+    parentId === sourceRow.parentId &&
+    before === siblingIdAt(sourceEnd, parentId)
+  ) {
+    return undefined;
+  }
+  return {
+    target: before,
+    row: {
+      edge,
+      marker: marker.id,
+      parentId,
+      indent:
+        Math.min(marker.depth, ROW_INDENT.length - 1) -
+        Math.min(target.depth, ROW_INDENT.length - 1),
+    },
+  };
 }
 
 // Only items displayed in a flat list participate in keyboard ordering.
@@ -173,16 +270,6 @@ function itemIds(list: HTMLUListElement | null): string[] {
   return Array.from(list?.children ?? [], (row) =>
     row.getAttribute("data-reorder-item"),
   ).filter((id) => id !== null);
-}
-
-function keepsRowOrder(
-  list: HTMLUListElement | null,
-  id: string,
-  target: string | undefined,
-): boolean {
-  const ids = itemIds(list);
-  const from = ids.indexOf(id);
-  return from >= 0 && target === ids[from + 1];
 }
 
 function ReorderableList({
@@ -209,8 +296,8 @@ function ReorderableList({
   readonly tree?: {
     readonly place: (
       id: string,
-      target: string | undefined,
-      edge: TreeEdge,
+      parentId: string | null,
+      before: string | undefined,
     ) => void;
     readonly step: (id: string, direction: Direction) => void;
     readonly busy: boolean;
@@ -255,8 +342,8 @@ function ReorderableList({
     show(undefined);
   }
   function place(id: string, destination: Drop): void {
-    if (destination.tree !== undefined) {
-      tree?.place(id, destination.target, destination.tree);
+    if (tree !== undefined && destination.row !== undefined) {
+      tree.place(id, destination.row.parentId, destination.target);
     } else if (onMove !== undefined && id !== destination.target) {
       setAnnouncement("");
       setSelected(undefined);
@@ -281,12 +368,10 @@ function ReorderableList({
     const list = listRef.current;
     const { id } = activeRef.current;
     let destination: Drop | undefined;
-    if (tree !== undefined) {
-      destination = treeAt(list, point);
-    } else if (layout === "tiles") {
+    if (layout === "tiles") {
       destination = tileAt(list, id, point.x, point.y);
     } else {
-      destination = rowAt(list, point);
+      destination = rowAt(list, id, point);
     }
     show({ id, destination });
   }
@@ -297,12 +382,7 @@ function ReorderableList({
       if (layout === "tiles" && listRef.current !== null) {
         destination = tileAt(listRef.current, current.id, point.x, point.y);
       }
-      if (
-        destination !== undefined &&
-        (tree !== undefined ||
-          layout === "tiles" ||
-          !keepsRowOrder(listRef.current, current.id, destination.target))
-      ) {
+      if (destination !== undefined) {
         place(current.id, destination);
       }
     }
@@ -361,17 +441,13 @@ function ReorderableList({
       context = { ...context, select: selectTile };
     }
   }
-  const preview = drag?.destination;
-  const dropAtEnd = preview !== undefined && preview.target === undefined;
   return (
     <ReorderContext value={context}>
       <ul
         ref={listRef}
         aria-label={label}
-        className={`relative data-[drop-end=true]:after:absolute data-[drop-end=true]:after:inset-x-0 data-[drop-end=true]:after:bottom-0 data-[drop-end=true]:after:border-primary data-[drop-end=true]:after:border-t-2 ${className}`}
+        className={`relative ${className}`}
         data-layout={layout}
-        data-root-drop={dropAtEnd && tree !== undefined}
-        data-drop-end={dropAtEnd && tree === undefined}
       >
         {children}
       </ul>
@@ -390,33 +466,45 @@ function ReorderableItem({
   id,
   children,
   className = "",
+  depth = 0,
+  parentId,
+  container,
   ...attributes
 }: Omit<ComponentPropsWithoutRef<"li">, "id"> & {
   readonly id: string;
   readonly children: ReactNode;
+  readonly depth?: number;
+  readonly parentId?: string | null;
+  readonly container?: boolean;
 }): JSX.Element {
   const reorder = use(ReorderContext);
   const dragging = reorder?.drag?.id === id;
-  let destination: Drop | undefined;
-  if (!dragging && reorder?.drag?.destination?.target === id) {
-    ({ destination } = reorder.drag);
+  const destination = reorder?.drag?.destination;
+  const row = destination?.row;
+  let tile: TileEdge | undefined;
+  if (destination?.target === id) {
+    ({ tile } = destination);
   }
   return (
     <li
       {...attributes}
-      className={`relative data-[dragging=true]:opacity-50 data-[drop-before=true]:before:absolute data-[drop-before=true]:before:inset-x-0 data-[drop-before=true]:before:border-primary data-[drop-before=true]:before:border-t-2 ${className}`}
+      className={`relative data-[dragging=true]:opacity-50 ${ROW_INDENT[Math.min(depth, ROW_INDENT.length - 1)]?.[0] ?? ""} ${className}`}
       data-reorder-item={id}
+      data-reorder-depth={depth}
+      data-reorder-parent={parentId}
+      data-reorder-container={container}
       data-dragging={dragging}
-      data-drop={destination?.tree}
-      data-drop-edge={destination?.tile}
+      data-drop-edge={tile}
       data-tile-selected={reorder?.selected === id}
-      data-drop-before={
-        destination !== undefined &&
-        destination.tree === undefined &&
-        destination.tile === undefined
-      }
     >
       {children}
+      {row?.marker === id && (
+        <span
+          aria-hidden="true"
+          data-placement={row.edge}
+          className={`pointer-events-none absolute end-0 z-10 rounded-control border-primary border-t-2 data-[placement=inside]:inset-y-0 data-[placement=before]:top-0 data-[placement=after]:bottom-0 data-[placement=inside]:border-2 ${ROW_INDENT[row.indent]?.[1] ?? ""}`}
+        />
+      )}
     </li>
   );
 }
@@ -507,14 +595,12 @@ function TilePlacementButton({
   const name = REORDER_COPY.place(edge, target.label);
   return (
     <Button
-      variant="quiet"
-      title={name}
-      aria-label={name}
+      variant="icon"
+      icon={icon}
+      label={name}
       onClick={choose}
       onKeyDown={onKeyDown}
-    >
-      <Icon name={icon} />
-    </Button>
+    />
   );
 }
 
@@ -616,11 +702,12 @@ function ReorderHandle({
   return (
     <Button
       variant="icon"
-      className="in-[.pinned-head]:w-8 in-data-outline-node:w-(--target-size) in-[.pinned-head]:min-w-8 cursor-grab touch-none in-[.pinned-head]:px-0 in-data-outline-node:px-0 active:cursor-grabbing"
+      size="sm"
+      className="cursor-grab touch-none active:cursor-grabbing"
       data-reorder-handle={true}
-      aria-label={REORDER_COPY.reorder(text)}
+      label={REORDER_COPY.reorder(text)}
       title={hint}
-      aria-pressed={pressed}
+      pressed={pressed}
       onClick={select}
       disabled={disabled}
       onPointerDown={pointerDown}
@@ -629,9 +716,8 @@ function ReorderHandle({
       onPointerCancel={reorder.cancel}
       onLostPointerCapture={reorder.cancel}
       onKeyDown={keyDown}
-    >
-      <Icon name="grip" />
-    </Button>
+      icon="grip"
+    />
   );
 }
 

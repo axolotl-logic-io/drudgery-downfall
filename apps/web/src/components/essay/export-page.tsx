@@ -68,8 +68,6 @@ const TOPIC_INDENT = [
 const PREVIEW_SURFACE =
   "rounded-control border border-line bg-field text-foreground";
 const WORD_SHEET = `${PREVIEW_SURFACE} export-word-sheet whitespace-pre-wrap p-export-paper font-export-serif text-export-word not-first:mt-3`;
-const FORMAT_TAB =
-  "min-h-(--target-size) min-w-0 whitespace-nowrap font-action text-action-ink text-export-tab not-first:border-line not-first:border-s focus-visible:outline-offset-export-tab data-[state=active]:bg-action-fill data-[state=active]:text-on-action";
 
 function clipboardHtml(preview: HTMLDivElement | null): string {
   const original = preview?.firstElementChild;
@@ -315,12 +313,14 @@ function ExportPage({
         onValueChange={chooseFormat}
         className="grid min-w-0 gap-2"
       >
-        <Tabs.List
-          aria-label={COPY.exportFormats}
-          className="grid grid-cols-4 overflow-hidden rounded-control border border-line bg-surface"
-        >
+        <Tabs.List aria-label={COPY.exportFormats} data-button-tabs="segmented">
           {FORMATS.map((name) => (
-            <Tabs.Trigger className={FORMAT_TAB} key={name} value={name}>
+            <Tabs.Trigger
+              data-button="tab"
+              className="text-export-tab"
+              key={name}
+              value={name}
+            >
               {COPY[name]}
             </Tabs.Trigger>
           ))}
@@ -369,11 +369,7 @@ function ExportPage({
           </Tabs.Content>
         ))}
         <div className="grid border-line border-t bg-surface p-2">
-          <Button
-            onClick={exportNow}
-            aria-busy={preparing}
-            disabled={preparing}
-          >
+          <Button onClick={exportNow} busy={preparing} disabled={preparing}>
             {action}
           </Button>
         </div>

@@ -15,7 +15,7 @@ const MARK_TEXT: Readonly<Record<DayMark, string>> = {
 };
 
 // A passage in a Home add row's menu, by its grimoire.
-function listName(quest: string, list: string): string {
+function passageName(quest: string, list: string): string {
   return `${quest} › ${list}`;
 }
 
@@ -49,10 +49,10 @@ const HOME_COPY = {
   cancel: "Cancel",
   close: "Close",
   taskField: "Task",
-  listField: "Passage",
-  listName,
+  passageField: "Passage",
+  passageName,
   taskAdded: (text: string, quest: string, list: string): string =>
-    `Added “${text}” to ${listName(quest, list)}.`,
+    `Added “${text}” to ${passageName(quest, list)}.`,
   markUnavailable:
     "That can’t be changed. Only the last seven days, weeks or months can be marked.",
 } as const;

@@ -8,7 +8,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { quests } from "./quests.ts";
+import { quests } from "./grimoires.ts";
 import { users } from "./users.ts";
 
 const fightRecords = pgTable(

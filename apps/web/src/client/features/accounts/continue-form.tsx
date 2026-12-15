@@ -82,7 +82,7 @@ function ContinueForm({
         />
       )}
       {signup === true && <TimeZoneField choices={timeZones} />}
-      <Button type="submit" aria-busy={pending} disabled={pending}>
+      <Button type="submit" busy={pending} disabled={pending}>
         {LINK_PAGE_COPY.continue}
       </Button>
     </form>

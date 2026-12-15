@@ -1,0 +1,78 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requireUser } from "@/auth/current-user.ts";
+import { AppError } from "@/errors/app-error.ts";
+import { GRIMOIRE_ID } from "@/ids.ts";
+import {
+  NAMED_PASSAGE_SETTINGS,
+  PASSAGE_ID,
+  type PassageId,
+} from "@/passages/passage.ts";
+import { savePassage } from "@/passages/passage-store.ts";
+import { grimoirePath } from "@/routes.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+
+interface PassageFormState {
+  readonly draft?: Partial<Record<string, string>>;
+  readonly error?: string;
+  readonly saved?: boolean;
+  readonly listId?: PassageId;
+}
+
+const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
+  questId: GRIMOIRE_ID,
+  listId: PASSAGE_ID.optional(),
+  destination: GRIMOIRE_ID.optional(),
+});
+
+async function savePassageAction(
+  _previous: PassageFormState,
+  form: FormData,
+): Promise<PassageFormState> {
+  const user = await requireUser();
+  const draft: Record<string, string> = {};
+  for (const [key, value] of form) {
+    if (typeof value === "string") {
+      draft[key] = value;
+    }
+  }
+  const input = PASSAGE_FORM.safeParse(draft);
+  if (!input.success) {
+    const [issue] = input.error.issues;
+    if (issue === undefined) {
+      return { draft, error: PASSAGES_COPY.unavailable };
+    }
+    return { draft, error: `${issue.path.join(".")} — ${issue.message}` };
+  }
+  try {
+    const { questId, listId, destination, ...settings } = input.data;
+    const list = await savePassage(user.id, questId, settings, {
+      listId,
+      destination,
+    });
+    if (list === undefined) {
+      return { draft, error: PASSAGES_COPY.unavailable };
+    }
+    if (list === "invalid-text") {
+      return { draft, error: PASSAGES_COPY.typeTooLong };
+    }
+    if ("kind" in list) {
+      return { draft, error: PASSAGES_COPY.nameTaken(list) };
+    }
+    if (destination !== undefined && destination !== questId) {
+      redirect(grimoirePath(destination, list.id));
+    }
+    if (list.type === "essay" && listId === undefined) {
+      return { saved: true, listId: list.id };
+    }
+    return { saved: true };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { draft, error: error.message };
+    }
+    throw error;
+  }
+}
+
+export { savePassageAction };

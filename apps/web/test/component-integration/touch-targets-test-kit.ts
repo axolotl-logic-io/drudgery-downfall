@@ -121,7 +121,7 @@ async function measureTargets(): Promise<MeasuredTarget[]> {
 
 // How wide the page is laid out: wider than the viewport means it scrolls
 // sideways.
-function pageScrollWidth(): number {
+function pagePassageWidth(): number {
   return document.documentElement.scrollWidth;
 }
 
@@ -136,4 +136,4 @@ function smallTargets(
 }
 
 export type { MeasuredTarget };
-export { measureTargets, pageScrollWidth, smallTargets };
+export { measureTargets, pagePassageWidth, smallTargets };

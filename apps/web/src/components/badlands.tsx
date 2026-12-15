@@ -3,7 +3,6 @@
 import { type JSX, useCallback, useId, useState } from "react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
-import { FightTimeLeft } from "@/components/fight-time-left.tsx";
 import { MonsterArt } from "@/components/monster-art.tsx";
 import { MONSTER_INK } from "@/components/monster-art-classes.ts";
 import {
@@ -16,12 +15,11 @@ import { Notice } from "@/components/ui/form-message.tsx";
 import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import {
-  useQuestAction,
-  useQuestActionNotification,
-} from "@/components/use-quest-action.ts";
+  useGrimoireAction,
+  useGrimoireActionNotification,
+} from "@/components/use-grimoire-action.ts";
 import type { BadlandsView } from "@/fights/badlands.ts";
 import type { BestiaryRow } from "@/fights/bestiary.ts";
-import { fightPlace } from "@/fights/fight-view.ts";
 import { canHit, type MonsterId } from "@/fights/monsters.ts";
 import { formatCount } from "@/ui/copy/count.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
@@ -60,7 +58,8 @@ function MonsterTile({
           <Button
             aria-describedby={description}
             aria-label={FIGHTS_COPY.fightMonster(monster.name)}
-            className="shrink-0 whitespace-nowrap rounded-full px-3 py-0 text-sm"
+            className="shrink-0 rounded-full"
+            size="sm"
             disabled={busy || reason !== undefined}
             onClick={fight}
             variant="primary"
@@ -95,10 +94,9 @@ function MonsterTile({
 }
 
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
-  const { quest, fight, result, blockers, work, withinReach, lockedCircles } =
-    view;
-  const report = useQuestActionNotification();
-  const { start, busy } = useQuestAction(
+  const { fight, blockers, work, withinReach, lockedCircles } = view;
+  const report = useGrimoireActionNotification();
+  const { start, busy } = useGrimoireAction(
     changeFightAction,
     FIGHTS_COPY.unavailable,
   );
@@ -133,24 +131,13 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           }
         >
           {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
-          {fight.quest === undefined && (
-            <>
-              <TextLink
-                className="wrap-anywhere min-w-(--target-size) font-semibold"
-                href="/"
-                ref={focusFightLink}
-              >
-                {fightPlace(fight)}
-              </TextLink>
-              {fight.deadline !== undefined && (
-                <>
-                  {FIGHTS_COPY.questLabelSeparator}
-                  <FightTimeLeft key={fight.id} {...fight.deadline} />
-                </>
-              )}
-            </>
-          )}
-          {fight.quest !== undefined && <strong>{fightPlace(fight)}</strong>}
+          <TextLink
+            className="wrap-anywhere min-w-(--target-size) font-semibold"
+            href="/"
+            ref={focusFightLink}
+          >
+            {FIGHTS_COPY.fightOnHome}
+          </TextLink>
         </Notice>
       )}
       <ul
@@ -160,7 +147,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
         {withinReach.map((row) => {
           let reason: string | undefined;
           if (fightChoice !== undefined && !canHit(row.monster, work)) {
-            reason = FIGHTS_COPY.requiredWork(row.monster, quest !== undefined);
+            reason = FIGHTS_COPY.requiredWork(row.monster);
           }
           return (
             <MonsterTile
@@ -184,9 +171,6 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       </ul>
       {fight === undefined && blockers.length > 0 && (
         <FightBlockers blockers={blockers} className="mb-0 text-muted" />
-      )}
-      {fight === undefined && result?.outcome === "expired" && (
-        <Notice>{FIGHTS_COPY.expired(result.monster.name)}</Notice>
       )}
       <p className="mt-2 border-line/45 border-t pt-2 text-muted text-xs">
         {FIGHTS_COPY.artCredit(

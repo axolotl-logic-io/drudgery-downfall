@@ -11,8 +11,8 @@ import {
   useState,
 } from "react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { ScrollEmpty } from "@/components/scroll-heading.tsx";
-import { ScrollSettings } from "@/components/scroll-settings.tsx";
+import { PassageEmpty } from "@/components/passage-heading.tsx";
+import { PassageSettings } from "@/components/passage-settings.tsx";
 import {
   ActionsMenu,
   MenuAction,
@@ -27,11 +27,10 @@ import {
   ReorderableList,
   ReorderHandle,
 } from "@/components/ui/placement.tsx";
-import type { TreeEdge } from "@/components/ui/placement-types.ts";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
+import { useGrimoireAction } from "@/components/use-grimoire-action.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
-import { useQuestAction } from "@/components/use-quest-action.ts";
 import type {
   EssayAddress,
   EssayOutline,
@@ -42,6 +41,7 @@ import {
   NODE_ID,
   type NodeId,
   nodeLabel,
+  OUTLINE_CHANGE,
   type OutlineChange,
   type OutlineNode,
   outlineSummary,
@@ -49,13 +49,11 @@ import {
 } from "@/essays/outline.ts";
 import { paragraphPath } from "@/essays/paragraph.ts";
 import type { UserId } from "@/ids.ts";
-import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { EssayDock } from "./essay-dock.tsx";
-import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { OutlineDialog } from "./outline-dialog.tsx";
 import {
-  dropDestination,
   movePreview,
   OUTLINE_PROBLEMS,
   type OutlineDialogMode,
@@ -68,7 +66,7 @@ type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
 
 async function editOutline(
   request: EssayAddress & { readonly change: OutlineChange },
-): Promise<QuestActionResult<SavedOutline>> {
+): Promise<GrimoireActionResult<SavedOutline>> {
   const result = await changeOutlineAction(request);
   if (result.kind === "saved") {
     return result;
@@ -76,14 +74,6 @@ async function editOutline(
   return { kind: "problem", text: OUTLINE_PROBLEMS[result.kind] };
 }
 
-const OUTLINE_INDENT = [
-  "",
-  "ms-outline-level-1",
-  "ms-outline-level-2",
-  "ms-outline-level-3",
-  "ms-outline-level-4",
-  "ms-outline-level-5",
-];
 const NO_FOLDS: ReadonlySet<string> = new Set<string>();
 
 function readFolds(key: string, hydrated: boolean): ReadonlySet<string> {
@@ -179,17 +169,18 @@ function EssayNode({
   return (
     <ReorderableItem
       id={node.id}
-      className={`relative flex min-w-0 items-center border-line/35 border-b data-[drop=after]:inset-shadow-outline-after data-[drop=before]:inset-shadow-outline-before data-[drop=inside]:inset-shadow-outline-inside data-[marked=true]:inset-shadow-outline-marked data-[kind=topic]:bg-field/45 data-[marked=true]:bg-primary/10 ${OUTLINE_INDENT[Math.min(depth, OUTLINE_INDENT.length - 1)] ?? ""}`}
+      className="relative flex min-w-0 items-center border-line/35 border-b data-[marked=true]:inset-shadow-outline-marked data-[kind=topic]:bg-field/45 data-[marked=true]:bg-primary/10"
       data-outline-node={node.id}
-      data-reorder-branch={node.kind === "topic"}
+      container={node.kind === "topic"}
+      depth={depth}
+      parentId={node.parentId}
       data-kind={node.kind}
       data-marked={marked}
     >
-      <ReorderHandle id={node.id} text={label} />
       {node.kind === "topic" && (
         <Button
-          variant="quiet"
-          className="min-w-0 flex-1 justify-start gap-1 px-0 text-start font-heading font-semibold text-base no-underline"
+          variant="item"
+          className="min-w-0 flex-1 font-heading font-semibold"
           aria-expanded={!folded}
           onClick={fold}
         >
@@ -211,6 +202,7 @@ function EssayNode({
         <span className="sr-only">{sizeLabel}</span>
       </span>
       {marked === true && <span className="sr-only">{COPY.lastEdited}</span>}
+      <ReorderHandle id={node.id} text={label} disabled={busy} />
       <ActionsMenu label={COPY.actions(label)} disabled={busy}>
         <MenuAction
           icon="chevron-up"
@@ -252,7 +244,7 @@ function EssayNode({
         >
           {COPY.insertAfter}
         </MenuLink>
-        <MenuAction icon="trash" onSelect={removeNode}>
+        <MenuAction icon="trash" tone="danger" onSelect={removeNode}>
           {COPY.remove}
         </MenuAction>
       </ActionsMenu>
@@ -280,7 +272,7 @@ function OutlineHeading({
         <BackLink href={back} aria-label={COPY.back(quest)}>
           {quest}
         </BackLink>
-        <ScrollSettings essay={address} title={title} />
+        <PassageSettings essay={address} title={title} />
       </div>
       <Heading size="folio">{title}</Heading>
       <p className="text-muted">
@@ -312,13 +304,13 @@ function OutlineDock({
   }
   return (
     <EssayDock label={COPY.dock}>
-      <Button asChild={true} className={DOCK_ACTION}>
+      <Button asChild={true} size="sm">
         <Link href={writeTo}>
           <Icon name="pencil" />
           {COPY.write}
         </Link>
       </Button>
-      <Button asChild={true} className={DOCK_ACTION} variant="quiet">
+      <Button asChild={true} size="sm" variant="link">
         <Link href={paragraphPath(address, {})}>
           <Icon name="list-essay" />
           {COPY.paragraph}
@@ -326,12 +318,12 @@ function OutlineDock({
       </Button>
       <Button
         ref={topicRef}
-        className={DOCK_ACTION}
+        size="sm"
         variant="secondary"
         disabled={busy}
         onClick={addTopic}
+        icon="topic"
       >
-        <Icon name="topic" />
         {COPY.topic}
       </Button>
     </EssayDock>
@@ -360,7 +352,7 @@ function EssayPage({
     clearProblem,
     run,
     start,
-  } = useQuestAction(editOutline, COPY.failed);
+  } = useGrimoireAction(editOutline, COPY.failed);
   const show = useNotification();
   const [mode, setMode] = useState<OutlineDialogMode>();
   const [folds, setFolds] = useState<ReadonlySet<string> | undefined>(
@@ -523,21 +515,17 @@ function EssayPage({
   }
 
   function place(
-    raw: string,
-    target: string | undefined,
-    edge: TreeEdge,
+    id: string,
+    parentId: string | null,
+    before: string | undefined,
   ): void {
-    const id = NODE_ID.safeParse(raw).data;
-    if (id === undefined) {
-      return;
-    }
-    if (target === undefined) {
-      move(id, { parentId: null });
-    } else {
-      const node = nodes.find((each) => each.id === target);
-      if (node !== undefined) {
-        move(id, dropDestination(nodes, node, edge));
-      }
+    const change = OUTLINE_CHANGE.safeParse({
+      kind: "move",
+      id,
+      to: { parentId, before },
+    }).data;
+    if (change !== undefined) {
+      submit(change);
     }
   }
 
@@ -588,10 +576,10 @@ function EssayPage({
         title={title}
         nodes={nodes}
       />
-      {nodes.length === 0 && <ScrollEmpty>{COPY.empty}</ScrollEmpty>}
+      {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
       <ReorderableList
         label={COPY.outline}
-        className="min-w-0 pb-3 data-[root-drop=true]:inset-shadow-outline-after"
+        className="min-w-0 pb-3"
         tree={{
           place,
           step,

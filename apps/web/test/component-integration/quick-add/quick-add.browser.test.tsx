@@ -11,10 +11,13 @@ import { dayWords } from "@/components/date-words.ts";
 import { AccountLinks, PageHeader } from "@/components/page-header.tsx";
 import { QuickAdd } from "@/components/quick-add.tsx";
 import { SitePanel } from "@/components/site-panel.tsx";
-import type { QuickAddQuest, QuickAddRequest } from "@/lists/quick-add.ts";
+import type {
+  QuickAddGrimoire,
+  QuickAddRequest,
+} from "@/passages/quick-add.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_SHARING_COPY } from "@/ui/copy/quest-members.ts";
+import { GRIMOIRE_SHARING_COPY } from "@/ui/copy/grimoire-members.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
@@ -31,12 +34,12 @@ import {
   tabForward,
 } from "../../support/stable/browser.ts";
 import { containing, named } from "../../support/stable/named.ts";
-import { FOX_QUEST } from "../app/page-fixtures.ts";
+import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const TODAY = "2026-11-30";
 
-const LISTS: QuickAddQuest["lists"] = [
+const PASSAGES: QuickAddGrimoire["passages"] = [
   { id: "6b778253-0b8a-4c2f-9072-3768bccb3e56", name: "Plans", type: "task" },
   {
     id: "ddd24b82-23a2-4b82-80c5-886b70093227",
@@ -50,17 +53,17 @@ const LISTS: QuickAddQuest["lists"] = [
   },
 ];
 
-const OTHER_QUEST: QuickAddQuest = {
+const OTHER_GRIMOIRE: QuickAddGrimoire = {
   id: "22222222-2222-4222-8222-222222222222",
   name: "Kiln",
-  lists: LISTS,
+  passages: PASSAGES,
   sharing: { kind: "private" },
   today: TODAY,
 };
-const JOINED_QUEST: QuickAddQuest = {
+const JOINED_GRIMOIRE: QuickAddGrimoire = {
   id: "33333333-3333-4333-8333-333333333333",
   name: "Kiln",
-  lists: LISTS,
+  passages: PASSAGES,
   sharing: { kind: "joined", owner: "Rowan" },
   today: TODAY,
 };
@@ -73,19 +76,19 @@ vi.mock(
 type QuickAddInputs = ComponentProps<typeof QuickAdd>;
 type QuickAddResult = Awaited<ReturnType<QuickAddInputs["saveAction"]>>;
 
-const OFFERED: readonly QuickAddQuest[] = [
-  OTHER_QUEST,
+const OFFERED: readonly QuickAddGrimoire[] = [
+  OTHER_GRIMOIRE,
   {
-    id: FOX_QUEST.id,
-    name: FOX_QUEST.name,
-    sharing: FOX_QUEST.sharing,
-    lists: LISTS,
+    id: FOX_GRIMOIRE.id,
+    name: FOX_GRIMOIRE.name,
+    sharing: FOX_GRIMOIRE.sharing,
+    passages: PASSAGES,
     today: TODAY,
   },
 ];
 
 function quickAddHeader({
-  loadAction = async (): Promise<readonly QuickAddQuest[]> => OFFERED,
+  loadAction = async (): Promise<readonly QuickAddGrimoire[]> => OFFERED,
   saveAction = async (): Promise<QuickAddResult> => ({ kind: "saved" }),
 }: Partial<QuickAddInputs>): JSX.Element {
   const add = <QuickAdd loadAction={loadAction} saveAction={saveAction} />;
@@ -111,7 +114,7 @@ describe("Quick Add", () => {
     test("shows pending and saved feedback and keeps the chosen quest and list", {
       tags: ["feedback-recovery"],
     }, async () => {
-      vi.mocked(usePathname).mockReturnValue(`/quests/${FOX_QUEST.id}`);
+      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
       const reply = Promise.withResolvers<QuickAddResult>();
       await openQuickAdd({ saveAction: () => reply.promise });
 
@@ -122,7 +125,7 @@ describe("Quick Add", () => {
 
       const quest = quickAdd.quest();
 
-      await expect.element(quest).toHaveValue(FOX_QUEST.name);
+      await expect.element(quest).toHaveValue(FOX_GRIMOIRE.name);
 
       const text = quickAdd.text();
       await quickAdd.submitButton().click();
@@ -139,7 +142,7 @@ describe("Quick Add", () => {
 
       await expect
         .element(page.getByRole(...named("option", "Sketches")))
-        .toHaveAccessibleDescription(LISTS_COPY.types.plain);
+        .toHaveAccessibleDescription(PASSAGES_COPY.kinds.plain);
 
       await userEvent.keyboard("{ArrowDown}");
       await userEvent.keyboard("{Enter}");
@@ -163,10 +166,10 @@ describe("Quick Add", () => {
       await expect
         .element(dialog.getByRole(...named("status", "")))
         .toHaveTextContent(
-          QUICK_ADD_COPY.savedToList(FOX_QUEST.name, "Sketches"),
+          QUICK_ADD_COPY.savedToPassage(FOX_GRIMOIRE.name, "Sketches"),
         );
       await expect.element(text).toHaveValue("");
-      await expect.element(quest).toHaveValue(FOX_QUEST.name);
+      await expect.element(quest).toHaveValue(FOX_GRIMOIRE.name);
       await expect.element(list).toHaveValue("Sketches");
       await expect.element(text).toHaveFocus();
 
@@ -179,7 +182,7 @@ describe("Quick Add", () => {
     test("into a Prophecies passage, Add moves to the Date step, whose Back keeps the text and whose Add prophecy sends the day", {
       tags: ["keyboard-focus"],
     }, async () => {
-      vi.mocked(usePathname).mockReturnValue(`/quests/${FOX_QUEST.id}`);
+      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
       const sent: QuickAddRequest[] = [];
       await openQuickAdd({
         saveAction: (request: QuickAddRequest): Promise<QuickAddResult> => {
@@ -235,13 +238,13 @@ describe("Quick Add", () => {
       await expect
         .element(dialog.getByRole(...named("status", "")))
         .toHaveTextContent(
-          QUICK_ADD_COPY.savedToList(FOX_QUEST.name, "Deadlines"),
+          QUICK_ADD_COPY.savedToPassage(FOX_GRIMOIRE.name, "Deadlines"),
         );
       await expect.element(text).toHaveValue("");
       await expect.element(text).toHaveFocus();
       expect(sent).toStrictEqual([
         {
-          questId: FOX_QUEST.id,
+          questId: FOX_GRIMOIRE.id,
           listId: "0f4f3c38-6a55-4d8e-9a43-0f8f7f1f6d21",
           text: "Grant deadline",
           day: "2027-01-15",
@@ -252,7 +255,7 @@ describe("Quick Add", () => {
     test("a refused date keeps its chosen day for retry, and the next date starts on today", {
       tags: ["feedback-recovery"],
     }, async () => {
-      vi.mocked(usePathname).mockReturnValue(`/quests/${FOX_QUEST.id}`);
+      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
       const save =
         vi.fn<(request: QuickAddRequest) => Promise<QuickAddResult>>();
       save.mockResolvedValueOnce({ kind: "problem", text: "Try again." });
@@ -301,7 +304,7 @@ describe("Quick Add", () => {
     });
 
     test("into a task list, a task can be added checked off, a choice the next task keeps", async () => {
-      vi.mocked(usePathname).mockReturnValue(`/quests/${FOX_QUEST.id}`);
+      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
       const sent: QuickAddRequest[] = [];
       await openQuickAdd({
         saveAction: (request: QuickAddRequest): Promise<QuickAddResult> => {
@@ -329,7 +332,7 @@ describe("Quick Add", () => {
       await expect
         .element(dialog.getByRole(...named("status", "")))
         .toHaveTextContent(
-          QUICK_ADD_COPY.savedCheckedOff(FOX_QUEST.name, "Plans"),
+          QUICK_ADD_COPY.savedCheckedOff(FOX_GRIMOIRE.name, "Plans"),
         );
       await expect.element(checkedOff).toBeChecked();
 
@@ -346,17 +349,17 @@ describe("Quick Add", () => {
       await expect
         .element(dialog.getByRole(...named("status", "")))
         .toHaveTextContent(
-          QUICK_ADD_COPY.savedToList(FOX_QUEST.name, "Sketches"),
+          QUICK_ADD_COPY.savedToPassage(FOX_GRIMOIRE.name, "Sketches"),
         );
       expect(sent).toStrictEqual([
         {
-          questId: FOX_QUEST.id,
+          questId: FOX_GRIMOIRE.id,
           listId: "6b778253-0b8a-4c2f-9072-3768bccb3e56",
           text: "Wedge the clay",
           checkedOff: true,
         },
         {
-          questId: FOX_QUEST.id,
+          questId: FOX_GRIMOIRE.id,
           listId: "ddd24b82-23a2-4b82-80c5-886b70093227",
           text: "A blue bowl",
         },
@@ -364,7 +367,7 @@ describe("Quick Add", () => {
     });
 
     test("opens Quick Add whole once the quests load, with busy feedback and the trail band's animation meanwhile", async () => {
-      const offer = Promise.withResolvers<QuickAddQuest[]>();
+      const offer = Promise.withResolvers<QuickAddGrimoire[]>();
       await openQuickAdd(
         { loadAction: () => offer.promise },
         { loading: true },
@@ -385,7 +388,7 @@ describe("Quick Add", () => {
 
       await expect.element(dialog).not.toBeInTheDocument();
 
-      offer.resolve([OTHER_QUEST]);
+      offer.resolve([OTHER_GRIMOIRE]);
 
       await expect.element(quickAdd.text()).toBeVisible();
       await expect.element(sitePanel()).not.toBeInTheDocument();
@@ -397,11 +400,11 @@ describe("Quick Add", () => {
     });
 
     test("closing the drawer while quests load leaves Quick Add closed", async () => {
-      const offer = Promise.withResolvers<readonly QuickAddQuest[]>();
+      const offer = Promise.withResolvers<readonly QuickAddGrimoire[]>();
       const loadAction = vi
         .fn<QuickAddInputs["loadAction"]>()
         .mockReturnValueOnce(offer.promise)
-        .mockResolvedValue([OTHER_QUEST]);
+        .mockResolvedValue([OTHER_GRIMOIRE]);
       await openQuickAdd({ loadAction }, { loading: true });
 
       await expect
@@ -422,7 +425,7 @@ describe("Quick Add", () => {
 
       await quickAdd.trigger().click();
 
-      await expect.element(quickAdd.quest()).toHaveValue(OTHER_QUEST.name);
+      await expect.element(quickAdd.quest()).toHaveValue(OTHER_GRIMOIRE.name);
     });
 
     test("a failed quest load can be dismissed and retried", async () => {
@@ -502,7 +505,7 @@ describe("Quick Add", () => {
 
       const dialog = quickAdd.dialog();
 
-      await expect.element(quickAdd.quest()).toHaveValue(OTHER_QUEST.name);
+      await expect.element(quickAdd.quest()).toHaveValue(OTHER_GRIMOIRE.name);
 
       const text = quickAdd.text();
       await text.fill("Fire on Friday");
@@ -510,11 +513,14 @@ describe("Quick Add", () => {
 
       await expect.element(text).toHaveValue("");
 
-      first.resolve({ kind: "problem", text: QUICK_ADD_COPY.listUnavailable });
+      first.resolve({
+        kind: "problem",
+        text: QUICK_ADD_COPY.passageUnavailable,
+      });
 
       await expect
         .element(dialog.getByRole("alert"))
-        .toHaveTextContent(QUICK_ADD_COPY.listUnavailable);
+        .toHaveTextContent(QUICK_ADD_COPY.passageUnavailable);
       await expect.element(text).toHaveValue("Fire on Friday");
       await expect
         .element(
@@ -550,7 +556,7 @@ describe("Quick Add", () => {
       await expect
         .element(dialog.getByRole("status"))
         .toHaveTextContent(
-          QUICK_ADD_COPY.savedToList(OTHER_QUEST.name, "Plans"),
+          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
         );
       await expect.element(save).toBeEnabled();
       await expect.element(text).toHaveValue("");
@@ -590,7 +596,7 @@ describe("Quick Add", () => {
       tags: ["discoverability"],
     }, async () => {
       await openQuickAdd({
-        loadAction: async () => [OTHER_QUEST, JOINED_QUEST],
+        loadAction: async () => [OTHER_GRIMOIRE, JOINED_GRIMOIRE],
       });
 
       const quest = quickAdd.quest();
@@ -606,14 +612,14 @@ describe("Quick Add", () => {
         )
         .toStrictEqual([
           "Kiln",
-          QUEST_SHARING_COPY.option("Kiln", JOINED_QUEST.sharing),
+          GRIMOIRE_SHARING_COPY.option("Kiln", JOINED_GRIMOIRE.sharing),
         ]);
       await expect
         .element(
           page.getByRole(
             ...named(
               "option",
-              QUEST_SHARING_COPY.option("Kiln", JOINED_QUEST.sharing),
+              GRIMOIRE_SHARING_COPY.option("Kiln", JOINED_GRIMOIRE.sharing),
               { includeHidden: true },
             ),
           ),
@@ -630,9 +636,9 @@ describe("Quick Add", () => {
 
       await expect
         .element(
-          dialog.getByRole(...named("link", QUICK_ADD_COPY.noQuestsLink)),
+          dialog.getByRole(...named("link", QUICK_ADD_COPY.noGrimoiresLink)),
         )
-        .toHaveAttribute("href", "/quests");
+        .toHaveAttribute("href", "/library");
       await expect.element(quickAdd.text()).not.toBeInTheDocument();
     });
   });

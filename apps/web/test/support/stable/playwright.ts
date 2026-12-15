@@ -195,7 +195,7 @@ async function boxOf(target: Locator): Promise<Box> {
   return boxOfNow(target);
 }
 
-async function scrollOf(page: Page): Promise<Scroll> {
+async function passageOf(page: Page): Promise<Scroll> {
   await settled(page);
   return page.evaluate(() => ({
     top: window.scrollY,
@@ -203,7 +203,7 @@ async function scrollOf(page: Page): Promise<Scroll> {
   }));
 }
 
-async function scrollToBottom(page: Page): Promise<void> {
+async function passageToBottom(page: Page): Promise<void> {
   await page.evaluate(() => {
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
@@ -264,11 +264,11 @@ export {
   focus,
   measureVisibility,
   open,
+  passageOf,
+  passageToBottom,
   press,
   reduceMotion,
   revisit,
-  scrollOf,
-  scrollToBottom,
   select,
   settled,
   tabForward,

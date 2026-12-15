@@ -79,8 +79,7 @@ function CadenceMenu({
   }
   let triggerLayout = "";
   if (inAddBox === true) {
-    triggerLayout =
-      "max-sm:col-span-2 justify-start font-normal data-[recurring=false]:bg-field";
+    triggerLayout = "max-sm:col-span-2 justify-start";
   }
   return (
     <ActionsMenu
@@ -93,9 +92,9 @@ function CadenceMenu({
       trigger={
         <Button
           variant="secondary"
-          className={`data-[recurring=true]:border-primary data-[recurring=true]:bg-secondary-surface data-[recurring=true]:font-semibold ${triggerLayout}`}
+          className={triggerLayout}
+          data-selected={cadence !== undefined}
           aria-label={CADENCE_COPY.menu(label)}
-          data-recurring={cadence !== undefined}
           disabled={disabled}
         >
           {cadence !== undefined && <Icon name="repeat" />}

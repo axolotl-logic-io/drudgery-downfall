@@ -109,7 +109,7 @@ describe("bottom notification", () => {
 
     await expect.element(status).toHaveTextContent(COPIED);
 
-    usePathname.mockReturnValue("/quests");
+    usePathname.mockReturnValue("/library");
     await view.rerender(
       <NotificationExample
         saveLabel={SAVE}

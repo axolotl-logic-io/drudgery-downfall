@@ -6,10 +6,10 @@ import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
 import { citationMarker } from "@/essays/citation.ts";
 import { NODE_ID } from "@/essays/outline.ts";
 import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
@@ -51,8 +51,8 @@ describe("paragraph split", () => {
     await render(
       <ParagraphEditor
         address={{
-          questId: questIdFixture(),
-          essayId: LIST_ID.parse(crypto.randomUUID()),
+          questId: grimoireIdFixture(),
+          essayId: PASSAGE_ID.parse(crypto.randomUUID()),
         }}
         title="Rivers Remembered"
         target={{ id: current.id }}

@@ -29,7 +29,7 @@ describe("sign-in landing destination", () => {
   test("preserves an explicit return to an authorized quest", async () => {
     const user = await testUser();
     const quest = await testData(user).quest();
-    const destination = `/quests/${quest.id}`;
+    const destination = `/grimoires/${quest.id}`;
     const form = new FormData();
     form.set("token", await emailedLoginToken(user));
     form.set("next", destination);
@@ -43,7 +43,7 @@ describe("sign-in landing destination", () => {
     async (token) => {
       const form = new FormData();
       form.set("token", token);
-      form.set("next", "/quests");
+      form.set("next", "/library");
       await expectRedirect(() => continueSignInAction(form), "/login/link", {
         token,
       });

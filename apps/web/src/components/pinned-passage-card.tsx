@@ -2,10 +2,10 @@
 
 import type { Route } from "next";
 import type { JSX, ReactNode, Ref } from "react";
-import type { PinChanger } from "@/components/folio-list.ts";
+import type { PinChanger } from "@/components/passage-summary.ts";
 import { PinnedCard } from "@/components/pinned-card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import type { List } from "@/lists/list-store.ts";
+import type { Passage } from "@/passages/passage-store.ts";
 
 function PinnedPassageCard({
   list,
@@ -15,7 +15,7 @@ function PinnedPassageCard({
   ref,
   children,
 }: {
-  readonly list: List;
+  readonly list: Passage;
   readonly href: Route;
   readonly size: string;
   readonly onPin: PinChanger;
@@ -29,7 +29,7 @@ function PinnedPassageCard({
       place="pinned"
       onPin={onPin}
       href={href}
-      heading="h4"
+      heading="h3"
       leading={
         <Icon name={`list-${list.type}`} className="shrink-0 text-primary" />
       }

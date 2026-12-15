@@ -3,9 +3,9 @@ function trailContent(): Element | null {
   return document.querySelector(".trail-content");
 }
 
-function questLayoutContent(): Element | null {
+function grimoireLayoutContent(): Element | null {
   // The layout box includes the provision for the docked quest panel.
   return document.querySelector(".quest-layout");
 }
 
-export { questLayoutContent, trailContent };
+export { grimoireLayoutContent, trailContent };

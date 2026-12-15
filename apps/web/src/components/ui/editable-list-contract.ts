@@ -25,10 +25,9 @@ interface SplitCopy {
   readonly failed: string;
 }
 
-// A row's Split action: its menu label, the dialog's words, the most parts
-// it takes, and the save that replaces the item with its parts.
+// A row's Split action: its words, the most parts it takes, and the save that
+// replaces the item with its parts.
 interface SplitOptions {
-  readonly label: string;
   readonly copy: SplitCopy;
   readonly maxParts: number;
   readonly onSplit: (texts: readonly string[]) => Promise<boolean>;

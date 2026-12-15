@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import LoginPage from "@/app/login/page.tsx";
+import SignInPage from "@/app/login/page.tsx";
 import { LOGIN_COPY } from "@/ui/copy/login.ts";
 import { named } from "../../../support/stable/named.ts";
 
@@ -16,7 +16,7 @@ describe("sign-in page", () => {
   test("new users can reach sign-up from the login page", {
     tags: ["navigation-context"],
   }, async () => {
-    await render(<LoginPage />);
+    await render(<SignInPage />);
 
     await expect
       .element(page.getByText(LOGIN_COPY.signUpPrompt, { exact: false }))

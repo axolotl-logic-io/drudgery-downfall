@@ -18,12 +18,12 @@ import {
   inTransaction,
   type Transaction,
 } from "@/db/client.ts";
-import { questInvitations } from "@/db/tables/quest-members.ts";
+import { grimoireInvitations } from "@/db/tables/grimoire-members.ts";
 import { signUpLinks } from "@/db/tables/sign-up-links.ts";
 import { signInLinks, users } from "@/db/tables/users.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
+import { expireAccountReads } from "@/grimoires/grimoire-reads.ts";
 import { parseUserId, type UserId } from "@/ids.ts";
-import { expireAccountReads } from "@/quests/quest-reads.ts";
 
 // Whether the account's user has completed sign-up.
 type AccountState = "invited" | "signed_up";
@@ -163,9 +163,9 @@ async function endEverySession(id: UserId): Promise<void> {
       // Their pending quest invitations stay pending, at the top of Quests, but their
       // emailed acceptance links, which sign in, stop working.
       await tx
-        .update(questInvitations)
+        .update(grimoireInvitations)
         .set({ tokenHash: null, linkExpiresAt: null })
-        .where(eq(questInvitations.inviteeId, id));
+        .where(eq(grimoireInvitations.inviteeId, id));
       await tx
         .delete(signUpLinks)
         .where(

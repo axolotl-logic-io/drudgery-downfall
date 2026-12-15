@@ -11,7 +11,6 @@ import type * as store from "@/experience/experience-store.ts";
 const MABEL_EXPERIENCE: Experience = experienceOf({
   adding: 17,
   "checking-off": 7,
-  "completing-quests": 1,
   writing: 2,
   slaying: 0,
 });

@@ -20,17 +20,6 @@ interface PageResponse {
   readonly html: string;
 }
 
-function pathWithQuery(
-  pathname: string,
-  query: Record<string, string>,
-): string {
-  const url = new URL(pathname, "http://localhost");
-  for (const [name, value] of Object.entries(query)) {
-    url.searchParams.set(name, value);
-  }
-  return `${url.pathname}${url.search}`;
-}
-
 describe("dev server instant validation", () => {
   test("renders signed-in pages without instant navigation errors", {
     timeout: TEST_TIMEOUT_MS,
@@ -41,14 +30,10 @@ describe("dev server instant validation", () => {
     await data.task(quest, "Feed the fox");
     const pages = [
       { path: "/", content: HEALTH_COPY.heading },
-      { path: `/quests/${quest.id}`, content: quest.name },
-      { path: "/quests", content: quest.name },
-      { path: "/quests?q=fox", content: HIGHLIGHTED_FOX },
+      { path: `/grimoires/${quest.id}`, content: quest.name },
+      { path: "/library", content: quest.name },
+      { path: "/library?q=fox", content: HIGHLIGHTED_FOX },
       { path: "/badlands", content: FIGHTS_COPY.badlands },
-      {
-        path: pathWithQuery("/badlands", { quest: quest.id }),
-        content: quest.name,
-      },
     ];
     const session = await sessionCookie(
       account,

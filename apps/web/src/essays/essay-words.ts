@@ -1,10 +1,10 @@
-import type { ListId } from "@/lists/list.ts";
+import type { PassageId } from "@/passages/passage.ts";
 import type { LocalDate } from "@/streaks/streaks.ts";
 
 const WORDS_PER_EXPERIENCE = 100;
 
 interface EssayToolsView {
-  readonly id: ListId;
+  readonly id: PassageId;
   readonly title: string;
   readonly count: number;
   readonly days: readonly {

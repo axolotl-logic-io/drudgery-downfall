@@ -13,8 +13,8 @@ The repository guard checks slug uniqueness, lane assignments, Areas index entri
 - The site is open to anyone with an email address they can verify.
 - **Signing up** is open to anyone. An emailed verification link lasts 30 minutes; confirmation creates the account and signs the browser in. Existing accounts receive normal sign-in links. Both flows share request limits.
 - **Signing in** is by a link the site emails them. There are no passwords.
-- **Invitations:** anyone in a grimoire can invite an address; one with no account gets an invited account at once, which completes sign-up the first time its user continues from an emailed link with a name ([Grimoire members](quest-members.md)).
-- **Private data:** each user's grimoires, with their passages, are open to them and the members they invite alone ([`use_case_private_data`](accounts.md#use_case_private_data), [`use_case_quest_member_access`](quest-members.md#use_case_quest_member_access)). A grimoire not open to them looks exactly like one that doesn't exist.
+- **Invitations:** anyone in a grimoire can invite an address; one with no account gets an invited account at once, which completes sign-up the first time its user continues from an emailed link with a name ([Grimoire members](grimoire-members.md)).
+- **Private data:** each user's grimoires, with their passages, are open to them and the members they invite alone ([`use_case_private_data`](accounts.md#use_case_private_data), [`use_case_grimoire_member_access`](grimoire-members.md#use_case_grimoire_member_access)). A grimoire not open to them looks exactly like one that doesn't exist.
 
 ## Conventions
 
@@ -39,10 +39,10 @@ Each area's cases are in their own file:
 - [Access](access.md)
 - [Home](home.md): health, experience, every recurring task's streaks, checked off in place, and the prophecies coming up, with rows that add to them.
 - [Accounts](accounts.md)
-- [Library and grimoires](quests.md)
-- [Grimoire status](quest-status.md)
-- [Grimoire members](quest-members.md): invite people, join by link or from Pending, and remove members.
-- [Passages](lists.md): passages, their types and spells, and Quick Add.
+- [Library and grimoires](library-and-grimoires.md)
+- [Grimoire status](grimoire-status.md)
+- [Grimoire members](grimoire-members.md): invite people, join by link or from Pending, and remove members.
+- [Passages](passages.md): passages, their types and spells, and Quick Add.
 - [Zotero](zotero.md): import a Zotero collection as a passage of Works Cited entries, sync it, share its checkmarks, write notes beside its references and filter them.
 - [Essays](essays.md): outline an essay, write it a paragraph at a time, cite Zotero references in place and export it with MLA citations.
 - [Tasks](tasks.md)

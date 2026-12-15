@@ -32,7 +32,7 @@ describe("sign-in continuation", () => {
     await render(
       <ContinueForm
         token="verification"
-        destination="/quests"
+        destination="/library"
         signup={true}
         timeZones={TIME_ZONES}
       />,
@@ -58,7 +58,7 @@ describe("sign-in continuation", () => {
 
     expect(form?.get("name")).toBe("{Mabel}");
     expect(form?.get("token")).toBe("verification");
-    expect(form?.get("next")).toBe("/quests");
+    expect(form?.get("next")).toBe("/library");
   });
 
   test("existing account sign-in offers Continue without asking for a name", {

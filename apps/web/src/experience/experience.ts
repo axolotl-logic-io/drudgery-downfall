@@ -1,13 +1,7 @@
 // The weighted sum of recorded events sets the user’s experience and circle.
 import { z } from "zod";
 
-const EVENTS = [
-  "adding",
-  "checking-off",
-  "completing-quests",
-  "writing",
-  "slaying",
-] as const;
+const EVENTS = ["adding", "checking-off", "writing", "slaying"] as const;
 
 const EVENT_KIND = z.enum(EVENTS);
 
@@ -17,7 +11,6 @@ type RecordedEventKind = Exclude<Event, "slaying">;
 const EVENT_KIND_WEIGHTS: Readonly<Record<RecordedEventKind, number>> = {
   adding: 1,
   "checking-off": 3,
-  "completing-quests": 9,
   writing: 1,
 };
 
@@ -57,7 +50,6 @@ interface Experience {
 const NO_EVENTS: EventCounts = {
   adding: 0,
   "checking-off": 0,
-  "completing-quests": 0,
   writing: 0,
   slaying: 0,
 };

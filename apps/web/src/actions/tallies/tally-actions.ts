@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 import { requireUser } from "@/auth/current-user.ts";
-import { QUEST_ID } from "@/ids.ts";
-import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
+import { GRIMOIRE_ID } from "@/ids.ts";
+import { SPELL_ID } from "@/passages/spell.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { TALLY_AMOUNT } from "@/tallies/tally.ts";
 import {
   incrementTally,
@@ -14,26 +14,26 @@ import {
 import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
-  questId: QUEST_ID,
-  id: LIST_ITEM_ID,
+  questId: GRIMOIRE_ID,
+  id: SPELL_ID,
   amount: TALLY_AMOUNT,
 });
 
 const SET_REQUEST = z.object({
-  questId: QUEST_ID,
-  id: LIST_ITEM_ID,
+  questId: GRIMOIRE_ID,
+  id: SPELL_ID,
   date: z.iso.date(),
   total: TALLY_AMOUNT,
 });
 
-function answer(result: TallyResult): QuestActionResult {
+function answer(result: TallyResult): GrimoireActionResult {
   if (result === "saved") {
     return { kind: "saved" };
   }
   return { kind: "problem", text: TALLIES_COPY.problems[result] };
 }
 
-const INVALID: QuestActionResult = {
+const INVALID: GrimoireActionResult = {
   kind: "problem",
   text: TALLIES_COPY.problems["invalid-amount"],
 };
@@ -41,7 +41,7 @@ const INVALID: QuestActionResult = {
 // Adds an amount to a tally's total on its quest's today.
 async function incrementTallyAction(
   request: unknown,
-): Promise<QuestActionResult> {
+): Promise<GrimoireActionResult> {
   const user = await requireUser();
   const change = INCREMENT_REQUEST.safeParse(request).data;
   if (change === undefined) {
@@ -52,7 +52,9 @@ async function incrementTallyAction(
 }
 
 // Sets a tally's total on one of its last seven days.
-async function setTallyDayAction(request: unknown): Promise<QuestActionResult> {
+async function setTallyDayAction(
+  request: unknown,
+): Promise<GrimoireActionResult> {
   const user = await requireUser();
   const change = SET_REQUEST.safeParse(request).data;
   if (change === undefined) {

@@ -5,19 +5,19 @@ import { click } from "../../stable/playwright.ts";
 
 // Wait for this Sync's reply and for the List page to finish applying it.
 // The list and its last sync status still show the previous result in flight.
-async function syncZoteroList(page: Page): Promise<void> {
+async function syncZoteroPassage(page: Page): Promise<void> {
   await test.step("Sync the Zotero Collection list", async () => {
     const ready = page.getByRole(
       ...named("button", ZOTERO_COPY.list.sync, { disabled: false }),
     );
-    const listUrl = new URL(page.url());
+    const passageUrl = new URL(page.url());
     const [reply] = await Promise.all([
       page.waitForResponse(async (response) => {
         const request = response.request();
         const url = new URL(request.url());
         return (
-          url.origin === listUrl.origin &&
-          url.pathname === listUrl.pathname &&
+          url.origin === passageUrl.origin &&
+          url.pathname === passageUrl.pathname &&
           request.method() === "POST" &&
           (await request.headerValue("next-action")) !== null
         );
@@ -30,4 +30,4 @@ async function syncZoteroList(page: Page): Promise<void> {
   });
 }
 
-export { syncZoteroList };
+export { syncZoteroPassage };

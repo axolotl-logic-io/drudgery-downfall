@@ -11,11 +11,12 @@ import {
 } from "@/essays/essay-store.ts";
 import { OUTLINE_CHANGE } from "@/essays/outline.ts";
 import { PARAGRAPH_WRITE, type ParagraphResult } from "@/essays/paragraph.ts";
-import { QUEST_ID } from "@/ids.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { GRIMOIRE_ID } from "@/ids.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
+import { grimoirePath } from "@/routes.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 
-const ADDRESS = z.object({ questId: QUEST_ID, essayId: LIST_ID });
+const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });
 const REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });
 
 async function changeOutlineAction(
@@ -35,7 +36,7 @@ async function removeEssayAction(request: unknown): Promise<string> {
   if (address === undefined || !(await removeEssay(user.id, address))) {
     return ESSAY_COPY.unavailable;
   }
-  redirect(`/quests/${address.questId}`);
+  redirect(grimoirePath(address.questId));
 }
 
 async function saveParagraphAction(request: unknown): Promise<ParagraphResult> {

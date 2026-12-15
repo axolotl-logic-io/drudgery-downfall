@@ -1,4 +1,4 @@
-// use_case_private_data and use_case_quest_member_access against the test
+// use_case_private_data and use_case_grimoire_member_access against the test
 // database. On the pages, another user's quest page is not found, exactly
 // as an unknown id's is, and Quests lists each user only the quests open to
 // them. Below the pages, one shared quest is tried by each of the five
@@ -12,67 +12,73 @@ import { and, eq, type SQL } from "drizzle-orm";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import {
-  checkOffInQuestOpenTo,
+  checkOffInGrimoireOpenTo,
   eventOwnedBy,
-  listChangeOpenTo,
-  listItemOpenTo,
-  listOpenTo,
-  questInvitationOpenTo,
-  questInvitationTo,
-  questMemberOpenTo,
-  questOpenTo,
-  questOwnedBy,
-  questPendingFor,
+  grimoireInvitationOpenTo,
+  grimoireInvitationTo,
+  grimoireMemberOpenTo,
+  grimoireOpenTo,
+  grimoireOwnedBy,
+  grimoirePendingFor,
+  passageChangeOpenTo,
+  passageOpenTo,
+  spellOpenTo,
   tallyDayOpenTo,
 } from "@/accounts/owner-scope.ts";
 import type { User } from "@/accounts/users-store.ts";
-import { saveListAction } from "@/actions/scrolls/list-actions.ts";
-import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
+import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import {
-  listQuickAddQuests,
+  listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/scrolls/quick-add-actions.ts";
+} from "@/actions/passages/quick-add-actions.ts";
+import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
-import QuestsPage from "@/app/quests/page.tsx";
+import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
+import LibraryPage from "@/app/library/page.tsx";
 import { getDb } from "@/db/client.ts";
 import { events } from "@/db/tables/events.ts";
-import { listChanges } from "@/db/tables/list-changes.ts";
-import { listItems, lists } from "@/db/tables/lists.ts";
-import { questInvitations, questMembers } from "@/db/tables/quest-members.ts";
-import { quests } from "@/db/tables/quests.ts";
+import {
+  grimoireInvitations,
+  grimoireMembers,
+} from "@/db/tables/grimoire-members.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passageChanges } from "@/db/tables/passage-changes.ts";
+import { passages, spells } from "@/db/tables/passages.ts";
 import { tallyDays } from "@/db/tables/tallies.ts";
 import { readExperience } from "@/experience/experience-store.ts";
-import type { UserId } from "@/ids.ts";
-import { readComingUp, readQuestToday } from "@/lists/date-store.ts";
-import type { ListItemChange } from "@/lists/list-item.ts";
+import { removeFromGrimoire } from "@/grimoires/membership-store.ts";
 import {
-  readListItemsNow,
-  writeListContents,
-} from "@/lists/list-item-store.ts";
-import { readLists, readQuestList } from "@/lists/list-store.ts";
-import { removeFromQuest } from "@/quests/membership-store.ts";
-import { getQuest, listQuests, type Quest } from "@/quests/store.ts";
-import { QuestContent } from "@/server/views/quests/quest-page.tsx";
-import { readStreakQuests } from "@/streaks/streak-store.ts";
+  type Grimoire,
+  getGrimoire,
+  listGrimoires,
+} from "@/grimoires/store.ts";
+import type { UserId } from "@/ids.ts";
+import { readComingUp, readGrimoireToday } from "@/passages/date-store.ts";
+import { readGrimoirePassage, readPassages } from "@/passages/passage-store.ts";
+import type { SpellChange } from "@/passages/spell.ts";
+import { readSpellsNow, writePassageContents } from "@/passages/spell-store.ts";
+import { readStreakGrimoires } from "@/streaks/streak-store.ts";
 import { localDate } from "@/streaks/streaks.ts";
-import { readQuestTallies } from "@/tallies/tally-store.ts";
+import { readGrimoireTallies } from "@/tallies/tally-store.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
 import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
 import {
   addInvitee,
   addMember,
-} from "../../support/quests/quest-members-test-kit.ts";
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { questShowsNotFound } from "../quests/missing-quest-test-kit.tsx";
+import { inSiteFrame } from "../app/site-frame-test-kit.tsx";
+import { siteHeaderAt } from "../app/site-header-test-kit.tsx";
+import { grimoireShowsNotFound } from "../grimoires/missing-grimoire-test-kit.tsx";
 import { formOf } from "../test-database/form-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
@@ -84,26 +90,22 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
   return { ...(await importOriginal()), useRouter };
 });
 
-// What a page component is called with: its route's params, and no search
-// parameters.
-interface PageArgs<Params> {
-  readonly params: Promise<Params>;
-  readonly searchParams: Promise<Record<string, never>>;
-}
-
-function pageArgs<Params>(params: Params): PageArgs<Params> {
-  return { params: Promise.resolve(params), searchParams: Promise.resolve({}) };
-}
-
-// The signed-in user's page of the quest, as HTML.
-async function questPageHtml(questId: string): Promise<string> {
-  return renderToStaticMarkup(await QuestContent(pageArgs({ questId })));
+// The grimoire page and its site header, as HTML for the signed-in user.
+async function grimoirePageHtml(grimoireId: string): Promise<string> {
+  const [page, header] = await Promise.all([
+    GrimoirePage({
+      params: Promise.resolve({ grimoireId }),
+      searchParams: Promise.resolve({}),
+    }),
+    siteHeaderAt(["grimoires", grimoireId]),
+  ]);
+  return renderToStaticMarkup(await inSiteFrame(page, header));
 }
 
 // The signed-in user's Quests page, as HTML.
-async function questsHtml(): Promise<string> {
+async function grimoiresHtml(): Promise<string> {
   return renderToStaticMarkup(
-    await QuestsPage({
+    await LibraryPage({
       params: Promise.resolve({}),
       searchParams: Promise.resolve({ view: "all" }),
     }),
@@ -111,7 +113,7 @@ async function questsHtml(): Promise<string> {
 }
 
 // The names of the quests that the HTML holds.
-function questsIn(html: string, list: readonly Quest[]): string[] {
+function grimoiresIn(html: string, list: readonly Grimoire[]): string[] {
   return list.flatMap(({ name }) => {
     if (html.includes(name)) {
       return [name];
@@ -121,17 +123,20 @@ function questsIn(html: string, list: readonly Quest[]): string[] {
 }
 
 describe("use_case_private_data", () => {
-  test("another user's quest page can't be found", async () => {
+  test("another user's grimoire page can't be found", async () => {
     const { her, herData, other } = await twoUsers();
     const hers = await herData.quest("Her den");
     await signIn(other);
 
-    await expect(questShowsNotFound(questIdFixture())).resolves.toBe(true);
-    await expect(questShowsNotFound(hers.id)).resolves.toBe(true);
+    await expect(grimoireShowsNotFound(grimoireIdFixture())).resolves.toBe(
+      true,
+    );
+    await expect(grimoireShowsNotFound(hers.id)).resolves.toBe(true);
+    await expect(grimoirePageHtml(hers.id)).resolves.not.toContain(hers.name);
 
     await signIn(her);
 
-    await expect(questPageHtml(hers.id)).resolves.toContain(hers.name);
+    await expect(grimoirePageHtml(hers.id)).resolves.toContain(hers.name);
   });
 
   test("each sees only their own quests", async () => {
@@ -142,11 +147,11 @@ describe("use_case_private_data", () => {
     ];
     const [hers, theirs] = both.map(({ name }) => name);
 
-    expect(questsIn(await questsHtml(), both)).toStrictEqual([hers]);
+    expect(grimoiresIn(await grimoiresHtml(), both)).toStrictEqual([hers]);
 
     await signIn(other);
 
-    expect(questsIn(await questsHtml(), both)).toStrictEqual([theirs]);
+    expect(grimoiresIn(await grimoiresHtml(), both)).toStrictEqual([theirs]);
   });
 });
 
@@ -168,14 +173,14 @@ const OUTSIDERS = ["pending invitee", "removed member", "stranger"] as const;
 // the change version of the second, a spell the removed member added to
 // Ideas before their removal, and the member's
 // check-off of the first task.
-async function sharedQuest(): Promise<{
+async function sharedGrimoire(): Promise<{
   readonly users: Readonly<Record<Role, User>>;
-  readonly quest: Quest;
-  readonly otherQuest: Quest;
-  readonly tasks: Awaited<ReturnType<typeof readLists>>[number];
-  readonly ideas: Awaited<ReturnType<typeof readLists>>[number];
-  readonly first: Awaited<ReturnType<typeof readListItemsNow>>[number];
-  readonly second: Awaited<ReturnType<typeof readListItemsNow>>[number];
+  readonly quest: Grimoire;
+  readonly otherGrimoire: Grimoire;
+  readonly tasks: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly ideas: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly first: Awaited<ReturnType<typeof readSpellsNow>>[number];
+  readonly second: Awaited<ReturnType<typeof readSpellsNow>>[number];
   readonly version: number;
 }> {
   const [owner, member, pending, removed, stranger] = await Promise.all(
@@ -191,7 +196,7 @@ async function sharedQuest(): Promise<{
     throw new Error("The users were not made");
   }
   const data = testData(owner);
-  const [quest, otherQuest] = await Promise.all([
+  const [quest, otherGrimoire] = await Promise.all([
     data.quest("Kiln log"),
     data.quest("Glaze notes"),
   ]);
@@ -200,19 +205,19 @@ async function sharedQuest(): Promise<{
     addMember(owner, quest.id, removed),
     addInvitee(owner, quest.id, pending),
   ]);
-  const [tasks, ideas] = await readLists(owner.id, quest.id);
+  const [tasks, ideas] = await readPassages(owner.id, quest.id);
   if (tasks === undefined || ideas === undefined) {
     throw new Error("The starting lists were not saved");
   }
-  await writeListContents(owner.id, quest.id, tasks.id, {
+  await writePassageContents(owner.id, quest.id, tasks.id, {
     kind: "add",
     text: "Wedge clay",
   });
-  const written = await writeListContents(owner.id, quest.id, tasks.id, {
+  const written = await writePassageContents(owner.id, quest.id, tasks.id, {
     kind: "add",
     text: "Throw bowls",
   });
-  const [first, second] = await readListItemsNow(owner.id, quest.id, tasks.id);
+  const [first, second] = await readSpellsNow(owner.id, quest.id, tasks.id);
   if (
     written.result !== "saved" ||
     first === undefined ||
@@ -220,7 +225,7 @@ async function sharedQuest(): Promise<{
   ) {
     throw new Error("The tasks were not saved");
   }
-  const kept = await writeListContents(removed.id, quest.id, ideas.id, {
+  const kept = await writePassageContents(removed.id, quest.id, ideas.id, {
     kind: "add",
     text: "Bisque first",
   });
@@ -228,7 +233,7 @@ async function sharedQuest(): Promise<{
     throw new Error("The member's spell was not saved");
   }
   if (
-    !(await removeFromQuest(owner.id, {
+    !(await removeFromGrimoire(owner.id, {
       questId: quest.id,
       person: removed.id,
     }))
@@ -261,7 +266,7 @@ async function sharedQuest(): Promise<{
       stranger,
     },
     quest,
-    otherQuest,
+    otherGrimoire,
     tasks,
     ideas,
     first,
@@ -270,7 +275,7 @@ async function sharedQuest(): Promise<{
   };
 }
 
-type Shared = Awaited<ReturnType<typeof sharedQuest>>;
+type Shared = Awaited<ReturnType<typeof sharedGrimoire>>;
 
 // Whether the query finds any row.
 async function finds(rows: Promise<readonly unknown[]>): Promise<boolean> {
@@ -283,8 +288,11 @@ function predicateProbes(
   shared: Shared,
 ): Readonly<Record<string, (user: UserId) => Promise<boolean>>> {
   const db = getDb();
-  const { quest, otherQuest, tasks, first, users } = shared;
-  function questRow(id: Quest["id"], where: SQL | undefined): Promise<boolean> {
+  const { quest, otherGrimoire, tasks, first, users } = shared;
+  function grimoireRow(
+    id: Grimoire["id"],
+    where: SQL | undefined,
+  ): Promise<boolean> {
     return finds(
       db
         .select({ id: quests.id })
@@ -293,76 +301,81 @@ function predicateProbes(
     );
   }
   return {
-    questOwnedBy: (user: UserId): Promise<boolean> =>
-      questRow(quest.id, questOwnedBy(user)),
-    questOpenTo: (user: UserId): Promise<boolean> =>
-      questRow(quest.id, questOpenTo(user)),
+    grimoireOwnedBy: (user: UserId): Promise<boolean> =>
+      grimoireRow(quest.id, grimoireOwnedBy(user)),
+    grimoireOpenTo: (user: UserId): Promise<boolean> =>
+      grimoireRow(quest.id, grimoireOpenTo(user)),
     "questOpenTo, the owner's other quest": (user: UserId): Promise<boolean> =>
-      questRow(otherQuest.id, questOpenTo(user)),
-    questPendingFor: (user: UserId): Promise<boolean> =>
-      questRow(quest.id, questPendingFor(user)),
-    listOpenTo: (user: UserId): Promise<boolean> =>
+      grimoireRow(otherGrimoire.id, grimoireOpenTo(user)),
+    grimoirePendingFor: (user: UserId): Promise<boolean> =>
+      grimoireRow(quest.id, grimoirePendingFor(user)),
+    passageOpenTo: (user: UserId): Promise<boolean> =>
       finds(
         db
-          .select({ id: lists.id })
-          .from(lists)
-          .where(and(eq(lists.questId, quest.id), listOpenTo(user))),
+          .select({ id: passages.id })
+          .from(passages)
+          .where(and(eq(passages.questId, quest.id), passageOpenTo(user))),
       ),
-    listItemOpenTo: (user: UserId): Promise<boolean> =>
+    spellOpenTo: (user: UserId): Promise<boolean> =>
       finds(
         db
-          .select({ id: listItems.id })
-          .from(listItems)
-          .where(and(eq(listItems.questId, quest.id), listItemOpenTo(user))),
+          .select({ id: spells.id })
+          .from(spells)
+          .where(and(eq(spells.questId, quest.id), spellOpenTo(user))),
       ),
-    listChangeOpenTo: (user: UserId): Promise<boolean> =>
+    passageChangeOpenTo: (user: UserId): Promise<boolean> =>
       finds(
         db
-          .select({ id: listChanges.id })
-          .from(listChanges)
-          .where(and(eq(listChanges.listId, tasks.id), listChangeOpenTo(user))),
-      ),
-    questMemberOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
-        db
-          .select({ id: questMembers.userId })
-          .from(questMembers)
+          .select({ id: passageChanges.id })
+          .from(passageChanges)
           .where(
-            and(eq(questMembers.questId, quest.id), questMemberOpenTo(user)),
+            and(eq(passageChanges.listId, tasks.id), passageChangeOpenTo(user)),
           ),
       ),
-    questInvitationOpenTo: (user: UserId): Promise<boolean> =>
+    grimoireMemberOpenTo: (user: UserId): Promise<boolean> =>
       finds(
         db
-          .select({ id: questInvitations.id })
-          .from(questInvitations)
+          .select({ id: grimoireMembers.userId })
+          .from(grimoireMembers)
           .where(
             and(
-              eq(questInvitations.questId, quest.id),
-              questInvitationOpenTo(user),
+              eq(grimoireMembers.questId, quest.id),
+              grimoireMemberOpenTo(user),
             ),
           ),
       ),
-    questInvitationTo: (user: UserId): Promise<boolean> =>
+    grimoireInvitationOpenTo: (user: UserId): Promise<boolean> =>
       finds(
         db
-          .select({ id: questInvitations.id })
-          .from(questInvitations)
+          .select({ id: grimoireInvitations.id })
+          .from(grimoireInvitations)
           .where(
             and(
-              eq(questInvitations.questId, quest.id),
-              questInvitationTo(user),
+              eq(grimoireInvitations.questId, quest.id),
+              grimoireInvitationOpenTo(user),
+            ),
+          ),
+      ),
+    grimoireInvitationTo: (user: UserId): Promise<boolean> =>
+      finds(
+        db
+          .select({ id: grimoireInvitations.id })
+          .from(grimoireInvitations)
+          .where(
+            and(
+              eq(grimoireInvitations.questId, quest.id),
+              grimoireInvitationTo(user),
             ),
           ),
       ),
     // The member's check-off, which streaks read for everyone in the quest.
-    checkOffInQuestOpenTo: (user: UserId): Promise<boolean> =>
+    checkOffInGrimoireOpenTo: (user: UserId): Promise<boolean> =>
       finds(
         db
           .select({ id: events.id })
           .from(events)
           .where(
-            and(eq(events.questId, quest.id), checkOffInQuestOpenTo(user)),
+            and(eq(events.questId, quest.id), checkOffInGrimoireOpenTo(user)),
           ),
       ),
     tallyDayOpenTo: (user: UserId): Promise<boolean> =>
@@ -394,17 +407,17 @@ function predicateProbes(
 // accepted members, unless the predicate says otherwise.
 const OPEN_TO_OWNER_AND_MEMBER: readonly Role[] = ["owner", "member"];
 const EXPECTED_REACH: Readonly<Record<string, readonly Role[]>> = {
-  questOwnedBy: ["owner"],
-  questOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  grimoireOwnedBy: ["owner"],
+  grimoireOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   "questOpenTo, the owner's other quest": ["owner"],
-  questPendingFor: ["pending invitee"],
-  listOpenTo: OPEN_TO_OWNER_AND_MEMBER,
-  listItemOpenTo: OPEN_TO_OWNER_AND_MEMBER,
-  listChangeOpenTo: OPEN_TO_OWNER_AND_MEMBER,
-  questMemberOpenTo: OPEN_TO_OWNER_AND_MEMBER,
-  questInvitationOpenTo: OPEN_TO_OWNER_AND_MEMBER,
-  questInvitationTo: ["pending invitee"],
-  checkOffInQuestOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  grimoirePendingFor: ["pending invitee"],
+  passageOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  spellOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  passageChangeOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  grimoireMemberOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  grimoireInvitationOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  grimoireInvitationTo: ["pending invitee"],
+  checkOffInGrimoireOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   tallyDayOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   eventOwnedBy: ["owner"],
 };
@@ -414,16 +427,16 @@ function ownerView(shared: Shared): Promise<unknown> {
   const { users, quest, tasks, ideas } = shared;
   const owner = users.owner.id;
   return Promise.all([
-    getQuest(owner, quest.id),
-    readLists(owner, quest.id),
-    readListItemsNow(owner, quest.id, tasks.id),
-    readListItemsNow(owner, quest.id, ideas.id),
+    getGrimoire(owner, quest.id),
+    readPassages(owner, quest.id),
+    readSpellsNow(owner, quest.id, tasks.id),
+    readSpellsNow(owner, quest.id, ideas.id),
     readExperience(owner),
   ]);
 }
 
 // The List settings form for a list of the quest, or a new one.
-function listForm(shared: Shared, listId?: string): FormData {
+function passageForm(shared: Shared, listId?: string): FormData {
   const form = formOf({
     questId: shared.quest.id,
     name: "Firings",
@@ -435,9 +448,9 @@ function listForm(shared: Shared, listId?: string): FormData {
   return form;
 }
 
-describe("use_case_quest_member_access", () => {
+describe("use_case_grimoire_member_access", () => {
   test("the access predicates open the quest to its owner and member alone", async () => {
-    const shared = await sharedQuest();
+    const shared = await sharedGrimoire();
     const probes = predicateProbes(shared);
     const reach = Object.fromEntries(
       await Promise.all(
@@ -460,14 +473,14 @@ describe("use_case_quest_member_access", () => {
 
     expect(reach).toStrictEqual(EXPECTED_REACH);
     await expect(
-      readListItemsNow(shared.users.owner.id, shared.quest.id, shared.ideas.id),
+      readSpellsNow(shared.users.owner.id, shared.quest.id, shared.ideas.id),
     ).resolves.toMatchObject([{ text: "Bisque first" }]);
   });
 
   test.each(OUTSIDERS)(
     "a %s reads nothing of the quest and changes nothing in it",
     async (role) => {
-      const shared = await sharedQuest();
+      const shared = await sharedGrimoire();
       const { quest, tasks, ideas, first, second, version } = shared;
       const outsider = shared.users[role];
       const before = await ownerView(shared);
@@ -475,15 +488,15 @@ describe("use_case_quest_member_access", () => {
 
       await expect(
         Promise.all([
-          listQuests(outsider.id),
-          getQuest(outsider.id, quest.id),
-          readLists(outsider.id, quest.id),
-          readListItemsNow(outsider.id, quest.id, tasks.id),
-          readQuestList(outsider.id, quest.id, tasks.id),
-          listQuickAddQuests(),
-          readStreakQuests(outsider.id),
-          readQuestTallies(outsider.id, quest.id),
-          readQuestToday(outsider.id, quest.id),
+          listGrimoires(outsider.id),
+          getGrimoire(outsider.id, quest.id),
+          readPassages(outsider.id, quest.id),
+          readSpellsNow(outsider.id, quest.id, tasks.id),
+          readGrimoirePassage(outsider.id, quest.id, tasks.id),
+          listQuickAddGrimoires(),
+          readStreakGrimoires(outsider.id),
+          readGrimoireTallies(outsider.id, quest.id),
+          readGrimoireToday(outsider.id, quest.id),
           readComingUp(outsider.id),
         ]),
       ).resolves.toStrictEqual([
@@ -531,7 +544,7 @@ describe("use_case_quest_member_access", () => {
         }),
       ).resolves.toStrictEqual(tallyMissing);
 
-      const changes: readonly ListItemChange[] = [
+      const changes: readonly SpellChange[] = [
         { kind: "add", text: "Sweep the studio" },
         {
           kind: "edit",
@@ -549,7 +562,7 @@ describe("use_case_quest_member_access", () => {
       await expect(
         Promise.all(
           changes.map((change) =>
-            changeListItemAction({
+            changeSpellAction({
               questId: quest.id,
               listId: tasks.id,
               change,
@@ -559,18 +572,18 @@ describe("use_case_quest_member_access", () => {
       ).resolves.toStrictEqual(
         changes.map(() => ({
           kind: "problem",
-          text: LISTS_COPY.changeProblems.missing,
+          text: PASSAGES_COPY.changeProblems.missing,
         })),
       );
 
       await expect(
         Promise.all([
-          saveListAction({}, listForm(shared)),
-          saveListAction({}, listForm(shared, tasks.id)),
+          savePassageAction({}, passageForm(shared)),
+          savePassageAction({}, passageForm(shared, tasks.id)),
         ]),
       ).resolves.toMatchObject([
-        { error: LISTS_COPY.unavailable },
-        { error: LISTS_COPY.unavailable },
+        { error: PASSAGES_COPY.unavailable },
+        { error: PASSAGES_COPY.unavailable },
       ]);
       await expect(
         saveQuickAdd({
@@ -580,7 +593,7 @@ describe("use_case_quest_member_access", () => {
         }),
       ).resolves.toStrictEqual({
         kind: "problem",
-        text: QUICK_ADD_COPY.listUnavailable,
+        text: QUICK_ADD_COPY.passageUnavailable,
       });
 
       await expect(ownerView(shared)).resolves.toStrictEqual(before);
@@ -590,19 +603,17 @@ describe("use_case_quest_member_access", () => {
   test.each(["owner", "member"] as const)(
     "the %s changes the quest's lists",
     async (role) => {
-      const shared = await sharedQuest();
+      const shared = await sharedGrimoire();
       const { quest, tasks, ideas, first, second } = shared;
       const user = shared.users[role];
       await signIn(user);
 
-      expect((await listQuests(user.id)).map(({ id }) => id)).toContain(
+      expect((await listGrimoires(user.id)).map(({ id }) => id)).toContain(
         quest.id,
       );
 
-      function change(
-        body: ListItemChange,
-      ): ReturnType<typeof changeListItemAction> {
-        return changeListItemAction({
+      function change(body: SpellChange): ReturnType<typeof changeSpellAction> {
+        return changeSpellAction({
           questId: quest.id,
           listId: tasks.id,
           change: body,
@@ -626,22 +637,22 @@ describe("use_case_quest_member_access", () => {
         change({ kind: "move", id: second.id, destination: ideas.id }),
       ).resolves.toStrictEqual(saved);
       await expect(
-        readListItemsNow(user.id, quest.id, tasks.id),
+        readSpellsNow(user.id, quest.id, tasks.id),
       ).resolves.toMatchObject([{ id: first.id, text: "Wedge porcelain" }]);
       await expect(
-        readListItemsNow(user.id, quest.id, ideas.id),
+        readSpellsNow(user.id, quest.id, ideas.id),
       ).resolves.toMatchObject([
         { text: "Bisque first" },
         { id: second.id, text: second.text },
       ]);
 
-      await expect(saveListAction({}, listForm(shared))).resolves.toStrictEqual(
-        {
-          saved: true,
-        },
-      );
+      await expect(
+        savePassageAction({}, passageForm(shared)),
+      ).resolves.toStrictEqual({
+        saved: true,
+      });
       expect(
-        (await readLists(shared.users.owner.id, quest.id)).map(
+        (await readPassages(shared.users.owner.id, quest.id)).map(
           ({ name }) => name,
         ),
       ).toStrictEqual(["Tasks", "Ideas", "Firings"]);

@@ -123,8 +123,7 @@ function StreamUrlGenerator({
       closeLabel={TIMER_COPY.closeStreamUrl}
       wide={true}
       trigger={
-        <Button variant="row">
-          <Icon name="screen" />
+        <Button variant="row" icon="screen">
           {TIMER_COPY.makeStreamUrl}
           <Icon className="ms-auto text-muted" name="chevron-right" />
         </Button>

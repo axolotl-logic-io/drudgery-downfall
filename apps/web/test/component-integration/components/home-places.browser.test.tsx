@@ -22,7 +22,7 @@ import {
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const PLACES = [
-  { name: LIBRARY_COPY.name, href: "/quests" },
+  { name: LIBRARY_COPY.name, href: "/library" },
   { name: TIMER_COPY.panelLink, href: "/timer" },
   { name: FIGHTS_COPY.badlands, href: "/badlands" },
 ] as const;

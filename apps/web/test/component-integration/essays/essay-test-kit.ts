@@ -1,15 +1,15 @@
 import type { EssayAddress } from "@/essays/essay-store.ts";
 import type { ParagraphResult, ParagraphView } from "@/essays/paragraph.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import { saveList } from "@/lists/list-store.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import { savePassage } from "@/passages/passage-store.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
 async function testEssay(
   ownerId: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   name: string,
 ): Promise<EssayAddress> {
-  const essay = await saveList(ownerId, questId, { type: "essay", name });
+  const essay = await savePassage(ownerId, questId, { type: "essay", name });
   requireTestCondition(
     typeof essay === "object" && "id" in essay,
     "Essay not created",

@@ -517,13 +517,13 @@ describe("Timer preferences", () => {
         .getByText(TIMER_COPY.next("break"), { exact: true })
         .element();
       const time = countdown().element();
-      const edgeList = 16;
+      const edgePassage = 16;
       const readableNumberSize = 64;
       await settled();
 
       expect(boxOfNow(time).top).toBeGreaterThanOrEqual(0);
-      expect(boxOfNow(time).bottom).toBeLessThanOrEqual(height - edgeList);
-      expect(boxOfNow(next).bottom).toBeLessThanOrEqual(height - edgeList);
+      expect(boxOfNow(time).bottom).toBeLessThanOrEqual(height - edgePassage);
+      expect(boxOfNow(next).bottom).toBeLessThanOrEqual(height - edgePassage);
       expect(
         Number.parseFloat(getComputedStyle(time).fontSize),
       ).toBeGreaterThanOrEqual(readableNumberSize);

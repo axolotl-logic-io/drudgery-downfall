@@ -4,8 +4,8 @@
 import { and, desc, eq, inArray, ne, type SQL } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client.ts";
 import { events, sharedHealing } from "@/db/tables/events.ts";
-import { questMembers } from "@/db/tables/quest-members.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { grimoireMembers } from "@/db/tables/grimoire-members.ts";
+import { quests } from "@/db/tables/grimoires.ts";
 import type {
   Event,
   Experience,
@@ -13,13 +13,13 @@ import type {
 } from "@/experience/experience.ts";
 import type { Monster, MonsterId } from "@/fights/monsters.ts";
 import { readActivityNow } from "@/health/health-store.ts";
-import type { QuestId, UserId } from "@/ids.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
 import type { Cadence } from "@/streaks/streaks.ts";
 
 // Who gains counts, and the quest they did it in.
 interface PointGainer {
   readonly user: UserId;
-  readonly questId: QuestId;
+  readonly questId: GrimoireId;
   readonly at?: Date;
 }
 
@@ -80,10 +80,13 @@ async function recordCheckOff(
     .where(and(eq(quests.id, questId), ne(quests.userId, user)))
     .unionAll(
       tx
-        .select({ userId: questMembers.userId })
-        .from(questMembers)
+        .select({ userId: grimoireMembers.userId })
+        .from(grimoireMembers)
         .where(
-          and(eq(questMembers.questId, questId), ne(questMembers.userId, user)),
+          and(
+            eq(grimoireMembers.questId, questId),
+            ne(grimoireMembers.userId, user),
+          ),
         ),
     );
   if (recipients.length > 0) {
@@ -98,7 +101,7 @@ async function recordCheckOff(
 async function takeBackEvents(
   database: Database,
   event: Event,
-  questId: QuestId,
+  questId: GrimoireId,
   sources: readonly string[],
 ): Promise<void> {
   if (sources.length === 0) {
@@ -120,7 +123,7 @@ async function takeBackEvents(
 
 async function latestCheckOff(
   db: Database,
-  questId: QuestId,
+  questId: GrimoireId,
   taskNumber: number,
 ): Promise<
   | (typeof events.$inferSelect & { readonly recipients: readonly string[] })
