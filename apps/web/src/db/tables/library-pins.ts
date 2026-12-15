@@ -1,5 +1,5 @@
 import { index, integer, pgTable, unique, uuid } from "drizzle-orm/pg-core";
-import { quests } from "./quests.ts";
+import { quests } from "./grimoires.ts";
 import { users } from "./users.ts";
 
 const libraryPins = pgTable(
@@ -13,7 +13,7 @@ const libraryPins = pgTable(
       .references(() => quests.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     row: integer("row"),
-    shownListIds: uuid("shown_list_ids").array(),
+    shownPassageIds: uuid("shown_list_ids").array(),
   },
   (table) => [
     unique("library_pins_user_quest_unique").on(table.userId, table.questId),

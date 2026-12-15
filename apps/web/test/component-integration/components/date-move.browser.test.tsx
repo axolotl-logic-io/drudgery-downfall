@@ -1,4 +1,4 @@
-// "use_case_date_lists" in use-cases/lists.md, in the browser: a list
+// "use_case_prophecies_passages" in use-cases/passages.md, in the browser: a list
 // item moved to a Dates list opens a dialog that chooses its day, and
 // saves the move with it; Cancel moves nothing. A date moved from one
 // Dates list to another keeps its day and moves at once. What the move saves is the
@@ -7,39 +7,39 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
+import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import { dayWords } from "@/components/date-words.ts";
-import { EditableScroll } from "@/components/editable-scroll.tsx";
-import { LIST_ID } from "@/lists/list.ts";
-import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import type { ListItem } from "@/lists/list-item-store.ts";
-import type { List } from "@/lists/list-store.ts";
+import { EditablePassage } from "@/components/editable-passage.tsx";
+import { PASSAGE_ID } from "@/passages/passage.ts";
+import type { Passage } from "@/passages/passage-store.ts";
+import { SPELL_ID } from "@/passages/spell.ts";
+import type { Spell } from "@/passages/spell-store.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
 import { named } from "../../support/stable/named.ts";
 
-const QUEST_ID = questIdFixture();
+const GRIMOIRE_ID = grimoireIdFixture();
 const TODAY = "2026-11-30";
-const IDEAS: List = {
-  id: LIST_ID.parse("4b8d2f6a-1c3e-4a7b-9d5f-0e2c4a6b8d1f"),
+const IDEAS: Passage = {
+  id: PASSAGE_ID.parse("4b8d2f6a-1c3e-4a7b-9d5f-0e2c4a6b8d1f"),
   position: 0,
   name: "Ideas",
   type: "plain",
   version: 2,
 };
-const DEADLINES: List = {
-  id: LIST_ID.parse("9e1c5a3d-7b2f-4d6e-8a0c-3f5b7d9e1a2c"),
+const DEADLINES: Passage = {
+  id: PASSAGE_ID.parse("9e1c5a3d-7b2f-4d6e-8a0c-3f5b7d9e1a2c"),
   position: 1,
   name: "Deadlines",
   type: "date",
   version: 4,
 };
-const ABSTRACT: ListItem = {
-  id: LIST_ITEM_ID.parse("1f3a5c7e-9b2d-4f6a-8c0e-2d4f6a8c0e1b"),
+const ABSTRACT: Spell = {
+  id: SPELL_ID.parse("1f3a5c7e-9b2d-4f6a-8c0e-2d4f6a8c0e1b"),
   text: "Conference abstract due",
   taskNumber: null,
   checkedOff: false,
@@ -49,17 +49,17 @@ const ABSTRACT: ListItem = {
   createdAt: new Date("2026-11-10T08:00:00Z"),
 };
 
-const BIRTHDAYS: List = {
-  id: LIST_ID.parse("2c4e6a8b-0d1f-4a3c-9e5b-7d9f1b3d5e7a"),
+const BIRTHDAYS: Passage = {
+  id: PASSAGE_ID.parse("2c4e6a8b-0d1f-4a3c-9e5b-7d9f1b3d5e7a"),
   position: 2,
   name: "Birthdays",
   type: "date",
   version: 1,
 };
-const DATED: ListItem = { ...ABSTRACT, day: "2026-12-03" };
+const DATED: Spell = { ...ABSTRACT, day: "2026-12-03" };
 
 const dialog = page.getByRole(
-  ...named("dialog", LISTS_COPY.chooseMoveDay(DEADLINES.name)),
+  ...named("dialog", PASSAGES_COPY.chooseMoveDay(DEADLINES.name)),
 );
 
 function dayButton(day: string): ReturnType<typeof page.getByRole> {
@@ -68,20 +68,20 @@ function dayButton(day: string): ReturnType<typeof page.getByRole> {
 
 async function moveToDeadlines(): Promise<void> {
   await render(
-    <EditableScroll
+    <EditablePassage
       view="page"
-      questId={QUEST_ID}
+      questId={GRIMOIRE_ID}
       list={IDEAS}
       contents={[ABSTRACT]}
-      moveQuests={[
+      moveGrimoires={[
         {
-          id: QUEST_ID,
+          id: GRIMOIRE_ID,
           name: "Thesis",
           active: true,
           sharing: { kind: "private" },
           nextTaskNumber: 1,
           today: TODAY,
-          lists: [IDEAS, DEADLINES],
+          passages: [IDEAS, DEADLINES],
         },
       ]}
       today={TODAY}
@@ -90,22 +90,22 @@ async function moveToDeadlines(): Promise<void> {
   await page
     .getByRole("listitem")
     .filter({ hasText: ABSTRACT.text })
-    .getByRole(...named("button", LISTS_COPY.actions("plain")))
+    .getByRole(...named("button", PASSAGES_COPY.actions("plain")))
     .click();
   await page
-    .getByRole(...named("menuitem", LISTS_COPY.move("plain").menu))
+    .getByRole(...named("menuitem", PASSAGES_COPY.move("plain").menu))
     .click();
   await page
-    .getByRole(...named("button", LISTS_COPY.move("plain").title))
+    .getByRole(...named("button", PASSAGES_COPY.move("plain").title))
     .click();
 }
 
 describe("date move", () => {
   afterEach(() => {
-    vi.mocked(changeListItemAction).mockReset();
+    vi.mocked(changeSpellAction).mockReset();
   });
 
-  describe("use_case_date_lists: moving into a Dates list", () => {
+  describe("use_case_prophecies_passages: moving into a Dates list", () => {
     test("asks for the day when moving to a Dates list, offers today first and moves the list item with the chosen day", async () => {
       await moveToDeadlines();
 
@@ -117,7 +117,7 @@ describe("date move", () => {
       await expect.element(dayButton(TODAY)).toHaveFocus();
 
       await dayButton("2026-12-03").click();
-      const move = holdAction(vi.mocked(changeListItemAction));
+      const move = holdAction(vi.mocked(changeSpellAction));
       const submit = dialog.getByRole(
         ...named("button", DATES_COPY.dialog.save),
       );
@@ -125,13 +125,13 @@ describe("date move", () => {
 
       await expect(move.called).resolves.toStrictEqual([
         {
-          questId: QUEST_ID,
+          questId: GRIMOIRE_ID,
           listId: IDEAS.id,
           change: {
             kind: "move",
             id: ABSTRACT.id,
             destination: DEADLINES.id,
-            destinationQuest: QUEST_ID,
+            destinationGrimoire: GRIMOIRE_ID,
             day: "2026-12-03",
           },
         },
@@ -149,7 +149,7 @@ describe("date move", () => {
         )
         .not.toBeInTheDocument();
       await expect
-        .element(page.getByRole(...named("button", LISTS_COPY.undo)))
+        .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
         .not.toBeInTheDocument();
     });
 
@@ -161,7 +161,7 @@ describe("date move", () => {
       const submit = dialog.getByRole(
         ...named("button", DATES_COPY.dialog.save),
       );
-      const move = holdAction(vi.mocked(changeListItemAction));
+      const move = holdAction(vi.mocked(changeSpellAction));
       await submit.click();
       const request = await move.called;
       move.answer({ kind: "problem", text: "The scroll changed. Try again." });
@@ -173,7 +173,7 @@ describe("date move", () => {
         page.getByRole("alert", { includeHidden: true }).elements(),
       ).toHaveLength(1);
 
-      const retry = holdAction(vi.mocked(changeListItemAction));
+      const retry = holdAction(vi.mocked(changeSpellAction));
       await submit.click();
 
       await expect(retry.called).resolves.toStrictEqual(request);
@@ -185,47 +185,47 @@ describe("date move", () => {
 
     test("moves a date from another Dates list at once, keeping its day", async () => {
       await render(
-        <EditableScroll
+        <EditablePassage
           view="page"
-          questId={QUEST_ID}
+          questId={GRIMOIRE_ID}
           list={DEADLINES}
           contents={[DATED]}
-          moveQuests={[
+          moveGrimoires={[
             {
-              id: QUEST_ID,
+              id: GRIMOIRE_ID,
               name: "Thesis",
               active: true,
               sharing: { kind: "private" },
               nextTaskNumber: 1,
               today: TODAY,
-              lists: [DEADLINES, BIRTHDAYS],
+              passages: [DEADLINES, BIRTHDAYS],
             },
           ]}
           today={TODAY}
         />,
       );
-      const move = holdAction(vi.mocked(changeListItemAction));
+      const move = holdAction(vi.mocked(changeSpellAction));
       await page
         .getByRole("listitem")
         .filter({ hasText: DATED.text })
-        .getByRole(...named("button", LISTS_COPY.actions("date")))
+        .getByRole(...named("button", PASSAGES_COPY.actions("date")))
         .click();
       await page
-        .getByRole(...named("menuitem", LISTS_COPY.move("date").menu))
+        .getByRole(...named("menuitem", PASSAGES_COPY.move("date").menu))
         .click();
       await page
-        .getByRole(...named("button", LISTS_COPY.move("date").title))
+        .getByRole(...named("button", PASSAGES_COPY.move("date").title))
         .click();
 
       await expect(move.called).resolves.toStrictEqual([
         {
-          questId: QUEST_ID,
+          questId: GRIMOIRE_ID,
           listId: DEADLINES.id,
           change: {
             kind: "move",
             id: DATED.id,
             destination: BIRTHDAYS.id,
-            destinationQuest: QUEST_ID,
+            destinationGrimoire: GRIMOIRE_ID,
           },
         },
       ]);
@@ -235,7 +235,7 @@ describe("date move", () => {
       await expect
         .element(
           page.getByRole(
-            ...named("dialog", LISTS_COPY.chooseMoveDay(BIRTHDAYS.name)),
+            ...named("dialog", PASSAGES_COPY.chooseMoveDay(BIRTHDAYS.name)),
           ),
         )
         .not.toBeInTheDocument();
@@ -253,7 +253,7 @@ describe("date move", () => {
         .click();
 
       await expect.element(dialog).not.toBeInTheDocument();
-      expect(changeListItemAction).not.toHaveBeenCalled();
+      expect(changeSpellAction).not.toHaveBeenCalled();
       await expect
         .element(page.getByRole("listitem").filter({ hasText: ABSTRACT.text }))
         .toBeVisible();
@@ -263,20 +263,20 @@ describe("date move", () => {
       tags: ["feedback-recovery"],
     }, async () => {
       await render(
-        <EditableScroll
+        <EditablePassage
           view="page"
-          questId={QUEST_ID}
+          questId={GRIMOIRE_ID}
           list={DEADLINES}
           contents={[DATED]}
-          moveQuests={[
+          moveGrimoires={[
             {
-              id: QUEST_ID,
+              id: GRIMOIRE_ID,
               name: "Thesis",
               active: true,
               sharing: { kind: "private" },
               nextTaskNumber: 1,
               today: TODAY,
-              lists: [DEADLINES, BIRTHDAYS],
+              passages: [DEADLINES, BIRTHDAYS],
             },
           ]}
           today={TODAY}
@@ -285,37 +285,37 @@ describe("date move", () => {
       await page
         .getByRole("listitem")
         .filter({ hasText: DATED.text })
-        .getByRole(...named("button", LISTS_COPY.actions("date")))
+        .getByRole(...named("button", PASSAGES_COPY.actions("date")))
         .click();
       await page
-        .getByRole(...named("menuitem", LISTS_COPY.move("date").menu))
+        .getByRole(...named("menuitem", PASSAGES_COPY.move("date").menu))
         .click();
       await page
-        .getByRole(...named("button", LISTS_COPY.move("date").title))
+        .getByRole(...named("button", PASSAGES_COPY.move("date").title))
         .click();
 
       const moveDialog = page.getByRole(
-        ...named("dialog", LISTS_COPY.move("date").title),
+        ...named("dialog", PASSAGES_COPY.move("date").title),
       );
       const destination = moveDialog.getByRole(
-        ...named("combobox", LISTS_COPY.fields.list),
+        ...named("combobox", PASSAGES_COPY.fields.list),
       );
       await chooseOption(destination, BIRTHDAYS.name);
       const submit = moveDialog.getByRole(
-        ...named("button", LISTS_COPY.move("date").title),
+        ...named("button", PASSAGES_COPY.move("date").title),
       );
-      const first = holdAction(vi.mocked(changeListItemAction));
+      const first = holdAction(vi.mocked(changeSpellAction));
       await submit.click();
 
       await expect(first.called).resolves.toStrictEqual([
         {
-          questId: QUEST_ID,
+          questId: GRIMOIRE_ID,
           listId: DEADLINES.id,
           change: {
             kind: "move",
             id: DATED.id,
             destination: BIRTHDAYS.id,
-            destinationQuest: QUEST_ID,
+            destinationGrimoire: GRIMOIRE_ID,
           },
         },
       ]);
@@ -328,18 +328,18 @@ describe("date move", () => {
       await expect.element(destination).toHaveValue(BIRTHDAYS.name);
       await expect.element(moveDialog).toBeVisible();
 
-      const retry = holdAction(vi.mocked(changeListItemAction));
+      const retry = holdAction(vi.mocked(changeSpellAction));
       await submit.click();
 
       await expect(retry.called).resolves.toStrictEqual([
         {
-          questId: QUEST_ID,
+          questId: GRIMOIRE_ID,
           listId: DEADLINES.id,
           change: {
             kind: "move",
             id: DATED.id,
             destination: BIRTHDAYS.id,
-            destinationQuest: QUEST_ID,
+            destinationGrimoire: GRIMOIRE_ID,
           },
         },
       ]);
@@ -354,7 +354,7 @@ describe("date move", () => {
         )
         .not.toBeInTheDocument();
       await expect
-        .element(page.getByRole(...named("button", LISTS_COPY.undo)))
+        .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
         .not.toBeInTheDocument();
     });
   });

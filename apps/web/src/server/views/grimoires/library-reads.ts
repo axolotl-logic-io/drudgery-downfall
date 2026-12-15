@@ -1,0 +1,185 @@
+import type { Library } from "@/components/library/library.tsx";
+import {
+  type LibraryEntry,
+  type LibraryFolio,
+  type LibraryMatch,
+  NO_MOVE_GRIMOIRES,
+} from "@/components/library/library-data.ts";
+import {
+  type GrimoireEntry,
+  readGrimoireEntries,
+  readLibraryTime,
+} from "@/grimoires/grimoire-index-store.ts";
+import { listPendingGrimoires } from "@/grimoires/membership-store.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import { readLibraryPins } from "@/library/library-pin-reads.ts";
+import {
+  type LibrarySearch,
+  searchLibrary,
+} from "@/library/library-search-store.ts";
+import { readGrimoireToday } from "@/passages/date-store.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import {
+  type MoveGrimoire,
+  readMoveGrimoires,
+} from "@/passages/passage-move-choices.ts";
+import { readPassagePins } from "@/passages/passage-pin-store.ts";
+import { readGrimoirePassage } from "@/passages/passage-store.ts";
+import { readGrimoireTallies } from "@/tallies/tally-store.ts";
+import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { readPassageSummaries, readPassageSummary } from "./passage-summary.ts";
+
+const DAY_MS = 86_400_000;
+const RESTING_DAYS = 30;
+const DAYS_IN_WEEK = 7;
+const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+function libraryEntry(entry: GrimoireEntry, now: Date): LibraryEntry {
+  const days = Math.max(
+    0,
+    Math.floor((now.getTime() - entry.lastActive.getTime()) / DAY_MS),
+  );
+  let activity = RELATIVE.format(-days, "day");
+  if (days === 0) {
+    activity = LIBRARY_COPY.today;
+  } else if (days === DAYS_IN_WEEK) {
+    activity = LIBRARY_COPY.lastWeek;
+  }
+  return {
+    ...entry,
+    activity,
+    resting: entry.quest.status === "active" && days >= RESTING_DAYS,
+  };
+}
+
+// Read only when the condition holds; otherwise there is nothing to read.
+function readWhen<T>(
+  condition: boolean,
+  read: () => Promise<T>,
+): Promise<T> | undefined {
+  if (!condition) {
+    return undefined;
+  }
+  return read();
+}
+
+async function readFolio(user: UserId, id: GrimoireId): Promise<LibraryFolio> {
+  const [{ passages, tallies }, pins, today] = await Promise.all([
+    readPassageSummaries(user, id),
+    readPassagePins(user, id),
+    readGrimoireToday(user, id),
+  ]);
+  return {
+    id,
+    passages,
+    defaultPassages: pins.map((pin) => pin.id),
+    today,
+    tallies,
+  };
+}
+
+function readMatches(
+  user: UserId,
+  { passages, spells }: LibrarySearch,
+): Promise<LibraryMatch[]> {
+  const groups = new Map<
+    PassageId,
+    {
+      readonly quest: LibraryMatch["quest"];
+      readonly passage: LibraryMatch["passage"];
+      readonly ids: LibraryMatch["matches"][number][];
+      readonly type: LibrarySearch["spells"][number]["type"] | undefined;
+    }
+  >();
+  for (const passage of passages) {
+    groups.set(passage.id, {
+      quest: passage.quest,
+      passage,
+      ids: [],
+      type: undefined,
+    });
+  }
+  for (const spell of spells) {
+    const previous = groups.get(spell.list.id);
+    if (previous === undefined) {
+      groups.set(spell.list.id, {
+        quest: spell.quest,
+        passage: undefined,
+        ids: [spell.id],
+        type: spell.type,
+      });
+    } else {
+      previous.ids.push(spell.id);
+      groups.set(spell.list.id, { ...previous, type: spell.type });
+    }
+  }
+  const destinations = new Map<GrimoireId, Promise<MoveGrimoire[]>>();
+  return Promise.all(
+    Array.from(
+      groups,
+      async ([
+        listId,
+        { quest, passage, ids, type },
+      ]): Promise<LibraryMatch> => {
+        let choices = destinations.get(quest.id);
+        if (ids.length > 0 && choices === undefined) {
+          choices = readMoveGrimoires(user, quest.id);
+          destinations.set(quest.id, choices);
+        }
+        const [list, today, tallies, moveGrimoires] = await Promise.all([
+          ids.length > 0 && readGrimoirePassage(user, quest.id, listId),
+          readWhen(type === "date", () => readGrimoireToday(user, quest.id)),
+          readWhen(type === "tally", () => readGrimoireTallies(user, quest.id)),
+          choices,
+        ]);
+        let folio: LibraryMatch["folio"];
+        if (list) {
+          folio = await readPassageSummary(user, quest.id, list);
+        }
+        return {
+          quest,
+          listId,
+          passage,
+          folio,
+          matches: ids,
+          today,
+          tallies,
+          moveGrimoires: moveGrimoires ?? NO_MOVE_GRIMOIRES,
+        };
+      },
+    ),
+  );
+}
+
+async function readLibrary(
+  user: UserId,
+  query: string,
+): Promise<
+  Omit<Parameters<typeof Library>[0], "query"> & {
+    readonly pending: Awaited<ReturnType<typeof listPendingGrimoires>>;
+  }
+> {
+  const [entries, pending, pins, found, now] = await Promise.all([
+    readGrimoireEntries(user),
+    listPendingGrimoires(user),
+    readLibraryPins(user),
+    searchLibrary(user, query),
+    readLibraryTime(user),
+  ]);
+  const [folios, matches] = await Promise.all([
+    Promise.all(pins.map(({ id }) => readFolio(user, id))),
+    readMatches(user, found),
+  ]);
+  return {
+    pending,
+    entries: entries.map((entry) => libraryEntry(entry, now)),
+    needsLife: !entries.some(
+      ({ quest }) => quest.life && quest.sharing.kind !== "joined",
+    ),
+    pins,
+    folios,
+    matches,
+  };
+}
+
+export { readLibrary };

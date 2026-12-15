@@ -9,7 +9,7 @@
 // their list items and changes, its tally totals, and its members and
 // pending invitations. No one can remove the owner. The quest's day starts at midnight in its owner's time zone, so
 // reading a quest reads its owner's time zone too
-// (src/lists/quest-today.ts), which names no one.
+// (src/passages/grimoire-today.ts), which names no one.
 //
 // A Zotero Collection list is reached through its quest like any list:
 // everyone the quest is open to may see its references, checkmarks and
@@ -32,111 +32,117 @@
 import { and, eq, exists, inArray, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { events } from "@/db/tables/events.ts";
-import { listChanges } from "@/db/tables/list-changes.ts";
-import { listItems, lists } from "@/db/tables/lists.ts";
-import { questInvitations, questMembers } from "@/db/tables/quest-members.ts";
-import { quests } from "@/db/tables/quests.ts";
+import {
+  grimoireInvitations,
+  grimoireMembers,
+} from "@/db/tables/grimoire-members.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passageChanges } from "@/db/tables/passage-changes.ts";
+import { passages, spells } from "@/db/tables/passages.ts";
 import { tallyDays } from "@/db/tables/tallies.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
-  zoteroLists,
   zoteroNotes,
+  zoteroPassages,
   zoteroReferences,
 } from "@/db/tables/zotero.ts";
 import type { UserId } from "@/ids.ts";
 
 // A `quests` row of owner's: one owner made.
-function questOwnedBy(owner: UserId): SQL {
+function grimoireOwnedBy(owner: UserId): SQL {
   return eq(quests.userId, owner);
 }
 
 // A `quests` row open to user: their own, or one they accepted an
 // invitation to.
-function questOpenTo(user: UserId): SQL {
-  return sql`(${questOwnedBy(user)} or ${exists(
+function grimoireOpenTo(user: UserId): SQL {
+  return sql`(${grimoireOwnedBy(user)} or ${exists(
     new QueryBuilder()
-      .select({ questId: questMembers.questId })
-      .from(questMembers)
+      .select({ questId: grimoireMembers.questId })
+      .from(grimoireMembers)
       .where(
-        and(eq(questMembers.questId, quests.id), eq(questMembers.userId, user)),
+        and(
+          eq(grimoireMembers.questId, quests.id),
+          eq(grimoireMembers.userId, user),
+        ),
       ),
   )})`;
 }
 
 // The ids of the quests open to user, as a subquery, which drizzle
 // parenthesizes.
-function openQuestIds(user: UserId): SQL {
+function openGrimoireIds(user: UserId): SQL {
   return sql`${new QueryBuilder()
     .select({ id: quests.id })
     .from(quests)
-    .where(questOpenTo(user))}`;
+    .where(grimoireOpenTo(user))}`;
 }
 
 // The ids of the quests owner owns, as a subquery.
-function ownedQuestIds(owner: UserId): SQL {
+function ownedGrimoireIds(owner: UserId): SQL {
   return sql`${new QueryBuilder()
     .select({ id: quests.id })
     .from(quests)
-    .where(questOwnedBy(owner))}`;
+    .where(grimoireOwnedBy(owner))}`;
 }
 
 // A `quests` row that invitee has a pending invitation to: open to them
 // for its name alone, at the top of Quests, until they accept it.
-function questPendingFor(invitee: UserId): SQL {
+function grimoirePendingFor(invitee: UserId): SQL {
   return exists(
     new QueryBuilder()
-      .select({ id: questInvitations.id })
-      .from(questInvitations)
+      .select({ id: grimoireInvitations.id })
+      .from(grimoireInvitations)
       .where(
         and(
-          eq(questInvitations.questId, quests.id),
-          eq(questInvitations.inviteeId, invitee),
+          eq(grimoireInvitations.questId, quests.id),
+          eq(grimoireInvitations.inviteeId, invitee),
         ),
       ),
   );
 }
 
-function listOpenTo(user: UserId): SQL {
-  return inArray(lists.questId, openQuestIds(user));
+function passageOpenTo(user: UserId): SQL {
+  return inArray(passages.questId, openGrimoireIds(user));
 }
 
 // A `lists` row of a quest owner owns, for what only the owner may do to
 // a list, such as removing a Zotero Collection list.
-function listOwnedBy(owner: UserId): SQL {
-  return inArray(lists.questId, ownedQuestIds(owner));
+function passageOwnedBy(owner: UserId): SQL {
+  return inArray(passages.questId, ownedGrimoireIds(owner));
 }
 
 // A `zotero_lists` row of a quest open to user.
-function zoteroListOpenTo(user: UserId): SQL {
-  return inArray(zoteroLists.questId, openQuestIds(user));
+function zoteroPassageOpenTo(user: UserId): SQL {
+  return inArray(zoteroPassages.questId, openGrimoireIds(user));
 }
 
 // A `zotero_lists` row of a quest owner owns, whose settings and syncs are
 // theirs alone.
-function zoteroListOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroLists.questId, ownedQuestIds(owner));
+function zoteroPassageOwnedBy(owner: UserId): SQL {
+  return inArray(zoteroPassages.questId, ownedGrimoireIds(owner));
 }
 
 // A `zotero_references` row of a quest open to user, who may see it and
 // mark it.
 function zoteroReferenceOpenTo(user: UserId): SQL {
-  return inArray(zoteroReferences.questId, openQuestIds(user));
+  return inArray(zoteroReferences.questId, openGrimoireIds(user));
 }
 
 // A `zotero_references` row of a quest owner owns.
 function zoteroReferenceOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroReferences.questId, ownedQuestIds(owner));
+  return inArray(zoteroReferences.questId, ownedGrimoireIds(owner));
 }
 
 // A `zotero_notes` row of a quest open to user.
 function zoteroNoteOpenTo(user: UserId): SQL {
-  return inArray(zoteroNotes.questId, openQuestIds(user));
+  return inArray(zoteroNotes.questId, openGrimoireIds(user));
 }
 
 // A `zotero_notes` row of a quest owner owns.
 function zoteroNoteOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroNotes.questId, ownedQuestIds(owner));
+  return inArray(zoteroNotes.questId, ownedGrimoireIds(owner));
 }
 
 // A `zotero_connections` row of owner's: their own.
@@ -149,42 +155,42 @@ function zoteroAuthorizationOwnedBy(owner: UserId): SQL {
   return eq(zoteroAuthorizations.userId, owner);
 }
 
-function listItemOpenTo(user: UserId): SQL {
-  return inArray(listItems.questId, openQuestIds(user));
+function spellOpenTo(user: UserId): SQL {
+  return inArray(spells.questId, openGrimoireIds(user));
 }
 
 // A `tally_days` row of a quest open to user: a tally's total on a date,
 // which everyone in the quest may see and change.
 function tallyDayOpenTo(user: UserId): SQL {
-  return inArray(tallyDays.questId, openQuestIds(user));
+  return inArray(tallyDays.questId, openGrimoireIds(user));
 }
 
-function listChangeOpenTo(user: UserId): SQL {
+function passageChangeOpenTo(user: UserId): SQL {
   return inArray(
-    listChanges.listId,
+    passageChanges.listId,
     new QueryBuilder()
-      .select({ id: lists.id })
-      .from(lists)
-      .where(listOpenTo(user)),
+      .select({ id: passages.id })
+      .from(passages)
+      .where(passageOpenTo(user)),
   );
 }
 
 // A `quest_members` row of a quest open to user, who may see the member
 // and remove them, themselves included.
-function questMemberOpenTo(user: UserId): SQL {
-  return inArray(questMembers.questId, openQuestIds(user));
+function grimoireMemberOpenTo(user: UserId): SQL {
+  return inArray(grimoireMembers.questId, openGrimoireIds(user));
 }
 
 // A `quest_invitations` row of a quest open to user, who may see it, send
 // it again or withdraw it.
-function questInvitationOpenTo(user: UserId): SQL {
-  return inArray(questInvitations.questId, openQuestIds(user));
+function grimoireInvitationOpenTo(user: UserId): SQL {
+  return inArray(grimoireInvitations.questId, openGrimoireIds(user));
 }
 
 // A `quest_invitations` row to invitee, which invitee alone may accept or
 // decline.
-function questInvitationTo(invitee: UserId): SQL {
-  return eq(questInvitations.inviteeId, invitee);
+function grimoireInvitationTo(invitee: UserId): SQL {
+  return eq(grimoireInvitations.inviteeId, invitee);
 }
 
 // An event's counts belong to the user who gained them, whatever quest
@@ -195,33 +201,33 @@ function eventOwnedBy(owner: UserId): SQL {
 
 // A checking-off event in a quest open to user, for its task's streak:
 // read its task and date alone, never who gained it.
-function checkOffInQuestOpenTo(user: UserId): SQL {
+function checkOffInGrimoireOpenTo(user: UserId): SQL {
   return sql`(${eq(events.event, "checking-off")} and ${inArray(
     events.questId,
-    openQuestIds(user),
+    openGrimoireIds(user),
   )})`;
 }
 
 export {
-  checkOffInQuestOpenTo,
+  checkOffInGrimoireOpenTo,
   eventOwnedBy,
-  listChangeOpenTo,
-  listItemOpenTo,
-  listOpenTo,
-  listOwnedBy,
-  questInvitationOpenTo,
-  questInvitationTo,
-  questMemberOpenTo,
-  questOpenTo,
-  questOwnedBy,
-  questPendingFor,
+  grimoireInvitationOpenTo,
+  grimoireInvitationTo,
+  grimoireMemberOpenTo,
+  grimoireOpenTo,
+  grimoireOwnedBy,
+  grimoirePendingFor,
+  passageChangeOpenTo,
+  passageOpenTo,
+  passageOwnedBy,
+  spellOpenTo,
   tallyDayOpenTo,
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,
-  zoteroListOpenTo,
-  zoteroListOwnedBy,
   zoteroNoteOpenTo,
   zoteroNoteOwnedBy,
+  zoteroPassageOpenTo,
+  zoteroPassageOwnedBy,
   zoteroReferenceOpenTo,
   zoteroReferenceOwnedBy,
 };

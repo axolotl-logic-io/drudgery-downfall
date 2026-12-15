@@ -8,6 +8,7 @@ import { sessionCookie } from "@/auth/session-token.ts";
 import { systemNow } from "@/clock.ts";
 import { readSessionSecret } from "@/env.ts";
 import {
+  grimoirePath,
   HOME_PATH,
   localPath,
   SIGN_IN_DESTINATION_PARAMETER,
@@ -60,7 +61,7 @@ async function continueSignInAction(
     await sessionCookie(authentication.user, readSessionSecret(), now),
   );
   if (authentication.questId !== undefined) {
-    return redirect(`/quests/${authentication.questId}`);
+    return redirect(grimoirePath(authentication.questId));
   }
   return redirect(destination ?? HOME_PATH);
 }

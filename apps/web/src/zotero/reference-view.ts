@@ -1,6 +1,6 @@
 import { entryHolds } from "./works-cited.ts";
 import type { ReferenceChange } from "./zotero.ts";
-import type { ZoteroReference } from "./zotero-list-store.ts";
+import type { ZoteroReference } from "./zotero-passage-store.ts";
 
 // What one person's view of a Zotero Collection list leaves out. The
 // filters are that page's own: other people in the quest and Zotero never

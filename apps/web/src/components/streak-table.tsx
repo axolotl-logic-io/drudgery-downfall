@@ -11,7 +11,7 @@ import {
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { periodName } from "@/components/calendar-days.ts";
 import { PeriodHeading } from "@/components/date-heading.tsx";
-import { useListChangeAction } from "@/components/list-changes.ts";
+import { usePassageChangeAction } from "@/components/passage-changes.ts";
 import { SectionRule } from "@/components/section-rule.tsx";
 import { HomeSpellAdd } from "@/components/spell-composer.tsx";
 import { STREAKS_ID } from "@/components/streaks-id.ts";
@@ -20,14 +20,15 @@ import { CheckSquare } from "@/components/ui/check-square.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { useBrowserToday } from "@/components/use-browser-today.ts";
-import { useSettling } from "@/components/use-hydrated.ts";
 import {
-  useQuestAction,
-  useQuestActionNotification,
-} from "@/components/use-quest-action.ts";
-import type { QuestId } from "@/ids.ts";
-import type { StreakTaskLists } from "@/streaks/streak-add-store.ts";
-import type { StreakQuest } from "@/streaks/streak-store.ts";
+  useGrimoireAction,
+  useGrimoireActionNotification,
+} from "@/components/use-grimoire-action.ts";
+import { useSettling } from "@/components/use-hydrated.ts";
+import type { GrimoireId } from "@/ids.ts";
+import { grimoirePath } from "@/routes.ts";
+import type { StreakTaskPassages } from "@/streaks/streak-add-store.ts";
+import type { StreakGrimoire } from "@/streaks/streak-store.ts";
 import {
   CADENCES,
   type Cadence,
@@ -66,13 +67,13 @@ const STREAK_MARK_STYLE: Record<
 
 // One task's mark in one period in one quest, checked or unchecked.
 interface Mark extends MarkChange {
-  readonly questId: QuestId;
+  readonly questId: GrimoireId;
 }
 
 function marked(
-  quests: readonly StreakQuest[],
+  quests: readonly StreakGrimoire[],
   change: Mark,
-): readonly StreakQuest[] {
+): readonly StreakGrimoire[] {
   return quests.map((each) => {
     if (each.quest.id !== change.questId) {
       return each;
@@ -95,7 +96,7 @@ function Square({
   current,
   onMark,
 }: {
-  readonly questId: QuestId;
+  readonly questId: GrimoireId;
   readonly number: number;
   readonly text: string;
   readonly cadence: Cadence;
@@ -147,13 +148,13 @@ const STREAK_ROW =
 
 // One quest's recurring tasks of one cadence under a link to the quest,
 // each with its squares and its streak.
-function QuestRows({
+function GrimoireRows({
   entry,
   cadence,
   dates,
   onMark,
 }: {
-  readonly entry: StreakQuest;
+  readonly entry: StreakGrimoire;
   readonly cadence: Cadence;
   readonly dates: readonly LocalDate[];
   readonly onMark: (change: Mark) => void;
@@ -172,7 +173,7 @@ function QuestRows({
           colSpan={dates.length + 2}
           scope="rowgroup"
         >
-          <TextLink href={`/quests/${quest.id}`}>{quest.name}</TextLink>
+          <TextLink href={grimoirePath(quest.id)}>{quest.name}</TextLink>
         </th>
       </tr>
       {rows.map((row) => {
@@ -227,7 +228,7 @@ function CadenceTable({
   onMark,
 }: {
   readonly cadence: Cadence;
-  readonly quests: readonly StreakQuest[];
+  readonly quests: readonly StreakGrimoire[];
   readonly today: string;
   readonly children: ReactNode;
   readonly onMark: (change: Mark) => void;
@@ -277,7 +278,7 @@ function CadenceTable({
             </tr>
           </thead>
           {quests.map((entry) => (
-            <QuestRows
+            <GrimoireRows
               cadence={cadence}
               dates={dates}
               entry={entry}
@@ -295,10 +296,10 @@ function CadenceTable({
 }
 
 // Each quest that has recurring tasks of a cadence, with only those tasks.
-function questsOf(
-  quests: readonly StreakQuest[],
+function grimoiresOf(
+  quests: readonly StreakGrimoire[],
   cadence: Cadence,
-): readonly StreakQuest[] {
+): readonly StreakGrimoire[] {
   return quests.flatMap((entry) => {
     const tasks = entry.tasks.filter((task) => task.cadence === cadence);
     if (tasks.length === 0) {
@@ -316,18 +317,18 @@ function questsOf(
 // check-off. On a phone each task's name stands above its squares.
 function StreakTable({
   quests,
-  taskLists,
+  taskPassages,
 }: {
-  readonly quests: readonly StreakQuest[];
-  readonly taskLists: StreakTaskLists;
+  readonly quests: readonly StreakGrimoire[];
+  readonly taskPassages: StreakTaskPassages;
 }): JSX.Element {
   const [shown, showMark] = useOptimistic(quests, marked);
   const today = useBrowserToday();
   // Today, in the browser's time zone, is known once hydrated.
   const settling = useSettling();
-  const { start } = useQuestAction(markTaskPeriodAction);
-  const report = useQuestActionNotification();
-  const add = useListChangeAction();
+  const { start } = useGrimoireAction(markTaskPeriodAction);
+  const report = useGrimoireActionNotification();
+  const add = usePassageChangeAction();
   const onMark = useCallback(
     (change: Mark): void => {
       start(change, {
@@ -352,12 +353,12 @@ function StreakTable({
             cadence={cadence}
             key={cadence}
             onMark={onMark}
-            quests={questsOf(shown, cadence)}
+            quests={grimoiresOf(shown, cadence)}
             today={today}
           >
             <HomeSpellAdd
               action={add}
-              destination={{ lists: taskLists, cadence }}
+              destination={{ passages: taskPassages, cadence }}
             />
           </CadenceTable>
         );

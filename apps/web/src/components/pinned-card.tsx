@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { ReorderHandle, TilePlacement } from "@/components/ui/placement.tsx";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 
 interface FolioPinProps<Id extends string> {
   readonly id: Id;
@@ -27,10 +27,10 @@ function FolioPin<Id extends string>({
   const toggle = useCallback((): void => {
     onPin(id, !pinned);
   }, [id, onPin, pinned]);
-  let label = QUEST_OVERVIEW_COPY.pin(name);
+  let label = GRIMOIRE_OVERVIEW_COPY.pin(name);
   let icon: "pin" | "pinned" = "pin";
   if (pinned) {
-    label = QUEST_OVERVIEW_COPY.unpin(name);
+    label = GRIMOIRE_OVERVIEW_COPY.unpin(name);
     icon = "pinned";
   }
   return (

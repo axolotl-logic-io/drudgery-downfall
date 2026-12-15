@@ -6,12 +6,12 @@ The conventions for these cases are in [the index](README.md#conventions). An Es
 
 The user starts an essay in a grimoire.
 
-- **Prerequisites:** [`use_case_open_quest`](quests.md#use_case_open_quest).
+- **Prerequisites:** [`use_case_open_grimoire`](library-and-grimoires.md#use_case_open_grimoire).
 - **Steps:**
   - The user chooses New passage under All passages on Overview.
-  - In the dialog, they choose Essay as the passage's type, then **Next**.
+  - In the dialog, they choose Essay as the passage's kind, then **Next**.
   - They name the essay with its title and choose **Create passage**.
-- **Outcome:** the essay appears in All passages on Overview, after the grimoire's other passages, with its word count, and opens to its Essay page. Pinned, it shows its word count and its top-level topic names. The new essay is empty, and the page says how to begin: add a topic or a paragraph. Grimoire members see Essay in the dialog as well as the owner, and no Zotero connection is needed. The gear opens the essay's settings in a dialog, where the user changes its title or removes it; saving the title closes the dialog. An essay can't change to another passage type, and it stays out of Quick Add and moves. Its pinned card has no Add. Making an essay earns the experience of adding a spell.
+- **Outcome:** the essay appears in All passages on Overview, after the grimoire's other passages, with its word count, and opens to its Essay page. Pinned, it shows its word count and its top-level topic names. The new essay is empty, and the page says how to begin: add a topic or a paragraph. Grimoire members see Essay in the dialog as well as the owner, and no Zotero connection is needed. The gear opens the essay's settings in a dialog, where the user changes its title or removes it; saving the title closes the dialog. An essay can't change to another passage kind, and it stays out of Quick Add and moves. Its pinned card has no Add. Making an essay earns the experience of adding a spell.
 - **Next:**
   - `use_case_outline_essay`: lay out the essay's topics.
   - `use_case_write_paragraph`: start writing.
@@ -74,7 +74,7 @@ Two people in the grimoire edit the same paragraph, and the second to save is to
 
 The user cites a reference from the grimoire's Zotero Collection passages at a place in a paragraph.
 
-- **Prerequisites:** `use_case_write_paragraph`, and [`use_case_create_zotero_collection_list`](zotero.md#use_case_create_zotero_collection_list) in the same grimoire.
+- **Prerequisites:** `use_case_write_paragraph`, and [`use_case_create_zotero_collection_passage`](zotero.md#use_case_create_zotero_collection_passage) in the same grimoire.
 - **Steps:**
   - In the paragraph editor, they put the cursor where the citation goes, usually after a sentence.
   - They choose **Cite**.
@@ -94,7 +94,7 @@ The user gives a citation its own citation text, such as a page, or removes it.
   - In the paragraph editor, they tap a citation.
   - In the sheet, they type its own citation text, such as `Barry 112`, and choose **Done**.
   - Optional: they clear the text to return to the default, choose **Remove**, or choose **Open in Zotero**.
-- **Outcome:** the sheet shows the citation's Works Cited entry, its citation text in a field, and its default citation text under it. **Done** shows the new text in the brackets at once, and saving the paragraph keeps it. Own citation text is one line of 1 to 80 characters; clearing it returns the default. **Remove** takes the citation out of the text. **Open in Zotero** opens the work in Zotero. When a [Zotero sync](zotero.md#use_case_sync_zotero_collection_list) finds that the work left its collection, or its passage is removed, the citation stays and says it is **no longer in Zotero**. It keeps its citation text and Works Cited entry, so it still exports, and the sheet offers **Remove** and a search for a replacement.
+- **Outcome:** the sheet shows the citation's Works Cited entry, its citation text in a field, and its default citation text under it. **Done** shows the new text in the brackets at once, and saving the paragraph keeps it. Own citation text is one line of 1 to 80 characters; clearing it returns the default. **Remove** takes the citation out of the text. **Open in Zotero** opens the work in Zotero. When a [Zotero sync](zotero.md#use_case_sync_zotero_collection_passage) finds that the work left its collection, or its passage is removed, the citation stays and says it is **no longer in Zotero**. It keeps its citation text and Works Cited entry, so it still exports, and the sheet offers **Remove** and a search for a replacement.
 
 ## use_case_export_essay
 
@@ -116,7 +116,7 @@ The user checks on their writing and keeps time while writing.
 - **Steps:**
   - On the Essay page or in the paragraph editor, they open the grimoire panel from the page header.
   - They choose the **Essay** or **Timer** tab.
-- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, today's day total, the day totals of the last seven grimoire days, how many words remain until the next writing experience, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_quest_panel`](timer.md#use_case_timer_quest_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
+- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, today's day total, the day totals of the last seven grimoire days, how many words remain until the next writing experience, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_grimoire_panel`](timer.md#use_case_timer_grimoire_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
 - **Next:**
   - `use_case_export_essay`: export the essay.
 

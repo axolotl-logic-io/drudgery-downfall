@@ -60,7 +60,7 @@
 @custom-variant trail-shell-slide (
   [data-trail-band]:has([data-side-panel][data-slides]) &,
   html:has([data-side-panel-kind="quest"][data-slides])
-    [data-trail-band]:has([data-quest-panel-toggle])
+    [data-trail-band]:has([data-grimoire-panel-toggle])
     &
 );
 @custom-variant trail-site-docked (
@@ -155,18 +155,6 @@
     --mask-revenant: url("/monsters/revenant.svg");
     --mask-wraith: url("/monsters/wraith.svg");
     --mask-lich: url("/monsters/lich.svg");
-    --mask-snooze-imp: url("/monsters/snooze-imp.svg");
-    --mask-burnout-wisp: url("/monsters/burnout-wisp.svg");
-    --mask-clutter-gnome: url("/monsters/clutter-gnome.svg");
-    --mask-someday-spectre: url("/monsters/someday-spectre.svg");
-    --mask-blank-book: url("/monsters/blank-book.svg");
-    --mask-lapse-crawler: url("/monsters/lapse-crawler.svg");
-    --mask-backlog-wyvern: url("/monsters/backlog-wyvern.svg");
-    --mask-busywork-hydra: url("/monsters/busywork-hydra.svg");
-    --mask-heel-hound: url("/monsters/heel-hound.svg");
-    --mask-spine-beetle: url("/monsters/spine-beetle.svg");
-    --mask-page-worm: url("/monsters/page-worm.svg");
-    --mask-ink-kraken: url("/monsters/ink-kraken.svg");
     --mask-alarm-clock: url("/monsters/alarm-clock.svg");
     --mask-sprint: url("/monsters/sprint.svg");
     --mask-quill-ink: url("/monsters/quill-ink.svg");

@@ -7,8 +7,8 @@ import {
   saveParagraph,
 } from "@/essays/essay-store.ts";
 import { nodeLabel, outlineSummary } from "@/essays/outline.ts";
-import { saveList } from "@/lists/list-store.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { savePassage } from "@/passages/passage-store.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -35,7 +35,7 @@ describe("essay outline", () => {
     }
 
     await expect(
-      saveList(
+      savePassage(
         writer.id,
         quest.id,
         { type: "plain", name: "Items" },

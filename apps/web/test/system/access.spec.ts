@@ -41,20 +41,20 @@ test.describe("site access", () => {
     page,
     testData,
   }) => {
-    const quest = await testData.quest();
+    const grimoire = await testData.quest();
     await signInByLink(page, account.email);
     await page.close();
 
-    await test.step("a bookmarked quest opens without signing in again", async () => {
+    await test.step("a bookmarked grimoire opens without signing in again", async () => {
       const later = await context.newPage();
-      await open(later, `/quests/${quest.id}`);
-      await expect(later).toHaveURL(`/quests/${quest.id}`);
+      await open(later, `/grimoires/${grimoire.id}`);
+      await expect(later).toHaveURL(`/grimoires/${grimoire.id}`);
       await expect(later.getByRole("main")).not.toBeEmpty();
       await expect(
         later.getByRole(...named("region", SITE_COPY.breadcrumbs)),
       ).not.toHaveAttribute("aria-busy");
       await expect(
-        later.getByRole(...named("heading", quest.name, { level: 1 })),
+        later.getByRole(...named("heading", grimoire.name, { level: 1 })),
       ).toBeVisible();
       await expect(
         later.getByRole(...named("textbox", LOGIN_COPY.emailLabel)),
@@ -70,6 +70,13 @@ test.describe("site access", () => {
       await expect(later.getByRole("banner")).toContainText(
         SITE_PANEL_COPY.placesLabel,
       );
+    });
+
+    await test.step("retired Library and grimoire addresses return 404", async () => {
+      for (const path of ["/quests", `/quests/${grimoire.id}`]) {
+        const response = await context.request.get(path, { maxRedirects: 0 });
+        expect(response.status()).toBe(HTTP_STATUS.notFound);
+      }
     });
   });
 });

@@ -1,7 +1,7 @@
 import type { SessionUser } from "@/auth/session-token.ts";
-import type { QuestId } from "@/ids.ts";
-import { acceptInvitationLink } from "@/quests/membership-store.ts";
-import { ensureLife } from "@/quests/store.ts";
+import { acceptInvitationLink } from "@/grimoires/membership-store.ts";
+import { ensureLife } from "@/grimoires/store.ts";
+import type { GrimoireId } from "@/ids.ts";
 import { readSignInLinkUser } from "./sign-in-links.ts";
 import { confirmSignUp, readSignUpEmail } from "./sign-up-links.ts";
 import { checkUserName } from "./user-name.ts";
@@ -12,7 +12,7 @@ type LinkAuthentication =
   | {
       readonly kind: "authenticated";
       readonly user: SessionUser;
-      readonly questId?: QuestId;
+      readonly questId?: GrimoireId;
     };
 
 // Who holds an unexpired emailed link. A quest invitation also opens its

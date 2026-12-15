@@ -208,7 +208,7 @@ function SidePanel({
       aria-label={openLabel}
       className={`${PANEL_TAB} has-[+[data-side-panel][open]]:invisible ${triggerClassName}`}
       data-side={side}
-      data-quest-panel-toggle={kind === "quest" || undefined}
+      data-grimoire-panel-toggle={kind === "quest" || undefined}
       onClick={expand}
       title={openLabel}
       variant="quiet"

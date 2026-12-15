@@ -8,9 +8,9 @@
 // changed in Zotero meanwhile takes the text sent, and a note deleted there
 // is added again.
 import { type Clock, systemNow } from "@/clock.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
-import type { ListNameConflict } from "@/lists/list-name-store.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import type { PassageNameConflict } from "@/passages/passage-name-store.ts";
 import { noteHtml } from "./note-text.ts";
 import { inWorksCitedOrder } from "./works-cited.ts";
 import type { SyncProblem } from "./zotero.ts";
@@ -37,12 +37,12 @@ import {
 import {
   beginZoteroSync,
   finishZoteroSync,
-  insertZoteroList,
+  insertZoteroPassage,
   type SentNote,
   type StartNote,
   type SyncedReference,
   type SyncStart,
-} from "./zotero-list-store.ts";
+} from "./zotero-passage-store.ts";
 
 // How many times a sync reads an item again and resends its change when
 // someone keeps changing the item in Zotero.
@@ -347,10 +347,10 @@ async function sendChanges(
 // name and items, sends each pending checkmark change, and saves the
 // result. "synced", or the problem that stopped it; "missing" when the list
 // isn't the owner's.
-async function syncZoteroList(
+async function syncZoteroPassage(
   owner: UserId,
-  questId: QuestId,
-  listId: ListId,
+  questId: GrimoireId,
+  listId: PassageId,
   now: Clock = systemNow,
 ): Promise<"synced" | "missing" | SyncProblem> {
   const start = await beginZoteroSync(owner, questId, listId);
@@ -401,13 +401,13 @@ async function syncZoteroList(
 // when the quest isn't the owner's.
 async function importZoteroCollection(
   owner: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   source: {
     readonly collectionKey: string;
     readonly checkmarkTag: string | undefined;
   },
   now: Clock = systemNow,
-): Promise<ListId | ListNameConflict | "missing" | SyncProblem> {
+): Promise<PassageId | PassageNameConflict | "missing" | SyncProblem> {
   let key: ZoteroConnectionKey | undefined;
   try {
     key = await connectionFor(owner, undefined);
@@ -418,7 +418,7 @@ async function importZoteroCollection(
       key,
       source.collectionKey,
     );
-    const listId = await insertZoteroList(
+    const listId = await insertZoteroPassage(
       owner,
       questId,
       {
@@ -439,4 +439,4 @@ async function importZoteroCollection(
   }
 }
 
-export { importZoteroCollection, syncZoteroList };
+export { importZoteroCollection, syncZoteroPassage };

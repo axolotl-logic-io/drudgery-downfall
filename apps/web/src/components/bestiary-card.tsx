@@ -18,20 +18,16 @@ const SLAYING_DATE = new Intl.DateTimeFormat("en", {
 });
 
 function LatestSlaying({
-  slayings: { date, quest, questName },
+  slayings: { date },
 }: {
   readonly slayings: BestiaryRecord;
 }): JSX.Element {
-  let place: JSX.Element | string = questName ?? HOME_COPY.heading;
-  if (quest !== undefined) {
-    place = <TextLink href={`/quests/${quest.id}`}>{quest.name}</TextLink>;
-  }
   return (
     <p className="text-muted">
       {PROFILE_COPY.latestSlaying}
       <time dateTime={date}>{SLAYING_DATE.format(new Date(date))}</time>
       {PROFILE_COPY.slayingPlace}
-      {place}
+      {HOME_COPY.heading}
     </p>
   );
 }

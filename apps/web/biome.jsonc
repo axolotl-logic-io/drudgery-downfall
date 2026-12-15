@@ -43,7 +43,7 @@
         // The frame observer reads the DOM synchronously during navigation.
         "!**/apps/web/test/support/parts/page-change/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
-        "!**/apps/web/test/support/parts/quest-panel/browser.ts",
+        "!**/apps/web/test/support/parts/grimoire-panel/browser.ts",
         // The motion test measures the closed dialog before it has a role.
         "!**/apps/web/test/support/parts/site-panel/browser.ts",
         // An empty side panel header has no role or text to locate.

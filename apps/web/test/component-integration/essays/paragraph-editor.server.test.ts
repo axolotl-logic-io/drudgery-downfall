@@ -9,7 +9,7 @@ import {
   saveParagraph,
 } from "@/essays/essay-store.ts";
 import { outlineSummary } from "@/essays/outline.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // The sign-in page, which every page shows to a signed-out visitor: their
 // email address alone, for a sign-in link, and a link to the sign-up page.
 // The action reads the destination from the submitted address.
-export default function LoginPage(): JSX.Element {
+export default function SignInPage(): JSX.Element {
   return (
     <SignInPanel intro={LOGIN_COPY.intro}>
       <LinkRequestForm action={requestSignInLinkAction} words={LOGIN_COPY} />

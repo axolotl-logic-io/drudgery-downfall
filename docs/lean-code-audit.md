@@ -35,18 +35,14 @@ This catalog applies 16 proposed review rules to the working tree based on `48b3
 
 ## Small local changes
 
-**Pass fight actions as one value (rule 11).** `FightCardContents` takes apart the object returned by `useSoloFightActions` and forwards five members to `FightCardActions`. Use an actions prop and keep the child’s narrow type if it should only see those five members. Verify Flee, Undo, focus, and the difference between the Home card and the grimoire panel. [Fight card](../apps/web/src/components/fight-card.tsx)
-
 **Simplify theme persistence (rule 9).** The browser sends the chosen theme name to the appearance endpoint, which sets the cookie. Saves run in the order the user makes them. If the request fails, the page keeps the theme the user chose for the current visit. [Theme persistence](../apps/web/src/themes/choose-theme.ts)
 
 ## Other findings from the rule audit
 
 | Rule | Finding | What to verify before changing it |
 | --- | --- | --- |
-| 3 | Inviting an existing account checks membership under a grimoire lock. Accepting an invitation deletes the invitation and inserts membership on a different lock path. A concurrent re-invite could leave a member with a pending invitation. [Membership writes](../apps/web/src/quests/membership-store.ts) | Coordinate the two transactions and inspect the final membership and invitation rows. The race is a source-level hypothesis. |
+| 3 | Inviting an existing account checks membership under a grimoire lock. Accepting an invitation deletes the invitation and inserts membership on a different lock path. A concurrent re-invite could leave a member with a pending invitation. [Membership writes](../apps/web/src/grimoires/membership-store.ts) | Coordinate the two transactions and inspect the final membership and invitation rows. The race is a source-level hypothesis. |
 | 1 | The pinned Essay summary counts the outline's words. Essay tools derives the current count from recorded changes. Both represent the glossary's count of words in the paragraphs. [Outline summary](../apps/web/src/essays/outline.ts) · [Word-change store](../apps/web/src/essays/essay-word-store.ts) · [Essay glossary](ESSAY-GLOSSARY.md#word-count) | Compare both counts after a split, join, removal and restore. Keep daily totals. Measure any extra read before choosing one source. |
-| 10 | Both branches of `fightHref` return Home. The label still depends on which fight is in progress. [Fight links](../apps/web/src/fights/fight-view.ts) | Inline the Home address and check both labels and destinations. |
-| 5 | Badlands and the grimoire Fight card each decide when zero health prevents joining a fight. The Fight card also checks participation, grimoire status and the user's existing fight. [Badlands](../apps/web/src/fights/badlands.ts) · [Fight card view](../apps/web/src/fights/fight-view.ts) | Check those combinations before sharing the zero-health decision. Savings are unmeasured. |
 
 ## Coverage and limits
 

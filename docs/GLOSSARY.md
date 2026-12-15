@@ -6,51 +6,51 @@ Use these terms in code, copy, prompts, docs and issues so the same words descri
 
 ### Library
 
-The page at `/quests` where the user finds a grimoire, passage or spell. Unanswered invitations appear above its search box. **Pinned** shows the user's pinned grimoires, and **All grimoires** lists the grimoires open to them in order of newest activity. **Show deleted grimoires** reveals deleted grimoires in that table. [Library use case](../apps/web/use-cases/quests.md#use_case_view_quests)
+The page at `/library` where the user finds a grimoire, passage or spell. Unanswered invitations appear above its search box. **Pinned** shows the user's pinned grimoires, and **All grimoires** lists the grimoires open to them in order of newest activity. **Show deleted grimoires** reveals deleted grimoires in that table. [Library use case](../apps/web/use-cases/library-and-grimoires.md#use_case_view_library)
 
 ### Grimoire
 
-A workspace for something the user wants to learn, make or do, or for their daily work. A grimoire has an owner, a status and its passages. Spells belong to the grimoire's passages. Users can find grimoires open to them in the Library and open each grimoire on Overview. [Grimoire use cases](../apps/web/use-cases/quests.md)
+A workspace for something the user wants to learn, make or do, or for their daily work. A grimoire has an owner, a status and its passages. Spells belong to the grimoire's passages. Users can find grimoires open to them in the Library and open each grimoire on Overview. [Grimoire use cases](../apps/web/use-cases/library-and-grimoires.md)
 
 ### Grimoire template
 
-A built-in choice that supplies the starting passages and spells for a grimoire. **Starter** gives the grimoire a Tasks passage with three one-off tasks, an empty Ideas passage and an empty Prophecies passage. **Blank** starts with no passages. Choosing a template leaves Life as it is. [New grimoire use case](../apps/web/use-cases/quests.md#use_case_new_quest)
+A built-in choice that supplies the starting passages and spells for a grimoire. **Starter** gives the grimoire a Tasks passage with three one-off tasks, an empty Ideas passage and an empty Prophecies passage. **Blank** starts with no passages. Choosing a template leaves Life as it is. [New grimoire use case](../apps/web/use-cases/library-and-grimoires.md#use_case_new_grimoire)
 
 ### Grimoire panel
 
-The panel beside a grimoire's pages. It shows the [current timer](#current-timer) directly on Overview, Members and non-Essay Passage pages. On an essay's pages, **Essay** comes before **Timer**, and the panel keeps its last tab in this browser. While the timer runs on an essay's pages, a button above the tabs shows the time left and opens **Timer**. The panel starts closed. It docks on wide screens and opens as a drawer on phones. [Grimoire panel use case](../apps/web/use-cases/quests.md#use_case_quest_panel)
+The panel beside a grimoire's pages. It shows the [current timer](#current-timer) directly on Overview, Members and non-Essay Passage pages. On an essay's pages, **Essay** comes before **Timer**, and the panel keeps its last tab in this browser. While the timer runs on an essay's pages, a button above the tabs shows the time left and opens **Timer**. The panel starts closed. It docks on wide screens and opens as a drawer on phones. [Grimoire panel use case](../apps/web/use-cases/library-and-grimoires.md#use_case_grimoire_panel)
 
 ### Life
 
-The grimoire every user has for the things they do every day. Each user has exactly one, made when they sign up or sign in without one, named Life, with a Tasks passage, an Ideas passage and a Prophecies passage. The user's own Life starts pinned in the Library, where they can unpin it like any other grimoire. Life stays Active. [Life use case](../apps/web/use-cases/quests.md#use_case_life)
+The grimoire every user has for the things they do every day. Each user has exactly one, made when they sign up or sign in without one, named Life, with a Tasks passage, an Ideas passage and a Prophecies passage. The user's own Life starts pinned in the Library, where they can unpin it like any other grimoire. Life stays Active. [Life use case](../apps/web/use-cases/library-and-grimoires.md#use_case_life)
 
 ### Pinned grimoire
 
-A grimoire the user keeps as a card under **Pinned** in the Library. The pins, their arrangement and each card's **Shows** choices are personal to that user. The card previews spells from the chosen passages, defaulting to the grimoire's pinned passages. The row's pin in **All grimoires** adds or removes its card. [Pin grimoires use case](../apps/web/use-cases/quests.md#use_case_pin_quests)
+A grimoire the user keeps as a card under **Pinned** in the Library. The pins, their arrangement and each card's **Shows** choices are personal to that user. The card previews spells from the chosen passages, defaulting to the grimoire's pinned passages. The row's pin in **All grimoires** adds or removes its card. [Pin grimoires use case](../apps/web/use-cases/library-and-grimoires.md#use_case_pin_grimoires)
 
 ### Grimoire status
 
-A grimoire is **Active** or **Deleted**. **Delete** in Grimoire settings keeps the grimoire's contents and existing access. **Restore** on Overview returns it to Active. Pending describes an invitation. [Grimoire status use cases](../apps/web/use-cases/quest-status.md)
+A grimoire is **Active** or **Deleted**. **Delete** in Grimoire settings keeps the grimoire's contents and existing access. **Restore** on Overview returns it to Active. Pending describes an invitation. [Grimoire status use cases](../apps/web/use-cases/grimoire-status.md)
 
 ### Resting
 
-An Active grimoire with nothing happening in it for 30 days. The Library marks it **Resting**. It stays Active. [Library use case](../apps/web/use-cases/quests.md#use_case_view_quests)
+An Active grimoire with nothing happening in it for 30 days. The Library marks it **Resting**. It stays Active. [Library use case](../apps/web/use-cases/library-and-grimoires.md#use_case_view_library)
 
 ### Grimoire owner
 
-The account that started the grimoire. The owner can work in the grimoire and manage sharing. The owner always retains access, including when membership changes. [Grimoire member powers](../apps/web/use-cases/quest-members.md#use_case_quest_member_powers)
+The account that started the grimoire. The owner can work in the grimoire and manage sharing. The owner always retains access, including when membership changes. [Grimoire member powers](../apps/web/use-cases/grimoire-members.md#use_case_grimoire_member_powers)
 
 ### Grimoire member
 
-An account that has accepted an invitation to the grimoire. Members share the grimoire's passages with the owner. They can rename, delete or restore the grimoire, invite others and remove other members. A member's other grimoires keep their existing access rules. [Grimoire member access](../apps/web/use-cases/quest-members.md#use_case_quest_member_access)
+An account that has accepted an invitation to the grimoire. Members share the grimoire's passages with the owner. They can rename, delete or restore the grimoire, invite others and remove other members. A member's other grimoires keep their existing access rules. [Grimoire member access](../apps/web/use-cases/grimoire-members.md#use_case_grimoire_member_access)
 
 ### Private and shared grimoires
 
-A **private** grimoire has only its owner. A **shared** grimoire has at least one grimoire member. A grimoire's overview says **Private** or **Shared**. Wherever grimoires are listed or chosen, a shared grimoire is marked **Shared**, or **Shared by** its owner's name for a member. [Grimoire member access](../apps/web/use-cases/quest-members.md#use_case_quest_member_access)
+A **private** grimoire has only its owner. A **shared** grimoire has at least one grimoire member. A grimoire's overview says **Private** or **Shared**. Wherever grimoires are listed or chosen, a shared grimoire is marked **Shared**, or **Shared by** its owner's name for a member. [Grimoire member access](../apps/web/use-cases/grimoire-members.md#use_case_grimoire_member_access)
 
 ### Grimoire invitation
 
-An offer sent to an email address to join a specific grimoire. A **pending invitee** can see their invitation in **Pending**. Accepting grants grimoire access and declining closes the invitation. An invitation to an address without an account sets aside an invited account for that address. [Grimoire invitation use cases](../apps/web/use-cases/quest-members.md)
+An offer sent to an email address to join a specific grimoire. A **pending invitee** can see their invitation in **Pending**. Accepting grants grimoire access and declining closes the invitation. An invitation to an address without an account sets aside an invited account for that address. [Grimoire invitation use cases](../apps/web/use-cases/grimoire-members.md)
 
 ### Grimoire open to a user
 
@@ -60,13 +60,13 @@ A grimoire the user owns or has joined as a grimoire member. Use **open to** for
 
 ### Passage
 
-A named place in a grimoire for spells, Zotero references or an essay. Every passage belongs to one grimoire, and its name is unique in that grimoire, ignoring case and surrounding spaces. A passage for spells has one type. The choices are **Plain**, **Tasks**, **Notes**, **Tallies** and **Prophecies**. A user can move any of these passages to another Active grimoire from its settings. Changing between these types converts every spell in the passage. The site refuses the change when a spell's text is too long for the new type. A passage changed to Prophecies gives every spell today's grimoire day, and a passage changed from Prophecies drops their days. [Passage use cases](../apps/web/use-cases/lists.md)
+A named place in a grimoire for spells, Zotero references or an essay. Every passage belongs to one grimoire, and its name is unique in that grimoire, ignoring case and surrounding spaces. A passage for spells has one kind. The choices are **Plain**, **Tasks**, **Notes**, **Tallies** and **Prophecies**. A user can move any of these passages to another Active grimoire from its settings. Changing between these kinds converts every spell in the passage. The site refuses the change when a spell's text is too long for the new kind. A passage changed to Prophecies gives every spell today's grimoire day, and a passage changed from Prophecies drops their days. [Passage use cases](../apps/web/use-cases/passages.md)
 
 A [Zotero Collection passage](#zotero-collection-passage) imports references from Zotero. An [Essay](ESSAY-GLOSSARY.md#essay) is another: an outline of topics and paragraphs that cites those references. The [Essay glossary](ESSAY-GLOSSARY.md) defines its terms.
 
 ### Spell
 
-An entry in a passage. The passage type determines what a spell can do. Use **task** in a Tasks passage, **prophecy** in a Prophecies passage and **spell** as the general term. To **move** a spell is to place it in another passage within an Active grimoire open to the user. The source grimoire must also be open to them. It keeps its text and takes the new passage's type, and the site refuses the move when the text is too long for that type. To **split** a spell is to replace it with two or more spells in its place. The first keeps its identity, such as its task number. The others are new. [Passage types use case](../apps/web/use-cases/lists.md#use_case_list_types) and [Split use case](../apps/web/use-cases/lists.md#use_case_split_list_item)
+An entry in a passage. The passage kind determines what a spell can do. Use **task** in a Tasks passage, **prophecy** in a Prophecies passage and **spell** as the general term. To **move** a spell is to place it in another passage within an Active grimoire open to the user. The source grimoire must also be open to them. It keeps its text and takes the new passage's kind, and the site refuses the move when the text is too long for that kind. To **split** a spell is to replace it with two or more spells in its place. The first keeps its identity, such as its task number. The others are new. [Passage kinds use case](../apps/web/use-cases/passages.md#use_case_passage_kinds) and [Split use case](../apps/web/use-cases/passages.md#use_case_split_spell)
 
 ### Task
 
@@ -74,31 +74,31 @@ A spell in a task passage: a piece of work the user has committed to. To **check
 
 ### Quick note
 
-A spell in a quick note passage: a thought of up to 1000 characters, on several lines if needed, that shows the date it was added. A plain spell or a task takes one line of up to 200 characters.
+A spell in a Notes passage: a thought of up to 1000 characters, on several lines if needed, that shows the date it was added. A plain spell or a task takes one line of up to 200 characters.
 
 ### Tally
 
-A spell in a tally passage: a count of something done each day, such as words written, mantras recited or books read. A tally has a **day total** on each grimoire day, 0 until it changes. To **increment** a tally is to add an amount to today's day total. Its **total** is the sum of all its day totals. Amounts can be fractional or negative, and show decimal places only when they aren't 0. Changing a tally earns no experience. A tally takes one line of up to 200 characters. [Tally passage use case](../apps/web/use-cases/lists.md#use_case_tally_lists)
+A spell in a tally passage: a count of something done each day, such as words written, mantras recited or books read. A tally has a **day total** on each grimoire day, 0 until it changes. To **increment** a tally is to add an amount to today's day total. Its **total** is the sum of all its day totals. Amounts can be fractional or negative, and show decimal places only when they aren't 0. Changing a tally earns no experience. A tally takes one line of up to 200 characters. [Tally passage use case](../apps/web/use-cases/passages.md#use_case_tally_passages)
 
 ### Prophecy
 
-A spell in a Prophecies passage: one line of up to 200 characters with a calendar day, such as a deadline or a birthday. A Prophecies passage shows its prophecies in day order, and prophecies on the same day in the order they were added. Each prophecy shows a calendar leaf with its month and day of the month, and says how far off it is, such as _Today_ or _in 3 days_. Days are grimoire days, so a prophecy becomes **past** when its day ends in the grimoire owner's time zone. A Prophecies passage folds its past prophecies under **Past**. Two prophecies are the same only when they have the same text and the same day. Adding a prophecy earns 1 experience, and changing its day earns none. [Events](#event) record experience. [Prophecies passage use case](../apps/web/use-cases/lists.md#use_case_date_lists)
+A spell in a Prophecies passage: one line of up to 200 characters with a calendar day, such as a deadline or a birthday. A Prophecies passage shows its prophecies in day order, and prophecies on the same day in the order they were added. Each prophecy shows a calendar leaf with its month and day of the month, and says how far off it is, such as _Today_ or _in 3 days_. Days are grimoire days, so a prophecy becomes **past** when its day ends in the grimoire owner's time zone. A Prophecies passage folds its past prophecies under **Past**. Two prophecies are the same only when they have the same text and the same day. Adding a prophecy earns 1 experience, and changing its day earns none. [Events](#event) record experience. [Prophecies passage use case](../apps/web/use-cases/passages.md#use_case_prophecies_passages)
 
 ### Quick Add
 
-The panel, open from any page, that adds a spell to a passage of an Active grimoire without opening the grimoire. The spell takes the passage's type. Into a task passage, the task can be added checked off, as checking it off does. Into a Prophecies passage, a second step asks for the prophecy's day. [Quick Add use case](../apps/web/use-cases/lists.md#use_case_quick_add)
+The panel, open from any page, that adds a spell to a passage of an Active grimoire without opening the grimoire. The spell takes the passage's kind. Into a task passage, the task can be added checked off, as checking it off does. Into a Prophecies passage, a second step asks for the prophecy's day. [Quick Add use case](../apps/web/use-cases/passages.md#use_case_quick_add)
 
 ### Add dialog
 
-The dialog that a pinned passage's Add opens on a grimoire's Overview, which adds one spell to that passage. It has the passage's text rules and refuses a text the passage already has. For a task passage, a cadence menu beside the field chooses whether the task is one-off or repeats daily, weekly or monthly. A Prophecies passage's Add opens the Add prophecy dialog instead, which also chooses the prophecy's day. Unlike Quick Add, it adds only to its own passage. [Open grimoire use case](../apps/web/use-cases/quests.md#use_case_open_quest)
+The dialog that a pinned passage's Add opens on a grimoire's Overview, which adds one spell to that passage. It has the passage's text rules and refuses a text the passage already has. For a task passage, a cadence menu beside the field chooses whether the task is one-off or repeats daily, weekly or monthly. A Prophecies passage's Add opens the Add prophecy dialog instead, which also chooses the prophecy's day. Unlike Quick Add, it adds only to its own passage. [Open grimoire use case](../apps/web/use-cases/library-and-grimoires.md#use_case_open_grimoire)
 
 ### Pinned passage
 
-A passage a grimoire shows in full under **Pinned** on its Overview, under the grimoire's name, in full-width rows or side-by-side pairs on a wide screen. Pins and their arrangement are shared by everyone in the grimoire. Under Pinned, **All passages** is a table of all the grimoire's passages, where each row's pin pins its passage at the end of Pinned or unpins it. **New passage**, under the table, opens a two-step dialog: the first step chooses the passage's type, and the second names the passage or sets up a Zotero Collection passage. A grimoire's first passage starts pinned, and a passage made later starts unpinned. A pinned grimoire's card in the Library shows its pinned passages by default. [Pin passages use case](../apps/web/use-cases/quests.md#use_case_pin_lists)
+A passage a grimoire shows in full under **Pinned** on its Overview, under the grimoire's name, in full-width rows or side-by-side pairs on a wide screen. Pins and their arrangement are shared by everyone in the grimoire. Under Pinned, **All passages** is a table of all the grimoire's passages, where each row's pin pins its passage at the end of Pinned or unpins it. **New passage**, under the table, opens a two-step dialog: the first step chooses the passage's kind, and the second names the passage or sets up a Zotero Collection passage. A grimoire's first passage starts pinned, and a passage made later starts unpinned. A pinned grimoire's card in the Library shows its pinned passages by default. [Pin passages use case](../apps/web/use-cases/library-and-grimoires.md#use_case_pin_passages)
 
 ### Passage page
 
-The page for one of a grimoire's passages, open from its name on Overview, pinned or in All passages. Its **search box** narrows the passage to the spells that contain what the user types, and Enter adds that text as a new spell unless the passage already has it. On a task passage, the search box has the same cadence menu as a task passage's Add dialog on Overview. The gear beside the passage's name shows its settings. A spell’s text opens its edit dialog. The action menu has **Edit task** in a Tasks passage, **Edit prophecy** in a Prophecies passage and **Edit spell** in other editable passages. [Grimoire passages use case](../apps/web/use-cases/lists.md#use_case_quest_lists)
+The page for one of a grimoire's passages, open from its name on Overview, pinned or in All passages. Its **search box** narrows the passage to the spells that contain what the user types, and Enter adds that text as a new spell unless the passage already has it. On a task passage, the search box has the same cadence menu as a task passage's Add dialog on Overview. The gear beside the passage's name shows its settings. A spell’s text opens its edit dialog. The action menu has **Edit task** in a Tasks passage, **Edit prophecy** in a Prophecies passage and **Edit spell** in other editable passages. [Grimoire passages use case](../apps/web/use-cases/passages.md#use_case_grimoire_passages)
 
 ## Zotero passages
 
@@ -106,7 +106,7 @@ See the [Zotero use cases](../apps/web/use-cases/zotero.md) for workflows.
 
 ### Zotero connection
 
-Permission a user grants Drudgery's Downfall through [Zotero's OAuth authorization flow](https://www.zotero.org/support/dev/web_api/v3/oauth). The grimoire owner chooses **Connect Zotero** in the New passage dialog, after choosing Zotero Collection as the type, and approves access in Zotero. Each Drudgery's Downfall account has at most one Zotero connection, and Drudgery's Downfall keeps its credentials on the server. The connection lets Drudgery's Downfall read collections, their references and the references' notes, and asks for permission to change the library, so that **Sync** can send notes and checkmarks.
+Permission a user grants Drudgery's Downfall through [Zotero's OAuth authorization flow](https://www.zotero.org/support/dev/web_api/v3/oauth). The grimoire owner chooses **Connect Zotero** in the New passage dialog, after choosing Zotero Collection as the kind, and approves access in Zotero. Each Drudgery's Downfall account has at most one Zotero connection, and Drudgery's Downfall keeps its credentials on the server. The connection lets Drudgery's Downfall read collections, their references and the references' notes, and asks for permission to change the library, so that **Sync** can send notes and checkmarks.
 
 ### Zotero Collection passage
 
@@ -148,13 +148,13 @@ A run of consecutive periods of a recurring task's cadence (days, weeks or month
 
 ### Home
 
-The signed-in landing page at the site's root, above the Library, the Timer and the [Badlands](#badlands) in the breadcrumbs. It links to those places, then shows the user's health and experience as two bars. During a solo Badlands [fight](#fight), its Fight card follows the bars. Then **Daily Spells**, **Weekly Spells** and **Monthly Spells** always show, each with the recurring tasks of its cadence in the Active grimoires open to them. Each grid covers the last seven periods of its cadence. The user can check off tasks in those periods, including before the task was added. Each can add a recurring task of its cadence to a chosen task passage. **Coming Up** follows with every prophecy of today or later in those grimoires, in day order, each with its grimoire's name. It can add a prophecy to a chosen Prophecies passage, asking for its day as Quick Add does. [Home streaks use case](../apps/web/use-cases/home.md#use_case_home_streaks), [Home prophecies use case](../apps/web/use-cases/home.md#use_case_home_dates), [Add a prophecy from Home use case](../apps/web/use-cases/home.md#use_case_home_add_date)
+The signed-in landing page at the site's root, above the Library, the Timer and the [Badlands](#badlands) in the breadcrumbs. It links to those places, then shows the user's health and experience as two bars. During a solo Badlands [fight](#fight), its Fight card follows the bars. Then **Daily Tasks**, **Weekly Tasks** and **Monthly Tasks** always show, each with the recurring tasks of its cadence in the Active grimoires open to them. Each grid covers the last seven periods of its cadence. The user can check off tasks in those periods, including before the task was added. Each can add a recurring task of its cadence to a chosen task passage. **Coming Up** follows with every prophecy of today or later in those grimoires, in day order, each with its grimoire's name. It can add a prophecy to a chosen Prophecies passage, asking for its day as Quick Add does. [Home streaks use case](../apps/web/use-cases/home.md#use_case_home_streaks), [Home prophecies use case](../apps/web/use-cases/home.md#use_case_home_prophecies), [Add a prophecy from Home use case](../apps/web/use-cases/home.md#use_case_home_add_prophecy)
 
 ## Accounts and personal progress
 
 ### Account
 
-A user's identity and saved data, tied to their email address. Public sign-up creates the account when the user confirms their verification link and supplies a name. An **invited account** is set aside when a grimoire invitation goes to an address without an account. Its user supplies a name when completing sign-up. [Account use cases](../apps/web/use-cases/accounts.md) and [invitation acceptance](../apps/web/use-cases/quest-members.md#use_case_join_quest_by_link)
+A user's identity and saved data, tied to their email address. Public sign-up creates the account when the user confirms their verification link and supplies a name. An **invited account** is set aside when a grimoire invitation goes to an address without an account. Its user supplies a name when completing sign-up. [Account use cases](../apps/web/use-cases/accounts.md) and [invitation acceptance](../apps/web/use-cases/grimoire-members.md#use_case_join_grimoire_by_link)
 
 ### Session
 
@@ -162,11 +162,11 @@ The signed-in state established when a user confirms an emailed link. Signing ou
 
 ### Event
 
-A tracked action that earns experience: adding a spell, checking off a task, [writing](ESSAY-GLOSSARY.md#writing-experience) a hundred words of an essay in a day, or [Slaying](#slaying). An event belongs to the user who performed it, including in a shared grimoire. Unchecking a task takes its check-off event back. Earlier grimoire completions keep their events. [Experience use case](../apps/web/use-cases/experience.md#use_case_experience)
+A tracked action that earns experience: adding a spell, checking off a task, [writing](ESSAY-GLOSSARY.md#writing-experience) a hundred words of an essay in a day, or [Slaying](#slaying). An event belongs to the user who performed it, including in a shared grimoire. Unchecking a task takes its check-off event back. [Experience use case](../apps/web/use-cases/experience.md#use_case_experience)
 
 ### Experience
 
-The weighted sum of a user's events. Adding a spell earns 1 experience. Checking off a task earns 3. Each earlier grimoire completion counts for 9. Each Writing event earns 1 experience. Slaying earns the monster's hit points in experience. Midnight's uncheck of a recurring task preserves experience.
+The weighted sum of a user's events. Adding a spell earns 1 experience. Checking off a task earns 3. Each Writing event earns 1 experience. Slaying earns the monster's hit points in experience. Midnight's uncheck of a recurring task preserves experience.
 
 ### Circle
 
@@ -220,15 +220,11 @@ A decorative drawing in the corner of a monster's medallion or Fight card portra
 
 ### Fight
 
-An encounter with one monster. Current fights are solo Badlands fights. Starting a fight needs work in scope that can hit that monster. The stat sheet determines how the fighter and monster deal damage. The fight ends when the monster is slain, the user flees or is defeated, or an earlier timed fight reaches its deadline. The Bestiary includes Slayings from historical grimoire fights.
-
-### Fight deadline
-
-The moment a historical timed [Fight](#fight) expires if the monster is still standing. Its duration starts when the fight starts and uses 24-hour days. When time runs out, the monster escapes and the historical fighters leave the fight. [Timed fights](../apps/web/use-cases/fights.md#timed-fights)
+An encounter with one monster. Fights are solo Badlands fights. Starting a fight needs work in scope that can hit that monster. The stat sheet determines how the fighter and monster deal damage. The fight ends when the monster is slain, the user flees, or the user is defeated.
 
 ### Fight result
 
-How the user's latest fight ended: **Slain**, **Defeated**, **Fled** or **Escaped**. The Fight card shows it in the monster's place with a sentence about how it ended, the experience and health it changed and the next thing the user can do. A grimoire's Fight card shows the grimoire fight's result and, when the user left it early, their own outcome. Unchecking a task can change the result. [Slay a monster use case](../apps/web/use-cases/fights.md#use_case_slay_monster)
+How the user's latest fight ended: **Slain**, **Defeated** or **Fled**. The Fight card shows it in the monster's place with a sentence about how it ended, the experience and health it changed and the next thing the user can do. Unchecking a task can change the result. [Slay a monster use case](../apps/web/use-cases/fights.md#use_case_slay_monster)
 
 ### Fighter
 
@@ -248,11 +244,11 @@ Damage to a monster from the user's check-off or saved essay words in scope duri
 
 ### Slaying
 
-The event when a hit brings the monster to 0 hit points. In a solo fight, the user earns experience equal to the monster's total hit points and records one slaying in their Bestiary. Historical shared slayings remain recorded for each eligible fighter. [Slay a monster use case](../apps/web/use-cases/fights.md#use_case_slay_monster)
+The event when a hit brings the monster to 0 hit points. In a solo fight, the user earns experience equal to the monster's total hit points and records one slaying in their Bestiary. [Slay a monster use case](../apps/web/use-cases/fights.md#use_case_slay_monster)
 
 ### Bestiary
 
-The private Profile card that shows how many times the user has slain each monster, including slayings earned in shared fights. It shows when and where each monster was last slain and its [Mastery](#mastery) meter if the user has unlocked or slain it. Taking back a slaying removes it from the Bestiary. [Bestiary use case](../apps/web/use-cases/profile.md#use_case_bestiary)
+The private Profile card that shows how many times the user has slain each monster. It shows when each monster was last slain and its [Mastery](#mastery) meter if the user has unlocked or slain it. Taking back a slaying removes it from the Bestiary. [Bestiary use case](../apps/web/use-cases/profile.md#use_case_bestiary)
 
 ### Mastery
 

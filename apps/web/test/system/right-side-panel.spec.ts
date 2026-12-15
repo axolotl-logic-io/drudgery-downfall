@@ -4,9 +4,9 @@ import {
   essayPath,
   paragraphPath,
 } from "@/essays/paragraph.ts";
-import { readLists, saveList } from "@/lists/list-store.ts";
+import { readPassages, savePassage } from "@/passages/passage-store.ts";
 import { sharedTimerPath } from "@/timer/shared-timer.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { addSession } from "../support/playwright/log-in.ts";
@@ -30,15 +30,15 @@ const TIMER_PREFERENCES: PanelLabels = {
   title: TIMER_COPY.preferences,
   closeLabel: TIMER_COPY.closePreferences,
 };
-const QUEST_PANEL: PanelLabels = {
-  openLabel: QUEST_OVERVIEW_COPY.panel.expand,
-  title: QUEST_OVERVIEW_COPY.panel.label,
-  closeLabel: QUEST_OVERVIEW_COPY.panel.collapse,
+const GRIMOIRE_PANEL: PanelLabels = {
+  openLabel: GRIMOIRE_OVERVIEW_COPY.panel.expand,
+  title: GRIMOIRE_OVERVIEW_COPY.panel.label,
+  closeLabel: GRIMOIRE_OVERVIEW_COPY.panel.collapse,
 };
 
 const SCHEDULE_LINK = "/timer/50/10/0";
 const FOCUS_LINK = `${SCHEDULE_LINK}?mode=focus`;
-const MISSING_QUEST = "/quests/00000000-0000-4000-8000-000000000001";
+const MISSING_GRIMOIRE = "/grimoires/00000000-0000-4000-8000-000000000001";
 interface PanelPage {
   readonly path: string;
   readonly panel: PanelLabels;
@@ -59,12 +59,12 @@ const PUBLIC_PAGES: readonly PanelPage[] = [
 ];
 const ACCOUNT_PAGES: readonly PanelPage[] = [
   { path: "/", panel: TIMER_PANEL },
-  { path: "/quests", panel: TIMER_PANEL },
+  { path: "/library", panel: TIMER_PANEL },
   { path: "/badlands", panel: TIMER_PANEL },
   { path: "/profile", panel: TIMER_PANEL },
   { path: "/settings", panel: TIMER_PANEL },
   { path: "/timer/setup", panel: TIMER_PANEL },
-  { path: MISSING_QUEST, panel: TIMER_PANEL },
+  { path: MISSING_GRIMOIRE, panel: TIMER_PANEL },
   { path: "/missing-page", panel: TIMER_PANEL },
   { path: SCHEDULE_LINK, panel: TIMER_PREFERENCES },
   { path: FOCUS_LINK, panel: TIMER_PANEL },
@@ -190,7 +190,7 @@ test.describe("use_case_current_timer", () => {
   }
 });
 
-test.describe("use_case_timer_quest_panel", () => {
+test.describe("use_case_timer_grimoire_panel", () => {
   for (const screen of VIEWPORTS) {
     const { name, viewport, touch } = screen;
 
@@ -201,9 +201,9 @@ test.describe("use_case_timer_quest_panel", () => {
         tag: "@webkit",
       }, async ({ account, page, testData }) => {
         const quest = await testData.quest("Garden");
-        const [scroll] = await readLists(account.id, quest.id);
+        const [scroll] = await readPassages(account.id, quest.id);
         requireTestCondition(scroll !== undefined, "Quest has no Scroll");
-        const essay = await saveList(account.id, quest.id, {
+        const essay = await savePassage(account.id, quest.id, {
           type: "essay",
           name: "Garden notes",
         });
@@ -212,33 +212,33 @@ test.describe("use_case_timer_quest_panel", () => {
           "Essay not created",
         );
         const address = { questId: quest.id, essayId: essay.id };
-        const overview = `/quests/${quest.id}`;
+        const overview = `/grimoires/${quest.id}`;
 
         await addSession(page, account);
-        await exercisePanel(page, overview, QUEST_PANEL, screen);
+        await exercisePanel(page, overview, GRIMOIRE_PANEL, screen);
         await exercisePanel(
           page,
           `${overview}?section=members`,
-          QUEST_PANEL,
+          GRIMOIRE_PANEL,
           screen,
         );
         await exercisePanel(
           page,
           `${overview}?section=${scroll.id}`,
-          QUEST_PANEL,
+          GRIMOIRE_PANEL,
           screen,
         );
-        await exercisePanel(page, essayPath(address), QUEST_PANEL, screen);
+        await exercisePanel(page, essayPath(address), GRIMOIRE_PANEL, screen);
         await exercisePanel(
           page,
           paragraphPath(address, {}),
-          QUEST_PANEL,
+          GRIMOIRE_PANEL,
           screen,
         );
         const trigger = await exercisePanel(
           page,
           essayExportPath(address),
-          QUEST_PANEL,
+          GRIMOIRE_PANEL,
           screen,
         );
         await expect(trigger).toHaveAttribute("aria-expanded", "false");

@@ -18,8 +18,8 @@ import { type Database, getDb, inTransaction } from "@/db/client.ts";
 import { rateLimits } from "@/db/tables/rate-limits.ts";
 import { readSessionSecret } from "@/env.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
+import { INVITATIONS_PER_HOUR } from "@/grimoires/membership.ts";
 import type { UserId } from "@/ids.ts";
-import { INVITATIONS_PER_HOUR } from "@/quests/membership.ts";
 
 const MS_PER_MINUTE = 60_000;
 const HEXADECIMAL = 16;
@@ -199,7 +199,7 @@ async function countSignInLinkRequest(
 
 // Counts a quest invitation the inviter sends, inside tx, the transaction
 // that saves it, and answers whether it is within the inviter's limit.
-async function countQuestInvitation(
+async function countGrimoireInvitation(
   tx: Database,
   inviter: UserId,
   now: Date,
@@ -249,4 +249,8 @@ function rowsOf(hmac: string | undefined, clientKey: string | undefined): SQL {
   return sql`false`;
 }
 
-export { countQuestInvitation, countSignInLinkRequest, endRateLimitWindowsFor };
+export {
+  countGrimoireInvitation,
+  countSignInLinkRequest,
+  endRateLimitWindowsFor,
+};

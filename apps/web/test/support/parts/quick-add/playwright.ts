@@ -23,11 +23,11 @@ function submitButton(panel: Locator): Locator {
 }
 
 function list(panel: Locator): Locator {
-  return panel.getByRole(...named("combobox", QUICK_ADD_COPY.listLabel));
+  return panel.getByRole(...named("combobox", QUICK_ADD_COPY.passageLabel));
 }
 
 function quest(panel: Locator): Locator {
-  return panel.getByRole(...named("combobox", QUICK_ADD_COPY.questLabel));
+  return panel.getByRole(...named("combobox", QUICK_ADD_COPY.grimoireLabel));
 }
 
 async function open(page: Page, fromPanel?: Locator): Promise<Locator> {
@@ -43,11 +43,11 @@ async function open(page: Page, fromPanel?: Locator): Promise<Locator> {
 async function prepare(
   panel: Locator,
   value: string,
-  listName?: string,
+  passageName?: string,
 ): Promise<void> {
-  if (listName !== undefined) {
+  if (passageName !== undefined) {
     await test.step("quickAdd.selectList", () =>
-      select(list(panel), { label: listName }));
+      select(list(panel), { label: passageName }));
   }
 
   await test.step("quickAdd.prepare", () => fill(text(panel), value));
@@ -56,10 +56,10 @@ async function prepare(
 async function add(
   panel: Locator,
   value: string,
-  listName?: string,
+  passageName?: string,
 ): Promise<void> {
   await test.step("quickAdd.add", async () => {
-    await prepare(panel, value, listName);
+    await prepare(panel, value, passageName);
     await click(submitButton(panel));
   });
 }

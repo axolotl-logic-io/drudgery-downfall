@@ -5,19 +5,19 @@ import { render } from "vitest-browser-react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { EssayPage } from "@/components/essay/essay-page.tsx";
 import { NODE_ID, type OutlineNode } from "@/essays/outline.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { usePathname } from "./router-test-kit.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
-const QUEST = questIdFixture();
+const GRIMOIRE = grimoireIdFixture();
 const VIEWER = userIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const INTRO: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
   kind: "topic",
@@ -51,11 +51,11 @@ const Activity: typeof React.Activity = React.Activity;
 function shown(nodes = NODES): JSX.Element {
   return (
     <EssayPage
-      address={{ questId: QUEST, essayId: ESSAY }}
+      address={{ questId: GRIMOIRE, essayId: ESSAY }}
       viewer={VIEWER}
       quest="Delta history"
       title="Rivers Remembered"
-      back={`/quests/${QUEST}`}
+      back={`/grimoires/${GRIMOIRE}`}
       outline={{ nodes, lastEdited: SECOND.id }}
     />
   );
@@ -151,7 +151,7 @@ describe("essay outline", () => {
     tags: ["navigation-context"],
   }, async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
-    const essay = `/quests/${QUEST}`;
+    const essay = `/grimoires/${GRIMOIRE}`;
     usePathname.mockReturnValue(essay);
     const view = await render(shown());
     const handle = page.getByRole(
@@ -211,7 +211,7 @@ describe("essay outline", () => {
       )
       .toHaveAttribute(
         "href",
-        `/quests/${QUEST}?section=${ESSAY}&paragraph=new&inside=${FLOODS.id}`,
+        `/grimoires/${GRIMOIRE}?section=${ESSAY}&paragraph=new&inside=${FLOODS.id}`,
       );
 
     await page
@@ -243,7 +243,7 @@ describe("essay outline", () => {
       .element(page.getByRole(...named("link", ESSAY_COPY.paragraph)))
       .toHaveAttribute(
         "href",
-        `/quests/${QUEST}?section=${ESSAY}&paragraph=new`,
+        `/grimoires/${GRIMOIRE}?section=${ESSAY}&paragraph=new`,
       );
 
     await page.getByRole(...named("button", ESSAY_COPY.topic)).click();

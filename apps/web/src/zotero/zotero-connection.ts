@@ -8,7 +8,7 @@ import { cacheLife } from "next/cache";
 import { keepRead } from "@/db/read-cache.ts";
 import { isNextServer, readZoteroClientIfSet } from "@/env.ts";
 import type { UserId } from "@/ids.ts";
-import { localPath } from "@/routes.ts";
+import { LIBRARY_PATH, localPath } from "@/routes.ts";
 import {
   deleteKey,
   finishAuthorization,
@@ -30,7 +30,6 @@ import {
 // The path Zotero sends the user back to.
 const CALLBACK_PATH = "/api/zotero/callback";
 // Where the callback sends a user it cannot send back to where they were.
-const FALLBACK_RETURN = "/quests";
 // Collections can change in Zotero without a Project Buddy write. Refresh
 // them after a minute.
 const COLLECTIONS_CACHE_LIFE = { revalidate: 60, expire: 300 };
@@ -66,7 +65,7 @@ function returnPathOf(value: string): string {
   const [path = "", query] = value.split("?", 2);
   const local = localPath(path);
   if (local === undefined) {
-    return FALLBACK_RETURN;
+    return LIBRARY_PATH;
   }
   const section = new URLSearchParams(query).get("section");
   if (section === null || localPath(`/${section}`) === undefined) {
@@ -134,7 +133,7 @@ async function finishZoteroConnection(
 ): Promise<string> {
   const request = await takeZoteroAuthorization(owner, token);
   if (request === undefined) {
-    return withOutcome(FALLBACK_RETURN, "failed");
+    return withOutcome(LIBRARY_PATH, "failed");
   }
   try {
     const apiKey = await finishAuthorization({

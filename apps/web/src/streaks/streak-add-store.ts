@@ -2,86 +2,92 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import {
   eventOwnedBy,
-  listItemOpenTo,
-  listOpenTo,
-  questOpenTo,
+  grimoireOpenTo,
+  passageOpenTo,
+  spellOpenTo,
 } from "@/accounts/owner-scope.ts";
 import { getDb } from "@/db/client.ts";
 import { events } from "@/db/tables/events.ts";
-import { listItems, lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passages, spells } from "@/db/tables/passages.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
-import { QUEST_ID, type QuestId, type UserId } from "@/ids.ts";
-import { LIST_ID, type ListId, STARTING_TASKS_NAME } from "@/lists/list.ts";
-import { keepQuestsRead } from "@/quests/quest-reads.ts";
+import { keepGrimoiresRead } from "@/grimoires/grimoire-reads.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/ids.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+  STARTING_TASKS_NAME,
+} from "@/passages/passage.ts";
 import type { Cadence } from "./streaks.ts";
 
-interface StreakTaskList {
-  readonly questId: QuestId;
-  readonly questName: string;
-  readonly id: ListId;
+interface StreakTaskPassage {
+  readonly questId: GrimoireId;
+  readonly grimoireName: string;
+  readonly id: PassageId;
   readonly name: string;
 }
 
-interface StreakTaskLists {
-  readonly choices: readonly StreakTaskList[];
-  readonly defaults: Readonly<Partial<Record<Cadence, ListId>>>;
+interface StreakTaskPassages {
+  readonly choices: readonly StreakTaskPassage[];
+  readonly defaults: Readonly<Partial<Record<Cadence, PassageId>>>;
 }
 
 // All task lists in Active quests open to the user and each cadence's
 // default. The adding event identifies who added a task, including in
 // shared quests. A task that moved counts toward its current list.
-async function readStreakTaskLists(user: UserId): Promise<StreakTaskLists> {
+async function readStreakTaskPassages(
+  user: UserId,
+): Promise<StreakTaskPassages> {
   "use cache";
-  await keepQuestsRead(user);
+  await keepGrimoiresRead(user);
   return await withAppErrors("readStreakTaskLists", async () => {
     const db = getDb();
     const rows = await db
       .select({
         questId: quests.id,
-        questName: quests.name,
-        id: lists.id,
-        name: lists.name,
+        grimoireName: quests.name,
+        id: passages.id,
+        name: passages.name,
         life: quests.life,
         owner: quests.userId,
       })
-      .from(lists)
-      .innerJoin(quests, eq(quests.id, lists.questId))
+      .from(passages)
+      .innerJoin(quests, eq(quests.id, passages.questId))
       .where(
         and(
-          eq(lists.type, "task"),
+          eq(passages.type, "task"),
           eq(quests.status, "active"),
-          questOpenTo(user),
-          listOpenTo(user),
+          grimoireOpenTo(user),
+          passageOpenTo(user),
         ),
       )
-      .orderBy(quests.createdAt, quests.id, lists.position);
-    const choices = rows.map(({ questId, questName, id, name }) => ({
-      questId: QUEST_ID.parse(questId),
-      questName,
-      id: LIST_ID.parse(id),
+      .orderBy(quests.createdAt, quests.id, passages.position);
+    const choices = rows.map(({ questId, grimoireName, id, name }) => ({
+      questId: GRIMOIRE_ID.parse(questId),
+      grimoireName,
+      id: PASSAGE_ID.parse(id),
       name,
     }));
     if (choices.length === 0) {
       return { choices, defaults: {} };
     }
     const latest = await db
-      .selectDistinctOn([listItems.cadence], {
-        cadence: listItems.cadence,
-        id: listItems.listId,
+      .selectDistinctOn([spells.cadence], {
+        cadence: spells.cadence,
+        id: spells.listId,
       })
-      .from(listItems)
+      .from(spells)
       .innerJoin(
         events,
         and(
-          eq(events.source, sql`${listItems.id}::text`),
-          eq(events.questId, listItems.questId),
+          eq(events.source, sql`${spells.id}::text`),
+          eq(events.questId, spells.questId),
           eq(events.event, "adding"),
           eventOwnedBy(user),
         ),
       )
-      .where(and(eq(listItems.recurring, true), listItemOpenTo(user)))
-      .orderBy(listItems.cadence, desc(events.recordedAt), desc(listItems.id));
+      .where(and(eq(spells.recurring, true), spellOpenTo(user)))
+      .orderBy(spells.cadence, desc(events.recordedAt), desc(spells.id));
     // Existing Life passages can still have the original default name.
     const life = rows.find(
       ({ life: ownLife, owner, name }) =>
@@ -90,7 +96,7 @@ async function readStreakTaskLists(user: UserId): Promise<StreakTaskLists> {
         (name === STARTING_TASKS_NAME || name === "Spells"),
     );
     const fallback = choices.find(({ id }) => id === life?.id) ?? choices[0];
-    const defaults: Partial<Record<Cadence, ListId>> = {};
+    const defaults: Partial<Record<Cadence, PassageId>> = {};
     if (fallback !== undefined) {
       defaults.daily = fallback.id;
       defaults.weekly = fallback.id;
@@ -98,7 +104,7 @@ async function readStreakTaskLists(user: UserId): Promise<StreakTaskLists> {
     }
     const offered = new Set(choices.map(({ id }) => id));
     for (const { cadence, id } of latest) {
-      const listId = LIST_ID.parse(id);
+      const listId = PASSAGE_ID.parse(id);
       if (offered.has(listId)) {
         defaults[cadence] = listId;
       }
@@ -107,5 +113,5 @@ async function readStreakTaskLists(user: UserId): Promise<StreakTaskLists> {
   });
 }
 
-export type { StreakTaskList, StreakTaskLists };
-export { readStreakTaskLists };
+export type { StreakTaskPassage, StreakTaskPassages };
+export { readStreakTaskPassages };

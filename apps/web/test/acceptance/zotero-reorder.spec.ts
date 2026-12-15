@@ -11,12 +11,12 @@ import { plainText } from "@/zotero/works-cited.ts";
 import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
 import {
   moveZoteroReference,
-  type ZoteroList,
-} from "@/zotero/zotero-list-store.ts";
-import { syncZoteroList } from "../support/parts/zotero/playwright.ts";
+  type ZoteroPassage,
+} from "@/zotero/zotero-passage-store.ts";
+import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
+import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { addMember } from "../support/quests/quest-members-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {
   drag,
@@ -32,9 +32,9 @@ import {
 import {
   bookBib,
   fakeZoteroOrigin,
-  type ZoteroQuest,
-  zoteroListOf,
-  zoteroQuest,
+  type ZoteroGrimoire,
+  zoteroGrimoire,
+  zoteroPassageOf,
 } from "../support/zotero/zotero-test-kit.ts";
 
 const REORDER_HANDLE = /^Reorder/u;
@@ -52,12 +52,12 @@ const THREE_BOOKS = [
   { bib: bookBib("Brontë, Charlotte", "Jane Eyre") },
 ];
 
-function threeBooks(owner: User): Promise<ZoteroQuest> {
-  return zoteroQuest(owner, { items: THREE_BOOKS });
+function threeBooks(owner: User): Promise<ZoteroGrimoire> {
+  return zoteroGrimoire(owner, { items: THREE_BOOKS });
 }
 
-function listPath({ questId, listId }: ZoteroQuest): string {
-  return `/quests/${questId}?section=${listId}`;
+function passagePath({ questId, listId }: ZoteroGrimoire): string {
+  return `/grimoires/${questId}?section=${listId}`;
 }
 
 function referencesOn(page: Page): Locator {
@@ -83,7 +83,7 @@ function entriesOn(page: Page): Locator {
 }
 
 // Adds a book by author to the quest's collection in Zotero.
-async function joins(quest: ZoteroQuest, author: string): Promise<void> {
+async function joins(quest: ZoteroGrimoire, author: string): Promise<void> {
   await addZoteroItem(fakeZoteroOrigin(), quest.account.zoteroUserId, {
     collections: [quest.collectionKey],
     bib: bookBib(author, "Collected Works"),
@@ -91,7 +91,7 @@ async function joins(quest: ZoteroQuest, author: string): Promise<void> {
 }
 
 // Takes the book by author out of the quest's collection in Zotero.
-async function leaves(quest: ZoteroQuest, author: RegExp): Promise<void> {
+async function leaves(quest: ZoteroGrimoire, author: RegExp): Promise<void> {
   const index = THREE_BOOKS.findIndex(({ bib }) => author.test(bib));
   const key = quest.itemKeys[index];
   if (key === undefined) {
@@ -102,7 +102,7 @@ async function leaves(quest: ZoteroQuest, author: RegExp): Promise<void> {
   });
 }
 
-function idBy(zotero: ZoteroList, author: RegExp): ZoteroReferenceId {
+function idBy(zotero: ZoteroPassage, author: RegExp): ZoteroReferenceId {
   const reference = zotero.references.find(({ entry }) =>
     author.test(plainText(entry)),
   );
@@ -118,7 +118,7 @@ test.describe("use_case_reorder_zotero_references", () => {
     page,
   }) => {
     const quest = await threeBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await drag(await handleOf(page, CARROLL), referenceBy(page, AUSTEN), {
       targetPosition: { x: 8, y: 2 },
@@ -133,7 +133,7 @@ test.describe("use_case_reorder_zotero_references", () => {
     tag: "@keyboard-focus",
   }, async ({ account, page }) => {
     const quest = await threeBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
     const austen = await handleOf(page, AUSTEN);
 
     await focus(austen);
@@ -151,7 +151,7 @@ test.describe("use_case_reorder_zotero_references", () => {
   }) => {
     const quest = await threeBooks(account);
     await addMember(account, quest.questId, otherAccount);
-    await logIn(page, otherAccount, listPath(quest));
+    await logIn(page, otherAccount, passagePath(quest));
 
     await drag(await handleOf(page, CARROLL), referenceBy(page, AUSTEN), {
       targetPosition: { x: 8, y: 2 },
@@ -159,7 +159,7 @@ test.describe("use_case_reorder_zotero_references", () => {
     await expect(entriesOn(page)).toHaveText([CARROLL, AUSTEN, BRONTE]);
 
     const owners = await (await newDevice()).newPage();
-    await logIn(owners, account, listPath(quest));
+    await logIn(owners, account, passagePath(quest));
     await expect(entriesOn(owners)).toHaveText([CARROLL, AUSTEN, BRONTE]);
   });
 
@@ -168,7 +168,7 @@ test.describe("use_case_reorder_zotero_references", () => {
     page,
   }) => {
     const quest = await threeBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
     await handleOf(page, AUSTEN);
 
     await fill(page.getByRole("searchbox"), "Br");
@@ -180,13 +180,13 @@ test.describe("use_case_reorder_zotero_references", () => {
   });
 });
 
-test.describe("use_case_sync_zotero_collection_list", () => {
+test.describe("use_case_sync_zotero_collection_passage", () => {
   test("a sync keeps a reordered list's order, adding new works at the end", async ({
     account,
     page,
   }) => {
     const quest = await threeBooks(account);
-    const imported = await zoteroListOf(account, quest);
+    const imported = await zoteroPassageOf(account, quest);
     const moved = await moveZoteroReference(
       account.id,
       { ...quest, referenceId: idBy(imported, CARROLL) },
@@ -196,9 +196,9 @@ test.describe("use_case_sync_zotero_collection_list", () => {
     await leaves(quest, BRONTE);
     await joins(quest, "Dickens, Charles");
     await joins(quest, "Defoe, Daniel");
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
-    await syncZoteroList(page);
+    await syncZoteroPassage(page);
 
     await expect(entriesOn(page)).toHaveText([CARROLL, AUSTEN, DEFOE, DICKENS]);
   });
@@ -209,9 +209,9 @@ test.describe("use_case_sync_zotero_collection_list", () => {
   }) => {
     const quest = await threeBooks(account);
     await joins(quest, "Baum, L. Frank");
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
-    await syncZoteroList(page);
+    await syncZoteroPassage(page);
 
     await expect(entriesOn(page)).toHaveText([AUSTEN, BAUM, BRONTE, CARROLL]);
   });

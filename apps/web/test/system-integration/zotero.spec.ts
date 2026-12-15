@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 import { readZoteroOrigins } from "@/env.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import { readAccess } from "@/zotero/zotero-api.ts";
 import { saveZoteroConnection } from "@/zotero/zotero-connection-store.ts";
 import { processSetting } from "../../../../scripts/node-environment.ts";
-import { newListKindName } from "../support/parts/new-list/names.ts";
+import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";
@@ -39,23 +39,29 @@ test.describe("collection import from the Zotero Web API", () => {
     requireTestCondition(!access.write, "Use a read-only Zotero API key.");
     await saveZoteroConnection(account.id, key, access);
     const quest = await testData.quest("Reading");
-    await logIn(page, account, `/quests/${quest.id}`);
+    await logIn(page, account, `/grimoires/${quest.id}`);
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.allLists.newList)),
+      page.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
+      ),
     );
     const kinds = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.newList.title),
+      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.newPassage.title),
     );
     await check(
-      kinds.getByRole(...named("radio", newListKindName("zotero-collection"))),
+      kinds.getByRole(
+        ...named("radio", newPassageKindName("zotero-collection")),
+      ),
     );
     await click(
-      kinds.getByRole(...named("button", QUEST_OVERVIEW_COPY.newList.next)),
+      kinds.getByRole(
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.newPassage.next),
+      ),
     );
     const setup = page.getByRole(
       ...named(
         "dialog",
-        QUEST_OVERVIEW_COPY.newList.titleOf("zotero-collection"),
+        GRIMOIRE_OVERVIEW_COPY.newPassage.titleOf("zotero-collection"),
       ),
     );
     await check(setup.getByRole(...named("radio", containing(collection))));

@@ -1,13 +1,13 @@
 // Tallies: the list items of a tally list, each a running count of
 // something, such as words written or mantras recited. A tally has a total
-// on each date in its quest owner's time zone (src/lists/quest-today.ts),
+// on each date in its quest owner's time zone (src/passages/grimoire-today.ts),
 // and its total is the sum of every date's. Amounts may be fractional or
 // negative. It imports nothing from the server, because the browser checks
 // and shows amounts too.
 import { z } from "zod";
-import type { QuestId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
-import type { ListItemId } from "@/lists/list-item.ts";
+import type { GrimoireId } from "@/ids.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import type { SpellId } from "@/passages/spell.ts";
 import { datesUpTo, type LocalDate } from "@/streaks/streaks.ts";
 
 // How many dates a tally shows and how far back a day total can be changed.
@@ -42,8 +42,8 @@ interface TallyDay {
 // A tally as it is shown: its list item and list, its totals on the dates
 // it shows, and the sum of all its totals.
 interface Tally {
-  readonly id: ListItemId;
-  readonly listId: ListId;
+  readonly id: SpellId;
+  readonly listId: PassageId;
   readonly text: string;
   readonly days: readonly TallyDay[];
   readonly sum: string;
@@ -51,8 +51,8 @@ interface Tally {
 
 // A quest's tallies, with the quest's today, which a tally's increments add
 // to.
-interface TallyQuest {
-  readonly quest: { readonly id: QuestId; readonly name: string };
+interface TallyGrimoire {
+  readonly quest: { readonly id: GrimoireId; readonly name: string };
   readonly today: LocalDate;
   readonly tallies: readonly Tally[];
 }
@@ -160,10 +160,10 @@ function changedTally(
 
 // A quest's tallies with one tally changed.
 function withTallyChange(
-  entry: TallyQuest,
-  id: ListItemId,
+  entry: TallyGrimoire,
+  id: SpellId,
   change: TallyChange,
-): TallyQuest {
+): TallyGrimoire {
   return {
     ...entry,
     tallies: entry.tallies.map((tally) => {
@@ -188,7 +188,7 @@ function tallyDays(
   }));
 }
 
-export type { Tally, TallyChange, TallyChanges, TallyDay, TallyQuest };
+export type { Tally, TallyChange, TallyChanges, TallyDay, TallyGrimoire };
 export {
   formatAmount,
   parseAmount,

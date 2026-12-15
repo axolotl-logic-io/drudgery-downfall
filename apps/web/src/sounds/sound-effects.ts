@@ -12,6 +12,8 @@ import {
 import { circleAt, EVENT_KIND_WEIGHTS } from "@/experience/experience.ts";
 
 // The kinds of sound the user switches on or off.
+const FULL_CHIME_EXPERIENCE = 9;
+
 const SOUND_KINDS = ["timer", "experience"] as const;
 type SoundKind = (typeof SOUND_KINDS)[number];
 
@@ -108,7 +110,7 @@ function experienceSound(
   if (gain < EVENT_KIND_WEIGHTS["checking-off"]) {
     return "small-gain";
   }
-  if (gain < EVENT_KIND_WEIGHTS["completing-quests"]) {
+  if (gain < FULL_CHIME_EXPERIENCE) {
     return "middle-gain";
   }
   return "large-gain";

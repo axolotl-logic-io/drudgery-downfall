@@ -1,11 +1,11 @@
 import { and, eq, inArray, or } from "drizzle-orm";
-import { listOpenTo } from "@/accounts/owner-scope.ts";
+import { passageOpenTo } from "@/accounts/owner-scope.ts";
 import { getDb, type Transaction } from "@/db/client.ts";
 import { essayCitations, outlineNodes } from "@/db/tables/essays.ts";
-import { lists } from "@/db/tables/lists.ts";
-import { zoteroLists, zoteroReferences } from "@/db/tables/zotero.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import { LIST_ID, type ListId } from "@/lists/list.ts";
+import { passages } from "@/db/tables/passages.ts";
+import { zoteroPassages, zoteroReferences } from "@/db/tables/zotero.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import { PASSAGE_ID, type PassageId } from "@/passages/passage.ts";
 import {
   WORKS_CITED_ENTRY,
   ZOTERO_REFERENCE_ID,
@@ -41,24 +41,24 @@ function toCitation(row: StoredCitation): Citation {
 // The quest's imported references, including empty collections.
 async function citationCollections(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
 ): Promise<CitationCollection[]> {
   const rows = await getDb()
     .select({
-      id: lists.id,
-      name: lists.name,
-      library: zoteroLists.zoteroUserId,
+      id: passages.id,
+      name: passages.name,
+      library: zoteroPassages.zoteroUserId,
       reference: zoteroReferences,
     })
-    .from(lists)
-    .innerJoin(zoteroLists, eq(zoteroLists.listId, lists.id))
-    .leftJoin(zoteroReferences, eq(zoteroReferences.listId, lists.id))
-    .where(and(eq(lists.questId, questId), listOpenTo(user)))
-    .orderBy(lists.name, lists.id, zoteroReferences.position);
+    .from(passages)
+    .innerJoin(zoteroPassages, eq(zoteroPassages.listId, passages.id))
+    .leftJoin(zoteroReferences, eq(zoteroReferences.listId, passages.id))
+    .where(and(eq(passages.questId, questId), passageOpenTo(user)))
+    .orderBy(passages.name, passages.id, zoteroReferences.position);
   return Array.from(
     Map.groupBy(rows, ({ id }) => id),
     ([id, group]) => ({
-      id: LIST_ID.parse(id),
+      id: PASSAGE_ID.parse(id),
       name: group[0]?.name ?? "",
       references: group.flatMap(
         ({ reference, library }): CitationReference[] => {
@@ -85,7 +85,10 @@ async function citationCollections(
 // citations. Keep the same lock order for saves that carry or add citations.
 async function lockCitationSources(
   tx: Transaction,
-  { questId, essayId }: { readonly questId: QuestId; readonly essayId: ListId },
+  {
+    questId,
+    essayId,
+  }: { readonly questId: GrimoireId; readonly essayId: PassageId },
   {
     citationIds,
     referenceIds,
@@ -117,23 +120,29 @@ async function lockCitationSources(
       ),
     );
   await tx
-    .select({ id: zoteroLists.listId })
-    .from(zoteroLists)
+    .select({ id: zoteroPassages.listId })
+    .from(zoteroPassages)
     .where(
       and(
-        eq(zoteroLists.questId, questId),
-        inArray(zoteroLists.listId, sources),
+        eq(zoteroPassages.questId, questId),
+        inArray(zoteroPassages.listId, sources),
       ),
     )
-    .orderBy(zoteroLists.listId)
+    .orderBy(zoteroPassages.listId)
     .for("share");
   if (referenceIds.length === 0) {
     return new Map();
   }
   const rows = await tx
-    .select({ reference: zoteroReferences, library: zoteroLists.zoteroUserId })
+    .select({
+      reference: zoteroReferences,
+      library: zoteroPassages.zoteroUserId,
+    })
     .from(zoteroReferences)
-    .innerJoin(zoteroLists, eq(zoteroLists.listId, zoteroReferences.listId))
+    .innerJoin(
+      zoteroPassages,
+      eq(zoteroPassages.listId, zoteroReferences.listId),
+    )
     .where(
       and(
         eq(zoteroReferences.questId, questId),

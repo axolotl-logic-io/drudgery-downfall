@@ -2,7 +2,7 @@
 // scripts to check what the user can read or do in that window.
 
 import { expect } from "@playwright/test";
-import { NEW_QUEST_COPY } from "@/ui/copy/quests.ts";
+import { NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { test } from "../support/playwright/request-fixtures.ts";
 import { named } from "../support/stable/named.ts";
@@ -12,7 +12,7 @@ import { click, open as openPage } from "../support/stable/playwright.ts";
 // inline scripts back.
 const SCRIPT_CHUNK = /\/_next\/static\/chunks\/[^?]+\.js(?:\?|$)/u;
 
-test.describe("use_case_new_quest", () => {
+test.describe("use_case_new_grimoire", () => {
   test("the New quest button stays disabled until the page can open its dialog", {
     tag: ["@feedback-recovery", "@webkit"],
   }, async ({ account, holdRequests, page }) => {
@@ -20,15 +20,15 @@ test.describe("use_case_new_quest", () => {
     // Routing turns off the browser's cache, so the page asks for every
     // script again. The held scripts hold the load event too.
     const scripts = await holdRequests(SCRIPT_CHUNK);
-    await openPage(page, "/quests", { waitUntil: "commit", state: "server" });
-    const open = page.getByRole(...named("button", NEW_QUEST_COPY.open));
+    await openPage(page, "/library", { waitUntil: "commit", state: "server" });
+    const open = page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open));
     await expect(open).toBeDisabled();
 
     const opened = click(open, { state: "server" });
     scripts.release();
     await opened;
     await expect(
-      page.getByRole(...named("dialog", NEW_QUEST_COPY.title)),
+      page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title)),
     ).toBeVisible();
   });
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ListId } from "@/lists/list.ts";
+import type { PassageId } from "@/passages/passage.ts";
 import { entryHolds } from "@/zotero/works-cited.ts";
 import {
   type WorksCitedEntry,
@@ -48,7 +48,7 @@ interface CitationReference {
 }
 
 interface CitationCollection {
-  readonly id: ListId;
+  readonly id: PassageId;
   readonly name: string;
   readonly references: readonly CitationReference[];
 }

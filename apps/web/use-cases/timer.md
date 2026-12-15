@@ -42,7 +42,7 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 - **Prerequisites:** [`use_case_timer_start`](#use_case_timer_start), [`use_case_timer_join_link`](#use_case_timer_join_link) or [`use_case_timer_join_global`](#use_case_timer_join_global).
 - **Steps:**
   - They read the period and the countdown, and may leave the tab in the background or let the device sleep, then come back.
-- **Outcome:** at exactly the end of work the timer shows Break with the whole break left, and at exactly the end of the break Work with the whole work period left; the ring starts empty or the hourglass resets with a full upper bowl each time. Coming back after missed periods shows the current period and time left at once, without replaying the ones missed. A screen reader hears the period's name as each one begins, not every second. With Timer sounds on, as they are at first, a falling harp plays as each break begins and a low bell as each work period begins, in a background tab too. A period that began more than a minute before the timer shows it plays nothing, so coming back never replays missed periods, and neither does the period the timer opens in. The timer writes no message, completes no step, adds no list item, sends no notification and makes no model request.
+- **Outcome:** at exactly the end of work the timer shows Break with the whole break left, and at exactly the end of the break Work with the whole work period left; the ring starts empty or the hourglass resets with a full upper bowl each time. Coming back after missed periods shows the current period and time left at once, without replaying the ones missed. A screen reader hears the period's name as each one begins, not every second. With Timer sounds on, as they are at first, a falling harp plays as each break begins and a low bell as each work period begins, in a background tab too. A period that began more than a minute before the timer shows it plays nothing, so coming back never replays missed periods, and neither does the period the timer opens in. The timer writes no message, completes no step, adds no spell, sends no notification and makes no model request.
 - **Next:**
   - [`use_case_timer_return_to_setup`](#use_case_timer_return_to_setup): change the timer.
   - [`use_case_choose_sounds`](appearance.md#use_case_choose_sounds): switch the timer's sounds off or on.
@@ -91,12 +91,12 @@ The conventions for these cases are in [the index](README.md#conventions). The T
 
 - **Intent:** Open a running Timer in a theme for that visit.
 - **Steps:**
-  - The user adds `theme=light` for Ivory Vellum, `theme=soot-brass` for Soot & Brass, or `theme=dark` for Espresso Leather to a running Timer link.
-  - They open the link. They can combine the theme with `mode=focus`, as in `?mode=focus&theme=dark`.
+  - The user adds `theme=ivory-vellum` for Ivory Vellum, `theme=soot-brass` for Soot & Brass, or `theme=espresso-leather` for Espresso Leather to a running Timer link.
+  - They open the link. They can combine the theme with `mode=focus`, as in `?mode=focus&theme=espresso-leather`.
   - They leave the Timer or return to the link using browser history.
 - **Outcome:** The link sets the page's palette and timer illustration while its address is open. A page without a valid override uses the browser's saved theme. Returning to the link restores its override.
 
-## use_case_timer_quest_panel
+## use_case_timer_grimoire_panel
 
 - **Steps:** Open the grimoire panel. On an Essay page, choose its **Timer** tab. Set **Work for** and **Break for**, then choose **Start**.
 - **Outcome:** The grimoire panel shows the timer's phase and countdown. It shows the Timer directly on Overview, Members and non-Essay Passage pages. On a phone the panel opens as a drawer.

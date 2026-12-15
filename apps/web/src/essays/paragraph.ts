@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import { z } from "zod";
+import { grimoirePath } from "@/routes.ts";
 import {
   CITATION_CHANGE,
   type Citation,
@@ -149,11 +150,11 @@ function paragraphText(paragraph: {
 }
 
 function essayPath({ questId, essayId }: EssayAddress): Route {
-  return `/quests/${questId}?section=${essayId}`;
+  return grimoirePath(questId, essayId);
 }
 
 function essayExportPath({ questId, essayId }: EssayAddress): Route {
-  return `/quests/${questId}?section=${essayId}&export=1`;
+  return `${grimoirePath(questId, essayId)}&export=1`;
 }
 
 function paragraphPath(
@@ -161,15 +162,15 @@ function paragraphPath(
   target: ParagraphTarget,
 ): Route {
   if ("id" in target) {
-    return `/quests/${questId}?section=${essayId}&paragraph=${target.id}`;
+    return `${grimoirePath(questId, essayId)}&paragraph=${target.id}`;
   }
   if (target.after !== undefined) {
-    return `/quests/${questId}?section=${essayId}&paragraph=new&after=${target.after}`;
+    return `${grimoirePath(questId, essayId)}&paragraph=new&after=${target.after}`;
   }
   if (target.inside !== undefined) {
-    return `/quests/${questId}?section=${essayId}&paragraph=new&inside=${target.inside}`;
+    return `${grimoirePath(questId, essayId)}&paragraph=new&inside=${target.inside}`;
   }
-  return `/quests/${questId}?section=${essayId}&paragraph=new`;
+  return `${grimoirePath(questId, essayId)}&paragraph=new`;
 }
 
 export type {

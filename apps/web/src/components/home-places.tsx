@@ -3,6 +3,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 import { Icon } from "@/components/ui/icon.tsx";
+import { LIBRARY_PATH } from "@/routes.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
@@ -31,7 +32,7 @@ function HomePlaces(): JSX.Element {
   return (
     <nav aria-label={SITE_PANEL_COPY.placesLabel} className="@container">
       <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
-        <HomePlace href="/quests">
+        <HomePlace href={LIBRARY_PATH}>
           <Icon name="compass" />
           {LIBRARY_COPY.name}
         </HomePlace>

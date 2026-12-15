@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { ProgressArc } from "@/components/ui/progress-arc.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
-import type { QuestId } from "@/ids.ts";
+import type { GrimoireId } from "@/ids.ts";
 import {
   formatRemaining,
   TIMER_SETUP_PATH,
@@ -148,7 +148,7 @@ function sprintClock(timeZone: string): Intl.DateTimeFormat {
   return clock;
 }
 
-function SprintList({
+function SprintPassage({
   words,
 }: {
   readonly words: SprintWords;
@@ -196,7 +196,7 @@ function TimerDisplay({
   readonly schedule: TimerSchedule;
   readonly shared?: boolean;
   readonly showNextDuration?: boolean;
-  readonly questId?: QuestId | undefined;
+  readonly questId?: GrimoireId | undefined;
   // The current time in milliseconds since the epoch.
   readonly clock?: () => number;
 }): JSX.Element {
@@ -253,7 +253,7 @@ function TimerDisplay({
           words={currentSprintWords(words, schedule, now)}
         />
       )}
-      {words !== undefined && <SprintList words={words} />}
+      {words !== undefined && <SprintPassage words={words} />}
       <p className="sr-only" role="status">
         {phase !== undefined && TIMER_COPY.phaseStarted(phase.kind)}
       </p>

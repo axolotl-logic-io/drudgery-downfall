@@ -3,9 +3,9 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { ExportPage } from "@/components/essay/export-page.tsx";
 import { NODE_ID } from "@/essays/outline.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 
 describe("essay export", () => {
@@ -14,8 +14,8 @@ describe("essay export", () => {
     await render(
       <ExportPage
         address={{
-          questId: questIdFixture(),
-          essayId: LIST_ID.parse(crypto.randomUUID()),
+          questId: grimoireIdFixture(),
+          essayId: PASSAGE_ID.parse(crypto.randomUUID()),
         }}
         essay={{
           title: "River towns",

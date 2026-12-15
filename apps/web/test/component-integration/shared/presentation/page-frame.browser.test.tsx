@@ -26,7 +26,7 @@ function shell(content: JSX.Element): JSX.Element {
   return (
     <>
       <header>
-        <a href="/quests">{COPY.navigation}</a>
+        <a href="/library">{COPY.navigation}</a>
       </header>
       {inPageFrame(content)}
     </>

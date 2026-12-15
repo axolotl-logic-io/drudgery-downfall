@@ -11,7 +11,7 @@ import {
   saveParagraph,
 } from "@/essays/essay-store.ts";
 import { entryFromBib } from "@/zotero/works-cited.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

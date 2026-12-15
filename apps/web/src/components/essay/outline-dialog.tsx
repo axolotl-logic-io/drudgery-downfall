@@ -14,7 +14,7 @@ import {
   outlineBranch,
   outlineChildren,
 } from "@/essays/outline.ts";
-import { LIST_WORD_MAX } from "@/lists/list.ts";
+import { PASSAGE_WORD_MAX } from "@/passages/passage.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 
 import type { OutlineDialogMode } from "./outline-view.ts";
@@ -120,7 +120,7 @@ function OutlineDialog({
             name="name"
             defaultValue={initialName}
             required={true}
-            maxLength={LIST_WORD_MAX}
+            maxLength={PASSAGE_WORD_MAX}
           />
         )}
         {kind === "move" && (

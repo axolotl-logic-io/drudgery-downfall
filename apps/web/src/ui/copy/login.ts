@@ -1,7 +1,7 @@
 // The text of the sign-in page, of the page a sign-in link opens, and of
 // the email that holds the link.
 
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/quests/membership.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/grimoires/membership.ts";
 import { EMAIL_SENDER_COPY, pageTitle, SITE_COPY } from "@/ui/copy/site.ts";
 import { formatCount } from "./count.ts";
 
@@ -28,7 +28,7 @@ export const LINK_PAGE_COPY = {
   expired: "This link has expired or no longer works.",
   expiredNext: `A sign-in link works for 30 minutes, and a grimoire invitation link works once, for ${formatCount(INVITATION_LINK_LIFETIME_DAYS)} days. If your invitation is still pending, it's waiting at the top of the Library.`,
   logIn: "Log in",
-  openQuests: "Open Library",
+  openGrimoires: "Open Library",
 } as const;
 
 // The email is Vellum's (EMAIL_SENDER_COPY), for signing in and signing

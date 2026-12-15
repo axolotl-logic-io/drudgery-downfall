@@ -5,7 +5,7 @@ import {
   ReorderableItem,
   ReorderableList,
 } from "@/components/ui/placement.tsx";
-import type { PinEdge } from "@/lists/list-pin-layout.ts";
+import type { PinEdge } from "@/passages/passage-pin-layout.ts";
 import type { ReorderTile } from "./placement-types.ts";
 
 const PINNED_TILE =

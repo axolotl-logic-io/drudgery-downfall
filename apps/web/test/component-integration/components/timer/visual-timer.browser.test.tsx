@@ -10,7 +10,7 @@ import TimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import { PageHeader } from "@/components/page-header.tsx";
 import { CurrentTimerProvider } from "@/components/timer/current-timer-provider.tsx";
 import { TimerDisplay } from "@/components/timer/timer-display.tsx";
-import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
+import { TimerLayout } from "@/components/timer/timer-layout.tsx";
 import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { USER_ID } from "@/ids.ts";
 import { THEMES } from "@/themes/themes.ts";
@@ -187,9 +187,9 @@ describe("visual Timer", () => {
             <div className="flex min-h-dvh flex-col">
               <PageHeader showTimerPanel={false} />
               {inPageFrame(
-                <TimerPageBody running={true}>
+                <TimerLayout running={true}>
                   <TimerDisplay clock={startTime} schedule={FIFTY_TEN} />
-                </TimerPageBody>,
+                </TimerLayout>,
               )}
             </div>
           </CurrentTimerProvider>,
@@ -469,9 +469,9 @@ describe("visual Timer", () => {
           <div className="flex min-h-dvh flex-col">
             <PageHeader />
             {inPageFrame(
-              <TimerPageBody running={true}>
+              <TimerLayout running={true}>
                 <TimerDisplay clock={halfMinuteIntoWork} schedule={FIFTY_TEN} />
-              </TimerPageBody>,
+              </TimerLayout>,
             )}
           </div>,
         );

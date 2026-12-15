@@ -21,10 +21,10 @@ import { dayWords } from "@/components/date-words.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import {
   editorFor,
-  type ListChangeAction,
-  type ListChanges,
-  useListChangeAction,
-} from "@/components/list-changes.ts";
+  type PassageChangeAction,
+  type PassageChanges,
+  usePassageChangeAction,
+} from "@/components/passage-changes.ts";
 import type { Refuse, SpellDraft } from "@/components/spell-draft.ts";
 import { Button } from "@/components/ui/button.tsx";
 import {
@@ -39,20 +39,21 @@ import {
 } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import type { ComingDate, DateLists } from "@/lists/date-store.ts";
-import { sameText } from "@/lists/list.ts";
-import type { ListItemChange } from "@/lists/list-item.ts";
-import type { ListItem } from "@/lists/list-item-store.ts";
-import type { List } from "@/lists/list-store.ts";
-import type { StreakTaskLists } from "@/streaks/streak-add-store.ts";
+import type { ComingDate, PropheciesPassages } from "@/passages/date-store.ts";
+import { sameText } from "@/passages/passage.ts";
+import type { Passage } from "@/passages/passage-store.ts";
+import type { SpellChange } from "@/passages/spell.ts";
+import type { Spell } from "@/passages/spell-store.ts";
+import type { StreakTaskPassages } from "@/streaks/streak-add-store.ts";
 import type { Cadence, LocalDate } from "@/streaks/streaks.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 
-const ADD_COPY: typeof QUEST_OVERVIEW_COPY.adder = QUEST_OVERVIEW_COPY.adder;
+const ADD_COPY: typeof GRIMOIRE_OVERVIEW_COPY.adder =
+  GRIMOIRE_OVERVIEW_COPY.adder;
 const DATE_COPY: typeof DATES_COPY.dialog = DATES_COPY.dialog;
 
 interface DateStep {
@@ -578,9 +579,12 @@ function SpellComposer({
 }
 
 type HomeSpellDestination =
-  | { readonly lists: DateLists; readonly dates: readonly ComingDate[] }
   | {
-      readonly lists: StreakTaskLists;
+      readonly passages: PropheciesPassages;
+      readonly dates: readonly ComingDate[];
+    }
+  | {
+      readonly passages: StreakTaskPassages;
       readonly cadence: Cadence;
     };
 
@@ -589,11 +593,11 @@ function HomeSpellAdd({
   action: { run, busy },
 }: {
   readonly destination: HomeSpellDestination;
-  readonly action: ListChangeAction;
+  readonly action: PassageChangeAction;
 }): JSX.Element | null {
   const [picked, setPicked] = useState<string | undefined>();
-  const { choices } = destination.lists;
-  let defaultList: string | undefined;
+  const { choices } = destination.passages;
+  let defaultPassage: string | undefined;
   let title: string = DATES_COPY.home.addDate;
   let field: ComposerProps["field"] = {
     label: DATES_COPY.home.field,
@@ -602,20 +606,20 @@ function HomeSpellAdd({
   let cadence: Cadence | undefined;
   if ("cadence" in destination) {
     ({ cadence } = destination);
-    defaultList = destination.lists.defaults[cadence];
+    defaultPassage = destination.passages.defaults[cadence];
     title = HOME_COPY.addTask(cadence);
     field = { label: HOME_COPY.taskField };
   } else {
-    ({ defaultList } = destination.lists);
+    ({ defaultPassage } = destination.passages);
   }
   const list =
-    choices.find(({ id }) => id === (picked ?? defaultList)) ?? choices[0];
+    choices.find(({ id }) => id === (picked ?? defaultPassage)) ?? choices[0];
   const save = useCallback(
     (draft: SpellDraft, refuse: Refuse): Promise<boolean> => {
       if (list === undefined) {
         return Promise.resolve(false);
       }
-      const { id, questId, questName, name } = list;
+      const { id, questId, grimoireName, name } = list;
       const { text, day } = draft;
       let savedStatus: string;
       if ("dates" in destination) {
@@ -637,11 +641,11 @@ function HomeSpellAdd({
         }
         savedStatus = DATES_COPY.home.added(
           text,
-          HOME_COPY.listName(questName, name),
+          HOME_COPY.passageName(grimoireName, name),
           words,
         );
       } else {
-        savedStatus = HOME_COPY.taskAdded(text, questName, name);
+        savedStatus = HOME_COPY.taskAdded(text, grimoireName, name);
       }
       return run(
         { questId, listId: id, change: { kind: "add", ...draft } },
@@ -660,7 +664,9 @@ function HomeSpellAdd({
     date = {
       today: list.today,
       destination: list.id,
-      title: DATE_COPY.addTitle(HOME_COPY.listName(list.questName, list.name)),
+      title: DATE_COPY.addTitle(
+        HOME_COPY.passageName(list.grimoireName, list.name),
+      ),
     };
   }
   return (
@@ -687,13 +693,13 @@ function HomeSpellAdd({
       }}
       after={
         <SelectControl
-          aria-label={HOME_COPY.listField}
+          aria-label={HOME_COPY.passageField}
           disabled={busy}
           onValueChange={setPicked}
           value={list.id}
-          options={choices.map(({ id, questName, name }) => ({
+          options={choices.map(({ id, grimoireName, name }) => ({
             value: id,
-            label: HOME_COPY.listName(questName, name),
+            label: HOME_COPY.passageName(grimoireName, name),
           }))}
         />
       }
@@ -706,27 +712,27 @@ function HomeSpellAdd({
 }
 
 function ComingDateAdd({
-  lists,
+  passages,
   dates,
 }: {
-  readonly lists: DateLists;
+  readonly passages: PropheciesPassages;
   readonly dates: readonly ComingDate[];
 }): JSX.Element {
-  const action = useListChangeAction();
-  return <HomeSpellAdd action={action} destination={{ lists, dates }} />;
+  const action = usePassageChangeAction();
+  return <HomeSpellAdd action={action} destination={{ passages, dates }} />;
 }
 
-type ListItemDialogChoice =
+type SpellDialogChoice =
   | { readonly kind: "add" }
   | {
       readonly kind: "edit";
-      readonly item: ListItem;
+      readonly item: Spell;
       readonly opener: HTMLElement;
     };
 
 // A refusal stays in the scroll's dialog. A successful mutation
 // publishes its feedback and Undo through the scroll's action.
-function ListItemDialog({
+function SpellDialog({
   choice,
   list,
   contents,
@@ -734,19 +740,19 @@ function ListItemDialog({
   fallback,
   onClose,
 }: {
-  readonly choice: ListItemDialogChoice;
-  readonly list: List;
-  readonly contents: readonly ListItem[];
-  readonly run: ListChanges["runOn"];
+  readonly choice: SpellDialogChoice;
+  readonly list: Passage;
+  readonly contents: readonly Spell[];
+  readonly run: PassageChanges["runOn"];
   readonly fallback: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
 }): JSX.Element {
   const { id, type, name } = list;
   const editor = editorFor(type);
-  let title = QUEST_OVERVIEW_COPY.addTo(type, name);
+  let title = GRIMOIRE_OVERVIEW_COPY.addTo(type, name);
   let initial = "";
-  let submitLabel = ADD_COPY.add;
-  let pending = ADD_COPY.adding;
+  let submitLabel: string = ADD_COPY.add;
+  let pending: string = ADD_COPY.adding;
   let initialCadence: Cadence | undefined;
   if (choice.kind === "edit") {
     ({ label: title, save: submitLabel } = editor);
@@ -772,7 +778,7 @@ function ListItemDialog({
   );
   const save = useCallback(
     ({ text, cadence }: SpellDraft, refuse: Refuse): Promise<boolean> => {
-      let change: ListItemChange;
+      let change: SpellChange;
       if (choice.kind === "edit") {
         const cadenceChanged = type === "task" && cadence !== initialCadence;
         if (text === choice.item.text && !cadenceChanged) {
@@ -818,12 +824,12 @@ function ListItemDialog({
       defaultCadence={initialCadence}
       offerCadence={type === "task"}
       dialog={{
-        cancelLabel: LISTS_COPY.cancel,
+        cancelLabel: PASSAGES_COPY.cancel,
         submitLabel,
         pending,
         modal: {
           title,
-          closeLabel: LISTS_COPY.close,
+          closeLabel: PASSAGES_COPY.close,
           trigger: null,
           initiallyOpen: true,
           onCloseAutoFocus: closed,
@@ -833,4 +839,4 @@ function ListItemDialog({
   );
 }
 
-export { ComingDateAdd, HomeSpellAdd, ListItemDialog, SpellComposer };
+export { ComingDateAdd, HomeSpellAdd, SpellComposer, SpellDialog };

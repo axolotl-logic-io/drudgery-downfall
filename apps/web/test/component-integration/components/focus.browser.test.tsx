@@ -14,7 +14,7 @@ import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
 import { THEMES } from "@/themes/themes.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 import { focusLook, showsGlow } from "./focus-look-test-kit.ts";
@@ -27,7 +27,7 @@ const OVERLAY_TOLERANCE = 1;
 // The button the keyboard starts from, before the element under test.
 const BEFORE_LABEL = "Before";
 
-const QUEST_NAME = "Low-poly fox";
+const GRIMOIRE_NAME = "Low-poly fox";
 
 // What a theme shows around a focused element beside its outline: whether
 // it glows.
@@ -88,15 +88,15 @@ async function renderLinkCard(): Promise<Locator> {
       {BEFORE_BUTTON}
       <ul>
         <FinderRow compact={true}>
-          <FinderLink compact={true} href={`/quests/${questIdFixture()}`}>
-            {QUEST_NAME}
+          <FinderLink compact={true} href={`/grimoires/${grimoireIdFixture()}`}>
+            {GRIMOIRE_NAME}
           </FinderLink>
         </FinderRow>
       </ul>
     </>,
   );
   await focusBefore();
-  const link = page.getByRole(...named("link", QUEST_NAME));
+  const link = page.getByRole(...named("link", GRIMOIRE_NAME));
   link.element().focus();
   return link;
 }
@@ -110,7 +110,7 @@ function drawnLinkCardFocus(
   const after = getComputedStyle(node, "::after");
   const card = page
     .getByRole("listitem")
-    .filter({ has: page.getByRole(...named("link", QUEST_NAME)) })
+    .filter({ has: page.getByRole(...named("link", GRIMOIRE_NAME)) })
     .query();
   return {
     ...drawnFocus(node),

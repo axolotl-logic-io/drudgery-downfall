@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LIST_WORD } from "@/lists/list.ts";
+import { PASSAGE_WORD } from "@/passages/passage.ts";
 
 const NODE_ID = z.guid().toLowerCase().brand<"OutlineNodeId">();
 type NodeId = z.infer<typeof NODE_ID>;
@@ -13,7 +13,7 @@ const PARAGRAPH_TEXT = z
       text.length <= PARAGRAPH_MAX || Array.from(text).length <= PARAGRAPH_MAX,
   );
 const CONTENT = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("topic"), name: LIST_WORD }),
+  z.object({ kind: z.literal("topic"), name: PASSAGE_WORD }),
   z.object({ kind: z.literal("paragraph"), content: PARAGRAPH_TEXT }),
 ]);
 type NodeContent = z.infer<typeof CONTENT>;
@@ -38,7 +38,7 @@ const OUTLINE_CHANGE = z.discriminatedUnion("kind", [
     after: NODE_ID.optional(),
     inside: NODE_ID.optional(),
   }),
-  z.object({ kind: z.literal("rename"), id: NODE_ID, name: LIST_WORD }),
+  z.object({ kind: z.literal("rename"), id: NODE_ID, name: PASSAGE_WORD }),
   z.object({ kind: z.literal("move"), id: NODE_ID, to: DESTINATION }),
   z.object({ kind: z.literal("remove"), id: NODE_ID }),
   z.object({ kind: z.literal("undo"), id: NODE_ID, removal: z.guid() }),

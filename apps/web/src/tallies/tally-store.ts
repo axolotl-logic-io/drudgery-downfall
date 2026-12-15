@@ -4,30 +4,30 @@
 
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import {
-  listItemOpenTo,
-  listOpenTo,
-  questOpenTo,
+  grimoireOpenTo,
+  passageOpenTo,
+  spellOpenTo,
   tallyDayOpenTo,
 } from "@/accounts/owner-scope.ts";
 import { getDb, inTransaction } from "@/db/client.ts";
 import { databaseInstant } from "@/db/database-clock.ts";
 import { expireReads } from "@/db/read-cache.ts";
-import { listItems, lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passages, spells } from "@/db/tables/passages.ts";
 import { tallyDays } from "@/db/tables/tallies.ts";
 import { users } from "@/db/tables/users.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
-import type { QuestId, UserId } from "@/ids.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { LIST_ITEM_ID, type ListItemId } from "@/lists/list-item.ts";
-import { dateInTimeZone, QUEST_TODAY } from "@/lists/quest-today.ts";
-import { keepQuestReadToday } from "@/quests/quest-reads.ts";
+import { keepGrimoireReadToday } from "@/grimoires/grimoire-reads.ts";
+import type { GrimoireId, UserId } from "@/ids.ts";
+import { dateInTimeZone, GRIMOIRE_TODAY } from "@/passages/grimoire-today.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
+import { SPELL_ID, type SpellId } from "@/passages/spell.ts";
 import { addDays, type LocalDate } from "@/streaks/streaks.ts";
 import {
   TALLY_DAYS,
   type Tally,
   type TallyDay,
-  type TallyQuest,
+  type TallyGrimoire,
 } from "./tally.ts";
 
 // What a change to a tally found: saved; no such tally open to the user;
@@ -83,13 +83,13 @@ async function readSums(
 // The quest's tallies, in list order across its tally lists, with their
 // totals on the last TALLY_DAYS dates up to the quest's today, or
 // undefined when the quest isn't open to user.
-async function readQuestTallies(
+async function readGrimoireTallies(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   now?: Date,
-): Promise<TallyQuest | undefined> {
+): Promise<TallyGrimoire | undefined> {
   "use cache";
-  await keepQuestReadToday(user, questId);
+  await keepGrimoireReadToday(user, questId);
   return await withAppErrors("readQuestTallies", async () => {
     const db = getDb();
     const [quest] = await db
@@ -99,27 +99,27 @@ async function readQuestTallies(
       })
       .from(quests)
       .innerJoin(users, eq(users.id, quests.userId))
-      .where(and(eq(quests.id, questId), questOpenTo(user)));
+      .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
     if (quest === undefined) {
       return;
     }
     const rows = await db
       .select({
-        id: listItems.id,
-        listId: listItems.listId,
-        text: listItems.text,
+        id: spells.id,
+        listId: spells.listId,
+        text: spells.text,
       })
-      .from(listItems)
-      .innerJoin(lists, eq(lists.id, listItems.listId))
+      .from(spells)
+      .innerJoin(passages, eq(passages.id, spells.listId))
       .where(
         and(
-          eq(listItems.questId, questId),
-          listItemOpenTo(user),
-          listOpenTo(user),
-          eq(lists.type, "tally"),
+          eq(spells.questId, questId),
+          spellOpenTo(user),
+          passageOpenTo(user),
+          eq(passages.type, "tally"),
         ),
       )
-      .orderBy(lists.position, listItems.position, listItems.id);
+      .orderBy(passages.position, spells.position, spells.id);
     const ids = rows.map(({ id }) => id);
     let days: ReadonlyMap<string, TallyDay[]> = new Map();
     let sums: ReadonlyMap<string, string> = new Map();
@@ -133,8 +133,8 @@ async function readQuestTallies(
       ]);
     }
     const tallies: Tally[] = rows.map(({ id, listId, text }) => ({
-      id: LIST_ITEM_ID.parse(id),
-      listId: LIST_ID.parse(listId),
+      id: SPELL_ID.parse(id),
+      listId: PASSAGE_ID.parse(listId),
       text,
       days: days.get(id) ?? [],
       sum: sums.get(id) ?? "0",
@@ -152,9 +152,9 @@ async function readQuestTallies(
 // day.
 async function writeTallyDay(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   change: {
-    readonly id: ListItemId;
+    readonly id: SpellId;
     // The quest's today when undefined.
     readonly date?: LocalDate | undefined;
     readonly amount: string;
@@ -164,19 +164,19 @@ async function writeTallyDay(
   const result = await withAppErrors("writeTallyDay", () =>
     inTransaction(async (tx) => {
       const [tally] = await tx
-        .select({ today: sql<string>`${QUEST_TODAY}::text` })
-        .from(listItems)
-        .innerJoin(lists, eq(lists.id, listItems.listId))
+        .select({ today: sql<string>`${GRIMOIRE_TODAY}::text` })
+        .from(spells)
+        .innerJoin(passages, eq(passages.id, spells.listId))
         .where(
           and(
-            eq(listItems.id, change.id),
-            eq(listItems.questId, questId),
-            listItemOpenTo(user),
-            listOpenTo(user),
-            eq(lists.type, "tally"),
+            eq(spells.id, change.id),
+            eq(spells.questId, questId),
+            spellOpenTo(user),
+            passageOpenTo(user),
+            eq(passages.type, "tally"),
           ),
         )
-        .for("update", { of: listItems });
+        .for("update", { of: spells });
       if (tally === undefined) {
         return "missing";
       }
@@ -215,8 +215,8 @@ async function writeTallyDay(
 // Adds amount to the tally's total on its quest's today.
 function incrementTally(
   user: UserId,
-  questId: QuestId,
-  { id, amount }: { readonly id: ListItemId; readonly amount: string },
+  questId: GrimoireId,
+  { id, amount }: { readonly id: SpellId; readonly amount: string },
 ): Promise<TallyResult> {
   return writeTallyDay(user, questId, { id, amount, add: true });
 }
@@ -224,13 +224,13 @@ function incrementTally(
 // Sets the tally's total on a date.
 function setTallyDay(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   {
     id,
     date,
     total,
   }: {
-    readonly id: ListItemId;
+    readonly id: SpellId;
     readonly date: LocalDate;
     readonly total: string;
   },
@@ -239,4 +239,4 @@ function setTallyDay(
 }
 
 export type { TallyResult };
-export { incrementTally, readQuestTallies, setTallyDay };
+export { incrementTally, readGrimoireTallies, setTallyDay };

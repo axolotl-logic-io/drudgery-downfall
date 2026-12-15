@@ -9,13 +9,13 @@ import {
 } from "@/components/timer/panel-schedule.ts";
 import { TimerDisplay } from "@/components/timer/timer-display.tsx";
 import { TimerSettings } from "@/components/timer/timer-setup.tsx";
-import type { QuestId } from "@/ids.ts";
+import type { GrimoireId } from "@/ids.ts";
 import type { TimerSchedule } from "@/timer/schedule.ts";
 
 function PanelTimer({
   questId,
 }: {
-  readonly questId?: QuestId;
+  readonly questId?: GrimoireId;
 } = {}): JSX.Element {
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();

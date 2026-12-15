@@ -1,23 +1,23 @@
-// "use_case_home_add_date" in use-cases/home.md through the built site:
+// "use_case_home_add_prophecy" in use-cases/home.md through the built site:
 // Coming Up's Add dialog adds a date to a chosen Dates list, asking for its
 // day, and Undo takes it back.
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { User } from "@/accounts/users-store.ts";
 import { dayWords } from "@/components/date-words.ts";
-import type { QuestId } from "@/ids.ts";
-import { readQuestToday } from "@/lists/date-store.ts";
-import type { ListId } from "@/lists/list.ts";
-import { writeListContents } from "@/lists/list-item-store.ts";
-import { listPath } from "@/lists/list-path.ts";
-import { readLists, saveList } from "@/lists/list-store.ts";
-import { ensureLife } from "@/quests/store.ts";
+import { ensureLife } from "@/grimoires/store.ts";
+import type { GrimoireId } from "@/ids.ts";
+import { readGrimoireToday } from "@/passages/date-store.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import { readPassages, savePassage } from "@/passages/passage-store.ts";
+import { writePassageContents } from "@/passages/spell-store.ts";
+import { grimoirePath } from "@/routes.ts";
 import { addDays, type LocalDate } from "@/streaks/streaks.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { addMember } from "../support/quests/quest-members-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {
   click,
@@ -37,8 +37,8 @@ const BIRTHDAY = "Mum's birthday";
 const DEFENCE = "Thesis defence";
 
 interface Destination {
-  readonly questId: QuestId;
-  readonly id: ListId;
+  readonly questId: GrimoireId;
+  readonly id: PassageId;
 }
 
 interface Background {
@@ -59,16 +59,16 @@ const test = base.extend<{ background: Background }>({
   ): Promise<void> => {
     await ensureLife(account.id);
     const life = await ownLife(account.id);
-    const dates = (await readLists(account.id, life.id)).find(
+    const dates = (await readPassages(account.id, life.id)).find(
       ({ type }) => type === "date",
     );
-    const today = await readQuestToday(account.id, life.id);
+    const today = await readGrimoireToday(account.id, life.id);
     requireTestCondition(
       dates !== undefined && today !== undefined,
       "Life has no Dates list",
     );
     const thesis = await testData.quest("Thesis");
-    const deadlines = await saveList(account.id, thesis.id, {
+    const deadlines = await savePassage(account.id, thesis.id, {
       name: "Deadlines",
       type: "date",
     });
@@ -77,8 +77,8 @@ const test = base.extend<{ background: Background }>({
       "Thesis has no Deadlines list",
     );
     await use({
-      lifeLabel: HOME_COPY.listName(life.name, dates.name),
-      deadlinesLabel: HOME_COPY.listName(thesis.name, deadlines.name),
+      lifeLabel: HOME_COPY.passageName(life.name, dates.name),
+      deadlinesLabel: HOME_COPY.passageName(thesis.name, deadlines.name),
       life: { questId: life.id, id: dates.id },
       deadlines: { questId: thesis.id, id: deadlines.id },
       today,
@@ -99,7 +99,7 @@ function field(page: Page): Locator {
 }
 
 function menu(page: Page): Locator {
-  return entry(page).getByRole(...named("combobox", HOME_COPY.listField));
+  return entry(page).getByRole(...named("combobox", HOME_COPY.passageField));
 }
 
 function dialog(page: Page, list: string): Locator {
@@ -122,7 +122,7 @@ async function startAdding(page: Page, text: string): Promise<void> {
   await fill(field(page), text);
 }
 
-test.describe("use_case_home_add_date", () => {
+test.describe("use_case_home_add_prophecy", () => {
   test("adds a date to Life's Dates list on the day chosen", {
     tag: "@keyboard-focus",
   }, async ({ account, background, page }) => {
@@ -168,20 +168,14 @@ test.describe("use_case_home_add_date", () => {
       comingUp(page).getByRole(...named("button", DATES_COPY.home.addDate)),
     ).toBeFocused();
 
-    await open(
-      page,
-      listPath({
-        questId: background.life.questId,
-        listId: background.life.id,
-      }),
-    );
+    await open(page, grimoirePath(background.life.questId, background.life.id));
     await expect(page.getByText(BIRTHDAY, { exact: true })).toBeVisible();
   });
 
   test("starts on the list of the newest date the user added", {
     tag: "@discoverability",
   }, async ({ account, background, page }) => {
-    await writeListContents(
+    await writePassageContents(
       account.id,
       background.deadlines.questId,
       background.deadlines.id,
@@ -208,12 +202,12 @@ test.describe("use_case_home_add_date", () => {
     const row = dateRow(page, DEFENCE);
     await expect(row.getByRole(...named("link", "Thesis"))).toBeVisible();
 
-    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
+    await click(page.getByRole(...named("button", PASSAGES_COPY.undo)));
 
     await expect(row).not.toBeAttached();
     await open(
       page,
-      `/quests/${background.deadlines.questId}?section=${background.deadlines.id}`,
+      `/grimoires/${background.deadlines.questId}?section=${background.deadlines.id}`,
     );
     await expect(
       page.getByRole(...named("heading", "Deadlines", { level: 1 })),
@@ -225,7 +219,7 @@ test.describe("use_case_home_add_date", () => {
     tag: "@discoverability",
   }, async ({ account, background, otherAccount, page }) => {
     const band = await dataFor(otherAccount).quest("Band");
-    await saveList(otherAccount.id, band.id, { name: "Gigs", type: "date" });
+    await savePassage(otherAccount.id, band.id, { name: "Gigs", type: "date" });
     await addMember(otherAccount, band.id, account);
     await logIn(page, account);
     await startAdding(page, "Open mic");

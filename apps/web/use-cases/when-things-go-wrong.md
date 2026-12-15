@@ -12,4 +12,4 @@ The site cannot load or save the user's grimoires and passages.
   - The site shows a short, plain message saying it cannot reach its storage right now.
 - **Outcome:** the page shows that message in place of its content. Anything the user tried to save is not there once the storage is back, not even in part. The site's log records the problem.
 - **Next:**
-  - [`use_case_view_quests`](quests.md#use_case_view_quests): try again later.
+  - [`use_case_view_library`](library-and-grimoires.md#use_case_view_library): try again later.

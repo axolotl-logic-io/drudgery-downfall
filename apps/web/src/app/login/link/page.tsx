@@ -10,11 +10,11 @@ import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
 import { systemNow } from "@/clock.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
-import { readInvitationLink } from "@/quests/membership-store.ts";
-import { localPath, SIGN_IN_PATH } from "@/routes.ts";
+import { readInvitationLink } from "@/grimoires/membership-store.ts";
+import { LIBRARY_PATH, localPath, SIGN_IN_PATH } from "@/routes.ts";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
+import { INVITATION_LINK_COPY } from "@/ui/copy/grimoire-members.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
-import { INVITATION_LINK_COPY } from "@/ui/copy/quest-members.ts";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.
@@ -60,7 +60,7 @@ export default async function SignInLinkPage({
     const viewer = await currentUser();
     let intro = INVITATION_LINK_COPY.intro(
       invitation.invitedBy,
-      invitation.questName,
+      invitation.grimoireName,
     );
     if (invitation.needsName) {
       intro = `${intro} ${INVITATION_LINK_COPY.needsName}`;
@@ -93,7 +93,7 @@ export default async function SignInLinkPage({
         )}
         {viewer !== undefined && (
           <Button asChild={true}>
-            <Link href="/quests">{LINK_PAGE_COPY.openQuests}</Link>
+            <Link href={LIBRARY_PATH}>{LINK_PAGE_COPY.openGrimoires}</Link>
           </Button>
         )}
       </SignInPanel>

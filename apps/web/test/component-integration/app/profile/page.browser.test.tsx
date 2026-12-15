@@ -159,13 +159,7 @@ describe("Profile", () => {
       .getByRole(...named("region", EXPERIENCE_COPY.eventsLabel))
       .getByRole("listitem");
     // Mabel earned 21 for checking off tasks, 17 for adding and 9 for completing quests.
-    const order = [
-      "checking-off",
-      "adding",
-      "completing-quests",
-      "writing",
-      "slaying",
-    ] as const;
+    const order = ["checking-off", "adding", "writing", "slaying"] as const;
 
     await expect.element(events).toHaveLength(order.length);
     expect(events.elements().map((tile) => tile.textContent)).toStrictEqual(
@@ -210,7 +204,6 @@ describe("Profile", () => {
       experience: experienceOf({
         ...MABEL_EXPERIENCE.counts,
         adding: 0,
-        "completing-quests": 0,
       }),
     });
     await renderProfile();
@@ -230,13 +223,6 @@ describe("Profile", () => {
       .toBeVisible();
     await expect
       .element(adding.getByText(EXPERIENCE_COPY.worth(0)))
-      .not.toBeInTheDocument();
-    await expect
-      .element(
-        page.getByText(EXPERIENCE_COPY.events["completing-quests"], {
-          exact: true,
-        }),
-      )
       .not.toBeInTheDocument();
   });
 });

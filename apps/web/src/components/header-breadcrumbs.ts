@@ -2,10 +2,11 @@ import type { Route } from "next";
 import { connection } from "next/server";
 import { type Clock, systemNow } from "@/clock.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
+import { getGrimoire } from "@/grimoires/store.ts";
 import type { UserId } from "@/ids.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { readLists } from "@/lists/list-store.ts";
-import { getQuest } from "@/quests/store.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
+import { readPassages } from "@/passages/passage-store.ts";
+import { GRIMOIRES_SEGMENT, grimoirePath, LIBRARY_PATH } from "@/routes.ts";
 import {
   parseTimerSchedule,
   TIMER_PATH,
@@ -25,7 +26,6 @@ interface HeaderBreadcrumb extends Breadcrumb {
   readonly timer?: TimerSchedule;
 }
 
-const CHILD_DEPTH = 3;
 // /timer/<work>/<break>/<start>.
 const TIMER_LINK_DEPTH = 4;
 
@@ -33,9 +33,9 @@ const HOME: Breadcrumb & { readonly href: Route } = {
   label: HOME_COPY.heading,
   href: "/",
 };
-const QUESTS: Breadcrumb & { readonly href: Route } = {
+const LIBRARY: Breadcrumb & { readonly href: Route } = {
   label: LIBRARY_COPY.name,
-  href: "/quests",
+  href: LIBRARY_PATH,
 };
 const BADLANDS: Breadcrumb & { readonly href: Route } = {
   label: FIGHTS_COPY.badlands,
@@ -48,7 +48,7 @@ const TIMER_ROOT: Breadcrumb & { readonly href: Route } = {
 
 const ROOTS: ReadonlyMap<string, Breadcrumb & { readonly href: Route }> =
   new Map([
-    ["quests", QUESTS],
+    ["library", LIBRARY],
     ["badlands", BADLANDS],
     ["profile", { label: PROFILE_COPY.heading, href: "/profile" }],
     ["settings", { label: SETTINGS_COPY.heading, href: "/settings" }],
@@ -56,7 +56,7 @@ const ROOTS: ReadonlyMap<string, Breadcrumb & { readonly href: Route }> =
 
 // The sections whose trails start at Home for a signed-in user. Profile
 // and Settings stand alone.
-const UNDER_HOME: ReadonlySet<Breadcrumb> = new Set([QUESTS, BADLANDS]);
+const UNDER_HOME: ReadonlySet<Breadcrumb> = new Set([LIBRARY, BADLANDS]);
 
 // A timer link's trail: the Timer, then the schedule it names. Once the
 // schedule has started, its crumb carries it for the band's timer tools; a
@@ -108,9 +108,8 @@ async function publicBreadcrumbs(
   return await timerLinkBreadcrumbs(TIMER_ROOT, path, clock);
 }
 
-// A signed-in user's trail starts at Home for Quests and the Timer.
-// Profile and Settings stand alone. The Badlands opened for a quest sits
-// under that quest.
+// The Library, grimoires, Timer and Badlands start their trail at Home.
+// Profile and Settings stand alone.
 // Resolve names only through the same acting-user stores as the page. Unknown
 // or inaccessible destinations, such as Invitations for anyone but an admin,
 // expose no trail. The last item is the page's heading, so it is worded as
@@ -122,15 +121,13 @@ async function headerBreadcrumbs(
   path: readonly string[],
   {
     clock = systemNow,
-    quest: questId,
-    section: listSection,
+    section: passageSection,
   }: {
     readonly clock?: Clock;
-    readonly quest?: string | undefined;
     readonly section?: string | undefined;
   } = {},
 ): Promise<readonly HeaderBreadcrumb[]> {
-  const [section = "", id, child] = path;
+  const [section = "", id] = path;
   if (section === "timer") {
     const trail = await publicBreadcrumbs(path, clock);
     if (trail.length === 0) {
@@ -142,17 +139,6 @@ async function headerBreadcrumbs(
     return [{ label: HOME.label }];
   }
   const root = ROOTS.get(section);
-  if (root === BADLANDS && id === undefined && questId !== undefined) {
-    const quest = await getQuest(user.id, questId);
-    if (quest !== undefined) {
-      return [
-        HOME,
-        QUESTS,
-        { label: quest.name, href: `/quests/${quest.id}` },
-        { label: BADLANDS.label },
-      ];
-    }
-  }
   if (id === undefined) {
     if (root === undefined) {
       return [];
@@ -162,28 +148,25 @@ async function headerBreadcrumbs(
     }
     return [{ label: root.label }];
   }
-  if (section === "quests") {
-    if (path.length > CHILD_DEPTH || child !== undefined) {
+  if (section === GRIMOIRES_SEGMENT && path.length === 2) {
+    const grimoire = await getGrimoire(user.id, id);
+    if (grimoire === undefined) {
       return [];
     }
-    const quest = await getQuest(user.id, id);
-    if (quest === undefined) {
-      return [];
-    }
-    const listId = LIST_ID.safeParse(listSection).data;
+    const listId = PASSAGE_ID.safeParse(passageSection).data;
     if (listId !== undefined) {
-      const lists = await readLists(user.id, quest.id);
-      const list = lists.find(({ id: each }) => each === listId);
+      const passages = await readPassages(user.id, grimoire.id);
+      const list = passages.find(({ id: each }) => each === listId);
       if (list !== undefined) {
         return [
           HOME,
-          QUESTS,
-          { label: quest.name, href: `/quests/${quest.id}` },
+          LIBRARY,
+          { label: grimoire.name, href: grimoirePath(grimoire.id) },
           { label: list.name },
         ];
       }
     }
-    return [HOME, QUESTS, { label: quest.name }];
+    return [HOME, LIBRARY, { label: grimoire.name }];
   }
   return [];
 }

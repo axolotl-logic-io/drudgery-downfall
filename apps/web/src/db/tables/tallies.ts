@@ -1,5 +1,5 @@
 import { date, numeric, pgTable, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import { quests } from "./quests.ts";
+import { quests } from "./grimoires.ts";
 
 // A tally's total on one date in its quest owner's time zone. A row is
 // kept by its tally's list item id without a foreign key, so removing the

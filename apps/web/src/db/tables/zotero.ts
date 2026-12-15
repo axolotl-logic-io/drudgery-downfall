@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
-import { lists } from "./lists.ts";
+import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 
 // A user's Zotero connection: the API key that Zotero's OAuth flow gave
@@ -62,7 +62,7 @@ const zoteroAuthorizations = pgTable(
 // result (src/zotero/zotero.ts). reordered says someone in the quest has
 // moved a reference, so syncs keep the references' order rather than
 // setting Works Cited order.
-const zoteroLists = pgTable(
+const zoteroPassages = pgTable(
   "zotero_lists",
   {
     listId: uuid("list_id").primaryKey(),
@@ -84,7 +84,7 @@ const zoteroLists = pgTable(
   (table) => [
     foreignKey({
       columns: [table.questId, table.listId],
-      foreignColumns: [lists.questId, lists.id],
+      foreignColumns: [passages.questId, passages.id],
     }).onDelete("cascade"),
     check(
       "zotero_lists_unavailable_valid",
@@ -109,7 +109,7 @@ const zoteroReferences = pgTable(
     questId: uuid("quest_id").notNull(),
     listId: uuid("list_id")
       .notNull()
-      .references(() => zoteroLists.listId, { onDelete: "cascade" }),
+      .references(() => zoteroPassages.listId, { onDelete: "cascade" }),
     itemKey: text("item_key").notNull(),
     position: integer("position").notNull(),
     entry: jsonb("entry").notNull(),
@@ -149,7 +149,7 @@ const zoteroNotes = pgTable(
     questId: uuid("quest_id").notNull(),
     listId: uuid("list_id")
       .notNull()
-      .references(() => zoteroLists.listId, { onDelete: "cascade" }),
+      .references(() => zoteroPassages.listId, { onDelete: "cascade" }),
     itemKey: text("item_key").notNull(),
     noteKey: text("note_key"),
     version: integer("version"),
@@ -175,7 +175,7 @@ const zoteroNotes = pgTable(
 export {
   zoteroAuthorizations,
   zoteroConnections,
-  zoteroLists,
   zoteroNotes,
+  zoteroPassages,
   zoteroReferences,
 };

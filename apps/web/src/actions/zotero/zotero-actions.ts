@@ -6,12 +6,17 @@ import { z } from "zod";
 import { linkOrigin } from "@/accounts/emailed-link.ts";
 import { requireUser } from "@/auth/current-user.ts";
 import { AppError } from "@/errors/app-error.ts";
-import { QUEST_ID, type QuestId, type UserId } from "@/ids.ts";
-import { LIST_ID, LIST_WORD, type ListId } from "@/lists/list.ts";
-import type { ListNameConflict } from "@/lists/list-name-store.ts";
+import { getGrimoire } from "@/grimoires/store.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/ids.ts";
 import { NOTE_TEXT } from "@/notes/plain-note.ts";
-import { getQuest } from "@/quests/store.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import {
+  PASSAGE_ID,
+  PASSAGE_WORD,
+  type PassageId,
+} from "@/passages/passage.ts";
+import type { PassageNameConflict } from "@/passages/passage-name-store.ts";
+import { grimoirePath } from "@/routes.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import {
   CHECKMARK_TAG,
@@ -32,13 +37,13 @@ import {
   discardZoteroChanges,
   markZoteroReference,
   moveZoteroReference,
-  removeZoteroList,
-  saveZoteroListSettings,
+  removeZoteroPassage,
   saveZoteroNote,
-} from "@/zotero/zotero-list-store.ts";
+  saveZoteroPassageSettings,
+} from "@/zotero/zotero-passage-store.ts";
 import {
   importZoteroCollection,
-  syncZoteroList,
+  syncZoteroPassage,
 } from "@/zotero/zotero-sync.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,
@@ -61,34 +66,37 @@ const CHECKBOX = z
   .transform((value) => value === "on");
 
 const CONNECT_FORM = z.object({
-  questId: QUEST_ID,
+  questId: GRIMOIRE_ID,
   // The section of the quest's page to come back to: setup or a list.
-  section: z.union([z.literal("zotero"), LIST_ID]),
+  section: z.union([z.literal("zotero"), PASSAGE_ID]),
   write: CHECKBOX,
 });
 
 const CREATE_FORM = z.object({
-  questId: QUEST_ID,
+  questId: GRIMOIRE_ID,
   collectionKey: ZOTERO_KEY,
   checkable: CHECKBOX,
   tag: z.string().optional(),
 });
 
 const SETTINGS_FORM = z.object({
-  questId: QUEST_ID,
-  listId: LIST_ID,
-  name: LIST_WORD,
+  questId: GRIMOIRE_ID,
+  listId: PASSAGE_ID,
+  name: PASSAGE_WORD,
   checkable: CHECKBOX,
   tag: z.string().optional(),
 });
 
-const LIST_ARGUMENTS = z.object({ questId: QUEST_ID, listId: LIST_ID });
+const PASSAGE_ARGUMENTS = z.object({
+  questId: GRIMOIRE_ID,
+  listId: PASSAGE_ID,
+});
 
-const REFERENCE_ARGUMENTS = LIST_ARGUMENTS.extend({
+const REFERENCE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
   referenceId: ZOTERO_REFERENCE_ID,
 });
 
-const REFERENCE_CHANGE_ARGUMENTS = LIST_ARGUMENTS.extend({
+const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
   change: REFERENCE_CHANGE,
 });
 const NOTE_ARGUMENTS = REFERENCE_ARGUMENTS.extend({
@@ -107,13 +115,9 @@ function draftOf(form: FormData): Record<string, string> {
 }
 
 // Whether the user owns the quest: only its owner sets up its lists.
-async function owns(user: UserId, questId: QuestId): Promise<boolean> {
-  const quest = await getQuest(user, questId);
+async function owns(user: UserId, questId: GrimoireId): Promise<boolean> {
+  const quest = await getGrimoire(user, questId);
   return quest !== undefined && quest.sharing.kind !== "joined";
-}
-
-function listPath(questId: QuestId, section: string): string {
-  return `/quests/${questId}?section=${section}`;
 }
 
 // The tag a checkable form names, undefined when it isn't checkable, or
@@ -157,7 +161,7 @@ async function connectZoteroAction(
   const { questId, section, write } = input.data;
   const started = await beginZoteroConnection(user.id, {
     origin: linkOrigin(await headers()),
-    returnTo: listPath(questId, section),
+    returnTo: grimoirePath(questId, section),
     write,
   });
   if (started.kind !== "authorize") {
@@ -168,7 +172,7 @@ async function connectZoteroAction(
 
 // Imports the chosen collection as a new list at the end of the owner's
 // quest, then opens it. A failed import keeps the choices for another try.
-async function createZoteroListAction(
+async function createZoteroPassageAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
@@ -185,7 +189,9 @@ async function createZoteroListAction(
   }
   const outcome = await withAppErrorMessage(
     draft,
-    async (): Promise<ListId | ListNameConflict | "missing" | SyncProblem> => {
+    async (): Promise<
+      PassageId | PassageNameConflict | "missing" | SyncProblem
+    > => {
       if (!(await owns(user.id, questId))) {
         return "missing";
       }
@@ -197,7 +203,7 @@ async function createZoteroListAction(
   );
   if (typeof outcome !== "string") {
     if ("kind" in outcome) {
-      return { draft, error: LISTS_COPY.nameTaken(outcome) };
+      return { draft, error: PASSAGES_COPY.nameTaken(outcome) };
     }
     return outcome;
   }
@@ -208,7 +214,7 @@ async function createZoteroListAction(
   if (problem !== undefined) {
     return { draft, error: ZOTERO_COPY.problems[problem] };
   }
-  redirect(listPath(questId, outcome));
+  redirect(grimoirePath(questId, outcome));
 }
 
 // Validates the button's input and translates each store outcome into
@@ -244,14 +250,14 @@ async function zoteroResult<Input, Outcome extends string>(
 }
 
 // Syncs the owner's Zotero Collection list with its collection.
-async function syncZoteroListAction(
+async function syncZoteroPassageAction(
   questId: string,
   listId: string,
 ): Promise<ZoteroResult> {
   return await zoteroResult(
-    LIST_ARGUMENTS,
+    PASSAGE_ARGUMENTS,
     { questId, listId },
-    (user, where) => syncZoteroList(user, where.questId, where.listId),
+    (user, where) => syncZoteroPassage(user, where.questId, where.listId),
     {
       ...ZOTERO_COPY.problems,
       synced: undefined,
@@ -326,7 +332,7 @@ async function saveZoteroNoteAction(
 }
 
 // Saves the owner's list name and checkmark tag.
-async function saveZoteroListSettingsAction(
+async function saveZoteroPassageSettingsAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
@@ -342,7 +348,7 @@ async function saveZoteroListSettingsAction(
     return { draft, error: ZOTERO_COPY.setup.tagProblem };
   }
   const outcome = await withAppErrorMessage(draft, () =>
-    saveZoteroListSettings(
+    saveZoteroPassageSettings(
       user.id,
       { questId, listId },
       { name, checkmarkTag },
@@ -350,7 +356,7 @@ async function saveZoteroListSettingsAction(
   );
   if (typeof outcome !== "string") {
     if ("kind" in outcome) {
-      return { draft, error: LISTS_COPY.nameTaken(outcome) };
+      return { draft, error: PASSAGES_COPY.nameTaken(outcome) };
     }
     return outcome;
   }
@@ -363,7 +369,7 @@ async function saveZoteroListSettingsAction(
   if (outcome === "needs-write") {
     return { draft, error: ZOTERO_COPY.setup.needsWrite };
   }
-  return { saved: LISTS_COPY.saved };
+  return { saved: PASSAGES_COPY.saved };
 }
 
 // Drops the waiting checkmark changes in the owner's list.
@@ -372,7 +378,7 @@ async function discardZoteroChangesAction(
   listId: string,
 ): Promise<ZoteroResult> {
   const user = await requireUser();
-  const input = LIST_ARGUMENTS.safeParse({ questId, listId });
+  const input = PASSAGE_ARGUMENTS.safeParse({ questId, listId });
   if (
     !(
       input.success &&
@@ -389,21 +395,25 @@ async function discardZoteroChangesAction(
 }
 
 // Removes the owner's Zotero Collection list, then opens the quest.
-async function removeZoteroListAction(
+async function removeZoteroPassageAction(
   questId: string,
   listId: string,
 ): Promise<ZoteroResult> {
   const user = await requireUser();
-  const input = LIST_ARGUMENTS.safeParse({ questId, listId });
+  const input = PASSAGE_ARGUMENTS.safeParse({ questId, listId });
   if (
     !(
       input.success &&
-      (await removeZoteroList(user.id, input.data.questId, input.data.listId))
+      (await removeZoteroPassage(
+        user.id,
+        input.data.questId,
+        input.data.listId,
+      ))
     )
   ) {
     return { ok: false, message: ZOTERO_COPY.settings.unavailable };
   }
-  redirect(`/quests/${input.data.questId}`);
+  redirect(grimoirePath(input.data.questId));
 }
 
 // Ends the user's Zotero connection and revokes its key.
@@ -416,11 +426,11 @@ async function disconnectZoteroAction(): Promise<ZoteroResult> {
 export {
   changeZoteroReferenceAction,
   connectZoteroAction,
-  createZoteroListAction,
+  createZoteroPassageAction,
   discardZoteroChangesAction,
   disconnectZoteroAction,
-  removeZoteroListAction,
-  saveZoteroListSettingsAction,
+  removeZoteroPassageAction,
   saveZoteroNoteAction,
-  syncZoteroListAction,
+  saveZoteroPassageSettingsAction,
+  syncZoteroPassageAction,
 };

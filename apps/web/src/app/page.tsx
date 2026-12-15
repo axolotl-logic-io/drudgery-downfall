@@ -15,9 +15,9 @@ import {
 } from "@/components/ui/page-workspace.tsx";
 import { fightView } from "@/fights/fight-view.ts";
 import { readActivityNow } from "@/health/health-store.ts";
-import { readComingUp, readDateLists } from "@/lists/date-store.ts";
-import { readStreakTaskLists } from "@/streaks/streak-add-store.ts";
-import { readStreakQuests } from "@/streaks/streak-store.ts";
+import { readComingUp, readPropheciesPassages } from "@/passages/date-store.ts";
+import { readStreakTaskPassages } from "@/streaks/streak-add-store.ts";
+import { readStreakGrimoires } from "@/streaks/streak-store.ts";
 import { HEALTH_COPY } from "@/ui/copy/health.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 
@@ -31,13 +31,14 @@ export const metadata: Metadata = { title: HOME_COPY.title };
 // ornamented rule closes the cards, and quiet rules separate the cadences.
 export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
-  const [activity, quests, taskLists, dates, dateLists] = await Promise.all([
-    readActivityNow(user.id),
-    readStreakQuests(user.id),
-    readStreakTaskLists(user.id),
-    readComingUp(user.id),
-    readDateLists(user.id),
-  ]);
+  const [activity, quests, taskPassages, dates, propheciesPassages] =
+    await Promise.all([
+      readActivityNow(user.id),
+      readStreakGrimoires(user.id),
+      readStreakTaskPassages(user.id),
+      readComingUp(user.id),
+      readPropheciesPassages(user.id),
+    ]);
   return (
     <PageWorkspace className="mx-(--home-column-inset) lg:site-timer-panel-open:me-home-docked-inset lg:motion-safe:site-timer-panel-slides:transition-trail-panels">
       <WorkspaceContent spacing="gap-6">
@@ -52,12 +53,12 @@ export default async function HomePage(): Promise<JSX.Element> {
           <Card as="div">
             <Vitals experience={activity.experience} health={activity.health} />
           </Card>
-          <FightCard onHome={true} view={fightView(activity)} />
+          <FightCard view={fightView(activity)} />
         </section>
         <SectionRule />
-        <StreakTable quests={quests} taskLists={taskLists} />
+        <StreakTable quests={quests} taskPassages={taskPassages} />
         <SectionRule />
-        <ComingUp dates={dates} lists={dateLists} />
+        <ComingUp dates={dates} passages={propheciesPassages} />
       </WorkspaceContent>
     </PageWorkspace>
   );

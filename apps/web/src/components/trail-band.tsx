@@ -29,7 +29,7 @@ function TrailBand({
   const compactOnPhone =
     compactTitle === true ||
     current.action !== undefined ||
-    nearest?.href.startsWith("/quests/") === true;
+    nearest?.href.startsWith("/grimoires/") === true;
   return (
     <div
       className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 max-trail-compact:data-[compact-phone=true]:gap-0 lg:trail-site-docked:ms-trail-docked-start"

@@ -1,4 +1,4 @@
-// A date's day in words, from its quest's today (src/lists/dates.ts): its
+// A date's day in words, from its quest's today (src/passages/dates.ts): its
 // full name, its name in a status, when it is under its text and on Home,
 // and its leaf's month and day of the month.
 import {
@@ -7,7 +7,7 @@ import {
   longWeekdayOf,
   monthOf,
 } from "@/components/calendar-days.ts";
-import { distance, isPast } from "@/lists/dates.ts";
+import { distance, isPast } from "@/passages/dates.ts";
 import type { LocalDate } from "@/streaks/streaks.ts";
 import { DATES_COPY, type DayParts } from "@/ui/copy/dates.ts";
 

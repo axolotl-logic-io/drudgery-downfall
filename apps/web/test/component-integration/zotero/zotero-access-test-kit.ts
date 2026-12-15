@@ -3,17 +3,17 @@ import {
   addInvitee,
   addMember,
   addRemovedMember,
-} from "../../support/quests/quest-members-test-kit.ts";
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
-  type ZoteroQuest,
-  zoteroQuest,
+  type ZoteroGrimoire,
+  zoteroGrimoire,
 } from "../../support/zotero/zotero-test-kit.ts";
 
-async function sharedZoteroQuest(
-  options: Parameters<typeof zoteroQuest>[1],
+async function sharedZoteroGrimoire(
+  options: Parameters<typeof zoteroGrimoire>[1],
 ): Promise<{
-  readonly quest: ZoteroQuest;
+  readonly quest: ZoteroGrimoire;
   readonly member: User;
   readonly outsiders: readonly User[];
 }> {
@@ -24,11 +24,11 @@ async function sharedZoteroQuest(
     testUser(),
     testUser(),
   ]);
-  const quest = await zoteroQuest(owner, options);
+  const quest = await zoteroGrimoire(owner, options);
   await addMember(owner, quest.questId, member);
   await addInvitee(owner, quest.questId, invitee);
   await addRemovedMember(owner, quest.questId, removed);
   return { quest, member, outsiders: [invitee, removed, stranger] };
 }
 
-export { sharedZoteroQuest };
+export { sharedZoteroGrimoire };

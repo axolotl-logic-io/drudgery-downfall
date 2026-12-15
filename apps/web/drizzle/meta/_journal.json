@@ -897,6 +897,13 @@
       "when": 1797217258371,
       "tag": "0127_library_pins",
       "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1797300576270,
+      "tag": "0128_retire_grimoire_fights_and_imprints",
+      "breakpoints": true
     }
   ]
 }

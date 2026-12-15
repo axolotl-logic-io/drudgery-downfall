@@ -8,7 +8,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
-import { quests } from "./quests.ts";
+import { quests } from "./grimoires.ts";
 import { users } from "./users.ts";
 
 // Each row records an event for its acting user. Deleting or restoring a

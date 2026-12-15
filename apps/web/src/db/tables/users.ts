@@ -20,7 +20,7 @@ import {
 // nothing about which quest invitations the user has accepted
 // (quest_invitations, quest_members).
 // time_zone is the IANA time zone the user chose at sign-up or in Settings.
-// Their quests' days start at midnight there (src/lists/quest-today.ts).
+// Their quests' days start at midnight there (src/passages/grimoire-today.ts).
 // It is UTC until they choose one.
 // health_since is when the user's health started, full: when the account
 // was made, or when health began for an account made before it

@@ -11,19 +11,19 @@ import {
 import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
 import { AddNoteButton, NoteEditor } from "@/components/ui/note-editor.tsx";
 import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
-import type { QuestId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
+import type { GrimoireId } from "@/ids.ts";
 import { NOTE_MAX } from "@/notes/plain-note.ts";
+import type { PassageId } from "@/passages/passage.ts";
 import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
 import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
-import type { ZoteroReferenceNote } from "@/zotero/zotero-list-store.ts";
+import type { ZoteroReferenceNote } from "@/zotero/zotero-passage-store.ts";
 
 const COPY: typeof ZOTERO_COPY.notes = ZOTERO_COPY.notes;
 
 interface MarginNotes {
   readonly place: {
-    readonly questId: QuestId;
-    readonly listId: ListId;
+    readonly questId: GrimoireId;
+    readonly listId: PassageId;
     readonly referenceId: ZoteroReferenceId;
   };
   readonly entry: string;

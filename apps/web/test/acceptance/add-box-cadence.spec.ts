@@ -2,12 +2,12 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { User } from "@/accounts/users-store.ts";
 import { readExperience } from "@/experience/experience-store.ts";
-import { readLists } from "@/lists/list-store.ts";
-import { ensureLife } from "@/quests/store.ts";
+import { ensureLife } from "@/grimoires/store.ts";
+import { readPassages } from "@/passages/passage-store.ts";
 import type { Cadence } from "@/streaks/streaks.ts";
-import { LIST_PAGE_COPY } from "@/ui/copy/list-page.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
+import { PASSAGE_PAGE_COPY } from "@/ui/copy/passage-page.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";
@@ -30,18 +30,18 @@ const test = base.extend<{ life: LifePages }>({
   ): Promise<void> => {
     await ensureLife(account.id);
     const life = await ownLife(account.id);
-    const tasks = (await readLists(account.id, life.id)).find(
+    const tasks = (await readPassages(account.id, life.id)).find(
       ({ name }) => name === "Tasks",
     );
     requireTestCondition(tasks !== undefined, "Life has no Tasks list");
-    const overview = `/quests/${life.id}`;
+    const overview = `/grimoires/${life.id}`;
     await use({ overview, tasks: `${overview}?section=${tasks.id}` });
   },
 });
 
 function taskField(page: Page): Locator {
   return page.getByRole(
-    ...named("searchbox", LIST_PAGE_COPY.searchIn("task", "Tasks")),
+    ...named("searchbox", PASSAGE_PAGE_COPY.searchIn("task", "Tasks")),
   );
 }
 
@@ -100,16 +100,16 @@ test.describe("use_case_recurring_tasks", () => {
     await logIn(page, account);
     await open(page, life.overview);
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin("Ideas"))),
+      page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin("Ideas"))),
     );
 
     await click(
       page.getByRole(
-        ...named("button", QUEST_OVERVIEW_COPY.addTo("plain", "Ideas")),
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.addTo("plain", "Ideas")),
       ),
     );
     const dialog = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.addTo("plain", "Ideas")),
+      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.addTo("plain", "Ideas")),
     );
     await expect(dialog).toBeVisible();
     await expect(
@@ -126,21 +126,21 @@ test.describe("use_case_recurring_tasks", () => {
     await logIn(page, account);
     await open(page, life.overview);
     const addTask = page.getByRole(
-      ...named("button", QUEST_OVERVIEW_COPY.addTo("task", "Tasks")),
+      ...named("button", GRIMOIRE_OVERVIEW_COPY.addTo("task", "Tasks")),
     );
     await click(addTask);
     const dialog = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.addTo("task", "Tasks")),
+      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.addTo("task", "Tasks")),
     );
     await chooseRepeat(page, "weekly");
     await fill(
       dialog.getByRole(
-        ...named("textbox", QUEST_OVERVIEW_COPY.adder.text("task")),
+        ...named("textbox", GRIMOIRE_OVERVIEW_COPY.adder.text("task")),
       ),
       FERNS,
     );
     await click(
-      dialog.getByRole(...named("button", QUEST_OVERVIEW_COPY.adder.add)),
+      dialog.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.adder.add)),
     );
     await expect(dialog).toHaveCount(0);
     await expect(addTask).toBeFocused();
@@ -163,7 +163,7 @@ test.describe("use_case_recurring_tasks", () => {
     await enterTask(page, FLOSS);
     await expect(taskRow(page, FLOSS)).toBeVisible();
 
-    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
+    await click(page.getByRole(...named("button", PASSAGES_COPY.undo)));
 
     await expect(taskRow(page, FLOSS)).toHaveCount(0);
   });

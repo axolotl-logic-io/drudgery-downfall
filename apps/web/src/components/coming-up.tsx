@@ -5,7 +5,8 @@ import { dayWords } from "@/components/date-words.ts";
 import { ComingDateAdd } from "@/components/spell-composer.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
-import type { ComingDate, DateLists } from "@/lists/date-store.ts";
+import type { ComingDate, PropheciesPassages } from "@/passages/date-store.ts";
+import { grimoirePath } from "@/routes.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 
 const COPY: typeof DATES_COPY.home = DATES_COPY.home;
@@ -30,7 +31,7 @@ function ComingDateRow({ date }: { readonly date: ComingDate }): JSX.Element {
           <span>{COPY.before(words.countdown)}</span>
           <Link
             className="wrap-anywhere text-muted underline underline-offset-2 hover:text-foreground"
-            href={`/quests/${date.quest.id}`}
+            href={grimoirePath(date.quest.id)}
           >
             {date.quest.name}
           </Link>
@@ -40,16 +41,16 @@ function ComingDateRow({ date }: { readonly date: ComingDate }): JSX.Element {
   );
 }
 
-// Home's Coming Up (use-cases/home.md, use_case_home_dates): every date of
+// Home's Coming Up (use-cases/home.md, use_case_home_prophecies): every date of
 // today or later in the Active quests open to the user, in one timeline in
 // day order, or how to make a Dates list when there is none; then the row
 // that adds a date to one of their Dates lists.
 function ComingUp({
   dates,
-  lists,
+  passages,
 }: {
   readonly dates: readonly ComingDate[];
-  readonly lists: DateLists;
+  readonly passages: PropheciesPassages;
 }): JSX.Element {
   const headingId = useId();
   let body = <p className="text-muted text-sm">{COPY.empty}</p>;
@@ -66,7 +67,7 @@ function ComingUp({
     <Card aria-labelledby={headingId}>
       <Heading id={headingId}>{COPY.heading}</Heading>
       {body}
-      <ComingDateAdd dates={dates} lists={lists} />
+      <ComingDateAdd dates={dates} passages={passages} />
     </Card>
   );
 }

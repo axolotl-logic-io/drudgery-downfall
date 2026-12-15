@@ -11,7 +11,7 @@ The user sees, and keeps up, every recurring task's streak in one place.
   - They open Home: the site's address with no path, or Home in the site panel. Signing in lands there.
   - They check off a square for a task in any of the last seven days, weeks or months, or uncheck one.
   - They follow a grimoire's name.
-- **Outcome:** Home starts with a centered row of links to the Library, the Timer and the Badlands, each with its icon. On a phone the three links still fit on one line. Below them are their health and experience as two bars. During a solo Badlands fight, its Fight card appears below the bars. Next, Home always shows **Daily Spells**, **Weekly Spells** and **Monthly Spells**. The sections say “Resets at midnight”, “Resets Sunday at midnight” and “Resets the 1st of each month”, respectively. Each resets in the grimoire owner’s time zone. Each section lists each Active grimoire open to them that has a recurring task of that cadence, oldest first. Each grimoire's name links to it. Each of those tasks has a row: a square for each of the last seven periods, up to the one that holds the newest grimoire day among the grimoires, and its streak in days, weeks or months. Every section has the same columns, so they line up. A day's column is named by its weekday and day of the month, and today's by Today; a week's by its Sunday, such as "Sun 22" over "Nov"; and a month's by its name. The current period's column stands out. A square is filled when someone checked off the task in that period, and empty when not. Checking off a square in the grimoire's current period checks off the task itself, as in its passage, and earns its experience. Checking off a square in an earlier period adds a check-off for that period that counts as made in it: it takes back the period's damage for anyone in a fight and earns experience at the end of the period. It hits their monster if they were fighting it then and the task is in scope ([`use_case_health`](health.md#use_case_health)). Unchecking one takes back every check-off in that period, with its hits and experience, and the period's damage returns. The streak follows either change, which shows at once and stays after a reload. A period that ended before the task was added has a dashed square and can still be checked off: it earns experience, and has no damage to take back or monster to hit. A period that starts after its grimoire's today can't be checked off. Screen readers announce each square's task and period, and whether it is checked off. The health and experience bars sit in a card with rounded corners, and so do any Fight card, each cadence and **Coming Up**. The bars' card follows the links directly. A rule separates each section after that from the next: the bars with any Fight card, each cadence, and **Coming Up**. The rules under the bars and any Fight card, and above **Coming Up**, are ornamented. The ones between the cadences are quiet: a thin line that fades at both ends. On a phone each task's name sits above its squares, with its streak beside them, and nothing scrolls sideways.
+- **Outcome:** Home starts with a centered row of links to the Library, the Timer and the Badlands, each with its icon. On a phone the three links still fit on one line. Below them are their health and experience as two bars. During a solo Badlands fight, its Fight card appears below the bars. Next, Home always shows **Daily Tasks**, **Weekly Tasks** and **Monthly Tasks**. The sections say “Resets at midnight”, “Resets Sunday at midnight” and “Resets the 1st of each month”, respectively. Each resets in the grimoire owner’s time zone. Each section lists each Active grimoire open to them that has a recurring task of that cadence, oldest first. Each grimoire's name links to it. Each of those tasks has a row: a square for each of the last seven periods, up to the one that holds the newest grimoire day among the grimoires, and its streak in days, weeks or months. Every section has the same columns, so they line up. A day's column is named by its weekday and day of the month, and today's by Today; a week's by its Sunday, such as "Sun 22" over "Nov"; and a month's by its name. The current period's column stands out. A square is filled when someone checked off the task in that period, and empty when not. Checking off a square in the grimoire's current period checks off the task itself, as in its passage, and earns its experience. Checking off a square in an earlier period adds a check-off for that period that counts as made in it: it takes back the period's damage for anyone in a fight and earns experience at the end of the period. It hits their monster if they were fighting it then and the task is in scope ([`use_case_health`](health.md#use_case_health)). Unchecking one takes back every check-off in that period, with its hits and experience, and the period's damage returns. The streak follows either change, which shows at once and stays after a reload. A period that ended before the task was added has a dashed square and can still be checked off: it earns experience, and has no damage to take back or monster to hit. A period that starts after its grimoire's today can't be checked off. Screen readers announce each square's task and period, and whether it is checked off. The health and experience bars sit in a card with rounded corners, and so do any Fight card, each cadence and **Coming Up**. The bars' card follows the links directly. A rule separates each section after that from the next: the bars with any Fight card, each cadence, and **Coming Up**. The rules under the bars and any Fight card, and above **Coming Up**, are ornamented. The ones between the cadences are quiet: a thin line that fades at both ends. On a phone each task's name sits above its squares, with its streak beside them, and nothing scrolls sideways.
 - **Variations:**
   - If the grimoire's period ends between opening Home and checking a square, the check-off still belongs to the selected period.
   - One-off tasks are available in their grimoire passages.
@@ -21,8 +21,8 @@ The user sees, and keeps up, every recurring task's streak in one place.
   - A grimoire that isn't open to them never shows, and its days can't be changed from Home.
 - **Next:**
   - [`use_case_daily_streaks`](tasks.md#use_case_daily_streaks): see how a recurring task’s streak is counted.
-  - [`use_case_view_quests`](quests.md#use_case_view_quests): go to the Library, which sits under Home.
-  - `use_case_home_dates`: see prophecies below the recurring task grids.
+  - [`use_case_view_library`](library-and-grimoires.md#use_case_view_library): go to the Library, which sits under Home.
+  - `use_case_home_prophecies`: see prophecies below the recurring task grids.
 
 ## use_case_home_add_recurring_task
 
@@ -30,7 +30,7 @@ The user adds a recurring task to a task passage from Home.
 
 - **Prerequisites:** a task passage in an Active grimoire open to the user.
 - **Steps:**
-  - They choose **Add daily task**, **Add weekly task** or **Add monthly task** in the corresponding section: Daily Spells, Weekly Spells or Monthly Spells.
+  - They choose **Add daily task**, **Add weekly task** or **Add monthly task** in the corresponding section: Daily Tasks, Weekly Tasks or Monthly Tasks.
   - In the dialog, they type the task in the focused field and choose a passage.
   - They can change how often the task repeats. The cadence starts on daily, weekly or monthly according to the section they opened it from. They can also choose **One-off**.
   - They choose **Add** or press Enter in the field.
@@ -42,25 +42,25 @@ The user adds a recurring task to a task passage from Home.
 - **Next:**
   - [`use_case_home_streaks`](#use_case_home_streaks).
 
-## use_case_home_dates
+## use_case_home_prophecies
 
 The user sees every prophecy coming up in one place.
 
-- **Prerequisites:** [`use_case_date_lists`](lists.md#use_case_date_lists), with a prophecy in an Active grimoire.
+- **Prerequisites:** [`use_case_prophecies_passages`](passages.md#use_case_prophecies_passages), with a prophecy in an Active grimoire.
 - **Steps:**
   - They open Home.
   - They follow a prophecy's grimoire name.
 - **Outcome:** below the recurring task grids, **Coming Up** lists every prophecy of today or later in the Active grimoires open to them, in one timeline in day order. Each row has the prophecy's leaf, its text and, under the text, how far off it is, such as "Today" or "in 3 days", and its grimoire's name, which links to the grimoire. A screen reader can identify each row by its text, full day, and grimoire. The calendar leaf gives the full day before the countdown. A prophecy on today is highlighted and its text is bold. Past prophecies never show. Each prophecy's today is its grimoire's, in the owner's time zone. On a phone a long text or grimoire name wraps, and nothing scrolls sideways.
 - **Variations:**
   - With no prophecy coming up, **Coming Up** says to add prophecies to Life's Prophecies passage, or to a Prophecies passage in another Active grimoire.
-  - If a Prophecies passage is available, **Coming Up** ends with its add button. See [`use_case_home_add_date`](#use_case_home_add_date).
+  - If a Prophecies passage is available, **Coming Up** ends with its add button. See [`use_case_home_add_prophecy`](#use_case_home_add_prophecy).
   - A member sees the shared grimoire's prophecies too, with days in the owner's time zone.
   - A grimoire that isn't Active, or isn't open to them, never shows.
 - **Next:**
-  - [`use_case_home_add_date`](#use_case_home_add_date): add a prophecy without opening its grimoire.
-  - [`use_case_date_lists`](lists.md#use_case_date_lists): add or change prophecies in their passage.
+  - [`use_case_home_add_prophecy`](#use_case_home_add_prophecy): add a prophecy without opening its grimoire.
+  - [`use_case_prophecies_passages`](passages.md#use_case_prophecies_passages): add or change prophecies in their passage.
 
-## use_case_home_add_date
+## use_case_home_add_prophecy
 
 The user adds a prophecy to a Prophecies passage from Home.
 
@@ -77,5 +77,5 @@ The user adds a prophecy to a Prophecies passage from Home.
   - Escape or Cancel on the text step returns focus to the add button.
   - A user with no available Prophecies passages sees **Coming Up** without an add button.
 - **Next:**
-  - [`use_case_home_dates`](#use_case_home_dates).
-  - [`use_case_date_lists`](lists.md#use_case_date_lists): change the prophecy's day in its passage.
+  - [`use_case_home_prophecies`](#use_case_home_prophecies).
+  - [`use_case_prophecies_passages`](passages.md#use_case_prophecies_passages): change the prophecy's day in its passage.

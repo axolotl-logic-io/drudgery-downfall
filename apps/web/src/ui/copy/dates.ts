@@ -1,4 +1,4 @@
-import type { DateDistance } from "@/lists/dates.ts";
+import type { DateDistance } from "@/passages/dates.ts";
 import { formatCount } from "./count.ts";
 
 // The parts of a prophecy's day in words.
@@ -36,7 +36,7 @@ function countdown(distance: DateDistance): string {
   }
 }
 
-// A Prophecies passage's entries (src/lists/dates.ts): each a calendar leaf, its
+// A Prophecies passage's entries (src/passages/dates.ts): each a calendar leaf, its
 // text and when it is; the Past fold; the dialog that adds a prophecy or
 // changes its day; and Home's Coming Up.
 const DATES_COPY = {

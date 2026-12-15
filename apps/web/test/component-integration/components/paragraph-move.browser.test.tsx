@@ -5,18 +5,18 @@ import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
 import { NODE_ID, type OutlineNode } from "@/essays/outline.ts";
 import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { refresh } from "./router-test-kit.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
-const QUEST = questIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const GRIMOIRE = grimoireIdFixture();
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const FLOODS: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
   kind: "topic",
@@ -42,7 +42,7 @@ describe("paragraph editor", () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
     await render(
       <ParagraphEditor
-        address={{ questId: QUEST, essayId: ESSAY }}
+        address={{ questId: GRIMOIRE, essayId: ESSAY }}
         title="Rivers Remembered"
         target={{ id: current.id }}
         view={{

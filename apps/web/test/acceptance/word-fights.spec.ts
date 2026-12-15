@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { type EssayAddress, saveParagraph } from "@/essays/essay-store.ts";
 import { paragraphPath } from "@/essays/paragraph.ts";
-import { saveList } from "@/lists/list-store.ts";
+import { savePassage } from "@/passages/passage-store.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
@@ -27,7 +27,7 @@ const DRAUGR_SLAYING_EXPERIENCE = 15;
 const SLAYING_WORDS = 750;
 
 async function essayFor({ account, quest }: Life): Promise<EssayAddress> {
-  const essay = await saveList(account.id, quest.id, {
+  const essay = await savePassage(account.id, quest.id, {
     type: "essay",
     name: "Chapter 2",
   });

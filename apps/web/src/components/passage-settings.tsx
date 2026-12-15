@@ -1,0 +1,407 @@
+"use client";
+
+import {
+  type ChangeEvent,
+  type JSX,
+  type ReactNode,
+  useCallback,
+  useState,
+  useTransition,
+} from "react";
+import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
+import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import {
+  discardZoteroChangesAction,
+  removeZoteroPassageAction,
+  saveZoteroPassageSettingsAction,
+} from "@/actions/zotero/zotero-actions.ts";
+import { FormDialog } from "@/components/form-dialog.tsx";
+import { grimoireOption } from "@/components/passage-destination.ts";
+import { Button, SettingsButton } from "@/components/ui/button.tsx";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
+import { SelectField, TextField } from "@/components/ui/field.tsx";
+import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { useNotification } from "@/components/ui/use-notification.ts";
+import { useFormAction } from "@/components/use-form-action.ts";
+import type { EssayAddress } from "@/essays/essay-store.ts";
+import type { GrimoireId } from "@/ids.ts";
+import { PASSAGE_WORD_MAX, SPELL_PASSAGE_KIND } from "@/passages/passage.ts";
+import type { MoveGrimoire } from "@/passages/passage-move-choices.ts";
+import type { Passage } from "@/passages/passage-store.ts";
+import { ESSAY_COPY } from "@/ui/copy/essay.ts";
+import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
+import type { ZoteroPassage } from "@/zotero/zotero-passage-store.ts";
+
+const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
+
+interface ZoteroSettings {
+  readonly questId: GrimoireId;
+  readonly zotero: ZoteroPassage;
+}
+
+type Settings =
+  | SpellPassageSettings
+  | { readonly essay: EssayAddress; readonly title: string }
+  | ZoteroSettings;
+
+interface FormState {
+  readonly draft?: Partial<Record<string, string>>;
+  readonly error?: string;
+  readonly saved?: boolean | string;
+}
+interface SpellPassageSettings {
+  readonly questId: GrimoireId;
+  readonly list: Passage;
+  // The quests the list can move to, its own among them.
+  readonly quests: readonly MoveGrimoire[];
+  // How many items the list holds, for the move's notice.
+  readonly count: number;
+}
+
+function PassageMoveSettings({
+  questId,
+  list,
+  quests,
+  count,
+}: SpellPassageSettings): JSX.Element | null {
+  const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
+    undefined,
+  );
+  const destination = chosenGrimoire ?? questId;
+  const source = quests.find(({ id }) => id === questId);
+  if (source === undefined) {
+    return null;
+  }
+  const target = quests.find(({ id }) => id === destination);
+  return (
+    <>
+      <SelectField
+        label={PASSAGES_COPY.fields.quest}
+        name="destination"
+        value={destination}
+        onValueChange={setChosenGrimoire}
+        options={quests.map((quest) =>
+          grimoireOption(quest, !quest.active && quest.id !== questId),
+        )}
+      />
+      {target !== undefined && target.id !== source.id && (
+        <Notice>
+          {PASSAGES_COPY.passageLeaves(list, source.name, target.name, count)}
+        </Notice>
+      )}
+    </>
+  );
+}
+
+// The checkbox that makes a list checkable, and the tag field it shows.
+function CheckableFields({
+  checkable,
+  tag,
+  onCheckable,
+  offHint = ZOTERO_COPY.setup.checkableHint,
+}: {
+  readonly checkable: boolean;
+  readonly tag: string | undefined;
+  readonly onCheckable: (checkable: boolean) => void;
+  // The hint while the list isn't checkable.
+  readonly offHint?: string;
+}): JSX.Element {
+  let hint = offHint;
+  if (checkable) {
+    hint = ZOTERO_COPY.setup.checkableHint;
+  }
+  const change = useCallback(
+    (event: ChangeEvent<HTMLInputElement>): void => {
+      onCheckable(event.target.checked);
+    },
+    [onCheckable],
+  );
+  return (
+    <fieldset className="flex flex-col gap-1 border-0 p-0">
+      <label className="flex min-h-(--target-size) items-center gap-2">
+        <input
+          type="checkbox"
+          name="checkable"
+          checked={checkable}
+          onChange={change}
+        />
+        <span>{ZOTERO_COPY.setup.checkable}</span>
+      </label>
+      <FieldHint>{hint}</FieldHint>
+      {checkable === true && (
+        <TextField
+          label={ZOTERO_COPY.setup.tag}
+          hint={ZOTERO_COPY.setup.tagHint}
+          name="tag"
+          defaultValue={tag}
+          required={true}
+          maxLength={100}
+        />
+      )}
+    </fieldset>
+  );
+}
+
+function SettingsConfirmation({
+  label,
+  copy,
+  confirm,
+  busy,
+  danger = false,
+}: {
+  readonly label: string;
+  readonly copy: {
+    readonly title: string;
+    readonly description: string;
+    readonly confirm: string;
+    readonly cancel: string;
+  };
+  readonly confirm: () => void;
+  readonly busy: boolean;
+  readonly danger?: boolean;
+}): JSX.Element {
+  let variant: "danger" | "primary" = "primary";
+  if (danger === true) {
+    variant = "danger";
+  }
+  return (
+    <ConfirmDialog
+      trigger={
+        <Button className="justify-self-start" variant="quiet" disabled={busy}>
+          {label}
+        </Button>
+      }
+      title={copy.title}
+      description={copy.description}
+      confirmLabel={copy.confirm}
+      cancelLabel={copy.cancel}
+      variant={variant}
+      onConfirm={confirm}
+    />
+  );
+}
+
+function RemoveSettings({
+  settings,
+}: {
+  readonly settings: Settings;
+}): JSX.Element | null {
+  const [working, startWork] = useTransition();
+  const notify = useNotification();
+  const change = useCallback(
+    (discardWaiting: boolean): void => {
+      notify(undefined);
+      startWork(async () => {
+        if ("essay" in settings) {
+          notify(await removeEssayAction(settings.essay), { error: true });
+          return;
+        }
+        if ("zotero" in settings) {
+          const {
+            questId,
+            zotero: { list },
+          } = settings;
+          let action = removeZoteroPassageAction;
+          if (discardWaiting) {
+            action = discardZoteroChangesAction;
+          }
+          const result = await action(questId, list.id);
+          notify(result.message, { error: !result.ok });
+        }
+      });
+    },
+    [notify, settings],
+  );
+  const discard = useCallback((): void => {
+    change(true);
+  }, [change]);
+  const remove = useCallback((): void => {
+    change(false);
+  }, [change]);
+
+  let destructive: ReactNode;
+  if ("essay" in settings) {
+    destructive = (
+      <SettingsConfirmation
+        label={ESSAY_COPY.removeEssay}
+        copy={{
+          title: ESSAY_COPY.removeEssay,
+          description: ESSAY_COPY.removeConfirm,
+          confirm: ESSAY_COPY.removeEssay,
+          cancel: ESSAY_COPY.cancel,
+        }}
+        confirm={remove}
+        busy={working}
+        danger={true}
+      />
+    );
+  } else if ("zotero" in settings) {
+    const { zotero } = settings;
+    destructive = (
+      <>
+        {zotero.pending > 0 && (
+          <SettingsConfirmation
+            label={ZOTERO.discard}
+            copy={ZOTERO.discardConfirm}
+            confirm={discard}
+            busy={working}
+          />
+        )}
+        <SettingsConfirmation
+          label={ZOTERO.remove}
+          copy={ZOTERO.removeConfirm}
+          confirm={remove}
+          busy={working}
+          danger={true}
+        />
+      </>
+    );
+  } else {
+    return null;
+  }
+  return <div className="flex flex-wrap items-center gap-3">{destructive}</div>;
+}
+
+function SettingsForm({
+  settings,
+  onSaved,
+}: {
+  readonly settings: Settings;
+  readonly onSaved: () => void;
+}): JSX.Element {
+  const isZotero = "zotero" in settings;
+  let action:
+    | typeof savePassageAction
+    | typeof saveZoteroPassageSettingsAction = savePassageAction;
+  if (isZotero) {
+    action = saveZoteroPassageSettingsAction;
+  }
+  const save = useCallback(
+    async (_previous: FormState, form: FormData): Promise<FormState> => {
+      const result = await action({}, form);
+      if (result.saved === true || typeof result.saved === "string") {
+        onSaved();
+      }
+      return result;
+    },
+    [action, onSaved],
+  );
+  const { state, nativeAction, submit, pending } = useFormAction(save, {});
+  const {
+    name: draftName,
+    type: draftType,
+    checkable: draftCheckable,
+    tag: draftTag,
+  } = state.draft ?? {};
+  const [checkable, setCheckable] = useState(
+    draftCheckable === "on" ||
+      (isZotero && settings.zotero.checkmarkTag !== undefined),
+  );
+  let questId: GrimoireId;
+  let listId: Passage["id"];
+  let name: string;
+  let nameLabel: string = PASSAGES_COPY.fields.name;
+  let nameHint: string | undefined;
+  let nameLimit: number | undefined;
+  let fields: ReactNode;
+  if ("essay" in settings) {
+    ({ questId, essayId: listId } = settings.essay);
+    name = settings.title;
+    nameLabel = ESSAY_COPY.title;
+    nameLimit = PASSAGE_WORD_MAX;
+    fields = <input type="hidden" name="type" value="essay" />;
+  } else if (isZotero) {
+    ({ questId } = settings);
+    const { zotero } = settings;
+    ({ id: listId, name } = zotero.list);
+    ({ name: nameLabel, nameHint } = ZOTERO);
+    nameLimit = PASSAGE_WORD_MAX;
+    fields = (
+      <>
+        <FieldHint>{ZOTERO.collection(zotero.collectionName)}</FieldHint>
+        <CheckableFields
+          checkable={checkable}
+          tag={draftTag ?? zotero.checkmarkTag}
+          onCheckable={setCheckable}
+        />
+      </>
+    );
+  } else {
+    ({ questId } = settings);
+    ({ id: listId, name } = settings.list);
+    fields = (
+      <>
+        <SelectField
+          label={PASSAGES_COPY.fields.kind}
+          name="type"
+          defaultValue={draftType ?? settings.list.type}
+          options={SPELL_PASSAGE_KIND.options.map((type) => ({
+            value: type,
+            label: PASSAGES_COPY.kinds[type],
+          }))}
+        />
+        <PassageMoveSettings {...settings} />
+      </>
+    );
+  }
+  const { error } = state;
+  return (
+    <div className="flex flex-col gap-3">
+      <form
+        action={nativeAction}
+        onSubmit={submit}
+        className="grid gap-3"
+        aria-label={PASSAGES_COPY.settings}
+      >
+        <input name="questId" type="hidden" value={questId} />
+        <input name="listId" type="hidden" value={listId} />
+        <TextField
+          label={nameLabel}
+          hint={nameHint}
+          name="name"
+          defaultValue={draftName ?? name}
+          required={true}
+          maxLength={nameLimit}
+        />
+        {fields}
+        {error !== undefined && <Alert>{error}</Alert>}
+        <DialogActions>
+          <Button type="submit" aria-busy={pending} disabled={pending}>
+            {PASSAGES_COPY.save}
+          </Button>
+        </DialogActions>
+      </form>
+      <RemoveSettings settings={settings} />
+    </div>
+  );
+}
+
+function PassageSettings(settings: Settings): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const notify = useNotification();
+  const close = useCallback((): void => {
+    notify(PASSAGES_COPY.saved);
+    setOpen(false);
+  }, [notify]);
+  const isEssay = "essay" in settings;
+  let closeLabel: string = PASSAGES_COPY.closeSettings;
+  if (isEssay) {
+    closeLabel = ESSAY_COPY.close;
+  }
+  return (
+    <FormDialog
+      title={PASSAGES_COPY.settings}
+      closeLabel={closeLabel}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<SettingsButton label={PASSAGES_COPY.settings} />}
+    >
+      <SettingsForm settings={settings} onSaved={close} />
+    </FormDialog>
+  );
+}
+
+export { CheckableFields, PassageSettings };

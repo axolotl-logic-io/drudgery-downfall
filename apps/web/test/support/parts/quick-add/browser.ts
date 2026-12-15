@@ -19,11 +19,11 @@ function text(): Locator {
 }
 
 function list(): Locator {
-  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.listLabel));
+  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.passageLabel));
 }
 
 function quest(): Locator {
-  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.questLabel));
+  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.grimoireLabel));
 }
 
 function submitButton(): Locator {

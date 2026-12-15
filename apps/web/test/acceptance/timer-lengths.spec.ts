@@ -5,10 +5,10 @@
 // moved on where time passes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { questPanel } from "../support/parts/quest-panel/playwright.ts";
+import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -108,7 +108,7 @@ test.describe("use_case_timer_start", () => {
   });
 });
 
-test.describe("use_case_timer_quest_panel", () => {
+test.describe("use_case_timer_grimoire_panel", () => {
   test("the quest panel offers the same breaks", async ({
     account,
     page,
@@ -116,10 +116,10 @@ test.describe("use_case_timer_quest_panel", () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     const quest = await testData.quest("Thesis");
-    await logIn(page, account, `/quests/${quest.id}`);
-    await questPanel.open(page);
+    await logIn(page, account, `/grimoires/${quest.id}`);
+    await grimoirePanel.open(page);
     const timer = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
+      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label),
     );
     const { work, rest } = menus(timer);
     await expect(rest).toBeVisible();

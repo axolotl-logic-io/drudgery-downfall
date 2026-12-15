@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import CreditsPage from "@/app/credits/page.tsx";
-import LoginPage from "@/app/login/page.tsx";
+import SignInPage from "@/app/login/page.tsx";
 import NotFound from "@/app/not-found.tsx";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
 import { openPanel } from "../../../support/parts/site-panel/browser.ts";
@@ -51,7 +51,7 @@ const PAGES: readonly {
   {
     name: "the sign-in page",
     setSession: signOut,
-    content: LoginPage,
+    content: SignInPage,
   },
   {
     name: "the not-found page",

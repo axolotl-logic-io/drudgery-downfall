@@ -1,11 +1,4 @@
-import {
-  Clock,
-  Crosshair,
-  Feather,
-  Heart,
-  LockKeyhole,
-  Swords,
-} from "lucide-react";
+import { Crosshair, Feather, Heart, LockKeyhole, Swords } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { FIGHT_STAT_CLASSES } from "@/components/fight-classes.ts";
 import { MonsterArt } from "@/components/monster-art.tsx";
@@ -90,14 +83,6 @@ function MonsterStats({
         <PointsIcon aria-hidden="true" />
         {FIGHTS_COPY.capacity(monster)}
       </span>
-      {monster.fightDays !== undefined && (
-        <span
-          className={`${FIGHT_STAT_CLASSES} in-data-locked:text-inherit text-muted`}
-        >
-          <Clock aria-hidden="true" />
-          {FIGHTS_COPY.dayCount(monster.fightDays)}
-        </span>
-      )}
       {children}
     </div>
   );
@@ -133,9 +118,6 @@ function MonsterDetails({
       <div>
         <h3 className="font-heading font-semibold text-base">{monster.name}</h3>
       </div>
-      {monster.line !== "" && (
-        <p className="wrap-anywhere mt-0.5 mb-1.5">{monster.line}</p>
-      )}
       <MonsterStats monster={monster} />
     </div>
   );

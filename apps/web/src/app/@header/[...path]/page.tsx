@@ -1,10 +1,10 @@
 import type { JSX } from "react";
-import { DestinationHeader } from "@/components/destination-header.tsx";
+import { HeaderLinksAt } from "@/components/header-links.tsx";
 
-export default async function PageHeader({
+export default async function DestinationHeaderSlot({
   params,
   searchParams,
 }: PageProps<"/[...path]">): Promise<JSX.Element> {
-  const { path } = await params;
-  return <DestinationHeader path={path} searchParams={searchParams} />;
+  const [{ path }, { section }] = await Promise.all([params, searchParams]);
+  return <HeaderLinksAt path={path} section={section} />;
 }

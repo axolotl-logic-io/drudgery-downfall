@@ -1,35 +1,35 @@
-// "use_case_tally_lists": the amounts a tally takes, how they show, with
+// "use_case_tally_passages": the amounts a tally takes, how they show, with
 // decimal places only when they aren't 0, and a change worked out in the
 // browser before the server saves it.
 
 import { describe, expect, test } from "vitest";
-import { LIST_ID } from "@/lists/list.ts";
-import { LIST_ITEM_ID } from "@/lists/list-item.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
+import { SPELL_ID } from "@/passages/spell.ts";
 import {
   formatAmount,
   parseAmount,
   plainAmount,
   TALLY_DAYS,
-  type TallyQuest,
+  type TallyGrimoire,
   tallyDays,
   withTallyChange,
 } from "@/tallies/tally.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
-const LIST = LIST_ID.parse("2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f");
-const WORDS = LIST_ITEM_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
-const BOOKS = LIST_ITEM_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
+const PASSAGE = PASSAGE_ID.parse("2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f");
+const WORDS = SPELL_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
+const BOOKS = SPELL_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
 
-const QUEST: TallyQuest = {
+const GRIMOIRE: TallyGrimoire = {
   quest: {
-    id: questIdFixture("7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"),
+    id: grimoireIdFixture("7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"),
     name: "Writing",
   },
   today: "2026-11-24",
   tallies: [
     {
       id: WORDS,
-      listId: LIST,
+      listId: PASSAGE,
       text: "Words written",
       days: [
         { date: "2026-11-23", total: "1500.500000" },
@@ -37,15 +37,17 @@ const QUEST: TallyQuest = {
       ],
       sum: "1750.500000",
     },
-    { id: BOOKS, listId: LIST, text: "Books read", days: [], sum: "0" },
+    { id: BOOKS, listId: PASSAGE, text: "Books read", days: [], sum: "0" },
   ],
 };
 
-function words(entry: TallyQuest): TallyQuest["tallies"][number] | undefined {
+function words(
+  entry: TallyGrimoire,
+): TallyGrimoire["tallies"][number] | undefined {
   return entry.tallies.find(({ id }) => id === WORDS);
 }
 
-describe("use_case_tally_lists", () => {
+describe("use_case_tally_passages", () => {
   test("an amount may be fractional or negative, with 12 digits before the point and 6 after", () => {
     expect(
       ["12", " 2.5 ", "-3", "+4", "-.25", "7.", "123456789012.123456"].map(
@@ -101,7 +103,7 @@ describe("use_case_tally_lists", () => {
   });
 
   test("an increment adds to today's total and the sum, keeping every digit", () => {
-    const changed = withTallyChange(QUEST, WORDS, {
+    const changed = withTallyChange(GRIMOIRE, WORDS, {
       kind: "increment",
       amount: "-0.000001",
     });
@@ -112,12 +114,12 @@ describe("use_case_tally_lists", () => {
     });
     expect(words(changed)?.sum).toBe("1750.499999");
     expect(changed.tallies.find(({ id }) => id === BOOKS)).toBe(
-      QUEST.tallies[1],
+      GRIMOIRE.tallies[1],
     );
   });
 
   test("an increment on a tally with no total today starts today's from 0", () => {
-    const changed = withTallyChange(QUEST, BOOKS, {
+    const changed = withTallyChange(GRIMOIRE, BOOKS, {
       kind: "increment",
       amount: "2.5",
     });
@@ -129,7 +131,7 @@ describe("use_case_tally_lists", () => {
   });
 
   test("a new total replaces its date's and moves the sum by the difference", () => {
-    const changed = withTallyChange(QUEST, WORDS, {
+    const changed = withTallyChange(GRIMOIRE, WORDS, {
       kind: "set",
       date: "2026-11-23",
       total: "-12",

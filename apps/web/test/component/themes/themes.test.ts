@@ -4,10 +4,11 @@ import { findTheme } from "@/themes/themes.ts";
 describe("use_case_choose_theme", () => {
   test.for([
     ["soot-brass", "soot-brass"],
-    ["parchment.light", "ivory-vellum"],
-    ["parchment.soot-brass", "soot-brass"],
-    ["parchment.dark", "espresso-leather"],
-    ["dark", "espresso-leather"],
+    ["ivory-vellum", "ivory-vellum"],
+    ["espresso-leather", "espresso-leather"],
+    ["parchment.light", undefined],
+    ["parchment.soot-brass", undefined],
+    ["dark", undefined],
     ["unknown", undefined],
     [undefined, undefined],
   ] as const)("a cookie or Timer link naming %s shows %s", ([saved, theme]) => {

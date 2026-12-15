@@ -6,7 +6,7 @@
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
 import { BADGE_MASK, MONSTER_MASK } from "@/components/monster-art-classes.ts";
-import { ACTIVE_MONSTERS, MONSTERS } from "@/fights/monsters.ts";
+import { MONSTERS } from "@/fights/monsters.ts";
 
 const FILES: readonly string[] = Object.keys(
   import.meta.glob("/public/monsters/*", { query: "?url", import: "default" }),
@@ -41,7 +41,7 @@ describe("the monster drawings", () => {
     expect([...FILES].sort()).toStrictEqual([...DRAWINGS].sort());
   });
 
-  test.each(ACTIVE_MONSTERS)("shows $name as a silhouette", async ({ id }) => {
+  test.each(MONSTERS)("shows $name as a silhouette", async ({ id }) => {
     const { [`/public/monsters/${id}.svg`]: drawing } = ART;
     const { channels, isOpaque } = await sharp(Buffer.from(drawing ?? ""))
       .ensureAlpha()

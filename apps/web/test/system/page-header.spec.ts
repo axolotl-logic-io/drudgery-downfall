@@ -6,11 +6,11 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { getDb } from "@/db/client.ts";
 import { readTimer } from "@/timer/current-timer-reads.ts";
 import { activeTimer } from "@/timer/sprints.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { NEW_QUEST_COPY, QUEST_COPY } from "@/ui/copy/quests.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
+import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { questPanel } from "../support/parts/quest-panel/playwright.ts";
+import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -29,32 +29,34 @@ import { requireTestCondition } from "../support/test-condition.ts";
 // Wide enough that a quest's panel docks beside the page.
 const WIDE_SCREEN = { width: 1280, height: 720 };
 
-function newQuest(page: Page): Locator {
+function newGrimoire(page: Page): Locator {
   return page
     .getByRole("main")
-    .getByRole(...named("button", NEW_QUEST_COPY.open));
+    .getByRole(...named("button", NEW_GRIMOIRE_COPY.open));
 }
 
 // How far New quest sits from the page's right edge, in CSS pixels.
-async function roomAfterNewQuest(page: Page): Promise<number> {
+async function roomAfterNewGrimoire(page: Page): Promise<number> {
   const main = await boxOf(page.getByRole("main"));
-  const button = await boxOf(newQuest(page));
+  const button = await boxOf(newGrimoire(page));
   return main.x + main.width - (button.x + button.width);
 }
 
 // Opens Quests from the trail band or the site panel's link.
-async function openQuests(page: Page): Promise<void> {
+async function openGrimoires(page: Page): Promise<void> {
   await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
-  await whenHydrated(newQuest(page));
+  await whenHydrated(newGrimoire(page));
 }
 
 // Opens the quest from Quests and waits for its page to be interactive.
-async function openQuest(page: Page, name: string): Promise<void> {
+async function openGrimoire(page: Page, name: string): Promise<void> {
   await click(page.getByRole(...named("link", name)));
-  await whenHydrated(page.getByRole(...named("button", QUEST_COPY.settings)));
+  await whenHydrated(
+    page.getByRole(...named("button", GRIMOIRE_COPY.settings)),
+  );
 }
 
-test.describe("page widths", () => {
+test.describe("use_case_view_library", () => {
   test("keeps Home narrower across navigation to the Library and back", {
     tag: "@visual-pointer",
   }, async ({ account, page }) => {
@@ -69,7 +71,7 @@ test.describe("page widths", () => {
 
     expect((await boxOf(places)).width).toBe(homeContentWidth);
 
-    await openQuests(page);
+    await openGrimoires(page);
     expect((await boxOf(pinned)).width).toBe(libraryContentWidth);
 
     await revisit(page, "back");
@@ -77,21 +79,21 @@ test.describe("page widths", () => {
   });
 });
 
-test.describe("use_case_new_quest", () => {
+test.describe("use_case_new_grimoire", () => {
   test("keeps New quest in place in the Library after leaving a quest with its panel docked", {
     tag: "@visual-pointer",
   }, async ({ account, page, testData }) => {
     await page.setViewportSize(WIDE_SCREEN);
     await testData.quest("Garden");
     await logIn(page, account);
-    await openQuests(page);
-    const room = await roomAfterNewQuest(page);
-    await openQuest(page, "Garden");
-    await questPanel.open(page);
+    await openGrimoires(page);
+    const room = await roomAfterNewGrimoire(page);
+    await openGrimoire(page, "Garden");
+    await grimoirePanel.open(page);
 
-    await openQuests(page);
+    await openGrimoires(page);
 
-    expect(await roomAfterNewQuest(page)).toBe(room);
+    expect(await roomAfterNewGrimoire(page)).toBe(room);
   });
 
   test("the Timer panel opens after leaving a quest and the quest panel opens after Back", {
@@ -100,25 +102,27 @@ test.describe("use_case_new_quest", () => {
     await page.setViewportSize(WIDE_SCREEN);
     await testData.quest("Garden");
     await logIn(page, account);
-    await openQuests(page);
-    const room = await roomAfterNewQuest(page);
-    await openQuest(page, "Garden");
-    await questPanel.open(page);
-    await questPanel.close(page);
-    await expect(questPanel.trigger(page.getByRole("banner"))).toBeVisible();
+    await openGrimoires(page);
+    const room = await roomAfterNewGrimoire(page);
+    await openGrimoire(page, "Garden");
+    await grimoirePanel.open(page);
+    await grimoirePanel.close(page);
+    await expect(grimoirePanel.trigger(page.getByRole("banner"))).toBeVisible();
 
-    await openQuests(page);
-    expect(await roomAfterNewQuest(page)).toBe(room);
-    await expect(questPanel.trigger(page.getByRole("banner"))).toHaveCount(0);
+    await openGrimoires(page);
+    expect(await roomAfterNewGrimoire(page)).toBe(room);
+    await expect(grimoirePanel.trigger(page.getByRole("banner"))).toHaveCount(
+      0,
+    );
     await click(page.getByRole(...named("button", TIMER_COPY.openPanel)));
     const timer = page.getByRole(...named("dialog", TIMER_COPY.panelLabel));
     await expect(timer).toBeVisible();
     await click(timer.getByRole(...named("button", TIMER_COPY.closePanel)));
 
     await revisit(page, "back");
-    await questPanel.open(page);
+    await grimoirePanel.open(page);
     await expect(
-      page.getByRole(...named("dialog", QUEST_OVERVIEW_COPY.panel.label)),
+      page.getByRole(...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label)),
     ).toBeVisible();
   });
 });
@@ -159,12 +163,12 @@ test.describe("use_case_current_timer", () => {
     );
     await expect(focusPanel).toBeHidden();
 
-    await logIn(page, account, `/quests/${quest.id}`);
+    await logIn(page, account, `/grimoires/${quest.id}`);
     const panel = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
+      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label),
     );
     await expect(panel).toBeHidden();
-    await questPanel.open(page);
+    await grimoirePanel.open(page);
     await expect(panel.getByRole("tablist")).toHaveCount(0);
     const work = panel.getByRole(...named("combobox", TIMER_COPY.workLabel));
     await select(work, { label: "25 minutes" });

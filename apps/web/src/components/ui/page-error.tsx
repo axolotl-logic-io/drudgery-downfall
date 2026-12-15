@@ -14,6 +14,7 @@ import {
   userMessage,
 } from "@/errors/app-error.ts";
 import { reloadForNewerBuild } from "@/errors/newer-build-reload.ts";
+import { LIBRARY_PATH } from "@/routes.ts";
 import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
 
 // The trail band's heading names the page wherever there is a band, and it
@@ -87,7 +88,7 @@ function PageError({
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={retry}>{PROBLEMS_COPY.retry}</Button>
         <Button asChild={true} variant="secondary">
-          <Link href="/quests">{PROBLEMS_COPY.questsLink}</Link>
+          <Link href={LIBRARY_PATH}>{PROBLEMS_COPY.grimoiresLink}</Link>
         </Button>
       </div>
     </Panel>

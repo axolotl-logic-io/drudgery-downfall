@@ -14,7 +14,7 @@ import { monthName, weekdayOf } from "@/components/calendar-days.ts";
 import { dayWords } from "@/components/date-words.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { addMonths, monthStart, monthWeeks } from "@/lists/dates.ts";
+import { addMonths, monthStart, monthWeeks } from "@/passages/dates.ts";
 import { addDays, type LocalDate } from "@/streaks/streaks.ts";
 import { formatCount } from "@/ui/copy/count.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";

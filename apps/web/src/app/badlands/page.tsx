@@ -7,10 +7,7 @@ import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { pageTitle } from "@/ui/copy/site.ts";
 
 export const metadata: Metadata = { title: pageTitle(FIGHTS_COPY.badlands) };
-export default async function BadlandsPage({
-  searchParams,
-}: PageProps<"/badlands">): Promise<JSX.Element> {
-  const [user, { quest }] = await Promise.all([requireUser(), searchParams]);
-  const view = await readBadlands(user.id, quest);
-  return <Badlands key={view.quest?.id} view={view} />;
+export default async function BadlandsPage(): Promise<JSX.Element> {
+  const user = await requireUser();
+  return <Badlands view={await readBadlands(user.id)} />;
 }

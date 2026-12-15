@@ -10,7 +10,7 @@
 // deleted. Runs after npm ci, so it may import pg.
 import pg from "pg";
 import { DEVELOPER_EMAIL, DEVELOPER_NAME } from "./environment.ts";
-import { seedExampleQuest } from "./example-quest.ts";
+import { seedExampleGrimoire } from "./example-grimoire.ts";
 import {
   hashLinkToken,
   newLinkToken,
@@ -58,7 +58,7 @@ async function createSignInLink(
     await client.query("BEGIN");
     const userId = await accountFor(client, email);
     if (email === DEVELOPER_EMAIL) {
-      await seedExampleQuest(client, userId);
+      await seedExampleGrimoire(client, userId);
     }
     await client.query(
       "DELETE FROM login_links WHERE user_id = $1 AND expires_at <= now()",

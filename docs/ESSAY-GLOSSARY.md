@@ -1,12 +1,12 @@
 # Essay glossary
 
-This glossary adds the Essay passage type's terms to the [Drudgery's Downfall glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _quest_, _reference_, _tally_ or _quest panel_, the word keeps its meaning there.
+This glossary adds the Essay passage kind's terms to the [Drudgery's Downfall glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _grimoire_, _reference_, _tally_ or _grimoire panel_, the word keeps its meaning there.
 
 ## Essays
 
 ### Essay
 
-A passage whose content is one piece of writing, kept as an [outline](#outline) of topics and paragraphs. The passage's name is the essay's title. The grimoire owner and grimoire members write, cite and export it. An essay cites references from the grimoire's Zotero Collection passages. Like a Zotero Collection passage, an essay can't change to another passage type, and it stays out of Quick Add and moves.
+A passage whose content is one piece of writing, kept as an [outline](#outline) of topics and paragraphs. The passage's name is the essay's title. The grimoire owner and grimoire members write, cite and export it. An essay cites references from the grimoire's Zotero Collection passages. Like a Zotero Collection passage, an essay can't change to another passage kind, and it stays out of Quick Add and moves.
 
 ### Outline
 

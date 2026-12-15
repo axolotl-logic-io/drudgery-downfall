@@ -1,8 +1,8 @@
 import type { JSX, ReactNode } from "react";
 import {
-  listQuickAddQuests,
+  listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/scrolls/quick-add-actions.ts";
+} from "@/actions/passages/quick-add-actions.ts";
 import { currentUser } from "@/auth/current-user.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
 import { ReportExperienceTotal } from "@/components/experience/experience-feedback.tsx";
@@ -31,7 +31,10 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
     links: (
       <AccountLinks
         quickAdd={
-          <QuickAdd loadAction={listQuickAddQuests} saveAction={saveQuickAdd} />
+          <QuickAdd
+            loadAction={listQuickAddGrimoires}
+            saveAction={saveQuickAdd}
+          />
         }
       />
     ),

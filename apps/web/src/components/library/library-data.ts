@@ -1,50 +1,50 @@
-import type { FolioList } from "@/components/folio-list.ts";
-import type { QuestId } from "@/ids.ts";
+import type { PassageSummary } from "@/components/passage-summary.ts";
+import type { GrimoireEntry } from "@/grimoires/grimoire-index-store.ts";
+import type { GrimoireId } from "@/ids.ts";
 import type {
+  LibraryGrimoire,
   LibraryPassage,
-  LibraryQuest,
 } from "@/library/library-search-store.ts";
-import type { ListId } from "@/lists/list.ts";
-import type { MoveQuest } from "@/lists/list-move-choices.ts";
-import type { QuestEntry } from "@/quests/quest-index-store.ts";
+import type { PassageId } from "@/passages/passage.ts";
+import type { MoveGrimoire } from "@/passages/passage-move-choices.ts";
 import type { LocalDate } from "@/streaks/streaks.ts";
-import type { TallyQuest } from "@/tallies/tally.ts";
+import type { TallyGrimoire } from "@/tallies/tally.ts";
 
-interface LibraryEntry extends QuestEntry {
+interface LibraryEntry extends GrimoireEntry {
   readonly activity: string;
   readonly resting: boolean;
 }
 
 interface LibraryFolio {
-  readonly id: QuestId;
-  readonly lists: readonly FolioList[];
-  readonly defaultLists: readonly ListId[];
+  readonly id: GrimoireId;
+  readonly passages: readonly PassageSummary[];
+  readonly defaultPassages: readonly PassageId[];
   readonly today: LocalDate | undefined;
-  readonly tallies: TallyQuest | undefined;
+  readonly tallies: TallyGrimoire | undefined;
 }
 
 interface LibraryMatch {
-  readonly quest: LibraryQuest;
-  readonly listId: ListId;
+  readonly quest: LibraryGrimoire;
+  readonly listId: PassageId;
   readonly passage: LibraryPassage | undefined;
-  readonly folio: FolioList | undefined;
-  readonly matches: readonly FolioList["contents"][number]["id"][];
+  readonly folio: PassageSummary | undefined;
+  readonly matches: readonly PassageSummary["contents"][number]["id"][];
   readonly today: LocalDate | undefined;
-  readonly tallies: TallyQuest | undefined;
-  readonly moveQuests: readonly MoveQuest[];
+  readonly tallies: TallyGrimoire | undefined;
+  readonly moveGrimoires: readonly MoveGrimoire[];
 }
 
-const NO_MOVE_QUESTS: readonly MoveQuest[] = [];
+const NO_MOVE_GRIMOIRES: readonly MoveGrimoire[] = [];
 
 function shownFolios(
   folio: LibraryFolio | undefined,
-  selected: readonly ListId[] | null,
-): FolioList[] {
+  selected: readonly PassageId[] | null,
+): PassageSummary[] {
   if (folio === undefined) {
     return [];
   }
-  const byId = new Map(folio.lists.map((entry) => [entry.list.id, entry]));
-  return (selected ?? folio.defaultLists).flatMap((id) => {
+  const byId = new Map(folio.passages.map((entry) => [entry.list.id, entry]));
+  return (selected ?? folio.defaultPassages).flatMap((id) => {
     const entry = byId.get(id);
     if (entry === undefined) {
       return [];
@@ -54,4 +54,4 @@ function shownFolios(
 }
 
 export type { LibraryEntry, LibraryFolio, LibraryMatch };
-export { NO_MOVE_QUESTS, shownFolios };
+export { NO_MOVE_GRIMOIRES, shownFolios };

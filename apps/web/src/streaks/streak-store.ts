@@ -2,31 +2,31 @@
 // (src/streaks/streaks.ts).
 import { and, asc, eq, exists, gte, lt, sql } from "drizzle-orm";
 import {
-  checkOffInQuestOpenTo,
-  listItemOpenTo,
-  listOpenTo,
-  questOpenTo,
+  checkOffInGrimoireOpenTo,
+  grimoireOpenTo,
+  passageOpenTo,
+  spellOpenTo,
 } from "@/accounts/owner-scope.ts";
 import { lockAccountForWrite } from "@/accounts/users-store.ts";
 import { getDb, inTransaction } from "@/db/client.ts";
 import { databaseInstant, databaseNow } from "@/db/database-clock.ts";
 import { expireReads } from "@/db/read-cache.ts";
 import { events } from "@/db/tables/events.ts";
-import { listItems, lists } from "@/db/tables/lists.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import { passages, spells } from "@/db/tables/passages.ts";
 import { users } from "@/db/tables/users.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
 import { recordCheckOff } from "@/experience/experience-store.ts";
-import { parseQuestId, type QuestId, type UserId } from "@/ids.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { LIST_ITEM_ID } from "@/lists/list-item.ts";
-import { changeWithin } from "@/lists/list-item-store.ts";
-import { lockListQuests } from "@/lists/list-moves.ts";
-import { checkedOffAt } from "@/lists/quest-today.ts";
 import {
-  keepQuestReadToday,
-  keepQuestsReadToday,
-} from "@/quests/quest-reads.ts";
+  keepGrimoireReadToday,
+  keepGrimoiresReadToday,
+} from "@/grimoires/grimoire-reads.ts";
+import { type GrimoireId, parseGrimoireId, type UserId } from "@/ids.ts";
+import { checkedOffAt } from "@/passages/grimoire-today.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
+import { lockPassageGrimoires } from "@/passages/passage-moves.ts";
+import { SPELL_ID } from "@/passages/spell.ts";
+import { changeWithin } from "@/passages/spell-store.ts";
 import {
   addPeriods,
   HISTORY_DAYS,
@@ -40,8 +40,8 @@ import {
 
 // An Active quest's recurring tasks and its check-off history, for Home's
 // table of streaks across quests.
-interface StreakQuest {
-  readonly quest: { readonly id: QuestId; readonly name: string };
+interface StreakGrimoire {
+  readonly quest: { readonly id: GrimoireId; readonly name: string };
   readonly history: TaskHistory;
   readonly tasks: readonly TrackedTask[];
 }
@@ -51,10 +51,10 @@ interface StreakQuest {
 // cached read, which it keeps until the quest's next midnight.
 async function readTaskHistory(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   now: Date,
 ): Promise<TaskHistory | undefined> {
-  await keepQuestReadToday(user, questId);
+  await keepGrimoireReadToday(user, questId);
   return await withAppErrors("readTaskHistory", async () => {
     const db = getDb();
     const [quest] = await db
@@ -64,7 +64,7 @@ async function readTaskHistory(
       })
       .from(quests)
       .innerJoin(users, eq(users.id, quests.userId))
-      .where(and(eq(quests.id, questId), questOpenTo(user)));
+      .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
     if (quest === undefined) {
       return;
     }
@@ -77,7 +77,7 @@ async function readTaskHistory(
       .where(
         and(
           eq(events.questId, questId),
-          checkOffInQuestOpenTo(user),
+          checkOffInGrimoireOpenTo(user),
           gte(
             events.gainedAt,
             sql`${databaseInstant(now)} - make_interval(days => ${HISTORY_DAYS + 1})`,
@@ -107,30 +107,30 @@ async function readTaskHistory(
 // keeps until the quest's next midnight.
 async function readRecurringTasks(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   now: Date,
 ): Promise<TrackedTask[]> {
-  await keepQuestReadToday(user, questId);
+  await keepGrimoireReadToday(user, questId);
   return await withAppErrors("readRecurringTasks", async () => {
     const rows = await getDb()
       .select({
-        number: listItems.taskNumber,
-        text: listItems.text,
-        cadence: listItems.cadence,
+        number: spells.taskNumber,
+        text: spells.text,
+        cadence: spells.cadence,
         done: checkedOffAt(now).mapWith(Boolean),
-        createdAt: listItems.createdAt,
+        createdAt: spells.createdAt,
       })
-      .from(listItems)
-      .innerJoin(lists, eq(lists.id, listItems.listId))
+      .from(spells)
+      .innerJoin(passages, eq(passages.id, spells.listId))
       .where(
         and(
-          eq(listItems.questId, questId),
-          listItemOpenTo(user),
-          listOpenTo(user),
-          eq(listItems.recurring, true),
+          eq(spells.questId, questId),
+          spellOpenTo(user),
+          passageOpenTo(user),
+          eq(spells.recurring, true),
         ),
       )
-      .orderBy(lists.position, listItems.position, listItems.id);
+      .orderBy(passages.position, spells.position, spells.id);
     return rows.flatMap(({ number, ...task }) => {
       if (number === null) {
         return [];
@@ -143,12 +143,12 @@ async function readRecurringTasks(
 // Every Active quest open to the user that has a recurring task, oldest
 // first, with its recurring tasks and check-off history now, by the
 // database's clock.
-async function readStreakQuests(
+async function readStreakGrimoires(
   user: UserId,
   at?: Date,
-): Promise<readonly StreakQuest[]> {
+): Promise<readonly StreakGrimoire[]> {
   "use cache";
-  await keepQuestsReadToday(user);
+  await keepGrimoiresReadToday(user);
   return await withAppErrors("readStreakQuests", async () => {
     const db = getDb();
     const rows = await db
@@ -156,17 +156,14 @@ async function readStreakQuests(
       .from(quests)
       .where(
         and(
-          questOpenTo(user),
+          grimoireOpenTo(user),
           eq(quests.status, "active"),
           exists(
             db
-              .select({ id: listItems.id })
-              .from(listItems)
+              .select({ id: spells.id })
+              .from(spells)
               .where(
-                and(
-                  eq(listItems.questId, quests.id),
-                  eq(listItems.recurring, true),
-                ),
+                and(eq(spells.questId, quests.id), eq(spells.recurring, true)),
               ),
           ),
         ),
@@ -175,7 +172,7 @@ async function readStreakQuests(
     const now = at ?? (await databaseNow());
     const found = await Promise.all(
       rows.map(async ({ id, name }) => {
-        const questId = parseQuestId(id);
+        const questId = parseGrimoireId(id);
         if (questId === undefined) {
           return [];
         }
@@ -197,7 +194,7 @@ async function readStreakQuests(
 // uses the ordinary check-off and its Undo. Earlier periods edit history.
 async function markTaskPeriod(
   user: UserId,
-  questId: QuestId,
+  questId: GrimoireId,
   change: MarkChange,
   now?: Date,
 ): Promise<boolean> {
@@ -206,31 +203,31 @@ async function markTaskPeriod(
       if (!(await lockAccountForWrite(tx, user))) {
         return false;
       }
-      const [quest] = await lockListQuests(tx, user, [questId]);
+      const [quest] = await lockPassageGrimoires(tx, user, [questId]);
       if (quest?.status !== "active") {
         return false;
       }
       const [task] = await tx
         .select({
-          id: listItems.id,
-          listId: listItems.listId,
-          createdAt: listItems.createdAt,
-          cadence: listItems.cadence,
+          id: spells.id,
+          listId: spells.listId,
+          createdAt: spells.createdAt,
+          cadence: spells.cadence,
           timeZone: users.timeZone,
           today: sql<string>`(${databaseInstant(now)} at time zone ${users.timeZone})::date::text`,
         })
-        .from(listItems)
-        .innerJoin(quests, eq(quests.id, listItems.questId))
+        .from(spells)
+        .innerJoin(quests, eq(quests.id, spells.questId))
         .innerJoin(users, eq(users.id, quests.userId))
         .where(
           and(
-            eq(listItems.questId, questId),
-            eq(listItems.taskNumber, change.number),
-            eq(listItems.recurring, true),
-            listItemOpenTo(user),
+            eq(spells.questId, questId),
+            eq(spells.taskNumber, change.number),
+            eq(spells.recurring, true),
+            spellOpenTo(user),
           ),
         )
-        .for("update", { of: listItems });
+        .for("update", { of: spells });
       if (task === undefined) {
         return false;
       }
@@ -241,10 +238,10 @@ async function markTaskPeriod(
         const version = await changeWithin(
           tx,
           user,
-          { questId, listId: LIST_ID.parse(task.listId) },
+          { questId, listId: PASSAGE_ID.parse(task.listId) },
           {
             kind: "check",
-            id: LIST_ITEM_ID.parse(task.id),
+            id: SPELL_ID.parse(task.id),
             checkedOff: change.done,
           },
         );
@@ -299,10 +296,10 @@ async function markTaskPeriod(
   return marked;
 }
 
-export type { StreakQuest };
+export type { StreakGrimoire };
 export {
   markTaskPeriod,
   readRecurringTasks,
-  readStreakQuests,
+  readStreakGrimoires,
   readTaskHistory,
 };

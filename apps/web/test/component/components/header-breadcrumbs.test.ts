@@ -6,15 +6,15 @@ import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/components/header-breadcrumbs.ts";
-import { quests } from "@/db/tables/quests.ts";
+import { quests } from "@/db/tables/grimoires.ts";
+import type { Grimoire } from "@/grimoires/store.ts";
 import { parseUserId, type UserId } from "@/ids.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import type { List } from "@/lists/list-store.ts";
-import type { Quest } from "@/quests/store.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { PASSAGE_ID } from "@/passages/passage.ts";
+import type { Passage } from "@/passages/passage-store.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
-const MORNINGS_ID = questIdFixture("006b3300-e390-4fc8-b13c-5ff46ebf9400");
-const MORNINGS: Quest = {
+const MORNINGS_ID = grimoireIdFixture("006b3300-e390-4fc8-b13c-5ff46ebf9400");
+const MORNINGS: Grimoire = {
   id: MORNINGS_ID,
   name: "Mornings",
   createdAt: new Date("2026-10-09T12:00:00Z"),
@@ -23,15 +23,15 @@ const MORNINGS: Quest = {
   sharing: { kind: "private" },
 };
 
-const CHORES: List = {
-  id: LIST_ID.parse("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
+const CHORES: Passage = {
+  id: PASSAGE_ID.parse("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
   position: 0,
   name: "Chores",
   type: "task",
   version: 1,
 };
-const READING: List = {
-  id: LIST_ID.parse("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
+const READING: Passage = {
+  id: PASSAGE_ID.parse("9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19"),
   position: 1,
   name: "Reading",
   type: "zotero-collection",
@@ -39,12 +39,15 @@ const READING: List = {
 };
 
 const stores = vi.hoisted(() => ({
-  getQuest: vi.fn<typeof import("@/quests/store.ts").getQuest>(),
-  readLists: vi.fn<typeof import("@/lists/list-store.ts").readLists>(),
+  getGrimoire: vi.fn<typeof import("@/grimoires/store.ts").getGrimoire>(),
+  readPassages:
+    vi.fn<typeof import("@/passages/passage-store.ts").readPassages>(),
 }));
-vi.mock(import("@/quests/store.ts"), () => ({ getQuest: stores.getQuest }));
-vi.mock(import("@/lists/list-store.ts"), () => ({
-  readLists: stores.readLists,
+vi.mock(import("@/grimoires/store.ts"), () => ({
+  getGrimoire: stores.getGrimoire,
+}));
+vi.mock(import("@/passages/passage-store.ts"), () => ({
+  readPassages: stores.readPassages,
 }));
 // A timer link's trail waits for the request, which a unit test has none of.
 vi.mock(import("next/server"), () => ({
@@ -62,7 +65,7 @@ function signedIn(): { readonly id: UserId } {
 
 const MEMBER = signedIn();
 const HOME = { label: "Home", href: "/" };
-const QUESTS = { label: "Library", href: "/quests" };
+const GRIMOIRES = { label: "Library", href: "/library" };
 // A schedule that started at the Unix epoch, so it is running now.
 const RUNNING = ["timer", "25", "15", "0"];
 const DAY_MS = 86_400_000;
@@ -82,7 +85,7 @@ describe("header breadcrumbs", () => {
   });
 
   test.each([
-    { section: "quests", label: "Library" },
+    { section: "library", label: "Library" },
     { section: "timer", label: "Timer" },
   ])("$label sits under Home", async ({ section, label }) => {
     await expect(headerBreadcrumbs(MEMBER, [section])).resolves.toStrictEqual([
@@ -147,87 +150,71 @@ describe("header breadcrumbs", () => {
     ]);
     await expect(
       Promise.all(
-        [["quests"], ["quests", "x"], [], ["settings"]].map((path) =>
+        [["library"], ["grimoires", "x"], [], ["settings"]].map((path) =>
           publicBreadcrumbs(path),
         ),
       ),
     ).resolves.toStrictEqual([[], [], [], []]);
-    expect(stores.getQuest).not.toHaveBeenCalled();
+    expect(stores.getGrimoire).not.toHaveBeenCalled();
   });
 
   test.each(quests.status.enumValues)(
     "a %s quest's crumb names the quest",
     async (status) => {
-      stores.getQuest.mockResolvedValue({ ...MORNINGS, status });
+      stores.getGrimoire.mockResolvedValue({ ...MORNINGS, status });
 
       await expect(
-        headerBreadcrumbs(MEMBER, ["quests", MORNINGS_ID]),
-      ).resolves.toStrictEqual([HOME, QUESTS, { label: "Mornings" }]);
-      expect(stores.getQuest).toHaveBeenCalledWith(USER, MORNINGS_ID);
+        headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID]),
+      ).resolves.toStrictEqual([HOME, GRIMOIRES, { label: "Mornings" }]);
+      expect(stores.getGrimoire).toHaveBeenCalledWith(USER, MORNINGS_ID);
     },
   );
 
   test.each([CHORES, READING])(
     "a scroll's breadcrumb names it under its quest",
     async (scroll) => {
-      stores.getQuest.mockResolvedValue(MORNINGS);
-      stores.readLists.mockResolvedValue([CHORES, READING]);
+      stores.getGrimoire.mockResolvedValue(MORNINGS);
+      stores.readPassages.mockResolvedValue([CHORES, READING]);
 
       await expect(
-        headerBreadcrumbs(MEMBER, ["quests", MORNINGS_ID], {
+        headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
           section: scroll.id,
         }),
       ).resolves.toStrictEqual([
         HOME,
-        QUESTS,
-        { label: "Mornings", href: `/quests/${MORNINGS_ID}` },
+        GRIMOIRES,
+        { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
         { label: scroll.name },
       ]);
-      expect(stores.readLists).toHaveBeenCalledWith(USER, MORNINGS_ID);
+      expect(stores.readPassages).toHaveBeenCalledWith(USER, MORNINGS_ID);
     },
   );
 
-  test("the Badlands for a quest sits under that quest", async () => {
-    stores.getQuest.mockResolvedValue(MORNINGS);
-
+  test("Badlands sits under Home", async () => {
     await expect(
-      headerBreadcrumbs(MEMBER, ["badlands"], { quest: MORNINGS_ID }),
-    ).resolves.toStrictEqual([
-      HOME,
-      QUESTS,
-      { label: "Mornings", href: `/quests/${MORNINGS_ID}` },
-      { label: "Badlands" },
-    ]);
-    expect(stores.getQuest).toHaveBeenCalledWith(USER, MORNINGS_ID);
-  });
-
-  test("the Badlands for a foreign or unknown quest sits under Home", async () => {
-    stores.getQuest.mockResolvedValue(undefined);
-
-    await expect(
-      headerBreadcrumbs(MEMBER, ["badlands"], { quest: "foreign" }),
+      headerBreadcrumbs(MEMBER, ["badlands"]),
     ).resolves.toStrictEqual([HOME, { label: "Badlands" }]);
   });
 
   test("exposes no private name or parent for foreign or unknown ids", async () => {
-    stores.getQuest.mockResolvedValue(undefined);
+    stores.getGrimoire.mockResolvedValue(undefined);
     const trails = await Promise.all(
-      ["quests", "profile", "settings", "missing"].map((section) =>
+      ["grimoires", "profile", "settings", "missing"].map((section) =>
         headerBreadcrumbs(MEMBER, [section, "foreign"]),
       ),
     );
 
     expect(trails).toStrictEqual(trails.map(() => []));
-    expect(stores.getQuest).toHaveBeenCalledWith(USER, "foreign");
+    expect(stores.getGrimoire).toHaveBeenCalledWith(USER, "foreign");
     await expect(headerBreadcrumbs(MEMBER, ["missing"])).resolves.toStrictEqual(
       [],
     );
   });
 
-  test("quest subpages and deeper paths have no trail", async () => {
+  test("deeper grimoire paths have no trail", async () => {
     await expect(
-      headerBreadcrumbs(MEMBER, ["quests", "quest", "memory"]),
+      headerBreadcrumbs(MEMBER, ["grimoires", "grimoire", "notes"]),
     ).resolves.toStrictEqual([]);
-    expect(stores.getQuest).not.toHaveBeenCalled();
+    expect(stores.getGrimoire).not.toHaveBeenCalled();
   });
 });

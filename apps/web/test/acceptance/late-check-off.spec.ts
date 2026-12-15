@@ -17,12 +17,12 @@ import { and, eq } from "drizzle-orm";
 import { saveTimeZone, type User } from "@/accounts/users-store.ts";
 import { periodName } from "@/components/calendar-days.ts";
 import { getDb } from "@/db/client.ts";
-import { listItems } from "@/db/tables/lists.ts";
-import { questMembers } from "@/db/tables/quest-members.ts";
+import { grimoireMembers } from "@/db/tables/grimoire-members.ts";
+import { spells } from "@/db/tables/passages.ts";
 import { EVENT_KIND_WEIGHTS } from "@/experience/experience.ts";
 import { readExperience } from "@/experience/experience-store.ts";
+import type { Grimoire } from "@/grimoires/store.ts";
 import { HEALING } from "@/health/health.ts";
-import type { Quest } from "@/quests/store.ts";
 import { HOME_PATH } from "@/routes.ts";
 import { markTaskPeriod } from "@/streaks/streak-store.ts";
 import {
@@ -34,10 +34,10 @@ import {
 import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { HEALTH_COPY } from "@/ui/copy/health.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
-import { SNOOZE_IMP } from "../support/fights-test-kit.ts";
+import { GHOUL } from "../support/fights-test-kit.ts";
+import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { addMember } from "../support/quests/quest-members-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import { click } from "../support/stable/playwright.ts";
 import {
@@ -48,7 +48,7 @@ import type { TestData } from "../support/test-database/data-test-kit.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
 
 // The Background's health before yesterday's damage.
-const WORN = 70;
+const WORN = 60;
 // The days since the user's health began, each of which Floss missed.
 const DAYS_OF_HEALTH = 10;
 // How long ago Floss was added, before the user's health began.
@@ -56,7 +56,7 @@ const FLOSS_AGE = 20;
 const HOUR_MS = 3_600_000;
 
 interface Morning {
-  readonly quest: Quest;
+  readonly quest: Grimoire;
   readonly stretchNumber: number;
   readonly today: LocalDate;
   readonly healthSince: Date;
@@ -81,22 +81,22 @@ async function morning(owner: User, testData: TestData): Promise<Morning> {
   const healthSince = startOfDate(addDays(today, -DAYS_OF_HEALTH), timeZone);
   const db = getDb();
   await db
-    .update(listItems)
+    .update(spells)
     .set({ createdAt: startOfDate(addDays(today, -FLOSS_AGE), timeZone) })
-    .where(eq(listItems.id, floss.id));
+    .where(eq(spells.id, floss.id));
   await db
-    .update(listItems)
+    .update(spells)
     .set({
       createdAt: new Date(
         startOfDate(addDays(today, -1), timeZone).getTime() + HOUR_MS,
       ),
     })
-    .where(eq(listItems.id, stretch.id));
+    .where(eq(spells.id, stretch.id));
   await db
-    .update(listItems)
+    .update(spells)
     .set({ recurringSince: healthSince })
-    .where(eq(listItems.questId, quest.id));
-  await seedFight(owner, SNOOZE_IMP.id, healthSince);
+    .where(eq(spells.questId, quest.id));
+  await seedFight(owner, GHOUL.id, healthSince);
   return {
     quest,
     stretchNumber: stretch.taskNumber,
@@ -135,7 +135,7 @@ test.describe("use_case_health", () => {
     await logIn(page, account);
     await expect(healthBar(page)).toHaveAttribute(
       "value",
-      String(WORN - SNOOZE_IMP.missedRecurring),
+      String(WORN - GHOUL.missedRecurring),
     );
     await expect(experienceShown(page, experience)).toBeVisible();
 
@@ -185,7 +185,7 @@ test.describe("use_case_health", () => {
 
     await expect(healthBar(page)).toHaveAttribute(
       "value",
-      String(WORN - SNOOZE_IMP.missedRecurring),
+      String(WORN - GHOUL.missedRecurring),
     );
     await expect(
       experienceShown(page, experience - EVENT_KIND_WEIGHTS["checking-off"]),
@@ -203,18 +203,18 @@ test.describe("use_case_health", () => {
     // The member's health began with the owner's, and they had joined by
     // then, so the quest's missed tasks damaged them as much.
     const db = getDb();
-    await seedFight(otherAccount, SNOOZE_IMP.id, setup.healthSince);
+    await seedFight(otherAccount, GHOUL.id, setup.healthSince);
     await db
-      .update(questMembers)
+      .update(grimoireMembers)
       .set({ joinedAt: setup.healthSince })
       .where(
         and(
-          eq(questMembers.questId, setup.quest.id),
-          eq(questMembers.userId, otherAccount.id),
+          eq(grimoireMembers.questId, setup.quest.id),
+          eq(grimoireMembers.userId, otherAccount.id),
         ),
       );
     await logIn(page, otherAccount);
-    const before = WORN - SNOOZE_IMP.missedRecurring;
+    const before = WORN - GHOUL.missedRecurring;
     await expect(healthBar(page)).toHaveAttribute("value", String(before));
 
     await click(stretchSquare(page, setup));

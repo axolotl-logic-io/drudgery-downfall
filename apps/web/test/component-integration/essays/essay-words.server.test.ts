@@ -7,7 +7,7 @@ import { changeOutline, saveParagraph } from "@/essays/essay-store.ts";
 import { readEssayTools } from "@/essays/essay-word-store.ts";
 import { readExperience } from "@/experience/experience-store.ts";
 import { addDays, localDate, startOfDate } from "@/streaks/streaks.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

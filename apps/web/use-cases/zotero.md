@@ -6,17 +6,17 @@ The conventions for these cases are in [the index](README.md#conventions). A Zot
 
 The user connects their Zotero account to choose a collection for a grimoire.
 
-- **Prerequisites:** [`use_case_open_quest`](quests.md#use_case_open_quest), in a grimoire the user owns.
+- **Prerequisites:** [`use_case_open_grimoire`](library-and-grimoires.md#use_case_open_grimoire), in a grimoire the user owns.
 - **Steps:**
   - The user chooses New passage under All passages on Overview.
-  - In the dialog, they choose Zotero Collection as the passage's type, then **Next**.
+  - In the dialog, they choose Zotero Collection as the passage's kind, then **Next**.
   - They choose **Connect Zotero**.
   - They sign in to Zotero if needed and approve access to their personal library and its notes on Zotero's site, with permission to change them.
-- **Outcome:** Zotero sends the user back to the New passage dialog on the grimoire's Overview, open on its second step, "New passage · Zotero Collection". The step is a numbered path: Connected, Collection, then the optional Checkmarks. Connected names the Zotero account, and Collection lists the account's collections, with subcollections under their parents and the number of works directly in each. A screen reader hears that Zotero is connected. When the user declines or the connection fails, the dialog says Zotero didn't connect, nothing changes, and the user can try again. Drudgery's Downfall connects through [Zotero's OAuth authorization flow](https://www.zotero.org/support/dev/web_api/v3/oauth), so the user never types a Zotero key. Connecting again replaces the earlier connection and ends its access. **Disconnect Zotero** revokes the app's access to the library and keeps the user's Zotero Collection passages with their last sync. Only the grimoire owner sees Zotero Collection in the dialog; grimoire members see the other types.
+- **Outcome:** Zotero sends the user back to the New passage dialog on the grimoire's Overview, open on its second step, "New passage · Zotero Collection". The step is a numbered path: Connected, Collection, then the optional Checkmarks. Connected names the Zotero account, and Collection lists the account's collections, with subcollections under their parents and the number of works directly in each. A screen reader hears that Zotero is connected. When the user declines or the connection fails, the dialog says Zotero didn't connect, nothing changes, and the user can try again. Drudgery's Downfall connects through [Zotero's OAuth authorization flow](https://www.zotero.org/support/dev/web_api/v3/oauth), so the user never types a Zotero key. Connecting again replaces the earlier connection and ends its access. **Disconnect Zotero** revokes the app's access to the library and keeps the user's Zotero Collection passages with their last sync. Only the grimoire owner sees Zotero Collection in the dialog; grimoire members see the other kinds.
 - **Next:**
-  - `use_case_create_zotero_collection_list`: import a collection as a passage.
+  - `use_case_create_zotero_collection_passage`: import a collection as a passage.
 
-## use_case_create_zotero_collection_list
+## use_case_create_zotero_collection_passage
 
 The grimoire owner imports a Zotero collection as a passage.
 
@@ -27,18 +27,18 @@ The grimoire owner imports a Zotero collection as a passage.
   - They choose **Create and sync**.
 - **Outcome:** the passage appears in All passages on Overview with the collection's name, after the grimoire's other passages. Its Passage page shows one read-only MLA Works Cited entry for each work directly in that collection, with the work's notes beside it, as `use_case_note_zotero_reference` describes; attachments and works only in subcollections stay out. Entries start in Works Cited order, which skips opening quotation marks and articles, until someone in the grimoire reorders them, as `use_case_reorder_zotero_references` describes. They keep their italics and wrap across lines. A subcollection can be chosen for a passage of its own, and an empty collection makes an empty passage. The search box and the Filter menu narrow the references, as `use_case_filter_zotero_references` describes, and each reference opens its item in Zotero. The passage can't take new spells, and it stays out of Quick Add and moves. Its pinned card has no Add. In a shared grimoire, the dialog says that everyone in the grimoire can see the references and checkmarks and mark them. It also says that a checkmark tag applies to the item everywhere in Zotero. A checkable passage starts with the checkmarks Zotero already holds as that tag. If the grimoire already has a passage with the collection's name, the site refuses the import. When the import fails, the dialog keeps the selection and shows the reason, and the owner can try again.
 - **Next:**
-  - `use_case_sync_zotero_collection_list`: refresh the passage.
+  - `use_case_sync_zotero_collection_passage`: refresh the passage.
   - `use_case_check_zotero_reference`: change a checkmark.
   - `use_case_note_zotero_reference`: add or edit a note.
   - `use_case_reorder_zotero_references`: put the references in an order of your own.
   - `use_case_bury_zotero_reference`: set a reference aside under Buried, and bring it back.
   - `use_case_filter_zotero_references`: hide checked references, show only the ones with notes, or show the unchecked ones and the ones with notes.
 
-## use_case_sync_zotero_collection_list
+## use_case_sync_zotero_collection_passage
 
 The grimoire owner refreshes the references and sends any waiting checkmark changes and notes.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`.
 - **Steps:**
   - The owner opens the Zotero Collection passage.
   - They review any waiting checkmark changes and notes. Each affected reference or note says it is waiting to sync, and the count of each shows beside **Sync**, such as "1 checkmark and 1 note waiting".
@@ -52,7 +52,7 @@ The grimoire owner refreshes the references and sends any waiting checkmark chan
 
 The grimoire owner or a grimoire member marks a reference in a checkable Zotero Collection passage.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`, with **Checkable** on and a checkmark tag named.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`, with **Checkable** on and a checkmark tag named.
 - **Steps:**
   - The user checks or unchecks a reference.
 - **Outcome:** everyone in the grimoire sees the same checkmark and whether it waits to sync. The last change to a reference's checkmark sets the value that waits. Marking a reference back to its checkmark from the last sync clears its waiting change. Zotero gets the change when the grimoire owner chooses **Sync**. These checkmarks earn no experience. Other users can't see or mark the passage.
@@ -62,7 +62,7 @@ The grimoire owner or a grimoire member marks a reference in a checkable Zotero 
 
 The grimoire owner or a grimoire member writes a note on a reference in a Zotero Collection passage.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`.
 - **Steps:**
   - The user chooses **Add a note** beside a reference, or **Edit** under one of its notes.
   - They write the note and choose **Save note**.
@@ -72,16 +72,16 @@ The grimoire owner or a grimoire member writes a note on a reference in a Zotero
 
 The grimoire owner or a grimoire member puts the references of a Zotero Collection passage in an order of their own, such as the order they read them in.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`.
 - **Steps:**
   - The user drags a reference's handle to a new place, or focuses the handle and uses the up and down arrow keys.
-- **Outcome:** the reference moves at once, and focus stays on its handle. Mouse, pen and touch all drag the handle. The handles stay in view, and they go while a search or a filter narrows the passage. Everyone in the grimoire sees the same order, after a reload too. The order stays in Drudgery's Downfall: a Zotero collection has no order of its own, so a sync sends nothing to Zotero for it, and each later sync keeps it, as `use_case_sync_zotero_collection_list` describes. A refused move puts the reference back and shows the reason. Moves earn no experience. Other users can't see or reorder the passage.
+- **Outcome:** the reference moves at once, and focus stays on its handle. Mouse, pen and touch all drag the handle. The handles stay in view, and they go while a search or a filter narrows the passage. Everyone in the grimoire sees the same order, after a reload too. The order stays in Drudgery's Downfall: a Zotero collection has no order of its own, so a sync sends nothing to Zotero for it, and each later sync keeps it, as `use_case_sync_zotero_collection_passage` describes. A refused move puts the reference back and shows the reason. Moves earn no experience. Other users can't see or reorder the passage.
 
 ## use_case_bury_zotero_reference
 
 The grimoire owner or a grimoire member sets aside a reference of a Zotero Collection passage that they are done with for now, such as one they've decided not to cite, and can bring it back later.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`.
 - **Steps:**
   - The user opens a reference's actions menu with its **⋯** button and chooses **Bury**.
   - Optional: later, they choose **Unbury** in a buried reference's menu.
@@ -91,7 +91,7 @@ The grimoire owner or a grimoire member sets aside a reference of a Zotero Colle
 
 The grimoire owner or a grimoire member narrows a Zotero Collection passage to the references they want to work on, such as the unchecked ones with notes, or the unchecked ones and every one with notes.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`.
 - **Steps:**
   - The user chooses **Filter** beside the passage's search box.
   - In the menu, they turn on any of **Hide checked**, **Only with notes** and **Unchecked or with notes**.
@@ -102,18 +102,18 @@ The grimoire owner or a grimoire member narrows a Zotero Collection passage to t
 
 The grimoire owner changes the checkmark tag or turns off **Checkable**.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`, with **Checkable** on.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`, with **Checkable** on.
 - **Steps:**
   - The owner opens the Passage settings dialog with the gear on its page.
   - When checkmark changes wait, they sync the passage or discard the waiting changes.
   - They name a different tag or turn off **Checkable**, and save.
 - **Outcome:** saving closes the dialog and returns focus to the gear. While changes wait, the settings ask the owner to sync or discard them before the tag can change. Discarding drops the waiting checkmark changes and notes, and shows each reference's checkmark and notes from the last sync. Saving leaves every tag in Zotero as it is. After a new tag, the Passage page hides the checkmarks and takes no marks until the next **Sync** reads the new tag from Zotero. Turning off **Checkable** removes the checkmarks. A new checkmark tag needs a connection that can change the library. Only the grimoire owner can change the settings.
 
-## use_case_recover_zotero_collection_list
+## use_case_recover_zotero_collection_passage
 
 The grimoire owner restores access to a Zotero collection, or keeps or removes the passage.
 
-- **Prerequisites:** `use_case_create_zotero_collection_list`, and then the collection is deleted, Zotero is disconnected or connected to a different account, or Zotero revokes the app's access.
+- **Prerequisites:** `use_case_create_zotero_collection_passage`, and then the collection is deleted, Zotero is disconnected or connected to a different account, or Zotero revokes the app's access.
 - **Steps:**
   - The owner opens the passage and sees why its collection can't be reached.
   - When access can come back, they connect the same Zotero account again and choose **Sync**.

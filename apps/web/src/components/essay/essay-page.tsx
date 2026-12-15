@@ -11,8 +11,8 @@ import {
   useState,
 } from "react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { ScrollEmpty } from "@/components/scroll-heading.tsx";
-import { ScrollSettings } from "@/components/scroll-settings.tsx";
+import { PassageEmpty } from "@/components/passage-heading.tsx";
+import { PassageSettings } from "@/components/passage-settings.tsx";
 import {
   ActionsMenu,
   MenuAction,
@@ -30,8 +30,8 @@ import {
 import type { TreeEdge } from "@/components/ui/placement-types.ts";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
+import { useGrimoireAction } from "@/components/use-grimoire-action.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
-import { useQuestAction } from "@/components/use-quest-action.ts";
 import type {
   EssayAddress,
   EssayOutline,
@@ -49,7 +49,7 @@ import {
 } from "@/essays/outline.ts";
 import { paragraphPath } from "@/essays/paragraph.ts";
 import type { UserId } from "@/ids.ts";
-import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
@@ -68,7 +68,7 @@ type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
 
 async function editOutline(
   request: EssayAddress & { readonly change: OutlineChange },
-): Promise<QuestActionResult<SavedOutline>> {
+): Promise<GrimoireActionResult<SavedOutline>> {
   const result = await changeOutlineAction(request);
   if (result.kind === "saved") {
     return result;
@@ -280,7 +280,7 @@ function OutlineHeading({
         <BackLink href={back} aria-label={COPY.back(quest)}>
           {quest}
         </BackLink>
-        <ScrollSettings essay={address} title={title} />
+        <PassageSettings essay={address} title={title} />
       </div>
       <Heading size="folio">{title}</Heading>
       <p className="text-muted">
@@ -360,7 +360,7 @@ function EssayPage({
     clearProblem,
     run,
     start,
-  } = useQuestAction(editOutline, COPY.failed);
+  } = useGrimoireAction(editOutline, COPY.failed);
   const show = useNotification();
   const [mode, setMode] = useState<OutlineDialogMode>();
   const [folds, setFolds] = useState<ReadonlySet<string> | undefined>(
@@ -588,7 +588,7 @@ function EssayPage({
         title={title}
         nodes={nodes}
       />
-      {nodes.length === 0 && <ScrollEmpty>{COPY.empty}</ScrollEmpty>}
+      {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
       <ReorderableList
         label={COPY.outline}
         className="min-w-0 pb-3 data-[root-drop=true]:inset-shadow-outline-after"

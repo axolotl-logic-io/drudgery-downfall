@@ -4,16 +4,19 @@
 // imported from one of its collections, made through the site's stores.
 import type { User } from "@/accounts/users-store.ts";
 import { readZoteroOrigins } from "@/env.ts";
-import type { QuestId } from "@/ids.ts";
-import { LIST_ID, type ListId } from "@/lists/list.ts";
-import { QUEST_NAME } from "@/quests/quest-name.ts";
-import { createQuest } from "@/quests/store.ts";
+import { GRIMOIRE_NAME } from "@/grimoires/grimoire-name.ts";
+import { createGrimoire } from "@/grimoires/store.ts";
+import type { GrimoireId } from "@/ids.ts";
+import { PASSAGE_ID, type PassageId } from "@/passages/passage.ts";
 import {
   beginZoteroConnection,
   finishZoteroConnection,
 } from "@/zotero/zotero-connection.ts";
 import { readZoteroKey } from "@/zotero/zotero-connection-store.ts";
-import { readZoteroList, type ZoteroList } from "@/zotero/zotero-list-store.ts";
+import {
+  readZoteroPassage,
+  type ZoteroPassage,
+} from "@/zotero/zotero-passage-store.ts";
 import { importZoteroCollection } from "@/zotero/zotero-sync.ts";
 import {
   addZoteroCollection,
@@ -65,7 +68,7 @@ async function connectZotero(
 ): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     origin: SITE,
-    returnTo: "/quests",
+    returnTo: "/library",
     write,
   });
   if (started.kind !== "authorize") {
@@ -97,17 +100,17 @@ function bookBib(author: string, title: string): string {
 
 // A connected owner's quest with a list imported from a new collection of
 // these items, checkable through tag when one is given.
-interface ZoteroQuest {
+interface ZoteroGrimoire {
   readonly owner: User;
   readonly account: ZoteroAccount;
   readonly apiKey: string;
-  readonly questId: QuestId;
+  readonly questId: GrimoireId;
   readonly collectionKey: string;
-  readonly listId: ListId;
+  readonly listId: PassageId;
   readonly itemKeys: readonly string[];
 }
 
-async function zoteroQuest(
+async function zoteroGrimoire(
   owner: User,
   {
     items,
@@ -124,13 +127,13 @@ async function zoteroQuest(
     readonly write?: boolean;
     readonly now?: () => Date;
   },
-): Promise<ZoteroQuest> {
+): Promise<ZoteroGrimoire> {
   const origin = fakeZoteroOrigin();
   const account = await zoteroAccount();
   const apiKey = await connectZotero(owner, account, write);
-  const { id: questId } = await createQuest(
+  const { id: questId } = await createGrimoire(
     owner.id,
-    QUEST_NAME.parse("Thesis"),
+    GRIMOIRE_NAME.parse("Thesis"),
   );
   const collectionKey = await addZoteroCollection(
     origin,
@@ -151,7 +154,7 @@ async function zoteroQuest(
     { collectionKey, checkmarkTag: tag },
     now,
   );
-  const listId = LIST_ID.safeParse(imported).data;
+  const listId = PASSAGE_ID.safeParse(imported).data;
   if (listId === undefined) {
     throw new Error(
       `Importing the collection answered ${JSON.stringify(imported)}`,
@@ -161,23 +164,26 @@ async function zoteroQuest(
 }
 
 // The list as the user sees it, which must exist.
-async function zoteroListOf(
+async function zoteroPassageOf(
   user: User,
-  { questId, listId }: { readonly questId: QuestId; readonly listId: ListId },
-): Promise<ZoteroList> {
-  const zotero = await readZoteroList(user.id, questId, listId);
+  {
+    questId,
+    listId,
+  }: { readonly questId: GrimoireId; readonly listId: PassageId },
+): Promise<ZoteroPassage> {
+  const zotero = await readZoteroPassage(user.id, questId, listId);
   if (zotero === undefined) {
     throw new Error("The Zotero Collection list is not open to the user");
   }
   return zotero;
 }
 
-export type { ZoteroQuest };
+export type { ZoteroGrimoire };
 export {
   bookBib,
   connectZotero,
   fakeZoteroOrigin,
   zoteroAccount,
-  zoteroListOf,
-  zoteroQuest,
+  zoteroGrimoire,
+  zoteroPassageOf,
 };

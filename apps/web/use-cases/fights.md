@@ -32,8 +32,6 @@ The Badlands uses the standard 5:7 trading-card proportions. Each unlocked monst
 | 21 | Wraith | Recurring task check-offs | 30 | Deals 7 damage per missed recurring task |
 | 26 | Lich | Essay words | 45 | Deals 1 damage per 50 words below the daily goal of 700 (round up) |
 
-New fights have no deadline. The Bestiary includes recorded Slayings of earlier monsters. Existing fights keep their original monster and deadline.
-
 ## use_case_slay_monster
 
 The user slays a monster by dealing enough damage with work in scope.
@@ -46,16 +44,8 @@ The user slays a monster by dealing enough damage with work in scope.
 - **Variations:**
   - Unchecking the last hit while the fight’s result can still change reopens it and takes back the Slaying and its experience, unless later hits still suffice. Unchecking a recurring task also takes back its healing for everyone who received it.
   - Starting another solo fight closes the previous slot.
-  - Every solo fight result uses the same layout on the Fight card: **Slain**, **Defeated**, **Fled** or **Escaped**, a sentence about how it ended and its effects on the user.
+  - Every solo fight result uses the same layout on the Fight card: **Slain**, **Defeated** or **Fled**, a sentence about how it ended and its effects on the user.
 - **Next:** [`use_case_bestiary`](profile.md#use_case_bestiary) to see how many of each monster they have slain.
-
-## Timed fights
-
-Fights started under the previous roster still use their deadline. Burnout Wisp gives fighters 3 days, Heel Hound 5, Someday Spectre 7 and Backlog Wyvern 10. Each day is 24 hours from the fight’s start. The Fight card shows the time left on Home. The Badlands shows the time left beside the link to the active solo fight.
-
-If time runs out with the monster still standing, it escapes. The Fight card shows the result as **Escaped**, and the Badlands says the monster escaped below the grid. Expiration itself costs no health and earns no Slaying experience. A midnight attack can still land exactly at the deadline. The user can start another solo fight as soon as they are otherwise eligible.
-
-Check-offs must be made before the deadline to hit. A late check-off can still save a missed period while the fight’s result can change. Unchecking a hit can reveal that time ran out if it takes back the Slaying after the deadline. Starting another solo fight closes the previous slot. 
 
 ## use_case_defeated
 
@@ -73,9 +63,9 @@ The user leaves their fight.
 
 - **Prerequisites:** `use_case_badlands_fight`.
 - **Steps:**
-  - They choose **Flee** on the Fight card on Home or in the grimoire panel.
+  - They choose **Flee** on the Fight card on Home.
   - They choose **Undo** if they want to return to the fight.
-- **Outcome:** Flee ends the fight immediately and damage stops. The Fight card shows the result as **Fled** with any health lost. The notification bar shows the flee message with **Undo**. Both clear when the card shows a different fight. Undo takes back Flee and the fight replays with the periods that ended since then. The undo confirmation clears when the user leaves the page. A timed fight can be restored only before its original deadline.
+- **Outcome:** Flee ends the fight immediately and damage stops. The Fight card shows the result as **Fled** with any health lost. The notification bar shows the flee message with **Undo**. Both clear when the card shows a different fight. Undo takes back Flee and the fight replays with the periods that ended since then. The undo confirmation clears when the user leaves the page.
 
 ## use_case_word_fight
 

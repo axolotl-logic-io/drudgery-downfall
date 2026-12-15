@@ -14,7 +14,7 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
-import type { getQuest, listQuests } from "@/quests/store.ts";
+import type { getGrimoire, listGrimoires } from "@/grimoires/store.ts";
 import { THEMES, type Theme } from "@/themes/themes.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import {
@@ -36,7 +36,7 @@ import { applyTheme } from "../themes/theme-test-kit.ts";
 import {
   type MeasuredTarget,
   measureTargets,
-  pageScrollWidth,
+  pagePassageWidth,
   smallTargets,
 } from "../touch-targets-test-kit.ts";
 import { PHONE_PAGES, type PhonePage } from "./phone-pages-test-kit.tsx";
@@ -54,9 +54,9 @@ vi.mock(
 );
 
 // The stores the pages read, whose answers each PHONE_PAGES entry sets.
-vi.mock(import("@/quests/store.ts"), () => ({
-  getQuest: vi.fn<typeof getQuest>(),
-  listQuests: vi.fn<typeof listQuests>(),
+vi.mock(import("@/grimoires/store.ts"), () => ({
+  getGrimoire: vi.fn<typeof getGrimoire>(),
+  listGrimoires: vi.fn<typeof listGrimoires>(),
 }));
 
 vi.mock(import("@/accounts/sign-in-links.ts"), () => ({
@@ -128,7 +128,7 @@ const TAB_ROW_NAVIGATIONS: readonly string[] = [];
 
 // The tab lists that aren't one row by design: the quest sidebar's six
 // tabs, which wrap so that every one shows in its narrow width.
-const WRAPPING_TAB_LISTS: readonly string[] = [TIMER_COPY.heading];
+const WRAPPING_TAB_PASSAGES: readonly string[] = [TIMER_COPY.heading];
 
 function tabRows(): ReturnType<typeof page.getByRole>[] {
   return [
@@ -137,7 +137,7 @@ function tabRows(): ReturnType<typeof page.getByRole>[] {
       .all()
       .filter(
         (row) =>
-          !WRAPPING_TAB_LISTS.includes(
+          !WRAPPING_TAB_PASSAGES.includes(
             row.element().getAttribute("aria-label") ?? "",
           ),
       ),
@@ -226,7 +226,7 @@ async function measureOnPhone(
   await phonePage.open?.();
   await loadFonts();
   return {
-    scrollWidth: pageScrollWidth(),
+    scrollWidth: pagePassageWidth(),
     wideDialogs: measureWideDialogs(),
     targets: await measureTargets(),
     wrappedTabRows: measureWrappedTabRows(),

@@ -7,7 +7,7 @@ import { and, eq, type SQL, sql } from "drizzle-orm";
 import {
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,
-  zoteroListOwnedBy,
+  zoteroPassageOwnedBy,
 } from "@/accounts/owner-scope.ts";
 import { getDb, inTransaction } from "@/db/client.ts";
 import { databaseInstant } from "@/db/database-clock.ts";
@@ -15,10 +15,10 @@ import { expireReads } from "@/db/read-cache.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
-  zoteroLists,
+  zoteroPassages,
 } from "@/db/tables/zotero.ts";
 import { withAppErrors } from "@/errors/to-app-error.ts";
-import { parseQuestId, type UserId } from "@/ids.ts";
+import { parseGrimoireId, type UserId } from "@/ids.ts";
 import type { ZoteroAccess, ZoteroKey } from "./zotero-api.ts";
 
 // How long a user has to approve access on Zotero's site.
@@ -177,15 +177,15 @@ async function endZoteroConnection(
         return;
       }
       return tx
-        .update(zoteroLists)
+        .update(zoteroPassages)
         .set({ unavailable: "access-ended" })
         .where(
           and(
-            zoteroListOwnedBy(owner),
-            eq(zoteroLists.zoteroUserId, connection.zoteroUserId),
+            zoteroPassageOwnedBy(owner),
+            eq(zoteroPassages.zoteroUserId, connection.zoteroUserId),
           ),
         )
-        .returning({ questId: zoteroLists.questId });
+        .returning({ questId: zoteroPassages.questId });
     }),
   );
   if (changed === undefined) {
@@ -193,7 +193,7 @@ async function endZoteroConnection(
   }
   expireReads({
     accounts: [owner],
-    quests: changed.flatMap(({ questId }) => parseQuestId(questId) ?? []),
+    quests: changed.flatMap(({ questId }) => parseGrimoireId(questId) ?? []),
   });
   return true;
 }
