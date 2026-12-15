@@ -199,7 +199,7 @@ describe("header breadcrumbs", () => {
     },
   );
 
-  test("Badlands sits under Home", async () => {
+  test("shows Home as the parent of Badlands", async () => {
     await expect(
       headerBreadcrumbs(MEMBER, ["badlands"]),
     ).resolves.toStrictEqual([HOME, { label: "Badlands" }]);

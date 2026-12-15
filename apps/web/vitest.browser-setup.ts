@@ -17,10 +17,10 @@ import { DEFAULT_THEME_ATTRIBUTES } from "@/themes/theme-choice.ts";
 import "./src/app/globals.css";
 
 vi.mock(import("vitest-browser-react"), async (importOriginal) => {
-  const browser = await importOriginal();
-  const { NotificationProvider } = await import(
-    "@/components/ui/notification.tsx"
-  );
+  const [browser, { NotificationProvider }] = await Promise.all([
+    importOriginal(),
+    import("@/components/ui/notification.tsx"),
+  ]);
   return {
     ...browser,
     render: (
@@ -33,14 +33,11 @@ vi.mock(import("vitest-browser-react"), async (importOriginal) => {
       }: {
         readonly children: ReactNode;
       }): ReactNode {
+        let content = children;
         if (Inner !== undefined) {
-          return createElement(
-            NotificationProvider,
-            null,
-            createElement(Inner, null, children),
-          );
+          content = createElement(Inner, null, children);
         }
-        return createElement(NotificationProvider, null, children);
+        return createElement(NotificationProvider, null, content);
       }
       return browser.render(ui, { ...options, wrapper: Wrapper });
     },

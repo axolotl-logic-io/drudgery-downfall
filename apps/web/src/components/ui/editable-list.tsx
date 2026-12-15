@@ -8,43 +8,11 @@ import type {
   EditorOptions,
   SplitOptions,
 } from "@/components/ui/editable-list-contract.ts";
-import {
-  ReorderableItem,
-  ReorderableList,
-  ReorderHandle,
-} from "@/components/ui/placement.tsx";
+import { ReorderableItem, ReorderHandle } from "@/components/ui/placement.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { SplitDialog } from "@/components/ui/split-dialog.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
-
-// A list of editable rows, which people may reorder when onMove is given
-// (ReorderableList). As cards, the rows wrap into a grid, such as a tally
-// list's counter cards.
-function EditableList({
-  children,
-  label,
-  layout = "rows",
-  onMove,
-}: {
-  readonly children: ReactNode;
-  readonly label: string;
-  readonly layout?: "rows" | "cards";
-  readonly onMove?:
-    | ((id: string, before: string | undefined) => Promise<boolean>)
-    | undefined;
-}): JSX.Element {
-  return (
-    <ReorderableList
-      label={label}
-      className="editable-list flex min-w-0 flex-col gap-0 font-body in-[:is(.list-page,.list-section)]:text-base text-sm data-[layout=cards]:grid data-[layout=cards]:grid-cols-editable-cards data-[layout=cards]:gap-3"
-      layout={layout}
-      onMove={onMove}
-    >
-      {children}
-    </ReorderableList>
-  );
-}
 
 function EditableListRow({
   id,
@@ -192,7 +160,7 @@ function EditableListRow({
           </MenuAction>
           {split !== undefined && (
             <MenuAction icon="split" onSelect={startSplitting}>
-              {split.label}
+              {split.copy.title}
             </MenuAction>
           )}
           {move !== undefined && (
@@ -223,4 +191,4 @@ function EditableListRow({
   );
 }
 
-export { EditableList, EditableListRow };
+export { EditableListRow };

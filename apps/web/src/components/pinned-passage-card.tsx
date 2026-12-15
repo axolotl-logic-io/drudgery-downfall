@@ -29,7 +29,7 @@ function PinnedPassageCard({
       place="pinned"
       onPin={onPin}
       href={href}
-      heading="h4"
+      heading="h3"
       leading={
         <Icon name={`list-${list.type}`} className="shrink-0 text-primary" />
       }

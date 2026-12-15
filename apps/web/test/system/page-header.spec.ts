@@ -146,6 +146,24 @@ test.describe("use_case_timer_start", () => {
   });
 });
 
+test.describe("use_case_timer_join_link", () => {
+  test("closing preferences opened by a Timer link keeps its theme", async ({
+    page,
+  }) => {
+    const timer = "/timer/50/10/0?theme=ivory-vellum";
+    await open(page, `${timer}&preferences=open`);
+    const panel = page.getByRole(...named("dialog", TIMER_COPY.preferences));
+    await expect(panel).toBeVisible();
+
+    await click(
+      panel.getByRole(...named("button", TIMER_COPY.closePreferences)),
+    );
+
+    await expect(panel).toBeHidden();
+    await expect(page).toHaveURL(timer);
+  });
+});
+
 test.describe("use_case_current_timer", () => {
   test("a quest, the right panel on Home, and an open Focus URL use the account timer", async ({
     account,

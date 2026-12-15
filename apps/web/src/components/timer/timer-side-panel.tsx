@@ -1,7 +1,13 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
+import React, {
+  type JSX,
+  type ReactNode,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import { SidePanel } from "@/components/side-panel.tsx";
 import { PanelTimer } from "@/components/timer/panel-timer.tsx";
 import { useWideScreen } from "@/components/use-wide-screen.ts";
@@ -19,16 +25,20 @@ function opensPreferences(search: URLSearchParams | null): boolean {
   return search?.get(TIMER_PREFERENCES_PARAM) === TIMER_PREFERENCES_OPEN;
 }
 
-function TimerSidePanel(props: TimerSidePanelProps): JSX.Element {
+function TimerPanel({
+  panel,
+  openOnArrival = false,
+}: {
+  readonly panel: TimerSidePanelProps;
+  readonly openOnArrival?: boolean;
+}): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useWideScreen();
-  const search = useSearchParams();
   const [opened, setOpened] = useState<boolean>(false);
-  const openOnArrival = props.kind === "timer" && opensPreferences(search);
   const changeOpen = useCallback(
     (next: boolean): void => {
       setOpened(next);
-      if (!next && openOnArrival) {
+      if (!next && openOnArrival === true) {
         const address = new URL(globalThis.location.href);
         if (opensPreferences(address.searchParams)) {
           address.searchParams.delete(TIMER_PREFERENCES_PARAM);
@@ -42,16 +52,16 @@ function TimerSidePanel(props: TimerSidePanelProps): JSX.Element {
   let closeLabel: string = TIMER_COPY.closePanel;
   let label: string | undefined = TIMER_COPY.panelLabel;
   let contents: ReactNode = <PanelTimer />;
-  if (props.kind === "timer") {
+  if (panel.kind === "timer") {
     openLabel = TIMER_COPY.preferences;
     closeLabel = TIMER_COPY.closePreferences;
     label = undefined;
-    contents = props.children;
+    contents = panel.children;
   }
 
   return (
     <SidePanel
-      kind={props.kind}
+      kind={panel.kind}
       className="timer-panel side-panel-sidebar"
       dialogRef={dialogRef}
       triggerClassName="end-0 bg-sidebar-surface"
@@ -59,12 +69,36 @@ function TimerSidePanel(props: TimerSidePanelProps): JSX.Element {
       label={label}
       openLabel={openLabel}
       closeLabel={closeLabel}
-      open={opened || openOnArrival}
+      open={opened || openOnArrival === true}
       wide={wide}
       onOpenChange={changeOpen}
     >
       {contents}
     </SidePanel>
+  );
+}
+
+function TimerPreferencesPanel({
+  panel,
+}: {
+  readonly panel: Extract<TimerSidePanelProps, { readonly kind: "timer" }>;
+}): JSX.Element {
+  return (
+    <TimerPanel
+      panel={panel}
+      openOnArrival={opensPreferences(useSearchParams())}
+    />
+  );
+}
+
+function TimerSidePanel(panel: TimerSidePanelProps): JSX.Element {
+  if (panel.kind === "site-timer") {
+    return <TimerPanel panel={panel} />;
+  }
+  return (
+    <React.Suspense>
+      <TimerPreferencesPanel panel={panel} />
+    </React.Suspense>
   );
 }
 

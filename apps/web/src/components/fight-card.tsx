@@ -287,7 +287,7 @@ function FightCardLayout({
   let summary =
     "group/fight data-[active=true]:mb-2.5 data-[active=true]:grid data-[active=true]:grid-fight-summary data-[active=true]:items-center data-[active=true]:gap-x-3 data-[active=true]:gap-y-1.5 @max-fight-summary:data-[active=true]:grid-fight-narrow";
   if (showStatSheet) {
-    surfaceClass += " overflow-hidden bg-(color:--content-surface)";
+    surfaceClass += " overflow-hidden";
     layout = "grid grid-cols-row-leading";
     summary = "group/fight grid grid-fight-sheet items-center gap-x-3";
   }

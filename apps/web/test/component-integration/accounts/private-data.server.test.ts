@@ -76,6 +76,8 @@ import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { inSiteFrame } from "../app/site-frame-test-kit.tsx";
+import { siteHeaderAt } from "../app/site-header-test-kit.tsx";
 import { grimoireShowsNotFound } from "../grimoires/missing-grimoire-test-kit.tsx";
 import { formOf } from "../test-database/form-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
@@ -88,22 +90,16 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
   return { ...(await importOriginal()), useRouter };
 });
 
-// What a page component is called with: its route's params, and no search
-// parameters.
-interface PageArgs<Params> {
-  readonly params: Promise<Params>;
-  readonly searchParams: Promise<Record<string, never>>;
-}
-
-function pageArgs<Params>(params: Params): PageArgs<Params> {
-  return { params: Promise.resolve(params), searchParams: Promise.resolve({}) };
-}
-
-// The signed-in user's page of the quest, as HTML.
-async function grimoirePageHtml(questId: string): Promise<string> {
-  return renderToStaticMarkup(
-    await GrimoirePage(pageArgs({ grimoireId: questId })),
-  );
+// The grimoire page and its site header, as HTML for the signed-in user.
+async function grimoirePageHtml(grimoireId: string): Promise<string> {
+  const [page, header] = await Promise.all([
+    GrimoirePage({
+      params: Promise.resolve({ grimoireId }),
+      searchParams: Promise.resolve({}),
+    }),
+    siteHeaderAt(["grimoires", grimoireId]),
+  ]);
+  return renderToStaticMarkup(await inSiteFrame(page, header));
 }
 
 // The signed-in user's Quests page, as HTML.
@@ -127,7 +123,7 @@ function grimoiresIn(html: string, list: readonly Grimoire[]): string[] {
 }
 
 describe("use_case_private_data", () => {
-  test("another user's quest page can't be found", async () => {
+  test("another user's grimoire page can't be found", async () => {
     const { her, herData, other } = await twoUsers();
     const hers = await herData.quest("Her den");
     await signIn(other);
@@ -136,6 +132,7 @@ describe("use_case_private_data", () => {
       true,
     );
     await expect(grimoireShowsNotFound(hers.id)).resolves.toBe(true);
+    await expect(grimoirePageHtml(hers.id)).resolves.not.toContain(hers.name);
 
     await signIn(her);
 

@@ -24,7 +24,7 @@ async function pageHtml(questId: string): Promise<string> {
 }
 
 describe("quest page", () => {
-  test("Overview shows the grimoire's starting context", async () => {
+  test("the grimoire's starting context appears on Overview", async () => {
     const { her } = await twoUsers();
     const startingContext = "Learn more about foxes";
     const grimoire = await createGrimoire(

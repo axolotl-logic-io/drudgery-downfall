@@ -26,7 +26,6 @@ const NEW_PASSAGE_TILES: Readonly<Record<PassageKind, string>> = {
 };
 
 const GRIMOIRE_OVERVIEW_COPY = {
-  private: "Private",
   // The grimoire's pinned passages under its name, each shown in full, in the
   // order everyone in the grimoire gave them. Its heading counts them,
   // and its hint sits around the drag handle's grip.

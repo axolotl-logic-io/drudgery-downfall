@@ -124,13 +124,12 @@ test.describe("quest workflows", () => {
     const settings = header.getByRole(
       ...named("button", GRIMOIRE_COPY.settings),
     );
-    await expect(status).toBeVisible();
-    await expect(
-      header.getByText(GRIMOIRE_OVERVIEW_COPY.private, { exact: true }),
-    ).toBeVisible();
     await expect(page.getByRole(...named("heading", quest.name))).toHaveCount(
       1,
     );
+    await expect(settings).toBeVisible();
+    await expect(status).toHaveCount(0);
+    await expect(header.getByText("Private", { exact: true })).toHaveCount(0);
     await click(tasksLink(page));
     // The overview shows the same Tasks list and row, so the list page must
     // have replaced it before the row's menu opens, or the menu goes with it.

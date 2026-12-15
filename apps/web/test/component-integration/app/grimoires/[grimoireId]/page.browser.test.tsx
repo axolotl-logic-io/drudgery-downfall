@@ -139,7 +139,7 @@ function mockChores(): void {
 function pinnedNames(): (string | null)[] {
   return page
     .getByRole(...named("list", GRIMOIRE_OVERVIEW_COPY.pinned.title))
-    .getByRole("heading", { level: 4 })
+    .getByRole("heading", { level: 3 })
     .elements()
     .map((heading) => heading.textContent);
 }
@@ -1149,6 +1149,7 @@ describe("quest Overview", () => {
     );
 
     const header = page.getByRole("banner");
+
     await expect
       .element(header.getByText(GRIMOIRE_STATUS_COPY.labels.deleted))
       .toBeVisible();

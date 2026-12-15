@@ -2,9 +2,15 @@ import { useEffect } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 
 const SYNC_INTERVAL_MS = 5000;
+const IDLE_SYNC_INTERVAL_MS = 60_000;
 
-// Keep an open timer in sync with the account that started it.
-function useTimerSync(path: string, receive: (data: unknown) => void): void {
+// Keep an open timer in sync with the account that started it. Poll
+// quickly only while `fast`, and never from a hidden tab.
+function useTimerSync(
+  path: string,
+  receive: (data: unknown) => void,
+  fast = true,
+): void {
   useEffect(() => {
     const request = new AbortController();
     let pending = false;
@@ -28,9 +34,15 @@ function useTimerSync(path: string, receive: (data: unknown) => void): void {
       }
     }
     function sync(): void {
-      reportAsyncEventFailure(refresh());
+      if (!document.hidden) {
+        reportAsyncEventFailure(refresh());
+      }
     }
-    const interval = setInterval(sync, SYNC_INTERVAL_MS);
+    let intervalMs = IDLE_SYNC_INTERVAL_MS;
+    if (fast) {
+      intervalMs = SYNC_INTERVAL_MS;
+    }
+    const interval = setInterval(sync, intervalMs);
     document.addEventListener("visibilitychange", sync);
     globalThis.addEventListener("focus", sync);
     return (): void => {
@@ -39,7 +51,7 @@ function useTimerSync(path: string, receive: (data: unknown) => void): void {
       document.removeEventListener("visibilitychange", sync);
       globalThis.removeEventListener("focus", sync);
     };
-  }, [path, receive]);
+  }, [path, receive, fast]);
 }
 
 export { useTimerSync };

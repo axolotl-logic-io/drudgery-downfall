@@ -418,9 +418,6 @@
   --spacing-outline-level-4: calc(var(--outline-indent) * 4);
   --spacing-outline-level-5: calc(var(--outline-indent) * 5);
   --inset-shadow-outline-marked: 3px 0 var(--primary);
-  --inset-shadow-outline-before: 0 2px var(--primary);
-  --inset-shadow-outline-after: 0 -2px var(--primary);
-  --inset-shadow-outline-inside: 0 0 0 2px var(--primary);
   --spacing-paragraph-dock-bottom: max(0.5rem, env(safe-area-inset-bottom));
   --spacing-paragraph-bottom: calc(
     5rem +

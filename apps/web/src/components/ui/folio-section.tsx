@@ -20,11 +20,11 @@ export function FolioSectionHeading({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <h3
+    <h2
       className="font-heading font-semibold text-muted text-sm uppercase tracking-wider"
       id={id}
     >
       {children}
-    </h3>
+    </h2>
   );
 }

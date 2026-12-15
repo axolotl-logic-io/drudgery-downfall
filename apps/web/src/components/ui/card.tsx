@@ -1,7 +1,8 @@
 import type { ComponentPropsWithRef, JSX } from "react";
 import { twMerge } from "tailwind-merge";
 
-const CARD_STYLE = "rounded-box border border-line/50 bg-(--card-paper) p-3.5";
+const CARD_STYLE =
+  "rounded-box border border-line/50 bg-(--card-paper) p-3.5 shadow-control";
 
 type CardProps =
   | (ComponentPropsWithRef<"section"> & { readonly as?: "section" })

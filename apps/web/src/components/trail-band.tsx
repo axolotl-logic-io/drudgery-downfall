@@ -30,10 +30,11 @@ function TrailBand({
     compactTitle === true ||
     current.action !== undefined ||
     nearest?.href.startsWith("/grimoires/") === true;
+  const hasDetails = current.details !== undefined && current.details !== null;
   let { action } = current;
   if (current.details !== undefined) {
     action = (
-      <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 max-sm:basis-full max-sm:justify-between sm:max-w-1/2">
+      <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 max-sm:group-data-[has-details=true]/trail:basis-full max-sm:group-data-[has-details=true]/trail:justify-between sm:max-w-1/2">
         {current.details}
         {current.action}
       </div>
@@ -44,7 +45,7 @@ function TrailBand({
       className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 max-trail-compact:data-[compact-phone=true]:gap-0 lg:trail-site-docked:ms-trail-docked-start"
       data-compact-phone={compactOnPhone}
       data-compact-title={compactTitle}
-      data-has-details={current.details !== undefined}
+      data-has-details={hasDetails}
     >
       {parents.length > 0 && (
         <nav

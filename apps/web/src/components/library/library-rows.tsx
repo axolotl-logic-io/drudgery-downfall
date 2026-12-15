@@ -50,7 +50,7 @@ function LibraryRows({
   readonly headingId: string;
 }): JSX.Element {
   return (
-    <Card as="div" className="@container bg-surface p-0 shadow-control">
+    <Card as="div" className="@container p-0">
       <table
         aria-labelledby={headingId}
         className="w-full border-collapse text-start text-sm"

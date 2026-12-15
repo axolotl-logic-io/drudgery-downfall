@@ -51,15 +51,13 @@ import {
   AddBoxRow,
 } from "@/components/ui/add-box.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import {
-  EditableList,
-  EditableListRow,
-} from "@/components/ui/editable-list.tsx";
+import { EditableListRow } from "@/components/ui/editable-list.tsx";
 import type { SplitOptions } from "@/components/ui/editable-list-contract.ts";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { ReorderableList } from "@/components/ui/placement.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { useEntry } from "@/components/use-entry.ts";
@@ -137,11 +135,11 @@ function SpellRow({
   run,
   busy,
   card,
-  match = "",
-  compact = false,
-  showNumber = true,
+  match,
+  compact,
+  showNumber,
   dated,
-  onEditItem,
+  onEdit,
 }: {
   readonly item: Spell;
   readonly list: Passage;
@@ -149,27 +147,20 @@ function SpellRow({
   readonly busy: boolean;
   readonly card?: TallyOf | undefined;
   // Text being searched for, marked in the item's text.
-  readonly match?: string;
-  readonly compact?: boolean;
-  readonly showNumber?: boolean;
+  readonly match: string;
+  readonly compact: boolean;
+  readonly showNumber: boolean;
   // A date's leaf and when it is.
   readonly dated?: DatedRow | undefined;
   readonly showMove: ItemMove["show"];
-  readonly onEditItem: (item: Spell, opener: HTMLElement) => void;
+  readonly onEdit: (item: Spell, opener: HTMLElement) => void;
 }): JSX.Element {
   const { id, checkedOff } = item;
-  const edit = dated?.change ?? onEditItem;
-  const showItemMove = useCallback(
-    (opener: HTMLElement | null): void => {
-      showMove(item, opener);
-    },
-    [item, showMove],
-  );
   const editItem = useCallback(
     (opener: HTMLElement): void => {
-      edit(item, opener);
+      onEdit(item, opener);
     },
-    [edit, item],
+    [item, onEdit],
   );
   const openChange = useCallback(
     (event: MouseEvent<HTMLButtonElement>): void => {
@@ -177,20 +168,15 @@ function SpellRow({
     },
     [editItem],
   );
-  const removeItem = useCallback((): void => {
-    reportAsyncEventFailure(run({ kind: "remove", id }));
-  }, [id, run]);
-  const splitInto = useCallback(
-    (texts: readonly string[]): Promise<boolean> =>
-      run({ kind: "split", id, texts: [...texts] }),
-    [id, run],
-  );
   const toggle = useCallback(async (): Promise<void> => {
     await run({ kind: "check", id, checkedOff: !checkedOff });
   }, [id, run, checkedOff]);
   const togglePreview = useCallback((): void => {
     reportAsyncEventFailure(toggle());
   }, [toggle]);
+  const removeItem = useCallback((): void => {
+    reportAsyncEventFailure(run({ kind: "remove", id }));
+  }, [id, run]);
   let badge: JSX.Element | undefined;
   if (item.recurring) {
     badge = (
@@ -201,37 +187,18 @@ function SpellRow({
   }
   let checked: boolean | undefined;
   let toggleLabel: string = PASSAGES_COPY.checkOff;
-  let menuLabel: string | undefined;
   let leading: JSX.Element | undefined;
-  let added: JSX.Element | undefined;
-  // A checked-off task can't be split.
-  let split: SplitOptions | undefined;
-  if (!checkedOff) {
-    const copy = PASSAGES_COPY.split(list.type);
-    split = {
-      label: copy.title,
-      copy,
-      maxParts: SPLIT_PARTS.max,
-      onSplit: splitInto,
-    };
-  }
   if (list.type === "task") {
     checked = checkedOff;
   }
   if (checkedOff) {
     ({ uncheck: toggleLabel } = PASSAGES_COPY);
   }
-  if (item.taskNumber !== null) {
-    menuLabel = PASSAGES_COPY.taskNumber(item.taskNumber);
-  }
-  if (list.type === "quick-note") {
-    added = (
-      <span className="block text-muted text-xs">
-        <LocalTime dateTime={item.createdAt} detail="day" />
-      </span>
-    );
-  }
-  let when: JSX.Element | undefined;
+  const added = list.type === "quick-note" && (
+    <span className="block text-muted text-xs">
+      <LocalTime dateTime={item.createdAt} detail="day" />
+    </span>
+  );
   if (dated !== undefined) {
     const { words } = dated;
     leading = (
@@ -253,9 +220,35 @@ function SpellRow({
         </button>
       </span>
     );
-    when = <span className="block text-muted text-xs">{words.when}</span>;
   }
-  if (compact === true) {
+  let Tally = TallyCard;
+  let dateClass = "block text-muted text-xs";
+  let when = dated?.words.when;
+  if (compact) {
+    Tally = TallyPreview;
+    dateClass = "text-end text-muted text-xs";
+    when = dated?.words.countdown;
+  }
+  const detail = (
+    <>
+      {added}
+      {when !== undefined && <span className={dateClass}>{when}</span>}
+      {card !== undefined && <Tally {...card} />}
+    </>
+  );
+  let menuLabel: string | undefined;
+  let number: JSX.Element | undefined;
+  if (item.taskNumber !== null) {
+    menuLabel = PASSAGES_COPY.taskNumber(item.taskNumber);
+    if (showNumber) {
+      number = (
+        <span className="text-muted text-xs">
+          {LIBRARY_COPY.taskNumber(item.taskNumber)}
+        </span>
+      );
+    }
+  }
+  if (compact) {
     return (
       <li className="flex min-w-0 items-center gap-1.5 border-line/35 not-last:border-b">
         {checked !== undefined && (
@@ -268,11 +261,7 @@ function SpellRow({
           />
         )}
         {leading}
-        {showNumber === true && item.taskNumber !== null && (
-          <span className="text-muted text-xs">
-            {LIBRARY_COPY.taskNumber(item.taskNumber)}
-          </span>
-        )}
+        {number}
         <Button
           variant="quiet"
           className="min-w-0 flex-1 justify-start px-0 py-1 text-start font-body font-normal text-sm no-underline hover:underline data-completed:line-through"
@@ -286,15 +275,19 @@ function SpellRow({
           </span>
         </Button>
         {badge}
-        {added}
-        {dated !== undefined && (
-          <span className="text-end text-muted text-xs">
-            {dated.words.countdown}
-          </span>
-        )}
-        {card !== undefined && <TallyPreview {...card} />}
+        {detail}
       </li>
     );
+  }
+  // A checked-off task can't be split.
+  let split: SplitOptions | undefined;
+  if (!checkedOff) {
+    split = {
+      copy: PASSAGES_COPY.split(list.type),
+      maxParts: SPLIT_PARTS.max,
+      onSplit: (texts: readonly string[]): Promise<boolean> =>
+        run({ kind: "split", id, texts: [...texts] }),
+    };
   }
   return (
     <EditableListRow
@@ -303,7 +296,12 @@ function SpellRow({
       editor={editorFor(list.type)}
       editLabel={PASSAGES_COPY.editSpell(list.type)}
       onEdit={editItem}
-      move={{ show: showItemMove, label: PASSAGES_COPY.move(list.type).menu }}
+      move={{
+        show: (opener: HTMLElement | null): void => {
+          showMove(item, opener);
+        },
+        label: PASSAGES_COPY.move(list.type).menu,
+      }}
       afterMove={
         <MenuAction icon="trash" onSelect={removeItem}>
           {PASSAGES_COPY.removeSpell(list.type)}
@@ -315,13 +313,7 @@ function SpellRow({
       toggleLabel={toggleLabel}
       onToggle={toggle}
       disabled={busy}
-      detail={
-        <>
-          {added}
-          {when}
-          {card !== undefined && <TallyCard {...card} />}
-        </>
-      }
+      detail={detail}
       badge={badge}
       leading={leading}
       split={split}
@@ -341,13 +333,9 @@ function PassageSearch({
   name,
   entries,
   found,
-  text,
+  entry: { text, problem, inputRef, change, submit, clear },
   search,
-  problem,
-  inputRef,
-  changeText,
-  clearOnEscape,
-  submitEntry,
+  addDate,
   cadence,
   setCadence,
   busy,
@@ -356,19 +344,35 @@ function PassageSearch({
   readonly name: string;
   readonly entries: readonly Spell[];
   readonly found: readonly Spell[];
-  readonly text: string;
+  readonly entry: ReturnType<typeof useEntry>;
   readonly search: string;
-  readonly problem: string | undefined;
-  readonly inputRef: ReturnType<typeof useEntry>["inputRef"];
-  readonly changeText: ReturnType<typeof useEntry>["change"];
-  readonly clearOnEscape: (event: KeyboardEvent<HTMLInputElement>) => void;
-  readonly submitEntry: (event: SubmitEvent<HTMLFormElement>) => void;
+  readonly addDate: ReturnType<typeof useDateDialogs>["add"];
   readonly cadence: Cadence | undefined;
   readonly setCadence: (value: Cadence | undefined) => void;
   readonly busy: boolean;
 }): JSX.Element {
   const hintId = useId();
   const isDate = type === "date";
+  const submitEntry = useCallback(
+    (event: SubmitEvent<HTMLFormElement>): void => {
+      if (isDate) {
+        event.preventDefault();
+        addDate(search, inputRef.current);
+      } else {
+        reportAsyncEventFailure(submit(event));
+      }
+    },
+    [addDate, inputRef, isDate, search, submit],
+  );
+  const clearOnEscape = useCallback(
+    (event: KeyboardEvent<HTMLInputElement>): void => {
+      if (event.key === "Escape" && text !== "") {
+        event.preventDefault();
+        clear();
+      }
+    },
+    [clear, text],
+  );
   const same = entries.find((item) => sameText(item, search));
   let hint = PASSAGE_PAGE_COPY.hint(type, cadence);
   if (isDate) {
@@ -398,7 +402,7 @@ function PassageSearch({
           aria-invalid={problem !== undefined || undefined}
           placeholder={PASSAGE_PAGE_COPY.search(type)}
           value={text}
-          onChange={changeText}
+          onChange={change}
           onKeyDown={clearOnEscape}
         />
         {type === "task" && (
@@ -504,6 +508,98 @@ function PassageSearchResults({
   );
 }
 
+// The Overview card and Library preview show the same open spells with
+// different headings and add controls.
+function PassageCardSpells({
+  card,
+  count,
+  sectionRef,
+  addRef,
+  onAdd,
+  children,
+}: {
+  readonly card: PassageData &
+    Extract<PassageView, { view: "pinned" | "preview" }>;
+  readonly count: number;
+  readonly sectionRef: RefObject<HTMLElement | null>;
+  readonly addRef: RefObject<HTMLButtonElement | null>;
+  readonly onAdd: () => void;
+  readonly children: ReactNode;
+}): JSX.Element {
+  const { list } = card;
+  const size = GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count);
+  let addLabel = LIBRARY_COPY.addTo(list.name);
+  let addClass =
+    "gap-1 p-0 font-body font-normal text-xs no-underline hover:underline";
+  let accessibleLabel: string | undefined;
+  if (card.view === "pinned") {
+    addLabel = PASSAGES_COPY.addSpell(list.type);
+    addClass =
+      "shrink-0 gap-1.5 px-2 font-normal text-primary text-sm underline decoration-1 underline-offset-4";
+    accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(list.type, list.name);
+  }
+  const add = (
+    <Button
+      ref={addRef}
+      variant="quiet"
+      className={addClass}
+      aria-label={accessibleLabel}
+      aria-haspopup="dialog"
+      onClick={onAdd}
+    >
+      <Icon name="plus" />
+      {addLabel}
+    </Button>
+  );
+  if (card.view === "pinned") {
+    return (
+      <PinnedPassageCard
+        list={list}
+        href={card.href}
+        size={size}
+        onPin={card.onPin}
+        ref={sectionRef}
+      >
+        {children}
+        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
+          {add}
+        </div>
+      </PinnedPassageCard>
+    );
+  }
+  return (
+    <>
+      <section
+        ref={sectionRef}
+        tabIndex={-1}
+        aria-label={list.name}
+        className={`min-w-0 px-3 pt-1 pb-2 ${card.className ?? ""}`}
+      >
+        {card.heading === true && (
+          <h4 className="library-passage-heading font-heading font-semibold text-sm">
+            {list.name}
+            {list.type === "task" && (
+              <>
+                {LIBRARY_COPY.separator}
+                {size}
+              </>
+            )}
+          </h4>
+        )}
+        <ul className="min-w-0" aria-label={list.name}>
+          {children}
+        </ul>
+      </section>
+      {card.footer !== undefined && (
+        <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-line/35 border-t px-3 text-muted text-xs">
+          {add}
+          {card.footer}
+        </div>
+      )}
+    </>
+  );
+}
+
 // Overview and the Passage page share the spell groups and their dialogs.
 function PassageSpells(props: PassageProps): JSX.Element {
   const { questId, list, contents, moveGrimoires, tallies, today, view } =
@@ -527,33 +623,24 @@ function PassageSpells(props: PassageProps): JSX.Element {
   if (type === "task") {
     addCadence = cadence;
   }
-  const add = useCallback(
-    (entry: string): Promise<boolean> => {
-      if (contents.some((item) => sameText(item, entry))) {
-        return Promise.resolve(false);
-      }
-      return runOn(
-        list,
-        {
-          kind: "add",
-          text: entry,
-          ...(addCadence !== undefined && { cadence: addCadence }),
-        },
-        {
-          status: PASSAGE_PAGE_COPY.added(entry, list.name),
-        },
-      );
-    },
-    [addCadence, contents, list, runOn],
-  );
-  const {
-    text,
-    problem,
-    inputRef,
-    change: changeText,
-    submit,
-    clear,
-  } = useEntry(editorFor(type).validate, add);
+  function add(draft: string): Promise<boolean> {
+    if (contents.some((item) => sameText(item, draft))) {
+      return Promise.resolve(false);
+    }
+    return runOn(
+      list,
+      {
+        kind: "add",
+        text: draft,
+        ...(addCadence !== undefined && { cadence: addCadence }),
+      },
+      {
+        status: PASSAGE_PAGE_COPY.added(draft, list.name),
+      },
+    );
+  }
+  const entry = useEntry(editorFor(type).validate, add);
+  const { text, inputRef, clear } = entry;
   const savedDate = useCallback(
     ({ day }: DateDraft): void => {
       if (view === "page" && isDate && today !== undefined) {
@@ -625,26 +712,6 @@ function PassageSpells(props: PassageProps): JSX.Element {
   const closeItemDialog = useCallback((): void => {
     setItemDialog(undefined);
   }, []);
-  const submitEntry = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      if (isDate) {
-        event.preventDefault();
-        addDate(text.trim(), inputRef.current);
-      } else {
-        reportAsyncEventFailure(submit(event));
-      }
-    },
-    [addDate, inputRef, isDate, submit, text],
-  );
-  const clearOnEscape = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>): void => {
-      if (event.key === "Escape" && text !== "") {
-        event.preventDefault();
-        clear();
-      }
-    },
-    [clear, text],
-  );
   let search = text.trim();
   if (props.view === "matches") {
     search = props.query;
@@ -656,12 +723,13 @@ function PassageSpells(props: PassageProps): JSX.Element {
   const row = useCallback(
     (item: Spell): JSX.Element => {
       let dated: DatedRow | undefined;
+      let edit = editItem;
       if (isDate && today !== undefined && item.day !== null) {
         dated = {
           words: dayWords(item.day, today),
           fresh: fresh?.day === item.day && fresh.text === item.text,
-          change: changeDate,
         };
+        edit = changeDate;
       }
       return (
         <SpellRow
@@ -676,7 +744,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
           compact={preview}
           showNumber={showNumber}
           showMove={showMove}
-          onEditItem={editItem}
+          onEdit={edit}
         />
       );
     },
@@ -710,81 +778,37 @@ function PassageSpells(props: PassageProps): JSX.Element {
         onMove = place;
       }
       return (
-        <EditableList label={label} layout={layout} onMove={onMove}>
+        <ReorderableList
+          label={label}
+          className="editable-list flex min-w-0 flex-col gap-0 font-body in-[:is(.list-page,.list-section)]:text-base text-sm data-[layout=cards]:grid data-[layout=cards]:grid-cols-editable-cards data-[layout=cards]:gap-3"
+          layout={layout}
+          onMove={onMove}
+        >
           {rows.map(row)}
-        </EditableList>
+        </ReorderableList>
       );
     },
     [isDate, layout, place, row, search],
   );
   let body: JSX.Element | null;
-  if (props.view === "pinned") {
+  if (props.view === "pinned" || props.view === "preview") {
     const shown = shownItems(list, items, today);
+    let spells: ReactNode;
+    if (props.view === "pinned") {
+      spells = <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>;
+    } else {
+      spells = shown.slice(0, PREVIEW_SPELLS).map(row);
+    }
     body = (
-      <PinnedPassageCard
-        list={list}
-        href={props.href}
-        size={GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, shown.length)}
-        onPin={props.onPin}
-        ref={sectionRef}
+      <PassageCardSpells
+        card={props}
+        count={shown.length}
+        sectionRef={sectionRef}
+        addRef={addRef}
+        onAdd={startAdding}
       >
-        <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>
-        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
-          <Button
-            ref={addRef}
-            variant="quiet"
-            className="shrink-0 gap-1.5 px-2 font-normal text-primary text-sm underline decoration-1 underline-offset-4"
-            aria-label={GRIMOIRE_OVERVIEW_COPY.addTo(type, list.name)}
-            aria-haspopup="dialog"
-            onClick={startAdding}
-          >
-            <Icon name="plus" />
-            {PASSAGES_COPY.addSpell(type)}
-          </Button>
-        </div>
-      </PinnedPassageCard>
-    );
-  } else if (props.view === "preview") {
-    const shown = shownItems(list, items, today);
-    body = (
-      <>
-        <section
-          ref={sectionRef}
-          tabIndex={-1}
-          aria-label={list.name}
-          className={`min-w-0 px-3 pt-1 pb-2 ${props.className ?? ""}`}
-        >
-          {props.heading === true && (
-            <h4 className="library-passage-heading font-heading font-semibold text-sm">
-              {list.name}
-              {type === "task" && (
-                <>
-                  {LIBRARY_COPY.separator}
-                  {GRIMOIRE_OVERVIEW_COPY.passageSize(type, shown.length)}
-                </>
-              )}
-            </h4>
-          )}
-          <ul className="min-w-0" aria-label={list.name}>
-            {shown.slice(0, PREVIEW_SPELLS).map(row)}
-          </ul>
-        </section>
-        {props.footer !== undefined && (
-          <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-line/35 border-t px-3 text-muted text-xs">
-            <Button
-              ref={addRef}
-              variant="quiet"
-              className="gap-1 p-0 font-body font-normal text-xs no-underline hover:underline"
-              aria-haspopup="dialog"
-              onClick={startAdding}
-            >
-              <Icon name="plus" />
-              {LIBRARY_COPY.addTo(list.name)}
-            </Button>
-            {props.footer}
-          </div>
-        )}
-      </>
+        {spells}
+      </PassageCardSpells>
     );
   } else if (props.view === "matches") {
     const matchingIds = new Set(props.matches);
@@ -801,13 +825,9 @@ function PassageSpells(props: PassageProps): JSX.Element {
           name={list.name}
           entries={contents}
           found={found}
-          text={text}
+          entry={entry}
           search={search}
-          problem={problem}
-          inputRef={inputRef}
-          changeText={changeText}
-          clearOnEscape={clearOnEscape}
-          submitEntry={submitEntry}
+          addDate={addDate}
           cadence={addCadence}
           setCadence={setCadence}
           busy={busy}
