@@ -136,17 +136,29 @@ test.describe("essays", () => {
         kind: "add",
         node: { kind: "topic", name: parent },
       });
-      const [topic] = (await readEssayOutline(account.id, quest.id, essay.id))
-        .nodes;
-      requireTestCondition(topic !== undefined, "Topic not created");
       await changeOutline(account.id, address, {
         kind: "add",
-        inside: topic.id,
         node: { kind: "topic", name: child },
       });
+      const [parentTopic, childTopic] = (
+        await readEssayOutline(account.id, quest.id, essay.id)
+      ).nodes;
+      requireTestCondition(
+        parentTopic !== undefined && childTopic !== undefined,
+        "Outline topics not created",
+      );
 
       await logIn(page, account);
       await open(page, essayPath(address));
+      // Another edit puts the destination inside the source after this
+      // browser has loaded the outline.
+      await expect(
+        changeOutline(account.id, address, {
+          kind: "move",
+          id: childTopic.id,
+          to: { parentId: parentTopic.id },
+        }),
+      ).resolves.toMatchObject({ kind: "saved" });
       await drag(
         page.getByRole(...named("button", REORDER_COPY.reorder(parent))),
         page.getByRole(...named("button", child)),

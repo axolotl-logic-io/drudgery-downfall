@@ -195,10 +195,6 @@ test.describe("use_case_current_timer", () => {
       panel.getByRole(...named("button", TIMER_COPY.startAgain)),
     ).toBeVisible();
 
-    await click(focus.getByRole(...named("button", TIMER_COPY.openPanel)));
-    await expect(
-      focusPanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
-    ).toHaveValue("25 minutes");
     const { history } = await readTimer(getDb(), account.id);
     const schedule = activeTimer(history);
     requireTestCondition(schedule !== undefined, "The timer was not saved");
@@ -207,6 +203,10 @@ test.describe("use_case_current_timer", () => {
     await focus.evaluate(() =>
       document.dispatchEvent(new Event("visibilitychange")),
     );
+    await click(focus.getByRole(...named("button", TIMER_COPY.openPanel)));
+    await expect(
+      focusPanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
+    ).toHaveValue("25 minutes");
     await click(
       focusPanel.getByRole(...named("button", TIMER_COPY.closePanel)),
     );

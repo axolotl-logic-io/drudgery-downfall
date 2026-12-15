@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { User } from "@/accounts/users-store.ts";
+import { ensureLife } from "@/grimoires/store.ts";
 import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
 import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { CREDITS_COPY } from "@/ui/copy/credits.ts";
@@ -45,12 +46,13 @@ interface LighthousePage {
   readonly dialog?: { readonly open: string; readonly name: string };
 }
 
-// A signed-in user's data for every page: a quest with a recurring task,
-// and a fight in progress.
+// A signed-in user's data for every page, including the Life grimoire
+// that sign-in normally creates.
 async function seedPages(
   testData: TestData & { readonly account: User },
 ): Promise<Seed> {
   const { account } = testData;
+  await ensureLife(account.id);
   const suffix = crypto.randomUUID().slice(0, SEED_SUFFIX_LENGTH);
   const quest = await testData.quest(`Lighthouse garden ${suffix}`);
   const task = `Order seeds ${suffix}`;
