@@ -7,10 +7,12 @@ import {
   type SyntheticEvent,
   useCallback,
   useEffectEvent,
+  useId,
   useLayoutEffect,
   useRef,
 } from "react";
 import { type Citation, citationMarker } from "@/essays/citation.ts";
+import { wordCount } from "@/essays/outline.ts";
 import { citationParts } from "@/essays/paragraph.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 
@@ -74,6 +76,7 @@ function ParagraphField({
   readonly onText: (text: string) => void;
   readonly onCitation: (marker: string, chip: HTMLButtonElement) => void;
 }): JSX.Element {
+  const countId = useId();
   const composingRef = useRef<boolean>(false);
   useLayoutEffect(() => {
     const field = fieldRef.current;
@@ -183,7 +186,7 @@ function ParagraphField({
     };
   }, [fieldRef]);
 
-  return (
+  const field = (
     // biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations.
     <div
       ref={fieldRef}
@@ -191,6 +194,7 @@ function ParagraphField({
       tabIndex={0}
       role="textbox"
       aria-label={COPY.paragraphText}
+      aria-describedby={countId}
       aria-multiline="true"
       aria-readonly={busy}
       contentEditable={!busy}
@@ -200,6 +204,14 @@ function ParagraphField({
       onPaste={paste}
       onBlur={rememberCaret}
     />
+  );
+  return (
+    <div className="grid min-w-0 content-start gap-1">
+      {field}
+      <p id={countId} className="text-end text-muted text-sm tabular-nums">
+        {COPY.words(wordCount(draft))}
+      </p>
+    </div>
   );
 }
 
