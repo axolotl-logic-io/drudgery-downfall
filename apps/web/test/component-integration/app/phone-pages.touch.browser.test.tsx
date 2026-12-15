@@ -215,7 +215,7 @@ async function measureOnPhone(
   const content = await phonePage.render();
   let header: JSX.Element | undefined;
   if (phonePage.path !== undefined) {
-    header = await siteHeaderAt(phonePage.path);
+    header = await siteHeaderAt(phonePage.path, phonePage.section);
   }
   await render(await inSiteFrame(content, header));
   await waitForContent(phonePage);

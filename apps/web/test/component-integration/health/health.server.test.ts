@@ -93,6 +93,7 @@ async function morning(): Promise<Morning> {
 const NOW = new Date("2026-03-10T12:00:00Z");
 const HEALTH_SINCE = new Date("2026-03-08T00:00:00Z");
 const ADDED = new Date("2026-02-18T00:00:00Z");
+const CHECK_OFF_DAMAGE = 2;
 
 // Moves the owner's health and tasks to the fixed instants above.
 async function atFixedInstants(
@@ -182,7 +183,9 @@ describe("use_case_health", () => {
     const activity = await readActivity(owner.id, NOW);
 
     expect(activity.fight?.healingToday).toBe(2 * HEALING);
-    expect(activity.fight?.hitPointsLeft).toBe(GHOUL.hitPoints - 4);
+    expect(activity.fight?.hitPointsLeft).toBe(
+      GHOUL.hitPoints - 2 * CHECK_OFF_DAMAGE,
+    );
     expect(activity.atStake).toStrictEqual([
       expect.objectContaining({
         tasks: [expect.objectContaining({ text: "Floss" })],

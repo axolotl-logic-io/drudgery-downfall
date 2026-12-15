@@ -279,10 +279,17 @@ export default async function GrimoirePage({
       exporting: exporting === "1",
     });
   } else if (current.kind !== "members") {
-    sectionContent = overviewOf(user, quest, current.kind === "zotero", zoteroOutcome);
+    sectionContent = overviewOf(
+      user,
+      quest,
+      current.kind === "zotero",
+      zoteroOutcome,
+    );
   }
   const [people, content, essayTools] = await Promise.all([
-    readWhen(current.kind === "members", () => listGrimoirePeople(user, quest.id)),
+    readWhen(current.kind === "members", () =>
+      listGrimoirePeople(user, quest.id),
+    ),
     sectionContent,
     readPanelEssay(user, quest.id, list),
   ]);

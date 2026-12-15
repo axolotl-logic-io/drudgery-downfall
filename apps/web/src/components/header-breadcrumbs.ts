@@ -2,11 +2,10 @@ import type { Route } from "next";
 import { connection } from "next/server";
 import { type Clock, systemNow } from "@/clock.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
-import { getGrimoire } from "@/grimoires/store.ts";
+import { type Grimoire, getGrimoire } from "@/grimoires/store.ts";
 import type { UserId } from "@/ids.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { readPassages } from "@/passages/passage-store.ts";
 import { GRIMOIRES_SEGMENT, grimoirePath, LIBRARY_PATH } from "@/routes.ts";
+import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
 import {
   parseTimerSchedule,
   TIMER_PATH,
@@ -22,6 +21,7 @@ import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
+  readonly overview?: Grimoire;
   // A running timer's schedule, whose tools the band shows at its right.
   readonly timer?: TimerSchedule;
 }
@@ -153,20 +153,23 @@ async function headerBreadcrumbs(
     if (grimoire === undefined) {
       return [];
     }
-    const listId = PASSAGE_ID.safeParse(passageSection).data;
-    if (listId !== undefined) {
-      const passages = await readPassages(user.id, grimoire.id);
-      const list = passages.find(({ id: each }) => each === listId);
-      if (list !== undefined) {
-        return [
-          HOME,
-          LIBRARY,
-          { label: grimoire.name, href: grimoirePath(grimoire.id) },
-          { label: list.name },
-        ];
-      }
+    const current = await readGrimoireSection(
+      user.id,
+      grimoire.id,
+      passageSection,
+    );
+    if (current.kind === "passage") {
+      return [
+        HOME,
+        LIBRARY,
+        { label: grimoire.name, href: grimoirePath(grimoire.id) },
+        { label: current.passage.name },
+      ];
     }
-    return [HOME, LIBRARY, { label: grimoire.name }];
+    if (current.kind === "members") {
+      return [HOME, LIBRARY, { label: grimoire.name }];
+    }
+    return [HOME, LIBRARY, { label: grimoire.name, overview: grimoire }];
   }
   return [];
 }

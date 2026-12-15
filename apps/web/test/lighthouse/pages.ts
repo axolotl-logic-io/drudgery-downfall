@@ -128,7 +128,7 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
       },
     },
     home,
-    quests: {
+    library: {
       path: "/library",
       marker: mainLink(seed.quest),
       ownContent: true,

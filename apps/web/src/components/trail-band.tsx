@@ -30,11 +30,21 @@ function TrailBand({
     compactTitle === true ||
     current.action !== undefined ||
     nearest?.href.startsWith("/grimoires/") === true;
+  let { action } = current;
+  if (current.details !== undefined) {
+    action = (
+      <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 max-sm:basis-full max-sm:justify-between sm:max-w-1/2">
+        {current.details}
+        {current.action}
+      </div>
+    );
+  }
   return (
     <div
-      className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 max-trail-compact:data-[compact-phone=true]:gap-0 lg:trail-site-docked:ms-trail-docked-start"
+      className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 max-trail-compact:data-[compact-phone=true]:gap-0 lg:trail-site-docked:ms-trail-docked-start"
       data-compact-phone={compactOnPhone}
       data-compact-title={compactTitle}
+      data-has-details={current.details !== undefined}
     >
       {parents.length > 0 && (
         <nav
@@ -68,12 +78,12 @@ function TrailBand({
       )}
       {/* page-error.tsx finds the band's heading by data-trail-heading. */}
       <h1
-        className="wrap-anywhere font-(family-name:--display-font) line-clamp-2 min-w-0 font-(--display-weight) text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) group-data-[compact-title=true]/trail:text-section-heading group-data-[compact-title=true]/trail:leading-trail-title-compact max-trail-compact:group-data-[compact-phone=true]/trail:block max-trail-compact:group-data-[compact-phone=true]/trail:truncate max-trail-compact:group-data-[compact-phone=true]/trail:text-base sm:text-page-heading-phone"
+        className="wrap-anywhere font-(family-name:--display-font) line-clamp-2 min-w-0 font-(--display-weight) text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) group-data-[compact-title=true]/trail:text-section-heading group-data-[compact-title=true]/trail:leading-trail-title-compact max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 max-trail-compact:group-data-[compact-phone=true]/trail:block max-trail-compact:group-data-[compact-phone=true]/trail:truncate max-trail-compact:group-data-[compact-phone=true]/trail:text-base sm:text-page-heading-phone"
         data-trail-heading=""
       >
         {current.displayLabel ?? current.label}
       </h1>
-      {current.action}
+      {action}
     </div>
   );
 }

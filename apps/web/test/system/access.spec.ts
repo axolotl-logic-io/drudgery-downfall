@@ -73,10 +73,15 @@ test.describe("site access", () => {
     });
 
     await test.step("retired Library and grimoire addresses return 404", async () => {
-      for (const path of ["/quests", `/quests/${grimoire.id}`]) {
-        const response = await context.request.get(path, { maxRedirects: 0 });
-        expect(response.status()).toBe(HTTP_STATUS.notFound);
-      }
+      const responses = await Promise.all(
+        ["/quests", `/quests/${grimoire.id}`].map((path) =>
+          context.request.get(path, { maxRedirects: 0 }),
+        ),
+      );
+      expect(responses.map((response) => response.status())).toStrictEqual([
+        HTTP_STATUS.notFound,
+        HTTP_STATUS.notFound,
+      ]);
     });
   });
 });

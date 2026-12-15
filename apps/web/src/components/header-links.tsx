@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { z } from "zod";
 import { currentUser } from "@/auth/current-user.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
+import { grimoireOverviewBreadcrumb } from "@/components/grimoire-overview-breadcrumb.tsx";
 import {
   type HeaderBreadcrumb,
   headerBreadcrumbs,
@@ -37,7 +38,10 @@ async function HeaderLinksAt({
   const timerHome =
     user !== undefined && path.length === 1 && path[0] === "timer";
   const breadcrumbs: readonly Breadcrumb[] = resolved.map(
-    ({ timer, ...item }, index) => {
+    ({ overview, timer, ...item }, index) => {
+      if (overview !== undefined) {
+        return grimoireOverviewBreadcrumb(overview);
+      }
       if (timerHome && index === resolved.length - 1) {
         return { ...item, action: <TimerTrailTools /> };
       }

@@ -40,14 +40,14 @@ const READING: Passage = {
 
 const stores = vi.hoisted(() => ({
   getGrimoire: vi.fn<typeof import("@/grimoires/store.ts").getGrimoire>(),
-  readPassages:
-    vi.fn<typeof import("@/passages/passage-store.ts").readPassages>(),
+  readGrimoirePassage:
+    vi.fn<typeof import("@/passages/passage-store.ts").readGrimoirePassage>(),
 }));
 vi.mock(import("@/grimoires/store.ts"), () => ({
   getGrimoire: stores.getGrimoire,
 }));
 vi.mock(import("@/passages/passage-store.ts"), () => ({
-  readPassages: stores.readPassages,
+  readGrimoirePassage: stores.readGrimoirePassage,
 }));
 // A timer link's trail waits for the request, which a unit test has none of.
 vi.mock(import("next/server"), () => ({
@@ -159,34 +159,43 @@ describe("header breadcrumbs", () => {
   });
 
   test.each(quests.status.enumValues)(
-    "a %s quest's crumb names the quest",
+    "a %s grimoire's Overview crumb carries its details",
     async (status) => {
-      stores.getGrimoire.mockResolvedValue({ ...MORNINGS, status });
+      const grimoire = { ...MORNINGS, status };
+      stores.getGrimoire.mockResolvedValue(grimoire);
 
       await expect(
         headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID]),
-      ).resolves.toStrictEqual([HOME, GRIMOIRES, { label: "Mornings" }]);
+      ).resolves.toStrictEqual([
+        HOME,
+        GRIMOIRES,
+        { label: "Mornings", overview: grimoire },
+      ]);
       expect(stores.getGrimoire).toHaveBeenCalledWith(USER, MORNINGS_ID);
     },
   );
 
   test.each([CHORES, READING])(
-    "a scroll's breadcrumb names it under its quest",
-    async (scroll) => {
+    "a passage's breadcrumb names it under its grimoire",
+    async (passage) => {
       stores.getGrimoire.mockResolvedValue(MORNINGS);
-      stores.readPassages.mockResolvedValue([CHORES, READING]);
+      stores.readGrimoirePassage.mockResolvedValue(passage);
 
       await expect(
         headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
-          section: scroll.id,
+          section: passage.id,
         }),
       ).resolves.toStrictEqual([
         HOME,
         GRIMOIRES,
         { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
-        { label: scroll.name },
+        { label: passage.name },
       ]);
-      expect(stores.readPassages).toHaveBeenCalledWith(USER, MORNINGS_ID);
+      expect(stores.readGrimoirePassage).toHaveBeenCalledWith(
+        USER,
+        MORNINGS_ID,
+        passage.id,
+      );
     },
   );
 

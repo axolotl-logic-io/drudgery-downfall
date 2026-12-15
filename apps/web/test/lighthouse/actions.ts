@@ -28,7 +28,7 @@ const TASK = "Order seeds";
 const TALLY = "Waterings";
 const TALLY_PASSAGE = "Tallies";
 const NEW_GRIMOIRE = "Lighthouse new quest";
-const QUEST_PATH = /\/grimoires\/[^/?]+$/u;
+const GRIMOIRE_PATH = /\/grimoires\/[^/?]+$/u;
 
 interface Action {
   readonly target: Locator;
@@ -121,7 +121,7 @@ async function startGrimoire(page: Page): Promise<Action> {
       const heading = page.getByRole(
         ...named("heading", NEW_GRIMOIRE, { level: 1 }),
       );
-      await measureVisibility(heading, "visible", QUEST_PATH);
+      await measureVisibility(heading, "visible", GRIMOIRE_PATH);
     },
   };
 }
@@ -138,7 +138,7 @@ const ACTIONS: Record<
   "increment-tally": { page: "overview", prepare: incrementTally },
   "quick-add-task": { page: "home", prepare: addTask },
   "start-timer": { page: "timer", prepare: startTimer },
-  "start-quest": { page: "quests", prepare: startGrimoire },
+  "start-grimoire": { page: "library", prepare: startGrimoire },
 };
 
 async function seedAction(

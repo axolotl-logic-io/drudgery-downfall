@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
+import { GRIMOIRE_NAME } from "@/grimoires/grimoire-name.ts";
+import { createGrimoire } from "@/grimoires/store.ts";
 import { grimoireShowsNotFound } from "../../../grimoires/missing-grimoire-test-kit.tsx";
 import { twoUsers } from "../../../test-database/two-users-test-kit.ts";
 
@@ -22,13 +24,20 @@ async function pageHtml(questId: string): Promise<string> {
 }
 
 describe("quest page", () => {
-  test("a quest shows its workspace", async () => {
-    const { herData } = await twoUsers();
-    const quest = await herData.quest("Own fox");
+  test("Overview shows the grimoire's starting context", async () => {
+    const { her } = await twoUsers();
+    const startingContext = "Learn more about foxes";
+    const grimoire = await createGrimoire(
+      her.id,
+      GRIMOIRE_NAME.parse("Own fox"),
+      {
+        startingContext,
+      },
+    );
 
-    const html = await pageHtml(quest.id);
+    const html = await pageHtml(grimoire.id);
 
-    expect(html).toContain(quest.name);
+    expect(html).toContain(startingContext);
   });
 });
 

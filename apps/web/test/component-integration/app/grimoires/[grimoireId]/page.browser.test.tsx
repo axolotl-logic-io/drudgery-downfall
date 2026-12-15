@@ -67,10 +67,16 @@ import {
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
+import { inSiteFrame } from "../../site-frame-test-kit.tsx";
+import { siteHeaderAt } from "../../site-header-test-kit.tsx";
 
 vi.mock(
   import("@/auth/current-user.ts"),
   () => import("../../../auth/current-user-test-kit.ts"),
+);
+vi.mock(
+  import("@/experience/experience-store.ts"),
+  () => import("../../../experience/experience-store-test-kit.ts"),
 );
 vi.mock(import("@/grimoires/store.ts"), () => ({
   getGrimoire: vi.fn<typeof import("@/grimoires/store.ts").getGrimoire>(),
@@ -79,6 +85,9 @@ vi.mock(
   import("next/navigation"),
   () => import("../../../components/router-test-kit.ts"),
 );
+vi.mock(import("next/server"), () => ({
+  connection: (): Promise<void> => Promise.resolve(),
+}));
 
 const PASSAGE: Passage = {
   id: PASSAGE_ID.parse("a0c7c952-9f82-4640-9584-45e01b0c2513"),
@@ -205,9 +214,6 @@ describe("quest Overview", () => {
         "href",
         `/grimoires/${FOX_GRIMOIRE.id}?section=${PASSAGE.id}`,
       );
-    await expect
-      .element(page.getByRole(...named("link", GRIMOIRE_MEMBERS_COPY.heading)))
-      .toHaveAttribute("href", `/grimoires/${FOX_GRIMOIRE.id}?section=members`);
   });
 
   test("a single pinned list fills the width of Pinned", {
@@ -1129,13 +1135,27 @@ describe("quest Overview", () => {
   test("use_case_tailored_grimoire_overviews", {
     tags: ["discoverability"],
   }, async () => {
-    await open({ ...FOX_GRIMOIRE, name: "Morning", status: "deleted" });
+    const grimoire: Grimoire = { ...FOX_GRIMOIRE, status: "deleted" };
+    vi.mocked(getGrimoire).mockResolvedValue(grimoire);
+    const content = await GrimoirePage({
+      params: Promise.resolve({ grimoireId: grimoire.id }),
+      searchParams: Promise.resolve({}),
+    });
+    await render(
+      await inSiteFrame(
+        content,
+        await siteHeaderAt(["grimoires", grimoire.id]),
+      ),
+    );
 
+    const header = page.getByRole("banner");
     await expect
-      .element(page.getByRole(...named("button", "Start Day")))
-      .not.toBeInTheDocument();
+      .element(header.getByText(GRIMOIRE_STATUS_COPY.labels.deleted))
+      .toBeVisible();
     await expect
-      .element(page.getByRole(...named("button", GRIMOIRE_STATUS_COPY.restore)))
+      .element(
+        header.getByRole(...named("button", GRIMOIRE_STATUS_COPY.restore)),
+      )
       .toBeVisible();
   });
 

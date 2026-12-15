@@ -78,6 +78,9 @@ test.describe("use_case_open_grimoire", () => {
     const quest = await testData.quest("Garden");
     await testData.task(quest, "Order seeds");
     await logIn(page, account);
+    const settings = page
+      .getByRole("banner")
+      .getByRole(...named("button", GRIMOIRE_COPY.settings));
 
     await test.step("going forward through the site", async () => {
       await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
@@ -91,8 +94,10 @@ test.describe("use_case_open_grimoire", () => {
         HOME_COPY.headerLink,
         LIBRARY_COPY.name,
       ]);
+      await expect(settings).toBeVisible();
       await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
       await expectTrail(page, HOME_COPY.heading, []);
+      await expect(settings).toHaveCount(0);
     });
 
     await test.step("Back walks the trail band back", async () => {
@@ -101,8 +106,10 @@ test.describe("use_case_open_grimoire", () => {
         HOME_COPY.headerLink,
         LIBRARY_COPY.name,
       ]);
+      await expect(settings).toBeVisible();
       await revisit(page, "back");
       await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
+      await expect(settings).toHaveCount(0);
     });
 
     await test.step("Forward walks it forward again", async () => {
@@ -111,6 +118,7 @@ test.describe("use_case_open_grimoire", () => {
         HOME_COPY.headerLink,
         LIBRARY_COPY.name,
       ]);
+      await expect(settings).toBeVisible();
       await revisit(page, "forward");
       await expectTrail(page, HOME_COPY.heading, []);
     });
@@ -213,9 +221,9 @@ test.describe("use_case_remove_grimoire_member", () => {
     await expect(
       page.getByRole(...named("heading", PROBLEMS_COPY.notFoundHeading)),
     ).toBeVisible();
-    await expect(
-      page.getByRole(...named("heading", quest.name, { level: 2 })),
-    ).toHaveCount(0);
+    await expect(page.getByRole(...named("heading", quest.name))).toHaveCount(
+      0,
+    );
   });
 });
 
@@ -322,7 +330,7 @@ test.describe("use_case_rename_grimoire", () => {
     await logIn(page, account);
     await openFromGrimoires(page, "Garden");
     const settings = page
-      .getByRole("main")
+      .getByRole("banner")
       .getByRole(...named("button", GRIMOIRE_COPY.settings));
     await click(settings);
     await fill(

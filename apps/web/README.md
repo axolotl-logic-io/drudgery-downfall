@@ -27,7 +27,7 @@ running and Playwright Chromium installed, run Lighthouse against the built site
 
 ```sh
 mise run //apps/web:lighthouse
-mise run //apps/web:lighthouse --page quests --samples 1
+mise run //apps/web:lighthouse --page library --samples 1
 ```
 
 Playwright system tests and Lighthouse runs share the checkout's system test database
@@ -41,7 +41,7 @@ engine optimization (SEO). To select one category, use its task.
 ```sh
 mise run //apps/web:lighthouse:performance
 mise run //apps/web:lighthouse:accessibility --page login
-mise run //apps/web:lighthouse:best-practices --page quests
+mise run //apps/web:lighthouse:best-practices --page library
 mise run //apps/web:lighthouse:seo
 ```
 
@@ -84,7 +84,7 @@ profile. For a baseline, collect more samples and keep the path printed under
 filters.
 
 ```sh
-mise run //apps/web:lighthouse:performance --page quests --profile phone
+mise run //apps/web:lighthouse:performance --page library --profile phone
 mise run //apps/web:lighthouse:performance --action increment-tally --profile phone --samples 3
 mise run //apps/web:lighthouse:performance --action increment-tally --profile phone --samples 3 --compare BASELINE_DIR
 mise run //apps/web:lighthouse:performance --help

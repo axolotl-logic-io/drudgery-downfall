@@ -7,6 +7,8 @@ import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/ui/copy/grimoire-members.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/ui/copy/grimoire-status.ts";
+import { GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
 import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
 import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
@@ -58,13 +60,16 @@ test.describe("quest workflows", () => {
   }) => {
     const quest = await testData.quest("Shared garden");
     await logIn(page, account, `/grimoires/${quest.id}`);
-    await click(
-      page.getByRole(...named("link", GRIMOIRE_MEMBERS_COPY.heading)),
+    const header = page.getByRole("banner");
+    const members = header.getByRole(
+      ...named("link", GRIMOIRE_MEMBERS_COPY.heading),
     );
+    await click(members);
     await fill(
       page.getByRole(...named("textbox", GRIMOIRE_MEMBERS_COPY.emailLabel)),
       otherAccount.email,
     );
+    await expect(members).toHaveCount(0);
     await click(
       page.getByRole(...named("button", GRIMOIRE_MEMBERS_COPY.invite)),
     );
@@ -112,6 +117,20 @@ test.describe("quest workflows", () => {
     const task = await testData.task(quest, "Renew the passport");
     await pinnedPassage(account, quest.id, { name: "Errands", type: "task" });
     await logIn(page, account, `/grimoires/${quest.id}`);
+    const header = page.getByRole("banner");
+    const status = header.getByText(GRIMOIRE_STATUS_COPY.labels.active, {
+      exact: true,
+    });
+    const settings = header.getByRole(
+      ...named("button", GRIMOIRE_COPY.settings),
+    );
+    await expect(status).toBeVisible();
+    await expect(
+      header.getByText(GRIMOIRE_OVERVIEW_COPY.private, { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole(...named("heading", quest.name))).toHaveCount(
+      1,
+    );
     await click(tasksLink(page));
     // The overview shows the same Tasks list and row, so the list page must
     // have replaced it before the row's menu opens, or the menu goes with it.
@@ -119,6 +138,7 @@ test.describe("quest workflows", () => {
       .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
       .getByRole(...named("link", quest.name));
     await expect(back).toBeVisible();
+    await expect(settings).toHaveCount(0);
     const tasks = page.getByRole(...named("list", PASSAGES_COPY.kinds.task));
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(
@@ -143,6 +163,7 @@ test.describe("quest workflows", () => {
     );
     await expect(taskRow).toHaveCount(0);
     await click(back);
+    await expect(settings).toBeVisible();
     const errands = page.getByRole(...named("list", "Errands"));
     const moved = errands.getByText(task.text, { exact: true });
     await expect(moved).toBeVisible();

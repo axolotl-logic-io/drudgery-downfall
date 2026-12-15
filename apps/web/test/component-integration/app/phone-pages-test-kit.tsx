@@ -69,6 +69,7 @@ interface PhonePage {
   // The page's path, which the header slot builds its trail band from, for
   // a signed-in page with a place in the site.
   readonly path?: readonly string[];
+  readonly section?: string;
   // The names of buttons laid out only once on screen, which the check
   // waits for and then checks it measured.
   readonly laidOutWhenShown?: readonly string[];
@@ -307,6 +308,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "an essay with an outline",
     path: QUEST_PATH,
+    section: ESSAY.id,
     render: grimoirePageFor(ESSAY.id, {
       setup: () => {
         vi.mocked(readPassages).mockResolvedValue([ESSAY]);
@@ -327,6 +329,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "an essay's paragraph editor",
     path: QUEST_PATH,
+    section: ESSAY.id,
     render: grimoirePageFor(ESSAY.id, {
       setup: () => {
         vi.mocked(readPassages).mockResolvedValue([ESSAY]);
@@ -354,6 +357,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "an essay's Export page",
     path: QUEST_PATH,
+    section: ESSAY.id,
     render: grimoirePageFor(ESSAY.id, {
       setup: () => {
         vi.mocked(readPassages).mockResolvedValue([ESSAY]);
@@ -381,6 +385,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "a quest's Members",
     path: QUEST_PATH,
+    section: "members",
     render: grimoirePageFor("members"),
   },
   {
