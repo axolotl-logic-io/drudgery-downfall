@@ -186,25 +186,28 @@ function ParagraphField({
     };
   }, [fieldRef]);
 
+  const field = (
+    // biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations.
+    <div
+      ref={fieldRef}
+      className="wrap-anywhere supports-[field-sizing:content]:field-sizing-content max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto whitespace-pre-wrap rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 supports-[field-sizing:content]:min-h-40"
+      tabIndex={0}
+      role="textbox"
+      aria-label={COPY.paragraphText}
+      aria-describedby={countId}
+      aria-multiline="true"
+      aria-readonly={busy}
+      contentEditable={!busy}
+      onInput={input}
+      onCompositionStart={startComposition}
+      onCompositionEnd={endComposition}
+      onPaste={paste}
+      onBlur={rememberCaret}
+    />
+  );
   return (
     <div className="grid min-w-0 content-start gap-1">
-      {/* biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations. */}
-      <div
-        ref={fieldRef}
-        className="wrap-anywhere supports-[field-sizing:content]:field-sizing-content max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto whitespace-pre-wrap rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 supports-[field-sizing:content]:min-h-40"
-        tabIndex={0}
-        role="textbox"
-        aria-label={COPY.paragraphText}
-        aria-describedby={countId}
-        aria-multiline="true"
-        aria-readonly={busy}
-        contentEditable={!busy}
-        onInput={input}
-        onCompositionStart={startComposition}
-        onCompositionEnd={endComposition}
-        onPaste={paste}
-        onBlur={rememberCaret}
-      />
+      {field}
       <p id={countId} className="text-end text-muted text-sm tabular-nums">
         {COPY.words(wordCount(draft))}
       </p>
