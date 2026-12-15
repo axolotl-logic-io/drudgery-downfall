@@ -7,14 +7,14 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @import "../themes/themes.css" layer(base);
+@import "../components/ui/buttons.css" layer(components);
 
 /* Keep classes used only by tests out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";
 
-@custom-variant in-menu-picker ([data-menu="picker"] &);
 @custom-variant flush-panel ([data-workspace-content] > &);
 @custom-variant in-button-icon (
-  [data-button]:not([data-button="row"]) > [data-icon] > &
+  [data-button]:not([data-button-size="sm"]) > [data-icon] > &
 );
 @custom-variant panel-heading-hover (
   [data-side-panel]:has(
@@ -184,7 +184,6 @@
     --timer-page-padding: 0px;
     --timer-page-room: 0px;
     --timer-page-gap: 0px;
-    --row-focus-offset: calc(-2 * var(--line-width));
     --side-panel-width: var(--site-panel-width);
     --side-panel-surface: var(--navigation-surface);
     /* Base UI supplies the measured values on each combobox positioner. */
@@ -362,7 +361,6 @@
   --text-export-word--line-height: 2;
   --text-export-heading: 1.2em;
   --text-export-tab: clamp(0.75rem, 3.3vw, 1rem);
-  --outline-offset-export-tab: -3px;
   --outline-offset-export-preview: -2px;
   --spacing-export-preview: max(15rem, calc(100dvh - 25rem));
   --spacing-export-paper: min(1in, 10vw);
@@ -402,8 +400,6 @@
     var(--health-ink)
   );
   --content-log-date: "· ";
-  --color-ledger-tab: color-mix(in oklab, var(--line) 14%, var(--surface));
-  --inset-shadow-ledger-tab: 0 3px 0 var(--header-gold);
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
   --spacing-dialog-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
@@ -437,7 +433,6 @@
   --spacing-half-target: calc(var(--target-size) / 2);
   --spacing-split-part-text: calc(2.5 * var(--target-size));
   --spacing-split-add: calc(var(--target-size) + 0.5rem - 0.75rem);
-  --spacing-menu-anchor: 100cqi;
   --spacing-rule-mark: 5px;
   --spacing-frame-corner: max(
     0px,
@@ -467,6 +462,7 @@
   --grid-template-columns-row-actions: minmax(0, 1fr) auto;
   --grid-template-columns-row-leading: auto minmax(0, 1fr);
   --grid-template-columns-paragraph-dock: 1fr 1fr 1.2fr 1fr;
+  --grid-template-columns-quick-add-action: 1rem auto;
   --grid-template-columns-works: minmax(0, 1fr) minmax(10rem, 16rem);
   --grid-template-columns-bestiary: minmax(0, 3fr) minmax(0, 2fr);
   --grid-template-columns-event: auto 1fr auto;

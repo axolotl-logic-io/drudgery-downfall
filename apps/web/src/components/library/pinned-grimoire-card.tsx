@@ -100,8 +100,9 @@ function ShowsMenu({
       portal={true}
       trigger={
         <Button
-          variant="quiet"
-          className="min-w-0 max-w-full gap-1 rounded-full border-line border-dashed px-2 py-0 font-body font-normal text-muted text-xs no-underline"
+          variant="chip"
+          size="sm"
+          className="min-w-0"
           aria-label={LIBRARY_COPY.showing(text)}
         >
           <span className="truncate">{trigger}</span>

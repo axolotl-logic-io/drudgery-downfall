@@ -148,14 +148,15 @@ function ConnectedStep({
         <span aria-hidden="true">{STEPS.connectedAs(username)}</span>
         <ConfirmDialog
           trigger={
-            <button
-              type="button"
-              className="ms-1.5 cursor-pointer border-0 bg-transparent p-0 text-muted underline underline-offset-2 before:inline-block before:whitespace-pre before:no-underline before:content-log-date hover:text-foreground"
+            <Button
+              variant="link"
+              size="sm"
+              tone="danger"
               disabled={busy}
               aria-label={COPY.disconnect}
             >
               {STEPS.change}
-            </button>
+            </Button>
           }
           title={COPY.disconnectConfirm.title}
           description={COPY.disconnectConfirm.description}
@@ -245,11 +246,7 @@ function CreateForm({
         {shared === true && <Notice>{COPY.shared}</Notice>}
         {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogStepFoot>
-          <Button
-            type="submit"
-            disabled={pending || blocked}
-            aria-busy={pending}
-          >
+          <Button type="submit" disabled={pending || blocked} busy={pending}>
             {createLabel}
           </Button>
         </DialogStepFoot>

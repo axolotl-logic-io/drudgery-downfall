@@ -4,7 +4,6 @@ import { type JSX, useCallback, useState } from "react";
 import { dayOfMonth, weekdayOf } from "@/components/calendar-days.ts";
 import { TallyAmountForm } from "@/components/tally-amount-form.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import type { LocalDate } from "@/streaks/streaks.ts";
 import {
   formatAmount,
@@ -99,7 +98,7 @@ function TallyCard({
       <Button variant="secondary" onClick={increment} disabled={busy}>
         {TALLIES_COPY.increment}
       </Button>
-      <Button variant="quiet" onClick={edit} disabled={busy}>
+      <Button variant="link" onClick={edit} disabled={busy}>
         {TALLIES_COPY.editToday}
       </Button>
     </span>
@@ -192,14 +191,12 @@ function TallyPreview({
     <span className="flex shrink-0 items-center gap-2 text-muted text-xs">
       {TALLIES_COPY.todayAmount(formatAmount(total))}
       <Button
-        variant="secondary"
-        className="min-w-(--target-size) p-0"
-        aria-label={TALLIES_COPY.incrementOne(tally.text)}
+        variant="icon"
+        icon="plus"
+        label={TALLIES_COPY.incrementOne(tally.text)}
         onClick={increment}
         disabled={busy}
-      >
-        <Icon name="plus" />
-      </Button>
+      />
     </span>
   );
 }

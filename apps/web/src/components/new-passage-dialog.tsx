@@ -173,7 +173,7 @@ function NamedPassageForm({
       )}
       <FormStatus>{making === true && COPY.creating}</FormStatus>
       <DialogStepFoot>
-        <Button aria-busy={making} disabled={making} type="submit">
+        <Button busy={making} disabled={making} type="submit">
           {COPY.create}
         </Button>
       </DialogStepFoot>
@@ -300,8 +300,7 @@ function NewPassageDialog({
       open={open}
       onOpenChange={changeOpen}
       trigger={
-        <Button variant="quiet" className="all-lists-new">
-          <Icon name="plus" />
+        <Button variant="chip" size="sm" icon="plus" data-add={true}>
           {GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}
         </Button>
       }

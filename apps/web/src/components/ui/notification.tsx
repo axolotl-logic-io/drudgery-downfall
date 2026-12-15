@@ -14,7 +14,6 @@ import {
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import {
   NotificationContext,
   type NotificationOptions,
@@ -177,12 +176,11 @@ function NotificationProvider({
                 </Button>
               )}
               <Button
-                aria-label={SITE_COPY.closeNotification}
+                variant="icon"
+                icon="close"
+                label={SITE_COPY.closeNotification}
                 onClick={close}
-                variant="quiet"
-              >
-                <Icon name="close" />
-              </Button>
+              />
             </>
           )
         }

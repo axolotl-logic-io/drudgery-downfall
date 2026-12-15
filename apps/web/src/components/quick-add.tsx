@@ -25,7 +25,6 @@ import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
@@ -90,22 +89,6 @@ function QuickAddCheckedOff({
         {QUICK_ADD_COPY.checkedOffHint}
       </p>
     </div>
-  );
-}
-
-// Add's label and Adding…, with its busy mark, in one cell: the button
-// shows the one that fits its aria-busy, and keeps one width as it saves so
-// nothing in it or beside it moves.
-function AddLabel(): JSX.Element {
-  return (
-    <span className="grid justify-items-center">
-      <span className="col-start-1 row-start-1 group-aria-busy/quick-add:invisible">
-        {QUICK_ADD_COPY.save}
-      </span>
-      <span className="invisible col-start-1 row-start-1 inline-flex items-center gap-2 before:size-4 before:shrink-0 before:rounded-full before:border-2 before:border-current before:border-t-transparent group-aria-busy/quick-add:visible">
-        {QUICK_ADD_COPY.saving}
-      </span>
-    </span>
   );
 }
 
@@ -229,7 +212,7 @@ function QuickAddForm({
         )
       }
       date={date}
-      repeat={<AddLabel />}
+      repeat={{ save: QUICK_ADD_COPY.save, saving: QUICK_ADD_COPY.saving }}
       save={save}
       validate={validate}
     />
@@ -324,11 +307,11 @@ function QuickAdd({
   return (
     <>
       <Button
-        aria-busy={loading}
+        busy={loading}
         className="w-full justify-start"
         onClick={openDialog}
+        icon="plus"
       >
-        <Icon name="plus" />
         {QUICK_ADD_COPY.panelItem}
       </Button>
       <FormDialog

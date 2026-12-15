@@ -87,7 +87,7 @@ function TallyAmountForm({
         <Button type="submit" variant="secondary" disabled={disabled}>
           {submit}
         </Button>
-        <Button variant="quiet" onClick={onClose}>
+        <Button variant="link" onClick={onClose}>
           {TALLIES_COPY.cancel}
         </Button>
       </span>

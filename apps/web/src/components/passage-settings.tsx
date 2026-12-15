@@ -17,7 +17,7 @@ import {
 } from "@/actions/zotero/zotero-actions.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
 import { grimoireOption } from "@/components/passage-destination.ts";
-import { Button, SettingsButton } from "@/components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { SelectField, TextField } from "@/components/ui/field.tsx";
@@ -170,7 +170,7 @@ function SettingsConfirmation({
   return (
     <ConfirmDialog
       trigger={
-        <Button className="justify-self-start" variant="quiet" disabled={busy}>
+        <Button className="justify-self-start" variant="link" disabled={busy}>
           {label}
         </Button>
       }
@@ -369,7 +369,7 @@ function SettingsForm({
         {fields}
         {error !== undefined && <Alert>{error}</Alert>}
         <DialogActions>
-          <Button type="submit" aria-busy={pending} disabled={pending}>
+          <Button type="submit" busy={pending} disabled={pending}>
             {PASSAGES_COPY.save}
           </Button>
         </DialogActions>
@@ -397,7 +397,9 @@ function PassageSettings(settings: Settings): JSX.Element {
       closeLabel={closeLabel}
       open={open}
       onOpenChange={setOpen}
-      trigger={<SettingsButton label={PASSAGES_COPY.settings} />}
+      trigger={
+        <Button variant="icon" icon="settings" label={PASSAGES_COPY.settings} />
+      }
     >
       <SettingsForm settings={settings} onSaved={close} />
     </FormDialog>

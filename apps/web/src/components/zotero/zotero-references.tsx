@@ -163,8 +163,9 @@ function PinnedZoteroReferences({
         <>
           <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
             <Button
-              variant="quiet"
-              className="group ms-auto gap-1 px-2 font-normal text-muted text-sm no-underline hover:text-foreground"
+              variant="chip"
+              size="sm"
+              className="group ms-auto"
               aria-expanded={expanded}
               aria-controls={buriedId}
               onClick={toggle}

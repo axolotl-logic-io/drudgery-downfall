@@ -40,8 +40,8 @@ function ReferenceChoice({
   const { entry, defaultText } = reference;
   return (
     <Button
-      className="flex w-full flex-col items-start gap-1 rounded-none border-0 border-line/55 border-b px-2 py-2.5 text-start font-normal no-underline hover:bg-primary/15 focus-visible:bg-primary/15"
-      variant="quiet"
+      className="flex-col items-start gap-1"
+      variant="item"
       disabled={defaultText === null}
       onClick={select}
     >
@@ -226,14 +226,14 @@ function CitationDetails({
           {COPY.remove}
         </Button>
         {citation.referenceId !== null && citation.href !== null && (
-          <Button asChild={true} variant="quiet">
+          <Button asChild={true} variant="link">
             <a href={citation.href} target="_blank" rel="noreferrer">
               {COPY.openInZotero}
             </a>
           </Button>
         )}
         {citation.referenceId === null && (
-          <Button variant="quiet" onClick={replace}>
+          <Button variant="link" onClick={replace}>
             {COPY.replaceCitation}
           </Button>
         )}

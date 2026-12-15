@@ -15,6 +15,7 @@ import { usePassageChangeAction } from "@/components/passage-changes.ts";
 import { SectionRule } from "@/components/section-rule.tsx";
 import { HomeSpellAdd } from "@/components/spell-composer.tsx";
 import { STREAKS_ID } from "@/components/streaks-id.ts";
+import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { CheckSquare } from "@/components/ui/check-square.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
@@ -117,20 +118,17 @@ function Square({
   );
   if (CHECKABLE.has(mark)) {
     square = (
-      <button
+      <Button
         aria-label={HOME_COPY.square(text, period)}
-        aria-pressed={done}
-        className="group/streak grid min-h-(--target-size) w-full cursor-pointer place-items-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-(--focus-offset)"
+        variant="cell"
+        pressed={done}
+        className="focus-visible:-outline-offset-(--focus-offset)"
         onClick={toggle}
-        type="button"
       >
-        <CheckSquare
-          className="group-hover/streak:border-primary"
-          mark={STREAK_MARK_STYLE[mark]}
-        >
+        <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
           {done && <Icon name="check" />}
         </CheckSquare>
-      </button>
+      </Button>
     );
   }
   return (

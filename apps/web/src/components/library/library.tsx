@@ -299,8 +299,8 @@ function LibraryBrowse({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <NewGrimoire disabled={preparingLife} />
           <Button
-            variant="quiet"
-            className="px-0 font-body font-normal text-muted text-xs"
+            variant="link"
+            size="sm"
             onClick={toggleDeleted}
             aria-expanded={showDeleted}
           >

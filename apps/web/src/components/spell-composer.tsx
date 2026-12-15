@@ -38,7 +38,6 @@ import {
   TextField,
 } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import type { ComingDate, PropheciesPassages } from "@/passages/date-store.ts";
 import { sameText } from "@/passages/passage.ts";
 import type { Passage } from "@/passages/passage-store.ts";
@@ -96,7 +95,7 @@ type SpellComposerProps = ComposerProps &
     | { readonly dialog: ComposerDialog; readonly repeat?: undefined }
     | {
         readonly dialog?: undefined;
-        readonly repeat: ReactNode;
+        readonly repeat: { readonly save: string; readonly saving: string };
       }
   );
 
@@ -166,20 +165,31 @@ function RepeatSpellForm({
   readonly busy: boolean;
   readonly inCalendar: boolean;
   readonly back: () => void;
-  readonly repeat: ReactNode;
+  readonly repeat: { readonly save: string; readonly saving: string };
   readonly send: (event: SubmitEvent<HTMLFormElement>) => void;
   readonly body: ReactNode;
   readonly problem: string | undefined;
 }): JSX.Element {
   let actions = (
     <Button
-      aria-busy={busy}
-      className="group/quick-add aria-busy:before:content-none"
+      busy={busy}
+      className="grid grid-cols-quick-add-action before:col-start-1 before:row-start-1"
       disabled={busy}
       key="add"
       type="submit"
     >
-      {repeat}
+      <span
+        aria-hidden={busy}
+        className="col-span-2 col-start-1 row-start-1 aria-hidden:invisible"
+      >
+        {repeat.save}
+      </span>
+      <span
+        aria-hidden={!busy}
+        className="col-start-2 row-start-1 aria-hidden:invisible"
+      >
+        {repeat.saving}
+      </span>
     </Button>
   );
   if (inCalendar) {
@@ -188,7 +198,7 @@ function RepeatSpellForm({
         <Button key="back" variant="secondary" onClick={back}>
           {DATES_COPY.quickAdd.back}
         </Button>
-        <Button aria-busy={busy} disabled={busy} key="add-date" type="submit">
+        <Button busy={busy} disabled={busy} key="add-date" type="submit">
           {DATE_COPY.add}
         </Button>
       </>
@@ -244,11 +254,7 @@ function ComposerDialogForm({
     } = DATE_COPY);
   }
   const form = (
-    <form
-      className="grid min-w-0 gap-3 [&>.cadence-button[data-recurring=false]]:bg-field [&>.cadence-button]:justify-self-start [&>.cadence-button]:font-normal"
-      noValidate={true}
-      onSubmit={send}
-    >
+    <form className="grid min-w-0 gap-3" noValidate={true} onSubmit={send}>
       {body}
       {problem !== undefined && <Alert>{problem}</Alert>}
       {pending !== undefined && (
@@ -256,7 +262,7 @@ function ComposerDialogForm({
       )}
       <DialogActions>
         <DialogCancel disabled={saving}>{cancelLabel}</DialogCancel>
-        <Button aria-busy={busy} disabled={busy} type="submit">
+        <Button busy={busy} disabled={busy} type="submit">
           {submitLabel}
         </Button>
       </DialogActions>
@@ -684,8 +690,7 @@ function HomeSpellAdd({
             setPicked(undefined);
           },
           trigger: (
-            <Button className="self-start" variant="quiet">
-              <Icon name="plus" />
+            <Button className="self-start" variant="link" icon="plus">
               {title}
             </Button>
           ),

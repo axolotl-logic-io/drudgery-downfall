@@ -289,12 +289,13 @@ function NewGrimoire({
       trigger={
         <Button
           disabled={disabled}
-          aria-busy={starting}
+          busy={starting}
           aria-disabled={starting}
-          className="shrink-0 py-0 font-normal text-sm"
-          variant="outline"
+          className="shrink-0"
+          size="sm"
+          variant="secondary"
+          icon="plus"
         >
-          <Icon name="plus" />
           {NEW_GRIMOIRE_COPY.open}
         </Button>
       }

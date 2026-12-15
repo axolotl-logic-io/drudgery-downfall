@@ -42,7 +42,7 @@ function PendingRow({
       <span className="flex flex-wrap gap-2">
         <Button
           aria-label={PENDING_COPY.acceptLabel(quest.name)}
-          aria-busy={busy}
+          busy={busy}
           disabled={busy}
           onClick={accept}
         >
@@ -50,7 +50,7 @@ function PendingRow({
         </Button>
         <Button
           aria-label={PENDING_COPY.declineLabel(quest.name)}
-          aria-busy={busy}
+          busy={busy}
           disabled={busy}
           onClick={decline}
           variant="secondary"

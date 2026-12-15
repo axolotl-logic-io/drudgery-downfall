@@ -5,7 +5,7 @@ import { systemNowMs } from "@/clock.ts";
 import { selectGrimoirePanelTab } from "@/components/grimoire-panel-tab.ts";
 import { usePanelSchedule } from "@/components/timer/panel-schedule.ts";
 import { useTimerNow } from "@/components/timer/use-timer-now.ts";
-import { Icon } from "@/components/ui/icon.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { formatRemaining, type TimerSchedule } from "@/timer/schedule.ts";
 import { GRIMOIRE_PANEL_COPY } from "@/ui/copy/grimoire-sidebar.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
@@ -24,18 +24,18 @@ function RunningTimeLeft({
   }
   const left = formatRemaining(phase.remainingMs);
   return (
-    <button
+    <Button
       aria-label={GRIMOIRE_PANEL_COPY.timeLeft(
         TIMER_COPY.phase(phase.kind),
         left,
       )}
-      className="me-(--header-gutter) inline-flex min-h-(--target-size) shrink-0 items-center gap-1.5 self-end rounded-control px-2 font-heading font-semibold text-muted tabular-nums hover:text-foreground"
+      variant="link"
+      icon="hourglass"
+      className="me-(--header-gutter) self-end tabular-nums"
       onClick={showTimer}
-      type="button"
     >
-      <Icon name="hourglass" />
       {left}
-    </button>
+    </Button>
   );
 }
 

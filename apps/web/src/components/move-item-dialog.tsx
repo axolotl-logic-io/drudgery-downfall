@@ -24,7 +24,6 @@ import {
 import { SelectField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import type { GrimoireId } from "@/ids.ts";
 import type {
   MoveGrimoire,
@@ -217,10 +216,10 @@ function useItemMove({
             <DialogCancel disabled={busy}>{PASSAGES_COPY.cancel}</DialogCancel>
             <Button
               type="submit"
-              aria-busy={busy}
+              busy={busy}
               disabled={busy || destination === undefined}
+              icon="move-item"
             >
-              <Icon name="move-item" />
               {copy.title}
             </Button>
           </DialogActions>

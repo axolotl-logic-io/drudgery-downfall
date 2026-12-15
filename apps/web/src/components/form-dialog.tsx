@@ -4,7 +4,6 @@ import { Dialog } from "radix-ui";
 import type { FocusEvent, JSX, ReactNode } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { DialogSurface } from "@/components/ui/dialog-surface.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { useDialogPortal } from "@/components/ui/use-dialog-portal.ts";
 
 // Radix wraps focus with preventScroll. Reveal controls inside this panel
@@ -93,13 +92,11 @@ export function FormDialog({
           close={
             <Dialog.Close asChild={true}>
               <Button
-                aria-label={closeLabel}
+                variant="icon"
+                icon="close"
+                label={closeLabel}
                 disabled={closeDisabled}
-                className="min-w-(--target-size) shrink-0"
-                variant="secondary"
-              >
-                <Icon name="close" />
-              </Button>
+              />
             </Dialog.Close>
           }
           sheet={sheet}

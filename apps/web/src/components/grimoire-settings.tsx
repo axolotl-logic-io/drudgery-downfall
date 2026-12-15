@@ -13,7 +13,7 @@ import {
 import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { Button, SettingsButton } from "@/components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
@@ -31,8 +31,16 @@ import type { RenameState } from "@/ui/rename-state.ts";
 
 const IDLE: RenameState = { kind: "idle" };
 const STATUS_CONTROL = {
-  active: { label: GRIMOIRE_STATUS_COPY.restore, variant: "secondary" },
-  deleted: { label: GRIMOIRE_STATUS_COPY.delete, variant: "quiet-danger" },
+  active: {
+    label: GRIMOIRE_STATUS_COPY.restore,
+    variant: "secondary",
+    tone: undefined,
+  },
+  deleted: {
+    label: GRIMOIRE_STATUS_COPY.delete,
+    variant: "link",
+    tone: "danger",
+  },
 } as const;
 
 function GrimoireStatusButton({
@@ -44,7 +52,7 @@ function GrimoireStatusButton({
   readonly status: GrimoireStatus;
   readonly onSaved: () => void;
 }): JSX.Element {
-  const { label, variant } = STATUS_CONTROL[status];
+  const { label, variant, tone } = STATUS_CONTROL[status];
   const notify = useNotification();
   const [problem, changeStatus, pending] = useActionState(
     async (): Promise<string | undefined> => {
@@ -69,7 +77,8 @@ function GrimoireStatusButton({
       <Button
         type="submit"
         variant={variant}
-        aria-busy={pending}
+        tone={tone}
+        busy={pending}
         disabled={pending}
       >
         {label}
@@ -154,9 +163,10 @@ function GrimoireSettings({
         onOpenChange={changeOpen}
         onOpenAutoFocus={selectTitle}
         trigger={
-          <SettingsButton
+          <Button
+            variant="icon"
+            icon="settings"
             label={GRIMOIRE_COPY.settings}
-            iconSize="choice"
             ref={settingsRef}
           />
         }
@@ -175,7 +185,7 @@ function GrimoireSettings({
             <DialogCancel disabled={pending}>
               {GRIMOIRE_COPY.cancelTitle}
             </DialogCancel>
-            <Button type="submit" aria-busy={pending} disabled={pending}>
+            <Button type="submit" busy={pending} disabled={pending}>
               {GRIMOIRE_COPY.saveTitle}
             </Button>
           </DialogActions>

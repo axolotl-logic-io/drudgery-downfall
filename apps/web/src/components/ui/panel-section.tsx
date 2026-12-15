@@ -30,9 +30,5 @@ export function PanelRows({
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
-  return (
-    <div className="overflow-hidden rounded-control border border-line bg-action-paper [&>[data-button=row]~[data-button=row]]:border-line [&>[data-button=row]~[data-button=row]]:border-t">
-      {children}
-    </div>
-  );
+  return <div data-button-rows="">{children}</div>;
 }

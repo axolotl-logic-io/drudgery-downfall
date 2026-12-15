@@ -14,7 +14,7 @@ import {
 } from "react";
 import { reportAsyncEventFailure } from "@/components/async-event.ts";
 import { FormDialog } from "@/components/form-dialog.tsx";
-import { AddRowButton, Button } from "@/components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
@@ -26,7 +26,6 @@ import type {
 import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { formatCount } from "@/ui/copy/count.ts";
 
 const LINE_BREAK = /\r?\n/u;
@@ -153,15 +152,14 @@ function SplitPart({
       />
       {removable === true && (
         <Button
-          variant="quiet"
-          className="col-start-3 min-w-(--target-size) text-muted"
-          aria-label={copy.removePart(number)}
-          title={copy.removePart(number)}
+          variant="icon"
+          tone="danger"
+          className="col-start-3"
+          label={copy.removePart(number)}
+          icon="close"
           onClick={remove}
           disabled={disabled}
-        >
-          <Icon name="close" />
-        </Button>
+        />
       )}
       {part.problem !== undefined && (
         <Alert className="col-start-2 -col-end-1" id={problemId}>
@@ -369,20 +367,21 @@ function SplitDialog({
             ))}
           </ol>
           {parts.length < maxParts && (
-            <AddRowButton
+            <Button
+              variant="link"
+              icon="plus"
               className="ms-split-add self-start"
               onClick={add}
               disabled={saving}
             >
               {copy.addPart}
-            </AddRowButton>
+            </Button>
           )}
         </fieldset>
         {failed === true && <Alert>{copy.failed}</Alert>}
         <DialogActions>
           <DialogCancel disabled={saving}>{copy.cancel}</DialogCancel>
-          <Button type="submit" aria-busy={saving} disabled={saving}>
-            <Icon name="split" />
+          <Button type="submit" busy={saving} disabled={saving} icon="split">
             {copy.submit(parts.length)}
           </Button>
         </DialogActions>

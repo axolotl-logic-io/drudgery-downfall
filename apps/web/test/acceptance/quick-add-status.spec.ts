@@ -14,7 +14,7 @@ import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
-import { boxOf, click } from "../support/stable/playwright.ts";
+import { boxOf, click, reduceMotion } from "../support/stable/playwright.ts";
 import { ownLife } from "./life-test-kit.ts";
 
 async function lifeOf(user: User): Promise<GrimoireId> {
@@ -53,6 +53,7 @@ test.describe("use_case_quick_add", () => {
   });
 
   test("the status doesn't move the dialog", async ({ account, page }) => {
+    await reduceMotion(page);
     const dialog = await openQuickAdd(page, account, await lifeOf(account));
     const before = await boxOf(dialog);
     const addBefore = await boxOf(quickAdd.submitButton(dialog));

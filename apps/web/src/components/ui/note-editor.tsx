@@ -2,7 +2,6 @@
 
 import {
   type ChangeEvent,
-  type ComponentProps,
   type JSX,
   type KeyboardEvent,
   useCallback,
@@ -19,7 +18,6 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import type { NoteSaveResult } from "@/notes/plain-note.ts";
 
 const NOTE_ROWS = 3;
-const ADD_NOTE_MARK = "+ ";
 
 // A plain-text note's field, with Save note and Cancel.
 function NoteEditor({
@@ -126,7 +124,7 @@ function NoteEditor({
         >
           {saveLabel}
         </Button>
-        <Button variant="quiet" onClick={onDone} disabled={saving}>
+        <Button variant="link" onClick={onDone} disabled={saving}>
           {copy.cancel}
         </Button>
       </div>
@@ -135,36 +133,4 @@ function NoteEditor({
   );
 }
 
-// Adds a note from either a scroll item or a reference's margin.
-function AddNoteButton({
-  compact,
-  item,
-  children,
-  className = "",
-  ...props
-}: Omit<ComponentProps<"button">, "type"> & {
-  readonly compact?: boolean;
-  readonly item?: boolean;
-}): JSX.Element {
-  let size = "min-h-(--target-size) text-sm";
-  if (compact === true) {
-    size = "-mt-1 min-h-6 text-xs";
-  }
-  let placement = "text-muted";
-  if (item === true) {
-    placement =
-      "min-w-(--target-size) justify-self-start text-action-ink underline underline-offset-4";
-  }
-  return (
-    <button
-      {...props}
-      className={`cursor-pointer self-start border-header-gold border-s border-dashed bg-transparent ps-2.5 text-start hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 ${size} ${placement} ${className}`}
-      type="button"
-    >
-      <span aria-hidden={true}>{ADD_NOTE_MARK}</span>
-      {children}
-    </button>
-  );
-}
-
-export { AddNoteButton, NoteEditor };
+export { NoteEditor };

@@ -51,6 +51,6 @@ The user reads pages and operates controls in their chosen appearance.
   - The user opens the sign-in, sign-up and Credits pages, and reads the sign-in page while sign-up loads.
   - After signing in, they visit Home, the Library, a grimoire's Overview, the Timer, Profile and Settings.
   - They open the available dialogs, menus and editors, and read any errors those forms show.
-- **Outcome:** page content, controls and feedback remain accessible in all three appearances, on a desktop and at 320 px.
+- **Outcome:** page content, controls and feedback remain accessible in all three appearances, on a desktop and at 320 px. Buttons show a solid keyboard focus outline. Hover gives icon buttons the paper surface and edge of a secondary action. Compact buttons have a 44 px touch target. A busy action shows progress, and with reduced motion, standalone buttons stay in place.
 - **Next:**
   - [`use_case_choose_theme`](#use_case_choose_theme): choose another appearance.

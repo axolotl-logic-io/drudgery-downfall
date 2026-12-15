@@ -58,7 +58,8 @@ function MonsterTile({
           <Button
             aria-describedby={description}
             aria-label={FIGHTS_COPY.fightMonster(monster.name)}
-            className="shrink-0 whitespace-nowrap rounded-full px-3 py-0 text-sm"
+            className="shrink-0 rounded-full"
+            size="sm"
             disabled={busy || reason !== undefined}
             onClick={fight}
             variant="primary"

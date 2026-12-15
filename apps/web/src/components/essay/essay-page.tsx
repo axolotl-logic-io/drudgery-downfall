@@ -52,7 +52,6 @@ import type { UserId } from "@/ids.ts";
 import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { EssayDock } from "./essay-dock.tsx";
-import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { OutlineDialog } from "./outline-dialog.tsx";
 import {
   movePreview,
@@ -180,8 +179,8 @@ function EssayNode({
     >
       {node.kind === "topic" && (
         <Button
-          variant="quiet"
-          className="min-w-0 flex-1 justify-start gap-1 px-0 text-start font-heading font-semibold text-base no-underline"
+          variant="item"
+          className="min-w-0 flex-1 font-heading font-semibold"
           aria-expanded={!folded}
           onClick={fold}
         >
@@ -245,7 +244,7 @@ function EssayNode({
         >
           {COPY.insertAfter}
         </MenuLink>
-        <MenuAction icon="trash" onSelect={removeNode}>
+        <MenuAction icon="trash" tone="danger" onSelect={removeNode}>
           {COPY.remove}
         </MenuAction>
       </ActionsMenu>
@@ -305,13 +304,13 @@ function OutlineDock({
   }
   return (
     <EssayDock label={COPY.dock}>
-      <Button asChild={true} className={DOCK_ACTION}>
+      <Button asChild={true} size="sm">
         <Link href={writeTo}>
           <Icon name="pencil" />
           {COPY.write}
         </Link>
       </Button>
-      <Button asChild={true} className={DOCK_ACTION} variant="quiet">
+      <Button asChild={true} size="sm" variant="link">
         <Link href={paragraphPath(address, {})}>
           <Icon name="list-essay" />
           {COPY.paragraph}
@@ -319,12 +318,12 @@ function OutlineDock({
       </Button>
       <Button
         ref={topicRef}
-        className={DOCK_ACTION}
+        size="sm"
         variant="secondary"
         disabled={busy}
         onClick={addTopic}
+        icon="topic"
       >
-        <Icon name="topic" />
         {COPY.topic}
       </Button>
     </EssayDock>

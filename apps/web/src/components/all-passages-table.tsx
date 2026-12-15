@@ -117,7 +117,7 @@ function AllPassagesTable({
           </tbody>
         </table>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-x-3 [&>.notice]:rounded-none [&>.notice]:border-0 [&>.notice]:bg-transparent [&>.notice]:p-0 [&>.notice]:text-muted [&>.notice]:text-sm [&_.all-lists-new]:font-normal [&_.all-lists-new]:text-primary [&_.all-lists-new]:text-sm">
+      <div className="flex flex-wrap items-center justify-end gap-x-3 [&>.notice]:rounded-none [&>.notice]:border-0 [&>.notice]:bg-transparent [&>.notice]:p-0 [&>.notice]:text-muted [&>.notice]:text-sm">
         {newPassage}
       </div>
     </FolioSection>

@@ -7,7 +7,6 @@ import {
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
 } from "@/components/grimoire-panel-tab.ts";
-import { FOLDER_TAB_CLASSES } from "@/components/ui/folder-tab-classes.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 import { GRIMOIRE_PANEL_COPY } from "@/ui/copy/grimoire-sidebar.ts";
 
@@ -32,14 +31,11 @@ function GrimoirePanelTabs({
     >
       <Tabs.List
         aria-label={GRIMOIRE_PANEL_COPY.tabs}
-        className="relative z-2 grid auto-cols-fr grid-flow-col items-end gap-1 px-(--header-gutter)"
+        data-button-tabs="folder"
+        className="relative px-(--header-gutter)"
       >
         {PANEL_TABS.map((tab) => (
-          <Tabs.Trigger
-            className={`min-w-0 justify-center gap-1.5 px-1 text-sm data-[state=active]:bg-field ${FOLDER_TAB_CLASSES}`}
-            value={tab}
-            key={tab}
-          >
+          <Tabs.Trigger data-button="tab" value={tab} key={tab}>
             <Icon name={TAB_ICONS[tab]} />
             {GRIMOIRE_PANEL_COPY.tabNames[tab]}
           </Tabs.Trigger>
@@ -47,7 +43,7 @@ function GrimoirePanelTabs({
       </Tabs.List>
       {PANEL_TABS.map((tab) => (
         <Tabs.Content
-          className="relative z-1 min-w-0 flex-1 border-line border-t bg-field px-(--header-gutter) pt-3 pb-6"
+          className="min-w-0 flex-1 bg-field px-(--header-gutter) pt-3 pb-6"
           forceMount={true}
           hidden={selected !== tab}
           key={tab}

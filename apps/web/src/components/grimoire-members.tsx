@@ -76,10 +76,10 @@ function RemoveControl({
     return (
       <Button
         aria-label={GRIMOIRE_MEMBERS_COPY.withdrawLabel(person.displayName)}
-        aria-busy={busy}
+        busy={busy}
         disabled={busy}
         onClick={remove}
-        variant="quiet"
+        variant="link"
       >
         {GRIMOIRE_MEMBERS_COPY.withdraw}
       </Button>
@@ -89,7 +89,7 @@ function RemoveControl({
     return (
       <ConfirmDialog
         trigger={
-          <Button aria-busy={busy} disabled={busy} variant="secondary">
+          <Button busy={busy} disabled={busy} variant="secondary">
             {GRIMOIRE_MEMBERS_COPY.leave}
           </Button>
         }
@@ -108,9 +108,9 @@ function RemoveControl({
       trigger={
         <Button
           aria-label={GRIMOIRE_MEMBERS_COPY.removeLabel(person.displayName)}
-          aria-busy={busy}
+          busy={busy}
           disabled={busy}
-          variant="quiet"
+          variant="link"
         >
           {GRIMOIRE_MEMBERS_COPY.remove}
         </Button>
@@ -238,7 +238,7 @@ function InviteForm({
           autoComplete="off"
           required={true}
         />
-        <Button aria-busy={busy} disabled={busy} type="submit">
+        <Button busy={busy} disabled={busy} type="submit">
           {label}
         </Button>
       </AddBoxRow>

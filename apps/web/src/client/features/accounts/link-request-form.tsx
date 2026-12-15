@@ -106,7 +106,7 @@ export function LinkRequestForm({
         type="email"
       />
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      <Button aria-busy={pending} disabled={pending} type="submit">
+      <Button busy={pending} disabled={pending} type="submit">
         {words.send}
       </Button>
       <FormStatus>

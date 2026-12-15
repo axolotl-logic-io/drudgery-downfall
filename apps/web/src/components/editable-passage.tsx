@@ -208,16 +208,15 @@ function SpellRow({
         data-past={words.past}
         data-fresh={dated.fresh}
       >
-        <button
-          type="button"
-          className="grid min-h-(--target-size) min-w-(--target-size) cursor-pointer place-items-center rounded-control disabled:cursor-not-allowed"
-          aria-label={DATES_COPY.changeDay(item.text, words)}
+        <Button
+          variant="icon"
+          label={DATES_COPY.changeDay(item.text, words)}
           title={DATES_COPY.dialog.changeTitle}
           disabled={busy}
           onClick={openChange}
         >
           <DateLeaf words={words} compact={compact} />
-        </button>
+        </Button>
       </span>
     );
   }
@@ -263,8 +262,8 @@ function SpellRow({
         {leading}
         {number}
         <Button
-          variant="quiet"
-          className="min-w-0 flex-1 justify-start px-0 py-1 text-start font-body font-normal text-sm no-underline hover:underline data-completed:line-through"
+          variant="item"
+          className="min-w-0 flex-1"
           data-completed={checkedOff || undefined}
           onClick={openChange}
           disabled={busy}
@@ -303,7 +302,7 @@ function SpellRow({
         label: PASSAGES_COPY.move(list.type).menu,
       }}
       afterMove={
-        <MenuAction icon="trash" onSelect={removeItem}>
+        <MenuAction icon="trash" tone="danger" onSelect={removeItem}>
           {PASSAGES_COPY.removeSpell(list.type)}
         </MenuAction>
       }
@@ -480,7 +479,8 @@ function PassageSearchResults({
               onToggle={togglePast}
             >
               <summary
-                className="flex min-h-(--target-size) cursor-pointer list-none items-center gap-1.5 rounded-control px-2.5 font-semibold text-muted text-sm hover:text-foreground [&::-webkit-details-marker]:hidden"
+                data-button="item"
+                className="list-none [&::-webkit-details-marker]:hidden"
                 id={pastHeadingId}
               >
                 <Icon
@@ -529,25 +529,21 @@ function PassageCardSpells({
   const { list } = card;
   const size = GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count);
   let addLabel = LIBRARY_COPY.addTo(list.name);
-  let addClass =
-    "gap-1 p-0 font-body font-normal text-xs no-underline hover:underline";
   let accessibleLabel: string | undefined;
   if (card.view === "pinned") {
     addLabel = PASSAGES_COPY.addSpell(list.type);
-    addClass =
-      "shrink-0 gap-1.5 px-2 font-normal text-primary text-sm underline decoration-1 underline-offset-4";
     accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(list.type, list.name);
   }
   const add = (
     <Button
       ref={addRef}
-      variant="quiet"
-      className={addClass}
+      variant="link"
+      icon="plus"
+      size="sm"
       aria-label={accessibleLabel}
       aria-haspopup="dialog"
       onClick={onAdd}
     >
-      <Icon name="plus" />
       {addLabel}
     </Button>
   );

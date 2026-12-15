@@ -33,12 +33,12 @@ function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
         key={grimoire.id}
         quest={grimoire}
         membersLink={
-          <Button asChild={true} variant="quiet" className="shrink-0 px-0">
-            <Link
-              href={grimoirePath(grimoire.id, "members")}
-              aria-label={GRIMOIRE_MEMBERS_COPY.heading}
-              title={GRIMOIRE_MEMBERS_COPY.heading}
-            >
+          <Button
+            asChild={true}
+            variant="icon"
+            label={GRIMOIRE_MEMBERS_COPY.heading}
+          >
+            <Link href={grimoirePath(grimoire.id, "members")}>
               <Icon name="people" size="choice" />
             </Link>
           </Button>

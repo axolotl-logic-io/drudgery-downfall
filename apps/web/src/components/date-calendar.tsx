@@ -13,7 +13,6 @@ import {
 import { monthName, weekdayOf } from "@/components/calendar-days.ts";
 import { dayWords } from "@/components/date-words.ts";
 import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { addMonths, monthStart, monthWeeks } from "@/passages/dates.ts";
 import { addDays, type LocalDate } from "@/streaks/streaks.ts";
 import { formatCount } from "@/ui/copy/count.ts";
@@ -133,23 +132,19 @@ function DateCalendar({
             {monthName(month)}
           </h3>
           <Button
-            variant="quiet"
-            className="min-w-(--target-size) justify-center text-muted hover:text-foreground"
-            aria-label={COPY.previousMonth}
-            title={COPY.previousMonth}
+            variant="icon"
+            icon="chevron-left"
+            size="sm"
+            label={COPY.previousMonth}
             onClick={previous}
-          >
-            <Icon name="chevron-left" />
-          </Button>
+          />
           <Button
-            variant="quiet"
-            className="min-w-(--target-size) justify-center text-muted hover:text-foreground"
-            aria-label={COPY.nextMonth}
-            title={COPY.nextMonth}
+            variant="icon"
+            icon="chevron-right"
+            size="sm"
+            label={COPY.nextMonth}
             onClick={next}
-          >
-            <Icon name="chevron-right" />
-          </Button>
+          />
         </div>
         <table
           ref={gridRef}
@@ -185,20 +180,19 @@ function DateCalendar({
                   }
                   return (
                     <td key={day} className="p-px text-center">
-                      <button
-                        type="button"
-                        className="min-h-(--target-size) w-full min-w-6 cursor-pointer rounded-control text-sm tabular-nums hover:bg-field focus-visible:outline-2 focus-visible:outline-focus aria-pressed:bg-primary aria-pressed:font-bold aria-pressed:text-on-primary aria-pressed:hover:bg-primary aria-[current=date]:inset-ring aria-[current=date]:inset-ring-accent aria-[current=date]:font-semibold data-[outside=true]:text-muted"
+                      <Button
+                        variant="cell"
                         data-day={day}
                         data-outside={monthStart(day) !== month}
                         aria-label={dayWords(day, today).name}
                         aria-current={current}
-                        aria-pressed={day === chosen}
+                        pressed={day === chosen}
                         tabIndex={tabIndex}
                         onClick={choose}
                         onKeyDown={move}
                       >
                         {formatCount(Number(day.slice(-2)))}
-                      </button>
+                      </Button>
                     </td>
                   );
                 })}

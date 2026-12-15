@@ -38,8 +38,6 @@
   --color-action-ink: var(--action-ink);
   --font-action: var(--action-font);
   --radius-action: var(--action-radius);
-  --shadow-action-hover: var(--action-hover-shadow);
-  --inset-shadow-action-pressed: var(--action-pressed-shadow);
 
   --color-field: var(--field);
   --color-foreground: var(--foreground);
@@ -221,12 +219,19 @@
     --focus-offset: 2px;
     /* Letterpress actions: buttons and action links. */
     --action-font: var(--typeface-source-serif-4);
-    --action-radius: 2px;
+    --action-radius: 5px;
     --action-line-width: 1px;
-    --action-hover-shadow: 0 2px 5px
-      color-mix(in srgb, var(--shadow) 18%, transparent);
-    --action-pressed-shadow: inset 0 1px 2px
-      color-mix(in srgb, var(--shadow) 20%, transparent);
+    --action-small-size: 2rem;
+    --action-transition: 120ms;
+    --action-edge: color-mix(in srgb, var(--shadow) 30%, transparent);
+    --action-highlight: inset 0 1px 0 color-mix(in srgb, white 28%, transparent);
+    --action-fill-edge: inset 0 -2px 0 var(--action-edge);
+    --action-paper-edge: inset 0 -2px 0
+      color-mix(in srgb, var(--line) 35%, transparent);
+    --action-shadow: 0 1px 2px var(--action-edge);
+    --action-hover-shadow: 0 5px 12px var(--action-edge);
+    --action-pressed-shadow: inset 0 2px 4px
+      color-mix(in srgb, var(--shadow) 40%, transparent);
 
     /* A framed component (card, panel, dialog): its border and an inner
        keyline frame-inset inside it. */

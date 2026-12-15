@@ -9,7 +9,8 @@ import {
   useState,
 } from "react";
 import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
-import { AddNoteButton, NoteEditor } from "@/components/ui/note-editor.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { NoteEditor } from "@/components/ui/note-editor.tsx";
 import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
 import type { GrimoireId } from "@/ids.ts";
 import { NOTE_MAX } from "@/notes/plain-note.ts";
@@ -125,16 +126,16 @@ function Notes(subject: MarginNotes): JSX.Element | null {
               {note.author !== undefined && <span>{note.author}</span>}
               {sync}
               {open && note.editable === true && (
-                <button
-                  type="button"
-                  className="min-h-6 cursor-pointer border-0 bg-transparent p-0 text-muted text-xs underline underline-offset-2 hover:text-foreground disabled:opacity-60"
+                <Button
+                  variant="link"
+                  size="sm"
                   onClick={edit}
                   aria-label={COPY.editFor(numeral)}
                   data-note-focus={note.id}
                   disabled={busy}
                 >
                   {COPY.edit}
-                </button>
+                </Button>
               )}
             </>
           }
@@ -157,15 +158,18 @@ function Notes(subject: MarginNotes): JSX.Element | null {
       )}
       {editor === "new" && form("")}
       {open && editor !== "new" && (
-        <AddNoteButton
-          compact={notes.length > 0}
+        <Button
+          variant="link"
+          size="sm"
+          icon="plus"
+          className="self-start"
           aria-label={COPY.addFor(subject.entry)}
           data-note-focus="add"
           disabled={busy}
           onClick={add}
         >
           {COPY.add}
-        </AddNoteButton>
+        </Button>
       )}
     </div>
   );

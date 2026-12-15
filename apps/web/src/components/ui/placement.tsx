@@ -17,7 +17,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
-import { Icon } from "@/components/ui/icon.tsx";
+import type { Icon } from "@/components/ui/icon.tsx";
 import { REORDER_COPY } from "@/ui/copy/reorder.ts";
 import type { ReorderTile } from "./placement-types.ts";
 
@@ -595,14 +595,12 @@ function TilePlacementButton({
   const name = REORDER_COPY.place(edge, target.label);
   return (
     <Button
-      variant="quiet"
-      title={name}
-      aria-label={name}
+      variant="icon"
+      icon={icon}
+      label={name}
       onClick={choose}
       onKeyDown={onKeyDown}
-    >
-      <Icon name={icon} />
-    </Button>
+    />
   );
 }
 
@@ -704,11 +702,12 @@ function ReorderHandle({
   return (
     <Button
       variant="icon"
-      className="in-[.pinned-head]:w-8 in-[.pinned-head]:min-w-8 cursor-grab touch-none in-[.pinned-head]:px-0 active:cursor-grabbing"
+      size="sm"
+      className="cursor-grab touch-none active:cursor-grabbing"
       data-reorder-handle={true}
-      aria-label={REORDER_COPY.reorder(text)}
+      label={REORDER_COPY.reorder(text)}
       title={hint}
-      aria-pressed={pressed}
+      pressed={pressed}
       onClick={select}
       disabled={disabled}
       onPointerDown={pointerDown}
@@ -717,9 +716,8 @@ function ReorderHandle({
       onPointerCancel={reorder.cancel}
       onLostPointerCapture={reorder.cancel}
       onKeyDown={keyDown}
-    >
-      <Icon name="grip" />
-    </Button>
+      icon="grip"
+    />
   );
 }
 

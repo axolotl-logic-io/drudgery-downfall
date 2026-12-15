@@ -20,7 +20,6 @@ import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
@@ -55,7 +54,6 @@ import {
   CitationSheet,
 } from "./citation-sheet.tsx";
 import { EssayDock } from "./essay-dock.tsx";
-import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { OutlineDialog } from "./outline-dialog.tsx";
 import { OUTLINE_PROBLEMS } from "./outline-view.ts";
 import { ContextParagraph, ContextSheet } from "./paragraph-context.tsx";
@@ -591,7 +589,7 @@ function useParagraphDraft(
           <Button variant="secondary" disabled={busy} onClick={discardAndLeave}>
             {COPY.discard}
           </Button>
-          <Button aria-busy={busy} disabled={busy} onClick={saveAndLeave}>
+          <Button busy={busy} disabled={busy} onClick={saveAndLeave}>
             {COPY.saveAndLeave}
           </Button>
         </DialogActions>
@@ -787,8 +785,7 @@ function useParagraphContext(
     contextSheet: (
       <ContextSheet
         trigger={
-          <Button className={DOCK_ACTION} variant="secondary" disabled={busy}>
-            <Icon name="sidebar" />
+          <Button size="sm" variant="secondary" disabled={busy} icon="sidebar">
             {COPY.context}
           </Button>
         }
@@ -930,11 +927,12 @@ function ParagraphEditor({
         {current !== undefined && (
           <Button
             ref={moveRef}
-            variant="quiet"
+            className="shrink-0 whitespace-nowrap"
+            variant="link"
             disabled={busy}
             onClick={openMove}
+            icon="topic"
           >
-            <Icon name="topic" />
             {COPY.moveTo}
           </Button>
         )}
@@ -983,33 +981,32 @@ function ParagraphEditor({
       {problem !== "" && <Alert>{problem}</Alert>}
       <EssayDock label={COPY.paragraphDock} paragraph={true}>
         <Button
-          className={DOCK_ACTION}
+          size="sm"
           variant="secondary"
           disabled={busy || previous === undefined}
           onClick={movePrevious}
+          icon="chevron-left"
         >
-          <Icon name="chevron-left" />
           {COPY.previous}
         </Button>
         {contextSheet}
-        <Button className={DOCK_ACTION} disabled={busy} onClick={openPicker}>
-          <Icon name="sparkle" />
+        <Button size="sm" disabled={busy} onClick={openPicker} icon="sparkle">
           {COPY.cite}
         </Button>
         <Button
-          className={DOCK_ACTION}
+          size="sm"
           variant="secondary"
           disabled={busy || next === undefined}
           onClick={moveNext}
+          icon="chevron-right"
         >
-          <Icon name="chevron-right" />
           {COPY.next}
         </Button>
       </EssayDock>
       {view.canJoin === true && (
         <Button
           className="justify-self-start px-0 text-start"
-          variant="quiet"
+          variant="link"
           disabled={busy || conflict !== undefined}
           onClick={join}
         >

@@ -8,7 +8,6 @@ import { useAccountTimer } from "@/components/timer/account-timer-context.ts";
 import { StreamUrlGenerator } from "@/components/timer/stream-url-generator.tsx";
 import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import type { SoundKind } from "@/sounds/sound-effects.ts";
@@ -48,8 +47,7 @@ function CopyLink({
     reportAsyncEventFailure(copy());
   }, [copy]);
   return (
-    <Button onClick={copyLink} variant="row">
-      <Icon name="link" />
+    <Button onClick={copyLink} variant="row" icon="link">
       {TIMER_COPY.copyLink}
     </Button>
   );
@@ -116,8 +114,7 @@ function TimerTrailTools({
       <TimerSidePanel kind="timer">
         {current !== undefined && (
           <PanelRows>
-            <Button variant="row" onClick={startNew}>
-              <Icon name="plus" />
+            <Button variant="row" onClick={startNew} icon="plus">
               {TIMER_COPY.startNewTimer}
             </Button>
           </PanelRows>

@@ -139,7 +139,7 @@ function SyncBar({
   return (
     <div className="flex flex-wrap items-center gap-3">
       {owner === true && (
-        <Button onClick={sync} disabled={syncing} aria-busy={syncing}>
+        <Button onClick={sync} disabled={syncing} busy={syncing}>
           {label}
         </Button>
       )}

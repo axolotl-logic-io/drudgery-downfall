@@ -223,8 +223,12 @@ function DialogStepFoot({
   return (
     <DialogActions sticky={true}>
       {goBack !== undefined && (
-        <Button variant="quiet" className="sm:me-auto" onClick={goBack}>
-          <Icon name="chevron-left" />
+        <Button
+          variant="back"
+          icon="chevron-left"
+          className="sm:me-auto"
+          onClick={goBack}
+        >
           {backLabel ?? back?.label}
         </Button>
       )}

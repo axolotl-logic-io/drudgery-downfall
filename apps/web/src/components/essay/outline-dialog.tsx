@@ -138,7 +138,7 @@ function OutlineDialog({
         )}
         {problem !== "" && <Alert>{problem}</Alert>}
         <DialogActions>
-          <Button type="submit" aria-busy={busy} disabled={busy}>
+          <Button type="submit" busy={busy} disabled={busy}>
             {COPY.save}
           </Button>
         </DialogActions>

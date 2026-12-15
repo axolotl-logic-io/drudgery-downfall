@@ -159,7 +159,7 @@ function FightPortrait({
           className="w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-2"
           disabled={busy}
           onClick={flee}
-          variant="outline"
+          variant="secondary"
         >
           {FIGHTS_COPY.flee}
         </Button>
@@ -378,7 +378,11 @@ function FightCardContents({
         <FightBlockers blockers={blockers} />
       )}
       {fight === undefined && blockers.length === 0 && (
-        <Button asChild={true} className="self-start text-sm" variant="outline">
+        <Button
+          asChild={true}
+          className="self-start text-sm"
+          variant="secondary"
+        >
           <Link href="/badlands">
             {FIGHTS_COPY.choose} <ArrowRight aria-hidden="true" />
           </Link>

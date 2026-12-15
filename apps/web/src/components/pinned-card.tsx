@@ -35,10 +35,10 @@ function FolioPin<Id extends string>({
   }
   return (
     <Button
-      variant="quiet"
-      className="in-[.pinned-head]:w-8 in-[.pinned-head]:min-w-8 shrink-0 px-0 text-muted hover:text-primary data-[pinned=true]:text-primary"
-      aria-label={label}
-      title={label}
+      variant="icon"
+      size="sm"
+      label={label}
+      data-selected={pinned}
       data-pin-toggle={id}
       data-place={place}
       data-pinned={pinned}
