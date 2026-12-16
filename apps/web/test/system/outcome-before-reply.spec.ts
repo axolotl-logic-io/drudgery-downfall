@@ -4,6 +4,7 @@ import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 
 import { expect, type Page } from "@playwright/test";
 import { STARTING_TASKS_NAME } from "@/passages/passage.ts";
+import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
@@ -164,7 +165,7 @@ test.describe("use_case_timer_start", () => {
       answer("continue");
     });
 
-    await expect(page).toHaveURL("/timer");
+    await expect(page).toHaveURL(sharedTimerPath(account.id));
     await expect(
       page.getByRole(...named("region", TIMER_COPY.displayLabel)),
     ).toBeVisible();

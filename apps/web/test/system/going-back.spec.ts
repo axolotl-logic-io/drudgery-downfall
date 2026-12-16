@@ -1,3 +1,4 @@
+import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
@@ -237,8 +238,8 @@ test.describe("use_case_timer_return_to_setup", () => {
     await select(work, { label: "25 minutes" });
     await select(rest, { label: "15 minutes" });
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
-    await expect(page).toHaveURL("/timer");
-    const timerUrl = page.url();
+    const timerUrl = sharedTimerPath(account.id);
+    await expect(page).toHaveURL(timerUrl);
 
     await revisit(page, "back");
 
