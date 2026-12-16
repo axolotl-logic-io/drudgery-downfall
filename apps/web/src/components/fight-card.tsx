@@ -2,16 +2,7 @@
 
 import { ArrowRight, Feather } from "lucide-react";
 import Link from "next/link";
-import {
-  type JSX,
-  type ReactNode,
-  type RefObject,
-  useCallback,
-  useId,
-  useLayoutEffect,
-  useRef,
-} from "react";
-import { changeFightAction } from "@/actions/fights/fight-actions.ts";
+import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
 import { MONSTER_NAME_CLASSES } from "@/components/fight-classes.ts";
 import { MonsterArt } from "@/components/monster-art.tsx";
@@ -23,20 +14,18 @@ import { HealthChange } from "@/components/ui/health-change.tsx";
 import { HealthMeter } from "@/components/ui/health-meter.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
-import { useNotification } from "@/components/ui/use-notification.ts";
 import {
   VitalLabel,
   VitalRows,
   VitalValue,
 } from "@/components/ui/vital-rows.tsx";
-import { useGrimoireAction } from "@/components/use-grimoire-action.ts";
+import { useFlee } from "@/components/use-flee.ts";
 import type { FightInProgress } from "@/fights/fight.ts";
 import type { FightView } from "@/fights/fight-view.ts";
 import type { Monster } from "@/fights/monsters.ts";
 import type { FightResult } from "@/health/health.ts";
 import { formatAmount } from "@/ui/copy/count.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 
 const FIGHT_LABEL =
   "mb-0.5 font-body text-muted text-xs uppercase tracking-wider";
@@ -168,66 +157,6 @@ function FightPortrait({
   );
 }
 
-interface SoloFightActions {
-  readonly busy: boolean;
-  readonly flee: () => void;
-}
-
-function useSoloFightActions(
-  fight: FightInProgress | undefined,
-  headingRef: RefObject<HTMLHeadingElement | null>,
-): SoloFightActions {
-  const show = useNotification();
-  useLayoutEffect(
-    () => (): void => {
-      show(undefined);
-    },
-    [show],
-  );
-  const { start, run, busy } = useGrimoireAction(
-    changeFightAction,
-    FIGHTS_COPY.unavailable,
-  );
-  const focusHeading = useCallback((): void => {
-    headingRef.current?.focus({ preventScroll: true });
-  }, [headingRef]);
-  const flee = useCallback((): void => {
-    if (fight === undefined) {
-      return;
-    }
-    const { id, monster } = fight;
-    focusHeading();
-    show(undefined);
-    function formProblem(message: string): void {
-      show(message, { error: true });
-    }
-    start(
-      { kind: "flee", fight: id },
-      {
-        keep: () => {
-          show(FIGHTS_COPY.fled(monster.name), {
-            action: {
-              label: PASSAGES_COPY.undo,
-              run: (): Promise<boolean> =>
-                run(
-                  { kind: "undo-flee", fight: id },
-                  {
-                    keep: () => {
-                      show(FIGHTS_COPY.fleeUndone);
-                    },
-                    formProblem,
-                  },
-                ),
-            },
-          });
-        },
-        formProblem,
-      },
-    );
-  }, [fight, focusHeading, run, show, start]);
-  return { busy, flee };
-}
-
 function FightOutcome({
   result,
 }: {
@@ -326,7 +255,10 @@ function FightCardContents({
 }: FightCardProps): JSX.Element | null {
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const { busy, flee } = useSoloFightActions(fight, headingRef);
+  const focusHeading = useCallback((): void => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+  const { busy, flee } = useFlee(fight, focusHeading);
   if (fight === undefined && result === undefined) {
     return null;
   }

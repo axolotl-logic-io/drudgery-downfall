@@ -188,7 +188,7 @@ A recurring task check-off restores 3 health, up to 100, to the grimoire owner a
 
 ### Badlands
 
-The page where the user chooses a monster for a solo fight. It shows unlocked and locked cards in one grid. Unlocked cards display the monster's artwork, stat sheet and Bestiary count. A locked card shows its unlock circle. When the scope has no work that can hit a monster, its Fight button gives the reason. When the user can't fight, it says why and links to where they can change that. During a solo fight, it links to the Fight card on Home. [Badlands fight use case](../apps/web/use-cases/fights.md#use_case_badlands_fight)
+The page where the user chooses a monster for a solo fight. It shows unlocked and locked cards in one grid, laid out like tarot cards on a placemat. An unlocked card's face shows the monster's circle, artwork and name. Choosing the card turns it over to its stat sheet, Bestiary count and Fight button. A locked card is chained and shows its unlock circle. When the scope has no work that can hit a monster, the back of its card gives the reason. When the user can't fight, it says why and links to where they can change that. During a solo fight, it links to the Fight card on Home, and the fought monster's card shows a seal and its meter and offers Flee on its back. [Badlands fight use case](../apps/web/use-cases/fights.md#use_case_badlands_fight)
 
 ### Monster
 

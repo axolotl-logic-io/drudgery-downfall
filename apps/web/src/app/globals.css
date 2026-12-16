@@ -8,6 +8,7 @@
 
 @import "../themes/themes.css" layer(base);
 @import "../components/ui/buttons.css" layer(components);
+@import "../components/tarot-card.css" layer(components);
 
 /* Keep classes used only by tests out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";

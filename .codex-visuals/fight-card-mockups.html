@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fight card mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 28px 56px;background:radial-gradient(120% 70% at 50% 0%,#1d1715 0%,#0c0a09 70%);color:#d8ccb2;font:15px/1.5 Georgia,"Times New Roman",serif;min-height:100vh}
+h1{font:600 26px/1.2 Cinzel,Georgia,serif;letter-spacing:.06em;margin:0 0 6px;color:#e6cf97}
+.lede{margin:0 0 28px;max-width:62ch;color:#a99d86}
+section.style{margin:0 0 44px;padding-top:22px;border-top:1px solid #3a2f25}
+section.style h2{font:600 19px/1.2 Cinzel,Georgia,serif;letter-spacing:.05em;margin:0 0 4px;color:#e6cf97}
+section.style > p{margin:0 0 18px;max-width:70ch;color:#a99d86;font-size:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr));gap:14px;align-items:start}
+.slot{display:flex;flex-direction:column;gap:10px;align-items:center}
+.slot-label{font:600 11px/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#7d715c}
+.hint{font-size:13px;color:#7d715c;margin-top:-8px}
+.credit{font-size:12px;color:#a99d86}
+.credit a{color:inherit}
+
+/* ---------- Shared card mechanics ---------- */
+.card{position:relative;width:min(100%,226px);aspect-ratio:5/7;perspective:1400px}
+.inner{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.card[data-open=true] .inner{transform:rotateY(180deg)}
+.front,.back{position:absolute;inset:0;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{transform:rotateY(180deg)}
+.back-inner{display:flex;flex-direction:column;flex:1;min-height:0}
+.card .act{min-height:44px}
+.face{all:unset;cursor:pointer;display:flex;flex-direction:column;width:100%;flex:1;min-height:0}
+.face:focus-visible{outline:2px solid #e8c77a;outline-offset:3px;border-radius:6px}
+.card button.act{cursor:pointer;font:inherit}
+.card button.act:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
+.status{display:none}
+.card[data-active=true] .status{display:block}
+.card[data-active=true] .fight{display:none}
+.card[data-active=false] .flee{display:none}
+.turn{border:0;background:none;color:inherit;padding:6px 2px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.back-name{margin:0 0 10px;text-align:center;font-size:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.art svg{display:block;width:100%;height:100%}
+dl{margin:0}
+dd{margin:0}
+.actions{display:flex;gap:8px;align-items:center;margin-top:auto}
+/* ---------- A: Gilded tarot ---------- */
+.s-a .front,.s-a .back{border-radius:14px;padding:18px 18px 16px;color:#eadbb3;
+  background:radial-gradient(120% 80% at 50% 0%,#2b1e18 0%,#130e0c 58%,#0a0807 100%);
+  border:1px solid #6e5427;
+  box-shadow:inset 0 0 0 5px #130e0c,inset 0 0 0 6px #b48f4c,inset 0 0 0 9px #130e0c,inset 0 0 0 10px #5d4520,0 12px 30px rgba(0,0,0,.65);
+  display:flex;flex-direction:column;transition:box-shadow .4s}
+.s-a .front::before,.s-a .front::after,.s-a .back::before,.s-a .back::after{content:"❦";position:absolute;color:#b48f4c;font-size:13px;line-height:1}
+.s-a .front::before,.s-a .back::before{top:15px;left:16px;transform:rotate(-45deg)}
+.s-a .front::after,.s-a .back::after{bottom:15px;right:16px;transform:rotate(135deg)}
+.s-a .numeral{display:flex;align-items:center;gap:8px;font:600 11px/1 Cinzel,Georgia,serif;letter-spacing:.22em;color:#c9a45c;padding:2px 14px 0}
+.s-a .numeral::before,.s-a .numeral::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#8a6a33,transparent)}
+.s-a .art{flex:1;min-height:0;margin:10px 4px 10px;border-radius:999px 999px 6px 6px;border:1px solid #8a6a33;box-shadow:inset 0 0 22px #000,0 0 0 3px #130e0c,0 0 0 4px #4a3719;display:grid;place-items:center;padding:16% 14% 12%;
+  background:radial-gradient(circle at 50% 42%,rgba(150,32,28,.5),transparent 62%),#0c0908;transition:background .4s}
+.s-a .art svg{fill:#eadbb3;filter:drop-shadow(0 0 7px rgba(210,70,45,.35))}
+.s-a .name{font:600 19px/1.15 Cinzel,Georgia,serif;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#f0dfb2;padding:0 6px}
+.s-a .face:hover .art{box-shadow:inset 0 0 22px #000,0 0 0 3px #130e0c,0 0 0 4px #b48f4c}
+/* active */
+.s-a .card[data-active=true] .front{box-shadow:inset 0 0 0 5px #130e0c,inset 0 0 0 6px #b48f4c,inset 0 0 0 9px #130e0c,inset 0 0 0 10px #8b1d1d,0 0 0 1px #8b1d1d,0 0 28px rgba(170,25,20,.45),0 12px 30px rgba(0,0,0,.65)}
+.s-a .card[data-active=true] .art{background:radial-gradient(circle at 50% 42%,rgba(200,40,30,.75),transparent 66%),#120807}
+.s-a .status{padding:8px 6px 0}
+.s-a .card[data-active=true] .front::after{display:none}
+.s-a .badge{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#f5d9a8;transform:rotate(-10deg);
+  background:radial-gradient(circle at 38% 32%,#c8423a,#7c1512 60%,#4d0b09);box-shadow:0 2px 6px rgba(0,0,0,.7),inset 0 -2px 4px rgba(0,0,0,.5),inset 0 2px 2px rgba(255,180,150,.3);animation:pulse 2.4s ease-in-out infinite}
+.s-a .badge-text{display:block;text-align:center;font:600 10px/1 Cinzel,Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:#d9594a;margin-bottom:6px}
+.s-a .meter{height:7px;border:1px solid #8a6a33;background:#1a0e0c;border-radius:4px;overflow:hidden}
+.s-a .meter span{display:block;height:100%;width:var(--fill);background:linear-gradient(90deg,#7d1610,#d0442f);box-shadow:0 0 8px rgba(220,70,40,.6)}
+.s-a .hp{display:flex;justify-content:space-between;margin-top:4px;font:500 11px/1.2 Cinzel,Georgia,serif;letter-spacing:.08em;color:#b7a079}
+.s-a .hp b{color:#f0dfb2;font-weight:700}
+/* back */
+.s-a .back-inner{display:flex;flex-direction:column;height:100%;padding:6px 4px 0}
+.s-a .back-name{display:block;margin:0;text-align:center;font:600 15px/1.1 Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#e6c77f}
+.s-a .back-name::after{content:"— ❧ —";display:block;font-size:11px;color:#8a6a33;margin:6px 0 2px;letter-spacing:0}
+.s-a dl{display:grid;gap:7px;margin-top:4px}
+.s-a dt{font:600 9px/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#a88a52;margin-bottom:2px}
+.s-a dd{font:14px/1.25 "IM Fell English",Georgia,serif;color:#eadbb3}
+.s-a .slain{font:italic 12px/1.2 "IM Fell English",Georgia,serif;color:#8d7c5f;margin:8px 0 0}
+.s-a .actions{margin-top:auto;padding-bottom:4px;align-items:center}
+.s-a .fight,.s-a .flee{flex:1;padding:8px 10px;border-radius:999px;font:700 12px/1 Cinzel,Georgia,serif !important;letter-spacing:.2em;text-transform:uppercase}
+.s-a .fight{border:1px solid #f0d58f;color:#1a1009;background:linear-gradient(#e9c977,#a9812f);box-shadow:0 0 14px rgba(230,190,100,.25)}
+.s-a .fight:hover{background:linear-gradient(#f4d98d,#b98f38)}
+.s-a .flee{border:1px solid #a33a2c;color:#e6806f;background:transparent}
+.s-a .turn{color:#c9b891;font:italic 13px "IM Fell English",Georgia,serif !important}
+
+/* ---------- B: Archive specimen card ---------- */
+.s-b .front,.s-b .back{border-radius:3px;color:#2b2119;padding:12px 14px 12px;font-family:"IM Fell English",Georgia,serif;
+  background:radial-gradient(circle at 14% 16%,rgba(140,95,40,.16) 0 14px,transparent 38px),radial-gradient(circle at 88% 64%,rgba(140,95,40,.12) 0 9px,transparent 30px),radial-gradient(circle at 30% 92%,rgba(140,95,40,.1) 0 6px,transparent 22px),linear-gradient(#f0e7d1,#e2d4b4);
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 0 0 1px #b9a77f,0 14px 28px rgba(0,0,0,.55);}
+.s-b .numeral{display:flex;justify-content:space-between;font:12px/1 "Special Elite","Courier New",monospace;letter-spacing:.06em;padding-bottom:6px;border-bottom:2px solid #9b2a24;margin-bottom:10px;color:#3d3026}
+.s-b .art{flex:1;min-height:0;border:1px solid #2b2119;outline:1px solid #2b2119;outline-offset:3px;margin:3px;display:grid;place-items:center;padding:10%;
+  background:repeating-linear-gradient(135deg,rgba(43,33,25,.09) 0 1px,transparent 1px 5px)}
+.s-b .art svg{fill:#2b2119}
+.s-b .name{margin-top:12px;font:italic 25px/1.05 "IM Fell English",Georgia,serif;text-align:center;padding-bottom:5px;border-bottom:3px double #2b2119}
+.s-b .face:hover .name{color:#7d1d18}
+.s-b .card[data-active=true] .front::before{content:"";position:absolute;top:-6px;left:50%;margin-left:-9px;width:18px;height:46px;background:linear-gradient(#a32a22,#7a1914);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 2px 3px rgba(0,0,0,.4);z-index:2}
+.s-b .status{padding-top:10px}
+.s-b .badge{position:absolute;top:150px;left:50%;translate:-50% 0;rotate:-13deg;padding:6px 10px 4px;border:3px double #9b2a24;color:#9b2a24;font:20px/1 "Special Elite","Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;mix-blend-mode:multiply;opacity:.85;background:rgba(240,231,209,.35);pointer-events:none}
+.s-b .badge-glyph{display:none}
+.s-b .meter{height:11px;border:1px solid #2b2119;background:rgba(255,255,255,.25)}
+.s-b .meter span{display:block;height:100%;width:var(--fill);background:repeating-linear-gradient(45deg,#8e231d 0 3px,#b2403a 3px 6px);border-right:1px solid #2b2119}
+.s-b .hp{display:flex;justify-content:space-between;margin-top:4px;font:12px/1.2 "Special Elite","Courier New",monospace;color:#3d3026}
+.s-b .hp b{font-weight:400;color:#8e231d}
+.s-b .back-inner{padding-top:10px}
+.s-b .ledger{padding:4px 0 0 26px;border-left:0;position:relative;background:repeating-linear-gradient(transparent 0 23px,rgba(70,100,150,.32) 23px 24px);background-position:0 2px}
+.s-b .ledger::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:1px;background:rgba(160,40,35,.55)}
+.s-b dl{display:grid}
+.s-b dl > div{display:grid;grid-template-columns:1fr;align-items:baseline}
+.s-b dt{font:10.5px/24px "Special Elite","Courier New",monospace;letter-spacing:.05em;text-transform:uppercase;color:#6a5a48;height:24px}
+.s-b dd{font:15px/24px "IM Fell English",Georgia,serif;overflow-wrap:anywhere}
+.s-b .slain{margin:0;font:italic 14px/24px "IM Fell English",Georgia,serif;color:#5d4e3d}
+.s-b .actions{justify-content:space-between}
+.s-b .fight,.s-b .flee{padding:8px 16px 6px;font:16px/1 "Special Elite","Courier New",monospace !important;letter-spacing:.18em;text-transform:uppercase;background:transparent;rotate:-2deg}
+.s-b .fight{border:2px solid #9b2a24;color:#9b2a24;box-shadow:inset 0 0 0 2px rgba(155,42,36,.25)}
+.s-b .fight:hover{background:rgba(155,42,36,.1)}
+.s-b .flee{border:2px solid #2b2119;color:#2b2119}
+
+/* ---------- C: Reliquary window ---------- */
+.s-c .front,.s-c .back{color:#eadfca;padding:14px 14px 14px;border-radius:50% 50% 10px 10px/30% 30% 10px 10px;border:1px solid #6b4b2a;
+  background:radial-gradient(90% 40% at 50% 0%,#3a1d2c,transparent 70%),linear-gradient(#22121c,#130910);
+  box-shadow:inset 0 0 0 4px #130910,inset 0 0 0 5px #8c6d3d,0 14px 30px rgba(0,0,0,.6);transition:box-shadow .4s}
+.s-c .art{position:relative;flex:1;min-height:0;border-radius:100px 100px 4px 4px/86px 86px 4px 4px;border:3px solid #0d070b;box-shadow:0 0 0 1px #8c6d3d;overflow:hidden;display:grid;place-items:center;padding:15% 16% 10%;
+  background:radial-gradient(circle at 50% 46%,rgba(255,214,140,.6),transparent 52%),conic-gradient(from 10deg at 50% 62%,#1f4a5a,#4a1d3a,#2a5a3f,#6a3418,#1f3a6a,#5a1d3a,#235a52,#1f4a5a);transition:filter .4s}
+.s-c .art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(62deg,transparent 0 26px,rgba(13,7,11,.85) 26px 28px),repeating-linear-gradient(-62deg,transparent 0 26px,rgba(13,7,11,.85) 26px 28px);mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+.s-c .art svg{position:relative;z-index:1;fill:#0d070b;filter:drop-shadow(0 0 2px rgba(255,220,150,.5))}
+.s-c .face:hover .art{filter:brightness(1.15) saturate(1.1)}
+.s-c .numeral{order:3;text-align:center;font:600 10px/1 Cinzel,Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:#a98b5a;margin-top:4px}
+.s-c .name{order:2;margin-top:10px;text-align:center;font:30px/1 UnifrakturMaguntia,"Old English Text MT",Georgia,serif;color:#e3c27a;text-shadow:0 1px 0 #000,0 0 14px rgba(227,194,122,.25)}
+.s-c .card[data-active=true] .front{animation:vigil 3.2s ease-in-out infinite}
+.s-c .card[data-active=true] .art{background:radial-gradient(circle at 50% 46%,rgba(255,170,110,.65),transparent 50%),conic-gradient(from 10deg at 50% 62%,#5a0f18,#8a1c1c,#3a0a14,#9a3a14,#5a0f18,#7a1222,#4a0a10,#5a0f18)}
+.s-c .status{padding-top:10px}
+.s-c .badge{display:flex;align-items:center;justify-content:center;gap:8px;font:600 10px/1 Cinzel,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:#f0b45a;margin-bottom:7px}
+.s-c .badge::before,.s-c .badge::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#a2552a)}
+.s-c .badge::after{background:linear-gradient(90deg,#a2552a,transparent)}
+.s-c .meter{position:relative;height:9px;background:#2c1016;
+  mask:repeating-linear-gradient(90deg,#000 0 calc(100%/12 - 2px),transparent calc(100%/12 - 2px) calc(100%/12));-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/12 - 2px),transparent calc(100%/12 - 2px) calc(100%/12))}
+.s-c .meter span{display:block;height:100%;width:var(--fill);background:linear-gradient(90deg,#8a1c1c,#e0702c 70%,#f4c56a)}
+.s-c .hp{display:flex;justify-content:space-between;margin-top:5px;font:500 11px/1.2 Cinzel,Georgia,serif;letter-spacing:.08em;color:#b9a27c}
+.s-c .hp b{color:#f4d79a}
+.s-c .back-inner{padding-top:30px}
+.s-c .vellum{background:linear-gradient(#ece0c4,#dccaa3);color:#2a1a14;border-radius:4px;padding:12px 12px 12px;box-shadow:inset 0 0 0 1px #b19a6c,inset 0 0 16px rgba(110,70,30,.25)}
+.s-c dl{display:grid;gap:8px}
+.s-c dt{font:600 9.5px/1 Cinzel,Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#9b2a1f;margin-bottom:2px}
+.s-c dd{font:15px/1.25 "IM Fell English",Georgia,serif}
+.s-c dl > div:first-child dd::first-letter{font:26px/1 UnifrakturMaguntia,Georgia,serif;color:#9b2a1f}
+.s-c .slain{margin:8px 0 0;font:italic 13px/1.2 "IM Fell English",Georgia,serif;color:#6c5540}
+.s-c .fight,.s-c .flee{flex:1;padding:9px 10px;border-radius:3px;font:700 12px/1 Cinzel,Georgia,serif !important;letter-spacing:.22em;text-transform:uppercase}
+.s-c .fight{border:1px solid #c9a45c;color:#f4d79a;background:linear-gradient(#7c1d24,#4a0d13);box-shadow:inset 0 1px 0 rgba(255,200,150,.25)}
+.s-c .fight:hover{background:linear-gradient(#93242c,#5a1118)}
+.s-c .flee{border:1px solid #6b4b2a;color:#d9c49a;background:#1a0c14}
+
+@keyframes pulse{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.7),inset 0 -2px 4px rgba(0,0,0,.5),0 0 0 0 rgba(200,50,40,.0)}50%{box-shadow:0 2px 6px rgba(0,0,0,.7),inset 0 -2px 4px rgba(0,0,0,.5),0 0 14px 3px rgba(200,50,40,.45)}}
+@keyframes vigil{0%,100%{box-shadow:inset 0 0 0 4px #130910,inset 0 0 0 5px #c08a3d,0 0 18px rgba(255,140,60,.28),0 14px 30px rgba(0,0,0,.6)}45%{box-shadow:inset 0 0 0 4px #130910,inset 0 0 0 5px #e0a24a,0 0 32px rgba(255,120,40,.5),0 14px 30px rgba(0,0,0,.6)}60%{box-shadow:inset 0 0 0 4px #130910,inset 0 0 0 5px #c08a3d,0 0 22px rgba(255,140,60,.36),0 14px 30px rgba(0,0,0,.6)}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="m-skeleton" viewBox="0 0 512 512"><path d="M226.063 24.188L222 58.718l32.688 25.626 23.75-50.03c-18.145-9.142-35.272-9.715-52.375-10.127zM166.75 61.093c-24.248 2.93-42.95 15.897-58.875 33.812h.03l96.407 62.594-37.562-96.406zM300.875 88.75l18.656 85.5-91.092-23.875L269 233.938l-140.594-89.375c-3.966 4.875-7.7 9.97-11.22 15.28-28.794 43.465-42.052 101.104-42.905 156.72 40.122 19.627 63.843 40.14 74.032 61.562 9.157 19.25 5.475 39.06-6.343 54.25 25.214 23.382 68.638 37.63 113.155 38.344 44.813.717 89.973-12.083 118.625-38.783-6.033-6.937-10.412-14.346-12.5-22.437-2.8-10.85-.952-22.554 5.188-33.28 11.757-20.542 37.646-39.263 80.062-59.69-.88-52.663-13.855-110.235-42.5-154.405-23.4-36.085-56.548-63.412-103.125-73.375zm-119.28 168.844c27.75 0 50.25 22.5 50.25 50.25s-22.5 50.25-50.25 50.25c-27.752 0-50.25-22.5-50.25-50.25s22.498-50.25 50.25-50.25zm149.468 0c27.75 0 50.25 22.5 50.25 50.25s-22.5 50.25-50.25 50.25-50.25-22.5-50.25-50.25 22.5-50.25 50.25-50.25zm-74.75 86.125c13.74 29.005 24.652 58.023 30.062 87.03-14.777 12.895-41.26 14.766-60.125 0 7.315-29.007 16.12-58.025 30.063-87.03z"/></symbol>
+<symbol id="m-ghoul" viewBox="0 0 512 512"><path d="M258.594 24.875c-73.387 0-122.254 46.017-120.594 98.375.417 13.16 3.075 26.14 8.313 38.03 16.764 23.135 48.402 34.675 73.843 37.064l-47.72 6.937-13.092 32.814c7.57 7.656 15.72 14.35 24.312 20.062l11.688-41.53 17.97 5.03-12.94 46.125c10.326 5.106 21.102 8.94 32.095 11.533l3.936-46.063 18.625 1.594-4.093 47.625c11.22 1.202 22.543 1.17 33.75-.158l-4.125-47.468 18.594-1.625 4 45.718c10.06-2.495 19.942-6.05 29.438-10.657L319.5 221.657l17.97-5.03 11.874 42.155c7.726-5.052 15.104-10.888 22.03-17.5l-15.968-36.436-44.72-6.5c24.866-2.334 55.656-13.404 72.69-35.5 6.22-13.203 8.7-27.83 7.874-43.53-2.973-56.486-59.27-94.44-132.656-94.44zm-74.156 82.75c17.97 24.493 35.356 31.6 63.062 34.75-34.05 58.587-110.778 10.01-63.063-34.75zm168.03 0c47.716 44.76-29.01 93.337-63.062 34.75 27.706-3.15 45.094-10.257 63.063-34.75zm-84.53 45.656l23.03 53.72c-11.685 7.06-33.11 7-44.406 1.938l21.375-55.657zm95.593 118.407c-55.816 38.673-129.347 40.137-186.5 4.375l.97 219.625h18.688v-.187c8.22-40.85 36.346-34.88 45.5.188h20.562V417.03c5.387-68.955 34.254-62.802 38.875-13.717v92.375h18.688v-74.032c4.78-29.54 24.89-62.024 33.343 5.594l9.875-155.563zm-52.874 44.875c7.31 0 14.594 7.55 14.594 18.782 0 11.23-7.283 18.78-14.594 18.78-7.31 0-14.625-7.55-14.625-18.78s7.316-18.78 14.626-18.78zm-82.094 8.657c4.173 0 9.164 3.062 13.688 10.81 4.524 7.75 7.72 19.454 7.72 32.533 0 13.078-3.196 24.813-7.72 32.562-4.524 7.75-9.515 10.813-13.688 10.813-4.172 0-9.163-3.064-13.687-10.813-4.524-7.75-7.75-19.484-7.75-32.563 0-13.078 3.226-24.78 7.75-32.53s9.515-10.813 13.688-10.813z"/></symbol>
+<symbol id="m-revenant" viewBox="0 0 512 512"><path d="M246.53 21.03c-62.334.34-123.514 15.678-165 39.44l-6.155 2.06c19.528 58.267 48.163 98.687 80.938 132.376l-1.72 67.47 64.5 30.437c-19 58.985-34.515 128.892-50.405 197.656h191.125c-10.308-47.13-20.516-94.494-32.157-138.72 23.774 28.113 46.51 61.63 67.063 104.313l16.842-8.094c-22.568-46.87-47.938-83.34-74.312-113.626l31.125-24.28-47.47-104.377 48.22-33.75c-18.963-35.457-37.446-71.306-72.28-92.656-32.51 19.993-52 56.712-72.22 92.5l-29.22 34.69c-28.89-25.67-54.975-53.34-76.093-90.532C192.195 60.42 315.858 47.172 419.656 72.56 373.43 35.602 309.392 20.69 246.53 21.032z"/></symbol>
+</svg>
+
+<h1>Fight card mockups</h1>
+<p class="lede">Three styles for the Badlands monster cards. Each card starts with only its artwork and name. Flip a card to see its stat sheet and the Fight button. Click Fight to see the card during a fight, with the monster's hit points left, and Flee to end it.</p>
+
+<section class="style s-a" data-style="a">
+  <h2>A. Gilded tarot</h2>
+  <p>A black lacquered card with a brass double frame and an arched art window. Clicking turns the card over to its back, like a real trading card. During a fight, a red wax seal pulses on the corner and the frame glows red.</p>
+  <div class="row"></div>
+</section>
+
+<section class="style s-b" data-style="b">
+  <h2>B. Archive specimen card</h2>
+  <p>An aged library catalogue card with an ink engraving, typewritten circle number and a red rule. The back holds a ruled catalogue entry. During a fight, the card gets a red ribbon bookmark and an "In a fight" stamp over the drawing.</p>
+  <div class="row"></div>
+</section>
+
+<section class="style s-c" data-style="c">
+  <h2>C. Reliquary window</h2>
+  <p>A pointed-arch card where the monster stands in silhouette against stained glass, with a blackletter name. The back holds a vellum stat sheet. During a fight, the glass burns red, the frame flickers like candlelight and hit points show as segments.</p>
+  <div class="row"></div>
+</section>
+
+<p class="credit">Monster artwork by Lorc, <a href="https://game-icons.net/">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+
+<script>
+const ROMAN=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI","XXII","XXIII","XXIV","XXV","XXVI"];
+const MONSTERS={
+  skeleton:{name:"Skeleton",circle:1,no:"001",hp:6,weak:"Any check-off",attack:["Deals 7 damage at midnight"],slain:"Slain 4 times"},
+  ghoul:{name:"Ghoul",circle:6,no:"002",hp:9,weak:"Recurring task check-offs",attack:["Deals 4 damage per missed recurring task"],slain:"Slain once"},
+  revenant:{name:"Revenant",circle:16,no:"004",hp:24,weak:"Any check-off",attack:["Deals 14 damage at midnight"],slain:"Not yet slain"},
+};
+const SLOTS=[
+  {id:"skeleton",label:"Closed",open:false,active:false},
+  {id:"ghoul",label:"Back",open:true,active:false},
+  {id:"revenant",label:"In a fight",open:false,active:true,left:14},
+];
+let uid=0;
+function cardHTML(style,slot){
+  const m=MONSTERS[slot.id];const id=`c${style}${uid++}`;
+  return `<article class="card" data-open="${slot.open}" data-active="${slot.active}" data-monster="${slot.id}" data-left="${slot.left??m.hp}" aria-labelledby="${id}-n">
+  <div class="inner">
+    <div class="front">
+      <button class="face" type="button" aria-expanded="${slot.open}" aria-controls="${id}-b">
+        <span class="numeral" title="Circle ${m.circle}"><span aria-hidden="true">${style==="b"?`CIRCLE ${ROMAN[m.circle]}`:style==="c"?`Circle ${ROMAN[m.circle]}`:ROMAN[m.circle]}</span>${style==="b"?`<span aria-hidden="true">Nº ${m.no}</span>`:""}<span class="sr">Circle ${m.circle}</span></span>
+        <span class="art"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#m-${slot.id}"/></svg></span>
+        <span class="name" id="${id}-n">${m.name}</span>
+      </button>
+      <div class="status">
+        <span class="badge" aria-hidden="true">${style==="a"?"⚔":"In a fight"}</span>
+        ${style==="a"?`<span class="badge-text">In a fight</span>`:""}
+        <span class="sr">In a fight.</span>
+        <div class="meter" role="meter" aria-label="${m.name} hit points" aria-valuemin="0" aria-valuemax="${m.hp}"><span></span></div>
+        <div class="hp"><span>Hit points</span><span class="hp-num"></span></div>
+      </div>
+    </div>
+    <div class="back" id="${id}-b">
+      <div class="back-inner">
+        <h3 class="back-name">${m.name}</h3>
+        <div class="${style==="b"?"ledger":style==="c"?"vellum":""}">
+          <dl>
+            <div><dt>Hit points</dt><dd class="hp-dd"></dd></div>
+            <div><dt>Weak against</dt><dd>${m.weak}</dd></div>
+            <div><dt>Attack</dt><dd>${m.attack.join("<br>")}</dd></div>
+          </dl>
+          <p class="slain">${m.slain}</p>
+        </div>
+        ${actions(m)}
+      </div>
+    </div>
+  </div>
+</article>`;
+}
+function actions(m){
+  return `<div class="actions"><button class="act fight" type="button" aria-label="Fight the ${m.name}">Fight</button><button class="act flee" type="button">Flee</button><button class="act turn" type="button">Flip back</button></div>`;
+}
+function sync(card){
+  const m=MONSTERS[card.dataset.monster];
+  const active=card.dataset.active==="true";
+  const open=card.dataset.open==="true";
+  const left=Number(card.dataset.left);
+  card.querySelector(".meter").setAttribute("aria-valuenow",left);
+  card.querySelector(".meter span").style.setProperty("--fill",`${(left/m.hp)*100}%`);
+  card.querySelector(".hp-num").innerHTML=`<b>${left}</b> / ${m.hp}`;
+  card.querySelector(".hp-dd").innerHTML=active?`${left} of ${m.hp} left`:`${m.hp}`;
+  card.querySelector(".face").setAttribute("aria-expanded",open);
+  const back = card.querySelector(".back");
+  const front = card.querySelector(".front");
+  back.inert = !open;
+  front.inert = open;
+  back.setAttribute("aria-hidden", String(!open));
+  front.setAttribute("aria-hidden", String(open));
+}
+document.querySelectorAll("section.style").forEach(sec=>{
+  const style=sec.dataset.style;
+  sec.querySelector(".row").innerHTML=SLOTS.map(s=>`<div class="slot"><span class="slot-label">${s.label}</span>${cardHTML(style,s)}</div>`).join("");
+});
+document.querySelectorAll(".card").forEach(card=>{
+  const face = card.querySelector(".face");
+  const turn = card.querySelector(".turn");
+
+  function showSide(open) {
+    card.dataset.open = String(open);
+    sync(card);
+    const target = open ? turn : face;
+    target.focus({ preventScroll: true });
+  }
+
+  sync(card);
+  face.addEventListener("click", () => showSide(true));
+  turn.addEventListener("click", () => showSide(false));
+  card.addEventListener("keydown", event => {
+    if (event.key === "Escape" && card.dataset.open === "true") {
+      event.stopPropagation();
+      showSide(false);
+    }
+  });
+  card.querySelector(".fight").addEventListener("click", () => {
+    card.dataset.active = "true";
+    card.dataset.left = MONSTERS[card.dataset.monster].hp;
+    showSide(false);
+  });
+  card.querySelector(".flee").addEventListener("click", () => {
+    card.dataset.active = "false";
+    showSide(false);
+  });
+});
+</script>
+</body>
+</html>

@@ -23,6 +23,7 @@ import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
 import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
 import { pageTitle, SITE_COPY } from "@/ui/copy/site.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
@@ -184,6 +185,17 @@ test.describe("use_case_accessible_pages", () => {
           await expectNoAccessibilityViolations(
             page,
             "Badlands with no fight",
+            {
+              title: pageTitle(FIGHTS_COPY.badlands),
+              destination: page.getByRole(
+                ...named("list", FIGHTS_COPY.monstersLabel),
+              ),
+            },
+          );
+          await turnOverCard(page, "Skeleton");
+          await expectNoAccessibilityViolations(
+            page,
+            "Badlands with a card turned over",
             {
               title: pageTitle(FIGHTS_COPY.badlands),
               destination: page.getByRole(
