@@ -31,6 +31,7 @@ const passages = pgTable(
     position: integer("position").notNull(),
     name: text("name").notNull(),
     type: text("type").notNull(),
+    essayWordGoal: integer("essay_word_goal"),
     version: integer("version").notNull().default(0),
     // The list's place among the quest's pinned lists, which its Overview
     // shows in full, for everyone in the quest; null while it isn't
@@ -48,6 +49,10 @@ const passages = pgTable(
     check(
       "lists_type_valid",
       sql`${table.type} in ('plain', 'task', 'quick-note', 'tally', 'date', 'zotero-collection', 'essay')`,
+    ),
+    check(
+      "lists_essay_word_goal_valid",
+      sql`${table.essayWordGoal} is null or (${table.type} = 'essay' and ${table.essayWordGoal} > 0)`,
     ),
   ],
 );

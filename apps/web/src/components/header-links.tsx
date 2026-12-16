@@ -8,6 +8,7 @@ import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/components/header-breadcrumbs.ts";
+import { PassageSettings } from "@/components/passage-settings.tsx";
 import { SignedInHeader } from "@/components/signed-in-header.tsx";
 import { TimerTrailTools } from "@/components/timer/timer-trail-tools.tsx";
 import { GRIMOIRES_SEGMENT } from "@/routes.ts";
@@ -20,9 +21,11 @@ const SECTION = z.string();
 async function HeaderLinksAt({
   path,
   section,
+  showEssaySettings = false,
 }: {
   readonly path: readonly string[];
   readonly section?: string | string[] | undefined;
+  readonly showEssaySettings?: boolean;
 }): Promise<JSX.Element> {
   const user = await currentUser();
   let resolved: readonly HeaderBreadcrumb[];
@@ -31,12 +34,13 @@ async function HeaderLinksAt({
   } else {
     resolved = await headerBreadcrumbs(user, path, {
       section: SECTION.safeParse(section).data,
+      showEssaySettings,
     });
   }
   const timerHome =
     user !== undefined && path.length === 1 && path[0] === "timer";
   const breadcrumbs: readonly Breadcrumb[] = resolved.map(
-    ({ overview, timer, timerAccount, ...item }, index) => {
+    ({ essay, overview, timer, timerAccount, ...item }, index) => {
       if (overview !== undefined) {
         return grimoireOverviewBreadcrumb(overview);
       }
@@ -58,6 +62,20 @@ async function HeaderLinksAt({
         return {
           ...item,
           action: <TimerTrailTools schedule={timer} />,
+        };
+      }
+      if (essay !== undefined) {
+        return {
+          ...item,
+          action: (
+            <div className="ms-auto shrink-0">
+              <PassageSettings
+                essay={essay.address}
+                title={item.label}
+                wordGoal={essay.wordGoal}
+              />
+            </div>
+          ),
         };
       }
       return item;

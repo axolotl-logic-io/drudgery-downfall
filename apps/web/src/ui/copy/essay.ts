@@ -1,3 +1,7 @@
+import {
+  MAX_ESSAY_WORD_GOAL,
+  WORDS_PER_PARAGRAPH,
+} from "@/essays/essay-goal.ts";
 import { formatCount } from "@/ui/copy/count.ts";
 
 function wordCount(count: number): string {
@@ -23,15 +27,28 @@ function paragraphs(count: number): string {
 }
 
 const ESSAY_COPY = Object.freeze({
-  back: (quest: string): string => `Back to ${quest}`,
   words,
   wordCount,
   wordUnit,
   paragraphs,
   summary: (count: number, paragraphCount: number): string =>
     `${words(count)} · ${paragraphs(paragraphCount)}`,
-  topicCount: (count: number): string => `${count.toLocaleString("en-US")} ¶`,
   outline: "Outline",
+  outlineWords: "Words",
+  essayTotal: "Essay total",
+  goals: "Essay goals",
+  wordGoal: "Word goal",
+  paragraphGoal: "Paragraph goal",
+  wordGoalHint: "Leave blank to remove the goal.",
+  invalidWordGoal: `Enter a whole number from 1 to ${formatCount(MAX_ESSAY_WORD_GOAL)}.`,
+  paragraphGoalPreview: (count: number): string =>
+    `Paragraph goal · ${paragraphs(count)} at ${formatCount(WORDS_PER_PARAGRAPH)} words each, rounded up.`,
+  goalReached: "Goal reached",
+  goalRemaining: (amount: string): string => `${amount} to go`,
+  wordGoalProgress: (count: number, goal: number): string =>
+    `${formatCount(count)} of ${words(goal)}`,
+  paragraphGoalProgress: (count: number, goal: number): string =>
+    `${formatCount(count)} of ${paragraphs(goal)}`,
   export: "Export",
   exportFormats: "Export format",
   rich: "Rich",

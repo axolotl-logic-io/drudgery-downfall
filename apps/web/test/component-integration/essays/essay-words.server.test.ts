@@ -200,7 +200,11 @@ describe("essay words", () => {
 
     const tools = await readTools();
 
-    expect(tools).toMatchObject({ count: 470, wordsToExperience: 70 });
+    expect(tools).toMatchObject({
+      count: 470,
+      paragraphCount: 5,
+      wordsToExperience: 70,
+    });
     expect(tools?.days.map(({ total }) => total)).toStrictEqual([
       0,
       0,

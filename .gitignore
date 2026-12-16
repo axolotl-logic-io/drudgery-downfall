@@ -31,6 +31,9 @@ blob-report/
 # Vitest browser mode's failure screenshots
 .vitest/
 
+# local mockups
+/.codex-visuals/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

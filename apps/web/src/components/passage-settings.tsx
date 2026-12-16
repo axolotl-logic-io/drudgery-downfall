@@ -4,7 +4,9 @@ import {
   type ChangeEvent,
   type JSX,
   type ReactNode,
+  type RefObject,
   useCallback,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -19,12 +21,20 @@ import { FormDialog } from "@/components/form-dialog.tsx";
 import { grimoireOption } from "@/components/passage-destination.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
-import { DialogActions } from "@/components/ui/dialog-actions.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/ui/dialog-actions.tsx";
 import { SelectField, TextField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { useFormAction } from "@/components/use-form-action.ts";
+import {
+  ESSAY_WORD_GOAL,
+  MAX_ESSAY_WORD_GOAL,
+  paragraphGoal,
+} from "@/essays/essay-goal.ts";
 import type { EssayAddress } from "@/essays/essay-store.ts";
 import type { GrimoireId } from "@/ids.ts";
 import { PASSAGE_WORD_MAX, SPELL_PASSAGE_KIND } from "@/passages/passage.ts";
@@ -44,7 +54,11 @@ interface ZoteroSettings {
 
 type Settings =
   | SpellPassageSettings
-  | { readonly essay: EssayAddress; readonly title: string }
+  | {
+      readonly essay: EssayAddress;
+      readonly title: string;
+      readonly wordGoal: number | null;
+    }
   | ZoteroSettings;
 
 interface FormState {
@@ -265,13 +279,54 @@ function RemoveSettings({
   return <div className="flex flex-wrap items-center gap-3">{destructive}</div>;
 }
 
+function EssayWordGoalField({
+  goalRef,
+  initialValue,
+}: {
+  readonly goalRef: RefObject<HTMLInputElement | null>;
+  readonly initialValue: string;
+}): JSX.Element {
+  const [value, setValue] = useState(initialValue);
+  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+    setValue(event.currentTarget.value);
+  }, []);
+  const { data: wordGoal } = ESSAY_WORD_GOAL.safeParse(value);
+  let preview = "";
+  if (wordGoal !== undefined && wordGoal !== null) {
+    preview = ESSAY_COPY.paragraphGoalPreview(paragraphGoal(wordGoal));
+  }
+  return (
+    <div className="grid gap-1">
+      <TextField
+        ref={goalRef}
+        label={ESSAY_COPY.wordGoal}
+        hint={ESSAY_COPY.wordGoalHint}
+        name="wordGoal"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={MAX_ESSAY_WORD_GOAL}
+        step={1}
+        value={value}
+        onChange={change}
+      />
+      <FieldHint className="min-h-5" aria-live="polite">
+        {preview}
+      </FieldHint>
+    </div>
+  );
+}
+
 function SettingsForm({
   settings,
+  goalRef,
   onSaved,
 }: {
   readonly settings: Settings;
+  readonly goalRef: RefObject<HTMLInputElement | null>;
   readonly onSaved: () => void;
 }): JSX.Element {
+  const isEssay = "essay" in settings;
   const isZotero = "zotero" in settings;
   let action:
     | typeof savePassageAction
@@ -295,6 +350,7 @@ function SettingsForm({
     type: draftType,
     checkable: draftCheckable,
     tag: draftTag,
+    wordGoal: draftWordGoal,
   } = state.draft ?? {};
   const [checkable, setCheckable] = useState(
     draftCheckable === "on" ||
@@ -307,12 +363,24 @@ function SettingsForm({
   let nameHint: string | undefined;
   let nameLimit: number | undefined;
   let fields: ReactNode;
-  if ("essay" in settings) {
+  if (isEssay) {
     ({ questId, essayId: listId } = settings.essay);
     name = settings.title;
     nameLabel = ESSAY_COPY.title;
     nameLimit = PASSAGE_WORD_MAX;
-    fields = <input type="hidden" name="type" value="essay" />;
+    let initialGoal = "";
+    if (settings.wordGoal !== null) {
+      initialGoal = String(settings.wordGoal);
+    }
+    fields = (
+      <>
+        <input type="hidden" name="type" value="essay" />
+        <EssayWordGoalField
+          goalRef={goalRef}
+          initialValue={draftWordGoal ?? initialGoal}
+        />
+      </>
+    );
   } else if (isZotero) {
     ({ questId } = settings);
     const { zotero } = settings;
@@ -369,6 +437,9 @@ function SettingsForm({
         {fields}
         {error !== undefined && <Alert>{error}</Alert>}
         <DialogActions>
+          {isEssay === true && (
+            <DialogCancel disabled={pending}>{ESSAY_COPY.cancel}</DialogCancel>
+          )}
           <Button type="submit" busy={pending} disabled={pending}>
             {PASSAGES_COPY.save}
           </Button>
@@ -381,6 +452,14 @@ function SettingsForm({
 
 function PassageSettings(settings: Settings): JSX.Element {
   const [open, setOpen] = useState(false);
+  const goalRef = useRef<HTMLInputElement>(null);
+  const focusGoal = useCallback((event: Event): void => {
+    const goal = goalRef.current;
+    if (goal !== null) {
+      event.preventDefault();
+      goal.focus();
+    }
+  }, []);
   const notify = useNotification();
   const close = useCallback((): void => {
     notify(PASSAGES_COPY.saved);
@@ -397,11 +476,12 @@ function PassageSettings(settings: Settings): JSX.Element {
       closeLabel={closeLabel}
       open={open}
       onOpenChange={setOpen}
+      onOpenAutoFocus={focusGoal}
       trigger={
         <Button variant="icon" icon="settings" label={PASSAGES_COPY.settings} />
       }
     >
-      <SettingsForm settings={settings} onSaved={close} />
+      <SettingsForm settings={settings} goalRef={goalRef} onSaved={close} />
     </FormDialog>
   );
 }
