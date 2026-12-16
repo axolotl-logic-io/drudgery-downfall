@@ -51,6 +51,7 @@ export const TIMER_COPY = {
   panelLink: "Timer",
   runningTitle: pageTitle("Running timer"),
   setupTitle: pageTitle("Start new timer"),
+  ownHeading: "Your timer",
   sharedHeading: "Shared timer",
   sharedTitle: pageTitle("Shared timer"),
   sharedWaiting: "This timer hasn’t started yet.",
@@ -63,6 +64,7 @@ export const TIMER_COPY = {
   start: "Start",
   startAgain: "Start again",
   startFailed: "Couldn't start the timer. Try again.",
+  signInToStart: "Sign in to start your timer",
   startHint: "Starts a new schedule now, beginning with work.",
   joinGlobal: "Join global timer",
   joinGlobalHint:
@@ -79,7 +81,7 @@ export const TIMER_COPY = {
   startNewTimer: "Start new timer",
   // The Timer preferences group that holds Copy link and Make Stream URL.
   share: "Share",
-  shareHint: "The link includes the current work and break schedule.",
+  accountLinkHint: "This link follows the account’s current timer.",
   makeStreamUrl: "Make Stream URL",
   closeStreamUrl: "Close Make Stream URL",
   streamTheme: "Timer theme",
@@ -98,6 +100,6 @@ export const TIMER_COPY = {
   copyFailed: "The link couldn't be copied. Copy it from the address bar.",
   invalidHeading: "This isn't a timer link",
   invalid:
-    "This link doesn't name a timer the site can show. Timer links hold a work length and a break length in whole minutes, and a start time that has already passed.",
+    "Personal timer links use the account’s address. Global timer links use the work and break lengths and a start of 0.",
   invalidAction: "Set up a timer",
 } as const;

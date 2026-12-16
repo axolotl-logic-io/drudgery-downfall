@@ -14,7 +14,7 @@ import { TimerLayout } from "@/components/timer/timer-layout.tsx";
 import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { USER_ID } from "@/ids.ts";
 import { THEMES } from "@/themes/themes.ts";
-import { parseTimerSchedule, type TimerSchedule } from "@/timer/schedule.ts";
+import type { TimerSchedule } from "@/timer/schedule.ts";
 import type { SprintWords } from "@/timer/sprints.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
@@ -37,6 +37,7 @@ import {
   progressShown,
   renderSetup,
   renderTimer,
+  SETUP_TIMER_PATH,
   T,
   timerIllustration,
 } from "../../../support/timer/timer-test-kit.tsx";
@@ -391,9 +392,8 @@ describe("visual Timer", () => {
       ).toHaveProperty("textContent", "Work time.");
     });
 
-    test("remembers settings without changing existing Timer schedules", async () => {
+    test("remembers the lengths of the last timer shown", async () => {
       const shared = { workMinutes: 25, breakMinutes: 15, startMs: T } as const;
-      const sharedLink = `/timer/25/15/${T}`;
       const shown = await renderTimer(shared);
       await shown.unmount();
 
@@ -406,13 +406,7 @@ describe("visual Timer", () => {
       await chooseOption(breakSelect(), "10 minutes");
       await page.getByRole(...named("button", TIMER_COPY.start)).click();
 
-      expect(pushTimerRoute).toHaveBeenCalledWith(`/timer/30/10/${T}`);
-
-      const [, , work, rest, start] = sharedLink.split("/");
-
-      expect(parseTimerSchedule({ work, break: rest, start })).toStrictEqual(
-        shared,
-      );
+      expect(pushTimerRoute).toHaveBeenCalledWith(SETUP_TIMER_PATH);
     });
 
     test.each([
@@ -541,12 +535,18 @@ describe("visual Timer", () => {
         await tabForward();
 
         await expect
-          .element(page.getByRole(...named("button", TIMER_COPY.start)))
+          .element(page.getByRole(...named("link", TIMER_COPY.signInToStart)))
+          .toHaveFocus();
+
+        await tabForward();
+
+        await expect
+          .element(page.getByRole(...named("button", TIMER_COPY.joinGlobal)))
           .toHaveFocus();
 
         await userEvent.keyboard("{Enter}");
 
-        expect(pushTimerRoute).toHaveBeenCalledWith(`/timer/50/10/${T}`);
+        expect(pushTimerRoute).toHaveBeenCalledWith("/timer/50/10/0");
         expect(animationsOf()).toStrictEqual([]);
       },
     );

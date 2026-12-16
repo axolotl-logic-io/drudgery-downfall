@@ -141,8 +141,6 @@ const LIVE_INPUTS = new Map<string, Boundary>([
   ["markTaskPeriodAction", { date: 0, fields: DATE }],
   ["incrementTallyAction", { date: 0, fields: DATE }],
   ["setTallyDayAction", { date: 0, fields: DATE }],
-  ["headerBreadcrumbs", { date: 1, clock: 2 }],
-  ["publicBreadcrumbs", { date: 0, clock: 1 }],
 ]);
 
 function fieldMatch(

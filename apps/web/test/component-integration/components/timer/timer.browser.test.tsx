@@ -16,6 +16,7 @@ import {
   progressShown,
   renderSetup,
   renderTimer,
+  SETUP_TIMER_PATH,
   T,
 } from "../../../support/timer/timer-test-kit.tsx";
 
@@ -51,7 +52,7 @@ describe("Timer", () => {
 
   describe("use_case_timer_start", () => {
     test("opens a new schedule on Start with the chosen durations and begins with work immediately", async () => {
-      await renderSetup();
+      const { startTimer } = await renderSetup();
 
       await expect.element(workSelect()).toHaveValue("50 minutes");
       await expect.element(breakSelect()).toHaveValue("10 minutes");
@@ -60,7 +61,12 @@ describe("Timer", () => {
       await chooseOption(breakSelect(), "15 minutes");
       await page.getByRole(...named("button", TIMER_COPY.start)).click();
 
-      expect(pushTimerRoute).toHaveBeenCalledWith(`/timer/25/15/${T}`);
+      expect(startTimer).toHaveBeenCalledWith({
+        workMinutes: 25,
+        breakMinutes: 15,
+        startMs: T,
+      });
+      expect(pushTimerRoute).toHaveBeenCalledWith(SETUP_TIMER_PATH);
     });
 
     test("a new timer shows work with its whole length left and an empty ring", async () => {
@@ -75,7 +81,7 @@ describe("Timer", () => {
     });
 
     test("searches presets and starts with typed work and break lengths", async () => {
-      await renderSetup();
+      const { startTimer } = await renderSetup();
       const start = page.getByRole(...named("button", TIMER_COPY.start));
 
       await workSelect().click();
@@ -112,7 +118,12 @@ describe("Timer", () => {
       await userEvent.keyboard("{Tab}");
       await start.click();
 
-      expect(pushTimerRoute).toHaveBeenCalledWith(`/timer/52/7/${T}`);
+      expect(startTimer).toHaveBeenCalledWith({
+        workMinutes: 52,
+        breakMinutes: 7,
+        startMs: T,
+      });
+      expect(pushTimerRoute).toHaveBeenCalledWith(SETUP_TIMER_PATH);
     });
   });
 

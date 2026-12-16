@@ -1,5 +1,6 @@
 import { expect, type Locator } from "@playwright/test";
 import { TIMER_SETUP_PATH } from "@/timer/schedule.ts";
+import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
@@ -24,7 +25,6 @@ const PHONE_HEIGHT = 568;
 const TARGET_SIZE = 44;
 const MS_PER_MINUTE = 60_000;
 const SHARED_BREAK_START_MS: number = SHARED_WORK_MINUTES * MS_PER_MINUTE;
-const NEW_TIMER = /\/timer\/25\/10\/\d+$/u;
 
 // Measures the rows once the panel is open and its link can be followed.
 async function expectFirstRow(panel: Locator): Promise<void> {
@@ -123,10 +123,11 @@ test.describe("use_case_timer_return_to_setup", () => {
   });
 
   test("starting a new timer leaves the other person on the original schedule", async ({
+    account,
     page,
     newDevice,
   }) => {
-    await open(page, SHARED_TIMER);
+    await logIn(page, account, SHARED_TIMER);
     const other = await (await newDevice()).newPage();
     await other.clock.setFixedTime(SHARED_BREAK_START_MS);
     await open(other, SHARED_TIMER);
@@ -139,7 +140,11 @@ test.describe("use_case_timer_return_to_setup", () => {
     const work = page.getByRole(...named("combobox", TIMER_COPY.workLabel));
     await select(work, { label: "25 minutes" });
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
-    await expect(page).toHaveURL(NEW_TIMER);
+    await expect(page).toHaveURL(sharedTimerPath(account.id));
+
+    await page.clock.setFixedTime(SHARED_BREAK_START_MS);
+    await open(page, SHARED_TIMER);
+    await expect(page.getByRole("main").getByRole("timer")).toHaveText("10:00");
 
     await expect(other).toHaveURL(SHARED_TIMER);
     await expect(

@@ -7,11 +7,15 @@ const IDLE_SYNC_INTERVAL_MS = 60_000;
 // Keep an open timer in sync with the account that started it. Poll
 // quickly only while `fast`, and never from a hidden tab.
 function useTimerSync(
-  path: string,
+  path: string | undefined,
   receive: (data: unknown) => void,
   fast = true,
 ): void {
   useEffect(() => {
+    if (path === undefined) {
+      return;
+    }
+    const url = new URL(path, globalThis.location.href);
     const request = new AbortController();
     let pending = false;
     async function refresh(): Promise<void> {
@@ -20,7 +24,7 @@ function useTimerSync(
       }
       pending = true;
       try {
-        const response = await fetch(path, { signal: request.signal });
+        const response = await fetch(url, { signal: request.signal });
         if (response.ok) {
           const data: unknown = await response.json();
           if (!request.signal.aborted) {

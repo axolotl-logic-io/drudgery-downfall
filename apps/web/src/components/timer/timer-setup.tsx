@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type JSX, useCallback, useId, useTransition } from "react";
 import { systemNowMs } from "@/clock.ts";
@@ -10,12 +11,14 @@ import { Card } from "@/components/ui/card.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { useSettling } from "@/components/use-hydrated.ts";
+import { SIGN_IN_DESTINATION_PARAMETER, SIGN_IN_PATH } from "@/routes.ts";
 import {
   GLOBAL_START_MS,
-  TIMER_PATH,
+  TIMER_SETUP_PATH,
   type TimerSchedule,
   timerPath,
 } from "@/timer/schedule.ts";
+import { currentTimerPath } from "@/timer/shared-timer.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 function TimerSetup({
@@ -29,22 +32,28 @@ function TimerSetup({
   const open = useCallback(
     (schedule: TimerSchedule): void => {
       if (timer === undefined) {
-        router.push(timerPath(schedule));
+        if (schedule.startMs === GLOBAL_START_MS) {
+          router.push(timerPath(schedule));
+        }
         return;
       }
       startTimer(async () => {
         const saved = await timer.start(schedule);
         if (saved !== undefined) {
-          router.push(TIMER_PATH);
+          router.push(currentTimerPath(timer.account, saved));
         }
       });
     },
     [router, timer],
   );
+  let start: ((schedule: TimerSchedule) => void) | undefined;
+  if (timer !== undefined) {
+    start = open;
+  }
   return (
     <Card as="div" aria-busy={starting}>
       <TimerSettings
-        onStart={open}
+        onStart={start}
         onJoinGlobal={open}
         clock={clock}
         schedule={timer?.schedule}
@@ -60,7 +69,7 @@ function TimerSettings({
   schedule,
 }: {
   readonly clock?: () => number;
-  readonly onStart: (schedule: TimerSchedule) => void;
+  readonly onStart: ((schedule: TimerSchedule) => void) | undefined;
   readonly onJoinGlobal?: (schedule: TimerSchedule) => void;
   readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
@@ -71,7 +80,7 @@ function TimerSettings({
 
   const start = useCallback((): void => {
     if (durations !== undefined) {
-      onStart({ ...durations, startMs: clock() });
+      onStart?.({ ...durations, startMs: clock() });
     }
   }, [durations, clock, onStart]);
   const joinGlobal = useCallback((): void => {
@@ -104,14 +113,27 @@ function TimerSettings({
       <FolioDivider />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Button
-            aria-describedby={startHintId}
-            disabled={durations === undefined}
-            onClick={start}
-          >
-            {TIMER_COPY.start}
-          </Button>
-          <FieldHint id={startHintId}>{TIMER_COPY.startHint}</FieldHint>
+          {onStart === undefined && (
+            <Button asChild={true}>
+              <Link
+                href={`${SIGN_IN_PATH}?${SIGN_IN_DESTINATION_PARAMETER}=${TIMER_SETUP_PATH}`}
+              >
+                {TIMER_COPY.signInToStart}
+              </Link>
+            </Button>
+          )}
+          {onStart !== undefined && (
+            <>
+              <Button
+                aria-describedby={startHintId}
+                disabled={durations === undefined}
+                onClick={start}
+              >
+                {TIMER_COPY.start}
+              </Button>
+              <FieldHint id={startHintId}>{TIMER_COPY.startHint}</FieldHint>
+            </>
+          )}
         </div>
         <div className="flex flex-col gap-2">
           <Button

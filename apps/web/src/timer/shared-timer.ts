@@ -1,14 +1,26 @@
 import type { Route } from "next";
-import type { UserId } from "@/ids.ts";
+import { parseUserId, type UserId } from "@/ids.ts";
+import { GLOBAL_START_MS, type TimerSchedule, timerPath } from "./schedule.ts";
 
-const SHARED_TIMER_PATH = /^\/timer\/user\/[^/]+$/u;
+const SHARED_TIMER_PATH = /^\/timer\/user\/(?<account>[^/]+)$/u;
 
-function isSharedTimerPath(path: string): boolean {
-  return SHARED_TIMER_PATH.test(path);
+function sharedTimerAccount(path: string): UserId | undefined {
+  const { account } = SHARED_TIMER_PATH.exec(path)?.groups ?? {};
+  if (account !== undefined) {
+    return parseUserId(account);
+  }
+  return undefined;
 }
 
 function sharedTimerPath(account: UserId): Route {
   return `/timer/user/${account}`;
 }
 
-export { isSharedTimerPath, sharedTimerPath };
+function currentTimerPath(account: UserId, schedule: TimerSchedule): Route {
+  if (schedule.startMs === GLOBAL_START_MS) {
+    return timerPath(schedule);
+  }
+  return sharedTimerPath(account);
+}
+
+export { currentTimerPath, sharedTimerAccount, sharedTimerPath };

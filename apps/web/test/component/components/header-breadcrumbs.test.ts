@@ -49,11 +49,6 @@ vi.mock(import("@/grimoires/store.ts"), () => ({
 vi.mock(import("@/passages/passage-store.ts"), () => ({
   readGrimoirePassage: stores.readGrimoirePassage,
 }));
-// A timer link's trail waits for the request, which a unit test has none of.
-vi.mock(import("next/server"), () => ({
-  connection: (): Promise<void> => Promise.resolve(),
-}));
-
 const USER = parseUserId("00000000-0000-4000-8000-000000000001");
 
 function signedIn(): { readonly id: UserId } {
@@ -68,7 +63,6 @@ const HOME = { label: "Home", href: "/" };
 const GRIMOIRES = { label: "Library", href: "/library" };
 // A schedule that started at the Unix epoch, so it is running now.
 const RUNNING = ["timer", "25", "15", "0"];
-const DAY_MS = 86_400_000;
 const RUNNING_TRAIL = [
   { label: "Timer", href: "/timer" },
   {
@@ -120,41 +114,28 @@ describe("header breadcrumbs", () => {
     ).resolves.toStrictEqual([]);
   });
 
-  test("a timer link whose start is still ahead carries no schedule", async () => {
-    const now = new Date("2026-03-10T12:00:00Z");
-    const later = String(now.getTime() + DAY_MS);
-
+  test("a non-global schedule link carries no running timer", async () => {
     await expect(
-      headerBreadcrumbs(MEMBER, ["timer", "25", "15", later], {
-        clock: () => now,
-      }),
+      headerBreadcrumbs(MEMBER, ["timer", "25", "15", "1760000000000"]),
     ).resolves.toStrictEqual([
       HOME,
       { label: "Timer", href: "/timer" },
-      { label: "Work 25 · Break 15" },
+      { label: "Unknown timer" },
     ]);
   });
 
-  test("a signed-out visitor gets the Timer's trails and no other", async () => {
-    await expect(publicBreadcrumbs(["timer"])).resolves.toStrictEqual([
-      { label: "Timer" },
-    ]);
-    await expect(publicBreadcrumbs(RUNNING)).resolves.toStrictEqual(
-      RUNNING_TRAIL,
-    );
-    await expect(
-      publicBreadcrumbs(["timer", "x", "y", "z"]),
-    ).resolves.toStrictEqual([
+  test("a signed-out visitor gets the Timer's trails and no other", () => {
+    expect(publicBreadcrumbs(["timer"])).toStrictEqual([{ label: "Timer" }]);
+    expect(publicBreadcrumbs(RUNNING)).toStrictEqual(RUNNING_TRAIL);
+    expect(publicBreadcrumbs(["timer", "x", "y", "z"])).toStrictEqual([
       { label: "Timer", href: "/timer" },
       { label: "Unknown timer" },
     ]);
-    await expect(
-      Promise.all(
-        [["library"], ["grimoires", "x"], [], ["settings"]].map((path) =>
-          publicBreadcrumbs(path),
-        ),
+    expect(
+      [["library"], ["grimoires", "x"], [], ["settings"]].map((path) =>
+        publicBreadcrumbs(path),
       ),
-    ).resolves.toStrictEqual([[], [], [], []]);
+    ).toStrictEqual([[], [], [], []]);
     expect(stores.getGrimoire).not.toHaveBeenCalled();
   });
 

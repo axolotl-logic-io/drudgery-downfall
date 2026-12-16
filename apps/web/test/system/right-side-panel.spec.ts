@@ -146,7 +146,7 @@ test.describe("use_case_current_timer", () => {
         const trigger = await exercisePanel(
           page,
           sharedTimerPath(account.id),
-          TIMER_PANEL,
+          TIMER_PREFERENCES,
           screen,
         );
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -170,18 +170,12 @@ test.describe("use_case_current_timer", () => {
             .getByRole(...named("button", TIMER_COPY.start)),
         );
         await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
-        const current = await exercisePanel(
-          page,
-          "/timer",
-          TIMER_PREFERENCES,
-          screen,
-        );
-        await expect(current).toHaveAttribute("aria-expanded", "false");
+        await expect(page).toHaveURL(sharedTimerPath(account.id));
 
         const shared = await exercisePanel(
           page,
           sharedTimerPath(account.id),
-          TIMER_PANEL,
+          TIMER_PREFERENCES,
           screen,
         );
         await expect(shared).toHaveAttribute("aria-expanded", "false");

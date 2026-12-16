@@ -25,7 +25,7 @@ import {
   type TimerPhase,
   type TimerSchedule,
 } from "@/timer/schedule.ts";
-import type { SprintWords } from "@/timer/sprints.ts";
+import { type SprintWords, sameSchedule } from "@/timer/sprints.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 // The ring's centre in the face's view. Each theme sets the ring's radius
@@ -187,7 +187,7 @@ function SprintPassage({
 // schedule's durations for setup in this tab. A schedule that hasn't
 // started yet shows no countdown.
 function TimerDisplay({
-  schedule: linkedSchedule,
+  schedule,
   clock = systemNowMs,
   showNextDuration = false,
   questId,
@@ -201,11 +201,14 @@ function TimerDisplay({
   readonly clock?: () => number;
 }): JSX.Element {
   const current = useAccountTimer();
-  let accountTimer = current;
-  if (shared === true) {
-    accountTimer = undefined;
+  let accountTimer: typeof current;
+  if (
+    shared === false &&
+    current?.schedule !== undefined &&
+    sameSchedule(current.schedule, schedule)
+  ) {
+    accountTimer = current;
   }
-  const schedule = accountTimer?.schedule ?? linkedSchedule;
   const timer = useTimerNow(schedule, clock);
   const now = timer?.now;
   const phase = timer?.phase;

@@ -1,18 +1,15 @@
 import type { Route } from "next";
-import { connection } from "next/server";
-import { type Clock, systemNow } from "@/clock.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
 import { type Grimoire, getGrimoire } from "@/grimoires/store.ts";
 import type { UserId } from "@/ids.ts";
 import { GRIMOIRES_SEGMENT, grimoirePath, LIBRARY_PATH } from "@/routes.ts";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
 import {
-  parseTimerSchedule,
+  parseGlobalTimerSchedule,
   TIMER_PATH,
   type TimerSchedule,
-  timerPhaseAt,
 } from "@/timer/schedule.ts";
-import { isSharedTimerPath } from "@/timer/shared-timer.ts";
+import { sharedTimerAccount } from "@/timer/shared-timer.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HOME_COPY } from "@/ui/copy/home.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
@@ -24,6 +21,7 @@ interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;
   // A running timer's schedule, whose tools the band shows at its right.
   readonly timer?: TimerSchedule;
+  readonly timerAccount?: UserId;
 }
 
 // /timer/<work>/<break>/<start>.
@@ -58,20 +56,15 @@ const ROOTS: ReadonlyMap<string, Breadcrumb & { readonly href: Route }> =
 // and Settings stand alone.
 const UNDER_HOME: ReadonlySet<Breadcrumb> = new Set([LIBRARY, BADLANDS]);
 
-// A timer link's trail: the Timer, then the schedule it names. Once the
-// schedule has started, its crumb carries it for the band's timer tools; a
-// link whose start is still ahead shows no countdown, so it gets none.
-// Whether it has started is read at the request, never in a prerender.
-async function timerLinkBreadcrumbs(
+function timerLinkBreadcrumbs(
   root: Breadcrumb,
   path: readonly string[],
-  clock: Clock,
-): Promise<readonly HeaderBreadcrumb[]> {
+): readonly HeaderBreadcrumb[] {
   if (path.length !== TIMER_LINK_DEPTH) {
     return [];
   }
   const [, work, rest, start] = path;
-  const schedule = parseTimerSchedule({ work, break: rest, start });
+  const schedule = parseGlobalTimerSchedule({ work, break: rest, start });
   if (schedule === undefined) {
     return [root, { label: TIMER_COPY.unknownTrail }];
   }
@@ -79,19 +72,14 @@ async function timerLinkBreadcrumbs(
     schedule.workMinutes,
     schedule.breakMinutes,
   );
-  await connection();
-  if (timerPhaseAt(schedule, clock().getTime()).kind === "not-started") {
-    return [root, { label }];
-  }
   return [root, { label, timer: schedule }];
 }
 
 // The trail of a page anyone may open, signed in or not: the Timer's setup
 // and its links. Any other path has none.
-async function publicBreadcrumbs(
+function publicBreadcrumbs(
   path: readonly string[],
-  clock: Clock = systemNow,
-): Promise<readonly HeaderBreadcrumb[]> {
+): readonly HeaderBreadcrumb[] {
   const [section, id] = path;
   if (section !== "timer") {
     return [];
@@ -102,10 +90,14 @@ async function publicBreadcrumbs(
   if (id === "setup" && path.length === 2) {
     return [TIMER_ROOT, { label: TIMER_COPY.startNewTimer }];
   }
-  if (isSharedTimerPath(`/${path.join("/")}`)) {
-    return [TIMER_ROOT, { label: TIMER_COPY.sharedHeading }];
+  const account = sharedTimerAccount(`/${path.join("/")}`);
+  if (account !== undefined) {
+    return [
+      TIMER_ROOT,
+      { label: TIMER_COPY.sharedHeading, timerAccount: account },
+    ];
   }
-  return await timerLinkBreadcrumbs(TIMER_ROOT, path, clock);
+  return timerLinkBreadcrumbs(TIMER_ROOT, path);
 }
 
 // The Library, grimoires, Timer and Badlands start their trail at Home.
@@ -120,16 +112,14 @@ async function headerBreadcrumbs(
   user: { readonly id: UserId },
   path: readonly string[],
   {
-    clock = systemNow,
     section: passageSection,
   }: {
-    readonly clock?: Clock;
     readonly section?: string | undefined;
   } = {},
 ): Promise<readonly HeaderBreadcrumb[]> {
   const [section = "", id] = path;
   if (section === "timer") {
-    const trail = await publicBreadcrumbs(path, clock);
+    const trail = publicBreadcrumbs(path);
     if (trail.length === 0) {
       return trail;
     }
