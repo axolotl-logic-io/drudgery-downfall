@@ -15,6 +15,8 @@ const EXTENSIONS = [
 const APP_ENTRY =
   /^(?:page|layout|template|default|loading|error|global-error|not-found|global-not-found|route|manifest|robots|sitemap|icon|apple-icon|opengraph-image|twitter-image)\.[cm]?[jt]sx?$/u;
 const DEFAULT_SOURCE_ROOT = resolve(import.meta.dirname, "../apps/web/src");
+const BROWSER_SETUP = "vitest.browser-setup.ts";
+const POSTGRES_DRIVER = /^(?:pg|drizzle-orm\/node-postgres)(?:\/|$)/u;
 const ROUTE_HANDLER = /^route\.[cm]?[jt]sx?$/u;
 const JAVASCRIPT_EXTENSION = /\.jsx?$/u;
 const UI_PACKAGE = /^(?:react(?:-dom)?|next)(?:\/|$)/u;
@@ -103,7 +105,18 @@ function importUse(statement) {
   return { hasType: false, hasValue: true };
 }
 
-function edges(source) {
+function vitestMethod(node) {
+  if (
+    ts.isCallExpression(node) &&
+    ts.isPropertyAccessExpression(node.expression) &&
+    ts.isIdentifier(node.expression.expression) &&
+    ["vi", "vitest"].includes(node.expression.expression.text)
+  ) {
+    return node.expression.name.text;
+  }
+}
+
+function edges(source, browserTest) {
   const imports = [];
   function add(node, use, reexport = false) {
     let specifier;
@@ -112,7 +125,41 @@ function edges(source) {
     }
     imports.push({ node: node ?? source, specifier, ...use, reexport });
   }
+  function visitVitestCall(node, method) {
+    const [argument, factory] = node.arguments;
+    let target = argument;
+    if (
+      argument !== undefined &&
+      ts.isCallExpression(argument) &&
+      argument.expression.kind === ts.SyntaxKind.ImportKeyword
+    ) {
+      [target] = argument.arguments;
+    }
+    const hoisted =
+      ts.isExpressionStatement(node.parent) && node.parent.parent === source;
+    const replacesModule =
+      factory !== undefined &&
+      (ts.isArrowFunction(factory) || ts.isFunctionExpression(factory)) &&
+      factory.parameters.length === 0;
+    // A typed mock's import() names its target. A partial or automatic mock
+    // can load the original module, and a factory can import its own code.
+    if (method === "importActual" || (method === "mock" && !replacesModule)) {
+      add(target, { hasType: false, hasValue: true, actual: true });
+    } else if (hoisted && (method === "mock" || method === "unmock")) {
+      add(target, { hasType: false, hasValue: false, mock: method });
+    }
+    for (const parameter of node.arguments.slice(1)) {
+      visit(parameter);
+    }
+  }
   function visit(node) {
+    if (browserTest) {
+      const method = vitestMethod(node);
+      if (["mock", "unmock", "importActual"].includes(method)) {
+        visitVitestCall(node, method);
+        return;
+      }
+    }
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier !== undefined
@@ -181,14 +228,14 @@ function writeHandler(module) {
   );
 }
 
-function resolveEdge(root, modules, module, edge) {
+function resolveEdge({ root, aliasRoot }, modules, module, edge) {
   const { specifier } = edge;
   if (specifier === undefined) {
     return;
   }
   let file;
   if (specifier.startsWith("@/")) {
-    file = resolve(root, specifier.slice(2));
+    file = resolve(aliasRoot, specifier.slice(2));
   } else if (specifier.startsWith(".") || isAbsolute(specifier)) {
     file = resolve(root, module.path, "..", specifier);
   }
@@ -212,9 +259,14 @@ function resolveEdge(root, modules, module, edge) {
   edge.path = edge.target?.path ?? path;
 }
 
-function scan(root) {
+function scan(root, { aliasRoot = root, includes, browserTest = false } = {}) {
   const modules = new Map();
-  for (const file of ts.sys.readDirectory(root, EXTENSIONS)) {
+  for (const file of ts.sys.readDirectory(
+    root,
+    EXTENSIONS,
+    undefined,
+    includes,
+  )) {
     const content = ts.sys.readFile(file);
     if (content === undefined) {
       throw new Error(`Could not read source module ${file}`);
@@ -229,7 +281,7 @@ function scan(root) {
     modules.set(path, {
       action: directive(source, "use server"),
       client: directive(source, "use client"),
-      edges: edges(source),
+      edges: edges(source, browserTest),
       layer: layer(path),
       path,
       source,
@@ -237,7 +289,7 @@ function scan(root) {
   }
   for (const module of modules.values()) {
     for (const edge of module.edges) {
-      resolveEdge(root, modules, module, edge);
+      resolveEdge({ root, aliasRoot }, modules, module, edge);
     }
   }
   return modules;
@@ -411,6 +463,16 @@ function edgeProblem(from, edge, browser, reading) {
   }
 }
 
+function report(context, node, problem) {
+  const source = node.getSourceFile();
+  const start = source.getLineAndCharacterOfPosition(node.getStart());
+  context.report({
+    loc: { line: start.line + 1, column: start.character },
+    messageId: "boundary",
+    data: { problem },
+  });
+}
+
 function webLayerRule(root = DEFAULT_SOURCE_ROOT) {
   let diagnostics;
   return {
@@ -461,13 +523,7 @@ function webLayerRule(root = DEFAULT_SOURCE_ROOT) {
         for (const { node, problem } of diagnostics.get(
           relativeName(root, context.filename),
         ) ?? []) {
-          const source = node.getSourceFile();
-          const start = source.getLineAndCharacterOfPosition(node.getStart());
-          context.report({
-            loc: { line: start.line + 1, column: start.character },
-            messageId: "boundary",
-            data: { problem },
-          });
+          report(context, node, problem);
         }
       }
       return { "Program:exit": checkProgram };
@@ -475,4 +531,78 @@ function webLayerRule(root = DEFAULT_SOURCE_ROOT) {
   };
 }
 
-export { webLayerRule };
+function mockKey(edge) {
+  return edge.path ?? edge.specifier;
+}
+
+function postgresImport(entry, setup) {
+  const mocks = new Set();
+  for (const module of new Set([setup, entry])) {
+    for (const edge of module?.edges ?? []) {
+      if (edge.mock === "mock" && mockKey(edge) !== undefined) {
+        mocks.add(mockKey(edge));
+      } else if (edge.mock === "unmock") {
+        mocks.delete(mockKey(edge));
+      }
+    }
+  }
+
+  const visited = new Set();
+  function visit(module) {
+    if (visited.has(module)) {
+      return;
+    }
+    visited.add(module);
+    const imports = module.edges.filter(
+      (edge) => edge.hasValue && (edge.actual || !mocks.has(mockKey(edge))),
+    );
+    for (const edge of imports) {
+      if (POSTGRES_DRIVER.test(edge.specifier)) {
+        return { node: edge.node, chain: [module.path, edge.specifier] };
+      }
+      if (edge.target !== undefined) {
+        const problem = visit(edge.target);
+        if (problem !== undefined) {
+          return { node: edge.node, chain: [module.path, ...problem.chain] };
+        }
+      }
+    }
+  }
+  return visit(entry);
+}
+
+function browserTestBoundaryRule(root = resolve(DEFAULT_SOURCE_ROOT, "..")) {
+  let modules;
+  return {
+    meta: {
+      type: "problem",
+      schema: [],
+      messages: { boundary: "{{problem}}" },
+    },
+    create(context) {
+      return {
+        "Program:exit"() {
+          modules ??= scan(root, {
+            aliasRoot: resolve(root, "src"),
+            includes: ["src/**/*", "test/**/*", BROWSER_SETUP],
+            browserTest: true,
+          });
+          const entry = modules.get(relativeName(root, context.filename));
+          if (entry === undefined) {
+            return;
+          }
+          const problem = postgresImport(entry, modules.get(BROWSER_SETUP));
+          if (problem !== undefined) {
+            report(
+              context,
+              problem.node,
+              `Browser tests cannot load PostgreSQL. Mock the server module or exercise it in a server test. ${problem.chain.join(" -> ")}`,
+            );
+          }
+        },
+      };
+    },
+  };
+}
+
+export { browserTestBoundaryRule, webLayerRule };
