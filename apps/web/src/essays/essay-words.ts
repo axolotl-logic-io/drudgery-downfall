@@ -7,6 +7,8 @@ interface EssayToolsView {
   readonly id: PassageId;
   readonly title: string;
   readonly count: number;
+  readonly wordGoal: number | null;
+  readonly paragraphCount: number;
   readonly days: readonly {
     readonly date: LocalDate;
     readonly total: number;

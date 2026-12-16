@@ -5,6 +5,7 @@ import {
   type OutlineNode,
   outlineBranch,
   outlineChildren,
+  wordCount,
 } from "@/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 
@@ -29,21 +30,30 @@ type OutlineDialogMode =
 interface OutlineRow {
   readonly node: OutlineNode;
   readonly depth: number;
-  readonly count: number;
+  readonly words: number;
 }
 
-function outlineRows(
+function outlineView(
   nodes: readonly OutlineNode[],
   folded: ReadonlySet<string>,
-): OutlineRow[] {
-  const counts = new Map<NodeId | null, number>();
-  for (const node of [...nodes].reverse()) {
-    let count = counts.get(node.id) ?? 0;
+): {
+  readonly rows: readonly OutlineRow[];
+  readonly words: number;
+  readonly paragraphs: number;
+} {
+  const wordsByNode = new Map<NodeId | null, number>();
+  let paragraphs = 0;
+  for (const node of nodes.toReversed()) {
+    let words = wordsByNode.get(node.id) ?? 0;
     if (node.kind === "paragraph") {
-      count = 1;
+      words = wordCount(node.content);
+      paragraphs += 1;
     }
-    counts.set(node.id, count);
-    counts.set(node.parentId, (counts.get(node.parentId) ?? 0) + count);
+    wordsByNode.set(node.id, words);
+    wordsByNode.set(
+      node.parentId,
+      (wordsByNode.get(node.parentId) ?? 0) + words,
+    );
   }
   const depths = new Map<NodeId | null, number>([[null, -1]]);
   const rows: OutlineRow[] = [];
@@ -51,13 +61,13 @@ function outlineRows(
     const parentDepth = depths.get(node.parentId);
     if (parentDepth !== undefined) {
       const depth = parentDepth + 1;
-      rows.push({ node, depth, count: counts.get(node.id) ?? 0 });
+      rows.push({ node, depth, words: wordsByNode.get(node.id) ?? 0 });
       if (!folded.has(node.id)) {
         depths.set(node.id, depth);
       }
     }
   }
-  return rows;
+  return { rows, words: wordsByNode.get(null) ?? 0, paragraphs };
 }
 
 function siblingMove(
@@ -92,4 +102,4 @@ function movePreview(
 }
 
 export type { OutlineDialogMode, OutlineRow };
-export { movePreview, OUTLINE_PROBLEMS, outlineRows, siblingMove };
+export { movePreview, OUTLINE_PROBLEMS, outlineView, siblingMove };

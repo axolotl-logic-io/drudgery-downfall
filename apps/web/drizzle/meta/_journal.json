@@ -904,6 +904,13 @@
       "when": 1797300576270,
       "tag": "0128_retire_grimoire_fights_and_imprints",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1797437889938,
+      "tag": "0129_essay_word_goal",
+      "breakpoints": true
     }
   ]
 }

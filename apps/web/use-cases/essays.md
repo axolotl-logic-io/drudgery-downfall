@@ -11,7 +11,7 @@ The user starts an essay in a grimoire.
   - The user chooses New passage under All passages on Overview.
   - In the dialog, they choose Essay as the passage's kind, then **Next**.
   - They name the essay with its title and choose **Create passage**.
-- **Outcome:** the essay appears in All passages on Overview, after the grimoire's other passages, with its word count, and opens to its Essay page. Pinned, it shows its word count and its top-level topic names. The new essay is empty, and the page says how to begin: add a topic or a paragraph. Grimoire members see Essay in the dialog as well as the owner, and no Zotero connection is needed. The gear opens the essay's settings in a dialog, where the user changes its title or removes it; saving the title closes the dialog. An essay can't change to another passage kind, and it stays out of Quick Add and moves. Its pinned card has no Add. Making an essay earns the experience of adding a spell.
+- **Outcome:** the essay appears in All passages on Overview, after the grimoire's other passages, with its word count, and opens to its Essay page. Pinned, it shows its word count and its top-level topic names. The new essay is empty, and the page says how to begin: add a topic or a paragraph. Grimoire members see Essay in the dialog as well as the owner, and no Zotero connection is needed. The gear in the page header opens **Passage settings**, where the user changes the essay's title, sets its word goal or removes the essay. Saving closes the dialog. An essay can't change to another passage kind, and it stays out of Quick Add and moves. Its pinned card has no Add. Making an essay earns the experience of adding a spell.
 - **Next:**
   - `use_case_outline_essay`: lay out the essay's topics.
   - `use_case_write_paragraph`: start writing.
@@ -24,9 +24,9 @@ The user lays out and reshapes an essay's topics and paragraphs.
 - **Steps:**
   - On the Essay page, they choose **+ Topic** and name it, or **+ Paragraph**.
   - They fold and unfold topics.
-  - They drag a topic or paragraph by its handle beside its actions menu. A line above a row places it before that row. A line below a row places it after that row and any rows inside it. An outline around a topic places it inside that topic.
+  - They drag a topic or paragraph by its handle at the start of the row. A line above a row places it before that row. A line below a row places it after that row and any rows inside it. An outline around a topic places it inside that topic.
   - Optional: they open a node's **⋯** menu and choose **Move up**, **Move down**, **Move to topic**, **Rename**, **Insert paragraph inside** or **Insert topic inside** for a topic, **Insert paragraph after** or **Remove**.
-- **Outcome:** the outline shows topics by name and paragraphs by their first words, each paragraph with its word count and each topic with how many paragraphs it holds at any depth. **+ Topic** and **+ Paragraph** add to the end of the essay. **Insert paragraph inside** and **Insert topic inside** add to the end of the topic and open it. The name field has focus when a topic dialog opens. The paragraph last edited is marked. A dragged or moved node moves at once, with everything inside it, and focus stays on its handle. Mouse, pen, touch and the arrow keys on a focused handle all move nodes. A topic can't move into itself. A topic name is one line of 1 to 80 characters. Removing a topic removes everything in it. **Undo** in the notification bar brings it all back. Folding is for this user and this browser alone. Everyone in the grimoire sees the same outline, after a reload too. A refused move puts the node back and says why. Leaving the page clears that message. Topics and paragraphs earn no experience of their own; writing does, as `use_case_essay_word_count` describes.
+- **Outcome:** the outline shows topics by name and paragraphs by their first words, each paragraph with its word count and each topic with the total words of its paragraphs at any depth. **Essay total** appears below the outline and shows the essay's word and paragraph counts. **+ Topic** and **+ Paragraph** add to the end of the essay. **Insert paragraph inside** and **Insert topic inside** add to the end of the topic and open it. The name field has focus when a topic dialog opens. The paragraph last edited is marked. A dragged or moved node moves at once, with everything inside it, and focus stays on its handle. Mouse, pen, touch and the arrow keys on a focused handle all move nodes. A topic can't move into itself. A topic name is one line of 1 to 80 characters. Removing a topic removes everything in it. **Undo** in the notification bar brings it all back. Folding is for this user and this browser alone. Everyone in the grimoire sees the same outline, after a reload too. A refused move puts the node back and says why. Leaving the page clears that message. Topics and paragraphs earn no experience of their own; writing does, as `use_case_essay_word_count` describes.
 - **Next:**
   - `use_case_write_paragraph`: write a paragraph.
 
@@ -47,6 +47,18 @@ The user writes and revises the essay one paragraph at a time.
   - `use_case_see_paragraph_context`: read the paragraphs around this one.
   - `use_case_insert_citation`: cite a sentence.
   - `use_case_save_paragraph_conflict`: someone else saved the paragraph first.
+
+## use_case_set_essay_goal
+
+The user sets a word goal for the essay and checks progress.
+
+- **Prerequisites:** `use_case_create_essay`.
+- **Steps:**
+  - On the Essay page, they open **Passage settings** from the gear in the header.
+  - They enter a whole number in **Word goal**. The dialog previews the paragraph goal.
+  - They choose **Save**.
+  - Optional: they clear **Word goal** and save to remove the goals.
+- **Outcome:** the Essay page shows progress below the outline, and the Essay tab of the grimoire panel shows it above the day totals. The paragraph goal is the word goal divided by 150 and rounded up. Both goals apply to the whole essay and are visible to everyone who can edit it.
 
 ## use_case_see_paragraph_context
 
@@ -116,7 +128,7 @@ The user checks on their writing and keeps time while writing.
 - **Steps:**
   - On the Essay page or in the paragraph editor, they open the grimoire panel from the page header.
   - They choose the **Essay** or **Timer** tab.
-- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, today's day total, the day totals of the last seven grimoire days, how many words remain until the next writing experience, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_grimoire_panel`](timer.md#use_case_timer_grimoire_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
+- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, progress toward the essay's goals, today's day total, the day totals of the last seven grimoire days, how many words remain until the next writing experience, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_grimoire_panel`](timer.md#use_case_timer_grimoire_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
 - **Next:**
   - `use_case_export_essay`: export the essay.
 

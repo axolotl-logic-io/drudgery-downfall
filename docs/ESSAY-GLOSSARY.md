@@ -14,7 +14,7 @@ The tree that holds an essay. The essay is its root. Below the root, [topics](#t
 
 ### Essay page
 
-The essay's Passage page: its outline, with topics that fold open and closed and paragraphs shown by their first words and word counts. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Topic**.
+The essay's Passage page: its outline, with topics that fold open and closed and paragraphs shown by their first words and word counts. Each topic shows the word count of the paragraphs it contains at any depth. Below the outline, **Essay total** shows the word and paragraph counts and progress toward the essay's goals. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Topic**.
 
 ### Topic
 
@@ -56,11 +56,15 @@ The writer can give one citation **own citation text**, which replaces the defau
 
 ### Essay tools
 
-The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Timer** tab. It shows the word count, the day totals of the last seven grimoire days, how many words remain until the next [writing experience](#writing-experience), and **Export**. The grimoire panel keeps its last tab in this browser.
+The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Timer** tab. It shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, how many words remain until the next [writing experience](#writing-experience), and **Export**. The grimoire panel keeps its last tab in this browser.
 
 ### Word count
 
 The number of words in the essay's paragraphs. Topic names and citations don't count. Like a [tally](GLOSSARY.md#tally), an essay has a **day total** on each grimoire day: how much its word count rose or fell since the end of the previous grimoire day. The Essay tab of the grimoire panel shows those totals.
+
+### Essay goals
+
+The **word goal** is an optional target for the essay's [word count](#word-count), shared with everyone who can edit the essay. Set or clear it in **Passage settings** from the Essay page header. The **paragraph goal** is the word goal divided by 150 and rounded up to a whole paragraph.
 
 ### Writing experience
 

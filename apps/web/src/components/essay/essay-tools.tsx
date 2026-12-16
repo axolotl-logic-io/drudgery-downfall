@@ -6,6 +6,7 @@ import type { EssayAddress } from "@/essays/essay-store.ts";
 import { type EssayToolsView, signedWords } from "@/essays/essay-words.ts";
 import { essayExportPath } from "@/essays/paragraph.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
+import { EssayGoalProgress } from "./essay-goal-progress.tsx";
 
 function EssayTools({
   address,
@@ -14,12 +15,27 @@ function EssayTools({
   readonly address: EssayAddress;
   readonly view: EssayToolsView;
 }): JSX.Element {
-  const { count, days, today, wordsToExperience } = view;
+  const { count, days, paragraphCount, today, wordGoal, wordsToExperience } =
+    view;
   return (
     <div className="grid min-w-0 gap-2">
-      <p className="font-heading font-semibold text-2xl tabular-nums [&>span]:font-normal [&>span]:text-sm [&>span]:italic">
-        {ESSAY_COPY.wordCount(count)} <span>{ESSAY_COPY.wordUnit(count)}</span>
-      </p>
+      {wordGoal === null && (
+        <p className="font-heading font-semibold text-2xl tabular-nums [&>span]:font-normal [&>span]:text-sm [&>span]:italic">
+          {ESSAY_COPY.wordCount(count)}{" "}
+          <span>{ESSAY_COPY.wordUnit(count)}</span>
+        </p>
+      )}
+      {wordGoal !== null && (
+        <section className="grid gap-2 border-line/50 border-b pb-2">
+          <h2 className="font-heading font-semibold">{ESSAY_COPY.goals}</h2>
+          <EssayGoalProgress
+            wordGoal={wordGoal}
+            words={count}
+            paragraphs={paragraphCount}
+            stacked={true}
+          />
+        </section>
+      )}
       <p className="text-muted">
         {ESSAY_COPY.writingProgress(
           signedWords(days.at(-1)?.total ?? 0),

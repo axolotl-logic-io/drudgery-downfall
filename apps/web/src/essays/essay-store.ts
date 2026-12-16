@@ -58,6 +58,7 @@ interface EssayAddress {
 interface EssayOutline {
   readonly nodes: readonly OutlineNode[];
   readonly lastEdited: NodeId | undefined;
+  readonly wordGoal: number | null;
   readonly previews?: Readonly<Record<string, string>>;
 }
 
@@ -198,6 +199,7 @@ async function readEssayOutline(
         ({ position, removal, version, savedBy, updatedAt, ...node }) => node,
       ),
       lastEdited: NODE_ID.safeParse(last?.nodeId).data,
+      wordGoal: snapshot?.wordGoal ?? null,
       previews,
     };
   });
@@ -495,6 +497,7 @@ async function readEssaySnapshot(
 ): Promise<
   | {
       readonly title: string;
+      readonly wordGoal: number | null;
       readonly nodes: ReadonlyMap<string, StoredNode>;
       readonly citations: readonly StoredCitation[];
     }
@@ -503,6 +506,7 @@ async function readEssaySnapshot(
   const rows = await getDb()
     .select({
       title: passages.name,
+      wordGoal: passages.essayWordGoal,
       node: outlineNodes,
       citation: essayCitations,
     })
@@ -528,7 +532,12 @@ async function readEssaySnapshot(
       citations.push(citation);
     }
   }
-  return { title: first.title, nodes: byId, citations };
+  return {
+    title: first.title,
+    wordGoal: first.wordGoal,
+    nodes: byId,
+    citations,
+  };
 }
 
 async function readEssayExport(

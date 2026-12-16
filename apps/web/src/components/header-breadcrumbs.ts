@@ -2,6 +2,8 @@ import type { Route } from "next";
 import { connection } from "next/server";
 import { type Clock, systemNow } from "@/clock.ts";
 import type { Breadcrumb } from "@/components/breadcrumb.ts";
+import type { EssayAddress } from "@/essays/essay-store.ts";
+import { readEssayTools } from "@/essays/essay-word-store.ts";
 import { type Grimoire, getGrimoire } from "@/grimoires/store.ts";
 import type { UserId } from "@/ids.ts";
 import { GRIMOIRES_SEGMENT, grimoirePath, LIBRARY_PATH } from "@/routes.ts";
@@ -22,6 +24,10 @@ import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;
+  readonly essay?: {
+    readonly address: EssayAddress;
+    readonly wordGoal: number | null;
+  };
   // A running timer's schedule, whose tools the band shows at its right.
   readonly timer?: TimerSchedule;
 }
@@ -122,9 +128,11 @@ async function headerBreadcrumbs(
   {
     clock = systemNow,
     section: passageSection,
+    showEssaySettings = false,
   }: {
     readonly clock?: Clock;
     readonly section?: string | undefined;
+    readonly showEssaySettings?: boolean;
   } = {},
 ): Promise<readonly HeaderBreadcrumb[]> {
   const [section = "", id] = path;
@@ -159,11 +167,20 @@ async function headerBreadcrumbs(
       passageSection,
     );
     if (current.kind === "passage") {
+      const { passage } = current;
+      let essay: HeaderBreadcrumb["essay"];
+      if (showEssaySettings === true && passage.type === "essay") {
+        const address = { questId: grimoire.id, essayId: passage.id };
+        const tools = await readEssayTools(user.id, address);
+        if (tools !== undefined) {
+          essay = { address, wordGoal: tools.wordGoal };
+        }
+      }
       return [
         HOME,
         LIBRARY,
         { label: grimoire.name, href: grimoirePath(grimoire.id) },
-        { label: current.passage.name },
+        { label: passage.name, ...(essay !== undefined && { essay }) },
       ];
     }
     if (current.kind === "members") {

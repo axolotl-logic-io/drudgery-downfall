@@ -57,10 +57,7 @@ function shown(nodes = NODES): JSX.Element {
     <EssayPage
       address={{ questId: GRIMOIRE, essayId: ESSAY }}
       viewer={VIEWER}
-      quest="Delta history"
-      title="Rivers Remembered"
-      back={`/grimoires/${GRIMOIRE}`}
-      outline={{ nodes, lastEdited: SECOND.id }}
+      outline={{ nodes, lastEdited: SECOND.id, wordGoal: null }}
     />
   );
 }
@@ -88,12 +85,8 @@ describe("essay outline", () => {
     await expect
       .element(page.getByText(ESSAY_COPY.lastEdited))
       .toBeInTheDocument();
-    await expect
-      .element(outline.getByText("2 ¶", { exact: true }))
-      .toBeVisible();
-    await expect
-      .element(outline.getByText("0 ¶", { exact: true }))
-      .toBeVisible();
+    await expect.element(outline.getByText("8", { exact: true })).toBeVisible();
+    await expect.element(outline.getByText("0", { exact: true })).toBeVisible();
 
     const handle = page.getByRole(
       ...named("button", REORDER_COPY.reorder(SECOND.content)),
@@ -149,6 +142,40 @@ describe("essay outline", () => {
     await expect.element(floods).toHaveAttribute("aria-expanded", "true");
     await expect.element(outline).toMatchTextContent(FLOODS_FIRST);
     await expect.element(handle).toHaveFocus();
+  });
+
+  test("a folded topic counts prose in nested topics", async () => {
+    await render(
+      shown([
+        INTRO,
+        FIRST,
+        { ...FLOODS, parentId: INTRO.id },
+        {
+          ...SECOND,
+          parentId: FLOODS.id,
+        },
+      ]),
+    );
+    const outline = page.getByRole(...named("list", ESSAY_COPY.outline));
+    const introduction = outline
+      .getByRole("listitem")
+      .filter({ hasText: INTRO.name });
+    const title = introduction.getByRole(...named("button", INTRO.name));
+    const handle = introduction.getByRole(
+      ...named("button", REORDER_COPY.reorder(INTRO.name)),
+    );
+
+    expect(boxOfNow(handle).right).toBeLessThanOrEqual(boxOfNow(title).left);
+
+    await title.click();
+
+    await expect
+      .element(introduction.getByText("8", { exact: true }))
+      .toBeVisible();
+    await expect.element(outline).not.toHaveTextContent(FLOODS.name);
+    await expect
+      .element(page.getByText("8 words · 2 paragraphs"))
+      .toBeVisible();
   });
 
   test("dropping below a topic previews and places the paragraph after its branch", {

@@ -1077,6 +1077,7 @@ describe("quest Overview", () => {
     vi.mocked(readEssayOutline).mockResolvedValue({
       nodes: [],
       lastEdited: undefined,
+      wordGoal: null,
     });
     const today = "2026-11-18";
     vi.mocked(readEssayTools).mockResolvedValue({
@@ -1084,6 +1085,8 @@ describe("quest Overview", () => {
       title: PASSAGE.name,
       today,
       count: 340,
+      paragraphCount: 3,
+      wordGoal: null,
       days: [{ date: today, total: 140 }],
       wordsToExperience: 60,
     });
