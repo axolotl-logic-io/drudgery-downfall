@@ -1,0 +1,584 @@
+/* The Badlands' monster cards: gilded tarot cards laid out on the page. An
+   unlocked card turns over to show its stat sheet, and the monster the user
+   is fighting wears a pulsing wax seal and its meter. Locked cards are
+   chained shut. The colours and type are the tarot-* tokens in the theme
+   contract, which each theme's paper, ink and rules set. */
+@layer tarot-cards {
+  /* Each card's place in the grid. */
+  [data-tarot="slot"] {
+    display: flex;
+    justify-content: center;
+  }
+
+  [data-tarot="card"] {
+    --tarot-frame: var(--tarot-gold-deep);
+    --tarot-frame-glow: 0 0 transparent;
+    --tarot-art-glow: color-mix(in oklab, var(--tarot-blood) 22%, transparent);
+    --tarot-art-ring: var(--tarot-gold-deep);
+    --tarot-flip: 700ms;
+
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 15rem;
+    perspective: 1400px;
+    transition: translate 250ms ease;
+
+    &[data-fighting="true"] {
+      --tarot-frame: var(--tarot-blood);
+      --tarot-frame-glow:
+        0 0 0 1px var(--tarot-blood),
+        0 0 24px color-mix(in oklab, var(--tarot-blood) 45%, transparent);
+      --tarot-art-glow: color-mix(
+        in oklab,
+        var(--tarot-blood) 40%,
+        transparent
+      );
+    }
+
+    @media (hover: hover) {
+      &:not([data-locked]):hover {
+        --tarot-art-ring: var(--tarot-gold);
+        translate: 0 -3px;
+      }
+    }
+  }
+
+  /* The card keeps 5:7, and grows if larger text needs more room. Both
+     faces share its one grid cell and stretch to fill it. */
+  [data-tarot="inner"] {
+    display: grid;
+    aspect-ratio: 5 / 7;
+    transform-style: preserve-3d;
+    /* The easing is symmetric, so the card is edge-on at half the flip's
+       time, when the faces swap. */
+    transition: transform var(--tarot-flip) cubic-bezier(0.55, 0, 0.45, 1);
+
+    [data-open="true"] > & {
+      transform: rotateY(180deg);
+    }
+  }
+
+  /* An aspect-ratio on the faces, which share the cell, crashes WebKit
+     when a face's sheet holds a grid, so the ratio is the inner grid's. */
+  [data-tarot="front"],
+  [data-tarot="back"] {
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 17px 15px;
+    border: 1px solid var(--tarot-edge);
+    border-radius: 12px;
+    color: var(--tarot-ink);
+    background: radial-gradient(
+      120% 80% at 50% 0%,
+      var(--tarot-paper-light),
+      var(--tarot-paper) 58%,
+      var(--tarot-paper-dark)
+    );
+    box-shadow:
+      inset 0 0 0 5px var(--tarot-paper),
+      inset 0 0 0 6px var(--tarot-gold),
+      inset 0 0 0 9px var(--tarot-paper),
+      inset 0 0 0 10px var(--tarot-frame),
+      var(--tarot-frame-glow),
+      var(--raised-shadow);
+    backface-visibility: hidden;
+    /* Some browsers draw a face's parts through its hidden back, so the
+       face that turns away also fades out at the middle of the turn, when
+       the card is edge-on. */
+    transition: opacity 0s linear calc(var(--tarot-flip) / 2);
+
+    /* Fleurons in two corners. */
+    &::before,
+    &::after {
+      content: "❦";
+      position: absolute;
+      z-index: 1;
+      color: var(--tarot-gold);
+      font-size: 0.8125rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    &::before {
+      inset-block-start: 15px;
+      inset-inline-start: 16px;
+      rotate: -45deg;
+    }
+
+    &::after {
+      inset-block-start: 15px;
+      inset-inline-end: 16px;
+      rotate: 45deg;
+    }
+
+    /* Everything but the turning button and the actions lets a click
+       through to the button underneath. :where keeps this below the
+       parts' own rules. */
+    & > :where(:not([data-tarot="turn"])) {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+  }
+
+  [data-tarot="front"]::after {
+    inset-block-start: auto;
+    inset-block-end: 15px;
+    rotate: 135deg;
+  }
+
+  /* The seal takes the fleuron's place while the monster is fought. */
+  [data-fighting="true"] [data-tarot="front"]::after {
+    display: none;
+  }
+
+  [data-tarot="back"] {
+    transform: rotateY(180deg);
+  }
+
+  /* The face turned away. */
+  [data-open="true"] > [data-tarot="inner"] > [data-tarot="front"],
+  [data-open="false"] > [data-tarot="inner"] > [data-tarot="back"] {
+    opacity: 0;
+  }
+
+  /* The whole face is one button that turns the card over. */
+  [data-tarot="turn"] {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: 3px;
+    }
+  }
+
+  [data-tarot="numeral"] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 14px 0;
+    color: var(--tarot-numeral);
+    font-family: var(--tarot-numeral-font);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.22em;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      block-size: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--tarot-bronze),
+        transparent
+      );
+    }
+  }
+
+  /* The arched window that holds the monster, or the locked vault. */
+  [data-tarot="art"],
+  [data-tarot="vault"] {
+    position: relative;
+    flex: 1;
+    min-block-size: 0;
+    margin: 10px 3px;
+    overflow: clip;
+    border-radius: 999px 999px 6px 6px;
+  }
+
+  [data-tarot="art"] {
+    display: grid;
+    padding: 16% 14% 12%;
+    border: 1px solid var(--tarot-bronze);
+    color: var(--tarot-ink);
+    background:
+      radial-gradient(circle at 50% 42%, var(--tarot-art-glow), transparent 64%),
+      var(--tarot-paper-dark);
+    box-shadow:
+      inset 0 0 22px color-mix(in oklab, var(--tarot-shadow) 45%, transparent),
+      0 0 0 3px var(--tarot-paper),
+      0 0 0 4px var(--tarot-art-ring);
+    transition:
+      background 400ms,
+      box-shadow 250ms;
+  }
+
+  /* A filter would draw outside the drawing's mask, so it sits on the
+     drawing's wrapper. */
+  [data-tarot="figure"] {
+    display: block;
+    min-block-size: 0;
+    filter: drop-shadow(
+      0 0 6px color-mix(in oklab, var(--tarot-wax-light) 30%, transparent)
+    );
+  }
+
+  [data-tarot="name"] {
+    padding: 0 6px;
+    color: var(--tarot-title);
+    font-family: var(--tarot-title-font);
+    font-size: 1.3125rem;
+    font-weight: var(--display-weight);
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  /* The fight in progress: a wax seal, a label and the monster's meter. */
+  [data-tarot="seal"] {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline-end: 7px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    color: var(--tarot-wax-ink);
+    background: radial-gradient(
+      circle at 38% 32%,
+      var(--tarot-wax-light),
+      var(--tarot-wax) 60%,
+      color-mix(in oklab, var(--tarot-wax) 75%, var(--tarot-shadow))
+    );
+    box-shadow:
+      0 2px 6px color-mix(in oklab, var(--tarot-shadow) 45%, transparent),
+      inset 0 -2px 4px color-mix(in oklab, var(--tarot-shadow) 35%, transparent);
+    rotate: -10deg;
+    animation: tarot-seal-pulse 2.4s ease-in-out infinite;
+
+    & > svg {
+      inline-size: 20px;
+      block-size: 20px;
+    }
+  }
+
+  [data-tarot="status"] {
+    padding: 7px 5px 0;
+  }
+
+  [data-tarot="status-label"],
+  [data-tarot="stats"] dt {
+    font-family: var(--tarot-label-font);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  [data-tarot="status-label"] {
+    display: block;
+    margin-block-end: 6px;
+    color: var(--tarot-blood-ink);
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+
+  [data-tarot="meter"] {
+    display: block;
+    inline-size: 100%;
+    block-size: 7px;
+    overflow: hidden;
+    appearance: none;
+    border: 1px solid var(--tarot-bronze);
+    border-radius: 4px;
+    background: var(--tarot-paper-dark);
+
+    &::-webkit-meter-bar {
+      block-size: 100%;
+      border: 0;
+      background: none;
+    }
+
+    &::-webkit-meter-optimum-value {
+      background: linear-gradient(
+        90deg,
+        var(--tarot-wax),
+        var(--tarot-wax-light)
+      );
+    }
+
+    &::-moz-meter-bar {
+      background: linear-gradient(
+        90deg,
+        var(--tarot-wax),
+        var(--tarot-wax-light)
+      );
+    }
+  }
+
+  [data-tarot="count"] {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-block-start: 4px;
+    color: var(--tarot-faded);
+    font-family: var(--tarot-body-font);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+
+    & strong {
+      color: var(--tarot-ink);
+      font-weight: 700;
+    }
+  }
+
+  /* The back: the stat sheet and the card's action. */
+  [data-tarot="sheet"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 5px 3px 0;
+  }
+
+  [data-tarot="back-name"] {
+    color: var(--tarot-title);
+    font-family: var(--tarot-title-font);
+    font-size: 1.125rem;
+    font-weight: var(--display-weight);
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+
+    &::after {
+      content: "— ❧ —";
+      display: block;
+      margin: 5px 0 1px;
+      color: var(--tarot-gold);
+      font-size: 0.6875rem;
+      letter-spacing: 0;
+    }
+  }
+
+  [data-tarot="stats"] {
+    display: grid;
+    gap: 6px;
+    margin-block-start: 3px;
+
+    & dt {
+      margin-block-end: 3px;
+      color: var(--tarot-label);
+      font-size: 0.625rem;
+    }
+
+    & dd {
+      color: var(--tarot-ink);
+      font-family: var(--tarot-body-font);
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  [data-tarot="slain"],
+  [data-tarot="note"] {
+    color: var(--tarot-faded);
+    font-family: var(--tarot-body-font);
+    font-size: 0.75rem;
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  [data-tarot="slain"] {
+    margin-block-start: 7px;
+  }
+
+  /* The theme's own buttons, as wide as the sheet. */
+  [data-tarot="actions"] {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-block-start: auto;
+    padding: 6px 0 3px;
+    pointer-events: auto;
+
+    & [data-button] {
+      inline-size: 100%;
+    }
+  }
+
+  [data-tarot="note"] {
+    margin-block-start: auto;
+    padding: 6px 6px 4px;
+    border-block-start: 1px solid
+      color-mix(in oklab, var(--tarot-bronze) 40%, transparent);
+    text-align: center;
+
+    [data-tarot="actions"] > & {
+      margin-block-start: 0;
+    }
+  }
+
+  /* A locked card: a dimmer frame, a chained vault and its circle. */
+  [data-tarot="card"][data-locked] {
+    --tarot-frame: color-mix(
+      in oklab,
+      var(--tarot-gold-deep) 70%,
+      var(--tarot-locked-paper)
+    );
+
+    [data-tarot="front"] {
+      color: var(--tarot-faded);
+      background: var(--tarot-locked-paper);
+      box-shadow:
+        inset 0 0 0 5px var(--tarot-locked-paper),
+        inset 0 0 0 6px var(--tarot-gold-deep),
+        inset 0 0 0 9px var(--tarot-locked-paper),
+        inset 0 0 0 10px var(--tarot-frame),
+        var(--raised-shadow);
+
+      &::before,
+      &::after {
+        color: var(--tarot-gold-deep);
+      }
+    }
+
+    [data-tarot="numeral"],
+    [data-tarot="name"] {
+      color: var(--tarot-faded);
+    }
+  }
+
+  [data-tarot="vault"] {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--tarot-gold-deep);
+    background:
+      repeating-linear-gradient(
+        45deg,
+        color-mix(in oklab, var(--tarot-bronze) 16%, transparent) 0 1px,
+        transparent 1px 13px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        color-mix(in oklab, var(--tarot-bronze) 16%, transparent) 0 1px,
+        transparent 1px 13px
+      ),
+      var(--tarot-paper-dark);
+    box-shadow:
+      inset 0 0 26px color-mix(in oklab, var(--tarot-shadow) 40%, transparent),
+      0 0 0 3px var(--tarot-locked-paper),
+      0 0 0 4px var(--tarot-gold-deep);
+  }
+
+  /* Two chains cross the vault, each an oval link and a bar, repeated. */
+  [data-tarot="chain-rising"],
+  [data-tarot="chain-falling"] {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: -30%;
+    block-size: 14px;
+    margin-block-start: -7px;
+    background:
+      radial-gradient(
+        ellipse 6px 4px at 7px 50%,
+        transparent 58%,
+        var(--tarot-bronze) 62% 96%,
+        transparent 100%
+      )
+      0 50% / 22px 14px repeat-x,
+      linear-gradient(to right, transparent 12px, var(--tarot-gold-deep) 12px) 0
+      50% / 22px 2.5px repeat-x;
+    opacity: 0.85;
+  }
+
+  [data-tarot="chain-rising"] {
+    rotate: -52deg;
+  }
+
+  [data-tarot="chain-falling"] {
+    rotate: 52deg;
+  }
+
+  [data-tarot="padlock"] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 68px;
+    block-size: 68px;
+    border: 1px solid var(--tarot-bronze);
+    border-radius: 50%;
+    color: var(--tarot-gold);
+    background: radial-gradient(
+      circle at 40% 35%,
+      var(--tarot-paper-light),
+      var(--tarot-locked-paper) 75%
+    );
+    box-shadow:
+      0 0 0 3px var(--tarot-locked-paper),
+      0 0 0 4px var(--tarot-gold-deep),
+      0 0 18px color-mix(in oklab, var(--tarot-shadow) 40%, transparent);
+
+    & > svg {
+      inline-size: 28px;
+      block-size: 28px;
+    }
+  }
+
+  [data-tarot="unlock"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-block-start: 4px;
+    color: var(--tarot-faded);
+    font-family: var(--tarot-body-font);
+    font-size: 0.875rem;
+    font-variant-numeric: lining-nums;
+    line-height: 1.2;
+
+    & > svg {
+      inline-size: 12px;
+      block-size: 12px;
+    }
+  }
+
+  @keyframes tarot-seal-pulse {
+    0%,
+    100% {
+      box-shadow:
+        0 2px 6px color-mix(in oklab, var(--tarot-shadow) 45%, transparent),
+        inset 0 -2px 4px
+        color-mix(in oklab, var(--tarot-shadow) 35%, transparent),
+        0 0 0 0 transparent;
+    }
+
+    50% {
+      box-shadow:
+        0 2px 6px color-mix(in oklab, var(--tarot-shadow) 45%, transparent),
+        inset 0 -2px 4px
+        color-mix(in oklab, var(--tarot-shadow) 35%, transparent),
+        0 0 14px 3px
+        color-mix(in oklab, var(--tarot-wax-light) 45%, transparent);
+    }
+  }
+
+  /* Without motion, a card turns over at once and the seal stays still. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-tarot="card"],
+    [data-tarot="inner"],
+    [data-tarot="front"],
+    [data-tarot="back"],
+    [data-tarot="art"] {
+      transition: none;
+    }
+
+    [data-tarot="seal"] {
+      animation: none;
+    }
+  }
+}

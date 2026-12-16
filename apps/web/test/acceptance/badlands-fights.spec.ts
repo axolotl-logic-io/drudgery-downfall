@@ -11,6 +11,7 @@ import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HEALTH_COPY } from "@/ui/copy/health.ts";
 import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
+import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -76,6 +77,7 @@ test.describe("use_case_badlands_fight", () => {
   }) => {
     await logIn(page, account);
     await open(page, "/badlands");
+    await turnOverCard(page, SKELETON.name);
     await expect(
       page.getByText(FIGHTS_COPY.requiredWork(SKELETON)),
     ).toBeVisible();
@@ -210,6 +212,7 @@ test.describe("use_case_badlands_fight", () => {
       timeZone: setup.timeZone,
     });
     await logIn(page, account, "/badlands");
+    await turnOverCard(page, SKELETON.name);
     await click(chooseFight(page));
     await click(page.getByRole(...named("link", FIGHTS_COPY.fightOnHome)));
     await expect(hitPoints(page, SKELETON)).toHaveAttribute("value", "6");
@@ -237,6 +240,7 @@ test.describe("use_case_slay_monster", () => {
     await expect(feedback).toContainText("+12 experience");
     await expect(hitPoints(page, GHOUL)).toHaveCount(0);
     await open(page, "/badlands");
+    await turnOverCard(page, SKELETON.name);
     await expect(chooseFight(page)).toBeVisible();
   });
 

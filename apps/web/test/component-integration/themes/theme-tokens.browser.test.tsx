@@ -80,6 +80,23 @@ const PAIRS: readonly Pair[] = [
   ...pairs("experience-ink", ["ring-disc"], BOUNDARY_CONTRAST),
   // Seals and experience labels use gold text on header ink.
   ...pairs("header-gold", ["header-ink"], TEXT_CONTRAST),
+  // The Badlands' monster cards: their text over the whole of the card's
+  // paper, and a locked card's text on its paper.
+  ...[
+    "tarot-ink",
+    "tarot-title",
+    "tarot-numeral",
+    "tarot-label",
+    "tarot-faded",
+    "tarot-blood-ink",
+  ].flatMap((front) =>
+    pairs(
+      front,
+      ["tarot-paper", "tarot-paper-light", "tarot-paper-dark"],
+      TEXT_CONTRAST,
+    ),
+  ),
+  ...pairs("tarot-faded", ["tarot-locked-paper"], TEXT_CONTRAST),
 ];
 
 // The page's text and rules on the veil and translucent content fills.

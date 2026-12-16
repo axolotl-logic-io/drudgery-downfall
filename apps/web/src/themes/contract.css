@@ -53,6 +53,16 @@
   --color-experience: var(--experience-ink);
   --color-health: var(--health-ink);
   --color-heal: var(--heal-ink);
+  --color-tarot-paper: var(--tarot-paper);
+  --color-tarot-paper-light: var(--tarot-paper-light);
+  --color-tarot-paper-dark: var(--tarot-paper-dark);
+  --color-tarot-locked-paper: var(--tarot-locked-paper);
+  --color-tarot-ink: var(--tarot-ink);
+  --color-tarot-title: var(--tarot-title);
+  --color-tarot-numeral: var(--tarot-numeral);
+  --color-tarot-label: var(--tarot-label);
+  --color-tarot-faded: var(--tarot-faded);
+  --color-tarot-blood-ink: var(--tarot-blood-ink);
 
   --font-body: var(--body-font);
   --font-heading: var(--heading-font);
@@ -144,6 +154,36 @@
     --ornament-accent-ink: var(--primary);
     --rule-ink: var(--line);
     --frame-ink: var(--line);
+
+    /* The Badlands' monster cards (tarot-card.css), drawn in the theme's
+       own paper, ink, rules and gilding. */
+    --tarot-paper: var(--surface);
+    --tarot-paper-light: color-mix(in oklab, var(--surface), var(--field) 45%);
+    --tarot-paper-dark: color-mix(in oklab, var(--surface), var(--shadow) 14%);
+    --tarot-locked-paper: color-mix(
+      in oklab,
+      var(--surface),
+      var(--secondary-surface) 60%
+    );
+    --tarot-shadow: var(--shadow);
+    --tarot-edge: var(--line);
+    --tarot-gold: var(--ornament-accent-ink);
+    --tarot-gold-deep: color-mix(in oklab, var(--line) 70%, var(--surface));
+    --tarot-bronze: var(--line);
+    --tarot-ink: var(--foreground);
+    --tarot-title: var(--primary);
+    --tarot-numeral: var(--rubric);
+    --tarot-label: var(--label-ink);
+    --tarot-faded: var(--muted);
+    --tarot-blood: var(--danger);
+    --tarot-blood-ink: var(--danger);
+    --tarot-wax: var(--danger);
+    --tarot-wax-light: color-mix(in oklab, var(--danger), var(--on-danger) 30%);
+    --tarot-wax-ink: var(--on-danger);
+    --tarot-title-font: var(--display-font);
+    --tarot-label-font: var(--label-font);
+    --tarot-numeral-font: var(--numeral-font);
+    --tarot-body-font: var(--body-font);
 
     /* The tint over the page's texture, and the fills of content on it.
        Text must meet WCAG AA over the texture's full range. */

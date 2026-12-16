@@ -1,94 +1,302 @@
 "use client";
 
-import { type JSX, useCallback, useId, useState } from "react";
+import { LockKeyhole, Swords } from "lucide-react";
+import {
+  type JSX,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
 import { MonsterArt } from "@/components/monster-art.tsx";
-import { MONSTER_INK } from "@/components/monster-art-classes.ts";
 import {
   MonsterAttackStat,
   MonsterMedallion,
-  UnlockCircle,
 } from "@/components/monster-details.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
+import { useFlee } from "@/components/use-flee.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/components/use-grimoire-action.ts";
 import type { BadlandsView } from "@/fights/badlands.ts";
 import type { BestiaryRow } from "@/fights/bestiary.ts";
-import { canHit, type MonsterId } from "@/fights/monsters.ts";
-import { formatCount } from "@/ui/copy/count.ts";
+import type { FightInProgress } from "@/fights/fight.ts";
+import { canHit, type Monster, type MonsterId } from "@/fights/monsters.ts";
+import { formatAmount, formatCount } from "@/ui/copy/count.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 
-// A monster the user can choose, with its briefing for the fight they
-// would start.
-function MonsterTile({
+// Starts a fight with a monster, and turns its card face up once the fight
+// has started.
+type Choose = (monster: MonsterId, turnFaceUp: () => void) => void;
+
+// The card's circle as a tarot numeral, with the circle's name for screen
+// readers.
+function CardNumeral({ circle }: { readonly circle: number }): JSX.Element {
+  return (
+    <span data-tarot="numeral">
+      <span aria-hidden="true">{FIGHTS_COPY.circleNumeral(circle)}</span>
+      <span className="sr-only">{FIGHTS_COPY.circle(circle)}</span>
+    </span>
+  );
+}
+
+// The wax seal, label and meter of the monster the user is fighting.
+function FightStatus({
+  fight: { monster, hitPointsLeft },
+}: {
+  readonly fight: FightInProgress;
+}): JSX.Element {
+  const left = FIGHTS_COPY.points(monster, hitPointsLeft);
+  const total = FIGHTS_COPY.points(monster, monster.hitPoints);
+  return (
+    <>
+      <span aria-hidden="true" data-tarot="seal">
+        <Swords />
+      </span>
+      <div data-tarot="status">
+        <span data-tarot="status-label">{FIGHTS_COPY.fightingLabel}</span>
+        <meter
+          aria-label={FIGHTS_COPY.meter(monster)}
+          data-tarot="meter"
+          max={total}
+          min={0}
+          value={left}
+        />
+        <span data-tarot="count">
+          <span>{FIGHTS_COPY.remainingLabel(monster)}</span>
+          <span>
+            <strong>{formatAmount(left)}</strong> {FIGHTS_COPY.outOf(total)}
+          </span>
+        </span>
+      </div>
+    </>
+  );
+}
+
+// What the back of a card offers: Flee for the monster the user is
+// fighting, Fight for a monster they can choose, or why they can't.
+function CardAction({
+  monster,
+  fight,
+  reason,
+  busy,
+  fightMonster,
+  flee,
+}: {
+  readonly monster: Monster;
+  readonly fight: FightInProgress | undefined;
+  readonly reason: string | undefined;
+  readonly busy: boolean;
+  readonly fightMonster: (() => void) | undefined;
+  readonly flee: { readonly busy: boolean; readonly flee: () => void };
+}): JSX.Element | null {
+  const reasonId = useId();
+  if (fight?.monster.id === monster.id) {
+    return (
+      <div data-tarot="actions">
+        <Button
+          disabled={flee.busy}
+          onClick={flee.flee}
+          size="sm"
+          variant="secondary"
+        >
+          {FIGHTS_COPY.flee}
+        </Button>
+      </div>
+    );
+  }
+  if (fight !== undefined) {
+    return (
+      <p data-tarot="note">
+        {FIGHTS_COPY.finishFightFirst(fight.monster.name)}
+      </p>
+    );
+  }
+  if (fightMonster === undefined) {
+    return null;
+  }
+  let description: string | undefined;
+  if (reason !== undefined) {
+    description = reasonId;
+  }
+  return (
+    <div data-tarot="actions">
+      <Button
+        aria-describedby={description}
+        aria-label={FIGHTS_COPY.fightMonster(monster.name)}
+        disabled={busy || reason !== undefined}
+        onClick={fightMonster}
+        size="sm"
+        variant="primary"
+      >
+        {FIGHTS_COPY.fight}
+      </Button>
+      {reason !== undefined && (
+        <p data-tarot="note" id={reasonId}>
+          {reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// An unlocked monster's card. Its face shows the monster, and the fight's
+// seal and meter while the user fights it. Choosing anywhere on the card
+// turns it over to the stat sheet and the card's action, and back again.
+function MonsterCard({
   row: { monster, slayings },
+  fight,
   reason,
   choose,
   busy,
 }: {
   readonly row: BestiaryRow;
+  readonly fight: FightInProgress | undefined;
   readonly reason: string | undefined;
-  readonly choose: ((monster: MonsterId) => void) | undefined;
+  readonly choose: Choose | undefined;
   readonly busy: boolean;
 }): JSX.Element {
-  const reasonId = useId();
-  let description: string | undefined;
-  if (reason !== undefined) {
-    description = reasonId;
+  const backId = useId();
+  const [open, setOpen] = useState(false);
+  const frontRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const focusAfterTurnRef = useRef(false);
+  // The hidden face is inert, so the other face's button can take focus
+  // only once React has turned the card.
+  useLayoutEffect(() => {
+    if (focusAfterTurnRef.current === false) {
+      return;
+    }
+    focusAfterTurnRef.current = false;
+    let face = frontRef;
+    if (open === true) {
+      face = backRef;
+    }
+    face.current?.focus({ preventScroll: true });
+  }, [open]);
+  const turnCard = useCallback((): void => {
+    focusAfterTurnRef.current = true;
+    setOpen(open === false);
+  }, [open]);
+  const focusBack = useCallback((): void => {
+    backRef.current?.focus({ preventScroll: true });
+  }, []);
+  const hideStats = useCallback((): void => {
+    setOpen(false);
+  }, []);
+  let fighting: FightInProgress | undefined;
+  if (fight?.monster.id === monster.id) {
+    fighting = fight;
   }
-  const fight = useCallback((): void => {
-    choose?.(monster.id);
-  }, [choose, monster.id]);
+  const flee = useFlee(fighting, focusBack);
+  let fightMonster: (() => void) | undefined;
+  if (choose !== undefined) {
+    fightMonster = (): void => {
+      choose(monster.id, hideStats);
+    };
+  }
   return (
-    <li className="bg-(color:--content-surface) flex aspect-trading-card min-h-min w-full min-w-0 max-w-60 flex-col overflow-clip rounded-control border-2 border-line">
-      <div className={`relative min-h-12 flex-1 ${MONSTER_INK}`}>
-        <MonsterArt layout="tile" monster={monster} />
-      </div>
-      <div className="flex items-center justify-between gap-2 border-line border-y-2 bg-monster-heading px-3 py-1.5 text-monster-ink">
-        <h2 className="wrap-anywhere min-h-(--target-size) min-w-0 content-center font-heading font-semibold text-xl leading-monster-name">
-          {monster.name}
-        </h2>
-        {choose !== undefined && (
-          <Button
-            aria-describedby={description}
-            aria-label={FIGHTS_COPY.fightMonster(monster.name)}
-            className="shrink-0 rounded-full"
-            size="sm"
-            disabled={busy || reason !== undefined}
-            onClick={fight}
-            variant="primary"
-          >
-            {FIGHTS_COPY.fight}
-          </Button>
-        )}
-      </div>
-      <dl className="bg-(color:--card-paper) [&_dd]:wrap-anywhere grid gap-1 p-2.5 text-sm leading-tight [&_dd]:font-semibold [&_dt]:text-muted [&_dt]:text-xs">
-        <div>
-          <dt>{FIGHTS_COPY.hitPointsLabel}</dt>
-          <dd>{formatCount(monster.hitPoints)}</dd>
+    <li data-tarot="slot">
+      <div
+        data-fighting={fighting !== undefined}
+        data-open={open}
+        data-tarot="card"
+      >
+        <div data-tarot="inner">
+          <div data-tarot="front">
+            <button
+              aria-controls={backId}
+              aria-expanded={open}
+              aria-label={FIGHTS_COPY.turnOver(monster.name)}
+              data-tarot="turn"
+              inert={open}
+              onClick={turnCard}
+              ref={frontRef}
+              type="button"
+            />
+            <CardNumeral circle={monster.circle} />
+            <span aria-hidden="true" data-tarot="art">
+              <span data-tarot="figure">
+                <MonsterArt monster={monster} />
+              </span>
+            </span>
+            <h2 data-tarot="name">{monster.name}</h2>
+            {fighting !== undefined && <FightStatus fight={fighting} />}
+          </div>
+          <div data-tarot="back" id={backId} inert={open === false}>
+            <button
+              aria-label={FIGHTS_COPY.turnFaceUp(monster.name)}
+              data-tarot="turn"
+              onClick={turnCard}
+              ref={backRef}
+              type="button"
+            />
+            <div data-tarot="sheet">
+              <p aria-hidden="true" data-tarot="back-name">
+                {monster.name}
+              </p>
+              <dl data-tarot="stats">
+                <div>
+                  <dt>{FIGHTS_COPY.hitPointsLabel}</dt>
+                  <dd>{formatCount(monster.hitPoints)}</dd>
+                </div>
+                <div>
+                  <dt>{FIGHTS_COPY.weakAgainstLabel}</dt>
+                  <dd>{FIGHTS_COPY.weakness(monster)}</dd>
+                </div>
+                <MonsterAttackStat monster={monster} />
+              </dl>
+              {slayings !== undefined && (
+                <p data-tarot="slain">{FIGHTS_COPY.slain(slayings.count)}</p>
+              )}
+              <CardAction
+                busy={busy}
+                fight={fight}
+                fightMonster={fightMonster}
+                flee={flee}
+                monster={monster}
+                reason={reason}
+              />
+            </div>
+          </div>
         </div>
-        <div>
-          <dt>{FIGHTS_COPY.weakAgainstLabel}</dt>
-          <dd>{FIGHTS_COPY.weakness(monster)}</dd>
+      </div>
+    </li>
+  );
+}
+
+// A circle the user hasn't reached: a chained card that doesn't turn over.
+function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
+  return (
+    <li data-tarot="slot">
+      <div data-locked="true" data-tarot="card">
+        <div data-tarot="inner">
+          <div data-tarot="front">
+            <span aria-hidden="true" data-tarot="numeral">
+              {FIGHTS_COPY.circleNumeral(circle)}
+            </span>
+            <span aria-hidden="true" data-tarot="vault">
+              <span data-tarot="chain-rising" />
+              <span data-tarot="chain-falling" />
+              <span data-tarot="padlock">
+                <LockKeyhole strokeWidth={1.6} />
+              </span>
+            </span>
+            <h2 data-tarot="name">{FIGHTS_COPY.locked}</h2>
+            <p data-tarot="unlock">
+              <LockKeyhole aria-hidden="true" />
+              {FIGHTS_COPY.circle(circle)}
+            </p>
+          </div>
         </div>
-        <MonsterAttackStat monster={monster} />
-      </dl>
-      {slayings !== undefined && (
-        <strong className="mt-auto px-2 pb-2 text-muted text-xs">
-          {FIGHTS_COPY.slain(slayings.count)}
-        </strong>
-      )}
-      {reason !== undefined && (
-        <p className="px-2 pb-2 text-muted text-sm" id={reasonId}>
-          {reason}
-        </p>
-      )}
+      </div>
     </li>
   );
 }
@@ -109,16 +317,22 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
     },
     [startedFight],
   );
-  const showFight = useCallback((): void => {
-    setStartedFight(true);
-  }, []);
-  const choose = useCallback(
-    (monster: MonsterId): void => {
-      start({ kind: "start", monster }, { keep: showFight, report });
+  const choose = useCallback<Choose>(
+    (monster, turnFaceUp) => {
+      start(
+        { kind: "start", monster },
+        {
+          keep: () => {
+            turnFaceUp();
+            setStartedFight(true);
+          },
+          report,
+        },
+      );
     },
-    [report, showFight, start],
+    [report, start],
   );
-  let fightChoice: typeof choose | undefined;
+  let fightChoice: Choose | undefined;
   if (fight === undefined && blockers.length === 0) {
     fightChoice = choose;
   }
@@ -142,7 +356,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       )}
       <ul
         aria-label={FIGHTS_COPY.monstersLabel}
-        className="grid grid-cols-badlands-monsters items-start gap-3"
+        className="grid grid-cols-badlands-monsters gap-x-4 gap-y-6"
       >
         {withinReach.map((row) => {
           let reason: string | undefined;
@@ -150,9 +364,10 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
             reason = FIGHTS_COPY.requiredWork(row.monster);
           }
           return (
-            <MonsterTile
+            <MonsterCard
               busy={busy}
               choose={fightChoice}
+              fight={fight}
               key={row.monster.id}
               reason={reason}
               row={row}
@@ -160,13 +375,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           );
         })}
         {lockedCircles.map((circle) => (
-          <li
-            className="bg-(color:--content-surface) flex aspect-trading-card w-full min-w-0 max-w-60 flex-col items-center justify-center gap-1 rounded-control border-2 border-line border-dashed p-3 text-muted"
-            key={circle}
-          >
-            <h2 className="font-heading font-semibold">{FIGHTS_COPY.locked}</h2>
-            <UnlockCircle circle={circle} />
-          </li>
+          <LockedCard circle={circle} key={circle} />
         ))}
       </ul>
       {fight === undefined && blockers.length > 0 && (

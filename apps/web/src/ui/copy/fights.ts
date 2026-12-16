@@ -79,6 +79,44 @@ function remaining(monster: Monster, left: number): string {
   return `${formatAmount(points(monster, left))} of ${formatAmount(points(monster, monster.hitPoints))} ${unit}`;
 }
 
+// Roman numerals for each digit of a circle below 100.
+const NUMERAL_ONES = [
+  "",
+  "I",
+  "II",
+  "III",
+  "IV",
+  "V",
+  "VI",
+  "VII",
+  "VIII",
+  "IX",
+];
+const NUMERAL_TENS = [
+  "",
+  "X",
+  "XX",
+  "XXX",
+  "XL",
+  "L",
+  "LX",
+  "LXX",
+  "LXXX",
+  "XC",
+];
+const DECIMAL_BASE = 10;
+
+// A circle as a Roman numeral, as a tarot card numbers its arcana. A
+// circle past the numerals shows as a number.
+function circleNumeral(circle: number): string {
+  const tens = NUMERAL_TENS[Math.floor(circle / DECIMAL_BASE)];
+  const ones = NUMERAL_ONES[circle % DECIMAL_BASE];
+  if (tens === undefined || ones === undefined) {
+    return formatCount(circle);
+  }
+  return `${tens}${ones}`;
+}
+
 // A word for each way a fight ends, as its result shows it.
 const OUTCOME_NAMES = {
   slaying: "Slain",
@@ -132,6 +170,12 @@ const FIGHTS_COPY = {
   meter: (monster: Monster): string =>
     `${monster.name}’s ${meterUnit(monster)}`,
   circle: (circle: number): string => `Circle ${formatCount(circle)}`,
+  circleNumeral,
+  turnOver: (monster: string): string => `Turn over the ${monster} card`,
+  turnFaceUp: (monster: string): string => `Turn the ${monster} card face up`,
+  fightingLabel: "In a fight",
+  finishFightFirst: (monster: string): string =>
+    `Finish your fight with the ${monster} first.`,
   monstersLabel: "Monsters",
   locked: "Locked",
   weakAgainstLabel: "Weak against",

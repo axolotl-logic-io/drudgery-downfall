@@ -6,6 +6,7 @@ import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
 import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 import { HEALTH_COPY } from "@/ui/copy/health.ts";
+import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -162,6 +163,7 @@ test.describe("use_case_word_fight", () => {
     await saveWords(setup, SLAYING_WORDS, 0);
 
     await logIn(page, account, "/badlands");
+    await turnOverCard(page, "Skeleton");
     await click(
       page.getByRole(...named("button", FIGHTS_COPY.fightMonster("Skeleton"))),
     );

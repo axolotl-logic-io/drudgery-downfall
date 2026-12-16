@@ -9,11 +9,14 @@ The user fights a monster while keeping up their tasks.
 - **Prerequisites:** the user has health above 0, no fight in progress and work in scope that can hit the monster.
 - **Steps:**
   - They choose **Badlands** from Home or the site panel.
-  - They choose **Fight** for an unlocked monster.
-- **Outcome:** the Badlands fight starts immediately and focus moves to **View fight on Home**. The Fight card has the artwork and **Flee** button in a trading-card frame on the left. The monster's name, meter and stat sheet sit beside it. Like the player's health bar, the monster's meter has its label, bar and count on one row. The meter counts words for monsters that are weak only to saved essay words. The stat sheet lists the monster's weakness and attack. The fight covers the user's tasks and essays in Active grimoires open to them.
+  - They choose an unlocked monster's card to turn it over.
+  - They choose **Fight** on the back of the card.
+- **Outcome:** the Badlands fight starts immediately, the card turns face up and focus moves to **View fight on Home**. The card's face now carries a wax seal, **In a fight** and the monster's meter. The Fight card has the artwork and **Flee** button in a trading-card frame on the left. The monster's name, meter and stat sheet sit beside it. Like the player's health bar, the monster's meter has its label, bar and count on one row. The meter counts words for monsters that are weak only to saved essay words. The stat sheet lists the monster's weakness and attack. The fight covers the user's tasks and essays in Active grimoires open to them.
 - **Variations:**
-  - The monster grid starts with the cards. On unlocked cards, the monster's name is on the left and its **Fight** button, when shown, is on the right of the same row. The cards list hit points first in the stat sheet and show any Slayings at the foot. Locked cards show their unlock circles. The foot of the page credits the art.
-  - The Badlands disables a monster's Fight button when its scope offers no work that hits it and says what to add. At 0 health it links to recurring tasks on Home below the grid.
+  - The monster grid starts with the cards, laid out like tarot cards directly on the page and drawn in the theme's paper, ink and rules. Each unlocked card's face shows its circle as a Roman numeral, the monster's artwork in an arched window and its name. Choosing anywhere on the card turns it over, and choosing anywhere on the back except its button turns it face up again. Focus moves to the face that turns up. The back lists hit points first in the stat sheet, then any Slayings and the card's action. Locked cards are chained and padlocked and show their unlock circles. The foot of the page credits the art.
+  - When the user prefers reduced motion, cards turn over without the flip animation, the hover lift or the seal's pulse.
+  - The Badlands disables a monster's Fight button when its scope offers no work that hits it and says what to add below the button. At 0 health it links to recurring tasks on Home below the grid.
+  - During a fight, the fought monster's card shows its seal and meter, and its back offers **Flee**. The other cards' backs say to finish that fight first.
   - A one-off task checked off before the fight can hit if the user unchecks it and checks it off again during the fight.
   - When the user is already fighting, a notice above the grid shows the current monster's portrait, tells them to finish their fight before choosing another and links to their Fight card on Home.
 - **Next:**
@@ -21,7 +24,7 @@ The user fights a monster while keeping up their tasks.
 
 ## Monster roster
 
-The Badlands uses the standard 5:7 trading-card proportions. Each unlocked monster's card shows its artwork above its name and a full-width stat sheet for **Hit points**, **Weak against** and **Attack**. The attack has the same description as on the Fight card. Work that matches the monster’s weakness deals 2 damage per check-off or per 100 saved essay words. The monster is immune to other work. Each recurring check-off restores 3 health, up to 100, to the grimoire owner and members, in or out of combat.
+The Badlands uses the standard 5:7 trading-card proportions. Each unlocked monster's card shows its artwork above its name, and its back has a stat sheet for **Hit points**, **Weak against** and **Attack**. The attack has the same description as on the Fight card. Work that matches the monster’s weakness deals 2 damage per check-off or per 100 saved essay words. The monster is immune to other work. Each recurring check-off restores 3 health, up to 100, to the grimoire owner and members, in or out of combat.
 
 | Circle | Monster | Weak against | Hit points | Attack |
 | --- | --- | --- | --- | --- |
@@ -66,6 +69,8 @@ The user leaves their fight.
   - They choose **Flee** on the Fight card on Home.
   - They choose **Undo** if they want to return to the fight.
 - **Outcome:** Flee ends the fight immediately and damage stops. The Fight card shows the result as **Fled** with any health lost. The notification bar shows the flee message with **Undo**. Both clear when the card shows a different fight. Undo takes back Flee and the fight replays with the periods that ended since then. The undo confirmation clears when the user leaves the page.
+- **Variations:**
+  - The back of the fought monster's card in the Badlands also offers **Flee**, with the same message and **Undo**. Focus stays on the card, and its **Fight** button becomes available.
 
 ## use_case_word_fight
 
