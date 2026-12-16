@@ -167,24 +167,24 @@ function MonsterCard({
   const [open, setOpen] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
-  const focusAfterTurn = useRef(false);
+  const focusAfterTurnRef = useRef(false);
   // The hidden face is inert, so the other face's button can take focus
   // only once React has turned the card.
   useLayoutEffect(() => {
-    if (focusAfterTurn.current === false) {
+    if (focusAfterTurnRef.current === false) {
       return;
     }
-    focusAfterTurn.current = false;
+    focusAfterTurnRef.current = false;
     let face = frontRef;
-    if (open) {
+    if (open === true) {
       face = backRef;
     }
     face.current?.focus({ preventScroll: true });
   }, [open]);
-  const turnCard = (): void => {
-    focusAfterTurn.current = true;
-    setOpen(!open);
-  };
+  const turnCard = useCallback((): void => {
+    focusAfterTurnRef.current = true;
+    setOpen(open === false);
+  }, [open]);
   const focusBack = useCallback((): void => {
     backRef.current?.focus({ preventScroll: true });
   }, []);
