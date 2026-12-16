@@ -55,6 +55,7 @@
   --color-heal: var(--heal-ink);
   --color-tarot-paper: var(--tarot-paper);
   --color-tarot-paper-light: var(--tarot-paper-light);
+  --color-tarot-paper-dark: var(--tarot-paper-dark);
   --color-tarot-locked-paper: var(--tarot-locked-paper);
   --color-tarot-ink: var(--tarot-ink);
   --color-tarot-title: var(--tarot-title);
@@ -62,8 +63,6 @@
   --color-tarot-label: var(--tarot-label);
   --color-tarot-faded: var(--tarot-faded);
   --color-tarot-blood-ink: var(--tarot-blood-ink);
-  --color-tarot-gilt: var(--tarot-gilt);
-  --color-tarot-gilt-ink: var(--tarot-gilt-ink);
 
   --font-body: var(--body-font);
   --font-heading: var(--heading-font);
@@ -156,35 +155,35 @@
     --rule-ink: var(--line);
     --frame-ink: var(--line);
 
-    /* The Badlands' monster cards: gilded tarot cards on an oxblood
-       placemat (tarot-card.css). They look the same in every theme. */
-    --tarot-mat: rgb(28 13 15);
-    --tarot-mat-deep: rgb(18 8 9);
-    --tarot-paper: rgb(19 14 12);
-    --tarot-paper-light: rgb(43 30 24);
-    --tarot-paper-dark: rgb(10 8 7);
-    --tarot-locked-paper: rgb(14 10 9);
-    --tarot-shadow: rgb(0 0 0);
-    --tarot-edge: rgb(110 84 39);
-    --tarot-gold: rgb(180 143 76);
-    --tarot-gold-deep: rgb(93 69 32);
-    --tarot-bronze: rgb(138 106 51);
-    --tarot-ink: rgb(234 219 179);
-    --tarot-title: rgb(240 223 178);
-    --tarot-numeral: rgb(201 164 92);
-    --tarot-label: rgb(168 138 82);
-    --tarot-faded: rgb(154 136 102);
-    --tarot-blood: rgb(139 29 29);
-    --tarot-blood-ink: rgb(224 101 79);
-    --tarot-wax: rgb(124 21 18);
-    --tarot-wax-light: rgb(200 66 58);
-    --tarot-wax-ink: rgb(245 217 168);
-    --tarot-gilt: rgb(169 129 47);
-    --tarot-gilt-light: rgb(233 201 119);
-    --tarot-gilt-ink: rgb(26 16 9);
-    --tarot-title-font: var(--typeface-cormorant-garamond);
-    --tarot-body-font: var(--typeface-im-fell-english);
-    --tarot-italic-font: var(--typeface-im-fell-english-italic);
+    /* The Badlands' monster cards (tarot-card.css), drawn in the theme's
+       own paper, ink, rules and gilding. */
+    --tarot-paper: var(--surface);
+    --tarot-paper-light: color-mix(in oklab, var(--surface), var(--field) 45%);
+    --tarot-paper-dark: color-mix(in oklab, var(--surface), var(--shadow) 14%);
+    --tarot-locked-paper: color-mix(
+      in oklab,
+      var(--surface),
+      var(--secondary-surface) 60%
+    );
+    --tarot-shadow: var(--shadow);
+    --tarot-edge: var(--line);
+    --tarot-gold: var(--ornament-accent-ink);
+    --tarot-gold-deep: color-mix(in oklab, var(--line) 70%, var(--surface));
+    --tarot-bronze: var(--line);
+    --tarot-ink: var(--foreground);
+    --tarot-title: var(--primary);
+    --tarot-numeral: var(--rubric);
+    --tarot-label: var(--label-ink);
+    --tarot-faded: var(--muted);
+    --tarot-blood: var(--danger);
+    --tarot-blood-ink: var(--danger);
+    --tarot-wax: var(--danger);
+    --tarot-wax-light: color-mix(in oklab, var(--danger), var(--on-danger) 30%);
+    --tarot-wax-ink: var(--on-danger);
+    --tarot-title-font: var(--display-font);
+    --tarot-label-font: var(--label-font);
+    --tarot-numeral-font: var(--numeral-font);
+    --tarot-body-font: var(--body-font);
 
     /* The tint over the page's texture, and the fills of content on it.
        Text must meet WCAG AA over the texture's full range. */

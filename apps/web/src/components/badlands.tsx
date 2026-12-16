@@ -344,36 +344,30 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           </TextLink>
         </Notice>
       )}
-      <div data-tarot="mat">
-        <span aria-hidden="true" data-tarot="corner" />
-        <span aria-hidden="true" data-tarot="corner" />
-        <span aria-hidden="true" data-tarot="corner" />
-        <span aria-hidden="true" data-tarot="corner" />
-        <ul
-          aria-label={FIGHTS_COPY.monstersLabel}
-          className="grid grid-cols-badlands-monsters gap-4"
-        >
-          {withinReach.map((row) => {
-            let reason: string | undefined;
-            if (fightChoice !== undefined && !canHit(row.monster, work)) {
-              reason = FIGHTS_COPY.requiredWork(row.monster);
-            }
-            return (
-              <MonsterCard
-                busy={busy}
-                choose={fightChoice}
-                fight={fight}
-                key={row.monster.id}
-                reason={reason}
-                row={row}
-              />
-            );
-          })}
-          {lockedCircles.map((circle) => (
-            <LockedCard circle={circle} key={circle} />
-          ))}
-        </ul>
-      </div>
+      <ul
+        aria-label={FIGHTS_COPY.monstersLabel}
+        className="grid grid-cols-badlands-monsters gap-x-4 gap-y-6"
+      >
+        {withinReach.map((row) => {
+          let reason: string | undefined;
+          if (fightChoice !== undefined && !canHit(row.monster, work)) {
+            reason = FIGHTS_COPY.requiredWork(row.monster);
+          }
+          return (
+            <MonsterCard
+              busy={busy}
+              choose={fightChoice}
+              fight={fight}
+              key={row.monster.id}
+              reason={reason}
+              row={row}
+            />
+          );
+        })}
+        {lockedCircles.map((circle) => (
+          <LockedCard circle={circle} key={circle} />
+        ))}
+      </ul>
       {fight === undefined && blockers.length > 0 && (
         <FightBlockers blockers={blockers} className="mb-0 text-muted" />
       )}
