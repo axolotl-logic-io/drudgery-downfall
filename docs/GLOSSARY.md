@@ -266,7 +266,7 @@ The action that takes the user out of their fight. Undo takes back Flee while th
 
 ### Timer schedule
 
-A repeating work and break cycle defined by a fixed start time and the two period lengths. A timer link gives visitors a schedule to follow. The **Timer** page, right-side panels and Focus URLs follow the signed-in account’s **current timer** when one is saved. A schedule link shares a fixed schedule. A link may fine-tune either length to any whole number of minutes. [Timer use cases](../apps/web/use-cases/timer.md)
+A repeating work and break cycle defined by a fixed start time and the two period lengths. A global timer link shares a fixed schedule and may fine-tune either length to a whole number of minutes. An account’s timer URL opens its current timer. [Timer use cases](../apps/web/use-cases/timer.md)
 
 ### Global timer
 
@@ -274,11 +274,11 @@ A shared schedule with a common fixed start at the Unix epoch. Signed-in users w
 
 ### Current timer
 
-The one schedule a signed-in account follows across its devices. The Timer page, right-side panels and Focus URLs show that schedule. Starting a timer or choosing **Join global timer** changes the current timer. [Current timer use case](../apps/web/use-cases/timer.md#use_case_current_timer)
+The one schedule a signed-in account follows across its devices. The account’s timer URL and its right-side panels show that schedule. The Timer destination opens the account’s URL for a personal timer or the global timer link for a global timer. Starting a timer or choosing **Join global timer** changes the current timer. [Current timer use case](../apps/web/use-cases/timer.md#use_case_current_timer)
 
 ### Stream URL
 
-The public link to an account’s current timer. The account can copy it in Timer preferences on the Timer page. Visitors can watch the countdown without signing in, and the link follows the account when it changes schedules. [Stream URL use case](../apps/web/use-cases/timer.md#use_case_timer_stream_url)
+An account timer URL with a theme selected for a browser source. The account can make a Stream URL in Timer preferences. Visitors can watch the countdown without signing in, and the link follows the account when it changes schedules. [Stream URL use case](../apps/web/use-cases/timer.md#use_case_timer_stream_url)
 
 ## Sounds
 

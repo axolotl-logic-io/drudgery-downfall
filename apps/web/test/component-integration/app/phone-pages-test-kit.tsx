@@ -43,6 +43,7 @@ import { type Passage, readPassages } from "@/passages/passage-store.ts";
 import { SPELL_ID } from "@/passages/spell.ts";
 import { readStreakTaskPassages } from "@/streaks/streak-add-store.ts";
 import { readStreakGrimoires } from "@/streaks/streak-store.ts";
+import { readSharedTimer } from "@/timer/current-timer-reads.ts";
 import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
@@ -403,7 +404,9 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "the Timer before the first start",
     path: ["timer"],
-    render: signedInPage(noData, TimerPage),
+    render: signedInPage(() => {
+      vi.mocked(readSharedTimer).mockResolvedValue(null);
+    }, TimerPage),
   },
   {
     name: "the Timer's setup",

@@ -4,6 +4,7 @@
 // next/navigation with timer-router.ts.
 
 import type { ReactNode } from "react";
+import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PageHeader } from "@/components/page-header.tsx";
@@ -12,8 +13,9 @@ import { TimerDisplay } from "@/components/timer/timer-display.tsx";
 import { TimerSetup } from "@/components/timer/timer-setup.tsx";
 import { TimerTrailTools } from "@/components/timer/timer-trail-tools.tsx";
 import { TrailBand } from "@/components/trail-band.tsx";
-import type { UserId } from "@/ids.ts";
+import { USER_ID, type UserId } from "@/ids.ts";
 import type { TimerSchedule } from "@/timer/schedule.ts";
+import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import {
   drawsArc,
@@ -46,10 +48,32 @@ function createTimerClock(initialMs: number): TestClock {
   };
 }
 
-async function renderSetup(): Promise<Pick<TestClock, "returnToTabAt">> {
+const SETUP_ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000001");
+const SETUP_TIMER_PATH = sharedTimerPath(SETUP_ACCOUNT);
+
+async function renderSetup(): Promise<
+  Pick<TestClock, "returnToTabAt"> & {
+    readonly startTimer: (schedule: TimerSchedule) => Promise<TimerSchedule>;
+  }
+> {
   const { read, returnToTabAt } = createTimerClock(T);
-  await render(<TimerSetup clock={read} />);
-  return { returnToTabAt };
+  const startTimer = vi.fn(
+    (schedule: TimerSchedule): Promise<TimerSchedule> =>
+      Promise.resolve(schedule),
+  );
+  await render(
+    <TimerContext
+      value={{
+        account: SETUP_ACCOUNT,
+        schedule: undefined,
+        history: [],
+        start: startTimer,
+      }}
+    >
+      <TimerSetup clock={read} />
+    </TimerContext>,
+  );
+  return { returnToTabAt, startTimer };
 }
 
 interface RunningTimer extends Pick<TestClock, "returnToTabAt"> {
@@ -267,6 +291,7 @@ export {
   progressShown,
   renderSetup,
   renderTimer,
+  SETUP_TIMER_PATH,
   sand,
   sandHeight,
   T,

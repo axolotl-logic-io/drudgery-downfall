@@ -10,11 +10,9 @@ import {
 } from "@/components/header-breadcrumbs.ts";
 import { PassageSettings } from "@/components/passage-settings.tsx";
 import { SignedInHeader } from "@/components/signed-in-header.tsx";
-import {
-  TimerScheduleLabel,
-  TimerTrailTools,
-} from "@/components/timer/timer-trail-tools.tsx";
+import { TimerTrailTools } from "@/components/timer/timer-trail-tools.tsx";
 import { GRIMOIRES_SEGMENT } from "@/routes.ts";
+import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 const SECTION = z.string();
 
@@ -32,7 +30,7 @@ async function HeaderLinksAt({
   const user = await currentUser();
   let resolved: readonly HeaderBreadcrumb[];
   if (user === undefined) {
-    resolved = await publicBreadcrumbs(path);
+    resolved = publicBreadcrumbs(path);
   } else {
     resolved = await headerBreadcrumbs(user, path, {
       section: SECTION.safeParse(section).data,
@@ -42,18 +40,28 @@ async function HeaderLinksAt({
   const timerHome =
     user !== undefined && path.length === 1 && path[0] === "timer";
   const breadcrumbs: readonly Breadcrumb[] = resolved.map(
-    ({ essay, overview, timer, ...item }, index) => {
+    ({ essay, overview, timer, timerAccount, ...item }, index) => {
       if (overview !== undefined) {
         return grimoireOverviewBreadcrumb(overview);
       }
       if (timerHome && index === resolved.length - 1) {
         return { ...item, action: <TimerTrailTools /> };
       }
+      if (timerAccount !== undefined) {
+        let { label } = item;
+        if (timerAccount === user?.id) {
+          label = TIMER_COPY.ownHeading;
+        }
+        return {
+          ...item,
+          label,
+          action: <TimerTrailTools account={timerAccount} />,
+        };
+      }
       if (timer !== undefined) {
         return {
           ...item,
           action: <TimerTrailTools schedule={timer} />,
-          displayLabel: <TimerScheduleLabel schedule={timer} />,
         };
       }
       if (essay !== undefined) {
@@ -77,7 +85,11 @@ async function HeaderLinksAt({
   const [, , grimoire] = resolved;
   const hasGrimoirePanel = compactTitle && grimoire !== undefined;
   const hasTimerPreferences =
-    timerHome || resolved.some(({ timer }) => timer !== undefined);
+    timerHome ||
+    resolved.some(
+      ({ timer, timerAccount }) =>
+        timer !== undefined || timerAccount !== undefined,
+    );
   return SignedInHeader({
     breadcrumbs,
     compactTitle,

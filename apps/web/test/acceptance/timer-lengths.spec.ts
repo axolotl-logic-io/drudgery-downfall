@@ -1,6 +1,6 @@
 // Issue #1328's scenarios, one test each, through the built site: Break
-// for offers 3 and 5 minutes on the Timer page and in the quest panel, and
-// a timer link may name any whole number of minutes for either period. The
+// for offers 3 and 5 minutes on the Timer page and in the grimoire panel,
+// and a global timer link may name whole minutes for either period. The
 // page's clock is held still where a scenario counts the time left, and
 // moved on where time passes.
 
@@ -79,13 +79,13 @@ test.describe("use_case_timer_start", () => {
   });
 
   test("a 5-minute break follows work", async ({ page }) => {
-    const startMs = Date.now();
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, "/timer");
     const { work, rest } = menus(page);
     await select(work, { label: TIMER_COPY.minutes(POMODORO) });
     await select(rest, { label: TIMER_COPY.minutes(SHORT_BREAK) });
-    await click(page.getByRole(...named("button", TIMER_COPY.start)));
+    await click(page.getByRole(...named("button", TIMER_COPY.joinGlobal)));
     await expect(phaseHeading(page, "Work")).toBeVisible();
     await expect(countdown(page)).toHaveText("25:00");
 
@@ -130,8 +130,8 @@ test.describe("use_case_timer_grimoire_panel", () => {
 });
 
 test.describe("use_case_timer_join_link", () => {
-  test("a link with fine-tuned lengths opens", async ({ page }) => {
-    const startMs = Date.now();
+  test("a global link with fine-tuned lengths opens", async ({ page }) => {
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, `/timer/${FINE_WORK}/${FINE_BREAK}/${startMs}`);
 
@@ -147,7 +147,7 @@ test.describe("use_case_timer_join_link", () => {
   });
 
   test("leading zeros are allowed", async ({ page }) => {
-    const startMs = Date.now();
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, `/timer/025/05/${startMs}`);
 
@@ -183,7 +183,7 @@ test.describe("use_case_timer_join_link", () => {
 
 test.describe("use_case_timer_return_to_setup", () => {
   test("setup keeps a fine-tuned length", async ({ page }) => {
-    const startMs = Date.now();
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, `/timer/${FINE_WORK}/${FINE_BREAK}/${startMs}`);
     await expect(phaseHeading(page, "Work")).toBeVisible();

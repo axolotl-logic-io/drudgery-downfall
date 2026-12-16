@@ -137,6 +137,16 @@ function parseTimerSchedule(segments: {
   }).data;
 }
 
+function parseGlobalTimerSchedule(
+  segments: Parameters<typeof parseTimerSchedule>[0],
+): TimerSchedule | undefined {
+  const schedule = parseTimerSchedule(segments);
+  if (schedule?.startMs === GLOBAL_START_MS) {
+    return schedule;
+  }
+  return undefined;
+}
+
 // Durations as a request or storage holds them, or undefined unless both
 // are lengths a timer can run.
 function parseTimerDurations(value: unknown): TimerDurations | undefined {
@@ -256,6 +266,7 @@ export {
   MINUTES_PER_HOUR,
   menuMinutes,
   msUntilNextSecond,
+  parseGlobalTimerSchedule,
   parseTimerDurations,
   parseTimerMinutes,
   parseTimerSchedule,

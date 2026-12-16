@@ -6,11 +6,11 @@ import {
   THEMES,
   type Theme,
 } from "@/themes/themes.ts";
-import { isSharedTimerPath } from "@/timer/shared-timer.ts";
+import { sharedTimerAccount } from "@/timer/shared-timer.ts";
 
 const COOKIE_NAME = "theme";
 const TIMER_THEME_PARAM = "theme";
-const TIMER_LINK_PATH = /^\/timer\/[^/]+\/[^/]+\/[^/]+$/u;
+const GLOBAL_TIMER_PATH = /^\/timer\/[^/]+\/[^/]+\/0+$/u;
 const APPEARANCE_PREFERENCE_PATH = "/api/appearance";
 const SECONDS_PER_DAY = 86_400;
 const DAYS_PER_YEAR = 365;
@@ -71,7 +71,10 @@ function timerThemeOverride(
   pathname: string,
   search: Pick<URLSearchParams, "get">,
 ): Theme | undefined {
-  if (!(TIMER_LINK_PATH.test(pathname) || isSharedTimerPath(pathname))) {
+  if (
+    !GLOBAL_TIMER_PATH.test(pathname) &&
+    sharedTimerAccount(pathname) === undefined
+  ) {
     return undefined;
   }
   return parseTimerTheme(search.get(TIMER_THEME_PARAM));

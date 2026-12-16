@@ -5,6 +5,7 @@ import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { getDb } from "@/db/client.ts";
 import { readTimer } from "@/timer/current-timer-reads.ts";
+import { sharedTimerPath } from "@/timer/shared-timer.ts";
 import { activeTimer } from "@/timer/sprints.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
@@ -128,20 +129,24 @@ test.describe("use_case_new_grimoire", () => {
 });
 
 test.describe("use_case_timer_start", () => {
-  test("setup has no Timer preferences, and the timer that Start opens has them", async ({
+  test("signed-out setup offers sign-in and the global timer opens with preferences", async ({
     page,
   }) => {
     await open(page, "/timer");
-    const start = page
-      .getByRole("main")
-      .getByRole(...named("button", TIMER_COPY.start));
-    await whenHydrated(start);
+    const main = page.getByRole("main");
+    const joinGlobal = main.getByRole(
+      ...named("button", TIMER_COPY.joinGlobal),
+    );
+    await whenHydrated(joinGlobal);
+    await expect(
+      main.getByRole(...named("link", TIMER_COPY.signInToStart)),
+    ).toHaveAttribute("href", "/login?next=/timer/setup");
     await expect(timerPreferences.trigger(page)).toHaveCount(0);
     await expect(
       page.getByRole(...named("button", TIMER_COPY.openPanel)),
     ).toBeVisible();
 
-    await click(start);
+    await click(joinGlobal);
     await expect(timerPreferences.trigger(page)).toBeVisible();
   });
 });
@@ -174,7 +179,7 @@ test.describe("use_case_current_timer", () => {
     await page.setViewportSize(WIDE_SCREEN);
     const quest = await testData.quest("Garden");
     const focus = await (await newDevice()).newPage();
-    const focusLink = "/timer/50/10/0?mode=focus";
+    const focusLink = `${sharedTimerPath(account.id)}?mode=focus`;
     await logIn(focus, account, focusLink);
     const focusPanel = focus.getByRole(
       ...named("dialog", TIMER_COPY.panelLabel),

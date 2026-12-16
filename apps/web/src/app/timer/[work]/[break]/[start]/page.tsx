@@ -9,7 +9,7 @@ import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
 import { parseTimerTheme, TIMER_THEME_PARAM } from "@/themes/theme-choice.ts";
 import { TimerLinkTheme } from "@/themes/timer-link-theme.tsx";
 import {
-  parseTimerSchedule,
+  parseGlobalTimerSchedule,
   TIMER_MODE_PARAM,
   TIMER_ONLY_VALUE,
 } from "@/timer/schedule.ts";
@@ -17,14 +17,11 @@ import { TIMER_COPY } from "@/ui/copy/timer.ts";
 
 export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 
-// A timer link: the schedule its path names, running, or why it names
-// none. The link holds only the schedule, so opening it reaches no quest,
-// and anyone may open it, signed in or not.
-export default async function FixedTimerPage({
+export default async function GlobalTimerPage({
   params,
   searchParams,
 }: PageProps<"/timer/[work]/[break]/[start]">): Promise<JSX.Element> {
-  const schedule = parseTimerSchedule(await params);
+  const schedule = parseGlobalTimerSchedule(await params);
   const query = await searchParams;
   const theme = parseTimerTheme(query[TIMER_THEME_PARAM]);
   // The Focus Timer hides the site header and trail.
