@@ -140,7 +140,7 @@ interface EssaySelection {
 async function essayPage(
   address: EssayAddress,
   user: UserId,
-  { quest, title }: { readonly quest: string; readonly title: string },
+  title: string,
   { target, exporting }: EssaySelection,
 ): Promise<JSX.Element> {
   if (exporting) {
@@ -171,9 +171,6 @@ async function essayPage(
       key={address.essayId}
       address={address}
       viewer={user}
-      quest={quest}
-      title={title}
-      back={grimoirePath(address.questId)}
       outline={await readEssayOutline(user, address.questId, address.essayId)}
     />
   );
@@ -205,7 +202,7 @@ async function renderPassage(
     return await essayPage(
       { questId, essayId: list.id },
       user,
-      { quest: name, title: list.name },
+      list.name,
       essay,
     );
   }

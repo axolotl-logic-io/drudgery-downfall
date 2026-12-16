@@ -322,6 +322,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
             },
           ],
           lastEdited: undefined,
+          wordGoal: 2000,
         });
       },
     }),

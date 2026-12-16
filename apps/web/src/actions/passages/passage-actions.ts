@@ -11,6 +11,7 @@ import {
 } from "@/passages/passage.ts";
 import { savePassage } from "@/passages/passage-store.ts";
 import { grimoirePath } from "@/routes.ts";
+import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
 
 interface PassageFormState {
@@ -42,6 +43,9 @@ async function savePassageAction(
     const [issue] = input.error.issues;
     if (issue === undefined) {
       return { draft, error: PASSAGES_COPY.unavailable };
+    }
+    if (issue.path[0] === "wordGoal") {
+      return { draft, error: ESSAY_COPY.invalidWordGoal };
     }
     return { draft, error: `${issue.path.join(".")} — ${issue.message}` };
   }

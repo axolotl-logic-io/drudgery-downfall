@@ -72,7 +72,10 @@ test.describe("essays", () => {
     await expect(
       page.getByRole(...named("button", "Introduction")),
     ).toBeVisible();
-    await click(page.getByRole(...named("link", ESSAY_COPY.back(quest.name))));
+    const breadcrumbs = page.getByRole(
+      ...named("navigation", SITE_COPY.breadcrumbs),
+    );
+    await click(breadcrumbs.getByRole(...named("link", quest.name)));
     // A new essay starts unpinned, in All lists; pinned, it shows in full.
     await click(
       page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(TITLE))),

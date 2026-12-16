@@ -92,6 +92,7 @@ const PRIMARY_USE_CASE_LANES = {
     "use_case_quick_add",
     "use_case_return_signed_in",
     "use_case_session_expired",
+    "use_case_set_essay_goal",
     "use_case_sign_in_by_link",
     "use_case_sign_in_link_expired",
     "use_case_sign_in_link_reused",

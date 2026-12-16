@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ESSAY_WORD_GOAL } from "@/essays/essay-goal.ts";
 
 const PASSAGE_WORD_MAX = 80;
 const SPELL_LINE_MAX = 200;
@@ -41,6 +42,7 @@ type PassageSettings = z.infer<typeof PASSAGE_SETTINGS>;
 
 const NAMED_PASSAGE_SETTINGS = PASSAGE_SETTINGS.extend({
   type: z.enum([...SPELL_PASSAGE_KIND.options, "essay"]),
+  wordGoal: ESSAY_WORD_GOAL.optional(),
 });
 type NamedPassageSettings = z.infer<typeof NAMED_PASSAGE_SETTINGS>;
 

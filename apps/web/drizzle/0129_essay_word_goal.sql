@@ -1,0 +1,2 @@
+ALTER TABLE "lists" ADD COLUMN "essay_word_goal" integer;--> statement-breakpoint
+ALTER TABLE "lists" ADD CONSTRAINT "lists_essay_word_goal_valid" CHECK ("lists"."essay_word_goal" is null or ("lists"."type" = 'essay' and "lists"."essay_word_goal" > 0));

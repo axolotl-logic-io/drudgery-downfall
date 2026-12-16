@@ -6,6 +6,7 @@ import {
   readParagraphEditor,
   saveParagraph,
 } from "@/essays/essay-store.ts";
+import { readEssayTools } from "@/essays/essay-word-store.ts";
 import { nodeLabel, outlineSummary } from "@/essays/outline.ts";
 import { savePassage } from "@/passages/passage-store.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
@@ -127,6 +128,9 @@ describe("essay outline", () => {
 
     expect((await read()).nodes).toHaveLength(0);
     await expect(summary()).resolves.toStrictEqual(outlineSummary([]));
+    await expect(readEssayTools(writer.id, address)).resolves.toMatchObject({
+      paragraphCount: 0,
+    });
     await expect(
       writeExpiresRead(summary, async () => {
         await expect(
@@ -146,6 +150,9 @@ describe("essay outline", () => {
       words: 4,
       paragraphs: 1,
       topics: ["Floods"],
+    });
+    await expect(readEssayTools(writer.id, address)).resolves.toMatchObject({
+      paragraphCount: 1,
     });
     await expect(
       changeOutline(owner.id, address, { kind: "undo", ...undo }),

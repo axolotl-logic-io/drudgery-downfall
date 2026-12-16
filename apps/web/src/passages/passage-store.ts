@@ -182,7 +182,7 @@ function savePassage(
 async function savePassage(
   user: UserId,
   questId: GrimoireId,
-  settings: NamedPassageSettings,
+  { wordGoal, ...settings }: NamedPassageSettings,
   { listId, destination = questId }: PassageEdit = {},
 ): Promise<Passage | PassageNameConflict | "invalid-text" | undefined> {
   const saved = await withAppErrors("saveList", () =>
@@ -234,7 +234,7 @@ async function savePassage(
           }
           const [renamed] = await tx
             .update(passages)
-            .set({ name: settings.name })
+            .set({ name: settings.name, essayWordGoal: wordGoal })
             .where(eq(passages.id, id))
             .returning();
           if (renamed !== undefined) {
@@ -362,7 +362,13 @@ async function savePassage(
       );
       const [added] = await tx
         .insert(passages)
-        .values({ ...settings, questId, position, pinnedPosition })
+        .values({
+          ...settings,
+          questId,
+          position,
+          pinnedPosition,
+          ...(settings.type === "essay" && { essayWordGoal: wordGoal }),
+        })
         .returning();
       if (added === undefined) {
         throw new Error("Inserting a list returned no list");

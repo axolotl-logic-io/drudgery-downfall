@@ -2,7 +2,7 @@ import { and, eq, type SQL, sql } from "drizzle-orm";
 import { passageOpenTo } from "@/accounts/owner-scope.ts";
 import { getDb, type Transaction } from "@/db/client.ts";
 import { databaseInstant } from "@/db/database-clock.ts";
-import { essayWordChanges } from "@/db/tables/essays.ts";
+import { essayWordChanges, outlineNodes } from "@/db/tables/essays.ts";
 import { quests } from "@/db/tables/grimoires.ts";
 import { passages } from "@/db/tables/passages.ts";
 import { users } from "@/db/tables/users.ts";
@@ -34,6 +34,21 @@ interface WordWrite {
 type ChangeKind = (typeof essayWordChanges.$inferInsert)["kind"];
 
 const DELTA: SQL = sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`;
+
+// A removed topic hides its descendants even though their own rows stay live.
+const PARAGRAPH_COUNT: SQL<number> = sql`(
+  with recursive active_nodes as (
+    select id, kind
+    from ${outlineNodes}
+    where essay_id = ${passages.id} and parent_id is null and removal is null
+    union all
+    select child.id, child.kind
+    from ${outlineNodes} as child
+    inner join active_nodes on child.parent_id = active_nodes.id
+    where child.essay_id = ${passages.id} and child.removal is null
+  )
+  select count(*)::int from active_nodes where kind = 'paragraph'
+)`;
 
 // The running total at the end of each whole change, in the order the
 // essay lock let those changes through. The day comes from the receipt
@@ -127,6 +142,8 @@ async function essayCounts(
     .select({
       id: passages.id,
       title: passages.name,
+      wordGoal: passages.essayWordGoal,
+      paragraphCount: PARAGRAPH_COUNT,
       today: sql<string>`${grimoireToday}::text`,
       date: sql<string | null>`days.date`,
       total: sql<number>`coalesce(days.total, 0)`,
@@ -160,13 +177,15 @@ async function essayCounts(
       if (essay === undefined) {
         throw new Error("Missing essay word totals");
       }
-      const { title, today, high } = essay;
+      const { title, today, high, wordGoal, paragraphCount } = essay;
       const totals = new Map(entries.map(({ date, total }) => [date, total]));
       return {
         id: PASSAGE_ID.parse(id),
         title,
         today,
         count: entries.reduce((sum, { total }) => sum + total, 0),
+        wordGoal,
+        paragraphCount,
         days: datesUpTo(today, TALLY_DAYS).map((date) => ({
           date,
           total: totals.get(date) ?? 0,

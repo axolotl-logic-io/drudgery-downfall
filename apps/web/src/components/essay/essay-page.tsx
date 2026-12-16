@@ -1,6 +1,5 @@
 "use client";
 
-import type { Route } from "next";
 import Link from "next/link";
 import {
   type JSX,
@@ -12,13 +11,11 @@ import {
 } from "react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { PassageEmpty } from "@/components/passage-heading.tsx";
-import { PassageSettings } from "@/components/passage-settings.tsx";
 import {
   ActionsMenu,
   MenuAction,
   MenuLink,
 } from "@/components/ui/actions-menu.tsx";
-import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
@@ -27,7 +24,6 @@ import {
   ReorderableList,
   ReorderHandle,
 } from "@/components/ui/placement.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
 import { useGrimoireAction } from "@/components/use-grimoire-action.ts";
 import { useHydrated } from "@/components/use-hydrated.ts";
@@ -44,21 +40,20 @@ import {
   OUTLINE_CHANGE,
   type OutlineChange,
   type OutlineNode,
-  outlineSummary,
-  wordCount,
 } from "@/essays/outline.ts";
 import { paragraphPath } from "@/essays/paragraph.ts";
 import type { UserId } from "@/ids.ts";
 import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
 import { EssayDock } from "./essay-dock.tsx";
+import { EssayGoalProgress } from "./essay-goal-progress.tsx";
 import { OutlineDialog } from "./outline-dialog.tsx";
 import {
   movePreview,
   OUTLINE_PROBLEMS,
   type OutlineDialogMode,
   type OutlineRow,
-  outlineRows,
+  outlineView,
   siblingMove,
 } from "./outline-view.ts";
 
@@ -123,7 +118,7 @@ function EssayNode({
   readonly open: (mode: OutlineDialogMode) => void;
   readonly remove: (id: NodeId) => void;
 }): JSX.Element {
-  const { node, depth, count } = row;
+  const { node, depth, words } = row;
   const label = preview ?? nodeLabel(node);
   const fold = useCallback((): void => {
     toggle(node.id);
@@ -155,16 +150,9 @@ function EssayNode({
   const removeNode = useCallback((): void => {
     remove(node.id);
   }, [node.id, remove]);
-  let size = COPY.topicCount(count);
-  let sizeLabel = COPY.paragraphs(count);
   let chevron: "chevron-right" | "chevron-down" = "chevron-right";
   if (!folded) {
     chevron = "chevron-down";
-  }
-  if (node.kind === "paragraph") {
-    const words = wordCount(node.content);
-    size = words.toLocaleString("en-US");
-    sizeLabel = COPY.words(words);
   }
   return (
     <ReorderableItem
@@ -177,6 +165,7 @@ function EssayNode({
       data-kind={node.kind}
       data-marked={marked}
     >
+      <ReorderHandle id={node.id} text={label} disabled={busy} />
       {node.kind === "topic" && (
         <Button
           variant="item"
@@ -198,11 +187,10 @@ function EssayNode({
         </Link>
       )}
       <span className="shrink-0 ps-1 text-muted text-sm tabular-nums">
-        <span aria-hidden={true}>{size}</span>
-        <span className="sr-only">{sizeLabel}</span>
+        <span aria-hidden={true}>{COPY.wordCount(words)}</span>
+        <span className="sr-only">{COPY.words(words)}</span>
       </span>
       {marked === true && <span className="sr-only">{COPY.lastEdited}</span>}
-      <ReorderHandle id={node.id} text={label} disabled={busy} />
       <ActionsMenu label={COPY.actions(label)} disabled={busy}>
         <MenuAction
           icon="chevron-up"
@@ -252,33 +240,36 @@ function EssayNode({
   );
 }
 
-function OutlineHeading({
-  address,
-  back,
-  quest,
-  title,
-  nodes,
+function OutlineTotals({
+  words,
+  paragraphs,
+  wordGoal,
 }: {
-  readonly address: EssayAddress;
-  readonly back: Route;
-  readonly quest: string;
-  readonly title: string;
-  readonly nodes: readonly OutlineNode[];
+  readonly words: number;
+  readonly paragraphs: number;
+  readonly wordGoal: number | null;
 }): JSX.Element {
-  const summary = outlineSummary(nodes);
+  let totals: JSX.Element = (
+    <p className="text-muted text-sm tabular-nums">
+      {COPY.summary(words, paragraphs)}
+    </p>
+  );
+  let layout = "flex flex-wrap items-baseline justify-between gap-x-3";
+  if (wordGoal !== null) {
+    layout = "grid gap-1";
+    totals = (
+      <EssayGoalProgress
+        words={words}
+        paragraphs={paragraphs}
+        wordGoal={wordGoal}
+      />
+    );
+  }
   return (
-    <header className="flex min-w-0 flex-col">
-      <div className="flex items-start justify-between gap-2">
-        <BackLink href={back} aria-label={COPY.back(quest)}>
-          {quest}
-        </BackLink>
-        <PassageSettings essay={address} title={title} />
-      </div>
-      <Heading size="folio">{title}</Heading>
-      <p className="text-muted">
-        {COPY.summary(summary.words, summary.paragraphs)}
-      </p>
-    </header>
+    <div className={`border-line/55 border-y bg-surface p-2 ${layout}`}>
+      <p className="font-heading font-semibold text-sm">{COPY.essayTotal}</p>
+      {totals}
+    </div>
   );
 }
 
@@ -333,16 +324,10 @@ function OutlineDock({
 function EssayPage({
   address,
   viewer,
-  quest,
-  back,
-  title,
   outline,
 }: {
   readonly address: EssayAddress;
   readonly viewer: UserId;
-  readonly quest: string;
-  readonly back: Route;
-  readonly title: string;
   readonly outline: EssayOutline;
 }): JSX.Element {
   const {
@@ -563,48 +548,53 @@ function EssayPage({
   if (!nodes.some(({ id }) => id === after)) {
     after = undefined;
   }
+  const { rows, words, paragraphs } = outlineView(nodes, folded);
   return (
     <PageWorkspace
       inset="quest"
       flow="flex flex-col gap-4"
       className="list-page"
     >
-      <OutlineHeading
-        address={address}
-        back={back}
-        quest={quest}
-        title={title}
-        nodes={nodes}
-      />
-      {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
-      <ReorderableList
-        label={COPY.outline}
-        className="min-w-0 pb-3"
-        tree={{
-          place,
-          step,
-          busy,
-          restoreFocus,
-        }}
-      >
-        {outlineRows(nodes, folded).map((row) => (
-          <EssayNode
-            key={row.node.id}
-            row={row}
-            preview={outline.previews?.[row.node.id]}
-            address={address}
-            busy={busy}
-            folded={folded.has(row.node.id)}
-            marked={row.node.id === after}
-            up={siblingMove(nodes, row.node, "up")}
-            down={siblingMove(nodes, row.node, "down")}
-            toggle={toggle}
-            move={move}
-            open={open}
-            remove={remove}
-          />
-        ))}
-      </ReorderableList>
+      <div className="min-w-0">
+        <div className="flex items-baseline justify-between gap-2 border-line/35 border-b ps-2 pe-(--target-size) pb-1 text-muted text-sm">
+          <h2 className="font-semibold">{COPY.outline}</h2>
+          <span aria-hidden={true}>{COPY.outlineWords}</span>
+        </div>
+        {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
+        <ReorderableList
+          label={COPY.outline}
+          className="min-w-0"
+          tree={{
+            place,
+            step,
+            busy,
+            restoreFocus,
+          }}
+        >
+          {rows.map((row) => (
+            <EssayNode
+              key={row.node.id}
+              row={row}
+              preview={outline.previews?.[row.node.id]}
+              address={address}
+              busy={busy}
+              folded={folded.has(row.node.id)}
+              marked={row.node.id === after}
+              up={siblingMove(nodes, row.node, "up")}
+              down={siblingMove(nodes, row.node, "down")}
+              toggle={toggle}
+              move={move}
+              open={open}
+              remove={remove}
+            />
+          ))}
+        </ReorderableList>
+        <OutlineTotals
+          words={words}
+          paragraphs={paragraphs}
+          wordGoal={outline.wordGoal}
+        />
+      </div>
       <OutlineDock
         address={address}
         nodes={nodes}
