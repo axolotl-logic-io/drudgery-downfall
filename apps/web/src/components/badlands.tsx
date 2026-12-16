@@ -1,8 +1,14 @@
 "use client";
 
 import { LockKeyhole, Swords } from "lucide-react";
-import { type JSX, useCallback, useId, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import {
+  type JSX,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
 import { MonsterArt } from "@/components/monster-art.tsx";
@@ -161,20 +167,24 @@ function MonsterCard({
   const [open, setOpen] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
+  const focusAfterTurn = useRef(false);
   // The hidden face is inert, so the other face's button can take focus
   // only once React has turned the card.
-  const turnOver = useCallback((): void => {
-    flushSync(() => {
-      setOpen(true);
-    });
-    backRef.current?.focus({ preventScroll: true });
-  }, []);
-  const turnFaceUp = useCallback((): void => {
-    flushSync(() => {
-      setOpen(false);
-    });
-    frontRef.current?.focus({ preventScroll: true });
-  }, []);
+  useLayoutEffect(() => {
+    if (focusAfterTurn.current === false) {
+      return;
+    }
+    focusAfterTurn.current = false;
+    let face = frontRef;
+    if (open) {
+      face = backRef;
+    }
+    face.current?.focus({ preventScroll: true });
+  }, [open]);
+  const turnCard = (): void => {
+    focusAfterTurn.current = true;
+    setOpen(!open);
+  };
   const focusBack = useCallback((): void => {
     backRef.current?.focus({ preventScroll: true });
   }, []);
@@ -207,7 +217,7 @@ function MonsterCard({
               aria-label={FIGHTS_COPY.turnOver(monster.name)}
               data-tarot="turn"
               inert={open}
-              onClick={turnOver}
+              onClick={turnCard}
               ref={frontRef}
               type="button"
             />
@@ -224,7 +234,7 @@ function MonsterCard({
             <button
               aria-label={FIGHTS_COPY.turnFaceUp(monster.name)}
               data-tarot="turn"
-              onClick={turnFaceUp}
+              onClick={turnCard}
               ref={backRef}
               type="button"
             />
