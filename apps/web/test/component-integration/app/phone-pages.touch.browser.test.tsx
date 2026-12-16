@@ -16,6 +16,7 @@ import { render } from "vitest-browser-react";
 import type { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
 import type { getGrimoire, listGrimoires } from "@/grimoires/store.ts";
 import { THEMES, type Theme } from "@/themes/themes.ts";
+import type { readSharedTimer } from "@/timer/current-timer-reads.ts";
 import { TIMER_COPY } from "@/ui/copy/timer.ts";
 import {
   boxOfNow,
@@ -66,6 +67,10 @@ vi.mock(import("@/accounts/sign-in-links.ts"), () => ({
 vi.mock(import("@/accounts/sign-up-links.ts"), () => ({
   readSignUpEmail:
     vi.fn<typeof import("@/accounts/sign-up-links.ts").readSignUpEmail>(),
+}));
+
+vi.mock(import("@/timer/current-timer-reads.ts"), () => ({
+  readSharedTimer: vi.fn<typeof readSharedTimer>(),
 }));
 
 // A sign-in link's page waits for the request; ChatView refreshes the page
