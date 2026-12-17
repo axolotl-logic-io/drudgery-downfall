@@ -85,7 +85,7 @@ const PAIRS: readonly Pair[] = [
   ...[
     "tarot-ink",
     "tarot-title",
-    "tarot-numeral",
+    "tarot-badge",
     "tarot-label",
     "tarot-faded",
     "tarot-blood-ink",
@@ -97,6 +97,8 @@ const PAIRS: readonly Pair[] = [
     ),
   ),
   ...pairs("tarot-faded", ["tarot-locked-paper"], TEXT_CONTRAST),
+  ...pairs("tarot-locked-badge", ["tarot-locked-paper"], BOUNDARY_CONTRAST),
+  ...pairs("tarot-art-ink", ["tarot-paper"], BOUNDARY_CONTRAST),
 ];
 
 // The page's text and rules on the veil and translucent content fills.

@@ -13,26 +13,20 @@
   [data-tarot="card"] {
     --tarot-frame: var(--tarot-gold-deep);
     --tarot-frame-glow: 0 0 transparent;
-    --tarot-art-glow: color-mix(in oklab, var(--tarot-blood) 22%, transparent);
     --tarot-art-ring: var(--tarot-gold-deep);
-    --tarot-flip: 700ms;
+    --tarot-flip: 225ms;
 
     position: relative;
     inline-size: 100%;
     max-inline-size: 15rem;
     perspective: 1400px;
-    transition: translate 250ms ease;
+    transition: translate 100ms ease;
 
     &[data-fighting="true"] {
       --tarot-frame: var(--tarot-blood);
       --tarot-frame-glow:
         0 0 0 1px var(--tarot-blood),
         0 0 24px color-mix(in oklab, var(--tarot-blood) 45%, transparent);
-      --tarot-art-glow: color-mix(
-        in oklab,
-        var(--tarot-blood) 40%,
-        transparent
-      );
     }
 
     @media (hover: hover) {
@@ -70,12 +64,7 @@
     border: 1px solid var(--tarot-edge);
     border-radius: 12px;
     color: var(--tarot-ink);
-    background: radial-gradient(
-      120% 80% at 50% 0%,
-      var(--tarot-paper-light),
-      var(--tarot-paper) 58%,
-      var(--tarot-paper-dark)
-    );
+    background: var(--tarot-paper);
     box-shadow:
       inset 0 0 0 5px var(--tarot-paper),
       inset 0 0 0 6px var(--tarot-gold),
@@ -158,17 +147,12 @@
     }
   }
 
-  [data-tarot="numeral"] {
+  [data-tarot="badge"] {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 2px 14px 0;
-    color: var(--tarot-numeral);
-    font-family: var(--tarot-numeral-font);
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.22em;
+    color: var(--tarot-badge);
 
     &::before,
     &::after {
@@ -199,17 +183,13 @@
     display: grid;
     padding: 16% 14% 12%;
     border: 1px solid var(--tarot-bronze);
-    color: var(--tarot-ink);
-    background:
-      radial-gradient(circle at 50% 42%, var(--tarot-art-glow), transparent 64%),
-      var(--tarot-paper-dark);
+    color: var(--tarot-art-ink);
+    background: var(--tarot-paper);
     box-shadow:
-      inset 0 0 22px color-mix(in oklab, var(--tarot-shadow) 45%, transparent),
+      inset 0 0 22px var(--tarot-art-shadow),
       0 0 0 3px var(--tarot-paper),
       0 0 0 4px var(--tarot-art-ring);
-    transition:
-      background 400ms,
-      box-shadow 250ms;
+    transition: box-shadow 100ms;
   }
 
   /* A filter would draw outside the drawing's mask, so it sits on the
@@ -397,7 +377,7 @@
     margin-block-start: 7px;
   }
 
-  /* The theme's own buttons, as wide as the sheet. */
+  /* Stretch the buttons within the space left by their touch-target margins. */
   [data-tarot="actions"] {
     display: flex;
     flex-direction: column;
@@ -405,10 +385,6 @@
     margin-block-start: auto;
     padding: 6px 0 3px;
     pointer-events: auto;
-
-    & [data-button] {
-      inline-size: 100%;
-    }
   }
 
   [data-tarot="note"] {
@@ -447,7 +423,10 @@
       }
     }
 
-    [data-tarot="numeral"],
+    [data-tarot="badge"] {
+      color: var(--tarot-locked-badge);
+    }
+
     [data-tarot="name"] {
       color: var(--tarot-faded);
     }

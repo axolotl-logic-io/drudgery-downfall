@@ -14,6 +14,7 @@ import { FightBlockers } from "@/components/fight-blockers.tsx";
 import { MonsterArt } from "@/components/monster-art.tsx";
 import {
   MonsterAttackStat,
+  MonsterBadgeDrawing,
   MonsterMedallion,
 } from "@/components/monster-details.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -36,13 +37,14 @@ import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
 // has started.
 type Choose = (monster: MonsterId, turnFaceUp: () => void) => void;
 
-// The card's circle as a tarot numeral, with the circle's name for screen
-// readers.
-function CardNumeral({ circle }: { readonly circle: number }): JSX.Element {
+function CardBadge({
+  badge,
+}: {
+  readonly badge: Monster["badge"];
+}): JSX.Element {
   return (
-    <span data-tarot="numeral">
-      <span aria-hidden="true">{FIGHTS_COPY.circleNumeral(circle)}</span>
-      <span className="sr-only">{FIGHTS_COPY.circle(circle)}</span>
+    <span aria-hidden="true" data-tarot="badge">
+      <MonsterBadgeDrawing badge={badge} className="size-8 shrink-0" />
     </span>
   );
 }
@@ -221,7 +223,7 @@ function MonsterCard({
               ref={frontRef}
               type="button"
             />
-            <CardNumeral circle={monster.circle} />
+            <CardBadge badge={monster.badge} />
             <span aria-hidden="true" data-tarot="art">
               <span data-tarot="figure">
                 <MonsterArt monster={monster} />
@@ -279,8 +281,10 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
       <div data-locked="true" data-tarot="card">
         <div data-tarot="inner">
           <div data-tarot="front">
-            <span aria-hidden="true" data-tarot="numeral">
-              {FIGHTS_COPY.circleNumeral(circle)}
+            <span aria-hidden="true" data-tarot="badge">
+              <span className="grid size-8 shrink-0 place-items-center font-display font-semibold text-2xl">
+                {FIGHTS_COPY.lockedBadge}
+              </span>
             </span>
             <span aria-hidden="true" data-tarot="vault">
               <span data-tarot="chain-rising" />

@@ -43,4 +43,11 @@
     --orn-corner-feature-size: 1.375rem;
     --orn-divider-width: 2rem;
   }
+
+  :root:not([data-theme]),
+  [data-theme="ivory-vellum"] {
+    --tarot-art-ink: black;
+    --tarot-badge: black;
+    --tarot-locked-badge: var(--tarot-badge);
+  }
 }
