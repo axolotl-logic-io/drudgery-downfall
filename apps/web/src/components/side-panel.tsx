@@ -255,7 +255,7 @@ function SidePanel({
           aria-controls={panelId}
           aria-expanded={open}
           label={closeLabel}
-          className={`${PANEL_TAB} start-full hover-capable:panel-heading-hover:text-primary data-[side=right]:start-auto data-[side=right]:end-full`}
+          className={`${PANEL_TAB} start-full shadow-none hover-capable:panel-heading-hover:text-primary data-[side=right]:start-auto data-[side=right]:end-full`}
           data-side={side}
           id={closeId}
           onClick={collapse}

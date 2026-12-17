@@ -574,10 +574,16 @@ describe("side panel slide", () => {
 
         await panel.hover();
         const resting = toggleColors(button.element());
+
+        expect(getComputedStyle(button.element()).boxShadow).not.toContain(
+          "inset",
+        );
+
         await button.hover();
         const hovered = toggleColors(button.element());
-        const { cursor } = getComputedStyle(button.element());
+        const { boxShadow, cursor } = getComputedStyle(button.element());
 
+        expect(boxShadow).not.toContain("inset");
         expect(hovered).not.toStrictEqual(resting);
         expect(cursor).toBe("pointer");
 
