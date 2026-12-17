@@ -55,6 +55,7 @@ function MonsterBadgeDrawing({
       aria-hidden="true"
       className={`mask-contain mask-center mask-no-repeat supports-[mask:none]:block supports-[mask:none]:bg-current ${BADGE_MASK[badge]} ${className}`}
       data-drawing={badge}
+      data-testid="monster-badge"
     />
   );
 }

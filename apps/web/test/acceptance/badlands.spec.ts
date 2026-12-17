@@ -9,6 +9,7 @@ import { HEALTH_COPY } from "@/ui/copy/health.ts";
 import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
 import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
 import {
+  cardBadge,
   monsterCard,
   monsterGrid,
   turnOverCard,
@@ -53,6 +54,7 @@ const PORTRAIT_CORNER_INSET = 8;
 const PORTRAIT_BACKGROUND_GREEN_MAX = 145;
 const CIRCLE_LABEL = /^Circle \d+$/u;
 const HIT_POINTS_LABEL = /^Hit points\b/u;
+const SPRINT_BADGE_IMAGE = /\/monsters\/sprint\.svg/u;
 const FIRST_SLAYING = 24;
 const SECOND_SLAYING = 22;
 const SLAYING_DAYS = [FIRST_SLAYING, SECOND_SLAYING] as const;
@@ -254,11 +256,11 @@ test.describe("use_case_badlands_fight", () => {
     const turnFaceUp = skeleton.getByRole(
       ...named("button", FIGHTS_COPY.turnFaceUp(SKELETON.name)),
     );
-    // Face up, the card shows its circle, its artwork and its name.
+    // Face up, the card shows its badge, its artwork and its name.
     await expect(turnOver).toHaveAttribute("aria-expanded", "false");
-    await expect(
-      skeleton.getByText(FIGHTS_COPY.circle(SKELETON.circle), { exact: true }),
-    ).toHaveCount(1);
+    const badge = cardBadge(skeleton);
+    await expect(badge).toBeVisible();
+    await expect(badge).toHaveCSS("mask-image", SPRINT_BADGE_IMAGE);
     await focus(turnOver);
     await expectBackOutOfReach(page, turnOver);
     const [cardBounds, nameBounds] = await Promise.all([
@@ -323,6 +325,9 @@ test.describe("use_case_badlands_fight", () => {
     expect(lockedPlace.width).toBeCloseTo(unlockedPlace.width, 0);
     expect(lockedPlace.height).toBeCloseTo(unlockedPlace.height, 0);
     await expect(locked.getByText(CIRCLE_LABEL)).toHaveText(UNLOCK_LABELS);
+    await expect(
+      locked.getByText(FIGHTS_COPY.lockedBadge, { exact: true }),
+    ).toHaveText(UNLOCK_LABELS.map(() => FIGHTS_COPY.lockedBadge));
     await expect(locked.getByText(FIGHTS_COPY.weakAgainstLabel)).toHaveCount(0);
     await expect(locked.getByRole("button")).toHaveCount(0);
   });
