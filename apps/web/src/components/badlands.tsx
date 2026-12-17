@@ -53,8 +53,6 @@ function FightStatus({
 }: {
   readonly fight: FightInProgress;
 }): JSX.Element {
-  const left = FIGHTS_COPY.points(monster, hitPointsLeft);
-  const total = FIGHTS_COPY.points(monster, monster.hitPoints);
   return (
     <>
       <span aria-hidden="true" data-tarot="seal">
@@ -65,14 +63,15 @@ function FightStatus({
         <meter
           aria-label={FIGHTS_COPY.meter(monster)}
           data-tarot="meter"
-          max={total}
+          max={monster.hitPoints}
           min={0}
-          value={left}
+          value={hitPointsLeft}
         />
         <span data-tarot="count">
-          <span>{FIGHTS_COPY.remainingLabel(monster)}</span>
+          <span>{FIGHTS_COPY.hitPointsLabel}</span>
           <span>
-            <strong>{formatAmount(left)}</strong> {FIGHTS_COPY.outOf(total)}
+            <strong>{formatAmount(hitPointsLeft)}</strong>{" "}
+            {FIGHTS_COPY.outOf(monster.hitPoints)}
           </span>
         </span>
       </div>
