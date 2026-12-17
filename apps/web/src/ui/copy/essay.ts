@@ -73,8 +73,6 @@ const ESSAY_COPY = Object.freeze({
   section: "+ Section",
   dayTotals: "Day totals",
   today: "Today",
-  writingProgress: (total: string, remaining: number): string =>
-    `${total} today · ${words(remaining)} to the next experience`,
   dock: "Essay actions",
   addSection: "Add section",
   sectionName: "Section name",

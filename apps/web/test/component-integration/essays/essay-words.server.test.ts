@@ -91,7 +91,10 @@ describe("essay words", () => {
     await expect(readTools()).resolves.toMatchObject({
       count: 200,
       today,
-      wordsToExperience: 140,
+    });
+    expect((await readTools())?.days.at(-1)).toStrictEqual({
+      date: today,
+      total: AFTER_CUT - FIRST_SAVE,
     });
     expect((await readExperience(owner.id)).counts.writing).toBe(2);
     await expect(
@@ -126,7 +129,10 @@ describe("essay words", () => {
             ),
           );
 
-          expect((await readTools())?.wordsToExperience).toBe(SPLIT_PART * 2);
+          expect((await readTools())?.days.at(-1)).toStrictEqual({
+            date: today,
+            total: AFTER_CUT - FIRST_SAVE + MEMBER_CUT,
+          });
 
           savedParagraph(
             await saveParagraph(
@@ -203,7 +209,6 @@ describe("essay words", () => {
     expect(tools).toMatchObject({
       count: 470,
       paragraphCount: 5,
-      wordsToExperience: 70,
     });
     expect(tools?.days.map(({ total }) => total)).toStrictEqual([
       0,

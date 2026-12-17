@@ -128,7 +128,7 @@ The user checks on their writing and keeps time while writing.
 - **Steps:**
   - On the Essay page or in the paragraph editor, they open the grimoire panel from the page header.
   - They choose the **Essay** or **Timer** tab.
-- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, progress toward the essay's goals, today's day total, the day totals of the last seven grimoire days, how many words remain until the next writing experience, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_grimoire_panel`](timer.md#use_case_timer_grimoire_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
+- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_grimoire_panel`](timer.md#use_case_timer_grimoire_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
 - **Next:**
   - `use_case_export_essay`: export the essay.
 
