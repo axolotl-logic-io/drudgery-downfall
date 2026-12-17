@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Feather } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
 import { FightBlockers } from "@/components/fight-blockers.tsx";
@@ -78,27 +78,23 @@ function FightHitPoints({
   monster,
   hitPointsLeft,
 }: Pick<FightInProgress, "monster" | "hitPointsLeft">): JSX.Element {
-  const left = FIGHTS_COPY.points(monster, hitPointsLeft);
-  const total = FIGHTS_COPY.points(monster, monster.hitPoints);
-  const countsWords = FIGHTS_COPY.countsWords(monster);
   return (
     <VitalRows compact={true}>
       <VitalLabel compact={true}>
-        {countsWords && (
-          <Feather aria-hidden="true" className="size-4 shrink-0 text-health" />
-        )}
-        {!countsWords && <Icon className="text-health" name="heart" />}
-        {FIGHTS_COPY.remainingLabel(monster)}
+        <Icon className="text-health" name="heart" />
+        {FIGHTS_COPY.hitPointsLabel}
       </VitalLabel>
       <HealthMeter
         aria-label={FIGHTS_COPY.meter(monster)}
-        max={total}
+        max={monster.hitPoints}
         min={0}
-        value={left}
+        value={hitPointsLeft}
       />
       <VitalValue>
-        <strong className="text-health">{formatAmount(left)}</strong>{" "}
-        <span className="text-muted">{FIGHTS_COPY.outOf(total)}</span>
+        <strong className="text-health">{formatAmount(hitPointsLeft)}</strong>{" "}
+        <span className="text-muted">
+          {FIGHTS_COPY.outOf(monster.hitPoints)}
+        </span>
       </VitalValue>
     </VitalRows>
   );
