@@ -161,8 +161,8 @@
     --mask-quill-ink: url("/monsters/quill-ink.svg");
     --keyboard-inset: 0px;
     --export-indent: 2em;
-    --export-topic-unit: 0.75em;
-    --export-topic-limit: 100%;
+    --export-section-unit: 0.75em;
+    --export-section-limit: 100%;
     /* The Timer's hourglass layout; timer-layout overrides it. */
     --timer-stage-padding: 1.5rem 4rem;
     --timer-face-columns: 1fr 1.12fr;
@@ -367,25 +367,25 @@
   --spacing-export-paper: min(1in, 10vw);
   --spacing-export-paragraph: 0.5em;
   --spacing-export-hanging: var(--export-indent);
-  --spacing-export-topic-1: min(
-    var(--export-topic-unit),
-    var(--export-topic-limit)
+  --spacing-export-section-1: min(
+    var(--export-section-unit),
+    var(--export-section-limit)
   );
-  --spacing-export-topic-2: min(
-    calc(2 * var(--export-topic-unit)),
-    var(--export-topic-limit)
+  --spacing-export-section-2: min(
+    calc(2 * var(--export-section-unit)),
+    var(--export-section-limit)
   );
-  --spacing-export-topic-3: min(
-    calc(3 * var(--export-topic-unit)),
-    var(--export-topic-limit)
+  --spacing-export-section-3: min(
+    calc(3 * var(--export-section-unit)),
+    var(--export-section-limit)
   );
-  --spacing-export-topic-4: min(
-    calc(4 * var(--export-topic-unit)),
-    var(--export-topic-limit)
+  --spacing-export-section-4: min(
+    calc(4 * var(--export-section-unit)),
+    var(--export-section-limit)
   );
-  --spacing-export-topic-5: min(
-    calc(5 * var(--export-topic-unit)),
-    var(--export-topic-limit)
+  --spacing-export-section-5: min(
+    calc(5 * var(--export-section-unit)),
+    var(--export-section-limit)
   );
   --text-indent-export-text: var(--export-indent);
   --text-indent-export-hanging: calc(-1 * var(--export-indent));
@@ -503,14 +503,14 @@
 
 @utility export-word-sheet {
   --export-indent: 0.5in;
-  --export-topic-unit: 0.25in;
-  --export-topic-limit: 25%;
+  --export-section-unit: 0.25in;
+  --export-section-limit: 25%;
 }
 
 @utility export-rich-sheet {
   --export-indent: 2em;
-  --export-topic-unit: 0.75em;
-  --export-topic-limit: 100%;
+  --export-section-unit: 0.75em;
+  --export-section-limit: 100%;
 }
 
 @utility font-inherit {

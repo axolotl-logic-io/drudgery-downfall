@@ -9,21 +9,21 @@ import type { Passage } from "@/passages/passage-store.ts";
 import { ESSAY_COPY } from "@/ui/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
 
-// The topics' names, each keyed by its name and how many topics before it
+// The sections' names, each keyed by its name and how many sections before it
 // share that name, as names can repeat.
-function keyedTopics(
-  topics: readonly string[],
-): { readonly key: string; readonly topic: string }[] {
+function keyedSections(
+  sections: readonly string[],
+): { readonly key: string; readonly section: string }[] {
   const seen = new Map<string, number>();
-  return topics.map((topic) => {
-    const before = seen.get(topic) ?? 0;
-    seen.set(topic, before + 1);
-    return { key: `${before}:${topic}`, topic };
+  return sections.map((section) => {
+    const before = seen.get(section) ?? 0;
+    seen.set(section, before + 1);
+    return { key: `${before}:${section}`, section };
   });
 }
 
 // A pinned essay on the quest's Overview: its heading row, with its word
-// count, and the names of its outline's top topics, in order.
+// count, and the names of its outline's top sections, in order.
 function EssayPassageSection({
   list,
   href,
@@ -42,13 +42,13 @@ function EssayPassageSection({
       size={ESSAY_COPY.words(essay.words)}
       onPin={onPin}
     >
-      {essay.topics.length > 0 && (
+      {essay.sections.length > 0 && (
         <ol
-          aria-label={GRIMOIRE_OVERVIEW_COPY.pinned.topics}
+          aria-label={GRIMOIRE_OVERVIEW_COPY.pinned.sections}
           className="wrap-anywhere list-decimal space-y-1 py-2 ps-6 text-muted text-sm marker:text-muted"
         >
-          {keyedTopics(essay.topics).map(({ key, topic }) => (
-            <li key={key}>{topic}</li>
+          {keyedSections(essay.sections).map(({ key, section }) => (
+            <li key={key}>{section}</li>
           ))}
         </ol>
       )}

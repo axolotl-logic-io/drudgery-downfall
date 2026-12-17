@@ -21,7 +21,7 @@ const OUTLINE_PROBLEMS: Readonly<
 
 type OutlineDialogMode =
   | {
-      readonly kind: "topic";
+      readonly kind: "section";
       readonly after?: NodeId | undefined;
       readonly inside?: NodeId | undefined;
     }

@@ -9,8 +9,8 @@ import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 
 describe("essay export", () => {
-  test("the topic headings switch updates the preview with keyboard and label activation", async () => {
-    const topic = "Floods";
+  test("the section headings switch updates the preview with keyboard and label activation", async () => {
+    const section = "Floods";
     await render(
       <ExportPage
         address={{
@@ -22,9 +22,9 @@ describe("essay export", () => {
           body: [
             {
               id: NODE_ID.parse(crypto.randomUUID()),
-              kind: "topic",
+              kind: "section",
               depth: 1,
-              text: topic,
+              text: section,
             },
             {
               id: NODE_ID.parse(crypto.randomUUID()),
@@ -39,10 +39,10 @@ describe("essay export", () => {
     );
 
     const setting = page.getByRole(
-      ...named("switch", ESSAY_COPY.topicHeadings),
+      ...named("switch", ESSAY_COPY.sectionHeadings),
     );
     const preview = page.getByRole(...named("tabpanel", ESSAY_COPY.rich));
-    const heading = preview.getByText(topic, { exact: true });
+    const heading = preview.getByText(section, { exact: true });
 
     await expect.element(setting).not.toBeChecked();
     await expect.element(heading).not.toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("essay export", () => {
     await expect.element(setting).toBeChecked();
     await expect.element(heading).toBeVisible();
 
-    await page.getByText(ESSAY_COPY.topicHeadings, { exact: true }).click();
+    await page.getByText(ESSAY_COPY.sectionHeadings, { exact: true }).click();
 
     await expect.element(setting).not.toBeChecked();
     await expect.element(heading).not.toBeInTheDocument();

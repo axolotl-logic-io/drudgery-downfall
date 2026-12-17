@@ -16,7 +16,7 @@ import {
   PARAGRAPH_TEXT,
 } from "./outline.ts";
 
-// A new paragraph goes after a node, at the end of a topic (inside), or at
+// A new paragraph goes after a node, at the end of a section (inside), or at
 // the end of the essay.
 type ParagraphTarget =
   | { readonly id: NodeId }
@@ -32,13 +32,13 @@ function parseParagraphTarget(
 ): ParagraphTarget | undefined {
   if (paragraph === "new") {
     const anchor = NODE_ID.safeParse(after).data;
-    const topic = NODE_ID.safeParse(inside).data;
+    const section = NODE_ID.safeParse(inside).data;
     if (
       (after === undefined || anchor !== undefined) &&
-      (inside === undefined || topic !== undefined) &&
-      (anchor === undefined || topic === undefined)
+      (inside === undefined || section !== undefined) &&
+      (anchor === undefined || section === undefined)
     ) {
-      return { after: anchor, inside: topic };
+      return { after: anchor, inside: section };
     }
     return undefined;
   }
@@ -72,7 +72,7 @@ type ParagraphWrite = z.infer<typeof PARAGRAPH_WRITE>;
 
 interface ParagraphView {
   readonly id: NodeId;
-  readonly topic: string | null;
+  readonly section: string | null;
   readonly text: string;
   readonly version: number;
   readonly citations: readonly Citation[];
@@ -82,10 +82,10 @@ interface ParagraphEditorView {
   readonly paragraphs: readonly ParagraphView[];
   readonly index: number;
   readonly current: ParagraphView | undefined;
-  readonly topic: string | null;
-  // The paragraph's topic, or the root, and every topic it can move to.
-  readonly topicId: NodeId | null;
-  readonly topics: readonly OutlineNode[];
+  readonly section: string | null;
+  // The paragraph's section, or the root, and every section it can move to.
+  readonly sectionId: NodeId | null;
+  readonly sections: readonly OutlineNode[];
   readonly canJoin: boolean;
   readonly collections: readonly CitationCollection[];
 }

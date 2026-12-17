@@ -145,12 +145,12 @@ function EssayNode({
     }
   }, [folded, node.id, toggle]);
   const addInside = useCallback((): void => {
-    open({ kind: "topic", inside: node.id });
+    open({ kind: "section", inside: node.id });
   }, [node.id, open]);
   const removeNode = useCallback((): void => {
     remove(node.id);
   }, [node.id, remove]);
-  let size = COPY.topicCount(count);
+  let size = COPY.sectionCount(count);
   let sizeLabel = COPY.paragraphs(count);
   if (node.kind === "paragraph") {
     size = COPY.wordCount(count);
@@ -163,16 +163,16 @@ function EssayNode({
   return (
     <ReorderableItem
       id={node.id}
-      className="relative flex min-w-0 items-center border-line/35 border-b data-[marked=true]:inset-shadow-outline-marked data-[kind=topic]:bg-field/45 data-[marked=true]:bg-primary/10"
+      className="relative flex min-w-0 items-center border-line/35 border-b data-[marked=true]:inset-shadow-outline-marked data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10"
       data-outline-node={node.id}
-      container={node.kind === "topic"}
+      container={node.kind === "section"}
       depth={depth}
       parentId={node.parentId}
       data-kind={node.kind}
       data-marked={marked}
     >
       <ReorderHandle id={node.id} text={label} disabled={busy} />
-      {node.kind === "topic" && (
+      {node.kind === "section" && (
         <Button
           variant="item"
           className="min-w-0 flex-1 font-heading font-semibold"
@@ -215,7 +215,7 @@ function EssayNode({
         <MenuAction icon="chevron-right" onSelect={moveTo}>
           {COPY.moveTo}
         </MenuAction>
-        {node.kind === "topic" && (
+        {node.kind === "section" && (
           <>
             <MenuAction icon="pencil" onSelect={rename}>
               {COPY.rename}
@@ -227,8 +227,8 @@ function EssayNode({
             >
               {COPY.insertParagraphInside}
             </MenuLink>
-            <MenuAction icon="topic" onSelect={addInside}>
-              {COPY.insertTopicInside}
+            <MenuAction icon="section" onSelect={addInside}>
+              {COPY.insertSectionInside}
             </MenuAction>
           </>
         )}
@@ -283,16 +283,16 @@ function OutlineDock({
   address,
   nodes,
   after,
-  topicRef,
+  sectionRef,
   busy,
-  addTopic,
+  addSection,
 }: {
   readonly address: EssayAddress;
   readonly nodes: readonly OutlineNode[];
   readonly after: NodeId | undefined;
-  readonly topicRef: RefObject<HTMLButtonElement | null>;
+  readonly sectionRef: RefObject<HTMLButtonElement | null>;
   readonly busy: boolean;
-  readonly addTopic: () => void;
+  readonly addSection: () => void;
 }): JSX.Element {
   const first = nodes.find(({ kind }) => kind === "paragraph");
   let writeTo = paragraphPath(address, {});
@@ -314,14 +314,14 @@ function OutlineDock({
         </Link>
       </Button>
       <Button
-        ref={topicRef}
+        ref={sectionRef}
         size="sm"
         variant="secondary"
         disabled={busy}
-        onClick={addTopic}
-        icon="topic"
+        onClick={addSection}
+        icon="section"
       >
-        {COPY.topic}
+        {COPY.section}
       </Button>
     </EssayDock>
   );
@@ -351,7 +351,7 @@ function EssayPage({
   );
   const hydrated = useHydrated();
   const foldedKey = `essay-folds:${viewer}:${address.essayId}`;
-  const topicRef = useRef<HTMLButtonElement>(null);
+  const sectionRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const focusHandleRef = useRef<
     { visit: typeof visit; id: NodeId } | undefined
@@ -530,8 +530,8 @@ function EssayPage({
     }
   }
 
-  const addTopic = useCallback((): void => {
-    open({ kind: "topic" });
+  const addSection = useCallback((): void => {
+    open({ kind: "section" });
   }, [open]);
   const closeDialog = useCallback((): void => {
     setMode(undefined);
@@ -544,7 +544,7 @@ function EssayPage({
         if (target?.isConnected === true) {
           target.focus();
         } else {
-          topicRef.current?.focus();
+          sectionRef.current?.focus();
         }
       }
     },
@@ -562,9 +562,14 @@ function EssayPage({
       className="list-page"
     >
       <div className="min-w-0">
-        <h2 className="border-line/35 border-b ps-2 pb-1 font-semibold text-muted text-sm">
+        <h2 className="ps-2 pb-1 font-semibold text-muted text-sm">
           {COPY.outline}
         </h2>
+        <OutlineTotals
+          words={words}
+          paragraphs={paragraphs}
+          wordGoal={outline.wordGoal}
+        />
         {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
         <ReorderableList
           label={COPY.outline}
@@ -594,19 +599,14 @@ function EssayPage({
             />
           ))}
         </ReorderableList>
-        <OutlineTotals
-          words={words}
-          paragraphs={paragraphs}
-          wordGoal={outline.wordGoal}
-        />
       </div>
       <OutlineDock
         address={address}
         nodes={nodes}
         after={after}
-        topicRef={topicRef}
+        sectionRef={sectionRef}
         busy={busy}
-        addTopic={addTopic}
+        addSection={addSection}
       />
       {mode !== undefined && (
         <OutlineDialog
@@ -623,7 +623,7 @@ function EssayPage({
   );
 }
 
-// The folds with a topic and every topic around it open.
+// The folds with a section and every section around it open.
 function foldsShowing(
   folded: ReadonlySet<string>,
   nodes: readonly OutlineNode[],

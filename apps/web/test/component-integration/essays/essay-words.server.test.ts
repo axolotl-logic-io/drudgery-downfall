@@ -48,7 +48,7 @@ describe("essay words", () => {
     await changeOutline(
       owner.id,
       address,
-      { kind: "add", node: { kind: "topic", name: "A hundred words" } },
+      { kind: "add", node: { kind: "section", name: "A hundred words" } },
       yesterday,
     );
     const first = savedParagraph(

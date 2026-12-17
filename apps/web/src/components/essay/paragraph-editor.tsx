@@ -656,7 +656,7 @@ function useParagraphMove(
     event.preventDefault();
     moveRef.current?.focus();
   }, []);
-  // Moving keeps the draft: the refreshed view brings the new topic and
+  // Moving keeps the draft: the refreshed view brings the new section and
   // place, and any unsaved text stays in the field.
   const submitMove = useCallback(
     (change: OutlineChange): void => {
@@ -695,11 +695,11 @@ function useParagraphMove(
           node: {
             id: current.id,
             kind: "paragraph",
-            parentId: view.topicId,
+            parentId: view.sectionId,
             content: current.text,
           },
         }}
-        nodes={view.topics}
+        nodes={view.sections}
         busy={busy}
         problem={moveProblem}
         submit={submitMove}
@@ -923,7 +923,7 @@ function ParagraphEditor({
         </div>
       </header>
       <div className="flex items-center justify-between gap-2">
-        <Heading className="wrap-anywhere">{view.topic ?? COPY.root}</Heading>
+        <Heading className="wrap-anywhere">{view.section ?? COPY.root}</Heading>
         {current !== undefined && (
           <Button
             ref={moveRef}
@@ -931,7 +931,7 @@ function ParagraphEditor({
             variant="link"
             disabled={busy}
             onClick={openMove}
-            icon="topic"
+            icon="section"
           >
             {COPY.moveTo}
           </Button>

@@ -32,26 +32,26 @@ describe("essay export", () => {
     const address = await testEssay(owner.id, quest.id, "Rivers Remembered");
     await changeOutline(owner.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Floods" },
+      node: { kind: "section", name: "Floods" },
     });
     await changeOutline(owner.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Counterarguments" },
+      node: { kind: "section", name: "Counterarguments" },
     });
     const { nodes } = await readEssayOutline(
       owner.id,
       quest.id,
       address.essayId,
     );
-    const topic = nodes.find(
-      (node) => node.kind === "topic" && node.name === "Floods",
+    const section = nodes.find(
+      (node) => node.kind === "section" && node.name === "Floods",
     );
-    requireTestCondition(topic !== undefined, "Topic not created");
+    requireTestCondition(section !== undefined, "Section not created");
 
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {
         text: "The river rose.",
-        inside: topic.id,
+        inside: section.id,
       }),
     );
 
@@ -85,7 +85,7 @@ describe("essay export", () => {
       title: "Rivers Remembered",
       omitted: ["Counterarguments"],
       body: [
-        { id: topic.id, kind: "topic", depth: 1, text: "Floods" },
+        { id: section.id, kind: "section", depth: 1, text: "Floods" },
         { id, kind: "paragraph", text: "The river rose (Barry 112)." },
       ],
       worksCited: [{ key: "library:barry", entry: worksCited }],

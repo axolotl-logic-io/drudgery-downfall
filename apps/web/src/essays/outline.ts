@@ -13,7 +13,7 @@ const PARAGRAPH_TEXT = z
       text.length <= PARAGRAPH_MAX || Array.from(text).length <= PARAGRAPH_MAX,
   );
 const CONTENT = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("topic"), name: PASSAGE_WORD }),
+  z.object({ kind: z.literal("section"), name: PASSAGE_WORD }),
   z.object({ kind: z.literal("paragraph"), content: PARAGRAPH_TEXT }),
 ]);
 type NodeContent = z.infer<typeof CONTENT>;
@@ -33,7 +33,7 @@ const OUTLINE_CHANGE = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("add"),
     node: CONTENT,
-    // A new node goes after a node, at the end of a topic, or at the end
+    // A new node goes after a node, at the end of a section, or at the end
     // of the essay when neither is given.
     after: NODE_ID.optional(),
     inside: NODE_ID.optional(),
@@ -61,7 +61,7 @@ function wordCount(content: string): number {
 }
 
 function nodeLabel(node: OutlineNode): string {
-  if (node.kind === "topic") {
+  if (node.kind === "section") {
     return node.name;
   }
   return prosePreview(prose(node.content));
@@ -77,7 +77,7 @@ function prosePreview(text: string): string {
 }
 
 // Index the ordered outline by parent. Rows with an unreachable parent
-// (including descendants of a removed topic) stay out of the outline.
+// (including descendants of a removed section) stay out of the outline.
 function outlineChildren<T extends { readonly parentId: NodeId | null }>(
   nodes: readonly T[],
 ): Map<NodeId | null, T[]> {
@@ -124,7 +124,7 @@ function moveOutline<
     return "cycle";
   }
   if (
-    (parentId !== null && active.get(parentId)?.kind !== "topic") ||
+    (parentId !== null && active.get(parentId)?.kind !== "section") ||
     (before !== undefined && active.get(before)?.parentId !== parentId)
   ) {
     return "destination";
@@ -149,20 +149,20 @@ function moveOutline<
 function outlineSummary(nodes: readonly OutlineNode[]): {
   readonly words: number;
   readonly paragraphs: number;
-  readonly topics: readonly string[];
+  readonly sections: readonly string[];
 } {
   let words = 0;
   let paragraphs = 0;
-  const topics: string[] = [];
+  const sections: string[] = [];
   for (const node of nodes) {
     if (node.kind === "paragraph") {
       words += wordCount(node.content);
       paragraphs += 1;
     } else if (node.parentId === null) {
-      topics.push(node.name);
+      sections.push(node.name);
     }
   }
-  return { words, paragraphs, topics };
+  return { words, paragraphs, sections };
 }
 
 export type { Destination, NodeContent, NodeId, OutlineChange, OutlineNode };

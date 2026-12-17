@@ -23,13 +23,13 @@ const VIEWER = userIdFixture();
 const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const INTRO: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  kind: "topic",
+  kind: "section",
   parentId: null,
   name: "Introduction",
 };
 const FLOODS: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  kind: "topic",
+  kind: "section",
   parentId: null,
   name: "Floods",
 };
@@ -156,7 +156,7 @@ describe("essay outline", () => {
     await expect.element(handle).toHaveFocus();
   });
 
-  test("a folded topic counts paragraphs in nested topics", async () => {
+  test("a folded section counts paragraphs in nested sections", async () => {
     await render(
       shown([
         INTRO,
@@ -173,6 +173,7 @@ describe("essay outline", () => {
       .getByRole("listitem")
       .filter({ hasText: INTRO.name });
     const title = introduction.getByRole(...named("button", INTRO.name));
+    const totals = page.getByText("8 words · 2 paragraphs");
     const handle = introduction.getByRole(
       ...named("button", REORDER_COPY.reorder(INTRO.name)),
     );
@@ -185,12 +186,11 @@ describe("essay outline", () => {
       .element(introduction.getByText("2 ¶", { exact: true }))
       .toBeVisible();
     await expect.element(outline).not.toHaveTextContent(FLOODS.name);
-    await expect
-      .element(page.getByText("8 words · 2 paragraphs"))
-      .toBeVisible();
+    await expect.element(totals).toBeVisible();
+    expect(boxOfNow(totals).bottom).toBeLessThanOrEqual(boxOfNow(outline).top);
   });
 
-  test("dropping below a topic previews and places the paragraph after its branch", {
+  test("dropping below a section previews and places the paragraph after its branch", {
     tags: ["visual-pointer"],
   }, async () => {
     const save = holdAction(vi.mocked(changeOutlineAction));
@@ -203,7 +203,7 @@ describe("essay outline", () => {
     const source = outline.getByRole(
       ...named("button", REORDER_COPY.reorder(FIRST.content)),
     );
-    const topicBox = boxOfNow(intro);
+    const sectionBox = boxOfNow(intro);
     const childBox = boxOfNow(lastChild);
     const preview = Promise.withResolvers<DOMRect>();
     outline.element().addEventListener(
@@ -226,13 +226,13 @@ describe("essay outline", () => {
     const [line] = await Promise.all([
       preview.promise,
       userEvent.dragAndDrop(source, intro, {
-        targetPosition: { x: 8, y: topicBox.height - DROP_INSET },
+        targetPosition: { x: 8, y: sectionBox.height - DROP_INSET },
       }),
     ]);
 
-    expect(line.bottom).toBeGreaterThan(topicBox.bottom);
+    expect(line.bottom).toBeGreaterThan(sectionBox.bottom);
     expect(line.bottom).toBeGreaterThanOrEqual(childBox.bottom - 2);
-    expect(line.left).toBeCloseTo(topicBox.left);
+    expect(line.left).toBeCloseTo(sectionBox.left);
     await expect(save.called).resolves.toMatchObject([
       {
         change: {
@@ -251,7 +251,7 @@ describe("essay outline", () => {
     await expect.element(source).toHaveFocus();
   });
 
-  test("dropping below the last child appends inside its topic", {
+  test("dropping below the last child appends inside its section", {
     tags: ["visual-pointer"],
   }, async () => {
     const save = holdAction(vi.mocked(changeOutlineAction));
@@ -302,9 +302,9 @@ describe("essay outline", () => {
     await userEvent.keyboard("{ArrowUp}");
     await move.called;
 
-    const addTopic = page.getByRole(...named("button", ESSAY_COPY.topic));
+    const addSection = page.getByRole(...named("button", ESSAY_COPY.section));
 
-    await expect.element(addTopic).toBeDisabled();
+    await expect.element(addSection).toBeDisabled();
 
     usePathname.mockReturnValue("/");
     await view.rerender(shown());
@@ -312,7 +312,7 @@ describe("essay outline", () => {
     await view.rerender(shown());
     move.answer({ kind: "destination" });
 
-    await expect.element(addTopic).toBeEnabled();
+    await expect.element(addSection).toBeEnabled();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -334,12 +334,12 @@ describe("essay outline", () => {
     move.answer({ kind: "destination" });
 
     await expect
-      .element(page.getByRole(...named("button", ESSAY_COPY.topic)))
+      .element(page.getByRole(...named("button", ESSAY_COPY.section)))
       .toBeEnabled();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   });
 
-  test("a topic's menu adds a topic inside it from a focused name field", async () => {
+  test("a section's menu adds a section inside it from a focused name field", async () => {
     const add = holdAction(vi.mocked(changeOutlineAction));
     await render(shown());
     await page
@@ -356,9 +356,9 @@ describe("essay outline", () => {
       );
 
     await page
-      .getByRole(...named("menuitem", ESSAY_COPY.insertTopicInside))
+      .getByRole(...named("menuitem", ESSAY_COPY.insertSectionInside))
       .click();
-    const name = page.getByRole(...named("textbox", ESSAY_COPY.topicName));
+    const name = page.getByRole(...named("textbox", ESSAY_COPY.sectionName));
 
     await expect.element(name).toHaveFocus();
 
@@ -369,14 +369,14 @@ describe("essay outline", () => {
       change: {
         kind: "add",
         inside: FLOODS.id,
-        node: { kind: "topic", name: "Gauges" },
+        node: { kind: "section", name: "Gauges" },
       },
     });
 
     add.answer({ kind: "saved" });
   });
 
-  test("+ Paragraph and + Topic add at the end of the essay, not in the last edited paragraph's topic", async () => {
+  test("+ Paragraph and + Section add at the end of the essay, not in the last edited paragraph's section", async () => {
     const add = holdAction(vi.mocked(changeOutlineAction));
     await render(shown());
 
@@ -387,13 +387,13 @@ describe("essay outline", () => {
         `/grimoires/${GRIMOIRE}?section=${ESSAY}&paragraph=new`,
       );
 
-    await page.getByRole(...named("button", ESSAY_COPY.topic)).click();
+    await page.getByRole(...named("button", ESSAY_COPY.section)).click();
     await userEvent.keyboard("Aftermath{Enter}");
     const [request] = await add.called;
 
     expect(request).toStrictEqual(
       expect.objectContaining({
-        change: { kind: "add", node: { kind: "topic", name: "Aftermath" } },
+        change: { kind: "add", node: { kind: "section", name: "Aftermath" } },
       }),
     );
 

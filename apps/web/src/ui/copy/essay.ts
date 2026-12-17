@@ -33,7 +33,7 @@ const ESSAY_COPY = Object.freeze({
   paragraphs,
   summary: (count: number, paragraphCount: number): string =>
     `${words(count)} · ${paragraphs(paragraphCount)}`,
-  topicCount: (count: number): string => `${formatCount(count)} ¶`,
+  sectionCount: (count: number): string => `${formatCount(count)} ¶`,
   outline: "Outline",
   essayTotal: "Essay total",
   goals: "Essay goals",
@@ -55,8 +55,8 @@ const ESSAY_COPY = Object.freeze({
   plain: "Plain",
   markdown: "Markdown",
   word: "Word",
-  topicHeadings: "Topic headings",
-  topicsOmitted: (names: readonly string[]): string =>
+  sectionHeadings: "Section headings",
+  sectionsOmitted: (names: readonly string[]): string =>
     `Left out ${names.join(", ")} because there are no paragraphs.`,
   worksCited: "Works Cited",
   copy: "Copy",
@@ -66,18 +66,18 @@ const ESSAY_COPY = Object.freeze({
   download: (filename: string): string => `Download ${filename}`,
   preparingDownload: "Preparing download…",
   downloadFailed: "Couldn’t prepare the download. Try again.",
-  empty: "Add a topic or a paragraph to begin.",
+  empty: "Add a section or a paragraph to begin.",
   lastEdited: "Last edited paragraph",
   write: "Write",
   paragraph: "+ Paragraph",
-  topic: "+ Topic",
+  section: "+ Section",
   dayTotals: "Day totals",
   today: "Today",
   writingProgress: (total: string, remaining: number): string =>
     `${total} today · ${words(remaining)} to the next experience`,
   dock: "Essay actions",
-  addTopic: "Add topic",
-  topicName: "Topic name",
+  addSection: "Add section",
+  sectionName: "Section name",
   paragraphText: "Paragraph text",
   paragraphPlace: (place: number, count: number): string =>
     `¶ ${formatCount(place)} / ${formatCount(count)}`,
@@ -86,8 +86,8 @@ const ESSAY_COPY = Object.freeze({
   previous: "Previous",
   next: "Next",
   context: "Context",
-  contextTopic: (position: string, topic: string): string =>
-    `${position} · ${topic}`,
+  contextSection: (position: string, section: string): string =>
+    `${position} · ${section}`,
   contextTitle: "Show around this paragraph",
   contextModes: {
     none: "None",
@@ -147,13 +147,13 @@ const ESSAY_COPY = Object.freeze({
   actions: (node: string): string => `Actions for ${node}`,
   up: "Move up",
   down: "Move down",
-  moveTo: "Move to topic",
+  moveTo: "Move to section",
   destination: "Destination",
   root: "Essay root",
   rename: "Rename",
   insertAfter: "Insert paragraph after",
   insertParagraphInside: "Insert paragraph inside",
-  insertTopicInside: "Insert topic inside",
+  insertSectionInside: "Insert section inside",
   remove: "Remove",
   removeEssay: "Remove essay",
   removeConfirm: "Remove this essay and its entire outline?",
@@ -164,7 +164,7 @@ const ESSAY_COPY = Object.freeze({
   moved: "Moved in the outline.",
   unavailable: "The essay or outline node is no longer available.",
   destinationMissing: "The destination is no longer available.",
-  cycle: "A topic can’t move into itself or a topic inside it.",
+  cycle: "A section can’t move into itself or a section inside it.",
   failed: "The change wasn’t saved. Try again.",
   invalid: "Check the name or paragraph text and try again.",
 });
