@@ -35,7 +35,7 @@ type ChangeKind = (typeof essayWordChanges.$inferInsert)["kind"];
 
 const DELTA: SQL = sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`;
 
-// A removed topic hides its descendants even though their own rows stay live.
+// A removed section hides its descendants even though their own rows stay live.
 const PARAGRAPH_COUNT: SQL<number> = sql`(
   with recursive active_nodes as (
     select id, kind

@@ -19,26 +19,26 @@ const GRIMOIRE = grimoireIdFixture();
 const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const FLOODS: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  kind: "topic",
+  kind: "section",
   parentId: null,
   name: "Floods",
 };
 const AFTERMATH: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  kind: "topic",
+  kind: "section",
   parentId: null,
   name: "Aftermath",
 };
 const current: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Floods",
+  section: "Floods",
   text: "The roads closed.",
   version: 0,
   citations: [],
 };
 
 describe("paragraph editor", () => {
-  test("moves the open paragraph to another topic", async () => {
+  test("moves the open paragraph to another section", async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
     await render(
       <ParagraphEditor
@@ -49,9 +49,9 @@ describe("paragraph editor", () => {
           paragraphs: [current],
           current,
           index: 0,
-          topic: current.topic,
-          topicId: FLOODS.id,
-          topics: [FLOODS, AFTERMATH],
+          section: current.section,
+          sectionId: FLOODS.id,
+          sections: [FLOODS, AFTERMATH],
           canJoin: false,
           collections: [],
         }}

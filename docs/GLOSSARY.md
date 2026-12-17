@@ -62,7 +62,7 @@ A grimoire the user owns or has joined as a grimoire member. Use **open to** for
 
 A named place in a grimoire for spells, Zotero references or an essay. Every passage belongs to one grimoire, and its name is unique in that grimoire, ignoring case and surrounding spaces. A passage for spells has one kind. The choices are **Plain**, **Tasks**, **Notes**, **Tallies** and **Prophecies**. A user can move any of these passages to another Active grimoire from its settings. Changing between these kinds converts every spell in the passage. The site refuses the change when a spell's text is too long for the new kind. A passage changed to Prophecies gives every spell today's grimoire day, and a passage changed from Prophecies drops their days. [Passage use cases](../apps/web/use-cases/passages.md)
 
-A [Zotero Collection passage](#zotero-collection-passage) imports references from Zotero. An [Essay](ESSAY-GLOSSARY.md#essay) is another: an outline of topics and paragraphs that cites those references. The [Essay glossary](ESSAY-GLOSSARY.md) defines its terms.
+A [Zotero Collection passage](#zotero-collection-passage) imports references from Zotero. An [Essay](ESSAY-GLOSSARY.md#essay) is another: an outline of sections and paragraphs that cites those references. The [Essay glossary](ESSAY-GLOSSARY.md) defines its terms.
 
 ### Spell
 

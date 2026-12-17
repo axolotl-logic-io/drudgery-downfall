@@ -50,7 +50,7 @@ function OutlineDialog({
       event.preventDefault();
       const form = new FormData(event.currentTarget);
       const name = String(form.get("name") ?? "");
-      if (mode.kind === "topic") {
+      if (mode.kind === "section") {
         submit({
           kind: "add",
           after: mode.after,
@@ -75,17 +75,17 @@ function OutlineDialog({
     },
     [close],
   );
-  let title: string = COPY.addTopic;
+  let title: string = COPY.addSection;
   let initialName: string | undefined;
   if (kind === "rename") {
     title = COPY.rename;
-    if (mode.node.kind === "topic") {
+    if (mode.node.kind === "section") {
       initialName = mode.node.name;
     }
   } else if (kind === "move") {
     title = COPY.moveTo;
   }
-  const topics = nodes.filter((node) => node.kind === "topic");
+  const sections = nodes.filter((node) => node.kind === "section");
   const excluded = new Set<NodeId>();
   if (kind === "move") {
     excluded.add(mode.node.id);
@@ -94,13 +94,13 @@ function OutlineDialog({
     }
   }
   const path = new Map<NodeId | null, string>();
-  for (const topic of topics) {
-    const parent = path.get(topic.parentId);
-    let label = topic.name;
+  for (const section of sections) {
+    const parent = path.get(section.parentId);
+    let label = section.name;
     if (parent !== undefined) {
       label = `${parent} / ${label}`;
     }
-    path.set(topic.id, label);
+    path.set(section.id, label);
   }
   return (
     <FormDialog
@@ -114,9 +114,9 @@ function OutlineDialog({
       onCloseAutoFocus={restoreFocus}
     >
       <form ref={formRef} className="grid gap-3" onSubmit={onSubmit}>
-        {(kind === "topic" || kind === "rename") && (
+        {(kind === "section" || kind === "rename") && (
           <TextField
-            label={COPY.topicName}
+            label={COPY.sectionName}
             name="name"
             defaultValue={initialName}
             required={true}
@@ -130,7 +130,7 @@ function OutlineDialog({
             defaultValue={mode.node.parentId ?? ""}
             options={[
               { value: "", label: COPY.root },
-              ...topics
+              ...sections
                 .filter(({ id }) => !excluded.has(id))
                 .map(({ id }) => ({ value: id, label: path.get(id) ?? "" })),
             ]}

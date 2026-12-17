@@ -56,14 +56,14 @@ function selectPreview(preview: HTMLElement | null): void {
 }
 
 const DOWNLOAD_URL_LIFETIME_MS = 1000;
-const TOPIC_INDENT = [
+const SECTION_INDENT = [
   "",
   "",
-  "ps-export-topic-1",
-  "ps-export-topic-2",
-  "ps-export-topic-3",
-  "ps-export-topic-4",
-  "ps-export-topic-5",
+  "ps-export-section-1",
+  "ps-export-section-2",
+  "ps-export-section-3",
+  "ps-export-section-4",
+  "ps-export-section-5",
 ];
 const PREVIEW_SURFACE =
   "rounded-control border border-line bg-field text-foreground";
@@ -121,8 +121,8 @@ function previewBlock(
   format: "rich" | "word",
 ): JSX.Element {
   let layout = "";
-  if (kind === "topic") {
-    layout = `italic ${TOPIC_INDENT[Math.min(depth, TOPIC_INDENT.length - 1)] ?? ""}`;
+  if (kind === "section") {
+    layout = `italic ${SECTION_INDENT[Math.min(depth, SECTION_INDENT.length - 1)] ?? ""}`;
   } else if (kind === "title") {
     layout = "text-center";
     if (format === "rich") {
@@ -330,10 +330,10 @@ function ExportPage({
           htmlFor={switchId}
         >
           <Switch checked={headings} id={switchId} onChange={chooseHeadings} />
-          {COPY.topicHeadings}
+          {COPY.sectionHeadings}
         </label>
         {essay.omitted.length > 0 && (
-          <Notice>{COPY.topicsOmitted(essay.omitted)}</Notice>
+          <Notice>{COPY.sectionsOmitted(essay.omitted)}</Notice>
         )}
         {FORMATS.map((name) => (
           <Tabs.Content

@@ -63,9 +63,9 @@ test.describe("essays", () => {
     const after = await readExperience(otherAccount.id);
     expect(after.experience).toBe(before.experience + 1);
 
-    await click(page.getByRole(...named("button", ESSAY_COPY.topic)));
+    await click(page.getByRole(...named("button", ESSAY_COPY.section)));
     await fill(
-      page.getByRole(...named("textbox", ESSAY_COPY.topicName)),
+      page.getByRole(...named("textbox", ESSAY_COPY.sectionName)),
       "Introduction",
     );
     await click(page.getByRole(...named("button", ESSAY_COPY.save)));
@@ -137,18 +137,18 @@ test.describe("essays", () => {
       const child = "Final thought";
       await changeOutline(account.id, address, {
         kind: "add",
-        node: { kind: "topic", name: parent },
+        node: { kind: "section", name: parent },
       });
       await changeOutline(account.id, address, {
         kind: "add",
-        node: { kind: "topic", name: child },
+        node: { kind: "section", name: child },
       });
-      const [parentTopic, childTopic] = (
+      const [parentSection, childSection] = (
         await readEssayOutline(account.id, quest.id, essay.id)
       ).nodes;
       requireTestCondition(
-        parentTopic !== undefined && childTopic !== undefined,
-        "Outline topics not created",
+        parentSection !== undefined && childSection !== undefined,
+        "Outline sections not created",
       );
 
       await logIn(page, account);
@@ -158,8 +158,8 @@ test.describe("essays", () => {
       await expect(
         changeOutline(account.id, address, {
           kind: "move",
-          id: childTopic.id,
-          to: { parentId: parentTopic.id },
+          id: childSection.id,
+          to: { parentId: parentSection.id },
         }),
       ).resolves.toMatchObject({ kind: "saved" });
       await drag(
@@ -207,11 +207,11 @@ test.describe("essays", () => {
     const writtenSummary = "15 words · 3 paragraphs";
     await changeOutline(account.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Downstream" },
+      node: { kind: "section", name: "Downstream" },
     });
-    const [topic] = (await readEssayOutline(account.id, quest.id, essay.id))
+    const [section] = (await readEssayOutline(account.id, quest.id, essay.id))
       .nodes;
-    requireTestCondition(topic !== undefined, "Topic not created");
+    requireTestCondition(section !== undefined, "Section not created");
     await changeOutline(account.id, address, {
       kind: "add",
       node: { kind: "paragraph", content: "The levees held." },
@@ -222,21 +222,21 @@ test.describe("essays", () => {
     await changeOutline(account.id, address, {
       kind: "move",
       id: downstream,
-      to: { parentId: topic.id },
+      to: { parentId: section.id },
     });
 
     await changeOutline(account.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Upstream" },
+      node: { kind: "section", name: "Upstream" },
     });
     const upstream = (
       await readEssayOutline(account.id, quest.id, essay.id)
-    ).nodes.find((node) => node.kind === "topic" && node.name === "Upstream");
-    requireTestCondition(upstream !== undefined, "Topic not created");
+    ).nodes.find((node) => node.kind === "section" && node.name === "Upstream");
+    requireTestCondition(upstream !== undefined, "Section not created");
     await changeOutline(account.id, address, {
       kind: "move",
       id: upstream.id,
-      to: { parentId: null, before: topic.id },
+      to: { parentId: null, before: section.id },
     });
     await changeOutline(account.id, address, {
       kind: "add",

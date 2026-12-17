@@ -247,21 +247,21 @@ describe("paragraph editor", () => {
         address.essayId,
       );
       return nodes.map((node) => {
-        if (node.kind === "topic") {
+        if (node.kind === "section") {
           return `§ ${node.name}`;
         }
         return node.content;
       });
     }
-    const topic = await changeOutline(owner.id, address, {
+    const section = await changeOutline(owner.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Floods" },
+      node: { kind: "section", name: "Floods" },
     });
-    requireTestCondition(topic.kind === "saved", "Topic not added");
+    requireTestCondition(section.kind === "saved", "Section not added");
     const [floods] = (
       await readEssayOutline(owner.id, quest.id, address.essayId)
     ).nodes;
-    requireTestCondition(floods !== undefined, "Topic not found");
+    requireTestCondition(floods !== undefined, "Section not found");
     const first = savedParagraph(
       await saveParagraph(owner.id, address, { text: "A.", inside: floods.id }),
     );

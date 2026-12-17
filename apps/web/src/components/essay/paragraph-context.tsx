@@ -84,10 +84,10 @@ function ContextParagraph({
   const select = useCallback((): void => {
     open(paragraph);
   }, [open, paragraph]);
-  const topic = paragraph.topic ?? COPY.root;
-  let label = topic;
+  const section = paragraph.section ?? COPY.root;
+  let label = section;
   if (position !== undefined) {
-    label = COPY.contextTopic(position, topic);
+    label = COPY.contextSection(position, section);
   }
   return (
     <Button

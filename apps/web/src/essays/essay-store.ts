@@ -89,8 +89,14 @@ type StoredParagraph = Extract<StoredNode, { kind: "paragraph" }>;
 function outlineNode(
   row: Pick<Row, "id" | "parentId" | "kind" | "name" | "content">,
 ): OutlineNode {
+  const { kind: storedKind } = row;
+  // Existing rows store sections under the original kind.
+  let kind: OutlineNode["kind"] = "section";
+  if (storedKind !== "topic") {
+    kind = storedKind;
+  }
   return {
-    ...CONTENT.parse(row),
+    ...CONTENT.parse({ ...row, kind }),
     id: NODE_ID.parse(row.id),
     parentId: NODE_ID.nullable().parse(row.parentId),
   };
@@ -372,7 +378,7 @@ async function changeWithin(
     return { kind: "saved" };
   }
   const node = visible.find(({ id }) => id === change.id);
-  if (node?.kind !== "topic") {
+  if (node?.kind !== "section") {
     return { kind: "unavailable" };
   }
   await tx
@@ -432,12 +438,12 @@ function insertionIndex(
 
 function paragraphView(
   node: StoredParagraph,
-  topic: string | null,
+  section: string | null,
   citations: readonly StoredCitation[],
 ): ParagraphView {
   return {
     id: node.id,
-    topic,
+    section,
     text: node.content,
     version: node.version,
     citations: citations
@@ -447,7 +453,7 @@ function paragraphView(
 }
 
 // Where a new paragraph goes in essay order: after a node and its branch, at
-// the end of a topic, or at the end of the essay.
+// the end of a section, or at the end of the essay.
 function insertion(
   visible: readonly StoredNode[],
   {
@@ -467,7 +473,7 @@ function insertion(
   if (
     index < 0 ||
     anchor === undefined ||
-    (inside !== undefined && (after !== undefined || anchor.kind !== "topic"))
+    (inside !== undefined && (after !== undefined || anchor.kind !== "section"))
   ) {
     return undefined;
   }
@@ -479,7 +485,7 @@ function insertion(
   return { parentId, index: index + descendants.length + 1 };
 }
 
-function previousInTopic(
+function previousInSection(
   nodes: readonly StoredNode[],
   current: StoredParagraph,
 ): StoredParagraph | undefined {
@@ -589,20 +595,20 @@ async function readParagraphEditor(
       return [
         paragraphView(
           node,
-          topicName(byId, node.parentId),
+          sectionName(byId, node.parentId),
           byParagraph.get(node.id) ?? [],
         ),
       ];
     });
-    const topics = visible.flatMap((node): OutlineNode[] => {
-      if (node.kind !== "topic") {
+    const sections = visible.flatMap((node): OutlineNode[] => {
+      if (node.kind !== "section") {
         return [];
       }
       const { id, kind, parentId, name } = node;
       return [{ id, kind, parentId, name }];
     });
     const collections = await citationCollections(user, address.questId);
-    const common = { paragraphs, collections, topics };
+    const common = { paragraphs, collections, sections };
     if ("id" in target) {
       const node = byId.get(target.id);
       const index = paragraphs.findIndex(({ id }) => id === target.id);
@@ -614,9 +620,9 @@ async function readParagraphEditor(
         ...common,
         index,
         current,
-        topic: current.topic,
-        topicId: node.parentId,
-        canJoin: previousInTopic(visible, node) !== undefined,
+        section: current.section,
+        sectionId: node.parentId,
+        canJoin: previousInSection(visible, node) !== undefined,
       };
     }
     const place = insertion(visible, target);
@@ -630,19 +636,19 @@ async function readParagraphEditor(
       index: visible
         .slice(0, place.index)
         .filter(({ kind }) => kind === "paragraph").length,
-      topic: topicName(byId, place.parentId),
-      topicId: place.parentId,
+      section: sectionName(byId, place.parentId),
+      sectionId: place.parentId,
     };
   });
 }
 
-function topicName(
+function sectionName(
   nodes: ReadonlyMap<string, StoredNode>,
   parentId: NodeId | null,
 ): string | null {
   if (parentId !== null) {
     const parent = nodes.get(parentId);
-    if (parent?.kind === "topic") {
+    if (parent?.kind === "section") {
       return parent.name;
     }
   }
@@ -665,7 +671,7 @@ async function paragraphCitations(
 async function paragraphConflict(
   tx: Transaction,
   node: StoredParagraph,
-  topic: string | null,
+  section: string | null,
 ): Promise<ParagraphResult> {
   let savedBy: string | null = null;
   if (node.savedBy !== null) {
@@ -679,7 +685,7 @@ async function paragraphConflict(
   if (node.removal === null) {
     latest = paragraphView(
       node,
-      topic,
+      section,
       await paragraphCitations(tx, [node.id]),
     );
   }
@@ -698,7 +704,7 @@ function storedParagraph(row: Row | undefined): StoredParagraph {
   }
   const node = toNode(row);
   if (node.kind !== "paragraph") {
-    throw new Error("The paragraph write returned a topic");
+    throw new Error("The paragraph write returned a section");
   }
   return node;
 }
@@ -753,11 +759,14 @@ async function insertNodes(
     .values(
       nodes.map((node, offset): typeof outlineNodes.$inferInsert => {
         let savedBy: UserId | null = null;
+        let kind: Row["kind"] = "topic";
         if (node.kind === "paragraph") {
           savedBy = user;
+          kind = "paragraph";
         }
         return {
           ...node,
+          kind,
           essayId,
           parentId,
           position: position + offset,
@@ -934,7 +943,7 @@ async function saveWithin(
     }
     ({ parentId } = node);
     if (node.version !== change.version) {
-      return paragraphConflict(tx, node, topicName(byId, parentId));
+      return paragraphConflict(tx, node, sectionName(byId, parentId));
     }
     existing = node;
     index = visible.findIndex(({ id }) => id === node.id);
@@ -947,7 +956,7 @@ async function saveWithin(
   let [text, ...rest] = parts;
   let removed: StoredParagraph | undefined;
   if (existing !== undefined && change.join === true) {
-    first = previousInTopic(visible, existing);
+    first = previousInSection(visible, existing);
     if (first === undefined || existing.removal !== null) {
       return { kind: "unavailable" };
     }
@@ -1085,7 +1094,7 @@ async function saveWithin(
     active.findIndex(({ id }) => id === current.id),
     paragraphView(
       current,
-      topicName(byId, parentId),
+      sectionName(byId, parentId),
       saved.citations.filter(({ nodeId }) => nodeId === current.id),
     ),
   );

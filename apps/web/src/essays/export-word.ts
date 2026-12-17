@@ -40,7 +40,7 @@ function wordParagraph({ kind, depth, runs }: ExportBlock): Paragraph {
         .map((line, index) => {
           const run: IRunOptions = {
             text: line,
-            italics: italic || kind === "topic",
+            italics: italic || kind === "section",
             break: Number(index > 0),
           };
           return new TextRun(run);
@@ -56,7 +56,7 @@ function wordParagraph({ kind, depth, runs }: ExportBlock): Paragraph {
         keepNext: true,
         pageBreakBefore: kind === "works-cited",
       });
-    case "topic":
+    case "section":
       return new Paragraph({
         ...options,
         indent: {

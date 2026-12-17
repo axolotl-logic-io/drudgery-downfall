@@ -18,7 +18,7 @@ vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 const CITATION = crypto.randomUUID();
 const current: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Floods",
+  section: "Floods",
   text: `One. Two ${citationMarker(CITATION)} three. Four.`,
   version: 0,
   citations: [
@@ -60,9 +60,9 @@ describe("paragraph split", () => {
           paragraphs: [current],
           current,
           index: 0,
-          topic: current.topic,
-          topicId: null,
-          topics: [],
+          section: current.section,
+          sectionId: null,
+          sections: [],
           canJoin: false,
           collections: [],
         }}

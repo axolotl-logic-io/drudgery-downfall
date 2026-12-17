@@ -10,10 +10,10 @@ import {
 import { NODE_ID, type OutlineNode } from "@/essays/outline.ts";
 import { entryFromBib } from "@/zotero/works-cited.ts";
 
-function topic(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
+function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   return {
     id: NODE_ID.parse(crypto.randomUUID()),
-    kind: "topic",
+    kind: "section",
     name,
     parentId,
   };
@@ -42,11 +42,11 @@ function citation(label: string, entry = label): ExportCitation {
 }
 
 describe("essay export", () => {
-  test("flattens by sibling order, keeping ancestors of written paragraphs and reporting empty topics in outline order", () => {
-    const empty = topic("Counterarguments", null);
-    const outer = topic("Floods", null);
-    const inner = topic("Accounts", outer.id);
-    const removedChild = topic(
+  test("flattens by sibling order, keeping ancestors of written paragraphs and reporting empty sections in outline order", () => {
+    const empty = section("Counterarguments", null);
+    const outer = section("Floods", null);
+    const inner = section("Accounts", outer.id);
+    const removedChild = section(
       "Unreachable",
       NODE_ID.parse(crypto.randomUUID()),
     );
@@ -61,7 +61,7 @@ describe("essay export", () => {
         empty,
         outer,
         inner,
-        topic("Levees", empty.id),
+        section("Levees", empty.id),
         removedChild,
         paragraph("Removed prose", removedChild.id),
         after,

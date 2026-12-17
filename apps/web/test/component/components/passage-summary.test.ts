@@ -67,7 +67,7 @@ const ESSAY_FOLIO: PassageSummary = {
   list: list(IDEAS, "Last Bottle of Beer on the Wall", "essay"),
   contents: [],
   href: grimoirePath(GRIMOIRE, IDEAS),
-  essay: { words: ESSAY_WORDS, paragraphs: 1, topics: ["Third places"] },
+  essay: { words: ESSAY_WORDS, paragraphs: 1, sections: ["Third places"] },
 };
 
 describe("use_case_open_grimoire: a list's size in the All lists table", () => {

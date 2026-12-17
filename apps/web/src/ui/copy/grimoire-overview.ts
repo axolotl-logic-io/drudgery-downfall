@@ -5,7 +5,7 @@ import { ZOTERO_COPY } from "./zotero.ts";
 
 // Under each kind's name in the New passage dialog.
 const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
-  essay: "Outline topics and write paragraphs.",
+  essay: "Outline sections and write paragraphs.",
   task: "Check off tasks once or set them to repeat.",
   plain: "Anything to keep, one line each.",
   "quick-note": "Thoughts of up to 1000 characters, each with its date.",
@@ -37,7 +37,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     none: "Pin a passage from All passages to show it here in full.",
     // A pinned Zotero Collection passage's fold of its buried references.
     buried: (count: number): string => `${formatCount(count)} buried`,
-    topics: "Topics",
+    sections: "Sections",
   },
   // The pin buttons of a pinned passage and of the All passages table, named for
   // the passage.
