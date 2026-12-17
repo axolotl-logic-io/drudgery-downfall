@@ -14,7 +14,7 @@ The tree that holds an essay. The essay is its root. Below the root, [topics](#t
 
 ### Essay page
 
-The essay's Passage page: its outline, with topics that fold open and closed and paragraphs shown by their first words and word counts. Each topic shows the word count of the paragraphs it contains at any depth. Below the outline, **Essay total** shows the word and paragraph counts and progress toward the essay's goals. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Topic**.
+The essay's Passage page: its outline, with topics that fold open and closed and paragraphs shown by their first words and word counts. Each topic shows the number of paragraphs it contains at any depth, followed by ¶. Below the outline, **Essay total** shows the word and paragraph counts and progress toward the essay's goals. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Topic**.
 
 ### Topic
 

@@ -85,8 +85,20 @@ describe("essay outline", () => {
     await expect
       .element(page.getByText(ESSAY_COPY.lastEdited))
       .toBeInTheDocument();
-    await expect.element(outline.getByText("8", { exact: true })).toBeVisible();
-    await expect.element(outline.getByText("0", { exact: true })).toBeVisible();
+    await expect
+      .element(outline.getByText("2 ¶", { exact: true }))
+      .toBeVisible();
+    await expect
+      .element(outline.getByText("0 ¶", { exact: true }))
+      .toBeVisible();
+
+    const firstParagraph = outline
+      .getByRole("listitem")
+      .filter({ hasText: FIRST.content });
+
+    await expect
+      .element(firstParagraph.getByText("4", { exact: true }))
+      .toBeVisible();
 
     const handle = page.getByRole(
       ...named("button", REORDER_COPY.reorder(SECOND.content)),
@@ -144,7 +156,7 @@ describe("essay outline", () => {
     await expect.element(handle).toHaveFocus();
   });
 
-  test("a folded topic counts prose in nested topics", async () => {
+  test("a folded topic counts paragraphs in nested topics", async () => {
     await render(
       shown([
         INTRO,
@@ -170,7 +182,7 @@ describe("essay outline", () => {
     await title.click();
 
     await expect
-      .element(introduction.getByText("8", { exact: true }))
+      .element(introduction.getByText("2 ¶", { exact: true }))
       .toBeVisible();
     await expect.element(outline).not.toHaveTextContent(FLOODS.name);
     await expect

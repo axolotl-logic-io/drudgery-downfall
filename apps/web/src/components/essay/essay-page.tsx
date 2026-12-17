@@ -118,7 +118,7 @@ function EssayNode({
   readonly open: (mode: OutlineDialogMode) => void;
   readonly remove: (id: NodeId) => void;
 }): JSX.Element {
-  const { node, depth, words } = row;
+  const { node, depth, count } = row;
   const label = preview ?? nodeLabel(node);
   const fold = useCallback((): void => {
     toggle(node.id);
@@ -150,6 +150,12 @@ function EssayNode({
   const removeNode = useCallback((): void => {
     remove(node.id);
   }, [node.id, remove]);
+  let size = COPY.topicCount(count);
+  let sizeLabel = COPY.paragraphs(count);
+  if (node.kind === "paragraph") {
+    size = COPY.wordCount(count);
+    sizeLabel = COPY.words(count);
+  }
   let chevron: "chevron-right" | "chevron-down" = "chevron-right";
   if (!folded) {
     chevron = "chevron-down";
@@ -187,8 +193,8 @@ function EssayNode({
         </Link>
       )}
       <span className="shrink-0 ps-1 text-muted text-sm tabular-nums">
-        <span aria-hidden={true}>{COPY.wordCount(words)}</span>
-        <span className="sr-only">{COPY.words(words)}</span>
+        <span aria-hidden={true}>{size}</span>
+        <span className="sr-only">{sizeLabel}</span>
       </span>
       {marked === true && <span className="sr-only">{COPY.lastEdited}</span>}
       <ActionsMenu label={COPY.actions(label)} disabled={busy}>
@@ -556,10 +562,9 @@ function EssayPage({
       className="list-page"
     >
       <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-2 border-line/35 border-b ps-2 pe-(--target-size) pb-1 text-muted text-sm">
-          <h2 className="font-semibold">{COPY.outline}</h2>
-          <span aria-hidden={true}>{COPY.outlineWords}</span>
-        </div>
+        <h2 className="border-line/35 border-b ps-2 pb-1 font-semibold text-muted text-sm">
+          {COPY.outline}
+        </h2>
         {nodes.length === 0 && <PassageEmpty>{COPY.empty}</PassageEmpty>}
         <ReorderableList
           label={COPY.outline}

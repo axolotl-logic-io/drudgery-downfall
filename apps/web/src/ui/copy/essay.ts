@@ -33,8 +33,8 @@ const ESSAY_COPY = Object.freeze({
   paragraphs,
   summary: (count: number, paragraphCount: number): string =>
     `${words(count)} · ${paragraphs(paragraphCount)}`,
+  topicCount: (count: number): string => `${formatCount(count)} ¶`,
   outline: "Outline",
-  outlineWords: "Words",
   essayTotal: "Essay total",
   goals: "Essay goals",
   wordGoal: "Word goal",
