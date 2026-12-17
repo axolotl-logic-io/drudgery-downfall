@@ -65,11 +65,11 @@ test.describe("use_case_word_fight", () => {
     await saveWords(setup, TODAY_WORDS, 0);
 
     await logIn(page, account);
-    await expect(
-      page.getByRole(...named("meter", "Draugr’s words")),
-    ).toHaveAttribute("value", "350");
     const card = page.getByRole(...named("region", "Draugr"));
-    await expect(card.getByText("350 / 750", { exact: true })).toBeVisible();
+    const meter = card.getByRole(...named("meter", "Draugr’s hit points"));
+    await expect(meter).toHaveAttribute("value", "7");
+    await expect(meter).toHaveAttribute("max", "15");
+    await expect(card.getByText("7 / 15", { exact: true })).toBeVisible();
     await expect(
       card.getByText(
         "Deals 1 damage per 50 words below the daily goal of 350 (round up)",
@@ -117,8 +117,8 @@ test.describe("use_case_word_fight", () => {
     await click(stretchSquare(page, setup));
     await expect(health(page)).toHaveAttribute("value", "96");
     await expect(
-      page.getByRole(...named("meter", "Draugr’s words")),
-    ).toHaveAttribute("value", "750");
+      page.getByRole(...named("meter", "Draugr’s hit points")),
+    ).toHaveAttribute("value", "15");
   });
 
   test("the midnight shortfall takes five health for 230 missing words", async ({

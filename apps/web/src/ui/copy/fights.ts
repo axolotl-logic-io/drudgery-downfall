@@ -53,30 +53,14 @@ function requiredWork(monster: Monster): string {
   return `Add ${REQUIRED_WORK[monster.weakness]} to an Active grimoire to fight the ${monster.name}.`;
 }
 
-function points(monster: Monster, amount: number): number {
-  if (countsWords(monster)) {
-    return (amount * WORDS_PER_EXPERIENCE) / damageMultipliers(monster).words;
-  }
-  return amount;
-}
-
-function meterUnit(monster: Monster): "words" | "hit points" {
-  if (countsWords(monster)) {
-    return "words";
-  }
-  return "hit points";
-}
-
 function capacity(monster: Monster): string {
-  return `${formatAmount(points(monster, monster.hitPoints))} ${meterUnit(monster)}`;
-}
-
-function remaining(monster: Monster, left: number): string {
-  let unit: string = meterUnit(monster);
   if (countsWords(monster)) {
-    unit += " left";
+    const words =
+      (monster.hitPoints * WORDS_PER_EXPERIENCE) /
+      damageMultipliers(monster).words;
+    return `${formatAmount(words)} words`;
   }
-  return `${formatAmount(points(monster, left))} of ${formatAmount(points(monster, monster.hitPoints))} ${unit}`;
+  return `${formatAmount(monster.hitPoints)} hit points`;
 }
 
 // A word for each way a fight ends, as its result shows it.
@@ -112,15 +96,7 @@ const FIGHTS_COPY = {
   attackLabel: "Attack",
   requiredWork,
   countsWords,
-  points,
   capacity,
-  remaining,
-  remainingLabel: (monster: Monster): "Words" | "Hit points" => {
-    if (countsWords(monster)) {
-      return "Words";
-    }
-    return "Hit points";
-  },
   outOf: (total: number): string => `/ ${formatAmount(total)}`,
   hitPointsLabel: "Hit points",
   outcome: OUTCOME_NAMES,
@@ -129,8 +105,7 @@ const FIGHTS_COPY = {
     `+${formatCount(amount)} experience`,
   healthLost: (amount: number): string => `−${formatCount(amount)} health`,
   effects: "Effects",
-  meter: (monster: Monster): string =>
-    `${monster.name}’s ${meterUnit(monster)}`,
+  meter: (monster: Monster): string => `${monster.name}’s hit points`,
   circle: (circle: number): string => `Circle ${formatCount(circle)}`,
   lockedBadge: "?",
   turnOver: (monster: string): string => `Turn over the ${monster} card`,

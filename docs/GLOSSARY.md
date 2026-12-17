@@ -236,7 +236,7 @@ The amount of health a monster takes per missed recurring task or per bite.
 
 ### Hit points
 
-How much damage a monster can take before it is slain. The Fight card shows the amount left out of the monster's fixed total. If only words hit it, the meter shows words.
+How much damage a monster can take before it is slain. The Fight card and the active monster's Badlands card show the hit points left out of the monster's fixed total.
 
 ### Hit
 
