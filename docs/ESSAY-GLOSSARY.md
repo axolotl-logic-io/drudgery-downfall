@@ -56,7 +56,7 @@ The writer can give one citation **own citation text**, which replaces the defau
 
 ### Essay tools
 
-The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Timer** tab. It shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, how many words remain until the next [writing experience](#writing-experience), and **Export**. The grimoire panel keeps its last tab in this browser.
+The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Timer** tab. It shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, and **Export**. The grimoire panel keeps its last tab in this browser.
 
 ### Word count
 

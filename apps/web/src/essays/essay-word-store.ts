@@ -137,7 +137,6 @@ async function essayCounts(
     sql`${users.timeZone}`,
   );
   const summaryDate = sql`greatest(${dateInTimeZone(sql`${essayWordChanges.at}`, sql`${users.timeZone}`)}, ${grimoireToday} - ${TALLY_DAYS}::int)`;
-  const dayHigh = sql<number>`(select high from (${dayProgress(sql`${passages.id}`, grimoireToday)}) as progress)`;
   const rows = await getDb()
     .select({
       id: passages.id,
@@ -147,7 +146,6 @@ async function essayCounts(
       today: sql<string>`${grimoireToday}::text`,
       date: sql<string | null>`days.date`,
       total: sql<number>`coalesce(days.total, 0)`,
-      high: dayHigh,
     })
     .from(passages)
     .innerJoin(quests, eq(quests.id, passages.questId))
@@ -177,7 +175,7 @@ async function essayCounts(
       if (essay === undefined) {
         throw new Error("Missing essay word totals");
       }
-      const { title, today, high, wordGoal, paragraphCount } = essay;
+      const { title, today, wordGoal, paragraphCount } = essay;
       const totals = new Map(entries.map(({ date, total }) => [date, total]));
       return {
         id: PASSAGE_ID.parse(id),
@@ -190,9 +188,6 @@ async function essayCounts(
           date,
           total: totals.get(date) ?? 0,
         })),
-        wordsToExperience:
-          (hundreds(high) + 1) * WORDS_PER_EXPERIENCE -
-          (totals.get(today) ?? 0),
       };
     },
   );

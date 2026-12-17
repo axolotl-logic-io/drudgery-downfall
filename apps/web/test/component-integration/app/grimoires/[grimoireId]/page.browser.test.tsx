@@ -1088,7 +1088,6 @@ describe("quest Overview", () => {
       paragraphCount: 3,
       wordGoal: null,
       days: [{ date: today, total: 140 }],
-      wordsToExperience: 60,
     });
     await open(FOX_GRIMOIRE, PASSAGE.id);
     const panel = grimoirePanel.dialog();
@@ -1099,8 +1098,8 @@ describe("quest Overview", () => {
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
     await expect.element(panel.getByText("340 words")).toBeVisible();
     await expect
-      .element(panel.getByText("+140 today · 60 words to the next experience"))
-      .toBeVisible();
+      .element(panel.getByText("to the next experience", { exact: false }))
+      .not.toBeInTheDocument();
     await expect
       .element(
         panel

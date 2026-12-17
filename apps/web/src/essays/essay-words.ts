@@ -14,7 +14,6 @@ interface EssayToolsView {
     readonly total: number;
   }[];
   readonly today: LocalDate;
-  readonly wordsToExperience: number;
 }
 
 const SIGNED_WORDS = new Intl.NumberFormat("en", { signDisplay: "exceptZero" });

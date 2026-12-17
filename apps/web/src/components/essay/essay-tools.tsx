@@ -15,8 +15,7 @@ function EssayTools({
   readonly address: EssayAddress;
   readonly view: EssayToolsView;
 }): JSX.Element {
-  const { count, days, paragraphCount, today, wordGoal, wordsToExperience } =
-    view;
+  const { count, days, paragraphCount, today, wordGoal } = view;
   return (
     <div className="grid min-w-0 gap-2">
       {wordGoal === null && (
@@ -36,12 +35,6 @@ function EssayTools({
           />
         </section>
       )}
-      <p className="text-muted">
-        {ESSAY_COPY.writingProgress(
-          signedWords(days.at(-1)?.total ?? 0),
-          wordsToExperience,
-        )}
-      </p>
       <table
         className="[&_td]:border-line/50 [&_td]:border-b [&_td]:px-2 [&_td]:py-1.5 [&_th]:border-line/50 [&_th]:border-b [&_th]:px-2 [&_th]:py-1.5"
         aria-label={ESSAY_COPY.dayTotals}
