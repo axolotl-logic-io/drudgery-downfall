@@ -14,6 +14,11 @@ function monsterCard(page: Page, monster: string): Locator {
     .filter({ has: page.getByRole(...named("heading", monster)) });
 }
 
+// The decorative badge has no accessible role or name.
+function cardBadge(card: Locator): Locator {
+  return card.getByTestId("monster-badge");
+}
+
 // Turn a monster's card over to its stat sheet and its Fight or Flee. The
 // face it hides is inert, so its controls are out of reach until then.
 async function turnOverCard(page: Page, monster: string): Promise<Locator> {
@@ -29,4 +34,4 @@ async function turnOverCard(page: Page, monster: string): Promise<Locator> {
   });
 }
 
-export { monsterCard, monsterGrid, turnOverCard };
+export { cardBadge, monsterCard, monsterGrid, turnOverCard };

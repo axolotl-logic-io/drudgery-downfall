@@ -43,16 +43,30 @@ function MonsterAttacks({
   );
 }
 
+function MonsterBadgeDrawing({
+  badge,
+  className,
+}: {
+  readonly badge: Monster["badge"];
+  readonly className: string;
+}): JSX.Element {
+  return (
+    <span
+      aria-hidden="true"
+      className={`mask-contain mask-center mask-no-repeat supports-[mask:none]:block supports-[mask:none]:bg-current ${BADGE_MASK[badge]} ${className}`}
+      data-drawing={badge}
+      data-testid="monster-badge"
+    />
+  );
+}
+
 function MonsterBadge({ monster }: { readonly monster: Monster }): JSX.Element {
   return (
     <span
       aria-hidden="true"
       className="absolute -end-1 -bottom-1 grid in-data-[small=true]:size-4 size-5 place-items-center rounded-full border border-line bg-surface text-foreground"
     >
-      <span
-        className={`mask-contain mask-center mask-no-repeat size-3/4 supports-[mask:none]:block supports-[mask:none]:bg-current ${BADGE_MASK[monster.badge]}`}
-        data-drawing={monster.badge}
-      />
+      <MonsterBadgeDrawing badge={monster.badge} className="size-3/4" />
     </span>
   );
 }
@@ -138,6 +152,7 @@ export {
   MonsterAttackStat,
   MonsterAttacks,
   MonsterBadge,
+  MonsterBadgeDrawing,
   MonsterDetails,
   MonsterMedallion,
   UnlockCircle,

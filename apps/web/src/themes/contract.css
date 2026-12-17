@@ -58,8 +58,10 @@
   --color-tarot-paper-dark: var(--tarot-paper-dark);
   --color-tarot-locked-paper: var(--tarot-locked-paper);
   --color-tarot-ink: var(--tarot-ink);
+  --color-tarot-art-ink: var(--tarot-art-ink);
   --color-tarot-title: var(--tarot-title);
-  --color-tarot-numeral: var(--tarot-numeral);
+  --color-tarot-badge: var(--tarot-badge);
+  --color-tarot-locked-badge: var(--tarot-locked-badge);
   --color-tarot-label: var(--tarot-label);
   --color-tarot-faded: var(--tarot-faded);
   --color-tarot-blood-ink: var(--tarot-blood-ink);
@@ -171,8 +173,15 @@
     --tarot-gold-deep: color-mix(in oklab, var(--line) 70%, var(--surface));
     --tarot-bronze: var(--line);
     --tarot-ink: var(--foreground);
+    --tarot-art-ink: var(--tarot-ink);
+    --tarot-art-shadow: color-mix(
+      in oklab,
+      var(--tarot-shadow) 18%,
+      transparent
+    );
     --tarot-title: var(--primary);
-    --tarot-numeral: var(--rubric);
+    --tarot-badge: var(--rubric);
+    --tarot-locked-badge: var(--tarot-faded);
     --tarot-label: var(--label-ink);
     --tarot-faded: var(--muted);
     --tarot-blood: var(--danger);
@@ -182,7 +191,6 @@
     --tarot-wax-ink: var(--on-danger);
     --tarot-title-font: var(--display-font);
     --tarot-label-font: var(--label-font);
-    --tarot-numeral-font: var(--numeral-font);
     --tarot-body-font: var(--body-font);
 
     /* The tint over the page's texture, and the fills of content on it.
