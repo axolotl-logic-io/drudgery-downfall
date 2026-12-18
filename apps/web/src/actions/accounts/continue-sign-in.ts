@@ -3,19 +3,19 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authenticateEmailedLink } from "@/accounts/authenticate-emailed-link.ts";
-import { sessionCookie } from "@/auth/session-token.ts";
-import { systemNow } from "@/clock.ts";
-import { readSessionSecret } from "@/env.ts";
+import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
+import { sessionCookie } from "@/server/auth/session-token.ts";
+import { systemNow } from "@/shared/domain/clock.ts";
+import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import {
   grimoirePath,
   HOME_PATH,
   localPath,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
-} from "@/routes.ts";
+} from "@/shared/domain/routes.ts";
 import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
-import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
+import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 
 // A missing or non-text token reads as an empty one, which no link holds.
 const TOKEN_FIELD = z.string().catch("");

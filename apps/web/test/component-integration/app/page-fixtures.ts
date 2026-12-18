@@ -1,7 +1,7 @@
 // Stored quests for the page tests, shaped as the quest store returns
 // them, with fixed canonical UUID ids from the id fixtures.
 
-import type { Grimoire } from "@/grimoires/store.ts";
+import type { Grimoire } from "@/server/writes/grimoires/store.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const FOX_GRIMOIRE: Grimoire = {

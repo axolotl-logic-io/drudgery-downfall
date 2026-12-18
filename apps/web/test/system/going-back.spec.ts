@@ -1,7 +1,7 @@
-import { sharedTimerPath } from "@/timer/shared-timer.ts";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { named } from "../support/stable/named.ts";
 // The browser's Back and Forward buttons across the signed-in site, which
@@ -11,17 +11,17 @@ import { named } from "../support/stable/named.ts";
 // through.
 
 import { expect, type Page } from "@playwright/test";
-import { HTTP_STATUS } from "@/http-status.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { CREDITS_COPY } from "@/ui/copy/credits.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/ui/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/ui/copy/grimoire-status.ts";
-import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
-import { SEARCH_COPY } from "@/ui/copy/search.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
+import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
+import { SEARCH_COPY } from "@/shared/presentation/copy/search.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

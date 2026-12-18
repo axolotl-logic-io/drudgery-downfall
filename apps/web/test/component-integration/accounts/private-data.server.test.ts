@@ -3,7 +3,7 @@
 // as an unknown id's is, and Quests lists each user only the quests open to
 // them. Below the pages, one shared quest is tried by each of the five
 // roles: its owner, an accepted member, a pending invitee, a removed member
-// and a stranger. The access predicates of src/accounts/owner-scope.ts open
+// and a stranger. The access predicates of src/server/infrastructure/db/owner-scope.ts open
 // its rows to the owner and the member alone, and the stores and Server
 // Actions built on them let the owner and the member read and change it,
 // while the other three read nothing and change nothing.
@@ -24,8 +24,8 @@ import {
   passageOpenTo,
   spellOpenTo,
   tallyDayOpenTo,
-} from "@/accounts/owner-scope.ts";
-import type { User } from "@/accounts/users-store.ts";
+} from "@/server/infrastructure/db/owner-scope.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import {
   listQuickAddGrimoires,
@@ -39,35 +39,35 @@ import {
 } from "@/actions/tallies/tally-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import LibraryPage from "@/app/library/page.tsx";
-import { getDb } from "@/db/client.ts";
-import { events } from "@/db/tables/events.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { events } from "@/server/infrastructure/db/tables/events.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
-} from "@/db/tables/grimoire-members.ts";
-import { quests } from "@/db/tables/grimoires.ts";
-import { passageChanges } from "@/db/tables/passage-changes.ts";
-import { passages, spells } from "@/db/tables/passages.ts";
-import { tallyDays } from "@/db/tables/tallies.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import { removeFromGrimoire } from "@/grimoires/membership-store.ts";
+} from "@/server/infrastructure/db/tables/grimoire-members.ts";
+import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
+import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
+import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
 import {
   type Grimoire,
   getGrimoire,
   listGrimoires,
-} from "@/grimoires/store.ts";
-import type { UserId } from "@/ids.ts";
-import { readComingUp, readGrimoireToday } from "@/passages/date-store.ts";
-import { readGrimoirePassage, readPassages } from "@/passages/passage-store.ts";
-import type { SpellChange } from "@/passages/spell.ts";
-import { readSpellsNow, writePassageContents } from "@/passages/spell-store.ts";
-import { readStreakGrimoires } from "@/streaks/streak-store.ts";
-import { localDate } from "@/streaks/streaks.ts";
-import { readGrimoireTallies } from "@/tallies/tally-store.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
+} from "@/server/writes/grimoires/store.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import { readComingUp, readGrimoireToday } from "@/server/reads/passages/date-store.ts";
+import { readGrimoirePassage, readPassages } from "@/server/writes/passages/passage-store.ts";
+import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import { readSpellsNow, writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { readStreakGrimoires } from "@/server/writes/streaks/streak-store.ts";
+import { localDate } from "@/shared/domain/streaks/streaks.ts";
+import { readGrimoireTallies } from "@/server/writes/tallies/tally-store.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 import {
   addInvitee,
   addMember,

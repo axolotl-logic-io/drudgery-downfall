@@ -1,9 +1,9 @@
 // A shared timer link grants no access to the owner’s quest.
 import { describe, expect, test } from "vitest";
-import { getGrimoire } from "@/grimoires/store.ts";
-import { readCurrentTimer } from "@/timer/current-timer-reads.ts";
-import { startCurrentTimer } from "@/timer/current-timer-store.ts";
-import { type TimerSchedule, timerPath } from "@/timer/schedule.ts";
+import { getGrimoire } from "@/server/writes/grimoires/store.ts";
+import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import { startCurrentTimer } from "@/server/writes/timer/current-timer-store.ts";
+import { type TimerSchedule, timerPath } from "@/shared/domain/timer/schedule.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";

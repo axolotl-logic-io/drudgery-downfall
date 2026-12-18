@@ -2,14 +2,14 @@ import type { JSX } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { Breadcrumb } from "@/components/breadcrumb.ts";
-import { GrimoireSidePanel } from "@/components/grimoire-side-panel.tsx";
-import { HeaderPanel } from "@/components/header-panel-control.tsx";
-import { PageHeader } from "@/components/page-header.tsx";
-import { SitePanel } from "@/components/site-panel.tsx";
-import { TimerLayout } from "@/components/timer/timer-layout.tsx";
-import { TimerSidePanel } from "@/components/timer/timer-side-panel.tsx";
-import { TrailBand } from "@/components/trail-band.tsx";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
+import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
+import { PageHeader } from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
+import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
+import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
   grimoireLayoutContent,

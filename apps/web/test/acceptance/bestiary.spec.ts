@@ -1,14 +1,14 @@
 // Issues #1388 and #1447, one acceptance test per scenario, through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { getDb } from "@/db/client.ts";
-import { circleStart } from "@/experience/experience.ts";
-import { recordEvents } from "@/experience/experience-store.ts";
-import { MONSTERS, type Monster } from "@/fights/monsters.ts";
-import { HOME_PATH } from "@/routes.ts";
-import { addDays, localDate, startOfDate } from "@/streaks/streaks.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { PROFILE_COPY } from "@/ui/copy/profile.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { circleStart } from "@/shared/domain/experience/experience.ts";
+import { recordEvents } from "@/server/writes/experience/experience-store.ts";
+import { MONSTERS, type Monster } from "@/shared/domain/fights/monsters.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
+import { addDays, localDate, startOfDate } from "@/shared/domain/streaks/streaks.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
 import { fixtureMonster, GHOUL, SKELETON } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

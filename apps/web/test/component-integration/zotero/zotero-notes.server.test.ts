@@ -5,20 +5,20 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
-import { saveUserName, type User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { users } from "@/db/tables/users.ts";
-import { removeFromGrimoire } from "@/grimoires/membership-store.ts";
-import { plainText } from "@/zotero/works-cited.ts";
-import type { ZoteroNoteId } from "@/zotero/zotero.ts";
+import { saveUserName, type User } from "@/server/writes/accounts/users-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroNoteId } from "@/shared/domain/zotero/zotero.ts";
 import {
   discardZoteroChanges,
   markZoteroReference,
   saveZoteroNote,
   type ZoteroPassage,
   type ZoteroReference,
-} from "@/zotero/zotero-passage-store.ts";
-import { syncZoteroPassage } from "@/zotero/zotero-sync.ts";
+} from "@/server/writes/zotero/zotero-passage-store.ts";
+import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
 import {
   addInvitee,
   addMember,

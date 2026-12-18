@@ -1,19 +1,19 @@
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { readGrimoireEntries } from "@/grimoires/grimoire-index-store.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   type Grimoire,
   LIFE_NAME,
   listGrimoires,
-} from "@/grimoires/store.ts";
-import { readLibraryPins } from "@/library/library-pin-reads.ts";
-import { pinLibraryGrimoire } from "@/library/library-pin-writes.ts";
-import type { PassageId } from "@/passages/passage.ts";
-import { readPassages, savePassage } from "@/passages/passage-store.ts";
-import type { Spell } from "@/passages/spell-store.ts";
-import { writePassageContents } from "@/passages/spell-store.ts";
+} from "@/server/writes/grimoires/store.ts";
+import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
+import { pinLibraryGrimoire } from "@/server/writes/library/library-pin-writes.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { readPassages, savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { Spell } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

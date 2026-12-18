@@ -1,13 +1,13 @@
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // Home's places stay in one row on the narrowest phone.
 
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { HomePlaces } from "@/components/home-places.tsx";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { HomePlaces } from "@/server/views/home/home-places.tsx";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   boxOfNow,
   LAPTOP_VIEWPORT,

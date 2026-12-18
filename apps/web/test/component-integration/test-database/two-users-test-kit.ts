@@ -4,9 +4,9 @@
 // both users, and what they own, after the test.
 
 import { eq } from "drizzle-orm";
-import type { User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { users } from "@/db/tables/users.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
 import {
   type TestData,
   testData,

@@ -8,7 +8,7 @@
 // test/support/test-database/).
 import { afterAll, afterEach, beforeAll, beforeEach, inject, vi } from "vitest";
 import { checkSuiteEnvironment } from "./scripts/test-env/suite-environment.ts";
-import { closeDb } from "./src/db/client.ts";
+import { closeDb } from "./src/server/infrastructure/db/client.ts";
 import {
   beginAfterTasks,
   endAfterTasks,

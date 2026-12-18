@@ -9,7 +9,7 @@ import {
   endEverySession,
   findUserByEmail,
   saveUserName,
-} from "@/accounts/users-store.ts";
+} from "@/server/writes/accounts/users-store.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
 import {
@@ -19,27 +19,27 @@ import {
 } from "@/actions/grimoires/membership-actions.ts";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
-import { currentUser } from "@/auth/current-user.ts";
-import { readEmailOutboxDir } from "@/env.ts";
-import { readGrimoireEntries } from "@/grimoires/grimoire-index-store.ts";
-import { INVITATIONS_PER_HOUR } from "@/grimoires/membership.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";
+import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/contracts/grimoires/membership.ts";
 import {
   answerInvitation,
   listGrimoirePeople,
   listPendingGrimoires,
   readInvitationLink,
   removeFromGrimoire,
-} from "@/grimoires/membership-store.ts";
+} from "@/server/writes/grimoires/membership-store.ts";
 import {
   type Grimoire,
   getGrimoire,
   listGrimoires,
-} from "@/grimoires/store.ts";
-import { readPassages } from "@/passages/passage-store.ts";
-import { writePassageContents } from "@/passages/spell-store.ts";
-import { HOME_PATH } from "@/routes.ts";
-import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/ui/copy/grimoire-members.ts";
-import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
+} from "@/server/writes/grimoires/store.ts";
+import { readPassages } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import {
   accountOf,

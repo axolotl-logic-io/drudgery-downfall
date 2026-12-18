@@ -1,10 +1,10 @@
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // "use_case_session_expired" in use-cases/access.md: the signed-out access
 // gate for a session that lapsed, which only the built site's proxy shows.
 
 import { expect } from "@playwright/test";
-import { HTTP_STATUS } from "@/http-status.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { addSession, logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

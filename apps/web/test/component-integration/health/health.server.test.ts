@@ -1,35 +1,35 @@
-import { changeGrimoireStatus } from "@/grimoires/store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 // Health and Badlands fight replay through the real stores.
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { grimoireMembers } from "@/db/tables/grimoire-members.ts";
-import { spells } from "@/db/tables/passages.ts";
-import { users } from "@/db/tables/users.ts";
-import { saveParagraph } from "@/essays/essay-store.ts";
-import { EVENT_KIND_WEIGHTS } from "@/experience/experience.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import { type BadlandsView, readBadlands } from "@/fights/badlands.ts";
-import type { Grimoire } from "@/grimoires/store.ts";
-import { HEALING, MAX_HEALTH } from "@/health/health.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
+import { EVENT_KIND_WEIGHTS } from "@/shared/domain/experience/experience.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { type BadlandsView, readBadlands } from "@/server/views/fights/badlands.ts";
+import type { Grimoire } from "@/server/writes/grimoires/store.ts";
+import { HEALING, MAX_HEALTH } from "@/shared/domain/health/health.ts";
 import {
   changeFight,
   readActivity,
   readActivityNow,
-} from "@/health/health-store.ts";
-import type { PassageId } from "@/passages/passage.ts";
-import { readPassages, savePassage } from "@/passages/passage-store.ts";
-import type { Spell } from "@/passages/spell-store.ts";
-import { writePassageContents } from "@/passages/spell-store.ts";
-import { markTaskPeriod } from "@/streaks/streak-store.ts";
+} from "@/server/reads/health/health-store.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { readPassages, savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { Spell } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
 import {
   addDays,
   type Cadence,
   localDate,
   startOfDate,
-} from "@/streaks/streaks.ts";
+} from "@/shared/domain/streaks/streaks.ts";
 import {
   fixtureMonster,
   GHOUL,

@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requireUser } from "@/auth/current-user.ts";
-import { ComingUp } from "@/components/coming-up.tsx";
-import { FightCard } from "@/components/fight-card.tsx";
-import { Vitals } from "@/components/health/vitals.tsx";
-import { HomePlaces } from "@/components/home-places.tsx";
-import { SectionRule } from "@/components/section-rule.tsx";
-import { StreakTable } from "@/components/streak-table.tsx";
-import { Card } from "@/components/ui/card.tsx";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { ComingUp } from "@/server/views/home/coming-up.tsx";
+import { FightCard } from "@/client/features/fights/fight-card.tsx";
+import { Vitals } from "@/server/views/health/vitals.tsx";
+import { HomePlaces } from "@/server/views/home/home-places.tsx";
+import { SectionRule } from "@/shared/presentation/section-rule.tsx";
+import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,
-} from "@/components/ui/page-workspace.tsx";
-import { fightView } from "@/fights/fight-view.ts";
-import { readActivityNow } from "@/health/health-store.ts";
-import { readComingUp, readPropheciesPassages } from "@/passages/date-store.ts";
-import { readStreakTaskPassages } from "@/streaks/streak-add-store.ts";
-import { readStreakGrimoires } from "@/streaks/streak-store.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
+} from "@/shared/presentation/ui/page-workspace.tsx";
+import { fightView } from "@/shared/presentation/fights/fight-view.ts";
+import { readActivityNow } from "@/server/reads/health/health-store.ts";
+import { readComingUp, readPropheciesPassages } from "@/server/reads/passages/date-store.ts";
+import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
+import { readStreakGrimoires } from "@/server/writes/streaks/streak-store.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 
 export const metadata: Metadata = { title: HOME_COPY.title };
 

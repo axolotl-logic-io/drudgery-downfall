@@ -1,19 +1,19 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser } from "@/auth/current-user.ts";
-import { listGrimoires } from "@/grimoires/store.ts";
-import { GRIMOIRE_ID } from "@/ids.ts";
-import { readGrimoireToday } from "@/passages/date-store.ts";
-import { PASSAGE_ID, SPELL_PASSAGE_KIND } from "@/passages/passage.ts";
-import { readPassages } from "@/passages/passage-store.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
+import { PASSAGE_ID, SPELL_PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
+import { readPassages } from "@/server/writes/passages/passage-store.ts";
 import {
   checkQuickAddText,
   type QuickAddGrimoire,
-} from "@/passages/quick-add.ts";
-import { SPELL_DAY } from "@/passages/spell.ts";
-import { writePassageContents } from "@/passages/spell-store.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
+} from "@/shared/domain/passages/quick-add.ts";
+import { SPELL_DAY } from "@/shared/domain/passages/spell.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 
 type QuickAddResult =
   | { readonly kind: "saved" }

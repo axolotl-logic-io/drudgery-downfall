@@ -4,12 +4,12 @@ import {
   type Page,
   type PlaywrightTestOptions,
 } from "@playwright/test";
-import { HTTP_STATUS } from "@/http-status.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import {
   APPEARANCE_PREFERENCE_PATH,
   THEME_ATTRIBUTE,
-} from "@/themes/theme-choice.ts";
-import { DEFAULT_THEME, type Theme } from "@/themes/themes.ts";
+} from "@/shared/presentation/themes/theme-choice.ts";
+import { DEFAULT_THEME, type Theme } from "@/shared/presentation/themes/themes.ts";
 import { requireTestCondition } from "../test-condition.ts";
 import { test as base } from "./fixtures.ts";
 

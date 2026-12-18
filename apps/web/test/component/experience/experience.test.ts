@@ -10,7 +10,7 @@ import {
   experienceOf,
   NO_EVENTS,
   nextTitleOf,
-} from "@/experience/experience.ts";
+} from "@/shared/domain/experience/experience.ts";
 
 // Where circles start: circle n at 5 · n(n − 1) / 2.
 const STARTS = [

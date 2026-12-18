@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { Button } from "@/components/ui/button.tsx";
-import { THEMES } from "@/themes/themes.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { boxOf, reduceMotion } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";

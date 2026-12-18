@@ -14,7 +14,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { parseEnv } from "node:util";
-import { openPool } from "../../apps/web/src/db/client.ts";
+import { openPool } from "../../apps/web/src/server/infrastructure/db/client.ts";
 import { processSetting } from "../node-environment.ts";
 
 // A variable's value, or undefined when it's unset or empty. A pulled sensitive

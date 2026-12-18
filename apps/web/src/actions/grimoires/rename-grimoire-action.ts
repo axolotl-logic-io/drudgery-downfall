@@ -2,12 +2,12 @@
 
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { requireUser } from "@/auth/current-user.ts";
-import { AppError } from "@/errors/app-error.ts";
-import { GRIMOIRE_NAME } from "@/grimoires/grimoire-name.ts";
-import { renameGrimoire } from "@/grimoires/store.ts";
-import { GRIMOIRE_ID } from "@/ids.ts";
-import type { RenameState } from "@/ui/rename-state.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { AppError } from "@/shared/contracts/app-error.ts";
+import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
+import { renameGrimoire } from "@/server/writes/grimoires/store.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import type { RenameState } from "@/shared/contracts/grimoires/rename-state.ts";
 
 const RENAME_FORM = z.object({ questId: GRIMOIRE_ID, name: GRIMOIRE_NAME });
 

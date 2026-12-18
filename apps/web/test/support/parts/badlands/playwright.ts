@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { named } from "../../stable/named.ts";
 import { click } from "../../stable/playwright.ts";
 

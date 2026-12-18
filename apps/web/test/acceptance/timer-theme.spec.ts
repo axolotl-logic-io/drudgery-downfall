@@ -1,5 +1,5 @@
 import { type BrowserContext, expect, type Page } from "@playwright/test";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";

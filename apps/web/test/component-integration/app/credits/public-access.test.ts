@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
-import { HTTP_STATUS } from "@/http-status.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import { proxy } from "@/proxy.ts";
 
 describe("public access", () => {

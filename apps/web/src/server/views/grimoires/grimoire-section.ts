@@ -1,6 +1,6 @@
-import type { GrimoireId, UserId } from "@/ids.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { type Passage, readGrimoirePassage } from "@/passages/passage-store.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { type Passage, readGrimoirePassage } from "@/server/writes/passages/passage-store.ts";
 
 type GrimoireSection =
   | { readonly kind: "overview" | "members" | "zotero" }

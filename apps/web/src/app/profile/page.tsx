@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requireUser } from "@/auth/current-user.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
 import { NameForm } from "@/client/features/accounts/name-form.tsx";
-import { BestiaryCard } from "@/components/bestiary-card.tsx";
-import { EventTiles } from "@/components/experience/event-tiles.tsx";
-import { ExperienceCard } from "@/components/experience/experience-card.tsx";
-import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
-import { readActivityNow } from "@/health/health-store.ts";
-import { PROFILE_COPY } from "@/ui/copy/profile.ts";
+import { BestiaryCard } from "@/server/views/fights/bestiary-card.tsx";
+import { EventTiles } from "@/server/views/experience/event-tiles.tsx";
+import { ExperienceCard } from "@/server/views/experience/experience-card.tsx";
+import { WorkspaceContent } from "@/shared/presentation/ui/page-workspace.tsx";
+import { readActivityNow } from "@/server/reads/health/health-store.ts";
+import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
 
 export const metadata: Metadata = { title: PROFILE_COPY.title };
 

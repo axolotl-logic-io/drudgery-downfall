@@ -11,7 +11,7 @@ import {
   type TimerSchedule,
   timerPath,
   timerPhaseAt,
-} from "@/timer/schedule.ts";
+} from "@/shared/domain/timer/schedule.ts";
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;

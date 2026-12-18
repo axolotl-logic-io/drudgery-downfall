@@ -1,4 +1,4 @@
-import { readLibraryPins } from "@/library/library-pin-reads.ts";
+import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
 // Every page of the site, as the phone checks render it
 // (phone-pages.touch.browser.test.tsx): each page's components, from fixed
 // data, in the site's frame. A new page gets an entry in
@@ -9,7 +9,7 @@ import { readLibraryPins } from "@/library/library-pin-reads.ts";
 import type { JSX } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
-import { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
+import { readSignInLinkUser } from "@/server/writes/accounts/sign-in-links.ts";
 import BadlandsPage from "@/app/badlands/page.tsx";
 import CreditsPage from "@/app/credits/page.tsx";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
@@ -23,29 +23,29 @@ import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import TimerSetupPage from "@/app/timer/setup/page.tsx";
-import { SharedTimer } from "@/components/timer/shared-timer.tsx";
+import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import {
   readEssayExport,
   readEssayOutline,
   readParagraphEditor,
-} from "@/essays/essay-store.ts";
-import { NODE_ID } from "@/essays/outline.ts";
-import { readGrimoireEntries } from "@/grimoires/grimoire-index-store.ts";
+} from "@/server/writes/essays/essay-store.ts";
+import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
 import {
   type GrimoirePeople,
   listGrimoirePeople,
-} from "@/grimoires/membership-store.ts";
-import { getGrimoire, listGrimoires } from "@/grimoires/store.ts";
-import { readActivityNow } from "@/health/health-store.ts";
-import { readComingUp, readPropheciesPassages } from "@/passages/date-store.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { type Passage, readPassages } from "@/passages/passage-store.ts";
-import { SPELL_ID } from "@/passages/spell.ts";
-import { readStreakTaskPassages } from "@/streaks/streak-add-store.ts";
-import { readStreakGrimoires } from "@/streaks/streak-store.ts";
-import { readSharedTimer } from "@/timer/current-timer-reads.ts";
-import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+} from "@/server/writes/grimoires/membership-store.ts";
+import { getGrimoire, listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { readActivityNow } from "@/server/reads/health/health-store.ts";
+import { readComingUp, readPropheciesPassages } from "@/server/reads/passages/date-store.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { type Passage, readPassages } from "@/server/writes/passages/passage-store.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
+import { readStreakGrimoires } from "@/server/writes/streaks/streak-store.ts";
+import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import { named } from "../../support/stable/named.ts";

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import { MAX_ESSAY_WORD_GOAL } from "@/essays/essay-goal.ts";
-import { readEssayOutline } from "@/essays/essay-store.ts";
-import { readEssayTools } from "@/essays/essay-word-store.ts";
-import { ESSAY_COPY } from "@/ui/copy/essay.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import { MAX_ESSAY_WORD_GOAL } from "@/shared/domain/essays/essay-goal.ts";
+import { readEssayOutline } from "@/server/writes/essays/essay-store.ts";
+import { readEssayTools } from "@/server/writes/essays/essay-word-store.ts";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

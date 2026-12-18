@@ -1,16 +1,16 @@
 // The session of a server test: the cookies its request carries. The setup
 // file (vitest.server-setup.ts) serves sessionCookies() as next/headers'
-// `cookies()`, so src/auth/current-user.ts runs unmocked, and
+// `cookies()`, so src/server/auth/current-user.ts runs unmocked, and
 // requestWithSession makes a route handler's request carry the same cookies.
 // What code under test sets or deletes through `cookies()` is what later
 // reads see. Each test starts signed out, with no cookies.
 import type { cookies as nextCookies } from "next/headers";
-import type { User } from "@/accounts/users-store.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
 import {
   createSessionToken,
   SESSION_COOKIE_NAME,
-} from "@/auth/session-token.ts";
-import { readSessionSecret } from "@/env.ts";
+} from "@/server/auth/session-token.ts";
+import { readSessionSecret } from "@/server/infrastructure/env.ts";
 
 type CookieStore = Awaited<ReturnType<typeof nextCookies>>;
 type RequestCookie = NonNullable<ReturnType<CookieStore["get"]>>;

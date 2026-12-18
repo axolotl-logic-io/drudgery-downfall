@@ -14,9 +14,9 @@ import {
   vi,
 } from "vitest";
 import { page } from "vitest/browser";
-import { LocalTime } from "@/components/local-time.tsx";
-import { formatTime, type TimeDetail } from "@/components/time-format.ts";
-import { DEFAULT_THEME } from "@/themes/themes.ts";
+import { LocalTime } from "@/client/shared/local-time.tsx";
+import { formatTime, type TimeDetail } from "@/shared/presentation/time-format.ts";
+import { DEFAULT_THEME } from "@/shared/presentation/themes/themes.ts";
 import { boxOf, boxOfNow } from "../../support/stable/browser.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
@@ -143,7 +143,7 @@ function hydrationErrors({
 }
 
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 

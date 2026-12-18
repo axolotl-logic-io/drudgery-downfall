@@ -2,15 +2,15 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
-import { EditablePassage } from "@/components/editable-passage.tsx";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import type { Passage } from "@/passages/passage-store.ts";
-import { SPELL_ID } from "@/passages/spell.ts";
-import type { Spell } from "@/passages/spell-store.ts";
-import { CADENCES } from "@/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { PASSAGE_PAGE_COPY } from "@/ui/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import type { Passage } from "@/server/writes/passages/passage-store.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import type { Spell } from "@/server/writes/passages/spell-store.ts";
+import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import {
   boxOf,

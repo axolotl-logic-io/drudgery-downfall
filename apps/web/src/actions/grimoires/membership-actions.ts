@@ -2,19 +2,19 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { linkOrigin } from "@/accounts/emailed-link.ts";
-import { requireUser } from "@/auth/current-user.ts";
-import { systemNow } from "@/clock.ts";
-import type { MembershipResult } from "@/grimoires/membership.ts";
+import { linkOrigin } from "@/server/auth/emailed-link.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { systemNow } from "@/shared/domain/clock.ts";
+import type { MembershipResult } from "@/shared/contracts/grimoires/membership.ts";
 import {
   answerInvitation,
   inviteToGrimoire,
   removeFromGrimoire,
-} from "@/grimoires/membership-store.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/ids.ts";
+} from "@/server/writes/grimoires/membership-store.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
 import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { EMAIL_FIELD } from "@/shared/domain/accounts/email.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/ui/copy/grimoire-members.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 
 const ANSWER_REQUEST = z.object({ questId: GRIMOIRE_ID, accept: z.boolean() });
 

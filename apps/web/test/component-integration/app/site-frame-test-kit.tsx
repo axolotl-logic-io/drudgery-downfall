@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { HeaderPanel } from "@/components/header-panel-control.tsx";
-import { SignedInHeader } from "@/components/signed-in-header.tsx";
+import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
+import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
 
 import { inPageFrame } from "./page-frame-test-kit.tsx";
 

@@ -1,11 +1,11 @@
 import { expect, type Page } from "@playwright/test";
-import { type EssayAddress, saveParagraph } from "@/essays/essay-store.ts";
-import { paragraphPath } from "@/essays/paragraph.ts";
-import { savePassage } from "@/passages/passage-store.ts";
-import { ESSAY_COPY } from "@/ui/copy/essay.ts";
-import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
+import { type EssayAddress, saveParagraph } from "@/server/writes/essays/essay-store.ts";
+import { paragraphPath } from "@/shared/presentation/essays/paragraph.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

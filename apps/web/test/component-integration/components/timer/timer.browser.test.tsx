@@ -4,8 +4,8 @@ import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { TimerSchedule } from "@/timer/schedule.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { timerPreferences } from "../../../support/parts/timer-preferences/browser.ts";
 import { named } from "../../../support/stable/named.ts";
 import { pushTimerRoute } from "../../../support/timer/timer-router.ts";

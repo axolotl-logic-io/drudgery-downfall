@@ -1,19 +1,19 @@
 import { and, eq } from "drizzle-orm";
-import { grimoireOwnedBy } from "@/accounts/owner-scope.ts";
-import type { User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { quests } from "@/db/tables/grimoires.ts";
-import { GRIMOIRE_NAME } from "@/grimoires/grimoire-name.ts";
-import { createGrimoire, type Grimoire } from "@/grimoires/store.ts";
-import type { UserId } from "@/ids.ts";
-import { readPassages } from "@/passages/passage-store.ts";
+import { grimoireOwnedBy } from "@/server/infrastructure/db/owner-scope.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
+import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
+import { createGrimoire, type Grimoire } from "@/server/writes/grimoires/store.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import { readPassages } from "@/server/writes/passages/passage-store.ts";
 import {
   readSpellsNow,
   type Spell,
   writePassageContents,
-} from "@/passages/spell-store.ts";
+} from "@/server/writes/passages/spell-store.ts";
 
-import type { Cadence } from "@/streaks/streaks.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
 interface TestData {
   readonly quest: (name?: string, createdAt?: Date) => Promise<Grimoire>;

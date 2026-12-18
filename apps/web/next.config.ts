@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { isSystemTestBuild } from "./src/env.ts";
+import { isSystemTestBuild } from "./src/server/infrastructure/env.ts";
 
 const NEXT_CACHE_WRAPPER =
   /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;

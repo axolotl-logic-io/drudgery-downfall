@@ -5,7 +5,7 @@
 // cascade, by theme-tokens.browser.test.tsx.
 
 import { describe, expect, test } from "vitest";
-import { THEMES } from "@/themes/themes.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import {
   colorUtilities,
   THEME_STYLESHEET_NAMES,

@@ -1,49 +1,49 @@
 import type { Viewport } from "next";
 import type { JSX } from "react";
 import { z } from "zod";
-import { requireUser } from "@/auth/current-user.ts";
-import { EditablePassage } from "@/components/editable-passage.tsx";
-import { EssayPage } from "@/components/essay/essay-page.tsx";
-import { ExportPage } from "@/components/essay/export-page.tsx";
-import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
-import { GrimoireOverview } from "@/components/grimoire-folio.tsx";
-import { GrimoireMembers } from "@/components/grimoire-members.tsx";
-import { GrimoirePanel } from "@/components/grimoire-panel.tsx";
-import { GrimoireSidePanel } from "@/components/grimoire-side-panel.tsx";
-import type { NewPassageZotero } from "@/components/new-passage-zotero.ts";
-import { PageNotFound } from "@/components/ui/page-not-found.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { ZoteroPassagePage } from "@/components/zotero/zotero-passage-page.tsx";
-import { ZoteroSetupPanel } from "@/components/zotero/zotero-setup.tsx";
-import { userMessage } from "@/errors/app-error.ts";
-import { readEssayNotes } from "@/essays/essay-note-store.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { EssayPage } from "@/client/features/essays/essay-page.tsx";
+import { ExportPage } from "@/client/features/essays/export-page.tsx";
+import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
+import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
+import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
+import { GrimoirePanel } from "@/server/views/grimoires/grimoire-panel.tsx";
+import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
+import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
+import { PageNotFound } from "@/server/views/site/page-not-found.tsx";
+import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
+import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
+import { userMessage } from "@/shared/contracts/app-error.ts";
+import { readEssayNotes } from "@/server/writes/essays/essay-note-store.ts";
 import {
   type EssayAddress,
   readEssayExport,
   readEssayOutline,
   readParagraphEditor,
-} from "@/essays/essay-store.ts";
-import { readEssayTools } from "@/essays/essay-word-store.ts";
+} from "@/server/writes/essays/essay-store.ts";
+import { readEssayTools } from "@/server/writes/essays/essay-word-store.ts";
 import {
   type ParagraphTarget,
   parseParagraphTarget,
-} from "@/essays/paragraph.ts";
-import { listGrimoirePeople } from "@/grimoires/membership-store.ts";
-import { type Grimoire, getGrimoire } from "@/grimoires/store.ts";
-import type { GrimoireId, UserId } from "@/ids.ts";
-import { readGrimoireToday } from "@/passages/date-store.ts";
-import type { PassageId } from "@/passages/passage.ts";
-import { readMoveGrimoires } from "@/passages/passage-move-choices.ts";
-import { readPassagePins } from "@/passages/passage-pin-store.ts";
-import type { Passage } from "@/passages/passage-store.ts";
-import { readSpellsNow } from "@/passages/spell-store.ts";
-import { grimoirePath } from "@/routes.ts";
+} from "@/shared/presentation/essays/paragraph.ts";
+import { listGrimoirePeople } from "@/server/writes/grimoires/membership-store.ts";
+import { type Grimoire, getGrimoire } from "@/server/writes/grimoires/store.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { readMoveGrimoires } from "@/server/reads/passages/passage-move-choices.ts";
+import { readPassagePins } from "@/server/writes/passages/passage-pin-store.ts";
+import type { Passage } from "@/server/writes/passages/passage-store.ts";
+import { readSpellsNow } from "@/server/writes/passages/spell-store.ts";
+import { grimoirePath } from "@/shared/domain/routes.ts";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
 import { readPassageSummaries } from "@/server/views/grimoires/passage-summary.ts";
-import { readGrimoireTallies } from "@/tallies/tally-store.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
-import { readZoteroSetup } from "@/zotero/zotero-connection.ts";
-import { readZoteroPassage } from "@/zotero/zotero-passage-store.ts";
+import { readGrimoireTallies } from "@/server/writes/tallies/tally-store.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { readZoteroSetup } from "@/server/writes/zotero/zotero-connection.ts";
+import { readZoteroPassage } from "@/server/writes/zotero/zotero-passage-store.ts";
 
 // What Zotero answered when it sent the owner back to setup or a list.
 const ZOTERO_OUTCOME = z.enum(["connected", "failed"]);

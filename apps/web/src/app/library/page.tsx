@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { answerInvitationAction } from "@/actions/grimoires/membership-actions.ts";
-import { requireUser } from "@/auth/current-user.ts";
-import { Library } from "@/components/library/library.tsx";
-import { PendingGrimoires } from "@/components/pending-grimoires.tsx";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { Library } from "@/client/features/library/library.tsx";
+import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,
-} from "@/components/ui/page-workspace.tsx";
+} from "@/shared/presentation/ui/page-workspace.tsx";
 import { readLibrary } from "@/server/views/grimoires/library-reads.ts";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 
 export const metadata: Metadata = { title: LIBRARY_COPY.title };
 

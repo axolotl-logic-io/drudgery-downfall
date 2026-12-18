@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import SignInPage from "@/app/login/page.tsx";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
 import { named } from "../../../support/stable/named.ts";
 
 vi.mock(import("@/actions/accounts/request-sign-in-link.ts"), () => ({

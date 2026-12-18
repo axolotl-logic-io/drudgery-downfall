@@ -1,25 +1,25 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
-import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
 import {
   readSignInLinkUser,
   requestSignInLink,
-} from "@/accounts/sign-in-links.ts";
+} from "@/server/writes/accounts/sign-in-links.ts";
 import {
   confirmSignUp,
   readSignUpEmail,
   sendSignUpLink,
-} from "@/accounts/sign-up-links.ts";
-import { USER_NAME_MAX_LENGTH } from "@/accounts/user-name.ts";
-import { endEverySession, findUserByEmail } from "@/accounts/users-store.ts";
+} from "@/server/writes/accounts/sign-up-links.ts";
+import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
+import { endEverySession, findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { type Clock, systemNow } from "@/clock.ts";
-import { getDb } from "@/db/client.ts";
-import { signUpLinks } from "@/db/tables/sign-up-links.ts";
-import { users } from "@/db/tables/users.ts";
-import { LIFE_NAME, listGrimoires } from "@/grimoires/store.ts";
-import type { UserId } from "@/ids.ts";
-import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
+import { type Clock, systemNow } from "@/shared/domain/clock.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { LIFE_NAME, listGrimoires } from "@/server/writes/grimoires/store.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {

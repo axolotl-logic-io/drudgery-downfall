@@ -10,13 +10,13 @@ import {
 } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { StreamUrlGenerator } from "@/components/timer/stream-url-generator.tsx";
-import { USER_ID } from "@/ids.ts";
-import { THEMES } from "@/themes/themes.ts";
-import { sharedTimerPath } from "@/timer/shared-timer.ts";
-import { SOUNDS_COPY } from "@/ui/copy/sounds.ts";
-import { THEME_COPY } from "@/ui/copy/theme.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { StreamUrlGenerator } from "@/client/features/timer/stream-url-generator.tsx";
+import { USER_ID } from "@/shared/domain/ids.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { SOUNDS_COPY } from "@/shared/presentation/copy/sounds.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { swatchLabel } from "../../../support/parts/appearance/browser.ts";
 import {
   openPanel,

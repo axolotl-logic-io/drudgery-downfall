@@ -1,22 +1,22 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone, type User } from "@/accounts/users-store.ts";
-import { saveParagraph } from "@/essays/essay-store.ts";
+import { saveTimeZone, type User } from "@/server/writes/accounts/users-store.ts";
+import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   type Grimoire,
   listGrimoires,
-} from "@/grimoires/store.ts";
-import { searchLibrary } from "@/library/library-search-store.ts";
-import type { SpellPassageKind } from "@/passages/passage.ts";
-import { type Passage, savePassage } from "@/passages/passage-store.ts";
-import type { Spell } from "@/passages/spell-store.ts";
-import { addDays, type LocalDate, localDate } from "@/streaks/streaks.ts";
-import { incrementTally, setTallyDay } from "@/tallies/tally-store.ts";
+} from "@/server/writes/grimoires/store.ts";
+import { searchLibrary } from "@/server/reads/library/library-search-store.ts";
+import type { SpellPassageKind } from "@/shared/domain/passages/passage.ts";
+import { type Passage, savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { Spell } from "@/server/writes/passages/spell-store.ts";
+import { addDays, type LocalDate, localDate } from "@/shared/domain/streaks/streaks.ts";
+import { incrementTally, setTallyDay } from "@/server/writes/tallies/tally-store.ts";
 import {
   buryZoteroReference,
   readZoteroReferences,
-} from "@/zotero/zotero-passage-store.ts";
+} from "@/server/writes/zotero/zotero-passage-store.ts";
 import {
   addInvitee,
   addMember,

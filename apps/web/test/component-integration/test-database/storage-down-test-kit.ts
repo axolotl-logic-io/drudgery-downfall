@@ -6,8 +6,8 @@
 // module graph (restoreStorage).
 
 import { vi } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { readDatabaseUrl } from "@/env.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
 import { userIdFixture } from "../../support/id-fixtures.ts";
 
 // An unavailable local database port, shared by the storage outage tests.

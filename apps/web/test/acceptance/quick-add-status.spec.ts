@@ -4,12 +4,12 @@
 // user has opened Quick Add on Life's page, where Life and Tasks are chosen.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { ensureLife } from "@/grimoires/store.ts";
-import type { GrimoireId } from "@/ids.ts";
-import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

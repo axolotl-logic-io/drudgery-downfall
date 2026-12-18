@@ -76,10 +76,10 @@ The working tree has 61,450 lines, down 572 from the 62,022-line baseline and 41
 
 The combined production diff adds 1,595 lines and deletes 2,167, including the nine-line header panel context file. For example, the shared settings file grew by 117 lines and replaced the 149-line Essay settings file, saving 32 lines across the pair. The shared Passage items file grew by 52 lines as it took over rendering from the deleted 233-line Dates items file.
 
-- Editable Passage pages share their search, Add form, row rendering and notices. Prophecies still group spells by day. The Passage page and pinned passage share their spell rows. Home shows recurring task streaks. [Editable passage](../apps/web/src/components/editable-passage.tsx)
-- A prophecy dialog opens with its source Passage and the day its calendar needs. Add and Edit use the source grimoire's day. Move opens with the destination grimoire's day and keeps the source grimoire's date formatting in its save notice. [Date operations](../apps/web/src/components/date-dialogs.tsx)
-- Quick Add uses the task already returned by the write to check it off, removing a second lookup against the grimoire's task number counter. Undo reverses the check-off separately. [Quick Add write](../apps/web/src/passages/spell-store.ts)
-- Zotero reference writes share access checks, locking and cache expiry. Sync and reference actions share validation and the conversion from store outcomes to feedback. Reordering still takes the collection lock first. [Reference writes](../apps/web/src/zotero/zotero-passage-store.ts) and [Zotero actions](../apps/web/src/actions/zotero/zotero-actions.ts)
+- Editable Passage pages share their search, Add form, row rendering and notices. Prophecies still group spells by day. The Passage page and pinned passage share their spell rows. Home shows recurring task streaks. [Editable passage](../apps/web/src/client/features/passages/editable-passage.tsx)
+- A prophecy dialog opens with its source Passage and the day its calendar needs. Add and Edit use the source grimoire's day. Move opens with the destination grimoire's day and keeps the source grimoire's date formatting in its save notice. [Date operations](../apps/web/src/client/features/passages/date-dialogs.tsx)
+- Quick Add uses the task already returned by the write to check it off, removing a second lookup against the grimoire's task number counter. Undo reverses the check-off separately. [Quick Add write](../apps/web/src/server/writes/passages/spell-store.ts)
+- Zotero reference writes share access checks, locking and cache expiry. Sync and reference actions share validation and the conversion from store outcomes to feedback. Reordering still takes the collection lock first. [Reference writes](../apps/web/src/server/writes/zotero/zotero-passage-store.ts) and [Zotero actions](../apps/web/src/actions/zotero/zotero-actions.ts)
 
 | Second-pass change | What disappeared | Net lines removed |
 | --- | --- | ---: |
@@ -89,7 +89,7 @@ The combined production diff adds 1,595 lines and deletes 2,167, including the n
 | Quick Add | Separate loading and result flags, repeated selection lookups, and a second submit handler for dates. A Date step exists only with its grimoire's day. | 35 |
 | **Total** | | **182** |
 
-See the [grimoire panel](../apps/web/src/components/grimoire-side-panel.tsx), [shared settings](../apps/web/src/components/passage-settings.tsx), [Zotero editor](../apps/web/src/components/zotero/zotero-references.tsx) and [Quick Add form](../apps/web/src/components/quick-add.tsx).
+See the [grimoire panel](../apps/web/src/client/features/grimoires/grimoire-side-panel.tsx), [shared settings](../apps/web/src/client/features/passages/passage-settings.tsx), [Zotero editor](../apps/web/src/client/features/zotero/zotero-references.tsx) and [Quick Add form](../apps/web/src/client/features/quick-add/quick-add.tsx).
 
 The second-pass build and full test run passed, including 1,680 UI integration tests and 792 built-site tests. Changed files passed lint. Repository-wide ESLint reported 29 existing violations in four untouched tests.
 
@@ -101,7 +101,7 @@ The second-pass build and full test run passed, including 1,680 UI integration t
 | Activity Log | Repeated time and metric cells, hit descriptions and mobile metric labels. Replay and database reads are untouched in this pass. | 13 |
 | **Total** | | **114** |
 
-See the [Passage write](../apps/web/src/passages/spell-store.ts), [Undo/Redo action](../apps/web/src/components/passage-changes.ts), [Essay store](../apps/web/src/essays/essay-store.ts), [Zotero sync store](../apps/web/src/zotero/zotero-passage-store.ts) and [Activity Log rows](https://github.com/axolotl-logic-io/project-buddy/blob/48b3ef05bb6e6bbc7d9db8d68099f6f7507f9b2e/apps/web/src/components/health/activity-log-day.tsx).
+See the [Passage write](../apps/web/src/server/writes/passages/spell-store.ts), [Undo/Redo action](../apps/web/src/client/features/passages/passage-changes.ts), [Essay store](../apps/web/src/server/writes/essays/essay-store.ts), [Zotero sync store](../apps/web/src/server/writes/zotero/zotero-passage-store.ts) and [Activity Log rows](https://github.com/axolotl-logic-io/project-buddy/blob/48b3ef05bb6e6bbc7d9db8d68099f6f7507f9b2e/apps/web/src/components/health/activity-log-day.tsx).
 
 Two third-pass experiments were discarded. A shared Essay and Passage gesture hook added 48 lines before file extraction. A shared Undo button added 14 lines once each caller's focus behavior was accounted for. Both results include their changes to callers.
 
@@ -157,29 +157,29 @@ Start with the condition that makes a recovery path necessary. For each candidat
 
 ### Grimoire panel ownership
 
-The second pass gives the header and panel a shared React provider at the root layout. The active header registers its host through a callback ref. The panel renders an inline control while the header hydrates, then uses its portal. A cached header's cleanup clears only its own host. React now owns the attachment and the app no longer infers which header is active by watching the document. [Header control](../apps/web/src/components/header-panel-control.tsx) and [grimoire panel](../apps/web/src/components/grimoire-side-panel.tsx)
+The second pass gives the header and panel a shared React provider at the root layout. The active header registers its host through a callback ref. The panel renders an inline control while the header hydrates, then uses its portal. A cached header's cleanup clears only its own host. React now owns the attachment and the app no longer infers which header is active by watching the document. [Header control](../apps/web/src/client/features/site/header-panel-control.tsx) and [grimoire panel](../apps/web/src/client/features/grimoires/grimoire-side-panel.tsx)
 
 ### Quick Add load outcomes
 
-A successful load carries the choices and default grimoire. A failed load carries a message. The dialog keeps either outcome through its closing animation. Closing the site panel while a request is pending still prevents Quick Add from opening and preserves focus. The Date step has a grimoire day when it opens, so both steps can submit through one form handler. The form still restores refused text only if the user has left the new draft empty. [Quick Add](../apps/web/src/components/quick-add.tsx)
+A successful load carries the choices and default grimoire. A failed load carries a message. The dialog keeps either outcome through its closing animation. Closing the site panel while a request is pending still prevents Quick Add from opening and preserves focus. The Date step has a grimoire day when it opens, so both steps can submit through one form handler. The form still restores refused text only if the user has left the new draft empty. [Quick Add](../apps/web/src/client/features/quick-add/quick-add.tsx)
 
 ### Date operation prerequisites
 
-The first pass gives each Add, Edit or Move operation its source Passage and the grimoire day its calendar needs. Move uses the destination's day and retains the source grimoire's date formatting for the save notice. A Passage removed during a save remains a server refusal, since the open form cannot guarantee the destination still exists. [Date dialogs](../apps/web/src/components/date-dialogs.tsx) and [Passage page items](../apps/web/src/components/editable-passage.tsx)
+The first pass gives each Add, Edit or Move operation its source Passage and the grimoire day its calendar needs. Move uses the destination's day and retains the source grimoire's date formatting for the save notice. A Passage removed during a save remains a server refusal, since the open form cannot guarantee the destination still exists. [Date dialogs](../apps/web/src/client/features/passages/date-dialogs.tsx) and [Passage page items](../apps/web/src/client/features/passages/editable-passage.tsx)
 
 ### Undo uses the rows a write changed
 
-The write captures the previous values required for reversal and returns the row it saved. It can name the new task and the parts of a split directly. This removes the need to infer which rows were added by comparing two Passage snapshots. The action's result also keeps its request address with its Undo or Redo token, so the UI can send the reversal to the address that belongs to that result. Undo still checks saved values before reversing to preserve later edits. [Passage write](../apps/web/src/passages/spell-store.ts), [Undo/Redo store](../apps/web/src/passages/passage-undo.ts) and [Undo/Redo action](../apps/web/src/components/passage-changes.ts)
+The write captures the previous values required for reversal and returns the row it saved. It can name the new task and the parts of a split directly. This removes the need to infer which rows were added by comparing two Passage snapshots. The action's result also keeps its request address with its Undo or Redo token, so the UI can send the reversal to the address that belongs to that result. Undo still checks saved values before reversing to preserve later edits. [Passage write](../apps/web/src/server/writes/passages/spell-store.ts), [Undo/Redo store](../apps/web/src/server/writes/passages/passage-undo.ts) and [Undo/Redo action](../apps/web/src/client/features/passages/passage-changes.ts)
 
 ### Commit a drag from the gesture that ended
 
-The reorder component mirrors the dragged spell and row target in React state and mutable refs. Pointer-up can arrive before React paints the preceding move. Tile placement already uses the final pointer coordinates during drop. The avoidable dependency is requiring a render or two synchronized copies of the target to decide what to save. [Reorderable list](../apps/web/src/components/ui/placement.tsx)
+The reorder component mirrors the dragged spell and row target in React state and mutable refs. Pointer-up can arrive before React paints the preceding move. Tile placement already uses the final pointer coordinates during drop. The avoidable dependency is requiring a render or two synchronized copies of the target to decide what to save. [Reorderable list](../apps/web/src/client/shared/ui/placement.tsx)
 
 In pilot B, try one gesture owner that supplies the source and final destination to the save operation. Let rendered highlights describe the gesture. Compare the final-event approach with the package pilot on the same quick move/release sequence. Preserve row insertion, dropping outside the list, tile edges and cancellation. Keyboard placement must also supply a final destination. Verify exactly one save, the persisted order, the screen-reader announcement and focus after the handle is enabled again. Focus recovery after moving a DOM node serves a separate accessibility requirement.
 
 ### Keep edge cases that originate outside the app
 
-A second grimoire member can edit during Zotero sync. A writer can submit a stale paragraph draft carrying a citation already split into another paragraph. A sign-in link can expire after its page opens. A cleaner client state model cannot prevent any of these events. Retain server-side reconciliation, ownership checks or expiry checks even if the user interface predicts success. Likewise, allowing braces in account names would change an explicit signup rule, even if rite placeholder expansion could safely handle them. Flag such proposals for a product decision outside this feature-preserving plan. [Zotero sync](../apps/web/src/zotero/zotero-sync.ts), [Essay store](../apps/web/src/essays/essay-store.ts), [sign-in link action](../apps/web/src/actions/accounts/continue-sign-in.ts) and [account use cases](../apps/web/use-cases/accounts.md)
+A second grimoire member can edit during Zotero sync. A writer can submit a stale paragraph draft carrying a citation already split into another paragraph. A sign-in link can expire after its page opens. A cleaner client state model cannot prevent any of these events. Retain server-side reconciliation, ownership checks or expiry checks even if the user interface predicts success. Likewise, allowing braces in account names would change an explicit signup rule, even if rite placeholder expansion could safely handle them. Flag such proposals for a product decision outside this feature-preserving plan. [Zotero sync](../apps/web/src/server/writes/zotero/zotero-sync.ts), [Essay store](../apps/web/src/server/writes/essays/essay-store.ts), [sign-in link action](../apps/web/src/actions/accounts/continue-sign-in.ts) and [account use cases](../apps/web/use-cases/accounts.md)
 
 ## Second wave
 

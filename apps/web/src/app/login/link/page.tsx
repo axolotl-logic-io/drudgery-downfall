@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { JSX } from "react";
-import { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
-import { readSignUpEmail } from "@/accounts/sign-up-links.ts";
-import { timeZoneChoices } from "@/accounts/time-zone.ts";
-import { currentUser } from "@/auth/current-user.ts";
+import { readSignInLinkUser } from "@/server/writes/accounts/sign-in-links.ts";
+import { readSignUpEmail } from "@/server/writes/accounts/sign-up-links.ts";
+import { timeZoneChoices } from "@/shared/domain/accounts/time-zone.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
 import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
-import { systemNow } from "@/clock.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { readInvitationLink } from "@/grimoires/membership-store.ts";
-import { LIBRARY_PATH, localPath, SIGN_IN_PATH } from "@/routes.ts";
+import { systemNow } from "@/shared/domain/clock.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { Notice } from "@/shared/presentation/ui/form-message.tsx";
+import { readInvitationLink } from "@/server/writes/grimoires/membership-store.ts";
+import { LIBRARY_PATH, localPath, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
-import { INVITATION_LINK_COPY } from "@/ui/copy/grimoire-members.ts";
-import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
+import { INVITATION_LINK_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.

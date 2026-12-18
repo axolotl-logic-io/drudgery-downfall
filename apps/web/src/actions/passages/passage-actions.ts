@@ -1,18 +1,18 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireUser } from "@/auth/current-user.ts";
-import { AppError } from "@/errors/app-error.ts";
-import { GRIMOIRE_ID } from "@/ids.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { AppError } from "@/shared/contracts/app-error.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
   NAMED_PASSAGE_SETTINGS,
   PASSAGE_ID,
   type PassageId,
-} from "@/passages/passage.ts";
-import { savePassage } from "@/passages/passage-store.ts";
-import { grimoirePath } from "@/routes.ts";
-import { ESSAY_COPY } from "@/ui/copy/essay.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+} from "@/shared/domain/passages/passage.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { grimoirePath } from "@/shared/domain/routes.ts";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 interface PassageFormState {
   readonly draft?: Partial<Record<string, string>>;

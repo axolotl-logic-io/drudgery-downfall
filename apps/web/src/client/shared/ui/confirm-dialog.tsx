@@ -1,0 +1,87 @@
+"use client";
+
+import { AlertDialog } from "radix-ui";
+import {
+  type JSX,
+  type ReactElement,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
+import { DialogSurface } from "@/client/shared/ui/dialog-surface.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { useDialogPortal } from "@/client/shared/ui/use-dialog-portal.ts";
+
+// Asks the user to confirm an action that replaces or removes something
+// before it runs. trigger (a Button) opens the dialog. The dialog says what
+// will happen, focuses the cancel button first, and calls onConfirm only when
+// the user confirms. Escape and the cancel button dismiss it.
+// The confirm button is primary, or danger for a removal, such as deleting
+// or revoking something. Opened from inside a modal <dialog>, such as the
+// quest sidebar drawer, it opens inside that dialog, so it shows above it
+// and the drawer's controls stay out of reach until it closes.
+export function ConfirmDialog({
+  trigger,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  focusHandledOnConfirm,
+  variant = "primary",
+}: {
+  readonly trigger: ReactElement;
+  readonly title: string;
+  readonly description: string;
+  readonly confirmLabel: string;
+  readonly cancelLabel: string;
+  readonly onConfirm: () => void;
+  readonly focusHandledOnConfirm?: boolean;
+  readonly variant?: "primary" | "danger";
+}): JSX.Element {
+  const confirmedRef = useRef<boolean>(false);
+  const [open, setOpen] = useState(false);
+  const { triggerRef, container, changeOpen } = useDialogPortal(setOpen);
+  const confirm = useCallback((): void => {
+    confirmedRef.current = true;
+    onConfirm();
+  }, [onConfirm]);
+  const restoreFocus = useCallback(
+    (event: Event): void => {
+      if (confirmedRef.current && focusHandledOnConfirm === true) {
+        event.preventDefault();
+      }
+      confirmedRef.current = false;
+    },
+    [focusHandledOnConfirm],
+  );
+  return (
+    <AlertDialog.Root open={open} onOpenChange={changeOpen}>
+      <AlertDialog.Trigger asChild={true} ref={triggerRef}>
+        {trigger}
+      </AlertDialog.Trigger>
+      <AlertDialog.Portal container={container}>
+        <DialogSurface
+          parts={AlertDialog}
+          title={title}
+          description={description}
+          onCloseAutoFocus={restoreFocus}
+        >
+          <DialogActions>
+            <AlertDialog.Cancel asChild={true}>
+              <Button variant="secondary">{cancelLabel}</Button>
+            </AlertDialog.Cancel>
+            <AlertDialog.Action asChild={true}>
+              <Button onClick={confirm} variant={variant}>
+                {variant === "danger" && <Icon name="trash" />}
+                {confirmLabel}
+              </Button>
+            </AlertDialog.Action>
+          </DialogActions>
+        </DialogSurface>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  );
+}

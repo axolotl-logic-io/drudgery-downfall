@@ -1,15 +1,15 @@
 // Home's recurring task scenarios through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { ensureLife } from "@/grimoires/store.ts";
-import type { GrimoireId } from "@/ids.ts";
-import type { PassageId } from "@/passages/passage.ts";
-import { readPassages, savePassage } from "@/passages/passage-store.ts";
-import { writePassageContents } from "@/passages/spell-store.ts";
-import type { Cadence } from "@/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { readPassages, savePassage } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

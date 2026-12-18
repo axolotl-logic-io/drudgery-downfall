@@ -1,5 +1,5 @@
 import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // The pinned page header and its site panel in Chromium, WebKit and Firefox.
 
 import type { JSX } from "react";
@@ -18,26 +18,26 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
-import type { Breadcrumb } from "@/components/breadcrumb.ts";
-import { AccountLinks, PageHeader } from "@/components/page-header.tsx";
-import { QuickAdd } from "@/components/quick-add.tsx";
-import { SignedInHeader } from "@/components/signed-in-header.tsx";
-import { SitePanel } from "@/components/site-panel.tsx";
-import { TrailBand } from "@/components/trail-band.tsx";
-import { THEMES } from "@/themes/themes.ts";
-import { CREDITS_COPY } from "@/ui/copy/credits.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/ui/copy/grimoire-members.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
-import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
-import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
-import { SITE_COPY, SITE_PANEL_COPY } from "@/ui/copy/site.ts";
-import { THEME_COPY } from "@/ui/copy/theme.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { WORKSPACES_COPY } from "@/ui/copy/workspaces.ts";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import { AccountLinks, PageHeader } from "@/client/features/site/page-header.tsx";
+import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { TrailBand } from "@/server/views/site/trail-band.tsx";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
+import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
+import { SITE_COPY, SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { WORKSPACES_COPY } from "@/shared/presentation/copy/workspaces.ts";
 import { trailContent } from "../../support/parts/header/browser.ts";
 import {
   closeButton,
@@ -68,11 +68,11 @@ import { usePathname, useSearchParams } from "./router-test-kit.ts";
 
 // SignedInHeader reads the session and reports experience gains.
 vi.mock(
-  import("@/experience/experience-store.ts"),
+  import("@/server/writes/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 

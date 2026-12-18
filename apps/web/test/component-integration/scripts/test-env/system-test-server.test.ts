@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { createSystemTestCertificate } from "../../../../scripts/test-env/system-test-certificate.mts";
 import { startSystemTestServer } from "../../../../scripts/test-env/system-test-server.mts";
 import { testRequestHeaders } from "../../../../scripts/test-env/test-http.mts";
-import { HTTP_STATUS } from "../../../../src/http-status.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import { scratchDirectory } from "../../../support/scratch-directory.mts";
 import { REPOSITORY_TEST_BUDGET } from "../../../support/test-timeouts.mts";
 

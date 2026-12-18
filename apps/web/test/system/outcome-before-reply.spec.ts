@@ -1,14 +1,14 @@
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // A Server Action or navigation can finish while the user is still on the
 // current page. Hold the response to check what they see while they wait.
 
 import { expect, type Page } from "@playwright/test";
-import { STARTING_TASKS_NAME } from "@/passages/passage.ts";
-import { sharedTimerPath } from "@/timer/shared-timer.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
-import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

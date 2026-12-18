@@ -1,16 +1,16 @@
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // The page header across client navigation in the built site, where the
 // App Router keeps a page the user left mounted but hidden.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { getDb } from "@/db/client.ts";
-import { readTimer } from "@/timer/current-timer-reads.ts";
-import { sharedTimerPath } from "@/timer/shared-timer.ts";
-import { activeTimer } from "@/timer/sprints.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
-import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
-import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { readTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { activeTimer } from "@/shared/domain/timer/sprints.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

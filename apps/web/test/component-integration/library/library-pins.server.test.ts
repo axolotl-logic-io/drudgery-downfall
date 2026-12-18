@@ -4,15 +4,15 @@ import {
   placeLibraryPinAction,
   setLibraryPinPassagesAction,
 } from "@/actions/library/library-pin-actions.ts";
-import { removeFromGrimoire } from "@/grimoires/membership-store.ts";
-import { changeGrimoireStatus } from "@/grimoires/store.ts";
-import { readLibraryPins } from "@/library/library-pin-reads.ts";
+import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
+import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
 import {
   pinLibraryGrimoire,
   placeLibraryPin,
-} from "@/library/library-pin-writes.ts";
-import { pinRows } from "@/passages/passage-pin-layout.ts";
-import { readPassages, savePassage } from "@/passages/passage-store.ts";
+} from "@/server/writes/library/library-pin-writes.ts";
+import { pinRows } from "@/shared/domain/passages/passage-pin-layout.ts";
+import { readPassages, savePassage } from "@/server/writes/passages/passage-store.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";

@@ -6,13 +6,13 @@
 // that Works Cited order.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { plainText } from "@/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import {
   moveZoteroReference,
   type ZoteroPassage,
-} from "@/zotero/zotero-passage-store.ts";
+} from "@/server/writes/zotero/zotero-passage-store.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

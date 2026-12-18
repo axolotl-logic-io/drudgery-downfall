@@ -1,5 +1,5 @@
 // Sign-in link tokens and URLs for the development commands, made as
-// src/accounts/emailed-link.ts and src/accounts/sign-in-links.ts make them:
+// src/server/auth/emailed-link.ts and src/server/writes/accounts/sign-in-links.ts make them:
 // 32 random bytes in base64url in the URL's token parameter, stored as their
 // SHA-256 in hexadecimal. The development commands run under plain Node,
 // which can't resolve the site's @/ imports, so this repeats the format, and

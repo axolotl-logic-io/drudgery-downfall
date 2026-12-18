@@ -1,13 +1,13 @@
 // Issue #1523's scenarios through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import { ensureLife } from "@/grimoires/store.ts";
-import { readPassages } from "@/passages/passage-store.ts";
-import type { Cadence } from "@/streaks/streaks.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
-import { PASSAGE_PAGE_COPY } from "@/ui/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import { readPassages } from "@/server/writes/passages/passage-store.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { containing, named } from "../support/stable/named.ts";

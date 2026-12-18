@@ -1,6 +1,6 @@
-import { currentUser } from "@/auth/current-user.ts";
-import { HTTP_STATUS } from "@/http-status.ts";
-import { readCurrentTimer } from "@/timer/current-timer-reads.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
 
 export async function GET(): Promise<Response> {
   const user = await currentUser();

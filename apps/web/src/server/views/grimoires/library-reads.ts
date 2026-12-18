@@ -1,32 +1,32 @@
-import type { Library } from "@/components/library/library.tsx";
+import type { Library } from "@/client/features/library/library.tsx";
 import {
   type LibraryEntry,
   type LibraryFolio,
   type LibraryMatch,
   NO_MOVE_GRIMOIRES,
-} from "@/components/library/library-data.ts";
+} from "@/shared/domain/library/library-data.ts";
 import {
   type GrimoireEntry,
   readGrimoireEntries,
   readLibraryTime,
-} from "@/grimoires/grimoire-index-store.ts";
-import { listPendingGrimoires } from "@/grimoires/membership-store.ts";
-import type { GrimoireId, UserId } from "@/ids.ts";
-import { readLibraryPins } from "@/library/library-pin-reads.ts";
+} from "@/server/reads/grimoires/grimoire-index-store.ts";
+import { listPendingGrimoires } from "@/server/writes/grimoires/membership-store.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
 import {
   type LibrarySearch,
   searchLibrary,
-} from "@/library/library-search-store.ts";
-import { readGrimoireToday } from "@/passages/date-store.ts";
-import type { PassageId } from "@/passages/passage.ts";
+} from "@/server/reads/library/library-search-store.ts";
+import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
   type MoveGrimoire,
   readMoveGrimoires,
-} from "@/passages/passage-move-choices.ts";
-import { readPassagePins } from "@/passages/passage-pin-store.ts";
-import { readGrimoirePassage } from "@/passages/passage-store.ts";
-import { readGrimoireTallies } from "@/tallies/tally-store.ts";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+} from "@/server/reads/passages/passage-move-choices.ts";
+import { readPassagePins } from "@/server/writes/passages/passage-pin-store.ts";
+import { readGrimoirePassage } from "@/server/writes/passages/passage-store.ts";
+import { readGrimoireTallies } from "@/server/writes/tallies/tally-store.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { readPassageSummaries, readPassageSummary } from "./passage-summary.ts";
 
 const DAY_MS = 86_400_000;

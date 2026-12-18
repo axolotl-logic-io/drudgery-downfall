@@ -3,20 +3,20 @@
 // one its menu starts on.
 
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   listGrimoires,
-} from "@/grimoires/store.ts";
-import type { GrimoireId } from "@/ids.ts";
+} from "@/server/writes/grimoires/store.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
   readGrimoireToday,
   readPropheciesPassages,
-} from "@/passages/date-store.ts";
-import type { PassageId } from "@/passages/passage.ts";
-import { readPassages, savePassage } from "@/passages/passage-store.ts";
-import { writePassageContents } from "@/passages/spell-store.ts";
+} from "@/server/reads/passages/date-store.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { readPassages, savePassage } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

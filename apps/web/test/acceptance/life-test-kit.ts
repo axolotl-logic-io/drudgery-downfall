@@ -1,8 +1,8 @@
 // The user's own Life, as Quests lists it, for the acceptance tests that
 // start in it.
 
-import { type Grimoire, listGrimoires } from "@/grimoires/store.ts";
-import type { UserId } from "@/ids.ts";
+import { type Grimoire, listGrimoires } from "@/server/writes/grimoires/store.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 
 // The user's own Life, which signing in or ensureLife has made: not one

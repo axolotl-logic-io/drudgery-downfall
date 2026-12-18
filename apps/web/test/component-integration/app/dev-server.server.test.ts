@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { sessionCookie } from "@/auth/session-token.ts";
-import { readSessionSecret } from "@/env.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
+import { sessionCookie } from "@/server/auth/session-token.ts";
+import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { matching } from "../../support/matchers.mts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

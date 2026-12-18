@@ -34,7 +34,7 @@ describe("web module boundaries", () => {
   }) => {
     const diagnostics = await checkWebLayers(
       {
-        "app/page.js": 'import "@/legacy/read.js"; import "@/db/client.js";',
+        "app/page.js": 'import "@/legacy/read.js"; import "@/server/infrastructure/db/client";',
         "app/extra.js": "export const extra = 0;",
         "client/features/form.js":
           '"use client"; export * from "@/legacy/client-barrel.js"; import "@/actions/shared/session.js";',
@@ -47,7 +47,7 @@ describe("web module boundaries", () => {
         "actions/save.js":
           '"use server"; export { write } from "@/server/writes/save.js";',
         "actions/shared/session.js": 'import "../save.js";',
-        "actions/queries.js": '"use server"; import "@/db/client.js";',
+        "actions/queries.js": '"use server"; import "@/server/infrastructure/db/client";',
         "server/writes/save.js":
           'import "@/actions/save.js"; export async function write() {}',
         "server/views/preview.js": 'import "@/client/shared/helper.js";',

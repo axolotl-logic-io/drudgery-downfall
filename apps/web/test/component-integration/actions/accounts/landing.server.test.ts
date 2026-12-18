@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { newToken } from "@/accounts/emailed-link.ts";
+import { newToken } from "@/server/auth/emailed-link.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { currentUser } from "@/auth/current-user.ts";
-import { HOME_PATH } from "@/routes.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../../test-database/navigation-test-kit.ts";

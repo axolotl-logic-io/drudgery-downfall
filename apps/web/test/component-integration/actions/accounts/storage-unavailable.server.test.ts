@@ -14,7 +14,7 @@ import {
   vi,
 } from "vitest";
 import { requestSignInLinkAction } from "@/actions/accounts/request-sign-in-link.ts";
-import { userMessage } from "@/errors/app-error.ts";
+import { userMessage } from "@/shared/contracts/app-error.ts";
 import { spyOnErrorLog } from "../../errors/error-log-spy.ts";
 import {
   restoreStorage,

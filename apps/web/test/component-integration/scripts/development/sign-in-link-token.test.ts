@@ -1,8 +1,8 @@
 // The development commands make sign-in links without the site's code, so
 // these check the tokens, hashes and URLs against the site's own.
 import { describe, expect, test } from "vitest";
-import { hashToken, TOKEN_FORMAT } from "@/accounts/emailed-link.ts";
-import { SIGN_IN_LINK_PATH } from "@/routes.ts";
+import { hashToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
+import { SIGN_IN_LINK_PATH } from "@/shared/domain/routes.ts";
 import { DEVELOPER_EMAIL } from "../../../../scripts/development/environment.ts";
 import {
   hashLinkToken,

@@ -1,20 +1,20 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone, type User } from "@/accounts/users-store.ts";
-import type { Grimoire } from "@/grimoires/store.ts";
-import { changeGrimoireStatus } from "@/grimoires/store.ts";
-import { readActivity } from "@/health/health-store.ts";
+import { saveTimeZone, type User } from "@/server/writes/accounts/users-store.ts";
+import type { Grimoire } from "@/server/writes/grimoires/store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
+import { readActivity } from "@/server/reads/health/health-store.ts";
 import {
   type Passage,
   readPassages,
   savePassage,
-} from "@/passages/passage-store.ts";
+} from "@/server/writes/passages/passage-store.ts";
 import {
   readSpellsNow,
   type Spell,
   writePassageContents,
-} from "@/passages/spell-store.ts";
-import { readTaskHistory } from "@/streaks/streak-store.ts";
-import type { Cadence } from "@/streaks/streaks.ts";
+} from "@/server/writes/passages/spell-store.ts";
+import { readTaskHistory } from "@/server/writes/streaks/streak-store.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { SKELETON } from "../../support/fights-test-kit.ts";
 import {
   addInvitee,

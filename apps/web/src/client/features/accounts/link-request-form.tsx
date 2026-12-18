@@ -8,9 +8,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { TextField } from "@/client/shared/ui/field.tsx";
+import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import {
   IDLE,
   type LinkRequestState,

@@ -9,16 +9,16 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { dayWords } from "@/components/date-words.ts";
-import { listGrimoirePeople } from "@/grimoires/membership-store.ts";
-import { getGrimoire } from "@/grimoires/store.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { readPassagePins } from "@/passages/passage-pin-store.ts";
-import { type Passage, readPassages } from "@/passages/passage-store.ts";
-import { SPELL_ID } from "@/passages/spell.ts";
-import { readSpellsNow, type Spell } from "@/passages/spell-store.ts";
-import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
+import { listGrimoirePeople } from "@/server/writes/grimoires/membership-store.ts";
+import { getGrimoire } from "@/server/writes/grimoires/store.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { readPassagePins } from "@/server/writes/passages/passage-pin-store.ts";
+import { type Passage, readPassages } from "@/server/writes/passages/passage-store.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { readSpellsNow, type Spell } from "@/server/writes/passages/spell-store.ts";
+import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
 import {
@@ -40,11 +40,11 @@ import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
 
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../../../auth/current-user-test-kit.ts"),
 );
-vi.mock(import("@/grimoires/store.ts"), () => ({
-  getGrimoire: vi.fn<typeof import("@/grimoires/store.ts").getGrimoire>(),
+vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
+  getGrimoire: vi.fn<typeof import("@/server/writes/grimoires/store.ts").getGrimoire>(),
 }));
 vi.mock(
   import("next/navigation"),

@@ -1,17 +1,17 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser } from "@/auth/current-user.ts";
-import { GRIMOIRE_ID } from "@/ids.ts";
-import { SPELL_ID } from "@/passages/spell.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
-import { TALLY_AMOUNT } from "@/tallies/tally.ts";
+import { TALLY_AMOUNT } from "@/shared/domain/tallies/tally.ts";
 import {
   incrementTally,
   setTallyDay,
   type TallyResult,
-} from "@/tallies/tally-store.ts";
-import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
+} from "@/server/writes/tallies/tally-store.ts";
+import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
   questId: GRIMOIRE_ID,

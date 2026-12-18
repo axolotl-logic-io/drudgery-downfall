@@ -2,12 +2,12 @@
 // and an optional Why, as the stores give it to the pages.
 
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
 import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/grimoires/grimoire-name.ts";
-import { type Grimoire, listGrimoires } from "@/grimoires/store.ts";
-import { readPassages } from "@/passages/passage-store.ts";
-import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/ui/copy/grimoires.ts";
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-name.ts";
+import { type Grimoire, listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { readPassages } from "@/server/writes/passages/passage-store.ts";
+import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";

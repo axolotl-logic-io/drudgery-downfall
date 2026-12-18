@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { findTheme } from "@/themes/themes.ts";
+import { findTheme } from "@/shared/presentation/themes/themes.ts";
 
 describe("use_case_choose_theme", () => {
   test.for([

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { Icon } from "@/components/ui/icon.tsx";
-import { THEMES } from "@/themes/themes.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { decorativeIcon } from "../../../support/parts/icon/browser.ts";
 import { boxOf, tabForward } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";

@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
-import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/accounts/sign-in-links.ts";
-import type { User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { signInLinks } from "@/db/tables/users.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
+import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import type { User } from "@/server/writes/accounts/users-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { signInLinks } from "@/server/infrastructure/db/tables/users.ts";
 import { emailsTo, outboxEntriesTo } from "../../support/email/outbox-files.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";
@@ -14,7 +14,7 @@ import { deleteAccount } from "../test-database/two-users-test-kit.ts";
 const afterLookup = vi.hoisted(() =>
   vi.fn<(user: User) => void | Promise<void>>(),
 );
-vi.mock(import("@/accounts/users-store.ts"), async (importOriginal) => {
+vi.mock(import("@/server/writes/accounts/users-store.ts"), async (importOriginal) => {
   const accounts = await importOriginal();
   return {
     ...accounts,

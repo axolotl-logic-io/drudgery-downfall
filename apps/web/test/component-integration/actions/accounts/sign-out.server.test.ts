@@ -3,9 +3,9 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/accounts/settings.ts";
-import { currentUser } from "@/auth/current-user.ts";
-import { SESSION_COOKIE_NAME } from "@/auth/session-token.ts";
-import { SIGN_IN_PATH } from "@/routes.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../../test-database/navigation-test-kit.ts";

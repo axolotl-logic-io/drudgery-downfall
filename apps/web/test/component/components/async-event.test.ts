@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { reportAsyncEventFailure } from "@/components/async-event.ts";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 
 describe("async event", () => {
   afterEach(() => {

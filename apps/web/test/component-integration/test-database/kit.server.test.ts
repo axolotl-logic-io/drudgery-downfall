@@ -2,16 +2,16 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { describe, expect, test } from "vitest";
-import { findUserByEmail } from "@/accounts/users-store.ts";
-import { currentUser, requireUser } from "@/auth/current-user.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { currentUser, requireUser } from "@/server/auth/current-user.ts";
 import {
   readSessionToken,
   SESSION_COOKIE_NAME,
   sessionCookie,
-} from "@/auth/session-token.ts";
-import { readSessionSecret } from "@/env.ts";
-import { listGrimoires } from "@/grimoires/store.ts";
-import { SIGN_IN_PATH } from "@/routes.ts";
+} from "@/server/auth/session-token.ts";
+import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {

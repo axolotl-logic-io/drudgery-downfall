@@ -2,7 +2,7 @@
 // quest leaves the user's quests intact.
 
 import { describe, expect, test } from "vitest";
-import { listGrimoires } from "@/grimoires/store.ts";
+import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { grimoireShowsNotFound } from "../grimoires/missing-grimoire-test-kit.tsx";

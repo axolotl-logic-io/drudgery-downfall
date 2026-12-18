@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { PageError } from "@/components/ui/page-error.tsx";
+import { PageError } from "@/client/features/site/page-error.tsx";
 
 export default function ErrorBoundary({
   error,
