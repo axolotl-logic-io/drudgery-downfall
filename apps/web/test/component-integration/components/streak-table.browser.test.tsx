@@ -162,6 +162,26 @@ function square(
 }
 
 describe("use_case_home_streaks", () => {
+  test("a checked-off square leaves the rest of its touch target clear", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    await render(
+      <StreakTable quests={[STREAK_GRIMOIRE]} taskPassages={NO_PASSAGES} />,
+    );
+
+    const checked = square(STRETCH, "Tue 24 Nov");
+
+    await expect.element(checked).toHaveAttribute("aria-pressed", "true");
+
+    const background = getComputedStyle(checked.element());
+
+    expect(background.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+
+    await checked.hover();
+
+    expect(background.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
   test("the table links each quest and shows each task's week and streak", {
     tags: ["discoverability"],
   }, async () => {

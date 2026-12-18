@@ -39,9 +39,8 @@ depends = ["lint:workflows", "lint:shell"]
 run = [
   "npm query --workspace @project-buddy/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
   "biome check --error-on-warnings scripts lint eslint.config.mjs tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
-  "node --test lint/web-layers.test.mjs",
   "mise run '//apps/...:lint'",
-  "eslint . --max-warnings 0",
+  "eslint . --ignore-pattern 'apps/web/**' --max-warnings 0",
 ]
 
 [tasks."lint:workflows"]

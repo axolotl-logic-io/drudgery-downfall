@@ -1,5 +1,11 @@
 # Drudgery's Downfall web app
 
+## Lint
+
+Run `mise run //apps/web:lint` to check the web app and its tests with Biome,
+ESLint, TypeScript, and React Doctor, and to check for schema drift. The root
+`mise run lint` runs this task alongside the repository checks.
+
 ## Tests
 
 ### Test a PostgreSQL upgrade
