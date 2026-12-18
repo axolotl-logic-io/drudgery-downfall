@@ -37,6 +37,7 @@ describe("essay notes", () => {
     await expect(
       saveEssayNoteAction({ ...address, text: "Ask about 1801" }),
     ).resolves.toStrictEqual({ ok: true });
+
     const notes = await readEssayNotes(owner.id, address);
 
     expect(notes.map(({ text }) => text)).toStrictEqual([
@@ -46,6 +47,7 @@ describe("essay notes", () => {
 
     const [newest, oldest] = notes;
     await signIn(owner);
+
     await expect(
       saveEssayNoteAction({ ...address, id: oldest?.id, text: "Allen, p. 40" }),
     ).resolves.toStrictEqual({ ok: true });
@@ -81,6 +83,7 @@ describe("essay notes", () => {
     ).resolves.toStrictEqual({ ok: false, message: ESSAY_COPY.notes.problem });
 
     await signIn(outsider);
+
     await expect(readEssayNotes(outsider.id, address)).resolves.toStrictEqual(
       [],
     );
@@ -96,7 +99,9 @@ describe("essay notes", () => {
       ok: false,
       message: ESSAY_COPY.notes.unavailable,
     });
+
     await saveEssayNoteAction({ ...address, id: note?.id, text: "" });
+
     await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
       { text: "Measure the stool" },
     ]);

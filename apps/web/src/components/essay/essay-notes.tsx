@@ -4,11 +4,11 @@ import {
   type JSX,
   type MouseEvent,
   useCallback,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
 } from "react";
-import { flushSync } from "react-dom";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { LocalTime } from "@/components/local-time.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -37,16 +37,22 @@ function EssayNotes({
   const [deleting, startDeleting] = useTransition();
   const show = useNotification();
   const addRef = useRef<HTMLButtonElement>(null);
+  const refocusRef = useRef(false);
   const busy = editor !== undefined || deleting;
   const add = useCallback((): void => {
     setEditor("new");
   }, []);
   const stop = useCallback((): void => {
-    flushSync(() => {
-      setEditor(undefined);
-    });
-    addRef.current?.focus();
+    refocusRef.current = true;
+    setEditor(undefined);
   }, []);
+  // When the editor closes, focus moves back to Add a note.
+  useLayoutEffect(() => {
+    if (editor === undefined && refocusRef.current) {
+      refocusRef.current = false;
+      addRef.current?.focus();
+    }
+  }, [editor]);
   const save = useCallback(
     (text: string): Promise<NoteSaveResult> => {
       let id: string | undefined;
