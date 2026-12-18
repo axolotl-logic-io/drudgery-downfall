@@ -41,13 +41,35 @@ import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 // has started.
 type Choose = (monster: MonsterId, turnFaceUp: () => void) => void;
 
+// The card's classes. Each face is one cell of the card's grid, and takes its
+// paper and ink from its card's state.
+const CARD_CLASS = "relative w-full max-w-60";
+const FACE_CLASS =
+  "relative col-start-1 row-start-1 flex flex-col rounded-(--tarot-radius) border border-(--tarot-edge) pt-4.5 px-4.25 pb-3.75";
+const TURN_CLASS =
+  "absolute inset-0 cursor-pointer rounded-(--tarot-radius) bg-transparent";
+const BADGE_CLASS = "flex items-center gap-2 pt-0.5 px-3.5";
+const WINDOW_CLASS =
+  "relative mx-0.75 my-2.5 flex-1 min-h-0 overflow-clip rounded-t-full rounded-b-(--tarot-arch-foot)";
+const TITLE_CLASS =
+  "font-(family-name:--tarot-title-font) font-(weight:--display-weight) leading-(--tarot-title-leading) tracking-(--tarot-title-tracking) text-center uppercase wrap-anywhere";
+const ACTIONS_CLASS = "flex flex-col gap-1 mt-auto pt-1.5 pb-0.75";
+const NOTE_CLASS =
+  "px-1.5 pt-1.5 pb-1 border-bs border-(--tarot-rule) font-body text-(length:--tarot-note-size) italic leading-(--tarot-note-leading) text-center text-tarot-faded";
+const STATS_CLASS =
+  "mt-0.75 grid gap-1.5 [&_dt]:mb-0.75 [&_dt]:font-(family-name:--tarot-label-font) [&_dt]:text-(length:--tarot-stat-label-size) [&_dt]:font-semibold [&_dt]:leading-none [&_dt]:tracking-(--tarot-label-tracking) [&_dt]:text-tarot-label [&_dt]:uppercase [&_dd]:font-body [&_dd]:text-(length:--tarot-body-size) [&_dd]:leading-(--tarot-body-leading) [&_dd]:text-tarot-ink [&_dd]:wrap-anywhere";
+
 function CardBadge({
   badge,
 }: {
   readonly badge: Monster["badge"];
 }): JSX.Element {
   return (
-    <span aria-hidden="true" data-tarot="badge">
+    <span
+      aria-hidden="true"
+      className={`${BADGE_CLASS} text-tarot-badge`}
+      data-tarot="badge"
+    >
       <MonsterBadgeDrawing badge={badge} className="size-8 shrink-0" />
     </span>
   );
@@ -61,11 +83,17 @@ function FightStatus({
 }): JSX.Element {
   return (
     <>
-      <span aria-hidden="true" data-tarot="seal">
-        <Swords />
+      <span
+        aria-hidden="true"
+        className="absolute end-1.75 top-1.75 z-2 grid size-(--tarot-seal-size) -rotate-10 place-items-center rounded-full text-(--tarot-wax-ink)"
+        data-tarot="seal"
+      >
+        <Swords className="size-5" />
       </span>
-      <div data-tarot="status">
-        <span data-tarot="status-label">{FIGHTS_COPY.fightingLabel}</span>
+      <div className="px-1.25 pt-1.75">
+        <span className="font-(family-name:--tarot-label-font) text-(length:--tarot-label-size) mb-1.5 block text-center font-semibold text-tarot-blood-ink uppercase leading-none tracking-(--tarot-label-tracking)">
+          {FIGHTS_COPY.fightingLabel}
+        </span>
         <meter
           aria-label={FIGHTS_COPY.meter(monster)}
           data-tarot="meter"
@@ -73,10 +101,12 @@ function FightStatus({
           min={0}
           value={hitPointsLeft}
         />
-        <span data-tarot="count">
+        <span className="text-(length:--tarot-body-size) mt-1 flex justify-between gap-1.5 font-body text-tarot-faded leading-(--tarot-body-leading)">
           <span>{FIGHTS_COPY.hitPointsLabel}</span>
           <span>
-            <strong>{formatAmount(hitPointsLeft)}</strong>{" "}
+            <strong className="font-bold text-tarot-ink">
+              {formatAmount(hitPointsLeft)}
+            </strong>{" "}
             {FIGHTS_COPY.outOf(monster.hitPoints)}
           </span>
         </span>
@@ -105,7 +135,7 @@ function CardAction({
   const reasonId = useId();
   if (fight?.monster.id === monster.id) {
     return (
-      <div data-tarot="actions">
+      <div className={ACTIONS_CLASS} data-tarot="actions">
         <Button
           disabled={flee.busy}
           onClick={flee.flee}
@@ -119,7 +149,7 @@ function CardAction({
   }
   if (fight !== undefined) {
     return (
-      <p data-tarot="note">
+      <p className={`${NOTE_CLASS} mt-auto`} data-tarot="note">
         {FIGHTS_COPY.finishFightFirst(fight.monster.name)}
       </p>
     );
@@ -132,7 +162,7 @@ function CardAction({
     description = reasonId;
   }
   return (
-    <div data-tarot="actions">
+    <div className={ACTIONS_CLASS} data-tarot="actions">
       <Button
         aria-describedby={description}
         aria-label={FIGHTS_COPY.fightMonster(monster.name)}
@@ -144,7 +174,7 @@ function CardAction({
         {FIGHTS_COPY.fight}
       </Button>
       {reason !== undefined && (
-        <p data-tarot="note" id={reasonId}>
+        <p className={NOTE_CLASS} data-tarot="note" id={reasonId}>
           {reason}
         </p>
       )}
@@ -208,18 +238,23 @@ function MonsterCard({
     };
   }
   return (
-    <li data-tarot="slot">
+    <li className="flex justify-center">
       <div
+        className={`${CARD_CLASS} hover-capable:hover:-translate-y-0.75`}
         data-fighting={fighting !== undefined}
         data-open={open}
         data-tarot="card"
       >
-        <div data-tarot="inner">
-          <div data-tarot="front">
+        <div className="transform-3d grid aspect-5/7" data-tarot="inner">
+          <div
+            className={`${FACE_CLASS} bg-tarot-paper text-tarot-ink`}
+            data-tarot="front"
+          >
             <button
               aria-controls={backId}
               aria-expanded={open}
               aria-label={FIGHTS_COPY.turnOver(monster.name)}
+              className={TURN_CLASS}
               data-tarot="turn"
               inert={open}
               onClick={turnCard}
@@ -227,27 +262,45 @@ function MonsterCard({
               type="button"
             />
             <CardBadge badge={monster.badge} />
-            <span aria-hidden="true" data-tarot="art">
-              <span data-tarot="figure">
+            <span
+              aria-hidden="true"
+              className={`${WINDOW_CLASS} grid border border-(--tarot-bronze) bg-tarot-paper px-(--tarot-window-pad-x) pt-(--tarot-window-pad-top) pb-(--tarot-window-pad-bottom) text-tarot-art-ink`}
+              data-tarot="art"
+            >
+              <span className="block min-h-0" data-tarot="figure">
                 <MonsterArt monster={monster} />
               </span>
             </span>
-            <h2 data-tarot="name">{monster.name}</h2>
+            <h2
+              className={`${TITLE_CLASS} text-(length:--tarot-title-size) px-1.5 text-tarot-title`}
+            >
+              {monster.name}
+            </h2>
             {fighting !== undefined && <FightStatus fight={fighting} />}
           </div>
-          <div data-tarot="back" id={backId} inert={open === false}>
+          <div
+            className={`${FACE_CLASS} bg-tarot-paper text-tarot-ink`}
+            data-tarot="back"
+            id={backId}
+            inert={open === false}
+          >
             <button
               aria-label={FIGHTS_COPY.turnFaceUp(monster.name)}
+              className={TURN_CLASS}
               data-tarot="turn"
               onClick={turnCard}
               ref={backRef}
               type="button"
             />
-            <div data-tarot="sheet">
-              <p aria-hidden="true" data-tarot="back-name">
+            <div className="flex flex-1 flex-col px-0.75 pt-1.25">
+              <p
+                aria-hidden="true"
+                className={`${TITLE_CLASS} text-(length:--tarot-back-title-size) text-tarot-title`}
+                data-tarot="back-name"
+              >
                 {monster.name}
               </p>
-              <dl data-tarot="stats">
+              <dl className={STATS_CLASS}>
                 <div>
                   <dt>{FIGHTS_COPY.hitPointsLabel}</dt>
                   <dd>{formatCount(monster.hitPoints)}</dd>
@@ -259,7 +312,9 @@ function MonsterCard({
                 <MonsterAttackStat monster={monster} />
               </dl>
               {slayings !== undefined && (
-                <p data-tarot="slain">{FIGHTS_COPY.slain(slayings.count)}</p>
+                <p className="text-(length:--tarot-note-size) mt-1.75 font-body text-tarot-faded italic leading-(--tarot-note-leading)">
+                  {FIGHTS_COPY.slain(slayings.count)}
+                </p>
               )}
               <CardAction
                 busy={busy}
@@ -280,25 +335,49 @@ function MonsterCard({
 // A circle the user hasn't reached: a chained card that doesn't turn over.
 function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
   return (
-    <li data-tarot="slot">
-      <div data-locked="true" data-tarot="card">
-        <div data-tarot="inner">
-          <div data-tarot="front">
-            <span aria-hidden="true" data-tarot="badge">
+    <li className="flex justify-center">
+      <div className={CARD_CLASS} data-locked="true" data-tarot="card">
+        <div className="transform-3d grid aspect-5/7" data-tarot="inner">
+          <div
+            className={`${FACE_CLASS} bg-tarot-locked-paper text-tarot-faded`}
+            data-tarot="front"
+          >
+            <span
+              aria-hidden="true"
+              className={`${BADGE_CLASS} text-tarot-locked-badge`}
+              data-tarot="badge"
+            >
               <span className="grid size-8 shrink-0 place-items-center font-display font-semibold text-2xl">
                 {FIGHTS_COPY.lockedBadge}
               </span>
             </span>
-            <span aria-hidden="true" data-tarot="vault">
-              <span data-tarot="chain-rising" />
-              <span data-tarot="chain-falling" />
-              <span data-tarot="padlock">
-                <LockKeyhole strokeWidth={1.6} />
+            <span
+              aria-hidden="true"
+              className={`${WINDOW_CLASS} grid place-items-center border border-(--tarot-gold-deep)`}
+              data-tarot="vault"
+            >
+              <span
+                className="absolute inset-x-(--tarot-chain-inset) top-1/2 -mt-1.75 h-3.5 -rotate-52 opacity-(--tarot-chain-opacity)"
+                data-tarot="chain"
+              />
+              <span
+                className="absolute inset-x-(--tarot-chain-inset) top-1/2 -mt-1.75 h-3.5 rotate-52 opacity-(--tarot-chain-opacity)"
+                data-tarot="chain"
+              />
+              <span
+                className="relative grid size-(--tarot-padlock-size) place-items-center rounded-full border border-(--tarot-bronze) text-tarot-gold"
+                data-tarot="padlock"
+              >
+                <LockKeyhole className="size-7" strokeWidth={1.6} />
               </span>
             </span>
-            <h2 data-tarot="name">{FIGHTS_COPY.locked}</h2>
-            <p data-tarot="unlock">
-              <LockKeyhole aria-hidden="true" />
+            <h2
+              className={`${TITLE_CLASS} text-(length:--tarot-title-size) px-1.5 text-tarot-faded`}
+            >
+              {FIGHTS_COPY.locked}
+            </h2>
+            <p className="text-(length:--tarot-unlock-size) mt-1 flex items-center justify-center gap-1.25 font-body text-tarot-faded lining-nums leading-(--tarot-body-leading)">
+              <LockKeyhole aria-hidden="true" className="size-3" />
               {FIGHTS_COPY.circle(circle)}
             </p>
           </div>
