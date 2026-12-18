@@ -188,7 +188,7 @@ export default defineConfig(
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],
     extends: [next.configs["core-web-vitals"]],
-    settings: { next: { rootDir: `${import.meta.dirname}/apps/web` } },
+    settings: { next: { rootDir: "apps/web/" } },
     rules: asErrors(next.configs["core-web-vitals"].rules),
   },
   {

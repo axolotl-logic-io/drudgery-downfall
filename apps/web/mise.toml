@@ -41,7 +41,8 @@ run = [
   "next typegen",
   "tsc --noEmit",
   "node --test ../../lint/web-layers.test.mjs",
-  "eslint . --max-warnings 0",
+  # The shared ESLint config resolves Next.js paths from the repository root.
+  "cd ../.. && eslint apps/web --max-warnings 0",
 ]
 
 [tasks."lint:doctor"]
