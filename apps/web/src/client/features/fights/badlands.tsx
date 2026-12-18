@@ -34,6 +34,7 @@ import {
   MonsterMedallion,
 } from "@/shared/presentation/fights/monster-details.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
+import { HealthMeter } from "@/shared/presentation/ui/health-meter.tsx";
 import { WorkspaceContent } from "@/shared/presentation/ui/page-workspace.tsx";
 import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
@@ -94,12 +95,12 @@ function FightStatus({
         <span className="font-(family-name:--tarot-label-font) text-(length:--tarot-label-size) mb-1.5 block text-center font-semibold text-tarot-blood-ink uppercase leading-none tracking-(--tarot-label-tracking)">
           {FIGHTS_COPY.fightingLabel}
         </span>
-        <meter
+        <HealthMeter
           aria-label={FIGHTS_COPY.meter(monster)}
-          data-tarot="meter"
           max={monster.hitPoints}
           min={0}
           value={hitPointsLeft}
+          variant="tarot"
         />
         <span className="text-(length:--tarot-body-size) mt-1 flex justify-between gap-1.5 font-body text-tarot-faded leading-(--tarot-body-leading)">
           <span>{FIGHTS_COPY.hitPointsLabel}</span>

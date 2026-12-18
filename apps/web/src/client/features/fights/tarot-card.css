@@ -42,6 +42,13 @@
     --tarot-frame-glow: 0 0 transparent;
     --tarot-art-ring: var(--tarot-gold-deep);
     --tarot-flip: 225ms;
+    --tarot-meter-size: 7px;
+    --tarot-meter-radius: 4px;
+    --tarot-meter-fill: linear-gradient(
+      90deg,
+      var(--tarot-wax),
+      var(--tarot-wax-light)
+    );
 
     perspective: var(--tarot-perspective);
     transition: translate 100ms ease;
@@ -192,37 +199,6 @@
       0 2px 6px color-mix(in oklab, var(--tarot-shadow) 45%, transparent),
       inset 0 -2px 4px color-mix(in oklab, var(--tarot-shadow) 35%, transparent);
     animation: tarot-seal-pulse 2.4s ease-in-out infinite;
-  }
-
-  [data-tarot="meter"] {
-    display: block;
-    block-size: 7px;
-    appearance: none;
-    border: var(--line-width) solid var(--tarot-bronze);
-    border-radius: 4px;
-    background: var(--tarot-paper-dark);
-
-    &::-webkit-meter-bar {
-      block-size: 100%;
-      border: 0;
-      background: none;
-    }
-
-    &::-webkit-meter-optimum-value {
-      background: linear-gradient(
-        90deg,
-        var(--tarot-wax),
-        var(--tarot-wax-light)
-      );
-    }
-
-    &::-moz-meter-bar {
-      background: linear-gradient(
-        90deg,
-        var(--tarot-wax),
-        var(--tarot-wax-light)
-      );
-    }
   }
 
   /* The back's name is followed by a rule of fleurons. */
