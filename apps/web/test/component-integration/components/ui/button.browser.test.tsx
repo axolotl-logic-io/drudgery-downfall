@@ -66,7 +66,7 @@ describe("buttons in the chosen appearance", () => {
       ...named("button", SITE_COPY.closeNotification),
     );
 
-    expect(button.element().title).toBe("");
+    await expect.element(button).not.toHaveAttribute("title");
   });
 
   test("an icon button shows the title its caller passes", async () => {
@@ -82,7 +82,7 @@ describe("buttons in the chosen appearance", () => {
       ...named("button", SITE_COPY.closeNotification),
     );
 
-    expect(button.element().title).toBe("Hide this notice");
+    await expect.element(button).toHaveAttribute("title", "Hide this notice");
   });
 
   test("a compact icon can be hit outside its visible edge", async () => {

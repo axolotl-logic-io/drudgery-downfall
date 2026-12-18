@@ -13,22 +13,26 @@ function topBorderOf(): string {
   return getComputedStyle(page.getByRole("alert").element()).borderTopWidth;
 }
 
-describe("an alert's variant", {
-  tags: ["visual-pointer"],
-}, () => {
-  test("a boxed alert stays boxed when it has an id", async () => {
+describe("an alert's variant", () => {
+  test("a boxed alert stays boxed when it has an id", {
+    tags: ["visual-pointer"],
+  }, async () => {
     await render(<Alert id={FIELD_ERROR_ID}>{PROBLEM}</Alert>);
 
     expect(topBorderOf()).toBe(BOX_BORDER);
   });
 
-  test("an inline alert has no box, even without an id", async () => {
+  test("an inline alert has no box, even without an id", {
+    tags: ["visual-pointer"],
+  }, async () => {
     await render(<Alert variant="inline">{PROBLEM}</Alert>);
 
     expect(topBorderOf()).toBe(NO_BORDER);
   });
 
-  test("an inline alert with an id has no box", async () => {
+  test("an inline alert with an id has no box", {
+    tags: ["visual-pointer"],
+  }, async () => {
     await render(
       <Alert id={FIELD_ERROR_ID} variant="inline">
         {PROBLEM}

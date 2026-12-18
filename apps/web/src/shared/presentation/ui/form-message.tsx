@@ -1,10 +1,4 @@
-import {
-  Children,
-  type ComponentProps,
-  type JSX,
-  type ReactNode,
-  type Ref,
-} from "react";
+import type { ComponentProps, JSX, ReactNode, Ref } from "react";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const NOTICE_SURFACE =
@@ -101,10 +95,18 @@ const STATUS_LAYOUTS = {
   },
 } as const;
 
-// Whether a node draws anything. React leaves out null, undefined and
-// booleans; an empty string draws nothing either.
+// Whether a node draws anything. React draws nothing for null, undefined, a
+// boolean or an empty string, and an array draws what its items draw.
 function hasContent(node: ReactNode): boolean {
-  return Children.toArray(node).some((child) => child !== "");
+  if (Array.isArray(node)) {
+    return node.some(hasContent);
+  }
+  return (
+    node !== undefined &&
+    node !== null &&
+    typeof node !== "boolean" &&
+    node !== ""
+  );
 }
 
 // The live region stays mounted while empty, so a message added later is
@@ -149,7 +151,7 @@ function FormStatus({
   if (layout === "banner") {
     iconSize = "banner";
   }
-  const empty = !hasContent(children) && !hasContent(actions);
+  const empty = !(hasContent(children) || hasContent(actions));
   return (
     <div
       className={`flex min-w-0 items-center gap-y-1 data-[empty=true]:sr-only data-[empty=true]:[&>.status-emblem]:invisible ${appearance.box}`}

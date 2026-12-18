@@ -8,25 +8,27 @@ import { named } from "../../../support/stable/named.ts";
 const BODY = "Passage notes";
 const LABEL = "Notes panel";
 
-describe("a panel", {
-  tags: ["discoverability"],
-}, () => {
-  test("hands its ref to the element it renders", async () => {
+describe("a panel", () => {
+  test("hands its ref to the element it renders", {
+    tags: ["discoverability"],
+  }, async () => {
     const ref = createRef<HTMLDivElement>();
     await render(<Panel ref={ref}>{BODY}</Panel>);
 
-    expect(ref.current?.textContent).toBe(BODY);
+    expect(ref.current).toBe(page.getByText(BODY).element());
   });
 
-  test("renders as a labelled section when asked", async () => {
+  test("renders as a labelled section when asked", {
+    tags: ["discoverability"],
+  }, async () => {
     await render(
       <Panel as="section" aria-label={LABEL}>
         {BODY}
       </Panel>,
     );
 
-    expect(
-      page.getByRole(...named("region", LABEL)).element().textContent,
-    ).toBe(BODY);
+    await expect
+      .element(page.getByRole(...named("region", LABEL)))
+      .toHaveTextContent(BODY);
   });
 });
