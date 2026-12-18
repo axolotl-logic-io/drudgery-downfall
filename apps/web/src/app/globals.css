@@ -39,28 +39,30 @@
     )
 );
 @custom-variant timer-in-panel ([data-panel-timer] &);
-@custom-variant timer-focus (html:has([data-timer-focus="true"]) &);
+/* Panel state lives in dialogs that the header and the page content each
+   hold, so the nearest element that holds both is body. These variants
+   scope their :has() there rather than to the document root. */
 @custom-variant timer-panel-open (
-  html:has([data-side-panel-kind="timer"][open]) &
+  body:has([data-side-panel-kind="timer"][open]) &
 );
 @custom-variant timer-panel-slides (
-  html:has([data-side-panel-kind="timer"][data-slides]) &
+  body:has([data-side-panel-kind="timer"][data-slides]) &
 );
 @custom-variant site-timer-panel-open (
-  html:has([data-side-panel-kind="site-timer"][open]) &
+  body:has([data-side-panel-kind="site-timer"][open]) &
 );
 @custom-variant site-timer-panel-slides (
-  html:has([data-side-panel-kind="site-timer"][data-slides]) &
+  body:has([data-side-panel-kind="site-timer"][data-slides]) &
 );
 @custom-variant hover-capable (@media (hover: hover));
 
 @custom-variant quest-panel-open (
-  html:has([data-side-panel-kind="quest"][open]) &
+  body:has([data-side-panel-kind="quest"][open]) &
 );
 @custom-variant in-quest-panel ([data-side-panel-kind="quest"] &);
 @custom-variant trail-shell-slide (
   [data-trail-band]:has([data-side-panel][data-slides]) &,
-  html:has([data-side-panel-kind="quest"][data-slides])
+  body:has([data-side-panel-kind="quest"][data-slides])
     [data-trail-band]:has([data-grimoire-panel-toggle])
     &
 );
@@ -124,7 +126,9 @@
       var(--line-width)
     );
     --trail-heading-leading: 1.15;
-    --page-header-height: 0px;
+    /* Every header carries the trail band, whose height the page-change band
+       measures once it hydrates. */
+    --page-header-height: var(--trail-band-min-height);
     --site-panel-width: 18rem;
     --quest-panel-width: 22rem;
     --quest-dock-inset: max(
@@ -145,11 +149,8 @@
     scroll-padding-top: var(--page-header-height);
   }
 
-  html:has([data-trail-band]) {
-    --page-header-height: var(--trail-band-min-height);
-  }
-
-  html:has(header + main) {
+  /* A page under a header takes the closer top inset. */
+  body:has(header + main) {
     --page-frame-top: --spacing(4);
   }
 
@@ -161,13 +162,9 @@
       --page-frame-bottom: --spacing(10);
     }
 
-    html:has(header + main) {
+    body:has(header + main) {
       --page-frame-top: --spacing(6);
     }
-  }
-
-  html:has([data-quest-workspace]) {
-    scroll-padding-top: calc(var(--page-header-height) + --spacing(4));
   }
 
   :root {

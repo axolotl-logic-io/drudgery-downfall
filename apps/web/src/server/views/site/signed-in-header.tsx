@@ -57,10 +57,12 @@ async function SignedInHeader({
   breadcrumbs,
   compactTitle = false,
   showTimerPanel = true,
+  timerFocus = false,
 }: {
   readonly breadcrumbs?: readonly Breadcrumb[];
   readonly compactTitle?: boolean;
   readonly showTimerPanel?: boolean;
+  readonly timerFocus?: boolean;
 } = {}): Promise<JSX.Element> {
   const { links, feedback, activity } = await readHeaderAccount();
   let trail: ReactNode;
@@ -73,6 +75,7 @@ async function SignedInHeader({
         panel={<SitePanel links={links} />}
         trail={trail}
         showTimerPanel={showTimerPanel}
+        timerFocus={timerFocus}
         {...(activity !== undefined && { activity })}
       />
       {feedback}

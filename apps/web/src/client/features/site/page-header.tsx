@@ -107,21 +107,25 @@ function VisitorLinks(): JSX.Element {
 // page.
 const VISITOR_PANEL: JSX.Element = <SitePanel links={<VisitorLinks />} />;
 
+// The Focus Timer hides the header and trail, so its page shows only the Timer.
 function PageHeader({
   panel = VISITOR_PANEL,
   trail,
   showTimerPanel = true,
+  timerFocus = false,
   activity,
 }: {
   readonly panel?: ReactNode;
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
+  readonly timerFocus?: boolean;
   readonly activity?: { readonly name: string; readonly color: 0 | 1 | 2 };
 }): JSX.Element {
   return (
     <header
-      className="sticky top-0 z-20 timer-focus:hidden shadow-raised"
+      className="sticky top-0 z-20 shadow-raised"
       data-activity-color={activity?.color}
+      hidden={timerFocus}
     >
       <PageChangeBand>
         {panel}
