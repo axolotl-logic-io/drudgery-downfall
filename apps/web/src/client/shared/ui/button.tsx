@@ -40,14 +40,13 @@ function Button({
   asChild,
   label,
   icon,
-  title = label,
   type = "button",
   children,
   ...props
 }: ButtonProps): JSX.Element {
   const hydrated = useHydrated();
   const appearance = {
-    ...buttonAppearance({ variant, size, tone, label, busy, pressed, title }),
+    ...buttonAppearance({ variant, size, tone, label, busy, pressed }),
     "aria-label": label ?? props["aria-label"],
   };
   if (asChild === true) {
