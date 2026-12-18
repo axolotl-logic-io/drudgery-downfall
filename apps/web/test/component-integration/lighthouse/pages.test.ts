@@ -31,6 +31,8 @@ const SEED: Seed = {
   questId: "quest",
   quest: "Quest",
   task: "Task",
+  activityId: "activity",
+  activity: "Activity",
 };
 
 // Parallel slots supply parts of a page. The other folders name routes.
