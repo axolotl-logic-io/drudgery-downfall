@@ -12,10 +12,11 @@ import { GRIMOIRE_PANEL_COPY } from "@/ui/copy/grimoire-sidebar.ts";
 
 const TAB_ICONS = {
   essay: "list-essay",
+  notes: "list-quick-note",
   timer: "hourglass",
 } as const;
 
-const PANEL_TABS: readonly GrimoirePanelTab[] = ["essay", "timer"];
+const PANEL_TABS: readonly GrimoirePanelTab[] = ["essay", "notes", "timer"];
 
 function GrimoirePanelTabs({
   pages,

@@ -69,6 +69,7 @@ type OutlineResult =
     }
   | { readonly kind: "unavailable" | "destination" | "cycle" };
 
+// The essay at address, when it is open to user.
 function essayScope(
   user: UserId,
   { questId, essayId }: EssayAddress,
@@ -1122,6 +1123,7 @@ async function saveParagraph(
 export type { EssayAddress, EssayOutline, OutlineResult };
 export {
   changeOutline,
+  essayScope,
   readEssayExport,
   readEssayOutline,
   readEssaySummary,

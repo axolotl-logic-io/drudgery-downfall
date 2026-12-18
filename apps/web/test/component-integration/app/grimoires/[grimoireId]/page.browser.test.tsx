@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import {
   pinPassageAction,
@@ -8,6 +9,7 @@ import {
 } from "@/actions/passages/passage-pin-actions.ts";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
+import { readEssayNotes } from "@/essays/essay-note-store.ts";
 import { readEssayOutline } from "@/essays/essay-store.ts";
 import { readEssayTools } from "@/essays/essay-word-store.ts";
 import { essayExportPath } from "@/essays/paragraph.ts";
@@ -1132,6 +1134,67 @@ describe("quest Overview", () => {
     await setViewport(LAPTOP_VIEWPORT);
 
     await expect.element(timer).toBeVisible();
+  });
+
+  test("use_case_note_essay", { tags: ["navigation-context"] }, async () => {
+    vi.mocked(readPassages).mockResolvedValue([{ ...PASSAGE, type: "essay" }]);
+    vi.mocked(readEssayOutline).mockResolvedValue({
+      nodes: [],
+      lastEdited: undefined,
+      wordGoal: null,
+    });
+    vi.mocked(readEssayTools).mockResolvedValue({
+      id: PASSAGE.id,
+      title: PASSAGE.name,
+      today: "2026-11-18",
+      count: 0,
+      paragraphCount: 0,
+      wordGoal: null,
+      days: [],
+    });
+    const note = {
+      id: "0b9f8a52-6f39-4c1e-9d55-0c5a2f1c7e41",
+      text: "Find the Allen figures",
+      createdAt: new Date("2026-11-18T12:00:00Z"),
+    };
+    vi.mocked(readEssayNotes).mockResolvedValue([note]);
+    const save = vi.mocked(saveEssayNoteAction).mockResolvedValue({ ok: true });
+    const address = { questId: FOX_GRIMOIRE.id, essayId: PASSAGE.id };
+    await open(FOX_GRIMOIRE, PASSAGE.id);
+    const panel = grimoirePanel.dialog();
+    await grimoirePanel.open();
+    await grimoirePanel.tab(GRIMOIRE_PANEL_COPY.tabNames.notes).click();
+    const notes = panel.getByRole(...named("list", ESSAY_COPY.notes.heading));
+
+    await expect.element(notes.getByText(note.text)).toBeVisible();
+
+    await panel.getByRole(...named("button", ESSAY_COPY.notes.add)).click();
+    await userEvent.fill(
+      panel.getByRole(...named("textbox", ESSAY_COPY.notes.field)),
+      "Ask about 1801",
+    );
+    await panel.getByRole(...named("button", ESSAY_COPY.notes.save)).click();
+
+    expect(save).toHaveBeenLastCalledWith({
+      ...address,
+      id: undefined,
+      text: "Ask about 1801",
+    });
+
+    await notes.getByRole(...named("button", ESSAY_COPY.notes.edit)).click();
+
+    await expect
+      .element(panel.getByRole(...named("textbox", ESSAY_COPY.notes.field)))
+      .toHaveValue(note.text);
+
+    await panel.getByRole(...named("button", ESSAY_COPY.notes.cancel)).click();
+    await notes.getByRole(...named("button", ESSAY_COPY.notes.delete)).click();
+
+    expect(save).toHaveBeenLastCalledWith({
+      ...address,
+      id: note.id,
+      text: "",
+    });
   });
 
   test("use_case_tailored_grimoire_overviews", {

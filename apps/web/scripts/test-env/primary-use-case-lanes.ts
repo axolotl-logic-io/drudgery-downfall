@@ -9,6 +9,7 @@ const PRIMARY_USE_CASE_LANES = {
     "use_case_choose_theme",
     "use_case_edit_citation",
     "use_case_essay_tools",
+    "use_case_note_essay",
     "use_case_experience_feedback",
     "use_case_filter_zotero_references",
     "use_case_home_streaks",

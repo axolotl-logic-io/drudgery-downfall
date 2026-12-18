@@ -7,6 +7,7 @@ import type * as EssayActions from "@/actions/essays/essay-actions.ts";
 import type * as MembershipActions from "@/actions/grimoires/membership-actions.ts";
 import type * as SprintAction from "@/actions/timer/sprint-action.ts";
 import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
+import type * as EssayNoteStore from "@/essays/essay-note-store.ts";
 import type * as EssayStore from "@/essays/essay-store.ts";
 import type * as EssayWordStore from "@/essays/essay-word-store.ts";
 import type * as GrimoireIndexStore from "@/grimoires/grimoire-index-store.ts";
@@ -408,6 +409,12 @@ vi.mock(import("@/essays/essay-store.ts"), () => ({
   readParagraphEditor: vi.fn<typeof EssayStore.readParagraphEditor>(),
 }));
 
+vi.mock(import("@/essays/essay-note-store.ts"), () => ({
+  readEssayNotes: vi.fn<typeof EssayNoteStore.readEssayNotes>(() =>
+    Promise.resolve([]),
+  ),
+}));
+
 vi.mock(import("@/essays/essay-word-store.ts"), () => ({
   readEssayTools: vi.fn<typeof EssayWordStore.readEssayTools>(() =>
     Promise.resolve(undefined),
@@ -420,6 +427,9 @@ vi.mock(import("@/actions/essays/essay-actions.ts"), () => ({
   ),
   removeEssayAction: vi.fn<typeof EssayActions.removeEssayAction>(
     unmocked("removeEssayAction"),
+  ),
+  saveEssayNoteAction: vi.fn<typeof EssayActions.saveEssayNoteAction>(
+    unmocked("saveEssayNoteAction"),
   ),
   saveParagraphAction: vi.fn<typeof EssayActions.saveParagraphAction>(
     unmocked("saveParagraphAction"),
