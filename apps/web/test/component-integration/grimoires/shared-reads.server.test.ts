@@ -1,5 +1,5 @@
 // Kept reads of a shared quest against the test database
-// (src/db/read-cache.ts). A change one person makes expires what every
+// (src/server/infrastructure/db/read-cache.ts). A change one person makes expires what every
 // other person it is open to has kept of it, so each sees it on their next
 // render: a member's task in the owner's lists, the owner's rename in the
 // member's Quests, a removal or invitation in the reader's own Quests, a
@@ -7,26 +7,30 @@
 // Reads that count today are kept no later than the next midnight.
 
 import { describe, expect, test } from "vitest";
-import { saveTimeZone, saveUserName } from "@/accounts/users-store.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import { readGrimoireEntries } from "@/grimoires/grimoire-index-store.ts";
-import { GRIMOIRE_NAME } from "@/grimoires/grimoire-name.ts";
+import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import {
   listGrimoirePeople,
   listPendingGrimoires,
-  removeFromGrimoire,
-} from "@/grimoires/membership-store.ts";
+} from "@/server/reads/grimoires/membership-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import {
-  type Grimoire,
-  getGrimoire,
+  saveTimeZone,
+  saveUserName,
+} from "@/server/writes/accounts/users-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
+import {
   listGrimoires,
   renameGrimoire,
-} from "@/grimoires/store.ts";
-import type { UserId } from "@/ids.ts";
-import type { PassageId } from "@/passages/passage.ts";
-import { readPassages } from "@/passages/passage-store.ts";
-import { readSpellsNow, writePassageContents } from "@/passages/spell-store.ts";
-import { readStreakGrimoires } from "@/streaks/streak-store.ts";
+} from "@/server/writes/grimoires/store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
   addInvitee,
   addMember,

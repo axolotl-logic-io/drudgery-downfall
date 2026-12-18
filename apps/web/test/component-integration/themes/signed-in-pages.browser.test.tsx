@@ -2,9 +2,10 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { HeaderPanel } from "@/components/header-panel-control.tsx";
-import type { getGrimoire, listGrimoires } from "@/grimoires/store.ts";
-import { THEMES } from "@/themes/themes.ts";
+import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
+import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
   boxOfNow,
@@ -21,12 +22,16 @@ import { applyTheme } from "./theme-test-kit.ts";
 
 // The header reads the experience total for feedback after saves.
 vi.mock(
-  import("@/experience/experience-store.ts"),
+  import("@/server/writes/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
+);
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
 );
 
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 // The header slot reads the balance and resolves the trail's names.
@@ -37,7 +42,12 @@ const stores = vi.hoisted(() => ({
     listGrimoires: vi.fn<typeof listGrimoires>(),
   },
 }));
-vi.mock(import("@/grimoires/store.ts"), () => stores.quests);
+vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
+  getGrimoire: stores.quests.getGrimoire,
+}));
+vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
+  listGrimoires: stores.quests.listGrimoires,
+}));
 // The quest page uses the App Router.
 vi.mock(
   import("next/navigation"),

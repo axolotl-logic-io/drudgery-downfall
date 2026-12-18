@@ -1,6 +1,9 @@
 import { afterEach, beforeEach } from "vitest";
-import { THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
-import { DEFAULT_THEME, type Theme } from "@/themes/themes.ts";
+import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
+import {
+  DEFAULT_THEME,
+  type Theme,
+} from "@/shared/presentation/themes/themes.ts";
 
 let htmlClasses: string | null;
 let bodyClasses: string | null;

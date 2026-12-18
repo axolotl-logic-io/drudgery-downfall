@@ -1,13 +1,13 @@
 "use server";
 
 import { z } from "zod";
-import { saveActivity } from "@/activities/activity-writes.ts";
-import { requireUser } from "@/auth/current-user.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { saveActivity } from "@/server/writes/activities/activity-writes.ts";
 import {
   type ActivityActionResult,
   MAX_ACTIVITY_NAME_LENGTH,
 } from "@/shared/contracts/activities.ts";
-import { ACTIVITY_ACTIONS_COPY } from "@/ui/copy/activity-actions.ts";
+import { ACTIVITY_ACTIONS_COPY } from "@/shared/presentation/copy/activity-actions.ts";
 
 const FIRST_WEEKDAY = 0;
 const LAST_WEEKDAY = 6;

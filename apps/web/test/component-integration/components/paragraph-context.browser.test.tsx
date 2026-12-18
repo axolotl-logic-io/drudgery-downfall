@@ -2,11 +2,11 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
-import { NODE_ID } from "@/essays/outline.ts";
-import type { ParagraphView } from "@/essays/paragraph.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
+import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
+import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 

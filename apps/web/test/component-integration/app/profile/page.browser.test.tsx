@@ -7,10 +7,10 @@ import {
   EVENT_KIND_WEIGHTS,
   experienceOf,
   nextTitleOf,
-} from "@/experience/experience.ts";
-import { USER_ID } from "@/ids.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
+} from "@/shared/domain/experience/experience.ts";
+import { USER_ID } from "@/shared/domain/ids.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
 import { matching } from "../../../support/matchers.mts";
 import { named } from "../../../support/stable/named.ts";
 import { MABEL_EXPERIENCE } from "../../experience/experience-store-test-kit.ts";
@@ -24,8 +24,10 @@ const actions = vi.hoisted(() => ({
   setNameAction: vi.fn<typeof setNameAction>(),
 }));
 vi.mock(import("@/actions/accounts/profile.ts"), () => actions);
-vi.mock(import("@/auth/current-user.ts"), () => ({
-  requireUser: vi.fn<typeof import("@/auth/current-user.ts").requireUser>(() =>
+vi.mock(import("@/server/auth/current-user.ts"), () => ({
+  requireUser: vi.fn<
+    typeof import("@/server/auth/current-user.ts").requireUser
+  >(() =>
     Promise.resolve({
       id: USER_ID.parse("00000000-0000-4000-8000-000000000002"),
       name: "Mabel",
@@ -38,7 +40,7 @@ vi.mock(import("@/auth/current-user.ts"), () => ({
   ),
 }));
 vi.mock(
-  import("@/health/health-store.ts"),
+  import("@/server/reads/health/health-store.ts"),
   () => import("../../health/health-store-test-kit.ts"),
 );
 

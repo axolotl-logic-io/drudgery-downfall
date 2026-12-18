@@ -1,4 +1,4 @@
-import { changeGrimoireStatus } from "@/grimoires/store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 // "use_case_prophecies_passages" in use-cases/passages.md and "use_case_home_prophecies" in
 // use-cases/home.md, against the database: a Dates list keeps each date's
 // day, in day order, through every change a list item takes; and Home's
@@ -7,20 +7,22 @@ import { changeGrimoireStatus } from "@/grimoires/store.ts";
 // the quest's today as the database reads it.
 
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { saveTimeZone } from "@/accounts/users-store.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import type { GrimoireId } from "@/ids.ts";
-import { readComingUp, readGrimoireToday } from "@/passages/date-store.ts";
-import type { PassageId } from "@/passages/passage.ts";
 import {
-  type Passage,
-  readPassages,
-  savePassage,
-} from "@/passages/passage-store.ts";
-import type { SpellChange } from "@/passages/spell.ts";
-import { readSpellsNow, writePassageContents } from "@/passages/spell-store.ts";
-import { addDays, type LocalDate } from "@/streaks/streaks.ts";
+  readComingUp,
+  readGrimoireToday,
+} from "@/server/reads/passages/date-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import {
   addMember,
   addRemovedMember,

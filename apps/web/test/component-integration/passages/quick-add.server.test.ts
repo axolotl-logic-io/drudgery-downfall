@@ -3,20 +3,20 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
-import { NO_EVENTS } from "@/experience/experience.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import type { Grimoire } from "@/grimoires/store.ts";
-import { changeGrimoireStatus } from "@/grimoires/store.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
 import {
   readGrimoirePassage,
   readPassages,
-  savePassage,
-} from "@/passages/passage-store.ts";
-import { QUICK_ADD_MAX_LENGTH } from "@/passages/quick-add.ts";
-import { readSpellsNow } from "@/passages/spell-store.ts";
-import { addDays } from "@/streaks/streaks.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
+} from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import { NO_EVENTS } from "@/shared/domain/experience/experience.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { QUICK_ADD_MAX_LENGTH } from "@/shared/domain/passages/quick-add.ts";
+import { addDays } from "@/shared/domain/streaks/streaks.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

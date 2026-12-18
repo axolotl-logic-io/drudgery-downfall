@@ -5,7 +5,7 @@
 // quest on its first use of the command. Other addresses are invited and
 // continuing from the link asks for a name, as sign-up does.
 //
-// The link is saved as src/accounts/sign-in-links.ts saves one: its token's
+// The link is saved as src/server/writes/accounts/sign-in-links.ts saves one: its token's
 // hash in login_links, working for 30 minutes, with the user's expired links
 // deleted. Runs after npm ci, so it may import pg.
 import pg from "pg";

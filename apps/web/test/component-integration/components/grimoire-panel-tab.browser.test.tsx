@@ -3,7 +3,7 @@ import { renderHook } from "vitest-browser-react";
 import {
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
-} from "@/components/grimoire-panel-tab.ts";
+} from "@/client/features/grimoires/grimoire-panel-tab.ts";
 
 const KEY = "grimoire-panel-tab";
 

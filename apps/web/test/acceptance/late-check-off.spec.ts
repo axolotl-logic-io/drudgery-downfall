@@ -14,26 +14,27 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { and, eq } from "drizzle-orm";
-import { saveTimeZone, type User } from "@/accounts/users-store.ts";
-import { periodName } from "@/components/calendar-days.ts";
-import { getDb } from "@/db/client.ts";
-import { grimoireMembers } from "@/db/tables/grimoire-members.ts";
-import { spells } from "@/db/tables/passages.ts";
-import { EVENT_KIND_WEIGHTS } from "@/experience/experience.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import type { Grimoire } from "@/grimoires/store.ts";
-import { HEALING } from "@/health/health.ts";
-import { HOME_PATH } from "@/routes.ts";
-import { markTaskPeriod } from "@/streaks/streak-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import { EVENT_KIND_WEIGHTS } from "@/shared/domain/experience/experience.ts";
+import { HEALING } from "@/shared/domain/health/health.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
 import {
   addDays,
   type LocalDate,
   localDate,
   startOfDate,
-} from "@/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
+} from "@/shared/domain/streaks/streaks.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { GHOUL } from "../support/fights-test-kit.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";

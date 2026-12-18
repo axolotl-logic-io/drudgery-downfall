@@ -1,12 +1,12 @@
 // Issues #1443 and #1474, one acceptance test per scenario, through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
-import type { User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { recordEvents } from "@/experience/experience-store.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { SITE_PANEL_COPY } from "@/ui/copy/site.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { recordEvents } from "@/server/writes/experience/experience-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
 import {
   cardBadge,

@@ -1,8 +1,8 @@
 "use client";
 
 import type { JSX } from "react";
-import { PageError } from "@/components/ui/page-error.tsx";
-import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
+import { PageError } from "@/client/features/site/page-error.tsx";
+import { WorkspaceContent } from "@/shared/presentation/ui/page-workspace.tsx";
 
 export default function BadlandsError({
   error,

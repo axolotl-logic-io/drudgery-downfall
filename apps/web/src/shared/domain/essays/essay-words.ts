@@ -1,0 +1,29 @@
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
+
+const WORDS_PER_EXPERIENCE = 100;
+
+interface EssayToolsView {
+  readonly id: PassageId;
+  readonly title: string;
+  readonly count: number;
+  readonly wordGoal: number | null;
+  readonly paragraphCount: number;
+  readonly days: readonly {
+    readonly date: LocalDate;
+    readonly total: number;
+  }[];
+  readonly today: LocalDate;
+}
+
+const SIGNED_WORDS = new Intl.NumberFormat("en", { signDisplay: "exceptZero" });
+
+function signedWords(words: number): string {
+  if (words < 0) {
+    return `−${SIGNED_WORDS.format(-words).slice(1)}`;
+  }
+  return SIGNED_WORDS.format(words);
+}
+
+export type { EssayToolsView };
+export { signedWords, WORDS_PER_EXPERIENCE };

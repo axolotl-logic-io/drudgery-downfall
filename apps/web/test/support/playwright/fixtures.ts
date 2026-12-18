@@ -46,11 +46,12 @@ import {
   type WorkerInfo,
 } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
-import { normalizeEmail, type User } from "@/accounts/users-store.ts";
-import { type Database, getDb } from "@/db/client.ts";
-import { signUpLinks } from "@/db/tables/sign-up-links.ts";
-import { users } from "@/db/tables/users.ts";
+import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
+import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
+import { normalizeEmail } from "@/server/writes/accounts/users-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import { chromiumCertificateArgument } from "../../../scripts/test-env/chromium-certificate.ts";
 import { playwrightRunId } from "../../../scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "../../../scripts/test-env/test-http.mts";

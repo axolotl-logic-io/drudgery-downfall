@@ -2,14 +2,12 @@
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // who in a quest may move a reference, and the order a sync leaves.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { plainText } from "@/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
-import {
-  moveZoteroReference,
-  type ZoteroPassage,
-} from "@/zotero/zotero-passage-store.ts";
-import { syncZoteroPassage } from "@/zotero/zotero-sync.ts";
+import { moveZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
+import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   addZoteroItem,

@@ -5,7 +5,7 @@ import { render } from "vitest-browser-react";
 import CreditsPage from "@/app/credits/page.tsx";
 import SignInPage from "@/app/login/page.tsx";
 import NotFound from "@/app/not-found.tsx";
-import { CREDITS_COPY } from "@/ui/copy/credits.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { openPanel } from "../../../support/parts/site-panel/browser.ts";
 import { tabForward } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
@@ -25,12 +25,16 @@ vi.mock(
 
 // The header reads the experience total for feedback after saves.
 vi.mock(
-  import("@/experience/experience-store.ts"),
+  import("@/server/writes/experience/experience-store.ts"),
   () => import("../../experience/experience-store-test-kit.ts"),
+);
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../../experience/experience-reads-test-kit.ts"),
 );
 
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),
 );
 // The rendered controls do not submit Server Actions in this case.

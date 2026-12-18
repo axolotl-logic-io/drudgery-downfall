@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
-import { getDb } from "@/db/client.ts";
-import { passageChanges } from "@/db/tables/passage-changes.ts";
-import { spells } from "@/db/tables/passages.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import { readPassages } from "@/passages/passage-store.ts";
-import { readSpellsNow } from "@/passages/spell-store.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import {
   addInvitee,
   addMember,

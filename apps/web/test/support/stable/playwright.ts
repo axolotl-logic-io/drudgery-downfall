@@ -4,7 +4,7 @@ import {
   type Page,
   type Response,
 } from "@playwright/test";
-import { HYDRATED_ATTRIBUTE } from "@/components/use-hydrated.ts";
+import { HYDRATED_ATTRIBUTE } from "@/client/shared/use-hydrated.ts";
 import { type Box, boxOfNow as readBoxNow } from "./box.mts";
 import {
   nextRenderingUpdate,

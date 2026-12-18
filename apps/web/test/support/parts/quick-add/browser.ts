@@ -1,5 +1,5 @@
 import { type Locator, page } from "vitest/browser";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { click, shown } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
 import { openPanel, sitePanel } from "../site-panel/browser.ts";

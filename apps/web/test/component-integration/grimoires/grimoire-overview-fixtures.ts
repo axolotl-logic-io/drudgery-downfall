@@ -3,12 +3,14 @@
 // tasks, and a list of quick notes, Phrases, with one note. Both lists are
 // pinned, Tasks first. mockQuestOverview supplies those scrolls and items.
 import { vi } from "vitest";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { readPassagePins } from "@/passages/passage-pin-store.ts";
-import { type Passage, readPassages } from "@/passages/passage-store.ts";
-import { SPELL_ID } from "@/passages/spell.ts";
-import { readSpellsNow, type Spell } from "@/passages/spell-store.ts";
-import { readRecurringTasks } from "@/streaks/streak-store.ts";
+import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readRecurringTasks } from "@/server/reads/streaks/streak-reads.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,

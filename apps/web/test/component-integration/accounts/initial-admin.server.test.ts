@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/accounts/sign-in-links.ts";
-import { findUserByEmail } from "@/accounts/users-store.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { currentUser } from "@/auth/current-user.ts";
-import { getDb } from "@/db/client.ts";
-import { signInLinks } from "@/db/tables/users.ts";
-import { HOME_PATH } from "@/routes.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { signInLinks } from "@/server/infrastructure/db/tables/users.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
+import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 

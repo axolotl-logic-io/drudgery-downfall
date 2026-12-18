@@ -15,16 +15,16 @@ import {
   saveZoteroPassageSettingsAction,
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { ZoteroPassagePage } from "@/components/zotero/zotero-passage-page.tsx";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { REORDER_COPY } from "@/ui/copy/reorder.ts";
-import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
-import { plainText } from "@/zotero/works-cited.ts";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import type {
   ZoteroPassage,
   ZoteroReference,
-} from "@/zotero/zotero-passage-store.ts";
+} from "@/shared/contracts/zotero/zotero-passage.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import {

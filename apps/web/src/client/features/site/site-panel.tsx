@@ -1,0 +1,176 @@
+"use client";
+
+import Link from "next/link";
+import {
+  type JSX,
+  type MouseEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
+import { slideFromNow } from "@/client/shared/panel-slide.ts";
+import { SidePanel } from "@/client/shared/side-panel.tsx";
+import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
+import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { PanelRule } from "@/shared/presentation/ui/panel-section.tsx";
+
+// Whether a plain click follows a panel link in this tab, which closes the
+// panel at once. A click that opens the link elsewhere leaves it open.
+function followsHere(event: MouseEvent<HTMLAnchorElement>): boolean {
+  return !(
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
+}
+
+// A docked site panel closing for a link to another page keeps the
+// breadcrumbs' room until that page shows, so the page
+// header doesn't move before the page does. SidePanel clears it then.
+function keepRoomFor(link: HTMLAnchorElement, dialog: HTMLDialogElement): void {
+  const { pathname, search } = globalThis.location;
+  if (`${link.pathname}${link.search}` !== `${pathname}${search}`) {
+    dialog.setAttribute("data-leaving", "");
+  }
+}
+
+// Closes the panel when followed, even to the page already shown.
+function closeOnFollow(event: MouseEvent<HTMLAnchorElement>): void {
+  const dialog = event.currentTarget.closest("dialog");
+  if (dialog === null || !followsHere(event)) {
+    return;
+  }
+  keepRoomFor(event.currentTarget, dialog);
+  dialog.close();
+}
+
+function PanelLink({
+  href,
+  children,
+}: {
+  readonly href: string;
+  readonly children: string;
+}): JSX.Element {
+  return (
+    <Link
+      className="flex min-h-(--target-size) items-center gap-2 rounded-action px-2 text-action-ink hover:bg-field hover:underline hover:underline-offset-4 focus-visible:bg-field focus-visible:text-action-ink focus-visible:outline-dashed"
+      href={href}
+      onClick={closeOnFollow}
+    >
+      {children}
+    </Link>
+  );
+}
+
+// A dialog like Quick Add can sit in front of the docked site panel.
+const DIALOG_IN_FRONT = "[role=dialog][data-state=open]";
+
+function SitePanelShell({
+  links,
+  location,
+}: {
+  readonly links: ReactNode;
+  readonly location?: string;
+}): JSX.Element {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const wide = useWideScreen();
+  const [openedAt, setOpenedAt] = useState<
+    { readonly location: string | undefined } | undefined
+  >(undefined);
+  const open = openedAt !== undefined && openedAt.location === location;
+  if (openedAt !== undefined && !open) {
+    setOpenedAt(undefined);
+  }
+  useLayoutEffect(() => {
+    if (location !== undefined) {
+      dialogRef.current?.removeAttribute("data-leaving");
+    }
+  }, [location]);
+
+  const changeOpen = useCallback(
+    (next: boolean): void => {
+      if (next) {
+        dialogRef.current?.removeAttribute("data-leaving");
+        setOpenedAt({ location });
+      } else {
+        setOpenedAt(undefined);
+      }
+    },
+    [location],
+  );
+
+  // A click beside the docked site panel closes it unless a dialog is in
+  // front. A link keeps the breadcrumbs' room until its page shows.
+  useEffect(() => {
+    if (!(open && wide)) {
+      return;
+    }
+    function closeFromBeside(event: PointerEvent): void {
+      const { target } = event;
+      const dialog = dialogRef.current;
+      if (
+        dialog === null ||
+        !(target instanceof Node) ||
+        dialog.contains(target) ||
+        document.querySelector(DIALOG_IN_FRONT) !== null
+      ) {
+        return;
+      }
+      const link = target.parentElement?.closest("a[href]");
+      if (
+        link instanceof HTMLAnchorElement &&
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey
+      ) {
+        keepRoomFor(link, dialog);
+      }
+      slideFromNow(dialog);
+      setOpenedAt(undefined);
+    }
+    document.addEventListener("pointerdown", closeFromBeside, true);
+    return (): void => {
+      document.removeEventListener("pointerdown", closeFromBeside, true);
+    };
+  }, [open, wide]);
+
+  return (
+    <SidePanel
+      kind="site"
+      className="site-panel"
+      dialogRef={dialogRef}
+      triggerClassName="start-0 bg-navigation-surface"
+      side="left"
+      open={open}
+      wide={wide}
+      onOpenChange={changeOpen}
+      openLabel={SITE_PANEL_COPY.title}
+      closeLabel={SITE_PANEL_COPY.close}
+    >
+      {links}
+      <PanelRule />
+      <AppearanceChoices />
+      <PanelRule />
+      <PanelLink href="/credits">{CREDITS_COPY.panelLink}</PanelLink>
+    </SidePanel>
+  );
+}
+
+// The panel closes when the address changes.
+function SitePanel({ links }: { readonly links: ReactNode }): JSX.Element {
+  const location = usePanelLocation();
+  return <SitePanelShell links={links} location={location} />;
+}
+
+export { PanelLink, SitePanel };

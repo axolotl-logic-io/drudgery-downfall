@@ -1,13 +1,14 @@
 import type { Route } from "next";
-import type { PassageSummary } from "@/components/passage-summary.ts";
-import { readEssaySummary } from "@/essays/essay-store.ts";
-import type { GrimoireId, UserId } from "@/ids.ts";
-import { type Passage, readPassages } from "@/passages/passage-store.ts";
-import { readSpellsNow } from "@/passages/spell-store.ts";
-import { grimoirePath } from "@/routes.ts";
-import type { TallyGrimoire } from "@/tallies/tally.ts";
-import { readGrimoireTallies } from "@/tallies/tally-store.ts";
-import { readZoteroReferences } from "@/zotero/zotero-passage-store.ts";
+import { readEssaySummary } from "@/server/reads/essays/essay-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
+import { readZoteroReferences } from "@/server/reads/zotero/zotero-passage-reads.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 
 async function readPassageSummary(
   user: UserId,

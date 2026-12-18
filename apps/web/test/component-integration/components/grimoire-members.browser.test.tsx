@@ -6,20 +6,20 @@ import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
-import { GrimoireMembers } from "@/components/grimoire-members.tsx";
-import { GrimoireSidePanel } from "@/components/grimoire-side-panel.tsx";
-import { PendingGrimoires } from "@/components/pending-grimoires.tsx";
-import type { MembershipResult } from "@/grimoires/membership.ts";
+import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
+import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
+import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
 import type {
   GrimoirePeople,
+  MembershipResult,
   PendingGrimoire,
-} from "@/grimoires/membership-store.ts";
-import { THEMES } from "@/themes/themes.ts";
+} from "@/shared/contracts/grimoires/membership.ts";
 import {
   GRIMOIRE_MEMBERS_COPY,
   PENDING_COPY,
-} from "@/ui/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/ui/copy/grimoire-status.ts";
+} from "@/shared/presentation/copy/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import {

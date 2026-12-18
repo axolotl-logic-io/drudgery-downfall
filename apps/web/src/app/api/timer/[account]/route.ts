@@ -1,6 +1,6 @@
-import { HTTP_STATUS } from "@/http-status.ts";
-import { parseUserId } from "@/ids.ts";
-import { readSharedTimer } from "@/timer/current-timer-reads.ts";
+import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { parseUserId } from "@/shared/domain/ids.ts";
 
 export async function GET(
   _request: Request,

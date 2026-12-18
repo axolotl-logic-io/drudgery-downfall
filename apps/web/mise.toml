@@ -174,7 +174,7 @@ description = "Drop the local databases whose branch, worktree or repository is 
 run = "node scripts/db/prune.ts"
 
 [tasks."db:generate"]
-description = "Generate a migration from the changed tables in src/db/tables/"
+description = "Generate a migration from the changed tables in src/server/infrastructure/db/tables/"
 run = "drizzle-kit generate"
 
 [tasks."db:check"]

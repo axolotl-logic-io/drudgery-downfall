@@ -1,9 +1,9 @@
-import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/accounts/sign-in-links.ts";
-import type { User } from "@/accounts/users-store.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { type Clock, systemNow } from "@/clock.ts";
-import { HOME_PATH } from "@/routes.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
+import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { type Clock, systemNow } from "@/shared/domain/clock.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
 import {
   emailsTo,
   type OutboxEmail,

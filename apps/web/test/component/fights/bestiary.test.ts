@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { bestiaryOf } from "@/fights/bestiary.ts";
-import type { Monster, MonsterId } from "@/fights/monsters.ts";
+import { bestiaryOf } from "@/shared/domain/fights/bestiary.ts";
+import type { Monster, MonsterId } from "@/shared/domain/fights/monsters.ts";
 import {
   fixtureMonster,
   GHOUL,

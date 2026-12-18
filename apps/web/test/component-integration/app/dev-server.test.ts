@@ -2,7 +2,7 @@
 // changed after it starts. It runs on a copy of the site, so it never meets
 // the checkout's own development server or its lock.
 import { describe, expect, test } from "vitest";
-import { HTTP_STATUS } from "../../../src/http-status.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import { withDevelopmentServer } from "./dev-server-test-kit.ts";
 
 // Copy the fixture, start Next.js and serve the first request to each page.

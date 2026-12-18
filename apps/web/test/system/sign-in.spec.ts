@@ -1,17 +1,20 @@
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // use-cases/accounts.md: signing in by an emailed link, on this device or
 // another, and what happens to a link that is late or used again. Another
 // device is a browser from newDevice, which shares nothing with the test's.
 
 import { expect } from "@playwright/test";
-import { SESSION_COOKIE_NAME } from "@/auth/session-token.ts";
-import { emailSender } from "@/email/email-message.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { emailSender } from "@/server/infrastructure/email/email-message.ts";
 import {
   HOME_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
-} from "@/routes.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/ui/copy/login.ts";
+} from "@/shared/domain/routes.ts";
+import {
+  LINK_PAGE_COPY,
+  LOGIN_COPY,
+} from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";

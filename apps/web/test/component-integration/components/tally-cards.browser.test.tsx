@@ -9,12 +9,12 @@ import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
-import { EditablePassage } from "@/components/editable-passage.tsx";
-import type { Passage } from "@/passages/passage-store.ts";
-import type { Spell } from "@/passages/spell-store.ts";
-import { TALLY_DAYS } from "@/tallies/tally.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 import {

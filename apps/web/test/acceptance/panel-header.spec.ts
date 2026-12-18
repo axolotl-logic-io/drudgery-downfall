@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { toggleColors } from "../support/parts/side-panel/header.ts";
 import { test } from "../support/playwright/fixtures.ts";

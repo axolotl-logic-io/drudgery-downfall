@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { readActivitySchedule } from "@/activities/activity-store.ts";
-import { requireUser } from "@/auth/current-user.ts";
-import { ActivitySchedule } from "@/components/activities/activity-schedule.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { ACTIVITIES_COPY } from "@/ui/copy/activities.ts";
+import { ActivitySchedule } from "@/client/features/activities/activity-schedule.tsx";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { readActivitySchedule } from "@/server/reads/activities/activity-reads.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
+import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 
 export const metadata: Metadata = { title: ACTIVITIES_COPY.title };
 

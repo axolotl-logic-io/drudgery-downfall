@@ -4,15 +4,19 @@
 // state.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
-import { findUserByEmail } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { users } from "@/db/tables/users.ts";
-import { readDatabaseUrl } from "@/env.ts";
-import { GRIMOIRE_NAME } from "@/grimoires/grimoire-name.ts";
-import { listGrimoires, renameGrimoire } from "@/grimoires/store.ts";
-import { readPassages } from "@/passages/passage-store.ts";
-import { readSpellsNow, writePassageContents } from "@/passages/spell-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import {
+  listGrimoires,
+  renameGrimoire,
+} from "@/server/writes/grimoires/store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import { DEVELOPER_EMAIL } from "../../../../scripts/development/environment.ts";
 import { createSignInLink } from "../../../../scripts/development/sign-in-link.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";

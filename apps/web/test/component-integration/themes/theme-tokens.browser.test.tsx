@@ -19,7 +19,7 @@ import {
   wcagLuminance,
 } from "culori";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { THEMES } from "@/themes/themes.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   colorTokens,

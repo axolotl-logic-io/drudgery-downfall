@@ -2,18 +2,18 @@
 
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import {
-  checkUserName,
-  USER_NAME_MAX_LENGTH,
-  type UserNameProblem,
-} from "@/accounts/user-name.ts";
-import { saveUserName } from "@/accounts/users-store.ts";
-import { requireUser } from "@/auth/current-user.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { saveUserName } from "@/server/writes/accounts/users-store.ts";
 import type {
   SetNameResult,
   SetNameState,
 } from "@/shared/contracts/accounts/set-name-state.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
+import {
+  checkUserName,
+  USER_NAME_MAX_LENGTH,
+  type UserNameProblem,
+} from "@/shared/domain/accounts/user-name.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 
 const SET_NAME_FORM = z.object({ name: z.string() });
 

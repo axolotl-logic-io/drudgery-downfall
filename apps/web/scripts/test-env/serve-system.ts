@@ -7,7 +7,7 @@ import process from "node:process";
 import { setDefaultCACertificates } from "node:tls";
 import next from "next";
 import { processSetting } from "../../../../scripts/node-environment.ts";
-import { HTTP_STATUS } from "../../src/http-status.ts";
+import { HTTP_STATUS } from "../../src/shared/domain/http-status.ts";
 import {
   createSystemTestCertificate,
   type SystemTestCertificate,

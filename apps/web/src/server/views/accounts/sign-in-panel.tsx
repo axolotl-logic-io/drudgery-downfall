@@ -1,9 +1,9 @@
 import type { JSX, ReactNode } from "react";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { Ornament } from "@/components/ui/ornament.tsx";
-import { Panel } from "@/components/ui/panel.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
-import { SITE_COPY } from "@/ui/copy/site.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
+import { Ornament } from "@/shared/presentation/ui/ornament.tsx";
+import { Panel } from "@/shared/presentation/ui/panel.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 // The frame of the pages a signed-out visitor sees: the sign-in page, the
 // sign-up page and the page a sign-in link opens. A narrow panel in the

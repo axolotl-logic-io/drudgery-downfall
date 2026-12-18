@@ -1,4 +1,4 @@
-import { changeGrimoireStatus } from "@/grimoires/store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 // "use_case_recurring_tasks" and "use_case_daily_streaks" in
 // use-cases/tasks.md, against the test database: a recurring task checked
 // off before its period ends in its quest owner's time zone (midnight, or
@@ -7,28 +7,28 @@ import { changeGrimoireStatus } from "@/grimoires/store.ts";
 
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { saveTimeZone } from "@/accounts/users-store.ts";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
-import { getDb } from "@/db/client.ts";
-import { events } from "@/db/tables/events.ts";
-import { spells } from "@/db/tables/passages.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import type { Grimoire } from "@/grimoires/store.ts";
-import { readPassages } from "@/passages/passage-store.ts";
-import type { PassageHistoryRequest } from "@/passages/spell.ts";
-import type { Spell } from "@/passages/spell-store.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { events } from "@/server/infrastructure/db/tables/events.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import {
   readSpells,
   readSpellsNow,
-  writePassageContents,
-} from "@/passages/spell-store.ts";
+} from "@/server/reads/passages/spell-reads.ts";
 import {
-  markTaskPeriod,
   readRecurringTasks,
   readStreakGrimoires,
   readTaskHistory,
-} from "@/streaks/streak-store.ts";
+} from "@/server/reads/streaks/streak-reads.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { PassageHistoryRequest } from "@/shared/domain/passages/spell.ts";
 import {
   addDays,
   addPeriods,
@@ -36,7 +36,7 @@ import {
   localDate,
   periodOf,
   STREAK_TABLE_PERIODS,
-} from "@/streaks/streaks.ts";
+} from "@/shared/domain/streaks/streaks.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

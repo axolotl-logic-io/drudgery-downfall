@@ -1,28 +1,29 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { saveUserName, type User } from "@/accounts/users-store.ts";
-import type { Grimoire } from "@/grimoires/store.ts";
-import type { Cadence } from "@/streaks/streaks.ts";
-import { THEMES } from "@/themes/themes.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { CREDITS_COPY } from "@/ui/copy/credits.ts";
-import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
+import { saveUserName } from "@/server/writes/accounts/users-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import {
   GRIMOIRE_COPY,
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
-} from "@/ui/copy/grimoires.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
-import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
-import { pageTitle, SITE_COPY } from "@/ui/copy/site.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+} from "@/shared/presentation/copy/grimoires.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
+import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
+import { pageTitle, SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";

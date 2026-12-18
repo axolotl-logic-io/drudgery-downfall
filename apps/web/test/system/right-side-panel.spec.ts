@@ -1,13 +1,14 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   essayExportPath,
   essayPath,
   paragraphPath,
-} from "@/essays/paragraph.ts";
-import { readPassages, savePassage } from "@/passages/passage-store.ts";
-import { sharedTimerPath } from "@/timer/shared-timer.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+} from "@/shared/presentation/essays/paragraph.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { addSession } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

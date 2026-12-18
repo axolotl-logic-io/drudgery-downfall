@@ -7,16 +7,16 @@ import type { ReactNode } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { PageHeader } from "@/components/page-header.tsx";
-import { TimerContext } from "@/components/timer/account-timer-context.ts";
-import { TimerDisplay } from "@/components/timer/timer-display.tsx";
-import { TimerSetup } from "@/components/timer/timer-setup.tsx";
-import { TimerTrailTools } from "@/components/timer/timer-trail-tools.tsx";
-import { TrailBand } from "@/components/trail-band.tsx";
-import { USER_ID, type UserId } from "@/ids.ts";
-import type { TimerSchedule } from "@/timer/schedule.ts";
-import { sharedTimerPath } from "@/timer/shared-timer.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { PageHeader } from "@/client/features/site/page-header.tsx";
+import { TimerContext } from "@/client/features/timer/account-timer-context.ts";
+import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
+import { TimerSetup } from "@/client/features/timer/timer-setup.tsx";
+import { TimerTrailTools } from "@/client/features/timer/timer-trail-tools.tsx";
+import { TrailBand } from "@/server/views/site/trail-band.tsx";
+import { USER_ID, type UserId } from "@/shared/domain/ids.ts";
+import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import {
   drawsArc,
   filledFraction,

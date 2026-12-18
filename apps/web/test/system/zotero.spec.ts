@@ -1,8 +1,8 @@
 import { expect } from "@playwright/test";
-import { readZoteroOrigins } from "@/env.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
+import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

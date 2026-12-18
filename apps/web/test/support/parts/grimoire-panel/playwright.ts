@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/ui/copy/grimoire-overview.ts";
-import { GRIMOIRE_PANEL_COPY } from "@/ui/copy/grimoire-sidebar.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
 import { named } from "../../stable/named.ts";
 import { click } from "../../stable/playwright.ts";
 import { panelHeader } from "../side-panel/playwright.ts";

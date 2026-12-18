@@ -1,21 +1,21 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser } from "@/auth/current-user.ts";
-import { AppError } from "@/errors/app-error.ts";
-import { ensureLife } from "@/grimoires/store.ts";
-import { GRIMOIRE_ID } from "@/ids.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import {
   pinLibraryGrimoire,
   placeLibraryPin,
   setLibraryPinPassages,
-} from "@/library/library-pin-writes.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import { PIN_EDGE } from "@/passages/passage-pin-layout.ts";
+} from "@/server/writes/library/library-pin-writes.ts";
+import { AppError } from "@/shared/contracts/app-error.ts";
 import type {
   LibraryPinActionResult,
   LibraryPinResult,
 } from "@/shared/contracts/library-pins.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
 
 const PIN_ARGUMENTS = z.object({ questId: GRIMOIRE_ID, pinned: z.boolean() });
 const PLACE_ARGUMENTS = z

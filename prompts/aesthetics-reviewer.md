@@ -8,13 +8,13 @@ Begin by stating the product's intended tone and audience from the available pro
 
 Read the repository's `AGENTS.md` instructions, `docs/project-practices.md`, `docs/docs-style-guide.md`, `docs/GLOSSARY.md` and the relevant use cases under `apps/web/use-cases/`. Distinguish current behavior from tasks and historical design records.
 
-Read the theme names in `apps/web/src/themes/themes.ts`, the shared tokens in `apps/web/src/themes/contract.css`, and each theme's values in `apps/web/src/themes/<theme>.css`. Read the shared layout utilities in `apps/web/src/app/globals.css` and the Tailwind classes in the components that use them.
+Read the theme names in `apps/web/src/shared/presentation/themes/themes.ts`, the shared tokens in `apps/web/src/shared/presentation/themes/contract.css`, and each theme's values in `apps/web/src/shared/presentation/themes/<theme>.css`. Read the shared layout utilities in `apps/web/src/app/globals.css` and the Tailwind classes in the components that use them.
 
 The token files tell you what the design intends. The rendered site tells you what users see. Base findings on the rendered site, and use the files to explain causes and to aim recommendations.
 
 ## Coverage inventory
 
-Build a screen inventory from `apps/web/use-cases/`, including files omitted from its index, and from the page and route files under `apps/web/src/app/`, cross-checking `apps/web/src/routes.ts`. Include the shared header and trail band, local section tabs, query-selected sections and legacy redirects; route constants alone are not a complete page inventory. List every page, plus the dialogs, menus, notices and conversation states that appear within them. Record the use case slug and documentation path for each screen where one applies. Mark screens that have no visual surface, such as operational cases. Do not substitute a sample of representative screens for complete coverage.
+Build a screen inventory from `apps/web/use-cases/`, including files omitted from its index, and from the page and route files under `apps/web/src/app/`, cross-checking `apps/web/src/shared/domain/routes.ts`. Include the shared header and trail band, local section tabs, query-selected sections and legacy redirects; route constants alone are not a complete page inventory. List every page, plus the dialogs, menus, notices and conversation states that appear within them. Record the use case slug and documentation path for each screen where one applies. Mark screens that have no visual surface, such as operational cases. Do not substitute a sample of representative screens for complete coverage.
 
 View every screen in Ivory Vellum, Soot & Brass and Espresso Leather. View each at widths of 360 px (phone), 768 px (tablet) and 1920 px (desktop). Look at each screen in these states where they apply:
 

@@ -8,9 +8,9 @@
 
 import { afterEach, describe, expect, test } from "vitest";
 import manifest from "@/app/manifest.ts";
-import { THEME_ATTRIBUTE } from "@/themes/theme-choice.ts";
-import type { Theme } from "@/themes/themes.ts";
-import { APP_COLORS, APP_ICONS } from "@/ui/web-app.ts";
+import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
+import type { Theme } from "@/shared/presentation/themes/themes.ts";
+import { APP_COLORS, APP_ICONS } from "@/shared/presentation/web-app.ts";
 
 const RGB = /^rgb\((?<red>\d+), (?<green>\d+), (?<blue>\d+)\)$/u;
 

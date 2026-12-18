@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { EVENT_KIND_WEIGHTS, NO_EVENTS } from "@/experience/experience.ts";
-import { fightView } from "@/fights/fight-view.ts";
+import {
+  EVENT_KIND_WEIGHTS,
+  NO_EVENTS,
+} from "@/shared/domain/experience/experience.ts";
 import {
   type EssayWords,
   type GrimoireRef,
@@ -8,7 +10,8 @@ import {
   MAX_HEALTH,
   type RecordedEvent,
   type WatchedTask,
-} from "@/health/health.ts";
+} from "@/shared/domain/health/health.ts";
+import { fightView } from "@/shared/presentation/fights/fight-view.ts";
 import {
   type FixtureActivityFacts,
   fixtureActivity,

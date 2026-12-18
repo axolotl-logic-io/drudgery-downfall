@@ -2,19 +2,20 @@
 // Coming Up's Add dialog adds a date to a chosen Dates list, asking for its
 // day, and Undo takes it back.
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { dayWords } from "@/components/date-words.ts";
-import { ensureLife } from "@/grimoires/store.ts";
-import type { GrimoireId } from "@/ids.ts";
-import { readGrimoireToday } from "@/passages/date-store.ts";
-import type { PassageId } from "@/passages/passage.ts";
-import { readPassages, savePassage } from "@/passages/passage-store.ts";
-import { writePassageContents } from "@/passages/spell-store.ts";
-import { grimoirePath } from "@/routes.ts";
-import { addDays, type LocalDate } from "@/streaks/streaks.ts";
-import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

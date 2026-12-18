@@ -4,14 +4,14 @@
 // issue's Background's, Monday 30 November 2026.
 
 import { describe, expect, test } from "vitest";
-import { dayWords } from "@/components/date-words.ts";
 import {
   addMonths,
   daysBetween,
   distance,
   monthWeeks,
   splitPast,
-} from "@/passages/dates.ts";
+} from "@/shared/domain/passages/dates.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 
 const TODAY = "2026-11-30";
 // Days from today to the thesis defense, and back to the committee

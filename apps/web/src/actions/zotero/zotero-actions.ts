@@ -3,21 +3,39 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { linkOrigin } from "@/accounts/emailed-link.ts";
-import { requireUser } from "@/auth/current-user.ts";
-import { AppError } from "@/errors/app-error.ts";
-import { getGrimoire } from "@/grimoires/store.ts";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/ids.ts";
-import { NOTE_TEXT } from "@/notes/plain-note.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { linkOrigin } from "@/server/auth/emailed-link.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import type { PassageNameConflict } from "@/server/reads/passages/passage-name-store.ts";
+import {
+  beginZoteroConnection,
+  disconnectZotero,
+} from "@/server/writes/zotero/zotero-connection.ts";
+import {
+  buryZoteroReference,
+  discardZoteroChanges,
+  markZoteroReference,
+  moveZoteroReference,
+  removeZoteroPassage,
+  saveZoteroNote,
+  saveZoteroPassageSettings,
+} from "@/server/writes/zotero/zotero-passage-store.ts";
+import {
+  importZoteroCollection,
+  syncZoteroPassage,
+} from "@/server/writes/zotero/zotero-sync.ts";
+import { AppError } from "@/shared/contracts/app-error.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/shared/domain/ids.ts";
+import { NOTE_TEXT } from "@/shared/domain/notes/plain-note.ts";
 import {
   PASSAGE_ID,
   PASSAGE_WORD,
   type PassageId,
-} from "@/passages/passage.ts";
-import type { PassageNameConflict } from "@/passages/passage-name-store.ts";
-import { grimoirePath } from "@/routes.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
+} from "@/shared/domain/passages/passage.ts";
 import {
   CHECKMARK_TAG,
   REFERENCE_CHANGE,
@@ -27,24 +45,10 @@ import {
   ZOTERO_KEY,
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
-} from "@/zotero/zotero.ts";
-import {
-  beginZoteroConnection,
-  disconnectZotero,
-} from "@/zotero/zotero-connection.ts";
-import {
-  buryZoteroReference,
-  discardZoteroChanges,
-  markZoteroReference,
-  moveZoteroReference,
-  removeZoteroPassage,
-  saveZoteroNote,
-  saveZoteroPassageSettings,
-} from "@/zotero/zotero-passage-store.ts";
-import {
-  importZoteroCollection,
-  syncZoteroPassage,
-} from "@/zotero/zotero-sync.ts";
+} from "@/shared/domain/zotero/zotero.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,
 // when they stay for another try, and what happened.

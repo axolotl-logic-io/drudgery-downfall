@@ -7,19 +7,22 @@ import type { ComponentProps, JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { dayWords } from "@/components/date-words.ts";
-import { AccountLinks, PageHeader } from "@/components/page-header.tsx";
-import { QuickAdd } from "@/components/quick-add.tsx";
-import { SitePanel } from "@/components/site-panel.tsx";
+import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import {
+  AccountLinks,
+  PageHeader,
+} from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import type {
   QuickAddGrimoire,
   QuickAddRequest,
-} from "@/passages/quick-add.ts";
-import { DATES_COPY } from "@/ui/copy/dates.ts";
-import { GRIMOIRE_SHARING_COPY } from "@/ui/copy/grimoire-members.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
+} from "@/shared/domain/passages/quick-add.ts";
+import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
+import { GRIMOIRE_SHARING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   closePanel,

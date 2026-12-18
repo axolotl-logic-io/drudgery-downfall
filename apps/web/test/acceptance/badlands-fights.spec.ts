@@ -1,15 +1,15 @@
 // Issues #1386 and #1446, one acceptance test per scenario.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/db/client.ts";
-import { fighters } from "@/db/tables/fights.ts";
-import { spells } from "@/db/tables/passages.ts";
-import type { Monster } from "@/fights/monsters.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { PASSAGES_COPY } from "@/ui/copy/passages.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { fighters } from "@/server/infrastructure/db/tables/fights.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import type { Monster } from "@/shared/domain/fights/monsters.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
 import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

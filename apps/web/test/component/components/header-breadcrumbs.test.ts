@@ -2,15 +2,15 @@
 // return the same values an acting user would see.
 
 import { describe, expect, test, vi } from "vitest";
+import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import {
   headerBreadcrumbs,
   publicBreadcrumbs,
-} from "@/components/header-breadcrumbs.ts";
-import { quests } from "@/db/tables/grimoires.ts";
-import type { Grimoire } from "@/grimoires/store.ts";
-import { parseUserId, type UserId } from "@/ids.ts";
-import { PASSAGE_ID } from "@/passages/passage.ts";
-import type { Passage } from "@/passages/passage-store.ts";
+} from "@/server/views/site/header-breadcrumbs.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const MORNINGS_ID = grimoireIdFixture("006b3300-e390-4fc8-b13c-5ff46ebf9400");
@@ -39,14 +39,19 @@ const READING: Passage = {
 };
 
 const stores = vi.hoisted(() => ({
-  getGrimoire: vi.fn<typeof import("@/grimoires/store.ts").getGrimoire>(),
+  getGrimoire:
+    vi.fn<
+      typeof import("@/server/reads/grimoires/grimoire-reads.ts").getGrimoire
+    >(),
   readGrimoirePassage:
-    vi.fn<typeof import("@/passages/passage-store.ts").readGrimoirePassage>(),
+    vi.fn<
+      typeof import("@/server/reads/passages/passage-reads.ts").readGrimoirePassage
+    >(),
 }));
-vi.mock(import("@/grimoires/store.ts"), () => ({
+vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
   getGrimoire: stores.getGrimoire,
 }));
-vi.mock(import("@/passages/passage-store.ts"), () => ({
+vi.mock(import("@/server/reads/passages/passage-reads.ts"), () => ({
   readGrimoirePassage: stores.readGrimoirePassage,
 }));
 const USER = parseUserId("00000000-0000-4000-8000-000000000001");

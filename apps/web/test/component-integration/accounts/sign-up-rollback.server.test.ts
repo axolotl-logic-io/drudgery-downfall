@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { describe, expect, test, vi } from "vitest";
-import { hashToken, newToken } from "@/accounts/emailed-link.ts";
-import { openPool } from "@/db/client.ts";
+import { hashToken, newToken } from "@/server/auth/emailed-link.ts";
+import { openPool } from "@/server/infrastructure/db/client.ts";
 import { scratchDatabase } from "../../../scripts/db/database-names.ts";
 import {
   dropDatabase,
@@ -40,8 +40,11 @@ describe("sign up rollback", () => {
     `);
       vi.stubEnv("DATABASE_URL", database.url);
       vi.resetModules();
-      const { confirmSignUp, readSignUpEmail } = await import(
-        "@/accounts/sign-up-links.ts"
+      const { confirmSignUp } = await import(
+        "@/server/writes/accounts/sign-up-links.ts"
+      );
+      const { readSignUpEmail } = await import(
+        "@/server/reads/accounts/sign-up-link-reads.ts"
       );
 
       await expect(confirmSignUp(token, now, MABEL)).rejects.toMatchObject({
@@ -68,7 +71,7 @@ describe("sign up rollback", () => {
       await expect(readSignUpEmail(token, now)).resolves.toBeUndefined();
       await expect(confirmSignUp(token, now, MABEL)).resolves.toBeUndefined();
     } finally {
-      const { closeDb } = await import("@/db/client.ts");
+      const { closeDb } = await import("@/server/infrastructure/db/client.ts");
       await closeDb();
       vi.unstubAllEnvs();
       vi.resetModules();

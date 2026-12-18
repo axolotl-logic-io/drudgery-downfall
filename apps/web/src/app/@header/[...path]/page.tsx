@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { HeaderLinksAt } from "@/components/header-links.tsx";
-import { parseParagraphTarget } from "@/essays/paragraph.ts";
+import { HeaderLinksAt } from "@/server/views/site/header-links.tsx";
+import { parseParagraphTarget } from "@/shared/presentation/essays/paragraph.ts";
 
 export default async function DestinationHeaderSlot({
   params,

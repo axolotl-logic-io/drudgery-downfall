@@ -8,10 +8,10 @@ import {
 } from "vitest";
 import { commands, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { AppearanceChoices } from "@/components/appearance-choices.tsx";
-import { DEFAULT_THEME_ATTRIBUTES } from "@/themes/theme-choice.ts";
-import { THEMES } from "@/themes/themes.ts";
-import { THEME_COPY } from "@/ui/copy/theme.ts";
+import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/presentation/themes/theme-choice.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import {
   boxOf,
   boxOfNow,

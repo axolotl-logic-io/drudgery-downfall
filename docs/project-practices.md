@@ -83,10 +83,10 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 
 ## Site UI
 
-- Put new copy in its area module under `src/ui/copy/`. Give each section one `<SECTION>_COPY` export and import it directly.
+- Put new copy in its area module under `src/shared/presentation/copy/`. Give each section one `<SECTION>_COPY` export and import it directly.
 - Size touch targets with `--target-size` so appearance spacing changes cannot shrink them.
 - Keep all CSS imports and rules in cascade layers. Declare every custom property you read.
-- Reuse the building blocks in `src/components/ui/` for shared UI patterns. Define recurring variants and interaction styles in the building block with token-backed Tailwind utilities. Keep feature layout at the point of use.
+- Reuse the building blocks in `src/shared/presentation/ui/` and `src/client/shared/ui/` for shared UI patterns. Define recurring variants and interaction styles in the building block with token-backed Tailwind utilities. Keep feature layout at the point of use.
 - The root layout uses `PageFrame` from `src/shared/presentation/` to set the page width and gutters. Use `PageWorkspace` for shared content insets, and set feature-specific grids and docks inside the feature.
 - Use the theme contract for color, typography, spacing and other appearance values. Set semantic token values where the theme defines each appearance. The contract exposes those tokens to Tailwind.
 - Use `useNotification` for completed actions and failures that need no inline correction. Put recovery actions such as Undo in the notification with its message. The notification stays above the bottom of the page until the user dismisses it, another notification replaces it, or the user navigates.
@@ -95,7 +95,7 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 
 ## Site data
 
-- **Store reads are cached; store writes expire them.** A store read runs under `"use cache"`, keyed by the acting user, and calls `keepRead` or a `keepGrimoire*` helper (`src/db/read-cache.ts`, `src/grimoires/grimoire-reads.ts`), which tags it with the user's account and every grimoire it reads through, and gives a read of today a lifetime that ends at midnight. A store write calls `expireReads` with every account and grimoire it changed, after its transaction commits; a name, time zone or sign-up change calls `expireAccountReads`. Callers never name a tag. Server tests check that a write expires the reads it changes, for every user who reads them, with `writeExpiresRead` (`test/component-integration/test-database/read-cache-test-kit.ts`). Pages and layouts never write: a write while rendering is refused.
+- **Store reads are cached; store writes expire them.** A store read runs under `"use cache"`, keyed by the acting user, and calls `keepRead` or a `keepGrimoire*` helper (`src/server/infrastructure/db/read-cache.ts`, `src/server/reads/grimoires/grimoire-reads.ts`), which tags it with the user's account and every grimoire it reads through, and gives a read of today a lifetime that ends at midnight. A store write calls `expireReads` with every account and grimoire it changed, after its transaction commits; a name, time zone or sign-up change calls `expireAccountReads`. Callers never name a tag. Server tests check that a write expires the reads it changes, for every user who reads them, with `writeExpiresRead` (`test/component-integration/test-database/read-cache-test-kit.ts`). Pages and layouts never write: a write while rendering is refused.
 - **Migrations must work with the live build.** Add schema before deploying code that needs it. Drop schema in a later release after the live build stops using it.
 
 ## Site tests
