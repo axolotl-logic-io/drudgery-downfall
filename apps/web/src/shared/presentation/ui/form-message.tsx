@@ -9,19 +9,20 @@ const ALERT_TEXT = "font-medium text-danger text-sm";
 // It is an alert, so a screen reader reads it as soon as it appears. A field
 // names it by id in aria-describedby (see field.tsx) and keeps it inline.
 // Page errors use the shared notice box, with an icon as well as error text.
+// A boxed alert is the default; an inline one is plain text beside its field.
 function Alert({
   id,
-  boxed,
+  variant = "boxed",
   className = "",
   children,
 }: {
   readonly id?: string;
-  readonly boxed?: boolean;
+  readonly variant?: "boxed" | "inline";
   readonly className?: string;
   readonly children: ReactNode;
 }): JSX.Element {
   let look = `${NOTICE_SURFACE} ${ALERT_TEXT} border border-danger bg-surface py-3`;
-  if (boxed === false || (id !== undefined && boxed !== true)) {
+  if (variant === "inline") {
     look = ALERT_TEXT;
   }
   return (
