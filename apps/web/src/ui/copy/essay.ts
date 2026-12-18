@@ -165,6 +165,22 @@ const ESSAY_COPY = Object.freeze({
   cycle: "A section can’t move into itself or a section inside it.",
   failed: "The change wasn’t saved. Try again.",
   invalid: "Check the name or paragraph text and try again.",
+  // The Notes tab of the grimoire panel on an essay's pages.
+  notes: {
+    heading: "Essay notes",
+    add: "Add a note",
+    field: "Note",
+    edit: "Edit",
+    delete: "Delete",
+    save: "Save note",
+    saving: "Saving…",
+    cancel: "Cancel",
+    hint: "Everyone who can edit the essay sees its notes.",
+    empty: "No notes yet.",
+    problem: "Write the note in 1 to 4000 characters.",
+    unavailable: "The essay or note is no longer available.",
+    failed: "The note wasn’t saved. Try again.",
+  },
 });
 
 export { ESSAY_COPY };

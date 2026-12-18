@@ -56,7 +56,11 @@ The writer can give one citation **own citation text**, which replaces the defau
 
 ### Essay tools
 
-The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Timer** tab. It shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, and **Export**. The grimoire panel keeps its last tab in this browser.
+The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Notes** and **Timer** tabs. It shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, and **Export**. The grimoire panel keeps its last tab in this browser.
+
+### Essay note
+
+A note that belongs to one essay: a thought of up to 4000 characters, on several lines if needed, that shows the date it was added. The **Notes** tab of the grimoire panel on an essay's pages lists the essay's notes, newest first, with **Add a note**, **Edit** and **Delete**. Everyone who can edit the essay shares its notes. Essay notes don't count toward the word count, and Export leaves them out. Removing the essay removes its notes.
 
 ### Word count
 

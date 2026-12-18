@@ -18,7 +18,7 @@ A built-in choice that supplies the starting passages and spells for a grimoire.
 
 ### Grimoire panel
 
-The panel beside a grimoire's pages. It shows the [current timer](#current-timer) directly on Overview, Members and non-Essay Passage pages. On an essay's pages, **Essay** comes before **Timer**, and the panel keeps its last tab in this browser. While the timer runs on an essay's pages, a button above the tabs shows the time left and opens **Timer**. The panel starts closed. It docks on wide screens and opens as a drawer on phones. [Grimoire panel use case](../apps/web/use-cases/library-and-grimoires.md#use_case_grimoire_panel)
+The panel beside a grimoire's pages. It shows the [current timer](#current-timer) directly on Overview, Members and non-Essay Passage pages. On an essay's pages, the panel has **Essay**, **Notes** and **Timer** tabs, and keeps its last tab in this browser. While the timer runs on an essay's pages, a button above the tabs shows the time left and opens **Timer**. The panel starts closed. It docks on wide screens and opens as a drawer on phones. [Grimoire panel use case](../apps/web/use-cases/library-and-grimoires.md#use_case_grimoire_panel)
 
 ### Life
 

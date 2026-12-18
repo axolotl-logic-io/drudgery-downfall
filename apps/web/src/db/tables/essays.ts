@@ -118,4 +118,26 @@ const essayWordChanges = pgTable(
   ],
 );
 
-export { essayCitations, essayWordChanges, outlineNodes };
+// The essay's notes, which everyone who can edit the essay shares.
+const essayNotes = pgTable(
+  "essay_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    essayId: uuid("essay_id")
+      .notNull()
+      .references(() => passages.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("essay_notes_essay_idx").on(table.essayId, table.createdAt),
+    check(
+      "essay_notes_text_valid",
+      sql`char_length(${table.text}) between 1 and 4000`,
+    ),
+  ],
+);
+
+export { essayCitations, essayNotes, essayWordChanges, outlineNodes };

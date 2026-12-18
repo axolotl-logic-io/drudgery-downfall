@@ -4,7 +4,7 @@ import {
   useBrowserPreference,
 } from "@/browser-preferences.ts";
 
-const GRIMOIRE_PANEL_TAB = z.enum(["essay", "timer"]);
+const GRIMOIRE_PANEL_TAB = z.enum(["essay", "notes", "timer"]);
 type GrimoirePanelTab = z.infer<typeof GRIMOIRE_PANEL_TAB>;
 const STORAGE_KEY = "grimoire-panel-tab";
 

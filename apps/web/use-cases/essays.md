@@ -127,10 +127,23 @@ The user checks on their writing and keeps time while writing.
 - **Prerequisites:** `use_case_create_essay`.
 - **Steps:**
   - On the Essay page or in the paragraph editor, they open the grimoire panel from the page header.
-  - They choose the **Essay** or **Timer** tab.
-- **Outcome:** on an essay's pages the grimoire panel has two tabs. **Essay** comes first and shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, and **Export**. **Timer** shows the current timer for the account, as [`use_case_timer_grimoire_panel`](timer.md#use_case_timer_grimoire_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
+  - They choose the **Essay**, **Notes** or **Timer** tab.
+- **Outcome:** on an essay's pages the grimoire panel has three tabs. **Essay** comes first and shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, and **Export**. **Notes** shows the essay's notes, as `use_case_note_essay` describes. **Timer** shows the current timer for the account, as [`use_case_timer_grimoire_panel`](timer.md#use_case_timer_grimoire_panel) describes. The panel opens as a drawer on a phone and docks on a wide screen. This browser keeps the last tab chosen.
 - **Next:**
   - `use_case_export_essay`: export the essay.
+  - `use_case_note_essay`: jot down a thought about the essay.
+
+## use_case_note_essay
+
+The user keeps a thought about the essay without putting it in the outline.
+
+- **Prerequisites:** `use_case_essay_tools`.
+- **Steps:**
+  - They choose the **Notes** tab of the grimoire panel.
+  - They choose **Add a note**, write the note and choose **Save note**.
+  - Optional: they choose **Edit** on a note, change it and choose **Save note**.
+  - Optional: they choose **Delete** on a note.
+- **Outcome:** the tab lists the essay's notes newest first, each with the date it was added. A note is 1 to 4000 characters on one or more lines. **Cancel** or Escape closes the field without saving. **Delete** removes the note at once. Everyone who can edit the essay sees the same notes, after a reload too. When the essay or the note is gone, the site refuses the save and says so. Notes earn no experience, don't count toward the word count, and stay out of Export.
 
 ## use_case_sprint_words
 

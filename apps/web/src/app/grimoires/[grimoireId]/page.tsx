@@ -16,6 +16,7 @@ import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { ZoteroPassagePage } from "@/components/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/zotero/zotero-setup.tsx";
 import { userMessage } from "@/errors/app-error.ts";
+import { readEssayNotes } from "@/essays/essay-note-store.ts";
 import {
   type EssayAddress,
   readEssayExport,
@@ -183,9 +184,12 @@ async function readPanelEssay(
 ): Promise<Parameters<typeof GrimoirePanel>[0]["essay"]> {
   if (list?.type === "essay") {
     const address = { questId, essayId: list.id };
-    const view = await readEssayTools(user, address);
+    const [view, notes] = await Promise.all([
+      readEssayTools(user, address),
+      readEssayNotes(user, address),
+    ]);
     if (view !== undefined) {
-      return { address, view };
+      return { address, view, notes };
     }
   }
   return undefined;
