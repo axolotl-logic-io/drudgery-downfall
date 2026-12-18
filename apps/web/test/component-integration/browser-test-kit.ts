@@ -19,5 +19,7 @@ declare module "vitest/browser" {
     // Switches the system color scheme the page sees, as
     // prefers-color-scheme reports it.
     emulateColorScheme: (colorScheme: "light" | "dark") => Promise<void>;
+    // Switches the forced-colors media feature the page sees.
+    emulateForcedColors: (forcedColors: "active" | "none") => Promise<void>;
   }
 }

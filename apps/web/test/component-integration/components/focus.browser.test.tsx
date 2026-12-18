@@ -9,15 +9,22 @@
 // each theme styles.
 
 import type { JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import { type Locator, page, userEvent } from "vitest/browser";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { commands, type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
+import { SearchField } from "@/client/shared/ui/search-field.tsx";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { AddBoxField } from "@/shared/presentation/ui/add-box.tsx";
 import {
   FinderLink,
   FinderRow,
 } from "@/shared/presentation/ui/finder-results.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
+import { swatchLabel } from "../../support/parts/appearance/browser.ts";
+import { tabForward } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 import { focusLook, showsGlow } from "./focus-look-test-kit.ts";
@@ -31,6 +38,9 @@ const OVERLAY_TOLERANCE = 1;
 const BEFORE_LABEL = "Before";
 
 const GRIMOIRE_NAME = "Low-poly fox";
+const ADD_FIELD_LABEL = "Add a task";
+const SEARCH_LABEL = "Find in library";
+const FOLIO_HEADING = "People";
 
 // What a theme shows around a focused element beside its outline: whether
 // it glows.
@@ -124,6 +134,32 @@ function drawnLinkCardFocus(
   };
 }
 
+// Tabs onto the leading button so the browser enters keyboard modality, then
+// moves focus to target so :focus-visible matches across Chromium, WebKit and
+// Firefox (even for links and tabindex=-1 headings).
+async function focusFromKeyboard(target: Locator): Promise<void> {
+  await tabForward();
+  target.element().focus();
+}
+
+function ignoreChange(): void {
+  // SearchField requires an onValueChange callback; focus tests don't edit text.
+}
+
+function outlineOf(
+  node: Element,
+  pseudo?: string,
+): {
+  readonly style: string;
+  readonly width: number;
+} {
+  const computed = getComputedStyle(node, pseudo);
+  return {
+    style: computed.outlineStyle,
+    width: Number.parseFloat(computed.outlineWidth),
+  };
+}
+
 describe("use_case_choose_theme", () => {
   describe.each(THEMES)("the %s theme", (id) => {
     beforeEach(() => {
@@ -145,5 +181,137 @@ describe("use_case_choose_theme", () => {
         overlayOff: 0,
       });
     });
+  });
+});
+
+describe("forced-colors focus indicators", () => {
+  beforeEach(() => {
+    applyTheme("ivory-vellum");
+  });
+
+  afterEach(async () => {
+    await commands.emulateForcedColors("none");
+  });
+
+  test("add box field uses its custom focus style in standard themes and draws an outline in Forced Colors mode", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    await render(
+      <>
+        {BEFORE_BUTTON}
+        <AddBoxField aria-label={ADD_FIELD_LABEL} />
+      </>,
+    );
+    const input = page.getByRole(...named("textbox", ADD_FIELD_LABEL));
+
+    await focusFromKeyboard(input);
+
+    await expect.element(input).toHaveFocus();
+    expect(outlineOf(input.element()).style).toBe("none");
+
+    await commands.emulateForcedColors("active");
+
+    expect(outlineOf(input.element())).toStrictEqual({
+      style: "solid",
+      width: 2,
+    });
+
+    input.element().blur();
+
+    expect(outlineOf(input.element()).style).toBe("none");
+  });
+
+  test("search field keeps no inner outline in standard themes and draws an outline in Forced Colors mode", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    await render(
+      <>
+        {BEFORE_BUTTON}
+        <SearchField
+          label={SEARCH_LABEL}
+          value=""
+          onValueChange={ignoreChange}
+        />
+      </>,
+    );
+    const input = page.getByRole(...named("searchbox", SEARCH_LABEL));
+
+    await focusFromKeyboard(input);
+
+    await expect.element(input).toHaveFocus();
+    expect(outlineOf(input.element()).style).toBe("none");
+
+    await commands.emulateForcedColors("active");
+
+    expect(outlineOf(input.element())).toStrictEqual({
+      style: "solid",
+      width: 2,
+    });
+
+    input.element().blur();
+
+    expect(outlineOf(input.element()).style).toBe("none");
+  });
+
+  test("appearance choices draw the dashed label outline in Forced Colors mode without duplicating an outline on the radio overlay", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    await commands.emulateForcedColors("active");
+    await render(
+      <>
+        {BEFORE_BUTTON}
+        <AppearanceChoices settings={true} />
+      </>,
+    );
+    const radio = page.getByRole(
+      ...named("radio", THEME_COPY.themes["ivory-vellum"]),
+    );
+
+    await focusFromKeyboard(radio);
+
+    await expect.element(radio).toHaveFocus();
+    expect(outlineOf(swatchLabel(radio.element()))).toStrictEqual({
+      style: "dashed",
+      width: 2,
+    });
+    expect(outlineOf(radio.element()).style).toBe("none");
+  });
+
+  test("finder link draws its full-row overlay outline in Forced Colors mode without duplicating an outline on the link text", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    await commands.emulateForcedColors("active");
+    const link = await renderLinkCard();
+
+    await expect.element(link).toHaveFocus();
+    expect(outlineOf(link.element(), "::after")).toStrictEqual({
+      style: "solid",
+      width: 2,
+    });
+    expect(outlineOf(link.element()).style).toBe("none");
+  });
+
+  test("a programmatically focused folio heading draws a visible outline in Forced Colors mode after keyboard input", {
+    tags: ["keyboard-focus"],
+  }, async () => {
+    await commands.emulateForcedColors("active");
+    await render(
+      <>
+        {BEFORE_BUTTON}
+        <Heading size="folio" tabIndex={-1}>
+          {FOLIO_HEADING}
+        </Heading>
+      </>,
+    );
+    const heading = page.getByRole(...named("heading", FOLIO_HEADING));
+
+    await focusFromKeyboard(heading);
+
+    await expect.element(heading).toHaveFocus();
+
+    const outline = outlineOf(heading.element());
+
+    expect(outline.style).not.toBe("none");
+    expect(outline.width).toBeGreaterThanOrEqual(2);
   });
 });
