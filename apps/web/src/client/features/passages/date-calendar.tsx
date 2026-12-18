@@ -189,6 +189,7 @@ function DateCalendar({
                     <td key={day} className="p-px text-center">
                       <Button
                         variant="cell"
+                        className="not-disabled:hover:bg-foreground/10 aria-pressed:bg-primary aria-pressed:font-bold aria-pressed:text-on-primary aria-pressed:hover:bg-primary aria-[current=date]:inset-ring-2 aria-[current=date]:inset-ring-accent aria-[current=date]:font-bold not-aria-pressed:data-[outside=true]:text-muted"
                         data-day={day}
                         data-outside={monthStart(day) !== month}
                         aria-label={dayWords(day, today).name}

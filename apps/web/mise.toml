@@ -34,9 +34,16 @@ description = "Build the site for production"
 run = "next build"
 
 [tasks.lint]
-description = "Biome, React Doctor, the type check, and schema drift"
+description = "Biome, ESLint, React Doctor, the type check, and schema drift"
 depends = ["db:check", "lint:doctor"]
-run = ["biome check --error-on-warnings", "next typegen", "tsc --noEmit"]
+run = [
+  "biome check --error-on-warnings",
+  "next typegen",
+  "tsc --noEmit",
+  "node --test ../../lint/web-layers.test.mjs",
+  # The shared ESLint config resolves Next.js paths from the repository root.
+  "cd ../.. && eslint apps/web --max-warnings 0",
+]
 
 [tasks."lint:doctor"]
 description = "React Doctor"
