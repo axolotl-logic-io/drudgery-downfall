@@ -6,8 +6,8 @@ import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
-import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
-import { logAppError } from "@/server/infrastructure/errors/error-log.ts";
+import { readDatabaseUrl } from "../env.ts";
+import { logAppError } from "../errors/error-log.ts";
 
 interface QueryRows<Row> {
   rows: Row[];

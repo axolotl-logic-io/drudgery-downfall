@@ -75,7 +75,7 @@ describe("patch next cache", () => {
     try {
       const patchDirectory = join(project, PATCH_DIRECTORY);
       ensureScratchDirectory(route);
-      ensureScratchDirectory(join(project, "src"));
+      ensureScratchDirectory(join(project, "src", "server", "infrastructure"));
       ensureScratchDirectory(patchDirectory);
       await Promise.all([
         copyFile(

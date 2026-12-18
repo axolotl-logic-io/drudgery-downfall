@@ -1,8 +1,8 @@
 // Run after the candidate owns the production domain behind its closed gate.
 
 import process from "node:process";
-import { readDatabaseUrlForTooling } from "@/server/infrastructure/env.ts";
 import { processSetting } from "../../../../scripts/node-environment.ts";
+import { readDatabaseUrlForTooling } from "../../src/server/infrastructure/env.ts";
 import { applyMigrations, migrationState } from "../db/migrations.ts";
 
 async function migrateRelease(): Promise<void> {
