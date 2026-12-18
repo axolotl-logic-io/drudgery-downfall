@@ -14,6 +14,12 @@
     --muted: rgb(212 184 142);
     --line: rgb(178 140 88);
     --primary: rgb(234 190 112);
+    --activity-color-0: rgb(129 49 53);
+    --activity-on-color-0: rgb(255 245 225);
+    --activity-color-1: rgb(45 105 71);
+    --activity-on-color-1: rgb(250 250 232);
+    --activity-color-2: rgb(134 88 30);
+    --activity-on-color-2: rgb(255 246 224);
     --on-primary: rgb(42 27 14);
     --accent: rgb(218 166 88);
     --on-accent: rgb(42 27 14);

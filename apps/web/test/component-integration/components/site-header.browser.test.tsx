@@ -27,6 +27,7 @@ import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
@@ -92,6 +93,7 @@ const MAX_SINGLE_ROW_HEIGHT_PX = 56;
 const PLACES = [
   HOME_COPY.headerLink,
   LIBRARY_COPY.name,
+  ACTIVITIES_COPY.title,
   TIMER_COPY.panelLink,
   FIGHTS_COPY.badlands,
 ] as const;
@@ -307,7 +309,7 @@ describe("site header", () => {
   );
 
   describe("the site panel", () => {
-    test("groups Home, Quests and Timer apart from Profile and Settings, above the appearance choices and Credits", {
+    test("groups Places apart from Profile and Settings, above the appearance choices and Credits", {
       tags: ["discoverability"],
     }, async () => {
       await renderSignedIn();

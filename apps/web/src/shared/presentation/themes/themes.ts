@@ -1,5 +1,5 @@
 // The site's themes. Each theme sets the token contract's values
-// (contract.css documents each token) in src/themes/<theme>.css. Components
+// (contract.css documents each token) in src/shared/presentation/themes/<theme>.css. Components
 // style themselves with the contract's utilities only, so every theme
 // restyles all of them.
 

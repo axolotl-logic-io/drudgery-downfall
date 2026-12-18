@@ -6,6 +6,7 @@ import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
 import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
@@ -34,6 +35,7 @@ const PLACES: readonly {
 }[] = [
   { href: "/", label: HOME_COPY.headerLink, opens: "signed-in" },
   { href: LIBRARY_PATH, label: LIBRARY_COPY.name, opens: "signed-in" },
+  { href: "/activities", label: ACTIVITIES_COPY.title, opens: "signed-in" },
   { href: "/timer", label: TIMER_COPY.panelLink, opens: "anyone" },
   { href: "/badlands", label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
@@ -109,16 +111,30 @@ function PageHeader({
   panel = VISITOR_PANEL,
   trail,
   showTimerPanel = true,
+  activity,
 }: {
   readonly panel?: ReactNode;
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
+  readonly activity?: { readonly name: string; readonly color: 0 | 1 | 2 };
 }): JSX.Element {
   return (
-    <header className="sticky top-0 z-20 timer-focus:hidden shadow-raised">
+    <header
+      className="sticky top-0 z-20 timer-focus:hidden shadow-raised"
+      data-activity-color={activity?.color}
+    >
       <PageChangeBand>
         {panel}
         {trail}
+        {activity !== undefined && (
+          <span
+            className="ms-auto me-(--trail-end) hidden max-w-1/3 shrink-0 truncate rounded-control border border-current/40 px-3 py-1 font-semibold text-sm sm:block"
+            data-activity-label=""
+            title={activity.name}
+          >
+            {activity.name}
+          </span>
+        )}
         {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is([data-grimoire-panel-toggle])]:w-panel-tab-width" />

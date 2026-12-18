@@ -1,4 +1,4 @@
-// The text the site shows lives in src/ui/copy/, one module per area of the
+// The text the site shows lives in src/shared/presentation/copy/, one module per area of the
 // site, and components render it from there rather than writing it inline.
 // This module holds the site's own name and tagline, its panel's text, the
 // name its email is sent under, the home page's text, and pageTitle, which

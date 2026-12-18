@@ -12,6 +12,7 @@ import {
   type TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
@@ -34,6 +35,7 @@ interface HeaderBreadcrumb extends Breadcrumb {
 
 // /timer/<work>/<break>/<start>.
 const TIMER_LINK_DEPTH = 4;
+const ACTIVITY_EDIT_PATH_DEPTH = 3;
 
 const HOME: Breadcrumb & { readonly href: Route } = {
   label: HOME_COPY.heading,
@@ -42,6 +44,10 @@ const HOME: Breadcrumb & { readonly href: Route } = {
 const LIBRARY: Breadcrumb & { readonly href: Route } = {
   label: LIBRARY_COPY.name,
   href: LIBRARY_PATH,
+};
+const ACTIVITIES: Breadcrumb & { readonly href: Route } = {
+  label: ACTIVITIES_COPY.title,
+  href: "/activities",
 };
 const BADLANDS: Breadcrumb & { readonly href: Route } = {
   label: FIGHTS_COPY.badlands,
@@ -134,6 +140,22 @@ async function headerBreadcrumbs(
       return trail;
     }
     return [HOME, ...trail];
+  }
+  if (section === "activities") {
+    if (path.length === 1) {
+      return [HOME, ACTIVITIES];
+    }
+    if (id === "new" && path.length === 2) {
+      return [HOME, ACTIVITIES, { label: ACTIVITIES_COPY.newTitle }];
+    }
+    if (
+      id !== undefined &&
+      path.length === ACTIVITY_EDIT_PATH_DEPTH &&
+      path[2] === "edit"
+    ) {
+      return [HOME, ACTIVITIES, { label: ACTIVITIES_COPY.editTitle }];
+    }
+    return [];
   }
   if (path.length === 0) {
     return [{ label: HOME.label }];

@@ -19,7 +19,7 @@ export const GRIMOIRE_COPY = {
   titleSaved: "Grimoire name saved.",
 } as const;
 
-// Starting a new grimoire (src/components/new-quest.tsx).
+// Starting a new grimoire (src/client/features/grimoires/new-grimoire.tsx).
 export const NEW_GRIMOIRE_COPY = {
   open: "New grimoire",
   title: "New grimoire",

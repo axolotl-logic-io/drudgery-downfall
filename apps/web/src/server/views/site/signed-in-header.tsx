@@ -12,6 +12,7 @@ import {
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
+import { readActivityHeader } from "@/server/reads/activities/activity-reads.ts";
 import { readFeedbackTotals } from "@/server/reads/experience/experience-reads.ts";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
@@ -19,6 +20,7 @@ import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 interface HeaderAccount {
   readonly links: JSX.Element;
   readonly feedback: JSX.Element;
+  readonly activity?: { readonly name: string; readonly color: 0 | 1 | 2 };
 }
 
 async function readHeaderAccount(): Promise<HeaderAccount> {
@@ -26,8 +28,12 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
   if (user === undefined) {
     return { links: <VisitorLinks />, feedback: <ReportExperienceTotal /> };
   }
-  const totals = await readFeedbackTotals(user.id);
+  const [totals, activity] = await Promise.all([
+    readFeedbackTotals(user.id),
+    readActivityHeader(user.id, user.timeZone),
+  ]);
   return {
+    ...(activity !== undefined && { activity }),
     links: (
       <AccountLinks
         quickAdd={
@@ -56,7 +62,7 @@ async function SignedInHeader({
   readonly compactTitle?: boolean;
   readonly showTimerPanel?: boolean;
 } = {}): Promise<JSX.Element> {
-  const { links, feedback } = await readHeaderAccount();
+  const { links, feedback, activity } = await readHeaderAccount();
   let trail: ReactNode;
   if (breadcrumbs !== undefined) {
     trail = <TrailBand items={breadcrumbs} compactTitle={compactTitle} />;
@@ -67,6 +73,7 @@ async function SignedInHeader({
         panel={<SitePanel links={links} />}
         trail={trail}
         showTimerPanel={showTimerPanel}
+        {...(activity !== undefined && { activity })}
       />
       {feedback}
     </>
