@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { describe, expect, test } from "vitest";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { currentUser, requireUser } from "@/server/auth/current-user.ts";
 import {
   readSessionToken,
@@ -10,6 +9,7 @@ import {
   sessionCookie,
 } from "@/server/auth/session-token.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";

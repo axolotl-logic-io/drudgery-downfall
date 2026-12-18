@@ -5,12 +5,12 @@
 // What code under test sets or deletes through `cookies()` is what later
 // reads see. Each test starts signed out, with no cookies.
 import type { cookies as nextCookies } from "next/headers";
-import type { User } from "@/server/writes/accounts/users-store.ts";
 import {
   createSessionToken,
   SESSION_COOKIE_NAME,
 } from "@/server/auth/session-token.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 
 type CookieStore = Awaited<ReturnType<typeof nextCookies>>;
 type RequestCookie = NonNullable<ReturnType<CookieStore["get"]>>;

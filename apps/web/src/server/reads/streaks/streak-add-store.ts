@@ -1,36 +1,28 @@
 // Home's destinations for a recurring task, in grimoire and passage order.
 import { and, desc, eq, sql } from "drizzle-orm";
+import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
   eventOwnedBy,
   grimoireOpenTo,
   passageOpenTo,
   spellOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { keepGrimoiresRead } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/shared/domain/ids.ts";
+import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
+import { GRIMOIRE_ID, type UserId } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
   type PassageId,
   STARTING_TASKS_NAME,
 } from "@/shared/domain/passages/passage.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-
-interface StreakTaskPassage {
-  readonly questId: GrimoireId;
-  readonly grimoireName: string;
-  readonly id: PassageId;
-  readonly name: string;
-}
-
-interface StreakTaskPassages {
-  readonly choices: readonly StreakTaskPassage[];
-  readonly defaults: Readonly<Partial<Record<Cadence, PassageId>>>;
-}
 
 // All task lists in Active quests open to the user and each cadence's
 // default. The adding event identifies who added a task, including in
@@ -113,5 +105,4 @@ async function readStreakTaskPassages(
   });
 }
 
-export type { StreakTaskPassage, StreakTaskPassages };
 export { readStreakTaskPassages };

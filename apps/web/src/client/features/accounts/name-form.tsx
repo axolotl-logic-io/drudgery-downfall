@@ -9,12 +9,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
 import { setNameAction } from "@/actions/accounts/profile.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { SetNameState } from "@/shared/contracts/accounts/set-name-state.ts";
+import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 
 const IDLE: SetNameState = { kind: "idle" };

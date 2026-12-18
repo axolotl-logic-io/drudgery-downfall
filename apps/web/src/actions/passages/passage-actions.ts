@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/auth/current-user.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { AppError } from "@/shared/contracts/app-error.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
@@ -9,10 +10,9 @@ import {
   PASSAGE_ID,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 interface PassageFormState {
   readonly draft?: Partial<Record<string, string>>;

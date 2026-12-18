@@ -11,13 +11,17 @@ import {
 import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoteEditor } from "@/client/shared/ui/note-editor.tsx";
-import { NoteBody, NoteEntry, NoteList } from "@/shared/presentation/ui/note-list.tsx";
+import type { ZoteroReferenceNote } from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { NOTE_MAX } from "@/shared/domain/notes/plain-note.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
-import type { ZoteroReferenceNote } from "@/server/writes/zotero/zotero-passage-store.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import {
+  NoteBody,
+  NoteEntry,
+  NoteList,
+} from "@/shared/presentation/ui/note-list.tsx";
 
 const COPY: typeof ZOTERO_COPY.notes = ZOTERO_COPY.notes;
 

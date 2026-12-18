@@ -4,36 +4,36 @@
 // SIGN_IN_LINK_LIFETIME_MINUTES after it was made, or until its user signs
 // out everywhere (endEverySession deletes their links).
 
-import { and, eq, gt, lte } from "drizzle-orm";
+import { and, eq, lte } from "drizzle-orm";
 import { after } from "next/server";
+import { clientKeyFromHeaders } from "@/server/auth/client-key.ts";
+import { hashToken, linkOrigin, newToken } from "@/server/auth/emailed-link.ts";
+import type { SessionUser } from "@/server/auth/session-token.ts";
+import { inTransaction } from "@/server/infrastructure/db/client.ts";
+import { signInLinks } from "@/server/infrastructure/db/tables/users.ts";
 import {
-  hashToken,
-  linkOrigin,
-  newToken,
-  TOKEN_FORMAT,
-} from "@/server/auth/emailed-link.ts";
+  EmailFailure,
+  type EmailProblem,
+} from "@/server/infrastructure/email/email-failure.ts";
+import { sendEmail } from "@/server/infrastructure/email/send-email.ts";
+import { signInLinkEmail } from "@/server/infrastructure/email/sign-in-link-email.ts";
+import { withholdEmail } from "@/server/infrastructure/email/withheld-email.ts";
+import { logEmailFailure } from "@/server/infrastructure/errors/error-log.ts";
+import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { countSignInLinkRequest } from "@/server/writes/accounts/rate-limits.ts";
 import { sendSignUpLink } from "@/server/writes/accounts/sign-up-links.ts";
 import {
   findUserByEmail,
   lockAccountForWrite,
   normalizeEmail,
-  type User,
 } from "@/server/writes/accounts/users-store.ts";
-import { clientKeyFromHeaders } from "@/server/auth/client-key.ts";
-import type { SessionUser } from "@/server/auth/session-token.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
-import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
-import { signInLinks, users } from "@/server/infrastructure/db/tables/users.ts";
-import { EmailFailure, type EmailProblem } from "@/server/infrastructure/email/email-failure.ts";
-import { sendEmail } from "@/server/infrastructure/email/send-email.ts";
-import { signInLinkEmail } from "@/server/infrastructure/email/sign-in-link-email.ts";
-import { withholdEmail } from "@/server/infrastructure/email/withheld-email.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import { AppError } from "@/shared/contracts/app-error.ts";
-import { logEmailFailure } from "@/server/infrastructure/errors/error-log.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { parseUserId } from "@/shared/domain/ids.ts";
-import { SIGN_IN_DESTINATION_PARAMETER, SIGN_IN_LINK_PATH } from "@/shared/domain/routes.ts";
+import { type Clock, systemNow } from "@/shared/domain/clock.ts";
+import {
+  SIGN_IN_DESTINATION_PARAMETER,
+  SIGN_IN_LINK_PATH,
+} from "@/shared/domain/routes.ts";
 
 const MS_PER_MINUTE = 60_000;
 const SIGN_IN_LINK_LIFETIME_MINUTES = 30;
@@ -154,45 +154,5 @@ async function requestSignInLink(
   after(() => emailSignInLink(request, origin, clock));
 }
 
-// The user the token's link signs in, with whether continuing needs their
-// name, as it does for an invited account, which continuing completes the
-// sign-up of; or undefined if the token is not one the site made, or its
-// link has expired or been deleted. Reads nothing for a token of the wrong
-// form.
-async function readSignInLinkUser(
-  token: string,
-  now: Date,
-): Promise<(SessionUser & { readonly needsName: boolean }) | undefined> {
-  if (!TOKEN_FORMAT.test(token)) {
-    return undefined;
-  }
-  const tokenHash = await hashToken(token);
-  const [row] = await withAppErrors("read sign-in link user", () =>
-    getDb()
-      .select({
-        id: users.id,
-        sessionEpoch: users.sessionEpoch,
-        accountState: users.accountState,
-      })
-      .from(signInLinks)
-      .innerJoin(users, eq(users.id, signInLinks.userId))
-      .where(
-        and(
-          eq(signInLinks.tokenHash, tokenHash),
-          gt(signInLinks.expiresAt, now),
-        ),
-      ),
-  );
-  const id = parseUserId(row?.id ?? "");
-  if (row === undefined || id === undefined) {
-    return undefined;
-  }
-  return {
-    id,
-    sessionEpoch: row.sessionEpoch,
-    needsName: row.accountState === "invited",
-  };
-}
-
 export type { SignInLinkRequest };
-export { readSignInLinkUser, requestSignInLink, SIGN_IN_LINK_LIFETIME_MINUTES };
+export { requestSignInLink, SIGN_IN_LINK_LIFETIME_MINUTES };

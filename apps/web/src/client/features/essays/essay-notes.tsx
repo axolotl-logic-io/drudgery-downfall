@@ -13,12 +13,19 @@ import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { LocalTime } from "@/client/shared/local-time.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoteEditor } from "@/client/shared/ui/note-editor.tsx";
-import { NoteBody, NoteEntry, NoteList } from "@/shared/presentation/ui/note-list.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import type { EssayNote } from "@/server/writes/essays/essay-note-store.ts";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
-import { NOTE_MAX, type NoteSaveResult } from "@/shared/domain/notes/plain-note.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayNote } from "@/shared/contracts/essays/essay-note.ts";
+import {
+  NOTE_MAX,
+  type NoteSaveResult,
+} from "@/shared/domain/notes/plain-note.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import {
+  NoteBody,
+  NoteEntry,
+  NoteList,
+} from "@/shared/presentation/ui/note-list.tsx";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 

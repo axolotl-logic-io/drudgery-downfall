@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 
 const MARK_REQUEST = z.object({

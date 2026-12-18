@@ -1,13 +1,12 @@
 import type { Route } from "next";
 import { z } from "zod";
-import { grimoirePath } from "@/shared/domain/routes.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import {
   CITATION_CHANGE,
   type Citation,
   type CitationCollection,
   type CitationText,
 } from "@/shared/domain/essays/citation.ts";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
 import {
   CITATION_MARKER,
   NODE_ID,
@@ -15,6 +14,7 @@ import {
   type OutlineNode,
   PARAGRAPH_TEXT,
 } from "@/shared/domain/essays/outline.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 // A new paragraph goes after a node, at the end of a section (inside), or at
 // the end of the essay.

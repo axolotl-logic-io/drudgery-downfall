@@ -3,29 +3,29 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { type JSX, useCallback } from "react";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { GrimoireSeal } from "@/client/features/library/grimoire-seal.tsx";
-import {
-  type LibraryEntry,
-  type LibraryFolio,
-  NO_MOVE_GRIMOIRES,
-} from "@/shared/domain/library/library-data.ts";
-import {
-  type PassageSummary,
-  passageSize,
-} from "@/shared/presentation/passages/passage-summary.ts";
-import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import {
   ActionsMenu,
   MenuCheck,
   MenuSeparator,
 } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
+import {
+  type LibraryEntry,
+  NO_MOVE_GRIMOIRES,
+} from "@/shared/domain/library/library-data.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import type { LibraryFolio } from "@/shared/presentation/library/library-folios.ts";
+import {
+  type PassageSummary,
+  passageSize,
+} from "@/shared/presentation/passages/passage-summary.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function keepMenuOpen(event: Event): void {
   event.preventDefault();

@@ -14,13 +14,17 @@ import { render } from "vitest-browser-react";
 import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import {
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,
 } from "@/shared/presentation/themes/theme-choice.ts";
-import { DEFAULT_THEME, THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
-import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import {
+  DEFAULT_THEME,
+  THEMES,
+  type Theme,
+} from "@/shared/presentation/themes/themes.ts";
 import {
   isDecorativeSwatch,
   swatchLabel,

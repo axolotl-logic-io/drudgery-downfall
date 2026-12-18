@@ -19,15 +19,15 @@ import {
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { RenameState } from "@/shared/contracts/grimoires/rename-state.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-name.ts";
-import type { Grimoire } from "@/server/writes/grimoires/store.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
-import type { RenameState } from "@/shared/contracts/grimoires/rename-state.ts";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 
 const IDLE: RenameState = { kind: "idle" };
 const STATUS_CONTROL = {

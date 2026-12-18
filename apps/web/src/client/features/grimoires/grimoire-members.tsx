@@ -8,6 +8,18 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
 import { noteLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
+import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import { useGrimoireAction } from "@/client/shared/use-grimoire-action.ts";
+import type { SavedGrimoireAction } from "@/shared/contracts/grimoire-action.ts";
+import type {
+  GrimoirePeople,
+  GrimoirePerson,
+} from "@/shared/contracts/grimoires/membership.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { PassageTitle } from "@/shared/presentation/passages/passage-heading.tsx";
 import {
   AddBox,
@@ -16,22 +28,10 @@ import {
   AddBoxRow,
 } from "@/shared/presentation/ui/add-box.tsx";
 import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { Seal } from "@/shared/presentation/ui/seal.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import { useGrimoireAction } from "@/client/shared/use-grimoire-action.ts";
-import type {
-  GrimoirePeople,
-  GrimoirePerson,
-} from "@/server/writes/grimoires/membership-store.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { HOME_PATH } from "@/shared/domain/routes.ts";
-import type { SavedGrimoireAction } from "@/shared/contracts/grimoire-action.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 
 type Role = "owner" | "member" | "invited";
 

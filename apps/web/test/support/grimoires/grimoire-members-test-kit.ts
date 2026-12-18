@@ -1,12 +1,13 @@
 // Multi-user quests made through the membership store, as on the Members tab
 // and in invitations on Quests, for the server, system and acceptance tests.
-import { findUserByEmail, type User } from "@/server/writes/accounts/users-store.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import {
   answerInvitation,
   type InviteResult,
   inviteToGrimoire,
   removeFromGrimoire,
 } from "@/server/writes/grimoires/membership-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 
 const SITE = "http://localhost:3494";

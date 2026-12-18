@@ -1,15 +1,17 @@
 "use client";
 
 import type { ChangeEvent, JSX } from "react";
-import { PanelLabel } from "@/shared/presentation/ui/panel-section.tsx";
-import { SettingChoice } from "@/shared/presentation/ui/setting-choice.tsx";
 import {
   chooseSound,
-  SOUND_KINDS,
-  type SoundKind,
   useSoundChoices,
 } from "@/client/features/sounds/sound-effects.ts";
+import {
+  SOUND_KINDS,
+  type SoundKind,
+} from "@/shared/domain/sounds/sound-kinds.ts";
 import { SOUNDS_COPY } from "@/shared/presentation/copy/sounds.ts";
+import { PanelLabel } from "@/shared/presentation/ui/panel-section.tsx";
+import { SettingChoice } from "@/shared/presentation/ui/setting-choice.tsx";
 
 function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseSound(event.currentTarget.name, event.currentTarget.checked);

@@ -11,8 +11,8 @@ import {
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { DialogSurface } from "@/client/shared/ui/dialog-surface.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { useDialogPortal } from "@/client/shared/ui/use-dialog-portal.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 // Asks the user to confirm an action that replaces or removes something
 // before it runs. trigger (a Button) opens the dialog. The dialog says what

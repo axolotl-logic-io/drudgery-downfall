@@ -3,7 +3,8 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
-import type { getGrimoire, listGrimoires } from "@/server/writes/grimoires/store.ts";
+import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
@@ -24,6 +25,10 @@ vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
 );
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
+);
 
 vi.mock(
   import("@/server/auth/current-user.ts"),
@@ -37,7 +42,12 @@ const stores = vi.hoisted(() => ({
     listGrimoires: vi.fn<typeof listGrimoires>(),
   },
 }));
-vi.mock(import("@/server/writes/grimoires/store.ts"), () => stores.quests);
+vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
+  getGrimoire: stores.quests.getGrimoire,
+}));
+vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
+  listGrimoires: stores.quests.listGrimoires,
+}));
 // The quest page uses the App Router.
 vi.mock(
   import("next/navigation"),

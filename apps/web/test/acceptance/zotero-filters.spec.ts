@@ -7,16 +7,16 @@
 // "Austen" and "Brontë" are checked, and "Brontë" and "Carroll" have notes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/server/writes/accounts/users-store.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import {
   markZoteroReference,
   saveZoteroNote,
   saveZoteroPassageSettings,
 } from "@/server/writes/zotero/zotero-passage-store.ts";
 import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

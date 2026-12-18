@@ -1,9 +1,12 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
-import { DEFAULT_TIME_ZONE, localTimeZone } from "@/shared/domain/accounts/time-zone.ts";
 import { SelectField } from "@/client/shared/ui/field.tsx";
 import { useHydrated, useSettling } from "@/client/shared/use-hydrated.ts";
+import {
+  DEFAULT_TIME_ZONE,
+  localTimeZone,
+} from "@/shared/domain/accounts/time-zone.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 
 // The time zone field, named timeZone in its form. With no saved time zone,

@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { ComingUp } from "@/server/views/home/coming-up.tsx";
 import { FightCard } from "@/client/features/fights/fight-card.tsx";
-import { Vitals } from "@/server/views/health/vitals.tsx";
-import { HomePlaces } from "@/server/views/home/home-places.tsx";
-import { SectionRule } from "@/shared/presentation/section-rule.tsx";
 import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { readActivityNow } from "@/server/reads/health/health-store.ts";
+import {
+  readComingUp,
+  readPropheciesPassages,
+} from "@/server/reads/passages/date-store.ts";
+import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
+import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
+import { Vitals } from "@/server/views/health/vitals.tsx";
+import { ComingUp } from "@/server/views/home/coming-up.tsx";
+import { HomePlaces } from "@/server/views/home/home-places.tsx";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { fightView } from "@/shared/presentation/fights/fight-view.ts";
+import { SectionRule } from "@/shared/presentation/section-rule.tsx";
 import { Card } from "@/shared/presentation/ui/card.tsx";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,
 } from "@/shared/presentation/ui/page-workspace.tsx";
-import { fightView } from "@/shared/presentation/fights/fight-view.ts";
-import { readActivityNow } from "@/server/reads/health/health-store.ts";
-import { readComingUp, readPropheciesPassages } from "@/server/reads/passages/date-store.ts";
-import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
-import { readStreakGrimoires } from "@/server/writes/streaks/streak-store.ts";
-import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 
 export const metadata: Metadata = { title: HOME_COPY.title };
 

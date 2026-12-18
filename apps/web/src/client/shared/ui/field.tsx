@@ -10,12 +10,15 @@ import {
   useId,
   useState,
 } from "react";
-import { TextArea, TextInput } from "@/shared/presentation/ui/field-control.tsx";
+import { COMBOBOX_COPY } from "@/shared/presentation/copy/combobox.ts";
+import {
+  TextArea,
+  TextInput,
+} from "@/shared/presentation/ui/field-control.tsx";
 import { FIELD_CONTROL } from "@/shared/presentation/ui/field-control-classes.ts";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { COMBOBOX_COPY } from "@/shared/presentation/copy/combobox.ts";
 
 // The words around a field's control: its label, an optional hint, and the
 // error that the form's last answer found in it, if any.

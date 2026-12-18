@@ -2,22 +2,22 @@
 
 import Link from "next/link";
 import { type JSX, type ReactNode, useId } from "react";
+import { FolioPin } from "@/client/shared/ui/pinned-card.tsx";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { PassageCount } from "@/shared/presentation/passages/passage-heading.tsx";
 import {
   type PassageSummary,
   type PinChanger,
   passageSize,
 } from "@/shared/presentation/passages/passage-summary.ts";
-import { FolioPin } from "@/client/shared/ui/pinned-card.tsx";
 import {
   FolioSection,
   FolioSectionHeading,
 } from "@/shared/presentation/ui/folio-section.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;

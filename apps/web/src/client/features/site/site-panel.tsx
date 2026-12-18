@@ -14,11 +14,11 @@ import {
 import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
 import { slideFromNow } from "@/client/shared/panel-slide.ts";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
-import { PanelRule } from "@/shared/presentation/ui/panel-section.tsx";
 import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
 import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { PanelRule } from "@/shared/presentation/ui/panel-section.tsx";
 
 // Whether a plain click follows a panel link in this tab, which closes the
 // panel at once. A click that opens the link elsewhere leaves it open.

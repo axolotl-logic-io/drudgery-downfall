@@ -25,8 +25,11 @@ const SERVER_PACKAGE =
   /^(?:next\/(?:cache|headers|server)(?:\.js)?$|@vercel\/functions(?:\/|$))/u;
 const WRITE_METHODS = new Set(["DELETE", "PATCH", "POST", "PUT"]);
 const ERROR_ENTRY = /^(?:global-)?error\.[jt]sx?$/u;
-const LEGACY_SERVER =
-  /^(?:db\/|env\.ts$|proxy\.ts$|auth\/current-user\.ts$|email\/|release-(?:maintenance|state)\.ts$)/u;
+// The entry points that Next.js loads from the source root.
+const ROOT_ENTRY =
+  /^(?:proxy|middleware|instrumentation|instrumentation-client)\.[cm]?[jt]sx?$/u;
+const SERVER_ROOT_ENTRY =
+  /^(?:proxy|middleware|instrumentation)\.[cm]?[jt]sx?$/u;
 
 function inside(path, directory) {
   return path === directory || path.startsWith(`${directory}/`);
@@ -46,7 +49,10 @@ function layer(path) {
     case "shared":
       return directory;
     default:
-      return "legacy";
+      if (ROOT_ENTRY.test(path)) {
+        return "root";
+      }
+      return "outside";
   }
 }
 
@@ -317,7 +323,7 @@ function reachable(modules, startsAt, stopsAt) {
 }
 
 function serverOnly(module) {
-  return module.layer === "server" || LEGACY_SERVER.test(module.path);
+  return module.layer === "server" || SERVER_ROOT_ENTRY.test(module.path);
 }
 
 function renderEntry(module) {
@@ -337,6 +343,11 @@ function readEntry(module) {
 
 function moduleProblems(module) {
   const problems = [];
+  if (module.layer === "outside") {
+    problems.push(
+      "Move this module into app/, actions/, client/, server/, or shared/.",
+    );
+  }
   if (module.layer === "app" && !APP_ENTRY.test(basename(module.path))) {
     problems.push(
       "Move this implementation out of app/. Keep Next.js entry points and route assets here.",
@@ -428,7 +439,7 @@ function edgeProblem(from, edge, browser, reading) {
     if (
       to?.layer === "server" ||
       (edge.hasValue &&
-        ((edge.path !== undefined && LEGACY_SERVER.test(edge.path)) ||
+        ((edge.path !== undefined && SERVER_ROOT_ENTRY.test(edge.path)) ||
           serverPackage(edge.specifier)))
     ) {
       return "Client code must reach server-only operations through a Server Action.";
@@ -443,8 +454,7 @@ function edgeProblem(from, edge, browser, reading) {
     (from.layer === "actions" ||
       (from.layer === "app" && !from.client) ||
       view) &&
-    (inside(edge.path ?? "", "db") ||
-      inside(edge.path ?? "", "server/infrastructure") ||
+    (inside(edge.path ?? "", "server/infrastructure") ||
       STORAGE_PACKAGE.test(edge.specifier))
   ) {
     return "Routes, views, and actions use feature operations. Keep storage adapters behind the feature interface.";

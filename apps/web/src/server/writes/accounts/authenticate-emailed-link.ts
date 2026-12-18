@@ -1,10 +1,11 @@
 import type { SessionUser } from "@/server/auth/session-token.ts";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readSignUpEmail } from "@/server/reads/accounts/sign-up-link-reads.ts";
 import { acceptInvitationLink } from "@/server/writes/grimoires/membership-store.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { readSignInLinkUser } from "./sign-in-links.ts";
-import { confirmSignUp, readSignUpEmail } from "./sign-up-links.ts";
 import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import { confirmSignUp } from "./sign-up-links.ts";
 import { completeSignUp, type SignUpDetails } from "./users-store.ts";
 
 type LinkAuthentication =

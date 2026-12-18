@@ -1,6 +1,4 @@
 import type { JSX } from "react";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import {
   EVENT_KIND_WEIGHTS,
   type Event,
@@ -10,6 +8,8 @@ import {
 } from "@/shared/domain/experience/experience.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 const EVENTS_HEADING_ID = "events-heading";
 

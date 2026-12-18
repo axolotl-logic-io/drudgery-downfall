@@ -1,11 +1,14 @@
 import { and, inArray, sql } from "drizzle-orm";
-import { spellOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
+import { GRIMOIRE_TODAY } from "@/server/infrastructure/db/grimoire-today.ts";
+import { spellOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { spells } from "@/server/infrastructure/db/tables/passages.ts";
 import { takeBackEvents } from "@/server/writes/experience/experience-store.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { GRIMOIRE_TODAY } from "@/server/shared/grimoires/grimoire-today.ts";
-import { type SpellPassageKind, spellText } from "@/shared/domain/passages/passage.ts";
+import {
+  type SpellPassageKind,
+  spellText,
+} from "@/shared/domain/passages/passage.ts";
 import { reserveTaskNumbers } from "./passage-moves.ts";
 
 interface SpellToConvert {

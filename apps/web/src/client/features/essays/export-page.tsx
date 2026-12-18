@@ -10,16 +10,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
-import { Switch } from "@/shared/presentation/ui/switch.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
 import {
   type ExportBlock,
   exportBlocks,
@@ -27,8 +17,18 @@ import {
   exportMarkdown,
   exportPlain,
 } from "@/client/features/essays/export-formats.ts";
-import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
+import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
+import { Notice } from "@/shared/presentation/ui/form-message.tsx";
+import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
+import { Switch } from "@/shared/presentation/ui/switch.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 type Format = "rich" | "plain" | "markdown" | "word";
 const FORMATS: readonly Format[] = ["rich", "plain", "markdown", "word"];
@@ -269,7 +269,9 @@ function ExportPage({
           return;
         default: {
           setPreparing(true);
-          const { exportWord } = await import("@/client/features/essays/export-word.ts");
+          const { exportWord } = await import(
+            "@/client/features/essays/export-word.ts"
+          );
           saveDownload(await exportWord(blocks), filename);
           return;
         }

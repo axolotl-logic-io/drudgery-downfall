@@ -1,5 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
-import { type SessionUser, sessionCookie } from "@/server/auth/session-token.ts";
+import {
+  type SessionUser,
+  sessionCookie,
+} from "@/server/auth/session-token.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { type OpenOptions, open } from "../stable/playwright.ts";

@@ -1,6 +1,10 @@
 import type { Route } from "next";
 import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
-import { GLOBAL_START_MS, type TimerSchedule, timerPath } from "@/shared/domain/timer/schedule.ts";
+import {
+  GLOBAL_START_MS,
+  type TimerSchedule,
+} from "@/shared/domain/timer/schedule.ts";
+import { timerPath } from "@/shared/presentation/timer/timer-path.ts";
 
 const SHARED_TIMER_PATH = /^\/timer\/user\/(?<account>[^/]+)$/u;
 

@@ -4,8 +4,8 @@ import { join } from "node:path";
 import process from "node:process";
 import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { closeDb, openPool } from "@/server/infrastructure/db/client.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { scratchDatabase } from "../../../../scripts/db/database-names.ts";
 import {
   dropDatabase,

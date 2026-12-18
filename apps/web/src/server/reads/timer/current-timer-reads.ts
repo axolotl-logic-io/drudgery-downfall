@@ -2,9 +2,12 @@ import { eq } from "drizzle-orm";
 import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
 import { keepRead } from "@/server/infrastructure/db/read-cache.ts";
 import { accountTimers } from "@/server/infrastructure/db/tables/account-timers.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 import type { CurrentTimer, TimerSchedule } from "@/shared/contracts/timer.ts";
-import { CURRENT_TIMER, EMPTY_TIMER } from "@/shared/domain/timer/current-timer.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import {
+  CURRENT_TIMER,
+  EMPTY_TIMER,
+} from "@/shared/domain/timer/current-timer.ts";
 import { activeTimer } from "@/shared/domain/timer/sprints.ts";
 
 async function readTimer(

@@ -1,14 +1,16 @@
 import { describe, expect, test } from "vitest";
 import {
-  changeOutline,
   readEssayOutline,
   readEssaySummary,
   readParagraphEditor,
+} from "@/server/reads/essays/essay-reads.ts";
+import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
+import {
+  changeOutline,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
-import { readEssayTools } from "@/server/writes/essays/essay-word-store.ts";
-import { nodeLabel, outlineSummary } from "@/shared/domain/essays/outline.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { nodeLabel, outlineSummary } from "@/shared/domain/essays/outline.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

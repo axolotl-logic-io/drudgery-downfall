@@ -1,12 +1,12 @@
 import type { ComponentProps } from "react";
 import { z } from "zod";
-import type { Icon } from "@/shared/presentation/ui/icon.tsx";
 import {
   STARTING_DATES_NAME,
   STARTING_TASKS_NAME,
   type StartingPassage,
 } from "@/shared/domain/passages/passage.ts";
 import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import type { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 type GrimoireTemplateId = keyof typeof NEW_GRIMOIRE_COPY.templates;
 

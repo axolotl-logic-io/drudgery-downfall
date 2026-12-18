@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { TextField } from "@/client/shared/ui/field.tsx";
-import { Alert, FormStatus, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import {
+  Alert,
+  FormStatus,
+  Notice,
+} from "@/shared/presentation/ui/form-message.tsx";
 import {
   boxOf,
   boxOfNow,

@@ -13,25 +13,28 @@ import {
   connectZoteroAction,
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { LocalTime } from "@/client/shared/local-time.tsx";
-import { PassageEmpty, PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
-import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
+import { LocalTime } from "@/client/shared/local-time.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { SearchField } from "@/client/shared/ui/search-field.tsx";
+import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import {
+  PassageEmpty,
+  PassageHeader,
+} from "@/shared/presentation/passages/passage-heading.tsx";
+import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
-import { SearchField } from "@/client/shared/ui/search-field.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import {
   NO_FILTERS,
   type ReferenceFilters,
   splitReferences,
   withReferenceChange,
 } from "@/shared/presentation/zotero/reference-view.ts";
-import type { ZoteroPassage } from "@/server/writes/zotero/zotero-passage-store.ts";
 import { ZoteroFilterMenu } from "./zotero-filters.tsx";
 import { ZoteroReferences } from "./zotero-references.tsx";
 

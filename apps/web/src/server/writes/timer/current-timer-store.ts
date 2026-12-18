@@ -1,13 +1,16 @@
 import { eq } from "drizzle-orm";
-import { systemNowMs } from "@/shared/domain/clock.ts";
 import { inTransaction } from "@/server/infrastructure/db/client.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { accountTimers } from "@/server/infrastructure/db/tables/account-timers.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import type { CurrentTimer } from "@/shared/contracts/timer.ts";
 import { readTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import { GLOBAL_START_MS, type TimerDurations } from "@/shared/domain/timer/schedule.ts";
+import type { CurrentTimer } from "@/shared/contracts/timer.ts";
+import { systemNowMs } from "@/shared/domain/clock.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import {
+  GLOBAL_START_MS,
+  type TimerDurations,
+} from "@/shared/domain/timer/schedule.ts";
 import { changeFollowedTimer } from "@/shared/domain/timer/sprints.ts";
 
 async function startCurrentTimer(

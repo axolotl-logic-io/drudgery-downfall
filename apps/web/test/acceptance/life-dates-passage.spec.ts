@@ -8,14 +8,14 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { and, eq } from "drizzle-orm";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
-import { ensureLife, LIFE_NAME } from "@/server/writes/grimoires/store.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { ensureLife, LIFE_NAME } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { addDays } from "@/shared/domain/streaks/streaks.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";

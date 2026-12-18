@@ -1,17 +1,17 @@
 import type { JSX } from "react";
 import { z } from "zod";
+import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import { TimerTrailTools } from "@/client/features/timer/timer-trail-tools.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { grimoireOverviewBreadcrumb } from "@/server/views/grimoires/grimoire-overview-breadcrumb.tsx";
 import {
   type HeaderBreadcrumb,
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/server/views/site/header-breadcrumbs.ts";
-import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
-import { TimerTrailTools } from "@/client/features/timer/timer-trail-tools.tsx";
 import { GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 
 const SECTION = z.string();

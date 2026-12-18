@@ -9,27 +9,19 @@ import {
   useOptimistic,
 } from "react";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
-import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
 import { usePassageChangeAction } from "@/client/features/passages/passage-changes.ts";
-import { SectionRule } from "@/shared/presentation/section-rule.tsx";
 import { HomeSpellAdd } from "@/client/features/passages/spell-composer.tsx";
-import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Card } from "@/shared/presentation/ui/card.tsx";
-import { CheckSquare } from "@/shared/presentation/ui/check-square.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
 import { useBrowserToday } from "@/client/shared/use-browser-today.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/client/shared/use-grimoire-action.ts";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
+import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
-import type { StreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
-import type { StreakGrimoire } from "@/server/writes/streaks/streak-store.ts";
 import {
   CADENCES,
   type Cadence,
@@ -46,6 +38,14 @@ import {
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
+import { SectionRule } from "@/shared/presentation/section-rule.tsx";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import { CheckSquare } from "@/shared/presentation/ui/check-square.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 // The marks a square can be checked or unchecked on: every period up to the
 // quest's current one, before the task was added too.

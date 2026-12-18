@@ -4,13 +4,13 @@
 // ZoteroConnection, which holds no key.
 
 import { and, eq, type SQL, sql } from "drizzle-orm";
+import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
+import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import {
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,
   zoteroPassageOwnedBy,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
-import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import {
   zoteroAuthorizations,
@@ -18,22 +18,12 @@ import {
   zoteroPassages,
 } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import type { ZoteroAccess } from "@/server/infrastructure/zotero/zotero-api.ts";
+import type { ZoteroConnection } from "@/shared/contracts/zotero/zotero-setup.ts";
 import { parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
-import type { ZoteroAccess, ZoteroKey } from "@/server/infrastructure/zotero/zotero-api.ts";
 
 // How long a user has to approve access on Zotero's site.
 const AUTHORIZATION_LIFETIME: SQL = sql`interval '1 hour'`;
-
-// A user's Zotero connection, as their pages show it.
-interface ZoteroConnection {
-  readonly username: string;
-  // Whether Project Buddy may change the library, as sending checkmark
-  // changes does.
-  readonly writeAccess: boolean;
-}
-
-// The connection with its key, for src/zotero/ alone.
-interface ZoteroConnectionKey extends ZoteroConnection, ZoteroKey {}
 
 function readZoteroConnection(
   owner: UserId,
@@ -43,23 +33,6 @@ function readZoteroConnection(
       .select({
         username: zoteroConnections.username,
         writeAccess: zoteroConnections.writeAccess,
-      })
-      .from(zoteroConnections)
-      .where(zoteroConnectionOwnedBy(owner));
-    return row;
-  });
-}
-
-function readZoteroKey(
-  owner: UserId,
-): Promise<ZoteroConnectionKey | undefined> {
-  return withAppErrors("readZoteroKey", async () => {
-    const [row] = await getDb()
-      .select({
-        username: zoteroConnections.username,
-        writeAccess: zoteroConnections.writeAccess,
-        apiKey: zoteroConnections.apiKey,
-        zoteroUserId: zoteroConnections.zoteroUserId,
       })
       .from(zoteroConnections)
       .where(zoteroConnectionOwnedBy(owner));
@@ -198,11 +171,9 @@ async function endZoteroConnection(
   return true;
 }
 
-export type { ZoteroConnection, ZoteroConnectionKey };
 export {
   endZoteroConnection,
   readZoteroConnection,
-  readZoteroKey,
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,

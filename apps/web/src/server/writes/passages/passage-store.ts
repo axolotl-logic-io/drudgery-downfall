@@ -1,63 +1,50 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import {
+  inTransaction,
+  type Transaction,
+} from "@/server/infrastructure/db/client.ts";
+import {
+  grimoireTodayOf,
+  SPELL_COLUMNS,
+} from "@/server/infrastructure/db/grimoire-today.ts";
+import {
   passageChangeOpenTo,
   passageOpenTo,
   spellOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
-import {
-  type Database,
-  getDb,
-  inTransaction,
-  type Transaction,
-} from "@/server/infrastructure/db/client.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import {
+  findPassageNameConflict,
+  type PassageNameConflict,
+} from "@/server/reads/passages/passage-name-store.ts";
+import {
+  readPassage,
+  toPassage,
+} from "@/server/reads/passages/passage-reads.ts";
+import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
 import { recordEvents } from "@/server/writes/experience/experience-store.ts";
-import { keepGrimoireRead } from "@/server/reads/grimoires/grimoire-reads.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { convertSpells } from "./convert-spells.ts";
-import { grimoireTodayOf, SPELL_COLUMNS } from "@/server/shared/grimoires/grimoire-today.ts";
 import {
   type NamedPassageSettings,
-  PASSAGE_ID,
-  PASSAGE_KIND,
   type PassageId,
-  type PassageKind,
   SPELL_PASSAGE_KIND,
   type StartingPassage,
   spellText,
 } from "@/shared/domain/passages/passage.ts";
+import { convertSpells } from "./convert-spells.ts";
 import {
   lockPassageGrimoires,
   moveItemHistory,
   reserveTaskNumbers,
 } from "./passage-moves.ts";
-import {
-  findPassageNameConflict,
-  type PassageNameConflict,
-} from "@/server/reads/passages/passage-name-store.ts";
 import { arrivingPassagePlacement } from "./passage-pin-store.ts";
-
-interface Passage {
-  readonly id: PassageId;
-  readonly name: string;
-  readonly type: PassageKind;
-  readonly position: number;
-  readonly version: number;
-}
-
-function toPassage(row: typeof passages.$inferSelect): Passage {
-  return {
-    name: row.name,
-    type: PASSAGE_KIND.parse(row.type),
-    id: PASSAGE_ID.parse(row.id),
-    position: row.position,
-    version: row.version,
-  };
-}
 
 // Gives a new quest its starting lists and items in order, with consecutive
 // task numbers. The first list starts pinned. Starting items earn no
@@ -107,56 +94,6 @@ async function seedPassages(
   if (rows.length > 0) {
     await tx.insert(spells).values(rows);
   }
-}
-
-async function readPassages(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<Passage[]> {
-  "use cache";
-  keepGrimoireRead(user, questId);
-  return await withAppErrors("readLists", async () => {
-    const rows = await getDb()
-      .select()
-      .from(passages)
-      .where(and(eq(passages.questId, questId), passageOpenTo(user)))
-      .orderBy(passages.position);
-    return rows.map(toPassage);
-  });
-}
-
-async function readGrimoirePassage(
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<Passage | undefined> {
-  "use cache";
-  keepGrimoireRead(user, questId);
-  return await withAppErrors("read quest list", () =>
-    readPassage(getDb(), user, questId, listId),
-  );
-}
-
-async function readPassage(
-  db: Database,
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<Passage | undefined> {
-  const [row] = await db
-    .select()
-    .from(passages)
-    .where(
-      and(
-        eq(passages.questId, questId),
-        eq(passages.id, listId),
-        passageOpenTo(user),
-      ),
-    );
-  if (row === undefined) {
-    return undefined;
-  }
-  return toPassage(row);
 }
 
 interface PassageEdit {
@@ -385,12 +322,4 @@ async function savePassage(
   return saved;
 }
 
-export type { Passage };
-export {
-  readGrimoirePassage,
-  readPassage,
-  readPassages,
-  savePassage,
-  seedPassages,
-  toPassage,
-};
+export { savePassage, seedPassages };

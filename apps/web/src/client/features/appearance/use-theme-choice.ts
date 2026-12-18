@@ -3,7 +3,11 @@ import {
   readPreferredTheme,
   subscribeToThemeChoice,
 } from "@/shared/presentation/themes/theme-choice.ts";
-import { DEFAULT_THEME, findTheme, type Theme } from "@/shared/presentation/themes/themes.ts";
+import {
+  DEFAULT_THEME,
+  findTheme,
+  type Theme,
+} from "@/shared/presentation/themes/themes.ts";
 
 function serverTheme(): Theme {
   return DEFAULT_THEME;

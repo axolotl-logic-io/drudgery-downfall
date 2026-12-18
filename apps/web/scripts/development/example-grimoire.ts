@@ -2,7 +2,10 @@ import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type pg from "pg";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import type { SpellPassageKind } from "@/shared/domain/passages/passage.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";

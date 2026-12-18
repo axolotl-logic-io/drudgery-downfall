@@ -10,18 +10,21 @@ import {
   useRef,
   useState,
 } from "react";
-import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { circleAt, titleOf } from "@/shared/domain/experience/experience.ts";
+import {
+  experienceSound,
+  playSound,
+} from "@/client/features/sounds/sound-effects.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/server/writes/experience/experience-store.ts";
+} from "@/shared/contracts/experience/feedback-totals.ts";
+import { circleAt, titleOf } from "@/shared/domain/experience/experience.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { experienceSound, playSound } from "@/client/features/sounds/sound-effects.ts";
 import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
+import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
+import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;

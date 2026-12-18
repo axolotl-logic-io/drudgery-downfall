@@ -7,28 +7,28 @@ import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import type { User } from "@/server/writes/accounts/users-store.ts";
-import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { spells } from "@/server/infrastructure/db/tables/passages.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import type { Grimoire } from "@/server/writes/grimoires/store.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
-import type { PassageHistoryRequest } from "@/shared/domain/passages/spell.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import {
   readSpells,
   readSpellsNow,
-  writePassageContents,
-} from "@/server/writes/passages/spell-store.ts";
+} from "@/server/reads/passages/spell-reads.ts";
 import {
-  markTaskPeriod,
   readRecurringTasks,
   readStreakGrimoires,
   readTaskHistory,
-} from "@/server/writes/streaks/streak-store.ts";
+} from "@/server/reads/streaks/streak-reads.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { PassageHistoryRequest } from "@/shared/domain/passages/spell.ts";
 import {
   addDays,
   addPeriods,

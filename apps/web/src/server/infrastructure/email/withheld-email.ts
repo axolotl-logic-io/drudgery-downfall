@@ -3,7 +3,10 @@
 // outbox keeps a note of it, so a test can see the request's work finish
 // with no email.
 import { writeWithheldToOutbox } from "@/server/infrastructure/email/outbox.ts";
-import { readEmailOutboxDir, readEmailTransport } from "@/server/infrastructure/env.ts";
+import {
+  readEmailOutboxDir,
+  readEmailTransport,
+} from "@/server/infrastructure/env.ts";
 
 // Records that no email was sent to the address. With EMAIL_TRANSPORT
 // "outbox", the note joins the outbox after every email sent before it.

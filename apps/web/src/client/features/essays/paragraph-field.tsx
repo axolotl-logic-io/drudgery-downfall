@@ -11,10 +11,13 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { type Citation, citationMarker } from "@/shared/domain/essays/citation.ts";
+import {
+  type Citation,
+  citationMarker,
+} from "@/shared/domain/essays/citation.ts";
 import { wordCount } from "@/shared/domain/essays/outline.ts";
-import { citationParts } from "@/shared/presentation/essays/paragraph.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import { citationParts } from "@/shared/presentation/essays/paragraph.ts";
 
 import {
   paragraphCaret,

@@ -7,10 +7,10 @@ import {
   MenuSeparator,
 } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
 import { CADENCES, type Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const ONE_OFF = "one-off";
 

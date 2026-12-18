@@ -10,15 +10,12 @@ import {
   useState,
 } from "react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { PassageEmpty } from "@/shared/presentation/passages/passage-heading.tsx";
 import {
   ActionsMenu,
   MenuAction,
   MenuLink,
 } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import {
   ReorderableItem,
   ReorderableList,
@@ -27,11 +24,12 @@ import {
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { useGrimoireAction } from "@/client/shared/use-grimoire-action.ts";
 import { useHydrated } from "@/client/shared/use-hydrated.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type {
-  EssayAddress,
   EssayOutline,
   OutlineResult,
-} from "@/server/writes/essays/essay-store.ts";
+} from "@/shared/contracts/essays/essay-outline.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import {
   type Destination,
   NODE_ID,
@@ -41,12 +39,14 @@ import {
   type OutlineChange,
   type OutlineNode,
 } from "@/shared/domain/essays/outline.ts";
-import { paragraphPath } from "@/shared/presentation/essays/paragraph.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
-import { EssayDock } from "./essay-dock.tsx";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
+import { paragraphPath } from "@/shared/presentation/essays/paragraph.ts";
+import { PassageEmpty } from "@/shared/presentation/passages/passage-heading.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
+import { EssayDock } from "./essay-dock.tsx";
 import { OutlineDialog } from "./outline-dialog.tsx";
 import {
   movePreview,

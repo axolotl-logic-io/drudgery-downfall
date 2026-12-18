@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import { ProgressBar } from "@/shared/presentation/ui/progress-bar.tsx";
 import { paragraphGoal } from "@/shared/domain/essays/essay-goal.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { ProgressBar } from "@/shared/presentation/ui/progress-bar.tsx";
 
 interface GoalProgressProps {
   readonly label: string;

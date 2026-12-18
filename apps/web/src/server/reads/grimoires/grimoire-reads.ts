@@ -3,16 +3,33 @@
 // quests, such as Home's, is tagged with every quest open to them, so a
 // change in any of them, including one that adds the first row the read
 // would find, expires it. A read that depends on today is kept until the
-// next midnight of the quests it reads (src/server/shared/grimoires/grimoire-today.ts).
-import { eq, inArray, or, type SQL, sql } from "drizzle-orm";
-import { grimoireOpenTo, grimoirePendingFor } from "@/server/infrastructure/db/owner-scope.ts";
+// next midnight of the quests it reads (src/server/infrastructure/db/grimoire-today.ts).
+import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { getDb } from "@/server/infrastructure/db/client.ts";
-import { expireReads, keepRead } from "@/server/infrastructure/db/read-cache.ts";
+import {
+  grimoireOpenTo,
+  grimoirePendingFor,
+} from "@/server/infrastructure/db/owner-scope.ts";
+import {
+  expireReads,
+  keepRead,
+} from "@/server/infrastructure/db/read-cache.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { zoteroNotes } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { type GrimoireId, parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
+import {
+  SHARING_COLUMNS,
+  type SharingRow,
+  sharingOf,
+} from "@/server/reads/grimoires/grimoire-sharing.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
+import {
+  type GrimoireId,
+  parseGrimoireId,
+  type UserId,
+} from "@/shared/domain/ids.ts";
 
 // Seconds from now to the next midnight in the time zone of the quest's
 // owner, at least one.
@@ -114,10 +131,95 @@ async function expireAccountReads(user: UserId): Promise<void> {
   });
 }
 
+interface GrimoireRow {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: Date;
+  readonly status: GrimoireStatus;
+  readonly startingContext: string | null;
+  readonly life: boolean;
+}
+
+// The columns a quest is read from: only the fields this store uses.
+const GRIMOIRE_COLUMNS: {
+  readonly startingContext: typeof quests.startingContext;
+  readonly status: typeof quests.status;
+  readonly id: typeof quests.id;
+  readonly name: typeof quests.name;
+  readonly createdAt: typeof quests.createdAt;
+  readonly life: typeof quests.life;
+} = {
+  startingContext: quests.startingContext,
+  status: quests.status,
+  id: quests.id,
+  name: quests.name,
+  createdAt: quests.createdAt,
+  life: quests.life,
+};
+
+// Rows as quests, as viewer reads them. A row whose id is not a UUID is
+// skipped, though the uuid column never holds one.
+function toGrimoires(
+  viewer: UserId,
+  rows: readonly (GrimoireRow & SharingRow)[],
+): Grimoire[] {
+  return rows.flatMap((row) => {
+    const questId = parseGrimoireId(row.id);
+    if (questId === undefined) {
+      return [];
+    }
+    return [
+      {
+        id: questId,
+        name: row.name,
+        startingContext: row.startingContext ?? undefined,
+        createdAt: row.createdAt,
+        status: row.status,
+        life: row.life,
+        sharing: sharingOf(viewer, row),
+      },
+    ];
+  });
+}
+
+// The quest with this id, or undefined if the id is malformed, unknown or
+// not open to the user.
+async function getGrimoire(
+  user: UserId,
+  id: string,
+): Promise<Grimoire | undefined> {
+  const questId = parseGrimoireId(id);
+  if (questId === undefined) {
+    return undefined;
+  }
+  return await readGrimoire(user, questId);
+}
+
+async function readGrimoire(
+  user: UserId,
+  questId: GrimoireId,
+): Promise<Grimoire | undefined> {
+  "use cache";
+  keepRead(user, [questId]);
+  const [quest] = await withAppErrors("getQuest", async () =>
+    toGrimoires(
+      user,
+      await getDb()
+        .select({ ...GRIMOIRE_COLUMNS, ...SHARING_COLUMNS })
+        .from(quests)
+        .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
+    ),
+  );
+  return quest;
+}
+
 export {
   expireAccountReads,
+  GRIMOIRE_COLUMNS,
+  getGrimoire,
   keepGrimoireRead,
   keepGrimoireReadToday,
   keepGrimoiresRead,
   keepGrimoiresReadToday,
+  toGrimoires,
 };

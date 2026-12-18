@@ -1,5 +1,5 @@
-import type { DayWords } from "@/shared/presentation/dates/date-words.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import type { DayWords } from "@/shared/presentation/dates/date-words.ts";
 
 // A date as the date dialog drafts it: its text and its day.
 interface DateDraft {

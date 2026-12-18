@@ -13,10 +13,28 @@ import {
   pinPassageAction,
   placePinnedPassageAction,
 } from "@/actions/passages/passage-pin-actions.ts";
-import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { EssayPassageSection } from "@/client/features/essays/essay-passage-section.tsx";
+import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
+import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
+import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/shared/domain/passages/passage.ts";
+import {
+  type PassagePin,
+  type PinEdge,
+  pinRows,
+  withPinChange,
+} from "@/shared/domain/passages/passage-pin-layout.ts";
+import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 import {
   PassageCount,
@@ -32,21 +50,6 @@ import {
   FolioSectionHeading,
 } from "@/shared/presentation/ui/folio-section.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/shared/domain/passages/passage.ts";
-import type { MoveGrimoire } from "@/server/reads/passages/passage-move-choices.ts";
-import {
-  type PassagePin,
-  type PinEdge,
-  pinRows,
-  withPinChange,
-} from "@/shared/domain/passages/passage-pin-layout.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 
 const NO_MOVE_GRIMOIRES: readonly MoveGrimoire[] = [];
 

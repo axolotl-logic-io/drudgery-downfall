@@ -9,8 +9,6 @@
 // nothing about which quest invitations the user has accepted.
 
 import { and, eq, exists, type SQL, sql } from "drizzle-orm";
-import { DEFAULT_TIME_ZONE } from "@/shared/domain/accounts/time-zone.ts";
-import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
 import type { SessionUser } from "@/server/auth/session-token.ts";
 import {
   type Database,
@@ -22,68 +20,17 @@ import { grimoireInvitations } from "@/server/infrastructure/db/tables/grimoire-
 import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
 import { signInLinks, users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { toUser } from "@/server/reads/accounts/user-rows.ts";
 import { expireAccountReads } from "@/server/reads/grimoires/grimoire-reads.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { DEFAULT_TIME_ZONE } from "@/shared/domain/accounts/time-zone.ts";
+import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
 import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
-
-// Whether the account's user has completed sign-up.
-type AccountState = "invited" | "signed_up";
-
-interface User {
-  readonly id: UserId;
-  // Normalized: trimmed and lower-cased.
-  readonly email: string;
-  readonly role: "user" | "admin";
-  // Only sessions signed at this epoch are signed in.
-  readonly sessionEpoch: number;
-  // The name shown in Members, if the user has given one.
-  readonly name: string | undefined;
-  readonly accountState: AccountState;
-  // Their IANA time zone, where their quests' days start
-  // (src/shared/domain/accounts/time-zone.ts).
-  readonly timeZone: string;
-}
 
 // The name and time zone given at sign-up.
 interface SignUpDetails {
   readonly name: string;
   readonly timeZone: string;
-}
-
-type UserRow = typeof users.$inferSelect;
-
-function userRole(role: string): "user" | "admin" {
-  if (role === "admin") {
-    return "admin";
-  }
-  return "user";
-}
-
-function accountState(state: string): AccountState {
-  if (state === "invited") {
-    return "invited";
-  }
-  return "signed_up";
-}
-
-// The user that the row holds, or undefined if its id is not a UUID, which
-// the uuid column never holds.
-function toUser(row: UserRow | undefined): User | undefined {
-  if (row === undefined) {
-    return undefined;
-  }
-  const id = parseUserId(row.id);
-  if (id === undefined) {
-    return undefined;
-  }
-  return {
-    id,
-    email: row.email,
-    role: userRole(row.role),
-    sessionEpoch: row.sessionEpoch,
-    name: row.name ?? undefined,
-    accountState: accountState(row.accountState),
-    timeZone: row.timeZone,
-  };
 }
 
 // A time zone name Postgres knows, for the time_zone column.
@@ -116,21 +63,6 @@ async function findUserByEmail(email: string): Promise<User | undefined> {
       .select()
       .from(users)
       .where(eq(users.email, normalizeEmail(email))),
-  );
-  return toUser(row);
-}
-
-// The user a session names, or undefined if there is no such user or the
-// session's epoch is no longer theirs. One read by primary key.
-async function readSessionUser(
-  id: UserId,
-  sessionEpoch: number,
-): Promise<User | undefined> {
-  const [row] = await withAppErrors("readSessionUser", () =>
-    getDb()
-      .select()
-      .from(users)
-      .where(and(eq(users.id, id), eq(users.sessionEpoch, sessionEpoch))),
   );
   return toUser(row);
 }
@@ -296,7 +228,7 @@ async function completeSignUp(
   return true;
 }
 
-export type { SignUpDetails, User };
+export type { SignUpDetails };
 export {
   completeSignUp,
   completeSignUpIn,
@@ -305,7 +237,6 @@ export {
   findUserByEmail,
   lockAccountForWrite,
   normalizeEmail,
-  readSessionUser,
   saveTimeZone,
   saveUserName,
   signUpTimeZone,

@@ -9,7 +9,10 @@ import {
   type TestContext,
   vi,
 } from "vitest";
-import { ENTRIES_LOG, writeWithheldToOutbox } from "@/server/infrastructure/email/outbox.ts";
+import {
+  ENTRIES_LOG,
+  writeWithheldToOutbox,
+} from "@/server/infrastructure/email/outbox.ts";
 import {
   entriesTo,
   type OutboxEntry,

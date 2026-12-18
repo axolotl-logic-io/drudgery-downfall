@@ -1,6 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { spells } from "@/server/infrastructure/db/tables/passages.ts";
 import { pinPassage } from "@/server/writes/passages/passage-pin-store.ts";
@@ -12,6 +11,7 @@ import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { named } from "../support/stable/named.ts";
 import {

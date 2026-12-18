@@ -8,9 +8,9 @@ import {
   MenuSeparator,
 } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import {
   filtersOn,
   NO_FILTERS,

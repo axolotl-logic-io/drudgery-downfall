@@ -3,23 +3,26 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type JSX, useCallback, useId, useTransition } from "react";
-import { systemNowMs } from "@/shared/domain/clock.ts";
 import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
 import { useTimerDurationFields } from "@/client/features/timer/use-timer-duration-fields.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Card } from "@/shared/presentation/ui/card.tsx";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
-import { SIGN_IN_DESTINATION_PARAMETER, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { systemNowMs } from "@/shared/domain/clock.ts";
+import {
+  SIGN_IN_DESTINATION_PARAMETER,
+  SIGN_IN_PATH,
+} from "@/shared/domain/routes.ts";
 import {
   GLOBAL_START_MS,
   TIMER_SETUP_PATH,
   type TimerSchedule,
-  timerPath,
 } from "@/shared/domain/timer/schedule.ts";
-import { currentTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { currentTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { timerPath } from "@/shared/presentation/timer/timer-path.ts";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
+import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 
 function TimerSetup({
   clock = systemNowMs,

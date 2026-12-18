@@ -1,7 +1,7 @@
 import { type JSX, type ReactNode, type Ref, useId } from "react";
+import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
 
 const COUNT_SEPARATOR = "·";
 

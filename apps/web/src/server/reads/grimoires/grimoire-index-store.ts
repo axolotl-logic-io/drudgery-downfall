@@ -1,37 +1,30 @@
 // Each grimoire open to the user, with its passage count, open tasks and last activity.
 import { and, desc, eq, not, sql } from "drizzle-orm";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
+import { CHECKED_OFF_NOW } from "@/server/infrastructure/db/grimoire-today.ts";
 import {
   eventOwnedBy,
   grimoireOpenTo,
   passageOpenTo,
   spellOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
 import { keepRead } from "@/server/infrastructure/db/read-cache.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { keepGrimoiresReadToday } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { SHARING_COLUMNS } from "@/server/shared/grimoires/grimoire-sharing.ts";
 import {
   GRIMOIRE_COLUMNS,
-  type Grimoire,
+  keepGrimoiresReadToday,
   toGrimoires,
-} from "@/server/writes/grimoires/store.ts";
+} from "@/server/reads/grimoires/grimoire-reads.ts";
+import { SHARING_COLUMNS } from "@/server/reads/grimoires/grimoire-sharing.ts";
+import type { GrimoireEntry } from "@/shared/contracts/grimoires/grimoire-entry.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { CHECKED_OFF_NOW } from "@/server/shared/grimoires/grimoire-today.ts";
-
-interface GrimoireEntry {
-  readonly quest: Grimoire;
-  // The newest of the quest's start, a spell added, or the user's own
-  // activity in the quest.
-  readonly lastActive: Date;
-  // Its tasks not checked off now, in its task lists.
-  readonly openTasks: number;
-  readonly passageCount: number;
-}
 
 // The outer quest of a correlated subquery, written in full so the
 // subquery refers to it.
@@ -116,5 +109,4 @@ async function readLibraryTime(user: UserId): Promise<Date> {
   return await databaseNow();
 }
 
-export type { GrimoireEntry };
 export { readGrimoireEntries, readLibraryTime };

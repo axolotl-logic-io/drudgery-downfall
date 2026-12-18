@@ -21,18 +21,21 @@ import {
   StepDialog,
 } from "@/client/shared/ui/dialog-steps.tsx";
 import { TextAreaField, TextField } from "@/client/shared/ui/field.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import {
   checkGrimoireName,
   GRIMOIRE_NAME_MAX_LENGTH,
 } from "@/shared/domain/grimoires/grimoire-name.ts";
 import {
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
+import {
   DEFAULT_GRIMOIRE_TEMPLATE,
   GRIMOIRE_TEMPLATES,
   type GrimoireTemplateId,
 } from "@/shared/presentation/grimoires/grimoire-template.ts";
-import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 // What the user entered in the dialog.
 interface Entered {

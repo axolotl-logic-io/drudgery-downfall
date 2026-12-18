@@ -1,7 +1,7 @@
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { named } from "../support/stable/named.ts";
 // The browser's Back and Forward buttons across the signed-in site, which
@@ -16,7 +16,10 @@ import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
-import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import {
+  GRIMOIRE_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";

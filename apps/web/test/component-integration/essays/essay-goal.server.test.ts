@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
+import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
 import { MAX_ESSAY_WORD_GOAL } from "@/shared/domain/essays/essay-goal.ts";
-import { readEssayOutline } from "@/server/writes/essays/essay-store.ts";
-import { readEssayTools } from "@/server/writes/essays/essay-word-store.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";

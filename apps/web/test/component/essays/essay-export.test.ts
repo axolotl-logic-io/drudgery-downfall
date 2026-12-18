@@ -1,12 +1,15 @@
 import { describe, expect, test } from "vitest";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
-import { type ExportCitation, flattenEssay } from "@/shared/domain/essays/essay-export.ts";
 import {
   exportBlocks,
   exportFilename,
   exportMarkdown,
   exportPlain,
 } from "@/client/features/essays/export-formats.ts";
+import { citationMarker } from "@/shared/domain/essays/citation.ts";
+import {
+  type ExportCitation,
+  flattenEssay,
+} from "@/shared/domain/essays/essay-export.ts";
 import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
 import { entryFromBib } from "@/shared/domain/zotero/works-cited.ts";
 

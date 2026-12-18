@@ -9,7 +9,7 @@
 // their list items and changes, its tally totals, and its members and
 // pending invitations. No one can remove the owner. The quest's day starts at midnight in its owner's time zone, so
 // reading a quest reads its owner's time zone too
-// (src/server/shared/grimoires/grimoire-today.ts), which names no one.
+// (src/server/infrastructure/db/grimoire-today.ts), which names no one.
 //
 // A Zotero Collection list is reached through its quest like any list:
 // everyone the quest is open to may see its references, checkmarks and
@@ -38,7 +38,10 @@ import {
 } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import {
   zoteroAuthorizations,

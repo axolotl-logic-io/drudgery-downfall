@@ -2,19 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { JSX } from "react";
-import { readSignInLinkUser } from "@/server/writes/accounts/sign-in-links.ts";
-import { readSignUpEmail } from "@/server/writes/accounts/sign-up-links.ts";
-import { timeZoneChoices } from "@/shared/domain/accounts/time-zone.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
 import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
-import { systemNow } from "@/shared/domain/clock.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { readInvitationLink } from "@/server/writes/grimoires/membership-store.ts";
-import { LIBRARY_PATH, localPath, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readSignUpEmail } from "@/server/reads/accounts/sign-up-link-reads.ts";
+import { readInvitationLink } from "@/server/reads/grimoires/membership-reads.ts";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
+import { timeZoneChoices } from "@/shared/domain/accounts/time-zone.ts";
+import { systemNow } from "@/shared/domain/clock.ts";
+import {
+  LIBRARY_PATH,
+  localPath,
+  SIGN_IN_PATH,
+} from "@/shared/domain/routes.ts";
 import { INVITATION_LINK_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
+import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.
@@ -87,14 +91,14 @@ export default async function SignInLinkPage({
       <SignInPanel intro={LINK_PAGE_COPY.expired}>
         <p className="text-balance text-center">{LINK_PAGE_COPY.expiredNext}</p>
         {viewer === undefined && (
-          <Button asChild={true}>
-            <Link href={SIGN_IN_PATH}>{LINK_PAGE_COPY.logIn}</Link>
-          </Button>
+          <Link href={SIGN_IN_PATH} {...buttonAppearance({})}>
+            {LINK_PAGE_COPY.logIn}
+          </Link>
         )}
         {viewer !== undefined && (
-          <Button asChild={true}>
-            <Link href={LIBRARY_PATH}>{LINK_PAGE_COPY.openGrimoires}</Link>
-          </Button>
+          <Link href={LIBRARY_PATH} {...buttonAppearance({})}>
+            {LINK_PAGE_COPY.openGrimoires}
+          </Link>
         )}
       </SignInPanel>
     );

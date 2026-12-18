@@ -3,11 +3,11 @@
 // users.
 
 import { describe, expect, test } from "vitest";
-import { readSignInLinkUser } from "@/server/writes/accounts/sign-in-links.ts";
+import { readSessionUser } from "@/server/reads/accounts/session-user-reads.ts";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import {
   endEverySession,
   findUserByEmail,
-  readSessionUser,
 } from "@/server/writes/accounts/users-store.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";

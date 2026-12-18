@@ -3,19 +3,18 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { signInCookie } from "@/server/auth/sign-in-cookie.ts";
 import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
-import { sessionCookie } from "@/server/auth/session-token.ts";
+import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import {
-  grimoirePath,
   HOME_PATH,
   localPath,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
 } from "@/shared/domain/routes.ts";
-import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 // A missing or non-text token reads as an empty one, which no link holds.
 const TOKEN_FIELD = z.string().catch("");
@@ -57,9 +56,7 @@ async function continueSignInAction(
     const linkPage = new URLSearchParams({ token });
     return redirect(`${SIGN_IN_LINK_PATH}?${linkPage.toString()}`);
   }
-  (await cookies()).set(
-    await sessionCookie(authentication.user, readSessionSecret(), now),
-  );
+  (await cookies()).set(await signInCookie(authentication.user, now));
   if (authentication.questId !== undefined) {
     return redirect(grimoirePath(authentication.questId));
   }

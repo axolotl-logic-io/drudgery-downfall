@@ -1,6 +1,6 @@
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { isPast } from "@/shared/domain/passages/dates.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 
 // Whether an item's text holds the search, ignoring case.

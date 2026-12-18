@@ -3,10 +3,8 @@
 // then as nothing.
 
 import { describe, expect, test } from "vitest";
-import {
-  readSignInLinkUser,
-  SIGN_IN_LINK_LIFETIME_MINUTES,
-} from "@/server/writes/accounts/sign-in-links.ts";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { SIGN_IN_LINK_LIFETIME_MINUTES } from "@/server/writes/accounts/sign-in-links.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";

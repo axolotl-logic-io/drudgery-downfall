@@ -8,7 +8,12 @@ import { describe, expect, test } from "vitest";
 // Every source file in src/, by path relative to src/server/infrastructure/db/.
 const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>(
   "../../../**/*.{ts,tsx}",
-  { base: "/src/server/infrastructure/db", query: "?raw", import: "default", eager: true },
+  {
+    base: "/src/server/infrastructure/db",
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
 );
 
 // A function whose body opens with "use cache": its name, its parameters,

@@ -6,7 +6,6 @@ import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import {
   type Feedback,
@@ -14,16 +13,20 @@ import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/client/shared/use-grimoire-action.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { type PassageKind, spellLimit, spellText } from "@/shared/domain/passages/passage.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
+import {
+  type PassageKind,
+  spellLimit,
+  spellText,
+} from "@/shared/domain/passages/passage.ts";
 import type {
   PassageChangeRequest,
   SpellChange,
   SpellId,
 } from "@/shared/domain/passages/spell.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import {
   type Tally,
   type TallyChange,
@@ -33,6 +36,7 @@ import {
 } from "@/shared/domain/tallies/tally.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
+import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 
 // The list a change is in.
 type ListOf = Pick<Passage, "id" | "type">;

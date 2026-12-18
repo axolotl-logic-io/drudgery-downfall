@@ -2,15 +2,15 @@
 
 import { headers } from "next/headers";
 import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import type { LinkRequestState } from "@/shared/contracts/accounts/link-request-state.ts";
 import { AppError } from "@/shared/contracts/app-error.ts";
+import { EMAIL_FIELD } from "@/shared/domain/accounts/email.ts";
 import {
   localPath,
   PAGE_ADDRESS_HEADER,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
 } from "@/shared/domain/routes.ts";
-import type { LinkRequestState } from "@/shared/contracts/accounts/link-request-state.ts";
-import { EMAIL_FIELD } from "@/shared/domain/accounts/email.ts";
 import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
 
 // Keep the address as typed so the form can show it again.

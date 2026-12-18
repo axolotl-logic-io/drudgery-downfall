@@ -10,8 +10,8 @@ import { render } from "vitest-browser-react";
 import NotFound from "@/app/not-found.tsx";
 import { PageNotFound } from "@/server/views/site/page-not-found.tsx";
 import { userMessage } from "@/shared/contracts/app-error.ts";
-import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
+import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
 import { named } from "../../support/stable/named.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 

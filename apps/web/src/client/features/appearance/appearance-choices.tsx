@@ -7,13 +7,13 @@ import {
   useEffect,
   useId,
 } from "react";
+import { chooseTheme } from "@/client/features/appearance/choose-theme.ts";
+import { useThemeChoice } from "@/client/features/appearance/use-theme-choice.ts";
+import { useSettling } from "@/client/shared/use-hydrated.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { THEME_SWATCHES } from "@/shared/presentation/themes/theme-choice.ts";
 import { ORNAMENT_MASK } from "@/shared/presentation/ui/ornament-classes.ts";
 import { PanelLabel } from "@/shared/presentation/ui/panel-section.tsx";
-import { useSettling } from "@/client/shared/use-hydrated.ts";
-import { chooseTheme } from "@/client/features/appearance/choose-theme.ts";
-import { THEME_SWATCHES } from "@/shared/presentation/themes/theme-choice.ts";
-import { useThemeChoice } from "@/client/features/appearance/use-theme-choice.ts";
-import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 
 function chooseThemeOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseTheme(event.currentTarget.value);

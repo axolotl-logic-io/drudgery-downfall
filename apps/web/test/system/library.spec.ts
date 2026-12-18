@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";

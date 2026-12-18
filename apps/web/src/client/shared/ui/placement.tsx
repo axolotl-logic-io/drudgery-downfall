@@ -16,9 +16,9 @@ import {
   useState,
 } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { FIELD_CONTROL } from "@/shared/presentation/ui/field-control-classes.ts";
 import type { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import type { ReorderTile } from "@/shared/presentation/ui/placement-types.ts";
 
 const DRAG_THRESHOLD = 4;

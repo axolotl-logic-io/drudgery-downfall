@@ -1,6 +1,6 @@
 // Tallies: the list items of a tally list, each a running count of
 // something, such as words written or mantras recited. A tally has a total
-// on each date in its quest owner's time zone (src/server/shared/grimoires/grimoire-today.ts),
+// on each date in its quest owner's time zone (src/server/infrastructure/db/grimoire-today.ts),
 // and its total is the sum of every date's. Amounts may be fractional or
 // negative. It imports nothing from the server, because the browser checks
 // and shows amounts too.

@@ -1,40 +1,56 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
-import { passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { containsText } from "@/server/infrastructure/db/contains-text.ts";
-import { databaseInstant, databaseNow } from "@/server/infrastructure/db/database-clock.ts";
+import {
+  databaseInstant,
+  databaseNow,
+} from "@/server/infrastructure/db/database-clock.ts";
+import {
+  checkedOffOnDate,
+  dateInTimeZone,
+} from "@/server/infrastructure/db/grimoire-today.ts";
+import { passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { zoteroReferences } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { readEssaySummary } from "@/server/writes/essays/essay-store.ts";
+import { readEssaySummary } from "@/server/reads/essays/essay-reads.ts";
 import { keepGrimoiresReadToday } from "@/server/reads/grimoires/grimoire-reads.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,
   sharingOf,
-} from "@/server/shared/grimoires/grimoire-sharing.ts";
-import { type GrimoireId, parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
-import { type DateDistance, distance, isPast } from "@/shared/domain/passages/dates.ts";
-import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/grimoires/grimoire-today.ts";
-import {
-  PASSAGE_ID,
-  PASSAGE_KIND,
-  type PassageId,
-  type PassageKind,
-  SPELL_PASSAGE_KIND,
-  type SpellPassageKind,
-} from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
+} from "@/server/reads/grimoires/grimoire-sharing.ts";
 import {
   type Repeats,
   taskSearchColumns,
   withTaskRepeats,
 } from "@/server/reads/tasks/task-search-details.ts";
+import type {
+  LibraryGrimoire,
+  LibraryPassage,
+  LibrarySpellPassage,
+} from "@/shared/contracts/library/library-search.ts";
+import { parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
+import {
+  type DateDistance,
+  distance,
+  isPast,
+} from "@/shared/domain/passages/dates.ts";
+import {
+  PASSAGE_ID,
+  PASSAGE_KIND,
+  SPELL_PASSAGE_KIND,
+  type SpellPassageKind,
+} from "@/shared/domain/passages/passage.ts";
+import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
+import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 
 const MAX_MATCHES = 200;
 const GRIMOIRE_COLUMNS: typeof SHARING_COLUMNS & {
@@ -52,26 +68,6 @@ const GRIMOIRE_ORDER: readonly PgColumn[] = [
   quests.id,
   passages.position,
 ];
-
-interface LibraryGrimoire {
-  readonly id: GrimoireId;
-  readonly name: string;
-  readonly shared: boolean;
-  readonly life: boolean;
-}
-
-interface LibrarySpellPassage<Type extends PassageKind = PassageKind> {
-  readonly id: PassageId;
-  readonly name: string;
-  readonly type: Type;
-}
-
-interface LibraryPassage extends LibrarySpellPassage {
-  readonly quest: LibraryGrimoire;
-  // Open tasks, upcoming prophecies, unburied references, essay words,
-  // or all spells for Plain, Notes and Tallies.
-  readonly size: number;
-}
 
 interface SpellMatch<Type extends SpellPassageKind> {
   readonly type: Type;
@@ -328,5 +324,5 @@ async function searchLibrary(
   });
 }
 
-export type { LibraryGrimoire, LibraryPassage, LibrarySearch, LibrarySpell };
+export type { LibrarySearch, LibrarySpell };
 export { searchLibrary };

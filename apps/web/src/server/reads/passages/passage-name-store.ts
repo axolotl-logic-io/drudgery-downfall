@@ -1,7 +1,10 @@
 import { and, eq, ne } from "drizzle-orm";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passageNameKey, passages } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passageNameKey,
+  passages,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 

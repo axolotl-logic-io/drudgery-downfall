@@ -2,17 +2,22 @@
 // The stores that save what a user does gain and lose counts in the same
 // transaction, so a point is there exactly while what gave it stands.
 import { and, desc, eq, inArray, ne, type SQL } from "drizzle-orm";
-import type { Database, Transaction } from "@/server/infrastructure/db/client.ts";
-import { events, sharedHealing } from "@/server/infrastructure/db/tables/events.ts";
+import type {
+  Database,
+  Transaction,
+} from "@/server/infrastructure/db/client.ts";
+import {
+  events,
+  sharedHealing,
+} from "@/server/infrastructure/db/tables/events.ts";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
+import { readActivityNow } from "@/server/reads/health/health-store.ts";
 import type {
   Event,
   Experience,
   RecordedEventKind,
 } from "@/shared/domain/experience/experience.ts";
-import type { Monster, MonsterId } from "@/shared/domain/fights/monsters.ts";
-import { readActivityNow } from "@/server/reads/health/health-store.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
@@ -161,72 +166,9 @@ async function readExperience(user: UserId): Promise<Experience> {
   return experience;
 }
 
-interface MonsterDamage {
-  readonly monster: Pick<Monster, "id" | "name">;
-  readonly amount: number;
-}
-
-interface MonsterSlayings {
-  readonly monster: Pick<Monster, "id" | "name">;
-  readonly count: number;
-}
-
-// Running totals a notice can compare before and after an action: the
-// user's experience, how many check-offs and word saves they have made, the
-// health their check-offs restored, the damage they dealt each monster and
-// how many times they have slain each one.
-interface FeedbackTotals {
-  readonly experience: number;
-  readonly checkOffs: number;
-  readonly wordSaves: number;
-  readonly healing: number;
-  readonly damage: readonly MonsterDamage[];
-  readonly slain: readonly MonsterSlayings[];
-}
-
-// Use the same replay as Home. Healing is the amount actually
-// restored after the cap, and a hit can deal fractional damage.
-async function readFeedbackTotals(user: UserId): Promise<FeedbackTotals> {
-  const { experience, entries } = await readActivityNow(user);
-  let healing = 0;
-  let wordSaves = 0;
-  const damage = new Map<MonsterId, MonsterDamage>();
-  const slain = new Map<MonsterId, MonsterSlayings>();
-  for (const entry of entries) {
-    healing += Math.max(0, entry.health);
-    if (entry.kind === "word-save") {
-      wordSaves += 1;
-    }
-    if (entry.kind === "checking-off" || entry.kind === "word-save") {
-      for (const {
-        monster: { id, name },
-        damage: dealt,
-      } of entry.hits) {
-        const amount = (damage.get(id)?.amount ?? 0) + dealt;
-        damage.set(id, { monster: { id, name }, amount });
-      }
-    }
-    if (entry.kind === "slaying") {
-      const { id, name } = entry.monster;
-      const count = (slain.get(id)?.count ?? 0) + 1;
-      slain.set(id, { monster: { id, name }, count });
-    }
-  }
-  return {
-    experience: experience.experience,
-    checkOffs: experience.counts["checking-off"],
-    wordSaves,
-    healing,
-    damage: [...damage.values()],
-    slain: [...slain.values()],
-  };
-}
-
-export type { FeedbackTotals, MonsterDamage, MonsterSlayings };
 export {
   latestCheckOff,
   readExperience,
-  readFeedbackTotals,
   recordCheckOff,
   recordEvents,
   takeBackEvents,

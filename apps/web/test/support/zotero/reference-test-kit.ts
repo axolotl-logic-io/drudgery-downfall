@@ -1,8 +1,11 @@
-import { ZOTERO_NOTE_ID, ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
 import type {
   ZoteroReference,
   ZoteroReferenceNote,
-} from "@/server/writes/zotero/zotero-passage-store.ts";
+} from "@/shared/contracts/zotero/zotero-passage.ts";
+import {
+  ZOTERO_NOTE_ID,
+  ZOTERO_REFERENCE_ID,
+} from "@/shared/domain/zotero/zotero.ts";
 
 function reference(
   author: string,

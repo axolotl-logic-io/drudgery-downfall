@@ -14,16 +14,38 @@
 // invited account's sign-up with the name they give, and accepts that one
 // quest invitation.
 
-import { and, asc, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
-import { hashToken, newToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
+import { and, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import {
+  hashToken,
+  newToken,
+  TOKEN_FORMAT,
+} from "@/server/auth/emailed-link.ts";
+import type { SessionUser } from "@/server/auth/session-token.ts";
+import {
+  inTransaction,
+  type Transaction,
+} from "@/server/infrastructure/db/client.ts";
 import {
   grimoireInvitationOpenTo,
   grimoireInvitationTo,
   grimoireMemberOpenTo,
   grimoireOpenTo,
-  grimoirePendingFor,
 } from "@/server/infrastructure/db/owner-scope.ts";
+import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
+import {
+  grimoireInvitations,
+  grimoireMembers,
+} from "@/server/infrastructure/db/tables/grimoire-members.ts";
+import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import {
+  EmailFailure,
+  type EmailProblem,
+} from "@/server/infrastructure/email/email-failure.ts";
+import { grimoireInvitationEmail } from "@/server/infrastructure/email/grimoire-invitation-email.ts";
+import { sendEmail } from "@/server/infrastructure/email/send-email.ts";
+import { logEmailFailure } from "@/server/infrastructure/errors/error-log.ts";
+import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { countGrimoireInvitation } from "@/server/writes/accounts/rate-limits.ts";
 import {
   completeSignUpIn,
@@ -31,22 +53,8 @@ import {
   normalizeEmail,
   type SignUpDetails,
 } from "@/server/writes/accounts/users-store.ts";
-import type { SessionUser } from "@/server/auth/session-token.ts";
-import { getDb, inTransaction, type Transaction } from "@/server/infrastructure/db/client.ts";
-import { expireReads, keepRead } from "@/server/infrastructure/db/read-cache.ts";
-import {
-  grimoireInvitations,
-  grimoireMembers,
-} from "@/server/infrastructure/db/tables/grimoire-members.ts";
-import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { EmailFailure, type EmailProblem } from "@/server/infrastructure/email/email-failure.ts";
-import { grimoireInvitationEmail } from "@/server/infrastructure/email/grimoire-invitation-email.ts";
-import { sendEmail } from "@/server/infrastructure/email/send-email.ts";
-import { logEmailFailure } from "@/server/infrastructure/errors/error-log.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { keepGrimoireRead } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/contracts/grimoires/membership.ts";
+import { displayName } from "@/shared/domain/accounts/display-name.ts";
 import {
   type GrimoireId,
   parseGrimoireId,
@@ -54,41 +62,8 @@ import {
   type UserId,
 } from "@/shared/domain/ids.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/domain/routes.ts";
-import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
 
 const MS_PER_DAY = 86_400_000;
-
-// A person as others in a quest see them: their name, or their email
-// address when they have given no name, as message authors are shown
-// for display. A pending invitee is shown only by the
-// address they were invited at, so inviting reveals nothing of an
-// existing account, not even whether there is one.
-interface GrimoirePerson {
-  readonly id: UserId;
-  readonly displayName: string;
-}
-
-// Who a quest is open to, and who is invited to it, as someone it is open
-// to sees them.
-interface GrimoirePeople {
-  readonly owner: GrimoirePerson;
-  // Accepted members, in the order they joined.
-  readonly members: readonly (GrimoirePerson & { readonly joinedAt: Date })[];
-  // Pending invitations, oldest first.
-  readonly invited: readonly (GrimoirePerson & { readonly invitedAt: Date })[];
-}
-
-// A quest the user is invited to and hasn't accepted, as Pending lists it:
-// the quest's name and who invited them, and nothing else of the quest.
-interface PendingGrimoire {
-  readonly questId: GrimoireId;
-  readonly name: string;
-  // Its status, the Quests tab it moves to once accepted.
-  readonly status: GrimoireStatus;
-  // The inviter's display name, or undefined if their account is gone.
-  readonly invitedBy: string | undefined;
-  readonly invitedAt: Date;
-}
 
 // What came of inviting an address to a quest:
 // - invited: the invitation is pending and its link was emailed; a pending
@@ -102,18 +77,6 @@ interface PendingGrimoire {
 type InviteResult =
   | { readonly kind: "invited" | "unsent" | "in-quest" }
   | { readonly kind: "limited" | "not-found" };
-
-// What an acceptance link reads as before anyone continues: the quest it
-// invites to, who invited, and the invitee's account, whose state says
-// whether continuing needs a name.
-interface InvitationLink {
-  readonly questId: GrimoireId;
-  readonly grimoireName: string;
-  readonly invitedBy: string | undefined;
-  readonly inviteeEmail: string;
-  readonly inviteeId: UserId;
-  readonly needsName: boolean;
-}
 
 // What came of continuing from an acceptance link: the invitee to sign in
 // and the quest they joined; or that an invited account needs a valid
@@ -143,25 +106,6 @@ type SavedInvitation =
       readonly tokenHash: string;
     }
   | { readonly kind: "in-quest" | "not-found" | "limited" };
-
-// The inviter, joined beside the invitee when a query reads both.
-const inviters = alias(users, "inviters");
-
-function displayName(name: string | null, email: string): string {
-  return name ?? email;
-}
-
-function person(row: {
-  readonly id: string;
-  readonly name: string | null;
-  readonly email: string;
-}): GrimoirePerson | undefined {
-  const id = parseUserId(row.id);
-  if (id === undefined) {
-    return undefined;
-  }
-  return { id, displayName: displayName(row.name, row.email) };
-}
 
 // The quest's name, inside tx, locked against concurrent invitations, if
 // it is open to user.
@@ -370,78 +314,6 @@ async function inviteToGrimoire(
   return { kind: "invited" };
 }
 
-// The quest's owner, members and pending invitees, as user sees them;
-// undefined unless the quest is open to user.
-async function listGrimoirePeople(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<GrimoirePeople | undefined> {
-  "use cache";
-  keepGrimoireRead(user, questId);
-  return await withAppErrors("list quest people", async () => {
-    const db = getDb();
-    const [[owner], members, invited] = await Promise.all([
-      db
-        .select({ id: users.id, name: users.name, email: users.email })
-        .from(quests)
-        .innerJoin(users, eq(users.id, quests.userId))
-        .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
-      db
-        .select({
-          id: users.id,
-          name: users.name,
-          email: users.email,
-          joinedAt: grimoireMembers.joinedAt,
-        })
-        .from(grimoireMembers)
-        .innerJoin(users, eq(users.id, grimoireMembers.userId))
-        .where(
-          and(eq(grimoireMembers.questId, questId), grimoireMemberOpenTo(user)),
-        )
-        .orderBy(asc(grimoireMembers.joinedAt), asc(users.email)),
-      db
-        .select({
-          id: users.id,
-          email: users.email,
-          invitedAt: grimoireInvitations.createdAt,
-        })
-        .from(grimoireInvitations)
-        .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
-        .where(
-          and(
-            eq(grimoireInvitations.questId, questId),
-            grimoireInvitationOpenTo(user),
-          ),
-        )
-        .orderBy(asc(grimoireInvitations.createdAt), asc(users.email)),
-    ]);
-    if (owner === undefined) {
-      return;
-    }
-    const ownerPerson = person(owner);
-    if (ownerPerson === undefined) {
-      return;
-    }
-    return {
-      owner: ownerPerson,
-      members: members.flatMap((row) => {
-        const found = person(row);
-        if (found === undefined) {
-          return [];
-        }
-        return [{ ...found, joinedAt: row.joinedAt }];
-      }),
-      invited: invited.flatMap((row) => {
-        const id = parseUserId(row.id);
-        if (id === undefined) {
-          return [];
-        }
-        return [{ id, displayName: row.email, invitedAt: row.invitedAt }];
-      }),
-    };
-  });
-}
-
 // Removes someone from the quest, as user: a member, user included, or a
 // pending invitee, whose invitation is withdrawn. Answers whether anyone
 // was removed. The owner, a stranger to the quest, or a quest not open to
@@ -485,51 +357,6 @@ async function removeFromGrimoire(
     expireReads({ accounts: [request.person], quests: [request.questId] });
   }
   return removed;
-}
-
-// The quests the user is invited to and hasn't accepted, newest invitation
-// first.
-async function listPendingGrimoires(user: UserId): Promise<PendingGrimoire[]> {
-  "use cache";
-  return await withAppErrors("list pending quests", async () => {
-    const rows = await getDb()
-      .select({
-        questId: quests.id,
-        name: quests.name,
-        status: quests.status,
-        invitedAt: grimoireInvitations.createdAt,
-        inviterName: inviters.name,
-        inviterEmail: inviters.email,
-      })
-      .from(grimoireInvitations)
-      .innerJoin(quests, eq(quests.id, grimoireInvitations.questId))
-      .leftJoin(inviters, eq(inviters.id, grimoireInvitations.inviterId))
-      .where(and(grimoireInvitationTo(user), grimoirePendingFor(user)))
-      .orderBy(desc(grimoireInvitations.createdAt), asc(quests.id));
-    keepRead(
-      user,
-      rows.flatMap(({ questId }) => parseGrimoireId(questId) ?? []),
-    );
-    return rows.flatMap((row) => {
-      const questId = parseGrimoireId(row.questId);
-      if (questId === undefined) {
-        return [];
-      }
-      let invitedBy: string | undefined;
-      if (row.inviterEmail !== null) {
-        invitedBy = displayName(row.inviterName, row.inviterEmail);
-      }
-      return [
-        {
-          questId,
-          name: row.name,
-          status: row.status,
-          invitedBy,
-          invitedAt: row.invitedAt,
-        },
-      ];
-    });
-  });
 }
 
 // Accepts invitee's pending invitation to the quest inside tx, making them
@@ -599,58 +426,6 @@ async function answerInvitation(
   return answered;
 }
 
-// The acceptance link holding the token, or undefined if it isn't one the
-// site made, or has expired, been used, replaced or withdrawn. Opening a
-// link reads it only.
-async function readInvitationLink(
-  token: string,
-  now: Date,
-): Promise<InvitationLink | undefined> {
-  if (!TOKEN_FORMAT.test(token)) {
-    return undefined;
-  }
-  const tokenHash = await hashToken(token);
-  const [row] = await withAppErrors("read invitation link", () =>
-    getDb()
-      .select({
-        questId: quests.id,
-        grimoireName: quests.name,
-        inviteeId: users.id,
-        inviteeEmail: users.email,
-        accountState: users.accountState,
-        inviterName: inviters.name,
-        inviterEmail: inviters.email,
-      })
-      .from(grimoireInvitations)
-      .innerJoin(quests, eq(quests.id, grimoireInvitations.questId))
-      .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
-      .leftJoin(inviters, eq(inviters.id, grimoireInvitations.inviterId))
-      .where(
-        and(
-          eq(grimoireInvitations.tokenHash, tokenHash),
-          gt(grimoireInvitations.linkExpiresAt, now),
-        ),
-      ),
-  );
-  const questId = parseGrimoireId(row?.questId ?? "");
-  const inviteeId = parseUserId(row?.inviteeId ?? "");
-  if (row === undefined || questId === undefined || inviteeId === undefined) {
-    return undefined;
-  }
-  let invitedBy: string | undefined;
-  if (row.inviterEmail !== null) {
-    invitedBy = displayName(row.inviterName, row.inviterEmail);
-  }
-  return {
-    questId,
-    grimoireName: row.grimoireName,
-    invitedBy,
-    inviteeEmail: row.inviteeEmail,
-    inviteeId,
-    needsName: row.accountState === "invited",
-  };
-}
-
 // Continues from the acceptance link holding the token: completes an
 // invited account's sign-up with its details, accepts that one quest
 // invitation, and answers the invitee to sign in. A signed-up invitee needs
@@ -708,13 +483,10 @@ async function acceptInvitationLink(
   return result;
 }
 
-export type { GrimoirePeople, GrimoirePerson, InviteResult, PendingGrimoire };
+export type { InviteResult };
 export {
   acceptInvitationLink,
   answerInvitation,
   inviteToGrimoire,
-  listGrimoirePeople,
-  listPendingGrimoires,
-  readInvitationLink,
   removeFromGrimoire,
 };

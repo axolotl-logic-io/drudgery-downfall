@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
-import { parseUserId } from "@/shared/domain/ids.ts";
-import { parseTimerTheme, TIMER_THEME_PARAM } from "@/shared/presentation/themes/theme-choice.ts";
 import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import { TIMER_MODE_PARAM, TIMER_ONLY_VALUE } from "@/shared/domain/timer/schedule.ts";
+import { parseUserId } from "@/shared/domain/ids.ts";
+import {
+  TIMER_MODE_PARAM,
+  TIMER_ONLY_VALUE,
+} from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import {
+  parseTimerTheme,
+  TIMER_THEME_PARAM,
+} from "@/shared/presentation/themes/theme-choice.ts";
+import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 
 export const metadata: Metadata = { title: TIMER_COPY.sharedTitle };
 

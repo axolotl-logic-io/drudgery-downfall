@@ -11,27 +11,31 @@ import {
 } from "react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
+import { useFlee } from "@/client/features/fights/use-flee.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import {
+  useGrimoireAction,
+  useGrimoireActionNotification,
+} from "@/client/shared/use-grimoire-action.ts";
+import type { BestiaryRow } from "@/shared/domain/fights/bestiary.ts";
+import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
+import {
+  canHit,
+  type Monster,
+  type MonsterId,
+} from "@/shared/domain/fights/monsters.ts";
+import { formatAmount, formatCount } from "@/shared/presentation/copy/count.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import type { BadlandsView } from "@/shared/presentation/fights/badlands-view.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import {
   MonsterAttackStat,
   MonsterBadgeDrawing,
   MonsterMedallion,
 } from "@/shared/presentation/fights/monster-details.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { WorkspaceContent } from "@/shared/presentation/ui/page-workspace.tsx";
 import { TextLink } from "@/shared/presentation/ui/typography.tsx";
-import { useFlee } from "@/client/features/fights/use-flee.ts";
-import {
-  useGrimoireAction,
-  useGrimoireActionNotification,
-} from "@/client/shared/use-grimoire-action.ts";
-import type { BadlandsView } from "@/server/views/fights/badlands.ts";
-import type { BestiaryRow } from "@/shared/domain/fights/bestiary.ts";
-import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
-import { canHit, type Monster, type MonsterId } from "@/shared/domain/fights/monsters.ts";
-import { formatAmount, formatCount } from "@/shared/presentation/copy/count.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 
 // Starts a fight with a monster, and turns its card face up once the fight
 // has started.

@@ -1,6 +1,6 @@
-import type { SplitCopy } from "@/shared/presentation/ui/editable-list-contract.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
 import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import type { SplitCopy } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { formatCount } from "./count.ts";
 
 const SPELL_NAMES = {

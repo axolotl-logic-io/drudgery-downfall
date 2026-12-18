@@ -9,7 +9,10 @@ import {
   APPEARANCE_PREFERENCE_PATH,
   THEME_ATTRIBUTE,
 } from "@/shared/presentation/themes/theme-choice.ts";
-import { DEFAULT_THEME, type Theme } from "@/shared/presentation/themes/themes.ts";
+import {
+  DEFAULT_THEME,
+  type Theme,
+} from "@/shared/presentation/themes/themes.ts";
 import { requireTestCondition } from "../test-condition.ts";
 import { test as base } from "./fixtures.ts";
 

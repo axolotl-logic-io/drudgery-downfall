@@ -1,17 +1,16 @@
 import { and, eq } from "drizzle-orm";
-import { grimoireOwnedBy } from "@/server/infrastructure/db/owner-scope.ts";
-import type { User } from "@/server/writes/accounts/users-store.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
+import { grimoireOwnedBy } from "@/server/infrastructure/db/owner-scope.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { createGrimoire } from "@/server/writes/grimoires/store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
-import { createGrimoire, type Grimoire } from "@/server/writes/grimoires/store.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
-import {
-  readSpellsNow,
-  type Spell,
-  writePassageContents,
-} from "@/server/writes/passages/spell-store.ts";
 
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 

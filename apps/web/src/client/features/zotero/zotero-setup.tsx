@@ -16,17 +16,17 @@ import { CheckableFields } from "@/client/features/passages/passage-settings.tsx
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/client/shared/ui/dialog-steps.tsx";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import type {
+  CollectionNode,
+  ZoteroSetup,
+} from "@/shared/contracts/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { romanNumeral } from "@/shared/presentation/roman-numeral.ts";
-import type {
-  CollectionNode,
-  ZoteroSetup,
-} from "@/server/writes/zotero/zotero-connection.ts";
+import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
+import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { ReconnectForm } from "./zotero-passage-page.tsx";
 
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;

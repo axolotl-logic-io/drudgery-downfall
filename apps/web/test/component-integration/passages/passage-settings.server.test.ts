@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { type Passage, readPassages } from "@/server/writes/passages/passage-store.ts";
-import { readSpellsNow } from "@/server/writes/passages/spell-store.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

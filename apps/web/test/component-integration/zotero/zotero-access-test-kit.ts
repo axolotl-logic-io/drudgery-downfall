@@ -1,4 +1,4 @@
-import type { User } from "@/server/writes/accounts/users-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import {
   addInvitee,
   addMember,

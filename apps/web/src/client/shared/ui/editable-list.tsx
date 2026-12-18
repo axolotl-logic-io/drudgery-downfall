@@ -4,15 +4,18 @@ import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { ActionsMenu, MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
+import {
+  ReorderableItem,
+  ReorderHandle,
+} from "@/client/shared/ui/placement.tsx";
+import { SplitDialog } from "@/client/shared/ui/split-dialog.tsx";
+import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import type {
   EditorOptions,
   SplitOptions,
 } from "@/shared/presentation/ui/editable-list-contract.ts";
-import { ReorderableItem, ReorderHandle } from "@/client/shared/ui/placement.tsx";
 import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
-import { SplitDialog } from "@/client/shared/ui/split-dialog.tsx";
 import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
-import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 
 function EditableListRow({
   id,

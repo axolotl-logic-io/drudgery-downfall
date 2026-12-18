@@ -6,7 +6,6 @@
 // has passed it, so only a checked name starts or renames a grimoire.
 
 import { z } from "zod";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
 
 // Long enough for any name a user would call a grimoire, short enough that
 // a name can't carry a message of its own in the site's emails.
@@ -25,7 +24,7 @@ const GRIMOIRE_NAME = z
         maximum: GRIMOIRE_NAME_MAX_LENGTH,
         inclusive: true,
         input: context.value,
-        message: `A grimoire name has at most ${formatCount(GRIMOIRE_NAME_MAX_LENGTH)} characters. Choose a shorter one.`,
+        message: `A grimoire name has at most ${GRIMOIRE_NAME_MAX_LENGTH} characters. Choose a shorter one.`,
       });
     }
   })

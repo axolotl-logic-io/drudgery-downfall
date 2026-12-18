@@ -1,17 +1,17 @@
 // One of a quest's lists as its Overview shows it, and the size the
 // Overview gives it.
 import type { Route } from "next";
-import { shownItems } from "@/shared/domain/passages/passage-filters.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { ZoteroReferenceSummary } from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { outlineSummary } from "@/shared/domain/essays/outline.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
+import { shownItems } from "@/shared/domain/passages/passage-filters.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { splitReferences } from "@/shared/presentation/zotero/reference-view.ts";
-import type { ZoteroReferenceSummary } from "@/server/writes/zotero/zotero-passage-store.ts";
 
 // One of the quest's lists, with what it holds and where it opens.
 interface PassageSummary {

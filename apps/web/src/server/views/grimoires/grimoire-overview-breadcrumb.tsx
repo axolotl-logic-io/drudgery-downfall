@@ -1,13 +1,13 @@
 import Link from "next/link";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
-import { GrimoireSharingMark } from "@/shared/presentation/grimoires/grimoire-sharing-mark.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import type { Grimoire } from "@/server/writes/grimoires/store.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { GrimoireSharingMark } from "@/shared/presentation/grimoires/grimoire-sharing-mark.tsx";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
   const deleted = grimoire.status === "deleted";
@@ -33,15 +33,15 @@ function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
         key={grimoire.id}
         quest={grimoire}
         membersLink={
-          <Button
-            asChild={true}
-            variant="icon"
-            label={GRIMOIRE_MEMBERS_COPY.heading}
+          <Link
+            href={grimoirePath(grimoire.id, "members")}
+            {...buttonAppearance({
+              variant: "icon",
+              label: GRIMOIRE_MEMBERS_COPY.heading,
+            })}
           >
-            <Link href={grimoirePath(grimoire.id, "members")}>
-              <Icon name="people" size="choice" />
-            </Link>
-          </Button>
+            <Icon name="people" size="choice" />
+          </Link>
         }
       />
     ),

@@ -3,13 +3,16 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { ExperienceFeedback } from "@/client/features/experience/experience-feedback.tsx";
+import { chooseSound } from "@/client/features/sounds/sound-effects.ts";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
-import { type Experience, experienceOf } from "@/shared/domain/experience/experience.ts";
 import type {
   MonsterDamage,
   MonsterSlayings,
-} from "@/server/writes/experience/experience-store.ts";
-import { chooseSound } from "@/client/features/sounds/sound-effects.ts";
+} from "@/shared/contracts/experience/feedback-totals.ts";
+import {
+  type Experience,
+  experienceOf,
+} from "@/shared/domain/experience/experience.ts";
 import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { GHOUL } from "../../../support/fights-test-kit.ts";
@@ -27,7 +30,7 @@ import {
   signInAs,
   signOut,
 } from "../../auth/current-user-test-kit.ts";
-import { readFeedbackTotals } from "../../experience/experience-store-test-kit.ts";
+import { readFeedbackTotals } from "../../experience/experience-reads-test-kit.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 vi.mock(
@@ -37,6 +40,10 @@ vi.mock(
 vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
   () => import("../../experience/experience-store-test-kit.ts"),
+);
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
 

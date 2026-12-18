@@ -1,10 +1,10 @@
 // The scenarios in issue #1529, through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/server/writes/accounts/users-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
-import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";

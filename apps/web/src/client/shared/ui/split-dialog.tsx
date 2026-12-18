@@ -19,6 +19,7 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
+import { formatCount } from "@/shared/presentation/copy/count.ts";
 import type {
   EditorOptions,
   SplitOptions,
@@ -26,7 +27,6 @@ import type {
 import { FIELD_CONTROL } from "@/shared/presentation/ui/field-control-classes.ts";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
 
 const LINE_BREAK = /\r?\n/u;
 

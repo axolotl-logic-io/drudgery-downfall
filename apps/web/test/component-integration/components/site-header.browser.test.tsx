@@ -18,13 +18,15 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { AccountLinks, PageHeader } from "@/client/features/site/page-header.tsx";
 import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
-import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
+import {
+  AccountLinks,
+  PageHeader,
+} from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
-import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
@@ -38,6 +40,7 @@ import { SITE_COPY, SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { WORKSPACES_COPY } from "@/shared/presentation/copy/workspaces.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { trailContent } from "../../support/parts/header/browser.ts";
 import {
   closeButton,
@@ -70,6 +73,10 @@ import { usePathname, useSearchParams } from "./router-test-kit.ts";
 vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
+);
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(
   import("@/server/auth/current-user.ts"),

@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { type JSX, useId } from "react";
+import { ComingDateAdd } from "@/client/features/passages/spell-composer.tsx";
+import type {
+  ComingDate,
+  PropheciesPassages,
+} from "@/shared/contracts/passages/dates.ts";
+import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { ComingDateAdd } from "@/client/features/passages/spell-composer.tsx";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { Card } from "@/shared/presentation/ui/card.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
-import type { ComingDate, PropheciesPassages } from "@/server/reads/passages/date-store.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
-import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 
 const COPY: typeof DATES_COPY.home = DATES_COPY.home;
 

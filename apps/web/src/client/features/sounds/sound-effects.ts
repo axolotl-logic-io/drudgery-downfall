@@ -9,13 +9,16 @@ import {
   parsePreferenceJson,
   useBrowserPreference,
 } from "@/client/shared/browser-preferences.ts";
-import { circleAt, EVENT_KIND_WEIGHTS } from "@/shared/domain/experience/experience.ts";
+import {
+  circleAt,
+  EVENT_KIND_WEIGHTS,
+} from "@/shared/domain/experience/experience.ts";
+import {
+  SOUND_KINDS,
+  type SoundKind,
+} from "@/shared/domain/sounds/sound-kinds.ts";
 
-// The kinds of sound the user switches on or off.
 const FULL_CHIME_EXPERIENCE = 9;
-
-const SOUND_KINDS = ["timer", "experience"] as const;
-type SoundKind = (typeof SOUND_KINDS)[number];
 
 const SOUND_EFFECTS = [
   "break-begins",
@@ -169,9 +172,7 @@ export {
   chooseSound,
   experienceSound,
   playSound,
-  SOUND_KINDS,
   SOUNDS,
   type SoundEffect,
-  type SoundKind,
   useSoundChoices,
 };

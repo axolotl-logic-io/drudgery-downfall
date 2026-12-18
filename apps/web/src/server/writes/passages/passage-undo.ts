@@ -1,28 +1,42 @@
 import { and, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import type { Transaction } from "@/server/infrastructure/db/client.ts";
+import { SPELL_COLUMNS } from "@/server/infrastructure/db/grimoire-today.ts";
 import {
   passageChangeOpenTo,
   passageOpenTo,
   spellOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
-import type { Transaction } from "@/server/infrastructure/db/client.ts";
-import { events, sharedHealing } from "@/server/infrastructure/db/tables/events.ts";
+import {
+  events,
+  sharedHealing,
+} from "@/server/infrastructure/db/tables/events.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { GRIMOIRE_ID, type GrimoireId, USER_ID, type UserId } from "@/shared/domain/ids.ts";
-import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
-import { SPELL_COLUMNS } from "@/server/shared/grimoires/grimoire-today.ts";
+import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  USER_ID,
+  type UserId,
+} from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
+import {
+  SAVED_INSTANT,
+  SPELL_RECORD,
+} from "@/shared/domain/passages/spell-record.ts";
+import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
 import {
   insertionPosition,
   insertSplitParts,
   moveItemHistory,
   nextItem,
 } from "./passage-moves.ts";
-import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
-import { SAVED_INSTANT, SPELL_RECORD } from "@/shared/domain/passages/spell-record.ts";
 
 const CHECK_OFF = z.object({
   id: z.guid(),

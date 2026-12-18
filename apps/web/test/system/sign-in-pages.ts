@@ -6,7 +6,10 @@
 import { type BrowserContext, expect, type Page } from "@playwright/test";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import {
+  LINK_PAGE_COPY,
+  LOGIN_COPY,
+} from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open } from "../support/stable/playwright.ts";

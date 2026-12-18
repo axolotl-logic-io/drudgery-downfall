@@ -3,17 +3,17 @@
 import Link from "next/link";
 import type { JSX } from "react";
 import { GrimoireSeal } from "@/client/features/library/grimoire-seal.tsx";
-import type { LibraryEntry } from "@/shared/domain/library/library-data.ts";
 import { FolioPin } from "@/client/shared/ui/pinned-card.tsx";
-import { Card } from "@/shared/presentation/ui/card.tsx";
-import { FinderTag } from "@/shared/presentation/ui/finder-results.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
+import type { LibraryEntry } from "@/shared/domain/library/library-data.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { GRIMOIRE_SHARING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import { FinderTag } from "@/shared/presentation/ui/finder-results.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function GrimoireMarks({
   entry,

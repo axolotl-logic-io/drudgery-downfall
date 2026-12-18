@@ -8,8 +8,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { SidePanel } from "@/client/shared/side-panel.tsx";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
+import { SidePanel } from "@/client/shared/side-panel.tsx";
 import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
 import {
   TIMER_PREFERENCES_OPEN,

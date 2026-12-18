@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/server/writes/accounts/users-store.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";

@@ -1,11 +1,11 @@
 import type { JSX } from "react";
 import { EssayNotes } from "@/client/features/essays/essay-notes.tsx";
-import { EssayTools } from "@/server/views/essays/essay-tools.tsx";
 import { GrimoirePanelTabs } from "@/client/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoirePanelTimeLeft } from "@/client/features/grimoires/grimoire-panel-time-left.tsx";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import type { EssayNote } from "@/server/writes/essays/essay-note-store.ts";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
+import { EssayTools } from "@/server/views/essays/essay-tools.tsx";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayNote } from "@/shared/contracts/essays/essay-note.ts";
 import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 

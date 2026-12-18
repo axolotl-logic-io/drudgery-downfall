@@ -21,44 +21,48 @@ import {
   prepareLibraryLifeAction,
   setLibraryPinPassagesAction,
 } from "@/actions/library/library-pin-actions.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { takeLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
+import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
 import { GrimoireSeal } from "@/client/features/library/grimoire-seal.tsx";
-import {
-  type LibraryEntry,
-  type LibraryFolio,
-  type LibraryMatch,
-  shownFolios,
-} from "@/shared/domain/library/library-data.ts";
 import {
   GrimoireMarks,
   LibraryRows,
 } from "@/client/features/library/library-rows.tsx";
 import { PinnedGrimoireCard } from "@/client/features/library/pinned-grimoire-card.tsx";
-import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Card } from "@/shared/presentation/ui/card.tsx";
-import { FinderLink, FinderRow } from "@/shared/presentation/ui/finder-results.tsx";
-import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
-import { FormStatus, Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
-import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import type { LibraryPin } from "@/shared/contracts/library/library-pin.ts";
+import type { LibraryPinActionResult } from "@/shared/contracts/library-pins.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/shared/domain/ids.ts";
-import type { LibraryPin } from "@/server/reads/library/library-pin-reads.ts";
+import type { LibraryEntry } from "@/shared/domain/library/library-data.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
   type PinEdge,
   pinRows,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
-import { grimoirePath, LIBRARY_PATH } from "@/shared/domain/routes.ts";
-import type { LibraryPinActionResult } from "@/shared/contracts/library-pins.ts";
+import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import {
+  type LibraryFolio,
+  type LibraryMatch,
+  shownFolios,
+} from "@/shared/presentation/library/library-folios.ts";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import {
+  FinderLink,
+  FinderRow,
+} from "@/shared/presentation/ui/finder-results.tsx";
+import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
+import { FormStatus, Notice } from "@/shared/presentation/ui/form-message.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
 
 const SEARCH_DELAY_MS = 250;
 type Arrangement = Parameters<typeof withPinChange<GrimoireId>>[1];

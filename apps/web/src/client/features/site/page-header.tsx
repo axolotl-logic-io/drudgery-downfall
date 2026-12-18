@@ -1,9 +1,10 @@
+"use client";
+
 import type { JSX, ReactNode } from "react";
 import { HeaderPanelControl } from "@/client/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
-import { PanelLabel, PanelRule } from "@/shared/presentation/ui/panel-section.tsx";
 import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
@@ -14,6 +15,10 @@ import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
 import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import {
+  PanelLabel,
+  PanelRule,
+} from "@/shared/presentation/ui/panel-section.tsx";
 
 // The ids of the site panel's two groups' names. The header is on every
 // page once, so they are unique.

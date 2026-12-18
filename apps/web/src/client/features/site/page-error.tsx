@@ -2,20 +2,20 @@
 
 import Link from "next/link";
 import { type JSX, useEffect, useSyncExternalStore } from "react";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { Panel } from "@/shared/presentation/ui/panel.tsx";
 import { SavedChoices } from "@/client/features/appearance/saved-choices.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
+import { reloadForNewerBuild } from "@/client/shared/newer-build-reload.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
 import {
   isUnrecognisedCaseName,
   readAppErrorCase,
   userMessage,
 } from "@/shared/contracts/app-error.ts";
-import { reloadForNewerBuild } from "@/client/shared/newer-build-reload.ts";
 import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
+import { Panel } from "@/shared/presentation/ui/panel.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 // The trail band's heading names the page wherever there is a band, and it
 // stays in the header when the page fails. Nothing changes it while the

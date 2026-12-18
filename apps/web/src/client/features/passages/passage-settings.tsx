@@ -17,8 +17,8 @@ import {
   removeZoteroPassageAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { grimoireOption } from "@/client/features/passages/passage-destination.ts";
+import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import {
@@ -26,24 +26,27 @@ import {
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { SelectField, TextField } from "@/client/shared/ui/field.tsx";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { useFormAction } from "@/client/shared/use-form-action.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
 import {
   ESSAY_WORD_GOAL,
   MAX_ESSAY_WORD_GOAL,
   paragraphGoal,
 } from "@/shared/domain/essays/essay-goal.ts";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { PASSAGE_WORD_MAX, SPELL_PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
-import type { MoveGrimoire } from "@/server/reads/passages/passage-move-choices.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
+import {
+  PASSAGE_WORD_MAX,
+  SPELL_PASSAGE_KIND,
+} from "@/shared/domain/passages/passage.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
-import type { ZoteroPassage } from "@/server/writes/zotero/zotero-passage-store.ts";
+import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
+import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 

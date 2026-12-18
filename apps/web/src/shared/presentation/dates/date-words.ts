@@ -1,15 +1,16 @@
 // A date's day in words, from its quest's today (src/shared/domain/passages/dates.ts): its
 // full name, its name in a status, when it is under its text and on Home,
 // and its leaf's month and day of the month.
+
+import { distance, isPast } from "@/shared/domain/passages/dates.ts";
+import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import { DATES_COPY, type DayParts } from "@/shared/presentation/copy/dates.ts";
 import {
   dayOfMonth,
   longMonthOf,
   longWeekdayOf,
   monthOf,
 } from "@/shared/presentation/dates/calendar-days.ts";
-import { distance, isPast } from "@/shared/domain/passages/dates.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import { DATES_COPY, type DayParts } from "@/shared/presentation/copy/dates.ts";
 
 interface DayWords {
   // "Thursday 3 December 2026".

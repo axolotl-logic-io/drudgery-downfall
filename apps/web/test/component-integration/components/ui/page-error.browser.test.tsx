@@ -6,13 +6,13 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { PageError } from "@/client/features/site/page-error.tsx";
 import { PageHeader } from "@/client/features/site/page-header.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
-import { PageError } from "@/client/features/site/page-error.tsx";
 import { userMessage } from "@/shared/contracts/app-error.ts";
+import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
 import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
 import { DEFAULT_THEME } from "@/shared/presentation/themes/themes.ts";
-import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 // The browser's cookies when Espresso Leather is saved, beside a stale cookie from the

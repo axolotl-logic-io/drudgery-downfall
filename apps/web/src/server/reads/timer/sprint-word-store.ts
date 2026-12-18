@@ -1,6 +1,9 @@
 import { and, eq, gte, lt, ne, type SQL, sql } from "drizzle-orm";
-import { grimoireOpenTo, passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
+import {
+  grimoireOpenTo,
+  passageOpenTo,
+} from "@/server/infrastructure/db/owner-scope.ts";
 import { essayWordChanges } from "@/server/infrastructure/db/tables/essays.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
@@ -11,14 +14,19 @@ import {
   keepGrimoiresRead,
 } from "@/server/reads/grimoires/grimoire-reads.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { addDays, localDate, startOfDate } from "@/shared/domain/streaks/streaks.ts";
-import { sprintStartMs, timerPath, timerPhaseAt } from "@/shared/domain/timer/schedule.ts";
+import {
+  addDays,
+  localDate,
+  startOfDate,
+} from "@/shared/domain/streaks/streaks.ts";
+import { sprintStartMs, timerPhaseAt } from "@/shared/domain/timer/schedule.ts";
 import {
   type FollowedTimer,
   type Sprint,
   type SprintWords,
   sameSchedule,
 } from "@/shared/domain/timer/sprints.ts";
+import { timerPath } from "@/shared/presentation/timer/timer-path.ts";
 
 async function sprintTimeZone(
   user: UserId,

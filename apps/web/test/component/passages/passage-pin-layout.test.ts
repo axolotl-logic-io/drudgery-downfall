@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { PASSAGE_ID, type PassageId } from "@/shared/domain/passages/passage.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/shared/domain/passages/passage.ts";
 import {
   type PassagePin,
   pinRows,

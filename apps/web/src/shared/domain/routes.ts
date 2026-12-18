@@ -1,7 +1,4 @@
 // The app's addresses and the parameters carried with them.
-import type { Route } from "next";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-
 const PAGE_ADDRESS_HEADER = "x-pb-page-address";
 
 // Where a visitor without a session is sent.
@@ -31,17 +28,8 @@ function localPath(value: unknown): string | undefined {
   return undefined;
 }
 
-function grimoirePath(id: GrimoireId, section?: string): Route {
-  const path = `/${GRIMOIRES_SEGMENT}/${id}` as const;
-  if (section === undefined) {
-    return path;
-  }
-  return `${path}?section=${section}`;
-}
-
 export {
   GRIMOIRES_SEGMENT,
-  grimoirePath,
   HOME_PATH,
   LIBRARY_PATH,
   localPath,

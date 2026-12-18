@@ -1,4 +1,8 @@
-import { MONSTERS, type Monster, type MonsterId } from "@/shared/domain/fights/monsters.ts";
+import {
+  MONSTERS,
+  type Monster,
+  type MonsterId,
+} from "@/shared/domain/fights/monsters.ts";
 import { type LocalDate, localDate } from "@/shared/domain/streaks/streaks.ts";
 
 const MASTERY_SLAYINGS = 10;

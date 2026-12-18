@@ -2,15 +2,15 @@
 
 import { z } from "zod";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
-import { TALLY_AMOUNT } from "@/shared/domain/tallies/tally.ts";
 import {
   incrementTally,
   setTallyDay,
   type TallyResult,
 } from "@/server/writes/tallies/tally-store.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TALLY_AMOUNT } from "@/shared/domain/tallies/tally.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({

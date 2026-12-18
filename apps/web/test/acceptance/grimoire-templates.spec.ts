@@ -2,13 +2,16 @@
 // for Life is in life-dates-list.spec.ts.
 
 import { expect, type Locator, type Page } from "@playwright/test";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { parseGrimoireId } from "@/shared/domain/ids.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
-import { readSpellsNow } from "@/server/writes/passages/spell-store.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import {
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

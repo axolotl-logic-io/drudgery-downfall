@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
-import { readEssayNotes } from "@/server/writes/essays/essay-note-store.ts";
+import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
 import { NOTE_MAX } from "@/shared/domain/notes/plain-note.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";

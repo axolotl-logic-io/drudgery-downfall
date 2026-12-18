@@ -17,62 +17,48 @@ import {
   useRef,
   useState,
 } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
 import { useDateDialogs } from "@/client/features/passages/date-dialogs.tsx";
-import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import type { DateDraft, DatedRow } from "@/client/features/passages/dated.ts";
-import { keepFocus } from "@/client/shared/keep-focus.ts";
-import { LocalTime } from "@/client/shared/local-time.tsx";
-import { type ItemMove, useItemMove } from "@/client/features/passages/move-item-dialog.tsx";
+import {
+  type ItemMove,
+  useItemMove,
+} from "@/client/features/passages/move-item-dialog.tsx";
 import {
   editorFor,
   type TallyOf,
   usePassageChanges,
   useTallyCards,
 } from "@/client/features/passages/passage-changes.ts";
-import { holds, shownItems } from "@/shared/domain/passages/passage-filters.ts";
-import {
-  PassageEmpty,
-  PassageHeader,
-  PassageSection,
-} from "@/shared/presentation/passages/passage-heading.tsx";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
-import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
 import { SpellDialog } from "@/client/features/passages/spell-composer.tsx";
-import { TallyCard, TallyPreview } from "@/client/features/tallies/tally-card.tsx";
-import { MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import {
-  AddBox,
-  AddBoxField,
-  AddBoxHint,
-  AddBoxRow,
-} from "@/shared/presentation/ui/add-box.tsx";
+  TallyCard,
+  TallyPreview,
+} from "@/client/features/tallies/tally-card.tsx";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { keepFocus } from "@/client/shared/keep-focus.ts";
+import { LocalTime } from "@/client/shared/local-time.tsx";
+import { MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { EditableListRow } from "@/client/shared/ui/editable-list.tsx";
-import type { SplitOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
-import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { ReorderableList } from "@/client/shared/ui/placement.tsx";
-import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
-import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 import { useEntry } from "@/client/shared/use-entry.ts";
+import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { isPast, splitPast } from "@/shared/domain/passages/dates.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
-import type { MoveGrimoire } from "@/server/reads/passages/passage-move-choices.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
+import { holds, shownItems } from "@/shared/domain/passages/passage-filters.ts";
 import {
   SPELL_CHANGE,
   SPLIT_PARTS,
   type SpellChange,
   type SpellId,
 } from "@/shared/domain/passages/spell.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
 import type { Cadence, LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
@@ -81,6 +67,26 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-over
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
+import {
+  PassageEmpty,
+  PassageHeader,
+  PassageSection,
+} from "@/shared/presentation/passages/passage-heading.tsx";
+import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
+import {
+  AddBox,
+  AddBoxField,
+  AddBoxHint,
+  AddBoxRow,
+} from "@/shared/presentation/ui/add-box.tsx";
+import type { SplitOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
+import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
+import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
+import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 
 const PREVIEW_SPELLS = 3;
 

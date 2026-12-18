@@ -12,19 +12,20 @@ import {
   useRef,
   useState,
 } from "react";
-import { closePanelAround } from "@/client/shared/close-panel-around.ts";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { editorFor } from "@/client/features/passages/passage-changes.ts";
 import {
   grimoireOption,
   usePassageDestination,
 } from "@/client/features/passages/passage-destination.ts";
 import { SpellComposer } from "@/client/features/passages/spell-composer.tsx";
-import type { Refuse, SpellDraft } from "@/client/features/passages/spell-draft.ts";
+import type {
+  Refuse,
+  SpellDraft,
+} from "@/client/features/passages/spell-draft.ts";
+import { closePanelAround } from "@/client/shared/close-panel-around.ts";
+import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { SelectField } from "@/client/shared/ui/field.tsx";
-import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
@@ -36,6 +37,8 @@ import {
 } from "@/shared/domain/passages/quick-add.ts";
 import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
+import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 
 type SaveQuickAdd = (
   request: QuickAddRequest,

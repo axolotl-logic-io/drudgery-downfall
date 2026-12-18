@@ -1,13 +1,13 @@
 // The scenarios in issue #1364, through the built site.
 import { expect } from "@playwright/test";
 import type { Route } from "next";
-import type { User } from "@/server/writes/accounts/users-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
 import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

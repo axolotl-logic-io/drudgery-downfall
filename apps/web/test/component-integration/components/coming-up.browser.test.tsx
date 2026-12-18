@@ -13,13 +13,16 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import { ComingUp } from "@/server/views/home/coming-up.tsx";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import type { ComingDate, PropheciesPassages } from "@/server/reads/passages/date-store.ts";
+import type {
+  ComingDate,
+  PropheciesPassages,
+} from "@/shared/contracts/passages/dates.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { matching } from "../../support/matchers.mts";
 import {

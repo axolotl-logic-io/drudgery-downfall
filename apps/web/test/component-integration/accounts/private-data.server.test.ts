@@ -11,21 +11,6 @@
 import { and, eq, type SQL } from "drizzle-orm";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import {
-  checkOffInGrimoireOpenTo,
-  eventOwnedBy,
-  grimoireInvitationOpenTo,
-  grimoireInvitationTo,
-  grimoireMemberOpenTo,
-  grimoireOpenTo,
-  grimoireOwnedBy,
-  grimoirePendingFor,
-  passageChangeOpenTo,
-  passageOpenTo,
-  spellOpenTo,
-  tallyDayOpenTo,
-} from "@/server/infrastructure/db/owner-scope.ts";
-import type { User } from "@/server/writes/accounts/users-store.ts";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import {
   listQuickAddGrimoires,
@@ -40,6 +25,20 @@ import {
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import LibraryPage from "@/app/library/page.tsx";
 import { getDb } from "@/server/infrastructure/db/client.ts";
+import {
+  checkOffInGrimoireOpenTo,
+  eventOwnedBy,
+  grimoireInvitationOpenTo,
+  grimoireInvitationTo,
+  grimoireMemberOpenTo,
+  grimoireOpenTo,
+  grimoireOwnedBy,
+  grimoirePendingFor,
+  passageChangeOpenTo,
+  passageOpenTo,
+  spellOpenTo,
+  tallyDayOpenTo,
+} from "@/server/infrastructure/db/owner-scope.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import {
   grimoireInvitations,
@@ -47,23 +46,32 @@ import {
 } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import {
+  readComingUp,
+  readGrimoireToday,
+} from "@/server/reads/passages/date-store.ts";
+import {
+  readGrimoirePassage,
+  readPassages,
+} from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
+import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
-import {
-  type Grimoire,
-  getGrimoire,
-  listGrimoires,
-} from "@/server/writes/grimoires/store.ts";
+import { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { readComingUp, readGrimoireToday } from "@/server/reads/passages/date-store.ts";
-import { readGrimoirePassage, readPassages } from "@/server/writes/passages/passage-store.ts";
 import type { SpellChange } from "@/shared/domain/passages/spell.ts";
-import { readSpellsNow, writePassageContents } from "@/server/writes/passages/spell-store.ts";
-import { readStreakGrimoires } from "@/server/writes/streaks/streak-store.ts";
 import { localDate } from "@/shared/domain/streaks/streaks.ts";
-import { readGrimoireTallies } from "@/server/writes/tallies/tally-store.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";

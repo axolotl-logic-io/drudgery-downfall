@@ -9,9 +9,9 @@ import {
   parseTimerSchedule,
   sprintStartMs,
   type TimerSchedule,
-  timerPath,
   timerPhaseAt,
 } from "@/shared/domain/timer/schedule.ts";
+import { timerPath } from "@/shared/presentation/timer/timer-path.ts";
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;

@@ -5,8 +5,11 @@
 // through a circle.
 
 import { vi } from "vitest";
-import { type Experience, experienceOf } from "@/shared/domain/experience/experience.ts";
 import type * as store from "@/server/writes/experience/experience-store.ts";
+import {
+  type Experience,
+  experienceOf,
+} from "@/shared/domain/experience/experience.ts";
 
 const MABEL_EXPERIENCE: Experience = experienceOf({
   adding: 17,
@@ -19,18 +22,4 @@ const readExperience = vi.fn<typeof store.readExperience>(() =>
   Promise.resolve(MABEL_EXPERIENCE),
 );
 
-const readFeedbackTotals = vi.fn<typeof store.readFeedbackTotals>(
-  async (user) => {
-    const experience = await readExperience(user);
-    return {
-      experience: experience.experience,
-      checkOffs: experience.counts["checking-off"],
-      wordSaves: 0,
-      healing: 0,
-      damage: [],
-      slain: [],
-    };
-  },
-);
-
-export { MABEL_EXPERIENCE, readExperience, readFeedbackTotals };
+export { MABEL_EXPERIENCE, readExperience };

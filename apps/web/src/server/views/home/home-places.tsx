@@ -2,12 +2,12 @@ import { Swords } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function HomePlace({
   href,

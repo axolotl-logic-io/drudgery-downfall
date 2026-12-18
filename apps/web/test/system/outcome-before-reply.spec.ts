@@ -4,11 +4,14 @@ import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 
 import { expect, type Page } from "@playwright/test";
 import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import {
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

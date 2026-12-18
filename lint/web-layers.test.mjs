@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { Linter } from "eslint";
 import tseslint from "typescript-eslint";
-import { browserTestBoundaryRule } from "./web-layers.mjs";
+import { browserTestBoundaryRule, webLayerRule } from "./web-layers.mjs";
 
 test("browser tests cannot import PostgreSQL through routes and fixtures", () => {
   using directory = mkdtempDisposableSync(join(tmpdir(), "browser-lint-"));
@@ -87,4 +87,48 @@ test("browser tests cannot import PostgreSQL through routes and fixtures", () =>
     assert.equal(diagnostic.ruleId, "web/browser-tests", name);
     assert.ok(diagnostic.message.endsWith(chain), diagnostic.message);
   }
+});
+
+test("source modules live in the five layers or are Next.js root entries", () => {
+  using directory = mkdtempDisposableSync(join(tmpdir(), "layer-lint-"));
+  const root = directory.path;
+  const sources = {
+    "proxy.ts": "export const config = {};",
+    "instrumentation-client.ts": "export {};",
+    "db/client.ts": "export const db = 1;",
+    "server/reads/thing.ts": "export const thing = 1;",
+    "client/features/page.tsx": '"use client";\nimport "../../proxy.ts";',
+  };
+  for (const [path, source] of Object.entries(sources)) {
+    const filename = join(root, path);
+    mkdirSync(dirname(filename), { recursive: true });
+    writeFileSync(filename, source);
+  }
+
+  const linter = new Linter({ cwd: root });
+  const config = {
+    files: ["**/*.ts", "**/*.tsx"],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { web: { rules: { layers: webLayerRule(root) } } },
+    rules: { "web/layers": "error" },
+  };
+  function check(path) {
+    return linter
+      .verify(sources[path], config, { filename: join(root, path) })
+      .map((message) => message.message);
+  }
+
+  for (const path of [
+    "proxy.ts",
+    "instrumentation-client.ts",
+    "server/reads/thing.ts",
+  ]) {
+    assert.deepEqual(check(path), [], path);
+  }
+  assert.deepEqual(check("db/client.ts"), [
+    "Move this module into app/, actions/, client/, server/, or shared/.",
+  ]);
+  assert.deepEqual(check("client/features/page.tsx"), [
+    "Client code must reach server-only operations through a Server Action.",
+  ]);
 });

@@ -3,15 +3,15 @@
 // preserving their places, and updating the list's count.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/server/writes/accounts/users-store.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import {
   buryZoteroReference,
   moveZoteroReference,
 } from "@/server/writes/zotero/zotero-passage-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

@@ -7,13 +7,13 @@ import type * as EssayActions from "@/actions/essays/essay-actions.ts";
 import type * as MembershipActions from "@/actions/grimoires/membership-actions.ts";
 import type * as SprintAction from "@/actions/timer/sprint-action.ts";
 import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
-import type * as EssayNoteStore from "@/server/writes/essays/essay-note-store.ts";
-import type * as EssayStore from "@/server/writes/essays/essay-store.ts";
-import type * as EssayWordStore from "@/server/writes/essays/essay-word-store.ts";
+import type * as EssayNoteReads from "@/server/reads/essays/essay-note-reads.ts";
+import type * as EssayReads from "@/server/reads/essays/essay-reads.ts";
+import type * as EssayWordReads from "@/server/reads/essays/essay-word-reads.ts";
 import type * as GrimoireIndexStore from "@/server/reads/grimoires/grimoire-index-store.ts";
-import type * as MembershipStore from "@/server/writes/grimoires/membership-store.ts";
-import type * as SpellStore from "@/server/writes/passages/spell-store.ts";
-import type * as StreakStore from "@/server/writes/streaks/streak-store.ts";
+import type * as MembershipReads from "@/server/reads/grimoires/membership-reads.ts";
+import type * as SpellReads from "@/server/reads/passages/spell-reads.ts";
+import type * as StreakReads from "@/server/reads/streaks/streak-reads.ts";
 import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/presentation/themes/theme-choice.ts";
 import "./src/app/globals.css";
 
@@ -201,35 +201,35 @@ vi.mock(import("@/actions/grimoires/membership-actions.ts"), () => ({
   >(unmocked("answerInvitationAction")),
 }));
 
-vi.mock(import("@/server/writes/grimoires/membership-store.ts"), () => ({
-  listGrimoirePeople: vi.fn<typeof MembershipStore.listGrimoirePeople>(() =>
+vi.mock(import("@/server/reads/grimoires/membership-reads.ts"), () => ({
+  listGrimoirePeople: vi.fn<typeof MembershipReads.listGrimoirePeople>(() =>
     Promise.resolve(undefined),
   ),
-  listPendingGrimoires: vi.fn<typeof MembershipStore.listPendingGrimoires>(() =>
+  listPendingGrimoires: vi.fn<typeof MembershipReads.listPendingGrimoires>(() =>
     Promise.resolve([]),
   ),
-  readInvitationLink: vi.fn<typeof MembershipStore.readInvitationLink>(() =>
+  readInvitationLink: vi.fn<typeof MembershipReads.readInvitationLink>(() =>
     Promise.resolve(undefined),
   ),
 }));
 
-vi.mock(import("@/server/writes/passages/passage-store.ts"), () => {
+vi.mock(import("@/server/reads/passages/passage-reads.ts"), () => {
   const readPassages = vi.fn<
-    typeof import("@/server/writes/passages/passage-store.ts").readPassages
+    typeof import("@/server/reads/passages/passage-reads.ts").readPassages
   >(() => Promise.resolve([]));
   return {
     readPassages,
     readGrimoirePassage: vi.fn<
-      typeof import("@/server/writes/passages/passage-store.ts").readGrimoirePassage
+      typeof import("@/server/reads/passages/passage-reads.ts").readGrimoirePassage
     >(async (user, questId, listId) =>
       (await readPassages(user, questId)).find(({ id }) => id === listId),
     ),
   };
 });
 
-vi.mock(import("@/server/writes/passages/passage-pin-store.ts"), () => ({
+vi.mock(import("@/server/reads/passages/passage-pin-reads.ts"), () => ({
   readPassagePins: vi.fn<
-    typeof import("@/server/writes/passages/passage-pin-store.ts").readPassagePins
+    typeof import("@/server/reads/passages/passage-pin-reads.ts").readPassagePins
   >(() => Promise.resolve([])),
 }));
 
@@ -254,9 +254,9 @@ vi.mock(import("@/actions/passages/passage-actions.ts"), () => ({
   >(unmocked("saveListAction")),
 }));
 
-vi.mock(import("@/server/writes/passages/spell-store.ts"), () => ({
-  readSpells: vi.fn<typeof SpellStore.readSpells>(() => Promise.resolve([])),
-  readSpellsNow: vi.fn<typeof SpellStore.readSpellsNow>(() =>
+vi.mock(import("@/server/reads/passages/spell-reads.ts"), () => ({
+  readSpells: vi.fn<typeof SpellReads.readSpells>(() => Promise.resolve([])),
+  readSpellsNow: vi.fn<typeof SpellReads.readSpellsNow>(() =>
     Promise.resolve([]),
   ),
 }));
@@ -287,14 +287,14 @@ vi.mock(import("@/server/reads/streaks/streak-add-store.ts"), () => ({
   >(() => Promise.resolve({ choices: [], defaults: {} })),
 }));
 
-vi.mock(import("@/server/writes/streaks/streak-store.ts"), () => ({
-  readTaskHistory: vi.fn<typeof StreakStore.readTaskHistory>(() =>
+vi.mock(import("@/server/reads/streaks/streak-reads.ts"), () => ({
+  readTaskHistory: vi.fn<typeof StreakReads.readTaskHistory>(() =>
     Promise.resolve(undefined),
   ),
-  readRecurringTasks: vi.fn<typeof StreakStore.readRecurringTasks>(() =>
+  readRecurringTasks: vi.fn<typeof StreakReads.readRecurringTasks>(() =>
     Promise.resolve([]),
   ),
-  readStreakGrimoires: vi.fn<typeof StreakStore.readStreakGrimoires>(() =>
+  readStreakGrimoires: vi.fn<typeof StreakReads.readStreakGrimoires>(() =>
     Promise.resolve([]),
   ),
 }));
@@ -307,9 +307,9 @@ vi.mock(import("@/actions/tallies/tally-actions.ts"), () => ({
     typeof import("@/actions/tallies/tally-actions.ts").setTallyDayAction
   >(unmocked("setTallyDayAction")),
 }));
-vi.mock(import("@/server/writes/tallies/tally-store.ts"), () => ({
+vi.mock(import("@/server/reads/tallies/tally-reads.ts"), () => ({
   readGrimoireTallies: vi.fn<
-    typeof import("@/server/writes/tallies/tally-store.ts").readGrimoireTallies
+    typeof import("@/server/reads/tallies/tally-reads.ts").readGrimoireTallies
   >(() => Promise.resolve(undefined)),
 }));
 
@@ -318,9 +318,9 @@ vi.mock(import("@/server/writes/tallies/tally-store.ts"), () => ({
 // default nothing is coming up, there is no Dates list and the quest's
 // today is 30 November 2026.
 vi.mock(import("@/server/reads/passages/date-store.ts"), () => ({
-  readComingUp: vi.fn<typeof import("@/server/reads/passages/date-store.ts").readComingUp>(
-    () => Promise.resolve([]),
-  ),
+  readComingUp: vi.fn<
+    typeof import("@/server/reads/passages/date-store.ts").readComingUp
+  >(() => Promise.resolve([])),
   readGrimoireToday: vi.fn<
     typeof import("@/server/reads/passages/date-store.ts").readGrimoireToday
   >(() => Promise.resolve("2026-11-30")),
@@ -359,17 +359,17 @@ vi.mock(import("@/server/reads/library/library-pin-reads.ts"), () => ({
 // A quest's page reads its Zotero Collection lists and Zotero setup. Tests
 // of those pages supply their own answers; by default a quest has no
 // Zotero Collection lists and the user hasn't connected Zotero.
-vi.mock(import("@/server/writes/zotero/zotero-passage-store.ts"), () => ({
+vi.mock(import("@/server/reads/zotero/zotero-passage-reads.ts"), () => ({
   readZoteroPassage: vi.fn<
-    typeof import("@/server/writes/zotero/zotero-passage-store.ts").readZoteroPassage
+    typeof import("@/server/reads/zotero/zotero-passage-reads.ts").readZoteroPassage
   >(() => Promise.resolve(undefined)),
   readZoteroReferences: vi.fn<
-    typeof import("@/server/writes/zotero/zotero-passage-store.ts").readZoteroReferences
+    typeof import("@/server/reads/zotero/zotero-passage-reads.ts").readZoteroReferences
   >(() => Promise.resolve([])),
 }));
-vi.mock(import("@/server/writes/zotero/zotero-connection.ts"), () => ({
+vi.mock(import("@/server/reads/zotero/zotero-connection-reads.ts"), () => ({
   readZoteroSetup: vi.fn<
-    typeof import("@/server/writes/zotero/zotero-connection.ts").readZoteroSetup
+    typeof import("@/server/reads/zotero/zotero-connection-reads.ts").readZoteroSetup
   >(() => Promise.resolve({ kind: "not-connected" })),
 }));
 vi.mock(import("@/actions/zotero/zotero-actions.ts"), () => ({
@@ -402,21 +402,21 @@ vi.mock(import("@/actions/zotero/zotero-actions.ts"), () => ({
   ),
 }));
 
-vi.mock(import("@/server/writes/essays/essay-store.ts"), () => ({
-  readEssayExport: vi.fn<typeof EssayStore.readEssayExport>(),
-  readEssayOutline: vi.fn<typeof EssayStore.readEssayOutline>(),
-  readEssaySummary: vi.fn<typeof EssayStore.readEssaySummary>(),
-  readParagraphEditor: vi.fn<typeof EssayStore.readParagraphEditor>(),
+vi.mock(import("@/server/reads/essays/essay-reads.ts"), () => ({
+  readEssayExport: vi.fn<typeof EssayReads.readEssayExport>(),
+  readEssayOutline: vi.fn<typeof EssayReads.readEssayOutline>(),
+  readEssaySummary: vi.fn<typeof EssayReads.readEssaySummary>(),
+  readParagraphEditor: vi.fn<typeof EssayReads.readParagraphEditor>(),
 }));
 
-vi.mock(import("@/server/writes/essays/essay-note-store.ts"), () => ({
-  readEssayNotes: vi.fn<typeof EssayNoteStore.readEssayNotes>(() =>
+vi.mock(import("@/server/reads/essays/essay-note-reads.ts"), () => ({
+  readEssayNotes: vi.fn<typeof EssayNoteReads.readEssayNotes>(() =>
     Promise.resolve([]),
   ),
 }));
 
-vi.mock(import("@/server/writes/essays/essay-word-store.ts"), () => ({
-  readEssayTools: vi.fn<typeof EssayWordStore.readEssayTools>(() =>
+vi.mock(import("@/server/reads/essays/essay-word-reads.ts"), () => ({
+  readEssayTools: vi.fn<typeof EssayWordReads.readEssayTools>(() =>
     Promise.resolve(undefined),
   ),
 }));

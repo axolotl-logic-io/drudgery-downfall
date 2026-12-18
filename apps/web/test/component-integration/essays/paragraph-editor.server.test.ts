@@ -1,11 +1,16 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { getDb } from "@/server/infrastructure/db/client.ts";
-import { essayCitations, essayWordChanges } from "@/server/infrastructure/db/tables/essays.ts";
 import {
-  changeOutline,
+  essayCitations,
+  essayWordChanges,
+} from "@/server/infrastructure/db/tables/essays.ts";
+import {
   readEssayOutline,
   readParagraphEditor,
+} from "@/server/reads/essays/essay-reads.ts";
+import {
+  changeOutline,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
 import { outlineSummary } from "@/shared/domain/essays/outline.ts";

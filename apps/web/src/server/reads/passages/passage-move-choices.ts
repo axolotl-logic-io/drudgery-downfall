@@ -1,33 +1,25 @@
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
-import { grimoireOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
+import { dateInTimeZone } from "@/server/infrastructure/db/grimoire-today.ts";
+import { grimoireOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { keepGrimoiresReadToday } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { SHARING_COLUMNS, sharingOf } from "@/server/shared/grimoires/grimoire-sharing.ts";
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
-import { type GrimoireId, parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import { dateInTimeZone } from "@/server/shared/grimoires/grimoire-today.ts";
+import {
+  SHARING_COLUMNS,
+  sharingOf,
+} from "@/server/reads/grimoires/grimoire-sharing.ts";
+import { toPassage } from "@/server/reads/passages/passage-reads.ts";
+import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import {
+  type GrimoireId,
+  parseGrimoireId,
+  type UserId,
+} from "@/shared/domain/ids.ts";
 import { SPELL_PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
-import { type Passage, toPassage } from "@/server/writes/passages/passage-store.ts";
-
-interface MoveGrimoire {
-  readonly id: GrimoireId;
-  readonly name: string;
-  readonly active: boolean;
-  readonly sharing: GrimoireSharing;
-  readonly nextTaskNumber: number;
-  readonly today: LocalDate;
-  readonly passages: readonly Passage[];
-}
-
-interface MovePassage {
-  readonly quest: MoveGrimoire;
-  readonly list: Passage;
-}
 
 async function readMoveGrimoires(
   user: UserId,
@@ -84,5 +76,4 @@ async function readMoveGrimoires(
   return [...grouped.values()];
 }
 
-export type { MoveGrimoire, MovePassage };
 export { readMoveGrimoires };

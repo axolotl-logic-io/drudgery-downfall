@@ -8,7 +8,12 @@ import { themeReads } from "../../support/themes/theme-stylesheets.ts";
 
 const { "./theme-fonts.ts": FONTS_SOURCE = "" } = import.meta.glob<string>(
   "./theme-fonts.ts",
-  { base: "/src/shared/presentation/themes", query: "?raw", import: "default", eager: true },
+  {
+    base: "/src/shared/presentation/themes",
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
 );
 
 // Each font's options, as in `Nunito({ variable: "--typeface-nunito", ... })`.
@@ -21,7 +26,11 @@ const FONT_SRC = /src: "(?<path>\.\/fonts\/[\w-]+\/[\w.-]+\.woff2)"/gu;
 
 // The font files and licences in the repo; only the keys are used.
 const FONT_FILES = new Set(
-  Object.keys(import.meta.glob("./fonts/*/*.woff2", { base: "/src/shared/presentation/themes" })),
+  Object.keys(
+    import.meta.glob("./fonts/*/*.woff2", {
+      base: "/src/shared/presentation/themes",
+    }),
+  ),
 );
 // The folders that hold a licence: the SIL Open Font License (OFL.txt), or
 // another licence's text, such as Apache's LICENSE.txt.

@@ -10,13 +10,20 @@ import {
   useRef,
   useState,
 } from "react";
-import { monthName, weekdayOf } from "@/shared/presentation/dates/calendar-days.ts";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { addMonths, monthStart, monthWeeks } from "@/shared/domain/passages/dates.ts";
+import {
+  addMonths,
+  monthStart,
+  monthWeeks,
+} from "@/shared/domain/passages/dates.ts";
 import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
+import {
+  monthName,
+  weekdayOf,
+} from "@/shared/presentation/dates/calendar-days.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 
 const COPY: typeof DATES_COPY.dialog = DATES_COPY.dialog;
 const WEEK_DAYS = 7;

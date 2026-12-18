@@ -9,7 +9,6 @@ import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
 import type { JSX } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
-import { readSignInLinkUser } from "@/server/writes/accounts/sign-in-links.ts";
 import BadlandsPage from "@/app/badlands/page.tsx";
 import CreditsPage from "@/app/credits/page.tsx";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
@@ -24,27 +23,34 @@ import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import TimerSetupPage from "@/app/timer/setup/page.tsx";
 import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import {
   readEssayExport,
   readEssayOutline,
   readParagraphEditor,
-} from "@/server/writes/essays/essay-store.ts";
-import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+} from "@/server/reads/essays/essay-reads.ts";
 import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
-import {
-  type GrimoirePeople,
-  listGrimoirePeople,
-} from "@/server/writes/grimoires/membership-store.ts";
-import { getGrimoire, listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
 import { readActivityNow } from "@/server/reads/health/health-store.ts";
-import { readComingUp, readPropheciesPassages } from "@/server/reads/passages/date-store.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { type Passage, readPassages } from "@/server/writes/passages/passage-store.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import {
+  readComingUp,
+  readPropheciesPassages,
+} from "@/server/reads/passages/date-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
-import { readStreakGrimoires } from "@/server/writes/streaks/streak-store.ts";
+import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import type { GrimoirePeople } from "@/shared/contracts/grimoires/membership.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import {
+  GRIMOIRE_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";

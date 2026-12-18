@@ -1,30 +1,40 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
-import { passageOpenTo, spellOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
-import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
-import { getDb, inTransaction, type Transaction } from "@/server/infrastructure/db/client.ts";
+import {
+  inTransaction,
+  type Transaction,
+} from "@/server/infrastructure/db/client.ts";
 import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
+import {
+  checkedOffOn,
+  grimoireTodayOf,
+  SPELL_COLUMNS,
+} from "@/server/infrastructure/db/grimoire-today.ts";
 import { moveBefore } from "@/server/infrastructure/db/move-before.ts";
+import {
+  passageOpenTo,
+  spellOpenTo,
+} from "@/server/infrastructure/db/owner-scope.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { readPassage } from "@/server/reads/passages/passage-reads.ts";
+import { passageRows } from "@/server/reads/passages/spell-reads.ts";
+import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
 import {
   latestCheckOff,
   recordCheckOff,
   recordEvents,
   takeBackEvents,
 } from "@/server/writes/experience/experience-store.ts";
-import { keepGrimoireReadToday } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/shared/domain/ids.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import { convertSpells } from "./convert-spells.ts";
 import {
-  checkedOffOn,
-  grimoireTodayOf,
-  SPELL_COLUMNS,
-  type SpellColumns,
-  spellColumnsAt,
-} from "@/server/shared/grimoires/grimoire-today.ts";
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/shared/domain/ids.ts";
 import {
   type PassageId,
   SPELL_PASSAGE_KIND,
@@ -33,13 +43,19 @@ import {
   spellText,
 } from "@/shared/domain/passages/passage.ts";
 import {
+  SPELL_ID,
+  type SpellChange,
+  type SpellId,
+} from "@/shared/domain/passages/spell.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { convertSpells } from "./convert-spells.ts";
+import {
   insertionPosition,
   insertSplitParts,
   lockPassageGrimoires,
   moveItemHistory,
   reserveTaskNumbers,
 } from "./passage-moves.ts";
-import { readPassage } from "./passage-store.ts";
 import {
   CHECK_OFF,
   type Inverse,
@@ -49,110 +65,15 @@ import {
   reversePassageChange,
   savePassageInverse,
 } from "./passage-undo.ts";
-import { SPELL_ID, type SpellChange, type SpellId } from "@/shared/domain/passages/spell.ts";
 
 type Row = typeof spells.$inferSelect;
 type WriteRow = Row & { readonly savedCheckedOff: boolean };
-
-function toSpell(row: Row): {
-  id: ReturnType<typeof SPELL_ID.parse>;
-  text: string;
-  taskNumber: number | null;
-  checkedOff: boolean;
-  recurring: boolean;
-  cadence: Cadence;
-  day: string | null;
-  createdAt: Date;
-} {
-  return {
-    id: SPELL_ID.parse(row.id),
-    text: row.text,
-    taskNumber: row.taskNumber,
-    checkedOff: row.checkedOff,
-    recurring: row.recurring,
-    cadence: row.cadence,
-    day: row.day,
-    createdAt: row.createdAt,
-  };
-}
-
-type Spell = ReturnType<typeof toSpell>;
 
 type RefusedChange = "missing" | "invalid-text" | "unchanged";
 type ForwardChange = Exclude<SpellChange, { kind: "undo" | "redo" }>;
 type StoredChange =
   | RefusedChange
   | { readonly after?: Row | undefined; readonly added?: Row[] };
-
-// The list's items, with each counted checked off as the columns say, in
-// their saved order; a Dates list's dates in day order before that.
-function passageRows(
-  tx: Transaction | ReturnType<typeof getDb>,
-  user: UserId,
-  {
-    questId,
-    listId,
-    lock = false,
-    itemId,
-  }: {
-    readonly questId: GrimoireId;
-    readonly listId: PassageId;
-    readonly lock?: boolean;
-    readonly itemId?: SpellId | undefined;
-  },
-  columns: SpellColumns,
-): Promise<WriteRow[]> {
-  let item: ReturnType<typeof eq> | undefined;
-  if (itemId !== undefined) {
-    item = eq(spells.id, itemId);
-  }
-  const query = tx
-    .select({ ...columns, savedCheckedOff: spells.checkedOff })
-    .from(spells)
-    .where(
-      and(
-        eq(spells.questId, questId),
-        eq(spells.listId, listId),
-        item,
-        spellOpenTo(user),
-      ),
-    )
-    .orderBy(spells.day, spells.position, spells.id);
-  if (lock === true) {
-    return Promise.resolve(query.for("update"));
-  }
-  return Promise.resolve(query);
-}
-
-// The list's items, each checked off or not at the instant now. It is read
-// inside a cached read, which it keeps until the quest's next midnight.
-async function readSpells(
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-  now: Date,
-): Promise<Spell[]> {
-  await keepGrimoireReadToday(user, questId);
-  return await withAppErrors("readListItems", async () => {
-    const rows = await passageRows(
-      getDb(),
-      user,
-      { questId, listId },
-      spellColumnsAt(now),
-    );
-    return rows.map(toSpell);
-  });
-}
-
-// The list's items now, by the database's clock, for the quest's page.
-async function readSpellsNow(
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<Spell[]> {
-  "use cache";
-  return await readSpells(user, questId, listId, await databaseNow());
-}
 
 interface PassageWrite {
   readonly tx: Transaction;
@@ -721,5 +642,4 @@ async function writePassageContents(
   return written;
 }
 
-export type { Spell };
-export { changeWithin, readSpells, readSpellsNow, writePassageContents };
+export { changeWithin, writePassageContents };

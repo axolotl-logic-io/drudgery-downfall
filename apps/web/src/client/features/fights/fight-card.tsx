@@ -4,28 +4,28 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
 import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
+import { useFlee } from "@/client/features/fights/use-flee.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
+import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
+import type { Monster } from "@/shared/domain/fights/monsters.ts";
+import type { FightResult } from "@/shared/domain/health/health.ts";
+import { formatAmount } from "@/shared/presentation/copy/count.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { MONSTER_NAME_CLASSES } from "@/shared/presentation/fights/fight-classes.ts";
+import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/shared/presentation/fights/monster-art-classes.ts";
 import { MonsterAttackStat } from "@/shared/presentation/fights/monster-details.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
 import { Card } from "@/shared/presentation/ui/card.tsx";
 import { HealthChange } from "@/shared/presentation/ui/health-change.tsx";
 import { HealthMeter } from "@/shared/presentation/ui/health-meter.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
 import {
   VitalLabel,
   VitalRows,
   VitalValue,
 } from "@/shared/presentation/ui/vital-rows.tsx";
-import { useFlee } from "@/client/features/fights/use-flee.ts";
-import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
-import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
-import type { Monster } from "@/shared/domain/fights/monsters.ts";
-import type { FightResult } from "@/shared/domain/health/health.ts";
-import { formatAmount } from "@/shared/presentation/copy/count.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 
 const FIGHT_LABEL =
   "mb-0.5 font-body text-muted text-xs uppercase tracking-wider";

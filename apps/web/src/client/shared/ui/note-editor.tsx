@@ -12,10 +12,10 @@ import {
   useTransition,
 } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
+import type { NoteSaveResult } from "@/shared/domain/notes/plain-note.ts";
 import { TextArea } from "@/shared/presentation/ui/field-control.tsx";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import type { NoteSaveResult } from "@/shared/domain/notes/plain-note.ts";
 
 const NOTE_ROWS = 3;
 

@@ -12,8 +12,11 @@ import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { FinderLink, FinderRow } from "@/shared/presentation/ui/finder-results.tsx";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import {
+  FinderLink,
+  FinderRow,
+} from "@/shared/presentation/ui/finder-results.tsx";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";

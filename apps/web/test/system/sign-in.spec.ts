@@ -11,7 +11,10 @@ import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
 } from "@/shared/domain/routes.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import {
+  LINK_PAGE_COPY,
+  LOGIN_COPY,
+} from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";

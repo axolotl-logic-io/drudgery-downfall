@@ -5,7 +5,6 @@ import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { SelectField, TextField } from "@/client/shared/ui/field.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import {
   NODE_ID,
   type NodeId,
@@ -16,6 +15,7 @@ import {
 } from "@/shared/domain/essays/outline.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/domain/passages/passage.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 
 import type { OutlineDialogMode } from "./outline-view.ts";
 

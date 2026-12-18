@@ -1,0 +1,33 @@
+// A user's Zotero connection with its API key, read for the Zotero sync and
+// the connection's own actions.
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { zoteroConnectionOwnedBy } from "@/server/infrastructure/db/owner-scope.ts";
+import { zoteroConnections } from "@/server/infrastructure/db/tables/zotero.ts";
+import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import type { ZoteroKey } from "@/server/infrastructure/zotero/zotero-api.ts";
+import type { ZoteroConnection } from "@/shared/contracts/zotero/zotero-setup.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+
+// The connection with its key, for src/server/writes/zotero/zotero-sync.ts and
+// the connection's own actions alone.
+interface ZoteroConnectionKey extends ZoteroConnection, ZoteroKey {}
+
+function readZoteroKey(
+  owner: UserId,
+): Promise<ZoteroConnectionKey | undefined> {
+  return withAppErrors("readZoteroKey", async () => {
+    const [row] = await getDb()
+      .select({
+        username: zoteroConnections.username,
+        writeAccess: zoteroConnections.writeAccess,
+        apiKey: zoteroConnections.apiKey,
+        zoteroUserId: zoteroConnections.zoteroUserId,
+      })
+      .from(zoteroConnections)
+      .where(zoteroConnectionOwnedBy(owner));
+    return row;
+  });
+}
+
+export type { ZoteroConnectionKey };
+export { readZoteroKey };

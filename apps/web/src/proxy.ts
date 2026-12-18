@@ -1,7 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { readSessionToken, SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
-import { systemNow } from "@/shared/domain/clock.ts";
+import {
+  readSessionToken,
+  SESSION_COOKIE_NAME,
+} from "@/server/auth/session-token.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { systemNow } from "@/shared/domain/clock.ts";
 import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import { PAGE_ADDRESS_HEADER, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { TIMER_PATH } from "@/shared/domain/timer/schedule.ts";

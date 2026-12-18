@@ -6,23 +6,21 @@
 // change its pins, and a change expires what its members read.
 
 import { describe, expect, test } from "vitest";
-import type { User } from "@/server/writes/accounts/users-store.ts";
 import {
   pinPassageAction,
   placePinnedPassageAction,
 } from "@/actions/passages/passage-pin-actions.ts";
-import type { Grimoire } from "@/server/writes/grimoires/store.ts";
-import { pinRows } from "@/shared/domain/passages/passage-pin-layout.ts";
+import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import {
   pinPassage,
   placePinnedPassage,
-  readPassagePins,
 } from "@/server/writes/passages/passage-pin-store.ts";
-import {
-  type Passage,
-  readPassages,
-  savePassage,
-} from "@/server/writes/passages/passage-store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import { pinRows } from "@/shared/domain/passages/passage-pin-layout.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

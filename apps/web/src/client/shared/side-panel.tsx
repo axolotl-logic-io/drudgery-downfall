@@ -13,12 +13,12 @@ import {
   useRef,
 } from "react";
 import { createPortal } from "react-dom";
+import { NotificationTarget } from "@/client/shared/notification-target.tsx";
 import { slideFromNow } from "@/client/shared/panel-slide.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { NotificationTarget } from "@/client/features/site/notification.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 const PANEL_CONTROLS = "button, a[href], input, select, textarea, [tabindex]";
 const PANEL_TAB =

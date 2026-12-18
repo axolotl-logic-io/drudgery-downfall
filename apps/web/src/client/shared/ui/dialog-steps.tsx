@@ -14,8 +14,8 @@ import {
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const STEP_LAYOUT = "flex flex-col gap-4";
 interface Back {

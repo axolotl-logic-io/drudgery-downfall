@@ -12,44 +12,50 @@ import {
   useRef,
   useState,
 } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
 import { DateCalendar } from "@/client/features/passages/date-calendar.tsx";
 import { chosenCalendarDay } from "@/client/features/passages/date-calendar-focus.ts";
-import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import {
   editorFor,
   type PassageChangeAction,
   type PassageChanges,
   usePassageChangeAction,
 } from "@/client/features/passages/passage-changes.ts";
-import type { Refuse, SpellDraft } from "@/client/features/passages/spell-draft.ts";
+import type {
+  Refuse,
+  SpellDraft,
+} from "@/client/features/passages/spell-draft.ts";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import {
   SelectControl,
   TextAreaField,
   TextField,
 } from "@/client/shared/ui/field.tsx";
-import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
-import type { ComingDate, PropheciesPassages } from "@/server/reads/passages/date-store.ts";
+import type {
+  ComingDate,
+  PropheciesPassages,
+} from "@/shared/contracts/passages/dates.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
 import type { SpellChange } from "@/shared/domain/passages/spell.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
-import type { StreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
 import type { Cadence, LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
+import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
+import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 const ADD_COPY: typeof GRIMOIRE_OVERVIEW_COPY.adder =
   GRIMOIRE_OVERVIEW_COPY.adder;

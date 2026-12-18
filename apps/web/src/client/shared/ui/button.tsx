@@ -2,19 +2,12 @@
 
 import { Slot } from "radix-ui";
 import type { ComponentProps, JSX } from "react";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { useHydrated } from "@/client/shared/use-hydrated.ts";
-
-type TextVariant =
-  | "primary"
-  | "secondary"
-  | "danger"
-  | "link"
-  | "back"
-  | "chip"
-  | "row"
-  | "item"
-  | "cell";
+import {
+  buttonAppearance,
+  type TextVariant,
+} from "@/shared/presentation/ui/button-appearance.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 type ButtonProps = Omit<
   ComponentProps<"button">,
@@ -54,13 +47,8 @@ function Button({
 }: ButtonProps): JSX.Element {
   const hydrated = useHydrated();
   const appearance = {
-    "data-button": variant,
-    "data-button-size": size,
-    "data-button-tone": tone,
+    ...buttonAppearance({ variant, size, tone, label, busy, pressed, title }),
     "aria-label": label ?? props["aria-label"],
-    "aria-busy": busy,
-    "aria-pressed": pressed,
-    title,
   };
   if (asChild === true) {
     return (

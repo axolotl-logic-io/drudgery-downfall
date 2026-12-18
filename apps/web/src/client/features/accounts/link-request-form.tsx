@@ -10,11 +10,11 @@ import {
 } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
-import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import {
   IDLE,
   type LinkRequestState,
 } from "@/shared/contracts/accounts/link-request-state.ts";
+import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface LinkRequestFormWords {
   readonly emailLabel: string;

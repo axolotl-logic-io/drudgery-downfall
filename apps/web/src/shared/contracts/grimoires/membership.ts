@@ -2,7 +2,8 @@
 // share about quest membership and invitations. The browser imports this
 // module, so it imports nothing server-only.
 
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 
 // How long an invitation's emailed acceptance link works.
 const INVITATION_LINK_LIFETIME_DAYS = 7;
@@ -28,5 +29,44 @@ type AnswerInvitation = (request: {
   readonly accept: boolean;
 }) => Promise<MembershipResult>;
 
-export type { AnswerInvitation, GrimoireSharing, MembershipResult };
+// A person as others in a quest see them: their name, or their email
+// address when they have given no name, as message authors are shown
+// for display. A pending invitee is shown only by the
+// address they were invited at, so inviting reveals nothing of an
+// existing account, not even whether there is one.
+interface GrimoirePerson {
+  readonly id: UserId;
+  readonly displayName: string;
+}
+
+// Who a quest is open to, and who is invited to it, as someone it is open
+// to sees them.
+interface GrimoirePeople {
+  readonly owner: GrimoirePerson;
+  // Accepted members, in the order they joined.
+  readonly members: readonly (GrimoirePerson & { readonly joinedAt: Date })[];
+  // Pending invitations, oldest first.
+  readonly invited: readonly (GrimoirePerson & { readonly invitedAt: Date })[];
+}
+
+// A quest the user is invited to and hasn't accepted, as Pending lists it:
+// the quest's name and who invited them, and nothing else of the quest.
+interface PendingGrimoire {
+  readonly questId: GrimoireId;
+  readonly name: string;
+  // Its status, the Quests tab it moves to once accepted.
+  readonly status: GrimoireStatus;
+  // The inviter's display name, or undefined if their account is gone.
+  readonly invitedBy: string | undefined;
+  readonly invitedAt: Date;
+}
+
+export type {
+  AnswerInvitation,
+  GrimoirePeople,
+  GrimoirePerson,
+  GrimoireSharing,
+  MembershipResult,
+  PendingGrimoire,
+};
 export { INVITATION_LINK_LIFETIME_DAYS, INVITATIONS_PER_HOUR };

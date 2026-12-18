@@ -4,7 +4,6 @@
 // worked out from the time elapsed since the start, never from counted
 // ticks, so a refresh, a late join or a sleeping device shows the current
 // phase without replaying the ones it missed.
-import type { Route } from "next";
 import { z } from "zod";
 import type { TimerSchedule } from "@/shared/contracts/timer.ts";
 
@@ -162,15 +161,6 @@ function parseTimerMinutes(input: string): number | undefined {
   return MINUTES.safeParse(digits).data;
 }
 
-// The link that opens schedule.
-function timerPath({
-  workMinutes,
-  breakMinutes,
-  startMs,
-}: TimerSchedule): Route {
-  return `/timer/${workMinutes}/${breakMinutes}/${startMs}`;
-}
-
 function timeIntoCycle(schedule: TimerSchedule, elapsedMs: number): number {
   const cycleMs =
     (schedule.workMinutes + schedule.breakMinutes) * MS_PER_MINUTE;
@@ -276,7 +266,6 @@ export {
   TIMER_SETUP_PATH,
   type TimerDurations,
   type TimerPhase,
-  timerPath,
   timerPhaseAt,
 };
 

@@ -10,13 +10,13 @@ import TimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import { PageHeader } from "@/client/features/site/page-header.tsx";
 import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
 import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import { TimerSetup } from "@/client/features/timer/timer-setup.tsx";
 import { USER_ID } from "@/shared/domain/ids.ts";
-import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import type { SprintWords } from "@/shared/domain/timer/sprints.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   animationsOf,
@@ -49,7 +49,9 @@ vi.mock(
   () => import("../../../support/timer/timer-router.ts"),
 );
 vi.mock(import("@/server/auth/current-user.ts"), () => ({
-  requireUser: vi.fn<typeof import("@/server/auth/current-user.ts").requireUser>(() =>
+  requireUser: vi.fn<
+    typeof import("@/server/auth/current-user.ts").requireUser
+  >(() =>
     Promise.resolve({
       id: USER_ID.parse("00000000-0000-4000-8000-000000000001"),
       email: "timer@example.test",

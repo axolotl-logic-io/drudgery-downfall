@@ -1,12 +1,15 @@
 import Link from "next/link";
 import type { JSX } from "react";
-import { longWeekdayOf } from "@/shared/presentation/dates/calendar-days.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
-import { type EssayToolsView, signedWords } from "@/shared/domain/essays/essay-words.ts";
-import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import {
+  type EssayToolsView,
+  signedWords,
+} from "@/shared/domain/essays/essay-words.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { longWeekdayOf } from "@/shared/presentation/dates/calendar-days.ts";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
+import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 
 function EssayTools({
   address,
@@ -62,13 +65,13 @@ function EssayTools({
           })}
         </tbody>
       </table>
-      <Button
-        asChild={true}
+      <Link
+        href={essayExportPath(address)}
         className="mt-2 w-full justify-center"
-        variant="secondary"
+        {...buttonAppearance({ variant: "secondary" })}
       >
-        <Link href={essayExportPath(address)}>{ESSAY_COPY.export}</Link>
-      </Button>
+        {ESSAY_COPY.export}
+      </Link>
     </div>
   );
 }

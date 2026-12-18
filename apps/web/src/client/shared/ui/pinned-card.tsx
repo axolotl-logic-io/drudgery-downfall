@@ -4,10 +4,10 @@ import type { Route } from "next";
 import Link from "next/link";
 import { type JSX, type ReactNode, type Ref, useCallback, useId } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Card } from "@/shared/presentation/ui/card.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { ReorderHandle, TilePlacement } from "@/client/shared/ui/placement.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 interface FolioPinProps<Id extends string> {
   readonly id: Id;

@@ -1,10 +1,8 @@
 "use client";
 
 import {
-  createContext,
   type JSX,
   type ReactNode,
-  use,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -12,8 +10,11 @@ import {
   useTransition,
 } from "react";
 import { createPortal } from "react-dom";
+import {
+  type Mount,
+  MountContext,
+} from "@/client/shared/notification-mount.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import {
   NotificationContext,
   type NotificationOptions,
@@ -21,6 +22,7 @@ import {
 } from "@/client/shared/ui/use-notification.ts";
 import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface Entry extends NotificationOptions {
   readonly owner: string;
@@ -35,22 +37,10 @@ interface Visit {
   readonly entry?: Entry;
 }
 
-type Mount = (element: HTMLDivElement | null) => (() => void) | undefined;
-const MountContext = createContext<Mount | undefined>(undefined);
-MountContext.displayName = "NotificationTarget";
 const PAGE_BAR =
   "fixed inset-x-3 bottom-notification-bottom z-30 mx-auto max-w-lg max-sm:[:root:has([data-essay-dock])_&]:bottom-paragraph-bottom";
 const MODAL_BAR = "absolute inset-x-0 bottom-0 z-20 mx-auto max-w-lg";
 const DIALOG = "[role=dialog], [role=alertdialog], dialog";
-
-// Keep the same notification reachable when a modal makes the page inert.
-function NotificationTarget({
-  className,
-}: {
-  readonly className: string;
-}): JSX.Element {
-  return <div className={className} ref={use(MountContext)} />;
-}
 
 function NotificationProvider({
   children,
@@ -203,4 +193,4 @@ function NotificationProvider({
   );
 }
 
-export { NotificationProvider, NotificationTarget };
+export { NotificationProvider };

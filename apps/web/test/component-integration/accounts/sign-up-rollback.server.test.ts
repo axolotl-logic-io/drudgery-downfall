@@ -40,8 +40,11 @@ describe("sign up rollback", () => {
     `);
       vi.stubEnv("DATABASE_URL", database.url);
       vi.resetModules();
-      const { confirmSignUp, readSignUpEmail } = await import(
+      const { confirmSignUp } = await import(
         "@/server/writes/accounts/sign-up-links.ts"
+      );
+      const { readSignUpEmail } = await import(
+        "@/server/reads/accounts/sign-up-link-reads.ts"
       );
 
       await expect(confirmSignUp(token, now, MABEL)).rejects.toMatchObject({

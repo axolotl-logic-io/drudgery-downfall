@@ -9,8 +9,8 @@ import {
   useRef,
 } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { SEARCH_COPY } from "@/shared/presentation/copy/search.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function SearchField({
   label,

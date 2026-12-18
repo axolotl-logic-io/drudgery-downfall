@@ -1,10 +1,10 @@
 import { Crosshair, Feather, Heart, LockKeyhole, Swords } from "lucide-react";
 import type { JSX, ReactNode } from "react";
+import type { Monster } from "@/shared/domain/fights/monsters.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { FIGHT_STAT_CLASSES } from "@/shared/presentation/fights/fight-classes.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { BADGE_MASK } from "@/shared/presentation/fights/monster-art-classes.ts";
-import type { Monster } from "@/shared/domain/fights/monsters.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 
 function MonsterAttackStat({
   monster,

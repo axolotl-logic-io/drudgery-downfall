@@ -1,20 +1,24 @@
 // Which lists a quest pins and how they are arranged on its Overview.
 import { and, asc, desc, eq, isNotNull, max, sql } from "drizzle-orm";
-import { passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
-import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
-import { getDb, inTransaction, type Transaction } from "@/server/infrastructure/db/client.ts";
+import {
+  inTransaction,
+  type Transaction,
+} from "@/server/infrastructure/db/client.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { keepGrimoireRead } from "@/server/reads/grimoires/grimoire-reads.ts";
+import { lockAccountForWrite } from "@/server/writes/accounts/users-store.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/shared/domain/passages/passage.ts";
-import { lockPassageGrimoires } from "./passage-moves.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/shared/domain/passages/passage.ts";
 import {
   type PassagePin,
   type PinEdge,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
+import { lockPassageGrimoires } from "./passage-moves.ts";
 
 // The next list position in a locked quest. Its first list starts pinned.
 async function arrivingPassagePlacement(
@@ -31,29 +35,6 @@ async function arrivingPassagePlacement(
     return { position: 0, pinnedPosition: 0 };
   }
   return { position: last.position + 1, pinnedPosition: null };
-}
-
-// The quest's pinned lists, in their pinned order.
-async function readPassagePins(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<PassagePin[]> {
-  "use cache";
-  keepGrimoireRead(user, questId);
-  return await withAppErrors("readListPins", async () => {
-    const rows = await getDb()
-      .select({ id: passages.id, row: passages.pinnedRow })
-      .from(passages)
-      .where(
-        and(
-          eq(passages.questId, questId),
-          isNotNull(passages.pinnedPosition),
-          passageOpenTo(user),
-        ),
-      )
-      .orderBy(asc(passages.pinnedPosition), asc(passages.position));
-    return rows.map(({ id, row }) => ({ id: PASSAGE_ID.parse(id), row }));
-  });
 }
 
 // Runs change on the quest's pinned lists, in order, once the quest is
@@ -188,9 +169,4 @@ function placePinnedPassage(
   });
 }
 
-export {
-  arrivingPassagePlacement,
-  pinPassage,
-  placePinnedPassage,
-  readPassagePins,
-};
+export { arrivingPassagePlacement, pinPassage, placePinnedPassage };

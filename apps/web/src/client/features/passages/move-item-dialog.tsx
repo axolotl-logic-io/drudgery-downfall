@@ -8,30 +8,30 @@ import {
   useRef,
   useState,
 } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import type { DateDialogs } from "@/client/features/passages/date-dialogs.tsx";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import type { PassageChanges } from "@/client/features/passages/passage-changes.ts";
 import {
   grimoireOption,
   usePassageDestination,
 } from "@/client/features/passages/passage-destination.ts";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { SelectField } from "@/client/shared/ui/field.tsx";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type {
   MoveGrimoire,
   MovePassage,
-} from "@/server/reads/passages/passage-move-choices.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
+} from "@/shared/contracts/passages/move-choices.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 
 interface ItemMove {
   readonly show: (item: Spell, opener: HTMLElement | null) => void;
@@ -77,7 +77,7 @@ function useItemMove({
   readonly toDate: DateDialogs["move"];
   readonly fallback: { readonly current: HTMLElement | null };
 }): ItemMove {
-  const [item, setItem] = useState<Spell>();
+  const [item, setItem] = useState<Spell | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const {

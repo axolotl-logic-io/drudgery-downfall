@@ -9,21 +9,23 @@ import {
 } from "@/actions/passages/passage-pin-actions.ts";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { readEssayNotes } from "@/server/writes/essays/essay-note-store.ts";
-import { readEssayOutline } from "@/server/writes/essays/essay-store.ts";
-import { readEssayTools } from "@/server/writes/essays/essay-word-store.ts";
-import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
-import { listGrimoirePeople } from "@/server/writes/grimoires/membership-store.ts";
-import { type Grimoire, getGrimoire } from "@/server/writes/grimoires/store.ts";
+import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
+import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
+import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
+import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import {
   PASSAGE_ID,
   type PassageKind,
   SPELL_PASSAGE_KIND,
 } from "@/shared/domain/passages/passage.ts";
-import { readPassagePins } from "@/server/writes/passages/passage-pin-store.ts";
-import { type Passage, readPassages } from "@/server/writes/passages/passage-store.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
-import { readSpellsNow, type Spell } from "@/server/writes/passages/spell-store.ts";
 import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
@@ -34,6 +36,7 @@ import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
@@ -80,8 +83,15 @@ vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
   () => import("../../../experience/experience-store-test-kit.ts"),
 );
-vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
-  getGrimoire: vi.fn<typeof import("@/server/writes/grimoires/store.ts").getGrimoire>(),
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../../../experience/experience-reads-test-kit.ts"),
+);
+vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
+  getGrimoire:
+    vi.fn<
+      typeof import("@/server/reads/grimoires/grimoire-reads.ts").getGrimoire
+    >(),
 }));
 vi.mock(
   import("next/navigation"),

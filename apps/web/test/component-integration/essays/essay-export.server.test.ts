@@ -2,14 +2,16 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { essayCitations } from "@/server/infrastructure/db/tables/essays.ts";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
 import {
-  changeOutline,
   readEssayExport,
   readEssayOutline,
   readParagraphEditor,
+} from "@/server/reads/essays/essay-reads.ts";
+import {
+  changeOutline,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
+import { citationMarker } from "@/shared/domain/essays/citation.ts";
 import { entryFromBib } from "@/shared/domain/zotero/works-cited.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

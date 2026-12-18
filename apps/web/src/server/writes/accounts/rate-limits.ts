@@ -12,12 +12,16 @@
 
 import { inArray, lte, type SQL, sql } from "drizzle-orm";
 import type { PgInsertValue } from "drizzle-orm/pg-core";
-import { normalizeEmail } from "@/server/writes/accounts/users-store.ts";
 import { hmacSha256 } from "@/server/infrastructure/crypto/hmac.ts";
-import { type Database, getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
+import {
+  type Database,
+  getDb,
+  inTransaction,
+} from "@/server/infrastructure/db/client.ts";
 import { rateLimits } from "@/server/infrastructure/db/tables/rate-limits.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { normalizeEmail } from "@/server/writes/accounts/users-store.ts";
 import { INVITATIONS_PER_HOUR } from "@/shared/contracts/grimoires/membership.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 

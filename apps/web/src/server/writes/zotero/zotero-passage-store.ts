@@ -15,10 +15,15 @@ import {
   notInArray,
   sql,
 } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import {
+  getDb,
+  inTransaction,
+  type Transaction,
+} from "@/server/infrastructure/db/client.ts";
+import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
+import { moveBefore } from "@/server/infrastructure/db/move-before.ts";
 import {
   grimoireOwnedBy,
-  passageOpenTo,
   passageOwnedBy,
   zoteroConnectionOwnedBy,
   zoteroNoteOpenTo,
@@ -28,20 +33,10 @@ import {
   zoteroReferenceOpenTo,
   zoteroReferenceOwnedBy,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import type { Clock } from "@/shared/domain/clock.ts";
-import {
-  type Database,
-  getDb,
-  inTransaction,
-  type Transaction,
-} from "@/server/infrastructure/db/client.ts";
-import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
-import { moveBefore } from "@/server/infrastructure/db/move-before.ts";
-import { expireReads, keepRead } from "@/server/infrastructure/db/read-cache.ts";
+import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { essayCitations } from "@/server/infrastructure/db/tables/essays.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
 import {
   zoteroConnections,
   zoteroNotes,
@@ -49,6 +44,15 @@ import {
   zoteroReferences,
 } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import type { ZoteroNote } from "@/server/infrastructure/zotero/zotero-api.ts";
+import {
+  findPassageNameConflict,
+  type PassageNameConflict,
+} from "@/server/reads/passages/passage-name-store.ts";
+import type { ReferenceRow } from "@/server/reads/zotero/zotero-passage-reads.ts";
+import { orUndefined } from "@/server/shared/zotero/zotero-values.ts";
+import { arrivingPassagePlacement } from "@/server/writes/passages/passage-pin-store.ts";
+import type { Clock } from "@/shared/domain/clock.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { NOTE_MAX, NOTE_TEXT } from "@/shared/domain/notes/plain-note.ts";
 import {
@@ -56,29 +60,18 @@ import {
   PASSAGE_WORD,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
-import {
-  findPassageNameConflict,
-  type PassageNameConflict,
-} from "@/server/reads/passages/passage-name-store.ts";
-import { arrivingPassagePlacement } from "@/server/writes/passages/passage-pin-store.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { noteFromHtml } from "@/shared/domain/zotero/note-text.ts";
 import { plainText } from "@/shared/domain/zotero/works-cited.ts";
 import {
-  SYNC_RESULT,
   type SyncProblem,
   type SyncResult,
   UNAVAILABLE,
-  type Unavailable,
   WORKS_CITED_ENTRY,
   type WorksCitedEntry,
-  ZOTERO_NOTE_ID,
-  ZOTERO_REFERENCE_ID,
   type ZoteroNoteId,
   type ZoteroReferenceId,
 } from "@/shared/domain/zotero/zotero.ts";
-import type { ZoteroNote } from "@/server/infrastructure/zotero/zotero-api.ts";
+import { formatCount } from "@/shared/presentation/copy/count.ts";
 
 // How long a sync may hold its list before another may start: longer than
 // any sync takes, so only a sync that never finished is overtaken.
@@ -88,63 +81,6 @@ const LINE_BREAKS = /\s+/gu;
 const FALLBACK_NAME = "Zotero Collection";
 const PASSAGE_NAME_MAX = 80;
 
-// A note on a reference, as the list's page shows it.
-interface ZoteroReferenceNote {
-  readonly id: ZoteroNoteId;
-  // The note's text: what waits for the next sync, else what Zotero had.
-  readonly text: string;
-  // Whether the text waits for the next sync.
-  readonly waiting: boolean;
-  // Whether it may be edited here: a note with formatting is edited in
-  // Zotero.
-  readonly editable: boolean;
-  // Who wrote it: the person who last wrote it here, else the quest's
-  // owner, whose library it is in. Undefined when they have no name.
-  readonly author: string | undefined;
-}
-
-// The ordered reference entry as Overview shows it.
-interface ZoteroReferenceSummary {
-  readonly id: ZoteroReferenceId;
-  readonly entry: WorksCitedEntry;
-  readonly buried: boolean;
-}
-
-// One reference of a Zotero Collection list, as its Scroll page shows it.
-interface ZoteroReference extends ZoteroReferenceSummary {
-  // The item's page on zotero.org, if Zotero gave one.
-  readonly href: string | undefined;
-  // The checkmark as the last sync read it; undefined before a sync read
-  // the checkmark tag.
-  readonly checked: boolean | undefined;
-  // The checkmark the next sync sends, if any.
-  readonly pending: boolean | undefined;
-  // Its notes, oldest first.
-  readonly notes: readonly ZoteroReferenceNote[];
-}
-
-// A Zotero Collection list, as everyone in its quest sees it.
-interface ZoteroPassage {
-  readonly list: Passage;
-  readonly collectionName: string;
-  // The checkmark tag, if the list is checkable.
-  readonly checkmarkTag: string | undefined;
-  // Whether its references show checkmarks that may be changed: the list
-  // is checkable, a sync read its tag, and its collection is available.
-  readonly markable: boolean;
-  // Whether checkmarks show at all: as markable, but also while the
-  // collection is unavailable.
-  readonly checkmarksShown: boolean;
-  // The end of the last successful sync.
-  readonly syncedAt: Date;
-  readonly unavailable: Unavailable | undefined;
-  readonly lastSync: SyncResult;
-  readonly references: readonly ZoteroReference[];
-  // How many checkmark changes and notes wait for the next sync.
-  readonly pending: number;
-}
-
-// An item of the collection as a sync leaves it, in Works Cited order.
 interface SyncedReference {
   readonly defaultCitationText: string | null;
   readonly key: string;
@@ -217,8 +153,6 @@ type SyncEnd =
       readonly clock: Clock;
     });
 
-type ReferenceRow = typeof zoteroReferences.$inferSelect;
-
 function passageNameOf(collectionName: string): string {
   const name = collectionName
     .replace(LINE_BREAKS, " ")
@@ -226,179 +160,6 @@ function passageNameOf(collectionName: string): string {
     .slice(0, PASSAGE_NAME_MAX)
     .trim();
   return PASSAGE_WORD.safeParse(name).data ?? FALLBACK_NAME;
-}
-
-function orUndefined<T>(value: T | null): T | undefined {
-  if (value === null) {
-    return undefined;
-  }
-  return value;
-}
-
-function toReference(
-  row: ReferenceRow,
-  notes: readonly ZoteroReferenceNote[],
-): ZoteroReference {
-  return {
-    ...referenceSummary(row),
-    href: orUndefined(row.href),
-    checked: orUndefined(row.checked),
-    pending: orUndefined(row.pending),
-    notes,
-  };
-}
-
-function referenceSummary({
-  id,
-  entry,
-  buried,
-}: Pick<ReferenceRow, "id" | "entry" | "buried">): ZoteroReferenceSummary {
-  return {
-    id: ZOTERO_REFERENCE_ID.parse(id),
-    entry: WORKS_CITED_ENTRY.parse(entry),
-    buried,
-  };
-}
-
-async function readZoteroReferences(
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<ZoteroReferenceSummary[]> {
-  "use cache";
-  keepRead(user, [questId]);
-  return await withAppErrors("readZoteroReferences", async () => {
-    const rows = await getDb()
-      .select({
-        id: zoteroReferences.id,
-        entry: zoteroReferences.entry,
-        buried: zoteroReferences.buried,
-      })
-      .from(zoteroReferences)
-      .where(
-        and(
-          eq(zoteroReferences.questId, questId),
-          eq(zoteroReferences.listId, listId),
-          zoteroReferenceOpenTo(user),
-        ),
-      )
-      .orderBy(zoteroReferences.position, zoteroReferences.id);
-    return rows.map(referenceSummary);
-  });
-}
-
-const noteOwners = alias(users, "note_owners");
-
-// The list's notes as user sees them, by their item's key.
-async function readNotes(
-  db: Database,
-  user: UserId,
-  listId: PassageId,
-): Promise<Map<string, ZoteroReferenceNote[]>> {
-  const rows = await db
-    .select({ note: zoteroNotes, author: users.name, owner: noteOwners.name })
-    .from(zoteroNotes)
-    .innerJoin(quests, eq(quests.id, zoteroNotes.questId))
-    .innerJoin(noteOwners, eq(noteOwners.id, quests.userId))
-    .leftJoin(users, eq(users.id, zoteroNotes.writtenBy))
-    .where(and(eq(zoteroNotes.listId, listId), zoteroNoteOpenTo(user)))
-    .orderBy(zoteroNotes.position, zoteroNotes.id);
-  const byItem = new Map<string, ZoteroReferenceNote[]>();
-  for (const { note, author, owner } of rows) {
-    let by = owner ?? undefined;
-    if (note.writtenBy !== null) {
-      by = author ?? undefined;
-    }
-    byItem.set(note.itemKey, [
-      ...(byItem.get(note.itemKey) ?? []),
-      {
-        id: ZOTERO_NOTE_ID.parse(note.id),
-        text: note.pending ?? note.text,
-        waiting: note.pending !== null,
-        editable: note.plain,
-        author: by,
-      },
-    ]);
-  }
-  return byItem;
-}
-
-async function readOne(
-  db: Database,
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<ZoteroPassage | undefined> {
-  const [row] = await db
-    .select({ list: passages, zotero: zoteroPassages })
-    .from(zoteroPassages)
-    .innerJoin(passages, eq(passages.id, zoteroPassages.listId))
-    .where(
-      and(
-        eq(zoteroPassages.listId, listId),
-        eq(zoteroPassages.questId, questId),
-        zoteroPassageOpenTo(user),
-        passageOpenTo(user),
-      ),
-    );
-  if (row === undefined) {
-    return undefined;
-  }
-  const [rows, notes] = await Promise.all([
-    db
-      .select()
-      .from(zoteroReferences)
-      .where(
-        and(eq(zoteroReferences.listId, listId), zoteroReferenceOpenTo(user)),
-      )
-      .orderBy(zoteroReferences.position, zoteroReferences.id),
-    readNotes(db, user, listId),
-  ]);
-  const references = rows.map((reference) =>
-    toReference(reference, notes.get(reference.itemKey) ?? []),
-  );
-  const waitingNotes = [...notes.values()]
-    .flat()
-    .filter(({ waiting }) => waiting).length;
-  const { zotero } = row;
-  const checkmarkTag = orUndefined(zotero.checkmarkTag);
-  const checkmarksShown =
-    checkmarkTag !== undefined && zotero.tagRead === checkmarkTag;
-  const unavailable = UNAVAILABLE.safeParse(zotero.unavailable).data;
-  return {
-    list: {
-      id: PASSAGE_ID.parse(row.list.id),
-      name: row.list.name,
-      type: "zotero-collection",
-      position: row.list.position,
-      version: row.list.version,
-    },
-    collectionName: zotero.collectionName,
-    checkmarkTag,
-    checkmarksShown,
-    markable: checkmarksShown && unavailable === undefined,
-    syncedAt: zotero.syncedAt,
-    unavailable,
-    lastSync: SYNC_RESULT.parse(zotero.lastSync),
-    references,
-    pending:
-      references.filter(({ pending }) => pending !== undefined).length +
-      waitingNotes,
-  };
-}
-
-// The quest's Zotero Collection list, as user sees it, or undefined when it
-// isn't one or isn't open to them.
-async function readZoteroPassage(
-  user: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<ZoteroPassage | undefined> {
-  "use cache";
-  keepRead(user, [questId]);
-  return await withAppErrors("readZoteroList", () =>
-    readOne(getDb(), user, questId, listId),
-  );
 }
 
 function referenceValues(
@@ -1577,16 +1338,7 @@ async function finishZoteroSync(
   expireReads({ quests: [questId] });
 }
 
-export type {
-  SentNote,
-  StartNote,
-  SyncedReference,
-  SyncStart,
-  ZoteroPassage,
-  ZoteroReference,
-  ZoteroReferenceNote,
-  ZoteroReferenceSummary,
-};
+export type { SentNote, StartNote, SyncedReference, SyncStart };
 export {
   beginZoteroSync,
   buryZoteroReference,
@@ -1595,8 +1347,6 @@ export {
   insertZoteroPassage,
   markZoteroReference,
   moveZoteroReference,
-  readZoteroPassage,
-  readZoteroReferences,
   removeZoteroPassage,
   saveZoteroNote,
   saveZoteroPassageSettings,

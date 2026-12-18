@@ -13,10 +13,14 @@
 import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { readSessionUser, type User } from "@/server/writes/accounts/users-store.ts";
-import { readSessionToken, SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
-import { systemNow } from "@/shared/domain/clock.ts";
+import {
+  readSessionToken,
+  SESSION_COOKIE_NAME,
+} from "@/server/auth/session-token.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { readSessionUser } from "@/server/reads/accounts/session-user-reads.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { systemNow } from "@/shared/domain/clock.ts";
 import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 
 // The signed-in user, or undefined when the request has no valid session.

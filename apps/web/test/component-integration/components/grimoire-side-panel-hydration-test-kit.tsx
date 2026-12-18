@@ -1,11 +1,11 @@
 // Biome finds no Suspense among react's named exports, so the page reads it
 // from the default export.
 import React, { type ReactNode, use } from "react";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
 import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
 import { PageHeader } from "@/client/features/site/page-header.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 
 const GRIMOIRE_TITLE = "Travel";
 const GRIMOIRE_TRAIL: readonly Breadcrumb[] = [{ label: GRIMOIRE_TITLE }];

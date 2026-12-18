@@ -7,7 +7,10 @@ import {
   INVITATION_LINK_LIFETIME_DAYS,
   INVITATIONS_PER_HOUR,
 } from "@/shared/contracts/grimoires/membership.ts";
-import { EMAIL_SENDER_COPY, SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import {
+  EMAIL_SENDER_COPY,
+  SITE_COPY,
+} from "@/shared/presentation/copy/site.ts";
 import { formatCount } from "./count.ts";
 
 export const GRIMOIRE_MEMBERS_COPY = {

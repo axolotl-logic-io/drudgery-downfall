@@ -5,23 +5,30 @@
 // items (src/server/writes/passages/spell-store.ts).
 
 import { and, asc, desc, eq, gte, isNotNull, type SQL, sql } from "drizzle-orm";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import {
   eventOwnedBy,
   grimoireOpenTo,
   passageOpenTo,
   spellOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import {
   keepGrimoireReadToday,
   keepGrimoiresReadToday,
 } from "@/server/reads/grimoires/grimoire-reads.ts";
+import type {
+  ComingDate,
+  PropheciesPassages,
+} from "@/shared/contracts/passages/dates.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -30,26 +37,14 @@ import {
 } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
-  type PassageId,
   STARTING_DATES_NAME,
 } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 
 // Today in the time zone of the owner of the quest a row reads.
 function ownerToday(now: Date | undefined): SQL<string> {
   return sql<string>`(${databaseInstant(now)} at time zone ${users.timeZone})::date`;
-}
-
-// A date on Home: its text and day, its quest's today, and the quest it
-// is in, which it links to.
-interface ComingDate {
-  readonly id: SpellId;
-  readonly listId: PassageId;
-  readonly text: string;
-  readonly day: LocalDate;
-  readonly today: LocalDate;
-  readonly quest: { readonly id: GrimoireId; readonly name: string };
 }
 
 // The quest's today, in its owner's time zone, or undefined when the quest
@@ -132,22 +127,6 @@ async function readComingUp(
   });
 }
 
-// A Dates list Home's Coming Up can add to, with its quest's today, which a
-// new date starts on.
-interface PropheciesPassage {
-  readonly questId: GrimoireId;
-  readonly grimoireName: string;
-  readonly id: PassageId;
-  readonly name: string;
-  readonly today: LocalDate;
-}
-
-// The Dates lists Coming Up can add to, and the one its menu starts on.
-interface PropheciesPassages {
-  readonly choices: readonly PropheciesPassage[];
-  readonly defaultPassage: PassageId | undefined;
-}
-
 // Every Dates list in the Active quests open to the user, quests oldest
 // first and each quest's lists in order. The menu starts on the list of the
 // newest date the user added, if it is offered, then on their Life's Dates
@@ -224,5 +203,4 @@ async function readPropheciesPassages(
   });
 }
 
-export type { ComingDate, PropheciesPassage, PropheciesPassages };
 export { readComingUp, readGrimoireToday, readPropheciesPassages };

@@ -7,8 +7,8 @@ import {
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
 } from "@/client/features/grimoires/grimoire-panel-tab.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const TAB_ICONS = {
   essay: "list-essay",

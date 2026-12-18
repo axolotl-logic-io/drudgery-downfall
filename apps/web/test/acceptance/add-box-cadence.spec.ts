@@ -1,9 +1,9 @@
 // Issue #1523's scenarios through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/server/writes/accounts/users-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";

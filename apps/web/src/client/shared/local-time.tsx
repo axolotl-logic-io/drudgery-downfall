@@ -1,8 +1,11 @@
 "use client";
 
 import type { JSX } from "react";
-import { formatTime, type TimeDetail } from "@/shared/presentation/time-format.ts";
 import { useHydrated } from "@/client/shared/use-hydrated.ts";
+import {
+  formatTime,
+  type TimeDetail,
+} from "@/shared/presentation/time-format.ts";
 
 // The zone of the time the server renders, the same on every server.
 const SERVER_TIME_ZONE = "UTC";

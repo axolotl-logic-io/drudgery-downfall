@@ -2,14 +2,14 @@
 
 import { z } from "zod";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
 import {
   pinPassage,
   placePinnedPassage,
 } from "@/server/writes/passages/passage-pin-store.ts";
+import { AppError } from "@/shared/contracts/app-error.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 // What a pin button or a pinned list's move shows once it was sent.

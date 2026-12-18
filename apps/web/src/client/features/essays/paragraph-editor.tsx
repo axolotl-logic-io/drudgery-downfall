@@ -16,26 +16,24 @@ import {
   saveParagraphAction,
 } from "@/actions/essays/essay-actions.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
+import { noteSavedWords } from "@/client/shared/saved-words.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { useHydrated } from "@/client/shared/use-hydrated.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import {
   type Citation,
   type CitationChange,
   type CitationReference,
   citationMarker,
 } from "@/shared/domain/essays/citation.ts";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
 import {
   CITATION_MARKER,
   type NodeId,
   type OutlineChange,
 } from "@/shared/domain/essays/outline.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {
   essayPath,
   type ParagraphConflict,
@@ -46,8 +44,10 @@ import {
   paragraphPath,
   paragraphText,
 } from "@/shared/presentation/essays/paragraph.ts";
-import { noteSavedWords } from "@/client/shared/saved-words.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
+import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import {
   CitationDetails,
   CitationPicker,

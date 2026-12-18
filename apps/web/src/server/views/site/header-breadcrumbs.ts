@@ -1,23 +1,25 @@
 import type { Route } from "next";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import type { EssayAddress } from "@/server/writes/essays/essay-store.ts";
-import { readEssayTools } from "@/server/writes/essays/essay-word-store.ts";
-import { type Grimoire, getGrimoire } from "@/server/writes/grimoires/store.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import { GRIMOIRES_SEGMENT, grimoirePath, LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import { GRIMOIRES_SEGMENT, LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import {
   parseGlobalTimerSchedule,
   TIMER_PATH,
   type TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
-import { sharedTimerAccount } from "@/shared/presentation/timer/shared-timer.ts";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { sharedTimerAccount } from "@/shared/presentation/timer/shared-timer.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;

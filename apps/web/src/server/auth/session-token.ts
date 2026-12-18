@@ -3,7 +3,10 @@
 // SESSION_MAX_AGE_SECONDS. The proxy checks only its signature and expiry;
 // src/server/auth/current-user.ts also checks that the epoch is still the user's,
 // so a raised epoch signs every earlier session out.
-import { constantTimeEqual, hmacSha256 } from "@/server/infrastructure/crypto/hmac.ts";
+import {
+  constantTimeEqual,
+  hmacSha256,
+} from "@/server/infrastructure/crypto/hmac.ts";
 import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
 
 const MS_PER_SECOND = 1000;

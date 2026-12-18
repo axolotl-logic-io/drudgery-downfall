@@ -1,4 +1,7 @@
-import type { Event, RecordedEventKind } from "@/shared/domain/experience/experience.ts";
+import type {
+  Event,
+  RecordedEventKind,
+} from "@/shared/domain/experience/experience.ts";
 import { formatAmount, formatCount } from "./count.ts";
 
 // Home's experience strip and Profile's experience card and Events:

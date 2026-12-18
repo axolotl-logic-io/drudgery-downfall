@@ -10,10 +10,10 @@ import { commands, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
+import type { ZoteroReference } from "@/shared/contracts/zotero/zotero-passage.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
-import type { ZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
+import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import {
   boxOf,

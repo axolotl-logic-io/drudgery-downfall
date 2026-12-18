@@ -13,11 +13,12 @@ import type { JSX } from "react";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { readSignInLinkUser } from "@/server/writes/accounts/sign-in-links.ts";
-import type { getGrimoire, listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
+import type { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import type { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
 import {
   boxOfNow,
   MINIMUM_TARGET_PX,
@@ -48,6 +49,10 @@ vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
 );
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
+);
 
 vi.mock(
   import("@/server/auth/current-user.ts"),
@@ -55,18 +60,22 @@ vi.mock(
 );
 
 // The stores the pages read, whose answers each PHONE_PAGES entry sets.
-vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
+vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
   getGrimoire: vi.fn<typeof getGrimoire>(),
+}));
+vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
   listGrimoires: vi.fn<typeof listGrimoires>(),
 }));
 
-vi.mock(import("@/server/writes/accounts/sign-in-links.ts"), () => ({
+vi.mock(import("@/server/reads/accounts/sign-in-link-reads.ts"), () => ({
   readSignInLinkUser: vi.fn<typeof readSignInLinkUser>(),
 }));
 
-vi.mock(import("@/server/writes/accounts/sign-up-links.ts"), () => ({
+vi.mock(import("@/server/reads/accounts/sign-up-link-reads.ts"), () => ({
   readSignUpEmail:
-    vi.fn<typeof import("@/server/writes/accounts/sign-up-links.ts").readSignUpEmail>(),
+    vi.fn<
+      typeof import("@/server/reads/accounts/sign-up-link-reads.ts").readSignUpEmail
+    >(),
 }));
 
 vi.mock(import("@/server/reads/timer/current-timer-reads.ts"), () => ({

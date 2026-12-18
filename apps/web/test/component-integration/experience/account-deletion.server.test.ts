@@ -2,9 +2,9 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {

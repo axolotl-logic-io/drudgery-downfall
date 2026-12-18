@@ -15,26 +15,39 @@ import {
 } from "react";
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import { Notes } from "@/client/features/passages/notes.tsx";
-import { PassageEmpty, PassageSection } from "@/shared/presentation/passages/passage-heading.tsx";
-import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
 import { ActionsMenu, MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import {
   ReorderableItem,
   ReorderableList,
   ReorderHandle,
 } from "@/client/shared/ui/placement.tsx";
-import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type {
+  ZoteroReference,
+  ZoteroReferenceSummary,
+} from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type {
+  ReferenceChange,
+  WorksCitedEntry,
+  ZoteroReferenceId,
+} from "@/shared/domain/zotero/zotero.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import {
+  PassageEmpty,
+  PassageSection,
+} from "@/shared/presentation/passages/passage-heading.tsx";
+import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import { romanNumeral } from "@/shared/presentation/roman-numeral.ts";
+import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 import {
   filtersOn,
   type ReferenceFilters,
@@ -42,16 +55,6 @@ import {
   shownCheck,
   splitReferences,
 } from "@/shared/presentation/zotero/reference-view.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type {
-  ReferenceChange,
-  WorksCitedEntry,
-  ZoteroReferenceId,
-} from "@/shared/domain/zotero/zotero.ts";
-import type {
-  ZoteroReference,
-  ZoteroReferenceSummary,
-} from "@/server/writes/zotero/zotero-passage-store.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;

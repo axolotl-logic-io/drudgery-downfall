@@ -3,43 +3,46 @@
 // importing a collection, syncing it, marking its references, changing its
 // checkmark tag and recovering it, with who in a quest may do what.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/server/writes/accounts/users-store.ts";
 import { listQuickAddGrimoires } from "@/actions/passages/quick-add-actions.ts";
 import {
   createZoteroPassageAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
-import { readParagraphEditor, saveParagraph } from "@/server/writes/essays/essay-store.ts";
+import { readParagraphEditor } from "@/server/reads/essays/essay-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
+import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
+import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
+import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import { PASSAGE_ID, type PassageId } from "@/shared/domain/passages/passage.ts";
-import { readPassages, savePassage } from "@/server/writes/passages/passage-store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import {
   beginZoteroConnection,
   disconnectZotero,
-  readZoteroSetup,
 } from "@/server/writes/zotero/zotero-connection.ts";
-import {
-  readZoteroConnection,
-  readZoteroKey,
-} from "@/server/writes/zotero/zotero-connection-store.ts";
+import { readZoteroConnection } from "@/server/writes/zotero/zotero-connection-store.ts";
 import {
   discardZoteroChanges,
   markZoteroReference,
-  readZoteroPassage,
   removeZoteroPassage,
   saveZoteroPassageSettings,
-  type ZoteroPassage,
 } from "@/server/writes/zotero/zotero-passage-store.ts";
 import {
   importZoteroCollection,
   syncZoteroPassage,
 } from "@/server/writes/zotero/zotero-sync.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import { citationMarker } from "@/shared/domain/essays/citation.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/shared/domain/passages/passage.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

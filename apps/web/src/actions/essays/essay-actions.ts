@@ -6,17 +6,24 @@ import { requireUser } from "@/server/auth/current-user.ts";
 import { saveEssayNote } from "@/server/writes/essays/essay-note-store.ts";
 import {
   changeOutline,
-  type OutlineResult,
   removeEssay,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
+import type { OutlineResult } from "@/shared/contracts/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/shared/domain/essays/outline.ts";
-import { PARAGRAPH_WRITE, type ParagraphResult } from "@/shared/presentation/essays/paragraph.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { NOTE_MAX, type NoteSaveResult, tidyNote } from "@/shared/domain/notes/plain-note.ts";
+import {
+  NOTE_MAX,
+  type NoteSaveResult,
+  tidyNote,
+} from "@/shared/domain/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { grimoirePath } from "@/shared/domain/routes.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import {
+  PARAGRAPH_WRITE,
+  type ParagraphResult,
+} from "@/shared/presentation/essays/paragraph.ts";
+import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });
 const REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });

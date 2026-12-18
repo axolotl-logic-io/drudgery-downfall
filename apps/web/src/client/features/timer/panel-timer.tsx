@@ -1,7 +1,6 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
 import {
   startBrowserTimer,
@@ -9,6 +8,7 @@ import {
 } from "@/client/features/timer/panel-schedule.ts";
 import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
 import { TimerSettings } from "@/client/features/timer/timer-setup.tsx";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 

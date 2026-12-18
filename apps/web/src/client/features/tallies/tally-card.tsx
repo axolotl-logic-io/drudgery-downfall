@@ -1,7 +1,6 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
-import { dayOfMonth, weekdayOf } from "@/shared/presentation/dates/calendar-days.ts";
 import { TallyAmountForm } from "@/client/features/tallies/tally-amount-form.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
@@ -14,6 +13,10 @@ import {
   tallyDays,
 } from "@/shared/domain/tallies/tally.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
+import {
+  dayOfMonth,
+  weekdayOf,
+} from "@/shared/presentation/dates/calendar-days.ts";
 
 // How many heights a day's bar can have, past none.
 const BAR_LEVELS = 8;

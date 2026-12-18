@@ -1,5 +1,9 @@
 import type { EventCounts } from "@/shared/domain/experience/experience.ts";
-import { FIGHT_ID, FIGHTER_ID, type Fight } from "@/shared/domain/fights/fight.ts";
+import {
+  FIGHT_ID,
+  FIGHTER_ID,
+  type Fight,
+} from "@/shared/domain/fights/fight.ts";
 import {
   type Monster,
   type MonsterId,

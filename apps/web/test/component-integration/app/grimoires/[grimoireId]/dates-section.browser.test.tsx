@@ -9,16 +9,18 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { listGrimoirePeople } from "@/server/writes/grimoires/membership-store.ts";
-import { getGrimoire } from "@/server/writes/grimoires/store.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
+import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { readPassagePins } from "@/server/writes/passages/passage-pin-store.ts";
-import { type Passage, readPassages } from "@/server/writes/passages/passage-store.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
-import { readSpellsNow, type Spell } from "@/server/writes/passages/spell-store.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
 import {
@@ -43,8 +45,11 @@ vi.mock(
   import("@/server/auth/current-user.ts"),
   () => import("../../../auth/current-user-test-kit.ts"),
 );
-vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
-  getGrimoire: vi.fn<typeof import("@/server/writes/grimoires/store.ts").getGrimoire>(),
+vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
+  getGrimoire:
+    vi.fn<
+      typeof import("@/server/reads/grimoires/grimoire-reads.ts").getGrimoire
+    >(),
 }));
 vi.mock(
   import("next/navigation"),

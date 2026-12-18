@@ -25,7 +25,9 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock(import("@/actions/accounts/profile.ts"), () => actions);
 vi.mock(import("@/server/auth/current-user.ts"), () => ({
-  requireUser: vi.fn<typeof import("@/server/auth/current-user.ts").requireUser>(() =>
+  requireUser: vi.fn<
+    typeof import("@/server/auth/current-user.ts").requireUser
+  >(() =>
     Promise.resolve({
       id: USER_ID.parse("00000000-0000-4000-8000-000000000002"),
       name: "Mabel",

@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
 import { useSavedWords } from "@/client/shared/saved-words.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { sprintStartMs, type TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import {
+  sprintStartMs,
+  type TimerSchedule,
+} from "@/shared/domain/timer/schedule.ts";
 import {
   type FollowedTimer,
   type SprintWords,

@@ -2,23 +2,26 @@
 
 import { useRouter } from "next/navigation";
 import { type JSX, type MouseEvent, useCallback } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
 import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { StreamUrlGenerator } from "@/client/features/timer/stream-url-generator.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
+import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { PanelLabel, PanelRows } from "@/shared/presentation/ui/panel-section.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import type { SoundKind } from "@/client/features/sounds/sound-effects.ts";
+import type { SoundKind } from "@/shared/domain/sounds/sound-kinds.ts";
 import {
   TIMER_PREFERENCES_PARAM,
   TIMER_SETUP_PATH,
   type TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import {
+  PanelLabel,
+  PanelRows,
+} from "@/shared/presentation/ui/panel-section.tsx";
 
 // Timer preferences switch the timer's sound alone; Settings has the rest.
 const TIMER_SOUNDS: readonly SoundKind[] = ["timer"];

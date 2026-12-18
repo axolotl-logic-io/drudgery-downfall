@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { Panel } from "@/shared/presentation/ui/panel.tsx";
 import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
-import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 
 export const metadata: Metadata = {
   title: CREDITS_COPY.title,

@@ -10,8 +10,8 @@ import {
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";

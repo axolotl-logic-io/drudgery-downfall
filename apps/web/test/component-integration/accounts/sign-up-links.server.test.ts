@@ -1,23 +1,24 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import {
-  readSignInLinkUser,
-  requestSignInLink,
-} from "@/server/writes/accounts/sign-in-links.ts";
-import {
-  confirmSignUp,
-  readSignUpEmail,
-  sendSignUpLink,
-} from "@/server/writes/accounts/sign-up-links.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
-import { endEverySession, findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readSignUpEmail } from "@/server/reads/accounts/sign-up-link-reads.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
+import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import {
+  confirmSignUp,
+  sendSignUpLink,
+} from "@/server/writes/accounts/sign-up-links.ts";
+import {
+  endEverySession,
+  findUserByEmail,
+} from "@/server/writes/accounts/users-store.ts";
 import { LIFE_NAME, listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
+import { type Clock, systemNow } from "@/shared/domain/clock.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";

@@ -1,7 +1,7 @@
 import { expect, type Locator } from "@playwright/test";
 import { TIMER_SETUP_PATH } from "@/shared/domain/timer/schedule.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

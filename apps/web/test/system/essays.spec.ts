@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
-import { changeOutline, readEssayOutline } from "@/server/writes/essays/essay-store.ts";
-import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
+import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
+import { changeOutline } from "@/server/writes/essays/essay-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
@@ -9,6 +9,7 @@ import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";

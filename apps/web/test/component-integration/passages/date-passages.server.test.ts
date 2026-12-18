@@ -7,19 +7,21 @@ import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 // the quest's today as the database reads it.
 
 import { describe, expect, test } from "vitest";
-import type { User } from "@/server/writes/accounts/users-store.ts";
+import {
+  readComingUp,
+  readGrimoireToday,
+} from "@/server/reads/passages/date-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { readComingUp, readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import {
-  type Passage,
-  readPassages,
-  savePassage,
-} from "@/server/writes/passages/passage-store.ts";
 import type { SpellChange } from "@/shared/domain/passages/spell.ts";
-import { readSpellsNow, writePassageContents } from "@/server/writes/passages/spell-store.ts";
 import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import {
   addMember,

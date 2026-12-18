@@ -8,23 +8,26 @@ import {
   useState,
 } from "react";
 import { chosenCalendarDay } from "@/client/features/passages/date-calendar-focus.ts";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import type { DateDraft } from "@/client/features/passages/dated.ts";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import {
   editorFor,
   type PassageChanges,
 } from "@/client/features/passages/passage-changes.ts";
 import { SpellComposer } from "@/client/features/passages/spell-composer.tsx";
-import type { Refuse, SpellDraft } from "@/client/features/passages/spell-draft.ts";
+import type {
+  Refuse,
+  SpellDraft,
+} from "@/client/features/passages/spell-draft.ts";
+import { FormDialog } from "@/client/shared/form-dialog.tsx";
+import type { MovePassage } from "@/shared/contracts/passages/move-choices.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
-import type { MovePassage } from "@/server/reads/passages/passage-move-choices.ts";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
 import type { SpellChange } from "@/shared/domain/passages/spell.ts";
-import type { Spell } from "@/server/writes/passages/spell-store.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 
 const COPY: typeof DATES_COPY.dialog = DATES_COPY.dialog;
 

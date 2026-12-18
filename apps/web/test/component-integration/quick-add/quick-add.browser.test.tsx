@@ -7,9 +7,11 @@ import type { ComponentProps, JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { AccountLinks, PageHeader } from "@/client/features/site/page-header.tsx";
 import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import {
+  AccountLinks,
+  PageHeader,
+} from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import type {
   QuickAddGrimoire,
@@ -20,6 +22,7 @@ import { GRIMOIRE_SHARING_COPY } from "@/shared/presentation/copy/grimoire-membe
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   closePanel,

@@ -1,16 +1,17 @@
 import { describe, expect, test } from "vitest";
-import type { User } from "@/server/writes/accounts/users-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
+import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   listGrimoires,
 } from "@/server/writes/grimoires/store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { readPassages, savePassage } from "@/server/writes/passages/passage-store.ts";
-import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
-import { readStreakGrimoires } from "@/server/writes/streaks/streak-store.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

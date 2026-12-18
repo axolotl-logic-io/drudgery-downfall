@@ -15,8 +15,8 @@ import { TimerTrailTools } from "@/client/features/timer/timer-trail-tools.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import { USER_ID, type UserId } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import {
   drawsArc,
   filledFraction,

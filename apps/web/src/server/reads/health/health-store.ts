@@ -14,20 +14,40 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 import {
+  type Database,
+  getDb,
+  type Transaction,
+} from "@/server/infrastructure/db/client.ts";
+import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
+import {
+  checkedOffAt,
+  dateInTimeZone,
+} from "@/server/infrastructure/db/grimoire-today.ts";
+import {
   checkOffInGrimoireOpenTo,
   eventOwnedBy,
   grimoireOpenTo,
   spellOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
-import { type Database, getDb, type Transaction } from "@/server/infrastructure/db/client.ts";
-import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
-import { expireReads, keepRead } from "@/server/infrastructure/db/read-cache.ts";
+import {
+  expireReads,
+  keepRead,
+} from "@/server/infrastructure/db/read-cache.ts";
 import { essayWordChanges } from "@/server/infrastructure/db/tables/essays.ts";
-import { events, sharedHealing } from "@/server/infrastructure/db/tables/events.ts";
-import { fighters, fightRecords } from "@/server/infrastructure/db/tables/fights.ts";
+import {
+  events,
+  sharedHealing,
+} from "@/server/infrastructure/db/tables/events.ts";
+import {
+  fighters,
+  fightRecords,
+} from "@/server/infrastructure/db/tables/fights.ts";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passages, spells } from "@/server/infrastructure/db/tables/passages.ts";
+import {
+  passages,
+  spells,
+} from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import {
@@ -42,7 +62,11 @@ import {
   type Fight,
   type FightId,
 } from "@/shared/domain/fights/fight.ts";
-import { canHit, type MonsterId, monsterById } from "@/shared/domain/fights/monsters.ts";
+import {
+  canHit,
+  type MonsterId,
+  monsterById,
+} from "@/shared/domain/fights/monsters.ts";
 import {
   type Activity,
   type ActivityFacts,
@@ -55,8 +79,11 @@ import {
   replayActivity,
   type WatchedTask,
 } from "@/shared/domain/health/health.ts";
-import { type GrimoireId, parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
-import { checkedOffAt, dateInTimeZone } from "@/server/shared/grimoires/grimoire-today.ts";
+import {
+  type GrimoireId,
+  parseGrimoireId,
+  type UserId,
+} from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import {
   addDays,
@@ -510,11 +537,13 @@ async function factsFor(
     .where(eq(users.id, user));
   const since = me?.since ?? now;
   const timeZone = me?.timeZone ?? "UTC";
-  const open = await openGrimoires(tx, user);
-  const fights = await fightFacts(tx, user, { since, now });
   // The replay uses one transaction snapshot and one database connection.
   // Finish each read before sending the next query on that connection.
+  const open = await openGrimoires(tx, user);
+  // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
+  const fights = await fightFacts(tx, user, { since, now });
   const recorded = await recordedEvents(tx, user, { since, timeZone }, open);
+  // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
   const tasks = await watchedTasks(tx, user, { since, now });
   const { essays, words } = await essayFacts(tx, user, now, open);
   return {

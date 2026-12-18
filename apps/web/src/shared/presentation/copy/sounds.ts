@@ -1,4 +1,4 @@
-import type { SoundKind } from "@/client/features/sounds/sound-effects.ts";
+import type { SoundKind } from "@/shared/domain/sounds/sound-kinds.ts";
 
 // The words for the sound effects' switches, in Settings and Timer
 // preferences.

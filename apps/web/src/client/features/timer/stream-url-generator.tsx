@@ -8,29 +8,32 @@ import {
   useRef,
   useState,
 } from "react";
+import { useThemeChoice } from "@/client/features/appearance/use-theme-choice.ts";
+import { TimerFace } from "@/client/features/timer/timer-display.tsx";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
-import { TimerFace } from "@/client/features/timer/timer-display.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { SelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { useHydrated } from "@/client/shared/use-hydrated.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
+import {
+  type TimerSchedule,
+  timerPhaseAt,
+} from "@/shared/domain/timer/schedule.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,
   themeAttributes,
 } from "@/shared/presentation/themes/theme-choice.ts";
 import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
-import { useThemeChoice } from "@/client/features/appearance/use-theme-choice.ts";
-import { type TimerSchedule, timerPhaseAt } from "@/shared/domain/timer/schedule.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
-import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
+import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function StreamPreview({
   schedule,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { readSprintWords } from "@/server/reads/timer/sprint-word-store.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
-import { readSprintWords } from "@/server/reads/timer/sprint-word-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import { changeFollowedTimer } from "@/shared/domain/timer/sprints.ts";

@@ -1,19 +1,23 @@
-import { and, eq, gt, lte, sql } from "drizzle-orm";
+import { lte, sql } from "drizzle-orm";
 import { z } from "zod";
-import { hashToken, newToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
-import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
 import {
-  normalizeEmail,
-  type SignUpDetails,
-  signUpTimeZone,
-} from "@/server/writes/accounts/users-store.ts";
+  hashToken,
+  newToken,
+  TOKEN_FORMAT,
+} from "@/server/auth/emailed-link.ts";
 import type { SessionUser } from "@/server/auth/session-token.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
 import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
 import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
 import { sendEmail } from "@/server/infrastructure/email/send-email.ts";
 import { signInLinkEmail } from "@/server/infrastructure/email/sign-in-link-email.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import {
+  normalizeEmail,
+  type SignUpDetails,
+  signUpTimeZone,
+} from "@/server/writes/accounts/users-store.ts";
+import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
+import { type Clock, systemNow } from "@/shared/domain/clock.ts";
 import { parseUserId } from "@/shared/domain/ids.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/domain/routes.ts";
 
@@ -64,29 +68,6 @@ async function sendSignUpLink(
   );
 }
 
-// Opening a verification link is read-only, so mail scanners create nothing.
-async function readSignUpEmail(
-  token: string,
-  now: Date,
-): Promise<string | undefined> {
-  if (!TOKEN_FORMAT.test(token)) {
-    return undefined;
-  }
-  const tokenHash = await hashToken(token);
-  const [row] = await withAppErrors("read sign-up link", () =>
-    getDb()
-      .select({ email: signUpLinks.email })
-      .from(signUpLinks)
-      .where(
-        and(
-          eq(signUpLinks.tokenHash, tokenHash),
-          gt(signUpLinks.expiresAt, now),
-        ),
-      ),
-  );
-  return row?.email;
-}
-
 // Validates the required name, claims verification and creates or returns
 // the address's signed-up account atomically. An account an invitation
 // created since the link was sent completes its sign-up, keeping its
@@ -131,4 +112,4 @@ async function confirmSignUp(
   };
 }
 
-export { confirmSignUp, readSignUpEmail, sendSignUpLink };
+export { confirmSignUp, sendSignUpLink };

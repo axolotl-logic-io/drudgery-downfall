@@ -2,10 +2,10 @@
 
 import type { Route } from "next";
 import type { JSX, ReactNode, Ref } from "react";
-import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import type { Passage } from "@/server/writes/passages/passage-store.ts";
 
 function PinnedPassageCard({
   list,

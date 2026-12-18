@@ -3,9 +3,12 @@
 import { type JSX, type ReactElement, useCallback } from "react";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { type ParagraphView, paragraphText } from "@/shared/presentation/essays/paragraph.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import {
+  type ParagraphView,
+  paragraphText,
+} from "@/shared/presentation/essays/paragraph.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 import { CONTEXT_MODE, type ContextMode } from "./paragraph-context-state.ts";
 

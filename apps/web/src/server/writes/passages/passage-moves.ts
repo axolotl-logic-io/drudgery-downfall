@@ -1,6 +1,9 @@
 import { and, asc, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
-import { grimoireOpenTo, spellOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
+import {
+  grimoireOpenTo,
+  spellOpenTo,
+} from "@/server/infrastructure/db/owner-scope.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { spells } from "@/server/infrastructure/db/tables/passages.ts";

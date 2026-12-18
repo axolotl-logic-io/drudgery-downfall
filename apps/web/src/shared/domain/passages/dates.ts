@@ -2,7 +2,7 @@
 // a Dates list, with one line of text and a calendar day, which is past
 // once its day ends in its quest owner's time zone. Days are ISO calendar
 // dates, compared as text, and a quest's today is its owner's
-// (src/server/shared/grimoires/grimoire-today.ts). It imports nothing from the server, so
+// (src/server/infrastructure/db/grimoire-today.ts). It imports nothing from the server, so
 // pages, dialogs and tests can use it.
 import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 

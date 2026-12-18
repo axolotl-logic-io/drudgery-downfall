@@ -2,9 +2,9 @@
 
 import type { Dialog } from "radix-ui";
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { NotificationTarget } from "@/client/shared/notification-target.tsx";
 import { FRAME_CLASSES } from "@/shared/presentation/ui/frame-classes.ts";
 import { FrameCorners } from "@/shared/presentation/ui/frame-corners.tsx";
-import { NotificationTarget } from "@/client/features/site/notification.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 const DIALOG_APPEARANCE =

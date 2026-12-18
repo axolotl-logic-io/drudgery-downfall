@@ -5,11 +5,6 @@
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import {
-  endEverySession,
-  findUserByEmail,
-  saveUserName,
-} from "@/server/writes/accounts/users-store.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
 import {
@@ -22,21 +17,26 @@ import SignInLinkPage from "@/app/login/link/page.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";
 import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
-import { INVITATIONS_PER_HOUR } from "@/shared/contracts/grimoires/membership.ts";
+import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import {
-  answerInvitation,
   listGrimoirePeople,
   listPendingGrimoires,
   readInvitationLink,
+} from "@/server/reads/grimoires/membership-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import {
+  endEverySession,
+  findUserByEmail,
+  saveUserName,
+} from "@/server/writes/accounts/users-store.ts";
+import {
+  answerInvitation,
   removeFromGrimoire,
 } from "@/server/writes/grimoires/membership-store.ts";
-import {
-  type Grimoire,
-  getGrimoire,
-  listGrimoires,
-} from "@/server/writes/grimoires/store.ts";
-import { readPassages } from "@/server/writes/passages/passage-store.ts";
+import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/contracts/grimoires/membership.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
