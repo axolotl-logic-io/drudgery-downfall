@@ -119,7 +119,7 @@ function Square({
       <button
         aria-label={HOME_COPY.square(text, period)}
         aria-pressed={done}
-        className="group/streak grid min-h-(--target-size) w-full cursor-pointer place-items-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-(--focus-offset)"
+        className="group/streak grid min-h-(--target-size) w-full cursor-pointer appearance-none place-items-center focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-(--focus-offset)"
         onClick={toggle}
         type="button"
       >
