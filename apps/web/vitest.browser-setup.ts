@@ -3,10 +3,12 @@
 import { createElement, type ReactNode } from "react";
 import type { TestError } from "vitest";
 import { beforeEach, vi } from "vitest";
+import type * as ActivityActions from "@/actions/activities/activity-actions.ts";
 import type * as EssayActions from "@/actions/essays/essay-actions.ts";
 import type * as MembershipActions from "@/actions/grimoires/membership-actions.ts";
 import type * as SprintAction from "@/actions/timer/sprint-action.ts";
 import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
+import type * as ActivityStore from "@/activities/activity-store.ts";
 import type * as EssayNoteStore from "@/essays/essay-note-store.ts";
 import type * as EssayStore from "@/essays/essay-store.ts";
 import type * as EssayWordStore from "@/essays/essay-word-store.ts";
@@ -55,6 +57,27 @@ function unmocked(name: string): () => never {
     throw new Error(`Mock ${name} in this test`);
   };
 }
+
+vi.mock(import("@/activities/activity-store.ts"), () => ({
+  readActivityHeader: vi
+    .fn<typeof ActivityStore.readActivityHeader>()
+    .mockResolvedValue(undefined),
+  readTodayActivities: vi
+    .fn<typeof ActivityStore.readTodayActivities>()
+    .mockResolvedValue({ today: "2026-12-18", activities: [] }),
+  readActivitySchedule: vi.fn<typeof ActivityStore.readActivitySchedule>(
+    unmocked("readActivitySchedule"),
+  ),
+  readActivityChoices: vi.fn<typeof ActivityStore.readActivityChoices>(
+    unmocked("readActivityChoices"),
+  ),
+}));
+
+vi.mock(import("@/actions/activities/activity-actions.ts"), () => ({
+  saveActivityAction: vi.fn<typeof ActivityActions.saveActivityAction>(
+    unmocked("saveActivityAction"),
+  ),
+}));
 
 vi.mock(import("@/actions/grimoires/grimoire-actions.ts"), () => ({
   changeGrimoireStatusAction: vi.fn<

@@ -2,10 +2,9 @@ import type { Cadence, DayMark } from "@/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
 import { pageTitle } from "@/ui/copy/site.ts";
 
-// Home, the signed-in landing page: the user's health and experience
-// (src/ui/copy/health.ts), then the streaks of every recurring task
-// across their grimoires, in a grid for each cadence (src/ui/copy/cadence.ts),
-// and the site panel's link to it.
+// Home, the signed-in landing page: today's activities, then the streaks of
+// every recurring task across grimoires, in a grid for each cadence
+// (src/ui/copy/cadence.ts), and the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "done",
   missed: "not done",
@@ -27,6 +26,15 @@ const HOME_COPY = {
   taskColumn: "Recurring task",
   streakColumn: "Streak",
   today: "Today",
+  activitiesHeading: "Today’s activities",
+  noActivities: "No activities scheduled today.",
+  noActivityTasks: "No tasks are linked to today’s activities.",
+  activityDate: (weekday: string, month: string, day: string): string =>
+    `${weekday}, ${month} ${day}`,
+  checkedOffCount: (checked: number, total: number): string =>
+    `${String(checked)} of ${String(total)} checked off`,
+  checkActivityTask: (task: string): string => `Check off ${task}`,
+  uncheckActivityTask: (task: string): string => `Uncheck ${task}`,
   // A recurring task's streak unit, after its number.
   streakUnit: (streak: number, cadence: Cadence): string => {
     const { one, many } = CADENCE_COPY.words(cadence);

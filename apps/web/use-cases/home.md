@@ -79,3 +79,13 @@ The user adds a prophecy to a Prophecies passage from Home.
 - **Next:**
   - [`use_case_home_prophecies`](#use_case_home_prophecies).
   - [`use_case_prophecies_passages`](passages.md#use_case_prophecies_passages): change the prophecy's day in its passage.
+
+## use_case_check_off_activity_tasks
+
+The user checks off work for today's activities from Home.
+
+- **Prerequisites:** [Schedule an activity](activities.md#use_case_schedule_activity) with tasks on today's date.
+- **Steps:**
+  - The user opens Home and finds **Today’s activities**.
+  - They check off a task or uncheck it.
+- **Outcome:** Home shows tasks from today's activities, including current tasks in each linked task passage. If several activities include the same task, it appears once under the first matching activity. Checking off a task on Home changes it in its task passage, and the Home count updates. On a day with no scheduled activities, Home shows an empty state.

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import { readTodayActivities } from "@/activities/activity-store.ts";
 import { requireUser } from "@/auth/current-user.ts";
 import { ComingUp } from "@/components/coming-up.tsx";
 import { FightCard } from "@/components/fight-card.tsx";
 import { Vitals } from "@/components/health/vitals.tsx";
+import { HomeActivityTasks } from "@/components/home-activity-tasks.tsx";
 import { HomePlaces } from "@/components/home-places.tsx";
 import { SectionRule } from "@/components/section-rule.tsx";
 import { StreakTable } from "@/components/streak-table.tsx";
@@ -23,21 +25,21 @@ import { HOME_COPY } from "@/ui/copy/home.ts";
 
 export const metadata: Metadata = { title: HOME_COPY.title };
 
-// Home, where a signed-in user lands: a ribbon of links to Quests, the
-// Timer and the Badlands, then their health, experience and Fight card,
-// followed by recurring tasks and dates across their Active quests, each
-// with a row that adds to a chosen list. The vitals, Fight card, each cadence
-// and Coming Up are cards. The links lead straight into the vitals, an
-// ornamented rule closes the cards, and quiet rules separate the cadences.
+// Home, where a signed-in user lands: links to the Library, Timer and
+// Badlands, then health, experience, a Fight card and today's
+// activities, followed by recurring tasks and dates across Active grimoires.
+// The cards hold the vitals, Fight card, activities, each cadence and Coming
+// Up. An ornamented rule closes the cards, and quiet rules separate cadences.
 export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
-  const [activity, quests, taskPassages, dates, propheciesPassages] =
+  const [activity, quests, taskPassages, dates, propheciesPassages, today] =
     await Promise.all([
       readActivityNow(user.id),
       readStreakGrimoires(user.id),
       readStreakTaskPassages(user.id),
       readComingUp(user.id),
       readPropheciesPassages(user.id),
+      readTodayActivities(user.id, user.timeZone),
     ]);
   return (
     <PageWorkspace className="mx-(--home-column-inset) lg:site-timer-panel-open:me-home-docked-inset lg:motion-safe:site-timer-panel-slides:transition-trail-panels">
@@ -55,6 +57,7 @@ export default async function HomePage(): Promise<JSX.Element> {
           </Card>
           <FightCard view={fightView(activity)} />
         </section>
+        <HomeActivityTasks activities={today.activities} date={today.today} />
         <SectionRule />
         <StreakTable quests={quests} taskPassages={taskPassages} />
         <SectionRule />

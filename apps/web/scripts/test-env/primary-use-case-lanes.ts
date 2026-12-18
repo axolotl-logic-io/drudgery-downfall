@@ -70,6 +70,9 @@ const PRIMARY_USE_CASE_LANES = {
   ],
   system: [
     "use_case_accessible_pages",
+    "use_case_activity_header_color",
+    "use_case_check_off_activity_tasks",
+    "use_case_schedule_activity",
     "use_case_bestiary",
     "use_case_change_auth_page",
     "use_case_content_stays_still",

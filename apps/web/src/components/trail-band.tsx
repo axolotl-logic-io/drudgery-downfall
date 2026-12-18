@@ -51,6 +51,7 @@ function TrailBand({
         <nav
           aria-label={SITE_COPY.breadcrumbs}
           className="shrink-1000 text-muted text-sm"
+          data-breadcrumbs=""
         >
           <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5 max-trail-compact:auto-cols-breadcrumb-targets">
             {parents.map((parent) => (
