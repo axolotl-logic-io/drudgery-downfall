@@ -2,10 +2,11 @@ import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
-import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { DEFAULT_THEME, THEMES } from "@/shared/presentation/themes/themes.ts";
 import { boxOf, reduceMotion } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
@@ -72,6 +73,37 @@ describe("buttons in the chosen appearance", () => {
     expect(width).toBe(FACE_SIZE);
     expect(document.elementFromPoint(left + width / 2, top - TOUCH_INSET)).toBe(
       button.element(),
+    );
+  });
+
+  test("primary and row buttons respond to hover on a hover-capable pointer", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    applyTheme(DEFAULT_THEME);
+    await reduceMotion();
+    await render(
+      <>
+        <Button variant="primary">{ESSAY_COPY.save}</Button>
+        <div data-button-rows="">
+          <Button variant="row">{CANCEL}</Button>
+        </div>
+      </>,
+    );
+    const primary = page.getByRole(...named("button", ESSAY_COPY.save));
+    const row = page.getByRole(...named("button", CANCEL));
+    const primaryRestFilter = getComputedStyle(primary.element()).filter;
+    const rowRestBackground = getComputedStyle(row.element()).backgroundColor;
+
+    await primary.hover();
+
+    expect(getComputedStyle(primary.element()).filter).not.toBe(
+      primaryRestFilter,
+    );
+
+    await row.hover();
+
+    expect(getComputedStyle(row.element()).backgroundColor).not.toBe(
+      rowRestBackground,
     );
   });
 });
