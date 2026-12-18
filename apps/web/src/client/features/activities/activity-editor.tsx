@@ -122,7 +122,7 @@ function ActivityEditor({
                 name="name"
                 required={true}
                 defaultValue={activity?.name}
-                className="min-h-(--target-size) rounded-control border border-line bg-paper px-3 font-normal"
+                className="min-h-(--target-size) rounded-control border border-line bg-field px-3 font-normal"
               />
             </label>
             <div className="grid min-w-0 gap-3 min-[720px]:grid-cols-2">
@@ -133,7 +133,7 @@ function ActivityEditor({
                   name="start"
                   required={true}
                   defaultValue={activity?.start ?? today}
-                  className="min-h-(--target-size) min-w-0 rounded-control border border-line bg-paper px-3 font-normal"
+                  className="min-h-(--target-size) min-w-0 rounded-control border border-line bg-field px-3 font-normal"
                 />
               </label>
               <label className="flex flex-col gap-1.5 font-semibold text-sm">
@@ -143,7 +143,7 @@ function ActivityEditor({
                   name="end"
                   required={true}
                   defaultValue={activity?.end ?? today}
-                  className="min-h-(--target-size) min-w-0 rounded-control border border-line bg-paper px-3 font-normal"
+                  className="min-h-(--target-size) min-w-0 rounded-control border border-line bg-field px-3 font-normal"
                 />
               </label>
             </div>
@@ -172,7 +172,7 @@ function ActivityEditor({
               className="overflow-hidden rounded-control border border-line/50"
               data-activity-palette={color}
             >
-              <div className="flex items-center gap-2 bg-(--card-paper) p-3 text-muted-foreground text-sm">
+              <div className="flex items-center gap-2 bg-(--card-paper) p-3 text-muted text-sm">
                 <span
                   className="size-3 rounded-full bg-(--activity-fill)"
                   aria-hidden="true"
@@ -194,18 +194,16 @@ function ActivityEditor({
             >
               {COPY.linkedWork}
             </h2>
-            <p className="text-muted-foreground text-sm">{COPY.linkIntro}</p>
+            <p className="text-muted text-sm">{COPY.linkIntro}</p>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 font-semibold text-sm">
                 {COPY.wholePassages}
               </legend>
               {choices.length === 0 && (
-                <p className="text-muted-foreground text-sm">
-                  {COPY.noActivePassages}
-                </p>
+                <p className="text-muted text-sm">{COPY.noActivePassages}</p>
               )}
               {choices.length > 0 && (
-                <div className="flex flex-col divide-y divide-line/50 rounded-control border border-line/50 bg-paper">
+                <div className="flex flex-col divide-y divide-line/50 rounded-control border border-line/50 bg-field">
                   {choices.map((choice) => (
                     <label
                       key={choice.id}
@@ -220,7 +218,7 @@ function ActivityEditor({
                       />
                       <span className="wrap-anywhere min-w-0">
                         <strong className="block">{choice.name}</strong>
-                        <small className="text-muted-foreground">
+                        <small className="text-muted">
                           {`${choice.grimoire}${COPY.separator}${quantity(choice.tasks.length, "task", "tasks")}`}
                         </small>
                       </span>
@@ -234,12 +232,10 @@ function ActivityEditor({
                 {COPY.individualTasks}
               </legend>
               {tasks.length === 0 && (
-                <p className="text-muted-foreground text-sm">
-                  {COPY.noActiveTasks}
-                </p>
+                <p className="text-muted text-sm">{COPY.noActiveTasks}</p>
               )}
               {tasks.length > 0 && (
-                <div className="flex max-h-72 flex-col divide-y divide-line/50 overflow-y-auto rounded-control border border-line/50 bg-paper">
+                <div className="flex max-h-72 flex-col divide-y divide-line/50 overflow-y-auto rounded-control border border-line/50 bg-field">
                   {tasks.map((task) => (
                     <label
                       key={task.id}
@@ -254,7 +250,7 @@ function ActivityEditor({
                       />
                       <span className="wrap-anywhere min-w-0">
                         <strong className="block">{task.text}</strong>
-                        <small className="text-muted-foreground">
+                        <small className="text-muted">
                           {COPY.source(task.grimoire, task.passage)}
                         </small>
                       </span>
