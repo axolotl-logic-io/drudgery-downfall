@@ -1,4 +1,10 @@
-import type { ComponentProps, JSX, ReactNode, Ref } from "react";
+import {
+  Children,
+  type ComponentProps,
+  type JSX,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const NOTICE_SURFACE =
@@ -95,8 +101,15 @@ const STATUS_LAYOUTS = {
   },
 } as const;
 
-// The live region stays mounted while empty. Actions sit beside the message
-// so a change to a button does not get read as part of the status.
+// Whether a node draws anything. React leaves out null, undefined and
+// booleans; an empty string draws nothing either.
+function hasContent(node: ReactNode): boolean {
+  return Children.toArray(node).some((child) => child !== "");
+}
+
+// The live region stays mounted while empty, so a message added later is
+// announced. Actions sit beside the message so a change to a button does not
+// get read as part of the status. While empty, the status is visually hidden.
 function FormStatus({
   children,
   actions,
@@ -136,9 +149,11 @@ function FormStatus({
   if (layout === "banner") {
     iconSize = "banner";
   }
+  const empty = !hasContent(children) && !hasContent(actions);
   return (
     <div
-      className={`not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:sr-only flex min-w-0 items-center gap-y-1 not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:[&>.status-emblem]:invisible ${appearance.box}`}
+      className={`flex min-w-0 items-center gap-y-1 data-[empty=true]:sr-only data-[empty=true]:[&>.status-emblem]:invisible ${appearance.box}`}
+      data-empty={empty}
       data-error={error}
     >
       <span
