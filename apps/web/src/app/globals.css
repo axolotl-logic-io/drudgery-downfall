@@ -247,15 +247,17 @@
   );
   --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
   --border-width-medallion: 1.5px;
-  --color-monster-ink: rgb(246 229 189);
-  --color-monster-heading: rgb(81 49 50);
   --background-image-monster-portrait:
     repeating-linear-gradient(
       130deg,
       transparent 0 5px,
-      rgb(48 27 35 / 31%) 5px 6px
+      var(--monster-portrait-stripe) 5px 6px
     ),
-    radial-gradient(circle at 50% 42%, rgb(170 98 82), rgb(76 37 46) 74%);
+    radial-gradient(
+      circle at 50% 42%,
+      var(--monster-portrait-glow),
+      var(--monster-portrait-surface) 74%
+    );
   --leading-monster-name: 1.1;
 
   --breakpoint-timer-hourglass: 28.75rem;
@@ -432,7 +434,7 @@
   --tracking-circle-title: 0.2em;
   --background-image-health-fill: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--health-ink) 70%, white),
+    color-mix(in oklab, var(--health-ink) 70%, var(--highlight-ink)),
     var(--health-ink)
   );
   --content-log-date: "· ";

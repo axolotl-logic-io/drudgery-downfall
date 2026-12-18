@@ -27,8 +27,15 @@
     --on-danger: rgb(42 22 14);
     --focus: rgb(250 213 139);
     --shadow: rgb(10 6 3);
+    --highlight-ink: rgb(255 255 255);
     --experience-ink: rgb(244 207 125);
     --heal-ink: rgb(153 217 178);
+    --monster-ink: rgb(246 229 189);
+    --monster-portrait-stripe: rgb(48 27 35 / 31%);
+    --monster-portrait-glow: rgb(170 98 82);
+    --monster-portrait-surface: rgb(76 37 46);
+    --tarot-ink-deep: rgb(0 0 0);
+    --timer-sand: rgb(165 119 40);
     --action-fill: rgb(234 190 112);
     --on-action: rgb(42 27 14);
     --action-paper: rgb(46 33 23);
