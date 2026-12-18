@@ -8,6 +8,14 @@ const THEMES = ["ivory-vellum", "soot-brass", "espresso-leather"] as const;
 
 type Theme = (typeof THEMES)[number];
 
+type TimerFaceKind = "hourglass" | "dial";
+
+const THEME_TIMER_FACES: Readonly<Record<Theme, TimerFaceKind>> = {
+  "ivory-vellum": "hourglass",
+  "soot-brass": "dial",
+  "espresso-leather": "dial",
+};
+
 const DEFAULT_THEME: Theme = THEMES[0];
 
 // The theme a cookie or link names, or undefined for an unknown one.
@@ -15,5 +23,5 @@ function findTheme(raw: unknown): Theme | undefined {
   return THEMES.find((theme) => theme === raw);
 }
 
-export type { Theme };
-export { DEFAULT_THEME, findTheme, THEMES };
+export type { Theme, TimerFaceKind };
+export { DEFAULT_THEME, findTheme, THEME_TIMER_FACES, THEMES };
