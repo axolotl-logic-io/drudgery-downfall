@@ -47,14 +47,19 @@ type Choose = (monster: MonsterId, turnFaceUp: () => void) => void;
 const CARD_CLASS = "relative w-full max-w-60";
 const FACE_CLASS =
   "relative col-start-1 row-start-1 flex flex-col rounded-(--tarot-radius) border border-(--tarot-edge) pt-4.5 px-4.25 pb-3.75";
+// The turn button covers its face and stacks above the face's decorative
+// parts, so a click or tap on them turns the card, as it did before.
 const TURN_CLASS =
-  "absolute inset-0 cursor-pointer rounded-(--tarot-radius) bg-transparent";
+  "absolute inset-0 z-10 cursor-pointer rounded-(--tarot-radius) bg-transparent";
 const BADGE_CLASS = "flex items-center gap-2 pt-0.5 px-3.5";
 const WINDOW_CLASS =
   "relative mx-0.75 my-2.5 flex-1 min-h-0 overflow-clip rounded-t-full rounded-b-(--tarot-arch-foot)";
 const TITLE_CLASS =
   "font-(family-name:--tarot-title-font) font-(weight:--display-weight) leading-(--tarot-title-leading) tracking-(--tarot-title-tracking) text-center uppercase wrap-anywhere";
-const ACTIONS_CLASS = "flex flex-col gap-1 mt-auto pt-1.5 pb-0.75";
+// The actions stack above the turn button, so their buttons take their own
+// clicks and taps.
+const ACTIONS_CLASS =
+  "relative z-20 flex flex-col gap-1 mt-auto pt-1.5 pb-0.75";
 const NOTE_CLASS =
   "px-1.5 pt-1.5 pb-1 border-bs border-(--tarot-rule) font-body text-(length:--tarot-note-size) italic leading-(--tarot-note-leading) text-center text-tarot-faded";
 const STATS_CLASS =
@@ -136,7 +141,7 @@ function CardAction({
   const reasonId = useId();
   if (fight?.monster.id === monster.id) {
     return (
-      <div className={ACTIONS_CLASS} data-tarot="actions">
+      <div className={ACTIONS_CLASS}>
         <Button
           disabled={flee.busy}
           onClick={flee.flee}
@@ -150,7 +155,7 @@ function CardAction({
   }
   if (fight !== undefined) {
     return (
-      <p className={`${NOTE_CLASS} mt-auto`} data-tarot="note">
+      <p className={`${NOTE_CLASS} mt-auto`}>
         {FIGHTS_COPY.finishFightFirst(fight.monster.name)}
       </p>
     );
@@ -163,7 +168,7 @@ function CardAction({
     description = reasonId;
   }
   return (
-    <div className={ACTIONS_CLASS} data-tarot="actions">
+    <div className={ACTIONS_CLASS}>
       <Button
         aria-describedby={description}
         aria-label={FIGHTS_COPY.fightMonster(monster.name)}
@@ -175,7 +180,7 @@ function CardAction({
         {FIGHTS_COPY.fight}
       </Button>
       {reason !== undefined && (
-        <p className={NOTE_CLASS} data-tarot="note" id={reasonId}>
+        <p className={NOTE_CLASS} id={reasonId}>
           {reason}
         </p>
       )}
@@ -256,7 +261,6 @@ function MonsterCard({
               aria-expanded={open}
               aria-label={FIGHTS_COPY.turnOver(monster.name)}
               className={TURN_CLASS}
-              data-tarot="turn"
               inert={open}
               onClick={turnCard}
               ref={frontRef}
@@ -288,7 +292,6 @@ function MonsterCard({
             <button
               aria-label={FIGHTS_COPY.turnFaceUp(monster.name)}
               className={TURN_CLASS}
-              data-tarot="turn"
               onClick={turnCard}
               ref={backRef}
               type="button"

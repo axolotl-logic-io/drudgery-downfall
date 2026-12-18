@@ -103,7 +103,6 @@
       color: var(--tarot-gold);
       font-size: 0.8125rem;
       line-height: 1;
-      pointer-events: none;
     }
 
     &::before {
@@ -116,15 +115,6 @@
       inset-block-start: calc(3.75 * var(--space-unit));
       inset-inline-end: calc(4 * var(--space-unit));
       rotate: 45deg;
-    }
-
-    /* Everything but the turning button and the actions lets a click
-       through to the button underneath. :where keeps this below the
-       parts' own rules. */
-    & > :where(:not([data-tarot="turn"])) {
-      position: relative;
-      z-index: 1;
-      pointer-events: none;
     }
   }
 
@@ -147,11 +137,6 @@
   [data-open="true"] > [data-tarot="inner"] > [data-tarot="front"],
   [data-open="false"] > [data-tarot="inner"] > [data-tarot="back"] {
     opacity: 0;
-  }
-
-  /* The actions are the one part of a face that takes clicks of its own. */
-  [data-tarot="actions"] {
-    pointer-events: auto;
   }
 
   [data-tarot="badge"] {
