@@ -170,8 +170,11 @@ describe("use_case_home_streaks", () => {
     );
 
     const checked = square(STRETCH, "Tue 24 Nov");
+
     await expect.element(checked).toHaveAttribute("aria-pressed", "true");
+
     const background = getComputedStyle(checked.element());
+
     expect(background.backgroundColor).toBe("rgba(0, 0, 0, 0)");
 
     await checked.hover();
