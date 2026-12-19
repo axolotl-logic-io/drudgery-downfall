@@ -145,6 +145,7 @@ function SpellRow({
   compact,
   showNumber,
   dated,
+  layout,
   onEdit,
 }: {
   readonly item: Spell;
@@ -158,6 +159,7 @@ function SpellRow({
   readonly showNumber: boolean;
   // A date's leaf and when it is.
   readonly dated?: DatedRow | undefined;
+  readonly layout: "rows" | "cards";
   readonly showMove: ItemMove["show"];
   readonly onEdit: (item: Spell, opener: HTMLElement) => void;
 }): JSX.Element {
@@ -241,6 +243,10 @@ function SpellRow({
       {card !== undefined && <Tally {...card} />}
     </>
   );
+  let rowTone: "normal" | "past" = "normal";
+  if (dated?.words.past === true) {
+    rowTone = "past";
+  }
   let menuLabel: string | undefined;
   let number: JSX.Element | undefined;
   if (item.taskNumber !== null) {
@@ -323,6 +329,8 @@ function SpellRow({
       leading={leading}
       split={split}
       match={match}
+      layout={layout}
+      tone={rowTone}
     />
   );
 }
@@ -741,6 +749,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
           run={run}
           busy={busy}
           dated={dated}
+          layout={layout}
           card={tallyCardOf(item)}
           match={search}
           compact={preview}
@@ -756,6 +765,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
       editItem,
       fresh,
       isDate,
+      layout,
       list,
       run,
       search,

@@ -36,6 +36,8 @@ function EditableListRow({
   leading,
   split,
   match = "",
+  layout = "rows",
+  tone = "normal",
 }: {
   readonly id: string;
   readonly text: string;
@@ -67,6 +69,8 @@ function EditableListRow({
   readonly split?: SplitOptions | undefined;
   // Text being searched for, marked where the item's text holds it.
   readonly match?: string;
+  readonly layout?: "rows" | "cards";
+  readonly tone?: "normal" | "past";
 }): JSX.Element {
   const [splitting, setSplitting] = useState(false);
   const [splitDraft, setSplitDraft] = useState(0);
@@ -114,14 +118,37 @@ function EditableListRow({
   if (onToggle !== undefined) {
     toggle = toggleItem;
   }
-  const textStyle =
-    "min-w-0 whitespace-pre-wrap group-has-[.date-mark[data-today=true]]/edit-row:font-bold in-[.date-past]:text-muted in-[.editable-list[data-layout=cards]]:font-semibold";
-  const rowStyle =
-    "editable-row group/edit-row in-[:is(.list-page,.list-section)]:[.editable-row+&]:border-line/30 in-[:is(.list-page,.list-section)]:[.editable-row+&]:border-t relative grid min-w-0 grid-cols-row-actions max-item-actions:grid-cols-1 max-item-actions:has-[.task-check]:grid-cols-row-leading max-item-actions:has-[.editable-leading]:grid-cols-row-leading items-start rounded-control hover:bg-field/60 focus-within:bg-field/60 has-[.task-check]:grid-cols-control-row has-[:is([data-text-list-marker])]:grid-cols-control-row has-[:is([data-text-list-marker])]:gap-x-2 has-[.date-mark]:grid-cols-control-row has-[.date-mark]:gap-x-1 has-[.date-mark]:py-0.5 has-[.date-mark[data-today=true]]:bg-accent/14 has-[.date-mark[data-fresh=true]]:inset-ring-2 has-[.date-mark[data-fresh=true]]:inset-ring-accent in-[.editable-list[data-layout=cards]]:border in-[.editable-list[data-layout=cards]]:border-line/60 in-[.editable-list[data-layout=cards]]:bg-surface in-[.editable-list[data-layout=cards]]:px-3 in-[.editable-list[data-layout=cards]]:pb-3 in-[.editable-list[data-layout=cards]]:hover:bg-surface in-[.editable-list[data-layout=cards]]:focus-within:bg-surface";
+  const textStyle = [
+    "min-w-0 whitespace-pre-wrap",
+    checked !== undefined || leading !== undefined
+      ? "max-item-actions:font-semibold"
+      : "",
+    tone === "past" ? "text-muted" : "",
+    layout === "cards" ? "font-semibold" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const rowStyle = [
+    "editable-row group/edit-row relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
+    checked !== undefined || leading !== undefined
+      ? "grid-cols-control-row has-[.date-mark]:gap-x-1"
+      : "grid-cols-row-actions",
+    checked !== undefined || leading !== undefined
+      ? "has-[.date-mark]:py-0.5"
+      : "",
+    "has-[.date-mark[data-today=true]]:bg-accent/14 has-[.date-mark[data-fresh=true]]:inset-ring-2 has-[.date-mark[data-fresh=true]]:inset-ring-accent",
+    "max-item-actions:grid-cols-1",
+    layout === "cards"
+      ? "border border-line/60 bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface"
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <ReorderableItem
       id={id}
       className={rowStyle}
+      data-layout={layout}
       data-completed={checked === true}
     >
       {checked !== undefined && (
@@ -187,7 +214,9 @@ function EditableListRow({
         )}
       </span>
       {detail !== undefined && (
-        <span className="col-start-1 -col-end-1 -mt-1.5 in-[.editable-list[data-layout=cards]]:mt-0 min-w-0 in-[.editable-list[data-layout=cards]]:pb-0 pb-2.5 group-has-[.date-mark]/edit-row:col-start-2 group-has-[.task-check]/edit-row:col-start-2 group-has-[.date-mark]/edit-row:col-end-3 max-item-actions:-col-end-1">
+        <span
+          className={`min-w-0 max-item-actions:-col-end-1 ${layout === "cards" ? "col-start-1 -col-end-1 pb-0" : "col-start-1 -col-end-1 -mt-1.5 pb-2.5"} ${checked !== undefined || leading !== undefined ? "group-has-[.date-mark]/edit-row:col-start-2 group-has-[.date-mark]/edit-row:col-end-3" : ""}`}
+        >
           {detail}
         </span>
       )}
