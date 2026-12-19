@@ -15,8 +15,8 @@ Run `mise run //apps/web:storybook:build` to build the static Storybook site
 into `apps/web/build/storybook/`. The required lint workflow runs this build
 check to keep story imports and the Vite/Tailwind setup working.
 
-Stories live beside their components under `apps/web/src/client/shared/ui/` and
-`apps/web/src/client/features/`. The Storybook preview wraps stories in the
+Stories live under `apps/web/storybook/` (`ui/` for shared UI primitives and
+`features/` for feature components). The Storybook preview wraps stories in the
 shared theme, notification, and header panel providers, and the Vite plugin in
 `.storybook/server-actions-plugin.ts` replaces `"use server"` modules under
 `src/actions/` with `storybook/test` mocks so feature components can render in

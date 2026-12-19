@@ -4,7 +4,7 @@ import type { InlineConfig } from "vite";
 import { storybookServerActionsPlugin } from "./server-actions-plugin.ts";
 
 export default defineMain({
-  stories: ["../src/**/*.stories.tsx"],
+  stories: ["../storybook/**/*.stories.tsx"],
   addons: ["@storybook/addon-a11y", "@storybook/addon-docs"],
   framework: "@storybook/nextjs-vite",
   staticDirs: ["../public"],

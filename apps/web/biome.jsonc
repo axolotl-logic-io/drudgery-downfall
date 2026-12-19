@@ -238,7 +238,7 @@
 
     // Stories hold presentational fixture text inline instead of product copy.
     {
-      "includes": ["src/**/*.stories.tsx"],
+      "includes": ["storybook/**/*.stories.tsx"],
       "linter": {
         "rules": {
           "style": {
