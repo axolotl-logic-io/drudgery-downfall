@@ -1,4 +1,4 @@
-import type { ComponentType, JSX } from "react";
+import type { ComponentType, ContextType, JSX } from "react";
 import { fn } from "storybook/test";
 import { TimerContext } from "@/client/features/timer/account-timer-context.ts";
 import { GrimoirePanel } from "@/server/views/grimoires/grimoire-panel.tsx";
@@ -62,10 +62,15 @@ const ESSAY: {
 function withSchedule(
   schedule: TimerSchedule | undefined,
 ): (Story: ComponentType) => JSX.Element {
+  // Each decorator builds its context value once, so every render reuses it.
+  const timer: ContextType<typeof TimerContext> = {
+    account: ACCOUNT,
+    schedule,
+    history: [],
+    start: startTimer,
+  };
   return (Story: ComponentType): JSX.Element => (
-    <TimerContext
-      value={{ account: ACCOUNT, schedule, history: [], start: startTimer }}
-    >
+    <TimerContext value={timer}>
       <div className="min-w-0 max-w-sm">
         <Story />
       </div>
