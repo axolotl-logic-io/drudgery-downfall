@@ -62,10 +62,7 @@ function AllPassagesTable({
         >
           <thead>
             <tr>
-              <th
-                scope="col"
-                className={`${HEADER_CELL} w-(--target-size) text-start`}
-              >
+              <th scope="col" className={`${HEADER_CELL} w-target text-start`}>
                 <span className="sr-only">{COPY.pinned}</span>
               </th>
               <th scope="col" className={`${HEADER_CELL} w-6 text-start`}>
@@ -89,7 +86,7 @@ function AllPassagesTable({
               const isPinned = pinned.has(list.id);
               return (
                 <tr key={list.id} data-pinned={isPinned}>
-                  <td className={`${BODY_CELL} w-(--target-size)`}>
+                  <td className={`${BODY_CELL} w-target`}>
                     <FolioPin
                       id={list.id}
                       name={list.name}
@@ -109,7 +106,7 @@ function AllPassagesTable({
                     className={`${BODY_CELL} px-1.5 text-start font-normal`}
                   >
                     <Link
-                      className="inline-flex @max-folio:min-h-8 min-h-(--target-size) pointer-coarse:min-h-(--target-size) items-center @max-folio:pt-1.5 text-foreground no-underline hover:underline"
+                      className="inline-flex @max-folio:min-h-8 min-h-target pointer-coarse:min-h-target items-center @max-folio:pt-1.5 text-foreground no-underline hover:underline"
                       href={href}
                     >
                       <span className="wrap-anywhere">{list.name}</span>

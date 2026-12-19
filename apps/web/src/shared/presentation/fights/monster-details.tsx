@@ -1,10 +1,10 @@
-import { Crosshair, Feather, Heart, LockKeyhole, Swords } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import type { Monster } from "@/shared/domain/fights/monsters.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { FIGHT_STAT_CLASSES } from "@/shared/presentation/fights/fight-classes.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { BADGE_MASK } from "@/shared/presentation/fights/monster-art-classes.ts";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function MonsterAttackStat({
   monster,
@@ -35,7 +35,7 @@ function MonsterAttacks({
           className={`${FIGHT_STAT_CLASSES} in-data-locked:text-inherit text-health`}
           key={rule}
         >
-          <Swords aria-hidden="true" />
+          <Icon name="swords" size="compact" line="glyph" />
           {rule}
         </span>
       ))}
@@ -78,23 +78,23 @@ function MonsterStats({
   readonly monster: Monster;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let PointsIcon = Heart;
+  let pointsIcon: "heart" | "feather" = "heart";
   if (FIGHTS_COPY.countsWords(monster)) {
-    PointsIcon = Feather;
+    pointsIcon = "feather";
   }
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-0.5">
       <span
         className={`${FIGHT_STAT_CLASSES} w-full in-data-locked:text-inherit text-foreground`}
       >
-        <Crosshair aria-hidden="true" />
+        <Icon name="crosshair" size="compact" line="glyph" />
         {FIGHTS_COPY.hitBy(monster)}
       </span>
       <MonsterAttacks monster={monster} />
       <span
         className={`${FIGHT_STAT_CLASSES} in-data-locked:text-inherit text-health`}
       >
-        <PointsIcon aria-hidden="true" />
+        <Icon name={pointsIcon} size="compact" line="glyph" />
         {FIGHTS_COPY.capacity(monster)}
       </span>
       {children}
@@ -142,7 +142,7 @@ function UnlockCircle({ circle }: { readonly circle: number }): JSX.Element {
     <span
       className={`${FIGHT_STAT_CLASSES} in-data-locked:text-inherit text-muted`}
     >
-      <LockKeyhole aria-hidden="true" />
+      <Icon name="lock" size="compact" line="glyph" />
       {FIGHTS_COPY.circle(circle)}
     </span>
   );

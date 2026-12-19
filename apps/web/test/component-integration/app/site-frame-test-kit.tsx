@@ -15,7 +15,7 @@ async function inSiteFrame(
   return (
     <HeaderPanel>
       {header ?? (await SignedInHeader())}
-      {inPageFrame(content)}
+      {inPageFrame(content, true)}
     </HeaderPanel>
   );
 }

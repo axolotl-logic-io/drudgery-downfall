@@ -1,7 +1,6 @@
 "use client";
 
 import { Combobox } from "@base-ui/react/combobox";
-import { Label } from "radix-ui";
 import {
   type ComponentProps,
   type JSX,
@@ -19,6 +18,7 @@ import { FIELD_CONTROL } from "@/shared/presentation/ui/field-control-classes.ts
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 
 // The words around a field's control: its label, an optional hint, and the
 // error that the form's last answer found in it, if any.
@@ -78,13 +78,13 @@ function FieldFrame({
   readonly words: FieldWords;
   readonly ids: ReturnType<typeof useFieldIds>;
   readonly children: ReactNode;
-  readonly className?: string;
+  readonly className?: string | undefined;
 }): JSX.Element {
   return (
-    <div className={`field flex flex-col gap-1.5 ${className}`}>
-      <Label.Root className="font-medium text-sm" htmlFor={wiring.id}>
+    <div className={mergeClasses("field flex flex-col gap-1.5", className)}>
+      <label className="font-medium text-sm" htmlFor={wiring.id}>
         {label}
-      </Label.Root>
+      </label>
       {hint !== undefined && <FieldHint id={hintId}>{hint}</FieldHint>}
       {children}
       {error !== undefined && (
@@ -132,7 +132,8 @@ export function TextField({
   error,
   wrapperClassName = "",
   ...input
-}: FieldWords & ControlProps<"input"> & { readonly wrapperClassName?: string }): JSX.Element {
+}: FieldWords &
+  ControlProps<"input"> & { readonly wrapperClassName?: string }): JSX.Element {
   const words = { label, hint, error };
   const ids = useFieldIds(words);
   return (
@@ -149,7 +150,10 @@ export function TextAreaField({
   error,
   wrapperClassName = "",
   ...textarea
-}: FieldWords & ControlProps<"textarea"> & { readonly wrapperClassName?: string }): JSX.Element {
+}: FieldWords &
+  ControlProps<"textarea"> & {
+    readonly wrapperClassName?: string;
+  }): JSX.Element {
   const words = { label, hint, error };
   const ids = useFieldIds(words);
   return (
@@ -232,12 +236,12 @@ export function SelectControl({
     >
       <Combobox.Input
         {...input}
-        className={`${FIELD_CONTROL} ${className}`}
+        className={mergeClasses(FIELD_CONTROL, className)}
         ref={setInput}
       />
       <Combobox.Portal container={popupContainer ?? undefined}>
         <Combobox.Positioner
-          className="z-60 w-combobox"
+          className="z-(--z-popover) w-combobox"
           data-combobox="positioner"
           sideOffset={4}
           positionMethod="fixed"
@@ -258,7 +262,7 @@ export function SelectControl({
                   key={option.value}
                   value={option}
                   disabled={option.disabled}
-                  className="flex min-h-(--target-size) cursor-default flex-col justify-center rounded-control px-2 py-1 text-sm data-highlighted:bg-field data-selected:font-semibold data-disabled:text-muted"
+                  className="flex min-h-target cursor-default flex-col justify-center rounded-control px-2 py-1 text-sm data-highlighted:bg-field data-selected:font-semibold data-disabled:text-muted"
                   aria-label={option.label}
                   aria-description={option.description}
                 >
@@ -284,20 +288,24 @@ export function SelectField({
   hint,
   error,
   className = "",
+  wrapperClassName,
   ...select
-}: FieldWords & Omit<SelectProps, keyof ControlWiring>): JSX.Element {
+}: FieldWords &
+  Omit<SelectProps, keyof ControlWiring> & {
+    readonly wrapperClassName?: string;
+  }): JSX.Element {
   const words = { label, hint, error };
   const ids = useFieldIds(words);
   return (
-    <FieldFrame ids={ids} words={words}>
+    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
       <div className="relative">
         <SelectControl
-          className={`appearance-none pr-9 ${className}`}
+          className={mergeClasses("appearance-none pe-9", className)}
           {...select}
           {...ids.wiring}
         />
         <Icon
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-muted"
           name="chevron-down"
         />
       </div>

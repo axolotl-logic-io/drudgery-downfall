@@ -31,7 +31,7 @@ import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 const LINE_BREAK = /\r?\n/u;
 
 const SPLIT_LABEL =
-  "font-(family-name:--label-font) font-semibold text-(color:--label-ink) text-sm tracking-(--label-tracking) label-caps label-case";
+  "font-label font-semibold text-label-ink text-sm tracking-(--label-tracking) label-caps label-case";
 
 // The fewest parts a split makes: fewer would only be an edit.
 const FEWEST_PARTS = 2;
@@ -126,7 +126,7 @@ function SplitPart({
   return (
     <li className="relative grid grid-cols-split-part items-start gap-x-2 gap-y-1">
       <span
-        className="col-start-1 flex h-(--target-size) items-center justify-center"
+        className="col-start-1 flex h-target items-center justify-center"
         aria-hidden="true"
       >
         <span className="grid size-7 place-items-center rounded-full border border-line bg-surface font-heading font-semibold text-accent text-sm leading-none">
@@ -139,7 +139,7 @@ function SplitPart({
       <Field
         id={inputId}
         data-part={key}
-        className={`col-start-2 min-h-(--target-size) [&:is(textarea)]:min-h-split-part-text [&:is(textarea)]:resize-y ${FIELD_CONTROL}`}
+        className={`col-start-2 min-h-target [&:is(textarea)]:min-h-split-part-text [&:is(textarea)]:resize-y ${FIELD_CONTROL}`}
         value={part.text}
         onChange={change}
         onPaste={paste}
@@ -186,7 +186,7 @@ function SplitDialog({
 }: SplitSubject & {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  readonly onCloseAutoFocus: (event: Event) => void;
+  readonly onCloseAutoFocus: () => boolean | HTMLElement | null | undefined;
 }): JSX.Element {
   const [saving, setSaving] = useState(false);
   const { copy, maxParts, onSplit } = split;
@@ -321,11 +321,12 @@ function SplitDialog({
     [submit],
   );
   // The first part takes focus, ready to write in.
-  const focusFirstPart = useCallback((event: Event): void => {
-    if (event.target instanceof HTMLElement) {
-      event.preventDefault();
-      event.target.querySelector<HTMLElement>("[data-part]")?.focus();
+  const focusFirstPart = useCallback((popup: HTMLDivElement): boolean => {
+    if (popup instanceof HTMLElement) {
+      popup.querySelector<HTMLElement>("[data-part]")?.focus();
+      return false;
     }
+    return true;
   }, []);
   return (
     <FormDialog

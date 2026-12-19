@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertDialog } from "radix-ui";
+import { AlertDialog } from "@base-ui/react/alert-dialog";
 import {
   type JSX,
   type ReactElement,
@@ -30,7 +30,7 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   focusHandledOnConfirm,
-  variant = "primary",
+  tone,
 }: {
   readonly trigger: ReactElement;
   readonly title: string;
@@ -39,7 +39,7 @@ export function ConfirmDialog({
   readonly cancelLabel: string;
   readonly onConfirm: () => void;
   readonly focusHandledOnConfirm?: boolean;
-  readonly variant?: "primary" | "danger";
+  readonly tone?: "danger" | undefined;
 }): JSX.Element {
   const confirmedRef = useRef<boolean>(false);
   const [open, setOpen] = useState(false);
@@ -48,37 +48,38 @@ export function ConfirmDialog({
     confirmedRef.current = true;
     onConfirm();
   }, [onConfirm]);
-  const restoreFocus = useCallback(
-    (event: Event): void => {
-      if (confirmedRef.current && focusHandledOnConfirm === true) {
-        event.preventDefault();
-      }
-      confirmedRef.current = false;
-    },
-    [focusHandledOnConfirm],
-  );
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useCallback((): boolean => {
+    const restore = !(confirmedRef.current && focusHandledOnConfirm === true);
+    confirmedRef.current = false;
+    return restore;
+  }, [focusHandledOnConfirm]);
   return (
     <AlertDialog.Root open={open} onOpenChange={changeOpen}>
-      <AlertDialog.Trigger asChild={true} ref={triggerRef}>
-        {trigger}
-      </AlertDialog.Trigger>
+      <AlertDialog.Trigger render={trigger} ref={triggerRef} />
       <AlertDialog.Portal container={container}>
         <DialogSurface
-          parts={AlertDialog}
           title={title}
           description={description}
-          onCloseAutoFocus={restoreFocus}
+          initialFocus={cancelRef}
+          finalFocus={restoreFocus}
         >
           <DialogActions>
-            <AlertDialog.Cancel asChild={true}>
-              <Button variant="secondary">{cancelLabel}</Button>
-            </AlertDialog.Cancel>
-            <AlertDialog.Action asChild={true}>
-              <Button onClick={confirm} variant={variant}>
-                {variant === "danger" && <Icon name="trash" />}
-                {confirmLabel}
-              </Button>
-            </AlertDialog.Action>
+            <AlertDialog.Close
+              render={
+                <Button ref={cancelRef} variant="secondary">
+                  {cancelLabel}
+                </Button>
+              }
+            />
+            <AlertDialog.Close
+              render={
+                <Button onClick={confirm} tone={tone}>
+                  {tone === "danger" && <Icon name="trash" />}
+                  {confirmLabel}
+                </Button>
+              }
+            />
           </DialogActions>
         </DialogSurface>
       </AlertDialog.Portal>

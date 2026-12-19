@@ -59,7 +59,7 @@
     --label-caps: normal;
     --initial-font: var(--typeface-unifrakturmaguntia);
     --box-radius: 4px;
-    --frame-inset: 0.25rem;
+    --frame-inset: 4px;
     --orn-corner-size: 1.25rem;
     --orn-corner-feature-size: 1.5rem;
     --orn-divider-width: 2.5rem;

@@ -21,6 +21,7 @@ import {
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { currentTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { timerPath } from "@/shared/presentation/timer/timer-path.ts";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { Card } from "@/shared/presentation/ui/card.tsx";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
@@ -122,13 +123,12 @@ function TimerSettings({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           {onStart === undefined && (
-            <Button asChild={true}>
-              <Link
-                href={`${SIGN_IN_PATH}?${SIGN_IN_DESTINATION_PARAMETER}=${TIMER_SETUP_PATH}`}
-              >
-                {TIMER_COPY.signInToStart}
-              </Link>
-            </Button>
+            <Link
+              href={`${SIGN_IN_PATH}?${SIGN_IN_DESTINATION_PARAMETER}=${TIMER_SETUP_PATH}`}
+              {...buttonAppearance({})}
+            >
+              {TIMER_COPY.signInToStart}
+            </Link>
           )}
           {onStart !== undefined && (
             <>

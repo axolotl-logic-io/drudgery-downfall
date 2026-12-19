@@ -86,7 +86,7 @@ function PinnedCard<Id extends string>({
         >
           <Link
             href={href}
-            className="inline-flex min-h-(--target-size) items-center hover:underline"
+            className="inline-flex min-h-target items-center hover:underline"
           >
             {name}
           </Link>

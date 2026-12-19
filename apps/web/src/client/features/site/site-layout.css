@@ -1,0 +1,215 @@
+@custom-variant timer-panel-open ([data-timer-open] &);
+@custom-variant timer-panel-slides ([data-timer-slides] &);
+@custom-variant site-timer-panel-open ([data-site-timer-open] &);
+@custom-variant site-timer-panel-slides ([data-site-timer-slides] &);
+@custom-variant quest-panel-open ([data-quest-open] &);
+@custom-variant trail-shell-slide (
+  [data-trail-band]:has([data-side-panel][data-slides]) &,
+  [data-quest-slides] [data-trail-band] &
+);
+@custom-variant trail-site-docked (
+  [data-trail-band]:has(
+      [data-side-panel][data-side="left"]:is([open], [data-leaving])
+    )
+    &
+);
+
+@custom-variant panel-heading-hover (
+  [data-side-panel]:has(
+      > [data-side-panel-body] > [data-side-panel-heading]:hover
+    )
+    > &
+);
+
+@layer base {
+  [data-header-shell] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* Header geometry is available on the server before measurement. */
+  [data-under-header="true"] {
+    --page-frame-top: --spacing(4);
+
+    @media (width >= 40rem) {
+      --page-frame-top: --spacing(6);
+    }
+  }
+
+  html {
+    --header-gutter: --spacing(4);
+    --trail-band-padding: --spacing(1);
+    --panel-tab-width: var(--target-size);
+    --trail-compact-inset: calc(var(--panel-tab-width) + --spacing(2));
+    --trail-row-min-height: calc(
+      var(--target-size) +
+      2 *
+      var(--trail-band-padding)
+    );
+    --panel-tab-height: var(--trail-row-min-height);
+    --trail-band-min-height: calc(
+      var(--trail-row-min-height) +
+      var(--line-width)
+    );
+    --trail-heading-leading: 1.15;
+    /* Every header carries the trail band, whose height the page-change band
+       measures once it hydrates. */
+    --page-header-height: var(--trail-band-min-height);
+    --site-panel-width: 18rem;
+    --quest-panel-width: 22rem;
+    --quest-dock-inset: max(
+      0px,
+      var(--quest-panel-width) -
+      var(--page-column-margin)
+    );
+    --timer-dock-inset: max(
+      0px,
+      var(--site-panel-width) -
+      var(--page-column-margin)
+    );
+    --panel-slide-time: 125ms;
+    --panel-slide-easing: ease-in;
+    --page-frame-top: --spacing(6);
+    --page-frame-bottom: --spacing(8);
+    scroll-padding-top: var(--page-header-height);
+
+    @media (width >= 40rem) {
+      --header-gutter: --spacing(6);
+      --trail-heading-leading: 1.2;
+      --page-frame-top: --spacing(8);
+      --page-frame-bottom: --spacing(10);
+    }
+
+    --home-column-inset: max(
+      0px,
+      (min(100vw, var(--page-column-width)) - 48rem) /
+      2
+    );
+    --side-panel-width: var(--site-panel-width);
+    --side-panel-surface: var(--navigation-surface);
+  }
+}
+
+@theme inline {
+  --breakpoint-trail-compact: 32rem;
+  --spacing-trail-start: calc(var(--panel-tab-width) + var(--header-gutter));
+  --spacing-trail-docked-start: calc(
+    var(--site-panel-width) +
+    var(--panel-tab-width) +
+    var(--header-gutter)
+  );
+  --spacing-trail-compact-inset: var(--trail-compact-inset);
+  --spacing-trail-loading: calc(2 * var(--line-width));
+  --spacing-trail-loading-mark: 35%;
+  --spacing-trail-feedback: calc(var(--page-header-height) + --spacing(3));
+  --spacing-timer-docked-gutter: calc(
+    var(--page-column-wide-gutter) +
+    var(--timer-dock-inset)
+  );
+  --spacing-home-docked-inset: max(
+    0px,
+    var(--home-column-inset) -
+    var(--timer-dock-inset)
+  );
+  --spacing-quest-feedback: calc(
+    var(--quest-panel-width) +
+    var(--header-gutter)
+  );
+  --spacing-target-reach: calc((var(--target-size) - 1lh) / 2);
+  --leading-trail-title-compact: calc(var(--target-size) / 2);
+  --animate-trail-loading: trail-loading 1.2s linear infinite;
+  @keyframes trail-loading {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(286%);
+    }
+  }
+
+  --spacing-panel-tab-width: calc(var(--panel-tab-width) + var(--line-width));
+  --spacing-panel-tab-height: calc(var(--panel-tab-height) + var(--line-width));
+  --spacing-side-panel: min(
+    var(--side-panel-width),
+    calc(100% - var(--panel-tab-width) - var(--line-width))
+  );
+  --translate-panel-left: calc(-100% + var(--line-width));
+  --translate-panel-right: calc(100% - var(--line-width));
+}
+
+@utility panel-sliding {
+  transition:
+    translate var(--panel-slide-time) var(--panel-slide-easing),
+    overlay var(--panel-slide-time) allow-discrete;
+}
+
+@utility panel-closing {
+  transition:
+    translate var(--panel-slide-time) var(--panel-slide-easing),
+    visibility var(--panel-slide-time),
+    overlay var(--panel-slide-time) allow-discrete;
+}
+
+@utility trail-end {
+  --trail-end: var(--header-gutter);
+}
+
+@utility trail-end-tab {
+  --trail-end: calc(var(--panel-tab-width) + var(--header-gutter));
+
+  @variant max-trail-compact {
+    --trail-end: var(--trail-compact-inset);
+  }
+}
+
+@utility trail-end-timer-dock {
+  --trail-end: calc(
+    var(--site-panel-width) +
+    var(--panel-tab-width) +
+    var(--header-gutter)
+  );
+}
+
+@utility trail-end-dock {
+  --trail-end: calc(
+    var(--quest-panel-width) +
+    var(--panel-tab-width) +
+    var(--header-gutter)
+  );
+}
+
+@utility auto-cols-breadcrumbs {
+  grid-auto-columns: minmax(
+    calc(var(--target-size) + --spacing(4)),
+    max-content
+  );
+}
+
+@utility auto-cols-breadcrumb-targets {
+  grid-auto-columns: minmax(var(--target-size), max-content);
+}
+
+@utility transition-trail-panels {
+  transition:
+    margin-inline-start var(--panel-slide-time) var(--panel-slide-easing),
+    margin-inline-end var(--panel-slide-time) var(--panel-slide-easing);
+}
+
+@utility transition-panel-gutter {
+  transition: padding-inline-end var(--panel-slide-time)
+    var(--panel-slide-easing);
+}
+
+@utility side-panel-quest {
+  --field-control-border: color-mix(in oklab, var(--line) 40%, transparent);
+  --field-control-surface: transparent;
+  --field-control-size: 0.875rem;
+  --field-control-shadow: 0 0 transparent;
+  --side-panel-width: var(--quest-panel-width);
+}
+
+@utility side-panel-sidebar {
+  --side-panel-surface: var(--sidebar-surface);
+}

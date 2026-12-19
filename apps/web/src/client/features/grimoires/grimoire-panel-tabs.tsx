@@ -1,12 +1,13 @@
 "use client";
 
-import { Tabs } from "radix-ui";
+import { Tabs } from "@base-ui/react/tabs";
 import type { JSX, ReactNode } from "react";
 import {
   type GrimoirePanelTab,
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
 } from "@/client/features/grimoires/grimoire-panel-tab.ts";
+import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
 import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
@@ -18,6 +19,12 @@ const TAB_ICONS = {
 
 const PANEL_TABS: readonly GrimoirePanelTab[] = ["essay", "notes", "timer"];
 
+function chooseGrimoirePanelTab(value: unknown): void {
+  if (value === "essay" || value === "notes" || value === "timer") {
+    selectGrimoirePanelTab(value);
+  }
+}
+
 function GrimoirePanelTabs({
   pages,
 }: {
@@ -28,30 +35,30 @@ function GrimoirePanelTabs({
     <Tabs.Root
       className="@container -mx-(--header-gutter) mx-0 mt-4 -mb-3 flex min-w-0 flex-1 flex-col"
       value={selected}
-      onValueChange={selectGrimoirePanelTab}
+      onValueChange={chooseGrimoirePanelTab}
     >
-      <Tabs.List
+      <TabList
         aria-label={GRIMOIRE_PANEL_COPY.tabs}
-        data-button-tabs="folder"
-        className="relative px-(--header-gutter)"
+        appearance="folder"
+        className="relative px-header-gutter"
       >
         {PANEL_TABS.map((tab) => (
-          <Tabs.Trigger data-button="tab" value={tab} key={tab}>
+          <Tab appearance="folder" value={tab} key={tab}>
             <Icon name={TAB_ICONS[tab]} />
             {GRIMOIRE_PANEL_COPY.tabNames[tab]}
-          </Tabs.Trigger>
+          </Tab>
         ))}
-      </Tabs.List>
+      </TabList>
       {PANEL_TABS.map((tab) => (
-        <Tabs.Content
-          className="min-w-0 flex-1 bg-field px-(--header-gutter) pt-3 pb-6"
-          forceMount={true}
+        <Tabs.Panel
+          className="min-w-0 flex-1 bg-field px-header-gutter pt-3 pb-6"
+          keepMounted={true}
           hidden={selected !== tab}
           key={tab}
           value={tab}
         >
           {pages[tab]}
-        </Tabs.Content>
+        </Tabs.Panel>
       ))}
     </Tabs.Root>
   );

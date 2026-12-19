@@ -26,13 +26,6 @@ const LICENSE: string = Object.values(
     eager: true,
   }),
 ).join("");
-const STYLES: string = Object.values(
-  import.meta.glob<string>("/src/app/globals.css", {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
-).join("");
 const BADGES = new Set(MONSTERS.map(({ badge }) => badge));
 const DRAWINGS: readonly string[] = [
   ...MONSTERS.map(({ id }) => `/monsters/${id}.svg`),
@@ -64,12 +57,8 @@ describe("the monster drawings", () => {
   test.each(MONSTERS)(
     "shows $name using its registered masks",
     ({ id, badge }) => {
-      expect(MONSTER_MASK[id]).toBe(`mask-(--mask-${id})`);
-      expect(BADGE_MASK[badge]).toBe(`mask-(--mask-${badge})`);
-      expect(STYLES).toContain(`--mask-${id}: url("/monsters/${id}.svg");`);
-      expect(STYLES).toContain(
-        `--mask-${badge}: url("/monsters/${badge}.svg");`,
-      );
+      expect(MONSTER_MASK[id]).toBe(`mask-[url(/monsters/${id}.svg)]`);
+      expect(BADGE_MASK[badge]).toBe(`mask-[url(/monsters/${badge}.svg)]`);
     },
   );
 });

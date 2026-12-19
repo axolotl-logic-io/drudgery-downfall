@@ -164,6 +164,7 @@ export {
   DEFAULT_THEME_ATTRIBUTES,
   parseThemeCookie,
   parseTimerTheme,
+  readAppliedTheme,
   readPreferredTheme,
   subscribeToThemeChoice,
   THEME_ATTRIBUTE,

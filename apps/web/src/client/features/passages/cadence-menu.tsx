@@ -61,16 +61,13 @@ function CadenceMenu({
   const oneOff = useCallback((): void => {
     choose(undefined);
   }, [choose]);
-  const focusAfterClose = useCallback(
-    (event: Event): void => {
-      if (selectedRef.current) {
-        selectedRef.current = false;
-        event.preventDefault();
-        inputRef.current?.focus();
-      }
-    },
-    [inputRef],
-  );
+  const focusAfterClose = useCallback((): HTMLElement | null | true => {
+    if (selectedRef.current) {
+      selectedRef.current = false;
+      return inputRef.current;
+    }
+    return true;
+  }, [inputRef]);
   const label = CADENCE_COPY.choice(cadence);
   const wide = useWideScreen();
   let align: "start" | "end" = "start";

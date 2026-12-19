@@ -292,6 +292,10 @@
     /* Letterpress actions: buttons and action links. */
     --action-font: var(--typeface-source-serif-4);
     --action-radius: 5px;
+    --field-control-border: var(--line);
+    --field-control-surface: var(--field);
+    --field-control-size: inherit;
+    --field-control-shadow: var(--control-shadow);
     --action-line-width: 1px;
     --action-small-size: 2rem;
     --action-transition: 120ms;

@@ -32,7 +32,7 @@ function FinderLink({
   return (
     <Link
       {...props}
-      className={`wrap-anywhere min-h-(--target-size) min-w-(--target-size) max-w-full content-center font-heading font-semibold leading-snug after:absolute after:inset-0 hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-focus focus-visible:after:outline-offset-(--focus-offset) ${size}`}
+      className={`wrap-anywhere min-h-target min-w-target max-w-full content-center font-heading font-semibold leading-snug after:absolute after:inset-0 hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-focus focus-visible:after:outline-offset-(--focus-offset) ${size}`}
       data-finder-link=""
     />
   );

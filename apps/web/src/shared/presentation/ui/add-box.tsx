@@ -1,5 +1,6 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { mergeClasses } from "./merge-classes.ts";
 
 export function AddBox(props: ComponentProps<"form">): JSX.Element {
   return (
@@ -38,7 +39,7 @@ export function AddBoxField(props: ComponentProps<"input">): JSX.Element {
   return (
     <input
       {...props}
-      className="border-b-(length:--rule-width) min-h-(--target-size) w-full min-w-0 border-line bg-transparent px-1 text-base text-foreground placeholder:text-muted placeholder:italic focus-visible:border-primary focus-visible:shadow-add-box-field focus-visible:outline-hidden aria-invalid:border-danger sm:text-lg"
+      className="border-b-(length:--rule-width) min-h-target w-full min-w-0 border-line bg-transparent px-1 text-base text-foreground placeholder:text-muted placeholder:italic focus-visible:border-primary focus-visible:shadow-add-box-field focus-visible:outline-hidden aria-invalid:border-danger sm:text-lg"
     />
   );
 }
@@ -47,5 +48,5 @@ export function AddBoxHint({
   className = "",
   ...props
 }: ComponentProps<"p">): JSX.Element {
-  return <p {...props} className={`mt-4 text-sm ${className}`} />;
+  return <p {...props} className={mergeClasses("mt-4 text-sm", className)} />;
 }

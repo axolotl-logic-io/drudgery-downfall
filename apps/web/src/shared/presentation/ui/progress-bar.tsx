@@ -1,4 +1,5 @@
 import type { ComponentProps, JSX } from "react";
+import { mergeClasses } from "./merge-classes.ts";
 
 type ProgressTone = "primary" | "experience";
 
@@ -17,7 +18,10 @@ export function ProgressBar({
   return (
     <progress
       {...props}
-      className={`block w-full appearance-none overflow-hidden rounded-full border-0 [&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full ${TONES[tone]} ${className}`}
+      className={mergeClasses(
+        `block w-full appearance-none overflow-hidden rounded-full border-0 [&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full ${TONES[tone]}`,
+        className,
+      )}
     />
   );
 }

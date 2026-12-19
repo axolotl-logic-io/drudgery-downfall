@@ -1,4 +1,5 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { mergeClasses } from "./merge-classes.ts";
 
 export function FolioSection({
   container = false,
@@ -9,7 +10,7 @@ export function FolioSection({
   if (container === true) {
     layout += " @container";
   }
-  return <section {...props} className={`${layout} ${className}`} />;
+  return <section {...props} className={mergeClasses(layout, className)} />;
 }
 
 export function FolioSectionHeading({

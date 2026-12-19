@@ -72,7 +72,7 @@ interface ParagraphDraft
   readonly acceptSaved: () => void;
   readonly leaving: LeaveTarget | undefined;
   readonly dismissLeave: (shown: boolean) => void;
-  readonly restoreLeaveFocus: (event: Event) => void;
+  readonly restoreLeaveFocus: () => boolean;
   readonly saveAndLeave: () => void;
   readonly discardAndLeave: () => void;
 }
@@ -280,13 +280,10 @@ function useParagraphDraft(
       setLeaving(undefined);
     }
   }, []);
-  const restoreLeaveFocus = useCallback(
-    (event: Event): void => {
-      event.preventDefault();
-      (clickedRef.current ?? fieldRef.current)?.focus();
-    },
-    [fieldRef],
-  );
+  const restoreLeaveFocus = useCallback((): boolean => {
+    (clickedRef.current ?? fieldRef.current)?.focus();
+    return false;
+  }, [fieldRef]);
   const saveAndLeave = useCallback((): void => {
     save({ destination: leaving });
   }, [leaving, save]);

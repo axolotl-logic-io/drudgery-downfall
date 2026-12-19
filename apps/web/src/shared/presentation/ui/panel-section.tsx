@@ -30,5 +30,9 @@ export function PanelRows({
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
-  return <div data-button-rows="">{children}</div>;
+  return (
+    <div className="divide-y divide-line/45 overflow-hidden rounded-action border border-line bg-action-paper [&>*]:rounded-none [&>*]:focus-visible:-outline-offset-(--focus-offset)">
+      {children}
+    </div>
+  );
 }

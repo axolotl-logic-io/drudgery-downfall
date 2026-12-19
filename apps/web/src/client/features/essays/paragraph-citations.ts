@@ -29,7 +29,7 @@ interface ParagraphCitations {
   readonly citationSheet: CitationSheetMode | undefined;
   readonly activeCitation: Citation | undefined;
   readonly closeCitation: (shown: boolean) => void;
-  readonly restoreCitationFocus: (event: Event) => void;
+  readonly restoreCitationFocus: () => boolean;
   readonly selectReference: (reference: CitationReference) => void;
   readonly editCitation: (ownText: string | null) => void;
   readonly removeCitation: () => void;
@@ -97,8 +97,7 @@ function useParagraphCitations({
       setCitationSheet(undefined);
     }
   }, []);
-  const restoreCitationFocus = useCallback((event: Event): void => {
-    event.preventDefault();
+  const restoreCitationFocus = useCallback((): boolean => {
     const field = fieldRef.current;
     const offset = focusAtRef.current;
     focusAtRef.current = null;
@@ -107,6 +106,7 @@ function useParagraphCitations({
     } else {
       citationReturnRef.current?.focus();
     }
+    return false;
   }, []);
   const selectReference = useCallback(
     (reference: CitationReference): void => {

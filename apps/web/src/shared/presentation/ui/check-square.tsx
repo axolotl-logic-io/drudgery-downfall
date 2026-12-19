@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "./merge-classes.ts";
 
 const MARK_STYLE = {
   checked: "border-primary bg-primary",
@@ -25,7 +26,10 @@ function CheckSquare({
   }
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-control text-on-primary ${size} ${MARK_STYLE[mark]} ${className}`}
+      className={mergeClasses(
+        `grid shrink-0 place-items-center rounded-control text-on-primary ${size} ${MARK_STYLE[mark]}`,
+        className,
+      )}
     >
       {children}
     </span>

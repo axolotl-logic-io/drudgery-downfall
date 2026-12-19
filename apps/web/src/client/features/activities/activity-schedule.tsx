@@ -5,6 +5,9 @@ import { type JSX, type MouseEvent, useCallback, useId, useState } from "react";
 import type { Activity } from "@/shared/contracts/activities.ts";
 import { activityMatchesDay } from "@/shared/contracts/activities.ts";
 import { ACTIVITIES_COPY as COPY } from "@/shared/presentation/copy/activities.ts";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 const DAYS_PER_WEEK = 7;
 const LAST_DAY_OF_WEEK: number = DAYS_PER_WEEK - 1;
@@ -88,25 +91,19 @@ function ActivitySchedule({
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex justify-end">
-        <Link
-          className="rounded-control bg-primary px-4 py-3 font-semibold text-on-primary"
-          href="/activities/new"
-        >
+        <Link {...buttonAppearance({})} href="/activities/new">
           {COPY.addActivity}
         </Link>
       </div>
-      <section
-        aria-label={COPY.week}
-        className="overflow-hidden rounded-box border border-line/50 bg-(--card-paper) shadow-control"
-      >
+      <Card aria-label={COPY.week} className="overflow-hidden p-0">
         <div className="flex items-baseline justify-between gap-3 px-3 py-2 sm:px-4">
-          <h2 className="font-heading font-semibold text-section-heading">
+          <Heading>
             {COPY.previewWeekRange(
               monthLabel,
               firstMonthDay.getUTCDate(),
               lastMonthDay.getUTCDate(),
             )}
-          </h2>
+          </Heading>
           <span className="text-muted text-sm">{COPY.previewDay}</span>
         </div>
         <div className="grid grid-cols-7 divide-x divide-line/50 border-line/50 border-y">
@@ -124,7 +121,7 @@ function ActivitySchedule({
                 onClick={selectDay}
                 value={day}
                 data-activity-palette={palette}
-                className="aria-pressed:data-[activity-palette]:text-(color:--activity-ink) flex min-h-(--target-size) min-w-0 flex-col items-center justify-center gap-1 bg-field px-1 py-2 text-sm hover:bg-surface aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:data-[activity-palette]:bg-(--activity-fill)"
+                className="aria-pressed:data-[activity-palette]:text-(color:--activity-ink) flex min-h-target min-w-0 flex-col items-center justify-center gap-1 bg-field px-1 py-2 text-sm hover:bg-surface aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:data-[activity-palette]:bg-(--activity-fill)"
               >
                 <span className="font-semibold text-xs">
                   {COPY.weekdays[index]?.[1]}
@@ -154,69 +151,63 @@ function ActivitySchedule({
           {active.length === 0 && COPY.emptyActivities}
           {active.map(({ name }) => name).join(COPY.separator)}
         </p>
-      </section>
+      </Card>
       <section aria-labelledby={scheduledId}>
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2
-            id={scheduledId}
-            className="font-heading font-semibold text-section-heading"
-          >
-            {COPY.scheduled}
-          </h2>
+          <Heading id={scheduledId}>{COPY.scheduled}</Heading>
           <span className="text-muted text-sm">
             {quantity(activities.length, "activity", "activities")}
           </span>
         </div>
         {activities.length === 0 && (
-          <p className="rounded-box border border-line/50 bg-(--card-paper) p-5 text-muted">
+          <Card as="div" className="p-5 text-muted">
             {COPY.noScheduled}
-          </p>
+          </Card>
         )}
         {activities.length > 0 && (
-          <ul className="divide-y divide-line/50 rounded-box border border-line/50 bg-(--card-paper) shadow-control">
-            {activities.map((activity) => (
-              <li
-                key={activity.id}
-                className="flex items-center justify-between gap-3 border-(--activity-fill) border-s-4 p-3 sm:px-4"
-                data-activity-palette={activity.color}
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="wrap-anywhere min-w-0 font-semibold">
-                      {activity.name}
-                    </h3>
-                    {first?.id === activity.id && (
-                      <span className="rounded-full bg-primary/10 px-2 py-1 text-xs">
-                        {COPY.headerColor}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-muted text-sm">
-                    {`${activity.start} ${COPY.dateRange} ${activity.end}${COPY.separator}${activity.days
-                      .map((day) => COPY.weekdays[day]?.[1])
-                      .join(", ")}`}
-                  </p>
-                  <p className="text-muted text-sm">{linkedWork(activity)}</p>
-                </div>
-                <Link
-                  className="rounded-control px-3 py-2 underline underline-offset-4 hover:text-primary"
-                  href={`/activities/${encodeURIComponent(activity.id)}/edit`}
-                  aria-label={COPY.editNamed(activity.name)}
+          <Card as="div" className="p-0">
+            <ul className="divide-y divide-line/50">
+              {activities.map((activity) => (
+                <li
+                  key={activity.id}
+                  className="flex items-center justify-between gap-3 border-(--activity-fill) border-s-4 p-3 sm:px-4"
+                  data-activity-palette={activity.color}
                 >
-                  {COPY.edit}
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="wrap-anywhere min-w-0 font-semibold">
+                        {activity.name}
+                      </h3>
+                      {first?.id === activity.id && (
+                        <span className="rounded-full bg-primary/10 px-2 py-1 text-xs">
+                          {COPY.headerColor}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-muted text-sm">
+                      {`${activity.start} ${COPY.dateRange} ${activity.end}${COPY.separator}${activity.days
+                        .map((day) => COPY.weekdays[day]?.[1])
+                        .join(", ")}`}
+                    </p>
+                    <p className="text-muted text-sm">{linkedWork(activity)}</p>
+                  </div>
+                  <TextLink
+                    className="px-3 py-2"
+                    href={`/activities/${encodeURIComponent(activity.id)}/edit`}
+                    aria-label={COPY.editNamed(activity.name)}
+                  >
+                    {COPY.edit}
+                  </TextLink>
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
       </section>
       <div>
-        <Link
-          className="rounded-control px-3 py-2 text-sm underline underline-offset-4 hover:text-primary"
-          href="/"
-        >
+        <TextLink className="px-3 py-2 text-sm" href="/">
           {COPY.home}
-        </Link>
+        </TextLink>
       </div>
     </div>
   );

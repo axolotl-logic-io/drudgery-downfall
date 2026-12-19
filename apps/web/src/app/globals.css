@@ -7,326 +7,48 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @import "../shared/presentation/themes/themes.css" layer(base);
-@import "../client/shared/ui/buttons.css" layer(components);
+/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
+@import "../client/shared/ui/buttons.css";
 @import "../client/features/fights/tarot-card.css" layer(components);
+/* biome-ignore lint/nursery/useLayeredStyles: Activity colors declare their own base layer. */
+@import "../client/features/activities/activity-colors.css";
+/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
+@import "../client/features/site/site-layout.css";
+/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
+@import "../shared/presentation/timer/timer-layout.css";
+/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
+@import "../client/features/fights/fight-layout.css";
+/* biome-ignore lint/nursery/useLayeredStyles: Essay styles declare their own components layer. */
+@import "../client/features/essays/essay-layout.css";
+
+/* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
+@import "../client/shared/ui/field.css";
+@import "../client/features/home/streak-table.css" layer(theme);
+@import "../client/features/zotero/zotero-layout.css" layer(theme);
 
 /* Keep classes used only by tests out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";
 
-@custom-variant flush-panel ([data-workspace-content] > &);
-@custom-variant in-button-icon (
-  [data-button]:not([data-button-size="sm"]) > [data-icon] > &
-);
-@custom-variant panel-heading-hover (
-  [data-side-panel]:has(
-      > [data-side-panel-body] > [data-side-panel-heading]:hover
-    )
-    > &
-);
-@custom-variant timer-viewport ([data-timer-viewport] &);
-@custom-variant timer-viewport-compact (
-  @container timer-viewport (width <= 28.75rem)
-);
-/* Themes with data-timer-face="dial" draw the Timer as a dial; other themes
-   draw it as an hourglass. The nearest theme decides, so a Timer link's
-   preview of one theme follows its own inside a page of another. */
-@custom-variant timer-dial (
-  [data-timer-face="dial"]
-    &:not(
-      [data-timer-face="dial"] [data-timer-face]:not([data-timer-face="dial"]) *
-    )
-);
-@custom-variant timer-in-panel ([data-panel-timer] &);
-/* Panel state lives in dialogs that the header and the page content each
-   hold, so the nearest element that holds both is body. These variants
-   scope their :has() there rather than to the document root. */
-@custom-variant timer-panel-open (
-  body:has([data-side-panel-kind="timer"][open]) &
-);
-@custom-variant timer-panel-slides (
-  body:has([data-side-panel-kind="timer"][data-slides]) &
-);
-@custom-variant site-timer-panel-open (
-  body:has([data-side-panel-kind="site-timer"][open]) &
-);
-@custom-variant site-timer-panel-slides (
-  body:has([data-side-panel-kind="site-timer"][data-slides]) &
-);
 @custom-variant hover-capable (@media (hover: hover));
-
-@custom-variant quest-panel-open (
-  body:has([data-side-panel-kind="quest"][open]) &
-);
-@custom-variant in-quest-panel ([data-side-panel-kind="quest"] &);
-@custom-variant trail-shell-slide (
-  [data-trail-band]:has([data-side-panel][data-slides]) &,
-  body:has([data-side-panel-kind="quest"][data-slides])
-    [data-trail-band]:has([data-grimoire-panel-toggle])
-    &
-);
-@custom-variant trail-site-docked (
-  [data-trail-band]:has(
-      [data-side-panel-kind="site"]:is([open], [data-leaving])
-    )
-    &
-);
-
 @layer base {
-  :is([data-activity-palette="0"], header[data-activity-color="0"]) {
-    --activity-fill: var(--activity-color-0);
-    --activity-ink: var(--activity-on-color-0);
-  }
-
-  :is([data-activity-palette="1"], header[data-activity-color="1"]) {
-    --activity-fill: var(--activity-color-1);
-    --activity-ink: var(--activity-on-color-1);
-  }
-
-  :is([data-activity-palette="2"], header[data-activity-color="2"]) {
-    --activity-fill: var(--activity-color-2);
-    --activity-ink: var(--activity-on-color-2);
-  }
-
-  header[data-activity-color] [data-trail-band] {
-    --trail-surface: var(--activity-fill);
-  }
-
-  header[data-activity-color] :is([data-trail-heading], [data-activity-label]) {
-    color: var(--activity-ink);
-  }
-
-  header[data-activity-color] [data-breadcrumbs] {
-    --foreground: var(--activity-ink);
-    --muted: color-mix(in oklab, var(--activity-ink) 78%, var(--activity-fill));
-  }
-
-  header[data-activity-color] button[data-side] {
-    --navigation-surface: var(--activity-fill);
-    --sidebar-surface: var(--activity-fill);
-    --side-panel-surface: var(--activity-fill);
-    --foreground: var(--activity-ink);
-  }
-
-  /* Shared geometry has a server-side default until the header measures itself. */
   html {
-    --header-gutter: --spacing(4);
-    --trail-band-padding: --spacing(1);
-    --panel-tab-width: var(--target-size);
-    --trail-compact-inset: calc(var(--panel-tab-width) + --spacing(2));
-    --trail-row-min-height: calc(
-      var(--target-size) +
-      2 *
-      var(--trail-band-padding)
-    );
-    --panel-tab-height: var(--trail-row-min-height);
-    --trail-band-min-height: calc(
-      var(--trail-row-min-height) +
-      var(--line-width)
-    );
-    --trail-heading-leading: 1.15;
-    /* Every header carries the trail band, whose height the page-change band
-       measures once it hydrates. */
-    --page-header-height: var(--trail-band-min-height);
-    --site-panel-width: 18rem;
-    --quest-panel-width: 22rem;
-    --quest-dock-inset: max(
-      0px,
-      var(--quest-panel-width) -
-      var(--page-column-margin)
-    );
-    --timer-dock-inset: max(
-      0px,
-      var(--site-panel-width) -
-      var(--page-column-margin)
-    );
-    --panel-slide-time: 125ms;
-    --panel-slide-easing: ease-in;
-    /* The Timer fits its dial between the page frame's insets. */
-    --page-frame-top: --spacing(6);
-    --page-frame-bottom: --spacing(8);
-    scroll-padding-top: var(--page-header-height);
-  }
-
-  /* A page under a header takes the closer top inset. */
-  body:has(header + main) {
-    --page-frame-top: --spacing(4);
-  }
-
-  @media (width >= 40rem) {
-    html {
-      --header-gutter: --spacing(6);
-      --trail-heading-leading: 1.2;
-      --page-frame-top: --spacing(8);
-      --page-frame-bottom: --spacing(10);
-    }
-
-    body:has(header + main) {
-      --page-frame-top: --spacing(6);
-    }
-  }
-
-  :root {
     /* Keep controls at 44 CSS px regardless of the theme's spacing unit. */
     --target-size: 2.75rem;
     --page-column-width: 64rem;
     --page-column-wide-gutter: --spacing(6);
     --page-column-margin: max(0px, (100vw - var(--page-column-width)) / 2);
-    --home-column-inset: max(
-      0px,
-      (min(100vw, var(--page-column-width)) - 48rem) /
-      2
-    );
     --frame-corner: 0px;
     --tile-columns: 1;
     --outline-indent: clamp(0.22rem, 1.8vw, 1.35rem);
-    --timer-page-header: var(--page-header-height);
-    --mask-skeleton: url("/monsters/skeleton.svg");
-    --mask-ghoul: url("/monsters/ghoul.svg");
-    --mask-draugr: url("/monsters/draugr.svg");
-    --mask-revenant: url("/monsters/revenant.svg");
-    --mask-wraith: url("/monsters/wraith.svg");
-    --mask-lich: url("/monsters/lich.svg");
-    --mask-alarm-clock: url("/monsters/alarm-clock.svg");
-    --mask-sprint: url("/monsters/sprint.svg");
-    --mask-quill-ink: url("/monsters/quill-ink.svg");
     --keyboard-inset: 0px;
-    --notice-slot-height: 0px;
-    --export-indent: 2em;
-    --export-section-unit: 0.75em;
-    --export-section-limit: 100%;
-    /* The Timer's hourglass layout; timer-layout overrides it. */
-    --timer-stage-padding: 1.5rem 4rem;
-    --timer-face-columns: 1fr 1.12fr;
-    --timer-face-width: 100%;
-    --timer-face-height: 35.625rem;
-    --timer-face-padding: 2.5rem 3.4375rem;
-    --timer-readout-align: start;
-    --timer-next-offset: auto;
-    --timer-next-margin: 2.1875rem;
-    --timer-next-padding: 1.0625rem;
-    --timer-words-height: 0px;
-    --timer-page-next-line: 0px;
-    --timer-page-number-fit: 22cqi;
-    --timer-page-hours-fit: 16cqi;
-    --timer-page-sprint-line: 0px;
-    --timer-page-face-width: var(--timer-face-width);
-    --timer-page-hourglass-width: 100%;
-    --timer-page-footer: 0px;
-    --timer-page-columns: var(--timer-face-columns);
-    --timer-page-padding: 0px;
-    --timer-page-room: 0px;
-    --timer-page-gap: 0px;
-    --side-panel-width: var(--site-panel-width);
-    --side-panel-surface: var(--navigation-surface);
-    /* Base UI supplies the measured values on each combobox positioner. */
-    --available-width: 100vw;
-    --anchor-width: 12rem;
-    --available-height: 100dvh;
   }
 }
 
 @theme inline {
-  --container-fight-summary: 16rem;
-  --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
-  --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
-  /* Reserve at least 70% of the card for the details, including on phones. */
-  --spacing-fight-illustration-max-height: 42cqi;
-  --aspect-trading-card: 5 / 7;
-  --breakpoint-fight-feedback: 22.5rem;
-  --grid-template-columns-badlands-monsters: repeat(
-    auto-fill,
-    minmax(min(100%, 14rem), 1fr)
-  );
   --grid-template-columns-folio-tiles: repeat(
     var(--tile-columns),
     minmax(0, 1fr)
   );
-  --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
-  --border-width-medallion: 1.5px;
-  --background-image-monster-portrait:
-    repeating-linear-gradient(
-      130deg,
-      transparent 0 5px,
-      var(--monster-portrait-stripe) 5px 6px
-    ),
-    radial-gradient(
-      circle at 50% 42%,
-      var(--monster-portrait-glow),
-      var(--monster-portrait-surface) 74%
-    );
-
-  --breakpoint-timer-hourglass: 28.75rem;
-  --spacing-timer-preview: clamp(17rem, 56vw, 24rem);
-  --spacing-timer-page: calc(
-    100dvh -
-    var(--timer-page-header) -
-    var(--page-frame-top) -
-    var(--page-frame-bottom)
-  );
-  --spacing-timer-face: var(--timer-face-width);
-  --spacing-timer-page-face: var(--timer-page-face-width);
-  --spacing-timer-next-after-words: calc(
-    var(--timer-next-offset) +
-    var(--timer-words-height)
-  );
-  --spacing-hourglass: 14.375rem;
-  --spacing-hourglass-compact: 8.25rem;
-  --spacing-timer-next-rule: calc(50% - 1.5rem);
-  --background-image-timer-preview:
-    linear-gradient(var(--page-veil), var(--page-veil)), var(--page-decoration);
-  --grid-template-columns-timer-face: var(--timer-face-columns);
-  --grid-template-columns-timer-page: var(--timer-page-columns);
-  --font-timer-body: var(--timer-body-font);
-  --font-timer-phase: var(--timer-phase-font);
-  --font-timer-numeral: var(--timer-numeral-font);
-  --text-timer-hours: min(
-    var(--timer-hours-size),
-    var(--timer-hours-fit, var(--timer-hours-size))
-  );
-  --text-timer-page-hours: min(
-    var(--timer-hours-size),
-    var(--timer-hours-fit),
-    var(--timer-page-hours-fit)
-  );
-  --text-timer-page-phase: min(var(--timer-phase-size), 8cqi);
-  --text-timer-page-number: min(
-    var(--timer-number-size),
-    var(--timer-page-number-fit)
-  );
-  --leading-timer-countdown: 0.8;
-  --text-timer-dial-label: 11px;
-  --leading-timer-phase: 1.3;
-  --tracking-timer-next: 0.08em;
-  --tracking-timer-inscription: 3px;
-  --transition-property-timer-marker: color, stroke-width;
-
-  --breakpoint-trail-compact: 32rem;
-  --spacing-trail-start: calc(var(--panel-tab-width) + var(--header-gutter));
-  --spacing-trail-docked-start: calc(
-    var(--site-panel-width) +
-    var(--panel-tab-width) +
-    var(--header-gutter)
-  );
-  --spacing-trail-compact-inset: var(--trail-compact-inset);
-  --spacing-trail-loading: calc(2 * var(--line-width));
-  --spacing-trail-loading-mark: 35%;
-  --spacing-trail-feedback: calc(var(--page-header-height) + --spacing(3));
-  --spacing-timer-docked-gutter: calc(
-    var(--page-column-wide-gutter) +
-    var(--timer-dock-inset)
-  );
-  --spacing-home-docked-inset: max(
-    0px,
-    var(--home-column-inset) -
-    var(--timer-dock-inset)
-  );
-  --spacing-quest-feedback: calc(
-    var(--quest-panel-width) +
-    var(--header-gutter)
-  );
-  --spacing-target-reach: calc((var(--target-size) - 1lh) / 2);
-  --leading-trail-title-compact: calc(var(--target-size) / 2);
-  --animate-trail-loading: trail-loading 1.2s linear infinite;
   --animate-experience-arrival: experience-arrival 360ms ease-out;
   --color-status-surface: color-mix(
     in oklab,
@@ -339,15 +61,6 @@
     var(--primary)
   );
 
-  @keyframes trail-loading {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(286%);
-    }
-  }
-
   @keyframes experience-arrival {
     from {
       opacity: 0;
@@ -359,9 +72,6 @@
     }
   }
 
-  --container-works: 34rem;
-  --container-zotero-filter: 18rem;
-  --container-fight-progress: 22rem;
   --container-folio: 30rem;
   --grid-template-columns-add-box-cadence: auto minmax(0, 1fr) auto auto;
   --inset-shadow-add-box:
@@ -373,11 +83,6 @@
   --text-finder-name-compact: 0.94rem;
   --color-search-hit: color-mix(in oklab, var(--header-gold) 50%, transparent);
   --grid-template-columns-finder-row: auto minmax(0, 1fr) auto 0.875rem;
-  --container-streak-table: 30rem;
-  --grid-template-columns-streak: minmax(0, 1fr) repeat(7, 3.25rem)
-    var(--target-size);
-  --grid-template-columns-streak-compact: repeat(7, minmax(0, 1fr)) 2.5rem;
-  --color-period-current: color-mix(in oklab, var(--hud-gold) 16%, transparent);
   --background-image-section-rule: linear-gradient(
     to right,
     transparent,
@@ -385,56 +90,14 @@
     var(--rule-ink) 75%,
     transparent
   );
-  --font-export-serif: "Times New Roman", Times, serif;
-  --font-export-mono: ui-monospace, monospace;
-  --leading-export-rich: 1.6;
-  --leading-export-code: 1.55;
-  --text-export-word: 12pt;
-  --text-export-word--line-height: 2;
-  --text-export-heading: 1.2em;
-  --text-export-tab: clamp(0.75rem, 3.3vw, 1rem);
-  --outline-offset-export-preview: -2px;
-  --spacing-export-preview: max(15rem, calc(100dvh - 25rem));
-  --spacing-export-paper: min(1in, 10vw);
-  --spacing-export-paragraph: 0.5em;
-  --spacing-export-hanging: var(--export-indent);
-  --spacing-export-section-1: min(
-    var(--export-section-unit),
-    var(--export-section-limit)
-  );
-  --spacing-export-section-2: min(
-    calc(2 * var(--export-section-unit)),
-    var(--export-section-limit)
-  );
-  --spacing-export-section-3: min(
-    calc(3 * var(--export-section-unit)),
-    var(--export-section-limit)
-  );
-  --spacing-export-section-4: min(
-    calc(4 * var(--export-section-unit)),
-    var(--export-section-limit)
-  );
-  --spacing-export-section-5: min(
-    calc(5 * var(--export-section-unit)),
-    var(--export-section-limit)
-  );
-  --text-indent-export-text: var(--export-indent);
-  --text-indent-export-hanging: calc(-1 * var(--export-indent));
   --breakpoint-item-actions: 26.25rem;
   --color-notice: color-mix(in oklab, var(--surface) 85%, var(--action-paper));
-  --color-bestiary-locked: color-mix(in oklab, var(--muted) 6%, var(--surface));
   --inset-shadow-collection-field: 0 1px 2px
     color-mix(in oklab, var(--foreground) 12%, transparent);
   --tracking-circle-title: 0.2em;
-  --background-image-health-fill: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--health-ink) 70%, var(--highlight-ink)),
-    var(--health-ink)
-  );
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
   --spacing-dialog-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
-  --spacing-essay-dock-bottom: max(0.25rem, env(safe-area-inset-bottom));
   --spacing-notification-bottom: calc(
     max(0.75rem, env(safe-area-inset-bottom)) +
     var(--keyboard-inset)
@@ -444,17 +107,7 @@
   --spacing-outline-level-3: calc(var(--outline-indent) * 3);
   --spacing-outline-level-4: calc(var(--outline-indent) * 4);
   --spacing-outline-level-5: calc(var(--outline-indent) * 5);
-  --inset-shadow-outline-marked: 3px 0 var(--primary);
-  --spacing-paragraph-dock-bottom: max(0.5rem, env(safe-area-inset-bottom));
-  --spacing-paragraph-bottom: calc(
-    5rem +
-    env(safe-area-inset-bottom) +
-    var(--keyboard-inset)
-  );
   --spacing-swatch-ornament: 0.25rem;
-  --spacing-bibliography: 2em;
-  --text-indent-bibliography: -2em;
-  --spacing-zotero-notes: 2.25rem;
   --spacing-citation: max(24px, calc(var(--target-size) * 0.65));
   --spacing-dialog-viewport-width: calc(100% - 2rem);
   --spacing-two-targets: calc(2 * var(--target-size));
@@ -464,6 +117,7 @@
   --spacing-half-target: calc(var(--target-size) / 2);
   --spacing-split-part-text: calc(2.5 * var(--target-size));
   --spacing-split-add: calc(var(--target-size) - 0.25rem);
+  --z-sticky-control: 10;
   --z-header: 20;
   --z-dock: 20;
   --z-notification: 30;
@@ -476,14 +130,6 @@
     calc(var(--frame-inset) - var(--frame-corner) / 4)
   );
   --spacing-ornament-divider: calc(var(--orn-divider-width) / 2);
-  --spacing-panel-tab-width: calc(var(--panel-tab-width) + var(--line-width));
-  --spacing-panel-tab-height: calc(var(--panel-tab-height) + var(--line-width));
-  --spacing-side-panel: min(
-    var(--side-panel-width),
-    calc(100% - var(--panel-tab-width) - var(--line-width))
-  );
-  --translate-panel-left: calc(-100% + var(--line-width));
-  --translate-panel-right: calc(100% - var(--line-width));
   --shadow-frame:
     inset 0 0 0 var(--frame-inset) var(--surface),
     inset 0 0 0 calc(var(--frame-inset) + var(--frame-keyline)) var(--frame-ink),
@@ -498,10 +144,7 @@
   --grid-template-columns-control-row: auto minmax(0, 1fr) auto;
   --grid-template-columns-row-actions: minmax(0, 1fr) auto;
   --grid-template-columns-row-leading: auto minmax(0, 1fr);
-  --grid-template-columns-paragraph-dock: 1fr 1fr 1.2fr 1fr;
   --grid-template-columns-quick-add-action: 1rem auto;
-  --grid-template-columns-works: minmax(0, 1fr) minmax(10rem, 16rem);
-  --grid-template-columns-bestiary: minmax(0, 3fr) minmax(0, 2fr);
   --grid-template-columns-event: auto 1fr auto;
   --grid-template-columns-event-tiles: repeat(auto-fill, minmax(15rem, 1fr));
   --grid-template-columns-editable-cards: repeat(
@@ -510,11 +153,6 @@
   );
   --grid-template-columns-split-part: var(--target-size) minmax(0, 1fr)
     var(--target-size);
-  --spacing-combobox: min(
-    var(--available-width),
-    max(var(--anchor-width), 12rem)
-  );
-  --spacing-combobox-options: min(var(--available-height), 16rem);
   --background-image-switch-knob: radial-gradient(
     circle closest-side,
     currentColor 70%,
@@ -537,37 +175,12 @@
   }
 }
 
-@utility export-word-sheet {
-  --export-indent: 0.5in;
-  --export-section-unit: 0.25in;
-  --export-section-limit: 25%;
-}
-
-@utility export-rich-sheet {
-  --export-indent: 2em;
-  --export-section-unit: 0.75em;
-  --export-section-limit: 100%;
-}
-
 @utility font-inherit {
   font: inherit;
 }
 
 @utility panel-label-case {
   text-transform: var(--panel-label-case);
-}
-
-@utility panel-sliding {
-  transition:
-    translate var(--panel-slide-time) var(--panel-slide-easing),
-    overlay var(--panel-slide-time) allow-discrete;
-}
-
-@utility panel-closing {
-  transition:
-    translate var(--panel-slide-time) var(--panel-slide-easing),
-    visibility var(--panel-slide-time),
-    overlay var(--panel-slide-time) allow-discrete;
 }
 
 @utility all-small-caps {
@@ -609,260 +222,6 @@
 
 @utility frame-corners-dialog {
   --frame-corner: var(--orn-corner-dialog-size);
-}
-
-@utility flat-frame {
-  --frame-inset: 0px;
-  --frame-keyline: 0px;
-  --frame-corner: 0px;
-}
-
-@utility trail-end {
-  --trail-end: var(--header-gutter);
-}
-
-@utility trail-end-tab {
-  --trail-end: calc(var(--panel-tab-width) + var(--header-gutter));
-
-  @variant max-trail-compact {
-    --trail-end: var(--trail-compact-inset);
-  }
-}
-
-@utility trail-end-timer-dock {
-  --trail-end: calc(
-    var(--site-panel-width) +
-    var(--panel-tab-width) +
-    var(--header-gutter)
-  );
-}
-
-@utility trail-end-dock {
-  --trail-end: calc(
-    var(--quest-panel-width) +
-    var(--panel-tab-width) +
-    var(--header-gutter)
-  );
-}
-
-@utility auto-cols-breadcrumbs {
-  grid-auto-columns: minmax(
-    calc(var(--target-size) + --spacing(4)),
-    max-content
-  );
-}
-
-@utility auto-cols-breadcrumb-targets {
-  grid-auto-columns: minmax(var(--target-size), max-content);
-}
-
-@utility transition-trail-panels {
-  transition:
-    margin-inline-start var(--panel-slide-time) var(--panel-slide-easing),
-    margin-inline-end var(--panel-slide-time) var(--panel-slide-easing);
-}
-
-@utility transition-panel-gutter {
-  transition: padding-inline-end var(--panel-slide-time)
-    var(--panel-slide-easing);
-}
-
-@utility side-panel-quest {
-  --side-panel-width: var(--quest-panel-width);
-}
-
-@utility side-panel-sidebar {
-  --side-panel-surface: var(--sidebar-surface);
-}
-
-@utility display-* {
-  display: --value([*]);
-}
-
-@utility svg-radius-timer-outer {
-  r: var(--timer-guide-outer);
-}
-@utility svg-radius-timer-middle {
-  r: var(--timer-guide-middle);
-}
-@utility svg-radius-timer-inner {
-  r: var(--timer-guide-inner);
-}
-@utility svg-radius-timer-progress {
-  r: var(--timer-radius);
-}
-
-@utility timer-stage-viewport {
-  --timer-page-padding: clamp(1rem, 3cqmin, 2rem);
-  --timer-page-room: calc(100cqb - 2 * var(--timer-page-padding));
-  --timer-page-hourglass-width: min(
-    40cqi,
-    max(7rem, calc(var(--timer-page-room) * 230 / 400))
-  );
-  --timer-page-gap: clamp(0.625rem, 4cqi, 3rem);
-}
-
-@utility timer-stage-compact {
-  --timer-page-hourglass-width: min(
-    70cqi,
-    max(4.5rem, calc((var(--timer-page-room) - 10rem) * 230 / 400))
-  );
-  --timer-page-gap: --spacing(2.5);
-}
-
-@utility timer-viewport-container {
-  container: timer-viewport / size;
-}
-
-@utility timer-page-dimensions {
-  --timer-page-sprint-line: 0px;
-  --timer-page-footer: calc(
-    var(--timer-page-next-line) +
-    var(--timer-page-sprint-line)
-  );
-  /* Reserve the countdown column while fonts load and the text changes. */
-  --timer-page-columns: var(--timer-page-hourglass-width) minmax(0, 1fr);
-  --timer-page-face-width: calc(
-    var(--timer-page-hourglass-width) +
-    var(--timer-page-gap) +
-    16rem
-  );
-}
-
-@utility timer-face-sprint-line {
-  --timer-page-sprint-line: var(--timer-words-height);
-}
-
-@utility timer-face-column {
-  --timer-page-columns: 1fr;
-}
-
-@utility timer-face-dial-width {
-  --timer-page-face-width: max(
-    8rem,
-    calc(var(--timer-page-room) - var(--timer-page-footer))
-  );
-}
-
-/* The Timer's layout: an hourglass beside its readout, or the readout
-   inside a dial, on a page and, smaller, in a quest's panel. */
-@utility timer-layout {
-  /* The hourglass stacks above its readout on a narrow page, and keeps the
-     whole readout below the header on a short phone. */
-  @media (width <= 28.75rem) {
-    --timer-face-columns: 1fr;
-    --timer-face-height: 32.5rem;
-    --timer-face-padding: 2.5rem 1.5rem;
-    --timer-readout-align: center;
-    --timer-next-margin: 1.125rem;
-    --timer-next-padding: 0.75rem;
-  }
-  @media (width <= 28.75rem) and (height <= 42rem) {
-    --timer-face-height: auto;
-    --timer-face-padding: 0 1.5rem;
-    --timer-stage-padding: 0;
-    --timer-next-margin: 0.75rem;
-    --timer-next-padding: 0.5rem;
-  }
-
-  /* The countdown sits at the dial's centre with the phase above it, and
-     the sprint's words and the next period below the dial. */
-  @variant timer-dial {
-    --timer-face-columns: 1fr;
-    --timer-face-width: min(100%, 30rem);
-    --timer-face-height: auto;
-    --timer-face-padding: 0;
-    --timer-stage-padding: 1.5rem 4rem;
-    --timer-readout-align: center;
-    --timer-next-offset: calc(100% + 1.25rem);
-    --timer-next-margin: 0;
-    --timer-next-padding: 0;
-    --timer-words-height: 1.75rem;
-    --timer-page-next-line: 2.5rem;
-    --timer-page-number-fit: 18cqi;
-    --timer-page-hours-fit: 13cqi;
-  }
-
-  @variant timer-in-panel {
-    --timer-stage-padding: 0;
-    --timer-face-columns: auto minmax(0, 1fr);
-    --timer-face-width: min(100%, 15rem);
-    --timer-face-height: auto;
-    --timer-face-padding: 0;
-    --timer-readout-align: start;
-    --timer-next-offset: 100%;
-    --timer-next-margin: 0;
-    --timer-next-padding: 0;
-    --timer-phase-size: var(--timer-panel-phase-size);
-    --timer-number-size: var(--timer-panel-number-size);
-    --timer-hours-size: 2rem;
-
-    @variant timer-dial {
-      --timer-stage-padding: 0;
-      --timer-face-columns: 1fr;
-      --timer-face-width: min(100%, 15rem);
-      --timer-readout-align: center;
-      --timer-next-offset: 100%;
-    }
-  }
-}
-
-@utility stroke-timer-marker-active {
-  stroke-width: 2.2px;
-}
-
-@utility align-timer-readout {
-  align-items: var(--timer-readout-align);
-  text-align: var(--timer-readout-align);
-}
-
-@utility text-align-timer-readout {
-  text-align: var(--timer-readout-align);
-}
-
-@utility grid-fight-summary {
-  grid-template:
-    "portrait identity action"
-    "portrait line line"
-    "portrait progress progress"
-    / auto minmax(0, 1fr) auto;
-}
-
-@utility grid-fight-narrow {
-  grid-template:
-    "portrait identity"
-    "portrait line"
-    "portrait progress"
-    ". action"
-    / auto minmax(0, 1fr);
-}
-
-@utility grid-fight-sheet {
-  grid-template:
-    "identity action"
-    "line line"
-    "progress progress"
-    "stats stats"
-    / minmax(0, 1fr) auto;
-}
-
-@utility area-fight-portrait {
-  grid-area: portrait;
-}
-@utility area-fight-identity {
-  grid-area: identity;
-}
-@utility area-fight-action {
-  grid-area: action;
-}
-@utility area-fight-line {
-  grid-area: line;
-}
-@utility area-fight-progress {
-  grid-area: progress;
-}
-@utility area-fight-stats {
-  grid-area: stats;
 }
 
 @utility tile-columns-two {

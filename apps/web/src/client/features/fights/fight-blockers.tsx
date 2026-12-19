@@ -21,7 +21,7 @@ function FightBlockers({
             <>
               {" "}
               <TextLink
-                className="pointer-coarse:wrap-anywhere pointer-coarse:inline-flex pointer-coarse:min-h-(--target-size) pointer-coarse:min-w-(--target-size) pointer-coarse:max-w-full pointer-coarse:items-center"
+                className="pointer-coarse:wrap-anywhere pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:min-w-target pointer-coarse:max-w-full pointer-coarse:items-center"
                 href={action.href}
               >
                 {action.label}

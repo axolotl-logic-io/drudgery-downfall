@@ -77,7 +77,7 @@ function QuickAddCheckedOff({
   const hintId = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex min-h-(--target-size) cursor-pointer items-center gap-2">
+      <label className="flex min-h-target cursor-pointer items-center gap-2">
         <input
           aria-describedby={hintId}
           checked={checked}
@@ -295,9 +295,9 @@ function QuickAdd({
     },
     [loadAction, loading, pathname],
   );
-  const restoreFocus = useCallback((event: Event): void => {
-    event.preventDefault();
+  const restoreFocus = useCallback((): boolean => {
     returnFocusRef.current?.focus();
+    return false;
   }, []);
   const closeDialog = useCallback((): void => {
     // Keep the dialog's content through its closing animation.

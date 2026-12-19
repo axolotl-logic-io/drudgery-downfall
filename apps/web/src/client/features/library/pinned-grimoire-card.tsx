@@ -27,10 +27,6 @@ import {
 } from "@/shared/presentation/passages/passage-summary.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
-function keepMenuOpen(event: Event): void {
-  event.preventDefault();
-}
-
 function PassageChoice({
   id,
   name,
@@ -53,11 +49,7 @@ function PassageChoice({
     [id, ids, save],
   );
   return (
-    <MenuCheck
-      checked={ids.includes(id)}
-      onSelect={keepMenuOpen}
-      onCheckedChange={toggle}
-    >
+    <MenuCheck checked={ids.includes(id)} onCheckedChange={toggle}>
       {name}
     </MenuCheck>
   );
@@ -110,11 +102,7 @@ function ShowsMenu({
         </Button>
       }
     >
-      <MenuCheck
-        checked={selected === null}
-        onSelect={keepMenuOpen}
-        onCheckedChange={follow}
-      >
+      <MenuCheck checked={selected === null} onCheckedChange={follow}>
         {LIBRARY_COPY.followsPins}
       </MenuCheck>
       <MenuSeparator />
@@ -171,7 +159,7 @@ function PinnedGrimoireCard({
     <Link
       href={overviewHref}
       aria-label={LIBRARY_COPY.openNamed(quest.name)}
-      className="ms-auto inline-flex min-h-(--target-size) items-center gap-1 hover:underline"
+      className="ms-auto inline-flex min-h-target items-center gap-1 hover:underline"
     >
       {LIBRARY_COPY.open}
       <Icon name="chevron-right" line="glyph" />
@@ -210,7 +198,7 @@ function PinnedGrimoireCard({
               <div key={list.id} className={`${columns} px-3 py-2 text-sm`}>
                 <Link
                   href={href}
-                  className="inline-flex min-h-(--target-size) items-center font-heading hover:underline"
+                  className="inline-flex min-h-target items-center font-heading hover:underline"
                 >
                   {list.name}
                 </Link>

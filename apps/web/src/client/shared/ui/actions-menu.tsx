@@ -1,12 +1,29 @@
 "use client";
 
+import { Menu } from "@base-ui/react/menu";
 import type { Route } from "next";
 import Link from "next/link";
-import { DropdownMenu } from "radix-ui";
-import type { ComponentProps, JSX, ReactElement, ReactNode, Ref } from "react";
+import {
+  type ComponentProps,
+  type JSX,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useState,
+} from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { CheckSquare } from "@/shared/presentation/ui/check-square.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
+
+function menuRow(tone?: "danger"): string {
+  return buttonAppearance({
+    variant: "row",
+    tone,
+    className: "w-auto rounded-[calc(var(--action-radius)-1px)]",
+  }).className;
+}
 
 // A row's actions: a ⋯ button, named label, that opens a menu of them,
 // under heading when given. triggerRef reaches the button, and
@@ -33,53 +50,67 @@ function ActionsMenu({
   readonly menu?: "actions" | "picker";
   readonly align?: "start" | "end";
   readonly selection?: string;
-  readonly onCloseAutoFocus?: (event: Event) => void;
+  readonly onCloseAutoFocus?: Menu.Popup.Props["finalFocus"];
   readonly portal?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
   let choices = children;
   if (selection !== undefined) {
-    choices = (
-      <DropdownMenu.RadioGroup value={selection}>
-        {children}
-      </DropdownMenu.RadioGroup>
-    );
+    choices = <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>;
   }
-  let popup = (
-    <DropdownMenu.Content
-      className="z-30 min-w-40 data-[menu=picker]:z-50 data-[menu=picker]:mt-1 data-[menu=picker]:min-w-48"
-      align={align}
-      data-menu={menu}
-      onCloseAutoFocus={onCloseAutoFocus}
-    >
-      {heading !== undefined && <MenuHeading>{heading}</MenuHeading>}
-      {choices}
-    </DropdownMenu.Content>
+  let position = "z-(--z-notification) min-w-40";
+  if (menu === "picker") {
+    position = "z-(--z-dialog) min-w-48 max-w-[calc(100dvi-2rem)]";
+  }
+  const [container, setContainer] = useState<HTMLElement>();
+  const popup = (
+    <Menu.Positioner align={align} className={position}>
+      <Menu.Popup
+        className="rounded-action border border-line bg-action-paper p-1 shadow-raised"
+        finalFocus={onCloseAutoFocus}
+      >
+        {heading !== undefined && <MenuHeading>{heading}</MenuHeading>}
+        {choices}
+      </Menu.Popup>
+    </Menu.Positioner>
   );
+  const host = useCallback(
+    (
+      open: boolean,
+      { trigger: anchor }: Menu.Root.ChangeEventDetails,
+    ): void => {
+      if (open) {
+        setContainer(
+          anchor?.closest<HTMLElement>("dialog:modal, [role=dialog]") ??
+            undefined,
+        );
+      }
+    },
+    [],
+  );
+  let landmark: ReactElement | undefined;
   if (portal === true) {
-    // The portal escapes the scrolling dialog. Name its landmark so the
-    // detached choices retain the context of the button that opened them.
-    popup = (
-      <DropdownMenu.Portal>
-        <section aria-label={label}>{popup}</section>
-      </DropdownMenu.Portal>
-    );
+    landmark = <section aria-label={label} />;
   }
   return (
-    <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger asChild={true}>
-        {trigger ?? (
-          <Button
-            variant="icon"
-            icon="more"
-            ref={triggerRef}
-            label={label}
-            disabled={disabled}
-          />
-        )}
-      </DropdownMenu.Trigger>
-      {popup}
-    </DropdownMenu.Root>
+    <Menu.Root modal={false} onOpenChange={host}>
+      <Menu.Trigger
+        render={
+          trigger ?? (
+            <Button
+              variant="icon"
+              icon="more"
+              ref={triggerRef}
+              label={label}
+              disabled={disabled}
+            />
+          )
+        }
+      />
+      <Menu.Portal container={container} render={landmark}>
+        {popup}
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 
@@ -90,7 +121,9 @@ function MenuHeading({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <DropdownMenu.Label data-menu-heading="">{children}</DropdownMenu.Label>
+    <div className="px-3 pt-2 pb-1 font-heading font-semibold text-rubric text-xs uppercase tracking-widest">
+      {children}
+    </div>
   );
 }
 
@@ -113,38 +146,41 @@ function MenuAction({
   // A value makes this a radio choice inside a MenuRadioGroup.
   readonly value?: string | undefined;
 }): JSX.Element {
-  const drawing = icon !== undefined && <Icon name={icon} />;
+  let ink = "text-primary";
+  if (tone === "danger") {
+    ink = "text-danger";
+  }
+  const drawing = icon !== undefined && <Icon className={ink} name={icon} />;
   if (value !== undefined) {
     return (
-      <DropdownMenu.RadioItem
-        data-button="row"
-        data-button-tone={tone}
+      <Menu.RadioItem
+        className={menuRow(tone)}
         value={value}
-        onSelect={onSelect}
+        closeOnClick={true}
+        onClick={onSelect}
         disabled={disabled}
         aria-label={label}
       >
         <span className="inline-flex w-4 shrink-0" aria-hidden={true}>
-          <DropdownMenu.ItemIndicator>
+          <Menu.RadioItemIndicator>
             <Icon name="check" />
-          </DropdownMenu.ItemIndicator>
+          </Menu.RadioItemIndicator>
         </span>
         {drawing}
         {children}
-      </DropdownMenu.RadioItem>
+      </Menu.RadioItem>
     );
   }
   return (
-    <DropdownMenu.Item
-      data-button="row"
-      data-button-tone={tone}
-      onSelect={onSelect}
+    <Menu.Item
+      className={menuRow(tone)}
+      onClick={onSelect}
       disabled={disabled}
       aria-label={label}
     >
       {drawing}
       {children}
-    </DropdownMenu.Item>
+    </Menu.Item>
   );
 }
 
@@ -153,8 +189,8 @@ function MenuCheck({
   children,
   ...props
 }: Omit<
-  ComponentProps<typeof DropdownMenu.CheckboxItem>,
-  "asChild" | "className" | "checked"
+  ComponentProps<typeof Menu.CheckboxItem>,
+  "render" | "className" | "checked"
 > & {
   readonly checked?: boolean;
 }): JSX.Element {
@@ -163,14 +199,14 @@ function MenuCheck({
     mark = "checked";
   }
   return (
-    <DropdownMenu.CheckboxItem {...props} checked={checked} data-button="row">
+    <Menu.CheckboxItem {...props} checked={checked} className={menuRow()}>
       <CheckSquare mark={mark} compact={true}>
-        <DropdownMenu.ItemIndicator>
+        <Menu.CheckboxItemIndicator>
           <Icon name="check" />
-        </DropdownMenu.ItemIndicator>
+        </Menu.CheckboxItemIndicator>
       </CheckSquare>
       {children}
-    </DropdownMenu.CheckboxItem>
+    </Menu.CheckboxItem>
   );
 }
 
@@ -186,17 +222,19 @@ function MenuLink({
   readonly onSelect?: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <DropdownMenu.Item asChild={true} data-button="row" onSelect={onSelect}>
-      <Link href={href}>
-        <Icon name={icon} />
-        {children}
-      </Link>
-    </DropdownMenu.Item>
+    <Menu.LinkItem
+      render={<Link href={href} />}
+      className={menuRow()}
+      onClick={onSelect}
+    >
+      <Icon className="text-primary" name={icon} />
+      {children}
+    </Menu.LinkItem>
   );
 }
 
 function MenuSeparator(): JSX.Element {
-  return <DropdownMenu.Separator className="my-1 border-line/40 border-t" />;
+  return <Menu.Separator className="my-1 border-line/40 border-t" />;
 }
 
 export {

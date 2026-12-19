@@ -18,11 +18,11 @@ import { slideFromNow } from "@/client/shared/panel-slide.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
+import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 
 const PANEL_CONTROLS = "button, a[href], input, select, textarea, [tabindex]";
 const PANEL_TAB =
-  "absolute top-0 m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-(--side-panel-surface) p-0 ps-(--line-width) text-foreground transition-none focus-visible:-outline-offset-(--focus-offset) hover:transform-none hover:text-primary active:transform-none data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width)";
+  "absolute top-0 m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-side-panel-surface p-0 ps-(--line-width) text-foreground focus-visible:-outline-offset-(--focus-offset) hover:text-primary data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width)";
 
 // Native dialogs can send the last Tab to the document body.
 function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
@@ -49,27 +49,15 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
   }
 }
 
-type IconName = Parameters<typeof Icon>[0]["name"];
-
-// A controlled side panel, which opens like a drawer: a tab at the screen's
-// edge opens it, and the open panel carries the same tab out on its inner
-// edge, where it closes it. The caller places the panel and decides when it
-// opens. The shell owns the dialog, the tabs, motion and keyboard focus.
-// Its heading shows title, when there is one, and is otherwise an empty
-// strip; the panel is then named by openLabel.
+// A controlled panel with docked and modal modes. It owns the drawer,
+// both tabs, animation, and focus. The caller owns its open state.
 function SidePanel({
   children,
   className,
   dialogRef,
-  triggerClassName,
-  triggerHost,
+  trigger: { className: triggerClassName, host: triggerHost },
   side,
-  kind,
-  title,
-  headingIcon,
-  label,
-  openLabel,
-  closeLabel,
+  labels: { panel: label, expand: openLabel, collapse: closeLabel },
   open,
   wide,
   onOpenChange,
@@ -77,15 +65,16 @@ function SidePanel({
   readonly children: ReactNode;
   readonly className: string;
   readonly dialogRef: RefObject<HTMLDialogElement | null>;
-  readonly triggerClassName: string;
-  readonly triggerHost?: HTMLElement | null;
+  readonly trigger: {
+    readonly className: string;
+    readonly host?: HTMLElement | null;
+  };
   readonly side: "left" | "right";
-  readonly kind: "quest" | "site" | "site-timer" | "timer";
-  readonly title?: string;
-  readonly headingIcon?: IconName | undefined;
-  readonly label?: string | undefined;
-  readonly openLabel: string;
-  readonly closeLabel: string;
+  readonly labels: {
+    readonly panel?: string | undefined;
+    readonly expand: string;
+    readonly collapse: string;
+  };
   readonly open: boolean;
   readonly wide: boolean;
   readonly onOpenChange: (open: boolean) => void;
@@ -93,7 +82,6 @@ function SidePanel({
   const settling = useSettling();
   const panelId = useId();
   const closeId = `${panelId}-close`;
-  const titleId = useId();
   let closedBy: "any" | "closerequest" = "any";
   if (wide) {
     closedBy = "closerequest";
@@ -195,7 +183,7 @@ function SidePanel({
     [onOpenChange, open],
   );
 
-  let icon: IconName = "sidebar";
+  let icon: Parameters<typeof Icon>[0]["name"] = "sidebar";
   if (side === "left") {
     icon = "site-panel";
   }
@@ -205,12 +193,12 @@ function SidePanel({
       ref={triggerRef}
       aria-controls={panelId}
       aria-expanded={open}
-      label={openLabel}
-      className={`${PANEL_TAB} has-[+[data-side-panel][open]]:invisible ${triggerClassName}`}
+      aria-label={openLabel}
+      className={`${PANEL_TAB} data-[opened=true]:invisible ${triggerClassName}`}
+      data-opened={open}
       data-side={side}
-      data-grimoire-panel-toggle={kind === "quest" || undefined}
       onClick={expand}
-      variant="icon"
+      variant="plain"
     >
       <Icon name={icon} size="panel" />
     </Button>
@@ -221,24 +209,19 @@ function SidePanel({
   }
 
   let Body: "div" | "aside" = "div";
-  let name = label;
-  let labelledBy: string | undefined;
   if (label !== undefined) {
     Body = "aside";
-  } else if (title === undefined) {
-    name = openLabel;
-  } else {
-    labelledBy = titleId;
   }
   return (
     <>
       {control}
       <dialog
-        aria-label={name}
-        aria-labelledby={labelledBy}
-        className={`bg-(image:--panel-decoration) motion-safe:data-slides:panel-sliding motion-safe:data-slides:not-open:panel-closing fixed start-0 end-auto top-0 m-0 h-dvh max-h-none w-side-panel max-w-none overflow-visible border-line border-e bg-(--side-panel-surface) p-0 text-foreground shadow-raised backdrop:bg-transparent data-[side=right]:start-auto data-[side=right]:end-0 data-[side=right]:border-s data-[side=right]:border-e-0 motion-safe:data-slides:not-open:data-[side=left]:translate-x-panel-left motion-safe:data-slides:not-open:data-[side=right]:translate-x-panel-right motion-safe:data-slides:not-open:invisible motion-safe:data-slides:not-open:block [:root:has(&:modal)]:overflow-hidden ${className}`}
+        aria-label={label ?? openLabel}
+        className={mergeClasses(
+          "bg-(image:--panel-decoration) motion-safe:data-slides:panel-sliding motion-safe:data-slides:not-open:panel-closing fixed start-0 end-auto top-0 m-0 h-dvh max-h-none w-side-panel max-w-none overflow-visible border-line border-e bg-side-panel-surface p-0 text-foreground shadow-raised backdrop:bg-transparent data-[side=right]:start-auto data-[side=right]:end-0 data-[side=right]:border-s data-[side=right]:border-e-0 motion-safe:data-slides:not-open:data-[side=left]:translate-x-panel-left motion-safe:data-slides:not-open:data-[side=right]:translate-x-panel-right motion-safe:data-slides:not-open:invisible motion-safe:data-slides:not-open:block [:root:has(&:modal)]:overflow-hidden",
+          className,
+        )}
         data-side-panel=""
-        data-side-panel-kind={kind}
         closedby={closedBy}
         data-side={side}
         data-settling={settling}
@@ -254,23 +237,23 @@ function SidePanel({
         <Button
           aria-controls={panelId}
           aria-expanded={open}
-          label={closeLabel}
+          aria-label={closeLabel}
           className={`${PANEL_TAB} start-full shadow-none hover-capable:panel-heading-hover:text-primary data-[side=right]:start-auto data-[side=right]:end-full`}
           data-side={side}
           id={closeId}
           onClick={collapse}
           ref={closeRef}
-          variant="icon"
+          variant="plain"
         >
           <Icon name={icon} size="panel" />
         </Button>
         <Body
-          className="flex h-full flex-col gap-1 overflow-y-auto overscroll-contain px-(--header-gutter) pb-3"
+          className="flex h-full flex-col gap-1 overflow-y-auto overscroll-contain px-header-gutter pb-3"
           aria-label={label}
           data-side-panel-body=""
         >
           <div
-            className="sticky top-0 z-10 -mx-(--header-gutter) flex min-h-panel-tab-height items-center gap-4 border-line border-b bg-(--side-panel-surface) px-(--header-gutter)"
+            className="sticky top-0 z-(--z-sticky-control) -mx-(--header-gutter) flex min-h-panel-tab-height items-center gap-4 border-line border-b bg-side-panel-surface px-header-gutter"
             data-side-panel-heading=""
           >
             <label
@@ -282,18 +265,6 @@ function SidePanel({
             >
               <span className="sr-only">{closeLabel}</span>
             </label>
-            {title !== undefined && (
-              <Heading
-                className="pointer-events-none flex min-w-0 flex-1 items-center gap-2"
-                size="header"
-                id={titleId}
-              >
-                {headingIcon !== undefined && (
-                  <Icon name={headingIcon} className="text-primary" />
-                )}
-                <span className="truncate">{title}</span>
-              </Heading>
-            )}
           </div>
           {children}
         </Body>

@@ -132,37 +132,33 @@ function htmlRun({ text, italic }: EntryRun): string {
   return escaped;
 }
 
-function htmlBlockStyle(kind: ExportBlock["kind"], depth: number): string {
-  switch (kind) {
-    case "title":
-      return "margin: 0 0 0.5em; text-align: center; font-size: 1.2em;";
-    case "section": {
-      const level = Math.min(
-        Math.max(0, depth - 1),
-        RICH_SECTION_MAX_INDENT_LEVEL,
-      );
-      if (level > 0) {
-        return `margin: 0; padding-inline-start: ${level * RICH_SECTION_INDENT_UNIT_EM}em; font-style: italic;`;
-      }
-      return "margin: 0; font-style: italic;";
-    }
-    case "works-cited":
-      return "margin: 0.5em 0 0; text-align: center;";
-    case "entry":
-      return "margin: 0; padding-inline-start: 2em; text-indent: -2em;";
-    default:
-      return "margin: 0 0 0.5em; text-indent: 0;";
+const RICH_SHEET =
+  "font-family: 'Times New Roman', Times, serif; font-size: 16px; line-height: 1.6; white-space: pre-wrap;";
+const RICH_BLOCK: Readonly<Record<ExportBlock["kind"], string>> = {
+  title: "margin: 0 0 0.5em; text-align: center; font-size: 1.2em;",
+  section: "margin: 0; font-style: italic;",
+  "works-cited": "margin: 0.5em 0 0; text-align: center;",
+  entry: "margin: 0; padding-inline-start: 2em; text-indent: -2em;",
+  paragraph: "margin: 0 0 0.5em; text-indent: 0;",
+};
+
+function richBlockStyle(kind: ExportBlock["kind"], depth: number): string {
+  const style = RICH_BLOCK[kind];
+  if (kind === "section" && depth > 1) {
+    const level = Math.min(depth - 1, RICH_SECTION_MAX_INDENT_LEVEL);
+    return `${style} padding-inline-start: ${level * RICH_SECTION_INDENT_UNIT_EM}em;`;
   }
+  return style;
 }
 
 function exportHtml(blocks: readonly ExportBlock[]): string {
   const body = blocks
     .map(
       ({ kind, depth, runs }) =>
-        `<p style="${htmlBlockStyle(kind, depth)}">${runs.map(htmlRun).join("")}</p>`,
+        `<p style="${richBlockStyle(kind, depth)}">${runs.map(htmlRun).join("")}</p>`,
     )
     .join("");
-  return `<div style="font-family: 'Times New Roman', Times, serif; font-size: 16px; line-height: 1.6; white-space: pre-wrap;">${body}</div>`;
+  return `<div style="${RICH_SHEET}">${body}</div>`;
 }
 
 export type { ExportBlock };

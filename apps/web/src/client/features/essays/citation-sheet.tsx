@@ -24,6 +24,7 @@ import {
   matchingReferences,
 } from "@/shared/domain/essays/citation.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { TextInput } from "@/shared/presentation/ui/field-control.tsx";
 import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
@@ -224,15 +225,18 @@ function CitationDetails({
         )}
       </div>
       <DialogActions>
-        <Button variant="danger" onClick={remove}>
+        <Button tone="danger" onClick={remove}>
           {COPY.remove}
         </Button>
         {citation.referenceId !== null && citation.href !== null && (
-          <Button asChild={true} variant="link">
-            <a href={citation.href} target="_blank" rel="noreferrer">
-              {COPY.openInZotero}
-            </a>
-          </Button>
+          <a
+            href={citation.href}
+            target="_blank"
+            rel="noreferrer"
+            {...buttonAppearance({ variant: "link" })}
+          >
+            {COPY.openInZotero}
+          </a>
         )}
         {citation.referenceId === null && (
           <Button variant="link" onClick={replace}>
@@ -254,20 +258,21 @@ function CitationSheet({
   readonly children: ReactNode;
   readonly picker: boolean;
   readonly close: (open: boolean) => void;
-  readonly restoreFocus: (event: Event) => void;
+  readonly restoreFocus: () => boolean;
 }): JSX.Element {
   let title: string = COPY.citation;
   if (picker) {
     title = COPY.citationPicker;
   }
-  const focusInput = useCallback((event: Event): void => {
-    if (event.target instanceof HTMLElement) {
-      const input = event.target.querySelector("input");
+  const focusInput = useCallback((popup: HTMLDivElement): boolean => {
+    if (popup instanceof HTMLElement) {
+      const input = popup.querySelector("input");
       if (input !== null) {
-        event.preventDefault();
         input.focus();
+        return false;
       }
     }
+    return true;
   }, []);
   return (
     <FormDialog

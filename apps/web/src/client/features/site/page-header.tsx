@@ -123,7 +123,7 @@ function PageHeader({
 }): JSX.Element {
   return (
     <header
-      className="sticky top-0 z-20 shadow-raised"
+      className="sticky top-0 z-(--z-header) shadow-raised"
       data-activity-color={activity?.color}
       hidden={timerFocus}
     >

@@ -71,8 +71,10 @@ function EssayTools({
       </table>
       <Link
         href={essayExportPath(address)}
-        className="mt-2 w-full justify-center"
-        {...buttonAppearance({ variant: "secondary" })}
+        {...buttonAppearance({
+          variant: "secondary",
+          className: "mt-2 w-full justify-center",
+        })}
       >
         {ESSAY_COPY.export}
       </Link>

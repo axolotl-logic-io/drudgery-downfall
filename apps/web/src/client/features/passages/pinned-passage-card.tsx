@@ -38,9 +38,7 @@ function PinnedPassageCard({
       }
       ref={ref}
     >
-      <div className="pinned-list list-section px-3 pb-1 [&>.editable-list]:py-1 [&>.notice-slot>*>.editable-list]:py-1 [&>.zotero-references]:py-1">
-        {children}
-      </div>
+      <div className="px-3 pb-1">{children}</div>
     </PinnedCard>
   );
 }

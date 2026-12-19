@@ -41,12 +41,7 @@ function LayerMask({
     >
       <rect fill="white" width="420" height="420" />
       {over.map((shape) => (
-        <path
-          className="display-(--timer-seal-display)"
-          d={shape}
-          fill="black"
-          key={shape}
-        />
+        <path data-timer-ornament="seal" d={shape} fill="black" key={shape} />
       ))}
       <use href={`#${knockoutId}`} />
     </mask>
@@ -71,12 +66,18 @@ function TimerDial({
   const frontMaskId = useId();
   const inscriptions = (
     <>
-      <text className="display-(--timer-inscription-display) tracking-timer-inscription">
+      <text
+        data-timer-ornament="inscription"
+        className="tracking-timer-inscription"
+      >
         <textPath href={`#${topId}`} startOffset="50%" textAnchor="middle">
           {TIMER_COPY.dial.inscription}
         </textPath>
       </text>
-      <text className="display-(--timer-inscription-display) tracking-timer-inscription">
+      <text
+        data-timer-ornament="inscription"
+        className="tracking-timer-inscription"
+      >
         <textPath href={`#${bottomId}`} startOffset="50%" textAnchor="middle">
           {TIMER_COPY.dial.refrain}
         </textPath>
@@ -116,12 +117,12 @@ function TimerDial({
         </g>
         <g clipPath={`url(#${sealClipId})`}>
           <path
-            className="display-(--timer-seal-display)"
+            data-timer-ornament="seal"
             d={SEAL_DIAMOND}
             mask={`url(#${diamondMaskId})`}
           />
           <path
-            className="display-(--timer-seal-display)"
+            data-timer-ornament="seal"
             d={SEAL_SQUARE}
             mask={`url(#${frontMaskId})`}
           />
@@ -137,14 +138,14 @@ function TimerDial({
             key={angle}
             transform={`rotate(${angle} 210 210)`}
           >
-            <g className="display-(--timer-sigil-display)">
+            <g data-timer-ornament="sigil">
               <path
                 className="group-data-[passed=true]/marker:fill-current"
                 d="m210 17 5 7-5 7-5-7Z"
               />
               <path d="M202 24h16M210 16v16" />
             </g>
-            <g className="display-(--timer-chapter-display)">
+            <g data-timer-ornament="chapter">
               <path d="m198 32 12-12 12 12m-24 0v8m24-8v8M210 46v9" />
               <path
                 className="group-data-[passed=true]/marker:fill-current"

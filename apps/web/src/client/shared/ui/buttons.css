@@ -1,151 +1,60 @@
-@layer buttons {
-  :where([data-button]) {
-    @apply relative inline-flex min-h-(--target-size) min-w-(--target-size) max-w-full items-center justify-center gap-2 wrap-anywhere rounded-action border-(length:--action-line-width) border-transparent bg-transparent px-4 text-center font-action font-semibold text-base no-underline;
-    line-height: 1.2;
-    cursor: pointer;
+@custom-variant in-button-icon (
+  [data-button]:not([data-button-size="sm"]) > [data-icon] > &
+);
 
-    &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: var(--focus-offset);
-    }
+@utility button-spin {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 800ms linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2400ms;
   }
+}
 
-  :where(
-    [data-button="primary"],
-    [data-button="danger"],
-    [data-button="secondary"],
-    [data-button="icon"],
-    [data-button="chip"]
-  ) {
-    transition:
-      transform var(--action-transition) ease-out,
-      box-shadow var(--action-transition) ease-out,
-      background-color var(--action-transition),
-      border-color var(--action-transition),
-      color var(--action-transition),
-      filter var(--action-transition);
-
-    &:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
-      @variant hover {
-        transform: translateY(-1px);
-      }
-    }
-  }
-
-  :where(
-    [data-button="primary"],
-    [data-button="danger"],
-    [data-button-tabs="segmented"] [aria-selected="true"]
-  ) {
-    background-color: var(--button-fill, var(--action-fill));
+@layer components {
+  /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
+  .action-fill,
+  /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
+  .active-tab[aria-selected="true"] {
+    --button-fill: var(--action-fill);
+    --button-ink: var(--on-action);
+    background-color: var(--button-fill);
     background-image: linear-gradient(
       to bottom,
-      color-mix(
-        in oklab,
-        var(--button-fill, var(--action-fill)) 88%,
-        var(--highlight-ink)
-      ),
-      var(--button-fill, var(--action-fill))
+      color-mix(in oklab, var(--button-fill) 88%, var(--highlight-ink)),
+      var(--button-fill)
     );
-    color: var(--button-ink, var(--on-action));
+    color: var(--button-ink);
     box-shadow:
       var(--action-highlight), var(--action-fill-edge), var(--action-shadow);
   }
 
-  :where([data-button="primary"], [data-button="danger"]) {
-    border-color: color-mix(
-      in oklab,
-      var(--button-fill, var(--action-fill)) 72%,
-      var(--shadow)
-    );
+  @media (prefers-reduced-motion: no-preference) {
+    /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
+    .button-motion {
+      transition:
+        translate var(--action-transition) ease-out,
+        box-shadow var(--action-transition) ease-out,
+        background-color var(--action-transition),
+        border-color var(--action-transition),
+        color var(--action-transition),
+        filter var(--action-transition);
 
-    &:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
-      @variant hover {
-        filter: brightness(1.06);
-        box-shadow:
-          var(--action-highlight), var(--action-fill-edge),
-          var(--action-hover-shadow);
+      /* Firefox keeps transitions running inside collapsed details. */
+      :where(details:not([open]) > :not(summary)) & {
+        transition: none;
       }
     }
   }
 
-  :where([data-button="danger"]) {
-    --button-fill: var(--danger);
-    --button-ink: var(--on-danger);
-  }
-
-  :where([data-button="secondary"], [data-button="chip"]) {
-    @apply border-line bg-action-paper text-action-ink;
-    box-shadow: var(--action-paper-edge), var(--action-shadow);
-  }
-
-  :where([data-button="secondary"], [data-button="icon"]):where(
-    :not(:disabled, [aria-busy="true"])
-  ) {
-    @variant hover {
-      box-shadow: var(--action-paper-edge), var(--action-hover-shadow);
-    }
-  }
-
-  :where([data-button="secondary"], [data-button="chip"]):where(
-    :not(:disabled, [aria-busy="true"])
-  ) {
-    @apply hover:border-primary;
-  }
-
-  :where([data-button="icon"]) {
-    @apply w-(--target-size) shrink-0 p-0 text-muted;
-  }
-
-  :where([data-button="icon"]):where(:not(:disabled, [aria-busy="true"])) {
-    @apply hover:border-line hover:bg-action-paper hover:text-action-ink active:border-line active:bg-action-paper active:text-action-ink;
-  }
-
-  :where([data-button="secondary"], [data-button="icon"]):is(
-    [aria-pressed="true"],
-    [data-selected="true"],
-    [data-button="icon"][aria-expanded="true"]
-  ) {
-    @apply border-primary text-foreground;
-    background: color-mix(in oklab, var(--primary) 18%, var(--action-paper));
-    box-shadow: inset 0 2px 3px var(--action-edge);
-  }
-
-  :where([data-button="icon"][data-button-tone="danger"]):where(
-    :not(:disabled)
-  ) {
-    @apply hover:border-danger hover:text-danger active:border-danger active:text-danger;
-  }
-
-  :where([data-button="chip"]) {
-    @apply rounded-full border-line/70 font-medium aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary;
-    box-shadow: var(--action-shadow);
-
-    &[data-add] {
-      @apply border-dashed bg-transparent text-muted shadow-none;
-    }
-  }
-
-  :where([data-button="link"], [data-button="back"]) {
-    @apply min-w-0 px-1 text-action-ink underline underline-offset-4;
-  }
-
-  :where([data-button="link"]) {
-    @apply not-disabled:hover:text-primary not-disabled:hover:decoration-2;
-  }
-
-  :where([data-button="link"][data-button-tone="danger"]) {
-    @apply text-danger not-disabled:hover:text-danger;
-  }
-
-  :where([data-button="back"]) {
-    @apply gap-1 ps-0.5 pe-1.5 font-medium text-muted no-underline hover:text-foreground hover:underline;
-  }
-
-  /* Reserve the space the hit area needs beside other compact controls. */
-  :where([data-button-size="sm"]) {
+  /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
+  .button-hit-area {
     --button-inset: calc((var(--target-size) - var(--action-small-size)) / 2);
-    @apply m-(--button-inset) min-h-(--action-small-size) min-w-(--action-small-size) gap-1.5 px-3 text-sm;
 
     &::after {
       position: absolute;
@@ -154,184 +63,9 @@
     }
   }
 
-  :where([data-button="link"][data-button-size="sm"]) {
-    @apply px-1;
-  }
-
-  :where([data-button="icon"][data-button-size="sm"]) {
-    @apply w-(--action-small-size) px-0;
-  }
-
-  :where([data-button="row"], [data-button="item"]) {
-    @apply w-full justify-start py-1.5 text-start;
-  }
-
-  :where([data-button="row"]) {
-    @apply flex gap-2.5 border-0 px-3 font-medium text-action-ink;
-
-    & > [data-icon] {
-      @apply text-primary;
-    }
-
-    &:where(:not(:disabled, [data-disabled])) {
-      &:is([data-highlighted], [data-state="checked"]) {
-        background: color-mix(
-          in oklab,
-          var(--primary) 12%,
-          var(--action-paper)
-        );
-      }
-
-      @variant hover {
-        background: color-mix(
-          in oklab,
-          var(--primary) 12%,
-          var(--action-paper)
-        );
-      }
-    }
-  }
-
-  :where(
-    [data-button="row"][data-button-tone="danger"],
-    [data-button="row"][data-button-tone="danger"] > [data-icon]
-  ) {
-    @apply text-danger;
-  }
-
-  [data-button-rows],
-  [data-menu] {
-    @apply rounded-action border border-line bg-action-paper;
-  }
-
-  [data-button-rows] {
-    @apply overflow-hidden;
-
-    & > [data-button="row"] {
-      @apply rounded-none focus-visible:-outline-offset-(--focus-offset);
-    }
-
-    & > [data-button="row"] ~ [data-button="row"] {
-      @apply border-line/45 border-t;
-    }
-  }
-
-  [data-menu] {
-    @apply p-1;
-    box-shadow: 0 10px 24px color-mix(in oklab, var(--shadow) 35%, transparent);
-
-    & [data-button="row"] {
-      @apply w-auto;
-      border-radius: calc(var(--action-radius) - 1px);
-    }
-  }
-
-  [data-menu="picker"] {
-    max-inline-size: calc(100dvi - 2rem);
-  }
-
-  [data-menu-heading] {
-    @apply px-3 pt-2 pb-1 font-heading font-semibold text-(color:--rubric) text-xs uppercase tracking-widest;
-  }
-
-  :where([data-button="item"]) {
-    @apply px-2 font-body font-normal text-foreground text-[0.9375rem]/[1.35] not-disabled:hover:bg-primary/10 data-[completed=true]:text-muted data-[completed=true]:line-through;
-  }
-
-  :where([data-button="cell"]) {
-    @apply w-full min-w-0 appearance-none p-0 font-body font-medium text-foreground text-sm tabular-nums;
-  }
-
-  :where([data-button-tabs]) {
-    @apply grid auto-cols-fr grid-flow-col border-line;
-  }
-
-  :where([data-button-tabs="segmented"]) {
-    @apply gap-0.5 rounded-action border bg-field p-0.5;
-  }
-
-  :where([data-button="tab"]) {
-    @apply min-w-0 px-1 font-medium;
-    border-radius: calc(var(--action-radius) - 1px);
-  }
-
-  :where([data-button-tabs="segmented"] [data-button="tab"]) {
-    @apply not-aria-selected:text-action-ink not-aria-selected:hover:bg-foreground/9 aria-selected:font-semibold;
-  }
-
-  :where([data-button-tabs="folder"]) {
-    @apply items-end gap-1 border-b;
-  }
-
-  :where([data-button-tabs="folder"] [data-button="tab"]) {
-    @apply translate-y-1 gap-1.5 rounded-t-action rounded-b-none border-line border-b-0 bg-secondary-surface font-heading text-muted text-[0.9375rem];
-    @apply not-aria-selected:hover:translate-y-0.5 not-aria-selected:hover:text-foreground;
-    @apply aria-selected:-mb-px aria-selected:translate-y-0 aria-selected:bg-field aria-selected:pb-px aria-selected:font-semibold aria-selected:text-foreground;
-    transition: translate var(--action-transition) ease-out;
-  }
-
-  :where(
-    [data-button="primary"],
-    [data-button="danger"],
-    [data-button="secondary"],
-    [data-button="icon"],
-    [data-button="chip"]
-  ):where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active {
-    transform: translateY(1px);
-    filter: none;
-    box-shadow: var(--action-pressed-shadow);
-  }
-
-  :where([data-button][aria-busy="true"]) {
-    cursor: progress;
-
-    &::before {
-      @apply size-4 shrink-0 rounded-full border-2 border-current border-t-transparent;
-      animation: button-spin 800ms linear infinite;
-      content: "";
-    }
-  }
-
-  :where([data-button]):is(:disabled, [aria-disabled="true"], [data-disabled]) {
-    transform: none;
-    filter: none;
-
-    &:not([aria-busy="true"]) {
-      @apply cursor-not-allowed opacity-50 shadow-none;
-    }
-  }
-
-  /* Firefox keeps transitions running on controls inside collapsed details. */
-  :where(details:not([open]) > :not(summary)) {
-    &:where([data-button]),
-    & :where([data-button]) {
-      transition: none;
-    }
-  }
-
   @keyframes button-spin {
     to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :where([data-button]) {
-      transition: none;
-    }
-
-    :where([data-button]:not([role="tab"])) {
-      &:active {
-        transform: none;
-      }
-
-      @variant hover {
-        transform: none;
-      }
-    }
-
-    :where([data-button][aria-busy="true"])::before {
-      animation-duration: 2400ms;
+      rotate: 1turn;
     }
   }
 }

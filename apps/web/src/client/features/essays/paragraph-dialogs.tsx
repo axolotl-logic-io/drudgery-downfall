@@ -19,6 +19,7 @@ import {
   CitationPicker,
   CitationSheet,
 } from "./citation-sheet.tsx";
+import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { OutlineDialog } from "./outline-dialog.tsx";
 import type { CitationSheetMode } from "./paragraph-citations.ts";
 import { ContextSheet } from "./paragraph-context.tsx";
@@ -39,7 +40,7 @@ function ParagraphCitationDialog({
   readonly citation: Citation | undefined;
   readonly collections: ParagraphEditorView["collections"];
   readonly close: (shown: boolean) => void;
-  readonly restoreFocus: (event: Event) => void;
+  readonly restoreFocus: () => boolean;
   readonly choose: (reference: CitationReference) => void;
   readonly done: (ownText: string | null) => void;
   readonly remove: () => void;
@@ -75,7 +76,7 @@ function ParagraphLeaveDialog({
 }: {
   readonly busy: boolean;
   readonly dismiss: (shown: boolean) => void;
-  readonly restoreFocus: (event: Event) => void;
+  readonly restoreFocus: () => boolean;
   readonly discard: () => void;
   readonly saveAndLeave: () => void;
 }): JSX.Element {
@@ -118,7 +119,7 @@ function ParagraphMoveDialog({
   readonly problem: string;
   readonly submit: (change: OutlineChange) => void;
   readonly close: () => void;
-  readonly restoreFocus: (event: Event) => void;
+  readonly restoreFocus: () => boolean;
 }): JSX.Element {
   return (
     <OutlineDialog
@@ -157,7 +158,13 @@ function ParagraphContextSheet({
   return (
     <ContextSheet
       trigger={
-        <Button size="sm" variant="secondary" disabled={busy} icon="sidebar">
+        <Button
+          className={DOCK_ACTION}
+          size="sm"
+          variant="secondary"
+          disabled={busy}
+          icon="sidebar"
+        >
           {COPY.context}
         </Button>
       }

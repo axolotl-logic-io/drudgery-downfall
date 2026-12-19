@@ -60,7 +60,7 @@ function TrailBand({
                 key={`${parent.href}/${parent.label}`}
               >
                 <Link
-                  className="-my-target-reach block min-w-(--target-size) truncate rounded-control py-target-reach underline underline-offset-4 hover:text-foreground"
+                  className="-my-target-reach block min-w-target truncate rounded-control py-target-reach underline underline-offset-4 hover:text-foreground"
                   href={parent.href}
                   title={parent.label}
                 >
@@ -80,7 +80,7 @@ function TrailBand({
       )}
       {/* page-error.tsx finds the band's heading by data-trail-heading. */}
       <h1
-        className="wrap-anywhere font-(family-name:--display-font) line-clamp-2 min-w-0 font-(--display-weight) text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) group-data-[compact-title=true]/trail:text-section-heading group-data-[compact-title=true]/trail:leading-trail-title-compact max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 max-trail-compact:group-data-[compact-phone=true]/trail:block max-trail-compact:group-data-[compact-phone=true]/trail:truncate max-trail-compact:group-data-[compact-phone=true]/trail:text-base sm:text-page-heading-phone"
+        className="wrap-anywhere line-clamp-2 min-w-0 font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) group-data-[compact-title=true]/trail:text-section-heading group-data-[compact-title=true]/trail:leading-trail-title-compact max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 max-trail-compact:group-data-[compact-phone=true]/trail:block max-trail-compact:group-data-[compact-phone=true]/trail:truncate max-trail-compact:group-data-[compact-phone=true]/trail:text-base sm:text-page-heading-phone"
         data-trail-heading=""
       >
         {current.displayLabel ?? current.label}
