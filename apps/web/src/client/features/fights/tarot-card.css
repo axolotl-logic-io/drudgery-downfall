@@ -1,11 +1,65 @@
 /* The Badlands' monster cards: gilded tarot cards laid out on the page. An
    unlocked card turns over to show its stat sheet, and the monster the user
    is fighting wears a pulsing wax seal and its meter. Locked cards are
-   chained shut. The colours and type are the tarot-* tokens in the theme
-   contract, which each theme's paper, ink and rules set. Layout, spacing and
-   type are Tailwind utilities on the markup in badlands.tsx; this file keeps
-   the flip, the gradients and shadows, the chains and the animations. */
-@layer tarot-cards {
+   chained shut. The appearance tokens resolve against the active theme. */
+@layer base.defaults {
+  :root,
+  [data-theme] {
+    /* The Badlands' monster cards (tarot-card.css), drawn in the theme's
+       own paper, ink, rules and gilding. */
+    --tarot-paper: var(--surface);
+    --tarot-paper-light: color-mix(in oklab, var(--surface), var(--field) 45%);
+    --tarot-paper-dark: color-mix(in oklab, var(--surface), var(--shadow) 14%);
+    --tarot-locked-paper: color-mix(
+      in oklab,
+      var(--surface),
+      var(--secondary-surface) 60%
+    );
+    --tarot-shadow: var(--shadow);
+    --tarot-edge: var(--line);
+    --tarot-gold: var(--ornament-accent-ink);
+    --tarot-gold-deep: color-mix(in oklab, var(--line) 70%, var(--surface));
+    --tarot-bronze: var(--line);
+    --tarot-ink: var(--foreground);
+    --tarot-ink-deep: rgb(0 0 0);
+    --tarot-art-ink: var(--tarot-ink);
+    --tarot-art-shadow: color-mix(
+      in oklab,
+      var(--tarot-shadow) 18%,
+      transparent
+    );
+    --tarot-title: var(--primary);
+    --tarot-badge: var(--rubric);
+    --tarot-locked-badge: var(--tarot-faded);
+    --tarot-label: var(--label-ink);
+    --tarot-faded: var(--muted);
+    --tarot-blood: var(--danger);
+    --tarot-blood-ink: var(--danger);
+    --tarot-wax: var(--danger);
+    --tarot-wax-light: color-mix(in oklab, var(--danger), var(--on-danger) 30%);
+    --tarot-wax-ink: var(--on-danger);
+    --tarot-title-font: var(--display-font);
+    --tarot-label-font: var(--label-font);
+    --tarot-body-font: var(--body-font);
+  }
+}
+
+@theme inline {
+  --color-tarot-paper: var(--tarot-paper);
+  --color-tarot-paper-light: var(--tarot-paper-light);
+  --color-tarot-paper-dark: var(--tarot-paper-dark);
+  --color-tarot-locked-paper: var(--tarot-locked-paper);
+  --color-tarot-ink: var(--tarot-ink);
+  --color-tarot-art-ink: var(--tarot-art-ink);
+  --color-tarot-title: var(--tarot-title);
+  --color-tarot-badge: var(--tarot-badge);
+  --color-tarot-locked-badge: var(--tarot-locked-badge);
+  --color-tarot-label: var(--tarot-label);
+  --color-tarot-faded: var(--tarot-faded);
+  --color-tarot-blood-ink: var(--tarot-blood-ink);
+}
+
+@layer components.tarot-cards {
   /* The card's own sizes, which no shared token names. The faces, windows and
      padlock read them from here. */
   [data-tarot="card"] {

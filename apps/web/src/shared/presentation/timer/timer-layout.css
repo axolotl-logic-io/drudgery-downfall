@@ -1,3 +1,39 @@
+@layer base.defaults {
+  :root,
+  [data-theme] {
+    /* The Timer's illustrations: the hourglass's sand, and the dial's ring
+       and guides (radii in the face's 420-unit view). */
+    --timer-sand: rgb(165 119 40);
+    --timer-body-font: var(--typeface-im-fell-english);
+    --timer-phase-font: var(--typeface-im-fell-english-italic);
+    --timer-numeral-font: var(--typeface-cormorant-garamond);
+    --timer-blackletter-font: var(--typeface-unifrakturmaguntia);
+    --timer-arc: var(--primary);
+    --timer-track: var(--line);
+    --timer-ornament-ink: var(--muted);
+    --timer-marker-active: var(--foreground);
+    --timer-mark-glow: drop-shadow(
+      0 0 3px color-mix(in oklab, var(--timer-marker-active) 45%, transparent)
+    );
+    --timer-radius: 164px;
+    --timer-stroke: 10px;
+    --timer-hatch-opacity: 0;
+    --timer-guide-outer: 186px;
+    --timer-guide-middle: 176px;
+    --timer-guide-inner: 151px;
+    --timer-inscription-display: none;
+    --timer-sigil-display: none;
+    --timer-chapter-display: none;
+    --timer-seal-display: none;
+    --timer-phase-size: clamp(1.25rem, 5vw, 2rem);
+    --timer-number-size: clamp(4.25rem, 14vw, 6rem);
+    --timer-hours-size: clamp(2.25rem, 10vw, 4.75rem);
+    --timer-hours-fit: var(--timer-hours-size);
+    --timer-panel-phase-size: 1.25rem;
+    --timer-panel-number-size: 2.5rem;
+  }
+}
+
 @custom-variant timer-viewport ([data-timer-viewport] &);
 @custom-variant timer-viewport-compact (
   @container timer-viewport (width <= 28.75rem)
@@ -14,6 +50,7 @@
 @custom-variant timer-in-panel ([data-panel-timer] &);
 
 @theme inline {
+  --color-timer-sand: var(--timer-sand);
   --breakpoint-timer-hourglass: 28.75rem;
   --spacing-timer-preview: clamp(17rem, 56vw, 24rem);
   --spacing-timer-page: calc(

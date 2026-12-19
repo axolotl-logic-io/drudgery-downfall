@@ -1,9 +1,6 @@
 /// <reference types="vite/client" />
-// The token contract's shape, read from the CSS itself: themes.css loads
-// every stylesheet in src/themes and each theme into the themes layer, and
-// the contract's utilities read tokens rather than spelling out colours. The
-// values each theme gives are checked in the browser, through the real
-// cascade, by theme-tokens.browser.test.tsx.
+// Check theme imports and shared colour utilities from the source CSS.
+// The browser tests check how the values resolve through the cascade.
 
 import { describe, expect, test } from "vitest";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
@@ -25,14 +22,14 @@ const GLOBALS_CSS: string = Object.values(
 ).join("");
 
 describe("themes.css", () => {
-  test("loads every stylesheet in src/themes", () => {
+  test("loads every stylesheet in the theme directory", () => {
     const imports = themeImports();
 
     expect(
       THEME_STYLESHEET_NAMES.filter(
         (name) => name !== "themes" && !imports.has(name),
       ),
-      "stylesheets in src/themes that themes.css never imports",
+      "stylesheets in the theme directory that themes.css never imports",
     ).toStrictEqual([]);
   });
 
@@ -43,16 +40,13 @@ describe("themes.css", () => {
         .map(([name]) => name),
     ).toStrictEqual(THEMES);
   });
-});
-
-describe("contract.css", () => {
   test("reads tokens that the themes set, including the palette", () => {
     expect(themeSetTokens()).toStrictEqual(
       expect.arrayContaining(["background", "surface", "foreground"]),
     );
   });
 
-  test("gives every colour utility a token rather than a colour of its own", () => {
+  test("gives every shared colour utility a semantic token", () => {
     const utilities = [...colorUtilities()];
 
     expect(utilities.length).toBeGreaterThan(0);
