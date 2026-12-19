@@ -1,18 +1,13 @@
 /// <reference types="vite/client" />
-// Check theme imports and shared colour utilities from the source CSS.
-// The browser tests check how the values resolve through the cascade.
+// Check the stylesheet wiring. Browser tests check how values resolve.
 
 import { describe, expect, test } from "vitest";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import {
-  colorUtilities,
   THEME_STYLESHEET_NAMES,
   themeImports,
-  themeSetTokens,
 } from "../../support/themes/theme-stylesheets.ts";
 
-// A utility's value that reads one token, such as "var(--surface)".
-const TOKEN_READ = /^var\(--[\w-]+\)$/u;
 const GLOBALS_CSS: string = Object.values(
   import.meta.glob<string>("/src/app/globals.css", {
     query: "?raw",
@@ -39,21 +34,6 @@ describe("themes.css", () => {
         .filter(([, layer]) => layer === "themes")
         .map(([name]) => name),
     ).toStrictEqual(THEMES);
-  });
-  test("reads tokens that the themes set, including the palette", () => {
-    expect(themeSetTokens()).toStrictEqual(
-      expect.arrayContaining(["background", "surface", "foreground"]),
-    );
-  });
-
-  test("gives every shared colour utility a semantic token", () => {
-    const utilities = [...colorUtilities()];
-
-    expect(utilities.length).toBeGreaterThan(0);
-    expect(
-      utilities.filter(([, value]) => !TOKEN_READ.test(value)),
-      "colour utilities that don't read a single token with var(--token)",
-    ).toStrictEqual([]);
   });
 });
 

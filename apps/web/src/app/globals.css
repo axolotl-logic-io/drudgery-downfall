@@ -111,16 +111,10 @@
     max(0.75rem, env(safe-area-inset-bottom)) +
     var(--keyboard-inset)
   );
-  --spacing-outline-level-1: var(--outline-indent);
-  --spacing-outline-level-2: calc(var(--outline-indent) * 2);
-  --spacing-outline-level-3: calc(var(--outline-indent) * 3);
-  --spacing-outline-level-4: calc(var(--outline-indent) * 4);
-  --spacing-outline-level-5: calc(var(--outline-indent) * 5);
   --spacing-swatch-ornament: 0.25rem;
   --spacing-citation: max(24px, calc(var(--target-size) * 0.65));
   --spacing-dialog-viewport-width: calc(100% - 2rem);
   --spacing-two-targets: calc(2 * var(--target-size));
-  --spacing-half-viewport: 50vh;
   --spacing-note-key: 1.1rem;
   --content-note-separator: "·";
   --spacing-half-target: calc(var(--target-size) / 2);
@@ -172,6 +166,10 @@
   --color-system-ink: CanvasText;
   --color-system-highlight: Highlight;
   --color-system-highlight-text: HighlightText;
+}
+
+@utility row-indent-* {
+  --reorder-offset: calc(var(--outline-indent) * --value(integer));
 }
 
 @utility gap-inherit {

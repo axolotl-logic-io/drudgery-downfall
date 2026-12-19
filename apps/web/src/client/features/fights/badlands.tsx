@@ -246,7 +246,7 @@ function MonsterCard({
   return (
     <li className="flex justify-center">
       <div
-        className={`${CARD_CLASS} hover-capable:hover:-translate-y-0.75`}
+        className={`${CARD_CLASS} hover:-translate-y-0.75`}
         data-fighting={fighting !== undefined}
         data-open={open}
         data-tarot="card"

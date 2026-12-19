@@ -239,6 +239,10 @@
     --focus-outline: 2px solid var(--focus);
     --focus-offset: 2px;
     /* Letterpress actions: buttons and action links. */
+    --action-fill: var(--primary);
+    --on-action: var(--on-primary);
+    --action-paper: var(--surface);
+    --action-ink: var(--foreground);
     --action-font: var(--typeface-source-serif-4);
     --action-radius: 5px;
     --field-control-border: var(--line);

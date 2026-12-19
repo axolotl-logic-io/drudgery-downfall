@@ -81,7 +81,7 @@ function WorksCitedText({
 }): JSX.Element {
   let layout = "block wrap-anywhere";
   if (hanging === true) {
-    layout += " ps-bibliography indent-bibliography";
+    layout += " -indent-bibliography ps-bibliography";
   }
   return (
     <span className={layout}>

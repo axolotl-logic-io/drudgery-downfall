@@ -97,7 +97,7 @@ function NoteEditor({
   let field = "min-h-20 text-sm";
   if (item === true) {
     field =
-      "min-h-24 max-h-half-viewport text-base supports-[field-sizing:content]:field-sizing-content";
+      "min-h-24 max-h-[50vh] text-base supports-[field-sizing:content]:field-sizing-content";
   }
   return (
     <div className="flex min-w-0 flex-col gap-1.5">

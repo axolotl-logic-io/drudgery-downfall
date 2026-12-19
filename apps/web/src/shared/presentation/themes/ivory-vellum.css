@@ -28,10 +28,6 @@
     --shadow: rgb(70 43 19);
     --experience-ink: rgb(120 80 0);
     --heal-ink: rgb(40 97 70);
-    --action-fill: rgb(128 80 20);
-    --on-action: rgb(255 246 226);
-    --action-paper: rgb(255 248 230);
-    --action-ink: rgb(52 32 18);
     --header-ink: rgb(49 30 16);
     --header-gold: rgb(201 160 72);
     --rubric: rgb(150 50 32);
@@ -51,6 +47,9 @@
 
   :root:not([data-theme]),
   [data-theme="ivory-vellum"] {
+    --action-fill: rgb(128 80 20);
+    --on-action: rgb(255 246 226);
+    --action-paper: var(--field);
     --tarot-art-ink: var(--tarot-ink-deep);
     --tarot-badge: var(--tarot-ink-deep);
     --tarot-locked-badge: var(--tarot-badge);

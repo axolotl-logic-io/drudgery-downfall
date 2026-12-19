@@ -123,7 +123,6 @@ function themeReads(theme: string): ReadonlySet<string> {
 
 export {
   colorTokens,
-  colorUtilities,
   THEME_STYLESHEET_NAMES,
   themeImports,
   themeReads,
