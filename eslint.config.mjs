@@ -6,6 +6,7 @@ import jestDom from "eslint-plugin-jest-dom";
 import node from "eslint-plugin-n";
 import playwright from "eslint-plugin-playwright";
 import reactHooks from "eslint-plugin-react-hooks";
+import storybook from "eslint-plugin-storybook";
 import testingLibrary from "eslint-plugin-testing-library";
 import tseslint from "typescript-eslint";
 import { browserTestBoundaryRule, webLayerRule } from "./lint/web-layers.mjs";
@@ -176,8 +177,27 @@ export default defineConfig(
   },
   {
     files: ["apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    // Story files are dev-only fixtures that import Storybook preview config.
+    ignores: ["apps/web/src/**/*.stories.{ts,tsx}"],
     rules: { "web-architecture/layers": "error" },
   },
+  ...storybook.configs["flat/recommended"].map((config) => {
+    if (config.name === "storybook:recommended:main-rules") {
+      return {
+        ...config,
+        files: ["apps/web/.storybook/main.@(js|cjs|mjs|ts)"],
+        rules: asErrors(config.rules ?? {}),
+      };
+    }
+    if (config.name === "storybook:recommended:stories-rules") {
+      return {
+        ...config,
+        files: ["apps/web/src/**/*.stories.@(ts|tsx|js|jsx|mjs|cjs)"],
+        rules: asErrors(config.rules ?? {}),
+      };
+    }
+    return config;
+  }),
   {
     files: [
       "apps/web/test/component-integration/**/*.browser.test.tsx",

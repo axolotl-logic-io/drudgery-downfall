@@ -207,8 +207,8 @@
     // names the exact files that need it.
 
     // Next.js finds a route's UI through the default export of these special
-    // files, and Next, drizzle-kit, Playwright and Vitest read their config
-    // from a default export.
+    // files, and Next, drizzle-kit, Playwright, Storybook and Vitest read their
+    // config from a default export.
     {
       "includes": [
         "src/app/**/default.tsx",
@@ -223,12 +223,26 @@
         "src/app/global-error.tsx",
         "src/app/global-not-found.tsx",
         "src/app/manifest.ts",
+        ".storybook/main.ts",
+        ".storybook/preview.tsx",
         "*.config.*"
       ],
       "linter": {
         "rules": {
           "style": {
             "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+
+    // Stories hold presentational fixture text inline instead of product copy.
+    {
+      "includes": ["src/**/*.stories.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noJsxLiterals": "off"
           }
         }
       }

@@ -20,6 +20,9 @@
   "devDependencies": {
     "@next/env": "16.5.0",
     "@playwright/test": "^1.64.0",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/nextjs-vite": "^11.0.7",
     "@tailwindcss/turbopack": "^4",
     "@tailwindcss/vite": "4.3.3",
     "@types/culori": "^4.0.1",
@@ -35,6 +38,7 @@
     "lighthouse": "^13.6.0",
     "memfs": "^4.80.0",
     "puppeteer-core": "^25.19.0",
+    "storybook": "^11.0.7",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vercel": "65.16.0",

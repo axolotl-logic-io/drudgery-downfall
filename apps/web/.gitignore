@@ -3,3 +3,6 @@
 .vercel
 .env*
 !.env.example
+
+*storybook.log
+storybook-static
