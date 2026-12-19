@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
-import preview from "../../../../.storybook/preview.tsx";
-import { Button } from "./button.tsx";
+import { Button } from "@/client/shared/ui/button.tsx";
+import preview from "../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   title: "Shared UI/Button",

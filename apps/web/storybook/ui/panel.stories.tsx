@@ -1,6 +1,6 @@
-import preview from "../../../../.storybook/preview.tsx";
-import { Panel } from "./panel.tsx";
-import { Heading } from "./typography.tsx";
+import { Panel } from "@/shared/presentation/ui/panel.tsx";
+import { Heading } from "@/shared/presentation/ui/typography.tsx";
+import preview from "../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   title: "Shared UI/Panel",

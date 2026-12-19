@@ -1,0 +1,105 @@
+import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import preview from "../../../.storybook/preview.tsx";
+
+const THESIS_GRIMOIRE_ID = GRIMOIRE_ID.parse(
+  "00000000-0000-4000-8000-000000000401",
+);
+const LIFE_GRIMOIRE_ID = GRIMOIRE_ID.parse(
+  "00000000-0000-4000-8000-000000000402",
+);
+const TASKS_PASSAGE: Passage = {
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000411"),
+  name: "Tasks",
+  type: "task",
+  position: 0,
+  version: 2,
+};
+const ESSAY_PASSAGE_ID = PASSAGE_ID.parse(
+  "00000000-0000-4000-8000-000000000412",
+);
+const ZOTERO_PASSAGE: ZoteroPassage = {
+  list: {
+    id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000413"),
+    name: "Primary Sources",
+    type: "zotero-collection",
+    position: 2,
+    version: 1,
+  },
+  collectionName: "Early Modern Archives",
+  checkmarkTag: "read",
+  markable: true,
+  checkmarksShown: true,
+  syncedAt: new Date("2026-04-12T10:00:00Z"),
+  unavailable: undefined,
+  lastSync: {
+    kind: "synced",
+    at: "2026-04-12T10:00:00Z",
+    sent: 1,
+    notesSent: 0,
+    skipped: [],
+    waiting: 2,
+  },
+  references: [],
+  pending: 2,
+};
+
+const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
+  {
+    id: THESIS_GRIMOIRE_ID,
+    name: "Thesis",
+    active: true,
+    sharing: { kind: "private" },
+    nextTaskNumber: 4,
+    today: "2026-04-12",
+    passages: [TASKS_PASSAGE],
+  },
+  {
+    id: LIFE_GRIMOIRE_ID,
+    name: "Life",
+    active: true,
+    sharing: { kind: "private" },
+    nextTaskNumber: 2,
+    today: "2026-04-12",
+    passages: [],
+  },
+];
+
+const meta = preview.meta({
+  title: "Features/Passages/Passage Settings",
+  component: PassageSettings,
+  parameters: {
+    layout: "centered",
+  },
+});
+
+export const SpellPassage = meta.story({
+  args: {
+    questId: THESIS_GRIMOIRE_ID,
+    list: TASKS_PASSAGE,
+    quests: MOVE_GRIMOIRES,
+    count: 5,
+  },
+});
+
+export const EssayPassage = meta.story({
+  args: {
+    essay: {
+      questId: THESIS_GRIMOIRE_ID,
+      essayId: ESSAY_PASSAGE_ID,
+    },
+    title: "Chapter Two Draft",
+    wordGoal: 2500,
+  },
+});
+
+export const ZoteroCollection = meta.story({
+  args: {
+    questId: THESIS_GRIMOIRE_ID,
+    zotero: ZOTERO_PASSAGE,
+  },
+});

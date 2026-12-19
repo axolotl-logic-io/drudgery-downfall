@@ -1,5 +1,5 @@
-import preview from "../../../../.storybook/preview.tsx";
-import { Alert } from "./form-message.tsx";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
+import preview from "../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   title: "Shared UI/Alert",
