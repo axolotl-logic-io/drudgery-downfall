@@ -1,14 +1,7 @@
 const OUTER_DROP_FRACTION = 0.25;
 const MIDPOINT = 0.5;
 
-const ROW_INDENT = [
-  ["", "start-0"],
-  ["ms-outline-level-1", "-start-outline-level-1"],
-  ["ms-outline-level-2", "-start-outline-level-2"],
-  ["ms-outline-level-3", "-start-outline-level-3"],
-  ["ms-outline-level-4", "-start-outline-level-4"],
-  ["ms-outline-level-5", "-start-outline-level-5"],
-];
+const MAX_ROW_INDENT_DEPTH = 5;
 
 interface Point {
   readonly x: number;
@@ -200,11 +193,11 @@ function rowAt(
       marker: marker.id,
       parentId,
       indent:
-        Math.min(marker.depth, ROW_INDENT.length - 1) -
-        Math.min(target.depth, ROW_INDENT.length - 1),
+        Math.min(marker.depth, MAX_ROW_INDENT_DEPTH) -
+        Math.min(target.depth, MAX_ROW_INDENT_DEPTH),
     },
   };
 }
 
 export type { Drop, Point, TileEdge };
-export { ROW_INDENT, rowAt, tileAt };
+export { MAX_ROW_INDENT_DEPTH, rowAt, tileAt };

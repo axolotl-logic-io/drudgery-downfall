@@ -23,7 +23,7 @@ const COLOR_UTILITY = /^color-[\w-]+$/u;
 const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
 
 // The name of every stylesheet in src/shared/presentation/themes, without ".css", such as
-// "contract" or "ivory-vellum".
+// "themes" or "ivory-vellum".
 const THEME_STYLESHEET_NAMES: readonly string[] = Object.keys(STYLESHEETS).map(
   (path) => path.slice("./".length, -".css".length),
 );
@@ -60,29 +60,49 @@ function themeImports(): ReadonlyMap<string, string> {
   );
 }
 
-// The tokens a theme must set: every one the contract reads but doesn't set.
+// The tokens the shared stylesheet reads and leaves to the themes.
 function themeSetTokens(): readonly string[] {
-  const contract = themeStylesheet("contract");
-  const set = customProperties(contract);
-  return [...customPropertyReads(contract)].filter((token) => !set.has(token));
+  const shared = themeStylesheet("themes");
+  const set = customProperties(shared);
+  return [...customPropertyReads(shared)].filter((token) => !set.has(token));
 }
 
-// The contract's colour utilities, such as "color-surface", to the value
+// The shared colour utilities, such as "color-surface", to the value
 // each one shows, such as "var(--surface)".
 function colorUtilities(): ReadonlyMap<string, string> {
   return new Map(
-    [...customProperties(themeStylesheet("contract"))].filter(([name]) =>
+    [...customProperties(themeStylesheet("themes"))].filter(([name]) =>
       COLOR_UTILITY.test(name),
     ),
   );
 }
 
-// The colour tokens: the tokens the contract's colour utilities read, such
-// as "surface" or "foreground".
+const FEATURE_STYLES = Object.values(
+  import.meta.glob<string>(
+    [
+      "/src/client/features/fights/fight-layout.css",
+      "/src/client/features/fights/tarot-card.css",
+      "/src/shared/presentation/timer/timer-layout.css",
+    ],
+    { query: "?raw", import: "default", eager: true },
+  ),
+)
+  .join("\n")
+  .replace(COMMENT, "");
+
+// The tokens shared and feature colour utilities read, such as "surface".
 function colorTokens(): readonly string[] {
+  const properties = customProperties(FEATURE_STYLES);
+  const featureColors = [...properties].filter(([name]) =>
+    COLOR_UTILITY.test(name),
+  );
+  const values = [
+    ...colorUtilities().values(),
+    ...featureColors.map(([, value]) => value),
+  ];
   return [
     ...new Set(
-      [...colorUtilities().values()].flatMap((value) => {
+      values.flatMap((value) => {
         const { groups: { token = "" } = {} } = TOKEN_READ.exec(value) ?? {};
         if (token === "") {
           return [];
@@ -94,16 +114,15 @@ function colorTokens(): readonly string[] {
 }
 
 // The custom properties a theme reads, by name without "--", such as the
-// typeface variables its fonts name: its own and the contract's defaults.
+// typeface variables its fonts name, including defaults.
 function themeReads(theme: string): ReadonlySet<string> {
   return customPropertyReads(
-    themeStylesheet("contract") + themeStylesheet(theme),
+    themeStylesheet("themes") + FEATURE_STYLES + themeStylesheet(theme),
   );
 }
 
 export {
   colorTokens,
-  colorUtilities,
   THEME_STYLESHEET_NAMES,
   themeImports,
   themeReads,

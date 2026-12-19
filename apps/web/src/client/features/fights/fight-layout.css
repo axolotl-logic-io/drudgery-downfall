@@ -1,4 +1,16 @@
+@layer base.defaults {
+  :root,
+  [data-theme] {
+    /* A monster's art and the stripe, glow and surface it sits on. */
+    --monster-ink: rgb(246 229 189);
+    --monster-portrait-stripe: rgb(48 27 35 / 31%);
+    --monster-portrait-glow: rgb(170 98 82);
+    --monster-portrait-surface: rgb(76 37 46);
+  }
+}
+
 @theme inline {
+  --color-monster-ink: var(--monster-ink);
   --container-fight-summary: 16rem;
   --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
   --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);

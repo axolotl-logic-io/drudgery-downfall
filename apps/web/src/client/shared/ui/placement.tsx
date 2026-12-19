@@ -24,8 +24,8 @@ import type { ReorderTile } from "@/shared/presentation/ui/placement-types.ts";
 
 import {
   type Drop,
+  MAX_ROW_INDENT_DEPTH,
   type Point,
-  ROW_INDENT,
   rowAt,
   type TileEdge,
   tileAt,
@@ -33,6 +33,14 @@ import {
 
 const DRAG_THRESHOLD = 4;
 const NO_TILES: readonly ReorderTile[] = [];
+const ROW_INDENTS = [
+  "row-indent-0",
+  "row-indent-1",
+  "row-indent-2",
+  "row-indent-3",
+  "row-indent-4",
+  "row-indent-5",
+];
 
 const TILE_EDGES: readonly {
   readonly edge: TileEdge;
@@ -288,12 +296,14 @@ function ReorderableItem({
   if (destination?.target === id) {
     ({ tile } = destination);
   }
+  const indent = Math.min(depth, MAX_ROW_INDENT_DEPTH);
   return (
     <li
       {...attributes}
       className={mergeClasses(
         "relative data-[dragging=true]:opacity-50",
-        ROW_INDENT[Math.min(depth, ROW_INDENT.length - 1)]?.[0],
+        ROW_INDENTS[indent],
+        indent > 0 && "ms-(--reorder-offset)",
         className,
       )}
       data-reorder-item={id}
@@ -309,7 +319,7 @@ function ReorderableItem({
         <span
           aria-hidden="true"
           data-placement={row.edge}
-          className={`pointer-events-none absolute end-0 z-(--z-sticky-control) rounded-control border-primary border-t-2 data-[placement=inside]:inset-y-0 data-[placement=before]:top-0 data-[placement=after]:bottom-0 data-[placement=inside]:border-2 ${ROW_INDENT[row.indent]?.[1] ?? ""}`}
+          className={`pointer-events-none absolute -start-(--reorder-offset) end-0 z-(--z-sticky-control) rounded-control border-primary border-t-2 data-[placement=inside]:inset-y-0 data-[placement=before]:top-0 data-[placement=after]:bottom-0 data-[placement=inside]:border-2 ${ROW_INDENTS[row.indent] ?? ""}`}
         />
       )}
     </li>

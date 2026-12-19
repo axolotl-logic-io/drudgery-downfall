@@ -5,12 +5,9 @@
   --text-export-word: 12pt;
   --text-export-word--line-height: 2;
   --text-export-tab: clamp(0.75rem, 3.3vw, 1rem);
-  --outline-offset-export-preview: -2px;
   --spacing-export-preview: max(15rem, calc(100dvh - 25rem));
   --spacing-export-paper: min(1in, 10vw);
   --spacing-export-hanging: 0.5in;
-  --text-indent-export-text: 0.5in;
-  --text-indent-export-hanging: calc(-1 * 0.5in);
   --spacing-essay-dock-bottom: max(0.25rem, env(safe-area-inset-bottom));
   --spacing-paragraph-dock-bottom: max(0.5rem, env(safe-area-inset-bottom));
   --spacing-paragraph-bottom: calc(
@@ -21,7 +18,6 @@
   --grid-template-columns-paragraph-dock: 1fr 1fr 1.2fr 1fr;
   --inset-shadow-outline-marked: 3px 0 var(--primary);
   --spacing-bibliography: 2em;
-  --text-indent-bibliography: -2em;
 }
 
 @layer components {

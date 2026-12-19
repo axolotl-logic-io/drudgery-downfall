@@ -8,7 +8,7 @@ Begin by stating the product's intended tone and audience from the available pro
 
 Read the repository's `AGENTS.md` instructions, `docs/project-practices.md`, `docs/docs-style-guide.md`, `docs/GLOSSARY.md` and the relevant use cases under `apps/web/use-cases/`. Distinguish current behavior from tasks and historical design records.
 
-Read the theme names in `apps/web/src/shared/presentation/themes/themes.ts`, the shared tokens in `apps/web/src/shared/presentation/themes/contract.css`, and each theme's values in `apps/web/src/shared/presentation/themes/<theme>.css`. Read the shared layout utilities in `apps/web/src/app/globals.css` and the Tailwind classes in the components that use them.
+Read the theme names in `apps/web/src/shared/presentation/themes/themes.ts`, the shared tokens in `apps/web/src/shared/presentation/themes/themes.css`, and each theme's values in `apps/web/src/shared/presentation/themes/<theme>.css`. Read the feature stylesheets, the shared layout utilities in `apps/web/src/app/globals.css`, and the Tailwind classes in the components that use them.
 
 The token files tell you what the design intends. The rendered site tells you what users see. Base findings on the rendered site, and use the files to explain causes and to aim recommendations.
 
@@ -35,7 +35,7 @@ View every screen in Ivory Vellum, Soot & Brass and Espresso Leather. View each 
 - **Surfaces and depth:** Borders, radii, shadows and page decorations. Check whether elevation is used consistently and whether decorations support content or compete with it.
 - **States as design:** Whether loading, empty, error and success states look as finished as the typical state.
 - **Motion:** Any transitions or animated feedback, and whether they feel consistent and restrained. Note where an abrupt change looks unfinished.
-- **Consistency across screens:** Whether matching elements look the same everywhere, and whether one-off styles drift from the token contract.
+- **Consistency across screens:** Whether matching elements look the same everywhere, and whether one-off styles drift from shared appearance tokens.
 - **Craft:** Misalignment, uneven optical spacing, clipped or overlapping text, orphaned words in headings, awkward wrapping, image distortion, layout shift and rendering glitches.
 
 ### Areas both reviews share, seen through an aesthetic lens
@@ -55,7 +55,7 @@ Separate craft defects from matters of taste. A clipped label or a stray hex col
 
 Capture screenshots as evidence, citing the screen, appearance, width and state of each. Save them outside the repository and refer to them by path. Open each screenshot and view it before judging that screen; a saved file you haven't looked at is not evidence. Do not claim to have seen a screen, appearance, width or state you did not view. Code inspection can explain a cause, but it does not show how a screen looks.
 
-Aim recommendations at the token contract where possible. Say whether a fix belongs in a component, a shared utility in `globals.css`, a theme stylesheet, or `contract.css`. A finding that recurs across screens usually points to a shared utility or token.
+Place each recommendation where the style is defined. That may be a component, a feature stylesheet, a shared utility in `globals.css`, the shared defaults in `themes.css`, or an individual theme stylesheet. A finding that recurs across screens usually points to a shared utility or token.
 
 ## Test data
 
