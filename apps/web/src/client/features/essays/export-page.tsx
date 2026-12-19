@@ -14,6 +14,7 @@ import {
   type ExportBlock,
   exportBlocks,
   exportFilename,
+  exportHtml,
   exportMarkdown,
   exportPlain,
 } from "@/client/features/essays/export-formats.ts";
@@ -68,42 +69,6 @@ const SECTION_INDENT = [
 const PREVIEW_SURFACE =
   "rounded-control border border-line bg-field text-foreground";
 const WORD_SHEET = `${PREVIEW_SURFACE} export-word-sheet whitespace-pre-wrap p-export-paper font-export-serif text-export-word not-first:mt-3`;
-
-function clipboardHtml(preview: HTMLDivElement | null): string {
-  const original = preview?.firstElementChild;
-  const copy = original?.cloneNode(true);
-  if (
-    !(copy instanceof HTMLElement) ||
-    original === null ||
-    original === undefined
-  ) {
-    return "";
-  }
-  const typography = getComputedStyle(original);
-  copy.style.cssText = `
-    ${copy.style.cssText}
-    font-family: ${typography.fontFamily};
-    font-size: ${typography.fontSize};
-    line-height: ${typography.lineHeight};
-    white-space: pre-wrap;
-  `;
-  for (const [index, child] of Array.from(copy.children).entries()) {
-    const source = original.children.item(index);
-    if (source !== null && child instanceof HTMLElement) {
-      const style = getComputedStyle(source);
-      child.style.cssText = `
-        ${child.style.cssText}
-        text-align: ${style.textAlign};
-        text-indent: ${style.textIndent};
-        padding-inline-start: ${style.paddingInlineStart};
-        margin: ${style.margin};
-        font-style: ${style.fontStyle};
-        font-size: ${style.fontSize};
-      `;
-    }
-  }
-  return copy.outerHTML;
-}
 
 function previewAppearance(format: Format): string {
   if (format === "word") {
@@ -250,7 +215,7 @@ function ExportPage({
         case "rich":
           await navigator.clipboard.write([
             new ClipboardItem({
-              "text/html": new Blob([clipboardHtml(previewRef.current)], {
+              "text/html": new Blob([exportHtml(blocks)], {
                 type: "text/html",
               }),
               "text/plain": new Blob([exportPlain(blocks)], {

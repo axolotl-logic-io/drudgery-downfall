@@ -62,6 +62,13 @@ async function emulateColorScheme(
   await context.page.emulateMedia({ colorScheme });
 }
 
+async function emulateForcedColors(
+  context: BrowserCommandContext,
+  forcedColors: "active" | "none",
+): Promise<void> {
+  await context.page.emulateMedia({ forcedColors });
+}
+
 async function reduceMotion(
   context: BrowserCommandContext,
   enabled = true,
@@ -187,6 +194,7 @@ function contextBrowserProject(
         instances: browserInstances(),
         commands: {
           emulateColorScheme,
+          emulateForcedColors,
           reduceMotion,
           wheelUp,
           tap,
@@ -238,6 +246,7 @@ const uiIntegrationProjects: TestProjectInlineConfiguration[] = [
         instances: browserInstances(),
         commands: {
           emulateColorScheme,
+          emulateForcedColors,
           reduceMotion,
           wheelUp,
           tap,

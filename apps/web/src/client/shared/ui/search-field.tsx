@@ -62,7 +62,7 @@ function SearchField({
         aria-label={label}
         aria-keyshortcuts={shortcut}
         autoComplete="off"
-        className="min-h-(--target-size) min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
+        className="min-h-(--target-size) min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted focus-visible:outline-hidden [&::-webkit-search-cancel-button]:appearance-none"
         onChange={type}
         onKeyDown={clearOnEscape}
         placeholder={placeholder}

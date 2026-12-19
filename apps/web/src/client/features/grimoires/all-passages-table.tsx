@@ -22,6 +22,11 @@ import { Icon } from "@/shared/presentation/ui/icon.tsx";
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;
 
+const HEADER_CELL =
+  "border-line/60 border-b py-1 font-normal text-muted text-xs tracking-wide";
+
+const BODY_CELL = "border-line/25 border-b align-middle";
+
 // Every list of the quest, under its pinned lists, as a table: each row's
 // pin, which pins the list after the pinned lists or unpins it, its type's
 // glyph, its name, linked to its List page, and its size. On a narrow
@@ -56,17 +61,23 @@ function AllPassagesTable({
           aria-labelledby={headingId}
         >
           <thead>
-            <tr className="[&>th]:border-line/60 [&>th]:border-b [&>th]:py-1 [&>th]:text-start [&>th]:font-normal [&>th]:text-muted [&>th]:text-xs [&>th]:tracking-wide">
-              <th scope="col" className="w-(--target-size)">
+            <tr>
+              <th
+                scope="col"
+                className={`${HEADER_CELL} w-(--target-size) text-start`}
+              >
                 <span className="sr-only">{COPY.pinned}</span>
               </th>
-              <th scope="col" className="w-6">
+              <th scope="col" className={`${HEADER_CELL} w-6 text-start`}>
                 <span className="sr-only">{COPY.kind}</span>
               </th>
-              <th scope="col" className="px-1.5">
+              <th scope="col" className={`${HEADER_CELL} px-1.5 text-start`}>
                 {COPY.name}
               </th>
-              <th scope="col" className="@max-folio:hidden px-1.5 text-end!">
+              <th
+                scope="col"
+                className={`${HEADER_CELL} @max-folio:hidden px-1.5 text-end`}
+              >
                 {COPY.size}
               </th>
             </tr>
@@ -77,12 +88,8 @@ function AllPassagesTable({
               const size = passageSize(folio, today);
               const isPinned = pinned.has(list.id);
               return (
-                <tr
-                  key={list.id}
-                  className="[&>td]:border-line/25 [&>td]:border-b [&>td]:align-middle [&>th]:border-line/25 [&>th]:border-b [&>th]:align-middle"
-                  data-pinned={isPinned}
-                >
-                  <td className="w-(--target-size)">
+                <tr key={list.id} data-pinned={isPinned}>
+                  <td className={`${BODY_CELL} w-(--target-size)`}>
                     <FolioPin
                       id={list.id}
                       name={list.name}
@@ -91,13 +98,16 @@ function AllPassagesTable({
                       onPin={onPin}
                     />
                   </td>
-                  <td className="w-6 text-primary">
+                  <td className={`${BODY_CELL} w-6 text-primary`}>
                     <Icon name={`list-${list.type}`} />
                     <span className="sr-only">
                       {PASSAGES_COPY.kinds[list.type]}
                     </span>
                   </td>
-                  <th scope="row" className="px-1.5 text-start font-normal">
+                  <th
+                    scope="row"
+                    className={`${BODY_CELL} px-1.5 text-start font-normal`}
+                  >
                     <Link
                       className="inline-flex @max-folio:min-h-8 min-h-(--target-size) pointer-coarse:min-h-(--target-size) items-center @max-folio:pt-1.5 text-foreground no-underline hover:underline"
                       href={href}
@@ -108,7 +118,9 @@ function AllPassagesTable({
                       {size}
                     </span>
                   </th>
-                  <td className="@max-folio:hidden whitespace-nowrap px-1.5 text-end text-muted text-sm">
+                  <td
+                    className={`${BODY_CELL} @max-folio:hidden whitespace-nowrap px-1.5 text-end text-muted text-sm`}
+                  >
                     {size}
                   </td>
                 </tr>

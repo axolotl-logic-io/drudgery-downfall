@@ -8,58 +8,101 @@ import {
   useRef,
 } from "react";
 
-// Keeps an element at the tallest it has been at its current width since
-// fresh last changed. A change in it is measured as the browser applies
-// it, before the next paint, so the shorter layout never shows.
-function useHeldRoom(fresh: string): RefObject<HTMLDivElement | null> {
-  const ref = useRef<HTMLDivElement>(null);
-  const mostRef = useRef(0);
-  const holdRef = useRef<() => void>(() => undefined);
+// The custom property the slot's min-height reads. The slot sets it, and
+// the stylesheet declares its fallback.
+const SLOT_HEIGHT = "--notice-slot-height";
+
+interface MeasuredSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+function measuredSize(entry: ResizeObserverEntry): MeasuredSize {
+  const box = entry.borderBoxSize.at(0);
+  if (box !== undefined) {
+    return { width: box.inlineSize, height: box.blockSize };
+  }
+  return {
+    width: entry.contentRect.width,
+    height: entry.contentRect.height,
+  };
+}
+
+function holdHeight(slot: HTMLElement, height: number): void {
+  if (height > 0) {
+    slot.style.setProperty(SLOT_HEIGHT, `${height}px`);
+  } else {
+    slot.style.removeProperty(SLOT_HEIGHT);
+  }
+}
+
+// Keeps a slot at the tallest its content has been at its current width since
+// fresh last changed. Observing an inner content wrapper reports the content's
+// natural size before paint without clearing min-height or forcing layout on
+// unrelated subtree mutations.
+function useHeldRoom(fresh: string): {
+  readonly slotRef: RefObject<HTMLDivElement | null>;
+  readonly contentRef: RefObject<HTMLDivElement | null>;
+} {
+  const slotRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const freshRef = useRef(fresh);
+  const widthRef = useRef(-1);
+  const mostRef = useRef(0);
+  const resetRef = useRef<() => void>(() => undefined);
+
   useLayoutEffect(() => {
-    const element = ref.current;
-    if (element === null) {
+    const slot = slotRef.current;
+    const content = contentRef.current;
+    if (slot === null || content === null) {
       return;
     }
-    let width = -1;
-    const observer = new MutationObserver(measure);
-    function measure(): void {
-      if (element === null) {
+    widthRef.current = -1;
+    mostRef.current = 0;
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries.at(-1);
+      if (entry === undefined) {
         return;
       }
-      element.style.minBlockSize = "";
-      const natural = element.getBoundingClientRect();
-      if (natural.width !== width) {
-        ({ width } = natural);
-        mostRef.current = 0;
+      const { width, height } = measuredSize(entry);
+      if (width !== widthRef.current) {
+        widthRef.current = width;
+        mostRef.current = height;
+      } else if (height > mostRef.current) {
+        mostRef.current = height;
+      } else {
+        return;
       }
-      mostRef.current = Math.max(mostRef.current, natural.height);
-      element.style.minBlockSize = `${mostRef.current}px`;
-      // The slot's own style changed just now, which is no change to hold.
-      observer.takeRecords();
-    }
-    holdRef.current = measure;
-    measure();
-    observer.observe(element, {
-      attributes: true,
-      characterData: true,
-      childList: true,
-      subtree: true,
+      holdHeight(slot, mostRef.current);
     });
+
+    resetRef.current = (): void => {
+      widthRef.current = -1;
+      mostRef.current = 0;
+      holdHeight(slot, 0);
+      observer.unobserve(content);
+      observer.observe(content, { box: "border-box" });
+    };
+
+    observer.observe(content, { box: "border-box" });
     return (): void => {
       observer.disconnect();
+      holdHeight(slot, 0);
+      resetRef.current = (): void => undefined;
     };
   }, []);
+
   // The content the user asked for, such as a search's matches, takes the
   // room it needs.
   useLayoutEffect(() => {
     if (freshRef.current !== fresh) {
       freshRef.current = fresh;
-      mostRef.current = 0;
-      holdRef.current();
+      resetRef.current();
     }
   }, [fresh]);
-  return ref;
+
+  return { slotRef, contentRef };
 }
 
 // Where feedback shows once the page has loaded: the notices a part of the
@@ -79,10 +122,15 @@ function NoticeSlot({
   readonly fresh?: string;
   readonly children: ReactNode;
 }): JSX.Element {
-  const ref = useHeldRoom(fresh);
+  const { slotRef, contentRef } = useHeldRoom(fresh);
   return (
-    <div className="notice-slot flex min-w-0 flex-col gap-inherit" ref={ref}>
-      {children}
+    <div
+      className="notice-slot flex min-h-(--notice-slot-height) min-w-0 flex-col gap-inherit"
+      ref={slotRef}
+    >
+      <div className="flex min-w-0 flex-col gap-inherit" ref={contentRef}>
+        {children}
+      </div>
     </div>
   );
 }
