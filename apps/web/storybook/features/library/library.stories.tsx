@@ -1,8 +1,14 @@
+import { fn } from "storybook/test";
+import { GrimoireSeal } from "@/client/features/library/grimoire-seal.tsx";
 import { Library } from "@/client/features/library/library.tsx";
+import {
+  GrimoireMarks,
+  LibraryRows,
+} from "@/client/features/library/library-rows.tsx";
 import type { LibraryPin } from "@/shared/contracts/library/library-pin.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/shared/domain/ids.ts";
 import type { LibraryEntry } from "@/shared/domain/library/library-data.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
@@ -216,6 +222,11 @@ const MATCHES: readonly LibraryMatch[] = [
   },
 ];
 
+const ROWS_HEADING = "library-rows-heading";
+const pinGrimoire = fn();
+
+const PINNED_GRIMOIRES: ReadonlySet<GrimoireId> = new Set([THESIS_ID]);
+
 const meta = preview.meta({
   title: "Features/Library/Library",
   component: Library,
@@ -252,4 +263,44 @@ export const NoSearchMatches = meta.story({
     query: "constellation",
     matches: [],
   },
+});
+
+export const Rows = meta.story({
+  render: () => (
+    <div>
+      <h2 id={ROWS_HEADING}>Every grimoire</h2>
+      <LibraryRows
+        entries={ENTRIES}
+        headingId={ROWS_HEADING}
+        onPin={pinGrimoire}
+        pinned={PINNED_GRIMOIRES}
+      />
+    </div>
+  ),
+});
+
+export const Marks = meta.story({
+  render: () => (
+    <ul className="flex flex-col gap-2">
+      {ENTRIES.map((entry) => (
+        <li className="flex items-center gap-2" key={entry.quest.id}>
+          <GrimoireMarks entry={entry} />
+          {entry.quest.name}
+        </li>
+      ))}
+    </ul>
+  ),
+});
+
+export const Seals = meta.story({
+  render: () => (
+    <div className="flex gap-3">
+      <GrimoireSeal quest={{ life: true, name: "Life" }} />
+      <GrimoireSeal quest={{ life: false, name: "Thesis" }} />
+      <GrimoireSeal
+        quest={{ life: false, name: "Autumn Seminar" }}
+        resting={true}
+      />
+    </div>
+  ),
 });

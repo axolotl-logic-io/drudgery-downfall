@@ -1,3 +1,4 @@
+import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
 import { FightCard } from "@/client/features/fights/fight-card.tsx";
 import { FIGHT_ID } from "@/shared/domain/fights/fight.ts";
 import {
@@ -106,4 +107,21 @@ export const Idle = meta.story({
       blockers: [],
     },
   },
+});
+
+export const Blockers = meta.story({
+  render: () => (
+    <FightBlockers
+      blockers={[
+        {
+          text: FIGHTS_COPY.noHealth,
+          action: { label: FIGHTS_COPY.healAction, href: `/#${STREAKS_ID}` },
+        },
+        {
+          text: "Add a task to a grimoire to give the fight a target.",
+          action: undefined,
+        },
+      ]}
+    />
+  ),
 });

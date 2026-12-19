@@ -1,4 +1,7 @@
+import { fn } from "storybook/test";
+import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
 import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
+import { Button } from "@/client/shared/ui/button.tsx";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import {
@@ -133,6 +136,8 @@ const PINS: readonly PassagePin[] = [
   { id: DEADLINES_PASSAGE.id, row: 1 },
 ];
 
+const pinPassage = fn();
+
 const meta = preview.meta({
   title: "Features/Grimoires/Grimoire Overview",
   component: GrimoireOverview,
@@ -172,4 +177,16 @@ export const EmptyGrimoire = meta.story({
     newPassageZotero: undefined,
     today: TODAY,
   },
+});
+
+export const AllPassages = meta.story({
+  render: () => (
+    <AllPassagesTable
+      newPassage={<Button variant="secondary">New passage</Button>}
+      onPin={pinPassage}
+      passages={PASSAGES}
+      pins={PINS.map(({ id }) => id)}
+      today={TODAY}
+    />
+  ),
 });

@@ -1,7 +1,10 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { TimerContext } from "@/client/features/timer/account-timer-context.ts";
-import { TimerSetup } from "@/client/features/timer/timer-setup.tsx";
+import {
+  TimerSettings,
+  TimerSetup,
+} from "@/client/features/timer/timer-setup.tsx";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../.storybook/preview.tsx";
@@ -22,6 +25,8 @@ const ACTIVE_SCHEDULE: TimerSchedule = {
 };
 
 const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
+const startSettings = fn();
+const joinGlobal = fn();
 
 const meta = preview.meta({
   title: "Features/Timer/Timer Setup",
@@ -71,3 +76,14 @@ export const WithActiveSchedule = meta.story({
 });
 
 export const Visitor = meta.story({});
+
+export const Settings = meta.story({
+  render: () => (
+    <TimerSettings
+      clock={fixedClock}
+      onJoinGlobal={joinGlobal}
+      onStart={startSettings}
+      schedule={ACTIVE_SCHEDULE}
+    />
+  ),
+});
