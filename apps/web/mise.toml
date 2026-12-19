@@ -33,6 +33,14 @@ run = 'node scripts/sign-in-link.ts {{usage.email}}'
 description = "Build the site for production"
 run = "next build"
 
+[tasks.storybook]
+description = "Serve Storybook on a port derived from this checkout"
+run = "node scripts/storybook.ts"
+
+[tasks."storybook:build"]
+description = "Build the static Storybook site into build/storybook"
+run = "storybook build --output-dir build/storybook"
+
 [tasks.lint]
 description = "Biome, ESLint, React Doctor, the type check, and schema drift"
 depends = ["db:check", "lint:doctor"]

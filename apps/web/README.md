@@ -6,6 +6,15 @@ Run `mise run //apps/web:lint` to check the web app and its tests with Biome,
 ESLint, TypeScript, and React Doctor, and to check for schema drift. The root
 `mise run lint` runs this task alongside the repository checks.
 
+## Storybook
+
+Run `mise run //apps/web:storybook` to start Storybook on a port derived from
+the checkout so it can run beside the Next.js development server.
+
+Run `mise run //apps/web:storybook:build` to build the static Storybook site
+into `apps/web/build/storybook/`. The required lint workflow runs this build
+check to keep story imports and the Vite/Tailwind setup working.
+
 ## Tests
 
 ### Test a PostgreSQL upgrade
