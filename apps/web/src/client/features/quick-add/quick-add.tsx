@@ -269,11 +269,10 @@ function QuickAdd({
         // and focus returns to Quick Add, which a click doesn't focus in
         // Safari.
         returnFocusRef.current = item;
-        if (closePanelAround(item)) {
-          const { activeElement } = document;
-          if (activeElement instanceof HTMLElement) {
-            returnFocusRef.current = activeElement;
-          }
+        if (drawer !== null && closePanelAround(item)) {
+          returnFocusRef.current = document.querySelector(
+            `button[aria-controls="${CSS.escape(drawer.id)}"][data-opened]`,
+          );
         }
         setState({ ...result, open: true });
       }
@@ -295,10 +294,10 @@ function QuickAdd({
     },
     [loadAction, loading, pathname],
   );
-  const restoreFocus = useCallback((): boolean => {
-    returnFocusRef.current?.focus();
-    return false;
-  }, []);
+  const restoreFocus = useCallback(
+    (): HTMLElement | true => returnFocusRef.current ?? true,
+    [],
+  );
   const closeDialog = useCallback((): void => {
     // Keep the dialog's content through its closing animation.
     if (typeof state === "object") {

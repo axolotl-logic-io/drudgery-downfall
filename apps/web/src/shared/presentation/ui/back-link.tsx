@@ -12,11 +12,11 @@ function BackLink({
 }): JSX.Element {
   return (
     <Link
-      {...props}
       {...buttonAppearance({
         variant: "back",
         className: `self-start ${className}`,
       })}
+      {...props}
     >
       <Icon name="chevron-left" className="size-4" line="glyph" />
       <span className="wrap-anywhere min-w-0">{children}</span>

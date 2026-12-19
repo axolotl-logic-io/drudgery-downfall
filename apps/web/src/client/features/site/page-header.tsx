@@ -141,7 +141,7 @@ function PageHeader({
         )}
         {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
-        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is([data-grimoire-panel-toggle])]:w-panel-tab-width" />
+        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </PageChangeBand>
     </header>
   );

@@ -6,13 +6,14 @@ import { mergeClasses } from "./merge-classes.ts";
 type PanelProps = {
   readonly emphasis?: "feature";
   readonly flush?: boolean;
+  readonly flat?: boolean;
 } & (
   | (ComponentPropsWithRef<"div"> & { readonly as?: "div" })
   | (ComponentPropsWithRef<"section"> & { readonly as: "section" })
 );
 
 function Panel(props: PanelProps): JSX.Element {
-  const { emphasis, flush, className } = props;
+  const { emphasis, flush, flat, className } = props;
   let surface = "rounded-frame bg-content-surface p-5 sm:p-6";
   let corners = "frame-corners-panel";
   if (emphasis === "feature") {
@@ -20,6 +21,9 @@ function Panel(props: PanelProps): JSX.Element {
   }
   if (flush === true) {
     surface = "rounded-none border-0 bg-transparent p-0 shadow-none";
+  }
+  if (flat === true) {
+    corners = "[--frame-corner:0px]";
   }
   const appearance = {
     className: mergeClasses(
@@ -37,6 +41,7 @@ function Panel(props: PanelProps): JSX.Element {
       as: _as,
       emphasis: _emphasis,
       flush: _flush,
+      flat: _flat,
       children,
       ...attributes
     } = props;
@@ -51,6 +56,7 @@ function Panel(props: PanelProps): JSX.Element {
     as: _as,
     emphasis: _emphasis,
     flush: _flush,
+    flat: _flat,
     children,
     ...attributes
   } = props;

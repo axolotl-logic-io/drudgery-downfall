@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type Ref,
   useCallback,
+  useRef,
   useState,
 } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
@@ -62,9 +63,10 @@ function ActionsMenu({
   if (menu === "picker") {
     position = "z-(--z-dialog) min-w-48 max-w-[calc(100dvi-2rem)]";
   }
+  const menuHostRef = useRef<HTMLSpanElement>(null);
   const [container, setContainer] = useState<HTMLElement>();
   const popup = (
-    <Menu.Positioner align={align} className={position}>
+    <Menu.Positioner align={align} className={position} positionMethod="fixed">
       <Menu.Popup
         className="rounded-action border border-line bg-action-paper p-1 shadow-raised"
         finalFocus={onCloseAutoFocus}
@@ -89,7 +91,9 @@ function ActionsMenu({
     [],
   );
   let landmark: ReactElement | undefined;
+  let portalHost: Menu.Portal.Props["container"] = menuHostRef;
   if (portal === true) {
+    portalHost = container;
     landmark = <section aria-label={label} />;
   }
   return (
@@ -107,7 +111,8 @@ function ActionsMenu({
           )
         }
       />
-      <Menu.Portal container={container} render={landmark}>
+      {portal === false && <span ref={menuHostRef} />}
+      <Menu.Portal container={portalHost} render={landmark}>
         {popup}
       </Menu.Portal>
     </Menu.Root>

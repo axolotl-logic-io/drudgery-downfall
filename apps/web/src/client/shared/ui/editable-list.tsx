@@ -109,10 +109,13 @@ function EditableListRow({
   }, [check]);
   const withControl = check !== undefined || date !== undefined;
   const card = layout === "cards";
+  let columns = "grid-cols-row-actions max-item-actions:grid-cols-1";
+  if (withControl) {
+    columns = "grid-cols-control-row max-item-actions:grid-cols-row-leading";
+  }
   const rowStyle = mergeClasses(
-    "relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60 max-item-actions:grid-cols-1",
-    "grid-cols-row-actions",
-    withControl && "grid-cols-control-row",
+    "relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
+    columns,
     date !== undefined && "gap-x-1 py-0.5",
     date?.today === true && "bg-accent/14",
     date?.fresh === true && "inset-ring-2 inset-ring-accent",

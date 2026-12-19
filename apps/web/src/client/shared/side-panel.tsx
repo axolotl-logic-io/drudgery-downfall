@@ -29,8 +29,12 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
   if (event.key !== "Tab" || !event.currentTarget.matches(":modal")) {
     return;
   }
+  const surface = event.currentTarget.querySelector(
+    "[data-surface=dialog][data-open]",
+  );
+  const scope = surface ?? event.currentTarget;
   const controls = [
-    ...event.currentTarget.querySelectorAll<HTMLElement>(PANEL_CONTROLS),
+    ...scope.querySelectorAll<HTMLElement>(PANEL_CONTROLS),
   ].filter(
     (control) =>
       control.tabIndex >= 0 &&
@@ -38,6 +42,20 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
       control.getClientRects().length > 0 &&
       getComputedStyle(control).visibility === "visible",
   );
+  if (surface !== null && controls.length > 0) {
+    const active = document.activeElement;
+    let index = -1;
+    if (active instanceof HTMLElement) {
+      index = controls.indexOf(active);
+    }
+    let offset = 1;
+    if (event.shiftKey) {
+      offset = -1;
+    }
+    event.preventDefault();
+    controls.at((index + offset + controls.length) % controls.length)?.focus();
+    return;
+  }
   const first = controls.at(0);
   const last = controls.at(-1);
   if (event.shiftKey && document.activeElement === first) {
@@ -153,7 +171,9 @@ function SidePanel({
     (event: SyntheticEvent<HTMLDialogElement>): void => {
       if (event.target === event.currentTarget) {
         event.preventDefault();
-        collapse();
+        if (event.currentTarget.querySelector("[data-dialog-shade]") === null) {
+          collapse();
+        }
       }
     },
     [collapse],
