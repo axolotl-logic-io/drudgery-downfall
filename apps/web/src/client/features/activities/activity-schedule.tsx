@@ -107,9 +107,7 @@ function ActivitySchedule({
               lastMonthDay.getUTCDate(),
             )}
           </h2>
-          <span className="text-muted-foreground text-sm">
-            {COPY.previewDay}
-          </span>
+          <span className="text-muted text-sm">{COPY.previewDay}</span>
         </div>
         <div className="grid grid-cols-7 divide-x divide-line/50 border-line/50 border-y">
           {week.map((day, index) => {
@@ -126,7 +124,7 @@ function ActivitySchedule({
                 onClick={selectDay}
                 value={day}
                 data-activity-palette={palette}
-                className="aria-pressed:data-[activity-palette]:text-(color:--activity-ink) flex min-h-(--target-size) min-w-0 flex-col items-center justify-center gap-1 bg-paper px-1 py-2 text-sm hover:bg-surface aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:data-[activity-palette]:bg-(--activity-fill)"
+                className="aria-pressed:data-[activity-palette]:text-(color:--activity-ink) flex min-h-(--target-size) min-w-0 flex-col items-center justify-center gap-1 bg-field px-1 py-2 text-sm hover:bg-surface aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:data-[activity-palette]:bg-(--activity-fill)"
               >
                 <span className="font-semibold text-xs">
                   {COPY.weekdays[index]?.[1]}
@@ -141,7 +139,7 @@ function ActivitySchedule({
                   {scheduled.map((activity) => (
                     <i
                       key={activity.id}
-                      className="size-1.5 shrink-0 rounded-full bg-(--activity-fill) outline-1 outline-paper"
+                      className="size-1.5 shrink-0 rounded-full bg-(--activity-fill) outline-1 outline-field"
                       data-activity-palette={activity.color}
                     />
                   ))}
@@ -150,10 +148,7 @@ function ActivitySchedule({
             );
           })}
         </div>
-        <p
-          className="px-3 py-2 text-muted-foreground text-sm sm:px-4"
-          role="status"
-        >
+        <p className="px-3 py-2 text-muted text-sm sm:px-4" role="status">
           <strong className="text-foreground">{dateLabel(selected)}</strong>
           {COPY.separator}
           {active.length === 0 && COPY.emptyActivities}
@@ -168,12 +163,12 @@ function ActivitySchedule({
           >
             {COPY.scheduled}
           </h2>
-          <span className="text-muted-foreground text-sm">
+          <span className="text-muted text-sm">
             {quantity(activities.length, "activity", "activities")}
           </span>
         </div>
         {activities.length === 0 && (
-          <p className="rounded-box border border-line/50 bg-(--card-paper) p-5 text-muted-foreground">
+          <p className="rounded-box border border-line/50 bg-(--card-paper) p-5 text-muted">
             {COPY.noScheduled}
           </p>
         )}
@@ -196,14 +191,12 @@ function ActivitySchedule({
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-muted-foreground text-sm">
+                  <p className="mt-1 text-muted text-sm">
                     {`${activity.start} ${COPY.dateRange} ${activity.end}${COPY.separator}${activity.days
                       .map((day) => COPY.weekdays[day]?.[1])
                       .join(", ")}`}
                   </p>
-                  <p className="text-muted-foreground text-sm">
-                    {linkedWork(activity)}
-                  </p>
+                  <p className="text-muted text-sm">{linkedWork(activity)}</p>
                 </div>
                 <Link
                   className="rounded-control px-3 py-2 underline underline-offset-4 hover:text-primary"
