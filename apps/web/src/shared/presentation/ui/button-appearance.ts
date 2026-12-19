@@ -20,7 +20,6 @@ interface ButtonLook {
   readonly label?: string | undefined;
   readonly busy?: boolean | undefined;
   readonly pressed?: boolean | undefined;
-  readonly title?: string | undefined;
 }
 
 interface ButtonAppearance {
@@ -30,10 +29,10 @@ interface ButtonAppearance {
   readonly "aria-label": string | undefined;
   readonly "aria-busy": boolean | undefined;
   readonly "aria-pressed": boolean | undefined;
-  readonly title: string | undefined;
 }
 
-// An icon button names itself with its label, which is also its tooltip.
+// An icon button is named by its label. A tooltip is the caller's choice: it
+// passes a title of its own.
 function buttonAppearance({
   variant = "primary",
   size,
@@ -41,7 +40,6 @@ function buttonAppearance({
   label,
   busy,
   pressed,
-  title = label,
 }: ButtonLook): ButtonAppearance {
   return {
     "data-button": variant,
@@ -50,7 +48,6 @@ function buttonAppearance({
     "aria-label": label,
     "aria-busy": busy,
     "aria-pressed": pressed,
-    title,
   };
 }
 

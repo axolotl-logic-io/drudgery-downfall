@@ -219,7 +219,9 @@ function CitationDetails({
         <p id={hint} className="text-muted text-sm">
           {COPY.defaultCitationText(citation.defaultText)}
         </p>
-        {invalid === true && <Alert boxed={false}>{COPY.citationLength}</Alert>}
+        {invalid === true && (
+          <Alert variant="inline">{COPY.citationLength}</Alert>
+        )}
       </div>
       <DialogActions>
         <Button variant="danger" onClick={remove}>

@@ -9,19 +9,20 @@ const ALERT_TEXT = "font-medium text-danger text-sm";
 // It is an alert, so a screen reader reads it as soon as it appears. A field
 // names it by id in aria-describedby (see field.tsx) and keeps it inline.
 // Page errors use the shared notice box, with an icon as well as error text.
+// A boxed alert is the default; an inline one is plain text beside its field.
 function Alert({
   id,
-  boxed,
+  variant = "boxed",
   className = "",
   children,
 }: {
   readonly id?: string;
-  readonly boxed?: boolean;
+  readonly variant?: "boxed" | "inline";
   readonly className?: string;
   readonly children: ReactNode;
 }): JSX.Element {
   let look = `${NOTICE_SURFACE} ${ALERT_TEXT} border border-danger bg-surface py-3`;
-  if (boxed === false || (id !== undefined && boxed !== true)) {
+  if (variant === "inline") {
     look = ALERT_TEXT;
   }
   return (
@@ -94,8 +95,23 @@ const STATUS_LAYOUTS = {
   },
 } as const;
 
-// The live region stays mounted while empty. Actions sit beside the message
-// so a change to a button does not get read as part of the status.
+// Whether a node draws anything. React draws nothing for null, undefined, a
+// boolean or an empty string, and an array draws what its items draw.
+function hasContent(node: ReactNode): boolean {
+  if (Array.isArray(node)) {
+    return node.some(hasContent);
+  }
+  return (
+    node !== undefined &&
+    node !== null &&
+    typeof node !== "boolean" &&
+    node !== ""
+  );
+}
+
+// The live region stays mounted while empty, so a message added later is
+// announced. Actions sit beside the message so a change to a button does not
+// get read as part of the status. While empty, the status is visually hidden.
 function FormStatus({
   children,
   actions,
@@ -135,9 +151,11 @@ function FormStatus({
   if (layout === "banner") {
     iconSize = "banner";
   }
+  const empty = !(hasContent(children) || hasContent(actions));
   return (
     <div
-      className={`not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:sr-only flex min-w-0 items-center gap-y-1 not-has-[>.status-message:not(:empty),>.status-actions:not(:empty)]:[&>.status-emblem]:invisible ${appearance.box}`}
+      className={`flex min-w-0 items-center gap-y-1 data-[empty=true]:sr-only data-[empty=true]:[&>.status-emblem]:invisible ${appearance.box}`}
+      data-empty={empty}
       data-error={error}
     >
       <span
