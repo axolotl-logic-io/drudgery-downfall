@@ -1,5 +1,5 @@
-import preview from "../../../../.storybook/preview.tsx";
-import { TextField } from "./field.tsx";
+import { TextField } from "@/client/shared/ui/field.tsx";
+import preview from "../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   title: "Shared UI/Text Field",

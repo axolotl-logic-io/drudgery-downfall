@@ -28,7 +28,7 @@
 
 /* Keep classes used only by tests and stories out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";
-@source not "../**/*.stories.{ts,tsx}";
+@source not "../../storybook/**/*.stories.{ts,tsx}";
 
 @custom-variant hover-capable (@media (hover: hover));
 @layer base {

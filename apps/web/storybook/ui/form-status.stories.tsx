@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import { Button } from "@/client/shared/ui/button.tsx";
-import preview from "../../../../.storybook/preview.tsx";
-import { FormStatus } from "./form-message.tsx";
+import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
+import preview from "../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   title: "Shared UI/Form Status",
