@@ -7,6 +7,7 @@ import {
   findTheme,
   THEMES,
 } from "@/shared/presentation/themes/themes.ts";
+import { RenderTreeProbe } from "./component-tree/render-tree-probe.tsx";
 import { ThemedStory } from "./themed-story.tsx";
 import "../src/app/globals.css";
 
@@ -32,7 +33,19 @@ export default definePreview({
       },
     },
   },
+  // The first decorator is the innermost, so the probe sees only the story.
   decorators: [
+    (Story: PartialStoryFn, context: StoryContext) => {
+      // The render tree panel shows one story; a docs page renders many.
+      if (context.viewMode === "docs") {
+        return <Story />;
+      }
+      return (
+        <RenderTreeProbe>
+          <Story />
+        </RenderTreeProbe>
+      );
+    },
     (Story: PartialStoryFn, context: StoryContext) => {
       const theme =
         findTheme(readThemeGlobal(context.globals)) ?? DEFAULT_THEME;

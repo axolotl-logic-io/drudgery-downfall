@@ -22,6 +22,50 @@ shared theme, notification, and header panel providers, and the Vite plugin in
 `src/actions/` with `storybook/test` mocks so feature components can render in
 isolation without bundling server-only code.
 
+### Component review
+
+Storybook has two views for reviewing how components fit together. Both point
+out shapes worth a human look; neither fails a build.
+
+The **Audit/Components** story lists every component under `src/` and the
+findings for each. The Vite plugin in
+`.storybook/component-tree/component-audit-plugin.ts` builds the audit when
+Storybook starts or builds, and rebuilds it when a source file changes. It
+reads the source with the TypeScript compiler API, so it follows what each
+component renders, not just what it imports. The audit reports these findings:
+
+| Finding | Reported when |
+| --- | --- |
+| Unused | No component, route, or story renders the component. |
+| Only in stories | Only stories render the component. |
+| Pass-through wrapper | The component renders one other component and passes it only its own props. |
+| Prop passed down | A prop passes unchanged through 4 or more components. |
+| Near-duplicate | Two components with 8 or more elements are at least 85% alike in markup. |
+| Same name | Two components in different files share a name. |
+| Deep markup | The component nests its own markup more than 8 elements deep. |
+| Large | The component renders more than 30 elements itself. |
+| Many props | The component takes more than 10 props. |
+| React Doctor | React Doctor reports a diagnostic in the component's file. |
+
+The plugin runs React Doctor for the last finding. It takes about 45 seconds on
+a cold cache and under a second on a warm one. If React Doctor fails, the page
+says why and shows the other findings. To change a limit, edit `AUDIT_LIMITS`
+in `.storybook/component-tree/component-audit.ts`.
+
+The **Render tree** panel, beside Controls and Actions, shows the components
+React rendered for the current story, with their source files and DOM element
+counts. Library components and contexts are hidden until you choose to show
+them. The panel reports these findings for the story:
+
+- Deep nesting: more than 10 of the site's components on one path.
+- Pass-through: a component renders only one other and passes it nothing but
+  its own props.
+- Prop passed down: one value passes unchanged through 3 or more components.
+- Repeated provider: a context provider appears inside a tree that already
+  provides it.
+
+To mark a finding's components in the tree, select **Highlight in tree**.
+
 ## Tests
 
 ### Test a PostgreSQL upgrade
