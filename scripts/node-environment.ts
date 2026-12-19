@@ -9,8 +9,8 @@ const MAX_TCP_PORT = 65_535;
 type QuarantineSetting = (typeof QUARANTINE_MODES)[number];
 
 const TEXT_SETTINGS = {
-  systemRunId: "BUDDY_PLAYWRIGHT_RUN_ID",
-  buddySystemTestOrigin: "BUDDY_SYSTEM_TEST_ORIGIN",
+  systemRunId: "DRUDGERY_DOWNFALL_PLAYWRIGHT_RUN_ID",
+  systemTestOrigin: "DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN",
   databaseUrl: "DATABASE_URL",
   emailTransport: "EMAIL_TRANSPORT",
   githubApiUrl: "GITHUB_API_URL",

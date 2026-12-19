@@ -11,7 +11,7 @@ const SUITE_OUTBOX = fileURLToPath(
   new URL("../../test-email-outbox/", import.meta.url),
 );
 const LABEL = /^[a-z0-9-]+$/u;
-const SCRATCH_PREFIX = "buddy-scratch-";
+const SCRATCH_PREFIX = "drudgery-downfall-scratch-";
 
 function isInside(directory: string, parent: string): boolean {
   const path = relative(parent, directory);

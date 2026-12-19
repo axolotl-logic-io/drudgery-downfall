@@ -108,7 +108,7 @@ function webkitFilter(): ReturnType<typeof playwrightFilter> {
 // Playwright captures both values before launching its workers. Node reads
 // the extra CA file when each worker starts.
 const OWN_SERVER_LISTENING =
-  /BUDDY_SYSTEM_TEST_ORIGIN=(?<buddy_system_test_origin>https:\/\/localhost:\d+) NODE_EXTRA_CA_CERTS=(?<node_extra_ca_certs>[^\n]+)\n/u;
+  /DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN=(?<drudgery_downfall_system_test_origin>https:\/\/localhost:\d+) NODE_EXTRA_CA_CERTS=(?<node_extra_ca_certs>[^\n]+)\n/u;
 const FAKE_ZOTERO_LISTENING =
   /ZOTERO_API_ORIGIN=(?<zotero_api_origin>\S+) ZOTERO_OAUTH_ORIGIN=(?<zotero_oauth_origin>\S+)/u;
 // Start the same servers for system tests and Lighthouse runs. Only the site's

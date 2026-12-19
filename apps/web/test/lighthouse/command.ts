@@ -74,7 +74,7 @@ ${CATEGORY.options.map((category) => `mise run //apps/web:lighthouse:${category}
         forwardOutput: true,
         env: {
           ...process.env,
-          BUDDY_LIGHTHOUSE: JSON.stringify({
+          DRUDGERY_DOWNFALL_LIGHTHOUSE: JSON.stringify({
             ...options.data,
             directory,
             samples:

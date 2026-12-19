@@ -56,7 +56,7 @@ try {
     });
   };
   process.stdout.write(
-    `System test site BUDDY_SYSTEM_TEST_ORIGIN=${origin} NODE_EXTRA_CA_CERTS=${certificate.path}\n`,
+    `System test site DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN=${origin} NODE_EXTRA_CA_CERTS=${certificate.path}\n`,
   );
 } catch (error) {
   await server[Symbol.asyncDispose]();

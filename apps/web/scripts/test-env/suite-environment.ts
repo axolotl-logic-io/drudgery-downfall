@@ -52,7 +52,7 @@ function playwrightRunId(): string {
     return inherited;
   }
   const id = `${process.pid}-${crypto.randomUUID()}`;
-  updateProcessEnvironment({ BUDDY_PLAYWRIGHT_RUN_ID: id });
+  updateProcessEnvironment({ DRUDGERY_DOWNFALL_PLAYWRIGHT_RUN_ID: id });
   return id;
 }
 
@@ -64,7 +64,7 @@ function isBrowserStressRun(): boolean {
 // Playwright receives the address from the listening server after loading
 // its config. Only the workers, which reload it, need the address.
 function playwrightSiteOrigin(): string | undefined {
-  const origin = processSetting("buddySystemTestOrigin");
+  const origin = processSetting("systemTestOrigin");
   return origin;
 }
 
