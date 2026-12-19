@@ -698,6 +698,13 @@
         "test/component-integration/app/retire-service-worker.test.ts"
       ],
       "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
+    },
+
+    // Storybook's Vite plugin runs only in Node during `storybook dev` and
+    // `storybook build` to read Server Action files before replacing them.
+    {
+      "includes": [".storybook/server-actions-plugin.ts"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
     }
   ]
 }

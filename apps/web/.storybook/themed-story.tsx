@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { useEffect } from "react";
+import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
+import { NotificationProvider } from "@/client/features/site/notification.tsx";
 import { themeAttributes } from "@/shared/presentation/themes/theme-choice.ts";
 import { THEME_FONT_VARIABLES } from "@/shared/presentation/themes/theme-fonts.ts";
 import type { Theme } from "@/shared/presentation/themes/themes.ts";
@@ -37,7 +39,11 @@ function ThemedStory({
       root.classList.remove(...FONT_CLASSES);
     };
   }, [theme]);
-  return children;
+  return (
+    <NotificationProvider>
+      <HeaderPanel>{children}</HeaderPanel>
+    </NotificationProvider>
+  );
 }
 
 export { ThemedStory };
