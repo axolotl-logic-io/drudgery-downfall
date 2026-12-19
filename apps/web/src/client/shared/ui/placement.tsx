@@ -11,6 +11,7 @@ import {
   type ReactNode,
   use,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -30,6 +31,11 @@ import {
   type TileEdge,
   tileAt,
 } from "./placement-target.ts";
+import {
+  type Crossing,
+  type ReorderZone,
+  useReorderGroup,
+} from "./use-reorder-group.ts";
 
 const DRAG_THRESHOLD = 4;
 const NO_TILES: readonly ReorderTile[] = [];
@@ -90,11 +96,15 @@ function ReorderableList({
   layout = "rows",
   tiles = NO_TILES,
   onMove,
+  zone,
   tree,
 }: {
   readonly children: ReactNode;
   readonly label: string;
   readonly className: string;
+  // Joins the ReorderGroup around the list, if any, so its rows can be
+  // dragged to the group's other lists, and theirs to it.
+  readonly zone?: ReorderZone | undefined;
   readonly layout?: "rows" | "cards" | "tiles";
   readonly tiles?: readonly ReorderTile[];
   readonly onMove?:
@@ -122,20 +132,54 @@ function ReorderableList({
   // Pointer-up can arrive before React renders the destination.
   const activeRef = useRef<Drag | undefined>(undefined);
   const focusRef = useRef<string | undefined>(undefined);
-  useLayoutEffect(() => {
-    const id = tree?.restoreFocus() ?? focusRef.current;
-    if (id === undefined) {
+  const group = useReorderGroup();
+  const zoneKey = zone?.key;
+  const zoneArea = zone?.area;
+  const join = group?.join;
+  useEffect(() => {
+    if (join === undefined || zoneKey === undefined || zoneArea === undefined) {
       return;
     }
-    const row = Array.from(listRef.current?.children ?? []).find(
-      (item) => item.getAttribute("data-reorder-item") === id,
-    );
-    const handle = row?.querySelector<HTMLButtonElement>(
-      "[data-reorder-handle]:enabled",
-    );
-    handle?.focus();
-    if (handle !== null && handle !== undefined) {
-      focusRef.current = undefined;
+    return join(zoneKey, {
+      area: () => zoneArea.current,
+      list: () => listRef.current,
+    });
+  }, [join, zoneKey, zoneArea]);
+  useLayoutEffect(() => {
+    function handleOf(item: string): HTMLButtonElement | undefined {
+      const row = Array.from(listRef.current?.children ?? []).find(
+        (each) => each.getAttribute("data-reorder-item") === item,
+      );
+      return (
+        row?.querySelector<HTMLButtonElement>(
+          "[data-reorder-handle]:enabled",
+        ) ?? undefined
+      );
+    }
+    const id = tree?.restoreFocus() ?? focusRef.current;
+    if (id !== undefined) {
+      const handle = handleOf(id);
+      handle?.focus();
+      if (handle !== undefined) {
+        focusRef.current = undefined;
+      }
+      return;
+    }
+    // A row moved in from another list takes focus once it is here, unless
+    // the user has moved focus on since it left.
+    if (zoneKey === undefined) {
+      return;
+    }
+    const arrival = group?.arriving(zoneKey);
+    if (arrival === undefined) {
+      return;
+    }
+    const handle = handleOf(arrival);
+    if (handle !== undefined) {
+      if (document.activeElement === document.body) {
+        handle.focus();
+      }
+      group?.arrive(zoneKey, undefined);
     }
   });
 
@@ -151,6 +195,36 @@ function ReorderableList({
   }
   function cancel(): void {
     show(undefined);
+    group?.end();
+  }
+  function report(saving: Promise<boolean>, saved: string): void {
+    saving
+      .then((ok) => {
+        let message = REORDER_COPY.failed;
+        if (ok) {
+          message = saved;
+        }
+        setAnnouncement(message);
+      })
+      .catch(() => {
+        setAnnouncement(REORDER_COPY.failed);
+      });
+  }
+  function transfer(id: string, to: string, before: string | undefined): void {
+    if (zone === undefined) {
+      return;
+    }
+    setAnnouncement("");
+    group?.arrive(to, id);
+    report(
+      zone.transfer(id, to, before).then((saved) => {
+        if (!saved) {
+          group?.arrive(to, undefined);
+        }
+        return saved;
+      }),
+      REORDER_COPY.moved,
+    );
   }
   function place(id: string, destination: Drop): void {
     if (tree !== undefined && destination.row !== undefined) {
@@ -159,18 +233,19 @@ function ReorderableList({
       setAnnouncement("");
       setSelected(undefined);
       focusRef.current = id;
-      onMove(id, destination.target, destination.tile)
-        .then((saved) => {
-          let message = REORDER_COPY.failed;
-          if (saved) {
-            message = REORDER_COPY.reordered;
-          }
-          setAnnouncement(message);
-        })
-        .catch(() => {
-          setAnnouncement(REORDER_COPY.failed);
-        });
+      report(
+        onMove(id, destination.target, destination.tile),
+        REORDER_COPY.reordered,
+      );
     }
+  }
+  // Where a row of this list dragged to point would land in another list of
+  // its group, which that list shows; nothing over this list or none.
+  function crossing(id: string, point: Point): Crossing | undefined {
+    if (zoneKey === undefined || layout === "tiles") {
+      return undefined;
+    }
+    return group?.cross(zoneKey, id, point);
   }
   function move(point: Point): void {
     if (listRef.current === null || activeRef.current === undefined) {
@@ -181,14 +256,20 @@ function ReorderableList({
     let destination: Drop | undefined;
     if (layout === "tiles") {
       destination = tileAt(list, id, point.x, point.y);
-    } else {
+    } else if (crossing(id, point) === undefined) {
       destination = rowAt(list, id, point);
     }
     show({ id, destination });
   }
   function drop(point: Point): void {
     const { current } = activeRef;
+    let across: Crossing | undefined;
     if (current !== undefined) {
+      across = crossing(current.id, point);
+    }
+    if (current !== undefined && across !== undefined) {
+      transfer(current.id, across.zone, across.drop.target);
+    } else if (current !== undefined) {
       let { destination } = current;
       if (layout === "tiles" && listRef.current !== null) {
         destination = tileAt(listRef.current, current.id, point.x, point.y);
@@ -234,10 +315,15 @@ function ReorderableList({
     }
   }
 
+  // A row of another list in the group, dragged over this one.
+  let shown = drag;
+  if (zoneKey !== undefined && group?.over?.zone === zoneKey) {
+    shown = { id: group.over.dragged, destination: group.over.drop };
+  }
   let context: Reorder | undefined;
   if (onMove !== undefined || tree !== undefined) {
     context = {
-      drag,
+      drag: shown,
       selected,
       tiles,
       start,

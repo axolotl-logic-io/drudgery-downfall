@@ -11,6 +11,7 @@ import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { SKELETON } from "../../support/fights-test-kit.ts";
 import {
@@ -216,6 +217,109 @@ describe("use_case_grimoire_passages", () => {
         cadence: "weekly",
         checkedOff: true,
       },
+    ]);
+  });
+});
+
+describe("use_case_open_grimoire: a spell dragged to another pinned passage", () => {
+  // A quest's Tasks with one task, and Ideas with Pack and then Book.
+  async function tasksAndIdeas(): Promise<{
+    readonly change: (
+      listId: Passage["id"],
+      change: Parameters<typeof writePassageContents>[3],
+    ) => ReturnType<typeof writePassageContents>;
+    readonly order: (listId: Passage["id"]) => Promise<readonly string[]>;
+    readonly tasks: Passage;
+    readonly ideas: Passage;
+    readonly task: Spell;
+    readonly pack: Spell;
+    readonly book: Spell;
+  }> {
+    const owner = await testUser();
+    const data = testData(owner);
+    const quest = await data.quest("Trip to Lisbon");
+    const [tasks, ideas] = await readPassages(owner.id, quest.id);
+    requireTestCondition(
+      tasks !== undefined && ideas !== undefined,
+      "The quest has Tasks and Ideas",
+    );
+    function change(
+      listId: Passage["id"],
+      body: Parameters<typeof writePassageContents>[3],
+    ): ReturnType<typeof writePassageContents> {
+      return writePassageContents(owner.id, quest.id, listId, body);
+    }
+    async function order(listId: Passage["id"]): Promise<readonly string[]> {
+      const spells = await readSpellsNow(owner.id, quest.id, listId);
+      return spells.map(({ id }) => id);
+    }
+    const task = await data.task(quest, "Buy the train tickets");
+    await change(ideas.id, { kind: "add", text: "Pack light" });
+    await change(ideas.id, { kind: "add", text: "Book a tram tour" });
+    const [pack, book] = await readSpellsNow(owner.id, quest.id, ideas.id);
+    requireTestCondition(
+      pack !== undefined && book !== undefined,
+      "Ideas has two spells",
+    );
+    return { change, order, tasks, ideas, task, pack, book };
+  }
+
+  test("lands just before the spell it was dropped on, and Undo and Redo keep that place", async () => {
+    const { change, order, tasks, ideas, task, pack, book } =
+      await tasksAndIdeas();
+
+    const moved = await change(tasks.id, {
+      kind: "move",
+      id: task.id,
+      destination: ideas.id,
+      before: book.id,
+    });
+    requireTestCondition(moved.result === "saved", "The spell was moved");
+
+    await expect(order(ideas.id)).resolves.toStrictEqual([
+      pack.id,
+      task.id,
+      book.id,
+    ]);
+
+    const undone = await change(tasks.id, {
+      kind: "undo",
+      version: moved.version,
+    });
+    requireTestCondition(undone.result === "saved", "The move was undone");
+
+    await expect(order(tasks.id)).resolves.toStrictEqual([task.id]);
+    await expect(order(ideas.id)).resolves.toStrictEqual([pack.id, book.id]);
+
+    await change(tasks.id, { kind: "redo", version: undone.version });
+
+    await expect(order(tasks.id)).resolves.toStrictEqual([]);
+    await expect(order(ideas.id)).resolves.toStrictEqual([
+      pack.id,
+      task.id,
+      book.id,
+    ]);
+  });
+
+  test("goes to the end when the spell it was dropped on isn't in that passage", async () => {
+    const { change, order, tasks, ideas, task, pack, book } =
+      await tasksAndIdeas();
+    await change(tasks.id, { kind: "add", text: "Renew the passport" });
+    const [, passport] = await order(tasks.id);
+    requireTestCondition(passport !== undefined, "Tasks has a second task");
+
+    const moved = await change(tasks.id, {
+      kind: "move",
+      id: task.id,
+      destination: ideas.id,
+      before: SPELL_ID.parse(passport),
+    });
+
+    expect(moved.result).toBe("saved");
+    await expect(order(ideas.id)).resolves.toStrictEqual([
+      pack.id,
+      book.id,
+      task.id,
     ]);
   });
 });

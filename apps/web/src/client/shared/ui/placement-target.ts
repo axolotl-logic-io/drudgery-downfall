@@ -160,14 +160,15 @@ function rowAt(
     return undefined;
   }
 
+  // A row dragged in from another list has no branch or place here to keep.
   const source = rows.findIndex(({ id }) => id === dragged);
   const sourceRow = rows[source];
-  if (sourceRow === undefined) {
-    return undefined;
-  }
-  const sourceEnd = afterBranch(source, sourceRow.depth);
-  if (index > source && index < sourceEnd) {
-    return undefined;
+  let sourceEnd = -1;
+  if (sourceRow !== undefined) {
+    sourceEnd = afterBranch(source, sourceRow.depth);
+    if (index > source && index < sourceEnd) {
+      return undefined;
+    }
   }
   let marker = target;
   let { parentId } = target;
@@ -181,6 +182,7 @@ function rowAt(
     before = undefined;
   }
   if (
+    sourceRow !== undefined &&
     parentId === sourceRow.parentId &&
     before === siblingIdAt(sourceEnd, parentId)
   ) {

@@ -126,6 +126,7 @@ export {
   FIRST_TASK,
   FOURTH_TASK,
   mockGrimoireOverview,
+  PHRASE,
   PHRASES,
   TASKS,
 };

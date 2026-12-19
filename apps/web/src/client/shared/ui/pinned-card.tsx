@@ -119,6 +119,7 @@ function PinnedPassageCard({
   href,
   size,
   onPin,
+  dropTarget,
   ref,
   children,
 }: {
@@ -126,9 +127,15 @@ function PinnedPassageCard({
   readonly href: Route;
   readonly size: string;
   readonly onPin: PinChanger;
+  // Whether a spell from another pinned passage is being dragged over it.
+  readonly dropTarget?: boolean;
   readonly ref?: Ref<HTMLElement>;
   readonly children: ReactNode;
 }): JSX.Element {
+  let dropTargetClass = "";
+  if (dropTarget === true) {
+    dropTargetClass = "border-primary ring-2 ring-primary";
+  }
   return (
     <PinnedCard
       id={list.id}
@@ -143,6 +150,7 @@ function PinnedPassageCard({
       details={
         <span className="whitespace-nowrap text-muted text-sm">{size}</span>
       }
+      className={dropTargetClass}
       ref={ref}
     >
       <div className="px-3 pb-1">{children}</div>
