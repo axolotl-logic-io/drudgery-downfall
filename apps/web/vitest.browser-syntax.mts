@@ -11,7 +11,7 @@ import type { Plugin } from "vitest/config";
 const DIRECT_QUERY = /[?&]direct\b/u;
 const LINE_BREAK = /\r?\n/u;
 
-const PLUGIN_NAME = "project-buddy:served-syntax-check";
+const PLUGIN_NAME = "drudgery-downfall:served-syntax-check";
 
 type DevEnvironment = ViteDevServer["environments"]["client"];
 

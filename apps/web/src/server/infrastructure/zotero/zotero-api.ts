@@ -1,4 +1,4 @@
-// Zotero, as Project Buddy reaches it: the OAuth 1.0a flow that connects an
+// Zotero, as Drudgery's Downfall reaches it: the OAuth 1.0a flow that connects an
 // account (https://www.zotero.org/support/dev/web_api/v3/oauth) and the Web
 // API v3 calls that read a personal library's collections, references and
 // their notes, change an item's tags, and write notes. This module alone knows Zotero's URLs, headers,

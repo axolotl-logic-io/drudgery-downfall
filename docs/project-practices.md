@@ -121,7 +121,7 @@ See [Drudgery's Downfall test practices](project-practices-tests.md) for local t
 
 ### GitHub deployment environments
 
-Configure the repository's GitHub Environments before changing the workflows that use them. GitHub treats environment names as case-insensitive. For the initial migration, follow the [credential rollout on issue #1232](https://github.com/axolotl-logic-io/project-buddy/issues/1232#issuecomment-7480681759).
+Configure the repository's GitHub Environments before changing the workflows that use them. GitHub treats environment names as case-insensitive. For the initial migration, follow the [credential rollout on issue #1232](https://github.com/axolotl-logic-io/drudgery-downfall/issues/1232#issuecomment-7480681759).
 
 | GitHub environment | Deployment branch rule | Secrets | Variables |
 | --- | --- | --- | --- |

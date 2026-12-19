@@ -7,7 +7,7 @@ mount -t sysfs sysfs /sys
 
 mount_kiosk() {
   mount -t ext4 -o ro,noload "$1" /root || return 1
-  if [ ! -f /root/etc/project-buddy-kiosk ]; then
+  if [ ! -f /root/etc/drudgery-downfall-kiosk ]; then
     umount /root
     return 1
   fi
@@ -28,7 +28,7 @@ mount_internal_kiosk() {
   # Partition 12 is shared media on the stock first-generation Fire layout.
   [ -b /dev/mmcblk0p12 ] || return 1
   mount -t vfat -o nosuid,nodev,noexec /dev/mmcblk0p12 /media || return 1
-  image=/media/ProjectBuddy/kiosk.ext4
+  image=/media/DrudgeryDownfall/kiosk.ext4
   if unpack_kiosk "$image" && loop_device=$(losetup -f) && losetup "$loop_device" "$image"; then
     if mount_kiosk "$loop_device"; then
       # Keep the loop device's backing filesystem mounted across switch_root.

@@ -5,7 +5,7 @@
 # it. Change it with the image: the local database scripts and the test
 # setup refuse a server on this port that reports another version.
 x-server-version: "17.11"
-name: project-buddy-test-db
+name: drudgery-downfall-test-db
 services:
   postgres:
     image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24

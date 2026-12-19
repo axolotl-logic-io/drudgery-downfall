@@ -363,7 +363,7 @@ describe("development", () => {
     test("reports a database server's stopped container, changing nothing", async () => {
       tool(
         "docker",
-        `#!/bin/sh\n${LOGGING_TOOL.slice("#!/bin/sh\n".length)}case "$*" in *project=project-buddy-test-db*) echo "project-buddy-test-db-postgres-1|exited|Exited (1) 2 hours ago" ;; *project=project-buddy-dev-db*) echo "project-buddy-dev-db-postgres-1|running|Up 2 hours (healthy)" ;; esac\n`,
+        `#!/bin/sh\n${LOGGING_TOOL.slice("#!/bin/sh\n".length)}case "$*" in *project=drudgery-downfall-test-db*) echo "drudgery-downfall-test-db-postgres-1|exited|Exited (1) 2 hours ago" ;; *project=drudgery-downfall-dev-db*) echo "drudgery-downfall-dev-db-postgres-1|running|Up 2 hours (healthy)" ;; esac\n`,
       );
       tool("lsof", "#!/bin/sh\nexit 1\n");
       const result = await runTask("doctor");
@@ -376,7 +376,7 @@ describe("development", () => {
         "OK: The development database server's Compose container is up",
       );
       expect(output).toContain(
-        "FAIL: The test database server's container project-buddy-test-db-postgres-1 has stopped (Exited (1) 2 hours ago). Run mise run //apps/web:db:up to recreate it.",
+        "FAIL: The test database server's container drudgery-downfall-test-db-postgres-1 has stopped (Exited (1) 2 hours ago). Run mise run //apps/web:db:up to recreate it.",
       );
       expect(logged(web)).not.toContain("compose --file");
     });

@@ -430,7 +430,7 @@ function markZoteroReference(
 
 // Moves the reference to just before the reference before, or to the end
 // of the list when before is undefined, for everyone in the quest. From
-// then on a sync keeps the list's order. The order stays in Project Buddy:
+// then on a sync keeps the list's order. The order stays in Drudgery's Downfall:
 // a Zotero collection has none.
 async function moveZoteroReference(
   user: UserId,
@@ -496,7 +496,7 @@ async function moveZoteroReference(
 // Buries the reference, setting it aside under the list's Buried section,
 // or unburies it, for everyone in the quest. The reference keeps its place
 // in the list's order throughout, so it comes back there. Burial stays in
-// Project Buddy: a sync sends nothing for it and keeps it.
+// Drudgery's Downfall: a sync sends nothing for it and keeps it.
 function buryZoteroReference(
   user: UserId,
   address: ReferenceAddress,

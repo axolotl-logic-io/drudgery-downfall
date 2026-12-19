@@ -17,9 +17,9 @@ import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 
 // A user's Zotero connection: the API key that Zotero's OAuth flow gave
-// Project Buddy for their personal library, which never leaves the server.
+// Drudgery's Downfall for their personal library, which never leaves the server.
 // write_access says whether the key may change the library. A row goes when
-// its user disconnects or Project Buddy learns that the key no longer works.
+// its user disconnects or Drudgery's Downfall learns that the key no longer works.
 const zoteroConnections = pgTable("zotero_connections", {
   userId: uuid("user_id")
     .primaryKey()
@@ -101,7 +101,7 @@ const zoteroPassages = pgTable(
 // Zotero, or null when there is none; mark_revision counts the marks made
 // on it, so a sync can tell a mark made while it ran. buried says someone
 // in the quest set the reference aside under the list's Buried section; it
-// stays in Project Buddy, and the reference keeps its position meanwhile.
+// stays in Drudgery's Downfall, and the reference keeps its position meanwhile.
 const zoteroReferences = pgTable(
   "zotero_references",
   {
@@ -134,7 +134,7 @@ const zoteroReferences = pgTable(
 );
 
 // A note on a reference of a Zotero Collection list: a child note of the
-// reference's item in Zotero, or one written in Project Buddy that waits
+// reference's item in Zotero, or one written in Drudgery's Downfall that waits
 // for the next sync to add it. note_key and version are the Zotero note's,
 // null until a sync adds it. text is the note as the last sync left it,
 // empty before then; plain says the note has no formatting, so it may be

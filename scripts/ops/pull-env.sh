@@ -32,7 +32,7 @@ if git -C "$existing" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
   inside_checkout=true
 fi
 if [[ "$inside_checkout" == true ]]; then
-  echo "Refusing to pull secrets into the checkout: $OPS_ENV_DIR. Set PROJECT_BUDDY_OPS_DIR outside it." >&2
+  echo "Refusing to pull secrets into the checkout: $OPS_ENV_DIR. Set DRUDGERY_DOWNFALL_OPS_DIR outside it." >&2
   exit 1
 fi
 mkdir -p -- "$OPS_ENV_DIR"

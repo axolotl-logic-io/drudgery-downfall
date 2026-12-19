@@ -101,7 +101,7 @@ The second-pass build and full test run passed, including 1,680 UI integration t
 | Activity Log | Repeated time and metric cells, hit descriptions and mobile metric labels. Replay and database reads are untouched in this pass. | 13 |
 | **Total** | | **114** |
 
-See the [Passage write](../apps/web/src/server/writes/passages/spell-store.ts), [Undo/Redo action](../apps/web/src/client/features/passages/passage-changes.ts), [Essay store](../apps/web/src/server/writes/essays/essay-store.ts), [Zotero sync store](../apps/web/src/server/writes/zotero/zotero-passage-store.ts) and [Activity Log rows](https://github.com/axolotl-logic-io/project-buddy/blob/48b3ef05bb6e6bbc7d9db8d68099f6f7507f9b2e/apps/web/src/components/health/activity-log-day.tsx).
+See the [Passage write](../apps/web/src/server/writes/passages/spell-store.ts), [Undo/Redo action](../apps/web/src/client/features/passages/passage-changes.ts), [Essay store](../apps/web/src/server/writes/essays/essay-store.ts), [Zotero sync store](../apps/web/src/server/writes/zotero/zotero-passage-store.ts) and [Activity Log rows](https://github.com/axolotl-logic-io/drudgery-downfall/blob/48b3ef05bb6e6bbc7d9db8d68099f6f7507f9b2e/apps/web/src/components/health/activity-log-day.tsx).
 
 Two third-pass experiments were discarded. A shared Essay and Passage gesture hook added 48 lines before file extraction. A shared Undo button added 14 lines once each caller's focus behavior was accounted for. Both results include their changes to callers.
 
@@ -123,7 +123,7 @@ Production builds of the baseline and working source used the same lockfile. The
 | Undo and Redo | Preserve another member's later changes, restore saved positions after moves between grimoires, and hand off Undo to the destination Passage. | [Task Undo server](../apps/web/test/component-integration/passages/task-undo.server.test.ts), [Passage moves server](../apps/web/test/component-integration/passages/passage-moves.server.test.ts), [Prophecy moves browser](../apps/web/test/component-integration/components/date-move.browser.test.tsx) |
 | Essay outline and paragraphs | Keep reachable outline nodes, refuse stale saves, keep citations with their split or joined text, and export the saved Essay. | [Outline server](../apps/web/test/component-integration/essays/essay-outline.server.test.ts), [Paragraph editor server](../apps/web/test/component-integration/essays/paragraph-editor.server.test.ts), [Essay system](../apps/web/test/system/essays.spec.ts) |
 | Zotero sync | Keep owner-only sync, preserve unrelated tags and concurrent notes, and distinguish sent changes from changes still waiting after a partial failure. | [Zotero collections server](../apps/web/test/component-integration/zotero/zotero-passages.server.test.ts), [Zotero notes server](../apps/web/test/component-integration/zotero/zotero-notes.server.test.ts) |
-| Activity Log | Keep today's damage at stake visible and record midnight attacks on the correct day. | [Damage day acceptance](https://github.com/axolotl-logic-io/project-buddy/blob/48b3ef05bb6e6bbc7d9db8d68099f6f7507f9b2e/apps/web/test/acceptance/today-damage-day.spec.ts) |
+| Activity Log | Keep today's damage at stake visible and record midnight attacks on the correct day. | [Damage day acceptance](https://github.com/axolotl-logic-io/drudgery-downfall/blob/48b3ef05bb6e6bbc7d9db8d68099f6f7507f9b2e/apps/web/test/acceptance/today-damage-day.spec.ts) |
 
 ### Remaining budget
 

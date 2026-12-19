@@ -337,7 +337,7 @@ function ReferenceRow({
 // the search and the filters, with the buried ones under Buried. Everyone
 // in the quest may reorder the others while nothing narrows them, bury and
 // unbury them, and mark them when markable; each mark waits for the
-// owner's next sync, while the order and burials stay in Project Buddy.
+// owner's next sync, while the order and burials stay in Drudgery's Downfall.
 function ZoteroReferences({
   questId,
   listId,

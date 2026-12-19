@@ -1,4 +1,4 @@
-// Zotero's bibliography HTML as the Works Cited entries Project Buddy shows,
+// Zotero's bibliography HTML as the Works Cited entries Drudgery's Downfall shows,
 // the order it lists them in, and how a search matches them.
 import { describe, expect, test } from "vitest";
 import {

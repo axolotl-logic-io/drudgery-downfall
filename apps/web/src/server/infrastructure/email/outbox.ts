@@ -24,7 +24,7 @@ const UNSAFE_FILE_NAME_CHARACTERS = /[^\w.-]/gu;
 // Where the process keeps the number of entries it has written, shared by
 // every copy of this module its bundles load.
 const ENTRIES_WRITTEN = Symbol.for(
-  "project-buddy.email-outbox.entries-written",
+  "drudgery-downfall.email-outbox.entries-written",
 );
 
 // The next entry's sequence: one more than the last entry this process

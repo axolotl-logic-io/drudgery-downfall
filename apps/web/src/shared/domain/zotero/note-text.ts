@@ -1,5 +1,5 @@
-// A Zotero note as Project Buddy shows and writes it. Zotero keeps a note
-// as HTML. Project Buddy writes plain text as one paragraph a line, and
+// A Zotero note as Drudgery's Downfall shows and writes it. Zotero keeps a note
+// as HTML. Drudgery's Downfall writes plain text as one paragraph a line, and
 // lets someone edit a note here only while it is still that plain: a note
 // with any other formatting shows as its text, to edit in Zotero.
 import { tidyNote } from "@/shared/domain/notes/plain-note.ts";
@@ -27,7 +27,7 @@ function escaped(text: string): string {
   return text.replace(ESCAPED, (mark: string): string => ESCAPES[mark] ?? mark);
 }
 
-// The HTML Project Buddy writes for a note's text: a paragraph a line.
+// The HTML Drudgery's Downfall writes for a note's text: a paragraph a line.
 function noteHtml(text: string): string {
   return tidyNote(text)
     .split("\n")

@@ -12,7 +12,9 @@ const NO_SCHEMA_CHANGES = /^No schema changes, nothing to migrate/mu;
 
 async function checkSchema(): Promise<void> {
   const subprocess = createSubprocesses(SCHEMA_CHECK_BUDGET);
-  const scratch = await mkdtemp(path.join(tmpdir(), "project-buddy-schema-"));
+  const scratch = await mkdtemp(
+    path.join(tmpdir(), "drudgery-downfall-schema-"),
+  );
   try {
     const migrationsFolder = path.join(scratch, "drizzle");
     await cp(path.join(WEB_ROOT, "drizzle"), migrationsFolder, {

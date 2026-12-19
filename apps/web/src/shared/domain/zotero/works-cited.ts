@@ -1,4 +1,4 @@
-// Zotero's formatted bibliography entries as Project Buddy shows them: plain
+// Zotero's formatted bibliography entries as Drudgery's Downfall shows them: plain
 // runs of text, italic or not, in Works Cited order. Zotero sends each entry
 // as HTML; nothing of that HTML but its text and italics reaches a page.
 import type { EntryRun, WorksCitedEntry } from "./zotero.ts";

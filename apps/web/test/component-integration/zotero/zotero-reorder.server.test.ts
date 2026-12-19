@@ -196,7 +196,7 @@ describe("use_case_sync_zotero_collection_passage: the order a sync leaves", () 
       "Dickens",
     ]);
 
-    // The order stays in Project Buddy.
+    // The order stays in Drudgery's Downfall.
     const { zoteroUserId } = quest.account;
 
     await expect(

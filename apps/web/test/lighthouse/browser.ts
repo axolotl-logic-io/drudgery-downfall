@@ -28,7 +28,7 @@ async function withLighthouseBrowser(
 ): Promise<void> {
   // Playwright loads this file as CommonJS; the kit is an ES module.
   const { scratchDirectory } = await import("../support/scratch-directory.mts");
-  const directory = scratchDirectory("project-buddy-chromium");
+  const directory = scratchDirectory("drudgery-downfall-chromium");
   try {
     let device = devices["Desktop Chrome"];
     if (profile === "phone") {

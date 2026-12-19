@@ -59,7 +59,7 @@ async function zoteroAccount(): Promise<ZoteroAccount> {
   };
 }
 
-// Connects the user's Project Buddy account to the Zotero account through
+// Connects the user's Drudgery's Downfall account to the Zotero account through
 // OAuth, as Connect Zotero and accepting on Zotero's page do, with
 // permission to change the library when write is true. The API key the
 // site saved.
@@ -124,7 +124,7 @@ async function zoteroGrimoire(
     readonly items: readonly Omit<FakeItemSeed, "collections">[];
     readonly tag?: string;
     readonly collection?: string;
-    // Whether the owner lets Project Buddy change the library: by default,
+    // Whether the owner lets Drudgery's Downfall change the library: by default,
     // when the list is checkable.
     readonly write?: boolean;
     readonly now?: () => Date;

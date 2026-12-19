@@ -37,7 +37,7 @@ COPY --chmod=0755 rootfs/usr/local/bin/ /usr/local/bin/
 COPY rootfs/etc/ /etc/
 COPY rootfs/usr/share/xsessions/ /usr/share/xsessions/
 COPY --from=kernel /kernel/lib/modules/ /usr/lib/modules/
-RUN touch /etc/project-buddy-kiosk
+RUN touch /etc/drudgery-downfall-kiosk
 
 FROM debian:trixie-slim AS busybox
 RUN apt-get update && apt-get download busybox-static \
@@ -57,11 +57,11 @@ RUN mkdir -p /ramdisk/dev /ramdisk/media /ramdisk/proc /ramdisk/sys /ramdisk/roo
         --ramdisk_offset 0x01000000 --second_offset 0x00f00000 --tags_offset 0x100 \
         --cmdline 'console=ttyS2,115200 console=tty1 mem=512M' -o boot.img \
     && test "$(stat -c %s boot.img)" -le 10485760 \
-    && truncate -s 1536M project-buddy-rootfs.ext4 \
-    && mke2fs -q -F -t ext4 -L PB_KIOSK -d /rootfs -m 0 project-buddy-rootfs.ext4 \
-    && e2fsck -fn project-buddy-rootfs.ext4 \
-    && gzip -n project-buddy-rootfs.ext4 \
-    && sha256sum boot.img project-buddy-rootfs.ext4.gz > SHA256SUMS
+    && truncate -s 1536M drudgery-downfall-rootfs.ext4 \
+    && mke2fs -q -F -t ext4 -L PB_KIOSK -d /rootfs -m 0 drudgery-downfall-rootfs.ext4 \
+    && e2fsck -fn drudgery-downfall-rootfs.ext4 \
+    && gzip -n drudgery-downfall-rootfs.ext4 \
+    && sha256sum boot.img drudgery-downfall-rootfs.ext4.gz > SHA256SUMS
 
 FROM scratch
 COPY --from=images /out/ /
