@@ -10,7 +10,6 @@ import type {
 } from "@/shared/contracts/activities.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
-import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import {
@@ -18,6 +17,7 @@ import {
   longMonthOf,
   longWeekdayOf,
 } from "@/shared/presentation/dates/calendar-days.ts";
+import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 
@@ -94,7 +94,6 @@ function HomeActivityTasks({
 }): JSX.Element {
   const [shown, showCheck] = useOptimistic(activities, withCheck);
   const { run, busy } = usePassageChangeAction();
-  const withTasks = shown.filter((activity) => activity.tasks.length > 0);
   const tasks = shown.flatMap(({ tasks: activityTasks }) => activityTasks);
   const checked = tasks.filter(({ checkedOff }) => checkedOff).length;
   const toggle = useCallback(
@@ -127,32 +126,35 @@ function HomeActivityTasks({
     taskContent = (
       <p className="py-2 ps-3 text-muted italic">{HOME_COPY.noActivities}</p>
     );
-  } else if (withTasks.length === 0) {
-    taskContent = (
-      <p className="py-2 ps-3 text-muted italic">{HOME_COPY.noActivityTasks}</p>
-    );
   } else {
     taskContent = (
       <ul className="grid @lg:grid-cols-2 items-start gap-3">
-        {withTasks.map((activity) => (
+        {shown.map((activity) => (
           <li
             className="min-w-0 rounded-box border border-line/50 border-t-(--activity-fill) border-t-4"
             data-activity-palette={activity.color}
             key={activity.id}
           >
-            <h4 className="wrap-anywhere px-3 py-2 font-semibold">
-              {activity.name}
-            </h4>
-            <ul className="flex flex-col">
-              {activity.tasks.map((task) => (
-                <ActivityTaskRow
-                  busy={busy}
-                  key={task.id}
-                  task={task}
-                  toggle={toggle}
-                />
-              ))}
-            </ul>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 px-3 py-2">
+              <h4 className="wrap-anywhere min-w-0 font-semibold">
+                {activity.name}
+              </h4>
+              <span className="text-muted text-sm">
+                {hoursLabel(activity.startMinute, activity.endMinute)}
+              </span>
+            </div>
+            {activity.tasks.length > 0 && (
+              <ul className="flex flex-col">
+                {activity.tasks.map((task) => (
+                  <ActivityTaskRow
+                    busy={busy}
+                    key={task.id}
+                    task={task}
+                    toggle={toggle}
+                  />
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
@@ -172,12 +174,6 @@ function HomeActivityTasks({
         <p className="text-muted text-sm" aria-live="polite">
           {HOME_COPY.checkedOffCount(checked, tasks.length)}
         </p>
-        <Link
-          className="inline-flex min-h-target items-center rounded-control underline underline-offset-4 hover:text-primary"
-          href="/activities"
-        >
-          {ACTIVITIES_COPY.title}
-        </Link>
       </div>
       {taskContent}
     </div>

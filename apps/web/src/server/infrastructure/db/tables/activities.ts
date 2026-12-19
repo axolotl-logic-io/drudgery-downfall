@@ -13,6 +13,9 @@ import {
 import { passages, spells } from "./passages.ts";
 import { users } from "./users.ts";
 
+// Retired: activities are now the spells of Schedule passages. The live
+// build reads these tables until this release replaces it, so a later
+// migration drops them.
 const activities = pgTable(
   "activities",
   {

@@ -6,6 +6,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   type PgColumn,
   pgTable,
   text,
@@ -48,7 +49,7 @@ const passages = pgTable(
     ),
     check(
       "lists_type_valid",
-      sql`${table.type} in ('plain', 'task', 'quick-note', 'tally', 'date', 'zotero-collection', 'essay')`,
+      sql`${table.type} in ('plain', 'task', 'quick-note', 'tally', 'date', 'schedule', 'zotero-collection', 'essay')`,
     ),
     check(
       "lists_essay_word_goal_valid",
@@ -81,6 +82,9 @@ const spells = pgTable(
     // A date's calendar day, in its quest owner's time zone, on a Dates
     // list's items alone.
     day: date("day", { mode: "string" }),
+    // An activity's weekdays, hours, color and linked task passages, on a
+    // Schedule passage's spells alone.
+    activity: jsonb("activity"),
     movedAt: timestamp("moved_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

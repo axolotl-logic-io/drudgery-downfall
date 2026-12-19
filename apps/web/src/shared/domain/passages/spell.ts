@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ACTIVITY_REQUEST } from "@/shared/domain/activities/activity-plan.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
 import { PASSAGE_ID } from "./passage.ts";
@@ -14,11 +15,13 @@ const SPLIT_PARTS = { min: 2, max: 20 } as const;
 
 const SPELL_CHANGE = z.discriminatedUnion("kind", [
   // A new list item, with an optional day for a date or cadence for a task.
+  // A Schedule passage's new activity has its plan.
   z.object({
     kind: z.literal("add"),
     text: z.string(),
     day: SPELL_DAY.optional(),
     cadence: z.enum(CADENCES).optional(),
+    activity: ACTIVITY_REQUEST.optional(),
   }),
   z.object({ kind: z.literal("undo"), version: z.number().int().positive() }),
   z.object({ kind: z.literal("redo"), version: z.number().int().positive() }),
@@ -35,6 +38,14 @@ const SPELL_CHANGE = z.discriminatedUnion("kind", [
     id: SPELL_ID,
     text: z.string(),
     day: SPELL_DAY,
+  }),
+  // An activity's name and plan changed together, as Edit activity saves
+  // them. The activity keeps its color.
+  z.object({
+    kind: z.literal("activity"),
+    id: SPELL_ID,
+    text: z.string(),
+    activity: ACTIVITY_REQUEST,
   }),
   // A list item replaced by its parts, in its place: the first part keeps
   // the item, and the rest are new list items after it.

@@ -1,9 +1,11 @@
+import type { StoryContext } from "@storybook/nextjs-vite";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import preview from "../../../.storybook/preview.tsx";
 
 const THESIS_GRIMOIRE_ID = GRIMOIRE_ID.parse(
@@ -22,6 +24,13 @@ const TASKS_PASSAGE: Passage = {
 const ESSAY_PASSAGE_ID = PASSAGE_ID.parse(
   "00000000-0000-4000-8000-000000000412",
 );
+const SCHEDULE_PASSAGE: Passage = {
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000414"),
+  name: "Week",
+  type: "schedule",
+  position: 3,
+  version: 1,
+};
 const ZOTERO_PASSAGE: ZoteroPassage = {
   list: {
     id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000413"),
@@ -56,7 +65,7 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
     sharing: { kind: "private" },
     nextTaskNumber: 4,
     today: "2026-04-12",
-    passages: [TASKS_PASSAGE],
+    passages: [TASKS_PASSAGE, SCHEDULE_PASSAGE],
   },
   {
     id: LIFE_GRIMOIRE_ID,
@@ -83,6 +92,23 @@ export const SpellPassage = meta.story({
     list: TASKS_PASSAGE,
     quests: MOVE_GRIMOIRES,
     count: 5,
+  },
+});
+
+export const SchedulePassage = meta.story({
+  args: {
+    questId: THESIS_GRIMOIRE_ID,
+    list: SCHEDULE_PASSAGE,
+    quests: MOVE_GRIMOIRES,
+    count: 3,
+  },
+  play: async ({
+    canvas,
+    userEvent,
+  }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: PASSAGES_COPY.settings }),
+    );
   },
 });
 

@@ -3,7 +3,7 @@
 import { createElement, type ReactNode } from "react";
 import type { TestError } from "vitest";
 import { beforeEach, vi } from "vitest";
-import type * as ActivityActions from "@/actions/activities/activity-actions.ts";
+import type * as ActivityChoiceActions from "@/actions/activities/activity-choice-actions.ts";
 import type * as EssayActions from "@/actions/essays/essay-actions.ts";
 import type * as MembershipActions from "@/actions/grimoires/membership-actions.ts";
 import type * as SprintAction from "@/actions/timer/sprint-action.ts";
@@ -65,18 +65,15 @@ vi.mock(import("@/server/reads/activities/activity-reads.ts"), () => ({
   readTodayActivities: vi
     .fn<typeof ActivityReads.readTodayActivities>()
     .mockResolvedValue({ today: "2026-12-18", activities: [] }),
-  readActivitySchedule: vi.fn<typeof ActivityReads.readActivitySchedule>(
-    unmocked("readActivitySchedule"),
-  ),
   readActivityChoices: vi.fn<typeof ActivityReads.readActivityChoices>(
     unmocked("readActivityChoices"),
   ),
 }));
 
-vi.mock(import("@/actions/activities/activity-actions.ts"), () => ({
-  saveActivityAction: vi.fn<typeof ActivityActions.saveActivityAction>(
-    unmocked("saveActivityAction"),
-  ),
+vi.mock(import("@/actions/activities/activity-choice-actions.ts"), () => ({
+  readActivityChoicesAction: vi
+    .fn<typeof ActivityChoiceActions.readActivityChoicesAction>()
+    .mockResolvedValue([]),
 }));
 
 vi.mock(import("@/actions/grimoires/grimoire-actions.ts"), () => ({

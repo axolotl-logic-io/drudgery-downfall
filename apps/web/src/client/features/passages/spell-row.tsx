@@ -27,10 +27,12 @@ import {
   SPLIT_PARTS,
   type SpellChange,
 } from "@/shared/domain/passages/spell.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
 import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
 import type { SplitOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
@@ -141,9 +143,30 @@ function SpellRow({
     dateClass = "text-end text-muted text-xs";
     when = dated?.words.countdown;
   }
+  // An activity's header color, hours and weekdays.
+  let planned: JSX.Element | undefined;
+  if (item.activity !== undefined) {
+    const { color, startMinute, endMinute, days } = item.activity;
+    planned = (
+      <span
+        className="flex items-center gap-1.5 text-muted text-xs"
+        data-activity-palette={color}
+      >
+        <span
+          className="size-2.5 shrink-0 rounded-full bg-(--activity-fill)"
+          aria-hidden="true"
+        />
+        {ACTIVITIES_COPY.when(
+          hoursLabel(startMinute, endMinute),
+          ACTIVITIES_COPY.dayList(days),
+        )}
+      </span>
+    );
+  }
   const detail = (
     <>
       {added}
+      {planned}
       {when !== undefined && <span className={dateClass}>{when}</span>}
       {card !== undefined && <Tally {...card} />}
     </>
@@ -191,9 +214,11 @@ function SpellRow({
       </li>
     );
   }
-  // A checked-off task can't be split.
+  // A checked-off task can't be split, and an activity can't be split or
+  // moved.
+  const isActivity = list.type === "schedule";
   let split: SplitOptions | undefined;
-  if (!checkedOff) {
+  if (!(checkedOff || isActivity)) {
     split = {
       copy: PASSAGES_COPY.split(list.type),
       maxParts: SPLIT_PARTS.max,
@@ -227,12 +252,14 @@ function SpellRow({
       actions={{
         label: PASSAGES_COPY.actions(list.type),
         heading: menuLabel,
-        move: {
-          show: (opener: HTMLElement | null): void => {
-            showMove(item, opener);
+        ...(!isActivity && {
+          move: {
+            show: (opener: HTMLElement | null): void => {
+              showMove(item, opener);
+            },
+            label: PASSAGES_COPY.move(list.type).menu,
           },
-          label: PASSAGES_COPY.move(list.type).menu,
-        },
+        }),
         children: (
           <MenuAction icon="trash" tone="danger" onSelect={removeItem}>
             {PASSAGES_COPY.removeSpell(list.type)}

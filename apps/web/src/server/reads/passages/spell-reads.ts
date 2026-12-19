@@ -12,6 +12,7 @@ import { spellOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { spells } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import { ACTIVITY_PLAN } from "@/shared/domain/activities/activity-plan.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
@@ -19,6 +20,7 @@ import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
 type Row = typeof spells.$inferSelect;
 
 function toSpell(row: Row): Spell {
+  const activity = ACTIVITY_PLAN.safeParse(row.activity).data;
   return {
     id: SPELL_ID.parse(row.id),
     text: row.text,
@@ -27,6 +29,7 @@ function toSpell(row: Row): Spell {
     recurring: row.recurring,
     cadence: row.cadence,
     day: row.day,
+    ...(activity !== undefined && { activity }),
     createdAt: row.createdAt,
   };
 }

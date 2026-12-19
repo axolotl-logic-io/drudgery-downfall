@@ -42,6 +42,7 @@ const KINDS: readonly PassageKind[] = [
   "quick-note",
   "tally",
   "date",
+  "schedule",
   "zotero-collection",
   "essay",
 ];

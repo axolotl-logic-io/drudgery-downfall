@@ -37,7 +37,7 @@ Browser tests cover visible behavior. Server tests check data access and persist
 Each area's cases are in their own file:
 
 - [Access](access.md)
-- [Activities](activities.md): schedule activity days, link tasks and use the day’s header color.
+- [Activities](activities.md): schedule weekly activity hours in a Schedule passage, link task passages and use the header color.
 - [Home](home.md): health, experience, every recurring task's streaks, checked off in place, and the prophecies coming up, with rows that add to them.
 - [Accounts](accounts.md)
 - [Library and grimoires](library-and-grimoires.md)

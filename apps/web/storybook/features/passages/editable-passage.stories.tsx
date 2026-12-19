@@ -4,6 +4,10 @@ import { EditablePassage } from "@/client/features/passages/editable-passage.tsx
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import {
+  EVERY_DAY,
+  WEEKDAYS,
+} from "@/shared/domain/activities/activity-hours.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
@@ -57,6 +61,14 @@ const PLAIN_PASSAGE: Passage = {
   type: "plain",
   position: 4,
   version: 1,
+};
+
+const SCHEDULE_PASSAGE: Passage = {
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000316"),
+  name: "Week",
+  type: "schedule",
+  position: 5,
+  version: 3,
 };
 
 const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
@@ -279,7 +291,52 @@ const PLAIN_SPELLS: readonly Spell[] = [
   },
 ];
 
+function activity(
+  idSuffix: string,
+  text: string,
+  plan: NonNullable<Spell["activity"]>,
+): Spell {
+  return {
+    id: SPELL_ID.parse(`00000000-0000-4000-8000-00000000038${idSuffix}`),
+    text,
+    taskNumber: null,
+    checkedOff: false,
+    recurring: false,
+    cadence: "daily",
+    day: null,
+    createdAt: CREATED_AT,
+    activity: plan,
+  };
+}
+
+// Morning chores from 8:00 AM to 12:00 PM, work tasks from 12:00 PM to
+// 8:00 PM on weekdays, and relaxation from 8:00 PM to 11:59 PM.
+const SCHEDULE_SPELLS: readonly Spell[] = [
+  activity("1", "Morning chores", {
+    days: [...EVERY_DAY],
+    startMinute: 480,
+    endMinute: 720,
+    color: 0,
+    passageIds: [],
+  }),
+  activity("2", "Work tasks", {
+    days: [...WEEKDAYS],
+    startMinute: 720,
+    endMinute: 1200,
+    color: 1,
+    passageIds: [TASKS_PASSAGE.id],
+  }),
+  activity("3", "Relaxation", {
+    days: [...EVERY_DAY],
+    startMinute: 1200,
+    endMinute: 1439,
+    color: 2,
+    passageIds: [],
+  }),
+];
+
 const PINNED_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${TASKS_PASSAGE.id}`;
+const PINNED_SCHEDULE_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${SCHEDULE_PASSAGE.id}`;
 
 const meta = preview.meta({
   title: "Features/Passages/Editable Passage",
@@ -342,6 +399,41 @@ export const Plain = meta.story({
     contents: PLAIN_SPELLS,
     moveGrimoires: MOVE_GRIMOIRES,
     today: TODAY,
+  },
+});
+
+export const Schedule = meta.story({
+  args: {
+    view: "page",
+    questId: THESIS_GRIMOIRE_ID,
+    list: SCHEDULE_PASSAGE,
+    contents: SCHEDULE_SPELLS,
+    moveGrimoires: MOVE_GRIMOIRES,
+    today: TODAY,
+  },
+});
+
+export const EmptySchedule = meta.story({
+  args: {
+    view: "page",
+    questId: THESIS_GRIMOIRE_ID,
+    list: SCHEDULE_PASSAGE,
+    contents: [],
+    moveGrimoires: MOVE_GRIMOIRES,
+    today: TODAY,
+  },
+});
+
+export const PinnedSchedule = meta.story({
+  args: {
+    view: "pinned",
+    questId: THESIS_GRIMOIRE_ID,
+    list: SCHEDULE_PASSAGE,
+    contents: SCHEDULE_SPELLS,
+    moveGrimoires: MOVE_GRIMOIRES,
+    today: TODAY,
+    href: PINNED_SCHEDULE_HREF,
+    onPin: fn(),
   },
 });
 

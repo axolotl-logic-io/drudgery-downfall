@@ -81,7 +81,6 @@ const HOME_COPY = {
   today: "Today",
   activitiesHeading: ACTIVITIES_HEADING,
   noActivities: "No activities scheduled today.",
-  noActivityTasks: "No tasks are linked to today\u2019s activities.",
   activityDate: (weekday: string, month: string, day: string): string =>
     `${weekday}, ${month} ${day}`,
   activityCount: (count: number): string => {

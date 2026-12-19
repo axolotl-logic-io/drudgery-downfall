@@ -18,6 +18,7 @@ import {
   spells,
 } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { sameActivity } from "@/shared/domain/activities/activity-plan.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -58,6 +59,7 @@ const PASSAGE_INVERSE = z.object({
     "add",
     "edit",
     "date",
+    "activity",
     "split",
     "check",
     "recurring",
@@ -140,14 +142,15 @@ async function undoCheckOff(
   }
 }
 
-// Whether a row's task and date are as a record saved them.
+// Whether a row's task, date and activity are as a record saved them.
 function sameTask(a: Row, b: SavedRow): boolean {
   return (
     a.taskNumber === b.taskNumber &&
     a.checkedOff === b.checkedOff &&
     a.recurring === b.recurring &&
     a.cadence === b.cadence &&
-    a.day === b.day
+    a.day === b.day &&
+    sameActivity(a.activity, b.activity)
   );
 }
 
@@ -232,6 +235,15 @@ async function reverseExisting(
       }
       break;
     }
+    case "activity":
+      if (
+        current.text !== after.text ||
+        !sameActivity(current.activity, after.activity)
+      ) {
+        return;
+      }
+      update = { text: before.text, activity: before.activity ?? null };
+      break;
     case "date":
     case "split": {
       if (
