@@ -58,3 +58,4 @@ jobs:
       - run: mise run lint
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
+      - run: mise run //apps/web:storybook:build

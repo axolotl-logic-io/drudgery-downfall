@@ -10,8 +10,9 @@
 @import "../client/shared/ui/buttons.css" layer(components);
 @import "../client/features/fights/tarot-card.css" layer(components);
 
-/* Keep classes used only by tests out of the site's CSS. */
+/* Keep classes used only by tests and stories out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";
+@source not "../**/*.stories.{ts,tsx}";
 
 @custom-variant flush-panel ([data-workspace-content] > &);
 @custom-variant in-button-icon (
