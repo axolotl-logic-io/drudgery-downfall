@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone } from "@/accounts/users-store.ts";
-import { saveParagraph } from "@/essays/essay-store.ts";
-import { readSprintWords } from "@/essays/sprint-word-store.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import type { TimerSchedule } from "@/timer/schedule.ts";
-import { changeFollowedTimer } from "@/timer/sprints.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { readSprintWords } from "@/server/reads/timer/sprint-word-store.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
+import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import { changeFollowedTimer } from "@/shared/domain/timer/sprints.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
@@ -60,28 +60,28 @@ describe("sprint words", () => {
     );
     const paused = changeFollowedTimer(before, undefined, MIDNIGHT - 1);
     const resumed = changeFollowedTimer(paused, BEFORE_MIDNIGHT, MIDNIGHT);
-    const questTimers = changeFollowedTimer(
+    const grimoireTimers = changeFollowedTimer(
       resumed,
       AFTER_RESTART,
       AFTER_RESTART.startMs,
     );
     const global = changeFollowedTimer([], GLOBAL, MIDNIGHT);
-    function readQuest(): ReturnType<typeof readSprintWords> {
-      return readSprintWords(writer.id, quest.id, questTimers, at(WORK_END));
+    function readGrimoire(): ReturnType<typeof readSprintWords> {
+      return readSprintWords(writer.id, quest.id, grimoireTimers, at(WORK_END));
     }
 
     await expect(
-      readSprintWords(outsider.id, quest.id, questTimers, at(WORK_END)),
+      readSprintWords(outsider.id, quest.id, grimoireTimers, at(WORK_END)),
     ).resolves.toBeUndefined();
     await expect(
       readSprintWords(outsider.id, undefined, global, at(WORK_END)),
     ).resolves.toBeUndefined();
-    expect((await readQuest())?.sprints).toMatchObject([
+    expect((await readGrimoire())?.sprints).toMatchObject([
       { startMs: BEFORE_MIDNIGHT.startMs, words: 6, writtenToday: false },
     ]);
 
     await expect(
-      writeExpiresRead(readQuest, () =>
+      writeExpiresRead(readGrimoire, () =>
         saveParagraph(
           writer.id,
           address,
@@ -106,7 +106,7 @@ describe("sprint words", () => {
       at(WORK_END),
     );
 
-    await expect(readQuest()).resolves.toMatchObject({
+    await expect(readGrimoire()).resolves.toMatchObject({
       timeZone: "America/Los_Angeles",
       sprints: [
         { startMs: BEFORE_MIDNIGHT.startMs, words: 2, writtenToday: true },

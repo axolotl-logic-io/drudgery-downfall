@@ -1,30 +1,36 @@
 import { describe, expect, test } from "vitest";
-import { EVENT_KIND_WEIGHTS, NO_EVENTS } from "@/experience/experience.ts";
-import { fightView } from "@/fights/fight-view.ts";
+import {
+  EVENT_KIND_WEIGHTS,
+  NO_EVENTS,
+} from "@/shared/domain/experience/experience.ts";
 import {
   type EssayWords,
+  type GrimoireRef,
   HEALING,
   MAX_HEALTH,
-  type QuestRef,
   type RecordedEvent,
   type WatchedTask,
-} from "@/health/health.ts";
+} from "@/shared/domain/health/health.ts";
+import { fightView } from "@/shared/presentation/fights/fight-view.ts";
 import {
-  BURNOUT_WISP,
   type FixtureActivityFacts,
   fixtureActivity,
   fixtureFight,
   fixtureMonster,
-  SNOOZE_IMP,
+  GHOUL,
+  SKELETON,
 } from "../../support/fights-test-kit.ts";
-import { listIdFixture, questIdFixture } from "../../support/id-fixtures.ts";
+import {
+  grimoireIdFixture,
+  passageIdFixture,
+} from "../../support/id-fixtures.ts";
 
-const LIFE: QuestRef = {
-  id: questIdFixture("162f94f7-e88c-4978-bd9d-77d5703b3255"),
+const LIFE: GrimoireRef = {
+  id: grimoireIdFixture("162f94f7-e88c-4978-bd9d-77d5703b3255"),
   name: "Life",
 };
-const SPANISH: QuestRef = {
-  id: questIdFixture("2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"),
+const SPANISH: GrimoireRef = {
+  id: grimoireIdFixture("2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"),
   name: "Learn Spanish",
 };
 
@@ -32,8 +38,8 @@ const NOW = new Date("2026-11-28T15:00:00Z");
 const NOW_START = new Date("2026-11-28T00:00:00Z");
 const SINCE = new Date("2026-11-26T00:00:00Z");
 // Issue #1296's Background: health before and after yesterday's damage.
-const WORN = 70;
-const WORN_AND_MISSED: number = WORN - SNOOZE_IMP.missedRecurring;
+const WORN = 60;
+const WORN_AND_MISSED: number = WORN - GHOUL.missedRecurring;
 const BANK = "Call the bank";
 
 function event(
@@ -68,7 +74,7 @@ function checkOff(
 }
 
 // The task list the tests' tasks are in.
-const HABITS = listIdFixture();
+const HABITS = passageIdFixture();
 
 function daily(text: string, rest: Partial<WatchedTask> = {}): WatchedTask {
   return {
@@ -135,7 +141,7 @@ describe("activity replay", () => {
       facts({ now: new Date("2026-11-28T15:00:00Z"), tasks }),
     );
 
-    expect(after.health).toBe(before.health - SNOOZE_IMP.missedRecurring);
+    expect(after.health).toBe(before.health - GHOUL.missedRecurring);
   });
 
   test("starts with full health", () => {
@@ -149,9 +155,7 @@ describe("activity replay", () => {
       facts({ tasks: [daily("Floss"), daily("Stretch")] }),
     );
 
-    expect(activity.health).toBe(
-      MAX_HEALTH - 2 * 2 * SNOOZE_IMP.missedRecurring,
-    );
+    expect(activity.health).toBe(MAX_HEALTH - 2 * 2 * GHOUL.missedRecurring);
   });
 
   test("does no damage for a period checked off before it ended", () => {
@@ -165,7 +169,7 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(activity.health).toBe(MAX_HEALTH - SNOOZE_IMP.missedRecurring);
+    expect(activity.health).toBe(MAX_HEALTH - GHOUL.missedRecurring);
   });
 
   // The check-offs below are made today; each counts for an earlier day.
@@ -188,7 +192,7 @@ describe("activity replay", () => {
     );
 
     expect(activity.health).toBe(
-      MAX_HEALTH - 2 * SNOOZE_IMP.missedRecurring + 2 * HEALING,
+      MAX_HEALTH - 2 * GHOUL.missedRecurring + 2 * HEALING,
     );
   });
 
@@ -198,8 +202,7 @@ describe("activity replay", () => {
     const stretch = daily("Stretch", {
       createdAt: new Date("2026-11-27T08:00:00Z"),
     });
-    // Ten periods of an old task, missed on the 18th to the 27th, cost the
-    // other 30.
+    // Ten periods of an older task, missed on the 18th to the 27th, cost 40 health.
     const worn = daily("Floss", {
       watchedFrom: new Date("2026-11-18T00:00:00Z"),
     });
@@ -228,7 +231,7 @@ describe("activity replay", () => {
     test("undoes its period's damage and hits the monster", () => {
       expect(missedYesterday.health).toBe(WORN_AND_MISSED);
       expect(checkedOff.health).toBe(WORN + HEALING);
-      expect(checkedOff.fight?.hitPointsLeft).toBe(SNOOZE_IMP.hitPoints - 1);
+      expect(checkedOff.fight?.hitPointsLeft).toBe(GHOUL.hitPoints - 2);
     });
 
     test("for a week sits at the end of that week, on its Saturday", () => {
@@ -286,9 +289,7 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(caughtUp.health - missedWeek.health).toBe(
-      SNOOZE_IMP.missedRecurring,
-    );
+    expect(caughtUp.health - missedWeek.health).toBe(GHOUL.missedRecurring);
   });
 
   test("does no damage for periods that ended before the user watched the task", () => {
@@ -300,7 +301,7 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(activity.health).toBe(MAX_HEALTH - SNOOZE_IMP.missedRecurring);
+    expect(activity.health).toBe(MAX_HEALTH - GHOUL.missedRecurring);
   });
 
   test("a one-off check-off earns no healing against an immune monster", () => {
@@ -336,82 +337,14 @@ describe("activity replay", () => {
     );
     const unchecked = fixtureActivity(facts({ tasks }));
 
-    expect(checked.fight?.hitPointsLeft).toBe(SNOOZE_IMP.hitPoints - 1);
-    expect(unchecked.fight?.hitPointsLeft).toBe(SNOOZE_IMP.hitPoints);
+    expect(checked.fight?.hitPointsLeft).toBe(GHOUL.hitPoints - 2);
+    expect(unchecked.fight?.hitPointsLeft).toBe(GHOUL.hitPoints);
     expect(unchecked.health).toBe(checked.health - HEALING);
-  });
-
-  test("check-offs before the deadline can slay a timed monster", () => {
-    const deadline = new Date("2026-11-28T10:00:00Z");
-    const fight = { ...fixtureFight(SINCE), monster: BURNOUT_WISP, deadline };
-    const tasks = Array.from({ length: BURNOUT_WISP.hitPoints }, (_, index) =>
-      daily(`Errand ${index + 1}`, { cadence: undefined }),
-    );
-    const events = tasks.map(({ text }, index) =>
-      event(
-        "checking-off",
-        new Date(deadline.getTime() - index - 1).toISOString(),
-        { taskKey: text },
-      ),
-    );
-    const slain = fixtureActivity(facts({ tasks, events, fights: [fight] }));
-    const late = fixtureActivity(
-      facts({
-        tasks,
-        fights: [fight],
-        events: [
-          ...events.slice(1),
-          event("checking-off", deadline.toISOString(), {
-            taskKey: tasks[0]?.text ?? "",
-          }),
-        ],
-      }),
-    );
-    const unchecked = fixtureActivity(
-      facts({ tasks, events: events.slice(1), fights: [fight] }),
-    );
-
-    expect(slain.fightResult?.outcome).toBe("slaying");
-    expect(late.fightResult?.outcome).toBe("expired");
-    expect(unchecked.fightResult?.outcome).toBe("expired");
-    expect(late.entries).toContainEqual(
-      expect.objectContaining({ kind: "expired", at: deadline, experience: 0 }),
-    );
-  });
-
-  test("expiration stops damage and a late check-off can heal without hitting", () => {
-    const deadline = new Date("2026-11-27T10:00:00Z");
-    const activity = fixtureActivity(
-      facts({
-        tasks: [
-          daily("Floss"),
-          daily("Stretch", { checkOffs: [new Date("2026-11-26T12:00:00Z")] }),
-        ],
-        fights: [{ ...fixtureFight(SINCE), monster: BURNOUT_WISP, deadline }],
-        events: [
-          checkOff("Stretch", "2026-11-28T09:00:00Z", "2026-11-26T12:00:00Z"),
-        ],
-      }),
-    );
-
-    expect(activity.fight).toBeUndefined();
-    expect(activity.atStake).toStrictEqual([]);
-    expect(activity.fightResult).toMatchObject({
-      monster: BURNOUT_WISP,
-      outcome: "expired",
-      yours: "expired",
-      experience: 0,
-      health: -BURNOUT_WISP.bite,
-    });
-    expect(activity.health).toBe(MAX_HEALTH);
-    expect(activity.entries).toContainEqual(
-      expect.objectContaining({ kind: "checking-off", hits: [] }),
-    );
   });
 
   test("unchecking a one-off task that slew the monster reopens the fight", () => {
     const subjects = Array.from(
-      { length: BURNOUT_WISP.hitPoints },
+      { length: SKELETON.hitPoints / 2 },
       (_, index) => `Errand ${index + 1}`,
     );
     const tasks = subjects.map((text) => daily(text, { cadence: undefined }));
@@ -426,27 +359,26 @@ describe("activity replay", () => {
       facts({
         tasks,
         events: checkOffs,
-        fights: [{ ...fixtureFight(NOW_START), monster: BURNOUT_WISP }],
+        fights: [{ ...fixtureFight(NOW_START), monster: SKELETON }],
       }),
     );
     const restored = fixtureActivity(
       facts({
         tasks,
         events: checkOffs.slice(0, -1),
-        fights: [{ ...fixtureFight(NOW_START), monster: BURNOUT_WISP }],
+        fights: [{ ...fixtureFight(NOW_START), monster: SKELETON }],
       }),
     );
 
     expect(slain.fightResult).toMatchObject({
-      monster: BURNOUT_WISP,
+      monster: SKELETON,
       outcome: "slaying",
-      yours: "slaying",
-      experience: BURNOUT_WISP.hitPoints,
+      experience: SKELETON.hitPoints,
       health: 0,
     });
     expect(slain.fight).toBeUndefined();
     expect(restored.fightResult).toBeUndefined();
-    expect(restored.fight?.hitPointsLeft).toBe(1);
+    expect(restored.fight?.hitPointsLeft).toBe(2);
     expect(restored.entries).not.toContainEqual(
       expect.objectContaining({ kind: "slaying" }),
     );
@@ -456,24 +388,6 @@ describe("activity replay", () => {
     expect(card.result).toBeUndefined();
     expect(restored.bestiary.total).toBe(0);
     expect(restored.experience.slayingExperience).toBe(0);
-  });
-
-  test("midnight at the deadline still deals damage", () => {
-    const deadline = new Date("2026-11-27T00:00:00Z");
-    const fight = { ...fixtureFight(SINCE), monster: BURNOUT_WISP, deadline };
-    const tasks = [daily("Stretch")];
-    const before = fixtureActivity(
-      facts({ now: new Date(deadline.getTime() - 1), tasks, fights: [fight] }),
-    );
-    const atDeadline = fixtureActivity(
-      facts({ now: deadline, tasks, fights: [fight] }),
-    );
-
-    expect(before.atStake).toMatchObject([
-      { kind: "bite", health: -BURNOUT_WISP.bite },
-    ]);
-    expect(atDeadline.health).toBe(MAX_HEALTH - BURNOUT_WISP.bite);
-    expect(atDeadline.fightResult?.outcome).toBe("expired");
   });
 
   test("a one-off check-off before the fight cannot hit", () => {
@@ -487,34 +401,7 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(activity.fight?.hitPointsLeft).toBe(SNOOZE_IMP.hitPoints);
-    expect(activity.entries).toContainEqual(
-      expect.objectContaining({ kind: "checking-off", hits: [] }),
-    );
-  });
-
-  test("a one-off check-off before joining a quest fight cannot hit", () => {
-    const fight = fixtureFight(SINCE);
-    const activity = fixtureActivity(
-      facts({
-        tasks: [daily(BANK, { cadence: undefined, done: true })],
-        fights: [
-          {
-            ...fight,
-            quest: LIFE,
-            fighters: fight.fighters.map((fighter) => ({
-              ...fighter,
-              joinedAt: new Date("2026-11-28T10:00:00Z"),
-            })),
-          },
-        ],
-        events: [
-          event("checking-off", "2026-11-28T09:00:00Z", { taskKey: BANK }),
-        ],
-      }),
-    );
-
-    expect(activity.fight?.hitPointsLeft).toBe(SNOOZE_IMP.hitPoints);
+    expect(activity.fight?.hitPointsLeft).toBe(GHOUL.hitPoints);
     expect(activity.entries).toContainEqual(
       expect.objectContaining({ kind: "checking-off", hits: [] }),
     );
@@ -525,7 +412,7 @@ describe("activity replay", () => {
       facts({ tasks: [daily(BANK, { cadence: undefined })] }),
     );
 
-    expect(activity.fight?.hitPointsLeft).toBe(SNOOZE_IMP.hitPoints);
+    expect(activity.fight?.hitPointsLeft).toBe(GHOUL.hitPoints);
     expect(activity.health).toBe(MAX_HEALTH);
     expect(activity.atStake).toStrictEqual([]);
   });
@@ -559,16 +446,16 @@ describe("activity replay", () => {
           { text: "Floss", list: HABITS },
           { text: "Water plants", list: HABITS },
         ],
-        health: -2 * SNOOZE_IMP.missedRecurring,
-        monster: SNOOZE_IMP,
+        health: -2 * GHOUL.missedRecurring,
+        monster: GHOUL,
         fightId: fixtureFight(SINCE).id,
       },
       {
         kind: "missing",
         quest: SPANISH,
         tasks: [{ text: "Repaso", list: HABITS }],
-        health: -SNOOZE_IMP.missedRecurring,
-        monster: SNOOZE_IMP,
+        health: -GHOUL.missedRecurring,
+        monster: GHOUL,
         fightId: fixtureFight(SINCE).id,
       },
     ]);
@@ -586,10 +473,9 @@ function savedWords(words: number, at: string): EssayWords {
 }
 
 const SAMPLE_WORDS = 120;
-const HEALTH_AFTER_ALL_ATTACKS = 91;
-const HEALTH_AFTER_ONE_HEAL = 99;
-const WORDS_TO_SLAY = 1001;
-const SPINE_BEETLE_EXPERIENCE = 10;
+const HEALTH_AFTER_ALL_ATTACKS = 88;
+const HEALTH_AFTER_ONE_HEAL = 96;
+const WORDS_TO_SLAY = 750;
 
 describe("stat sheet replay", () => {
   test.each([
@@ -617,9 +503,7 @@ describe("stat sheet replay", () => {
   test.each([
     { monster: fixtureMonster("draugr"), damage: 2.4 },
     { monster: fixtureMonster("skeleton"), damage: 0 },
-    { monster: fixtureMonster("spine-beetle"), damage: 1.2 },
-    { monster: fixtureMonster("clutter-gnome"), damage: 0.6 },
-    { monster: SNOOZE_IMP, damage: 0 },
+    { monster: GHOUL, damage: 0 },
   ])(
     "$monster.name takes $damage hit points from 120 words",
     ({ monster, damage }) => {
@@ -641,7 +525,7 @@ describe("stat sheet replay", () => {
     "applies simultaneous midnight attacks when the bite costs $bite health",
     ({ bite, health, outcome }) => {
       const monster = {
-        ...fixtureMonster("spine-beetle"),
+        ...fixtureMonster("draugr"),
         bite,
         missedRecurring: 3,
       };
@@ -660,7 +544,7 @@ describe("stat sheet replay", () => {
   );
 
   test("a one-off check-off hits a biting monster without healing", () => {
-    const monster = fixtureMonster("heel-hound");
+    const monster = SKELETON;
     const startedAt = new Date("2026-11-27T14:00:00Z");
     const activity = fixtureActivity(
       facts({
@@ -674,15 +558,17 @@ describe("stat sheet replay", () => {
 
     expect(activity.health).toBe(MAX_HEALTH - monster.bite);
     expect(activity.fight).toMatchObject({
-      hitPointsLeft: 11,
+      hitPointsLeft: 4,
       checkOffsToday: 1,
       healingToday: 0,
     });
-    expect(activity.atStake).toMatchObject([{ kind: "bite", health: -4 }]);
+    expect(activity.atStake).toMatchObject([
+      { kind: "bite", health: -SKELETON.bite },
+    ]);
   });
 
   test("a recurring check-off heals while an immune monster takes no damage", () => {
-    const monster = fixtureMonster("spine-beetle");
+    const monster = fixtureMonster("draugr");
     const startedAt = new Date("2026-11-27T14:00:00Z");
     const activity = fixtureActivity(
       facts({
@@ -693,11 +579,11 @@ describe("stat sheet replay", () => {
     );
 
     expect(activity.health).toBe(HEALTH_AFTER_ONE_HEAL);
-    expect(activity.fight?.hitPointsLeft).toBe(SPINE_BEETLE_EXPERIENCE);
+    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints);
   });
 
   test("a word save that reaches the monster's hit points replays its slaying after closure", () => {
-    const monster = fixtureMonster("spine-beetle");
+    const monster = fixtureMonster("draugr");
     const closedAt = new Date("2026-11-28T13:00:00Z");
     const activity = fixtureActivity(
       facts({
@@ -707,6 +593,6 @@ describe("stat sheet replay", () => {
     );
 
     expect(activity.fight).toBeUndefined();
-    expect(activity.experience.slayingExperience).toBe(SPINE_BEETLE_EXPERIENCE);
+    expect(activity.experience.slayingExperience).toBe(monster.hitPoints);
   });
 });

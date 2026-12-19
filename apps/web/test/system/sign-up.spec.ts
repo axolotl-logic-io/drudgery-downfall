@@ -1,9 +1,12 @@
 import { expect } from "@playwright/test";
-import { findUserByEmail } from "@/accounts/users-store.ts";
-import { SESSION_COOKIE_NAME } from "@/auth/session-token.ts";
-import { HOME_PATH } from "@/routes.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/ui/copy/login.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { HOME_PATH } from "@/shared/domain/routes.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import {
+  LINK_PAGE_COPY,
+  LOGIN_COPY,
+} from "@/shared/presentation/copy/login.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open } from "../support/stable/playwright.ts";
@@ -62,7 +65,7 @@ test.describe("account sign-up", () => {
     await expect(formStatus(page)).toHaveText(LOGIN_COPY.checkEmail);
     const [email] = await waitForEmailsTo(account.email, 1);
     await continueSignIn(page, signInLinkIn(email));
-    await open(page, "/quests");
+    await open(page, "/library");
     await expect(page.getByRole(...named("link", quest.name))).toBeVisible();
     expect(await findUserByEmail(account.email)).toStrictEqual(before);
   });

@@ -1,10 +1,10 @@
 import { expect } from "@playwright/test";
-import { readZoteroOrigins } from "@/env.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
-import { newListKindName } from "../support/parts/new-list/names.ts";
-import { syncZoteroList } from "../support/parts/zotero/playwright.ts";
+import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { newPassageKindName } from "../support/parts/new-list/names.ts";
+import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 // Connecting Zotero and importing a collection, through the built site and
@@ -29,14 +29,14 @@ import {
   addZoteroItem,
   addZoteroUser,
 } from "../support/zotero/fake-zotero-kit.ts";
-import { bookBib, zoteroQuest } from "../support/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire } from "../support/zotero/zotero-test-kit.ts";
 
 // Where the fake Zotero listens (test/support/zotero/fake-zotero.ts).
 const FAKE_ZOTERO_HOST = "http://127.0.0.1:";
 // The Reading collection's choice, named for it and then its count.
 const READING = /^Reading/u;
 
-test.describe("use_case_create_zotero_collection_list", () => {
+test.describe("use_case_create_zotero_collection_passage", () => {
   test("connect Zotero, then Create and sync a collection as a list", async ({
     account,
     page,
@@ -62,7 +62,7 @@ test.describe("use_case_create_zotero_collection_list", () => {
     const setup = page.getByRole(
       ...named(
         "dialog",
-        QUEST_OVERVIEW_COPY.newList.titleOf("zotero-collection"),
+        GRIMOIRE_OVERVIEW_COPY.newPassage.titleOf("zotero-collection"),
       ),
     );
 
@@ -71,22 +71,24 @@ test.describe("use_case_create_zotero_collection_list", () => {
     );
 
     await test.step("declining in Zotero returns to the New list dialog to try again", async () => {
-      await open(page, `/quests/${quest.id}`);
+      await open(page, `/grimoires/${quest.id}`);
       await click(
         page.getByRole(
-          ...named("button", QUEST_OVERVIEW_COPY.allLists.newList),
+          ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
         ),
       );
       const kinds = page.getByRole(
-        ...named("dialog", QUEST_OVERVIEW_COPY.newList.title),
+        ...named("dialog", GRIMOIRE_OVERVIEW_COPY.newPassage.title),
       );
       await check(
         kinds.getByRole(
-          ...named("radio", newListKindName("zotero-collection")),
+          ...named("radio", newPassageKindName("zotero-collection")),
         ),
       );
       await click(
-        kinds.getByRole(...named("button", QUEST_OVERVIEW_COPY.newList.next)),
+        kinds.getByRole(
+          ...named("button", GRIMOIRE_OVERVIEW_COPY.newPassage.next),
+        ),
       );
       await click(connect, { state: "pending" });
       await click(page.getByRole(...named("button", ZOTERO_CONSENT.deny)), {
@@ -155,7 +157,7 @@ test.describe("use_case_create_zotero_collection_list", () => {
       await expect(
         page.getByText(ZOTERO_COPY.list.pending({ marks: 0, notes: 1 })),
       ).toBeVisible();
-      await syncZoteroList(page);
+      await syncZoteroPassage(page);
       await expect(
         page.getByText(ZOTERO_COPY.notes.inZotero, { exact: true }),
       ).toBeVisible();
@@ -167,14 +169,14 @@ test.describe("use_case_filter_zotero_references", () => {
   test("going Back restores the filter and reloading shows the full collection", {
     tag: ["@navigation-context", "@webkit"],
   }, async ({ account, page }) => {
-    const { questId, listId } = await zoteroQuest(account, {
+    const { questId, listId } = await zoteroGrimoire(account, {
       tag: "read",
       items: [
         { bib: bookBib("Austen, Jane", "Emma"), tags: [{ tag: "read" }] },
         { bib: bookBib("Carroll, Lewis", "Alice") },
       ],
     });
-    await logIn(page, account, `/quests/${questId}?section=${listId}`);
+    await logIn(page, account, `/grimoires/${questId}?section=${listId}`);
     const { filters } = ZOTERO_COPY;
     const references = page.getByRole(...named("list", "Reading"));
     const checked = references.getByText("Emma", { exact: true });

@@ -2,56 +2,56 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
-import { NODE_ID, type OutlineNode } from "@/essays/outline.ts";
-import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
+import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
+import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { refresh } from "./router-test-kit.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
-const QUEST = questIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const GRIMOIRE = grimoireIdFixture();
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const FLOODS: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  kind: "topic",
+  kind: "section",
   parentId: null,
   name: "Floods",
 };
 const AFTERMATH: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  kind: "topic",
+  kind: "section",
   parentId: null,
   name: "Aftermath",
 };
 const current: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Floods",
+  section: "Floods",
   text: "The roads closed.",
   version: 0,
   citations: [],
 };
 
 describe("paragraph editor", () => {
-  test("moves the open paragraph to another topic", async () => {
+  test("moves the open paragraph to another section", async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
     await render(
       <ParagraphEditor
-        address={{ questId: QUEST, essayId: ESSAY }}
+        address={{ questId: GRIMOIRE, essayId: ESSAY }}
         title="Rivers Remembered"
         target={{ id: current.id }}
         view={{
           paragraphs: [current],
           current,
           index: 0,
-          topic: current.topic,
-          topicId: FLOODS.id,
-          topics: [FLOODS, AFTERMATH],
+          section: current.section,
+          sectionId: FLOODS.id,
+          sections: [FLOODS, AFTERMATH],
           canJoin: false,
           collections: [],
         }}

@@ -1,5 +1,5 @@
 {
-  "name": "@project-buddy/react-doctor-tool",
+  "name": "@drudgery-downfall/react-doctor-tool",
   "private": true,
   "devDependencies": {
     "react-doctor": "0.9.23"

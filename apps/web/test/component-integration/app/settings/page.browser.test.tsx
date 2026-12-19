@@ -7,11 +7,11 @@ import type {
   signOutEverywhereAction,
 } from "@/actions/accounts/settings.ts";
 import SettingsPage from "@/app/settings/page.tsx";
-import { playSound } from "@/sounds/sound-effects.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { SOUNDS_COPY } from "@/ui/copy/sounds.ts";
-import { THEME_COPY } from "@/ui/copy/theme.ts";
-import { WORKSPACES_COPY } from "@/ui/copy/workspaces.ts";
+import { playSound } from "@/client/features/sounds/sound-effects.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { SOUNDS_COPY } from "@/shared/presentation/copy/sounds.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { WORKSPACES_COPY } from "@/shared/presentation/copy/workspaces.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   boxOfNow,
@@ -37,7 +37,7 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock(import("@/actions/accounts/settings.ts"), () => actions);
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),
 );
 

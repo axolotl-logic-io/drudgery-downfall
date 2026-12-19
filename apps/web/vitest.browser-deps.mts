@@ -49,12 +49,12 @@ const VIRTUAL_ID_PREFIX = "\0";
 // Separates the nested entries of optimizeDeps.include, as in "vitest > chai".
 const NESTED_DEP_SEPARATOR = ">";
 
-const PLUGIN_NAME = "project-buddy:prebundled-browser-deps";
+const PLUGIN_NAME = "drudgery-downfall:prebundled-browser-deps";
 
 // The Vite environment a plugin is applied to, such as the browser's.
 type Environment = Parameters<NonNullable<Plugin["applyToEnvironment"]>>[0];
 
-interface DepLists {
+interface DepPassages {
   include?: string[] | undefined;
   exclude?: string[] | undefined;
 }
@@ -80,7 +80,7 @@ function isAppFile(importer: string, root: string): boolean {
 }
 
 // Whether the resolved lists pre-bundle source, or leave it out on purpose.
-function isListed(source: string, { include, exclude }: DepLists): boolean {
+function isListed(source: string, { include, exclude }: DepPassages): boolean {
   const included = (include ?? []).some(
     (entry) => entry.split(NESTED_DEP_SEPARATOR).at(-1)?.trim() === source,
   );

@@ -2,14 +2,14 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
-import { citationMarker } from "@/essays/citation.ts";
-import { NODE_ID } from "@/essays/outline.ts";
-import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
+import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
+import { citationMarker } from "@/shared/domain/essays/citation.ts";
+import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
@@ -18,7 +18,7 @@ vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 const CITATION = crypto.randomUUID();
 const current: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Floods",
+  section: "Floods",
   text: `One. Two ${citationMarker(CITATION)} three. Four.`,
   version: 0,
   citations: [
@@ -51,8 +51,8 @@ describe("paragraph split", () => {
     await render(
       <ParagraphEditor
         address={{
-          questId: questIdFixture(),
-          essayId: LIST_ID.parse(crypto.randomUUID()),
+          questId: grimoireIdFixture(),
+          essayId: PASSAGE_ID.parse(crypto.randomUUID()),
         }}
         title="Rivers Remembered"
         target={{ id: current.id }}
@@ -60,9 +60,9 @@ describe("paragraph split", () => {
           paragraphs: [current],
           current,
           index: 0,
-          topic: current.topic,
-          topicId: null,
-          topics: [],
+          section: current.section,
+          sectionId: null,
+          sections: [],
           canJoin: false,
           collections: [],
         }}

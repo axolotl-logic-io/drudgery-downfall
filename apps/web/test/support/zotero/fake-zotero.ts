@@ -1,6 +1,6 @@
 // A fake of zotero.org and api.zotero.org for the tests: one long-lived
 // HTTP server per test run that answers the OAuth 1.0a flow and the Web
-// API v3 calls Project Buddy makes (src/zotero/zotero-api.ts), the way
+// API v3 calls Drudgery's Downfall makes (src/server/infrastructure/zotero/zotero-api.ts), the way
 // Zotero documents them. It checks each OAuth signature with its own
 // HMAC-SHA1, so a signing mistake fails the flow here as it would at
 // Zotero.

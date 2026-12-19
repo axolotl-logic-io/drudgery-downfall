@@ -15,7 +15,7 @@ import {
   type TaskHistory,
   type TrackedTask,
   withMark,
-} from "@/streaks/streaks.ts";
+} from "@/shared/domain/streaks/streaks.ts";
 
 const TODAY = "2026-11-20";
 const STRETCH = 1;

@@ -7,19 +7,19 @@
 // "Austen" and "Brontë" are checked, and "Brontë" and "Carroll" have notes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
-import { plainText } from "@/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
 import {
   markZoteroReference,
-  saveZoteroListSettings,
   saveZoteroNote,
-} from "@/zotero/zotero-list-store.ts";
-import { syncZoteroList } from "@/zotero/zotero-sync.ts";
+  saveZoteroPassageSettings,
+} from "@/server/writes/zotero/zotero-passage-store.ts";
+import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { addMember } from "../support/quests/quest-members-test-kit.ts";
 import { containing, named } from "../support/stable/named.ts";
 import { click, fill, press } from "../support/stable/playwright.ts";
 import {
@@ -29,9 +29,9 @@ import {
 import {
   bookBib,
   fakeZoteroOrigin,
-  type ZoteroQuest,
-  zoteroListOf,
-  zoteroQuest,
+  type ZoteroGrimoire,
+  zoteroGrimoire,
+  zoteroPassageOf,
 } from "../support/zotero/zotero-test-kit.ts";
 
 const Filters: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
@@ -54,24 +54,24 @@ const FOUR_BOOKS: readonly Omit<FakeItemSeed, "collections">[] = [
 
 // The background's list, synced so that it holds Brontë's and Carroll's
 // notes from Zotero.
-async function fourBooks(owner: User): Promise<ZoteroQuest> {
-  const quest = await zoteroQuest(owner, { items: FOUR_BOOKS, tag: TAG });
+async function fourBooks(owner: User): Promise<ZoteroGrimoire> {
+  const quest = await zoteroGrimoire(owner, { items: FOUR_BOOKS, tag: TAG });
   const [, bronte = "", carroll = ""] = quest.itemKeys;
   const origin = fakeZoteroOrigin();
   const { zoteroUserId } = quest.account;
   await addZoteroNote(origin, zoteroUserId, bronte, "<p>The red-room.</p>");
   await addZoteroNote(origin, zoteroUserId, carroll, "<p>Tenniel plates.</p>");
-  expect(await syncZoteroList(owner.id, quest.questId, quest.listId)).toBe(
+  expect(await syncZoteroPassage(owner.id, quest.questId, quest.listId)).toBe(
     "synced",
   );
   return quest;
 }
 
 async function idBy(
-  quest: ZoteroQuest,
+  quest: ZoteroGrimoire,
   author: RegExp,
 ): Promise<ZoteroReferenceId> {
-  const zotero = await zoteroListOf(quest.owner, quest);
+  const zotero = await zoteroPassageOf(quest.owner, quest);
   const reference = zotero.references.find(({ entry }) =>
     author.test(plainText(entry)),
   );
@@ -81,8 +81,8 @@ async function idBy(
   return reference.id;
 }
 
-function listPath({ questId, listId }: ZoteroQuest): string {
-  return `/quests/${questId}?section=${listId}`;
+function passagePath({ questId, listId }: ZoteroGrimoire): string {
+  return `/grimoires/${questId}?section=${listId}`;
 }
 
 function referencesOn(page: Page): Locator {
@@ -134,7 +134,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.hideChecked);
 
@@ -150,7 +150,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.withNotes);
 
@@ -162,7 +162,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.hideChecked, Filters.withNotes);
 
@@ -174,7 +174,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.withNotes);
     await fill(page.getByRole("searchbox"), "Br");
@@ -187,7 +187,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
     await turnOn(page, Filters.hideChecked);
     await expect(entriesOn(page)).toHaveText([CARROLL, DICKENS]);
 
@@ -215,7 +215,7 @@ test.describe("use_case_filter_zotero_references", () => {
       "Pip's expectations.",
     );
     expect(saved).toBe("saved");
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.withNotes);
 
@@ -233,7 +233,7 @@ test.describe("use_case_filter_zotero_references", () => {
       true,
     );
     expect(marked).toBe("saved");
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.hideChecked, Filters.withNotes);
 
@@ -247,12 +247,12 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    const saved = await saveZoteroListSettings(account.id, quest, {
+    const saved = await saveZoteroPassageSettings(account.id, quest, {
       name: "Reading",
       checkmarkTag: undefined,
     });
     expect(saved).toBe("saved");
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await openFilters(page);
 
@@ -266,7 +266,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.withNotes);
 
@@ -284,13 +284,13 @@ test.describe("use_case_filter_zotero_references", () => {
   }) => {
     const quest = await fourBooks(account);
     await addMember(account, quest.questId, otherAccount);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.hideChecked);
     await expect(entriesOn(page)).toHaveText([CARROLL, DICKENS]);
 
     const members = await (await newDevice()).newPage();
-    await logIn(members, otherAccount, listPath(quest));
+    await logIn(members, otherAccount, passagePath(quest));
     await expect(entriesOn(members)).toHaveText(ALL);
   });
 
@@ -299,7 +299,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.uncheckedOrNotes);
 
@@ -312,7 +312,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
     await turnOn(page, Filters.uncheckedOrNotes);
     await expect(entriesOn(page)).toHaveText([BRONTE, CARROLL, DICKENS]);
 
@@ -334,7 +334,7 @@ test.describe("use_case_filter_zotero_references", () => {
       "Box Hill.",
     );
     expect(saved).toBe("saved");
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.uncheckedOrNotes);
 
@@ -346,7 +346,7 @@ test.describe("use_case_filter_zotero_references", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await turnOn(page, Filters.uncheckedOrNotes, Filters.hideChecked);
 

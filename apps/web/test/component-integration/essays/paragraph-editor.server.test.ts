@@ -1,15 +1,20 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { getDb } from "@/db/client.ts";
-import { essayCitations, essayWordChanges } from "@/db/tables/essays.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
-  changeOutline,
+  essayCitations,
+  essayWordChanges,
+} from "@/server/infrastructure/db/tables/essays.ts";
+import {
   readEssayOutline,
   readParagraphEditor,
+} from "@/server/reads/essays/essay-reads.ts";
+import {
+  changeOutline,
   saveParagraph,
-} from "@/essays/essay-store.ts";
-import { outlineSummary } from "@/essays/outline.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+} from "@/server/writes/essays/essay-store.ts";
+import { outlineSummary } from "@/shared/domain/essays/outline.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -247,21 +252,21 @@ describe("paragraph editor", () => {
         address.essayId,
       );
       return nodes.map((node) => {
-        if (node.kind === "topic") {
+        if (node.kind === "section") {
           return `§ ${node.name}`;
         }
         return node.content;
       });
     }
-    const topic = await changeOutline(owner.id, address, {
+    const section = await changeOutline(owner.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Floods" },
+      node: { kind: "section", name: "Floods" },
     });
-    requireTestCondition(topic.kind === "saved", "Topic not added");
+    requireTestCondition(section.kind === "saved", "Section not added");
     const [floods] = (
       await readEssayOutline(owner.id, quest.id, address.essayId)
     ).nodes;
-    requireTestCondition(floods !== undefined, "Topic not found");
+    requireTestCondition(floods !== undefined, "Section not found");
     const first = savedParagraph(
       await saveParagraph(owner.id, address, { text: "A.", inside: floods.id }),
     );

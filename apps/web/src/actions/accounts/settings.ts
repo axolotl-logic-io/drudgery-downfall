@@ -2,13 +2,16 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { TIME_ZONE } from "@/accounts/time-zone.ts";
-import { endEverySession, saveTimeZone } from "@/accounts/users-store.ts";
-import { requireUser } from "@/auth/current-user.ts";
-import { SESSION_COOKIE_NAME } from "@/auth/session-token.ts";
-import { SIGN_IN_PATH } from "@/routes.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import {
+  endEverySession,
+  saveTimeZone,
+} from "@/server/writes/accounts/users-store.ts";
 import type { SetTimeZoneState } from "@/shared/contracts/accounts/set-time-zone-state.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
+import { TIME_ZONE } from "@/shared/domain/accounts/time-zone.ts";
+import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 
 const SAVED: SetTimeZoneState = { kind: "saved" };
 const UNKNOWN: SetTimeZoneState = {

@@ -2,8 +2,16 @@
 // fixture makes a new random id, or the id that a given value names, and
 // throws instead of returning undefined, so a test reads like the fixture it
 // builds. Add a fixture for a new id type as one more `idFixture` line.
-import { parseQuestId, parseUserId, type QuestId, type UserId } from "@/ids.ts";
-import { LIST_ID, type ListId } from "@/lists/list.ts";
+import {
+  type GrimoireId,
+  parseGrimoireId,
+  parseUserId,
+  type UserId,
+} from "@/shared/domain/ids.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/shared/domain/passages/passage.ts";
 
 // Makes the id that value names, by default a new random UUID; throws,
 // naming the fixture and the value, if it names none.
@@ -27,14 +35,14 @@ const userIdFixture: IdFixture<UserId> = idFixture(
   "userIdFixture",
   parseUserId,
 );
-const questIdFixture: IdFixture<QuestId> = idFixture(
+const grimoireIdFixture: IdFixture<GrimoireId> = idFixture(
   "questIdFixture",
-  parseQuestId,
+  parseGrimoireId,
 );
 
-const listIdFixture: IdFixture<ListId> = idFixture(
+const passageIdFixture: IdFixture<PassageId> = idFixture(
   "listIdFixture",
-  (value) => LIST_ID.safeParse(value).data,
+  (value) => PASSAGE_ID.safeParse(value).data,
 );
 
-export { listIdFixture, questIdFixture, userIdFixture };
+export { grimoireIdFixture, passageIdFixture, userIdFixture };

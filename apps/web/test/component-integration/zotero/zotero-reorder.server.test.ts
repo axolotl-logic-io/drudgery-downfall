@@ -2,14 +2,12 @@
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // who in a quest may move a reference, and the order a sync leaves.
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { plainText } from "@/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
-import {
-  moveZoteroReference,
-  type ZoteroList,
-} from "@/zotero/zotero-list-store.ts";
-import { syncZoteroList } from "@/zotero/zotero-sync.ts";
+import { moveZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
+import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   addZoteroItem,
@@ -20,12 +18,12 @@ import {
 import {
   bookBib,
   fakeZoteroOrigin,
-  type ZoteroQuest,
-  zoteroListOf,
-  zoteroQuest,
+  type ZoteroGrimoire,
+  zoteroGrimoire,
+  zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
-import { sharedZoteroQuest } from "./zotero-access-test-kit.ts";
+import { sharedZoteroGrimoire } from "./zotero-access-test-kit.ts";
 
 // Austen, Brontë and Carroll, in that Works Cited order.
 const THREE_BOOKS = [
@@ -35,13 +33,13 @@ const THREE_BOOKS = [
 ];
 
 // Each reference's author, in the list's order.
-function authorsOf(zotero: ZoteroList): string[] {
+function authorsOf(zotero: ZoteroPassage): string[] {
   return zotero.references.map(({ entry }) =>
     plainText(entry).slice(0, plainText(entry).indexOf(",")),
   );
 }
 
-function idOf(zotero: ZoteroList, author: string): ZoteroReferenceId {
+function idOf(zotero: ZoteroPassage, author: string): ZoteroReferenceId {
   const reference = zotero.references.find(({ entry }) =>
     plainText(entry).startsWith(author),
   );
@@ -53,7 +51,7 @@ function idOf(zotero: ZoteroList, author: string): ZoteroReferenceId {
 
 function move(
   user: User,
-  quest: ZoteroQuest,
+  quest: ZoteroGrimoire,
   referenceId: ZoteroReferenceId,
   before: ZoteroReferenceId | undefined,
 ): ReturnType<typeof moveZoteroReference> {
@@ -64,8 +62,8 @@ function move(
   );
 }
 
-async function sync(quest: ZoteroQuest): Promise<void> {
-  const synced = await syncZoteroList(
+async function sync(quest: ZoteroGrimoire): Promise<void> {
+  const synced = await syncZoteroPassage(
     quest.owner.id,
     quest.questId,
     quest.listId,
@@ -76,7 +74,7 @@ async function sync(quest: ZoteroQuest): Promise<void> {
 }
 
 // Adds a book by author to the quest's collection in Zotero.
-async function joins(quest: ZoteroQuest, author: string): Promise<void> {
+async function joins(quest: ZoteroGrimoire, author: string): Promise<void> {
   await addZoteroItem(fakeZoteroOrigin(), quest.account.zoteroUserId, {
     collections: [quest.collectionKey],
     bib: bookBib(author, "Collected Works"),
@@ -87,11 +85,11 @@ describe("use_case_reorder_zotero_references", () => {
   test("the owner and members share one order; no one else can move", async () => {
     expect.hasAssertions();
 
-    const { quest, member, outsiders } = await sharedZoteroQuest({
+    const { quest, member, outsiders } = await sharedZoteroGrimoire({
       items: THREE_BOOKS,
     });
     const { owner } = quest;
-    const imported = await zoteroListOf(owner, quest);
+    const imported = await zoteroPassageOf(owner, quest);
 
     expect(authorsOf(imported)).toStrictEqual(["Austen", "Brontë", "Carroll"]);
 
@@ -102,7 +100,7 @@ describe("use_case_reorder_zotero_references", () => {
     // The owner's move, which the member sees.
     await expect(
       writeExpiresRead(
-        () => zoteroListOf(member, quest),
+        () => zoteroPassageOf(member, quest),
         async () => {
           await expect(move(owner, quest, carroll, austen)).resolves.toBe(
             "saved",
@@ -110,7 +108,7 @@ describe("use_case_reorder_zotero_references", () => {
         },
       ),
     ).resolves.toBe(true);
-    expect(authorsOf(await zoteroListOf(member, quest))).toStrictEqual([
+    expect(authorsOf(await zoteroPassageOf(member, quest))).toStrictEqual([
       "Carroll",
       "Austen",
       "Brontë",
@@ -119,7 +117,7 @@ describe("use_case_reorder_zotero_references", () => {
     // A member's move to the end, which the owner sees.
     await expect(
       writeExpiresRead(
-        () => zoteroListOf(owner, quest),
+        () => zoteroPassageOf(owner, quest),
         async () => {
           await expect(move(member, quest, carroll, undefined)).resolves.toBe(
             "saved",
@@ -127,7 +125,7 @@ describe("use_case_reorder_zotero_references", () => {
         },
       ),
     ).resolves.toBe(true);
-    expect(authorsOf(await zoteroListOf(owner, quest))).toStrictEqual([
+    expect(authorsOf(await zoteroPassageOf(owner, quest))).toStrictEqual([
       "Austen",
       "Brontë",
       "Carroll",
@@ -141,7 +139,7 @@ describe("use_case_reorder_zotero_references", () => {
         outsiders.map((outsider) => move(outsider, quest, carroll, austen)),
       ),
     ).resolves.toStrictEqual(outsiders.map(() => "missing"));
-    expect(authorsOf(await zoteroListOf(owner, quest))).toStrictEqual([
+    expect(authorsOf(await zoteroPassageOf(owner, quest))).toStrictEqual([
       "Austen",
       "Brontë",
       "Carroll",
@@ -150,10 +148,10 @@ describe("use_case_reorder_zotero_references", () => {
 
   test("a reference of another list, or a move before one, is not found", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: THREE_BOOKS });
-    const other = await zoteroQuest(owner, { items: THREE_BOOKS });
-    const ours = await zoteroListOf(owner, quest);
-    const theirs = await zoteroListOf(owner, other);
+    const quest = await zoteroGrimoire(owner, { items: THREE_BOOKS });
+    const other = await zoteroGrimoire(owner, { items: THREE_BOOKS });
+    const ours = await zoteroPassageOf(owner, quest);
+    const theirs = await zoteroPassageOf(owner, other);
 
     await expect(
       move(owner, quest, idOf(theirs, "Carroll"), idOf(ours, "Austen")),
@@ -161,7 +159,7 @@ describe("use_case_reorder_zotero_references", () => {
     await expect(
       move(owner, quest, idOf(ours, "Carroll"), idOf(theirs, "Austen")),
     ).resolves.toBe("missing");
-    expect(authorsOf(await zoteroListOf(owner, quest))).toStrictEqual([
+    expect(authorsOf(await zoteroPassageOf(owner, quest))).toStrictEqual([
       "Austen",
       "Brontë",
       "Carroll",
@@ -169,11 +167,11 @@ describe("use_case_reorder_zotero_references", () => {
   });
 });
 
-describe("use_case_sync_zotero_collection_list: the order a sync leaves", () => {
+describe("use_case_sync_zotero_collection_passage: the order a sync leaves", () => {
   test("a reordered list keeps its order, adding new works at the end in Works Cited order", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: THREE_BOOKS });
-    const imported = await zoteroListOf(owner, quest);
+    const quest = await zoteroGrimoire(owner, { items: THREE_BOOKS });
+    const imported = await zoteroPassageOf(owner, quest);
 
     await expect(
       move(owner, quest, idOf(imported, "Carroll"), idOf(imported, "Austen")),
@@ -191,14 +189,14 @@ describe("use_case_sync_zotero_collection_list: the order a sync leaves", () => 
 
     await sync(quest);
 
-    expect(authorsOf(await zoteroListOf(owner, quest))).toStrictEqual([
+    expect(authorsOf(await zoteroPassageOf(owner, quest))).toStrictEqual([
       "Carroll",
       "Austen",
       "Defoe",
       "Dickens",
     ]);
 
-    // The order stays in Project Buddy.
+    // The order stays in Drudgery's Downfall.
     const { zoteroUserId } = quest.account;
 
     await expect(

@@ -6,36 +6,36 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeListItemAction } from "@/actions/scrolls/list-item-actions.ts";
+import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
-import { StreakTable } from "@/components/streak-table.tsx";
-import type { StreakTaskLists } from "@/streaks/streak-add-store.ts";
-import type { StreakQuest } from "@/streaks/streak-store.ts";
-import { CADENCES } from "@/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
+import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { containing, named } from "../../support/stable/named.ts";
 import {
   SKETCH,
-  STREAK_LIST_ID,
-  STREAK_QUEST,
+  STREAK_GRIMOIRE,
+  STREAK_PASSAGE_ID,
   STRETCH,
-} from "../streaks/streak-quest-fixtures.ts";
+} from "../streaks/streak-grimoire-fixtures.ts";
 
-const NO_LISTS = { choices: [], defaults: {} };
-const TASK_LISTS: StreakTaskLists = {
+const NO_PASSAGES: StreakTaskPassages = { choices: [], defaults: {} };
+const TASK_PASSAGES: StreakTaskPassages = {
   choices: [
     {
-      questId: STREAK_QUEST.quest.id,
-      questName: STREAK_QUEST.quest.name,
-      id: STREAK_LIST_ID,
+      questId: STREAK_GRIMOIRE.quest.id,
+      grimoireName: STREAK_GRIMOIRE.quest.name,
+      id: STREAK_PASSAGE_ID,
       name: "Tasks",
     },
   ],
-  defaults: { daily: STREAK_LIST_ID },
+  defaults: { daily: STREAK_PASSAGE_ID },
 };
 
 const STREAK_UNIT = /[a-z]+/u;
@@ -45,13 +45,13 @@ const REVIEW = "Review the budget";
 
 // The quest with a weekly and a monthly task in place of its daily ones.
 // Its today is Tuesday 24 November, in the week from Sunday the 22nd.
-const LONGER_QUEST: StreakQuest = {
+const LONGER_GRIMOIRE: StreakGrimoire = {
   quest: {
-    id: questIdFixture("9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"),
+    id: grimoireIdFixture("9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"),
     name: "Family",
   },
   history: {
-    ...STREAK_QUEST.history,
+    ...STREAK_GRIMOIRE.history,
     checkOffs: [
       { number: 3, dates: ["2026-11-12", "2026-11-20"] },
       { number: 4, dates: ["2026-10-31"] },
@@ -76,7 +76,7 @@ const LONGER_QUEST: StreakQuest = {
 };
 
 // Home's three streak tables, one for each cadence.
-function everyCadence(quests: readonly StreakQuest[]): JSX.Element {
+function everyCadence(quests: readonly StreakGrimoire[]): JSX.Element {
   return (
     <>
       {CADENCES.map((cadence) => (
@@ -84,7 +84,7 @@ function everyCadence(quests: readonly StreakQuest[]): JSX.Element {
           key={cadence}
           cadence={cadence}
           quests={quests}
-          taskLists={NO_LISTS}
+          taskPassages={NO_PASSAGES}
         />
       ))}
     </>
@@ -106,8 +106,8 @@ describe("use_case_home_add_recurring_task", () => {
     await render(
       <StreakTable
         cadence="daily"
-        quests={[STREAK_QUEST]}
-        taskLists={TASK_LISTS}
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={TASK_PASSAGES}
       />,
     );
     await addDaily().click();
@@ -126,12 +126,12 @@ describe("use_case_home_add_recurring_task", () => {
   });
 
   test("choosing One-off saves the task without a repeating cadence", async () => {
-    vi.mocked(changeListItemAction).mockResolvedValue({ kind: "saved" });
+    vi.mocked(changeSpellAction).mockResolvedValue({ kind: "saved" });
     await render(
       <StreakTable
         cadence="daily"
-        quests={[STREAK_QUEST]}
-        taskLists={TASK_LISTS}
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={TASK_PASSAGES}
       />,
     );
     await addDaily().click();
@@ -150,9 +150,9 @@ describe("use_case_home_add_recurring_task", () => {
     await dialog.getByRole(...named("button", HOME_COPY.add)).click();
 
     await expect.element(dialog).not.toBeInTheDocument();
-    expect(changeListItemAction).toHaveBeenLastCalledWith({
-      questId: STREAK_QUEST.quest.id,
-      listId: STREAK_LIST_ID,
+    expect(changeSpellAction).toHaveBeenLastCalledWith({
+      questId: STREAK_GRIMOIRE.quest.id,
+      listId: STREAK_PASSAGE_ID,
       change: { kind: "add", text: CALL, cadence: undefined },
     });
   });
@@ -160,15 +160,15 @@ describe("use_case_home_add_recurring_task", () => {
   test("a refused add keeps the draft and announces the problem", {
     tags: ["feedback-recovery"],
   }, async () => {
-    vi.mocked(changeListItemAction).mockResolvedValue({
+    vi.mocked(changeSpellAction).mockResolvedValue({
       kind: "problem",
-      text: LISTS_COPY.changeProblems.missing,
+      text: PASSAGES_COPY.changeProblems.missing,
     });
     await render(
       <StreakTable
         cadence="daily"
-        quests={[STREAK_QUEST]}
-        taskLists={TASK_LISTS}
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={TASK_PASSAGES}
       />,
     );
     await addDaily().click();
@@ -177,7 +177,7 @@ describe("use_case_home_add_recurring_task", () => {
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(LISTS_COPY.changeProblems.missing);
+      .toHaveTextContent(PASSAGES_COPY.changeProblems.missing);
     await expect.element(taskField()).toHaveValue(CALL);
     await expect.element(taskField()).toHaveFocus();
   });
@@ -191,14 +191,38 @@ function square(
 }
 
 describe("use_case_home_streaks", () => {
+  test("a checked-off square leaves the rest of its touch target clear", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    await render(
+      <StreakTable
+        cadence="daily"
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={NO_PASSAGES}
+      />,
+    );
+
+    const checked = square(STRETCH, "Tue 24 Nov");
+
+    await expect.element(checked).toHaveAttribute("aria-pressed", "true");
+
+    const background = getComputedStyle(checked.element());
+
+    expect(background.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+
+    await checked.hover();
+
+    expect(background.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
   test("the table links each quest and shows each task's week and streak", {
     tags: ["discoverability"],
   }, async () => {
     await render(
       <StreakTable
         cadence="daily"
-        quests={[STREAK_QUEST]}
-        taskLists={NO_LISTS}
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={NO_PASSAGES}
       />,
     );
 
@@ -214,8 +238,8 @@ describe("use_case_home_streaks", () => {
       )
       .not.toBeInTheDocument();
     await expect
-      .element(page.getByRole(...named("link", STREAK_QUEST.quest.name)))
-      .toHaveAttribute("href", `/quests/${STREAK_QUEST.quest.id}`);
+      .element(page.getByRole(...named("link", STREAK_GRIMOIRE.quest.name)))
+      .toHaveAttribute("href", `/grimoires/${STREAK_GRIMOIRE.quest.id}`);
     await expect
       .element(page.getByRole(...named("rowheader", STRETCH)))
       .toBeVisible();
@@ -257,15 +281,15 @@ describe("use_case_home_streaks", () => {
       await render(
         <StreakTable
           cadence="daily"
-          quests={[STREAK_QUEST]}
-          taskLists={NO_LISTS}
+          quests={[STREAK_GRIMOIRE]}
+          taskPassages={NO_PASSAGES}
         />,
       );
 
       await square(SKETCH, period).click();
 
       await expect(saved.called).resolves.toStrictEqual([
-        { questId: STREAK_QUEST.quest.id, date, number: 2, done: true },
+        { questId: STREAK_GRIMOIRE.quest.id, date, number: 2, done: true },
       ]);
 
       await expect
@@ -300,8 +324,8 @@ describe("use_case_home_streaks", () => {
     await render(
       <StreakTable
         cadence="daily"
-        quests={[STREAK_QUEST]}
-        taskLists={NO_LISTS}
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={NO_PASSAGES}
       />,
     );
 
@@ -316,14 +340,18 @@ describe("use_case_home_streaks", () => {
     tags: ["discoverability"],
   }, async () => {
     const mark = holdAction(vi.mocked(markTaskPeriodAction));
-    await render(everyCadence([STREAK_QUEST, LONGER_QUEST]));
+    await render(everyCadence([STREAK_GRIMOIRE, LONGER_GRIMOIRE]));
 
     const tables = page.getByRole("table");
 
     await expect.element(tables).toHaveLength(CADENCES.length);
 
     await Promise.all(
-      ["Daily Spells", "Weekly Spells", "Monthly Spells"].map(async (name) => {
+      [
+        CADENCE_COPY.words("daily").heading,
+        CADENCE_COPY.words("weekly").heading,
+        CADENCE_COPY.words("monthly").heading,
+      ].map(async (name) => {
         await expect
           .element(page.getByRole(...named("table", name)))
           .toBeVisible();
@@ -338,8 +366,8 @@ describe("use_case_home_streaks", () => {
       .element(weeks.getByRole(...named("columnheader", "Sun 22 Nov")))
       .toBeVisible();
     await expect
-      .element(weeks.getByRole(...named("link", LONGER_QUEST.quest.name)))
-      .toHaveAttribute("href", `/quests/${LONGER_QUEST.quest.id}`);
+      .element(weeks.getByRole(...named("link", LONGER_GRIMOIRE.quest.name)))
+      .toHaveAttribute("href", `/grimoires/${LONGER_GRIMOIRE.quest.id}`);
 
     const call = page.getByRole(...named("row", containing(CALL)));
 
@@ -371,14 +399,14 @@ describe("use_case_home_streaks", () => {
 
     await expect(mark.called).resolves.toStrictEqual([
       {
-        questId: LONGER_QUEST.quest.id,
+        questId: LONGER_GRIMOIRE.quest.id,
         date: "2026-11-08",
         number: 3,
         done: false,
       },
     ]);
     expect(markTaskPeriodAction).toHaveBeenCalledTimes(1);
-    expect(changeListItemAction).not.toHaveBeenCalled();
+    expect(changeSpellAction).not.toHaveBeenCalled();
 
     mark.answer({ kind: "saved" });
   });

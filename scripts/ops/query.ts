@@ -14,7 +14,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { parseEnv } from "node:util";
-import { openPool } from "../../apps/web/src/db/client.ts";
+import { openPool } from "../../apps/web/src/server/infrastructure/db/client.ts";
 import { processSetting } from "../node-environment.ts";
 
 // A variable's value, or undefined when it's unset or empty. A pulled sensitive
@@ -49,8 +49,8 @@ async function query(args: readonly string[]): Promise<void> {
 
   // The same directory as scripts/ops/project.sh's OPS_ENV_DIR.
   const dir: string =
-    nonempty(processSetting("projectBuddyOpsDir")) ??
-    join(homedir(), ".config/project-buddy");
+    nonempty(processSetting("opsDir")) ??
+    join(homedir(), ".config/drudgery-downfall");
   const file: string = join(dir, `${environment}.env`);
   let variables: NodeJS.Dict<string>;
   try {

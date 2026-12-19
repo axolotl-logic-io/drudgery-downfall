@@ -2,32 +2,32 @@
 
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
-import { requireUser } from "@/auth/current-user.ts";
-import { QUEST_ID } from "@/ids.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import {
-  pinLibraryQuest,
+  pinLibraryGrimoire,
   placeLibraryPin,
-  setLibraryPinLists,
-} from "@/library/library-pin-writes.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { PIN_EDGE } from "@/lists/list-pin-layout.ts";
-import { ensureLife } from "@/quests/store.ts";
+  setLibraryPinPassages,
+} from "@/server/writes/library/library-pin-writes.ts";
 import type { PinActionResult } from "@/shared/contracts/pins.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
 
-const PIN_ARGUMENTS = z.object({ questId: QUEST_ID, pinned: z.boolean() });
+const PIN_ARGUMENTS = z.object({ questId: GRIMOIRE_ID, pinned: z.boolean() });
 const PLACE_ARGUMENTS = z
   .object({
-    questId: QUEST_ID,
-    target: QUEST_ID.optional(),
+    questId: GRIMOIRE_ID,
+    target: GRIMOIRE_ID.optional(),
     edge: PIN_EDGE.optional(),
   })
   .refine(({ target, edge }) => edge === undefined || target !== undefined);
 const SHOW_ARGUMENTS = z.object({
-  questId: QUEST_ID,
-  listIds: LIST_ID.array().nullable(),
+  questId: GRIMOIRE_ID,
+  listIds: PASSAGE_ID.array().nullable(),
 });
 
-async function pinLibraryQuestAction(
+async function pinLibraryGrimoireAction(
   questId: string,
   pinned: boolean,
 ): Promise<PinActionResult> {
@@ -37,7 +37,7 @@ async function pinLibraryQuestAction(
     return { ok: false };
   }
   return await pinAction(() =>
-    pinLibraryQuest(user.id, input.data.questId, input.data.pinned),
+    pinLibraryGrimoire(user.id, input.data.questId, input.data.pinned),
   );
 }
 
@@ -54,7 +54,7 @@ async function placeLibraryPinAction(
   return await pinAction(() => placeLibraryPin(user.id, input.data));
 }
 
-async function setLibraryPinListsAction(
+async function setLibraryPinPassagesAction(
   questId: string,
   listIds: readonly string[] | null,
 ): Promise<PinActionResult> {
@@ -64,7 +64,7 @@ async function setLibraryPinListsAction(
     return { ok: false };
   }
   return await pinAction(() =>
-    setLibraryPinLists(user.id, input.data.questId, input.data.listIds),
+    setLibraryPinPassages(user.id, input.data.questId, input.data.listIds),
   );
 }
 
@@ -74,8 +74,8 @@ async function prepareLibraryLifeAction(): Promise<void> {
 }
 
 export {
-  pinLibraryQuestAction,
+  pinLibraryGrimoireAction,
   placeLibraryPinAction,
   prepareLibraryLifeAction,
-  setLibraryPinListsAction,
+  setLibraryPinPassagesAction,
 };

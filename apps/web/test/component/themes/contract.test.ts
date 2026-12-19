@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // The token contract's shape, read from the CSS itself: themes.css loads
 // every stylesheet in src/themes and each theme into the themes layer, and
 // the contract's utilities read tokens rather than spelling out colours. The
@@ -5,7 +6,7 @@
 // cascade, by theme-tokens.browser.test.tsx.
 
 import { describe, expect, test } from "vitest";
-import { THEMES } from "@/themes/themes.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import {
   colorUtilities,
   THEME_STYLESHEET_NAMES,
@@ -15,6 +16,13 @@ import {
 
 // A utility's value that reads one token, such as "var(--surface)".
 const TOKEN_READ = /^var\(--[\w-]+\)$/u;
+const GLOBALS_CSS: string = Object.values(
+  import.meta.glob<string>("/src/app/globals.css", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
+).join("");
 
 describe("themes.css", () => {
   test("loads every stylesheet in src/themes", () => {
@@ -51,6 +59,16 @@ describe("contract.css", () => {
     expect(
       utilities.filter(([, value]) => !TOKEN_READ.test(value)),
       "colour utilities that don't read a single token with var(--token)",
+    ).toStrictEqual([]);
+  });
+});
+
+describe("globals.css", () => {
+  test("names no specific themes", () => {
+    expect(GLOBALS_CSS.length).toBeGreaterThan(0);
+    expect(
+      THEMES.filter((theme) => GLOBALS_CSS.includes(theme)),
+      "theme names hardcoded in globals.css",
     ).toStrictEqual([]);
   });
 });

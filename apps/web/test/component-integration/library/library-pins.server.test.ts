@@ -1,19 +1,20 @@
 import { describe, expect, test } from "vitest";
 import {
-  pinLibraryQuestAction,
+  pinLibraryGrimoireAction,
   placeLibraryPinAction,
-  setLibraryPinListsAction,
+  setLibraryPinPassagesAction,
 } from "@/actions/library/library-pin-actions.ts";
-import { readLibraryPins } from "@/library/library-pin-reads.ts";
+import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import {
-  pinLibraryQuest,
+  pinLibraryGrimoire,
   placeLibraryPin,
-} from "@/library/library-pin-writes.ts";
-import { pinRows } from "@/lists/list-pin-layout.ts";
-import { readLists, saveList } from "@/lists/list-store.ts";
-import { removeFromQuest } from "@/quests/membership-store.ts";
-import { changeQuestStatus } from "@/quests/store.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+} from "@/server/writes/library/library-pin-writes.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { pinRows } from "@/shared/domain/passages/passage-pin-layout.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
@@ -24,18 +25,18 @@ describe("personal grimoire pins", () => {
     const first = await herData.quest("Garden");
     const second = await herData.quest("Kitchen");
     await addMember(her, first.id, other);
-    await pinLibraryQuest(other.id, first.id, true);
+    await pinLibraryGrimoire(other.id, first.id, true);
     function read(): ReturnType<typeof readLibraryPins> {
       return readLibraryPins(her.id);
     }
 
     await expect(
-      writeExpiresRead(read, () => pinLibraryQuestAction(first.id, true)),
+      writeExpiresRead(read, () => pinLibraryGrimoireAction(first.id, true)),
     ).resolves.toBe(true);
-    await expect(pinLibraryQuestAction(second.id, true)).resolves.toStrictEqual(
-      { ok: true },
-    );
-    await expect(pinLibraryQuest(her.id, first.id, true)).resolves.toBe(
+    await expect(
+      pinLibraryGrimoireAction(second.id, true),
+    ).resolves.toStrictEqual({ ok: true });
+    await expect(pinLibraryGrimoire(her.id, first.id, true)).resolves.toBe(
       "unchanged",
     );
     expect((await read()).map(({ id }) => id)).toStrictEqual([
@@ -43,7 +44,7 @@ describe("personal grimoire pins", () => {
       second.id,
     ]);
     await expect(
-      writeExpiresRead(read, () => pinLibraryQuestAction(first.id, false)),
+      writeExpiresRead(read, () => pinLibraryGrimoireAction(first.id, false)),
     ).resolves.toBe(true);
     expect((await read()).map(({ id }) => id)).toStrictEqual([second.id]);
     expect((await readLibraryPins(other.id)).map(({ id }) => id)).toStrictEqual(
@@ -56,9 +57,9 @@ describe("personal grimoire pins", () => {
     const first = await herData.quest("Garden");
     const second = await herData.quest("Kitchen");
     const third = await herData.quest("Observatory");
-    await pinLibraryQuest(her.id, first.id, true);
-    await pinLibraryQuest(her.id, second.id, true);
-    await pinLibraryQuest(her.id, third.id, true);
+    await pinLibraryGrimoire(her.id, first.id, true);
+    await pinLibraryGrimoire(her.id, second.id, true);
+    await pinLibraryGrimoire(her.id, third.id, true);
     function read(): ReturnType<typeof readLibraryPins> {
       return readLibraryPins(her.id);
     }
@@ -85,31 +86,31 @@ describe("personal grimoire pins", () => {
     const { her, herData } = await twoUsers();
     const source = await herData.quest("Garden");
     const destination = await herData.quest("Kitchen");
-    const [tasks, ideas] = await readLists(her.id, source.id);
-    const [foreign] = await readLists(her.id, destination.id);
+    const [tasks, ideas] = await readPassages(her.id, source.id);
+    const [foreign] = await readPassages(her.id, destination.id);
     requireTestCondition(
       tasks !== undefined && ideas !== undefined && foreign !== undefined,
       "Both grimoires have passages",
     );
-    await pinLibraryQuest(her.id, source.id, true);
+    await pinLibraryGrimoire(her.id, source.id, true);
     function read(): ReturnType<typeof readLibraryPins> {
       return readLibraryPins(her.id);
     }
 
     await expect(
       writeExpiresRead(read, () =>
-        setLibraryPinListsAction(source.id, [ideas.id, tasks.id]),
+        setLibraryPinPassagesAction(source.id, [ideas.id, tasks.id]),
       ),
     ).resolves.toBe(true);
     await expect(
-      setLibraryPinListsAction(source.id, [foreign.id]),
+      setLibraryPinPassagesAction(source.id, [foreign.id]),
     ).resolves.toStrictEqual({ ok: false });
     await expect(read()).resolves.toStrictEqual([
-      { id: source.id, row: null, shownListIds: [ideas.id, tasks.id] },
+      { id: source.id, row: null, shownPassageIds: [ideas.id, tasks.id] },
     ]);
     await expect(
       writeExpiresRead(read, () =>
-        saveList(
+        savePassage(
           her.id,
           source.id,
           { name: "Garden ideas", type: "plain" },
@@ -118,19 +119,21 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toBe(true);
     await expect(read()).resolves.toStrictEqual([
-      { id: source.id, row: null, shownListIds: [tasks.id] },
+      { id: source.id, row: null, shownPassageIds: [tasks.id] },
     ]);
     await expect(
-      setLibraryPinListsAction(source.id, []),
+      setLibraryPinPassagesAction(source.id, []),
     ).resolves.toStrictEqual({ ok: true });
     await expect(read()).resolves.toStrictEqual([
-      { id: source.id, row: null, shownListIds: [] },
+      { id: source.id, row: null, shownPassageIds: [] },
     ]);
     await expect(
-      writeExpiresRead(read, () => setLibraryPinListsAction(source.id, null)),
+      writeExpiresRead(read, () =>
+        setLibraryPinPassagesAction(source.id, null),
+      ),
     ).resolves.toBe(true);
     await expect(read()).resolves.toStrictEqual([
-      { id: source.id, row: null, shownListIds: null },
+      { id: source.id, row: null, shownPassageIds: null },
     ]);
   });
 
@@ -138,49 +141,51 @@ describe("personal grimoire pins", () => {
     const { her, other, otherData } = await twoUsers();
     const quest = await otherData.quest();
     await addMember(other, quest.id, her);
-    await pinLibraryQuest(her.id, quest.id, true);
+    await pinLibraryGrimoire(her.id, quest.id, true);
     function read(): ReturnType<typeof readLibraryPins> {
       return readLibraryPins(her.id);
     }
 
     await expect(
       writeExpiresRead(read, () =>
-        changeQuestStatus(other.id, quest.id, "deleted"),
+        changeGrimoireStatus(other.id, quest.id, "deleted"),
       ),
     ).resolves.toBe(true);
     await expect(read()).resolves.toStrictEqual([]);
-    await expect(pinLibraryQuestAction(quest.id, false)).resolves.toStrictEqual(
-      { ok: false },
-    );
+    await expect(
+      pinLibraryGrimoireAction(quest.id, false),
+    ).resolves.toStrictEqual({ ok: false });
     await expect(
       writeExpiresRead(read, () =>
-        changeQuestStatus(other.id, quest.id, "active"),
+        changeGrimoireStatus(other.id, quest.id, "active"),
       ),
     ).resolves.toBe(true);
     await expect(read()).resolves.toStrictEqual([
-      { id: quest.id, row: null, shownListIds: null },
+      { id: quest.id, row: null, shownPassageIds: null },
     ]);
 
     await expect(
       writeExpiresRead(read, () =>
-        removeFromQuest(other.id, { questId: quest.id, person: her.id }),
+        removeFromGrimoire(other.id, { questId: quest.id, person: her.id }),
       ),
     ).resolves.toBe(true);
     await expect(read()).resolves.toStrictEqual([]);
-    await expect(pinLibraryQuestAction(quest.id, true)).resolves.toStrictEqual({
+    await expect(
+      pinLibraryGrimoireAction(quest.id, true),
+    ).resolves.toStrictEqual({
       ok: false,
     });
     await expect(placeLibraryPinAction(quest.id)).resolves.toStrictEqual({
       ok: false,
     });
     await expect(
-      setLibraryPinListsAction(quest.id, null),
+      setLibraryPinPassagesAction(quest.id, null),
     ).resolves.toStrictEqual({ ok: false });
 
     await addMember(other, quest.id, her);
 
     await expect(read()).resolves.toStrictEqual([
-      { id: quest.id, row: null, shownListIds: null },
+      { id: quest.id, row: null, shownPassageIds: null },
     ]);
   });
 
@@ -189,13 +194,19 @@ describe("personal grimoire pins", () => {
     const quest = await herData.quest();
     const unknown = crypto.randomUUID();
 
-    await expect(pinLibraryQuestAction("bad-id", true)).resolves.toStrictEqual({
+    await expect(
+      pinLibraryGrimoireAction("bad-id", true),
+    ).resolves.toStrictEqual({
       ok: false,
     });
-    await expect(pinLibraryQuestAction(unknown, true)).resolves.toStrictEqual({
+    await expect(
+      pinLibraryGrimoireAction(unknown, true),
+    ).resolves.toStrictEqual({
       ok: false,
     });
-    await expect(pinLibraryQuestAction(quest.id, true)).resolves.toStrictEqual({
+    await expect(
+      pinLibraryGrimoireAction(quest.id, true),
+    ).resolves.toStrictEqual({
       ok: true,
     });
     await expect(
@@ -205,7 +216,7 @@ describe("personal grimoire pins", () => {
       placeLibraryPinAction(quest.id, undefined, "right"),
     ).resolves.toStrictEqual({ ok: false });
     await expect(
-      setLibraryPinListsAction(quest.id, ["bad-id"]),
+      setLibraryPinPassagesAction(quest.id, ["bad-id"]),
     ).resolves.toStrictEqual({ ok: false });
   });
 });

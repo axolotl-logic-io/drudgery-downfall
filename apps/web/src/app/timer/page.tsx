@@ -1,10 +1,26 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import type { JSX } from "react";
-import { CurrentTimerPage } from "@/components/timer/current-timer-page.tsx";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { TimerSetup } from "@/client/features/timer/timer-setup.tsx";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { currentTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 
 export const metadata: Metadata = { title: TIMER_COPY.title };
 
-export default function TimerPage(): JSX.Element {
-  return <CurrentTimerPage />;
+export default async function TimerPage(): Promise<JSX.Element> {
+  const user = await currentUser();
+  if (user !== undefined) {
+    const schedule = await readSharedTimer(user.id);
+    if (schedule !== null) {
+      redirect(currentTimerPath(user.id, schedule));
+    }
+  }
+  return (
+    <TimerLayout>
+      <TimerSetup />
+    </TimerLayout>
+  );
 }

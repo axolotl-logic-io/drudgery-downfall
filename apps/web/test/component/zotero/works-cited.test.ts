@@ -1,4 +1,4 @@
-// Zotero's bibliography HTML as the Works Cited entries Project Buddy shows,
+// Zotero's bibliography HTML as the Works Cited entries Drudgery's Downfall shows,
 // the order it lists them in, and how a search matches them.
 import { describe, expect, test } from "vitest";
 import {
@@ -6,7 +6,7 @@ import {
   entryHolds,
   inWorksCitedOrder,
   plainText,
-} from "@/zotero/works-cited.ts";
+} from "@/shared/domain/zotero/works-cited.ts";
 
 // An entry as Zotero's MLA bib HTML wraps it.
 function bib(entry: string): string {

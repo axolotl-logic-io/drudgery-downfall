@@ -1,15 +1,15 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { getDb, inTransaction } from "@/db/client.ts";
-import { users } from "@/db/tables/users.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import type { UserId } from "@/ids.ts";
-import { readLists } from "@/lists/list-store.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,
-  writeAndReadList,
+  writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
@@ -66,7 +66,7 @@ describe("account deletion", () => {
       undoRole: "owner",
       expected: {
         result: "saved",
-        list: { listItems: [{ checkedOff: true }] },
+        list: { spells: [{ checkedOff: true }] },
       },
     },
   ] as const)(
@@ -76,31 +76,36 @@ describe("account deletion", () => {
       const member = await testUser();
       const quest = await testData(owner).quest();
       await addMember(owner, quest.id, member);
-      const [list] = await readLists(owner.id, quest.id);
+      const [list] = await readPassages(owner.id, quest.id);
       requireTestCondition(list !== undefined, "Missing list");
-      const added = await writeAndReadList(owner.id, quest.id, list.id, {
+      const added = await writeAndReadPassage(owner.id, quest.id, list.id, {
         kind: "add",
         text: "Mix the glaze",
       });
-      const task = added.list?.listItems[0];
+      const task = added.list?.spells[0];
       requireTestCondition(task !== undefined, "Missing task");
-      const questActors = { owner, member };
-      const { [role]: earner, [undoRole]: undoer } = questActors;
-      await writeAndReadList(earner.id, quest.id, list.id, {
+      const grimoireActors = { owner, member };
+      const { [role]: earner, [undoRole]: undoer } = grimoireActors;
+      await writeAndReadPassage(earner.id, quest.id, list.id, {
         kind: "check",
         id: task.id,
         checkedOff: true,
       });
-      const unchecked = await writeAndReadList(undoer.id, quest.id, list.id, {
-        kind: "check",
-        id: task.id,
-        checkedOff: false,
-      });
+      const unchecked = await writeAndReadPassage(
+        undoer.id,
+        quest.id,
+        list.id,
+        {
+          kind: "check",
+          id: task.id,
+          checkedOff: false,
+        },
+      );
       const version = unchecked.list?.version;
       requireTestCondition(version !== undefined, "Missing version to undo");
 
       const [deletion, undo] = await deleteWhileWriting(earner.id, () =>
-        writeAndReadList(undoer.id, quest.id, list.id, {
+        writeAndReadPassage(undoer.id, quest.id, list.id, {
           kind: "undo",
           version,
         }),

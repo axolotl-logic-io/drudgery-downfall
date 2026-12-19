@@ -22,7 +22,7 @@ const LONG_BRANCH = `issues/${"x".repeat(LONG_BRANCH_LENGTH)}`;
 const BRANCH_NAME = /^pb_issues_12_quest_trail_[\da-f]{8}_dev$/u;
 
 const owner: DatabaseOwner = {
-  repository: "/work/project-buddy/.git",
+  repository: "/work/drudgery-downfall/.git",
   branch: "issues/12-Quest Trail",
   worktree: "/work/trees/one",
 };

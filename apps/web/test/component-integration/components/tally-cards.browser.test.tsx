@@ -1,4 +1,4 @@
-// "use_case_tally_lists" in the browser: a tally list shows each tally as a
+// "use_case_tally_passages" in the browser: a tally list shows each tally as a
 // counter card, with Increment and Edit today each opening a number field.
 // What they save is the server tests'.
 
@@ -9,24 +9,24 @@ import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
-import { EditableScroll } from "@/components/editable-scroll.tsx";
-import type { ListItem } from "@/lists/list-item-store.ts";
-import type { List } from "@/lists/list-store.ts";
-import { TALLY_DAYS } from "@/tallies/tally.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
+import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 import {
   BOOKS,
-  TALLY_LIST_ID,
-  TALLY_QUEST,
+  TALLY_GRIMOIRE,
+  TALLY_PASSAGE_ID,
   WORDS,
   WORDS_ID,
-} from "../tallies/tally-quest-fixtures.ts";
+} from "../tallies/tally-grimoire-fixtures.ts";
 
-const LIST: List = {
-  id: TALLY_LIST_ID,
+const PASSAGE: Passage = {
+  id: TALLY_PASSAGE_ID,
   position: 1,
   name: "Counts",
   type: "tally",
@@ -34,7 +34,7 @@ const LIST: List = {
 };
 const status = page.getByRole("status").filter({ hasText: TALLIES_COPY.saved });
 
-const CONTENTS: readonly ListItem[] = TALLY_QUEST.tallies.map(
+const CONTENTS: readonly Spell[] = TALLY_GRIMOIRE.tallies.map(
   ({ id, text }) => ({
     id,
     text,
@@ -53,24 +53,24 @@ function card(text: string): ReturnType<typeof page.getByRole> {
     .filter({ has: page.getByText(text, { exact: true }) });
 }
 
-async function renderList(): Promise<void> {
+async function renderPassage(): Promise<void> {
   await render(
-    <EditableScroll
+    <EditablePassage
       view="page"
-      questId={TALLY_QUEST.quest.id}
-      list={LIST}
+      questId={TALLY_GRIMOIRE.quest.id}
+      list={PASSAGE}
       contents={CONTENTS}
-      moveQuests={[]}
-      tallies={TALLY_QUEST}
+      moveGrimoires={[]}
+      tallies={TALLY_GRIMOIRE}
     />,
   );
 }
 
-describe("use_case_tally_lists", () => {
+describe("use_case_tally_passages", () => {
   test("each tally is a card with today's total, its last seven days and its total", {
     tags: ["discoverability"],
   }, async () => {
-    await renderList();
+    await renderPassage();
 
     const words = card(WORDS);
 
@@ -99,13 +99,13 @@ describe("use_case_tally_lists", () => {
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
 
     await words
-      .getByRole(...named("button", LISTS_COPY.actions("tally")))
+      .getByRole(...named("button", PASSAGES_COPY.actions("tally")))
       .click();
 
     await expect
       .element(
         page.getByRole(
-          ...named("menuitem", LISTS_COPY.removeListItem("tally")),
+          ...named("menuitem", PASSAGES_COPY.removeSpell("tally")),
         ),
       )
       .toBeVisible();
@@ -113,7 +113,7 @@ describe("use_case_tally_lists", () => {
 
   test("opens a number field on Increment and shows the new total for today before the server replies", async () => {
     const increment = holdAction(vi.mocked(incrementTallyAction));
-    await renderList();
+    await renderPassage();
 
     await card(WORDS)
       .getByRole(...named("button", TALLIES_COPY.increment))
@@ -130,7 +130,7 @@ describe("use_case_tally_lists", () => {
       .click();
 
     await expect(increment.called).resolves.toStrictEqual([
-      { questId: TALLY_QUEST.quest.id, id: WORDS_ID, amount: "-2.75" },
+      { questId: TALLY_GRIMOIRE.quest.id, id: WORDS_ID, amount: "-2.75" },
     ]);
     expect(incrementTallyAction).toHaveBeenCalledTimes(1);
     await expect.element(field).not.toBeInTheDocument();
@@ -146,7 +146,7 @@ describe("use_case_tally_lists", () => {
 
   test("opens today's total on Edit today and restores it and reopens the field after a refusal", async () => {
     const edit = holdAction(vi.mocked(setTallyDayAction));
-    await renderList();
+    await renderPassage();
 
     await card(WORDS)
       .getByRole(...named("button", TALLIES_COPY.editToday))
@@ -162,9 +162,9 @@ describe("use_case_tally_lists", () => {
 
     await expect(edit.called).resolves.toStrictEqual([
       {
-        questId: TALLY_QUEST.quest.id,
+        questId: TALLY_GRIMOIRE.quest.id,
         id: WORDS_ID,
-        date: TALLY_QUEST.today,
+        date: TALLY_GRIMOIRE.today,
         total: "300.5",
       },
     ]);
@@ -174,11 +174,11 @@ describe("use_case_tally_lists", () => {
       .element(card(WORDS).getByText("300.5", { exact: true }))
       .toBeVisible();
 
-    edit.answer({ kind: "problem", text: LISTS_COPY.saveFailed });
+    edit.answer({ kind: "problem", text: PASSAGES_COPY.saveFailed });
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(LISTS_COPY.saveFailed);
+      .toHaveTextContent(PASSAGES_COPY.saveFailed);
     await expect.element(field).toHaveDisplayValue("300.5");
     await expect
       .element(card(WORDS).getByText("250", { exact: true }))
@@ -191,10 +191,10 @@ describe("use_case_tally_lists", () => {
   }, async () => {
     vi.mocked(incrementTallyAction).mockResolvedValueOnce({
       kind: "problem",
-      text: LISTS_COPY.saveFailed,
+      text: PASSAGES_COPY.saveFailed,
     });
     const edit = holdAction(vi.mocked(setTallyDayAction));
-    await renderList();
+    await renderPassage();
     const words = card(WORDS);
     await words.getByRole(...named("button", TALLIES_COPY.increment)).click();
     await words.getByRole("spinbutton").fill("2");
@@ -202,7 +202,7 @@ describe("use_case_tally_lists", () => {
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(LISTS_COPY.saveFailed);
+      .toHaveTextContent(PASSAGES_COPY.saveFailed);
 
     await words.getByRole(...named("button", TALLIES_COPY.cancel)).click();
     await words.getByRole(...named("button", TALLIES_COPY.editToday)).click();
@@ -220,7 +220,7 @@ describe("use_case_tally_lists", () => {
   test("a number a tally can't hold is refused with the reason, and Cancel closes the field", {
     tags: ["feedback-recovery"],
   }, async () => {
-    await renderList();
+    await renderPassage();
 
     await card(WORDS)
       .getByRole(...named("button", TALLIES_COPY.increment))

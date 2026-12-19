@@ -67,11 +67,11 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 ## Tasks
 
 - Keep local resources isolated per checkout and discoverable without configuration. Test commands must derive their own database and port settings.
-- Run the local database servers only from their Compose files, with `mise run //apps/web:db:up`. Never start a PostgreSQL server of your own in their place, such as an embedded or Homebrew one. The tests would run against a build other than the pinned image, and its data would outlive a reset. If Docker isn't running or a server's port is held, report it instead of working around it.
+- Run the local database servers only from their Compose files. `mise run setup` from the repository root starts them as part of preparing a checkout. To start or restart them on their own, run `mise run //apps/web:db:up`. Never start a PostgreSQL server of your own in their place, such as an embedded or Homebrew one. The tests would run against a build other than the pinned image, and its data would outlive a reset. If Docker isn't running or a server's port is held, report it instead of working around it.
 
 ## Site design
 
-- Keep routes and pages thin. Put domain decisions in domain modules.
+- Define a named page component in each `page.tsx`. Compose the page there and extract feature components and reads for the work they own. Put domain decisions in domain modules.
 - Render the not-found view directly when a page or its child cannot find its data. Calling Next.js's `notFound()` during rendering can abort a Suspense boundary after the response has started. When the document needs HTTP 404, decide it in the request gate before Next.js streams the page. The Biome rule also covers shared components and helpers. Server Action modules can still use `notFound()` to handle form submissions.
 
 ### Web module boundaries
@@ -83,10 +83,10 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 
 ## Site UI
 
-- Put new copy in its area module under `src/ui/copy/`. Give each section one `<SECTION>_COPY` export and import it directly.
+- Put new copy in its area module under `src/shared/presentation/copy/`. Give each section one `<SECTION>_COPY` export and import it directly.
 - Size touch targets with `--target-size` so appearance spacing changes cannot shrink them.
 - Keep all CSS imports and rules in cascade layers. Declare every custom property you read.
-- Reuse the building blocks in `src/components/ui/` for shared UI patterns. Define recurring variants and interaction styles in the building block with token-backed Tailwind utilities. Keep feature layout at the point of use.
+- Reuse the building blocks in `src/shared/presentation/ui/` and `src/client/shared/ui/` for shared UI patterns. Define recurring variants and interaction styles in the building block with token-backed Tailwind utilities. Keep feature layout at the point of use.
 - The root layout uses `PageFrame` from `src/shared/presentation/` to set the page width and gutters. Use `PageWorkspace` for shared content insets, and set feature-specific grids and docks inside the feature.
 - Use the theme contract for color, typography, spacing and other appearance values. Set semantic token values where the theme defines each appearance. The contract exposes those tokens to Tailwind.
 - Use `useNotification` for completed actions and failures that need no inline correction. Put recovery actions such as Undo in the notification with its message. The notification stays above the bottom of the page until the user dismisses it, another notification replaces it, or the user navigates.
@@ -95,7 +95,7 @@ Never print a `.env*` file. Never copy a secret into code, docs, logs, issues or
 
 ## Site data
 
-- **Store reads are cached; store writes expire them.** A store read runs under `"use cache"`, keyed by the acting user, and calls `keepRead` or a `keepQuest*` helper (`src/db/read-cache.ts`, `src/quests/quest-reads.ts`), which tags it with the user's account and every grimoire it reads through, and gives a read of today a lifetime that ends at midnight. A store write calls `expireReads` with every account and grimoire it changed, after its transaction commits; a name, time zone or sign-up change calls `expireAccountReads`. Callers never name a tag. Server tests check that a write expires the reads it changes, for every user who reads them, with `writeExpiresRead` (`test/component-integration/test-database/read-cache-test-kit.ts`). Pages and layouts never write: a write while rendering is refused.
+- **Store reads are cached; store writes expire them.** A store read runs under `"use cache"`, keyed by the acting user, and calls `keepRead` or a `keepGrimoire*` helper (`src/server/infrastructure/db/read-cache.ts`, `src/server/reads/grimoires/grimoire-reads.ts`), which tags it with the user's account and every grimoire it reads through, and gives a read of today a lifetime that ends at midnight. A store write calls `expireReads` with every account and grimoire it changed, after its transaction commits; a name, time zone or sign-up change calls `expireAccountReads`. Callers never name a tag. Server tests check that a write expires the reads it changes, for every user who reads them, with `writeExpiresRead` (`test/component-integration/test-database/read-cache-test-kit.ts`). Pages and layouts never write: a write while rendering is refused.
 - **Migrations must work with the live build.** Add schema before deploying code that needs it. Drop schema in a later release after the live build stops using it.
 
 ## Site tests
@@ -121,7 +121,7 @@ See [Drudgery's Downfall test practices](project-practices-tests.md) for local t
 
 ### GitHub deployment environments
 
-Configure the repository's GitHub Environments before changing the workflows that use them. GitHub treats environment names as case-insensitive. For the initial migration, follow the [credential rollout on issue #1232](https://github.com/axolotl-logic-io/project-buddy/issues/1232#issuecomment-7480681759).
+Configure the repository's GitHub Environments before changing the workflows that use them. GitHub treats environment names as case-insensitive. For the initial migration, follow the [credential rollout on issue #1232](https://github.com/axolotl-logic-io/drudgery-downfall/issues/1232#issuecomment-7480681759).
 
 | GitHub environment | Deployment branch rule | Secrets | Variables |
 | --- | --- | --- | --- |

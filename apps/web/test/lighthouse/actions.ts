@@ -1,17 +1,17 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { periodName } from "@/components/calendar-days.ts";
-import { getDb } from "@/db/client.ts";
-import { listItems } from "@/db/tables/lists.ts";
-import { writeListContents } from "@/lists/list-item-store.ts";
-import { pinList } from "@/lists/list-pin-store.ts";
-import { saveList } from "@/lists/list-store.ts";
-import { localDate } from "@/streaks/streaks.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { NEW_QUEST_COPY } from "@/ui/copy/quests.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { TALLIES_COPY } from "@/ui/copy/tallies.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { pinPassage } from "@/server/writes/passages/passage-pin-store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { localDate } from "@/shared/domain/streaks/streaks.ts";
+import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { named } from "../support/stable/named.ts";
 import {
@@ -23,12 +23,12 @@ import { testDatabaseTime } from "../support/test-database/clock-test-kit.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
 import type { ActionName, PageName } from "./options.ts";
 
-const QUEST = "Lighthouse garden";
+const GRIMOIRE = "Lighthouse garden";
 const TASK = "Order seeds";
 const TALLY = "Waterings";
-const TALLY_LIST = "Tallies";
-const NEW_QUEST = "Lighthouse new quest";
-const QUEST_PATH = /\/quests\/[^/?]+$/u;
+const TALLY_PASSAGE = "Tallies";
+const NEW_GRIMOIRE = "Lighthouse new quest";
+const GRIMOIRE_PATH = /\/grimoires\/[^/?]+$/u;
 
 interface Action {
   readonly target: Locator;
@@ -71,7 +71,7 @@ async function unmark(page: Page): Promise<Action> {
 }
 
 async function incrementTally(page: Page): Promise<Action> {
-  const list = page.getByRole(...named("list", TALLY_LIST));
+  const list = page.getByRole(...named("list", TALLY_PASSAGE));
   await click(button(list, TALLIES_COPY.increment));
   await fill(
     list.getByRole(...named("spinbutton", TALLIES_COPY.incrementBy(TALLY))),
@@ -88,7 +88,7 @@ async function addTask(page: Page): Promise<Action> {
   await quickAdd.prepare(dialog, "Buy gloves", "Tasks");
   return visible(
     quickAdd.submitButton(dialog),
-    dialog.getByText(QUICK_ADD_COPY.savedToList(QUEST, "Tasks"), {
+    dialog.getByText(QUICK_ADD_COPY.savedToPassage(GRIMOIRE, "Tasks"), {
       exact: true,
     }),
   );
@@ -101,27 +101,27 @@ function startTimer(page: Page): Action {
   );
 }
 
-async function startQuest(page: Page): Promise<Action> {
-  await click(button(page, NEW_QUEST_COPY.open));
-  const dialog = page.getByRole(...named("dialog", NEW_QUEST_COPY.title));
-  await click(dialog.getByRole(...named("button", NEW_QUEST_COPY.next)));
+async function startGrimoire(page: Page): Promise<Action> {
+  await click(button(page, NEW_GRIMOIRE_COPY.open));
+  const dialog = page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title));
+  await click(dialog.getByRole(...named("button", NEW_GRIMOIRE_COPY.next)));
   const details = page.getByRole(
     ...named(
       "dialog",
-      NEW_QUEST_COPY.detailsTitle(NEW_QUEST_COPY.templates.starter.name),
+      NEW_GRIMOIRE_COPY.detailsTitle(NEW_GRIMOIRE_COPY.templates.starter.name),
     ),
   );
   await fill(
-    details.getByRole(...named("textbox", NEW_QUEST_COPY.nameLabel)),
-    NEW_QUEST,
+    details.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
+    NEW_GRIMOIRE,
   );
   return {
-    target: button(details, NEW_QUEST_COPY.start),
+    target: button(details, NEW_GRIMOIRE_COPY.start),
     outcome: async (): Promise<void> => {
       const heading = page.getByRole(
-        ...named("heading", NEW_QUEST, { level: 1 }),
+        ...named("heading", NEW_GRIMOIRE, { level: 1 }),
       );
-      await measureVisibility(heading, "visible", QUEST_PATH);
+      await measureVisibility(heading, "visible", GRIMOIRE_PATH);
     },
   };
 }
@@ -138,35 +138,35 @@ const ACTIONS: Record<
   "increment-tally": { page: "overview", prepare: incrementTally },
   "quick-add-task": { page: "home", prepare: addTask },
   "start-timer": { page: "timer", prepare: startTimer },
-  "start-quest": { page: "quests", prepare: startQuest },
+  "start-grimoire": { page: "library", prepare: startGrimoire },
 };
 
 async function seedAction(
   action: ActionName,
   testData: TestData,
-  owner: Parameters<typeof saveList>[0],
+  owner: Parameters<typeof savePassage>[0],
 ): Promise<string> {
-  const quest = await testData.quest(QUEST);
+  const quest = await testData.quest(GRIMOIRE);
   const { [action]: target } = ACTIONS;
   if (action === "check-off-task" || action === "uncheck-task") {
     const task = await testData.task(quest, TASK, "daily");
     const yesterday = await testDatabaseTime(-1);
     await getDb()
-      .update(listItems)
+      .update(spells)
       .set({ createdAt: yesterday, recurringSince: yesterday })
-      .where(eq(listItems.id, task.id));
+      .where(eq(spells.id, task.id));
   } else {
     await testData.task(quest, TASK);
   }
   if (action === "increment-tally") {
-    const list = await saveList(owner, quest.id, {
-      name: TALLY_LIST,
+    const list = await savePassage(owner, quest.id, {
+      name: TALLY_PASSAGE,
       type: "tally",
     });
     if (typeof list !== "object" || !("id" in list)) {
       throw new Error("Could not seed a tally list");
     }
-    const seeded = await writeListContents(owner, quest.id, list.id, {
+    const seeded = await writePassageContents(owner, quest.id, list.id, {
       kind: "add",
       text: TALLY,
     });
@@ -175,10 +175,10 @@ async function seedAction(
     }
     // A list made after the quest's first starts unpinned, in All lists;
     // pinned, its tallies show on the Overview.
-    if ((await pinList(owner, quest.id, list.id, true)) !== "saved") {
+    if ((await pinPassage(owner, quest.id, list.id, true)) !== "saved") {
       throw new Error("Could not pin the tally list");
     }
-    return `/quests/${quest.id}`;
+    return `/grimoires/${quest.id}`;
   }
   if (target.page === "home") {
     return "/";

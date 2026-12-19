@@ -62,7 +62,7 @@ ${CATEGORY.options.map((category) => `mise run //apps/web:lighthouse:${category}
     );
     process.exitCode = 1;
   } else {
-    const directory = scratchDirectory("project-buddy-lighthouse");
+    const directory = scratchDirectory("drudgery-downfall-lighthouse");
     const run = lighthouseSubprocess.start(
       process.execPath,
       [

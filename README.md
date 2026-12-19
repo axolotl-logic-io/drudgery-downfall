@@ -104,7 +104,7 @@ mise run ops:env production
 mise run ops:query production "select count(*) from quests"
 ```
 
-`ops:link` links the local checkout to the `project-buddy` Vercel project.
+`ops:link` links the local checkout to the `drudgery-downfall` Vercel project.
 `ops:env` saves the environment variables to a private file outside the checkout.
 `ops:query` uses that file to run one SQL statement in a read-only transaction and prints the rows as JSON.
 `ops:env` and `ops:query` also accept `preview` and `development`.

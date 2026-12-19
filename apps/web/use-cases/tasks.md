@@ -1,12 +1,12 @@
 # Tasks
 
-A task is a spell in a task passage ([`use_case_list_types`](lists.md#use_case_list_types)). On a Tasks passage, each task has check-off controls and a task number.
+A task is a spell in a task passage ([`use_case_passage_kinds`](passages.md#use_case_passage_kinds)). On a Tasks passage, each task has check-off controls and a task number.
 
 ## use_case_change_tasks
 
 The user checks off, unchecks and edits the grimoire's tasks.
 
-- **Prerequisites:** [`use_case_open_quest`](quests.md#use_case_open_quest), with tasks in a passage.
+- **Prerequisites:** [`use_case_open_grimoire`](library-and-grimoires.md#use_case_open_grimoire), with tasks in a passage.
 - **Steps:**
   - The user opens a passage that holds tasks.
   - The user checks off a task, unchecks a checked-off one, adds one, edits one, moves one up or down, or removes one.
@@ -27,7 +27,7 @@ The user sets how often a task repeats when adding or editing it.
 - **Outcome:** A recurring task shows a repeat icon, named by its cadence, such as "Repeats weekly". Choosing **One-off** and saving removes the repeat icon. The page confirms the save and offers **Undo**. When the task's next period starts in the grimoire owner's time zone ([`use_case_set_time_zone`](accounts.md#use_case_set_time_zone)), a checked-off recurring task reads as unchecked again, keeping its text, number and place: a daily task at midnight, a weekly one at midnight on Sunday and a monthly one at midnight on the 1st. A checked-off one-off task stays checked off. Starting a new period takes back no experience, and checking the task off again earns it again.
 - **Variations:**
   - The user can also set the cadence from **Repeat** beside **Add** in a task passage's search box, or in the **Add** dialog of a task passage pinned on Overview. Each visit to the passage starts on **One-off**. In the search box, the hint names the cadence, Add or Enter adds it as a recurring task, and the choice stays after an add and after Escape clears the field. In the Add dialog, Add adds it as a recurring task and closes the dialog, and the next dialog starts on One-off. Undo removes the task.
-  - The user can add a recurring task from its cadence's section on Home, Daily Spells, Weekly Spells or Monthly Spells ([`use_case_home_add_recurring_task`](home.md#use_case_home_add_recurring_task)).
+  - The user can add a recurring task from its cadence's section on Home, Daily Tasks, Weekly Tasks or Monthly Tasks ([`use_case_home_add_recurring_task`](home.md#use_case_home_add_recurring_task)).
   - The **Repeat** picker is available for tasks.
   - A task checked off this week that changes from daily to weekly stays checked off until Sunday.
   - Midnight is the same for everyone in a shared grimoire: the owner's.

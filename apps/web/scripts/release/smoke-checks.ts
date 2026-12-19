@@ -4,7 +4,7 @@
 // Imports use relative paths so Node can run it directly, without the
 // app's alias resolver.
 
-import { SIGNUP_COPY } from "../../src/ui/copy/signup.ts";
+import { SIGNUP_COPY } from "../../src/shared/presentation/copy/signup.ts";
 
 // The part of fetch the checks use, so a test can pass a fake.
 type SmokeFetch = (url: string, init: RequestInit) => Promise<Response>;

@@ -1,18 +1,19 @@
 // Home's recurring task scenarios through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import type { QuestId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
-import { writeListContents } from "@/lists/list-item-store.ts";
-import { readLists, saveList } from "@/lists/list-store.ts";
-import { ensureLife } from "@/quests/store.ts";
-import type { Cadence } from "@/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { addMember } from "../support/quests/quest-members-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {
   click,
@@ -33,16 +34,16 @@ const CLEAN = "Clean the bathroom";
 const SHARPEN = "Sharpen the shears";
 
 interface Destination {
-  readonly questId: QuestId;
-  readonly id: ListId;
+  readonly questId: GrimoireId;
+  readonly id: PassageId;
 }
 
-async function listNamed(
+async function passageNamed(
   user: User,
-  questId: QuestId,
+  questId: GrimoireId,
   name: string,
 ): Promise<Destination> {
-  const list = (await readLists(user.id, questId)).find(
+  const list = (await readPassages(user.id, questId)).find(
     (row) => row.name === name,
   );
   requireTestCondition(list !== undefined, `No list named ${name}`);
@@ -55,7 +56,7 @@ async function makeRecurring(
   text: string,
   cadence: Cadence,
 ): Promise<void> {
-  const added = await writeListContents(user.id, list.questId, list.id, {
+  const added = await writePassageContents(user.id, list.questId, list.id, {
     kind: "add",
     text,
     cadence,
@@ -80,13 +81,13 @@ const test = base.extend<{ background: Background }>({
   ): Promise<void> => {
     await ensureLife(account.id);
     const life = await ownLife(account.id);
-    const tasks = await listNamed(account, life.id, "Tasks");
+    const tasks = await passageNamed(account, life.id, "Tasks");
     await makeRecurring(account, tasks, CALL, "weekly");
 
     const garden = await testData.quest("Garden");
-    const starting = await listNamed(account, garden.id, "Tasks");
-    const ideas = await listNamed(account, garden.id, "Ideas");
-    const chores = await saveList(
+    const starting = await passageNamed(account, garden.id, "Tasks");
+    const ideas = await passageNamed(account, garden.id, "Ideas");
+    const chores = await savePassage(
       account.id,
       garden.id,
       { name: "Chores", type: "task" },
@@ -96,16 +97,19 @@ const test = base.extend<{ background: Background }>({
       typeof chores === "object" && "id" in chores,
       "Garden has no Chores list",
     );
-    await saveList(account.id, garden.id, { name: "Planting", type: "task" });
-    await saveList(
+    await savePassage(account.id, garden.id, {
+      name: "Planting",
+      type: "task",
+    });
+    await savePassage(
       account.id,
       garden.id,
       { name: "Seeds", type: "plain" },
       { listId: ideas.id },
     );
     await use({
-      tasksLabel: HOME_COPY.listName(life.name, "Tasks"),
-      choresLabel: HOME_COPY.listName(garden.name, chores.name),
+      tasksLabel: HOME_COPY.passageName(life.name, "Tasks"),
+      choresLabel: HOME_COPY.passageName(garden.name, chores.name),
       tasks,
       chores: { id: chores.id, questId: garden.id },
     });
@@ -131,11 +135,11 @@ function field(row: Locator): Locator {
 }
 
 function menu(row: Locator): Locator {
-  return row.getByRole(...named("combobox", HOME_COPY.listField));
+  return row.getByRole(...named("combobox", HOME_COPY.passageField));
 }
 
-function listPage(list: Destination): string {
-  return `/quests/${list.questId}?section=${list.id}`;
+function passagePage(list: Destination): string {
+  return `/grimoires/${list.questId}?section=${list.id}`;
 }
 
 test.describe("use_case_home_add_recurring_task", () => {
@@ -149,7 +153,7 @@ test.describe("use_case_home_add_recurring_task", () => {
     await expect(card(page, "daily")).toBeVisible();
     await expect(
       card(page, "weekly").getByRole(...named("link", "Life")),
-    ).toHaveAttribute("href", `/quests/${background.tasks.questId}`);
+    ).toHaveAttribute("href", `/grimoires/${background.tasks.questId}`);
     await expect(
       card(page, "monthly").getByText(HOME_COPY.noTasks("monthly")),
     ).toBeVisible();
@@ -195,7 +199,7 @@ test.describe("use_case_home_add_recurring_task", () => {
       ),
     ).toBeFocused();
 
-    await open(page, listPage(background.tasks));
+    await open(page, passagePage(background.tasks));
     const task = page.getByRole("listitem").filter({ hasText: CLEAN });
     await expect(
       task.getByRole(...named("img", CADENCE_COPY.repeats("weekly"))),
@@ -237,12 +241,12 @@ test.describe("use_case_home_add_recurring_task", () => {
     ).toBeVisible();
     await expect(row).toBeHidden();
 
-    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
+    await click(page.getByRole(...named("button", PASSAGES_COPY.undo)));
     await expect(garden).not.toBeAttached();
     await expect(
-      page.getByRole("status").filter({ hasText: LISTS_COPY.undoneChange }),
-    ).toHaveText(LISTS_COPY.undoneChange);
-    await open(page, listPage(background.chores));
+      page.getByRole("status").filter({ hasText: PASSAGES_COPY.undoneChange }),
+    ).toHaveText(PASSAGES_COPY.undoneChange);
+    await open(page, passagePage(background.chores));
     await expect(
       page.getByRole(...named("heading", "Chores", { level: 1 })),
     ).toBeVisible();
@@ -271,7 +275,7 @@ test.describe("use_case_home_add_recurring_task", () => {
     tag: "@discoverability",
   }, async ({ account, background, otherAccount, page }) => {
     const band = await dataFor(otherAccount).quest("Band");
-    await saveList(otherAccount.id, band.id, {
+    await savePassage(otherAccount.id, band.id, {
       name: "Practice",
       type: "task",
     });

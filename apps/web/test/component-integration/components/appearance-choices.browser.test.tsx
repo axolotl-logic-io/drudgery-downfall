@@ -11,16 +11,20 @@ import {
 } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { AppearanceChoices } from "@/components/appearance-choices.tsx";
-import { SitePanel } from "@/components/site-panel.tsx";
+import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import {
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,
-} from "@/themes/theme-choice.ts";
-import { DEFAULT_THEME, THEMES, type Theme } from "@/themes/themes.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
-import { THEME_COPY } from "@/ui/copy/theme.ts";
+} from "@/shared/presentation/themes/theme-choice.ts";
+import {
+  DEFAULT_THEME,
+  THEMES,
+  type Theme,
+} from "@/shared/presentation/themes/themes.ts";
 import {
   isDecorativeSwatch,
   swatchLabel,

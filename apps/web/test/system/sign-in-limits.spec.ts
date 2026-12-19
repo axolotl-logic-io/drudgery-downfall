@@ -6,9 +6,9 @@
 // connection's for every address.
 
 import { expect, type Page } from "@playwright/test";
-import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
 import { test, testClientHeaders } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import {

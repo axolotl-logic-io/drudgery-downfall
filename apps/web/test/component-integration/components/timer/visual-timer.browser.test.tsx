@@ -7,16 +7,16 @@ import { render } from "vitest-browser-react";
 import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
 import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
 import TimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
-import { PageHeader } from "@/components/page-header.tsx";
-import { CurrentTimerProvider } from "@/components/timer/current-timer-provider.tsx";
-import { TimerDisplay } from "@/components/timer/timer-display.tsx";
-import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
-import { TimerSetup } from "@/components/timer/timer-setup.tsx";
-import { USER_ID } from "@/ids.ts";
-import { THEMES } from "@/themes/themes.ts";
-import { parseTimerSchedule, type TimerSchedule } from "@/timer/schedule.ts";
-import type { SprintWords } from "@/timer/sprints.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { PageHeader } from "@/client/features/site/page-header.tsx";
+import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
+import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
+import { TimerSetup } from "@/client/features/timer/timer-setup.tsx";
+import { USER_ID } from "@/shared/domain/ids.ts";
+import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import type { SprintWords } from "@/shared/domain/timer/sprints.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   animationsOf,
@@ -37,6 +37,7 @@ import {
   progressShown,
   renderSetup,
   renderTimer,
+  SETUP_TIMER_PATH,
   T,
   timerIllustration,
 } from "../../../support/timer/timer-test-kit.tsx";
@@ -47,8 +48,10 @@ vi.mock(
   import("next/navigation"),
   () => import("../../../support/timer/timer-router.ts"),
 );
-vi.mock(import("@/auth/current-user.ts"), () => ({
-  requireUser: vi.fn<typeof import("@/auth/current-user.ts").requireUser>(() =>
+vi.mock(import("@/server/auth/current-user.ts"), () => ({
+  requireUser: vi.fn<
+    typeof import("@/server/auth/current-user.ts").requireUser
+  >(() =>
     Promise.resolve({
       id: USER_ID.parse("00000000-0000-4000-8000-000000000001"),
       email: "timer@example.test",
@@ -187,9 +190,9 @@ describe("visual Timer", () => {
             <div className="flex min-h-dvh flex-col">
               <PageHeader showTimerPanel={false} />
               {inPageFrame(
-                <TimerPageBody running={true}>
+                <TimerLayout running={true}>
                   <TimerDisplay clock={startTime} schedule={FIFTY_TEN} />
-                </TimerPageBody>,
+                </TimerLayout>,
               )}
             </div>
           </CurrentTimerProvider>,
@@ -391,9 +394,8 @@ describe("visual Timer", () => {
       ).toHaveProperty("textContent", "Work time.");
     });
 
-    test("remembers settings without changing existing Timer schedules", async () => {
+    test("remembers the lengths of the last timer shown", async () => {
       const shared = { workMinutes: 25, breakMinutes: 15, startMs: T } as const;
-      const sharedLink = `/timer/25/15/${T}`;
       const shown = await renderTimer(shared);
       await shown.unmount();
 
@@ -406,13 +408,7 @@ describe("visual Timer", () => {
       await chooseOption(breakSelect(), "10 minutes");
       await page.getByRole(...named("button", TIMER_COPY.start)).click();
 
-      expect(pushTimerRoute).toHaveBeenCalledWith(`/timer/30/10/${T}`);
-
-      const [, , work, rest, start] = sharedLink.split("/");
-
-      expect(parseTimerSchedule({ work, break: rest, start })).toStrictEqual(
-        shared,
-      );
+      expect(pushTimerRoute).toHaveBeenCalledWith(SETUP_TIMER_PATH);
     });
 
     test.each([
@@ -469,9 +465,9 @@ describe("visual Timer", () => {
           <div className="flex min-h-dvh flex-col">
             <PageHeader />
             {inPageFrame(
-              <TimerPageBody running={true}>
+              <TimerLayout running={true}>
                 <TimerDisplay clock={halfMinuteIntoWork} schedule={FIFTY_TEN} />
-              </TimerPageBody>,
+              </TimerLayout>,
             )}
           </div>,
         );
@@ -541,12 +537,18 @@ describe("visual Timer", () => {
         await tabForward();
 
         await expect
-          .element(page.getByRole(...named("button", TIMER_COPY.start)))
+          .element(page.getByRole(...named("link", TIMER_COPY.signInToStart)))
+          .toHaveFocus();
+
+        await tabForward();
+
+        await expect
+          .element(page.getByRole(...named("button", TIMER_COPY.joinGlobal)))
           .toHaveFocus();
 
         await userEvent.keyboard("{Enter}");
 
-        expect(pushTimerRoute).toHaveBeenCalledWith(`/timer/50/10/${T}`);
+        expect(pushTimerRoute).toHaveBeenCalledWith("/timer/50/10/0");
         expect(animationsOf()).toStrictEqual([]);
       },
     );

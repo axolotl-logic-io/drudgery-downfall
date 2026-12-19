@@ -2,7 +2,7 @@
 // stores return it: what each page shows beyond page-fixtures.ts's
 // quests.
 
-import type { SessionUser } from "@/auth/session-token.ts";
+import type { SessionUser } from "@/server/auth/session-token.ts";
 import { userIdFixture } from "../../support/id-fixtures.ts";
 
 // The user a sign-in link that works signs in: a signed-up account, so

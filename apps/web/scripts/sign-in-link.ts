@@ -12,12 +12,8 @@ import { reportFailure } from "./development/steps.ts";
 
 async function signInLink(address?: string): Promise<URL> {
   const email = linkEmail(address);
-  const projectBuddyUrl = processSetting("projectBuddyUrl") ?? devOrigin();
-  return await createSignInLink(
-    localDatabase("dev").url,
-    projectBuddyUrl,
-    email,
-  );
+  const siteUrl = processSetting("siteUrl") ?? devOrigin();
+  return await createSignInLink(localDatabase("dev").url, siteUrl, email);
 }
 
 const args = process.argv.slice(2);

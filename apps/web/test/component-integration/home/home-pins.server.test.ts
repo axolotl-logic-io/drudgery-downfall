@@ -4,8 +4,9 @@
 
 import { describe, expect, test } from "vitest";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
-import { changeHomePins, readHomePins } from "@/home/home-pin-store.ts";
-import { pinRows } from "@/lists/list-pin-layout.ts";
+import { readHomePins } from "@/server/reads/home/home-pin-reads.ts";
+import { changeHomePins } from "@/server/writes/home/home-pin-writes.ts";
+import { pinRows } from "@/shared/domain/passages/passage-pin-layout.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
@@ -28,7 +29,7 @@ describe("use_case_home_pins", () => {
       ),
     ).resolves.toBe(true);
     await expect(
-      changeHomePinAction({ kind: "pin", id: "fight", pinned: true }),
+      changeHomePinAction({ kind: "pin", id: "activities", pinned: true }),
     ).resolves.toStrictEqual({ ok: true });
     await expect(
       changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
@@ -43,12 +44,15 @@ describe("use_case_home_pins", () => {
       changeHomePinAction({
         kind: "move",
         id: "coming-up",
-        target: "fight",
+        target: "activities",
         edge: "above",
       }),
     ).resolves.toStrictEqual({ ok: true });
 
-    expect(pinRows(await read())).toStrictEqual([["coming-up"], ["fight"]]);
+    expect(pinRows(await read())).toStrictEqual([
+      ["coming-up"],
+      ["activities"],
+    ]);
     await expect(readHomePins(other.id)).resolves.toStrictEqual([]);
   });
 

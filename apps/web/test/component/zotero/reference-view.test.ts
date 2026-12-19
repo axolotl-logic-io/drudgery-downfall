@@ -3,7 +3,7 @@ import {
   NO_FILTERS,
   referencesInView,
   withReferenceChange,
-} from "@/zotero/reference-view.ts";
+} from "@/shared/presentation/zotero/reference-view.ts";
 import { note, reference } from "../../support/zotero/reference-test-kit.ts";
 
 describe("Zotero Collection list filters", () => {

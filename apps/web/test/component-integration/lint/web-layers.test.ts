@@ -34,12 +34,14 @@ describe("web module boundaries", () => {
   }) => {
     const diagnostics = await checkWebLayers(
       {
-        "app/page.js": 'import "@/legacy/read.js"; import "@/db/client.js";',
+        "app/page.js":
+          'import "@/server/reads/read.js"; import "@/server/infrastructure/db/client.js";',
         "app/extra.js": "export const extra = 0;",
         "client/features/form.js":
-          '"use client"; export * from "@/legacy/client-barrel.js"; import "@/actions/shared/session.js";',
-        "legacy/client-barrel.js": 'export * from "../db/client.js";',
-        "legacy/read.js": 'export * from "@/server/writes/save.js";',
+          '"use client"; export * from "@/client/shared/client-barrel.js"; import "@/actions/shared/session.js";',
+        "client/shared/client-barrel.js":
+          'export * from "../../server/infrastructure/db/client.js";',
+        "server/reads/read.js": 'export * from "@/server/writes/save.js";',
         "client/features/type-import.ts":
           'import { save, type SaveState } from "@/actions/save-state.ts";',
         "actions/save-state.ts":
@@ -47,7 +49,8 @@ describe("web module boundaries", () => {
         "actions/save.js":
           '"use server"; export { write } from "@/server/writes/save.js";',
         "actions/shared/session.js": 'import "../save.js";',
-        "actions/queries.js": '"use server"; import "@/db/client.js";',
+        "actions/queries.js":
+          '"use server"; import "@/server/infrastructure/db/client.js";',
         "server/writes/save.js":
           'import "@/actions/save.js"; export async function write() {}',
         "server/views/preview.js": 'import "@/client/shared/helper.js";',
@@ -57,8 +60,9 @@ describe("web module boundaries", () => {
           'export const text = () => import("@/server/writes/save.js");',
         "shared/contracts/fields.js":
           "export const fields = (path) => import(path);",
-        "db/client.js": "export const adapter = 0;",
-        "legacy/route.js": 'import "../app/page.js";',
+        "server/infrastructure/db/client.js": "export const adapter = 0;",
+        "server/reads/route.js": 'import "../../app/page.js";',
+        "legacy/stray.js": "export const stray = 0;",
       },
       signal,
     );
@@ -75,13 +79,16 @@ describe("web module boundaries", () => {
       "client/features/type-import.ts": [
         expect.stringContaining("shared/contracts"),
       ],
-      "legacy/client-barrel.js": [
+      "client/shared/client-barrel.js": [
         expect.stringContaining("through a Server Action"),
       ],
-      "legacy/read.js": [
+      "legacy/stray.js": [expect.stringContaining("Move this module into")],
+      "server/reads/read.js": [
         expect.stringContaining("cannot import server writes"),
       ],
-      "legacy/route.js": [expect.stringContaining("cannot import from app/")],
+      "server/reads/route.js": [
+        expect.stringContaining("cannot import from app/"),
+      ],
       "server/views/preview.js": [expect.stringContaining("private")],
       "server/writes/save.js": [
         expect.stringContaining("cannot import Server Actions"),

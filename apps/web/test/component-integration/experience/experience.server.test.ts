@@ -1,16 +1,19 @@
 import { describe, expect, test } from "vitest";
-import { saveQuickAdd } from "@/actions/scrolls/quick-add-actions.ts";
-import { getDb } from "@/db/client.ts";
-import { removeEssay, saveParagraph } from "@/essays/essay-store.ts";
-import { EVENT_KIND_WEIGHTS, NO_EVENTS } from "@/experience/experience.ts";
-import { readExperience, recordEvents } from "@/experience/experience-store.ts";
-import { readLists, saveList } from "@/lists/list-store.ts";
-import { changeQuestStatus } from "@/quests/store.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { saveQuickAdd } from "@/actions/passages/quick-add-actions.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import {
+  removeEssay,
+  saveParagraph,
+} from "@/server/writes/essays/essay-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { NO_EVENTS } from "@/shared/domain/experience/experience.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,
-  writeAndReadList,
+  writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
@@ -20,15 +23,15 @@ const SECOND_CIRCLE_START = 5;
 const FIRST_WRITING_EVENT_WORDS = 100;
 
 // A new user's quest and its two starting lists.
-async function ownQuest(): Promise<{
+async function ownGrimoire(): Promise<{
   readonly owner: Awaited<ReturnType<typeof testUser>>;
   readonly quest: Awaited<ReturnType<ReturnType<typeof testData>["quest"]>>;
-  readonly tasks: Awaited<ReturnType<typeof readLists>>[number];
-  readonly ideas: Awaited<ReturnType<typeof readLists>>[number];
+  readonly tasks: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly ideas: Awaited<ReturnType<typeof readPassages>>[number];
 }> {
   const owner = await testUser();
   const quest = await testData(owner).quest();
-  const [tasks, ideas] = await readLists(owner.id, quest.id);
+  const [tasks, ideas] = await readPassages(owner.id, quest.id);
   if (tasks === undefined || ideas === undefined) {
     throw new Error("Missing lists");
   }
@@ -40,66 +43,55 @@ describe("experience", () => {
     const [owner, member] = await Promise.all([testUser(), testUser()]);
     const quest = await testData(owner).quest();
     await addMember(owner, quest.id, member);
-    await getDb().transaction((tx) =>
-      recordEvents(
-        tx,
-        { user: member.id, questId: quest.id },
-        "completing-quests",
-        [quest.id],
-      ),
-    );
-    const [list] = await readLists(member.id, quest.id);
+    const [list] = await readPassages(member.id, quest.id);
     requireTestCondition(list !== undefined, "Missing list");
-    const added = await writeAndReadList(member.id, quest.id, list.id, {
+    const added = await writeAndReadPassage(member.id, quest.id, list.id, {
       kind: "add",
       text: "Pack lunch",
     });
-    const task = added.list?.listItems[0];
+    const task = added.list?.spells[0];
     requireTestCondition(task !== undefined, "Missing task");
-    await writeAndReadList(owner.id, quest.id, list.id, {
+    await writeAndReadPassage(owner.id, quest.id, list.id, {
       kind: "check",
       id: task.id,
       checkedOff: true,
     });
-    await changeQuestStatus(member.id, quest.id, "deleted");
+    await changeGrimoireStatus(member.id, quest.id, "deleted");
 
     expect((await readExperience(member.id)).counts).toMatchObject({
       adding: 1,
-      "completing-quests": 1,
     });
     expect((await readExperience(owner.id)).counts["checking-off"]).toBe(1);
 
-    const unchecked = await writeAndReadList(member.id, quest.id, list.id, {
+    const unchecked = await writeAndReadPassage(member.id, quest.id, list.id, {
       kind: "check",
       id: task.id,
       checkedOff: false,
     });
-    await changeQuestStatus(owner.id, quest.id, "active");
+    await changeGrimoireStatus(owner.id, quest.id, "active");
 
-    expect((await readExperience(member.id)).experience).toBe(
-      1 + EVENT_KIND_WEIGHTS["completing-quests"],
-    );
+    expect((await readExperience(member.id)).experience).toBe(1);
     expect((await readExperience(owner.id)).experience).toBe(0);
 
     const version = unchecked.list?.version;
     requireTestCondition(version !== undefined, "Missing version to undo");
 
     await expect(
-      writeAndReadList(member.id, quest.id, list.id, {
+      writeAndReadPassage(member.id, quest.id, list.id, {
         kind: "undo",
         version,
       }),
     ).resolves.toMatchObject({
       result: "saved",
-      list: { listItems: [{ checkedOff: true }] },
+      list: { spells: [{ checkedOff: true }] },
     });
     expect((await readExperience(owner.id)).counts["checking-off"]).toBe(1);
     expect((await readExperience(member.id)).counts["checking-off"]).toBe(0);
   });
 
   test("use_case_experience: removing an essay keeps its Writing events", async () => {
-    const { owner, quest } = await ownQuest();
-    const essay = await saveList(owner.id, quest.id, {
+    const { owner, quest } = await ownGrimoire();
+    const essay = await savePassage(owner.id, quest.id, {
       type: "essay",
       name: "River records",
     });
@@ -136,25 +128,25 @@ describe("experience", () => {
   });
 
   test("use_case_experience: removing a list item keeps its event", async () => {
-    const { owner, quest, tasks } = await ownQuest();
-    const added = await writeAndReadList(owner.id, quest.id, tasks.id, {
+    const { owner, quest, tasks } = await ownGrimoire();
+    const added = await writeAndReadPassage(owner.id, quest.id, tasks.id, {
       kind: "add",
       text: "Sweep the studio",
     });
-    const [listItem] = added.list?.listItems ?? [];
-    requireTestCondition(listItem !== undefined, "Missing list item");
+    const [spell] = added.list?.spells ?? [];
+    requireTestCondition(spell !== undefined, "Missing list item");
 
     await expect(
-      writeAndReadList(owner.id, quest.id, tasks.id, {
+      writeAndReadPassage(owner.id, quest.id, tasks.id, {
         kind: "remove",
-        id: listItem.id,
+        id: spell.id,
       }),
-    ).resolves.toMatchObject({ result: "saved", list: { listItems: [] } });
+    ).resolves.toMatchObject({ result: "saved", list: { spells: [] } });
     expect((await readExperience(owner.id)).counts.adding).toBe(1);
   });
 
   test("use_case_experience: Quick Add earns Adding", async () => {
-    const { owner, quest, tasks } = await ownQuest();
+    const { owner, quest, tasks } = await ownGrimoire();
     await signIn(owner);
 
     await expect(

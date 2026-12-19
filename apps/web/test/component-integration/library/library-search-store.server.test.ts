@@ -1,29 +1,33 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone, type User } from "@/accounts/users-store.ts";
-import { saveParagraph } from "@/essays/essay-store.ts";
+import { searchLibrary } from "@/server/reads/library/library-search-store.ts";
+import { readZoteroReferences } from "@/server/reads/zotero/zotero-passage-reads.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
+import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
 import {
-  countLibrarySpells,
-  searchLibrary,
-} from "@/library/library-search-store.ts";
-import type { ItemListType } from "@/lists/list.ts";
-import type { ListItem } from "@/lists/list-item-store.ts";
-import { type List, saveList } from "@/lists/list-store.ts";
-import {
-  changeQuestStatus,
+  changeGrimoireStatus,
   ensureLife,
-  listQuests,
-  type Quest,
-} from "@/quests/store.ts";
-import { addDays, type LocalDate, localDate } from "@/streaks/streaks.ts";
-import { incrementTally, setTallyDay } from "@/tallies/tally-store.ts";
+  listGrimoires,
+} from "@/server/writes/grimoires/store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import {
-  buryZoteroReference,
-  readZoteroReferences,
-} from "@/zotero/zotero-list-store.ts";
+  incrementTally,
+  setTallyDay,
+} from "@/server/writes/tallies/tally-store.ts";
+import { buryZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { SpellPassageKind } from "@/shared/domain/passages/passage.ts";
+import {
+  addDays,
+  type LocalDate,
+  localDate,
+} from "@/shared/domain/streaks/streaks.ts";
 import {
   addInvitee,
   addMember,
-} from "../../support/quests/quest-members-test-kit.ts";
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   checkOffAt,
@@ -35,20 +39,23 @@ import {
 } from "../../support/test-database/clock-test-kit.ts";
 import {
   testData,
-  writeAndReadList,
+  writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { bookBib, zoteroQuest } from "../../support/zotero/zotero-test-kit.ts";
+import {
+  bookBib,
+  zoteroGrimoire,
+} from "../../support/zotero/zotero-test-kit.ts";
 import { savedParagraph, testEssay } from "../essays/essay-test-kit.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 
 async function passage(
   owner: User,
-  quest: Quest,
+  quest: Grimoire,
   name: string,
-  type: ItemListType,
-): Promise<List> {
-  const list = await saveList(owner.id, quest.id, { name, type });
+  type: SpellPassageKind,
+): Promise<Passage> {
+  const list = await savePassage(owner.id, quest.id, { name, type });
   requireTestCondition(
     typeof list === "object" && "id" in list,
     "Passage was not saved",
@@ -58,16 +65,21 @@ async function passage(
 
 async function addSpell(
   owner: User,
-  quest: Quest,
-  list: List,
+  quest: Grimoire,
+  list: Passage,
   { text, day }: { readonly text: string; readonly day?: LocalDate },
-): Promise<ListItem> {
-  const { list: saved } = await writeAndReadList(owner.id, quest.id, list.id, {
-    kind: "add",
-    text,
-    day,
-  });
-  const spell = saved?.listItems.find((item) => item.text === text);
+): Promise<Spell> {
+  const { list: saved } = await writeAndReadPassage(
+    owner.id,
+    quest.id,
+    list.id,
+    {
+      kind: "add",
+      text,
+      day,
+    },
+  );
+  const spell = saved?.spells.find((item) => item.text === text);
   requireTestCondition(spell !== undefined, "Spell was not saved");
   return spell;
 }
@@ -96,12 +108,17 @@ describe("Library search", () => {
     const plain = await passage(owner, quest, "Rain plans", "plain");
     const first = await addSpell(owner, quest, plain, { text: "Rain dance" });
     const second = await addSpell(owner, quest, plain, { text: "Rain walk" });
-    const noteList = await passage(owner, quest, "Rain journal", "quick-note");
-    const note = await addSpell(owner, quest, noteList, {
+    const notePassage = await passage(
+      owner,
+      quest,
+      "Rain journal",
+      "quick-note",
+    );
+    const note = await addSpell(owner, quest, notePassage, {
       text: "Rain arrived",
     });
-    const tallyList = await passage(owner, quest, "Rain totals", "tally");
-    const tally = await addSpell(owner, quest, tallyList, {
+    const tallyPassage = await passage(owner, quest, "Rain totals", "tally");
+    const tally = await addSpell(owner, quest, tallyPassage, {
       text: "Rain drops",
     });
 
@@ -125,12 +142,6 @@ describe("Library search", () => {
       text: "Rain yesterday",
       day: addDays(today, -1),
     });
-
-    const spellsAcrossAllTypes = 9;
-
-    await expect(countLibrarySpells(owner.id)).resolves.toBe(
-      spellsAcrossAllTypes,
-    );
 
     const result = await searchLibrary(owner.id, "rain");
 
@@ -190,8 +201,8 @@ describe("Library search", () => {
         quest: { id: quest.id },
         size: 2,
       },
-      { id: noteList.id, type: "quick-note", size: 1 },
-      { id: tallyList.id, type: "tally", size: 1 },
+      { id: notePassage.id, type: "quick-note", size: 1 },
+      { id: tallyPassage.id, type: "tally", size: 1 },
       { id: dates.id, type: "date", size: 1 },
     ]);
     expect((await searchLibrary(owner.id, "tasks")).passages).toMatchObject([
@@ -201,7 +212,7 @@ describe("Library search", () => {
 
   test("searches essay and Zotero passage names, with their sizes", async () => {
     const owner = await testUser();
-    const { questId, listId } = await zoteroQuest(owner, {
+    const { questId, listId } = await zoteroGrimoire(owner, {
       collection: "Reading",
       items: [
         { bib: bookBib("Austen, Jane", "Orchard") },
@@ -232,7 +243,6 @@ describe("Library search", () => {
       { id: listId, type: "zotero-collection", size: 1 },
       { id: essay.essayId, type: "essay", size: 3 },
     ]);
-    await expect(countLibrarySpells(owner.id)).resolves.toBe(0);
     await expect(searchLibrary(owner.id, "orchard")).resolves.toStrictEqual({
       passages: [],
       spells: [],
@@ -264,10 +274,10 @@ describe("Library search", () => {
     },
   );
 
-  test("groups across grimoires open to the user and counts only Active spells", async () => {
+  test("groups across grimoires open to the user", async () => {
     const [viewer, owner] = await Promise.all([testUser(), testUser()]);
     await ensureLife(viewer.id);
-    const life = (await listQuests(viewer.id)).find((quest) => quest.life);
+    const life = (await listGrimoires(viewer.id)).find((quest) => quest.life);
     requireTestCondition(life !== undefined, "Life was not created");
     const own = await passage(viewer, life, "Garden", "plain");
     const ownSpell = await addSpell(viewer, life, own, {
@@ -290,11 +300,11 @@ describe("Library search", () => {
     const deletedSpell = await addSpell(viewer, deleted, deletedPassage, {
       text: "Garden tools",
     });
-    await changeQuestStatus(viewer.id, deleted.id, "deleted");
-    const privateQuest = await testData(owner).quest("Private");
-    const closed = await passage(owner, privateQuest, "Garden", "plain");
-    await addSpell(owner, privateQuest, closed, { text: "Garden gate" });
-    await addInvitee(owner, privateQuest.id, viewer);
+    await changeGrimoireStatus(viewer.id, deleted.id, "deleted");
+    const privateGrimoire = await testData(owner).quest("Private");
+    const closed = await passage(owner, privateGrimoire, "Garden", "plain");
+    await addSpell(owner, privateGrimoire, closed, { text: "Garden gate" });
+    await addInvitee(owner, privateGrimoire.id, viewer);
 
     const search = await searchLibrary(viewer.id, "garden");
 
@@ -312,16 +322,6 @@ describe("Library search", () => {
       { id: deletedSpell.id, quest: { id: deleted.id } },
     ]);
 
-    const activeSpells = 2;
-
-    await expect(countLibrarySpells(viewer.id)).resolves.toBe(activeSpells);
-    await expect(
-      writeExpiresRead(
-        () => countLibrarySpells(viewer.id),
-        () => addSpell(owner, shared, joined, { text: "More flowers" }),
-      ),
-    ).resolves.toBe(true);
-    await expect(countLibrarySpells(viewer.id)).resolves.toBe(activeSpells + 1);
     await expect(
       writeExpiresRead(
         () => searchLibrary(viewer.id, "never seen"),

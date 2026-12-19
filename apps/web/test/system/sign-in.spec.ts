@@ -1,17 +1,20 @@
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // use-cases/accounts.md: signing in by an emailed link, on this device or
 // another, and what happens to a link that is late or used again. Another
 // device is a browser from newDevice, which shares nothing with the test's.
 
 import { expect } from "@playwright/test";
-import { SESSION_COOKIE_NAME } from "@/auth/session-token.ts";
-import { emailSender } from "@/email/email-message.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { emailSender } from "@/server/infrastructure/email/email-message.ts";
 import {
   HOME_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
-} from "@/routes.ts";
-import { LINK_PAGE_COPY, LOGIN_COPY } from "@/ui/copy/login.ts";
+} from "@/shared/domain/routes.ts";
+import {
+  LINK_PAGE_COPY,
+  LOGIN_COPY,
+} from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
@@ -59,7 +62,7 @@ test.describe("sign-in links", () => {
 
       await expect(phone).toHaveURL(HOME_PATH);
       await expectSignedInFor30Days(device);
-      await open(phone, "/quests");
+      await open(phone, "/library");
       // Exact: Continue also links to the quest, labelled with its name.
       await expect(phone.getByRole(...named("link", quest.name))).toBeVisible();
     });
@@ -90,7 +93,7 @@ test.describe("sign-in links", () => {
         test("the emailed sign-in link includes the requested page", {
           tag: "@webkit",
         }, async ({ account, page }) => {
-          const destination = "/quests";
+          const destination = "/library";
           const query = new URLSearchParams({
             [SIGN_IN_DESTINATION_PARAMETER]: destination,
           });
@@ -129,21 +132,21 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("the first browser stays signed in", async () => {
-      await open(page, "/quests");
+      await open(page, "/library");
 
-      await expect(page).toHaveURL("/quests");
+      await expect(page).toHaveURL("/library");
     });
 
     await test.step("it signs her in again in the same browser after signing out", async () => {
       await context.clearCookies({ name: SESSION_COOKIE_NAME });
-      await open(page, "/quests", { destinationUrl: "/login" });
+      await open(page, "/library", { destinationUrl: "/login" });
       await expect(page).toHaveURL("/login");
 
       await continueSignIn(page, link);
 
-      await open(page, "/quests");
+      await open(page, "/library");
       await expect(
-        page.getByRole(...named("heading", LIBRARY_COPY.name, { level: 1 })),
+        page.getByRole(...named("searchbox", LIBRARY_COPY.search)),
       ).toBeVisible();
     });
   });
@@ -164,7 +167,7 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("she is still signed out", async () => {
-      await open(page, "/quests", { destinationUrl: "/login" });
+      await open(page, "/library", { destinationUrl: "/login" });
 
       await expect(page).toHaveURL("/login");
     });
@@ -185,8 +188,8 @@ test.describe("sign-in links", () => {
 
       await signInByLink(page, account.email);
 
-      await open(page, "/quests");
-      await expect(page).toHaveURL("/quests");
+      await open(page, "/library");
+      await expect(page).toHaveURL("/library");
     });
   });
 });

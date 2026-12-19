@@ -224,7 +224,7 @@ Keep CSS selectors in the part kit and comment on the product gap each one cover
 
 ## Test clocks
 
-Pass an explicit instant to date calculations and stores that already accept a `Date`. When a workflow reads the time at more than one point, pass a `Clock` from `src/clock.ts` so the test controls those reads. A fixed calendar date is suitable for formatting, leap-day and time-zone cases when the test controls the clock that reads it.
+Pass an explicit instant to date calculations and stores that already accept a `Date`. When a workflow reads the time at more than one point, pass a `Clock` from `src/shared/domain/clock.ts` so the test controls those reads. A fixed calendar date is suitable for formatting, leap-day and time-zone cases when the test controls the clock that reads it.
 
 When the site reads rows against PostgreSQL time, seed them with [`testDatabaseTime`](../apps/web/test/support/test-database/clock-test-kit.ts). It samples the active test database's `now()` and can offset it by a number of days. For related rows, sample once and derive their dates and expected output from that instant. Use the appropriate grimoire owner's time zone to derive a grimoire day. If a product read already exposes the grimoire's today, you can use that value directly.
 

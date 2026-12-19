@@ -1,22 +1,17 @@
 // Issues #1386 and #1446, one acceptance test per scenario.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/db/client.ts";
-import { fighters } from "@/db/tables/fights.ts";
-import { listItems } from "@/db/tables/lists.ts";
-import { badlandsHref } from "@/fights/fight-view.ts";
-import type { Monster } from "@/fights/monsters.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import {
-  BURNOUT_WISP,
-  fixtureMonster,
-  SKELETON,
-  SNOOZE_IMP,
-} from "../support/fights-test-kit.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { fighters } from "@/server/infrastructure/db/tables/fights.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import type { Monster } from "@/shared/domain/fights/monsters.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
+import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -37,10 +32,9 @@ import {
 } from "./badlands-fight-test-kit.ts";
 
 const OLDER_FIGHT_DAYS_AGO = 3;
-const NEAR_SLAYING = 6;
-const SNOOZE_IMP_HIT_POINTS = 7;
+const NEAR_SLAYING = 4;
 const WOUND_MISSES = 4;
-const MISSES_TO_ONE = 33;
+const MISSES_BEFORE_DEFEAT = 24;
 
 function health(page: Page): Locator {
   return page.getByRole(...named("meter", HEALTH_COPY.health));
@@ -57,7 +51,7 @@ function chooseFight(page: Page): Locator {
 }
 
 function tasksPath({ quest, tasksId }: Life): string {
-  return `/quests/${quest.id}?section=${tasksId}`;
+  return `/grimoires/${quest.id}?section=${tasksId}`;
 }
 
 function bankCheckbox(page: Page, checked: boolean): Locator {
@@ -71,7 +65,7 @@ async function checkOffBank(page: Page, setup: Life): Promise<void> {
   await open(page, tasksPath(setup));
   await click(bankCheckbox(page, false));
   await expect(
-    page.getByRole(...named("button", LISTS_COPY.undo)),
+    page.getByRole(...named("button", PASSAGES_COPY.undo)),
   ).toBeEnabled();
   await open(page, "/");
 }
@@ -82,9 +76,10 @@ test.describe("use_case_badlands_fight", () => {
     page,
   }) => {
     await logIn(page, account);
-    await open(page, badlandsHref());
+    await open(page, "/badlands");
+    await turnOverCard(page, SKELETON.name);
     await expect(
-      page.getByText(FIGHTS_COPY.requiredWork(SKELETON, false)),
+      page.getByText(FIGHTS_COPY.requiredWork(SKELETON)),
     ).toBeVisible();
     await expect(chooseFight(page)).toBeDisabled();
   });
@@ -95,14 +90,9 @@ test.describe("use_case_badlands_fight", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    await seedFight(
-      account,
-      SNOOZE_IMP.id,
-      daysAgo(setup, OLDER_FIGHT_DAYS_AGO),
-      {
-        fledAt: daysAgo(setup, OLDER_FIGHT_DAYS_AGO, 1),
-      },
-    );
+    await seedFight(account, GHOUL.id, daysAgo(setup, OLDER_FIGHT_DAYS_AGO), {
+      fledAt: daysAgo(setup, OLDER_FIGHT_DAYS_AGO, 1),
+    });
     await logIn(page, account);
     await expect(health(page)).toHaveAttribute("value", "100");
   });
@@ -113,9 +103,9 @@ test.describe("use_case_badlands_fight", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, 1, 1));
+    await seedFight(account, GHOUL.id, daysAgo(setup, 1, 1));
     await logIn(page, account);
-    await expect(health(page)).toHaveAttribute("value", "97");
+    await expect(health(page)).toHaveAttribute("value", "96");
   });
 
   test("a recurring check-off hits the monster", async ({
@@ -124,7 +114,7 @@ test.describe("use_case_badlands_fight", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, 0, 1));
+    await seedFight(account, GHOUL.id, daysAgo(setup, 0, 1));
     await logIn(page, account);
     const today = stretchSquare(page, setup);
     await expect(today).toBeVisible();
@@ -134,12 +124,10 @@ test.describe("use_case_badlands_fight", () => {
       ...named("status", EXPERIENCE_COPY.heading),
     );
     await expect(feedback).toContainText("+3 experience");
-    await expect(feedback).toContainText("1 damage dealt");
-    await expect(
-      feedback.getByRole(...named("img", SNOOZE_IMP.name)),
-    ).toBeVisible();
+    await expect(feedback).toContainText("2 damage dealt");
+    await expect(feedback.getByRole(...named("img", GHOUL.name))).toBeVisible();
     await expect(feedback).not.toContainText("health");
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveAttribute("value", "6");
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "7");
     await expect(health(page)).toHaveAttribute("value", "100");
   });
 
@@ -149,11 +137,11 @@ test.describe("use_case_badlands_fight", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, 1, 1));
+    await seedFight(account, GHOUL.id, daysAgo(setup, 1, 1));
     await logIn(page, account);
-    await expect(health(page)).toHaveAttribute("value", "97");
+    await expect(health(page)).toHaveAttribute("value", "96");
     await click(stretchSquare(page, setup, 1));
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveAttribute("value", "6");
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "7");
     await expect(health(page)).toHaveAttribute("value", "100");
   });
 
@@ -165,7 +153,7 @@ test.describe("use_case_badlands_fight", () => {
     const setup = await life(account, data);
     await seedWounds(setup, WOUND_MISSES);
     await logIn(page, account);
-    await expect(health(page)).toHaveAttribute("value", "88");
+    await expect(health(page)).toHaveAttribute("value", "84");
     await click(stretchSquare(page, setup));
     const feedback = page.getByRole(
       ...named("status", EXPERIENCE_COPY.heading),
@@ -173,7 +161,7 @@ test.describe("use_case_badlands_fight", () => {
     await expect(feedback).toContainText("+3 experience");
     await expect(feedback).toContainText("+3 health");
     await expect(feedback).not.toContainText("damage dealt");
-    await expect(health(page)).toHaveAttribute("value", "91");
+    await expect(health(page)).toHaveAttribute("value", "87");
   });
 
   test("a one-off check-off against an immune monster leaves health and hit points unchanged", async ({
@@ -183,13 +171,12 @@ test.describe("use_case_badlands_fight", () => {
   }) => {
     const setup = await life(account, data);
     await seedWounds(setup, WOUND_MISSES);
-    const ghoul = fixtureMonster("ghoul");
-    await seedFight(account, ghoul.id, daysAgo(setup, 0, 1));
+    await seedFight(account, GHOUL.id, daysAgo(setup, 0, 1));
     await logIn(page, account);
-    await expect(health(page)).toHaveAttribute("value", "88");
+    await expect(health(page)).toHaveAttribute("value", "84");
     await checkOffBank(page, setup);
-    await expect(hitPoints(page, ghoul)).toHaveAttribute("value", "9");
-    await expect(health(page)).toHaveAttribute("value", "88");
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "9");
+    await expect(health(page)).toHaveAttribute("value", "84");
   });
 
   test("unchecking a one-off task takes back its hit", {
@@ -197,16 +184,16 @@ test.describe("use_case_badlands_fight", () => {
   }, async ({ account, page, testData: data }) => {
     const setup = await life(account, data);
     await seedWounds(setup, WOUND_MISSES);
-    await seedFight(account, BURNOUT_WISP.id, daysAgo(setup, 0, 1));
+    await seedFight(account, SKELETON.id, daysAgo(setup, 0, 1));
     await logIn(page, account);
     await checkOffBank(page, setup);
-    await expect(hitPoints(page, BURNOUT_WISP)).toHaveAttribute("value", "5");
+    await expect(hitPoints(page, SKELETON)).toHaveAttribute("value", "4");
     await open(page, tasksPath(setup));
     await click(bankCheckbox(page, true));
     await expect(bankCheckbox(page, false)).toBeEnabled();
     await open(page, "/");
-    await expect(hitPoints(page, BURNOUT_WISP)).toHaveAttribute("value", "6");
-    await expect(health(page)).toHaveAttribute("value", "88");
+    await expect(hitPoints(page, SKELETON)).toHaveAttribute("value", "6");
+    await expect(health(page)).toHaveAttribute("value", "84");
   });
 
   test("a one-off check-off deals two damage during a Skeleton fight", async ({
@@ -217,14 +204,15 @@ test.describe("use_case_badlands_fight", () => {
     const setup = await life(account, data);
     await seedWounds(setup, WOUND_MISSES);
     await getDb()
-      .update(listItems)
+      .update(spells)
       .set({ createdAt: daysAgo(setup, 1) })
-      .where(eq(listItems.id, setup.bank.id));
+      .where(eq(spells.id, setup.bank.id));
     await checkOffAt(account, setup.quest, taskIdentity(setup.bank), {
       at: daysAgo(setup, 1, 1),
       timeZone: setup.timeZone,
     });
-    await logIn(page, account, badlandsHref());
+    await logIn(page, account, "/badlands");
+    await turnOverCard(page, SKELETON.name);
     await click(chooseFight(page));
     await click(page.getByRole(...named("link", FIGHTS_COPY.fightOnHome)));
     await expect(hitPoints(page, SKELETON)).toHaveAttribute("value", "6");
@@ -240,18 +228,19 @@ test.describe("use_case_badlands_fight", () => {
 test.describe("use_case_slay_monster", () => {
   test("slaying a monster", async ({ account, page, testData: data }) => {
     const setup = await life(account, data);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, NEAR_SLAYING, 1));
+    await seedFight(account, GHOUL.id, daysAgo(setup, NEAR_SLAYING, 1));
     await seedHits(setup, NEAR_SLAYING);
     await logIn(page, account);
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveAttribute("value", "1");
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "1");
     await click(stretchSquare(page, setup));
     const feedback = page.getByRole(
       ...named("status", EXPERIENCE_COPY.heading),
     );
-    await expect(feedback).toContainText(EXPERIENCE_COPY.slew(SNOOZE_IMP.name));
-    await expect(feedback).toContainText("+10 experience");
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveCount(0);
-    await open(page, badlandsHref());
+    await expect(feedback).toContainText(EXPERIENCE_COPY.slew(GHOUL.name));
+    await expect(feedback).toContainText("+12 experience");
+    await expect(hitPoints(page, GHOUL)).toHaveCount(0);
+    await open(page, "/badlands");
+    await turnOverCard(page, SKELETON.name);
     await expect(chooseFight(page)).toBeVisible();
   });
 
@@ -261,16 +250,16 @@ test.describe("use_case_slay_monster", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, NEAR_SLAYING, 1));
-    await seedHits(setup, SNOOZE_IMP_HIT_POINTS, true);
+    await seedFight(account, GHOUL.id, daysAgo(setup, NEAR_SLAYING, 1));
+    await seedHits(setup, NEAR_SLAYING + 1, true);
     await logIn(page, account);
     await expect(
-      page.getByText("30 experience", { exact: true }),
+      page.getByText("26 experience", { exact: true }),
     ).toBeVisible();
     await click(stretchSquare(page, setup));
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveAttribute("value", "1");
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "1");
     await expect(
-      page.getByText("20 experience", { exact: true }),
+      page.getByText("14 experience", { exact: true }),
     ).toBeVisible();
   });
 });
@@ -280,18 +269,18 @@ test.describe("use_case_defeated", () => {
     tag: "@feedback-recovery",
   }, async ({ account, page, testData: data }) => {
     const setup = await life(account, data);
-    await seedWounds(setup, MISSES_TO_ONE);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, 1, 1));
+    await seedWounds(setup, MISSES_BEFORE_DEFEAT);
+    await seedFight(account, GHOUL.id, daysAgo(setup, 1, 1));
     await logIn(page, account);
     await expect(health(page)).toHaveAttribute("value", "0");
-    await open(page, badlandsHref());
+    await open(page, "/badlands");
     await expect(page.getByText(FIGHTS_COPY.noHealth)).toBeVisible();
     await open(page, "/");
     await checkOffBank(page, setup);
     await expect(health(page)).toHaveAttribute("value", "0");
     await click(stretchSquare(page, setup));
     await expect(health(page)).toHaveAttribute("value", "3");
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveCount(0);
+    await expect(hitPoints(page, GHOUL)).toHaveCount(0);
   });
 });
 
@@ -302,11 +291,11 @@ test.describe("use_case_flee", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    const fight = await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, 1, 1));
+    const fight = await seedFight(account, GHOUL.id, daysAgo(setup, 1, 1));
     await getDb()
-      .update(listItems)
+      .update(spells)
       .set({ createdAt: daysAgo(setup, 0) })
-      .where(eq(listItems.id, setup.stretch.id));
+      .where(eq(spells.id, setup.stretch.id));
     await logIn(page, account);
     const dailies = page.getByRole(
       ...named("heading", CADENCE_COPY.words("daily").heading),
@@ -315,13 +304,13 @@ test.describe("use_case_flee", () => {
     await click(page.getByRole(...named("button", FIGHTS_COPY.flee)));
     const notice = page
       .getByRole("status")
-      .filter({ hasText: FIGHTS_COPY.fled(SNOOZE_IMP.name) });
+      .filter({ hasText: FIGHTS_COPY.fled(GHOUL.name) });
     await expect(notice).toBeVisible();
     await expect(
       page.getByRole(...named("link", FIGHTS_COPY.choose)),
     ).toBeVisible();
     await expect(
-      page.getByRole(...named("button", LISTS_COPY.undo)),
+      page.getByRole(...named("button", PASSAGES_COPY.undo)),
     ).toBeEnabled();
     await expect(
       page.getByText("No change to health or experience.", { exact: true }),
@@ -334,9 +323,9 @@ test.describe("use_case_flee", () => {
       .set({ leftAt: daysAgo(setup, 1, 2) })
       .where(eq(fighters.fightId, fight));
     await getDb()
-      .update(listItems)
+      .update(spells)
       .set({ createdAt: daysAgo(setup, 1) })
-      .where(eq(listItems.id, setup.stretch.id));
+      .where(eq(spells.id, setup.stretch.id));
     await checkOffBank(page, setup);
     await expect(health(page)).toHaveAttribute("value", "100");
   });
@@ -347,20 +336,20 @@ test.describe("use_case_flee", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    await seedFight(account, SNOOZE_IMP.id, daysAgo(setup, 2, 1));
+    await seedFight(account, GHOUL.id, daysAgo(setup, 2, 1));
     await seedHits(setup, 2);
     await logIn(page, account);
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveAttribute("value", "5");
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "5");
     await click(page.getByRole(...named("button", FIGHTS_COPY.flee)));
-    await click(page.getByRole(...named("button", LISTS_COPY.undo)));
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveAttribute("value", "5");
+    await click(page.getByRole(...named("button", PASSAGES_COPY.undo)));
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "5");
     const notice = page.getByRole("status").filter({
       hasText: FIGHTS_COPY.fleeUndone,
     });
     await expect(notice).toBeVisible();
     await click(page.getByRole(...named("link", FIGHTS_COPY.badlands)));
     await click(page.getByRole(...named("link", FIGHTS_COPY.fightOnHome)));
-    await expect(hitPoints(page, SNOOZE_IMP)).toHaveAttribute("value", "5");
+    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "5");
     await expect(notice).toHaveCount(0);
   });
 });

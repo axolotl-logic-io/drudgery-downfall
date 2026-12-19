@@ -1,33 +1,38 @@
 import { describe, expect, test } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import type { QuestId } from "@/ids.ts";
-import type { ListId } from "@/lists/list.ts";
-import { readLists, saveList } from "@/lists/list-store.ts";
-import { changeQuestStatus, ensureLife, listQuests } from "@/quests/store.ts";
-import { readStreakTaskLists } from "@/streaks/streak-add-store.ts";
-import { readStreakQuests } from "@/streaks/streak-store.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
+import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import {
+  changeGrimoireStatus,
+  ensureLife,
+  listGrimoires,
+} from "@/server/writes/grimoires/store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,
-  writeAndReadList,
+  writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 
 interface Destination {
-  readonly questId: QuestId;
-  readonly id: ListId;
+  readonly questId: GrimoireId;
+  readonly id: PassageId;
 }
 
-async function newQuestLists(owner: User): Promise<{
+async function newGrimoirePassages(owner: User): Promise<{
   readonly tasks: Destination;
   readonly ideas: Destination;
 }> {
   const quest = await testData(owner).quest("Garden");
-  const [tasks, ideas] = await readLists(owner.id, quest.id);
+  const [tasks, ideas] = await readPassages(owner.id, quest.id);
   requireTestCondition(
     tasks !== undefined && ideas !== undefined,
     "Garden has no starting lists",
@@ -42,8 +47,8 @@ function addMonthly(
   actor: User,
   list: Destination,
   text: string,
-): ReturnType<typeof writeAndReadList> {
-  return writeAndReadList(actor.id, list.questId, list.id, {
+): ReturnType<typeof writeAndReadPassage> {
+  return writeAndReadPassage(actor.id, list.questId, list.id, {
     kind: "add",
     cadence: "monthly",
     text,
@@ -54,17 +59,17 @@ describe("use_case_home_add_recurring_task", () => {
   test("the first recurring task expires another member's Home streak read", async () => {
     const owner = await testUser();
     const member = await testUser();
-    const { tasks } = await newQuestLists(owner);
+    const { tasks } = await newGrimoirePassages(owner);
     await addMember(owner, tasks.questId, member);
 
     await expect(
       writeExpiresRead(
-        () => readStreakQuests(owner.id),
+        () => readStreakGrimoires(owner.id),
         () => addMonthly(member, tasks, "Prune the roses"),
       ),
     ).resolves.toBe(true);
 
-    const [streak] = await readStreakQuests(owner.id);
+    const [streak] = await readStreakGrimoires(owner.id);
 
     expect(streak?.tasks).toStrictEqual([
       matching.objectContaining({
@@ -77,11 +82,16 @@ describe("use_case_home_add_recurring_task", () => {
 
   test("an add at the end records the cadence, experience and Undo in one list change", async () => {
     const owner = await testUser();
-    const { tasks } = await newQuestLists(owner);
-    const before = await writeAndReadList(owner.id, tasks.questId, tasks.id, {
-      kind: "add",
-      text: "Buy gloves",
-    });
+    const { tasks } = await newGrimoirePassages(owner);
+    const before = await writeAndReadPassage(
+      owner.id,
+      tasks.questId,
+      tasks.id,
+      {
+        kind: "add",
+        text: "Buy gloves",
+      },
+    );
     const experience = await readExperience(owner.id);
 
     const added = await addMonthly(owner, tasks, "  Prune the roses  ");
@@ -93,7 +103,7 @@ describe("use_case_home_add_recurring_task", () => {
 
     expect(version).toBe(before.list.version + 1);
     expect(
-      added.list?.listItems.map(({ text, recurring, cadence }) => ({
+      added.list?.spells.map(({ text, recurring, cadence }) => ({
         text,
         recurring,
         cadence,
@@ -106,19 +116,24 @@ describe("use_case_home_add_recurring_task", () => {
       experience.experience + 1,
     );
 
-    const undone = await writeAndReadList(owner.id, tasks.questId, tasks.id, {
-      kind: "undo",
-      version,
-    });
+    const undone = await writeAndReadPassage(
+      owner.id,
+      tasks.questId,
+      tasks.id,
+      {
+        kind: "undo",
+        version,
+      },
+    );
 
-    expect(undone.list?.listItems.map(({ text }) => text)).toStrictEqual([
+    expect(undone.list?.spells.map(({ text }) => text)).toStrictEqual([
       "Buy gloves",
     ]);
   });
 
   test("adding a recurring task to a plain list is refused", async () => {
     const owner = await testUser();
-    const { ideas } = await newQuestLists(owner);
+    const { ideas } = await newGrimoirePassages(owner);
 
     await expect(
       addMonthly(owner, ideas, "Prune the roses"),
@@ -127,8 +142,8 @@ describe("use_case_home_add_recurring_task", () => {
 
   test("adding a recurring task to a deleted quest is refused", async () => {
     const owner = await testUser();
-    const { tasks } = await newQuestLists(owner);
-    await changeQuestStatus(owner.id, tasks.questId, "deleted");
+    const { tasks } = await newGrimoirePassages(owner);
+    await changeGrimoireStatus(owner.id, tasks.questId, "deleted");
 
     await expect(
       addMonthly(owner, tasks, "Prune the roses"),
@@ -137,43 +152,45 @@ describe("use_case_home_add_recurring_task", () => {
 
   test("defaults to the previously named Spells passage in Life ahead of an older grimoire", async () => {
     const owner = await testUser();
-    await newQuestLists(owner);
+    await newGrimoirePassages(owner);
     await ensureLife(owner.id);
-    const life = (await listQuests(owner.id)).find((quest) => quest.life);
+    const life = (await listGrimoires(owner.id)).find((quest) => quest.life);
     requireTestCondition(life !== undefined, "No Life was made");
-    const passages = await readLists(owner.id, life.id);
+    const passages = await readPassages(owner.id, life.id);
     const tasks = passages.find(({ type }) => type === "task");
     requireTestCondition(tasks !== undefined, "Life has no Tasks passage");
 
     await expect(
-      saveList(
+      savePassage(
         owner.id,
         life.id,
         { name: "Spells", type: "task" },
         { listId: tasks.id },
       ),
     ).resolves.toMatchObject({ id: tasks.id });
-    expect((await readStreakTaskLists(owner.id)).defaults.daily).toBe(tasks.id);
+    expect((await readStreakTaskPassages(owner.id)).defaults.daily).toBe(
+      tasks.id,
+    );
   });
 
   test("the default ignores other people's adds and falls back when the user's newest list is unavailable", async () => {
     const owner = await testUser();
     const member = await testUser();
-    const first = (await newQuestLists(member)).tasks;
-    const latest = (await newQuestLists(member)).tasks;
-    const shared = (await newQuestLists(owner)).tasks;
+    const first = (await newGrimoirePassages(member)).tasks;
+    const latest = (await newGrimoirePassages(member)).tasks;
+    const shared = (await newGrimoirePassages(owner)).tasks;
     await addMember(owner, shared.questId, member);
     await addMonthly(member, shared, "Pot the herbs");
     await addMonthly(member, latest, "Prune the roses");
     await addMonthly(owner, shared, "Check the trellis");
 
-    expect((await readStreakTaskLists(member.id)).defaults.monthly).toBe(
+    expect((await readStreakTaskPassages(member.id)).defaults.monthly).toBe(
       latest.id,
     );
 
-    await changeQuestStatus(member.id, latest.questId, "deleted");
+    await changeGrimoireStatus(member.id, latest.questId, "deleted");
 
-    expect((await readStreakTaskLists(member.id)).defaults.monthly).toBe(
+    expect((await readStreakTaskPassages(member.id)).defaults.monthly).toBe(
       first.id,
     );
   });

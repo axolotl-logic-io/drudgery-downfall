@@ -1,70 +1,86 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requireUser } from "@/auth/current-user.ts";
-import { ComingUp } from "@/components/coming-up.tsx";
-import { FightCard } from "@/components/fight-card.tsx";
-import { Vitals } from "@/components/health/vitals.tsx";
-import { HomePins } from "@/components/home-pins.tsx";
-import { HomePlaces } from "@/components/home-places.tsx";
-import { StreakTable } from "@/components/streak-table.tsx";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
+import { FightCard } from "@/client/features/fights/fight-card.tsx";
+import { HomeActivityTasks } from "@/client/features/home/home-activity-tasks.tsx";
+import { HomePins } from "@/client/features/home/home-pins.tsx";
+import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { readTodayActivities } from "@/server/reads/activities/activity-reads.ts";
+import { readActivityNow } from "@/server/reads/health/health-store.ts";
+import { readHomePins } from "@/server/reads/home/home-pin-reads.ts";
+import {
+  readComingUp,
+  readPropheciesPassages,
+} from "@/server/reads/passages/date-store.ts";
+import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
+import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
+import { Vitals } from "@/server/views/health/vitals.tsx";
+import { ComingUp } from "@/server/views/home/coming-up.tsx";
+import { HomePlaces } from "@/server/views/home/home-places.tsx";
+import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { fightView } from "@/shared/presentation/fights/fight-view.ts";
+import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
+import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,
-} from "@/components/ui/page-workspace.tsx";
-import { fightView } from "@/fights/fight-view.ts";
-import { readActivityNow } from "@/health/health-store.ts";
-import { readHomePins } from "@/home/home-pin-store.ts";
-import type { HomeSectionView } from "@/home/home-pins.ts";
-import { readComingUp, readDateLists } from "@/lists/date-store.ts";
-import {
-  readStreakTaskLists,
-  type StreakTaskLists,
-} from "@/streaks/streak-add-store.ts";
-import { readStreakQuests, type StreakQuest } from "@/streaks/streak-store.ts";
-import type { Cadence } from "@/streaks/streaks.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
+} from "@/shared/presentation/ui/page-workspace.tsx";
 
 // One cadence's Home section: its streak table and how many recurring
 // tasks it has.
 function streaks(
   cadence: Cadence,
-  quests: readonly StreakQuest[],
-  taskLists: StreakTaskLists,
+  quests: readonly StreakGrimoire[],
+  taskPassages: StreakTaskPassages,
 ): HomeSectionView {
   const count = quests.flatMap(({ tasks }) =>
     tasks.filter((task) => task.cadence === cadence),
   ).length;
   return {
     body: (
-      <StreakTable cadence={cadence} quests={quests} taskLists={taskLists} />
+      <StreakTable
+        cadence={cadence}
+        quests={quests}
+        taskPassages={taskPassages}
+      />
     ),
-    size: LISTS_COPY.itemCount("task", count),
+    size: PASSAGES_COPY.itemCount("task", count),
   };
 }
 
 export const metadata: Metadata = { title: HOME_COPY.title };
 
-// Home, where a signed-in user lands: a ribbon of links to Quests, the
-// Timer and the Badlands, then the Home sections they pin: their health and
-// experience, their Fight card, recurring tasks of each cadence and dates
-// across their Active quests, each with a row that adds to a chosen list.
+// Home, where a signed-in user lands: a ribbon of links to the Library,
+// Timer and Badlands, then the Home sections they pin: their health and
+// experience, their Fight card, today's activities, recurring tasks of
+// each cadence, and Coming Up prophecies across their Active grimoires.
 export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
-  const [activity, quests, taskLists, dates, dateLists, pins] =
-    await Promise.all([
-      readActivityNow(user.id),
-      readStreakQuests(user.id),
-      readStreakTaskLists(user.id),
-      readComingUp(user.id),
-      readDateLists(user.id),
-      readHomePins(user.id),
-    ]);
+  const [
+    activity,
+    quests,
+    taskPassages,
+    dates,
+    propheciesPassages,
+    today,
+    pins,
+  ] = await Promise.all([
+    readActivityNow(user.id),
+    readStreakGrimoires(user.id),
+    readStreakTaskPassages(user.id),
+    readComingUp(user.id),
+    readPropheciesPassages(user.id),
+    readTodayActivities(user.id, user.timeZone),
+    readHomePins(user.id),
+  ]);
   const fight = fightView(activity);
   return (
-    <PageWorkspace>
+    <PageWorkspace className="mx-(--home-column-inset) lg:site-timer-panel-open:me-home-docked-inset lg:motion-safe:site-timer-panel-slides:transition-trail-panels">
       <WorkspaceContent spacing="gap-6">
         <div className="flex flex-col">
           <HomePlaces />
@@ -83,15 +99,24 @@ export default async function HomePage(): Promise<JSX.Element> {
               size: HEALTH_COPY.circle(activity.experience.circle),
             },
             fight: {
-              body: <FightCard onHome={true} view={fight} />,
+              body: <FightCard view={fight} />,
               size: fight.fight?.monster.name ?? HOME_COPY.noFight,
             },
-            daily: streaks("daily", quests, taskLists),
-            weekly: streaks("weekly", quests, taskLists),
-            monthly: streaks("monthly", quests, taskLists),
+            activities: {
+              body: (
+                <HomeActivityTasks
+                  activities={today.activities}
+                  date={today.today}
+                />
+              ),
+              size: HOME_COPY.activityCount(today.activities.length),
+            },
+            daily: streaks("daily", quests, taskPassages),
+            weekly: streaks("weekly", quests, taskPassages),
+            monthly: streaks("monthly", quests, taskPassages),
             "coming-up": {
-              body: <ComingUp dates={dates} lists={dateLists} />,
-              size: LISTS_COPY.itemCount("date", dates.length),
+              body: <ComingUp dates={dates} passages={propheciesPassages} />,
+              size: PASSAGES_COPY.itemCount("date", dates.length),
             },
           }}
         />

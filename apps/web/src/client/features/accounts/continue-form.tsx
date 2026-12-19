@@ -9,15 +9,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { USER_NAME_MAX_LENGTH } from "@/accounts/user-name.ts";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { TimeZoneField } from "@/client/shared/time-zone-field.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { SIGN_IN_DESTINATION_PARAMETER } from "@/routes.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { TextField } from "@/client/shared/ui/field.tsx";
 import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { LINK_PAGE_COPY } from "@/ui/copy/login.ts";
+import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
+import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/domain/routes.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 
 const IDLE: ContinueSignInState = { kind: "idle" };
 function continueSignIn(
@@ -82,7 +82,7 @@ function ContinueForm({
         />
       )}
       {signup === true && <TimeZoneField choices={timeZones} />}
-      <Button type="submit" aria-busy={pending} disabled={pending}>
+      <Button type="submit" busy={pending} disabled={pending}>
         {LINK_PAGE_COPY.continue}
       </Button>
     </form>

@@ -2,9 +2,9 @@ import type { JSX } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { PageError } from "@/components/ui/page-error.tsx";
-import { THEMES } from "@/themes/themes.ts";
-import { PROBLEMS_COPY } from "@/ui/copy/problems.ts";
+import { PageError } from "@/client/features/site/page-error.tsx";
+import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import {
   boxOfNow,
   LAPTOP_VIEWPORT,
@@ -19,14 +19,14 @@ import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 const COPY = { navigation: "Navigation", heading: "Page" };
 const PHONE_GUTTER = 16;
-const MAX_FRAME_WIDTH = 768;
+const MAX_FRAME_WIDTH = 1024;
 const WIDE_GUTTER = 24;
 
 function shell(content: JSX.Element): JSX.Element {
   return (
     <>
       <header>
-        <a href="/quests">{COPY.navigation}</a>
+        <a href="/library">{COPY.navigation}</a>
       </header>
       {inPageFrame(content)}
     </>

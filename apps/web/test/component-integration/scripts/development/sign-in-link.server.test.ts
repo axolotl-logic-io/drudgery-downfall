@@ -4,18 +4,19 @@
 // state.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
-import { findUserByEmail } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { users } from "@/db/tables/users.ts";
-import { readDatabaseUrl } from "@/env.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
+import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import {
-  readListItemsNow,
-  writeListContents,
-} from "@/lists/list-item-store.ts";
-import { readLists } from "@/lists/list-store.ts";
-import { QUEST_NAME } from "@/quests/quest-name.ts";
-import { listQuests, renameQuest } from "@/quests/store.ts";
+  listGrimoires,
+  renameGrimoire,
+} from "@/server/writes/grimoires/store.ts";
+import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import { DEVELOPER_EMAIL } from "../../../../scripts/development/environment.ts";
 import { createSignInLink } from "../../../../scripts/development/sign-in-link.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
@@ -46,7 +47,7 @@ describe("sign in link", () => {
     );
 
     expect(account.accountState).toBe("invited");
-    await expect(listQuests(account.id)).resolves.toStrictEqual([]);
+    await expect(listGrimoires(account.id)).resolves.toStrictEqual([]);
     await expect(
       readSignInLinkUser(tokenOf(link), new Date()),
     ).resolves.toStrictEqual({
@@ -78,13 +79,13 @@ describe("sign in link", () => {
     try {
       await Promise.all([signIn(), signIn()]);
 
-      const examples = await listQuests(developer.id);
+      const examples = await listGrimoires(developer.id);
 
       expect(examples).toHaveLength(1);
 
       const [quest] = examples;
       requireTestCondition(quest !== undefined, "The example quest was saved");
-      const scrolls = await readLists(developer.id, quest.id);
+      const scrolls = await readPassages(developer.id, quest.id);
 
       expect(scrolls.map(({ type }) => type)).toStrictEqual([
         "task",
@@ -95,7 +96,7 @@ describe("sign in link", () => {
       ]);
 
       const contents = await Promise.all(
-        scrolls.map(({ id }) => readListItemsNow(developer.id, quest.id, id)),
+        scrolls.map(({ id }) => readSpellsNow(developer.id, quest.id, id)),
       );
 
       expect(contents.every((items) => items.length > 0)).toBe(true);
@@ -117,23 +118,28 @@ describe("sign in link", () => {
           .map(({ cadence }) => cadence),
       ).toStrictEqual(["daily", "weekly", "monthly"]);
 
-      const name = QUEST_NAME.parse("My balcony garden");
-      await renameQuest(developer.id, quest.id, name);
+      const name = GRIMOIRE_NAME.parse("My balcony garden");
+      await renameGrimoire(developer.id, quest.id, name);
       const text = "Compare planter prices";
-      const added = await writeListContents(developer.id, quest.id, tasks.id, {
-        kind: "add",
-        text,
-      });
+      const added = await writePassageContents(
+        developer.id,
+        quest.id,
+        tasks.id,
+        {
+          kind: "add",
+          text,
+        },
+      );
 
       expect(added.result).toBe("saved");
 
       await signIn();
 
-      await expect(listQuests(developer.id)).resolves.toMatchObject([
+      await expect(listGrimoires(developer.id)).resolves.toMatchObject([
         { id: quest.id, name },
       ]);
 
-      const after = await readListItemsNow(developer.id, quest.id, tasks.id);
+      const after = await readSpellsNow(developer.id, quest.id, tasks.id);
 
       expect(after).toHaveLength(spells.length + 1);
       expect(after).toStrictEqual(

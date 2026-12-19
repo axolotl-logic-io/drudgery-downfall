@@ -1,13 +1,13 @@
 // For tests of pages, Server Actions and routes: a stand-in for
 // current-user.ts, which a test file mounts with
-//   vi.mock("@/auth/current-user.ts", () => import("./current-user-test-kit.ts"));
+//   vi.mock("@/server/auth/current-user.ts", () => import("./current-user-test-kit.ts"));
 // and resets with signInAs(SIGNED_IN_USER) before each test. Both functions
 // answer with the user it signed in; signOut() leaves currentUser answering
 // undefined and requireUser throwing, as the real one redirects.
 
 import { vi } from "vitest";
-import type { User } from "@/accounts/users-store.ts";
-import type * as currentUserModule from "@/auth/current-user.ts";
+import type * as currentUserModule from "@/server/auth/current-user.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import { userIdFixture } from "../../support/id-fixtures.ts";
 
 // The signed-in user for browser fixtures.

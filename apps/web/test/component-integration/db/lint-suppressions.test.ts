@@ -3,11 +3,11 @@ import { describe, expect, test } from "vitest";
 
 // Every source file in src/ and test/ but this one, which names what it
 // looks for, and the Playwright specs in test/system/: by path, relative to
-// src/db/ and test/component-integration/db/; each test level mirrors src/'s
+// src/server/infrastructure/db/ and test/component-integration/db/; each test level mirrors src/'s
 // folders, so no two paths clash.
 const SOURCES: Readonly<Record<string, string>> = {
-  ...import.meta.glob<string>("../**/*.{ts,tsx}", {
-    base: "/src/db",
+  ...import.meta.glob<string>("../../../**/*.{ts,tsx}", {
+    base: "/src/server/infrastructure/db",
     query: "?raw",
     import: "default",
     eager: true,
@@ -23,7 +23,7 @@ const SOURCES: Readonly<Record<string, string>> = {
   ),
 };
 
-const PARAGRAPH_FIELD = "../components/essay/paragraph-field.tsx";
+const PARAGRAPH_FIELD = "../../../client/features/essays/paragraph-field.tsx";
 const MULTILINE_EDITING_HOST =
   /<div\s[^>]*role="textbox"[^>]*aria-multiline="true"[^>]*contentEditable=\{/u;
 const SUPPRESSION = /biome-ignore\s+(?<rule>\S+):\s*(?<reason>.*)/gu;

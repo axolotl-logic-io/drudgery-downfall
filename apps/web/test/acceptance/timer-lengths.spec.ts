@@ -1,14 +1,14 @@
 // Issue #1328's scenarios, one test each, through the built site: Break
-// for offers 3 and 5 minutes on the Timer page and in the quest panel, and
-// a timer link may name any whole number of minutes for either period. The
+// for offers 3 and 5 minutes on the Timer page and in the grimoire panel,
+// and a global timer link may name whole minutes for either period. The
 // page's clock is held still where a scenario counts the time left, and
 // moved on where time passes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { SITE_COPY } from "@/ui/copy/site.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { questPanel } from "../support/parts/quest-panel/playwright.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -79,13 +79,13 @@ test.describe("use_case_timer_start", () => {
   });
 
   test("a 5-minute break follows work", async ({ page }) => {
-    const startMs = Date.now();
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, "/timer");
     const { work, rest } = menus(page);
     await select(work, { label: TIMER_COPY.minutes(POMODORO) });
     await select(rest, { label: TIMER_COPY.minutes(SHORT_BREAK) });
-    await click(page.getByRole(...named("button", TIMER_COPY.start)));
+    await click(page.getByRole(...named("button", TIMER_COPY.joinGlobal)));
     await expect(phaseHeading(page, "Work")).toBeVisible();
     await expect(countdown(page)).toHaveText("25:00");
 
@@ -108,7 +108,7 @@ test.describe("use_case_timer_start", () => {
   });
 });
 
-test.describe("use_case_timer_quest_panel", () => {
+test.describe("use_case_timer_grimoire_panel", () => {
   test("the quest panel offers the same breaks", async ({
     account,
     page,
@@ -116,10 +116,10 @@ test.describe("use_case_timer_quest_panel", () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     const quest = await testData.quest("Thesis");
-    await logIn(page, account, `/quests/${quest.id}`);
-    await questPanel.open(page);
+    await logIn(page, account, `/grimoires/${quest.id}`);
+    await grimoirePanel.open(page);
     const timer = page.getByRole(
-      ...named("dialog", QUEST_OVERVIEW_COPY.panel.label),
+      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label),
     );
     const { work, rest } = menus(timer);
     await expect(rest).toBeVisible();
@@ -130,8 +130,8 @@ test.describe("use_case_timer_quest_panel", () => {
 });
 
 test.describe("use_case_timer_join_link", () => {
-  test("a link with fine-tuned lengths opens", async ({ page }) => {
-    const startMs = Date.now();
+  test("a global link with fine-tuned lengths opens", async ({ page }) => {
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, `/timer/${FINE_WORK}/${FINE_BREAK}/${startMs}`);
 
@@ -147,7 +147,7 @@ test.describe("use_case_timer_join_link", () => {
   });
 
   test("leading zeros are allowed", async ({ page }) => {
-    const startMs = Date.now();
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, `/timer/025/05/${startMs}`);
 
@@ -183,7 +183,7 @@ test.describe("use_case_timer_join_link", () => {
 
 test.describe("use_case_timer_return_to_setup", () => {
   test("setup keeps a fine-tuned length", async ({ page }) => {
-    const startMs = Date.now();
+    const startMs = 0;
     await holdClockAt(page, startMs);
     await openPage(page, `/timer/${FINE_WORK}/${FINE_BREAK}/${startMs}`);
     await expect(phaseHeading(page, "Work")).toBeVisible();

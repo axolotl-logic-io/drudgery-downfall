@@ -23,7 +23,7 @@ run() {
 # Keep the descriptor open through reset, build and exec so the kernel releases
 # the lock only after the processes using these resources have stopped.
 git_dir="$(git rev-parse --absolute-git-dir)" || exit 1
-exec 9>>"$git_dir/project-buddy-system.lock" || exit 1
+exec 9>>"$git_dir/drudgery-downfall-system.lock" || exit 1
 run "acquiring the checkout lock" perl -MFcntl=:flock -MErrno=EWOULDBLOCK - <<'PERL'
   open(my $lock, ">&=9") or die "Cannot open the system test lock: $!\n";
   if (!flock($lock, LOCK_EX | LOCK_NB)) {
@@ -33,7 +33,7 @@ run "acquiring the checkout lock" perl -MFcntl=:flock -MErrno=EWOULDBLOCK - <<'P
   }
 PERL
 
-# The build reads no database (src/db/client.ts connects on first use), so
+# The build reads no database (src/server/infrastructure/db/client.ts connects on first use), so
 # the reset runs beside it, holding the lock's descriptor too. A failure
 # before the site starts exits only once the reset has stopped.
 node scripts/db/reset.ts system &

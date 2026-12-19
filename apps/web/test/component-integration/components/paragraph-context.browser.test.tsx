@@ -2,22 +2,22 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
-import { NODE_ID } from "@/essays/outline.ts";
-import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
+import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
-const QUEST = questIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const GRIMOIRE = grimoireIdFixture();
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const CITATION = crypto.randomUUID();
 const first: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Introduction",
+  section: "Introduction",
   text: "The water rose.",
   version: 0,
   citations: [],
@@ -41,29 +41,29 @@ const before: ParagraphView = {
 const current: ParagraphView = {
   ...first,
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Floods",
+  section: "Floods",
   text: "The roads closed.",
 };
 const after: ParagraphView = {
   ...first,
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Aftermath",
+  section: "Aftermath",
   text: "The towns rebuilt.",
 };
 
 function editor(essayId = ESSAY): JSX.Element {
   return (
     <ParagraphEditor
-      address={{ questId: QUEST, essayId }}
+      address={{ questId: GRIMOIRE, essayId }}
       title="Rivers Remembered"
       target={{ id: current.id }}
       view={{
         paragraphs: [first, before, current, after],
         current,
         index: 2,
-        topic: current.topic,
-        topicId: null,
-        topics: [],
+        section: current.section,
+        sectionId: null,
+        sections: [],
         canJoin: false,
         collections: [],
       }}
@@ -125,7 +125,7 @@ describe("paragraph context", () => {
 
     await view.unmount();
 
-    await render(editor(LIST_ID.parse(crypto.randomUUID())));
+    await render(editor(PASSAGE_ID.parse(crypto.randomUUID())));
 
     await expect.element(earlier).toBeVisible();
     await expect.element(later).toBeVisible();

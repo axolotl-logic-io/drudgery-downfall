@@ -3,10 +3,10 @@
 import { type JSX, useActionState, useEffect, useRef } from "react";
 import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
 import { TimeZoneField } from "@/client/shared/time-zone-field.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { useNotification } from "@/components/ui/use-notification.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { SetTimeZoneState } from "@/shared/contracts/accounts/set-time-zone-state.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 
 const IDLE: SetTimeZoneState = { kind: "idle" };
 
@@ -39,7 +39,7 @@ export function TimeZoneForm({
     <form action={submit} className="flex flex-col gap-3">
       <TimeZoneField choices={choices} saved={saved} error={error} />
       <div className="flex flex-wrap items-center gap-3">
-        <Button aria-busy={pending} disabled={pending} type="submit">
+        <Button busy={pending} disabled={pending} type="submit">
           {ACCOUNT_COPY.saveTimeZone}
         </Button>
         {state.kind === "saved" && (

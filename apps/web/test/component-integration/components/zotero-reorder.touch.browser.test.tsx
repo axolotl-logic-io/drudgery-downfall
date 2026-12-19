@@ -9,12 +9,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { commands, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
-import { ZoteroListPage } from "@/components/zotero/zotero-list-page.tsx";
-import { LIST_ID } from "@/lists/list.ts";
-import { REORDER_COPY } from "@/ui/copy/reorder.ts";
-import { ZOTERO_REFERENCE_ID } from "@/zotero/zotero.ts";
-import type { ZoteroReference } from "@/zotero/zotero-list-store.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
+import type { ZoteroReference } from "@/shared/contracts/zotero/zotero-passage.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
+import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import {
   boxOf,
   MINIMUM_TARGET_PX,
@@ -23,7 +23,7 @@ import {
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 
-const QUEST_ID = questIdFixture();
+const GRIMOIRE_ID = grimoireIdFixture();
 const AUTHORS = ["Austen, Jane", "Brontë, Charlotte", "Carroll, Lewis"];
 
 function reference(author: string): ZoteroReference {
@@ -55,13 +55,13 @@ describe("Zotero reference order", () => {
   }, async () => {
     const references = AUTHORS.map(reference);
     await render(
-      <ZoteroListPage
-        questId={QUEST_ID}
+      <ZoteroPassagePage
+        questId={GRIMOIRE_ID}
         quest="Thesis"
-        back={`/quests/${QUEST_ID}`}
+        back={`/grimoires/${GRIMOIRE_ID}`}
         zotero={{
           list: {
-            id: LIST_ID.parse(crypto.randomUUID()),
+            id: PASSAGE_ID.parse(crypto.randomUUID()),
             name: "Reading",
             type: "zotero-collection",
             position: 0,

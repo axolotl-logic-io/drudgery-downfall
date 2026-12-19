@@ -1,13 +1,20 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { essayCitations } from "@/db/tables/essays.ts";
-import { citationMarker } from "@/essays/citation.ts";
-import { changeOutline, saveParagraph } from "@/essays/essay-store.ts";
-import { readEssayTools } from "@/essays/essay-word-store.ts";
-import { readExperience } from "@/experience/experience-store.ts";
-import { addDays, localDate, startOfDate } from "@/streaks/streaks.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { essayCitations } from "@/server/infrastructure/db/tables/essays.ts";
+import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
+import {
+  changeOutline,
+  saveParagraph,
+} from "@/server/writes/essays/essay-store.ts";
+import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { citationMarker } from "@/shared/domain/essays/citation.ts";
+import {
+  addDays,
+  localDate,
+  startOfDate,
+} from "@/shared/domain/streaks/streaks.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -48,7 +55,7 @@ describe("essay words", () => {
     await changeOutline(
       owner.id,
       address,
-      { kind: "add", node: { kind: "topic", name: "A hundred words" } },
+      { kind: "add", node: { kind: "section", name: "A hundred words" } },
       yesterday,
     );
     const first = savedParagraph(
@@ -91,7 +98,10 @@ describe("essay words", () => {
     await expect(readTools()).resolves.toMatchObject({
       count: 200,
       today,
-      wordsToExperience: 140,
+    });
+    expect((await readTools())?.days.at(-1)).toStrictEqual({
+      date: today,
+      total: AFTER_CUT - FIRST_SAVE,
     });
     expect((await readExperience(owner.id)).counts.writing).toBe(2);
     await expect(
@@ -126,7 +136,10 @@ describe("essay words", () => {
             ),
           );
 
-          expect((await readTools())?.wordsToExperience).toBe(SPLIT_PART * 2);
+          expect((await readTools())?.days.at(-1)).toStrictEqual({
+            date: today,
+            total: AFTER_CUT - FIRST_SAVE + MEMBER_CUT,
+          });
 
           savedParagraph(
             await saveParagraph(
@@ -200,7 +213,10 @@ describe("essay words", () => {
 
     const tools = await readTools();
 
-    expect(tools).toMatchObject({ count: 470, wordsToExperience: 70 });
+    expect(tools).toMatchObject({
+      count: 470,
+      paragraphCount: 5,
+    });
     expect(tools?.days.map(({ total }) => total)).toStrictEqual([
       0,
       0,

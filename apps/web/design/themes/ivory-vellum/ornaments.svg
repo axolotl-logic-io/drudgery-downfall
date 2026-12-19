@@ -5,7 +5,7 @@
        and only opacity counts. Parts marked data-ink="accent" take
        the ornament accent ink (gold leaf); the rest take the ornament ink
        (sepia). The motifs come from the scribe's hourglass
-       (apps/web/src/components/timer/timer-hourglass.tsx): its tall gilt
+       (apps/web/src/shared/presentation/timer/timer-hourglass.tsx): its tall gilt
        lozenge finials (4 wide by 12 tall, a 1:1.5 rhombus), its paired
        keylines, its dark end bars and its dotted stream of sand. -->
 

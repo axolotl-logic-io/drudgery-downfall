@@ -1,7 +1,8 @@
 import { expect, type Locator } from "@playwright/test";
-import { TIMER_SETUP_PATH } from "@/timer/schedule.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { questPanel } from "../support/parts/quest-panel/playwright.ts";
+import { TIMER_SETUP_PATH } from "@/shared/domain/timer/schedule.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -24,7 +25,6 @@ const PHONE_HEIGHT = 568;
 const TARGET_SIZE = 44;
 const MS_PER_MINUTE = 60_000;
 const SHARED_BREAK_START_MS: number = SHARED_WORK_MINUTES * MS_PER_MINUTE;
-const NEW_TIMER = /\/timer\/25\/10\/\d+$/u;
 
 // Measures the rows once the panel is open and its link can be followed.
 async function expectFirstRow(panel: Locator): Promise<void> {
@@ -123,10 +123,11 @@ test.describe("use_case_timer_return_to_setup", () => {
   });
 
   test("starting a new timer leaves the other person on the original schedule", async ({
+    account,
     page,
     newDevice,
   }) => {
-    await open(page, SHARED_TIMER);
+    await logIn(page, account, SHARED_TIMER);
     const other = await (await newDevice()).newPage();
     await other.clock.setFixedTime(SHARED_BREAK_START_MS);
     await open(other, SHARED_TIMER);
@@ -139,7 +140,11 @@ test.describe("use_case_timer_return_to_setup", () => {
     const work = page.getByRole(...named("combobox", TIMER_COPY.workLabel));
     await select(work, { label: "25 minutes" });
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
-    await expect(page).toHaveURL(NEW_TIMER);
+    await expect(page).toHaveURL(sharedTimerPath(account.id));
+
+    await page.clock.setFixedTime(SHARED_BREAK_START_MS);
+    await open(page, SHARED_TIMER);
+    await expect(page.getByRole("main").getByRole("timer")).toHaveText("10:00");
 
     await expect(other).toHaveURL(SHARED_TIMER);
     await expect(
@@ -165,8 +170,8 @@ test.describe("use_case_timer_return_to_setup", () => {
   }, async ({ page, testData }) => {
     await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
     const quest = await testData.quest("Garden");
-    await logIn(page, testData.account, `/quests/${quest.id}`);
-    await questPanel.open(page);
+    await logIn(page, testData.account, `/grimoires/${quest.id}`);
+    await grimoirePanel.open(page);
     await click(page.getByRole(...named("button", TIMER_COPY.start)));
     await expect(
       page.getByRole(...named("button", TIMER_COPY.startAgain)),

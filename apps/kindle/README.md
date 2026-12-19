@@ -17,13 +17,13 @@ Docker needs arm/v7 container support. From the repository root, run:
 
 ```sh
 docker buildx build --platform linux/arm/v7 \
-  --output type=local,dest=/tmp/project-buddy-kindle apps/kindle
-cd /tmp/project-buddy-kindle
+  --output type=local,dest=/tmp/drudgery-downfall-kindle apps/kindle
+cd /tmp/drudgery-downfall-kindle
 shasum -a 256 -c SHA256SUMS
 ```
 
 - `boot.img` contains the kernel, device tree and startup ramdisk.
-- `project-buddy-rootfs.ext4.gz` contains the compressed kiosk filesystem. The
+- `drudgery-downfall-rootfs.ext4.gz` contains the compressed kiosk filesystem. The
   uncompressed image needs 1.5 GiB of external storage.
 - `SHA256SUMS` holds the checksums for both images.
 
@@ -31,8 +31,8 @@ shasum -a 256 -c SHA256SUMS
 
 1. Charge the tablet and establish a bootloader path that supports loading an
    image into memory. Confirm that a power cycle returns the tablet to Fire OS.
-2. Put the compressed filesystem at `ProjectBuddy/kiosk.ext4.gz` in the tablet's
-   shared media storage. The first boot unpacks it as `ProjectBuddy/kiosk.ext4`.
+2. Put the compressed filesystem at `DrudgeryDownfall/kiosk.ext4.gz` in the tablet's
+   shared media storage. The first boot unpacks it as `DrudgeryDownfall/kiosk.ext4`.
    This path requires the stock partition layout. To use external storage,
    prepare a spare USB drive with the uncompressed filesystem instead and
    connect it through a powered USB On-The-Go adapter or hub.

@@ -13,10 +13,12 @@ import type { JSX } from "react";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { readSignInLinkUser } from "@/accounts/sign-in-links.ts";
-import type { getQuest, listQuests } from "@/quests/store.ts";
-import { THEMES, type Theme } from "@/themes/themes.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import type { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import type { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
 import {
   boxOfNow,
   MINIMUM_TARGET_PX,
@@ -36,7 +38,7 @@ import { applyTheme } from "../themes/theme-test-kit.ts";
 import {
   type MeasuredTarget,
   measureTargets,
-  pageScrollWidth,
+  pagePassageWidth,
   smallTargets,
 } from "../touch-targets-test-kit.ts";
 import { PHONE_PAGES, type PhonePage } from "./phone-pages-test-kit.tsx";
@@ -44,28 +46,40 @@ import { inSiteFrame } from "./site-frame-test-kit.tsx";
 import { siteHeaderAt } from "./site-header-test-kit.tsx";
 
 vi.mock(
-  import("@/experience/experience-store.ts"),
+  import("@/server/writes/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
+);
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
 );
 
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 
 // The stores the pages read, whose answers each PHONE_PAGES entry sets.
-vi.mock(import("@/quests/store.ts"), () => ({
-  getQuest: vi.fn<typeof getQuest>(),
-  listQuests: vi.fn<typeof listQuests>(),
+vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
+  getGrimoire: vi.fn<typeof getGrimoire>(),
+}));
+vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
+  listGrimoires: vi.fn<typeof listGrimoires>(),
 }));
 
-vi.mock(import("@/accounts/sign-in-links.ts"), () => ({
+vi.mock(import("@/server/reads/accounts/sign-in-link-reads.ts"), () => ({
   readSignInLinkUser: vi.fn<typeof readSignInLinkUser>(),
 }));
 
-vi.mock(import("@/accounts/sign-up-links.ts"), () => ({
+vi.mock(import("@/server/reads/accounts/sign-up-link-reads.ts"), () => ({
   readSignUpEmail:
-    vi.fn<typeof import("@/accounts/sign-up-links.ts").readSignUpEmail>(),
+    vi.fn<
+      typeof import("@/server/reads/accounts/sign-up-link-reads.ts").readSignUpEmail
+    >(),
+}));
+
+vi.mock(import("@/server/reads/timer/current-timer-reads.ts"), () => ({
+  readSharedTimer: vi.fn<typeof readSharedTimer>(),
 }));
 
 // A sign-in link's page waits for the request; ChatView refreshes the page
@@ -128,7 +142,7 @@ const TAB_ROW_NAVIGATIONS: readonly string[] = [];
 
 // The tab lists that aren't one row by design: the quest sidebar's six
 // tabs, which wrap so that every one shows in its narrow width.
-const WRAPPING_TAB_LISTS: readonly string[] = [TIMER_COPY.heading];
+const WRAPPING_TAB_PASSAGES: readonly string[] = [TIMER_COPY.heading];
 
 function tabRows(): ReturnType<typeof page.getByRole>[] {
   return [
@@ -137,7 +151,7 @@ function tabRows(): ReturnType<typeof page.getByRole>[] {
       .all()
       .filter(
         (row) =>
-          !WRAPPING_TAB_LISTS.includes(
+          !WRAPPING_TAB_PASSAGES.includes(
             row.element().getAttribute("aria-label") ?? "",
           ),
       ),
@@ -215,7 +229,7 @@ async function measureOnPhone(
   const content = await phonePage.render();
   let header: JSX.Element | undefined;
   if (phonePage.path !== undefined) {
-    header = await siteHeaderAt(phonePage.path);
+    header = await siteHeaderAt(phonePage.path, phonePage.section);
   }
   await render(await inSiteFrame(content, header));
   await waitForContent(phonePage);
@@ -226,7 +240,7 @@ async function measureOnPhone(
   await phonePage.open?.();
   await loadFonts();
   return {
-    scrollWidth: pageScrollWidth(),
+    scrollWidth: pagePassageWidth(),
     wideDialogs: measureWideDialogs(),
     targets: await measureTargets(),
     wrappedTabRows: measureWrappedTabRows(),

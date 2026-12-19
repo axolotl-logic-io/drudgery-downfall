@@ -25,8 +25,8 @@ The user comes back to the site later on the same browser.
   - It goes straight to the page the user asked for, without asking them to sign in.
 - **Outcome:** the header and content of the bookmarked page appear together. The user does not have to sign in again.
 - **Next:**
-  - [`use_case_open_quest`](quests.md#use_case_open_quest): return to a grimoire.
-  - [`use_case_view_quests`](quests.md#use_case_view_quests): look over their grimoires.
+  - [`use_case_open_grimoire`](library-and-grimoires.md#use_case_open_grimoire): return to a grimoire.
+  - [`use_case_view_library`](library-and-grimoires.md#use_case_view_library): look over their grimoires.
   - `use_case_session_expired`: the user has been away for more than a month.
 
 ## use_case_session_expired
@@ -75,4 +75,4 @@ The user follows a link to a missing grimoire or an unknown address.
   - The site says the grimoire cannot be found, or, for any other address, that the page cannot be found.
 - **Outcome:** the page says it cannot be found and links back to their grimoires. A missing grimoire is named as a grimoire. An unknown address gets the generic page notice. Their grimoires are unchanged.
 - **Next:**
-  - [`use_case_view_quests`](quests.md#use_case_view_quests): find what the user was looking for.
+  - [`use_case_view_library`](library-and-grimoires.md#use_case_view_library): find what the user was looking for.

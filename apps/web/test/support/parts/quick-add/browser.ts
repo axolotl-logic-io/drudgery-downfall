@@ -1,5 +1,5 @@
 import { type Locator, page } from "vitest/browser";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { click, shown } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
 import { openPanel, sitePanel } from "../site-panel/browser.ts";
@@ -19,11 +19,11 @@ function text(): Locator {
 }
 
 function list(): Locator {
-  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.listLabel));
+  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.passageLabel));
 }
 
 function quest(): Locator {
-  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.questLabel));
+  return dialog().getByRole(...named("combobox", QUICK_ADD_COPY.grimoireLabel));
 }
 
 function submitButton(): Locator {

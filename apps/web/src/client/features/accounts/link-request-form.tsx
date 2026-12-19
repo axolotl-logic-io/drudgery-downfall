@@ -8,13 +8,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { TextField } from "@/client/shared/ui/field.tsx";
 import {
   IDLE,
   type LinkRequestState,
 } from "@/shared/contracts/accounts/link-request-state.ts";
+import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface LinkRequestFormWords {
   readonly emailLabel: string;
@@ -106,7 +106,7 @@ export function LinkRequestForm({
         type="email"
       />
       {state.kind === "error" && <Alert>{state.message}</Alert>}
-      <Button aria-busy={pending} disabled={pending} type="submit">
+      <Button busy={pending} disabled={pending} type="submit">
         {words.send}
       </Button>
       <FormStatus>

@@ -2,7 +2,7 @@ import ts from "typescript";
 import { describe, expect, test } from "vitest";
 
 const COPY_MODULES = import.meta.glob<Record<string, unknown>>(
-  "/src/ui/copy/*.ts",
+  "/src/shared/presentation/copy/*.ts",
   { eager: true },
 );
 const SPECS = import.meta.glob<string>(

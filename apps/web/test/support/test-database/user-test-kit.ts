@@ -5,15 +5,15 @@
 // their rate-limit rows, after each test.
 //
 import { inArray } from "drizzle-orm";
-import { endRateLimitWindowsFor } from "@/accounts/rate-limits.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
 import {
   findUserByEmail,
   normalizeEmail,
-  type User,
-} from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { quests } from "@/db/tables/quests.ts";
-import { users } from "@/db/tables/users.ts";
+} from "@/server/writes/accounts/users-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 
 // The users this test has made and not yet deleted.
 const madeUsers: User[] = [];

@@ -3,19 +3,19 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/components/essay/paragraph-editor.tsx";
+import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
 import {
   type CitationCollection,
   type CitationReference,
   citationMarker,
-} from "@/essays/citation.ts";
-import { NODE_ID } from "@/essays/outline.ts";
-import type { ParagraphView } from "@/essays/paragraph.ts";
-import { LIST_ID } from "@/lists/list.ts";
-import { ESSAY_COPY as COPY } from "@/ui/copy/essay.ts";
-import { ZOTERO_REFERENCE_ID } from "@/zotero/zotero.ts";
+} from "@/shared/domain/essays/citation.ts";
+import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
-import { questIdFixture } from "../../support/id-fixtures.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { pasteText } from "../../support/stable/browser.ts";
 import { containing, named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -43,25 +43,25 @@ const BURIED: CitationReference = {
 };
 const COLLECTIONS: readonly CitationCollection[] = [
   {
-    id: LIST_ID.parse(crypto.randomUUID()),
+    id: PASSAGE_ID.parse(crypto.randomUUID()),
     name: "Flood sources",
     references: [BARRY, BURIED],
   },
   {
-    id: LIST_ID.parse(crypto.randomUUID()),
+    id: PASSAGE_ID.parse(crypto.randomUUID()),
     name: "History",
     references: [
       { ...BARRY, id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()) },
     ],
   },
 ];
-const QUEST = questIdFixture();
-const ESSAY = LIST_ID.parse(crypto.randomUUID());
+const GRIMOIRE = grimoireIdFixture();
+const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const TOO_LONG = 81;
 const PROSE = "The water rose.";
 const PARAGRAPH: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
-  topic: "Floods",
+  section: "Floods",
   text: PROSE,
   version: 0,
   citations: [],
@@ -73,16 +73,16 @@ function editor(
 ): JSX.Element {
   return (
     <ParagraphEditor
-      address={{ questId: QUEST, essayId: ESSAY }}
+      address={{ questId: GRIMOIRE, essayId: ESSAY }}
       title="Floods and memory"
       target={{ id: current.id }}
       view={{
         paragraphs: [current],
         current,
         index: 0,
-        topic: current.topic,
-        topicId: null,
-        topics: [],
+        section: current.section,
+        sectionId: null,
+        sections: [],
         canJoin: false,
         collections,
       }}
@@ -105,6 +105,10 @@ describe("essay citations", () => {
 
     const text = `${PROSE} Towns waited.`;
     await render(editor({ ...PARAGRAPH, text }));
+    const fiveWords = page.getByText("5 words", { exact: true });
+
+    await expect.element(fiveWords).toBeVisible();
+
     const field = page.getByRole(...named("textbox", COPY.paragraphText));
     field.element().focus();
     const prose = field.element().firstChild;
@@ -148,6 +152,7 @@ describe("essay citations", () => {
     );
 
     await expect.element(chip).toBeVisible();
+    await expect.element(fiveWords).toBeVisible();
     await expect
       .element(field)
       .toHaveTextContent(`${PROSE}[Barry] Towns waited.`);
@@ -160,6 +165,9 @@ describe("essay citations", () => {
 
     pasteText(field, " Plain paste.", "<strong>Rich paste.</strong>");
 
+    await expect
+      .element(page.getByText("7 words", { exact: true }))
+      .toBeVisible();
     await expect
       .element(field)
       .toHaveTextContent(`${PROSE} Plain paste. Towns waited.`);

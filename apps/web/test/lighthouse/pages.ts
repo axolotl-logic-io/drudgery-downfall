@@ -1,23 +1,28 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { CADENCE_COPY } from "@/ui/copy/cadence.ts";
-import { CREDITS_COPY } from "@/ui/copy/credits.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
-import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { NEW_QUEST_COPY } from "@/ui/copy/quests.ts";
-import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
-import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { WORKSPACES_COPY } from "@/ui/copy/workspaces.ts";
-import { SNOOZE_IMP } from "../support/fights-test-kit.ts";
+import { readActivitySchedule } from "@/server/reads/activities/activity-reads.ts";
+import { saveActivity } from "@/server/writes/activities/activity-writes.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
+import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
+import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { WORKSPACES_COPY } from "@/shared/presentation/copy/workspaces.ts";
+import { GHOUL } from "../support/fights-test-kit.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { named } from "../support/stable/named.ts";
+import { requireTestCondition } from "../support/test-condition.ts";
 import { testDatabaseTime } from "../support/test-database/clock-test-kit.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
@@ -31,6 +36,8 @@ interface Seed {
   readonly questId: string;
   readonly quest: string;
   readonly task: string;
+  readonly activityId: string;
+  readonly activity: string;
 }
 
 interface LighthousePage {
@@ -45,21 +52,36 @@ interface LighthousePage {
   readonly dialog?: { readonly open: string; readonly name: string };
 }
 
-// A signed-in user's data for every page: a quest with a recurring task,
-// and a fight in progress.
+// A signed-in user's data for every page, including the Life grimoire
+// that sign-in normally creates.
 async function seedPages(
   testData: TestData & { readonly account: User },
 ): Promise<Seed> {
   const { account } = testData;
+  await ensureLife(account.id);
   const suffix = crypto.randomUUID().slice(0, SEED_SUFFIX_LENGTH);
   const quest = await testData.quest(`Lighthouse garden ${suffix}`);
   const task = `Order seeds ${suffix}`;
-  await testData.task(quest, task, "daily");
-  await seedFight(account, SNOOZE_IMP.id, await testDatabaseTime());
+  const { id: taskId } = await testData.task(quest, task, "daily");
+  const activity = `Tend garden ${suffix}`;
+  await saveActivity(account.id, {
+    name: activity,
+    start: "2020-01-01",
+    end: "2090-12-31",
+    days: ACTIVITIES_COPY.weekdays.map((_, index) => index),
+    passageIds: [],
+    taskIds: [taskId],
+  });
+  const schedule = await readActivitySchedule(account.id, account.timeZone);
+  const planned = schedule.activities.find(({ name }) => name === activity);
+  requireTestCondition(planned !== undefined, "The activity was saved");
+  await seedFight(account, GHOUL.id, await testDatabaseTime());
   return {
     questId: quest.id,
     quest: quest.name,
     task,
+    activityId: planned.id,
+    activity,
   };
 }
 
@@ -86,6 +108,12 @@ function mainLink(name: string): Marker {
     page.getByRole("main").getByRole(...named("link", name));
 }
 
+function editorName(page: Page): Locator {
+  return main(page)
+    .getByRole(...named("textbox", ACTIVITIES_COPY.name))
+    .filter({ visible: true });
+}
+
 function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
   const home = {
     path: "/",
@@ -95,7 +123,7 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
         .getByText(seed.task, { exact: true }),
     ownContent: true,
     change: {
-      from: "/quests",
+      from: "/library",
       openScope: sitePanel.open,
       link: HOME_COPY.headerLink,
     },
@@ -128,8 +156,8 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
       },
     },
     home,
-    quests: {
-      path: "/quests",
+    library: {
+      path: "/library",
       marker: mainLink(seed.quest),
       ownContent: true,
       change: {
@@ -137,16 +165,44 @@ function lighthousePages(seed: Seed): Record<PageName, LighthousePage> {
         openScope: sitePanel.open,
         link: LIBRARY_COPY.name,
       },
-      dialog: { open: NEW_QUEST_COPY.open, name: NEW_QUEST_COPY.title },
+      dialog: { open: NEW_GRIMOIRE_COPY.open, name: NEW_GRIMOIRE_COPY.title },
+    },
+    activities: {
+      path: "/activities",
+      marker: mainLink(ACTIVITIES_COPY.editNamed(seed.activity)),
+      ownContent: true,
+      change: {
+        from: "/",
+        openScope: main,
+        link: ACTIVITIES_COPY.title,
+      },
+    },
+    "new-activity": {
+      path: "/activities/new",
+      marker: editorName,
+      change: {
+        from: "/activities",
+        openScope: main,
+        link: ACTIVITIES_COPY.addActivity,
+      },
+    },
+    "edit-activity": {
+      path: `/activities/${seed.activityId}/edit`,
+      marker: editorName,
+      change: {
+        from: "/activities",
+        openScope: main,
+        link: ACTIVITIES_COPY.editNamed(seed.activity),
+      },
     },
     overview: {
-      path: `/quests/${seed.questId}`,
+      path: `/grimoires/${seed.questId}`,
       marker: mainItem(seed.task),
       ownContent: true,
-      change: { from: "/quests", openScope: main, link: seed.quest },
+      change: { from: "/library", openScope: main, link: seed.quest },
       dialog: {
-        open: QUEST_OVERVIEW_COPY.allLists.newList,
-        name: QUEST_OVERVIEW_COPY.newList.title,
+        open: GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage,
+        name: GRIMOIRE_OVERVIEW_COPY.newPassage.title,
       },
     },
     badlands: {

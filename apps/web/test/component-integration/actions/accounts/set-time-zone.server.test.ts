@@ -3,9 +3,9 @@
 // name the site doesn't know.
 
 import { describe, expect, test } from "vitest";
-import { findUserByEmail } from "@/accounts/users-store.ts";
 import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
 import { formOf } from "../../test-database/form-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";

@@ -2,17 +2,20 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { ExperienceFeedback } from "@/components/experience/experience-feedback.tsx";
-import { SignedInHeader } from "@/components/signed-in-header.tsx";
-import { type Experience, experienceOf } from "@/experience/experience.ts";
+import { ExperienceFeedback } from "@/client/features/experience/experience-feedback.tsx";
+import { chooseSound } from "@/client/features/sounds/sound-effects.ts";
+import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
 import type {
   MonsterDamage,
   MonsterSlayings,
-} from "@/experience/experience-store.ts";
-import { chooseSound } from "@/sounds/sound-effects.ts";
-import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
-import { SNOOZE_IMP } from "../../../support/fights-test-kit.ts";
+} from "@/shared/contracts/experience/feedback-totals.ts";
+import {
+  type Experience,
+  experienceOf,
+} from "@/shared/domain/experience/experience.ts";
+import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { GHOUL } from "../../../support/fights-test-kit.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   boxOfNow,
@@ -27,23 +30,26 @@ import {
   signInAs,
   signOut,
 } from "../../auth/current-user-test-kit.ts";
-import { readFeedbackTotals } from "../../experience/experience-store-test-kit.ts";
+import { readFeedbackTotals } from "../../experience/experience-reads-test-kit.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/auth/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/experience/experience-store.ts"),
+  import("@/server/writes/experience/experience-store.ts"),
   () => import("../../experience/experience-store-test-kit.ts"),
+);
+vi.mock(
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
 
 const BEFORE = experienceOf({
   adding: 2,
   "checking-off": 0,
-  "completing-quests": 0,
   writing: 0,
   slaying: 0,
 });
@@ -70,11 +76,11 @@ async function frame(
 ): Promise<JSX.Element> {
   const hits: MonsterDamage[] = [];
   if (damage > 0) {
-    hits.push({ monster: SNOOZE_IMP, amount: damage });
+    hits.push({ monster: GHOUL, amount: damage });
   }
   const slain: MonsterSlayings[] = [];
   if (slayings > 0) {
-    slain.push({ monster: SNOOZE_IMP, count: slayings });
+    slain.push({ monster: GHOUL, count: slayings });
   }
   readFeedbackTotals.mockResolvedValueOnce({
     experience: experience.experience,
@@ -113,7 +119,7 @@ describe("experience feedback", () => {
       .element(status.getByText("1 damage dealt"))
       .toBeInViewport({ ratio: 1 });
 
-    const drawing = status.getByRole(...named("img", SNOOZE_IMP.name));
+    const drawing = status.getByRole(...named("img", GHOUL.name));
 
     await expect.element(drawing).toBeInTheDocument();
 
@@ -152,9 +158,7 @@ describe("experience feedback", () => {
     await expect.element(status.getByText("+1 experience")).toBeVisible();
     expect(status.element()).not.toHaveTextContent("health");
     expect(status.element()).not.toHaveTextContent("damage");
-    expect(
-      status.getByRole(...named("img", SNOOZE_IMP.name)).query(),
-    ).toBeNull();
+    expect(status.getByRole(...named("img", GHOUL.name)).query()).toBeNull();
   });
 
   test("names the circle a gain reaches and its title", async () => {
@@ -198,7 +202,7 @@ describe("experience feedback", () => {
 
     await expect.element(status.getByText("1 damage dealt")).toBeVisible();
     await expect
-      .element(status.getByText(`Slew the ${SNOOZE_IMP.name}`))
+      .element(status.getByText(`Slew the ${GHOUL.name}`))
       .toBeVisible();
 
     await screen.rerender(

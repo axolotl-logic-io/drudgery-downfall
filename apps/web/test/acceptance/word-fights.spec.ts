@@ -1,11 +1,13 @@
 import { expect, type Page } from "@playwright/test";
-import { type EssayAddress, saveParagraph } from "@/essays/essay-store.ts";
-import { paragraphPath } from "@/essays/paragraph.ts";
-import { saveList } from "@/lists/list-store.ts";
-import { ESSAY_COPY } from "@/ui/copy/essay.ts";
-import { EXPERIENCE_COPY } from "@/ui/copy/experience.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HEALTH_COPY } from "@/ui/copy/health.ts";
+import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { paragraphPath } from "@/shared/presentation/essays/paragraph.ts";
+import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -27,7 +29,7 @@ const DRAUGR_SLAYING_EXPERIENCE = 15;
 const SLAYING_WORDS = 750;
 
 async function essayFor({ account, quest }: Life): Promise<EssayAddress> {
-  const essay = await saveList(account.id, quest.id, {
+  const essay = await savePassage(account.id, quest.id, {
     type: "essay",
     name: "Chapter 2",
   });
@@ -64,11 +66,11 @@ test.describe("use_case_word_fight", () => {
     await saveWords(setup, TODAY_WORDS, 0);
 
     await logIn(page, account);
-    await expect(
-      page.getByRole(...named("meter", "Draugr’s words")),
-    ).toHaveAttribute("value", "350");
     const card = page.getByRole(...named("region", "Draugr"));
-    await expect(card.getByText("350 / 750", { exact: true })).toBeVisible();
+    const meter = card.getByRole(...named("meter", "Draugr’s hit points"));
+    await expect(meter).toHaveAttribute("value", "7");
+    await expect(meter).toHaveAttribute("max", "15");
+    await expect(card.getByText("7 / 15", { exact: true })).toBeVisible();
     await expect(
       card.getByText(
         "Deals 1 damage per 50 words below the daily goal of 350 (round up)",
@@ -116,8 +118,8 @@ test.describe("use_case_word_fight", () => {
     await click(stretchSquare(page, setup));
     await expect(health(page)).toHaveAttribute("value", "96");
     await expect(
-      page.getByRole(...named("meter", "Draugr’s words")),
-    ).toHaveAttribute("value", "750");
+      page.getByRole(...named("meter", "Draugr’s hit points")),
+    ).toHaveAttribute("value", "15");
   });
 
   test("the midnight shortfall takes five health for 230 missing words", async ({
@@ -162,6 +164,7 @@ test.describe("use_case_word_fight", () => {
     await saveWords(setup, SLAYING_WORDS, 0);
 
     await logIn(page, account, "/badlands");
+    await turnOverCard(page, "Skeleton");
     await click(
       page.getByRole(...named("button", FIGHTS_COPY.fightMonster("Skeleton"))),
     );

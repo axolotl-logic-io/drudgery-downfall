@@ -1,14 +1,19 @@
 /// <reference types="vite/client" />
 // Next keys a "use cache" function's result by its arguments
-// (src/db/read-cache.ts), so a cached store read that took no reader could
+// (src/server/infrastructure/db/read-cache.ts), so a cached store read that took no reader could
 // serve one user another's rows. Every one takes the acting user first;
 // the session check, kept per browser ("use cache: private"), takes none.
 import { describe, expect, test } from "vitest";
 
-// Every source file in src/, by path relative to src/db/.
+// Every source file in src/, by path relative to src/server/infrastructure/db/.
 const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>(
-  "../**/*.{ts,tsx}",
-  { base: "/src/db", query: "?raw", import: "default", eager: true },
+  "../../../**/*.{ts,tsx}",
+  {
+    base: "/src/server/infrastructure/db",
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
 );
 
 // A function whose body opens with "use cache": its name, its parameters,
@@ -35,7 +40,7 @@ describe("read cache keys", () => {
   test("every cached store read takes its reader first", () => {
     const cached = sharedCachedFunctions();
 
-    expect(cached.map(({ name }) => name)).toContain("readQuestEntries");
+    expect(cached.map(({ name }) => name)).toContain("readGrimoireEntries");
     expect(
       cached.filter(({ parameters }) => !READER_FIRST.test(parameters)),
     ).toStrictEqual([]);

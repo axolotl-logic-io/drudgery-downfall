@@ -31,11 +31,11 @@ export PATH="$work/bin:$PATH" VERCEL_CALLS="$work/calls"
 
 # Linking names the project and team, from apps/web.
 bash "$checkout/scripts/ops/link.sh" > /dev/null
-contains "$work/calls" "$checkout/apps/web|link --yes --project project-buddy --scope modest-progress"
+contains "$work/calls" "$checkout/apps/web|link --yes --project drudgery-downfall --scope modest-progress"
 
 # Pulling writes a private file outside the checkout and prints names only.
 : > "$work/calls"
-export PROJECT_BUDDY_OPS_DIR="$work/ops"
+export DRUDGERY_DOWNFALL_OPS_DIR="$work/ops"
 bash "$checkout/scripts/ops/pull-env.sh" production > "$work/out"
 contains "$work/calls" "$checkout/apps/web|env pull $work/ops/production.env --environment=production --yes"
 not_contains "$work/calls" "|link"
@@ -56,7 +56,7 @@ contains "$work/calls" "--environment=preview"
 
 # A directory inside the checkout is refused, before any vercel call.
 : > "$work/calls"
-if PROJECT_BUDDY_OPS_DIR="$work/repo/secrets" bash "$checkout/scripts/ops/pull-env.sh" production > "$work/out" 2>&1; then
+if DRUDGERY_DOWNFALL_OPS_DIR="$work/repo/secrets" bash "$checkout/scripts/ops/pull-env.sh" production > "$work/out" 2>&1; then
   die "Pulling into the checkout must fail"
 fi
 contains "$work/out" "Refusing to pull secrets into the checkout"
@@ -65,7 +65,7 @@ contains "$work/out" "Refusing to pull secrets into the checkout"
 
 # So is a directory in any other git checkout, such as a sibling worktree.
 git init -q "$work/sibling"
-if PROJECT_BUDDY_OPS_DIR="$work/sibling/secrets" bash "$checkout/scripts/ops/pull-env.sh" production > "$work/out" 2>&1; then
+if DRUDGERY_DOWNFALL_OPS_DIR="$work/sibling/secrets" bash "$checkout/scripts/ops/pull-env.sh" production > "$work/out" 2>&1; then
   die "Pulling into another checkout must fail"
 fi
 contains "$work/out" "Refusing to pull secrets into the checkout"

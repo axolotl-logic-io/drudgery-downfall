@@ -1,20 +1,23 @@
 import { vi } from "vitest";
-import { NO_EVENTS } from "@/experience/experience.ts";
+import type * as store from "@/server/reads/health/health-store.ts";
+import { NO_EVENTS } from "@/shared/domain/experience/experience.ts";
 import type {
   Activity,
-  QuestRef,
+  GrimoireRef,
   RecordedEvent,
   WatchedTask,
-} from "@/health/health.ts";
-import type * as store from "@/health/health-store.ts";
+} from "@/shared/domain/health/health.ts";
 import {
   fixtureActivity,
   fixtureFight,
 } from "../../support/fights-test-kit.ts";
-import { listIdFixture, questIdFixture } from "../../support/id-fixtures.ts";
+import {
+  grimoireIdFixture,
+  passageIdFixture,
+} from "../../support/id-fixtures.ts";
 
-const LIFE: QuestRef = {
-  id: questIdFixture("162f94f7-e88c-4978-bd9d-77d5703b3255"),
+const LIFE: GrimoireRef = {
+  id: grimoireIdFixture("162f94f7-e88c-4978-bd9d-77d5703b3255"),
   name: "Life",
 };
 const NOW = new Date("2026-11-28T15:00:00Z");
@@ -38,7 +41,7 @@ function daily(text: string, done = false): WatchedTask {
   return {
     key: text,
     quest: LIFE,
-    list: listIdFixture(),
+    list: passageIdFixture(),
     text,
     cadence: "daily",
     recurringSince: undefined,
@@ -58,7 +61,6 @@ const MABEL_ACTIVITY: Activity = fixtureActivity({
     ...NO_EVENTS,
     adding: 60,
     "checking-off": 3,
-    "completing-quests": 1,
   },
   fights: [fixtureFight(SINCE)],
   events: [

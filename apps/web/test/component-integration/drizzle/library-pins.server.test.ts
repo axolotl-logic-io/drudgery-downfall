@@ -30,7 +30,7 @@ describe("0127_library_pins", () => {
       async (database) => {
         await expect(
           database.query(`
-          SELECT u.name, p.position, p.row, p.shown_list_ids AS "shownListIds", q.life,
+          SELECT u.name, p.position, p.row, p.shown_list_ids AS "shownPassageIds", q.life,
                  q.user_id = u.id AS owned
           FROM library_pins p JOIN users u ON p.user_id = u.id
           JOIN quests q ON p.quest_id = q.id
@@ -42,7 +42,7 @@ describe("0127_library_pins", () => {
             name: "Ada",
             position: 0,
             row: null,
-            shownListIds: null,
+            shownPassageIds: null,
             life: true,
             owned: true,
           },
@@ -50,7 +50,7 @@ describe("0127_library_pins", () => {
             name: "Mabel",
             position: 0,
             row: null,
-            shownListIds: null,
+            shownPassageIds: null,
             life: true,
             owned: true,
           },

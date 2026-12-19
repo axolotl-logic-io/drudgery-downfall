@@ -1,17 +1,20 @@
-import type { EventCounts } from "@/experience/experience.ts";
-import { FIGHT_ID, FIGHTER_ID, type Fight } from "@/fights/fight.ts";
+import type { EventCounts } from "@/shared/domain/experience/experience.ts";
+import {
+  FIGHT_ID,
+  FIGHTER_ID,
+  type Fight,
+} from "@/shared/domain/fights/fight.ts";
 import {
   type Monster,
   type MonsterId,
   monsterById,
-} from "@/fights/monsters.ts";
+} from "@/shared/domain/fights/monsters.ts";
 
 import {
   type Activity,
   type ActivityFacts,
   replayActivity,
-} from "@/health/health.ts";
-import { userIdFixture } from "./id-fixtures.ts";
+} from "@/shared/domain/health/health.ts";
 
 function fixtureMonster(id: MonsterId): Monster {
   const monster = monsterById(id);
@@ -24,19 +27,17 @@ function fixtureMonster(id: MonsterId): Monster {
 type FixtureActivityFacts = ActivityFacts & { readonly counts: EventCounts };
 
 function fixtureActivity({ counts, ...facts }: FixtureActivityFacts): Activity {
-  const user = userIdFixture();
-  return replayActivity(user, new Map([[user, facts]]), counts).activity;
+  return replayActivity(facts, counts).activity;
 }
 
 const SKELETON = fixtureMonster("skeleton");
-const SNOOZE_IMP = fixtureMonster("snooze-imp");
-const BURNOUT_WISP = fixtureMonster("burnout-wisp");
+const GHOUL = fixtureMonster("ghoul");
 const EXAMPLE_FIGHT_ID = FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22");
 
 function fixtureFight(startedAt: Date): Fight {
   return {
     id: EXAMPLE_FIGHT_ID,
-    monster: SNOOZE_IMP,
+    monster: GHOUL,
     startedAt,
     fledAt: null,
     fighters: [
@@ -51,11 +52,4 @@ function fixtureFight(startedAt: Date): Fight {
 }
 
 export type { FixtureActivityFacts };
-export {
-  BURNOUT_WISP,
-  fixtureActivity,
-  fixtureFight,
-  fixtureMonster,
-  SKELETON,
-  SNOOZE_IMP,
-};
+export { fixtureActivity, fixtureFight, fixtureMonster, GHOUL, SKELETON };

@@ -5,25 +5,28 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
-import { saveUserName, type User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { users } from "@/db/tables/users.ts";
-import { removeFromQuest } from "@/quests/membership-store.ts";
-import { plainText } from "@/zotero/works-cited.ts";
-import type { ZoteroNoteId } from "@/zotero/zotero.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { saveUserName } from "@/server/writes/accounts/users-store.ts";
+import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
 import {
   discardZoteroChanges,
   markZoteroReference,
   saveZoteroNote,
-  type ZoteroList,
-  type ZoteroReference,
-} from "@/zotero/zotero-list-store.ts";
-import { syncZoteroList } from "@/zotero/zotero-sync.ts";
-import { matching } from "../../support/matchers.mts";
+} from "@/server/writes/zotero/zotero-passage-store.ts";
+import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type {
+  ZoteroPassage,
+  ZoteroReference,
+} from "@/shared/contracts/zotero/zotero-passage.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroNoteId } from "@/shared/domain/zotero/zotero.ts";
 import {
   addInvitee,
   addMember,
-} from "../../support/quests/quest-members-test-kit.ts";
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
@@ -44,9 +47,9 @@ import {
   bookBib,
   connectZotero,
   fakeZoteroOrigin,
-  type ZoteroQuest,
-  zoteroListOf,
-  zoteroQuest,
+  type ZoteroGrimoire,
+  zoteroGrimoire,
+  zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 
@@ -56,7 +59,7 @@ const TWO_BOOKS = [
 ];
 
 // The reference whose entry starts with author.
-function referenceBy(zotero: ZoteroList, author: string): ZoteroReference {
+function referenceBy(zotero: ZoteroPassage, author: string): ZoteroReference {
   const reference = zotero.references.find(({ entry }) =>
     plainText(entry).startsWith(author),
   );
@@ -70,14 +73,17 @@ function referenceBy(zotero: ZoteroList, author: string): ZoteroReference {
 // noteId when given.
 async function writeNote(
   user: User,
-  quest: ZoteroQuest,
+  quest: ZoteroGrimoire,
   {
     author,
     noteId,
   }: { readonly author: string; readonly noteId?: ZoteroNoteId | undefined },
   text: string,
 ): ReturnType<typeof saveZoteroNote> {
-  const reference = referenceBy(await zoteroListOf(quest.owner, quest), author);
+  const reference = referenceBy(
+    await zoteroPassageOf(quest.owner, quest),
+    author,
+  );
   return saveZoteroNote(
     user.id,
     {
@@ -90,23 +96,25 @@ async function writeNote(
   );
 }
 
-function sync(quest: ZoteroQuest): ReturnType<typeof syncZoteroList> {
-  return syncZoteroList(quest.owner.id, quest.questId, quest.listId);
+function sync(quest: ZoteroGrimoire): ReturnType<typeof syncZoteroPassage> {
+  return syncZoteroPassage(quest.owner.id, quest.questId, quest.listId);
 }
 
 // The notes on the reference by author, as the owner sees them.
 async function notesOn(
-  quest: ZoteroQuest,
+  quest: ZoteroGrimoire,
   author: string,
 ): Promise<ZoteroReference["notes"]> {
-  return referenceBy(await zoteroListOf(quest.owner, quest), author).notes;
+  return referenceBy(await zoteroPassageOf(quest.owner, quest), author).notes;
 }
 
 async function named(user: User, name: string): Promise<void> {
   await getDb().update(users).set({ name }).where(eq(users.id, user.id));
 }
 
-function noteWrites(quest: ZoteroQuest): ReturnType<typeof zoteroNoteWrites> {
+function noteWrites(
+  quest: ZoteroGrimoire,
+): ReturnType<typeof zoteroNoteWrites> {
   return zoteroNoteWrites(fakeZoteroOrigin(), quest.account.zoteroUserId);
 }
 
@@ -118,7 +126,10 @@ describe("use_case_note_zotero_reference", () => {
       testUser(),
     ]);
     await Promise.all([named(owner, "Autumn"), named(member, "Rowan")]);
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     await addMember(owner, quest.questId, member);
     await addInvitee(owner, quest.questId, invitee);
     const origin = fakeZoteroOrigin();
@@ -176,7 +187,7 @@ describe("use_case_note_zotero_reference", () => {
       writeNote(invitee, quest, { author: "Zola" }, "Not mine"),
     ).resolves.toBe("missing");
 
-    const waiting = await zoteroListOf(member, quest);
+    const waiting = await zoteroPassageOf(member, quest);
 
     expect(waiting.pending).toBe(1);
     expect(referenceBy(waiting, "Zola").notes[1]).toMatchObject({
@@ -199,7 +210,7 @@ describe("use_case_note_zotero_reference", () => {
       }),
     ]);
 
-    const after = await zoteroListOf(owner, quest);
+    const after = await zoteroPassageOf(owner, quest);
 
     expect(after.pending).toBe(0);
     expect(after.lastSync).toMatchObject({
@@ -224,7 +235,10 @@ describe("use_case_note_zotero_reference", () => {
 
   test("an edit is sent over Zotero's, even when Zotero changed it first", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     const origin = fakeZoteroOrigin();
     const { zoteroUserId } = quest.account;
     const [austen = ""] = quest.itemKeys;
@@ -269,7 +283,7 @@ describe("use_case_note_zotero_reference", () => {
       "Changed my mind",
     );
 
-    expect((await zoteroListOf(owner, quest)).pending).toBe(1);
+    expect((await zoteroPassageOf(owner, quest)).pending).toBe(1);
 
     await writeNote(
       owner,
@@ -278,12 +292,15 @@ describe("use_case_note_zotero_reference", () => {
       "Second thoughts\n\nwith a gap",
     );
 
-    expect((await zoteroListOf(owner, quest)).pending).toBe(0);
+    expect((await zoteroPassageOf(owner, quest)).pending).toBe(0);
   });
 
   test("a note added while Sync reads the collection waits for the next Sync", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     const origin = fakeZoteroOrigin();
     const { zoteroUserId } = quest.account;
 
@@ -299,7 +316,7 @@ describe("use_case_note_zotero_reference", () => {
 
     await expect(running).resolves.toBe("synced");
 
-    const after = await zoteroListOf(owner, quest);
+    const after = await zoteroPassageOf(owner, quest);
 
     expect(referenceBy(after, "Austen").notes).toMatchObject([
       { text: "Added during Sync", waiting: true },
@@ -315,7 +332,10 @@ describe("use_case_note_zotero_reference", () => {
 
   test("changing a note back during Sync waits for the next Sync", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     const origin = fakeZoteroOrigin();
     const { zoteroUserId } = quest.account;
     await writeNote(owner, quest, { author: "Austen" }, "Original");
@@ -363,17 +383,20 @@ describe("use_case_note_zotero_reference", () => {
 
   test("retry after a partial sync sends only the waiting note", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     const origin = fakeZoteroOrigin();
     const { zoteroUserId } = quest.account;
     await writeNote(owner, quest, { author: "Austen" }, "Austen note");
     await writeNote(owner, quest, { author: "Zola" }, "Zola note");
-    const before = await zoteroListOf(owner, quest);
+    const before = await zoteroPassageOf(owner, quest);
     await failZoteroAfter(origin, zoteroUserId, 1);
 
     await expect(sync(quest)).resolves.toBe("zotero-unavailable");
 
-    const failed = await zoteroListOf(owner, quest);
+    const failed = await zoteroPassageOf(owner, quest);
     const [sent] = await noteWrites(quest);
 
     expect(failed.lastSync).toMatchObject({
@@ -397,7 +420,7 @@ describe("use_case_note_zotero_reference", () => {
 
     await expect(sync(quest)).resolves.toBe("synced");
 
-    const retried = await zoteroListOf(owner, quest);
+    const retried = await zoteroPassageOf(owner, quest);
 
     expect(retried.lastSync).toMatchObject({
       kind: "synced",
@@ -412,9 +435,12 @@ describe("use_case_note_zotero_reference", () => {
 
   test("a failed local refresh keeps the checkmark and note Zotero accepted", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, tag: "Read" });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      tag: "Read",
+    });
     const { id: referenceId } = referenceBy(
-      await zoteroListOf(owner, quest),
+      await zoteroPassageOf(owner, quest),
       "Austen",
     );
 
@@ -433,7 +459,7 @@ describe("use_case_note_zotero_reference", () => {
     const origin = fakeZoteroOrigin();
     const { zoteroUserId } = quest.account;
     await writeNote(owner, quest, { author: "Austen" }, "Accepted in Zotero");
-    const before = await zoteroListOf(owner, quest);
+    const before = await zoteroPassageOf(owner, quest);
 
     await holdZoteroItems(origin, zoteroUserId);
     const running = sync(quest);
@@ -458,7 +484,7 @@ describe("use_case_note_zotero_reference", () => {
     } finally {
       failedRefresh.mockRestore();
     }
-    const failed = await zoteroListOf(owner, quest);
+    const failed = await zoteroPassageOf(owner, quest);
 
     expect(failed.syncedAt).toStrictEqual(before.syncedAt);
     expect(failed.lastSync).toMatchObject({
@@ -485,7 +511,10 @@ describe("use_case_note_zotero_reference", () => {
   test("a note edited in Zotero shows Zotero's text, and a waiting note deleted there is added again", async () => {
     const [owner, member] = await Promise.all([testUser(), testUser()]);
     await Promise.all([named(owner, "Autumn"), named(member, "Rowan")]);
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     await addMember(owner, quest.questId, member);
     const origin = fakeZoteroOrigin();
     const { zoteroUserId } = quest.account;
@@ -546,7 +575,10 @@ describe("use_case_note_zotero_reference", () => {
 
   test("replacing a note deleted after the read keeps its local identity", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     const origin = fakeZoteroOrigin();
     const { zoteroUserId } = quest.account;
     await writeNote(owner, quest, { author: "Austen" }, "Original");
@@ -596,7 +628,10 @@ describe("use_case_note_zotero_reference", () => {
 
   test("drops new notes and restores edited ones on Discard", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS, write: true });
+    const quest = await zoteroGrimoire(owner, {
+      items: TWO_BOOKS,
+      write: true,
+    });
     const [austen = ""] = quest.itemKeys;
     await addZoteroNote(
       fakeZoteroOrigin(),
@@ -614,13 +649,13 @@ describe("use_case_note_zotero_reference", () => {
     );
     await writeNote(owner, quest, { author: "Zola" }, "Never sent");
 
-    expect((await zoteroListOf(owner, quest)).pending).toBe(2);
+    expect((await zoteroPassageOf(owner, quest)).pending).toBe(2);
 
     await expect(
       discardZoteroChanges(owner.id, quest.questId, quest.listId),
     ).resolves.toBe(true);
 
-    const after = await zoteroListOf(owner, quest);
+    const after = await zoteroPassageOf(owner, quest);
 
     expect(after.pending).toBe(0);
     expect(referenceBy(after, "Austen").notes).toMatchObject([
@@ -631,7 +666,7 @@ describe("use_case_note_zotero_reference", () => {
 
   test("sending notes needs write access, and a work that left drops its waiting note", async () => {
     const owner = await testUser();
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS });
+    const quest = await zoteroGrimoire(owner, { items: TWO_BOOKS });
     const origin = fakeZoteroOrigin();
     const [austen = ""] = quest.itemKeys;
     await writeNote(owner, quest, { author: "Austen" }, "On Emma");
@@ -639,7 +674,7 @@ describe("use_case_note_zotero_reference", () => {
 
     await expect(sync(quest)).resolves.toBe("no-write-access");
 
-    const refused = await zoteroListOf(owner, quest);
+    const refused = await zoteroPassageOf(owner, quest);
 
     expect(refused.pending).toBe(2);
     expect(refused.lastSync).toMatchObject({
@@ -659,7 +694,7 @@ describe("use_case_note_zotero_reference", () => {
       expect.objectContaining({ note: "<p>On Germinal</p>" }),
     ]);
 
-    const after = await zoteroListOf(owner, quest);
+    const after = await zoteroPassageOf(owner, quest);
 
     expect(after.pending).toBe(0);
     expect(after.lastSync).toMatchObject({
@@ -672,14 +707,14 @@ describe("use_case_note_zotero_reference", () => {
 describe("Zotero reference notes", () => {
   test("renaming a former member expires the name on their reference note", async () => {
     const [owner, member] = await Promise.all([testUser(), testUser()]);
-    const quest = await zoteroQuest(owner, { items: TWO_BOOKS });
+    const quest = await zoteroGrimoire(owner, { items: TWO_BOOKS });
     await addMember(owner, quest.questId, member);
 
     await expect(
       writeNote(member, quest, { author: "Zola" }, "Compare Hugo."),
     ).resolves.toBe("saved");
     await expect(
-      removeFromQuest(owner.id, {
+      removeFromGrimoire(owner.id, {
         questId: quest.questId,
         person: member.id,
       }),

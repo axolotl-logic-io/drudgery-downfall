@@ -62,7 +62,7 @@ test.describe("stable Playwright helpers", () => {
   test("a shared title does not make the destination ready", async ({
     page,
   }) => {
-    const title = "Project Buddy";
+    const title = "Drudgery's Downfall";
     await page.setContent(`
       <!doctype html>
       <html lang="en">

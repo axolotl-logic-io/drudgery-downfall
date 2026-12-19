@@ -7,7 +7,7 @@ import process from "node:process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { HTTP_STATUS } from "@/http-status.ts";
+import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import {
   ensureScratchDirectory,
   scratchDirectory,
@@ -19,7 +19,7 @@ const EXPECTED_SOURCE_READS = 2;
 const NEXT_ADDRESS = /http:\/\/127\.0\.0\.1:(?<port>\d+)/u;
 // The site's real config, and the module it reads environment variables
 // through, at their paths in the site.
-const CONFIG_FILES = ["next.config.ts", "src/env.ts"];
+const CONFIG_FILES = ["next.config.ts", "src/server/infrastructure/env.ts"];
 // The site's tsconfig.json setting the config's `.ts` imports need. Next's
 // type check adds its defaults to the rest.
 const TSCONFIG = JSON.stringify({
@@ -75,7 +75,7 @@ describe("patch next cache", () => {
     try {
       const patchDirectory = join(project, PATCH_DIRECTORY);
       ensureScratchDirectory(route);
-      ensureScratchDirectory(join(project, "src"));
+      ensureScratchDirectory(join(project, "src", "server", "infrastructure"));
       ensureScratchDirectory(patchDirectory);
       await Promise.all([
         copyFile(

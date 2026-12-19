@@ -1,5 +1,5 @@
 import { type Locator, page } from "vitest/browser";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { click, settled, shown } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
 

@@ -16,7 +16,7 @@ An existing user enters their address on Sign up.
 
 - **Prerequisites:** `use_case_sign_up`.
 - **Steps:** Enter the same email, optionally with different casing or surrounding whitespace, and request a link. Open it and continue.
-- **Outcome:** The address receives a normal reusable sign-in link. The user reaches the same account with its role and data unchanged. No duplicate account is created. The form gives the same confirmation as for a new address. An account a grimoire invitation created gets a sign-in link too; continuing from it asks for a name and completes sign-up ([`use_case_join_quest_by_link`](quest-members.md#use_case_join_quest_by_link)).
+- **Outcome:** The address receives a normal reusable sign-in link. The user reaches the same account with its role and data unchanged. No duplicate account is created. The form gives the same confirmation as for a new address. An account a grimoire invitation created gets a sign-in link too; continuing from it asks for a name and completes sign-up ([`use_case_join_grimoire_by_link`](grimoire-members.md#use_case_join_grimoire_by_link)).
 
 ## use_case_sign_in_by_link
 
@@ -32,8 +32,8 @@ The user signs in with a link the site emails them, on this device or another.
 - **Outcome:** the user is on Home, with their experience and streaks, in the browser where the user continued. Every page now opens there without signing in again, and the sign-in lasts 30 days. Opening the link alone does not sign anyone in; only continuing does, so a mail program that opens the link to check it gets nothing. An address with no account gets the same answer and a verification link to create an account.
 - **Next:**
   - [`use_case_home_streaks`](home.md#use_case_home_streaks): keep up their daily tasks.
-  - [`use_case_view_quests`](quests.md#use_case_view_quests): see what the user has been working on.
-  - [`use_case_new_quest`](quests.md#use_case_new_quest): start learning something new.
+  - [`use_case_view_library`](library-and-grimoires.md#use_case_view_library): see what the user has been working on.
+  - [`use_case_new_grimoire`](library-and-grimoires.md#use_case_new_grimoire): start learning something new.
   - [`use_case_return_signed_in`](access.md#use_case_return_signed_in): come back another day without signing in again.
   - `use_case_sign_in_link_reused`: sign in on another device with the same link.
   - `use_case_sign_in_link_expired`: the user opens the link too late.
@@ -86,8 +86,8 @@ Two users each see only the grimoires open to them, their own and those they are
 
 - **Prerequisites:** two signed-in accounts, each with a grimoire.
 - **Steps:** the second user tries to open and change the first user's grimoire, passages and spells, including by using their addresses directly.
-- **Outcome:** foreign data looks exactly like missing data. Reads reveal nothing and writes change nothing. Passages and choices include only the grimoires open to the user: their own and those they are a member of ([`use_case_quest_member_access`](quest-members.md#use_case_quest_member_access)).
-- **Next:** [`use_case_view_quests`](quests.md#use_case_view_quests).
+- **Outcome:** foreign data looks exactly like missing data. Reads reveal nothing and writes change nothing. Passages and choices include only the grimoires open to the user: their own and those they are a member of ([`use_case_grimoire_member_access`](grimoire-members.md#use_case_grimoire_member_access)).
+- **Next:** [`use_case_view_library`](library-and-grimoires.md#use_case_view_library).
 
 ## use_case_set_name
 

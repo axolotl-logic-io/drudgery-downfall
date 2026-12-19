@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { InvalidTimer } from "@/components/timer/timer-display.tsx";
-import { TimerPageBody } from "@/components/timer/timer-page-body.tsx";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
+import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 
 export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 
@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 // recovery available, just like invalid values in a complete timer link.
 export default function InvalidTimerPage(): JSX.Element {
   return (
-    <TimerPageBody>
+    <TimerLayout>
       <InvalidTimer />
-    </TimerPageBody>
+    </TimerLayout>
   );
 }

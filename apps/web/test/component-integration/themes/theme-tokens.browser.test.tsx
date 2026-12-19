@@ -19,7 +19,7 @@ import {
   wcagLuminance,
 } from "culori";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { THEMES } from "@/themes/themes.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   colorTokens,
@@ -71,6 +71,9 @@ const PAIRS: readonly Pair[] = [
   ...pairs("on-primary", ["primary"], TEXT_CONTRAST),
   ...pairs("on-danger", ["danger"], TEXT_CONTRAST),
   ...pairs("on-accent", ["accent"], TEXT_CONTRAST),
+  ...pairs("activity-on-color-0", ["activity-color-0"], TEXT_CONTRAST),
+  ...pairs("activity-on-color-1", ["activity-color-1"], TEXT_CONTRAST),
+  ...pairs("activity-on-color-2", ["activity-color-2"], TEXT_CONTRAST),
   // The highlighted item of a menu stands out from the menu.
   ...pairs("accent", ["surface"], BOUNDARY_CONTRAST),
   ...pairs("line", TEXT_SURFACES, BOUNDARY_CONTRAST),
@@ -80,6 +83,33 @@ const PAIRS: readonly Pair[] = [
   ...pairs("experience-ink", ["ring-disc"], BOUNDARY_CONTRAST),
   // Seals and experience labels use gold text on header ink.
   ...pairs("header-gold", ["header-ink"], TEXT_CONTRAST),
+  // The Badlands' monster cards: their text over the whole of the card's
+  // paper, and a locked card's text on its paper.
+  ...[
+    "tarot-ink",
+    "tarot-title",
+    "tarot-badge",
+    "tarot-label",
+    "tarot-faded",
+    "tarot-blood-ink",
+  ].flatMap((front) =>
+    pairs(
+      front,
+      ["tarot-paper", "tarot-paper-light", "tarot-paper-dark"],
+      TEXT_CONTRAST,
+    ),
+  ),
+  ...pairs("tarot-faded", ["tarot-locked-paper"], TEXT_CONTRAST),
+  ...pairs("tarot-locked-badge", ["tarot-locked-paper"], BOUNDARY_CONTRAST),
+  ...pairs("tarot-art-ink", ["tarot-paper"], BOUNDARY_CONTRAST),
+  // A monster's art is a mask painted in monster-ink over its portrait, a
+  // graphic rather than text, so it needs the boundary ratio at the glow
+  // of the portrait and at its edge.
+  ...pairs(
+    "monster-ink",
+    ["monster-portrait-glow", "monster-portrait-surface"],
+    BOUNDARY_CONTRAST,
+  ),
 ];
 
 // The page's text and rules on the veil and translucent content fills.
@@ -144,6 +174,8 @@ const COLOR_TOKENS: readonly string[] = [
   "rubric",
   "ring-ink",
   "ring-disc",
+  "monster-portrait-glow",
+  "monster-portrait-surface",
 ];
 const THEME_SET_TOKENS = themeSetTokens();
 

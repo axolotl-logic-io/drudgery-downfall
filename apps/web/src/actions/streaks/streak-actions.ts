@@ -1,14 +1,14 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser } from "@/auth/current-user.ts";
-import { QUEST_ID } from "@/ids.ts";
-import type { QuestActionResult } from "@/shared/contracts/quest-action.ts";
-import { markTaskPeriod } from "@/streaks/streak-store.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
+import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
+import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 
 const MARK_REQUEST = z.object({
-  questId: QUEST_ID,
+  questId: GRIMOIRE_ID,
   date: z.iso.date(),
   number: z.number().int().positive(),
   done: z.boolean(),
@@ -16,7 +16,7 @@ const MARK_REQUEST = z.object({
 
 async function markTaskPeriodAction(
   request: unknown,
-): Promise<QuestActionResult> {
+): Promise<GrimoireActionResult> {
   const user = await requireUser();
   const change = MARK_REQUEST.safeParse(request).data;
   if (

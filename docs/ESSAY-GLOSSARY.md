@@ -1,24 +1,24 @@
 # Essay glossary
 
-This glossary adds the Essay passage type's terms to the [Drudgery's Downfall glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _quest_, _reference_, _tally_ or _quest panel_, the word keeps its meaning there.
+This glossary adds the Essay passage kind's terms to the [Drudgery's Downfall glossary](GLOSSARY.md). Use these terms in code, copy, prompts, docs and issues, as that glossary describes. Where a term here uses a word from that glossary, such as _grimoire_, _reference_, _tally_ or _grimoire panel_, the word keeps its meaning there.
 
 ## Essays
 
 ### Essay
 
-A passage whose content is one piece of writing, kept as an [outline](#outline) of topics and paragraphs. The passage's name is the essay's title. The grimoire owner and grimoire members write, cite and export it. An essay cites references from the grimoire's Zotero Collection passages. Like a Zotero Collection passage, an essay can't change to another passage type, and it stays out of Quick Add and moves.
+A passage whose content is one piece of writing, kept as an [outline](#outline) of sections and paragraphs. The passage's name is the essay's title. The grimoire owner and grimoire members write, cite and export it. An essay cites references from the grimoire's Zotero Collection passages. Like a Zotero Collection passage, an essay can't change to another passage kind, and it stays out of Quick Add and moves.
 
 ### Outline
 
-The tree that holds an essay. The essay is its root. Below the root, [topics](#topic) group topics and paragraphs, nested as deep as the writer needs, and [paragraphs](#paragraph) are its leaves. A topic or the root can hold topics and paragraphs side by side. Each node keeps its place among its siblings. The writer can reorder topics and paragraphs, or move them into another topic or the root.
+The tree that holds an essay. The essay is its root. Below the root, [sections](#section) group sections and paragraphs, nested as deep as the writer needs, and [paragraphs](#paragraph) are its leaves. A section or the root can hold sections and paragraphs side by side. Each node keeps its place among its siblings. The writer can reorder sections and paragraphs, or move them into another section or the root.
 
 ### Essay page
 
-The essay's Passage page: its outline, with topics that fold open and closed and paragraphs shown by their first words and word counts. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Topic**.
+The essay's Passage page: its outline, with sections that fold open and closed and paragraphs shown by their first words and word counts. Each section shows the number of paragraphs it contains at any depth, followed by ¶. At the top of the outline, **Essay total** shows the word and paragraph counts and progress toward the essay's goals. Its dock holds **Write**, which opens the paragraph the user last edited, **+ Paragraph** and **+ Section**.
 
-### Topic
+### Section
 
-A named group of topics and paragraphs, such as _Introduction_ or _Counterarguments_. Every topic has a name, and paragraphs have none. A topic's name is for the writer: [Export](#export) leaves it out unless the writer turns on **Topic headings**. Export leaves out a topic with no paragraphs in it, at any depth.
+A named group of sections and paragraphs, such as _Introduction_ or _Counterarguments_. Every section has a name, and paragraphs have none. A section's name is for the writer: [Export](#export) leaves it out unless the writer turns on **Section headings**. Export leaves out a section with no paragraphs in it, at any depth.
 
 ### Paragraph
 
@@ -26,11 +26,11 @@ A leaf of the outline: one block of prose, with its [citations](#citation) in pl
 
 ### Paragraph editor
 
-The place where the writer writes one paragraph's prose and inserts its citations. Its dock holds **Previous**, **Context**, **Cite** and **Next**, within reach of the thumb and above the keyboard. When the writer starts a new paragraph inside the editor with a blank line and saves, the site splits the text into paragraphs in that place in the topic: the first keeps its identity, and the others are new. Saving a paragraph with no text removes it. **Join with previous paragraph** adds the paragraph's text and citations to the end of the paragraph before it in its topic, and removes it.
+The place where the writer writes one paragraph's prose and inserts its citations. Its dock holds **Previous**, **Context**, **Cite** and **Next**, within reach of the thumb and above the keyboard. When the writer starts a new paragraph inside the editor with a blank line and saves, the site splits the text into paragraphs in that place in the section: the first keeps its identity, and the others are new. Saving a paragraph with no text removes it. **Join with previous paragraph** adds the paragraph's text and citations to the end of the paragraph before it in its section, and removes it.
 
-**Previous** and **Next** move the editor through the paragraphs in essay order, across topics.
+**Previous** and **Next** move the editor through the paragraphs in essay order, across sections.
 
-**Context** chooses which other paragraphs the editor shows around the one being edited: **None**, **Before**, **After**, **Both** or **All**. Before and After show the neighbor in essay order, which can come from another topic. All shows every paragraph of the essay. The other paragraphs are read-only and quieter than the paragraph being edited. Context starts at None, and this browser keeps the choice.
+**Context** chooses which other paragraphs the editor shows around the one being edited: **None**, **Before**, **After**, **Both** or **All**. Before and After show the neighbor in essay order, which can come from another section. All shows every paragraph of the essay. The other paragraphs are read-only and quieter than the paragraph being edited. Context starts at None, and this browser keeps the choice.
 
 When someone else saved the paragraph after the writer opened it, the site refuses the save. It shows the newer text beside the writer's own, so they can copy what they need and save again.
 
@@ -56,11 +56,19 @@ The writer can give one citation **own citation text**, which replaces the defau
 
 ### Essay tools
 
-The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Timer** tab. It shows the word count, the day totals of the last seven grimoire days, how many words remain until the next [writing experience](#writing-experience), and **Export**. The grimoire panel keeps its last tab in this browser.
+The **Essay** tab of the [grimoire panel](GLOSSARY.md#grimoire-panel) on an essay's pages, before its **Notes** and **Timer** tabs. It shows the word count, progress toward the essay's goals, the day totals of the last seven grimoire days, and **Export**. The grimoire panel keeps its last tab in this browser.
+
+### Essay note
+
+A note that belongs to one essay: a thought of up to 4000 characters, on several lines if needed, that shows the date it was added. The **Notes** tab of the grimoire panel on an essay's pages lists the essay's notes, newest first, with **Add a note**, **Edit** and **Delete**. Everyone who can edit the essay shares its notes. Essay notes don't count toward the word count, and Export leaves them out. Removing the essay removes its notes.
 
 ### Word count
 
-The number of words in the essay's paragraphs. Topic names and citations don't count. Like a [tally](GLOSSARY.md#tally), an essay has a **day total** on each grimoire day: how much its word count rose or fell since the end of the previous grimoire day. The Essay tab of the grimoire panel shows those totals.
+The number of words in the essay's paragraphs. Section names and citations don't count. Like a [tally](GLOSSARY.md#tally), an essay has a **day total** on each grimoire day: how much its word count rose or fell since the end of the previous grimoire day. The Essay tab of the grimoire panel shows those totals.
+
+### Essay goals
+
+The **word goal** is an optional target for the essay's [word count](#word-count), shared with everyone who can edit the essay. Set or clear it in **Passage settings** from the Essay page header. The **paragraph goal** is the word goal divided by 150 and rounded up to a whole paragraph.
 
 ### Writing experience
 
@@ -74,6 +82,6 @@ One work period of a [timer schedule](GLOSSARY.md#timer-schedule) that the user 
 
 The essay flattened into readable prose. Export puts the essay's title first, then each paragraph in outline order. Citations that sit together share one parenthetical, with their citation text joined by semicolons, as in _(Smith 23; Lee)_. A parenthetical placed just after a sentence's closing punctuation moves before it, so _sharply. [Smith 23]_ exports as _sharply (Smith 23)._
 
-A **Works Cited** list follows, with one entry for each cited work, in Works Cited order. **Topic headings** puts each topic's name above its paragraphs.
+A **Works Cited** list follows, with one entry for each cited work, in Works Cited order. **Section headings** puts each section's name above its paragraphs.
 
 The **Export page** has a tab for each format: **Rich** and **Plain** text to copy, and **Markdown** and **Word** to download. A Word document is in MLA format: double-spaced, with Works Cited entries in hanging indents. Each tab shows exactly what its format gives, and one button copies or downloads it.

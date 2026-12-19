@@ -1,14 +1,17 @@
 import { describe, expect, test } from "vitest";
 import {
-  changeOutline,
   readEssayOutline,
   readEssaySummary,
   readParagraphEditor,
+} from "@/server/reads/essays/essay-reads.ts";
+import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
+import {
+  changeOutline,
   saveParagraph,
-} from "@/essays/essay-store.ts";
-import { nodeLabel, outlineSummary } from "@/essays/outline.ts";
-import { saveList } from "@/lists/list-store.ts";
-import { addMember } from "../../support/quests/quest-members-test-kit.ts";
+} from "@/server/writes/essays/essay-store.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { nodeLabel, outlineSummary } from "@/shared/domain/essays/outline.ts";
+import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -35,7 +38,7 @@ describe("essay outline", () => {
     }
 
     await expect(
-      saveList(
+      savePassage(
         writer.id,
         quest.id,
         { type: "plain", name: "Items" },
@@ -46,11 +49,11 @@ describe("essay outline", () => {
     await Promise.all([
       changeOutline(writer.id, address, {
         kind: "add",
-        node: { kind: "topic", name: "Records" },
+        node: { kind: "section", name: "Records" },
       }),
       changeOutline(writer.id, address, {
         kind: "add",
-        node: { kind: "topic", name: "Floods" },
+        node: { kind: "section", name: "Floods" },
       }),
       changeOutline(writer.id, address, {
         kind: "add",
@@ -118,15 +121,21 @@ describe("essay outline", () => {
       kind: "remove",
       id: floods.id,
     });
-    requireTestCondition(removed.kind === "saved", "The topic was not removed");
+    requireTestCondition(
+      removed.kind === "saved",
+      "The section was not removed",
+    );
     const { undo } = removed;
     requireTestCondition(
       undo !== undefined,
-      "Removing the topic offered no Undo",
+      "Removing the section offered no Undo",
     );
 
     expect((await read()).nodes).toHaveLength(0);
     await expect(summary()).resolves.toStrictEqual(outlineSummary([]));
+    await expect(readEssayTools(writer.id, address)).resolves.toMatchObject({
+      paragraphCount: 0,
+    });
     await expect(
       writeExpiresRead(summary, async () => {
         await expect(
@@ -145,14 +154,17 @@ describe("essay outline", () => {
     await expect(summary()).resolves.toStrictEqual({
       words: 4,
       paragraphs: 1,
-      topics: ["Floods"],
+      sections: ["Floods"],
+    });
+    await expect(readEssayTools(writer.id, address)).resolves.toMatchObject({
+      paragraphCount: 1,
     });
     await expect(
       changeOutline(owner.id, address, { kind: "undo", ...undo }),
     ).resolves.toStrictEqual({ kind: "unavailable" });
   });
 
-  test("a topic's menu adds paragraphs and topics at the end of that topic", async () => {
+  test("a section's menu adds paragraphs and sections at the end of that section", async () => {
     expect.hasAssertions();
 
     const owner = await testUser();
@@ -160,16 +172,17 @@ describe("essay outline", () => {
     const address = await testEssay(owner.id, quest.id, "River towns");
     await changeOutline(owner.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Records" },
+      node: { kind: "section", name: "Records" },
     });
     await changeOutline(owner.id, address, {
       kind: "add",
-      node: { kind: "topic", name: "Floods" },
+      node: { kind: "section", name: "Floods" },
     });
-    const topics = (await readEssayOutline(owner.id, quest.id, address.essayId))
-      .nodes;
-    const records = topics.find((node) => nodeLabel(node) === "Records");
-    requireTestCondition(records !== undefined, "Topic not created");
+    const sections = (
+      await readEssayOutline(owner.id, quest.id, address.essayId)
+    ).nodes;
+    const records = sections.find((node) => nodeLabel(node) === "Records");
+    requireTestCondition(records !== undefined, "Section not created");
     await saveParagraph(owner.id, address, {
       text: "Ledgers survived.",
       inside: records.id,
@@ -177,12 +190,12 @@ describe("essay outline", () => {
 
     await expect(
       readParagraphEditor(owner.id, address, { inside: records.id }),
-    ).resolves.toMatchObject({ topic: "Records", index: 1 });
+    ).resolves.toMatchObject({ section: "Records", index: 1 });
 
     await changeOutline(owner.id, address, {
       kind: "add",
       inside: records.id,
-      node: { kind: "topic", name: "Ledgers" },
+      node: { kind: "section", name: "Ledgers" },
     });
     await saveParagraph(owner.id, address, {
       text: "Maps followed.",
@@ -212,7 +225,7 @@ describe("essay outline", () => {
       changeOutline(owner.id, address, {
         kind: "add",
         inside: paragraph.id,
-        node: { kind: "topic", name: "Notes" },
+        node: { kind: "section", name: "Notes" },
       }),
     ).resolves.toStrictEqual({ kind: "destination" });
   });

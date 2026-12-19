@@ -1,16 +1,16 @@
 "use server";
 
 import { z } from "zod";
-import { currentUser } from "@/auth/current-user.ts";
-import { systemNow } from "@/clock.ts";
-import { readSprintWords } from "@/essays/sprint-word-store.ts";
-import { QUEST_ID, USER_ID } from "@/ids.ts";
-import { readCurrentTimer } from "@/timer/current-timer-reads.ts";
-import type { SprintWords } from "@/timer/sprints.ts";
+import { currentUser } from "@/server/auth/current-user.ts";
+import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import { readSprintWords } from "@/server/reads/timer/sprint-word-store.ts";
+import { systemNow } from "@/shared/domain/clock.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
+import type { SprintWords } from "@/shared/domain/timer/sprints.ts";
 
 const REQUEST = z.object({
   account: USER_ID,
-  questId: QUEST_ID.optional(),
+  questId: GRIMOIRE_ID.optional(),
 });
 
 async function readSprintWordsAction(

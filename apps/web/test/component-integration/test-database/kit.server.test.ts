@@ -2,16 +2,16 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { describe, expect, test } from "vitest";
-import { findUserByEmail } from "@/accounts/users-store.ts";
-import { currentUser, requireUser } from "@/auth/current-user.ts";
+import { currentUser, requireUser } from "@/server/auth/current-user.ts";
 import {
   readSessionToken,
   SESSION_COOKIE_NAME,
   sessionCookie,
-} from "@/auth/session-token.ts";
-import { readSessionSecret } from "@/env.ts";
-import { listQuests } from "@/quests/store.ts";
-import { SIGN_IN_PATH } from "@/routes.ts";
+} from "@/server/auth/session-token.ts";
+import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
@@ -118,8 +118,8 @@ describe("the navigation checks", () => {
 
   test("fail when the action redirects elsewhere or throws another error", async () => {
     await expect(
-      expectRedirect(() => redirect("/quests"), SIGN_IN_PATH),
-    ).rejects.toThrow("not to /quests");
+      expectRedirect(() => redirect("/library"), SIGN_IN_PATH),
+    ).rejects.toThrow("not to /library");
     await expect(
       expectRedirect(() => notFound(), SIGN_IN_PATH),
     ).rejects.toThrow("Expected a redirect");
@@ -167,7 +167,10 @@ describe("a server test's quests", () => {
 
     expect(newer.createdAt).toStrictEqual(newerDate);
     expect(older.createdAt).toStrictEqual(olderDate);
-    await expect(listQuests(owner.id)).resolves.toStrictEqual([newer, older]);
+    await expect(listGrimoires(owner.id)).resolves.toStrictEqual([
+      newer,
+      older,
+    ]);
   });
 });
 
@@ -176,11 +179,11 @@ describe("a server test's users", () => {
     const user = await testUser();
     await testData(user).quest();
 
-    await expect(listQuests(user.id)).resolves.toHaveLength(1);
+    await expect(listGrimoires(user.id)).resolves.toHaveLength(1);
 
     await deleteTestUsers();
 
     await expect(findUserByEmail(user.email)).resolves.toBeUndefined();
-    await expect(listQuests(user.id)).resolves.toStrictEqual([]);
+    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
   });
 });

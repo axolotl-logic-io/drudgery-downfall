@@ -8,7 +8,7 @@ import playwright from "eslint-plugin-playwright";
 import reactHooks from "eslint-plugin-react-hooks";
 import testingLibrary from "eslint-plugin-testing-library";
 import tseslint from "typescript-eslint";
-import { webLayerRule } from "./lint/web-layers.mjs";
+import { browserTestBoundaryRule, webLayerRule } from "./lint/web-layers.mjs";
 
 const WEB_SOURCES = ["apps/web/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 const PLAYWRIGHT_FIXTURES =
@@ -155,7 +155,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["apps/web/src/ui/copy/**/*.ts"],
+    files: ["apps/web/src/shared/presentation/copy/**/*.ts"],
     rules: {
       // Copy uses the shared Intl formatter for counts.
       "@typescript-eslint/restrict-template-expressions": [
@@ -165,15 +165,25 @@ export default defineConfig(
     },
   },
   {
-    files: ["apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     plugins: {
       "web-architecture": {
         rules: {
+          "browser-tests": browserTestBoundaryRule(),
           layers: webLayerRule(),
         },
       },
     },
+  },
+  {
+    files: ["apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     rules: { "web-architecture/layers": "error" },
+  },
+  {
+    files: [
+      "apps/web/test/component-integration/**/*.browser.test.tsx",
+      "apps/web/vitest.browser-setup.ts",
+    ],
+    rules: { "web-architecture/browser-tests": "error" },
   },
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],
@@ -457,7 +467,7 @@ export default defineConfig(
     },
   },
   {
-    name: "project-buddy/pending-plugin-fixes",
+    name: "drudgery-downfall/pending-plugin-fixes",
     // Enable each rule when its plugin follow-up clears the measured baseline.
     rules: {
       // hashbang assumes npm bin metadata. The counter system test dispatches

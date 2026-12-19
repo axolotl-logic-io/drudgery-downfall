@@ -1,25 +1,31 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { saveUserName, type User } from "@/accounts/users-store.ts";
-import type { Quest } from "@/quests/store.ts";
-import type { Cadence } from "@/streaks/streaks.ts";
-import { THEMES } from "@/themes/themes.ts";
-import { ACCOUNT_COPY } from "@/ui/copy/account.ts";
-import { CREDITS_COPY } from "@/ui/copy/credits.ts";
-import { EDITABLE_LIST_COPY } from "@/ui/copy/editable-list.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
-import { LISTS_COPY } from "@/ui/copy/lists.ts";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
-import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { NEW_QUEST_COPY, QUEST_COPY, QUESTS_COPY } from "@/ui/copy/quests.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
-import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
-import { pageTitle, SITE_COPY } from "@/ui/copy/site.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { questPanel } from "../support/parts/quest-panel/playwright.ts";
+import { saveUserName } from "@/server/writes/accounts/users-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import {
+  GRIMOIRE_COPY,
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
+import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
+import { pageTitle, SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { turnOverCard } from "../support/parts/badlands/playwright.ts";
+import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
@@ -65,17 +71,17 @@ async function expectClosed(page: Page, gone: Locator): Promise<void> {
   await expect(gone).toBeHidden();
 }
 
-async function openQuestForAudit(
+async function openGrimoireForAudit(
   page: Page,
   account: User,
   testData: TestData,
   cadence?: Cadence,
-): Promise<Quest> {
+): Promise<Grimoire> {
   const quest = await testData.quest("Garden");
   await testData.task(quest, "Order seeds", cadence);
-  await logIn(page, account, `/quests/${quest.id}`);
+  await logIn(page, account, `/grimoires/${quest.id}`);
   await expect(
-    page.getByRole(...named("list", LISTS_COPY.types.task)),
+    page.getByRole(...named("list", PASSAGES_COPY.kinds.task)),
   ).toBeVisible();
   await expect(
     page.getByRole(...named("heading", quest.name, { level: 1 })),
@@ -187,6 +193,17 @@ test.describe("use_case_accessible_pages", () => {
               ),
             },
           );
+          await turnOverCard(page, "Skeleton");
+          await expectNoAccessibilityViolations(
+            page,
+            "Badlands with a card turned over",
+            {
+              title: pageTitle(FIGHTS_COPY.badlands),
+              destination: page.getByRole(
+                ...named("list", FIGHTS_COPY.monstersLabel),
+              ),
+            },
+          );
           await click(
             page.getByRole(
               ...named("button", FIGHTS_COPY.fightMonster("Skeleton")),
@@ -237,38 +254,42 @@ test.describe("use_case_accessible_pages", () => {
         }) => {
           const quest = await testData.quest("Garden");
           await testData.task(quest, "Water the seedlings");
-          await logIn(page, account, "/quests");
+          await logIn(page, account, "/library");
           await expect(
             page.getByRole(...named("link", "Garden")),
           ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Quests", {
             title: LIBRARY_COPY.title,
           });
-          await click(page.getByRole(...named("button", NEW_QUEST_COPY.open)));
+          await click(
+            page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open)),
+          );
           const dialog = page.getByRole(
-            ...named("dialog", NEW_QUEST_COPY.title),
+            ...named("dialog", NEW_GRIMOIRE_COPY.title),
           );
           await expect(dialog).toBeVisible();
           await expectNoAccessibilityViolations(page, "New quest dialog");
           await click(
-            dialog.getByRole(...named("button", NEW_QUEST_COPY.next)),
+            dialog.getByRole(...named("button", NEW_GRIMOIRE_COPY.next)),
           );
           const details = page.getByRole(
             ...named(
               "dialog",
-              NEW_QUEST_COPY.detailsTitle(
-                NEW_QUEST_COPY.templates.starter.name,
+              NEW_GRIMOIRE_COPY.detailsTitle(
+                NEW_GRIMOIRE_COPY.templates.starter.name,
               ),
             ),
           );
           await fill(
-            details.getByRole(...named("textbox", NEW_QUEST_COPY.nameLabel)),
+            details.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
             " ",
           );
           await click(
-            details.getByRole(...named("button", NEW_QUEST_COPY.start)),
+            details.getByRole(...named("button", NEW_GRIMOIRE_COPY.start)),
           );
-          await expect(details.getByText(QUESTS_COPY.needsName)).toBeVisible();
+          await expect(
+            details.getByText(GRIMOIRES_COPY.needsName),
+          ).toBeVisible();
           await expectNoAccessibilityViolations(
             page,
             "New quest without a name",
@@ -280,13 +301,13 @@ test.describe("use_case_accessible_pages", () => {
           page,
           testData,
         }) => {
-          await openQuestForAudit(page, account, testData);
+          await openGrimoireForAudit(page, account, testData);
           await expectNoAccessibilityViolations(page, "Quest Overview", {
             title: SITE_COPY.name,
           });
 
           const actions = page.getByRole(
-            ...named("button", LISTS_COPY.actions("task")),
+            ...named("button", PASSAGES_COPY.actions("task")),
           );
           await click(actions);
           const menu = page.getByRole("menu");
@@ -294,17 +315,17 @@ test.describe("use_case_accessible_pages", () => {
           await expectNoAccessibilityViolations(page, "Task actions menu");
           await click(
             menu.getByRole(
-              ...named("menuitem", LISTS_COPY.split("task").title),
+              ...named("menuitem", PASSAGES_COPY.split("task").title),
             ),
           );
           const split = page.getByRole(
-            ...named("dialog", LISTS_COPY.split("task").title),
+            ...named("dialog", PASSAGES_COPY.split("task").title),
           );
           await expect(split).toBeVisible();
           await expectNoAccessibilityViolations(page, "Split task dialog");
           await click(
             split.getByRole(
-              ...named("button", LISTS_COPY.split("task").cancel),
+              ...named("button", PASSAGES_COPY.split("task").cancel),
             ),
           );
           await expectClosed(page, split);
@@ -315,8 +336,8 @@ test.describe("use_case_accessible_pages", () => {
           page,
           testData,
         }) => {
-          await openQuestForAudit(page, account, testData);
-          const editTask = LISTS_COPY.editListItem("task");
+          await openGrimoireForAudit(page, account, testData);
+          const editTask = PASSAGES_COPY.editSpell("task");
           await click(
             page.getByRole(
               ...named(
@@ -346,28 +367,30 @@ test.describe("use_case_accessible_pages", () => {
           await expect(editCadence).toBeHidden();
           await fill(editor.getByRole("textbox"), "");
           await click(
-            editor.getByRole(...named("button", LISTS_COPY.saveEdit)),
+            editor.getByRole(...named("button", PASSAGES_COPY.saveEdit)),
           );
           await expect(
-            editor.getByText(LISTS_COPY.changeProblems["invalid-text"]),
+            editor.getByText(PASSAGES_COPY.changeProblems["invalid-text"]),
           ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Task edit error");
-          await click(editor.getByRole(...named("button", LISTS_COPY.cancel)));
+          await click(
+            editor.getByRole(...named("button", PASSAGES_COPY.cancel)),
+          );
           await expect(editor).toBeHidden();
 
-          const addLabel = QUEST_OVERVIEW_COPY.addTo("task", "Tasks");
+          const addLabel = GRIMOIRE_OVERVIEW_COPY.addTo("task", "Tasks");
           await click(page.getByRole(...named("button", addLabel)));
           const add = page.getByRole(...named("dialog", addLabel));
           await expect(add).toBeVisible();
           await expectNoAccessibilityViolations(page, "Task add dialog");
           await click(
-            add.getByRole(...named("button", QUEST_OVERVIEW_COPY.adder.add)),
+            add.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.adder.add)),
           );
           await expect(
-            add.getByText(LISTS_COPY.changeProblems["invalid-text"]),
+            add.getByText(PASSAGES_COPY.changeProblems["invalid-text"]),
           ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Task add error");
-          await click(add.getByRole(...named("button", LISTS_COPY.cancel)));
+          await click(add.getByRole(...named("button", PASSAGES_COPY.cancel)));
           await expect(add).toBeHidden();
         });
 
@@ -376,32 +399,36 @@ test.describe("use_case_accessible_pages", () => {
           page,
           testData,
         }) => {
-          await openQuestForAudit(page, account, testData, "daily");
-          await click(page.getByRole(...named("button", QUEST_COPY.settings)));
+          await openGrimoireForAudit(page, account, testData, "daily");
+          await click(
+            page.getByRole(...named("button", GRIMOIRE_COPY.settings)),
+          );
           const rename = page.getByRole(
-            ...named("dialog", QUEST_COPY.settings),
+            ...named("dialog", GRIMOIRE_COPY.settings),
           );
           await expect(rename).toBeVisible();
           await expectNoAccessibilityViolations(page, "Quest title editor", {
             title: SITE_COPY.name,
           });
           await fill(
-            rename.getByRole(...named("textbox", QUEST_COPY.titleLabel)),
+            rename.getByRole(...named("textbox", GRIMOIRE_COPY.titleLabel)),
             "",
           );
           await click(
-            rename.getByRole(...named("button", QUEST_COPY.saveTitle)),
+            rename.getByRole(...named("button", GRIMOIRE_COPY.saveTitle)),
           );
-          await expect(rename.getByText(QUESTS_COPY.needsName)).toBeVisible();
+          await expect(
+            rename.getByText(GRIMOIRES_COPY.needsName),
+          ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Quest title error");
           await click(
-            rename.getByRole(...named("button", QUEST_COPY.cancelTitle)),
+            rename.getByRole(...named("button", GRIMOIRE_COPY.cancelTitle)),
           );
           await expectClosed(page, rename);
 
-          await questPanel.open(page);
+          await grimoirePanel.open(page);
           await expectNoAccessibilityViolations(page, "Quest panel");
-          await questPanel.close(page);
+          await grimoirePanel.close(page);
           await expect(
             page.getByRole(...named("region", TASKS_SECTION)),
           ).toBeVisible();
@@ -411,12 +438,14 @@ test.describe("use_case_accessible_pages", () => {
               .getByRole(...named("region", TASKS_SECTION))
               .getByRole(...named("link", TASKS_SECTION)),
           );
-          await click(page.getByRole(...named("button", LISTS_COPY.settings)));
+          await click(
+            page.getByRole(...named("button", PASSAGES_COPY.settings)),
+          );
           const settings = page.getByRole(
-            ...named("dialog", LISTS_COPY.settings),
+            ...named("dialog", PASSAGES_COPY.settings),
           );
           await expect(
-            settings.getByRole(...named("form", LISTS_COPY.settings)),
+            settings.getByRole(...named("form", PASSAGES_COPY.settings)),
           ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Scroll settings", {
             destination: settings,
@@ -436,7 +465,7 @@ test.describe("use_case_accessible_pages", () => {
             page.getByRole(...named("region", TIMER_COPY.displayLabel)),
           ).toBeVisible();
           await expectNoAccessibilityViolations(page, "Running timer", {
-            title: TIMER_COPY.title,
+            title: TIMER_COPY.sharedTitle,
           });
           await timerPreferences.open(page);
           await expectNoAccessibilityViolations(page, "Timer preferences");

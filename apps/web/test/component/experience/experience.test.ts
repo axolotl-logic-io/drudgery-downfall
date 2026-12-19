@@ -10,7 +10,7 @@ import {
   experienceOf,
   NO_EVENTS,
   nextTitleOf,
-} from "@/experience/experience.ts";
+} from "@/shared/domain/experience/experience.ts";
 
 // Where circles start: circle n at 5 · n(n − 1) / 2.
 const STARTS = [
@@ -89,13 +89,11 @@ describe("experience", () => {
     const standings = eventsByExperience({
       adding: 6,
       "checking-off": 2,
-      "completing-quests": 1,
       writing: 1,
       slaying: 0,
     });
 
     expect(standings).toStrictEqual([
-      { event: "completing-quests", counts: 1, experience: 9 },
       { event: "adding", counts: 6, experience: 6 },
       { event: "checking-off", counts: 2, experience: 6 },
       { event: "writing", counts: 1, experience: 1 },
@@ -103,21 +101,20 @@ describe("experience", () => {
     ]);
   });
 
-  test("events weigh into experience: a task three, a quest nine, and a hundred words one", () => {
+  test("events weigh into experience: a task three and a hundred words one", () => {
     const experience = experienceOf({
       adding: 4,
       "checking-off": 1,
-      "completing-quests": 1,
       writing: 1,
       slaying: 0,
     });
 
     expect(experience).toMatchObject({
-      experience: 17,
-      circle: 3,
+      experience: 8,
+      circle: 2,
       title: "Initiate",
-      circleStart: 15,
-      nextCircleStart: 30,
+      circleStart: 5,
+      nextCircleStart: 15,
     });
   });
 });

@@ -5,7 +5,7 @@ import {
   type Request,
 } from "@playwright/test";
 import type lighthouse from "lighthouse";
-import { SITE_COPY } from "@/ui/copy/site.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { observePageChange } from "../support/parts/page-change/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

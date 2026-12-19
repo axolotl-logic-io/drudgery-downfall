@@ -2,7 +2,7 @@
 
 import process from "node:process";
 import { processSetting } from "../../../../scripts/node-environment.ts";
-import { readDatabaseUrlForTooling } from "../../src/env.ts";
+import { readDatabaseUrlForTooling } from "../../src/server/infrastructure/env.ts";
 import { applyMigrations, migrationState } from "../db/migrations.ts";
 
 async function migrateRelease(): Promise<void> {

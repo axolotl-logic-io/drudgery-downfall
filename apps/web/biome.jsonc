@@ -43,7 +43,7 @@
         // The frame observer reads the DOM synchronously during navigation.
         "!**/apps/web/test/support/parts/page-change/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
-        "!**/apps/web/test/support/parts/quest-panel/browser.ts",
+        "!**/apps/web/test/support/parts/grimoire-panel/browser.ts",
         // The motion test measures the closed dialog before it has a role.
         "!**/apps/web/test/support/parts/site-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
@@ -271,17 +271,17 @@
       "includes": [
         "src/app/layout.tsx",
         "src/shared/presentation/page-frame.tsx",
-        "src/components/page-header.tsx",
-        "src/components/site-panel.tsx",
-        "src/components/close-panel-around.ts",
-        "src/components/experience/experience-feedback.tsx",
-        "src/components/experience/progress-ring.tsx",
-        "src/components/ui/progress-arc.tsx",
-        "src/components/appearance-choices.tsx",
-        "src/components/quick-add.tsx",
-        "src/components/ui/button.tsx",
-        "src/components/ui/field.tsx",
-        "src/components/ui/form-message.tsx"
+        "src/client/features/site/page-header.tsx",
+        "src/client/features/site/site-panel.tsx",
+        "src/client/shared/close-panel-around.ts",
+        "src/client/features/experience/experience-feedback.tsx",
+        "src/server/views/experience/progress-ring.tsx",
+        "src/shared/presentation/ui/progress-arc.tsx",
+        "src/client/features/appearance/appearance-choices.tsx",
+        "src/client/features/quick-add/quick-add.tsx",
+        "src/client/shared/ui/button.tsx",
+        "src/client/shared/ui/field.tsx",
+        "src/shared/presentation/ui/form-message.tsx"
       ],
       "linter": {
         "rules": {
@@ -479,7 +479,7 @@
     // test suites' and the development server's settings are built too.
     {
       "includes": [
-        "src/env.ts",
+        "src/server/infrastructure/env.ts",
         "scripts/dev.ts",
         "scripts/test-env/suite-environment.ts"
       ],
@@ -509,7 +509,7 @@
     // The one module that reads environment variables. Next.js and Vercel
     // provide them only as the global `process.env`.
     {
-      "includes": ["src/env.ts"],
+      "includes": ["src/server/infrastructure/env.ts"],
       "linter": {
         "rules": {
           "correctness": {
@@ -524,7 +524,7 @@
 
     // The app's error log. Vercel collects function logs from the console.
     {
-      "includes": ["src/errors/error-log.ts"],
+      "includes": ["src/server/infrastructure/errors/error-log.ts"],
       "linter": {
         "rules": {
           "suspicious": {
@@ -658,14 +658,14 @@
     },
 
     // The tests' email transport writes each email to a file, and the tests
-    // read and watch them: src/email/outbox.ts and
+    // read and watch them: src/server/infrastructure/email/outbox.ts and
     // test/support/email/outbox-files.ts, the smallest platform boundary for
     // that file access, use Node's file system, and the reader's test makes
-    // a real outbox folder. Only src/email/send-email.ts and
-    // src/email/withheld-email.ts write through the first.
+    // a real outbox folder. Only src/server/infrastructure/email/send-email.ts and
+    // src/server/infrastructure/email/withheld-email.ts write through the first.
     {
       "includes": [
-        "src/email/outbox.ts",
+        "src/server/infrastructure/email/outbox.ts",
         "test/support/email/outbox-files.ts",
         "test/component-integration/support/email/outbox-files.test.ts"
       ],

@@ -1,16 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { bestiaryOf } from "@/fights/bestiary.ts";
-import type { Monster, MonsterId } from "@/fights/monsters.ts";
+import { bestiaryOf } from "@/shared/domain/fights/bestiary.ts";
+import type { Monster, MonsterId } from "@/shared/domain/fights/monsters.ts";
 import {
-  BURNOUT_WISP,
   fixtureMonster,
-  SNOOZE_IMP,
+  GHOUL,
+  SKELETON,
 } from "../../support/fights-test-kit.ts";
 
 const ROSTER_COUNT = 6;
 const CIRCLE_FIVE = 5;
 const SLAYING_DATE = new Date("2026-12-02T12:00:00Z");
-const SPECTRE = fixtureMonster("someday-spectre");
+const REVENANT = fixtureMonster("revenant");
 
 function slayings(
   monster: Monster,
@@ -19,8 +19,6 @@ function slayings(
   return Array.from({ length: count }, () => ({
     at: SLAYING_DATE,
     monster,
-    quest: undefined,
-    questName: undefined,
   }));
 }
 
@@ -30,11 +28,11 @@ describe("Bestiary mastery", () => {
     readonly count: number;
     readonly mastery: number;
   }[] = [
-    { monster: BURNOUT_WISP, count: 3, mastery: 3 },
-    { monster: SNOOZE_IMP, count: 9, mastery: 9 },
-    { monster: SNOOZE_IMP, count: 10, mastery: 10 },
-    { monster: SNOOZE_IMP, count: 12, mastery: 10 },
-    { monster: SPECTRE, count: 1, mastery: 1 },
+    { monster: SKELETON, count: 3, mastery: 3 },
+    { monster: GHOUL, count: 9, mastery: 9 },
+    { monster: GHOUL, count: 10, mastery: 10 },
+    { monster: GHOUL, count: 12, mastery: 10 },
+    { monster: REVENANT, count: 1, mastery: 1 },
   ];
 
   test.each(cases)(

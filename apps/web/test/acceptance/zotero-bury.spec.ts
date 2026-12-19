@@ -3,28 +3,28 @@
 // preserving their places, and updating the list's count.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/accounts/users-store.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
-import { ZOTERO_COPY } from "@/ui/copy/zotero.ts";
-import { plainText } from "@/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/zotero/zotero.ts";
 import {
   buryZoteroReference,
   moveZoteroReference,
-} from "@/zotero/zotero-list-store.ts";
-import { syncZoteroList } from "../support/parts/zotero/playwright.ts";
+} from "@/server/writes/zotero/zotero-passage-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
+import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
-import { addMember } from "../support/quests/quest-members-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import { click, revisit } from "../support/stable/playwright.ts";
 import { addZoteroItem } from "../support/zotero/fake-zotero-kit.ts";
 import {
   bookBib,
   fakeZoteroOrigin,
-  type ZoteroQuest,
-  zoteroListOf,
-  zoteroQuest,
+  type ZoteroGrimoire,
+  zoteroGrimoire,
+  zoteroPassageOf,
 } from "../support/zotero/zotero-test-kit.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
@@ -45,12 +45,12 @@ const FOUR_BOOKS = [
   { bib: bookBib("Dickens, Charles", "Great Expectations") },
 ];
 
-function fourBooks(owner: User): Promise<ZoteroQuest> {
-  return zoteroQuest(owner, { items: FOUR_BOOKS });
+function fourBooks(owner: User): Promise<ZoteroGrimoire> {
+  return zoteroGrimoire(owner, { items: FOUR_BOOKS });
 }
 
-function listPath({ questId, listId }: ZoteroQuest): string {
-  return `/quests/${questId}?section=${listId}`;
+function passagePath({ questId, listId }: ZoteroGrimoire): string {
+  return `/grimoires/${questId}?section=${listId}`;
 }
 
 // The list's entries, in the order it shows them.
@@ -64,10 +64,10 @@ function buriedOn(page: Page): Locator {
 }
 
 async function idBy(
-  quest: ZoteroQuest,
+  quest: ZoteroGrimoire,
   author: RegExp,
 ): Promise<ZoteroReferenceId> {
-  const zotero = await zoteroListOf(quest.owner, quest);
+  const zotero = await zoteroPassageOf(quest.owner, quest);
   const reference = zotero.references.find(({ entry }) =>
     author.test(plainText(entry)),
   );
@@ -77,7 +77,7 @@ async function idBy(
   return reference.id;
 }
 
-async function buried(quest: ZoteroQuest, author: RegExp): Promise<void> {
+async function buried(quest: ZoteroGrimoire, author: RegExp): Promise<void> {
   const referenceId = await idBy(quest, author);
   expect(
     await buryZoteroReference(quest.owner.id, { ...quest, referenceId }, true),
@@ -100,12 +100,12 @@ async function choose(
   await click(page.getByRole(...named("menuitem", action)));
 }
 
-async function sources(owner: User, buriedCount = 0): Promise<ZoteroQuest> {
+async function sources(owner: User, buriedCount = 0): Promise<ZoteroGrimoire> {
   const items = Array.from({ length: SOURCE_COUNT }, (_, index) => ({
     bib: bookBib("Austen, Jane", `Volume ${index + 1}`),
   }));
-  const quest = await zoteroQuest(owner, { collection: SOURCES, items });
-  const { references } = await zoteroListOf(owner, quest);
+  const quest = await zoteroGrimoire(owner, { collection: SOURCES, items });
+  const { references } = await zoteroPassageOf(owner, quest);
   await Promise.all(
     references.slice(0, buriedCount).map(async ({ id: referenceId }) => {
       expect(
@@ -134,7 +134,7 @@ test.describe("use_case_bury_zotero_reference", () => {
     page,
   }) => {
     const quest = await fourBooks(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await choose(page, BRONTE, COPY.bury);
 
@@ -148,7 +148,7 @@ test.describe("use_case_bury_zotero_reference", () => {
   }) => {
     const quest = await fourBooks(account);
     await buried(quest, BRONTE);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await choose(page, BRONTE, COPY.unbury);
 
@@ -177,7 +177,7 @@ test.describe("use_case_bury_zotero_reference", () => {
         undefined,
       ),
     ).toBe("saved");
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await choose(page, BRONTE, COPY.unbury);
 
@@ -198,7 +198,7 @@ test.describe("use_case_bury_zotero_reference", () => {
     await addMember(account, quest.questId, otherAccount);
     await buried(quest, CARROLL);
 
-    await logIn(page, otherAccount, listPath(quest));
+    await logIn(page, otherAccount, passagePath(quest));
 
     await expect(buriedOn(page)).toHaveText([CARROLL]);
     await expect(entriesOn(page)).toHaveText([AUSTEN, BRONTE, DICKENS]);
@@ -211,8 +211,8 @@ test.describe("use_case_bury_zotero_reference", () => {
       collections: [quest.collectionKey],
       bib: bookBib("Defoe, Daniel", "Robinson Crusoe"),
     });
-    await logIn(page, account, listPath(quest));
-    await syncZoteroList(page);
+    await logIn(page, account, passagePath(quest));
+    await syncZoteroPassage(page);
 
     await expect(entriesOn(page)).toHaveText([AUSTEN, BRONTE, CARROLL, DEFOE]);
     await expect(buriedOn(page)).toHaveText([DICKENS]);
@@ -223,7 +223,7 @@ test.describe("use_case_bury_zotero_reference", () => {
     page,
   }) => {
     const quest = await sources(account);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
     await expect(
       page.getByText("12 references", { exact: true }),
     ).toBeVisible();
@@ -242,7 +242,7 @@ test.describe("use_case_bury_zotero_reference", () => {
     page,
   }) => {
     const quest = await sources(account, BURIED_COUNT);
-    await logIn(page, account, `/quests/${quest.questId}`);
+    await logIn(page, account, `/grimoires/${quest.questId}`);
 
     await expect(
       page
@@ -250,13 +250,13 @@ test.describe("use_case_bury_zotero_reference", () => {
         .filter({ has: page.getByRole(...named("link", SOURCES)) }),
     ).toContainText("9 references");
     await click(
-      page.getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(SOURCES))),
+      page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(SOURCES))),
     );
     const card = page.getByRole(...named("region", SOURCES));
     await expect(card).toContainText("9 references");
     await expect(
       card.getByRole(
-        ...named("button", QUEST_OVERVIEW_COPY.pinned.buried(BURIED_COUNT)),
+        ...named("button", GRIMOIRE_OVERVIEW_COPY.pinned.buried(BURIED_COUNT)),
       ),
     ).toHaveAttribute("aria-expanded", "false");
   });
@@ -266,7 +266,7 @@ test.describe("use_case_bury_zotero_reference", () => {
     page,
   }) => {
     const quest = await sources(account, BURIED_COUNT);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await chooseVolume(page, COPY.buried, 1, COPY.unbury);
 
@@ -282,7 +282,7 @@ test.describe("use_case_bury_zotero_reference", () => {
   }) => {
     const quest = await sources(account, BURIED_COUNT);
     await addMember(account, quest.questId, otherAccount);
-    await logIn(page, otherAccount, listPath(quest));
+    await logIn(page, otherAccount, passagePath(quest));
 
     const count = page.getByText("9 references", { exact: true });
     await expect(count).toBeVisible();
@@ -295,7 +295,7 @@ test.describe("use_case_bury_zotero_reference", () => {
     page,
   }) => {
     const quest = await sources(account, SOURCE_COUNT - 1);
-    await logIn(page, account, listPath(quest));
+    await logIn(page, account, passagePath(quest));
 
     await chooseVolume(page, SOURCES, SOURCE_COUNT, COPY.bury);
 

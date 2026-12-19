@@ -1,34 +1,33 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
-import type { User } from "@/accounts/users-store.ts";
-import { getDb } from "@/db/client.ts";
-import { events } from "@/db/tables/events.ts";
-import { fighters, fightRecords } from "@/db/tables/fights.ts";
-import { quests } from "@/db/tables/quests.ts";
-import { users } from "@/db/tables/users.ts";
-import { FIGHT_ID, type FightId, fightDeadline } from "@/fights/fight.ts";
-import { type MonsterId, monsterById } from "@/fights/monsters.ts";
-import type { QuestId } from "@/ids.ts";
-import { ensureLife } from "@/quests/store.ts";
+import { and, eq, sql } from "drizzle-orm";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { events } from "@/server/infrastructure/db/tables/events.ts";
+import {
+  fighters,
+  fightRecords,
+} from "@/server/infrastructure/db/tables/fights.ts";
+import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
+import { FIGHT_ID, type FightId } from "@/shared/domain/fights/fight.ts";
+import {
+  type MonsterId,
+  monsterById,
+} from "@/shared/domain/fights/monsters.ts";
 
 async function seedFight(
   user: User,
   monster: MonsterId,
   startedAt: Date,
   {
-    quest,
-    deadline,
-    members = [],
     fledAt,
     slainAt,
   }: {
-    readonly quest?: QuestId;
-    readonly deadline?: Date;
-    readonly members?: readonly User[];
     readonly fledAt?: Date;
     readonly slainAt?: Date;
   } = {},
 ): Promise<FightId> {
-  if (slainAt !== undefined && quest === undefined) {
+  if (slainAt !== undefined) {
     await ensureLife(user.id);
   }
   return await getDb().transaction(async (tx) => {
@@ -37,52 +36,38 @@ async function seedFight(
       .set({
         healthSince: sql`least(${users.healthSince}, ${startedAt.toISOString()}::timestamptz)`,
       })
-      .where(
-        inArray(
-          users.id,
-          [user, ...members].map((fighter) => fighter.id),
-        ),
-      );
+      .where(eq(users.id, user.id));
     const sheet = monsterById(monster);
     if (sheet === undefined) {
       throw new Error("Missing fight fixture stat sheet");
     }
     const closedAt = fledAt ?? (slainAt && new Date(slainAt.getTime() + 1));
-    let userId: User["id"] | undefined = user.id;
-    if (quest !== undefined) {
-      userId = undefined;
-    }
     const [record] = await tx
       .insert(fightRecords)
       .values({
-        userId,
-        questId: quest,
+        userId: user.id,
         startedBy: user.id,
         monster,
         startedAt,
-        deadline: deadline ?? fightDeadline(sheet, startedAt),
         closedAt,
         fledAt,
       })
       .returning({ id: fightRecords.id });
     const id = FIGHT_ID.parse(record?.id);
-    await tx.insert(fighters).values(
-      [user, ...members].map((fighter): typeof fighters.$inferInsert => ({
-        fightId: id,
-        userId: fighter.id,
-        joinedAt: startedAt,
-        leftAt: closedAt,
-        reason: closedAt && "closed",
-      })),
-    );
+    await tx.insert(fighters).values({
+      fightId: id,
+      userId: user.id,
+      joinedAt: startedAt,
+      leftAt: closedAt,
+      reason: closedAt && "closed",
+    });
     if (slainAt !== undefined) {
       const [life] = await tx
         .select({ id: quests.id })
         .from(quests)
         .where(and(eq(quests.userId, user.id), eq(quests.life, true)));
-      const checkedIn = quest ?? life?.id;
-      if (checkedIn === undefined) {
-        throw new Error("Missing quest for fight fixture check-offs");
+      if (life === undefined) {
+        throw new Error("Missing Life grimoire for fight fixture check-offs");
       }
       await tx.insert(events).values(
         Array.from(
@@ -90,7 +75,7 @@ async function seedFight(
           (): typeof events.$inferInsert => ({
             userId: user.id,
             event: "checking-off",
-            questId: checkedIn,
+            questId: life.id,
             source: crypto.randomUUID(),
             gainedAt: slainAt,
             recordedAt: slainAt,

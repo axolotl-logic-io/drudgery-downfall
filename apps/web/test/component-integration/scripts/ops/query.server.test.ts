@@ -7,7 +7,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { openPool } from "@/db/client.ts";
+import { openPool } from "@/server/infrastructure/db/client.ts";
 import { scratchDatabase } from "../../../../scripts/db/database-names.ts";
 import {
   dropDatabase,
@@ -20,7 +20,7 @@ const QUERY = fileURLToPath(
   new URL("../../../../../../scripts/ops/query.ts", import.meta.url),
 );
 // The setting scripts/ops/query.ts reads its env file's directory from.
-const OPS_DIR_SETTING = "PROJECT_BUDDY_OPS_DIR";
+const OPS_DIR_SETTING = "DRUDGERY_DOWNFALL_OPS_DIR";
 const database = scratchDatabase("ops_query");
 let opsDir: string | undefined;
 

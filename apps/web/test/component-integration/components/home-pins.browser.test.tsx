@@ -5,21 +5,22 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
-import { HomePins } from "@/components/home-pins.tsx";
+import { HomePins } from "@/client/features/home/home-pins.tsx";
 import {
   HOME_SECTION,
   type HomePin,
   type HomeSection,
-  type HomeSectionView,
-} from "@/home/home-pins.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { QUEST_OVERVIEW_COPY } from "@/ui/copy/quest-overview.ts";
+} from "@/shared/domain/home/home-pins.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 
 const VITALS: string = HOME_COPY.sections.vitals.name;
 const FIGHT: string = HOME_COPY.sections.fight.name;
+const ACTIVITIES: string = HOME_COPY.sections.activities.name;
 const DAILY: string = HOME_COPY.sections.daily.name;
 const WEEKLY: string = HOME_COPY.sections.weekly.name;
 const COMING_UP: string = HOME_COPY.sections["coming-up"].name;
@@ -32,6 +33,7 @@ function section(id: HomeSection): HomeSectionView {
 const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
   vitals: section("vitals"),
   fight: section("fight"),
+  activities: section("activities"),
   daily: section("daily"),
   weekly: section("weekly"),
   monthly: section("monthly"),
@@ -53,9 +55,10 @@ function allSections(): ReturnType<typeof page.getByRole> {
 }
 
 describe("use_case_home_pins", () => {
-  test("starts empty and pins Vitals and Fight from All sections", async () => {
+  test("starts empty and pins Vitals, Fight, and Today's activities from All sections", async () => {
     const pinVitals = holdAction(vi.mocked(changeHomePinAction));
     const pinFight = holdAction(vi.mocked(changeHomePinAction));
+    const pinActivities = holdAction(vi.mocked(changeHomePinAction));
     await renderPins([]);
 
     await expect.element(pinned().getByText(HOME_COPY.noPins)).toBeVisible();
@@ -67,8 +70,9 @@ describe("use_case_home_pins", () => {
       .toHaveLength(TABLE_ROWS);
 
     await allSections()
-      .getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(VITALS)))
+      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(VITALS)))
       .click();
+
     await expect(pinVitals.called).resolves.toStrictEqual([
       { kind: "pin", id: "vitals", pinned: true },
     ]);
@@ -81,8 +85,9 @@ describe("use_case_home_pins", () => {
       .toBeVisible();
 
     await allSections()
-      .getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(FIGHT)))
+      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(FIGHT)))
       .click();
+
     await expect(pinFight.called).resolves.toStrictEqual([
       { kind: "pin", id: "fight", pinned: true },
     ]);
@@ -94,8 +99,24 @@ describe("use_case_home_pins", () => {
       )
       .toBeVisible();
 
+    await allSections()
+      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(ACTIVITIES)))
+      .click();
+
+    await expect(pinActivities.called).resolves.toStrictEqual([
+      { kind: "pin", id: "activities", pinned: true },
+    ]);
+    await expect
+      .element(
+        pinned()
+          .getByRole(...named("region", ACTIVITIES))
+          .getByText("activities body"),
+      )
+      .toBeVisible();
+
     pinVitals.answer({ ok: true });
     pinFight.answer({ ok: true });
+    pinActivities.answer({ ok: true });
   });
 
   test("shows pinned sections as cards and every section in All sections", async () => {
@@ -126,7 +147,7 @@ describe("use_case_home_pins", () => {
     await expect
       .element(
         allSections().getByRole(
-          ...named("button", QUEST_OVERVIEW_COPY.unpin(COMING_UP)),
+          ...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(COMING_UP)),
         ),
       )
       .toBeVisible();
@@ -137,7 +158,7 @@ describe("use_case_home_pins", () => {
     await renderPins([{ id: "daily", row: null }]);
 
     await allSections()
-      .getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(WEEKLY)))
+      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(WEEKLY)))
       .click();
 
     await expect(pin.called).resolves.toStrictEqual([
@@ -164,7 +185,7 @@ describe("use_case_home_pins", () => {
     ]);
 
     await pinned()
-      .getByRole(...named("button", QUEST_OVERVIEW_COPY.unpin(DAILY)))
+      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(DAILY)))
       .click();
 
     await expect(pin.called).resolves.toStrictEqual([
@@ -176,7 +197,7 @@ describe("use_case_home_pins", () => {
     await expect
       .element(
         allSections().getByRole(
-          ...named("button", QUEST_OVERVIEW_COPY.pin(DAILY)),
+          ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(DAILY)),
         ),
       )
       .toHaveFocus();
@@ -191,7 +212,7 @@ describe("use_case_home_pins", () => {
     await renderPins([{ id: "daily", row: null }]);
 
     await allSections()
-      .getByRole(...named("button", QUEST_OVERVIEW_COPY.unpin(DAILY)))
+      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(DAILY)))
       .click();
 
     await expect

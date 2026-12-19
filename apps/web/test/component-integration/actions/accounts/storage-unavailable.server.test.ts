@@ -2,7 +2,7 @@
 // the sign-in form: with the database unreachable, asking for a sign-in
 // link answers with the database-unreachable case's message, which the form
 // shows. The pages' part is
-// test/component-integration/app/quests/storage-unavailable.server.test.ts's.
+// test/component-integration/app/library/storage-unavailable.server.test.ts's.
 
 import {
   afterAll,
@@ -14,7 +14,7 @@ import {
   vi,
 } from "vitest";
 import { requestSignInLinkAction } from "@/actions/accounts/request-sign-in-link.ts";
-import { userMessage } from "@/errors/app-error.ts";
+import { userMessage } from "@/shared/contracts/app-error.ts";
 import { spyOnErrorLog } from "../../errors/error-log-spy.ts";
 import {
   restoreStorage,

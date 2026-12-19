@@ -65,10 +65,10 @@ const ERROR_CELL_LENGTH = 160;
 const SCRIPTS = resolve(import.meta.dirname, "stress");
 const NPM_CACHE_VOLUME = "pb-stress-npm-cache";
 const MISE_VOLUME = "pb-stress-mise";
-const DEFAULT_OUT = join(tmpdir(), "project-buddy-stress");
+const DEFAULT_OUT = join(tmpdir(), "drudgery-downfall-stress");
 const NOT_NAME_CHARACTERS = /[^\da-z]+/gu;
 const PIPE_OR_NEWLINE = /[|\n]/gu;
-const CPU_LIST_SEPARATOR = /[,-]/u;
+const CPU_PASSAGE_SEPARATOR = /[,-]/u;
 const TIMESTAMP_PUNCTUATION = /[-:]/gu;
 const TIMESTAMP_LENGTH: number = "YYYYMMDDTHHMMSS".length;
 
@@ -272,7 +272,7 @@ async function newSession(
 // Refuses CPUs Docker doesn't have.
 function checkCpus(session: Session, machine: Machine): void {
   const highest = Math.max(
-    ...session.cpuset.split(CPU_LIST_SEPARATOR).map((cpu) => Number(cpu)),
+    ...session.cpuset.split(CPU_PASSAGE_SEPARATOR).map((cpu) => Number(cpu)),
   );
   if (!(highest < machine.cpus)) {
     throw new Error(

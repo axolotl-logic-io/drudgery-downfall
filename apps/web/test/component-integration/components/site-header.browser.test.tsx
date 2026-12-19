@@ -1,5 +1,5 @@
 import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
-import { LIBRARY_COPY } from "@/ui/copy/library.ts";
+import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // The pinned page header and its site panel in Chromium, WebKit and Firefox.
 
 import type { JSX } from "react";
@@ -15,29 +15,33 @@ import {
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
-  listQuickAddQuests,
+  listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/scrolls/quick-add-actions.ts";
-import type { Breadcrumb } from "@/components/breadcrumb.ts";
-import { AccountLinks, PageHeader } from "@/components/page-header.tsx";
-import { QuickAdd } from "@/components/quick-add.tsx";
-import { SignedInHeader } from "@/components/signed-in-header.tsx";
-import { SitePanel } from "@/components/site-panel.tsx";
-import { TrailBand } from "@/components/trail-band.tsx";
-import { THEMES } from "@/themes/themes.ts";
-import { CREDITS_COPY } from "@/ui/copy/credits.ts";
-import { FIGHTS_COPY } from "@/ui/copy/fights.ts";
-import { HOME_COPY } from "@/ui/copy/home.ts";
-import { LOGIN_COPY } from "@/ui/copy/login.ts";
-import { PROFILE_COPY } from "@/ui/copy/profile.ts";
-import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
-import { QUICK_ADD_COPY } from "@/ui/copy/quick-add.ts";
-import { SETTINGS_COPY } from "@/ui/copy/settings.ts";
-import { SIGNUP_COPY } from "@/ui/copy/signup.ts";
-import { SITE_COPY, SITE_PANEL_COPY } from "@/ui/copy/site.ts";
-import { THEME_COPY } from "@/ui/copy/theme.ts";
-import { TIMER_COPY } from "@/ui/copy/timer.ts";
-import { WORKSPACES_COPY } from "@/ui/copy/workspaces.ts";
+} from "@/actions/passages/quick-add-actions.ts";
+import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import {
+  AccountLinks,
+  PageHeader,
+} from "@/client/features/site/page-header.tsx";
+import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
+import { TrailBand } from "@/server/views/site/trail-band.tsx";
+import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
+import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
+import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
+import { SITE_COPY, SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { WORKSPACES_COPY } from "@/shared/presentation/copy/workspaces.ts";
+import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { trailContent } from "../../support/parts/header/browser.ts";
 import {
   closeButton,
@@ -68,11 +72,15 @@ import { usePathname, useSearchParams } from "./router-test-kit.ts";
 
 // SignedInHeader reads the session and reports experience gains.
 vi.mock(
-  import("@/experience/experience-store.ts"),
+  import("@/server/writes/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
-  import("@/auth/current-user.ts"),
+  import("@/server/reads/experience/experience-reads.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
+);
+vi.mock(
+  import("@/server/auth/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 
@@ -85,6 +93,7 @@ const MAX_SINGLE_ROW_HEIGHT_PX = 56;
 const PLACES = [
   HOME_COPY.headerLink,
   LIBRARY_COPY.name,
+  ACTIVITIES_COPY.title,
   TIMER_COPY.panelLink,
   FIGHTS_COPY.badlands,
 ] as const;
@@ -133,7 +142,7 @@ function signedInPanel(): JSX.Element {
         <AccountLinks
           quickAdd={
             <QuickAdd
-              loadAction={listQuickAddQuests}
+              loadAction={listQuickAddGrimoires}
               saveAction={saveQuickAdd}
             />
           }
@@ -167,8 +176,8 @@ function signedInFrame(): JSX.Element {
 const LONG_NAME_REPEATS = 20;
 const LONG_NAME = "Long quest name ".repeat(LONG_NAME_REPEATS);
 // Enough lines to scroll the page on any screen.
-const SCROLL_LINES = Array.from({ length: 200 }, (_, line) => `Line ${line}`);
-const QUESTS: Breadcrumb = { label: LIBRARY_COPY.name, href: "/quests" };
+const PASSAGE_LINES = Array.from({ length: 200 }, (_, line) => `Line ${line}`);
+const GRIMOIRES: Breadcrumb = { label: LIBRARY_COPY.name, href: "/library" };
 
 function bannerBounds(): Omit<DOMRectReadOnly, "toJSON"> {
   const { x, y, width, height, top, right, bottom, left } = boxOfNow(
@@ -293,14 +302,14 @@ describe("site header", () => {
 
       await expect
         .element(sitePanel().getByRole(...named("link", LIBRARY_COPY.name)))
-        .toHaveAttribute("href", "/quests");
+        .toHaveAttribute("href", "/library");
 
       await closePanel();
     },
   );
 
   describe("the site panel", () => {
-    test("groups Home, Quests and Timer apart from Profile and Settings, above the appearance choices and Credits", {
+    test("groups Places apart from Profile and Settings, above the appearance choices and Credits", {
       tags: ["discoverability"],
     }, async () => {
       await renderSignedIn();
@@ -385,7 +394,7 @@ describe("site header", () => {
       },
       async (viewport) => {
         await setViewport(viewport);
-        usePathname.mockReturnValue("/quests");
+        usePathname.mockReturnValue("/library");
         await renderSignedIn();
         await openPanel();
         // Stop the browser's navigation after React handles the click.
@@ -425,7 +434,7 @@ describe("site header", () => {
           .toHaveAttribute("aria-expanded", "false");
 
         await openPanel();
-        usePathname.mockReturnValue("/quests");
+        usePathname.mockReturnValue("/library");
         await screen.rerender(signedInFrame());
 
         await expect
@@ -488,7 +497,7 @@ describe("site header", () => {
         .toHaveAttribute("aria-expanded", "false");
       expect(trailStart(), "the breadcrumbs stay put").toBe(docked);
 
-      usePathname.mockReturnValue("/quests");
+      usePathname.mockReturnValue("/library");
       await screen.rerender(framed(LIBRARY_COPY.name));
 
       await expect.poll(trailStart).not.toBe(docked);
@@ -648,7 +657,7 @@ describe("site header", () => {
         async function location(quests: boolean): Promise<JSX.Element> {
           let trail: readonly Breadcrumb[] = [{ label: LIBRARY_COPY.name }];
           if (!quests) {
-            trail = [QUESTS, { label: SETTINGS_COPY.heading }];
+            trail = [GRIMOIRES, { label: SETTINGS_COPY.heading }];
           }
           return (
             <>
@@ -693,7 +702,7 @@ describe("site header", () => {
           .element(
             trailNavigation().getByRole(...named("link", LIBRARY_COPY.name)),
           )
-          .toHaveAttribute("href", "/quests");
+          .toHaveAttribute("href", "/library");
 
         await openPanel();
         await closePanel();
@@ -715,8 +724,8 @@ describe("site header", () => {
       await setViewport(LAPTOP_VIEWPORT);
       await render(
         bandedHeader([
-          QUESTS,
-          { label: "Our quest", href: "/quests/quest" },
+          GRIMOIRES,
+          { label: "Our quest", href: "/grimoires/quest" },
           { label: "Members" },
         ]),
       );
@@ -729,7 +738,7 @@ describe("site header", () => {
       ]);
       await expect
         .element(pageHeading())
-        .toHaveTextContent(QUEST_MEMBERS_COPY.heading);
+        .toHaveTextContent(GRIMOIRE_MEMBERS_COPY.heading);
       expect(
         page.getByRole("heading", { level: 1 }).elements(),
         "one heading",
@@ -765,9 +774,9 @@ describe("site header", () => {
       await setViewport(IPHONE_15_VIEWPORT);
       await render(
         <>
-          {bandedHeader([QUESTS, { label: LONG_NAME }])}
+          {bandedHeader([GRIMOIRES, { label: LONG_NAME }])}
           <main>
-            {SCROLL_LINES.map((line) => (
+            {PASSAGE_LINES.map((line) => (
               <p key={line}>{line}</p>
             ))}
           </main>
@@ -817,8 +826,8 @@ describe("site header", () => {
         await setViewport(NARROWEST_VIEWPORT);
         const screen = await render(
           bandedHeader([
-            QUESTS,
-            { label: LONG_NAME, href: "/quests/quest" },
+            GRIMOIRES,
+            { label: LONG_NAME, href: "/grimoires/quest" },
             { label: "Members" },
           ]),
         );
@@ -851,13 +860,13 @@ describe("site header", () => {
         expect(bounds.height).toBeGreaterThanOrEqual(BUTTON_HEIGHT_PX);
         await expect
           .element(pageHeading())
-          .toHaveTextContent(QUEST_MEMBERS_COPY.heading);
+          .toHaveTextContent(GRIMOIRE_MEMBERS_COPY.heading);
         expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
           NARROWEST_VIEWPORT.width,
         );
         await expect.element(panelButton()).toBeVisible();
 
-        await screen.rerender(bandedHeader([QUESTS, { label: LONG_NAME }]));
+        await screen.rerender(bandedHeader([GRIMOIRES, { label: LONG_NAME }]));
 
         await expect
           .element(
@@ -901,8 +910,8 @@ describe("site header", () => {
       await setViewport({ width: 544, height: 720 });
       await render(
         bandedHeader([
-          QUESTS,
-          { label: "Our quest", href: "/quests/quest" },
+          GRIMOIRES,
+          { label: "Our quest", href: "/grimoires/quest" },
           { label: "Members" },
         ]),
       );
