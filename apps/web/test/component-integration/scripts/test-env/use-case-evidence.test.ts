@@ -61,7 +61,7 @@ function reportPassingLane(
 describe("use case evidence", () => {
   beforeEach(() => {
     vi.stubEnv("PB_QUARANTINE", "run");
-    root = scratchDirectory("buddy-use-case-evidence");
+    root = scratchDirectory("use-case-evidence");
     reportPassingLane("repository");
     reportPassingLane("browser");
     reportPassingLane("server");

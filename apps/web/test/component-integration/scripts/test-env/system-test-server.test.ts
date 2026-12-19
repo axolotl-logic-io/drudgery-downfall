@@ -40,7 +40,7 @@ function requestStatus(
 
 describe("system test server", () => {
   beforeAll(async () => {
-    const directory = scratchDirectory("buddy-system-tls");
+    const directory = scratchDirectory("system-tls");
     try {
       const certificate = await createSystemTestCertificate(directory);
       ca = certificate.cert;

@@ -409,7 +409,7 @@
                 "conventions": [
                   {
                     "selector": { "kind": "objectLiteralProperty" },
-                    "match": "NODE_ENV|CI|BUDDY_LIGHTHOUSE|PATH|(.+)"
+                    "match": "NODE_ENV|CI|DRUDGERY_DOWNFALL_LIGHTHOUSE|PATH|(.+)"
                   }
                 ]
               }
@@ -455,7 +455,7 @@
                 "conventions": [
                   {
                     "selector": { "kind": "objectLiteralProperty" },
-                    "match": "BUDDY_LIGHTHOUSE|(.+)"
+                    "match": "DRUDGERY_DOWNFALL_LIGHTHOUSE|(.+)"
                   }
                 ]
               }
@@ -506,7 +506,7 @@
                 "conventions": [
                   {
                     "selector": { "kind": "objectLiteralProperty" },
-                    "match": "BUDDY_PLAYWRIGHT_RUN_ID|DATABASE_URL|EMAIL_FROM_ADDRESS|EMAIL_TRANSPORT|EMAIL_OUTBOX_DIR|SESSION_SECRET|(.+)"
+                    "match": "DRUDGERY_DOWNFALL_PLAYWRIGHT_RUN_ID|DATABASE_URL|EMAIL_FROM_ADDRESS|EMAIL_TRANSPORT|EMAIL_OUTBOX_DIR|SESSION_SECRET|(.+)"
                   }
                 ]
               }

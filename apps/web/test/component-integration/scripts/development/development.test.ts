@@ -71,7 +71,7 @@ function logged(folder: string): string {
 
 describe("development", () => {
   beforeEach(async () => {
-    root = scratchDirectory("buddy-development");
+    root = scratchDirectory("development");
     web = join(root, "apps/web");
     bin = join(root, "bin");
     ensureScratchDirectory(bin);

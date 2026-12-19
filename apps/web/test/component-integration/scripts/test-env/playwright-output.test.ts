@@ -93,7 +93,7 @@ async function runPlaywright(
   ensureScratchDirectory(lighthouseDirectory);
   const env: NodeJS.ProcessEnv = {
     NODE_ENV: "test",
-    BUDDY_LIGHTHOUSE: JSON.stringify({
+    DRUDGERY_DOWNFALL_LIGHTHOUSE: JSON.stringify({
       samples: 1,
       directory: lighthouseDirectory,
     }),
@@ -140,9 +140,9 @@ async function lighthouseCheckout(root: string): Promise<string> {
   await git(["add", ".gitignore", SITE_STARTUP]);
   await git([
     "-c",
-    "user.name=Buddy Test",
+    "user.name=Test Author",
     "-c",
-    "user.email=buddy@example.test",
+    "user.email=author@example.test",
     "-c",
     "core.hooksPath=/dev/null",
     "commit",
@@ -165,7 +165,7 @@ if [[ "$1" == scripts/db/reset.ts && "$2" == system ]]; then
 fi
 [[ "$1" == scripts/test-env/serve-system.ts ]] || exit 2
 printf '%s\\n' '${NEXT_STDOUT}'
-printf 'System test site BUDDY_SYSTEM_TEST_ORIGIN=https://localhost:12345 NODE_EXTRA_CA_CERTS=probe-cert.pem\\n'
+printf 'System test site DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN=https://localhost:12345 NODE_EXTRA_CA_CERTS=probe-cert.pem\\n'
 read -r
 `,
     { mode: EXECUTABLE },

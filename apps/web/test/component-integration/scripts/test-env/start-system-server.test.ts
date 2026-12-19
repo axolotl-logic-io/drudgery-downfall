@@ -49,7 +49,7 @@ function launch(...args: string[]): Promise<SubprocessResult> {
 
 describe("start system server", () => {
   beforeEach(async () => {
-    checkout = scratchDirectory("buddy-system-server");
+    checkout = scratchDirectory("system-server");
     const bin = join(checkout, "bin");
     ensureScratchDirectory(bin);
     await subprocesses().run("git", ["init", "--quiet"], shellOptions());
@@ -57,9 +57,9 @@ describe("start system server", () => {
       "git",
       [
         "-c",
-        "user.name=Buddy Test",
+        "user.name=Test Author",
         "-c",
-        "user.email=buddy@example.test",
+        "user.email=author@example.test",
         "commit",
         "--allow-empty",
         "--quiet",

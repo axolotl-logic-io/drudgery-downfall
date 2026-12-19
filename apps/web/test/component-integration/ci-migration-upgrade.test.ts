@@ -39,10 +39,10 @@ const OUTPUT_LINE = /^(?<name>[^=]+)=(?<value>.*)$/u;
 const GIT_SETTINGS: readonly string[] = [
   "GIT_CONFIG_GLOBAL=/dev/null",
   "GIT_CONFIG_NOSYSTEM=1",
-  "GIT_AUTHOR_NAME=Buddy Test",
-  "GIT_AUTHOR_EMAIL=buddy@example.test",
-  "GIT_COMMITTER_NAME=Buddy Test",
-  "GIT_COMMITTER_EMAIL=buddy@example.test",
+  "GIT_AUTHOR_NAME=Test Author",
+  "GIT_AUTHOR_EMAIL=author@example.test",
+  "GIT_COMMITTER_NAME=Test Author",
+  "GIT_COMMITTER_EMAIL=author@example.test",
 ];
 
 interface Outcome {
@@ -310,7 +310,7 @@ ls "$MIGRATION_BASE_FOLDER"
 
 describe("CI migration upgrade", () => {
   beforeEach(() => {
-    root = scratchDirectory("buddy-migration-upgrade");
+    root = scratchDirectory("migration-upgrade");
   });
 
   afterEach(() => {

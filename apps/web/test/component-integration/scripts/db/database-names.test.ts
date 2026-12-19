@@ -97,7 +97,7 @@ describe("pruning", () => {
   }
 
   beforeEach(async () => {
-    repository = scratchDirectory("buddy-prune");
+    repository = scratchDirectory("prune");
     await git("init", "--quiet", "--initial-branch=kept");
     await git(
       "-c",

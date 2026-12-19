@@ -115,7 +115,7 @@ const START_FAILURE =
 
 describe("servers", () => {
   beforeEach(async () => {
-    folder = scratchDirectory("buddy-servers");
+    folder = scratchDirectory("servers");
     projects = [];
     const port = await sparePort();
     server = throwawayServer(["sleep", "infinity"], port);

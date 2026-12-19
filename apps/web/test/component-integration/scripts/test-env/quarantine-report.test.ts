@@ -43,7 +43,7 @@ function report(
 
 describe("quarantine report", () => {
   beforeEach(() => {
-    directory = scratchDirectory("buddy-quarantine-report");
+    directory = scratchDirectory("quarantine-report");
     summary = join(directory, "summary.md");
     vi.stubEnv("GITHUB_STEP_SUMMARY", summary);
     logged = [];
