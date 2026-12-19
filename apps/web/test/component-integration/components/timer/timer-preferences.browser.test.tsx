@@ -10,12 +10,16 @@ import {
 } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { TimerLinkTheme } from "@/client/features/appearance/timer-link-theme.tsx";
 import { StreamUrlGenerator } from "@/client/features/timer/stream-url-generator.tsx";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import { SOUNDS_COPY } from "@/shared/presentation/copy/sounds.ts";
 import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import {
+  THEME_TIMER_FACES,
+  THEMES,
+} from "@/shared/presentation/themes/themes.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { swatchLabel } from "../../../support/parts/appearance/browser.ts";
 import {
@@ -24,6 +28,7 @@ import {
 } from "../../../support/parts/site-panel/browser.ts";
 import { litMarkers } from "../../../support/parts/timer-dial/browser.ts";
 import { timerPreferences } from "../../../support/parts/timer-preferences/browser.ts";
+import { drawsArc } from "../../../support/progress-arc-test-kit.ts";
 import { listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   boxOfNow,
@@ -293,16 +298,21 @@ describe("Timer preferences", () => {
     }
   });
 
-  test.each([
-    { theme: "ivory-vellum", countdownBeside: true, nextBelow: false },
-    { theme: "soot-brass", countdownBeside: false, nextBelow: true },
-    { theme: "espresso-leather", countdownBeside: false, nextBelow: true },
-  ] as const)(
-    "the $theme preview lays out the readout like a running Timer",
+  test.each(
+    (["ivory-vellum", "espresso-leather"] as const).flatMap((hostTheme) =>
+      THEMES.map((theme) => ({
+        hostTheme,
+        theme,
+        countdownBeside: THEME_TIMER_FACES[theme] === "hourglass",
+        nextBelow: THEME_TIMER_FACES[theme] === "dial",
+      })),
+    ),
+  )(
+    "the $theme preview inside a $hostTheme page lays out the readout like a running Timer",
     { tags: ["visual-pointer"] },
-    async ({ theme, countdownBeside, nextBelow }) => {
+    async ({ hostTheme, theme, countdownBeside, nextBelow }) => {
       await setViewport({ width: DESKTOP_WIDTH, height: HEIGHT });
-      applyTheme("espresso-leather");
+      applyTheme(hostTheme);
       await render(
         <StreamUrlGenerator account={ACCOUNT} schedule={SCHEDULE} />,
       );
@@ -329,6 +339,35 @@ describe("Timer preferences", () => {
       expect(next.top > art.bottom).toBe(nextBelow);
     },
   );
+
+  test("a Timer link override switches the timer face and restores the browser theme's face when left", async () => {
+    await setViewport({ width: DESKTOP_WIDTH, height: HEIGHT });
+    applyTheme("ivory-vellum");
+    await renderTimer(SCHEDULE, minutesAfter(SCHEDULE, PARTWAY));
+    const next = page.getByText(TIMER_COPY.next("break"), { exact: true });
+
+    expect(sandHeight(sand().top)).toBeGreaterThan(0);
+    expect(boxOfNow(countdown()).left).toBeGreaterThan(
+      boxOfNow(timerIllustration()).right,
+    );
+
+    const override = await render(<TimerLinkTheme theme="soot-brass" />);
+
+    expect(drawsArc(timerStage())).toBe(true);
+    expect(boxOfNow(countdown()).left).toBeLessThan(
+      boxOfNow(timerIllustration()).right,
+    );
+    expect(boxOfNow(next).top).toBeGreaterThan(
+      boxOfNow(timerIllustration()).bottom,
+    );
+
+    await override.unmount();
+
+    expect(sandHeight(sand().top)).toBeGreaterThan(0);
+    expect(boxOfNow(countdown()).left).toBeGreaterThan(
+      boxOfNow(timerIllustration()).right,
+    );
+  });
 
   test.each([PHONE_WIDTH, DESKTOP_WIDTH])(
     "shows Timer preferences actions on separate rows at %i CSS pixels",

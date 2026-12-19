@@ -3,8 +3,10 @@
 import {
   DEFAULT_THEME,
   findTheme,
+  THEME_TIMER_FACES,
   THEMES,
   type Theme,
+  type TimerFaceKind,
 } from "@/shared/presentation/themes/themes.ts";
 import { sharedTimerAccount } from "@/shared/presentation/timer/shared-timer.ts";
 
@@ -15,26 +17,37 @@ const APPEARANCE_PREFERENCE_PATH = "/api/appearance";
 const SECONDS_PER_DAY = 86_400;
 const DAYS_PER_YEAR = 365;
 
-// The attribute on <html> (and on each swatch and preview) that the theme
-// files select on. While a Timer link shows another theme, the browser's own
-// stays in the preferred attribute.
+// The attributes on <html> (and on each swatch and preview) that the theme
+// files and timer-dial variant select on. While a Timer link shows another
+// theme, the browser's own stays in the preferred attribute.
 const THEME_ATTRIBUTE = "data-theme";
+const TIMER_FACE_ATTRIBUTE = "data-timer-face";
 const PREFERRED_THEME_ATTRIBUTE = "data-preferred-theme";
+
+function setAppliedTheme(element: Element, theme: Theme): void {
+  element.setAttribute(THEME_ATTRIBUTE, theme);
+  element.setAttribute(TIMER_FACE_ATTRIBUTE, THEME_TIMER_FACES[theme]);
+}
 
 function themeAttributes(
   theme: Theme,
   override?: Theme,
 ): {
   readonly [THEME_ATTRIBUTE]: Theme;
+  readonly [TIMER_FACE_ATTRIBUTE]: TimerFaceKind;
   readonly [PREFERRED_THEME_ATTRIBUTE]?: Theme;
 } {
   if (override !== undefined) {
     return {
       [THEME_ATTRIBUTE]: override,
+      [TIMER_FACE_ATTRIBUTE]: THEME_TIMER_FACES[override],
       [PREFERRED_THEME_ATTRIBUTE]: theme,
     };
   }
-  return { [THEME_ATTRIBUTE]: theme };
+  return {
+    [THEME_ATTRIBUTE]: theme,
+    [TIMER_FACE_ATTRIBUTE]: THEME_TIMER_FACES[theme],
+  };
 }
 
 const DEFAULT_THEME_ATTRIBUTES = themeAttributes(DEFAULT_THEME);
@@ -55,7 +68,7 @@ function applyThemePreference(theme: Theme): void {
     root.setAttribute(PREFERRED_THEME_ATTRIBUTE, theme);
     return;
   }
-  root.setAttribute(THEME_ATTRIBUTE, theme);
+  setAppliedTheme(root, theme);
 }
 
 function parseTimerTheme(
@@ -90,10 +103,10 @@ function applyThemeOverride(theme: Theme | undefined): void {
       PREFERRED_THEME_ATTRIBUTE,
       preferred ?? readAppliedTheme() ?? DEFAULT_THEME,
     );
-    root.setAttribute(THEME_ATTRIBUTE, theme);
+    setAppliedTheme(root, theme);
   } else if (preferred !== null) {
     root.removeAttribute(PREFERRED_THEME_ATTRIBUTE);
-    root.setAttribute(THEME_ATTRIBUTE, preferred);
+    setAppliedTheme(root, findTheme(preferred) ?? DEFAULT_THEME);
   }
 }
 
@@ -155,6 +168,7 @@ export {
   subscribeToThemeChoice,
   THEME_ATTRIBUTE,
   THEME_SWATCHES,
+  TIMER_FACE_ATTRIBUTE,
   TIMER_THEME_PARAM,
   themeAttributes,
   themeCookieHeader,

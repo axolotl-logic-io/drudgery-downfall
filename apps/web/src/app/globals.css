@@ -27,15 +27,13 @@
 @custom-variant timer-viewport-compact (
   @container timer-viewport (width <= 28.75rem)
 );
-/* Soot & Brass and Espresso Leather draw the Timer as a dial, Ivory Vellum
-   as an hourglass. The nearest theme decides, so a Timer link's preview
-   of one theme follows its own inside a page of another. */
+/* Themes with data-timer-face="dial" draw the Timer as a dial; other themes
+   draw it as an hourglass. The nearest theme decides, so a Timer link's
+   preview of one theme follows its own inside a page of another. */
 @custom-variant timer-dial (
-  :is([data-theme="soot-brass"], [data-theme="espresso-leather"])
+  [data-timer-face="dial"]
     &:not(
-      :is([data-theme="soot-brass"], [data-theme="espresso-leather"])
-        [data-theme="ivory-vellum"]
-        *
+      [data-timer-face="dial"] [data-timer-face]:not([data-timer-face="dial"]) *
     )
 );
 @custom-variant timer-in-panel ([data-panel-timer] &);
