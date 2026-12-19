@@ -28,8 +28,8 @@ const TEXT_SETTINGS = {
   evidenceLane: "PB_USE_CASE_LANE",
   piCodingAgentDir: "PI_CODING_AGENT_DIR",
   productionDatabaseIsolated: "PRODUCTION_DATABASE_ISOLATED",
-  projectBuddyOpsDir: "PROJECT_BUDDY_OPS_DIR",
-  projectBuddyUrl: "PROJECT_BUDDY_URL",
+  opsDir: "DRUDGERY_DOWNFALL_OPS_DIR",
+  siteUrl: "DRUDGERY_DOWNFALL_URL",
   stressVitestReport: "STRESS_VITEST_REPORT",
 } as const;
 

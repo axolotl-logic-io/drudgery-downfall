@@ -3,7 +3,7 @@ import { once } from "node:events";
 import type { IncomingMessage, Server } from "node:http";
 
 const LISTEN_TIMEOUT_MS = 5000;
-const TEST_RUN_HEADER = "x-project-buddy-test-run";
+const TEST_RUN_HEADER = "x-drudgery-downfall-test-run";
 const LOOPBACK = "127.0.0.1";
 
 // Listen on a port assigned by the OS. The caller owns the listening server.

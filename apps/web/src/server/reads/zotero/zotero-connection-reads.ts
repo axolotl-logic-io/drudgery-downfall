@@ -20,7 +20,7 @@ import type {
 import type { UserId } from "@/shared/domain/ids.ts";
 
 // Where the callback sends a user it cannot send back to where they were.
-// Collections can change in Zotero without a Project Buddy write. Refresh
+// Collections can change in Zotero without a Drudgery's Downfall write. Refresh
 // them after a minute.
 const COLLECTIONS_CACHE_LIFE = { revalidate: 60, expire: 300 };
 

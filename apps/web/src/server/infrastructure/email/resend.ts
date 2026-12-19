@@ -15,7 +15,7 @@ import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 // Resend refuses a request without a User-Agent.
-const USER_AGENT = "project-buddy";
+const USER_AGENT = "drudgery-downfall";
 
 // What Resend answers when it accepts an email, and when it refuses one.
 const SENT = z.object({ id: z.string().min(1) });

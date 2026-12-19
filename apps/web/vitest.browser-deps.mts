@@ -49,7 +49,7 @@ const VIRTUAL_ID_PREFIX = "\0";
 // Separates the nested entries of optimizeDeps.include, as in "vitest > chai".
 const NESTED_DEP_SEPARATOR = ">";
 
-const PLUGIN_NAME = "project-buddy:prebundled-browser-deps";
+const PLUGIN_NAME = "drudgery-downfall:prebundled-browser-deps";
 
 // The Vite environment a plugin is applied to, such as the browser's.
 type Environment = Parameters<NonNullable<Plugin["applyToEnvironment"]>>[0];

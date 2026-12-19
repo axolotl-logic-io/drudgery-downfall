@@ -134,7 +134,7 @@ function isNextServer(): boolean {
   return process.env[RUNTIME_VARIABLE] !== undefined;
 }
 
-// The Zotero OAuth client that Project Buddy registered at
+// The Zotero OAuth client that Drudgery's Downfall registered at
 // https://www.zotero.org/oauth/apps, or undefined when either half is unset,
 // which leaves Zotero Collection lists unavailable on the site.
 function readZoteroClientIfSet():

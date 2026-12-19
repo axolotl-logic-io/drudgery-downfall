@@ -49,8 +49,8 @@ async function query(args: readonly string[]): Promise<void> {
 
   // The same directory as scripts/ops/project.sh's OPS_ENV_DIR.
   const dir: string =
-    nonempty(processSetting("projectBuddyOpsDir")) ??
-    join(homedir(), ".config/project-buddy");
+    nonempty(processSetting("opsDir")) ??
+    join(homedir(), ".config/drudgery-downfall");
   const file: string = join(dir, `${environment}.env`);
   let variables: NodeJS.Dict<string>;
   try {

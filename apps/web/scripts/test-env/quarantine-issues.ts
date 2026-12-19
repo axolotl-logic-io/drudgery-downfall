@@ -2,7 +2,7 @@
 // open, so a test leaves quarantine when its flake's issue closes. Run it
 // with a GITHUB_TOKEN that can read issues:
 //
-//   GITHUB_REPOSITORY=axolotl-logic-io/project-buddy GITHUB_TOKEN="$(gh auth token)" \
+//   GITHUB_REPOSITORY=axolotl-logic-io/drudgery-downfall GITHUB_TOKEN="$(gh auth token)" \
 //     node scripts/test-env/quarantine-issues.ts
 
 import process from "node:process";

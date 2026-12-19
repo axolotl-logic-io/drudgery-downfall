@@ -7,7 +7,7 @@ const NOT_FOUND = 404;
 // runner page or reach the test modules.
 function browserServerGate(token: string): Plugin {
   return {
-    name: "project-buddy-browser-server-gate",
+    name: "drudgery-downfall-browser-server-gate",
     enforce: "pre",
     configureServer(server: ViteDevServer): void {
       server.middlewares.use((request, response, next) => {

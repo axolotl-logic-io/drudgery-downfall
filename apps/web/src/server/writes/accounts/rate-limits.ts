@@ -60,7 +60,7 @@ const LONGEST_WINDOW_MINUTES: number = Math.max(
 const EXPIRED_ROWS_PER_COUNT = 100;
 
 // Sets the address HMAC apart from every other use of SESSION_SECRET.
-const ADDRESS_KEY_LABEL = "project-buddy rate-limit address\n";
+const ADDRESS_KEY_LABEL = "drudgery-downfall rate-limit address\n";
 // The length of an address's HMAC in a key: SHA-256 in hexadecimal.
 const ADDRESS_HMAC_LENGTH = 64;
 

@@ -7,7 +7,7 @@ use Fcntl qw(:flock F_GETFD F_SETFD FD_CLOEXEC);
 # Use one inode across worktrees. The kernel releases the lock when the
 # launcher exits, including on SIGKILL. Never unlink the file: a waiter may
 # already have it open.
-my $directory = $ENV{PB_STRESS_LOCK_DIR} // "/tmp/project-buddy-stress-$<";
+my $directory = $ENV{PB_STRESS_LOCK_DIR} // "/tmp/drudgery-downfall-stress-$<";
 my ($script, @arguments) = @ARGV;
 my $fail_fast = grep { $_ eq "--no-wait" } @arguments;
 my $lock;

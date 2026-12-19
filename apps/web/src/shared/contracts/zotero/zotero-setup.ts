@@ -5,7 +5,7 @@
 // A user's Zotero connection, as their pages show it.
 interface ZoteroConnection {
   readonly username: string;
-  // Whether Project Buddy may change the library, as sending checkmark
+  // Whether Drudgery's Downfall may change the library, as sending checkmark
   // changes does.
   readonly writeAccess: boolean;
 }

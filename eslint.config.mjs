@@ -465,7 +465,7 @@ export default defineConfig(
     },
   },
   {
-    name: "project-buddy/pending-plugin-fixes",
+    name: "drudgery-downfall/pending-plugin-fixes",
     // Enable each rule when its plugin follow-up clears the measured baseline.
     rules: {
       // hashbang assumes npm bin metadata. The counter system test dispatches

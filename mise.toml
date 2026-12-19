@@ -37,7 +37,7 @@ run = "mise run '//apps/...:build'"
 description = "Check automation, dependencies, repository scripts, workspace manifests, and every app"
 depends = ["lint:workflows", "lint:shell"]
 run = [
-  "npm query --workspace @project-buddy/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
+  "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
   "biome check --error-on-warnings scripts lint eslint.config.mjs tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
   "mise run '//apps/...:lint'",
   "eslint . --ignore-pattern 'apps/web/**' --max-warnings 0",
@@ -72,7 +72,7 @@ run = "perl scripts/keep-awake.pl test mise run '//apps/...:test'"
 
 [tasks.sign-in-link]
 description = "Print a sign-in link to the development site for EMAIL, or the developer account, making the account if it's missing"
-usage = 'arg "[email]" help="The address to sign in as; developer@project-buddy.test without one"'
+usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
 run = "mise run '//apps/...:sign-in-link' {{usage.email}}"
 
 [tasks."db:prune"]

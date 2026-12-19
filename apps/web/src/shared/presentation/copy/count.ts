@@ -1,4 +1,4 @@
-// Project Buddy’s copy uses English. Keep thousands grouping consistent
+// Drudgery's Downfall’s copy uses English. Keep thousands grouping consistent
 // across visible counts and their accessible names.
 const COUNT = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 
