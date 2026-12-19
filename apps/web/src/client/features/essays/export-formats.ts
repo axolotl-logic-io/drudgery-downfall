@@ -101,5 +101,75 @@ function exportMarkdown(blocks: readonly ExportBlock[]): string {
     .join("\n\n")}\n`;
 }
 
+const HTML_ESCAPE = /[&<>"]/gu;
+const RICH_SECTION_INDENT_UNIT_EM = 0.75;
+const RICH_SECTION_MAX_INDENT_LEVEL = 5;
+
+function htmlEntity(character: string): string {
+  switch (character) {
+    case "&":
+      return "&amp;";
+    case "<":
+      return "&lt;";
+    case ">":
+      return "&gt;";
+    case '"':
+      return "&quot;";
+    default:
+      return character;
+  }
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(HTML_ESCAPE, htmlEntity);
+}
+
+function htmlRun({ text, italic }: EntryRun): string {
+  const escaped = escapeHtml(text);
+  if (italic) {
+    return `<i>${escaped}</i>`;
+  }
+  return escaped;
+}
+
+function htmlBlockStyle(kind: ExportBlock["kind"], depth: number): string {
+  switch (kind) {
+    case "title":
+      return "margin: 0 0 0.5em; text-align: center; font-size: 1.2em;";
+    case "section": {
+      const level = Math.min(
+        Math.max(0, depth - 1),
+        RICH_SECTION_MAX_INDENT_LEVEL,
+      );
+      if (level > 0) {
+        return `margin: 0; padding-inline-start: ${level * RICH_SECTION_INDENT_UNIT_EM}em; font-style: italic;`;
+      }
+      return "margin: 0; font-style: italic;";
+    }
+    case "works-cited":
+      return "margin: 0.5em 0 0; text-align: center;";
+    case "entry":
+      return "margin: 0; padding-inline-start: 2em; text-indent: -2em;";
+    default:
+      return "margin: 0 0 0.5em; text-indent: 0;";
+  }
+}
+
+function exportHtml(blocks: readonly ExportBlock[]): string {
+  const body = blocks
+    .map(
+      ({ kind, depth, runs }) =>
+        `<p style="${htmlBlockStyle(kind, depth)}">${runs.map(htmlRun).join("")}</p>`,
+    )
+    .join("");
+  return `<div style="font-family: 'Times New Roman', Times, serif; font-size: 16px; line-height: 1.6; white-space: pre-wrap;">${body}</div>`;
+}
+
 export type { ExportBlock };
-export { exportBlocks, exportFilename, exportMarkdown, exportPlain };
+export {
+  exportBlocks,
+  exportFilename,
+  exportHtml,
+  exportMarkdown,
+  exportPlain,
+};

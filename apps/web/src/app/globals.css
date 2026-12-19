@@ -190,6 +190,7 @@
     --mask-sprint: url("/monsters/sprint.svg");
     --mask-quill-ink: url("/monsters/quill-ink.svg");
     --keyboard-inset: 0px;
+    --notice-slot-height: 0px;
     --export-indent: 2em;
     --export-section-unit: 0.75em;
     --export-section-limit: 100%;
