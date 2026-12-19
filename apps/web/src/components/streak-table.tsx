@@ -3,22 +3,17 @@
 import {
   type ComponentProps,
   type JSX,
-  type ReactNode,
   useCallback,
-  useId,
   useOptimistic,
 } from "react";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { periodName } from "@/components/calendar-days.ts";
 import { PeriodHeading } from "@/components/date-heading.tsx";
 import { useListChangeAction } from "@/components/list-changes.ts";
-import { SectionRule } from "@/components/section-rule.tsx";
 import { HomeSpellAdd } from "@/components/spell-composer.tsx";
-import { STREAKS_ID } from "@/components/streaks-id.ts";
-import { Card } from "@/components/ui/card.tsx";
 import { CheckSquare } from "@/components/ui/check-square.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { Heading, TextLink } from "@/components/ui/typography.tsx";
+import { TextLink } from "@/components/ui/typography.tsx";
 import { useBrowserToday } from "@/components/use-browser-today.ts";
 import { useSettling } from "@/components/use-hydrated.ts";
 import {
@@ -29,7 +24,6 @@ import type { QuestId } from "@/ids.ts";
 import type { StreakTaskLists } from "@/streaks/streak-add-store.ts";
 import type { StreakQuest } from "@/streaks/streak-store.ts";
 import {
-  CADENCES,
   type Cadence,
   type DayMark,
   type LocalDate,
@@ -218,43 +212,35 @@ function QuestRows({
 }
 
 // The quests' recurring tasks of one cadence over its last seven periods,
-// grouped by quest, under the cadence's heading.
+// grouped by quest.
 function CadenceTable({
   cadence,
   quests,
   today,
-  children,
   onMark,
 }: {
   readonly cadence: Cadence;
   readonly quests: readonly StreakQuest[];
   readonly today: string;
-  readonly children: ReactNode;
   readonly onMark: (change: Mark) => void;
 }): JSX.Element {
-  const headingId = useId();
-  const { heading, starts } = CADENCE_COPY.words(cadence);
   const dates = sharedPeriods(
     quests.map(({ history }) => history.today),
     cadence,
     STREAK_TABLE_PERIODS,
   );
   return (
-    <Card
-      aria-labelledby={headingId}
-      className="@container flex flex-col gap-1"
-    >
-      <header className="flex flex-wrap items-baseline gap-x-2">
-        <Heading id={headingId}>{heading}</Heading>
-        <p className="text-muted text-sm">{starts}</p>
-      </header>
+    <>
       {quests.length === 0 && (
         <p className="py-2 ps-3 text-muted italic">
           {HOME_COPY.noTasks(cadence)}
         </p>
       )}
       {quests.length > 0 && (
-        <table aria-labelledby={headingId} className="flex w-full flex-col">
+        <table
+          aria-label={CADENCE_COPY.words(cadence).heading}
+          className="flex w-full flex-col"
+        >
           <thead className="flex flex-col">
             <tr className={STREAK_ROW}>
               <th className="@max-streak-table:sr-only" scope="col">
@@ -287,10 +273,7 @@ function CadenceTable({
           ))}
         </table>
       )}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {children}
-      </div>
-    </Card>
+    </>
   );
 }
 
@@ -308,16 +291,18 @@ function questsOf(
   });
 }
 
-// Recurring task streaks across the user's Active grimoires. Each cadence has
-// a grid of the last seven periods, grouped by grimoire, and a row for
-// adding a recurring task of that cadence to a chosen Tasks passage.
-// Checking a square in its grimoire's current period checks off the task.
-// In an earlier period, the square adds or takes back that period's
-// check-off. On a phone each task's name stands above its squares.
+// The streaks of one cadence's recurring tasks across the user's Active
+// grimoires: a grid of the last seven periods, grouped by grimoire, and a
+// row for adding a recurring task of that cadence to a chosen Tasks
+// passage. Checking a square in its grimoire's current period checks off
+// the task. In an earlier period, the square adds or takes back that
+// period's check-off. On a phone each task's name stands above its squares.
 function StreakTable({
+  cadence,
   quests,
   taskLists,
 }: {
+  readonly cadence: Cadence;
   readonly quests: readonly StreakQuest[];
   readonly taskLists: StreakTaskLists;
 }): JSX.Element {
@@ -341,34 +326,19 @@ function StreakTable({
   );
 
   return (
-    <div
-      className="@container flex flex-col gap-3"
-      data-settling={settling}
-      id={STREAKS_ID}
-    >
-      {CADENCES.flatMap((cadence, index) => {
-        const table = (
-          <CadenceTable
-            cadence={cadence}
-            key={cadence}
-            onMark={onMark}
-            quests={questsOf(shown, cadence)}
-            today={today}
-          >
-            <HomeSpellAdd
-              action={add}
-              destination={{ lists: taskLists, cadence }}
-            />
-          </CadenceTable>
-        );
-        if (index === 0) {
-          return [table];
-        }
-        return [
-          <SectionRule className="my-3" key={`${cadence}-rule`} />,
-          table,
-        ];
-      })}
+    <div className="@container flex flex-col gap-1" data-settling={settling}>
+      <CadenceTable
+        cadence={cadence}
+        onMark={onMark}
+        quests={questsOf(shown, cadence)}
+        today={today}
+      />
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <HomeSpellAdd
+          action={add}
+          destination={{ lists: taskLists, cadence }}
+        />
+      </div>
     </div>
   );
 }

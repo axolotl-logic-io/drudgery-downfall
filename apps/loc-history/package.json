@@ -1,0 +1,9 @@
+{
+  "name": "@project-buddy/loc-history",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "vitest": "^5.1.0"
+  }
+}

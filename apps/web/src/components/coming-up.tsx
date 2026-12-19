@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { type JSX, useId } from "react";
+import type { JSX } from "react";
 import { DateLeaf } from "@/components/date-leaf.tsx";
 import { dayWords } from "@/components/date-words.ts";
 import { ComingDateAdd } from "@/components/spell-composer.tsx";
-import { Card } from "@/components/ui/card.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
 import type { ComingDate, DateLists } from "@/lists/date-store.ts";
 import { DATES_COPY } from "@/ui/copy/dates.ts";
 
@@ -40,10 +38,11 @@ function ComingDateRow({ date }: { readonly date: ComingDate }): JSX.Element {
   );
 }
 
-// Home's Coming Up (use-cases/home.md, use_case_home_dates): every date of
-// today or later in the Active quests open to the user, in one timeline in
-// day order, or how to make a Dates list when there is none; then the row
-// that adds a date to one of their Dates lists.
+// The body of Home's Coming Up card (use-cases/home.md,
+// use_case_home_dates): every date of today or later in the Active quests
+// open to the user, in one timeline in day order, or how to make a Dates
+// list when there is none; then the row that adds a date to one of their
+// Dates lists.
 function ComingUp({
   dates,
   lists,
@@ -51,11 +50,10 @@ function ComingUp({
   readonly dates: readonly ComingDate[];
   readonly lists: DateLists;
 }): JSX.Element {
-  const headingId = useId();
   let body = <p className="text-muted text-sm">{COPY.empty}</p>;
   if (dates.length > 0) {
     body = (
-      <ul className="grid" aria-labelledby={headingId}>
+      <ul className="grid" aria-label={COPY.heading}>
         {dates.map((date) => (
           <ComingDateRow key={date.id} date={date} />
         ))}
@@ -63,11 +61,10 @@ function ComingUp({
     );
   }
   return (
-    <Card aria-labelledby={headingId}>
-      <Heading id={headingId}>{COPY.heading}</Heading>
+    <div className="flex flex-col gap-1">
       {body}
       <ComingDateAdd dates={dates} lists={lists} />
-    </Card>
+    </div>
   );
 }
 

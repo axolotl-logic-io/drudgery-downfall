@@ -54,6 +54,7 @@ import { users } from "@/db/tables/users.ts";
 import { chromiumCertificateArgument } from "../../../scripts/test-env/chromium-certificate.ts";
 import { playwrightRunId } from "../../../scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "../../../scripts/test-env/test-http.mts";
+import { EVERY_HOME_PIN } from "../home-pins-test-kit.ts";
 import { watchPageProblems } from "../page-problems.ts";
 import {
   type TestData as AccountData,
@@ -121,13 +122,18 @@ async function useClientAddresses(
 
 // A new account, under an address no other test uses, deleted with its
 // quests and rate-limit rows when the test ends, together
-// with any other account the test made. It needs no other fixture, but
-// Playwright reads a fixture's first argument as a destructured object.
+// with any other account the test made. It starts with every Home section
+// pinned, so tests that use Home's sections find them there.
 async function useAccount(
-  { database: _database }: { database: Database },
+  { database }: { database: Database },
   use: (account: User) => Promise<void>,
 ): Promise<void> {
-  await use(await testUser());
+  const account = await testUser();
+  await database
+    .update(users)
+    .set({ homePins: EVERY_HOME_PIN })
+    .where(eq(users.id, account.id));
+  await use(account);
   await deleteTestUsers();
 }
 

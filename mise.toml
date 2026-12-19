@@ -2,7 +2,7 @@ min_version = "2026.9.4"
 monorepo_root = true
 
 [monorepo]
-config_roots = ["apps/web"]
+config_roots = ["apps/loc-history", "apps/web"]
 
 [tools]
 node = "24"

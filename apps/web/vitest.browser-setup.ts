@@ -362,6 +362,27 @@ vi.mock(import("@/library/library-pin-reads.ts"), () => ({
   >(() => Promise.resolve([])),
 }));
 
+// Home reads the user's pinned sections. Page tests show every section, in
+// a row of its own.
+vi.mock(import("@/home/home-pin-store.ts"), async () => {
+  const { EVERY_HOME_PIN } = await import(
+    "./test/support/home-pins-test-kit.ts"
+  );
+  return {
+    readHomePins: vi.fn<typeof import("@/home/home-pin-store.ts").readHomePins>(
+      () => Promise.resolve(EVERY_HOME_PIN),
+    ),
+    changeHomePins: vi.fn<
+      typeof import("@/home/home-pin-store.ts").changeHomePins
+    >(unmocked("changeHomePins")),
+  };
+});
+vi.mock(import("@/actions/home/home-pin-actions.ts"), () => ({
+  changeHomePinAction: vi.fn<
+    typeof import("@/actions/home/home-pin-actions.ts").changeHomePinAction
+  >(unmocked("changeHomePinAction")),
+}));
+
 // A quest's page reads its Zotero Collection lists and Zotero setup. Tests
 // of those pages supply their own answers; by default a quest has no
 // Zotero Collection lists and the user hasn't connected Zotero.

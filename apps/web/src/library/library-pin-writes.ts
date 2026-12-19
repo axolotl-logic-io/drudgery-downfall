@@ -11,7 +11,7 @@ import { QUEST_ID, type QuestId, type UserId } from "@/ids.ts";
 import type { ListId } from "@/lists/list.ts";
 import { lockListQuests } from "@/lists/list-moves.ts";
 import { type PinEdge, withPinChange } from "@/lists/list-pin-layout.ts";
-import type { LibraryPinResult } from "@/shared/contracts/library-pins.ts";
+import type { PinResult } from "@/shared/contracts/pins.ts";
 
 interface LibraryPinPlacement {
   readonly questId: QuestId;
@@ -136,7 +136,7 @@ async function changeLibraryPin(
   user: UserId,
   ids: readonly QuestId[],
   write: (tx: Transaction) => Promise<PinWrite>,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   const outcome = await withAppErrors("changeLibraryPin", () =>
     inTransaction(async (tx): Promise<PinWrite> => {
       const [account] = await tx
@@ -168,7 +168,7 @@ function pinLibraryQuest(
   user: UserId,
   questId: QuestId,
   pinned: boolean,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   return changeLibraryPin(user, [questId], async (tx) => {
     const here = and(
       eq(libraryPins.userId, user),
@@ -194,7 +194,7 @@ function pinLibraryQuest(
 function placeLibraryPin(
   user: UserId,
   placement: LibraryPinPlacement,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   const { questId, target, edge } = placement;
   if (edge !== undefined && target === undefined) {
     return Promise.resolve("missing");
@@ -212,7 +212,7 @@ function setLibraryPinLists(
   user: UserId,
   questId: QuestId,
   listIds: readonly ListId[] | null,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   return changeLibraryPin(user, [questId], async (tx) => {
     const here = and(
       eq(libraryPins.userId, user),

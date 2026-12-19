@@ -4,13 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   type JSX,
-  type ReactNode,
   startTransition,
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
-  useOptimistic,
   useRef,
   useState,
   useTransition,
@@ -46,8 +43,10 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
+import { SectionHead } from "@/components/ui/section-head.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { useNotification } from "@/components/ui/use-notification.ts";
+import { usePinSaver } from "@/components/use-pin-saver.ts";
 import { QUEST_ID, type QuestId } from "@/ids.ts";
 import type { LibraryPin } from "@/library/library-pin-reads.ts";
 import type { ListId } from "@/lists/list.ts";
@@ -56,7 +55,6 @@ import {
   pinRows,
   withPinChange,
 } from "@/lists/list-pin-layout.ts";
-import type { LibraryPinActionResult } from "@/shared/contracts/library-pins.ts";
 import { LIBRARY_COPY } from "@/ui/copy/library.ts";
 import { QUEST_MEMBERS_COPY } from "@/ui/copy/quest-members.ts";
 
@@ -89,25 +87,6 @@ function withLibraryChange(
   }));
 }
 
-function SectionHead({
-  id,
-  title,
-  detail,
-}: {
-  readonly id: string;
-  readonly title: string;
-  readonly detail: ReactNode;
-}): JSX.Element {
-  return (
-    <div className="flex flex-wrap items-baseline gap-x-2 after:min-w-4 after:flex-1 after:self-center after:border-line/60 after:border-t">
-      <h2 className="font-heading font-semibold text-base" id={id}>
-        {title}
-      </h2>
-      <span className="text-muted text-xs">{detail}</span>
-    </div>
-  );
-}
-
 function LibraryBrowse({
   entries,
   savedPins,
@@ -119,49 +98,15 @@ function LibraryBrowse({
   readonly folios: readonly LibraryFolio[];
   readonly preparingLife: boolean;
 }): JSX.Element {
-  const [pins, changePins] = useOptimistic(savedPins, withLibraryChange);
+  const { pins, save, refocus } = usePinSaver(
+    savedPins,
+    withLibraryChange,
+    "library-table",
+    LIBRARY_COPY.failed,
+  );
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
-  const notify = useNotification();
   const pinnedHeadingId = useId();
   const tableHeadingId = useId();
-  const pinFocusRef = useRef<QuestId | undefined>(undefined);
-  useLayoutEffect(() => {
-    const id = pinFocusRef.current;
-    if (id === undefined || pins.some((each) => each.id === id)) {
-      return;
-    }
-    pinFocusRef.current = undefined;
-    if (document.activeElement === document.body) {
-      document
-        .querySelector<HTMLButtonElement>(
-          `[data-place="library-table"][data-pin-toggle="${id}"]`,
-        )
-        ?.focus();
-    }
-  });
-  const save = useCallback(
-    (
-      change: LibraryChange,
-      write: () => Promise<LibraryPinActionResult>,
-    ): Promise<boolean> =>
-      new Promise<boolean>((resolve) => {
-        notify(undefined);
-        startTransition(async () => {
-          changePins(change);
-          try {
-            const result = await write();
-            if (!result.ok) {
-              notify(result.message ?? LIBRARY_COPY.failed, { error: true });
-            }
-            resolve(result.ok);
-          } catch {
-            notify(LIBRARY_COPY.failed, { error: true });
-            resolve(false);
-          }
-        });
-      }),
-    [changePins, notify],
-  );
   const pin = useCallback(
     (id: QuestId, pinned: boolean): void => {
       reportAsyncEventFailure(
@@ -174,10 +119,10 @@ function LibraryBrowse({
   );
   const pinFromCard = useCallback(
     (id: QuestId, pinned: boolean): void => {
-      pinFocusRef.current = id;
+      refocus(id);
       pin(id, pinned);
     },
-    [pin],
+    [pin, refocus],
   );
   const choosePassages = useCallback(
     (id: QuestId, lists: readonly ListId[] | null): void => {

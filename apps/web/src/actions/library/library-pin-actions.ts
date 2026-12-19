@@ -1,8 +1,8 @@
 "use server";
 
 import { z } from "zod";
+import { pinAction } from "@/actions/shared/pin-action.ts";
 import { requireUser } from "@/auth/current-user.ts";
-import { AppError } from "@/errors/app-error.ts";
 import { QUEST_ID } from "@/ids.ts";
 import {
   pinLibraryQuest,
@@ -12,10 +12,7 @@ import {
 import { LIST_ID } from "@/lists/list.ts";
 import { PIN_EDGE } from "@/lists/list-pin-layout.ts";
 import { ensureLife } from "@/quests/store.ts";
-import type {
-  LibraryPinActionResult,
-  LibraryPinResult,
-} from "@/shared/contracts/library-pins.ts";
+import type { PinActionResult } from "@/shared/contracts/pins.ts";
 
 const PIN_ARGUMENTS = z.object({ questId: QUEST_ID, pinned: z.boolean() });
 const PLACE_ARGUMENTS = z
@@ -30,23 +27,10 @@ const SHOW_ARGUMENTS = z.object({
   listIds: LIST_ID.array().nullable(),
 });
 
-async function pinAction(
-  write: () => Promise<LibraryPinResult>,
-): Promise<LibraryPinActionResult> {
-  try {
-    return { ok: (await write()) !== "missing" };
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { ok: false, message: error.message };
-    }
-    throw error;
-  }
-}
-
 async function pinLibraryQuestAction(
   questId: string,
   pinned: boolean,
-): Promise<LibraryPinActionResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = PIN_ARGUMENTS.safeParse({ questId, pinned });
   if (!input.success) {
@@ -61,7 +45,7 @@ async function placeLibraryPinAction(
   questId: string,
   target?: string,
   edge?: string,
-): Promise<LibraryPinActionResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = PLACE_ARGUMENTS.safeParse({ questId, target, edge });
   if (!input.success) {
@@ -73,7 +57,7 @@ async function placeLibraryPinAction(
 async function setLibraryPinListsAction(
   questId: string,
   listIds: readonly string[] | null,
-): Promise<LibraryPinActionResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = SHOW_ARGUMENTS.safeParse({ questId, listIds });
   if (!input.success) {

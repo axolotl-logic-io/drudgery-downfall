@@ -25,7 +25,6 @@ import {
 } from "@/components/monster-details.tsx";
 import { QuestPanelNavigationContext } from "@/components/quest-panel-navigation-context.ts";
 import { Button } from "@/components/ui/button.tsx";
-import { Card } from "@/components/ui/card.tsx";
 import { HealthChange } from "@/components/ui/health-change.tsx";
 import { HealthMeter } from "@/components/ui/health-meter.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
@@ -445,9 +444,10 @@ function FightIdentity({
   } else if (onHome === true) {
     headingClass = "sr-only";
   }
-  let Heading: "h2" | "h3" = "h2";
-  if (onHome === false) {
-    Heading = "h3";
+  // On Home, the card sits in a pinned card with an h3 of its own.
+  let Heading: "h3" | "h4" = "h3";
+  if (onHome === true) {
+    Heading = "h4";
   }
   return (
     <div className="area-fight-identity">
@@ -538,7 +538,7 @@ function FightCardBody({
   readonly quest: QuestId | undefined;
   readonly onHome: boolean;
   readonly hasResult: boolean;
-}): JSX.Element | null {
+}): JSX.Element {
   let here: string | undefined;
   if (quest !== undefined) {
     here = `/quests/${quest}`;
@@ -553,9 +553,6 @@ function FightCardBody({
         blockers={blockers}
       />
     );
-  }
-  if (onHome && !hasResult) {
-    return null;
   }
   return (
     <FightScope
@@ -607,19 +604,17 @@ function FightCardLayout({
   readonly identity: JSX.Element;
   readonly children: ReactNode;
 }): JSX.Element {
-  let Surface: typeof Card | "section" = Card;
+  let Surface: "div" | "section" = "div";
   let surfaceClass = "@container min-w-0";
   let layout = "";
   let details = "";
   let summary =
     "group/fight data-[active=true]:mb-2.5 data-[active=true]:grid data-[active=true]:grid-fight-summary data-[active=true]:items-center data-[active=true]:gap-x-3 data-[active=true]:gap-y-1.5 @max-fight-summary:data-[active=true]:grid-fight-narrow";
   if (onHome === true) {
-    surfaceClass += " p-0";
-    details = "min-w-0 p-3.5 has-[>[data-outcome]]:py-2";
+    details = "min-w-0 has-[>[data-outcome]]:py-2";
   }
   if (showStatSheet) {
-    surfaceClass += " overflow-hidden bg-(color:--content-surface)";
-    layout = "grid grid-cols-row-leading";
+    layout = "grid grid-cols-row-leading gap-x-3.5";
     summary = "group/fight grid grid-fight-sheet items-center gap-x-3";
   }
   if (onHome === false) {
@@ -657,7 +652,7 @@ function FightCardContents({
   view: { fight, result, work, atStake, blockers },
   quest,
   onHome = false,
-}: FightCardProps): JSX.Element | null {
+}: FightCardProps): JSX.Element {
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   let shown = result;
@@ -666,9 +661,6 @@ function FightCardContents({
   }
   const fightQuest = fight?.quest;
   const { busy, flee } = useSoloFightActions(fight, headingRef);
-  if (onHome === true && fight === undefined && shown === undefined) {
-    return null;
-  }
   const monster = fight?.monster ?? shown?.monster;
   const showStatSheet = onHome === true && fight !== undefined;
   const figure = (

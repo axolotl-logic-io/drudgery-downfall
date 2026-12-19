@@ -107,9 +107,6 @@ describe("Coming up", () => {
       await render(<ComingUp dates={DATES} lists={NO_LISTS} />);
 
       await expect
-        .element(page.getByRole(...named("heading", DATES_COPY.home.heading)))
-        .toBeVisible();
-      await expect
         .poll(() =>
           timeline
             .getByRole("listitem")
