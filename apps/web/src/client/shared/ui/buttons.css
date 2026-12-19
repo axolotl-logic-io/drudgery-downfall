@@ -40,7 +40,11 @@
     background-color: var(--button-fill, var(--action-fill));
     background-image: linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--button-fill, var(--action-fill)) 88%, white),
+      color-mix(
+        in oklab,
+        var(--button-fill, var(--action-fill)) 88%,
+        var(--highlight-ink)
+      ),
       var(--button-fill, var(--action-fill))
     );
     color: var(--button-ink, var(--on-action));

@@ -28,8 +28,15 @@
     --on-danger: rgb(255 244 225);
     --focus: rgb(115 65 18);
     --shadow: rgb(70 43 19);
+    --highlight-ink: rgb(255 255 255);
     --experience-ink: rgb(120 80 0);
     --heal-ink: rgb(40 97 70);
+    --monster-ink: rgb(246 229 189);
+    --monster-portrait-stripe: rgb(48 27 35 / 31%);
+    --monster-portrait-glow: rgb(170 98 82);
+    --monster-portrait-surface: rgb(76 37 46);
+    --tarot-ink-deep: rgb(0 0 0);
+    --timer-sand: rgb(165 119 40);
     --action-fill: rgb(128 80 20);
     --on-action: rgb(255 246 226);
     --action-paper: rgb(255 248 230);
@@ -52,8 +59,8 @@
 
   :root:not([data-theme]),
   [data-theme="ivory-vellum"] {
-    --tarot-art-ink: black;
-    --tarot-badge: black;
+    --tarot-art-ink: var(--tarot-ink-deep);
+    --tarot-badge: var(--tarot-ink-deep);
     --tarot-locked-badge: var(--tarot-badge);
   }
 }

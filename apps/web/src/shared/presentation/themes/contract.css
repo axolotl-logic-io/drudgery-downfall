@@ -59,6 +59,8 @@
   --color-experience: var(--experience-ink);
   --color-health: var(--health-ink);
   --color-heal: var(--heal-ink);
+  --color-monster-ink: var(--monster-ink);
+  --color-timer-sand: var(--timer-sand);
   --color-tarot-paper: var(--tarot-paper);
   --color-tarot-paper-light: var(--tarot-paper-light);
   --color-tarot-paper-dark: var(--tarot-paper-dark);
@@ -148,7 +150,11 @@
        muted, line, primary, accent, danger, focus, activity-color and its
        contrasting text, experience-ink, heal-ink, shadow (shadows only),
        header-ink and header-gold (the experience badges), action-fill and
-       action-paper (buttons). */
+       action-paper (buttons). highlight-ink is the light a highlight
+       mixes in. monster-ink is a monster's art on its portrait, which is
+       drawn in monster-portrait-stripe, -glow and -surface. timer-sand is
+       the hourglass's sand. tarot-ink-deep is the full-strength ink of a card
+       in a theme that uses one. */
     --health-ink: var(--danger);
     --hud-ink: var(--header-ink);
     --hud-gold: var(--header-gold);
@@ -279,7 +285,8 @@
     --action-small-size: 2rem;
     --action-transition: 120ms;
     --action-edge: color-mix(in srgb, var(--shadow) 30%, transparent);
-    --action-highlight: inset 0 1px 0 color-mix(in srgb, white 28%, transparent);
+    --action-highlight: inset 0 1px 0
+      color-mix(in srgb, var(--highlight-ink) 28%, transparent);
     --action-fill-edge: inset 0 -2px 0 var(--action-edge);
     --action-paper-edge: inset 0 -2px 0
       color-mix(in srgb, var(--line) 35%, transparent);
@@ -314,7 +321,6 @@
     --timer-phase-font: var(--typeface-im-fell-english-italic);
     --timer-numeral-font: var(--typeface-cormorant-garamond);
     --timer-blackletter-font: var(--typeface-unifrakturmaguntia);
-    --timer-sand: rgb(165 119 40);
     --timer-arc: var(--primary);
     --timer-track: var(--line);
     --timer-ornament-ink: var(--muted);

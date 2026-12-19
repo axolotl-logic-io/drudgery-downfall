@@ -102,6 +102,14 @@ const PAIRS: readonly Pair[] = [
   ...pairs("tarot-faded", ["tarot-locked-paper"], TEXT_CONTRAST),
   ...pairs("tarot-locked-badge", ["tarot-locked-paper"], BOUNDARY_CONTRAST),
   ...pairs("tarot-art-ink", ["tarot-paper"], BOUNDARY_CONTRAST),
+  // A monster's art is a mask painted in monster-ink over its portrait, a
+  // graphic rather than text, so it needs the boundary ratio at the glow
+  // of the portrait and at its edge.
+  ...pairs(
+    "monster-ink",
+    ["monster-portrait-glow", "monster-portrait-surface"],
+    BOUNDARY_CONTRAST,
+  ),
 ];
 
 // The page's text and rules on the veil and translucent content fills.
@@ -166,6 +174,8 @@ const COLOR_TOKENS: readonly string[] = [
   "rubric",
   "ring-ink",
   "ring-disc",
+  "monster-portrait-glow",
+  "monster-portrait-surface",
 ];
 const THEME_SET_TOKENS = themeSetTokens();
 
