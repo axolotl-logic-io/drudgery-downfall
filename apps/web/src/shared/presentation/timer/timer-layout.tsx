@@ -24,7 +24,6 @@ function TimerLayout({
   return (
     <div
       className={`flex min-w-0 flex-col motion-safe:timer-panel-slides:transition-panel-gutter lg:timer-panel-open:pe-(--timer-dock-inset) ${layout}`}
-      data-timer-focus={focus}
       data-timer-viewport={viewport}
     >
       {children}

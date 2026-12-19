@@ -1,7 +1,7 @@
 import { Combobox } from "@base-ui/react/combobox";
-import { type ComponentProps, type JSX, useCallback, useState } from "react";
+import { type ComponentProps, useCallback, useState } from "react";
 import { useRememberedDurations } from "@/client/features/timer/remembered-durations.ts";
-import { SelectField } from "@/client/shared/ui/field.tsx";
+import type { SelectField } from "@/client/shared/ui/field.tsx";
 import {
   menuMinutes,
   parseTimerMinutes,
@@ -9,11 +9,13 @@ import {
 } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 
+type DurationField = ComponentProps<typeof SelectField>;
+
 function useTimerLength(
   period: "work" | "break",
   label: string,
   initial: number,
-): { minutes: number | undefined; field: ComponentProps<typeof SelectField> } {
+): { minutes: number | undefined; field: DurationField } {
   const [draft, setDraft] = useState<number | string | undefined>(undefined);
   const value = draft ?? initial;
   let inputValue = String(value);
@@ -55,7 +57,8 @@ function useTimerLength(
 }
 
 function useTimerDurationFields(initial?: TimerDurations): {
-  fields: JSX.Element;
+  work: DurationField;
+  rest: DurationField;
   durations: TimerDurations | undefined;
   defaults: TimerDurations;
 } {
@@ -75,16 +78,8 @@ function useTimerDurationFields(initial?: TimerDurations): {
   if (workMinutes !== undefined && breakMinutes !== undefined) {
     durations = { workMinutes, breakMinutes };
   }
-  return {
-    durations,
-    defaults,
-    fields: (
-      <>
-        <SelectField {...work} />
-        <SelectField {...rest} />
-      </>
-    ),
-  };
+  return { durations, defaults, work, rest };
 }
 
+export type { DurationField };
 export { useTimerDurationFields };

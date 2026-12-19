@@ -245,7 +245,11 @@ function InviteForm({
       <AddBoxHint id={hintId} className="text-muted">
         {GRIMOIRE_MEMBERS_COPY.emailHint}
       </AddBoxHint>
-      {problem !== undefined && <Alert id={errorId}>{problem}</Alert>}
+      {problem !== undefined && (
+        <Alert id={errorId} variant="inline">
+          {problem}
+        </Alert>
+      )}
     </AddBox>
   );
 }

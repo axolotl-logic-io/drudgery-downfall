@@ -2,6 +2,7 @@
 
 import type { Dialog } from "radix-ui";
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { twMerge } from "tailwind-merge";
 import { NotificationTarget } from "@/client/shared/notification-target.tsx";
 import { FRAME_CLASSES } from "@/shared/presentation/ui/frame-classes.ts";
 import { FrameCorners } from "@/shared/presentation/ui/frame-corners.tsx";
@@ -24,6 +25,7 @@ function DialogSurface({
   wide,
   sheet,
   children,
+  className,
   ...content
 }: Omit<ComponentProps<typeof Dialog.Content>, "asChild"> & {
   readonly parts: Pick<
@@ -46,7 +48,7 @@ function DialogSurface({
     position = BOTTOM_SHEET;
     shade = "bg-background/60";
   }
-  const layout = `${DIALOG_LAYOUT} ${FRAME_CLASSES} frame-corners-dialog ${position} ${width}`;
+  const layout = `${DIALOG_LAYOUT} ${FRAME_CLASSES} frame-corners-dialog ${position} ${width} ${DIALOG_APPEARANCE}`;
   return (
     <>
       <Overlay
@@ -55,7 +57,7 @@ function DialogSurface({
       />
       <Content
         {...content}
-        className={`${layout} ${DIALOG_APPEARANCE}`}
+        className={twMerge(layout, className)}
         data-surface="dialog"
       >
         <FrameCorners />

@@ -54,6 +54,37 @@ describe("buttons in the chosen appearance", () => {
     },
   );
 
+  test("an icon button keeps its label as its name without a tooltip", async () => {
+    await render(
+      <Button
+        variant="icon"
+        icon="close"
+        label={SITE_COPY.closeNotification}
+      />,
+    );
+    const button = page.getByRole(
+      ...named("button", SITE_COPY.closeNotification),
+    );
+
+    await expect.element(button).not.toHaveAttribute("title");
+  });
+
+  test("an icon button shows the title its caller passes", async () => {
+    await render(
+      <Button
+        variant="icon"
+        icon="close"
+        label={SITE_COPY.closeNotification}
+        title="Hide this notice"
+      />,
+    );
+    const button = page.getByRole(
+      ...named("button", SITE_COPY.closeNotification),
+    );
+
+    await expect.element(button).toHaveAttribute("title", "Hide this notice");
+  });
+
   test("a compact icon can be hit outside its visible edge", async () => {
     await render(
       <Button

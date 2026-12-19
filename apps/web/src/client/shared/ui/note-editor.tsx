@@ -128,7 +128,11 @@ function NoteEditor({
           {copy.cancel}
         </Button>
       </div>
-      {problem !== undefined && <Alert id={problemId}>{problem}</Alert>}
+      {problem !== undefined && (
+        <Alert id={problemId} variant="inline">
+          {problem}
+        </Alert>
+      )}
     </div>
   );
 }

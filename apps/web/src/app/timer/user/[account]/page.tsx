@@ -5,8 +5,8 @@ import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
 import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { parseUserId } from "@/shared/domain/ids.ts";
 import {
+  isTimerFocus,
   TIMER_MODE_PARAM,
-  TIMER_ONLY_VALUE,
 } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
@@ -39,7 +39,7 @@ export default async function StreamTimerPage({
       account={account}
       initial={schedule}
       theme={parseTimerTheme(query[TIMER_THEME_PARAM])}
-      focus={query[TIMER_MODE_PARAM] === TIMER_ONLY_VALUE}
+      focus={isTimerFocus(query[TIMER_MODE_PARAM])}
     />
   );
 }

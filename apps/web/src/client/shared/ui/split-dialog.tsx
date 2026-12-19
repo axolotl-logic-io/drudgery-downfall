@@ -162,7 +162,11 @@ function SplitPart({
         />
       )}
       {part.problem !== undefined && (
-        <Alert className="col-start-2 -col-end-1" id={problemId}>
+        <Alert
+          className="col-start-2 -col-end-1"
+          id={problemId}
+          variant="inline"
+        >
           {part.problem}
         </Alert>
       )}

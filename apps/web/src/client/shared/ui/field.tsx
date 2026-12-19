@@ -85,7 +85,11 @@ function FieldFrame({
       </Label.Root>
       {hint !== undefined && <FieldHint id={hintId}>{hint}</FieldHint>}
       {children}
-      {error !== undefined && <Alert id={errorId}>{error}</Alert>}
+      {error !== undefined && (
+        <Alert id={errorId} variant="inline">
+          {error}
+        </Alert>
+      )}
     </div>
   );
 }

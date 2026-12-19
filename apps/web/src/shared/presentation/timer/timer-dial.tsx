@@ -3,9 +3,10 @@ import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 
 const MARKER_COUNT = 12;
 const FULL_TURN = 360;
-const MARKERS: readonly number[] = Array.from(
+// Each marker's rotation in degrees. The angle identifies the marker.
+const MARKER_ANGLES: readonly number[] = Array.from(
   { length: MARKER_COUNT },
-  (_, index) => index,
+  (_, index) => (index * FULL_TURN) / MARKER_COUNT,
 );
 
 // The seal's two squares, each cut off at the inner guide circle.
@@ -128,13 +129,13 @@ function TimerDial({
       </g>
       <g className={DIAL_LABEL_CLASSES}>{inscriptions}</g>
       <g mask={`url(#${frontMaskId})`}>
-        {MARKERS.map((index) => (
+        {MARKER_ANGLES.map((angle) => (
           <g
             className="group/marker data-[passed=true]:filter-(--timer-mark-glow) fill-none stroke-current text-(--timer-ornament-ink) data-[passed=true]:stroke-timer-marker-active data-[passed=true]:text-(--timer-marker-active) motion-safe:transition-timer-marker motion-safe:duration-160 motion-safe:ease-out"
             strokeWidth="1.2"
-            data-passed={index / MARKER_COUNT <= elapsedFraction}
-            key={index}
-            transform={`rotate(${(index * FULL_TURN) / MARKER_COUNT} 210 210)`}
+            data-passed={angle / FULL_TURN <= elapsedFraction}
+            key={angle}
+            transform={`rotate(${angle} 210 210)`}
           >
             <g className="display-(--timer-sigil-display)">
               <path
