@@ -38,7 +38,7 @@ export function AddBoxField(props: ComponentProps<"input">): JSX.Element {
   return (
     <input
       {...props}
-      className="border-b-(length:--rule-width) min-h-(--target-size) w-full min-w-0 border-line bg-transparent px-1 text-base text-foreground outline-none placeholder:text-muted placeholder:italic focus-visible:border-primary focus-visible:shadow-add-box-field aria-invalid:border-danger sm:text-lg"
+      className="border-b-(length:--rule-width) min-h-(--target-size) w-full min-w-0 border-line bg-transparent px-1 text-base text-foreground placeholder:text-muted placeholder:italic focus-visible:border-primary focus-visible:shadow-add-box-field focus-visible:outline-hidden aria-invalid:border-danger sm:text-lg"
     />
   );
 }
