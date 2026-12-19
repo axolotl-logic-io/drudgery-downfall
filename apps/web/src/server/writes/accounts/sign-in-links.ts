@@ -148,7 +148,7 @@ async function requestSignInLink(
     after(() => withholdEmail(address));
     return;
   }
-  const origin = linkOrigin(request.requestHeaders);
+  const origin = linkOrigin();
   after(() => emailSignInLink(request, origin, clock));
 }
 

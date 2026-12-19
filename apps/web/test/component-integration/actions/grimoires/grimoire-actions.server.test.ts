@@ -18,6 +18,8 @@ import { testUser } from "../../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../../test-database/navigation-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 
+const WHY_FIELD_LIMIT = 2000;
+
 interface StartRequest {
   readonly submissionId: string;
   readonly name: string;
@@ -108,6 +110,40 @@ describe("use_case_new_grimoire", () => {
     const started = await startGrimoire(user, startRequest("Knit"));
 
     expect(started.startingContext).toBe("");
+  });
+
+  test("the Why can fill the 2000-character field", async () => {
+    const user = await testUser();
+    await signIn(user);
+    const motivation = "🦊".repeat(WHY_FIELD_LIMIT / 2);
+
+    const started = await startGrimoire(
+      user,
+      startRequest("Knit", { motivation }),
+    );
+
+    expect(started.startingContext).toBe(motivation);
+  });
+
+  test("a Why beyond the field limit is refused without creating a grimoire", async () => {
+    const user = await testUser();
+    await signIn(user);
+    const motivation = `${"🦊".repeat(WHY_FIELD_LIMIT / 2)}a`;
+
+    await expect(
+      startGrimoireAction(startRequest("Knit", { motivation })),
+    ).resolves.toBe("Use a shorter Why, of at most 2,000 characters.");
+    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
+  });
+
+  test("a grimoire name must fit on one line", async () => {
+    const user = await testUser();
+    await signIn(user);
+
+    await expect(startGrimoireAction(startRequest("Fox\nden"))).resolves.toBe(
+      "Keep the grimoire name on one line.",
+    );
+    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
   });
 
   test("each start is a quest of its own", async () => {

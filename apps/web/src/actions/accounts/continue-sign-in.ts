@@ -53,8 +53,7 @@ async function continueSignInAction(
     return NAME_INVALID;
   }
   if (authentication.kind !== "authenticated") {
-    const linkPage = new URLSearchParams({ token });
-    return redirect(`${SIGN_IN_LINK_PATH}?${linkPage.toString()}`);
+    return redirect(SIGN_IN_LINK_PATH);
   }
   (await cookies()).set(await signInCookie(authentication.user, now));
   if (authentication.questId !== undefined) {

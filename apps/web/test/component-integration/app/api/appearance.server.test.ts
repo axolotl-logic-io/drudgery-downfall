@@ -7,8 +7,8 @@ import { APPEARANCE_PREFERENCE_PATH } from "@/shared/presentation/themes/theme-c
 
 const SITE = "http://localhost:3000";
 
-function preference(origin: string, theme: string): NextRequest {
-  return new NextRequest(new URL(APPEARANCE_PREFERENCE_PATH, SITE), {
+function preference(origin: string, theme: string, site = SITE): NextRequest {
+  return new NextRequest(new URL(APPEARANCE_PREFERENCE_PATH, site), {
     method: "PUT",
     headers: { origin, "content-type": "application/json" },
     body: JSON.stringify({ theme }),
@@ -30,6 +30,15 @@ describe("appearance", () => {
     expect(cookie).toContain("theme=espresso-leather");
     expect(cookie).toContain("Path=/");
     expect(cookie?.toLowerCase()).toContain("samesite=lax");
+    expect(cookie).not.toContain("; Secure");
+  });
+
+  test("saves a secure theme cookie over HTTPS", async () => {
+    const site = "https://drudgery.example";
+    const response = await PUT(preference(site, "espresso-leather", site));
+
+    expect(response.status).toBe(HTTP_STATUS.noContent);
+    expect(response.headers.get("set-cookie")).toContain("; Secure");
   });
 
   test("refuses other origins and unknown themes", async () => {

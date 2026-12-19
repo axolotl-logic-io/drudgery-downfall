@@ -38,6 +38,7 @@ The user writes and revises the essay one paragraph at a time.
 - **Steps:**
   - They tap a paragraph on the Essay page, or choose **Write** to open the paragraph they last edited.
   - They write the paragraph's prose and choose **Save**.
+  - Optional: they paste or drop text into the field. The editor inserts the prose as plain text.
   - Optional: they start a new paragraph with a blank line before saving.
   - Optional: they choose **Join with previous paragraph**.
   - Optional: they choose **Move to section**, pick a section and choose **Save**.
@@ -80,7 +81,7 @@ Two people in the grimoire edit the same paragraph, and the second to save is to
 - **Steps:**
   - Two users open the same paragraph in the editor.
   - The first saves a change, then the second saves theirs.
-- **Outcome:** the site refuses the second save and changes nothing. The second user's editor keeps their draft and shows the newer saved text beside it, with who saved it and when. They can copy from it, then choose **Save anyway** to replace it with their draft, or **Use theirs** to drop their draft. Nothing either user wrote is lost without their choice.
+- **Outcome:** the site refuses the second save and changes nothing. The second user's editor keeps their draft and shows the newer saved text beside it, with the writer's name if available and the time of the save. They can copy from it, then choose **Save anyway** to replace it with their draft, or **Use theirs** to drop their draft. Nothing either user wrote is lost without their choice.
 
 ## use_case_insert_citation
 

@@ -1,11 +1,22 @@
 // The text of Grimoires, the New grimoire form and a grimoire's overview page.
 
+import type { GrimoireNameProblem } from "@/shared/domain/grimoires/grimoire-name.ts";
 import { formatCount } from "./count.ts";
 
 export const GRIMOIRES_COPY = {
   needsName: "A grimoire needs a name.",
+  singleLineName: "Keep the grimoire name on one line.",
   nameTooLong: (maxLength: number): string =>
     `Use a shorter name, of at most ${formatCount(maxLength)} characters.`,
+  nameProblem: (problem: GrimoireNameProblem, maxLength: number): string => {
+    if (problem === "multiLine") {
+      return GRIMOIRES_COPY.singleLineName;
+    }
+    if (problem === "tooLong") {
+      return GRIMOIRES_COPY.nameTooLong(maxLength);
+    }
+    return GRIMOIRES_COPY.needsName;
+  },
   motivationLabel: "Why do you want to start this grimoire?",
   motivationHint: "Optional. Say what makes this grimoire matter to you.",
 } as const;
@@ -41,12 +52,7 @@ export const NEW_GRIMOIRE_COPY = {
   start: "Start grimoire",
   invalid: "Check the grimoire’s name and try again.",
   invalidTemplate: "Choose a grimoire template and try again.",
+  motivationTooLong: (maxLength: number): string =>
+    `Use a shorter Why, of at most ${formatCount(maxLength)} characters.`,
   failed: "The grimoire couldn’t be started. Try again.",
-  // Why a name can't be a grimoire's, as checkQuestName finds it.
-  nameProblem: (problem: "missing" | "tooLong", maxLength: number): string => {
-    if (problem === "tooLong") {
-      return GRIMOIRES_COPY.nameTooLong(maxLength);
-    }
-    return GRIMOIRES_COPY.needsName;
-  },
 } as const;

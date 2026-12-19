@@ -189,6 +189,33 @@ describe("personal grimoire pins", () => {
     ]);
   });
 
+  test("refuses more than 200 passage choices without altering the saved pin", async () => {
+    const { her, herData } = await twoUsers();
+    const grimoire = await herData.quest("Garden");
+    const [tasks, ideas] = await readPassages(her.id, grimoire.id);
+    requireTestCondition(
+      tasks !== undefined && ideas !== undefined,
+      "Starter grimoire has passages",
+    );
+    await pinLibraryGrimoire(her.id, grimoire.id, true);
+
+    await expect(
+      setLibraryPinPassagesAction(
+        grimoire.id,
+        Array.from({ length: 200 }, () => tasks.id),
+      ),
+    ).resolves.toStrictEqual({ ok: true });
+    await expect(
+      setLibraryPinPassagesAction(
+        grimoire.id,
+        Array.from({ length: 201 }, () => ideas.id),
+      ),
+    ).resolves.toStrictEqual({ ok: false });
+    await expect(readLibraryPins(her.id)).resolves.toStrictEqual([
+      { id: grimoire.id, row: null, shownPassageIds: [tasks.id] },
+    ]);
+  });
+
   test("actions treat malformed and unknown ids as missing", async () => {
     const { herData } = await twoUsers();
     const quest = await herData.quest();

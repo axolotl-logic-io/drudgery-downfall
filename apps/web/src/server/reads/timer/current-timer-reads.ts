@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
 import { keepRead } from "@/server/infrastructure/db/read-cache.ts";
 import { accountTimers } from "@/server/infrastructure/db/tables/account-timers.ts";
+import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { CurrentTimer, TimerSchedule } from "@/shared/contracts/timer.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import {
@@ -14,14 +15,16 @@ async function readTimer(
   db: Pick<Database, "select">,
   account: UserId,
 ): Promise<CurrentTimer> {
-  const [row] = await db
-    .select({
-      revision: accountTimers.revision,
-      history: accountTimers.history,
-    })
-    .from(accountTimers)
-    .where(eq(accountTimers.userId, account));
-  return CURRENT_TIMER.safeParse(row).data ?? EMPTY_TIMER;
+  return await withAppErrors("read timer", async () => {
+    const [row] = await db
+      .select({
+        revision: accountTimers.revision,
+        history: accountTimers.history,
+      })
+      .from(accountTimers)
+      .where(eq(accountTimers.userId, account));
+    return CURRENT_TIMER.safeParse(row).data ?? EMPTY_TIMER;
+  });
 }
 
 async function readCurrentTimer(user: UserId): Promise<CurrentTimer> {

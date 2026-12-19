@@ -9,6 +9,7 @@ import { emailsTo, outboxEntriesTo } from "../../support/email/outbox-files.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
+import { testClientAddress } from "../test-database/client-address.ts";
 import { deleteAccount } from "../test-database/two-users-test-kit.ts";
 
 const afterLookup = vi.hoisted(() =>
@@ -32,12 +33,13 @@ vi.mock(
 );
 
 async function requestAndFinish(email: string): Promise<void> {
-  const clientKey = `login-link-${crypto.randomUUID()}`;
+  const clientKey = testClientAddress();
   try {
     await requestSignInLink({
       email,
       requestHeaders: new Headers({
-        origin: "http://localhost:3494",
+        host: "another.example.test",
+        origin: "https://another.example.test",
         "x-forwarded-for": clientKey,
       }),
     });
@@ -48,6 +50,17 @@ async function requestAndFinish(email: string): Promise<void> {
 }
 
 describe("sign in link delivery", () => {
+  test("the email points to the configured site even when request headers name another site", async () => {
+    const user = await testUser();
+
+    await requestAndFinish(user.email);
+    const emails = await emailsTo(user.email);
+    const [email] = emails;
+
+    expect(emails).toHaveLength(1);
+    expect(email?.text).toContain("http://localhost:3494/login/link?token=");
+  });
+
   test("after-response work skips the link when the account disappears after lookup", async () => {
     const user = await testUser();
     afterLookup.mockImplementationOnce(deleteAccount);

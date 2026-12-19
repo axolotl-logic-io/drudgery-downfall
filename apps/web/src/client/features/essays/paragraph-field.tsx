@@ -2,6 +2,7 @@
 
 import {
   type ClipboardEvent,
+  type DragEvent,
   type JSX,
   type RefObject,
   type SyntheticEvent,
@@ -59,6 +60,47 @@ function paintChips(
 
 const CITATION_CHIP =
   "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1 data-[missing=true]:bg-field/70 data-[missing=true]:text-muted data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
+
+function insertPlainText(
+  range: Range,
+  selection: Selection,
+  text: string,
+): void {
+  range.deleteContents();
+  range.insertNode(document.createTextNode(text));
+  range.collapse(false);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+function dropRange(field: HTMLDivElement, x: number, y: number): Range {
+  const documentWithCaret: Partial<Pick<Document, "caretPositionFromPoint">> =
+    document;
+  const point = documentWithCaret.caretPositionFromPoint?.(x, y);
+  const range = document.createRange();
+  if (
+    point === undefined ||
+    point === null ||
+    !field.contains(point.offsetNode)
+  ) {
+    range.selectNodeContents(field);
+    range.collapse(false);
+    return range;
+  }
+  const { offsetNode: node, offset } = point;
+  let element: Element | null = node.parentElement;
+  if (node instanceof Element) {
+    element = node;
+  }
+  const chip = element?.closest("[data-marker]");
+  if (chip !== undefined && chip !== null && field.contains(chip)) {
+    range.setStartAfter(chip);
+  } else {
+    range.setStart(node, offset);
+  }
+  range.collapse(true);
+  return range;
+}
 
 function ParagraphField({
   draft,
@@ -146,17 +188,33 @@ function ParagraphField({
       }
       // Paste plain text at the selection. Strip marker delimiters from
       // external text.
+      const { currentTarget } = event;
       const range = selection.getRangeAt(0);
-      range.deleteContents();
-      range.insertNode(
-        document.createTextNode(
-          plainProse(event.clipboardData.getData("text/plain")),
-        ),
+      if (!currentTarget.contains(range.commonAncestorContainer)) {
+        return;
+      }
+      insertPlainText(
+        range,
+        selection,
+        plainProse(event.clipboardData.getData("text/plain")),
       );
-      range.collapse(false);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      onText(readProse(event.currentTarget));
+      onText(readProse(currentTarget));
+    },
+    [busy, onText],
+  );
+  const drop = useCallback(
+    (event: DragEvent<HTMLDivElement>): void => {
+      event.preventDefault();
+      const text = plainProse(event.dataTransfer.getData("text/plain"));
+      const selection = document.getSelection();
+      if (busy || text === "" || selection === null) {
+        return;
+      }
+      const { currentTarget: field, clientX, clientY } = event;
+      const range = dropRange(field, clientX, clientY);
+      field.focus();
+      insertPlainText(range, selection, text);
+      onText(readProse(field));
     },
     [busy, onText],
   );
@@ -205,6 +263,7 @@ function ParagraphField({
       onCompositionStart={startComposition}
       onCompositionEnd={endComposition}
       onPaste={paste}
+      onDrop={drop}
       onBlur={rememberCaret}
     />
   );

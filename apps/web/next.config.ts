@@ -1,11 +1,27 @@
 import type { NextConfig } from "next";
-import { isSystemTestBuild } from "./src/server/infrastructure/env.ts";
+import {
+  isDevelopmentEnvironment,
+  isSystemTestBuild,
+} from "./src/server/infrastructure/env.ts";
+import { securityHeaders } from "./src/server/infrastructure/http/security-headers.ts";
 
 const NEXT_CACHE_WRAPPER =
   /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;
+const ZOD_CORE = /zod\/v4\/core\/core\.js$/u;
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  headers(): ReturnType<NonNullable<NextConfig["headers"]>> {
+    return Promise.resolve([
+      {
+        source: "/:path*",
+        headers: securityHeaders(isDevelopmentEnvironment()),
+      },
+      {
+        source: "/login/link",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+    ]);
+  },
   cacheComponents: true,
   partialPrefetching: false,
   // The session gate needs to distinguish a segment prefetch from navigation.
@@ -31,6 +47,10 @@ const nextConfig: NextConfig = {
           all: ["foreign", { path: NEXT_CACHE_WRAPPER }],
         },
         loaders: ["./scripts/dependencies/patch-next-cache.mts"],
+      },
+      "core.js": {
+        condition: { all: ["browser", "foreign", { path: ZOD_CORE }] },
+        loaders: ["./scripts/dependencies/configure-browser-zod.mts"],
       },
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

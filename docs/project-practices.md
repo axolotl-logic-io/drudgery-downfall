@@ -137,3 +137,5 @@ GitHub controls which jobs receive these secrets. Vercel controls what the crede
 Protect generated deployment URLs. Move Preview and Development off the production database and revoke any old credentials they can still use. Then set `PRODUCTION_DATABASE_ISOLATED` to `true` in GitHub's `production` environment.
 
 If a migration or smoke check fails, fix the failure and retry the release. A Vercel rollback restores code only. Check schema compatibility before restoring an earlier deployment.
+
+New Zotero connections and authorization requests encrypt their credentials with a key derived from `SESSION_SECRET`. Existing connection keys are encrypted the next time the user connects. Keep the same `SESSION_SECRET` across deployments that share a database. Changing it makes encrypted Zotero credentials unreadable, so plan a credential migration first. Choose a rollback target that can read encrypted Zotero credentials once a deployment has written them.
