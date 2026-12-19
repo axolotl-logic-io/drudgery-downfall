@@ -20,6 +20,7 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { splitPast } from "@/shared/domain/passages/dates.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
 import type { Cadence, LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
@@ -49,7 +50,7 @@ function PassageSearch({
   found,
   entry: { text, problem, inputRef, change, submit, clear },
   search,
-  addDate,
+  addInDialog,
   cadence,
   setCadence,
   busy,
@@ -60,23 +61,26 @@ function PassageSearch({
   readonly found: readonly Spell[];
   readonly entry: ReturnType<typeof useEntry>;
   readonly search: string;
-  readonly addDate: ReturnType<typeof useDateDialogs>["add"];
+  // Opens the passage's Add dialog with the search, for passages whose
+  // spells need more than text, or undefined to add the text at once.
+  readonly addInDialog:
+    | ((text: string, opener: HTMLElement | null) => void)
+    | undefined;
   readonly cadence: Cadence | undefined;
   readonly setCadence: (value: Cadence | undefined) => void;
   readonly busy: boolean;
 }): JSX.Element {
   const hintId = useId();
-  const isDate = type === "date";
   const submitEntry = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
-      if (isDate) {
-        event.preventDefault();
-        addDate(search, inputRef.current);
-      } else {
+      if (addInDialog === undefined) {
         reportAsyncEventFailure(submit(event));
+      } else {
+        event.preventDefault();
+        addInDialog(search, inputRef.current);
       }
     },
-    [addDate, inputRef, isDate, search, submit],
+    [addInDialog, inputRef, search, submit],
   );
   const clearOnEscape = useCallback(
     (event: KeyboardEvent<HTMLInputElement>): void => {
@@ -89,10 +93,15 @@ function PassageSearch({
   );
   const same = entries.find((item) => sameText(item, search));
   let hint = PASSAGE_PAGE_COPY.hint(type, cadence);
-  if (isDate) {
+  if (type === "date") {
     ({ hint } = DATES_COPY);
     if (search !== "") {
       hint = DATES_COPY.matches(found.length, search);
+    }
+  } else if (type === "schedule") {
+    ({ hint } = ACTIVITIES_COPY);
+    if (search !== "") {
+      hint = ACTIVITIES_COPY.matches(found.length, search);
     }
   } else if (same !== undefined) {
     hint = PASSAGE_PAGE_COPY.already(same.text, same.checkedOff);
@@ -212,7 +221,7 @@ function PassageSearchResults({
           {group(datesByDay.coming, name)}
         </div>
       )}
-      {!isDate && group(open, name, true)}
+      {!isDate && group(open, name, type !== "schedule")}
       {found.length === 0 && search !== "" && (
         <PassageEmpty>{PASSAGE_PAGE_COPY.noMatch(type, search)}</PassageEmpty>
       )}

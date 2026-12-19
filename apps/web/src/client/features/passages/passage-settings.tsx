@@ -355,17 +355,24 @@ function SettingsForm({
   } else {
     ({ questId } = settings);
     ({ id: listId, name } = settings.list);
+    // A Schedule passage's activities keep their kind.
+    let kind = (
+      <SelectField
+        label={PASSAGES_COPY.fields.kind}
+        name="type"
+        defaultValue={draftType ?? settings.list.type}
+        options={SPELL_PASSAGE_KIND.options.map((type) => ({
+          value: type,
+          label: PASSAGES_COPY.kinds[type],
+        }))}
+      />
+    );
+    if (settings.list.type === "schedule") {
+      kind = <input type="hidden" name="type" value="schedule" />;
+    }
     fields = (
       <>
-        <SelectField
-          label={PASSAGES_COPY.fields.kind}
-          name="type"
-          defaultValue={draftType ?? settings.list.type}
-          options={SPELL_PASSAGE_KIND.options.map((type) => ({
-            value: type,
-            label: PASSAGES_COPY.kinds[type],
-          }))}
-        />
+        {kind}
         <PassageMoveSettings {...settings} />
       </>
     );

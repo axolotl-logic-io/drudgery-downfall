@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ACTIVITY_PLAN } from "@/shared/domain/activities/activity-plan.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
 import { PASSAGE_ID } from "./passage.ts";
@@ -21,6 +22,7 @@ const SPELL_RECORD = z.object({
   recurring: z.boolean(),
   cadence: z.enum(CADENCES),
   day: SPELL_DAY.nullable(),
+  activity: ACTIVITY_PLAN.nullable().optional(),
   createdAt: SAVED_INSTANT,
   movedAt: SAVED_INSTANT.nullable().optional(),
   recurringSince: SAVED_INSTANT.nullable().optional(),

@@ -29,6 +29,8 @@ export const ActiveToday = meta.story({
         id: "activity-writing",
         name: "Deep writing",
         color: 0,
+        startMinute: 480,
+        endMinute: 720,
         tasks: [
           {
             id: SPELL_ID.parse("00000000-0000-4000-8000-000000000641"),
@@ -54,6 +56,8 @@ export const ActiveToday = meta.story({
         id: "activity-errands",
         name: "Household",
         color: 1,
+        startMinute: 720,
+        endMinute: 1200,
         tasks: [
           {
             id: SPELL_ID.parse("00000000-0000-4000-8000-000000000643"),
@@ -77,6 +81,8 @@ export const ActivitiesWithoutTasks = meta.story({
         id: "activity-reading",
         name: "Quiet reading",
         color: 2,
+        startMinute: 1200,
+        endMinute: 1440,
         tasks: [],
       },
     ],

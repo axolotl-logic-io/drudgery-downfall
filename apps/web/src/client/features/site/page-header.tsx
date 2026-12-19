@@ -6,7 +6,6 @@ import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
 import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
-import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
@@ -35,7 +34,6 @@ const PLACES: readonly {
 }[] = [
   { href: "/", label: HOME_COPY.headerLink, opens: "signed-in" },
   { href: LIBRARY_PATH, label: LIBRARY_COPY.name, opens: "signed-in" },
-  { href: "/activities", label: ACTIVITIES_COPY.title, opens: "signed-in" },
   { href: "/timer", label: TIMER_COPY.panelLink, opens: "anyone" },
   { href: "/badlands", label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];

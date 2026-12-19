@@ -9,9 +9,6 @@ import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
 import type { JSX } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
-import EditActivityPage from "@/app/activities/[id]/edit/page.tsx";
-import NewActivityPage from "@/app/activities/new/page.tsx";
-import ActivitySchedulePage from "@/app/activities/page.tsx";
 import BadlandsPage from "@/app/badlands/page.tsx";
 import CreditsPage from "@/app/credits/page.tsx";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
@@ -28,9 +25,7 @@ import TimerSetupPage from "@/app/timer/setup/page.tsx";
 import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import {
-  readActivityChoices,
   readActivityHeader,
-  readActivitySchedule,
   readTodayActivities,
 } from "@/server/reads/activities/activity-reads.ts";
 import {
@@ -243,63 +238,22 @@ const ESSAY: Passage = {
 
 const PARAGRAPH = NODE_ID.parse(crypto.randomUUID());
 
-const ACTIVITY_DAY = "2026-12-18";
-const FRIDAY = 5;
 const PHONE_ACTIVITY = {
   id: "writing",
   name: "Writing block",
-  start: "2026-12-01",
-  end: "2027-01-31",
-  days: [FRIDAY],
+  startMinute: 480,
+  endMinute: 720,
   color: 0,
-  passageIds: ["draft"],
-  taskIds: ["outline"],
 } as const;
 
 function activityData(): void {
-  vi.mocked(readActivitySchedule).mockResolvedValue({
-    today: ACTIVITY_DAY,
-    activities: [
-      {
-        ...PHONE_ACTIVITY,
-        days: [...PHONE_ACTIVITY.days],
-        passageIds: [...PHONE_ACTIVITY.passageIds],
-        taskIds: [...PHONE_ACTIVITY.taskIds],
-      },
-    ],
-  });
   vi.mocked(readActivityHeader).mockResolvedValue({
     name: PHONE_ACTIVITY.name,
     color: PHONE_ACTIVITY.color,
   });
-  vi.mocked(readActivityChoices).mockResolvedValue([
-    {
-      id: "draft",
-      name: "Essay draft",
-      grimoire: "Writing desk",
-      tasks: [{ id: "outline", text: "Outline the next section" }],
-    },
-  ]);
 }
 
 const PHONE_PAGES: readonly PhonePage[] = [
-  {
-    name: "activity schedule",
-    path: ["activities"],
-    render: signedInPage(activityData, ActivitySchedulePage),
-  },
-  {
-    name: "new activity",
-    path: ["activities", "new"],
-    render: signedInPage(activityData, NewActivityPage),
-  },
-  {
-    name: "edit activity",
-    path: ["activities", PHONE_ACTIVITY.id, "edit"],
-    render: signedInPage(activityData, () =>
-      EditActivityPage({ params: Promise.resolve({ id: PHONE_ACTIVITY.id }) }),
-    ),
-  },
   {
     name: "Home, with a quest's streaks and dates coming up",
     path: [],
@@ -313,6 +267,8 @@ const PHONE_PAGES: readonly PhonePage[] = [
               id: PHONE_ACTIVITY.id,
               name: PHONE_ACTIVITY.name,
               color: PHONE_ACTIVITY.color,
+              startMinute: PHONE_ACTIVITY.startMinute,
+              endMinute: PHONE_ACTIVITY.endMinute,
               tasks: [
                 {
                   id: "6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e",

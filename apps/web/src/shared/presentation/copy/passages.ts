@@ -6,13 +6,18 @@ import { formatCount } from "./count.ts";
 const SPELL_NAMES = {
   task: { name: "task", label: "Task", withArticle: "a task" },
   date: { name: "prophecy", label: "Prophecy", withArticle: "a prophecy" },
+  schedule: {
+    name: "activity",
+    label: "Activity",
+    withArticle: "an activity",
+  },
   plain: { name: "spell", label: "Spell", withArticle: "a spell" },
 } as const;
 
 function spellName(
   kind: PassageKind | undefined,
 ): (typeof SPELL_NAMES)[keyof typeof SPELL_NAMES] {
-  if (kind === "task" || kind === "date") {
+  if (kind === "task" || kind === "date" || kind === "schedule") {
     return SPELL_NAMES[kind];
   }
   return SPELL_NAMES.plain;
@@ -21,6 +26,9 @@ function spellName(
 function spellPlural(kind: PassageKind): string {
   if (kind === "date") {
     return "prophecies";
+  }
+  if (kind === "schedule") {
+    return "activities";
   }
   return `${spellName(kind).name}s`;
 }
@@ -162,6 +170,7 @@ const PASSAGES_COPY = {
     "quick-note": "Notes",
     tally: "Tallies",
     date: "Prophecies",
+    schedule: "Schedule",
     "zotero-collection": "Zotero Collection",
   },
 } as const;

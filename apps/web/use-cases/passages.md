@@ -28,7 +28,7 @@ The user adds a passage to a grimoire and sets it up.
 - **Prerequisites:** [`use_case_open_grimoire`](library-and-grimoires.md#use_case_open_grimoire).
 - **Steps:**
   - The user chooses New passage under All passages on Overview.
-  - In the dialog's first step, Kind, they choose the passage's kind: Tasks, Plain, Notes, Tallies, Prophecies, Zotero Collection or Essay. Tasks is chosen at first.
+  - In the dialog's first step, Kind, they choose the passage's kind: Tasks, Plain, Notes, Tallies, Prophecies, Schedule, Zotero Collection or Essay. Tasks is chosen at first.
   - They choose **Next**.
   - In the second step, Details, they name the passage and choose **Create passage**.
   - Optional: later, they open the Passage settings dialog with the gear on its page and change the passage's name, kind or grimoire.
@@ -37,7 +37,8 @@ The user adds a passage to a grimoire and sets it up.
 - **Outcome:** the dialog closes, the notification at the bottom names the new passage, and the passage appears in All passages on Overview, after the grimoire's other passages, unpinned unless it is the grimoire's first passage. Each kind in the dialog says what its passage holds. Marks at the top of the dialog show which of its two steps is open, and the second step's title names the chosen kind, such as "New passage · Tallies". **Back** returns to the first step with the kind still chosen. Escape, the close button or a click outside the dialog closes it with no new passage. Shared actions and feedback use the passage kind’s term for its entries. A name that is empty, longer than one line or too long is refused with the reason, and the dialog keeps the draft. Everyone in the grimoire sees the same passage.
 - **Next:**
   - `use_case_prophecies_passages`: keep the days of deadlines and birthdays in a Prophecies passage.
-  - [`use_case_connect_zotero`](zotero.md#use_case_connect_zotero): make a Zotero Collection passage, the dialog's sixth kind, instead.
+  - [`use_case_schedule_activity`](activities.md#use_case_schedule_activity): keep weekly activity hours in a Schedule passage.
+  - [`use_case_connect_zotero`](zotero.md#use_case_connect_zotero): make a Zotero Collection passage, the dialog's seventh kind, instead.
   - [`use_case_create_essay`](essays.md#use_case_create_essay): make an Essay, the dialog's seventh kind, instead.
 
 ## use_case_split_spell

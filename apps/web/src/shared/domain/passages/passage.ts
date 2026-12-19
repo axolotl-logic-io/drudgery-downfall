@@ -14,7 +14,8 @@ const PASSAGE_WORD = z
 const PASSAGE_ID = z.guid().toLowerCase().brand<"PassageId">();
 type PassageId = z.infer<typeof PASSAGE_ID>;
 
-// Editable passages give their spells the passage's kind.
+// Editable passages give their spells the passage's kind. Spells move
+// among these kinds, and a passage can change from one to another.
 const SPELL_PASSAGE_KIND = z.enum([
   "plain",
   "task",
@@ -24,9 +25,14 @@ const SPELL_PASSAGE_KIND = z.enum([
 ]);
 type SpellPassageKind = z.infer<typeof SPELL_PASSAGE_KIND>;
 
+// Every passage kind whose content is spells. A Schedule passage's spells
+// are activities, which keep their kind and their passage.
+const SPELL_HOLDING_KIND = z.enum([...SPELL_PASSAGE_KIND.options, "schedule"]);
+type SpellHoldingKind = z.infer<typeof SPELL_HOLDING_KIND>;
+
 // Every passage kind, including those with their own content and settings.
 const PASSAGE_KIND = z.enum([
-  ...SPELL_PASSAGE_KIND.options,
+  ...SPELL_HOLDING_KIND.options,
   "zotero-collection",
   "essay",
 ]);
@@ -41,7 +47,7 @@ const PASSAGE_SETTINGS = z.object({
 type PassageSettings = z.infer<typeof PASSAGE_SETTINGS>;
 
 const NAMED_PASSAGE_SETTINGS = PASSAGE_SETTINGS.extend({
-  type: z.enum([...SPELL_PASSAGE_KIND.options, "essay"]),
+  type: z.enum([...SPELL_HOLDING_KIND.options, "essay"]),
   wordGoal: ESSAY_WORD_GOAL.optional(),
 });
 type NamedPassageSettings = z.infer<typeof NAMED_PASSAGE_SETTINGS>;
@@ -90,6 +96,7 @@ export type {
   NamedPassageSettings,
   PassageId,
   PassageKind,
+  SpellHoldingKind,
   SpellPassageKind,
   StartingPassage,
 };
@@ -101,6 +108,7 @@ export {
   PASSAGE_SETTINGS,
   PASSAGE_WORD,
   PASSAGE_WORD_MAX,
+  SPELL_HOLDING_KIND,
   SPELL_PASSAGE_KIND,
   STARTING_DATES_NAME,
   STARTING_TASKS_NAME,

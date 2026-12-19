@@ -35,7 +35,7 @@ import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {
   type NamedPassageSettings,
   type PassageId,
-  SPELL_PASSAGE_KIND,
+  SPELL_HOLDING_KIND,
   type StartingPassage,
   spellText,
 } from "@/shared/domain/passages/passage.ts";
@@ -176,9 +176,13 @@ async function savePassage(
           }
           return;
         }
-        // Only passages that contain spells can change kind.
-        const from = SPELL_PASSAGE_KIND.safeParse(current.type).data;
-        if (from === undefined) {
+        // Only passages that contain spells can change kind, and a
+        // Schedule passage's activities keep theirs.
+        const from = SPELL_HOLDING_KIND.safeParse(current.type).data;
+        if (
+          from === undefined ||
+          (from === "schedule") !== (settings.type === "schedule")
+        ) {
           return;
         }
         const items = await tx
@@ -187,7 +191,7 @@ async function savePassage(
           .where(and(eq(spells.listId, id), spellOpenTo(user)))
           .orderBy(asc(spells.position), asc(spells.id))
           .for("update");
-        let conversion: "saved" | "invalid-text" = "saved";
+        let conversion: Awaited<ReturnType<typeof convertSpells>> = "saved";
         const becomesTask =
           across && from !== "task" && settings.type === "task";
         if (!becomesTask) {
@@ -199,6 +203,9 @@ async function savePassage(
           items.some(({ text }) => !spellText("task").safeParse(text).success)
         ) {
           conversion = "invalid-text";
+        }
+        if (conversion === "unchanged") {
+          return;
         }
         if (conversion !== "saved") {
           return conversion;

@@ -11,6 +11,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { ActivityDialog } from "@/client/features/activities/activity-dialog.tsx";
+import {
+  type ActivityDialogChoice,
+  linkChoices,
+} from "@/client/features/activities/activity-dialog-choice.ts";
 import { useDateDialogs } from "@/client/features/passages/date-dialog-state.ts";
 import { DateDialog } from "@/client/features/passages/date-dialogs.tsx";
 import type { DateDraft, DatedRow } from "@/client/features/passages/dated.ts";
@@ -35,7 +40,11 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { isPast } from "@/shared/domain/passages/dates.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
-import { holds, shownItems } from "@/shared/domain/passages/passage-filters.ts";
+import {
+  byActivityStart,
+  holds,
+  shownItems,
+} from "@/shared/domain/passages/passage-filters.ts";
 import {
   SPELL_CHANGE,
   type SpellChange,
@@ -195,6 +204,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
     props;
   const { type } = list;
   const isDate = type === "date";
+  const isSchedule = type === "schedule";
   const preview = view === "preview";
   const showNumber = !(preview && props.heading === true);
   const pinned = view === "pinned" || preview;
@@ -204,6 +214,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
   const [cadence, setCadence] = useState<Cadence>();
   const [itemDialog, setItemDialog] =
     useState<ComponentProps<typeof SpellDialog>["choice"]>();
+  const [activityDialog, setActivityDialog] = useState<ActivityDialogChoice>();
   const [items, showCheck] = useOptimistic(contents, withCheck);
   const changes = usePassageChanges(questId);
   const { runOn, busy } = changes;
@@ -288,13 +299,41 @@ function PassageSpells(props: PassageProps): JSX.Element {
     },
     [run],
   );
+  const addActivity = useCallback(
+    (name: string, opener: HTMLElement | null): void => {
+      setActivityDialog({
+        kind: "add",
+        text: name,
+        opener,
+        choices: linkChoices(),
+      });
+    },
+    [],
+  );
+  const editActivity = useCallback(
+    (item: Spell, opener: HTMLElement | null): void => {
+      setActivityDialog({ kind: "edit", item, opener, choices: linkChoices() });
+    },
+    [],
+  );
+  const closeActivityDialog = useCallback((): void => {
+    setActivityDialog(undefined);
+  }, []);
+  let addInDialog:
+    | ((text: string, opener: HTMLElement | null) => void)
+    | undefined;
+  if (isDate) {
+    addInDialog = addDate;
+  } else if (isSchedule) {
+    addInDialog = addActivity;
+  }
   const startAdding = useCallback((): void => {
-    if (isDate) {
-      addDate("", addRef.current);
-    } else {
+    if (addInDialog === undefined) {
       setItemDialog({ kind: "add" });
+    } else {
+      addInDialog("", addRef.current);
     }
-  }, [addDate, isDate]);
+  }, [addInDialog]);
   const editItem = useCallback((item: Spell, opener: HTMLElement): void => {
     setItemDialog({ kind: "edit", item, opener });
   }, []);
@@ -319,6 +358,8 @@ function PassageSpells(props: PassageProps): JSX.Element {
           fresh: fresh?.day === item.day && fresh.text === item.text,
         };
         edit = changeDate;
+      } else if (isSchedule) {
+        edit = editActivity;
       }
       return (
         <SpellRow
@@ -341,9 +382,11 @@ function PassageSpells(props: PassageProps): JSX.Element {
     [
       busy,
       changeDate,
+      editActivity,
       editItem,
       fresh,
       isDate,
+      isSchedule,
       layout,
       list,
       run,
@@ -365,7 +408,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
         return null;
       }
       let onMove: typeof place | undefined;
-      if (reorder && !isDate && search === "") {
+      if (reorder && !isDate && !isSchedule && search === "") {
         onMove = place;
       }
       return (
@@ -384,8 +427,15 @@ function PassageSpells(props: PassageProps): JSX.Element {
         </ReorderableList>
       );
     },
-    [isDate, layout, place, row, search, view],
+    [isDate, isSchedule, layout, place, row, search, view],
   );
+  // A Schedule passage lists its activities in the order of their day.
+  function inOrder(spells: readonly Spell[]): readonly Spell[] {
+    if (isSchedule) {
+      return byActivityStart(spells);
+    }
+    return spells;
+  }
   let body: JSX.Element | null;
   if (props.view === "pinned" || props.view === "preview") {
     const shown = shownItems(list, items, today);
@@ -409,11 +459,11 @@ function PassageSpells(props: PassageProps): JSX.Element {
   } else if (props.view === "matches") {
     const matchingIds = new Set(props.matches);
     body = group(
-      contents.filter(({ id }) => matchingIds.has(id)),
+      inOrder(contents.filter(({ id }) => matchingIds.has(id))),
       list.name,
     );
   } else {
-    const found = contents.filter((item) => holds(item, search));
+    const found = inOrder(contents.filter((item) => holds(item, search)));
     body = (
       <>
         <PassageSearch
@@ -423,7 +473,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
           found={found}
           entry={entry}
           search={search}
-          addDate={addDate}
+          addInDialog={addInDialog}
           cadence={addCadence}
           setCadence={setCadence}
           busy={busy}
@@ -454,6 +504,17 @@ function PassageSpells(props: PassageProps): JSX.Element {
           run={runOn}
           fallback={fallback}
           onClose={closeItemDialog}
+        />
+      )}
+      {activityDialog !== undefined && (
+        <ActivityDialog
+          choice={activityDialog}
+          list={list}
+          contents={contents}
+          run={runOn}
+          fallback={fallback}
+          onAdded={clear}
+          onClose={closeActivityDialog}
         />
       )}
       <ItemMoveDialog {...moveDialog} />

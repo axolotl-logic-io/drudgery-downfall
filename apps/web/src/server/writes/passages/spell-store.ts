@@ -23,6 +23,7 @@ import {
   spells,
 } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { editActivityLinks } from "@/server/reads/activities/activity-links.ts";
 import { readPassage } from "@/server/reads/passages/passage-reads.ts";
 import { passageRows } from "@/server/reads/passages/spell-reads.ts";
 import {
@@ -32,14 +33,22 @@ import {
   takeBackEvents,
 } from "@/server/writes/experience/experience-store.ts";
 import {
+  type ActivityPlan,
+  type ActivityRequest,
+  activityColor,
+  activityPlanOf,
+  sameActivity,
+} from "@/shared/domain/activities/activity-plan.ts";
+import {
   GRIMOIRE_ID,
   type GrimoireId,
   type UserId,
 } from "@/shared/domain/ids.ts";
 import {
   type PassageId,
+  SPELL_HOLDING_KIND,
   SPELL_PASSAGE_KIND,
-  type SpellPassageKind,
+  type SpellHoldingKind,
   sameText,
   spellText,
 } from "@/shared/domain/passages/passage.ts";
@@ -81,7 +90,22 @@ interface PassageWrite {
   readonly questId: GrimoireId;
   readonly listId: PassageId;
   readonly atTop: boolean;
-  readonly type: SpellPassageKind;
+  readonly type: SpellHoldingKind;
+}
+
+// The plan an activity saves: the request's, if the user can link all it
+// links, with the color it has or takes.
+async function activityPlan(
+  { tx, user }: PassageWrite,
+  request: ActivityRequest,
+  color: ActivityPlan["color"],
+  existing?: ActivityPlan,
+): Promise<ActivityPlan | undefined> {
+  const links = await editActivityLinks(tx, user, request, existing);
+  if (links === undefined) {
+    return undefined;
+  }
+  return activityPlanOf({ ...request, ...links, color });
 }
 
 async function addItem(
@@ -91,12 +115,24 @@ async function addItem(
     text: draft,
     cadence,
     day: requestedDay,
+    activity: request,
   }: Extract<ForwardChange, { kind: "add" }>,
 ): Promise<StoredChange> {
   const { tx, user, questId, listId, type } = write;
   const text = spellText(type).safeParse(draft).data;
   if (text === undefined) {
     return "invalid-text";
+  }
+  // Only a Schedule passage's spells are activities, and each has a plan.
+  if ((type === "schedule") !== (request !== undefined)) {
+    return "unchanged";
+  }
+  let activity: ReturnType<typeof activityPlanOf>;
+  if (request !== undefined) {
+    activity = await activityPlan(write, request, activityColor(rows.length));
+    if (activity === undefined) {
+      return "missing";
+    }
   }
   if (cadence !== undefined && rows.some((item) => sameText(item, text))) {
     return "unchanged";
@@ -127,6 +163,7 @@ async function addItem(
       taskNumber,
       position,
       day,
+      activity,
       cadence,
       recurring: cadence !== undefined,
       recurringSince,
@@ -226,8 +263,41 @@ async function applyExisting(
 ): Promise<StoredChange> {
   const { tx, user, questId, listId } = write;
   const target = and(eq(spells.id, row.id), spellOpenTo(user));
+  // A Schedule passage keeps whole activities in start-time order.
+  if (
+    write.type === "schedule" &&
+    (change.kind === "split" ||
+      change.kind === "move" ||
+      change.kind === "place")
+  ) {
+    return "unchanged";
+  }
   let update: PgUpdateSetSource<typeof spells>;
   switch (change.kind) {
+    case "activity": {
+      if (write.type !== "schedule") {
+        return "unchanged";
+      }
+      const text = spellText(write.type).safeParse(change.text).data;
+      if (text === undefined) {
+        return "invalid-text";
+      }
+      const existing = activityPlanOf(row.activity);
+      const activity = await activityPlan(
+        write,
+        change.activity,
+        existing?.color ?? activityColor(0),
+        existing,
+      );
+      if (activity === undefined) {
+        return "missing";
+      }
+      if (text === row.text && sameActivity(activity, row.activity)) {
+        return "unchanged";
+      }
+      update = { text, activity };
+      break;
+    }
     case "edit":
     case "date": {
       if (change.kind === "date" && write.type !== "date") {
@@ -317,7 +387,7 @@ async function moveItem(
 ): Promise<StoredChange> {
   const { tx, user, questId, listId, type: from } = write;
   const destinationGrimoire = change.destinationGrimoire ?? questId;
-  if (change.destination === listId) {
+  if (change.destination === listId || from === "schedule") {
     return "unchanged";
   }
   const destination = await readPassage(
@@ -532,9 +602,14 @@ async function changeWithin(
         passageOpenTo(user),
       ),
     );
-  // A Zotero Collection list's references are read-only.
-  const type = SPELL_PASSAGE_KIND.safeParse(list?.type).data;
-  if (type === undefined || (taskCadence && type !== "task")) {
+  // A Zotero Collection list's references are read-only, and Quick Add
+  // can't make an activity, which needs its plan.
+  const type = SPELL_HOLDING_KIND.safeParse(list?.type).data;
+  if (
+    type === undefined ||
+    (taskCadence && type !== "task") ||
+    (quickAdd && type === "schedule")
+  ) {
     return "missing";
   }
   for (const id of scope) {

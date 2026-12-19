@@ -23,7 +23,7 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import {
   PASSAGE_ID,
   type PassageKind,
-  SPELL_PASSAGE_KIND,
+  SPELL_HOLDING_KIND,
 } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
@@ -1017,7 +1017,7 @@ describe("quest Overview", () => {
         .toBeVisible();
     });
 
-    test("a quest member can choose Essay in New list", {
+    test("a grimoire member can choose Schedule and Essay in New passage", {
       tags: ["discoverability"],
     }, async () => {
       await openNewPassage({
@@ -1027,8 +1027,9 @@ describe("quest Overview", () => {
 
       await expect
         .element(dialog().getByRole("radio"))
-        .toHaveLength(SPELL_PASSAGE_KIND.options.length + 1);
+        .toHaveLength(SPELL_HOLDING_KIND.options.length + 1);
       await expect.element(typeChoice("essay")).toBeVisible();
+      await expect.element(typeChoice("schedule")).toBeVisible();
       await expect
         .element(typeChoice("zotero-collection"))
         .not.toBeInTheDocument();
