@@ -1,18 +1,16 @@
-import { FIGHT, FIGHT_VIEW, fightCardFixture } from "../../../stories/fixtures/components/fight-card.fixture.tsx";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
-import {
-  FIGHT_ID,
-} from "@/shared/domain/fights/fight.ts";
+import { FIGHT_ID } from "@/shared/domain/fights/fight.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import {
+  FIGHT,
+  FIGHT_VIEW,
+  fightCardFixture,
+} from "../../../stories/fixtures/components/fight-card.fixture.tsx";
 import { named } from "../../support/stable/named.ts";
-
-
-
-
 
 describe("use_case_flee", () => {
   test("feedback and Undo belong to the fight that was fled", async () => {

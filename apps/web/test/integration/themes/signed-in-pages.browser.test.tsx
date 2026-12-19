@@ -1,4 +1,3 @@
-import { grimoireLayoutFixture } from "../../../stories/fixtures/themes/signed-in-pages.fixture.tsx";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -6,15 +5,8 @@ import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import {
-  SIGNED_IN_USER,
-  signInAs,
-} from "../auth/current-user-test-kit.ts";
-import {
-  installThemeFonts,
-  loadFonts,
-} from "./theme-fonts-test-kit.ts";
-import { applyTheme } from "./theme-test-kit.ts";
+import { FOX_GRIMOIRE } from "../../../stories/fixtures/app/grimoire-pages.fixture.ts";
+import { grimoireLayoutFixture } from "../../../stories/fixtures/themes/signed-in-pages.fixture.tsx";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
   boxOfNow,
@@ -22,18 +14,18 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { FOX_GRIMOIRE } from "../../../stories/fixtures/app/grimoire-pages.fixture.ts";
+import { SIGNED_IN_USER, signInAs } from "../auth/current-user-test-kit.ts";
+import { installThemeFonts, loadFonts } from "./theme-fonts-test-kit.ts";
+import { applyTheme } from "./theme-test-kit.ts";
 
 // The header reads the experience total for feedback after saves.
 vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
-  () =>
-    import("../experience/experience-store-test-kit.ts"),
+  () => import("../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
   import("@/server/reads/experience/experience-reads.ts"),
-  () =>
-    import("../experience/experience-reads-test-kit.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
 );
 
 vi.mock(
@@ -70,7 +62,6 @@ vi.mock(import("next/server"), () => ({
 // A long quest name, which the trail band's heading wraps.
 const LONG_NAME = "Hangar door panel with hazard stripe rim and rivets";
 
-
 // Renders the page of a quest named name, in its layout.
 async function renderGrimoire(name: string): Promise<void> {
   stores.quests.getGrimoire.mockResolvedValue({ ...FOX_GRIMOIRE, name });
@@ -80,9 +71,7 @@ async function renderGrimoire(name: string): Promise<void> {
     params,
     searchParams: Promise.resolve({}),
   });
-  await render(
-    await grimoireLayoutFixture(content),
-  );
+  await render(await grimoireLayoutFixture(content));
 }
 
 // Opens the page of a quest with a long name and returns whether its

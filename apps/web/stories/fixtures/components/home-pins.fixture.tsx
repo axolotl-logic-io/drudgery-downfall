@@ -5,16 +5,16 @@ import type { HomeSectionView } from "@/shared/presentation/home/home-section-vi
 
 function homePinsFixture({
   pins,
-  SECTIONS,
+  sections,
 }: {
   readonly pins: readonly HomePin[];
-  readonly SECTIONS: Readonly<Record<HomeSection, HomeSectionView>>;
+  readonly sections: Readonly<Record<HomeSection, HomeSectionView>>;
 }): JSX.Element {
-  return <HomePins savedPins={pins} sections={SECTIONS} />;
+  return <HomePins savedPins={pins} sections={sections} />;
 }
 
-function homePins2Fixture({ id }: { readonly id: HomeSection }): JSX.Element {
+function pinBodyFixture({ id }: { readonly id: HomeSection }): JSX.Element {
   return <p>{`${id} body`}</p>;
 }
 
-export { homePins2Fixture, homePinsFixture };
+export { homePinsFixture, pinBodyFixture };

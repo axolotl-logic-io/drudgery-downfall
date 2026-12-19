@@ -5,7 +5,6 @@
 // checked here: a tap takes focus without moving anything, each handle is
 // big enough to press, and a drag on it doesn't scroll the page.
 
-import { zoteroPassagePageFixture } from "../../../stories/fixtures/components/zotero-reorder.touch.fixture.tsx";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { commands, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -13,6 +12,7 @@ import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts"
 import type { ZoteroReference } from "@/shared/contracts/zotero/zotero-passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
+import { zoteroPassagePageFixture } from "../../../stories/fixtures/components/zotero-reorder.touch.fixture.tsx";
 import {
   boxOf,
   MINIMUM_TARGET_PX,
@@ -20,7 +20,6 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-
 
 const AUTHORS = ["Austen, Jane", "Brontë, Charlotte", "Carroll, Lewis"];
 
@@ -52,9 +51,7 @@ describe("Zotero reference order", () => {
     tags: ["visual-pointer"],
   }, async () => {
     const references = AUTHORS.map(reference);
-    await render(
-      zoteroPassagePageFixture({ references }),
-    );
+    await render(zoteroPassagePageFixture({ references }));
     const handle = page.getByRole(
       ...named(
         "button",

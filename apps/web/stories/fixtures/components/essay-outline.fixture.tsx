@@ -1,5 +1,4 @@
-import type React from "react";
-import type { JSX } from "react";
+import React, { type JSX } from "react";
 import { EssayPage } from "@/client/features/essays/essay-page.tsx";
 import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
@@ -27,24 +26,13 @@ const SECOND: Extract<OutlineNode, { kind: "paragraph" }> = {
   parentId: INTRO.id,
   content: "Maps of the river.",
 };
-function activityFixture({
-  Activity,
-  essay,
-}: {
-  readonly Activity: typeof React.Activity;
-  readonly essay: JSX.Element;
-}): JSX.Element {
-  return <Activity mode="visible">{essay}</Activity>;
-}
+const Activity: typeof React.Activity = React.Activity;
 
-function activity2Fixture({
-  Activity,
-  essay,
-}: {
-  readonly Activity: typeof React.Activity;
-  readonly essay: JSX.Element;
-}): JSX.Element {
-  return <Activity mode="hidden">{essay}</Activity>;
+function essayActivityFixture(
+  essay: JSX.Element,
+  mode: "visible" | "hidden",
+): JSX.Element {
+  return <Activity mode={mode}>{essay}</Activity>;
 }
 
 function essayPageFixture({
@@ -62,9 +50,8 @@ function essayPageFixture({
 }
 
 export {
-  activity2Fixture,
-  activityFixture,
   ESSAY,
+  essayActivityFixture,
   essayPageFixture,
   GRIMOIRE,
   INTRO,

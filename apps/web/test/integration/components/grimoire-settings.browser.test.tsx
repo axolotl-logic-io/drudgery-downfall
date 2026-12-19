@@ -1,4 +1,3 @@
-import { grimoireSettingsFixture, grimoireSettings2Fixture } from "../../../stories/fixtures/components/grimoire-settings.fixture.tsx";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -6,9 +5,10 @@ import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { FOX_GRIMOIRE } from "../../../stories/fixtures/app/grimoire-pages.fixture.ts";
+import { grimoireSettingsFixture } from "../../../stories/fixtures/components/grimoire-settings.fixture.tsx";
 import { settled } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { FOX_GRIMOIRE } from "../../../stories/fixtures/app/grimoire-pages.fixture.ts";
 
 function settings(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("button", GRIMOIRE_COPY.settings));
@@ -132,7 +132,7 @@ describe("use_case_rename_grimoire", () => {
 
 describe("quest deletion", () => {
   test("settings on Life omit Delete", async () => {
-    await render(grimoireSettings2Fixture());
+    await render(grimoireSettingsFixture({ ...FOX_GRIMOIRE, life: true }));
     await settings().click();
 
     const dialog = page.getByRole(...named("dialog", GRIMOIRE_COPY.settings));

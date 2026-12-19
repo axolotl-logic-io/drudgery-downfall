@@ -1,6 +1,10 @@
-import { GRIMOIRE_ID, TASKS, editablePassageFixture } from "../../../stories/fixtures/components/passage-page.fixture.tsx";
-import { savedWithHistory } from "../passages/saved-passage-change.ts";
+import {
+  editablePassageFixture,
+  GRIMOIRE_ID,
+  TASKS,
+} from "../../../stories/fixtures/components/passage-page.fixture.tsx";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
+import { savedWithHistory } from "../passages/saved-passage-change.ts";
 // "use_case_grimoire_passages" in use-cases/passages.md, in the browser: a list's
 // page searches and adds its items from one box, reorders items with the
 // keyboard, shows done items under Done and keeps its settings in a dialog
@@ -23,9 +27,6 @@ import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { tabForward } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-
-
-
 
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
@@ -55,9 +56,7 @@ const ITEMS = [PASSPORT, DENTIST, INK].map((text, index) =>
 );
 
 function shownPassage(contents: readonly Spell[]): JSX.Element {
-  return (
-    editablePassageFixture({ contents })
-  );
+  return editablePassageFixture({ contents });
 }
 
 async function renderPage(): Promise<void> {

@@ -1,4 +1,3 @@
-import { buttonFixture, button2Fixture, button3Fixture } from "../../../../stories/fixtures/components/ui/button.fixture.tsx";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -7,12 +6,14 @@ import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { DEFAULT_THEME, THEMES } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../../themes/theme-test-kit.ts";
 import {
-  boxOf,
-  reduceMotion,
-} from "../../../support/stable/browser.ts";
+  dismissNotificationButtonFixture,
+  saveAndCancelButtonsFixture,
+  settingsAndCancelButtonsFixture,
+} from "../../../../stories/fixtures/components/ui/button.fixture.tsx";
+import { boxOf, reduceMotion } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
+import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 const CANCEL: string = PASSAGES_COPY.split("task").cancel;
 const FACE_SIZE = 32;
@@ -31,9 +32,7 @@ describe("buttons in the chosen appearance", () => {
     async (theme) => {
       applyTheme(theme);
       await reduceMotion();
-      await render(
-        buttonFixture({ CANCEL }),
-      );
+      await render(settingsAndCancelButtonsFixture(CANCEL));
       const secondary = page.getByRole(...named("button", CANCEL));
       const icon = page.getByRole(...named("button", SETTINGS_COPY.heading));
       await secondary.hover();
@@ -52,9 +51,7 @@ describe("buttons in the chosen appearance", () => {
   );
 
   test("a compact icon can be hit outside its visible edge", async () => {
-    await render(
-      button2Fixture(),
-    );
+    await render(dismissNotificationButtonFixture());
     const button = page.getByRole(
       ...named("button", SITE_COPY.closeNotification),
     );
@@ -72,9 +69,7 @@ describe("buttons in the chosen appearance", () => {
   }, async () => {
     applyTheme(DEFAULT_THEME);
     await reduceMotion();
-    await render(
-      button3Fixture({ CANCEL }),
-    );
+    await render(saveAndCancelButtonsFixture(CANCEL));
     const primary = page.getByRole(...named("button", ESSAY_COPY.save));
     const row = page.getByRole(...named("button", CANCEL));
     const primaryRestFilter = getComputedStyle(primary.element()).filter;

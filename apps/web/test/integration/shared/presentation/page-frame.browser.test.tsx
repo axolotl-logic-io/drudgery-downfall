@@ -1,11 +1,16 @@
-import { COPY, pageFrameFixture, pageErrorFixture, pageFrame2Fixture } from "../../../../stories/fixtures/shared/presentation/page-frame.fixture.tsx";
 import type { JSX } from "react";
-import { afterEach, beforeEach, describe, expect, test, } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../../themes/theme-test-kit.ts";
+import { pageErrorFixture } from "../../../../stories/features/site/page-error.fixture.tsx";
+import { inPageFrame } from "../../../../stories/fixtures/app/page-frame.fixture.tsx";
+import {
+  COPY,
+  pageFrameFixture,
+  pageFrameWithNavigationFixture,
+} from "../../../../stories/fixtures/shared/presentation/page-frame.fixture.tsx";
 import {
   boxOfNow,
   LAPTOP_VIEWPORT,
@@ -15,17 +20,14 @@ import {
   setViewport,
 } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
-import { inPageFrame } from "../../../../stories/fixtures/app/page-frame.fixture.tsx";
-
+import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 const PHONE_GUTTER = 16;
 const MAX_FRAME_WIDTH = 1024;
 const WIDE_GUTTER = 24;
 
 function shell(content: JSX.Element): JSX.Element {
-  return (
-    pageFrame2Fixture({ content })
-  );
+  return pageFrameWithNavigationFixture({ content });
 }
 
 describe("page frame", () => {
@@ -37,7 +39,7 @@ describe("page frame", () => {
     tags: ["visual-pointer"],
   }, async () => {
     await setViewport(LAPTOP_VIEWPORT);
-    const content = <h1>{COPY.heading}</h1>;
+    const content = pageFrameFixture();
     const screen = await render(shell(content));
     const heading = page.getByRole("heading", { level: 1 });
     const left = (LAPTOP_VIEWPORT.width - MAX_FRAME_WIDTH) / 2 + WIDE_GUTTER;
@@ -75,7 +77,10 @@ describe("page frame", () => {
         navigation.element().focus();
         await screen.rerender(
           shell(
-            pageErrorFixture(),
+            pageErrorFixture({
+              error: new Error("Private server detail"),
+              retry: vi.fn<() => void>(),
+            }),
           ),
         );
 

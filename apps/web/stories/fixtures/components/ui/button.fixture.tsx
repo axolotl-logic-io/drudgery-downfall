@@ -5,16 +5,16 @@ import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { PanelRows } from "@/shared/presentation/ui/panel-section.tsx";
 
-function buttonFixture({ CANCEL }: { readonly CANCEL: string }): JSX.Element {
+function settingsAndCancelButtonsFixture(cancelLabel: string): JSX.Element {
   return (
     <>
-      <Button variant="secondary">{CANCEL}</Button>
+      <Button variant="secondary">{cancelLabel}</Button>
       <Button variant="icon" icon="settings" label={SETTINGS_COPY.heading} />
     </>
   );
 }
 
-function button2Fixture(): JSX.Element {
+function dismissNotificationButtonFixture(): JSX.Element {
   return (
     <Button
       variant="icon"
@@ -25,15 +25,19 @@ function button2Fixture(): JSX.Element {
   );
 }
 
-function button3Fixture({ CANCEL }: { readonly CANCEL: string }): JSX.Element {
+function saveAndCancelButtonsFixture(cancelLabel: string): JSX.Element {
   return (
     <>
       <Button variant="primary">{ESSAY_COPY.save}</Button>
       <PanelRows>
-        <Button variant="row">{CANCEL}</Button>
+        <Button variant="row">{cancelLabel}</Button>
       </PanelRows>
     </>
   );
 }
 
-export { button2Fixture, button3Fixture, buttonFixture };
+export {
+  dismissNotificationButtonFixture,
+  saveAndCancelButtonsFixture,
+  settingsAndCancelButtonsFixture,
+};

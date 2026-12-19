@@ -2,7 +2,6 @@
 // counter card, with Increment and Edit today each opening a number field.
 // What they save is the server tests'.
 
-import { editablePassageFixture } from "../../../stories/fixtures/components/tally-cards.fixture.tsx";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -14,6 +13,7 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
+import { editablePassageFixture } from "../../../stories/fixtures/components/tally-cards.fixture.tsx";
 import {
   BOOKS,
   TALLY_GRIMOIRE,
@@ -22,7 +22,6 @@ import {
 } from "../../../stories/fixtures/components/tally-grimoire.fixture.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
-
 
 const status = page.getByRole("status").filter({ hasText: TALLIES_COPY.saved });
 
@@ -46,9 +45,7 @@ function card(text: string): ReturnType<typeof page.getByRole> {
 }
 
 async function renderPassage(): Promise<void> {
-  await render(
-    editablePassageFixture({ CONTENTS }),
-  );
+  await render(editablePassageFixture(CONTENTS));
 }
 
 describe("use_case_tally_passages", () => {

@@ -1,4 +1,3 @@
-import { experienceFeedbackFixture, experienceFeedbackWithRouteFixture } from "../../../../stories/fixtures/components/experience/experience-feedback.fixture.tsx";
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -16,17 +15,11 @@ import {
 import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import {
-  SIGNED_IN_USER,
-  signInAs,
-  signOut,
-} from "../../auth/current-user-test-kit.ts";
-import { readFeedbackTotals } from "../../experience/experience-reads-test-kit.ts";
-import { applyTheme } from "../../themes/theme-test-kit.ts";
+  experienceFeedbackFixture,
+  experienceFeedbackWithRouteFixture,
+} from "../../../../stories/fixtures/components/experience/experience-feedback.fixture.tsx";
 import { GHOUL } from "../../../support/fights-test-kit.ts";
-import {
-  effects,
-  listenForSounds,
-} from "../../../support/sound-test-kit.ts";
+import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   boxOfNow,
   NARROWEST_VIEWPORT,
@@ -35,6 +28,13 @@ import {
   setViewport,
 } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
+import {
+  SIGNED_IN_USER,
+  signInAs,
+  signOut,
+} from "../../auth/current-user-test-kit.ts";
+import { readFeedbackTotals } from "../../experience/experience-reads-test-kit.ts";
+import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 vi.mock(
   import("@/server/auth/current-user.ts"),
@@ -42,22 +42,13 @@ vi.mock(
 );
 vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
-  () =>
-    import(
-      "../../experience/experience-store-test-kit.ts"
-    ),
+  () => import("../../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
   import("@/server/reads/experience/experience-reads.ts"),
-  () =>
-    import(
-      "../../experience/experience-reads-test-kit.ts"
-    ),
+  () => import("../../experience/experience-reads-test-kit.ts"),
 );
-vi.mock(
-  import("next/navigation"),
-  () => import("../router-test-kit.ts"),
-);
+vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
 
 const BEFORE = experienceOf({
   adding: 2,
@@ -103,9 +94,7 @@ async function frame(
     slain,
   });
   const header = await SignedInHeader({ breadcrumbs: [{ label: route }] });
-  return (
-    experienceFeedbackWithRouteFixture({ route, header })
-  );
+  return experienceFeedbackWithRouteFixture({ route, header });
 }
 
 describe("experience feedback", () => {
@@ -269,9 +258,7 @@ describe("experience feedback", () => {
     expect(notice && getComputedStyle(notice).animationName).toBe("none");
 
     signOut();
-    await screen.rerender(
-      experienceFeedbackFixture(await SignedInHeader()),
-    );
+    await screen.rerender(experienceFeedbackFixture(await SignedInHeader()));
 
     expect(status.element()).toBeEmptyDOMElement();
 

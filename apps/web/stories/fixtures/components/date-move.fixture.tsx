@@ -46,7 +46,7 @@ const BIRTHDAYS: Passage = {
   type: "date",
   version: 1,
 };
-function editablePassageFixture(): JSX.Element {
+function undatedSpellInPlainPassageFixture(): JSX.Element {
   return (
     <EditablePassage
       view="page"
@@ -69,7 +69,7 @@ function editablePassageFixture(): JSX.Element {
   );
 }
 
-function editablePassage2Fixture(): JSX.Element {
+function datedSpellInDatePassageFixture(): JSX.Element {
   return (
     <EditablePassage
       view="page"
@@ -97,9 +97,9 @@ export {
   BIRTHDAYS,
   DATED,
   DEADLINES,
-  editablePassage2Fixture,
-  editablePassageFixture,
+  datedSpellInDatePassageFixture,
   GRIMOIRE_ID,
   IDEAS,
   TODAY,
+  undatedSpellInPlainPassageFixture,
 };

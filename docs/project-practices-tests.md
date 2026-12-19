@@ -25,11 +25,11 @@ share one build and test database between system and acceptance tests. In CI,
 the Built-site tests workflow splits both suites across two shards. The
 Playwright output and timing reports identify each test by its suite folder.
 
-Keep unit tests in `test/unit/` and non-UI integration tests in
-`test/integration/`. Keep UI component cases in `stories/`. Use a story's
-`play` function for interactions and assertions on a catalog state. Put tests
-that need browser context settings or the Vitest browser harness in
-`stories/browser/`. The UI integration job runs both.
+Keep unit tests in `test/unit/` and integration specs in `test/integration/`,
+including browser specs. Put Storybook interaction checks in `test/storybook/`
+and reference them from the story's `play` field. Render reusable fixtures from
+`stories/` in both kinds of UI test. The UI integration job runs Storybook
+checks and the browser projects, including touch and time zone cases.
 
 The Playwright helper self-tests live in
 `test/integration/stable/`. The Playwright task selects their specs

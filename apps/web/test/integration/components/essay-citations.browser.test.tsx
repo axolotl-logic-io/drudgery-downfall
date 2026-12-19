@@ -1,4 +1,3 @@
-import { paragraphEditorFixture } from "../../../stories/fixtures/components/essay-citations.fixture.tsx";
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -14,15 +13,13 @@ import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
+import { paragraphEditorFixture } from "../../../stories/fixtures/components/essay-citations.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { pasteText } from "../../support/stable/browser.ts";
 import { containing, named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const BARRY: CitationReference = {
   id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()),
@@ -58,7 +55,6 @@ const COLLECTIONS: readonly CitationCollection[] = [
   },
 ];
 
-
 const TOO_LONG = 81;
 const PROSE = "The water rose.";
 const PARAGRAPH: ParagraphView = {
@@ -73,9 +69,7 @@ function editor(
   current: ParagraphView,
   collections = COLLECTIONS,
 ): JSX.Element {
-  return (
-    paragraphEditorFixture({ current, collections })
-  );
+  return paragraphEditorFixture({ current, collections });
 }
 
 describe("essay citations", () => {

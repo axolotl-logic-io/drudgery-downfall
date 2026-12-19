@@ -34,7 +34,7 @@ function streakTableFixture(): JSX.Element {
   );
 }
 
-function streakTable2Fixture(): JSX.Element {
+function dailyStreaksWithoutTaskPassagesFixture(): JSX.Element {
   return (
     <StreakTable
       cadence="daily"
@@ -44,7 +44,7 @@ function streakTable2Fixture(): JSX.Element {
   );
 }
 
-function streakTable3Fixture({
+function streakTablesByCadenceFixture({
   quests,
 }: {
   readonly quests: readonly StreakGrimoire[];
@@ -63,4 +63,8 @@ function streakTable3Fixture({
   );
 }
 
-export { streakTable2Fixture, streakTable3Fixture, streakTableFixture };
+export {
+  dailyStreaksWithoutTaskPassagesFixture,
+  streakTableFixture,
+  streakTablesByCadenceFixture,
+};

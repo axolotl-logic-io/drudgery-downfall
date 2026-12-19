@@ -1,18 +1,13 @@
 import type { JSX } from "react";
-import { PageError } from "@/client/features/site/page-error.tsx";
 import { PageHeader } from "@/client/features/site/page-header.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
 
-const FAILURE = Object.assign(new Error("failed"), { digest: "unknown" });
-function pageErrorFixture({
-  noRetry,
-}: {
-  readonly noRetry: () => void;
-}): JSX.Element {
-  return <PageError error={FAILURE} retry={noRetry} />;
-}
+import {
+  pageErrorFixture,
+  UNRECOGNISED_FAILURE,
+} from "../../../features/site/page-error.fixture.tsx";
 
-function pageError2Fixture({
+function pageErrorWithHeaderFixture({
   noRetry,
 }: {
   readonly noRetry: () => void;
@@ -21,10 +16,10 @@ function pageError2Fixture({
     <>
       <PageHeader trail={<TrailBand items={[{ label: "Settings" }]} />} />
       <main>
-        <PageError error={FAILURE} retry={noRetry} />
+        {pageErrorFixture({ error: UNRECOGNISED_FAILURE, retry: noRetry })}
       </main>
     </>
   );
 }
 
-export { pageError2Fixture, pageErrorFixture };
+export { pageErrorWithHeaderFixture };

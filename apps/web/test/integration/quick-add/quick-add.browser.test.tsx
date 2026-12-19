@@ -1,4 +1,7 @@
-import { quickAddFixture, pageHeaderFixture } from "../../../stories/fixtures/quick-add/quick-add.fixture.tsx";
+import {
+  pageHeaderFixture,
+  quickAddFixture,
+} from "../../../stories/fixtures/quick-add/quick-add.fixture.tsx";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
 // Quick Add with controlled replies at its I/O boundary. The built-site
 // Quick Add flow checks persistence through the real Server Action.
@@ -8,7 +11,7 @@ import type { ComponentProps, JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import type { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
 import type {
   QuickAddGrimoire,
   QuickAddRequest,
@@ -19,7 +22,7 @@ import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
+import { FOX_GRIMOIRE } from "../../../stories/fixtures/app/grimoire-pages.fixture.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   closePanel,
@@ -34,7 +37,7 @@ import {
   tabForward,
 } from "../../support/stable/browser.ts";
 import { containing, named } from "../../support/stable/named.ts";
-import { FOX_GRIMOIRE } from "../../../stories/fixtures/app/grimoire-pages.fixture.ts";
+import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const TODAY = "2026-11-30";
 
@@ -91,9 +94,7 @@ function quickAddHeader({
   saveAction = async (): Promise<QuickAddResult> => ({ kind: "saved" }),
 }: Partial<QuickAddInputs>): JSX.Element {
   const add = quickAddFixture({ loadAction, saveAction });
-  return (
-    pageHeaderFixture({ add })
-  );
+  return pageHeaderFixture({ add });
 }
 
 async function openQuickAdd(

@@ -29,7 +29,7 @@ Run `mise run //apps/web:storybook:build` to build the static catalog. The UI in
 mise run //apps/web:test:ui-integration -- --project 'ui-integration-storybook*'
 ```
 
-The full UI integration task also runs the browser scenarios in `apps/web/stories/browser/`, including touch and time zone cases.
+Storybook interaction tests live in `apps/web/test/storybook/`. Browser specs live in `apps/web/test/integration/`, including touch and time zone cases. Both use fixtures from `apps/web/stories/` and run in the UI integration job.
 
 ## Tests
 

@@ -1,9 +1,18 @@
-import { WARNING, RESTORE, SAVED, FAILED, REQUIRED, noticeFixture, formStatusFixture, formStatus2Fixture, pageNoticesFixture } from "../../../stories/fixtures/components/page-notices.fixture.tsx";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
+import {
+  emptyFormStatusFixture,
+  FAILED,
+  noticeFixture,
+  pageNoticesFixture,
+  REQUIRED,
+  RESTORE,
+  SAVED,
+  savedFormStatusFixture,
+  WARNING,
+} from "../../../stories/fixtures/components/page-notices.fixture.tsx";
 import {
   boxOf,
   boxOfNow,
@@ -14,13 +23,7 @@ import {
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-
-
-
-
-
-
-
+import { applyTheme } from "../themes/theme-test-kit.ts";
 
 describe.each(THEMES)("page notices in %s", (theme) => {
   beforeEach(async () => {
@@ -31,9 +34,7 @@ describe.each(THEMES)("page notices in %s", (theme) => {
   test("static warning keeps its link readable and keyboard reachable", {
     tags: ["feedback-recovery"],
   }, async () => {
-    await render(
-      noticeFixture(),
-    );
+    await render(noticeFixture());
 
     expect(page.getByRole("status").elements()).toHaveLength(0);
     expect(page.getByRole("alert").elements()).toHaveLength(0);
@@ -65,7 +66,7 @@ describe.each(THEMES)("page notices in %s", (theme) => {
   test("routine feedback keeps its live region mounted without an empty box", {
     tags: ["feedback-recovery"],
   }, async () => {
-    const view = await render(formStatusFixture());
+    const view = await render(emptyFormStatusFixture());
     const element = page.getByRole("status").element();
 
     const box = element.parentElement;
@@ -73,7 +74,7 @@ describe.each(THEMES)("page notices in %s", (theme) => {
 
     expect(boxOfNow(box).height).toBeLessThanOrEqual(1);
 
-    await view.rerender(formStatus2Fixture());
+    await view.rerender(savedFormStatusFixture());
 
     await expect.element(page.getByRole("status")).toHaveTextContent(SAVED);
     expect(page.getByRole("status").element()).toBe(element);
@@ -83,9 +84,7 @@ describe.each(THEMES)("page notices in %s", (theme) => {
   test("page errors stand apart while field errors stay beside the field", {
     tags: ["feedback-recovery"],
   }, async () => {
-    await render(
-      pageNoticesFixture(),
-    );
+    await render(pageNoticesFixture());
     const errors = page.getByRole("alert");
 
     await expect

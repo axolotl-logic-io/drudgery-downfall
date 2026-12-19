@@ -242,7 +242,6 @@ export {
   SETUP_TIMER_PATH,
   sand,
   sandHeight,
-  T,
   timerIllustration,
   timerStage,
 };

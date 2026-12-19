@@ -1,5 +1,4 @@
-import { GRIMOIRE, ESSAY, INTRO, SECOND, activityFixture, activity2Fixture, essayPageFixture } from "../../../stories/fixtures/components/essay-outline.fixture.tsx";
-import React, { type JSX } from "react";
+import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -7,21 +6,22 @@ import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
-import { usePathname } from "./router-test-kit.ts";
+import {
+  ESSAY,
+  essayActivityFixture,
+  essayPageFixture,
+  GRIMOIRE,
+  INTRO,
+  SECOND,
+} from "../../../stories/fixtures/components/essay-outline.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { dropLineBelow } from "../../support/parts/reorderable-list/browser.ts";
 import { boxOfNow } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { usePathname } from "./router-test-kit.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
-
-
-
-
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const FLOODS: OutlineNode = {
   id: NODE_ID.parse(crypto.randomUUID()),
@@ -41,12 +41,9 @@ const MARKS_FIRST = /Marks on the wall.*Maps of the river/su;
 const MAPS_FIRST = /Maps of the river.*Marks on the wall/su;
 const FLOODS_FIRST = /Floods.*Maps of the river/su;
 const DROP_INSET = 3;
-const Activity: typeof React.Activity = React.Activity;
 
 function shown(nodes = NODES): JSX.Element {
-  return (
-    essayPageFixture({ nodes })
-  );
+  return essayPageFixture({ nodes });
 }
 
 describe("essay outline", () => {
@@ -308,7 +305,7 @@ describe("essay outline", () => {
   }, async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
     const essay = shown();
-    const view = await render(activityFixture({ Activity, essay }));
+    const view = await render(essayActivityFixture(essay, "visible"));
     const handle = page.getByRole(
       ...named("button", REORDER_COPY.reorder(SECOND.content)),
     );
@@ -316,8 +313,8 @@ describe("essay outline", () => {
     await userEvent.keyboard("{ArrowUp}");
     await move.called;
 
-    await view.rerender(activity2Fixture({ Activity, essay }));
-    await view.rerender(activityFixture({ Activity, essay }));
+    await view.rerender(essayActivityFixture(essay, "hidden"));
+    await view.rerender(essayActivityFixture(essay, "visible"));
     move.answer({ kind: "destination" });
 
     await expect

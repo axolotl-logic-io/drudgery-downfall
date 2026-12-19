@@ -8,20 +8,23 @@
 // a date the list has, and refused by the server. Adding one is the
 // acceptance tests'.
 
-import { THESIS, DEADLINES, TODAY, comingUpFixture, comingUp2Fixture, comingUp3Fixture, comingUp4Fixture } from "../../../stories/fixtures/components/coming-up.fixture.tsx";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
-import type {
-  ComingDate,
-} from "@/shared/contracts/passages/dates.ts";
+import type { ComingDate } from "@/shared/contracts/passages/dates.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
+import {
+  comingUpFixture,
+  DATE_PASSAGES,
+  DEADLINES,
+  THESIS,
+  TODAY,
+} from "../../../stories/fixtures/components/coming-up.fixture.tsx";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { matching } from "../../support/matchers.mts";
 import {
@@ -30,8 +33,7 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-
-
+import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const LIFE = {
   id: grimoireIdFixture("7e4c1a9b-3d5f-4b8e-a2c6-0d9f1b3e5a7c"),
@@ -64,9 +66,6 @@ const BIRTHDAY = coming("Mom's birthday", "2026-12-12", LIFE);
 const GRANT = coming("Grant deadline", "2027-01-15");
 const DATES: readonly ComingDate[] = [ADVISOR, ABSTRACT, BIRTHDAY, GRANT];
 
-
-
-
 const timeline = page.getByRole(...named("list", DATES_COPY.home.heading));
 
 function row({
@@ -91,7 +90,7 @@ describe("Coming up", () => {
 
   describe("use_case_home_prophecies", () => {
     test("shows dates in day order on Coming up, with a leaf, countdown and quest link for each date", async () => {
-      await render(comingUpFixture({ DATES }));
+      await render(comingUpFixture(DATES));
 
       await expect
         .poll(() =>
@@ -130,7 +129,7 @@ describe("Coming up", () => {
     test("screen readers hear each date's full day before how far off it is", {
       tags: ["discoverability"],
     }, async () => {
-      await render(comingUpFixture({ DATES }));
+      await render(comingUpFixture(DATES));
       const name = "Thursday 3 December 2026";
 
       await expect
@@ -152,7 +151,7 @@ describe("Coming up", () => {
     test("a date on today is washed and its text bold; later dates aren't", {
       tags: ["visual-pointer"],
     }, async () => {
-      await render(comingUpFixture({ DATES }));
+      await render(comingUpFixture(DATES));
 
       await expect
         .element(row(ADVISOR))
@@ -179,7 +178,7 @@ describe("Coming up", () => {
     test("with nothing coming up, it says how to make a Dates list", {
       tags: ["discoverability"],
     }, async () => {
-      await render(comingUp2Fixture());
+      await render(comingUpFixture([]));
 
       await expect.element(page.getByText(DATES_COPY.home.empty)).toBeVisible();
       await expect.element(timeline).not.toBeInTheDocument();
@@ -194,9 +193,7 @@ describe("Coming up", () => {
         id: THESIS.id,
         name: long,
       });
-      await render(
-        comingUp3Fixture({ DATES, longDate }),
-      );
+      await render(comingUpFixture([...DATES, longDate], DATE_PASSAGES));
 
       await expect.element(row(longDate)).toBeVisible();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
@@ -221,7 +218,7 @@ describe("Coming up", () => {
     test("without a Dates list there is no add button", {
       tags: ["discoverability"],
     }, async () => {
-      await render(comingUpFixture({ DATES }));
+      await render(comingUpFixture(DATES));
 
       await expect.element(timeline).toBeVisible();
       await expect.element(addDate).not.toBeInTheDocument();
@@ -230,7 +227,7 @@ describe("Coming up", () => {
     test("closing the dialog without adding keeps the text and returns focus to the field", {
       tags: ["keyboard-focus"],
     }, async () => {
-      await render(comingUp4Fixture({ DATES }));
+      await render(comingUpFixture(DATES, DATE_PASSAGES));
       await openDialog("Defence rehearsal");
 
       await expect.element(dialog).toBeVisible();
@@ -261,7 +258,7 @@ describe("Coming up", () => {
     test("a date the list already has on that day is refused in the dialog", {
       tags: ["feedback-recovery"],
     }, async () => {
-      await render(comingUp4Fixture({ DATES }));
+      await render(comingUpFixture(DATES, DATE_PASSAGES));
       await openDialog(ADVISOR.text.toUpperCase());
 
       await dialog.getByRole(...named("button", DATES_COPY.dialog.add)).click();
@@ -284,7 +281,7 @@ describe("Coming up", () => {
         kind: "problem",
         text: PASSAGES_COPY.changeProblems.missing,
       });
-      await render(comingUp4Fixture({ DATES }));
+      await render(comingUpFixture(DATES, DATE_PASSAGES));
       await openDialog("Defence rehearsal");
 
       await dialog.getByRole(...named("button", DATES_COPY.dialog.add)).click();

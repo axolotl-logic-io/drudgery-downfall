@@ -5,7 +5,6 @@
 // issue's Background's, Monday 30 November 2026. What each change saves is
 // the server tests'.
 
-import { GRIMOIRE_ID, TODAY, editablePassageFixture } from "../../../stories/fixtures/components/date-passage-page.fixture.tsx";
 import type { JSX } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -19,8 +18,11 @@ import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { savedWithHistory } from "../passages/saved-passage-change.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
+import {
+  editablePassageFixture,
+  GRIMOIRE_ID,
+  TODAY,
+} from "../../../stories/fixtures/components/date-passage-page.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { dateMark } from "../../support/parts/date-list/browser.ts";
@@ -30,8 +32,8 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-
-
+import { savedWithHistory } from "../passages/saved-passage-change.ts";
+import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const DEADLINES: Passage = {
   id: PASSAGE_ID.parse(crypto.randomUUID()),
@@ -80,9 +82,7 @@ function deadlines(
   contents: readonly Spell[] = DATES,
   list: Passage = DEADLINES,
 ): JSX.Element {
-  return (
-    editablePassageFixture({ list, contents })
-  );
+  return editablePassageFixture({ list, contents });
 }
 
 const searchBox = page.getByRole(

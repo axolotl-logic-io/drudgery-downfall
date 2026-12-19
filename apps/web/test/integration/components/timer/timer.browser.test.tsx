@@ -1,3 +1,4 @@
+import { TIMER_START as T } from "../../../../stories/features/timer/timer-runtime.fixture.tsx";
 import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 // The Timer's setup and a running timer, in Chromium, WebKit and Firefox,
 // with a clock the test sets.
@@ -17,7 +18,6 @@ import {
   renderSetup,
   renderTimer,
   SETUP_TIMER_PATH,
-  T,
 } from "../../../support/timer/timer-test-kit.tsx";
 
 vi.mock(

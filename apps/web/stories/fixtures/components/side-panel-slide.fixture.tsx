@@ -26,7 +26,7 @@ const GRIMOIRE_PANEL_LABELS = {
 const PANEL_TEXT = "Members";
 
 const OVERVIEW_TEXT = "Overview";
-function sidePanelSlideFixture(): JSX.Element {
+function sitePanelWithPageContentFixture(): JSX.Element {
   return (
     <>
       <PageHeader
@@ -39,7 +39,7 @@ function sidePanelSlideFixture(): JSX.Element {
   );
 }
 
-function headerPanelFixture(): JSX.Element {
+function grimoireSidePanelFixture(): JSX.Element {
   return (
     <HeaderPanel>
       <PageHeader
@@ -58,7 +58,7 @@ function headerPanelFixture(): JSX.Element {
   );
 }
 
-function headerPanel2Fixture(): JSX.Element {
+function timerSidePanelFixture(): JSX.Element {
   return (
     <HeaderPanel>
       <PageHeader
@@ -85,10 +85,10 @@ function headerPanel2Fixture(): JSX.Element {
 
 export {
   GRIMOIRE_PANEL_LABELS,
-  headerPanel2Fixture,
-  headerPanelFixture,
+  grimoireSidePanelFixture,
   OVERVIEW_TEXT,
   PAGE_TEXT,
   PANEL_TEXT,
-  sidePanelSlideFixture,
+  sitePanelWithPageContentFixture,
+  timerSidePanelFixture,
 };

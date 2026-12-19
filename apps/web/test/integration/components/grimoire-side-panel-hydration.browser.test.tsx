@@ -3,19 +3,17 @@
 // React keeps the server's header when the quest panel hydrates first and
 // places its Open control in that header once both are ready (#1222).
 
-import { GRIMOIRE_PANEL_LABELS, grimoirePageFixture, grimoirePage2Fixture } from "../../../stories/fixtures/components/grimoire-side-panel-hydration.fixture.tsx";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import {
+  GRIMOIRE_PANEL_LABELS,
+  grimoirePageFixture,
+} from "../../../stories/fixtures/components/grimoire-side-panel-hydration.fixture.tsx";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
-
-
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const HEADER_HEIGHT = "--page-header-height";
 
@@ -46,19 +44,13 @@ describe("quest side panel hydration", () => {
         Promise.withResolvers<void>();
       const recoverableErrors: unknown[] = [];
       container = document.createElement("div");
-      container.innerHTML = renderToString(
-        grimoirePageFixture(),
-      );
+      container.innerHTML = renderToString(grimoirePageFixture());
       document.body.append(container);
-      root = hydrateRoot(
-        container,
-        grimoirePage2Fixture({ headerArrives }),
-        {
-          onRecoverableError: (error: unknown): void => {
-            recoverableErrors.push(error);
-          },
+      root = hydrateRoot(container, grimoirePageFixture({ headerArrives }), {
+        onRecoverableError: (error: unknown): void => {
+          recoverableErrors.push(error);
         },
-      );
+      });
       const banner = page.getByRole("banner");
       const serverHeader = banner.element();
 

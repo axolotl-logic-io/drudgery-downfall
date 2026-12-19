@@ -1,6 +1,16 @@
-import { GRIMOIRES, PAGE_TEXT, pageHeaderFixture, pageHeader2Fixture, siteHeaderFixture, sitePanelFixture, siteHeader2Fixture, pageHeader3Fixture } from "../../../stories/fixtures/components/site-header.fixture.tsx";
 import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import {
+  GRIMOIRES,
+  headerWithEmptyMainFixture,
+  PAGE_TEXT,
+  pageHeaderWithTrailFixture,
+  signedInPageHeaderFixture,
+  signedOutPageHeaderFixture,
+  siteHeaderFixture,
+  siteHeaderWithPageContentFixture,
+  sitePanelFixture,
+} from "../../../stories/fixtures/components/site-header.fixture.tsx";
 // The pinned page header and its site panel in Chromium, WebKit and Firefox.
 
 import type { JSX } from "react";
@@ -15,11 +25,7 @@ import {
 } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import {
-  PageHeader,
-} from "@/client/features/site/page-header.tsx";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
-import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { ACTIVITIES_COPY } from "@/shared/presentation/copy/activities.ts";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
@@ -36,19 +42,6 @@ import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { WORKSPACES_COPY } from "@/shared/presentation/copy/workspaces.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import {
-  SIGNED_IN_USER,
-  signInAs,
-} from "../auth/current-user-test-kit.ts";
-import {
-  usePathname,
-  useSearchParams,
-} from "./router-test-kit.ts";
-import {
-  installThemeFonts,
-  loadFonts,
-} from "../themes/theme-fonts-test-kit.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
 import { trailContent } from "../../support/parts/header/browser.ts";
 import {
   closeButton,
@@ -69,17 +62,22 @@ import {
   type ViewportSize,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
+import { SIGNED_IN_USER, signInAs } from "../auth/current-user-test-kit.ts";
+import {
+  installThemeFonts,
+  loadFonts,
+} from "../themes/theme-fonts-test-kit.ts";
+import { applyTheme } from "../themes/theme-test-kit.ts";
+import { usePathname, useSearchParams } from "./router-test-kit.ts";
 
 // SignedInHeader reads the session and reports experience gains.
 vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
-  () =>
-    import("../experience/experience-store-test-kit.ts"),
+  () => import("../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
   import("@/server/reads/experience/experience-reads.ts"),
-  () =>
-    import("../experience/experience-reads-test-kit.ts"),
+  () => import("../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(
   import("@/server/auth/current-user.ts"),
@@ -138,13 +136,11 @@ function stayOnThisPage(event: MouseEvent): void {
 
 // The panel of a signed-in user.
 function signedInPanel(): JSX.Element {
-  return (
-    sitePanelFixture()
-  );
+  return sitePanelFixture();
 }
 
 function renderSignedIn(): ReturnType<typeof render> {
-  return render(pageHeaderFixture({ signedInPanel }));
+  return render(signedInPageHeaderFixture({ signedInPanel }));
 }
 
 // The page under the header, in signedInFrame.
@@ -154,16 +150,13 @@ const BESIDE = 20;
 
 // The signed-in header over a page, as the root layout renders them.
 function signedInFrame(): JSX.Element {
-  return (
-    siteHeader2Fixture({ signedInPanel })
-  );
+  return siteHeaderWithPageContentFixture({ signedInPanel });
 }
 
 const LONG_NAME_REPEATS = 20;
 const LONG_NAME = "Long quest name ".repeat(LONG_NAME_REPEATS);
 // Enough lines to scroll the page on any screen.
 const PASSAGE_LINES = Array.from({ length: 200 }, (_, line) => `Line ${line}`);
-
 
 function bannerBounds(): Omit<DOMRectReadOnly, "toJSON"> {
   const { x, y, width, height, top, right, bottom, left } = boxOfNow(
@@ -175,9 +168,7 @@ function bannerBounds(): Omit<DOMRectReadOnly, "toJSON"> {
 // The signed-in header with the trail band of items, as the @header slot
 // renders it.
 function bandedHeader(items: readonly Breadcrumb[]): JSX.Element {
-  return (
-    pageHeader3Fixture({ signedInPanel, items })
-  );
+  return pageHeaderWithTrailFixture({ signedInPanel, items });
 }
 
 function trailNavigation(): Locator {
@@ -188,10 +179,7 @@ function pageHeading(): Locator {
   return page.getByRole("heading", { level: 1 });
 }
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 describe("site header", () => {
   beforeAll(async () => {
@@ -454,12 +442,10 @@ describe("site header", () => {
       await setViewport(LAPTOP_VIEWPORT);
       usePathname.mockReturnValue("/badlands");
       function framed(label: string): JSX.Element {
-        return (
-          <PageHeader
-            panel={signedInPanel()}
-            trail={<TrailBand items={[{ label }]} />}
-          />
-        );
+        return pageHeaderWithTrailFixture({
+          signedInPanel,
+          items: [{ label }],
+        });
       }
       const screen = await render(framed(FIGHTS_COPY.badlands));
       await openPanel();
@@ -588,7 +574,7 @@ describe("site header", () => {
     test("offers a visitor the Timer, account links, appearance choices and Credits", {
       tags: ["discoverability"],
     }, async () => {
-      await render(pageHeader2Fixture());
+      await render(signedOutPageHeaderFixture());
       await openPanel();
 
       expect(
@@ -648,11 +634,8 @@ describe("site header", () => {
           if (!quests) {
             trail = [GRIMOIRES, { label: SETTINGS_COPY.heading }];
           }
-          return (
-            <>
-              {await SignedInHeader({ breadcrumbs: trail })}
-              <main />
-            </>
+          return headerWithEmptyMainFixture(
+            await SignedInHeader({ breadcrumbs: trail }),
           );
         }
         const screen = await render(await location(true));
@@ -762,7 +745,11 @@ describe("site header", () => {
       applyTheme();
       await setViewport(IPHONE_15_VIEWPORT);
       await render(
-        siteHeaderFixture({ bandedHeader, LONG_NAME, PASSAGE_LINES }),
+        siteHeaderFixture({
+          bandedHeader,
+          longName: LONG_NAME,
+          passageLines: PASSAGE_LINES,
+        }),
       );
       await loadFonts();
       window.scrollTo(0, window.innerHeight);
@@ -879,7 +866,7 @@ describe("site header", () => {
           NARROWEST_VIEWPORT.width,
         );
 
-        await screen.rerender(pageHeader2Fixture());
+        await screen.rerender(signedOutPageHeaderFixture());
 
         await expect.element(trailNavigation()).not.toBeInTheDocument();
         await expect.element(pageHeading()).not.toBeInTheDocument();

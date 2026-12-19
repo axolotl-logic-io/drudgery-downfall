@@ -17,7 +17,7 @@ import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 const GRIMOIRES: Breadcrumb = { label: LIBRARY_COPY.name, href: "/library" };
 
 const PAGE_TEXT = "The page";
-function pageHeaderFixture({
+function signedInPageHeaderFixture({
   signedInPanel,
 }: {
   readonly signedInPanel: () => JSX.Element;
@@ -25,24 +25,24 @@ function pageHeaderFixture({
   return <PageHeader panel={signedInPanel()} />;
 }
 
-function pageHeader2Fixture(): JSX.Element {
+function signedOutPageHeaderFixture(): JSX.Element {
   return <PageHeader />;
 }
 
 function siteHeaderFixture({
   bandedHeader,
-  LONG_NAME,
-  PASSAGE_LINES,
+  longName,
+  passageLines,
 }: {
   readonly bandedHeader: (items: readonly Breadcrumb[]) => JSX.Element;
-  readonly LONG_NAME: string;
-  readonly PASSAGE_LINES: string[];
+  readonly longName: string;
+  readonly passageLines: string[];
 }): JSX.Element {
   return (
     <>
-      {bandedHeader([GRIMOIRES, { label: LONG_NAME }])}
+      {bandedHeader([GRIMOIRES, { label: longName }])}
       <main>
-        {PASSAGE_LINES.map((line) => (
+        {passageLines.map((line) => (
           <p key={line}>{line}</p>
         ))}
       </main>
@@ -67,7 +67,7 @@ function sitePanelFixture(): JSX.Element {
   );
 }
 
-function siteHeader2Fixture({
+function siteHeaderWithPageContentFixture({
   signedInPanel,
 }: {
   readonly signedInPanel: () => JSX.Element;
@@ -82,7 +82,7 @@ function siteHeader2Fixture({
   );
 }
 
-function pageHeader3Fixture({
+function pageHeaderWithTrailFixture({
   signedInPanel,
   items,
 }: {
@@ -94,13 +94,23 @@ function pageHeader3Fixture({
   );
 }
 
+function headerWithEmptyMainFixture(header: JSX.Element): JSX.Element {
+  return (
+    <>
+      {header}
+      <main />
+    </>
+  );
+}
+
 export {
   GRIMOIRES,
+  headerWithEmptyMainFixture,
   PAGE_TEXT,
-  pageHeader2Fixture,
-  pageHeader3Fixture,
-  pageHeaderFixture,
-  siteHeader2Fixture,
+  pageHeaderWithTrailFixture,
+  signedInPageHeaderFixture,
+  signedOutPageHeaderFixture,
   siteHeaderFixture,
+  siteHeaderWithPageContentFixture,
   sitePanelFixture,
 };

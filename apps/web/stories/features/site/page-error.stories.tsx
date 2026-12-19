@@ -6,16 +6,19 @@ import {
   checkDefault,
   checkRecognisedFailure,
 } from "../../../test/storybook/features/site/page-error.play.ts";
-import { ERROR_CASE } from "./page-error.fixture.ts";
+import {
+  ERROR_CASE,
+  pageErrorFixture,
+  UNRECOGNISED_FAILURE,
+} from "./page-error.fixture.tsx";
 
 const meta = preview.meta({
   title: "Features/Site/Page Error",
   component: PageError,
   tags: ["autodocs"],
+  render: pageErrorFixture,
   args: {
-    error: Object.assign(new Error("Example page error"), {
-      digest: "unknown",
-    }),
+    error: UNRECOGNISED_FAILURE,
     retry: fn(),
   },
 });

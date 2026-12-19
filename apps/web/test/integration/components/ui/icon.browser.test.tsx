@@ -1,18 +1,19 @@
-import { ICON_LABEL, SYMBOLS, NEXT_CONTROL, iconFixture } from "../../../../stories/fixtures/components/ui/icon.fixture.tsx";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../../themes/theme-test-kit.ts";
+import {
+  ICON_LABEL,
+  iconFixture,
+  NEXT_CONTROL,
+  SYMBOLS,
+} from "../../../../stories/fixtures/components/ui/icon.fixture.tsx";
 import { decorativeIcon } from "../../../support/parts/icon/browser.ts";
 import { boxOf, tabForward } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
+import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 const ORDINARY_ICON_SIZE_PX = 16;
-
-
-
-
 
 describe("icon", () => {
   test.each(THEMES)(
@@ -21,9 +22,7 @@ describe("icon", () => {
       expect.hasAssertions();
 
       applyTheme(theme);
-      await render(
-        iconFixture(),
-      );
+      await render(iconFixture());
       page
         .getByRole(...named("button", ICON_LABEL))
         .element()

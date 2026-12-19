@@ -1,4 +1,3 @@
-import { MEMBERS_PANEL_LABELS, OWNER, MEMBER, INVITEE, GRIMOIRE_ID, grimoireSidePanelFixture, grimoireMembersFixture, pendingGrimoiresFixture } from "../../../stories/fixtures/components/grimoire-members.fixture.tsx";
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -17,11 +16,18 @@ import {
 } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
-import { holdAction } from "../../support/hold-action-test-kit.ts";
 import {
-  grimoireIdFixture,
-} from "../../support/id-fixtures.ts";
+  GRIMOIRE_ID,
+  grimoireMembersFixture,
+  grimoireSidePanelFixture,
+  INVITEE,
+  MEMBER,
+  MEMBERS_PANEL_LABELS,
+  OWNER,
+  pendingGrimoiresFixture,
+} from "../../../stories/fixtures/components/grimoire-members.fixture.tsx";
+import { holdAction } from "../../support/hold-action-test-kit.ts";
+import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import {
   boxOfNow,
   LAPTOP_VIEWPORT,
@@ -34,25 +40,18 @@ import {
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { applyTheme } from "../themes/theme-test-kit.ts";
 import {
   measureTargets,
   pagePassageWidth,
   smallTargets,
 } from "../touch-targets-test-kit.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
-
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const REMOVE_OWNER = /remove morgan/iu;
 const INVITED_BY_MORGAN = /Morgan invited you/u;
 const WORD_BREAK_NAME = "Thursday bread in Portuguese with neighbours";
-
-
-
-
 
 // A tablet's screen, where the quest sidebar is still a drawer, and a
 // common phone's.
@@ -74,21 +73,16 @@ const GRIMOIRE_B: PendingGrimoire = {
   invitedAt: new Date("2026-11-04T10:00:00Z"),
 };
 
-
 const invite = vi.mocked(inviteToGrimoireAction);
 const remove = vi.mocked(removeFromGrimoireAction);
 
 function members(viewer = OWNER.id): JSX.Element {
-  return (
-    grimoireMembersFixture({ viewer })
-  );
+  return grimoireMembersFixture({ viewer });
 }
 
 // Opens a drawer with member controls to test confirmation dialogs inside it.
 async function openSidebarMembers(viewer = OWNER.id): Promise<void> {
-  await render(
-    grimoireSidePanelFixture({ members, viewer }),
-  );
+  await render(grimoireSidePanelFixture({ members, viewer }));
   await page.getByRole(...named("button", MEMBERS_PANEL_LABELS.expand)).click();
   await animationsDone();
 }

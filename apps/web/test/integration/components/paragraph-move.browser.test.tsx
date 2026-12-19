@@ -1,24 +1,21 @@
-import { FLOODS, AFTERMATH, paragraphEditorFixture } from "../../../stories/fixtures/components/paragraph-move.fixture.tsx";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { NODE_ID, } from "@/shared/domain/essays/outline.ts";
+import { NODE_ID } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
-import { refresh } from "./router-test-kit.ts";
+import {
+  AFTERMATH,
+  FLOODS,
+  paragraphEditorFixture,
+} from "../../../stories/fixtures/components/paragraph-move.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
 import { named } from "../../support/stable/named.ts";
+import { refresh } from "./router-test-kit.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
-
-
-
-
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const current: ParagraphView = {
   id: NODE_ID.parse(crypto.randomUUID()),
@@ -31,9 +28,7 @@ const current: ParagraphView = {
 describe("paragraph editor", () => {
   test("moves the open paragraph to another section", async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
-    await render(
-      paragraphEditorFixture({ current }),
-    );
+    await render(paragraphEditorFixture({ current }));
     const open = page.getByRole(...named("button", COPY.moveTo));
     await open.click();
     const destination = page.getByRole(...named("combobox", COPY.destination));

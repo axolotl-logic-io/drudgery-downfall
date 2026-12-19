@@ -1,7 +1,6 @@
 // "use_case_home_pins": Home's pinned sections as cards, over the All
 // sections table that pins and unpins them.
 
-import { homePinsFixture, homePins2Fixture } from "../../../stories/fixtures/components/home-pins.fixture.tsx";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -14,9 +13,13 @@ import {
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
+import { inPageFrame } from "../../../stories/fixtures/app/page-frame.fixture.tsx";
+import {
+  homePinsFixture,
+  pinBodyFixture,
+} from "../../../stories/fixtures/components/home-pins.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
-import { inPageFrame } from "../../../stories/fixtures/app/page-frame.fixture.tsx";
 
 const VITALS: string = HOME_COPY.sections.vitals.name;
 const FIGHT: string = HOME_COPY.sections.fight.name;
@@ -27,7 +30,7 @@ const COMING_UP: string = HOME_COPY.sections["coming-up"].name;
 
 // Each section's card body names it, and it holds two of whatever it shows.
 function section(id: HomeSection): HomeSectionView {
-  return { body: homePins2Fixture({ id }), size: "2 things" };
+  return { body: pinBodyFixture({ id }), size: "2 things" };
 }
 
 const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
@@ -43,7 +46,7 @@ const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
 const TABLE_ROWS: number = HOME_SECTION.options.length + 1;
 
 async function renderPins(pins: readonly HomePin[]): Promise<void> {
-  await render(inPageFrame(homePinsFixture({ pins, SECTIONS })));
+  await render(inPageFrame(homePinsFixture({ pins, sections: SECTIONS })));
 }
 
 function pinned(): ReturnType<typeof page.getByRole> {

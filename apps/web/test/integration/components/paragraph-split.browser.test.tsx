@@ -1,4 +1,3 @@
-import { paragraphEditorFixture } from "../../../stories/fixtures/components/paragraph-split.fixture.tsx";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -7,14 +6,12 @@ import { citationMarker } from "@/shared/domain/essays/citation.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
+import { paragraphEditorFixture } from "../../../stories/fixtures/components/paragraph-split.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const CITATION = crypto.randomUUID();
 const current: ParagraphView = {
@@ -49,9 +46,7 @@ function caretBefore(field: Element, text: string): void {
 
 describe("paragraph split", () => {
   test("blank lines typed into a paragraph split it with its parts in order", async () => {
-    await render(
-      paragraphEditorFixture({ current }),
-    );
+    await render(paragraphEditorFixture({ current }));
     const field = page.getByRole(...named("textbox", COPY.paragraphText));
     field.element().focus();
     caretBefore(field.element(), " Two");

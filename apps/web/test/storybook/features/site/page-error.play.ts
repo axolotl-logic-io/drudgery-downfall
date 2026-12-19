@@ -3,7 +3,7 @@ import type { StoryContext } from "storybook/internal/csf";
 import { expect } from "storybook/test";
 import { userMessage } from "@/shared/contracts/app-error.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
-import { ERROR_CASE } from "../../../../stories/features/site/page-error.fixture.ts";
+import { ERROR_CASE } from "../../../../stories/features/site/page-error.fixture.tsx";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 
 async function checkDefault({ canvas }: StoryContext): Promise<void> {

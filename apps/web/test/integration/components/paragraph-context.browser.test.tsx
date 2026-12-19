@@ -1,4 +1,3 @@
-import { paragraphEditorFixture } from "../../../stories/fixtures/components/paragraph-context.fixture.tsx";
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -7,13 +6,10 @@ import { NODE_ID } from "@/shared/domain/essays/outline.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
+import { paragraphEditorFixture } from "../../../stories/fixtures/components/paragraph-context.fixture.tsx";
 import { named } from "../../support/stable/named.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
-
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
 const CITATION = crypto.randomUUID();
@@ -54,9 +50,7 @@ const after: ParagraphView = {
 };
 
 function editor(essayId = ESSAY): JSX.Element {
-  return (
-    paragraphEditorFixture({ essayId, current, first, before, after })
-  );
+  return paragraphEditorFixture({ essayId, current, first, before, after });
 }
 
 describe("paragraph context", () => {

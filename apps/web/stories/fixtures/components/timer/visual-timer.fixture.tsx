@@ -69,7 +69,7 @@ function visualTimerFixture({
   );
 }
 
-function visualTimer2Fixture({
+function timerSetupAndDisplayFixture({
   startTime,
 }: {
   readonly startTime: () => number;
@@ -87,7 +87,7 @@ export {
   currentTimerProviderFixture,
   FIFTY_TEN,
   invalidTimerPageFixture,
-  visualTimer2Fixture,
+  timerSetupAndDisplayFixture,
   visualTimerFixture,
   WORK,
 };

@@ -11,7 +11,7 @@ import { render } from "vitest-browser-react";
 import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/presentation/themes/theme-choice.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import { appearanceChoicesFixture } from "../../../stories/fixtures/components/appearance-choices.touch.fixture.tsx";
+import { appearanceChoicesFixture } from "../../../stories/features/appearance/appearance-choices.fixture.tsx";
 import {
   boxOf,
   boxOfNow,

@@ -1,10 +1,20 @@
-import { SAVE, SAVED, UNDONE, UNDO, OPEN, CLOSE, COPY, COPIED, FOLLOWING, notificationExampleFixture } from "../../../../stories/fixtures/components/ui/notification.fixture.tsx";
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
-import { usePathname } from "../router-test-kit.ts";
+import {
+  CLOSE,
+  COPIED,
+  COPY,
+  FOLLOWING,
+  notificationExampleFixture,
+  OPEN,
+  SAVE,
+  SAVED,
+  UNDO,
+  UNDONE,
+} from "../../../../stories/fixtures/components/ui/notification.fixture.tsx";
 import {
   boxOf,
   NARROWEST_VIEWPORT,
@@ -12,25 +22,11 @@ import {
   tabForward,
 } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
+import { usePathname } from "../router-test-kit.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("../router-test-kit.ts"),
-);
+vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
 
-
-
-
-
-
-
-
-
-
-
-const EXAMPLE: JSX.Element = (
-  notificationExampleFixture()
-);
+const EXAMPLE: JSX.Element = notificationExampleFixture();
 
 describe("bottom notification", () => {
   beforeEach(async () => {
@@ -103,16 +99,12 @@ describe("bottom notification", () => {
     await expect.element(status).toHaveTextContent(COPIED);
 
     usePathname.mockReturnValue("/library");
-    await view.rerender(
-      notificationExampleFixture(),
-    );
+    await view.rerender(notificationExampleFixture());
 
     expect(status.query()).toBeNull();
 
     usePathname.mockReturnValue("/");
-    await view.rerender(
-      notificationExampleFixture(),
-    );
+    await view.rerender(notificationExampleFixture());
 
     expect(status.query()).toBeNull();
   });

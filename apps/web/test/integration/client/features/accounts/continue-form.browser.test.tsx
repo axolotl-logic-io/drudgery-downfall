@@ -10,9 +10,9 @@ import {
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import {
-  continueForm2Fixture,
-  continueForm3Fixture,
-  continueFormFixture,
+  signInFixture,
+  signUpFixture,
+  signUpWithDestinationFixture,
 } from "../../../../../stories/fixtures/client/features/accounts/continue-form.fixture.tsx";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
@@ -33,7 +33,7 @@ describe("sign-in continuation", () => {
       kind: "invalid",
       message: LINK_PAGE_COPY.nameInvalid,
     });
-    await render(continueFormFixture({ TIME_ZONES }));
+    await render(signUpWithDestinationFixture(TIME_ZONES));
     const name = page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
 
     await expect.element(name).toBeRequired();
@@ -61,7 +61,7 @@ describe("sign-in continuation", () => {
   test("existing account sign-in offers Continue without asking for a name", {
     tags: ["discoverability"],
   }, async () => {
-    await render(continueForm2Fixture({ TIME_ZONES }));
+    await render(signInFixture(TIME_ZONES));
 
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
     await expect.element(page.getByRole("combobox")).not.toBeInTheDocument();
@@ -72,7 +72,7 @@ describe("sign-in continuation", () => {
 
   test("use_case_sign_up offers the browser's time zone, and sends the one chosen", async () => {
     const sent = holdAction(actions.continueSignInAction);
-    await render(continueForm3Fixture({ TIME_ZONES }));
+    await render(signUpFixture(TIME_ZONES));
     const timeZone = page.getByRole(
       ...named("combobox", ACCOUNT_COPY.timeZoneLabel),
     );

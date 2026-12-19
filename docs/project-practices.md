@@ -40,7 +40,7 @@ Organize tests by the behavior and dependencies they exercise. Within each suite
 | Suite | Tests | Folder |
 | --- | --- | --- |
 | Unit | isolated logic | `test/unit/` |
-| UI component | rendering and interaction with UI in a browser | `stories/` |
+| UI component | rendering and interaction with story fixtures in a browser | `test/integration/`, `test/storybook/` |
 | Integration | server, database, repository tooling and browser infrastructure | `test/integration/` |
 | System | the whole built program through its entry points, with external services faked | `test/system/` |
 | System integration | the program against real external services; opt-in, never in the default gates | `test/system-integration/` |
@@ -107,7 +107,7 @@ If a test needs a prerequisite to continue, assert it with
 
 See [Drudgery's Downfall test practices](project-practices-tests.md) for local test runs, product test categories, mock assertions, and the audit checklist.
 
-- Give each use case a primary test in the lane that can observe its risk. Use the repository lane for logic and tooling, stories for UI rendering and interaction, system tests for outcomes that depend on the built site and its router, acceptance tests for issue scenarios, and server tests for real server or database behavior that needs no page.
+- Give each use case a primary test in the lane that can observe its risk. Use the repository lane for logic and tooling, browser tests with story fixtures for UI rendering and interaction, system tests for outcomes that depend on the built site and its router, acceptance tests for issue scenarios, and server tests for real server or database behavior that needs no page.
 - Add a second test only for a distinct risk. Run a regression test with the bug present and confirm it fails for the expected reason.
 - Run `mise run test` again after fixing failures.
 - Inject only the storage fault the case exercises. Keep server and Playwright runs isolated in separate test databases.

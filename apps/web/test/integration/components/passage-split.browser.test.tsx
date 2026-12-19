@@ -3,7 +3,6 @@
 // parts, takes more, and checks every part before it saves. What the split
 // saves is the server tests'.
 
-import { GRIMOIRE_ID, PASSAGE, editablePassageFixture } from "../../../stories/fixtures/components/passage-split.fixture.tsx";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -11,11 +10,14 @@ import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { savedWithHistory } from "../passages/saved-passage-change.ts";
+import {
+  editablePassageFixture,
+  GRIMOIRE_ID,
+  PASSAGE,
+} from "../../../stories/fixtures/components/passage-split.fixture.tsx";
 import { pasteText } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-
-
+import { savedWithHistory } from "../passages/saved-passage-change.ts";
 
 const status = page.getByRole("status").filter({ hasText: "split into" });
 const COPY = PASSAGES_COPY.split(PASSAGE.type);
@@ -39,9 +41,7 @@ function task(text: string, more: Partial<Spell> = {}): Spell {
 }
 
 function list(contents: readonly Spell[]): React.JSX.Element {
-  return (
-    editablePassageFixture({ contents })
-  );
+  return editablePassageFixture({ contents });
 }
 
 function actions(): ReturnType<typeof page.getByRole> {

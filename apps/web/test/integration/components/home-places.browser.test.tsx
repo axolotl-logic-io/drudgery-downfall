@@ -1,6 +1,5 @@
 // Home's places stay in one row on the narrowest phone.
 
-import { homePlacesFixture } from "../../../stories/fixtures/components/home-places.fixture.tsx";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -8,17 +7,18 @@ import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import {
-  installThemeFonts,
-  loadFonts,
-} from "../themes/theme-fonts-test-kit.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
+import { homePlacesFixture } from "../../../stories/fixtures/components/home-places.fixture.tsx";
 import {
   boxOfNow,
   NARROWEST_VIEWPORT,
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
+import {
+  installThemeFonts,
+  loadFonts,
+} from "../themes/theme-fonts-test-kit.ts";
+import { applyTheme } from "../themes/theme-test-kit.ts";
 
 const PLACES = [
   LIBRARY_COPY.name,

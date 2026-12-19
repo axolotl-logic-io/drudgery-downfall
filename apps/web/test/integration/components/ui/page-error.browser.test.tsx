@@ -3,20 +3,22 @@
 // default theme attributes. PageError applies the saved theme
 // itself, so the error page looks like every other page.
 
-import { pageErrorFixture, pageError2Fixture } from "../../../../stories/fixtures/components/ui/page-error.fixture.tsx";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
 import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
 import { DEFAULT_THEME } from "@/shared/presentation/themes/themes.ts";
+import {
+  pageErrorFixture,
+  UNRECOGNISED_FAILURE,
+} from "../../../../stories/features/site/page-error.fixture.tsx";
+import { pageErrorWithHeaderFixture } from "../../../../stories/fixtures/components/ui/page-error.fixture.tsx";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 // The browser's cookies when Espresso Leather is saved, beside a stale cookie from the
 // removed Extras switches, which must hide nothing.
 const SAVED_COOKIES = "theme=espresso-leather; hidden-extras=page-decorations";
-
-
 
 function noRetry(): void {
   // The tests never retry.
@@ -25,7 +27,9 @@ function noRetry(): void {
 function renderErrorPage(cookies: string): ReturnType<typeof render> {
   vi.spyOn(Document.prototype, "cookie", "get").mockReturnValue(cookies);
   applyTheme();
-  return render(pageErrorFixture({ noRetry }));
+  return render(
+    pageErrorFixture({ error: UNRECOGNISED_FAILURE, retry: noRetry }),
+  );
 }
 
 describe("page error", () => {
@@ -36,9 +40,7 @@ describe("page error", () => {
   test("under a trail band, which names the page, its heading is a section's", {
     tags: ["discoverability"],
   }, async () => {
-    await render(
-      pageError2Fixture({ noRetry }),
-    );
+    await render(pageErrorWithHeaderFixture({ noRetry }));
 
     await expect
       .element(page.getByRole("heading", { level: 2 }))

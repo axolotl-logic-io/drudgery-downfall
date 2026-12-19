@@ -11,17 +11,13 @@ const PASSAGE: Passage = {
   type: "tally",
   version: 2,
 };
-function editablePassageFixture({
-  CONTENTS,
-}: {
-  readonly CONTENTS: readonly Spell[];
-}): JSX.Element {
+function editablePassageFixture(contents: readonly Spell[]): JSX.Element {
   return (
     <EditablePassage
       view="page"
       questId={TALLY_GRIMOIRE.quest.id}
       list={PASSAGE}
-      contents={CONTENTS}
+      contents={contents}
       moveGrimoires={[]}
       tallies={TALLY_GRIMOIRE}
     />

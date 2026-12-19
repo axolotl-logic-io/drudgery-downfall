@@ -1,9 +1,16 @@
-import { PAGE_TEXT, GRIMOIRE_PANEL_LABELS, PANEL_TEXT, OVERVIEW_TEXT, sidePanelSlideFixture, headerPanelFixture, headerPanel2Fixture } from "../../../stories/fixtures/components/side-panel-slide.fixture.tsx";
 import type { JSX } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { applyTheme } from "../themes/theme-test-kit.ts";
+import {
+  GRIMOIRE_PANEL_LABELS,
+  grimoireSidePanelFixture,
+  OVERVIEW_TEXT,
+  PAGE_TEXT,
+  PANEL_TEXT,
+  sitePanelWithPageContentFixture,
+  timerSidePanelFixture,
+} from "../../../stories/fixtures/components/side-panel-slide.fixture.tsx";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
   grimoireLayoutContent,
@@ -30,11 +37,9 @@ import {
   tabForward,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
+import { applyTheme } from "../themes/theme-test-kit.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 const SLIDE_MS = 125;
 const MS_PER_SECOND = 1000;
@@ -42,32 +47,16 @@ const BESIDE = 8;
 // A panel speeds up as it goes, arriving or leaving.
 const EASING = "ease-in";
 
-
-
-
-
-
-
-
-
-
-
 function siteFrame(): JSX.Element {
-  return (
-    sidePanelSlideFixture()
-  );
+  return sitePanelWithPageContentFixture();
 }
 
 function grimoireFrame(): JSX.Element {
-  return (
-    headerPanelFixture()
-  );
+  return grimoireSidePanelFixture();
 }
 
 function timerFrame(): JSX.Element {
-  return (
-    headerPanel2Fixture()
-  );
+  return timerSidePanelFixture();
 }
 
 // Whether the user can see `dialog`, or would if it were in view. WebKit

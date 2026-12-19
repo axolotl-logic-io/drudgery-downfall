@@ -37,8 +37,28 @@ import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
+import { FOX_GRIMOIRE } from "../../../../../stories/fixtures/app/grimoire-pages.fixture.ts";
+import { inPageFrame } from "../../../../../stories/fixtures/app/page-frame.fixture.tsx";
 import { inSiteFrame } from "../../../../../stories/fixtures/app/site-frame.fixture.tsx";
 import { siteHeaderAt } from "../../../../../stories/fixtures/app/site-header.fixture.tsx";
+import {
+  SKETCH,
+  SKETCH_ID,
+  STRETCH,
+} from "../../../../../stories/fixtures/components/streak-grimoire.fixture.ts";
+import { holdAction } from "../../../../support/hold-action-test-kit.ts";
+import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
+import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
+import {
+  boxOf,
+  boxOfNow,
+  LAPTOP_VIEWPORT,
+  NARROWEST_VIEWPORT,
+  reduceMotion,
+  setViewport,
+} from "../../../../support/stable/browser.ts";
+import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
+import { named } from "../../../../support/stable/named.ts";
 import {
   SIGNED_IN_USER,
   signInAs,
@@ -53,27 +73,7 @@ import {
   TASKS,
 } from "../../../grimoires/grimoire-overview-fixtures.ts";
 import { savedWithHistory } from "../../../passages/saved-passage-change.ts";
-import {
-  SKETCH,
-  SKETCH_ID,
-  STRETCH,
-} from "../../../../../stories/fixtures/components/streak-grimoire.fixture.ts";
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
-import { holdAction } from "../../../../support/hold-action-test-kit.ts";
-import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
-import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
-import {
-  boxOf,
-  boxOfNow,
-  LAPTOP_VIEWPORT,
-  NARROWEST_VIEWPORT,
-  reduceMotion,
-  setViewport,
-} from "../../../../support/stable/browser.ts";
-import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
-import { named } from "../../../../support/stable/named.ts";
-import { FOX_GRIMOIRE } from "../../../../../stories/fixtures/app/grimoire-pages.fixture.ts";
-import { inPageFrame } from "../../../../../stories/fixtures/app/page-frame.fixture.tsx";
 
 vi.mock(
   import("@/server/auth/current-user.ts"),
@@ -81,17 +81,11 @@ vi.mock(
 );
 vi.mock(
   import("@/server/writes/experience/experience-store.ts"),
-  () =>
-    import(
-      "../../../experience/experience-store-test-kit.ts"
-    ),
+  () => import("../../../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
   import("@/server/reads/experience/experience-reads.ts"),
-  () =>
-    import(
-      "../../../experience/experience-reads-test-kit.ts"
-    ),
+  () => import("../../../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
   getGrimoire:

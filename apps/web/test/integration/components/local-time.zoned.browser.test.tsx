@@ -1,7 +1,6 @@
 // LocalTime shows the browser's day without a hydration mismatch. The
 // zoned browser projects verify English formatting in New York and Tokyo.
 
-import { INSTANT, localTimeFixture, localTime2Fixture } from "../../../stories/fixtures/components/local-time.zoned.fixture.tsx";
 import type { ReactNode } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -21,17 +20,20 @@ import {
   type TimeDetail,
 } from "@/shared/presentation/time-format.ts";
 import {
+  INSTANT,
+  localTimeFixture,
+} from "../../../stories/fixtures/components/local-time.zoned.fixture.tsx";
+import { boxOf, boxOfNow } from "../../support/stable/browser.ts";
+import { requireTestCondition } from "../../support/test-condition.ts";
+import {
   installThemeFonts,
   loadFonts,
 } from "../themes/theme-fonts-test-kit.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
-import { boxOf, boxOfNow } from "../../support/stable/browser.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 
 // 20:16 on October 12 in New York (EDT), October 13 in UTC, and 9:16 the
 // next morning in Tokyo: the release sweep's quest, which showed
 // "12:16 AM".
-
 
 // The instant's day and minute as she reads them in a zone.
 interface ZoneTimes {
@@ -167,9 +169,7 @@ describe("local time formatting", () => {
   });
 
   test(`a spell's day uses the browser zone, in ${browserZone()}`, async () => {
-    const hydration = serverRenderThenHydrate(
-      localTimeFixture(),
-    );
+    const hydration = serverRenderThenHydrate(localTimeFixture("day"));
 
     expect(hydration.serverTime).toStrictEqual(hiddenServerTime("day"));
     await expect
@@ -185,7 +185,7 @@ describe("local time formatting", () => {
     tags: ["visual-pointer"],
   }, async () => {
     const { reservedWidth } = serverRenderThenHydrate(
-      localTime2Fixture(),
+      localTimeFixture("minute"),
     );
 
     await expect.element(page.getByText(zoneTimes().minute)).toBeVisible();

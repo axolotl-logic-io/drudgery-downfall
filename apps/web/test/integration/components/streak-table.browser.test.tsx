@@ -2,7 +2,6 @@
 // checked off in place in any of the last seven periods, before a task was
 // added too.
 
-import { streakTableFixture, streakTable2Fixture, streakTable3Fixture } from "../../../stories/fixtures/components/streak-table.fixture.tsx";
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -20,12 +19,14 @@ import {
   STREAK_PASSAGE_ID,
   STRETCH,
 } from "../../../stories/fixtures/components/streak-grimoire.fixture.ts";
+import {
+  dailyStreaksWithoutTaskPassagesFixture,
+  streakTableFixture,
+  streakTablesByCadenceFixture,
+} from "../../../stories/fixtures/components/streak-table.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { containing, named } from "../../support/stable/named.ts";
-
-
-
 
 const STREAK_UNIT = /[a-z]+/u;
 
@@ -66,9 +67,7 @@ const LONGER_GRIMOIRE: StreakGrimoire = {
 
 // Home's three streak tables, one for each cadence.
 function everyCadence(quests: readonly StreakGrimoire[]): JSX.Element {
-  return (
-    streakTable3Fixture({ quests })
-  );
+  return streakTablesByCadenceFixture({ quests });
 }
 
 function addDaily(): ReturnType<typeof page.getByRole> {
@@ -83,9 +82,7 @@ describe("use_case_home_add_recurring_task", () => {
   test("canceling discards the draft and restores focus to Add", {
     tags: ["keyboard-focus"],
   }, async () => {
-    await render(
-      streakTableFixture(),
-    );
+    await render(streakTableFixture());
     await addDaily().click();
     await taskField().fill(CALL);
     const dialog = page.getByRole(
@@ -103,9 +100,7 @@ describe("use_case_home_add_recurring_task", () => {
 
   test("choosing One-off saves the task without a repeating cadence", async () => {
     vi.mocked(changeSpellAction).mockResolvedValue({ kind: "saved" });
-    await render(
-      streakTableFixture(),
-    );
+    await render(streakTableFixture());
     await addDaily().click();
     const dialog = page.getByRole(
       ...named("dialog", HOME_COPY.addTask("daily")),
@@ -136,9 +131,7 @@ describe("use_case_home_add_recurring_task", () => {
       kind: "problem",
       text: PASSAGES_COPY.changeProblems.missing,
     });
-    await render(
-      streakTableFixture(),
-    );
+    await render(streakTableFixture());
     await addDaily().click();
     await taskField().fill(CALL);
     await page.getByRole(...named("button", HOME_COPY.add)).click();
@@ -162,9 +155,7 @@ describe("use_case_home_streaks", () => {
   test("a checked-off square leaves the rest of its touch target clear", {
     tags: ["visual-pointer"],
   }, async () => {
-    await render(
-      streakTable2Fixture(),
-    );
+    await render(dailyStreaksWithoutTaskPassagesFixture());
 
     const checked = square(STRETCH, "Tue 24 Nov");
 
@@ -182,9 +173,7 @@ describe("use_case_home_streaks", () => {
   test("the table links each quest and shows each task's week and streak", {
     tags: ["discoverability"],
   }, async () => {
-    await render(
-      streakTable2Fixture(),
-    );
+    await render(dailyStreaksWithoutTaskPassagesFixture());
 
     const table = page.getByRole(
       ...named("table", CADENCE_COPY.words("daily").heading),
@@ -238,9 +227,7 @@ describe("use_case_home_streaks", () => {
     "checking off %s changes only that period and updates the streak",
     async (period, other, date, streak) => {
       const saved = holdAction(vi.mocked(markTaskPeriodAction));
-      await render(
-        streakTable2Fixture(),
-      );
+      await render(dailyStreaksWithoutTaskPassagesFixture());
 
       await square(SKETCH, period).click();
 
@@ -277,9 +264,7 @@ describe("use_case_home_streaks", () => {
       kind: "problem",
       text: HOME_COPY.markUnavailable,
     });
-    await render(
-      streakTable2Fixture(),
-    );
+    await render(dailyStreaksWithoutTaskPassagesFixture());
 
     await square(STRETCH, "Wed 18 Nov").click();
 

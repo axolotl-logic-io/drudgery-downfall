@@ -26,11 +26,11 @@ function noticeFixture(): JSX.Element {
   );
 }
 
-function formStatusFixture(): JSX.Element {
+function emptyFormStatusFixture(): JSX.Element {
   return <FormStatus />;
 }
 
-function formStatus2Fixture(): JSX.Element {
+function savedFormStatusFixture(): JSX.Element {
   return <FormStatus>{SAVED}</FormStatus>;
 }
 
@@ -44,13 +44,13 @@ function pageNoticesFixture(): JSX.Element {
 }
 
 export {
+  emptyFormStatusFixture,
   FAILED,
-  formStatus2Fixture,
-  formStatusFixture,
   noticeFixture,
   pageNoticesFixture,
   REQUIRED,
   RESTORE,
   SAVED,
+  savedFormStatusFixture,
   WARNING,
 };

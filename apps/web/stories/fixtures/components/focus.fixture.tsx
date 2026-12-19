@@ -8,7 +8,6 @@
 // test/integration/themes/signed-in-pages.browser.test.tsx covers the signed-in pages
 // each theme styles.
 import type { JSX } from "react";
-import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
 import { AddBoxField } from "@/shared/presentation/ui/add-box.tsx";
 import {
@@ -17,6 +16,8 @@ import {
 } from "@/shared/presentation/ui/finder-results.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import { grimoireIdFixture } from "../../../test/support/id-fixtures.ts";
+
+import { appearanceChoicesFixture } from "../../features/appearance/appearance-choices.fixture.tsx";
 
 const GRIMOIRE_NAME = "Low-poly fox";
 
@@ -27,14 +28,10 @@ const SEARCH_LABEL = "Find in library";
 const FOLIO_HEADING = "People";
 
 const BEFORE_LABEL = "Before";
-function focusFixture({
-  BEFORE_BUTTON,
-}: {
-  readonly BEFORE_BUTTON: JSX.Element;
-}): JSX.Element {
+function finderLinkFocusFixture(): JSX.Element {
   return (
     <>
-      {BEFORE_BUTTON}
+      {tabStart()}
       <ul>
         <FinderRow compact={true}>
           <FinderLink compact={true} href={`/grimoires/${grimoireIdFixture()}`}>
@@ -46,55 +43,41 @@ function focusFixture({
   );
 }
 
-function focus2Fixture({
-  BEFORE_BUTTON,
-}: {
-  readonly BEFORE_BUTTON: JSX.Element;
-}): JSX.Element {
+function addFieldFocusFixture(): JSX.Element {
   return (
     <>
-      {BEFORE_BUTTON}
+      {tabStart()}
       <AddBoxField aria-label={ADD_FIELD_LABEL} />
     </>
   );
 }
 
-function focus3Fixture({
-  BEFORE_BUTTON,
+function searchFieldFocusFixture({
   ignoreChange,
 }: {
-  readonly BEFORE_BUTTON: JSX.Element;
   readonly ignoreChange: () => void;
 }): JSX.Element {
   return (
     <>
-      {BEFORE_BUTTON}
+      {tabStart()}
       <SearchField label={SEARCH_LABEL} value="" onValueChange={ignoreChange} />
     </>
   );
 }
 
-function focus4Fixture({
-  BEFORE_BUTTON,
-}: {
-  readonly BEFORE_BUTTON: JSX.Element;
-}): JSX.Element {
+function appearanceChoiceFocusFixture(): JSX.Element {
   return (
     <>
-      {BEFORE_BUTTON}
-      <AppearanceChoices settings={true} />
+      {tabStart()}
+      {appearanceChoicesFixture()}
     </>
   );
 }
 
-function focus5Fixture({
-  BEFORE_BUTTON,
-}: {
-  readonly BEFORE_BUTTON: JSX.Element;
-}): JSX.Element {
+function folioHeadingFocusFixture(): JSX.Element {
   return (
     <>
-      {BEFORE_BUTTON}
+      {tabStart()}
       <Heading size="folio" tabIndex={-1}>
         {FOLIO_HEADING}
       </Heading>
@@ -102,20 +85,19 @@ function focus5Fixture({
   );
 }
 
-function focus6Fixture(): JSX.Element {
+function tabStart(): JSX.Element {
   return <button type="button">{BEFORE_LABEL}</button>;
 }
 
 export {
   ADD_FIELD_LABEL,
+  addFieldFocusFixture,
+  appearanceChoiceFocusFixture,
   BEFORE_LABEL,
   FOLIO_HEADING,
-  focus2Fixture,
-  focus3Fixture,
-  focus4Fixture,
-  focus5Fixture,
-  focus6Fixture,
-  focusFixture,
+  finderLinkFocusFixture,
+  folioHeadingFocusFixture,
   GRIMOIRE_NAME,
   SEARCH_LABEL,
+  searchFieldFocusFixture,
 };

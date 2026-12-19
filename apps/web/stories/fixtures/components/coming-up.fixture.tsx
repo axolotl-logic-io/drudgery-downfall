@@ -33,42 +33,11 @@ const DATE_PASSAGES: PropheciesPassages = {
   ],
   defaultPassage: DEADLINES,
 };
-function comingUpFixture({
-  DATES,
-}: {
-  readonly DATES: readonly ComingDate[];
-}): JSX.Element {
-  return <ComingUp dates={DATES} passages={NO_PASSAGES} />;
+function comingUpFixture(
+  dates: readonly ComingDate[],
+  passages: PropheciesPassages = NO_PASSAGES,
+): JSX.Element {
+  return <ComingUp dates={dates} passages={passages} />;
 }
 
-function comingUp2Fixture(): JSX.Element {
-  return <ComingUp dates={[]} passages={NO_PASSAGES} />;
-}
-
-function comingUp3Fixture({
-  DATES,
-  longDate,
-}: {
-  readonly DATES: readonly ComingDate[];
-  readonly longDate: ComingDate;
-}): JSX.Element {
-  return <ComingUp dates={[...DATES, longDate]} passages={DATE_PASSAGES} />;
-}
-
-function comingUp4Fixture({
-  DATES,
-}: {
-  readonly DATES: readonly ComingDate[];
-}): JSX.Element {
-  return <ComingUp dates={DATES} passages={DATE_PASSAGES} />;
-}
-
-export {
-  comingUp2Fixture,
-  comingUp3Fixture,
-  comingUp4Fixture,
-  comingUpFixture,
-  DEADLINES,
-  THESIS,
-  TODAY,
-};
+export { comingUpFixture, DATE_PASSAGES, DEADLINES, THESIS, TODAY };

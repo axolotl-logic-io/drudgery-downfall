@@ -1,7 +1,6 @@
 // Choosing a theme applies it immediately in Chromium, WebKit and
 // Firefox.
 
-import { appearanceChoicesFixture, appearanceChoices2Fixture } from "../../../stories/fixtures/components/appearance-choices.fixture.tsx";
 import {
   afterEach,
   beforeAll,
@@ -23,13 +22,8 @@ import {
   THEMES,
   type Theme,
 } from "@/shared/presentation/themes/themes.ts";
-import type { MaterialPixels } from "./appearance-material-test-kit.mts";
-import {
-  ALL_FONTS_LOADED,
-  fontsLoaded,
-  installThemeFonts,
-  loadFonts,
-} from "../themes/theme-fonts-test-kit.ts";
+import { appearanceChoicesFixture } from "../../../stories/features/appearance/appearance-choices.fixture.tsx";
+import { appearancePanelsFixture } from "../../../stories/fixtures/components/appearance-choices.fixture.tsx";
 import {
   isDecorativeSwatch,
   swatchLabel,
@@ -53,6 +47,13 @@ import {
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import {
+  ALL_FONTS_LOADED,
+  fontsLoaded,
+  installThemeFonts,
+  loadFonts,
+} from "../themes/theme-fonts-test-kit.ts";
+import type { MaterialPixels } from "./appearance-material-test-kit.mts";
 
 // Vitest's own viewport for browser tests, restored after each test.
 const SWATCH_TARGET_PX = 44;
@@ -75,9 +76,7 @@ const siteTitle = page.getByRole(
 // The sign-in page's frame, under the header's site panel, as a signed-out
 // visitor first meets them.
 async function renderSignInPage(): Promise<void> {
-  await render(
-    appearanceChoicesFixture(),
-  );
+  await render(appearancePanelsFixture());
 }
 
 // The page's palette: the colours its main tokens show.
@@ -400,7 +399,7 @@ describe("appearance choices", () => {
       { tags: ["visual-pointer"] },
       async (viewport) => {
         await resize(viewport);
-        await render(appearanceChoices2Fixture());
+        await render(appearanceChoicesFixture());
         const group = page.getByRole(...named("group", THEME_COPY.label));
         const first = group.getByRole(
           ...named("radio", THEME_COPY.themes["ivory-vellum"]),
@@ -433,7 +432,7 @@ describe("appearance choices", () => {
       "%s tooltip never tints the rendered material",
       { tags: ["visual-pointer"] },
       async (theme) => {
-        await render(appearanceChoices2Fixture());
+        await render(appearanceChoicesFixture());
         const radio = choice(THEME_COPY.label, THEME_COPY.themes[theme]);
         await radio.click();
         await page.getByRole(...named("heading", SITE_COPY.name)).hover();
@@ -471,7 +470,7 @@ describe("appearance choices", () => {
           theme,
           surface: "Settings",
           show: async (): Promise<void> => {
-            await render(appearanceChoices2Fixture());
+            await render(appearanceChoicesFixture());
           },
         },
         { theme, surface: "site panel", show: openPanel },

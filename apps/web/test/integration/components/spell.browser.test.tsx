@@ -1,4 +1,3 @@
-import { editablePassageFixture } from "../../../stories/fixtures/components/spell.fixture.tsx";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -11,6 +10,7 @@ import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { editablePassageFixture } from "../../../stories/fixtures/components/spell.fixture.tsx";
 import {
   boxOf,
   boxOfNow,
@@ -18,7 +18,6 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { containing, named } from "../../support/stable/named.ts";
-
 
 const PASSAGE: Passage = {
   id: PASSAGE_ID.parse(crypto.randomUUID()),
@@ -51,9 +50,7 @@ function list(
   contents: readonly Spell[],
   shown: Passage = PASSAGE,
 ): React.JSX.Element {
-  return (
-    editablePassageFixture({ shown, contents })
-  );
+  return editablePassageFixture({ shown, contents });
 }
 
 function row(text: string): ReturnType<typeof page.getByRole> {

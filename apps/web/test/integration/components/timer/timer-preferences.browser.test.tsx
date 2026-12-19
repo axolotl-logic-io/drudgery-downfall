@@ -1,4 +1,3 @@
-import { ACCOUNT, SCHEDULE, streamUrlGeneratorFixture, timerLinkThemeFixture } from "../../../../stories/fixtures/components/timer/timer-preferences.fixture.tsx";
 import { parse, wcagContrast } from "culori";
 import {
   afterEach,
@@ -19,7 +18,13 @@ import {
   THEMES,
 } from "@/shared/presentation/themes/themes.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
-import { applyTheme } from "../../themes/theme-test-kit.ts";
+import { TIMER_START as T } from "../../../../stories/features/timer/timer-runtime.fixture.tsx";
+import {
+  ACCOUNT,
+  SCHEDULE,
+  streamUrlGeneratorFixture,
+  timerLinkThemeFixture,
+} from "../../../../stories/fixtures/components/timer/timer-preferences.fixture.tsx";
 import { swatchLabel } from "../../../support/parts/appearance/browser.ts";
 import {
   openPanel,
@@ -46,17 +51,15 @@ import {
   renderTimer,
   sand,
   sandHeight,
-  T,
   timerIllustration,
   timerStage,
 } from "../../../support/timer/timer-test-kit.tsx";
+import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 vi.mock(
   import("next/navigation"),
   () => import("../../../support/timer/timer-router.ts"),
 );
-
-
 
 const PHONE_WIDTH = 320;
 const DESKTOP_WIDTH = 1280;
@@ -311,9 +314,7 @@ describe("Timer preferences", () => {
     async ({ hostTheme, theme, countdownBeside, nextBelow }) => {
       await setViewport({ width: DESKTOP_WIDTH, height: HEIGHT });
       applyTheme(hostTheme);
-      await render(
-        streamUrlGeneratorFixture(),
-      );
+      await render(streamUrlGeneratorFixture());
       await page
         .getByRole(...named("button", TIMER_COPY.makeStreamUrl))
         .click();

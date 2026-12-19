@@ -8,34 +8,35 @@
 // test/integration/themes/signed-in-pages.browser.test.tsx covers the signed-in pages
 // each theme styles.
 
-import { GRIMOIRE_NAME, ADD_FIELD_LABEL, SEARCH_LABEL, FOLIO_HEADING, BEFORE_LABEL, focusFixture, focus2Fixture, focus3Fixture, focus4Fixture, focus5Fixture, focus6Fixture } from "../../../stories/fixtures/components/focus.fixture.tsx";
-import type { JSX } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { commands, type Locator, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../themes/theme-test-kit.ts";
+import {
+  ADD_FIELD_LABEL,
+  addFieldFocusFixture,
+  appearanceChoiceFocusFixture,
+  BEFORE_LABEL,
+  FOLIO_HEADING,
+  finderLinkFocusFixture,
+  folioHeadingFocusFixture,
+  GRIMOIRE_NAME,
+  SEARCH_LABEL,
+  searchFieldFocusFixture,
+} from "../../../stories/fixtures/components/focus.fixture.tsx";
 import { swatchLabel } from "../../support/parts/appearance/browser.ts";
 import { tabForward } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
+import { applyTheme } from "../themes/theme-test-kit.ts";
 import { focusLook, showsGlow } from "./focus-look-test-kit.ts";
 
-vi.mock(
-  import("next/navigation"),
-  () => import("./router-test-kit.ts"),
-);
+vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
 // How far, in pixels, a link card's overlay may be from the card's size.
 const OVERLAY_TOLERANCE = 1;
 
 // The button the keyboard starts from, before the element under test.
-
-
-
-
-
-
 
 // What a theme shows around a focused element beside its outline: whether
 // it glows.
@@ -45,10 +46,6 @@ interface FocusShadows {
 
 // No theme draws a glow around focus beside its outline.
 const FOCUS_SHADOWS: FocusShadows = { glow: false };
-
-const BEFORE_BUTTON: JSX.Element = (
-  focus6Fixture()
-);
 
 // Focuses the button before the element under test from the keyboard.
 async function focusBefore(): Promise<void> {
@@ -91,9 +88,7 @@ function expectedFocus(expected: FocusShadows): DrawnFocus {
 // skips links unless the user turns that on, so the link is focused once
 // the keyboard has been used rather than tabbed to.
 async function renderLinkCard(): Promise<Locator> {
-  await render(
-    focusFixture({ BEFORE_BUTTON }),
-  );
+  await render(finderLinkFocusFixture());
   await focusBefore();
   const link = page.getByRole(...named("link", GRIMOIRE_NAME));
   link.element().focus();
@@ -182,9 +177,7 @@ describe("forced-colors focus indicators", () => {
   test("add box field uses its custom focus style in standard themes and draws an outline in Forced Colors mode", {
     tags: ["keyboard-focus"],
   }, async () => {
-    await render(
-      focus2Fixture({ BEFORE_BUTTON }),
-    );
+    await render(addFieldFocusFixture());
     const input = page.getByRole(...named("textbox", ADD_FIELD_LABEL));
 
     await focusFromKeyboard(input);
@@ -207,9 +200,7 @@ describe("forced-colors focus indicators", () => {
   test("search field keeps no inner outline in standard themes and draws an outline in Forced Colors mode", {
     tags: ["keyboard-focus"],
   }, async () => {
-    await render(
-      focus3Fixture({ BEFORE_BUTTON, ignoreChange }),
-    );
+    await render(searchFieldFocusFixture({ ignoreChange }));
     const input = page.getByRole(...named("searchbox", SEARCH_LABEL));
 
     await focusFromKeyboard(input);
@@ -233,9 +224,7 @@ describe("forced-colors focus indicators", () => {
     tags: ["keyboard-focus"],
   }, async () => {
     await commands.emulateForcedColors("active");
-    await render(
-      focus4Fixture({ BEFORE_BUTTON }),
-    );
+    await render(appearanceChoiceFocusFixture());
     const radio = page.getByRole(
       ...named("radio", THEME_COPY.themes["ivory-vellum"]),
     );
@@ -268,9 +257,7 @@ describe("forced-colors focus indicators", () => {
     tags: ["keyboard-focus"],
   }, async () => {
     await commands.emulateForcedColors("active");
-    await render(
-      focus5Fixture({ BEFORE_BUTTON }),
-    );
+    await render(folioHeadingFocusFixture());
     const heading = page.getByRole(...named("heading", FOLIO_HEADING));
 
     await focusFromKeyboard(heading);

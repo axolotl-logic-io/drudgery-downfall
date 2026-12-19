@@ -1,7 +1,7 @@
-import { pageHeaderFixture } from "../../../stories/fixtures/components/side-panel-header.touch.fixture.tsx";
 import { describe, expect, test } from "vitest";
 import { commands } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { pageHeaderFixture } from "../../../stories/fixtures/components/side-panel-header.touch.fixture.tsx";
 import { panelHeader } from "../../support/parts/side-panel/browser.ts";
 import { toggleColors } from "../../support/parts/side-panel/header.ts";
 import {
@@ -16,17 +16,13 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 
-
-
 describe("use_case_use_on_phone: a drawer header on touch", () => {
   test("tapping the header closes the drawer without hover", {
     tags: ["visual-pointer"],
   }, async () => {
     await reduceMotion();
     await setViewport(PHONE_VIEWPORT);
-    await render(
-      pageHeaderFixture(),
-    );
+    await render(pageHeaderFixture());
     await commands.tap(panelButton().selector);
 
     const panel = sitePanel();

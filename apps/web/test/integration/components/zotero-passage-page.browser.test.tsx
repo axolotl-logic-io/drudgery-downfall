@@ -5,7 +5,6 @@
 // own, buried references, and why the collection can't be reached. What each mark and sync saves is the server tests'
 // (test/integration/zotero/zotero-lists.server.test.ts).
 
-import { GRIMOIRE_ID, zoteroPassagePageFixture } from "../../../stories/fixtures/components/zotero-passage-page.fixture.tsx";
 import type { JSX } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -16,7 +15,6 @@ import {
   saveZoteroPassageSettingsAction,
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import type {
   ZoteroPassage,
   ZoteroReference,
@@ -26,6 +24,10 @@ import { plainText } from "@/shared/domain/zotero/works-cited.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import {
+  GRIMOIRE_ID,
+  zoteroPassagePageFixture,
+} from "../../../stories/fixtures/components/zotero-passage-page.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import {
   boxOfNow,
@@ -35,10 +37,7 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import {
-  note,
-  reference,
-} from "../../support/zotero/reference-test-kit.ts";
+import { note, reference } from "../../support/zotero/reference-test-kit.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
@@ -96,9 +95,7 @@ async function renderPage(
   zotero: ZoteroPassage,
   owner: boolean,
 ): Promise<void> {
-  await render(
-    zoteroPassagePageFixture({ zotero, owner }),
-  );
+  await render(zoteroPassagePageFixture({ zotero, owner }));
 }
 
 function checkmark(of: ZoteroReference): ReturnType<typeof page.getByRole> {
@@ -425,15 +422,10 @@ describe("Zotero Collection list page", () => {
     const handles = references.getByRole(...named("button", REORDER_HANDLE));
 
     function shown(order: readonly ZoteroReference[]): JSX.Element {
-      return (
-        <ZoteroPassagePage
-          questId={GRIMOIRE_ID}
-          quest="Thesis"
-          back={`/grimoires/${GRIMOIRE_ID}`}
-          zotero={zoteroPassage({ references: order, pending: 0 })}
-          owner={false}
-        />
-      );
+      return zoteroPassagePageFixture({
+        zotero: zoteroPassage({ references: order, pending: 0 }),
+        owner: false,
+      });
     }
 
     function handleOf(of: ZoteroReference): ReturnType<typeof page.getByRole> {
@@ -541,15 +533,10 @@ describe("Zotero Collection list page", () => {
     const buried = page.getByRole(...named("list", COPY.buried));
 
     function shown(order: readonly ZoteroReference[]): JSX.Element {
-      return (
-        <ZoteroPassagePage
-          questId={GRIMOIRE_ID}
-          quest="Thesis"
-          back={`/grimoires/${GRIMOIRE_ID}`}
-          zotero={zoteroPassage({ references: order, pending: 0 })}
-          owner={false}
-        />
-      );
+      return zoteroPassagePageFixture({
+        zotero: zoteroPassage({ references: order, pending: 0 }),
+        owner: false,
+      });
     }
 
     function actionsOf(of: ZoteroReference): ReturnType<typeof page.getByRole> {

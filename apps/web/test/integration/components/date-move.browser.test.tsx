@@ -4,7 +4,6 @@
 // Dates list to another keeps its day and moves at once. What the move saves is the
 // server tests'. Today is the issue's Background's, Monday 30 November 2026.
 
-import { GRIMOIRE_ID, IDEAS, ABSTRACT, TODAY, DEADLINES, DATED, BIRTHDAYS, editablePassageFixture, editablePassage2Fixture } from "../../../stories/fixtures/components/date-move.fixture.tsx";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -13,18 +12,20 @@ import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
+import {
+  ABSTRACT,
+  BIRTHDAYS,
+  DATED,
+  DEADLINES,
+  datedSpellInDatePassageFixture,
+  GRIMOIRE_ID,
+  IDEAS,
+  TODAY,
+  undatedSpellInPlainPassageFixture,
+} from "../../../stories/fixtures/components/date-move.fixture.tsx";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { chooseOption } from "../../support/stable/combobox.browser.ts";
 import { named } from "../../support/stable/named.ts";
-
-
-
-
-
-
-
-
-
 
 const dialog = page.getByRole(
   ...named("dialog", PASSAGES_COPY.chooseMoveDay(DEADLINES.name)),
@@ -35,9 +36,7 @@ function dayButton(day: string): ReturnType<typeof page.getByRole> {
 }
 
 async function moveToDeadlines(): Promise<void> {
-  await render(
-    editablePassageFixture(),
-  );
+  await render(undatedSpellInPlainPassageFixture());
   await page
     .getByRole("listitem")
     .filter({ hasText: ABSTRACT.text })
@@ -135,9 +134,7 @@ describe("date move", () => {
     });
 
     test("moves a date from another Dates list at once, keeping its day", async () => {
-      await render(
-        editablePassage2Fixture(),
-      );
+      await render(datedSpellInDatePassageFixture());
       const move = holdAction(vi.mocked(changeSpellAction));
       await page
         .getByRole("listitem")
@@ -196,9 +193,7 @@ describe("date move", () => {
     test("keeps the move dialog and destination after refusal, then closes quietly on retry", {
       tags: ["feedback-recovery"],
     }, async () => {
-      await render(
-        editablePassage2Fixture(),
-      );
+      await render(datedSpellInDatePassageFixture());
       await page
         .getByRole("listitem")
         .filter({ hasText: DATED.text })

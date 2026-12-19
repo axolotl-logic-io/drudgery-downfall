@@ -8,9 +8,7 @@ import { ACTIVITIES_COPY as COPY } from "@/shared/presentation/copy/activities.t
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import {
   ACTIVITY,
-  activityEditor2Fixture,
   activityEditorFixture,
-  activitySchedule2Fixture,
   activityScheduleFixture,
   MONDAY_INDEX,
 } from "../../../stories/fixtures/components/activities.fixture.tsx";
@@ -100,7 +98,7 @@ describe("activities theme tokens", () => {
       expect(getComputedStyle(passageSubtitle.element()).color).toBe(muted);
       expect(getComputedStyle(taskSubtitle.element()).color).toBe(muted);
 
-      await view.rerender(activityEditor2Fixture());
+      await view.rerender(activityEditorFixture([]));
 
       expect(
         getComputedStyle(page.getByText(COPY.noActivePassages).element()).color,
@@ -157,7 +155,7 @@ describe("activities theme tokens", () => {
           .color,
       ).toBe(muted);
 
-      await view.rerender(activitySchedule2Fixture());
+      await view.rerender(activityScheduleFixture([]));
 
       expect(
         getComputedStyle(page.getByText(COPY.noScheduled).element()).color,

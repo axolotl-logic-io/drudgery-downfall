@@ -1,4 +1,3 @@
-import { DRAFT_ITEM, FOLDER_TAB, SELECTED_ROW, HIGHLIGHTED_ROW, touchActionsFixture, panelRowsFixture } from "../../../../stories/fixtures/components/ui/button.touch.fixture.tsx";
 import { afterEach, describe, expect, test } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -8,9 +7,17 @@ import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { DEFAULT_THEME } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../../themes/theme-test-kit.ts";
+import {
+  DRAFT_ITEM,
+  FOLDER_TAB,
+  HIGHLIGHTED_ROW,
+  panelRowsFixture,
+  SELECTED_ROW,
+  touchActionsFixture,
+} from "../../../../stories/fixtures/components/ui/button.touch.fixture.tsx";
 import { reduceMotion } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
+import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 interface HoverSnapshot {
   readonly backgroundColor: string;
@@ -50,11 +57,6 @@ async function measureHover(control: Locator): Promise<HoverTransition> {
   return { before, after: hoverSnapshot(control.element()) };
 }
 
-
-
-
-
-
 describe("buttons on touch", () => {
   afterEach(async () => {
     await reduceMotion(false);
@@ -65,9 +67,7 @@ describe("buttons on touch", () => {
   }, async () => {
     applyTheme(DEFAULT_THEME);
     await reduceMotion();
-    await render(
-      touchActionsFixture(),
-    );
+    await render(touchActionsFixture());
 
     const primary = await measureHover(
       page.getByRole(...named("button", ESSAY_COPY.save)),
@@ -157,9 +157,7 @@ describe("buttons on touch", () => {
   }, async () => {
     applyTheme(DEFAULT_THEME);
     await reduceMotion();
-    await render(
-      panelRowsFixture(),
-    );
+    await render(panelRowsFixture());
 
     const plain = page.getByRole(...named("button", PASSAGES_COPY.kinds.plain));
     const selected = page.getByRole(...named("button", SELECTED_ROW));

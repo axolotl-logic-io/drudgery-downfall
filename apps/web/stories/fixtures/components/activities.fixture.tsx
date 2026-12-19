@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 import { ActivityEditor } from "@/client/features/activities/activity-editor.tsx";
 import { ActivitySchedule } from "@/client/features/activities/activity-schedule.tsx";
 import type { Activity } from "@/shared/contracts/activities.ts";
@@ -26,41 +26,28 @@ const ACTIVITY: Activity = {
   passageIds: ["passage-1"],
   taskIds: ["task-1"],
 };
-function activityEditorFixture(): JSX.Element {
+function activityEditorFixture(
+  choices: ComponentProps<typeof ActivityEditor>["choices"] = CHOICES,
+): JSX.Element {
   return (
     <ActivityEditor
       today={SUNDAY}
       activity={undefined}
-      choices={CHOICES}
+      choices={choices}
       nextColor={0}
     />
   );
 }
 
-function activityEditor2Fixture(): JSX.Element {
-  return (
-    <ActivityEditor
-      today={SUNDAY}
-      activity={undefined}
-      choices={[]}
-      nextColor={0}
-    />
-  );
-}
-
-function activityScheduleFixture(): JSX.Element {
-  return <ActivitySchedule today={SUNDAY} activities={[ACTIVITY]} />;
-}
-
-function activitySchedule2Fixture(): JSX.Element {
-  return <ActivitySchedule today={SUNDAY} activities={[]} />;
+function activityScheduleFixture(
+  activities: readonly Activity[] = [ACTIVITY],
+): JSX.Element {
+  return <ActivitySchedule today={SUNDAY} activities={activities} />;
 }
 
 export {
   ACTIVITY,
-  activityEditor2Fixture,
   activityEditorFixture,
-  activitySchedule2Fixture,
   activityScheduleFixture,
   MONDAY_INDEX,
 };

@@ -1,4 +1,13 @@
-import { WORK, BREAK, FIFTY_TEN, currentTimerProviderFixture, invalidTimerPageFixture, visualTimerFixture, visualTimer2Fixture } from "../../../../stories/fixtures/components/timer/visual-timer.fixture.tsx";
+import { TIMER_START as T } from "../../../../stories/features/timer/timer-runtime.fixture.tsx";
+import {
+  BREAK,
+  currentTimerProviderFixture,
+  FIFTY_TEN,
+  invalidTimerPageFixture,
+  timerSetupAndDisplayFixture,
+  visualTimerFixture,
+  WORK,
+} from "../../../../stories/fixtures/components/timer/visual-timer.fixture.tsx";
 import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 // Timer components and page rendering with a controlled clock and router.
 
@@ -11,11 +20,7 @@ import { USER_ID } from "@/shared/domain/ids.ts";
 import type { SprintWords } from "@/shared/domain/timer/sprints.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
-import { applyTheme } from "../../themes/theme-test-kit.ts";
-import {
-  effects,
-  listenForSounds,
-} from "../../../support/sound-test-kit.ts";
+import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import {
   animationsOf,
   boxOfNow,
@@ -36,9 +41,9 @@ import {
   renderSetup,
   renderTimer,
   SETUP_TIMER_PATH,
-  T,
   timerIllustration,
 } from "../../../support/timer/timer-test-kit.tsx";
+import { applyTheme } from "../../themes/theme-test-kit.ts";
 
 vi.mock(
   import("next/navigation"),
@@ -62,7 +67,6 @@ vi.mock(import("@/server/auth/current-user.ts"), () => ({
 
 const ONE_SECOND_MS = 1000;
 const HALF_MINUTE_MS = 30_000;
-
 
 const CYCLE: number = WORK + BREAK;
 
@@ -171,9 +175,7 @@ describe("visual Timer", () => {
           sprintWords.promise,
         );
         const account = USER_ID.parse(crypto.randomUUID());
-        await render(
-          currentTimerProviderFixture({ account, startTime }),
-        );
+        await render(currentTimerProviderFixture({ account, startTime }));
         const sprint = page.getByText(TIMER_COPY.thisSprint(0), {
           exact: true,
         });
@@ -438,9 +440,7 @@ describe("visual Timer", () => {
       { tags: ["visual-pointer"] },
       async (theme) => {
         applyTheme(theme);
-        await render(
-          visualTimerFixture({ halfMinuteIntoWork }),
-        );
+        await render(visualTimerFixture({ halfMinuteIntoWork }));
         const next = page.getByText(TIMER_COPY.next("break"), { exact: true });
 
         await expect.element(next).toBeVisible();
@@ -486,9 +486,7 @@ describe("visual Timer", () => {
         await reduceMotion();
         await commands.emulateColorScheme(colorScheme);
         await setViewport({ width, height: PHONE_HEIGHT });
-        await render(
-          visualTimer2Fixture({ startTime }),
-        );
+        await render(timerSetupAndDisplayFixture({ startTime }));
 
         await expect.element(countdown()).toBeVisible();
         expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
