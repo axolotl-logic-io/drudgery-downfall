@@ -170,6 +170,18 @@ test.describe("use_case_timer_join_link", () => {
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(timer);
   });
+
+  test("the Focus Timer hides the site header and trail, and the plain Timer shows them", async ({
+    page,
+  }) => {
+    const timer = "/timer/50/10/0";
+    await open(page, `${timer}?mode=focus`);
+    await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
+    await expect(page.getByRole("banner")).toBeHidden();
+
+    await open(page, timer);
+    await expect(page.getByRole("banner")).toBeVisible();
+  });
 });
 
 test.describe("use_case_current_timer", () => {

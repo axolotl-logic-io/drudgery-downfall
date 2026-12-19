@@ -22,10 +22,12 @@ async function HeaderLinksAt({
   path,
   section,
   showEssaySettings = false,
+  timerFocus = false,
 }: {
   readonly path: readonly string[];
   readonly section?: string | string[] | undefined;
   readonly showEssaySettings?: boolean;
+  readonly timerFocus?: boolean;
 }): Promise<JSX.Element> {
   const user = await currentUser();
   let resolved: readonly HeaderBreadcrumb[];
@@ -94,6 +96,7 @@ async function HeaderLinksAt({
     breadcrumbs,
     compactTitle,
     showTimerPanel: !(hasGrimoirePanel || hasTimerPreferences),
+    timerFocus,
   });
 }
 
