@@ -12,6 +12,7 @@ const REORDER_COPY = {
     return `Place ${edge} “${text}”`;
   },
   reordered: "Order saved.",
+  moved: "Move saved.",
   failed: "The order couldn’t be saved. Try again.",
 };
 

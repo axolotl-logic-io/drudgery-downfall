@@ -19,6 +19,7 @@ import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
 import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
+import { ReorderGroup } from "@/client/shared/ui/reorder-group.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
@@ -57,7 +58,8 @@ const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
   GRIMOIRE_OVERVIEW_COPY.pinned;
 
 // Pinned lists in their shared arrangement, stacked in reading order
-// when the page is too narrow for paired cards.
+// when the page is too narrow for paired cards. A spell's handle drags it
+// within its pinned list or into another.
 function PinnedPassages({
   questId,
   pinned,
@@ -103,54 +105,56 @@ function PinnedPassages({
       {count === 0 && hasPassages && (
         <p className="text-muted text-sm">{PINNED_COPY.none}</p>
       )}
-      <PinnedTiles
-        label={PINNED_COPY.title}
-        onMove={onMove}
-        tiles={pinned.flatMap((row) =>
-          row.map(({ list, contents, href, zotero, essay }) => {
-            let card: JSX.Element;
-            if (essay !== undefined) {
-              card = (
-                <EssayPassageSection
-                  list={list}
-                  href={href}
-                  essay={essay}
-                  onPin={onPin}
-                />
-              );
-            } else if (zotero === undefined) {
-              card = (
-                <EditablePassage
-                  view="pinned"
-                  questId={questId}
-                  list={list}
-                  contents={contents}
-                  moveGrimoires={moveGrimoires}
-                  href={href}
-                  tallies={tallies}
-                  today={today}
-                  onPin={onPin}
-                />
-              );
-            } else {
-              card = (
-                <PinnedZoteroReferences
-                  list={list}
-                  references={zotero}
-                  href={href}
-                  onPin={onPin}
-                />
-              );
-            }
-            return {
-              id: list.id,
-              label: list.name,
-              paired: row.length === 2,
-              card,
-            };
-          }),
-        )}
-      />
+      <ReorderGroup>
+        <PinnedTiles
+          label={PINNED_COPY.title}
+          onMove={onMove}
+          tiles={pinned.flatMap((row) =>
+            row.map(({ list, contents, href, zotero, essay }) => {
+              let card: JSX.Element;
+              if (essay !== undefined) {
+                card = (
+                  <EssayPassageSection
+                    list={list}
+                    href={href}
+                    essay={essay}
+                    onPin={onPin}
+                  />
+                );
+              } else if (zotero === undefined) {
+                card = (
+                  <EditablePassage
+                    view="pinned"
+                    questId={questId}
+                    list={list}
+                    contents={contents}
+                    moveGrimoires={moveGrimoires}
+                    href={href}
+                    tallies={tallies}
+                    today={today}
+                    onPin={onPin}
+                  />
+                );
+              } else {
+                card = (
+                  <PinnedZoteroReferences
+                    list={list}
+                    references={zotero}
+                    href={href}
+                    onPin={onPin}
+                  />
+                );
+              }
+              return {
+                id: list.id,
+                label: list.name,
+                paired: row.length === 2,
+                card,
+              };
+            }),
+          )}
+        />
+      </ReorderGroup>
     </FolioSection>
   );
 }
