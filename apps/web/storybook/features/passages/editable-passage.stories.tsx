@@ -310,7 +310,7 @@ function activity(
 }
 
 // Morning chores from 8:00 AM to 12:00 PM, work tasks from 12:00 PM to
-// 8:00 PM on weekdays, and relaxation from 8:00 PM to midnight.
+// 8:00 PM on weekdays, and relaxation from 8:00 PM to 11:59 PM.
 const SCHEDULE_SPELLS: readonly Spell[] = [
   activity("1", "Morning chores", {
     days: [...EVERY_DAY],
@@ -318,7 +318,6 @@ const SCHEDULE_SPELLS: readonly Spell[] = [
     endMinute: 720,
     color: 0,
     passageIds: [],
-    taskIds: [],
   }),
   activity("2", "Work tasks", {
     days: [...WEEKDAYS],
@@ -326,15 +325,13 @@ const SCHEDULE_SPELLS: readonly Spell[] = [
     endMinute: 1200,
     color: 1,
     passageIds: [TASKS_PASSAGE.id],
-    taskIds: [],
   }),
   activity("3", "Relaxation", {
     days: [...EVERY_DAY],
     startMinute: 1200,
-    endMinute: 1440,
+    endMinute: 1439,
     color: 2,
     passageIds: [],
-    taskIds: [],
   }),
 ];
 

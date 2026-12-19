@@ -82,7 +82,7 @@ export const ActivitiesWithoutTasks = meta.story({
         name: "Quiet reading",
         color: 2,
         startMinute: 1200,
-        endMinute: 1440,
+        endMinute: 1439,
         tasks: [],
       },
     ],

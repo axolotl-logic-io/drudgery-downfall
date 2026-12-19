@@ -10,12 +10,11 @@ type ScheduledActivity = ActivityPlan & {
   readonly name: string;
 };
 
-// A task passage an activity can link, with the tasks it can link in it.
+// A task passage an activity can link.
 interface ActivityChoice {
   readonly id: string;
   readonly name: string;
   readonly grimoire: string;
-  readonly tasks: readonly { readonly id: string; readonly text: string }[];
 }
 
 interface ActivityTask {

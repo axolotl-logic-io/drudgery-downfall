@@ -31,13 +31,9 @@ const ACTIVITIES_COPY = {
   name: "Activity name",
   start: "Start time",
   end: "End time",
-  endHint: "Choose 12:00 AM to end at midnight.",
   days: "Days of the week",
-  linkedWork: "Linked work",
-  wholePassages: "Whole task passages",
-  individualTasks: "Individual tasks",
-  linkIntro:
-    "Link tasks, or every task in a task passage. Home lists them under this activity on its days.",
+  linkedPassages: "Linked task passages",
+  linkIntro: "Home shows tasks from these passages on the activity’s days.",
   loadingChoices: "Loading task passages…",
   choicesProblem: "Task passages couldn’t be loaded. Close and try again.",
   add: "Add activity",
@@ -48,10 +44,6 @@ const ACTIVITIES_COPY = {
   close: "Close",
   added: (name: string): string => `Added ${name}.`,
   noActivePassages: "No task passages in your Active grimoires.",
-  noActiveTasks: "No tasks in your Active grimoires.",
-  separator: SEPARATOR,
-  source: (grimoire: string, passage: string): string =>
-    `${grimoire} › ${passage}`,
   weekdays: WEEKDAYS,
   // An activity's weekdays, in short, or every day.
   dayList: (days: readonly number[]): string => {
@@ -77,10 +69,9 @@ const ACTIVITIES_COPY = {
   color: (name: string): string => `${name} header`,
   problems: {
     days: "Choose at least one day of the week.",
-    times:
-      "Choose an end time after the start time. To end at midnight, choose 12:00 AM.",
+    times: "Choose an end time after the start time.",
     links:
-      "Some linked tasks are no longer available. Check the linked work, then try again.",
+      "Some linked task passages are unavailable. Check your selection and try again.",
   },
 } as const;
 

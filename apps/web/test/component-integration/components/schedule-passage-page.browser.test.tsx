@@ -1,7 +1,7 @@
 // "use_case_schedule_activity" in use-cases/activities.md, in the browser:
 // a Schedule passage's page lists its activities in the order of their day,
 // each with its color, hours and weekdays; and its Add activity and Edit
-// activity dialog sets an activity's name, hours, weekdays and linked work.
+// activity dialog sets an activity's name, hours, weekdays and linked task passages.
 // What each change saves is the server tests'.
 
 import type { JSX } from "react";
@@ -53,13 +53,11 @@ const [fridayName]: readonly [string, string] = COPY.weekdays[FRIDAY];
 const [saturdayName]: readonly [string, string] = COPY.weekdays[SATURDAY];
 const REORDER_HANDLE = /^Reorder/u;
 const ESSAY_PASSAGE = crypto.randomUUID();
-const OUTLINE_TASK = crypto.randomUUID();
 const CHOICES: readonly ActivityChoice[] = [
   {
     id: ESSAY_PASSAGE,
     name: "Essay draft",
     grimoire: "Writing desk",
-    tasks: [{ id: OUTLINE_TASK, text: "Outline the next section" }],
   },
 ];
 
@@ -79,7 +77,6 @@ function activity(text: string, plan: Partial<ActivityPlan>): Spell {
       endMinute: 720,
       color: 0,
       passageIds: [],
-      taskIds: [],
       ...plan,
     },
   };
@@ -88,7 +85,7 @@ function activity(text: string, plan: Partial<ActivityPlan>): Spell {
 // The user's example, in the order they were added.
 const RELAXATION = activity("Relaxation", {
   startMinute: 1200,
-  endMinute: 1440,
+  endMinute: 1439,
   color: 0,
 });
 const CHORES = activity("Morning chores", { color: 1 });
@@ -155,7 +152,7 @@ describe("Schedule passage page", () => {
     await expect
       .element(
         row(RELAXATION.text).getByText(
-          COPY.when("8:00 PM–12:00 AM", "Every day"),
+          COPY.when("8:00 PM–11:59 PM", "Every day"),
         ),
       )
       .toBeVisible();
@@ -205,12 +202,10 @@ describe("Schedule passage page", () => {
       .toHaveValue("Reading");
 
     await addDialog.getByLabelText(COPY.start).fill("19:00");
-    await addDialog.getByLabelText(COPY.end).fill("00:00");
+    await addDialog.getByLabelText(COPY.end).fill("23:59");
     await addDialog.getByRole(...named("checkbox", saturdayName)).click();
     await addDialog.getByRole(...named("checkbox", sundayName)).click();
-    await addDialog
-      .getByRole(...named("checkbox", "Outline the next section"))
-      .click();
+    await addDialog.getByRole(...named("checkbox", "Essay draft")).click();
     vi.mocked(changeSpellAction).mockResolvedValueOnce(
       savedWithHistory(GRIMOIRE_ID, WEEK.id, WEEK.version + 1),
     );
@@ -226,9 +221,8 @@ describe("Schedule passage page", () => {
         activity: {
           days: [SUNDAY, SATURDAY],
           startMinute: 1140,
-          endMinute: 1440,
-          passageIds: [],
-          taskIds: [OUTLINE_TASK],
+          endMinute: 1439,
+          passageIds: [ESSAY_PASSAGE],
         },
       },
     });
@@ -244,7 +238,7 @@ describe("Schedule passage page", () => {
 
     await addDialog.getByRole(...named("checkbox", mondayName)).click();
     await addDialog.getByLabelText(COPY.start).fill("18:00");
-    await addDialog.getByLabelText(COPY.end).fill("17:00");
+    await addDialog.getByLabelText(COPY.end).fill("00:00");
     await addDialog.getByRole(...named("button", COPY.add)).click();
 
     await expect
@@ -306,7 +300,6 @@ describe("Schedule passage page", () => {
           startMinute: 720,
           endMinute: 1200,
           passageIds: [ESSAY_PASSAGE],
-          taskIds: [],
         },
       },
     });

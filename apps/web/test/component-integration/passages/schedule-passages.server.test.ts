@@ -1,11 +1,14 @@
 // "use_case_schedule_activity" and "use_case_activity_header_color" in
 // use-cases/activities.md, and "use_case_check_off_activity_tasks" in
 // use-cases/home.md, against the database: a Schedule passage's activities
-// keep their hours, weekdays, color and linked work through every change
+// keep their hours, weekdays, color and linked task passages through every change
 // they take; and the header and Home read the activities in the Schedule
 // passages of the user's Active grimoires.
 
-import { describe, expect, test } from "vitest";
+import { eq } from "drizzle-orm";
+import { describe, expect, test, vi } from "vitest";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { spells } from "@/server/infrastructure/db/tables/passages.ts";
 import {
   readActivityHeader,
   readTodayActivities,
@@ -20,7 +23,7 @@ import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import {
   EVERY_DAY,
-  MINUTES_PER_DAY,
+  LAST_CLOCK_MINUTE,
   SATURDAY,
   WEEKDAYS,
 } from "@/shared/domain/activities/activity-hours.ts";
@@ -35,10 +38,10 @@ import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 
 const MORNING = { startMinute: 480, endMinute: 720 } as const;
 const WORK = { startMinute: 720, endMinute: 1200 } as const;
-const EVENING = { startMinute: 1200, endMinute: MINUTES_PER_DAY } as const;
-const ALL_DAY = { startMinute: 0, endMinute: MINUTES_PER_DAY } as const;
+const EVENING = { startMinute: 1200, endMinute: LAST_CLOCK_MINUTE } as const;
+const ALL_DAY = { startMinute: 0, endMinute: LAST_CLOCK_MINUTE } as const;
 const UTC = "UTC";
-// A guid no task passage or task has.
+// A guid no task passage has.
 const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
 
 interface Week {
@@ -63,7 +66,6 @@ function plan(overrides: Partial<ActivityRequest> = {}): ActivityRequest {
     days: [...EVERY_DAY],
     ...MORNING,
     passageIds: [],
-    taskIds: [],
     ...overrides,
   };
 }
@@ -90,8 +92,8 @@ async function activitiesOf({ owner, quest, schedule }: Week): Promise<
     readonly activity: unknown;
   }[]
 > {
-  const spells = await readSpellsNow(owner.id, quest.id, schedule.id);
-  return spells.map(({ text, activity }) => ({ name: text, activity }));
+  const items = await readSpellsNow(owner.id, quest.id, schedule.id);
+  return items.map(({ text, activity }) => ({ name: text, activity }));
 }
 
 // Today's weekday in UTC, as Home reads it.
@@ -103,7 +105,6 @@ describe("Schedule passages", () => {
   test("use_case_schedule_activity: an activity keeps its hours, weekdays and links, and takes the next header color", async () => {
     const setup = await week();
     const { owner, quest, change } = setup;
-    const chores = await testData(owner).task(quest, "Wash the dishes");
     const [tasks] = await readPassages(owner.id, quest.id);
     requireTestCondition(tasks !== undefined, "The grimoire has no Tasks");
 
@@ -112,7 +113,7 @@ describe("Schedule passages", () => {
         await change({
           kind: "add",
           text: "Morning chores",
-          activity: plan({ taskIds: [chores.id] }),
+          activity: plan({ passageIds: [tasks.id] }),
         })
       ).result,
     ).toBe("saved");
@@ -131,7 +132,7 @@ describe("Schedule passages", () => {
     await expect(activitiesOf(setup)).resolves.toStrictEqual([
       {
         name: "Morning chores",
-        activity: { ...plan({ taskIds: [chores.id] }), color: 0 },
+        activity: { ...plan({ passageIds: [tasks.id] }), color: 0 },
       },
       {
         name: "Work",
@@ -196,9 +197,10 @@ describe("Schedule passages", () => {
     const setup = await week();
     const { owner, quest, schedule, change } = setup;
     const stranger = await week(undefined, "Elsewhere");
-    const theirs = await testData(stranger.owner).task(
-      stranger.quest,
-      "Their task",
+    const [theirs] = await readPassages(stranger.owner.id, stranger.quest.id);
+    requireTestCondition(
+      theirs !== undefined,
+      "The other grimoire has no Tasks passage",
     );
 
     // An activity without hours isn't saved.
@@ -211,7 +213,7 @@ describe("Schedule passages", () => {
         await change({
           kind: "add",
           text: "Chores",
-          activity: plan({ taskIds: [theirs.id] }),
+          activity: plan({ passageIds: [theirs.id] }),
         })
       ).result,
     ).toBe("missing");
@@ -279,19 +281,24 @@ describe("Schedule passages", () => {
     expect(kinds).toContainEqual({ id: tasks.id, type: "task" });
   });
 
-  test("editing a shared activity keeps links to work outside the editor's grimoires", async () => {
+  test("editing a shared activity keeps links to task passages outside the editor's grimoires", async () => {
     const { owner, quest, schedule, change } = await week();
     const privateGrimoire = await testData(owner).quest("Private work");
     const privateTask = await testData(owner).task(
       privateGrimoire,
       "Pay a bill",
     );
+    const [privatePassage] = await readPassages(owner.id, privateGrimoire.id);
+    requireTestCondition(
+      privatePassage !== undefined,
+      "The private grimoire has no Tasks passage",
+    );
     const member = await testUser();
     await addMember(owner, quest.id, member);
     await change({
       kind: "add",
       text: "Chores",
-      activity: plan({ taskIds: [privateTask.id] }),
+      activity: plan({ passageIds: [privatePassage.id] }),
     });
     const [chores] = await readSpellsNow(member.id, quest.id, schedule.id);
     requireTestCondition(chores !== undefined, "The activity is shared");
@@ -345,7 +352,15 @@ describe("Schedule passages", () => {
     },
   );
 
-  test("use_case_activity_header_color: the header takes the color of the activity taking place now that comes first, in an Active grimoire", async () => {
+  test("use_case_activity_header_color: the header takes the color of the activity taking place now that comes first, in an Active grimoire", async ({
+    onTestFinished,
+  }) => {
+    const now = new Date("2026-12-21T12:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const household = await week();
     const { owner } = household;
     const away = await week(owner, "Away");
@@ -354,7 +369,7 @@ describe("Schedule passages", () => {
       text: "Not today",
       activity: plan({
         ...ALL_DAY,
-        days: [...EVERY_DAY].filter((day) => day !== weekdayToday()),
+        days: [...EVERY_DAY].filter((day) => day !== now.getUTCDay()),
       }),
     });
     await away.change({
@@ -382,23 +397,30 @@ describe("Schedule passages", () => {
     });
   });
 
-  test("use_case_check_off_activity_tasks: Home lists today's activities by start time, each linked task once under the earliest", async () => {
+  test("use_case_check_off_activity_tasks: Home shows each linked passage's tasks under its earliest activity", async () => {
     const setup = await week();
     const { owner, quest, change } = setup;
-    const dishes = await testData(owner).task(quest, "Wash the dishes");
     const report = await testData(owner).task(quest, "Write the report");
     const [tasks] = await readPassages(owner.id, quest.id);
     requireTestCondition(tasks !== undefined, "The grimoire has no Tasks");
+    const chores = saved(
+      await savePassage(owner.id, quest.id, { name: "Chores", type: "task" }),
+    );
+    const dishes = "Wash the dishes";
+    await writePassageContents(owner.id, quest.id, chores.id, {
+      kind: "add",
+      text: dishes,
+    });
     const tomorrow = (weekdayToday() + 1) % EVERY_DAY.length;
     await change({
       kind: "add",
       text: "Work",
-      activity: plan({ ...WORK, passageIds: [tasks.id] }),
+      activity: plan({ ...WORK, passageIds: [tasks.id, chores.id] }),
     });
     await change({
       kind: "add",
       text: "Morning chores",
-      activity: plan({ taskIds: [dishes.id] }),
+      activity: plan({ passageIds: [chores.id] }),
     });
     await change({ kind: "add", text: "Relaxation", activity: plan(EVENING) });
     await change({
@@ -417,9 +439,46 @@ describe("Schedule passages", () => {
         tasks: linked.map(({ text }) => text),
       })),
     ).toStrictEqual([
-      { name: "Morning chores", ...MORNING, tasks: [dishes.text] },
+      { name: "Morning chores", ...MORNING, tasks: [dishes] },
       { name: "Work", ...WORK, tasks: [report.text] },
       { name: "Relaxation", ...EVENING, tasks: [] },
     ]);
+  });
+
+  test("an older activity keeps its schedule and whole passage links", async () => {
+    const setup = await week();
+    const { owner, quest, schedule, change } = setup;
+    const privateTask = await testData(owner).task(quest, "Pay a bill");
+    const chores = saved(
+      await savePassage(owner.id, quest.id, { name: "Chores", type: "task" }),
+    );
+    const dishes = "Wash the dishes";
+    await writePassageContents(owner.id, quest.id, chores.id, {
+      kind: "add",
+      text: dishes,
+    });
+    const activity = plan({ ...EVENING, passageIds: [chores.id] });
+    await change({ kind: "add", text: "Chores", activity });
+    const [stored] = await readSpellsNow(owner.id, quest.id, schedule.id);
+    requireTestCondition(stored !== undefined, "The activity was not added");
+    await getDb()
+      .update(spells)
+      .set({
+        activity: {
+          ...activity,
+          color: 0,
+          endMinute: LAST_CLOCK_MINUTE + 1,
+          taskIds: [privateTask.id],
+        },
+      })
+      .where(eq(spells.id, stored.id));
+
+    await expect(activitiesOf(setup)).resolves.toStrictEqual([
+      { name: "Chores", activity: { ...activity, color: 0 } },
+    ]);
+    const { activities } = await readTodayActivities(owner.id, UTC);
+    expect(
+      activities.flatMap(({ tasks }) => tasks.map(({ text }) => text)),
+    ).toStrictEqual([dishes]);
   });
 });

@@ -36,7 +36,6 @@ import {
 } from "@/shared/domain/activities/activity-plan.ts";
 import type { SpellChange } from "@/shared/domain/passages/spell.ts";
 import { ACTIVITIES_COPY as COPY } from "@/shared/presentation/copy/activities.ts";
-import { formatQuantity } from "@/shared/presentation/copy/count.ts";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import type { ActivityDialogChoice } from "./activity-dialog-choice.ts";
 
@@ -61,10 +60,9 @@ function requestedChange(
   }
   const request = ACTIVITY_REQUEST.safeParse({
     days: form.getAll("days").map(Number),
-    startMinute: clockMinutes(start, "start"),
-    endMinute: clockMinutes(end, "end"),
+    startMinute: clockMinutes(start),
+    endMinute: clockMinutes(end),
     passageIds: form.getAll("passages").map(String),
-    taskIds: form.getAll("tasks").map(String),
   });
   if (!request.success) {
     const field = request.error.issues[0]?.path[0];
@@ -84,18 +82,12 @@ function requestedChange(
   return { change: { kind: "add", text, activity } };
 }
 
-function LinkChoice({
-  name,
-  id,
+function PassageChoice({
+  passage,
   checked,
-  title,
-  detail,
 }: {
-  readonly name: "passages" | "tasks";
-  readonly id: string;
+  readonly passage: ActivityChoice;
   readonly checked: boolean;
-  readonly title: string;
-  readonly detail: string;
 }): JSX.Element {
   const titleId = useId();
   const detailId = useId();
@@ -105,98 +97,55 @@ function LinkChoice({
         aria-labelledby={titleId}
         aria-describedby={detailId}
         defaultChecked={checked}
-        name={name}
-        value={id}
+        name="passages"
+        value={passage.id}
         type="checkbox"
         className="size-6 shrink-0 accent-primary"
       />
       <span className="wrap-anywhere min-w-0">
         <strong id={titleId} className="block">
-          {title}
+          {passage.name}
         </strong>
         <small id={detailId} className="text-muted">
-          {detail}
+          {passage.grimoire}
         </small>
       </span>
     </label>
   );
 }
 
-// The task passages and tasks the activity links, as checkboxes.
-function LinkedWork({
+function LinkedPassages({
   choices,
   passageIds,
-  taskIds,
 }: {
   readonly choices: readonly ActivityChoice[];
   readonly passageIds: ReadonlySet<string>;
-  readonly taskIds: ReadonlySet<string>;
 }): JSX.Element {
-  const headingId = useId();
-  const tasks = choices.flatMap((choice) =>
-    choice.tasks.map((task) => ({
-      ...task,
-      source: COPY.source(choice.grimoire, choice.name),
-    })),
-  );
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex min-w-0 flex-col gap-3"
-    >
-      <h3 id={headingId} className="font-heading font-semibold">
-        {COPY.linkedWork}
-      </h3>
+    <fieldset className="flex min-w-0 flex-col gap-3">
+      <legend className="mb-2 font-semibold text-sm">
+        {COPY.linkedPassages}
+      </legend>
       <p className="text-muted text-sm">{COPY.linkIntro}</p>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-semibold text-sm">
-          {COPY.wholePassages}
-        </legend>
-        {choices.length === 0 && (
-          <p className="text-muted text-sm">{COPY.noActivePassages}</p>
-        )}
-        {choices.length > 0 && (
-          <div className="flex max-h-56 flex-col divide-y divide-line/50 overflow-y-auto rounded-control border border-line/50 bg-field">
-            {choices.map((choice) => (
-              <LinkChoice
-                key={choice.id}
-                name="passages"
-                id={choice.id}
-                checked={passageIds.has(choice.id)}
-                title={choice.name}
-                detail={`${choice.grimoire}${COPY.separator}${formatQuantity(choice.tasks.length, "task", "tasks")}`}
-              />
-            ))}
-          </div>
-        )}
-      </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-semibold text-sm">
-          {COPY.individualTasks}
-        </legend>
-        {tasks.length === 0 && (
-          <p className="text-muted text-sm">{COPY.noActiveTasks}</p>
-        )}
-        {tasks.length > 0 && (
-          <div className="flex max-h-56 flex-col divide-y divide-line/50 overflow-y-auto rounded-control border border-line/50 bg-field">
-            {tasks.map((task) => (
-              <LinkChoice
-                key={task.id}
-                name="tasks"
-                id={task.id}
-                checked={taskIds.has(task.id)}
-                title={task.text}
-                detail={task.source}
-              />
-            ))}
-          </div>
-        )}
-      </fieldset>
-    </section>
+      {choices.length === 0 && (
+        <p className="text-muted text-sm">{COPY.noActivePassages}</p>
+      )}
+      {choices.length > 0 && (
+        <div className="flex max-h-56 flex-col divide-y divide-line/50 overflow-y-auto rounded-control border border-line/50 bg-field">
+          {choices.map((passage) => (
+            <PassageChoice
+              key={passage.id}
+              passage={passage}
+              checked={passageIds.has(passage.id)}
+            />
+          ))}
+        </div>
+      )}
+    </fieldset>
   );
 }
 
-// The activity's name, hours, weekdays and color, then its linked work,
+// The activity's name, hours, weekdays and color, then its linked passages,
 // once the choices are read.
 function ActivityForm({
   choice,
@@ -217,7 +166,6 @@ function ActivityForm({
   let end = NEW_END;
   let days = new Set<number>();
   let passageIds: readonly string[] = [];
-  let taskIds: readonly string[] = [];
   let submitLabel: string = COPY.add;
   let pendingLabel: string = COPY.adding;
   if (choice.kind === "add") {
@@ -231,7 +179,7 @@ function ActivityForm({
       start = clockTime(activity.startMinute);
       end = clockTime(activity.endMinute);
       days = new Set(activity.days);
-      ({ passageIds, taskIds } = activity);
+      ({ passageIds } = activity);
     }
   }
   const submit = useCallback(
@@ -271,7 +219,6 @@ function ActivityForm({
             />
             <TextField
               label={COPY.end}
-              hint={COPY.endHint}
               type="time"
               name="end"
               required={true}
@@ -310,11 +257,7 @@ function ActivityForm({
             {COPY.color(COPY.colors[color])}
           </p>
         </div>
-        <LinkedWork
-          choices={choices}
-          passageIds={new Set(passageIds)}
-          taskIds={new Set(taskIds)}
-        />
+        <LinkedPassages choices={choices} passageIds={new Set(passageIds)} />
       </div>
       {problem !== undefined && <Alert>{problem}</Alert>}
       <DialogActions>

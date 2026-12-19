@@ -2,8 +2,7 @@
 // time to its end time. Weekdays count from Sunday, 0, to Saturday, 6.
 // Times are minutes after midnight in the user's time zone. An activity
 // ends before its end minute, so one from 8:00 to 12:00 and one from 12:00
-// to 20:00 never overlap. An end of MINUTES_PER_DAY is the midnight that
-// ends the day.
+// to 20:00 never overlap.
 
 const SUNDAY = 0;
 const MONDAY = 1;
@@ -16,7 +15,7 @@ const WEEKDAYS = [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY] as const;
 const EVERY_DAY = [SUNDAY, ...WEEKDAYS, SATURDAY] as const;
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
-const MINUTES_PER_DAY: number = MINUTES_PER_HOUR * HOURS_PER_DAY;
+const LAST_CLOCK_MINUTE: number = MINUTES_PER_HOUR * HOURS_PER_DAY - 1;
 const HOUR_DIGITS = 2;
 const MINUTE_START = 3;
 // A time of day as a time input gives it: 24-hour "HH:MM".
@@ -76,23 +75,18 @@ function byStartTime<Hours extends ActivityHours>(
   );
 }
 
-// The minutes after midnight of a CLOCK_TIME. As an end, "00:00" is the
-// midnight that ends the day.
-function clockMinutes(clock: string, edge: "start" | "end"): number {
-  const minutes =
+// The minutes after midnight of a CLOCK_TIME.
+function clockMinutes(clock: string): number {
+  return (
     Number(clock.slice(0, HOUR_DIGITS)) * MINUTES_PER_HOUR +
-    Number(clock.slice(MINUTE_START));
-  if (edge === "end" && minutes === 0) {
-    return MINUTES_PER_DAY;
-  }
-  return minutes;
+    Number(clock.slice(MINUTE_START))
+  );
 }
 
 // The CLOCK_TIME of minutes after midnight, as a time input takes it.
 function clockTime(minutes: number): string {
-  const ofDay = minutes % MINUTES_PER_DAY;
-  const hour = Math.floor(ofDay / MINUTES_PER_HOUR);
-  const minute = ofDay % MINUTES_PER_HOUR;
+  const hour = Math.floor(minutes / MINUTES_PER_HOUR);
+  const minute = minutes % MINUTES_PER_HOUR;
   return `${String(hour).padStart(HOUR_DIGITS, "0")}:${String(minute).padStart(HOUR_DIGITS, "0")}`;
 }
 
@@ -106,7 +100,7 @@ export {
   FRIDAY,
   isActiveAt,
   isOnWeekday,
-  MINUTES_PER_DAY,
+  LAST_CLOCK_MINUTE,
   MINUTES_PER_HOUR,
   MONDAY,
   SATURDAY,

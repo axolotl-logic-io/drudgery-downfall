@@ -1,12 +1,12 @@
 import { expect } from "@playwright/test";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import {
   EVERY_DAY,
-  MINUTES_PER_DAY,
+  LAST_CLOCK_MINUTE,
   MONDAY,
   TUESDAY,
 } from "@/shared/domain/activities/activity-hours.ts";
@@ -37,14 +37,14 @@ const READING = "Reading notes";
 const OUTLINE = "Outline the next section";
 const REVISE = "Revise the introduction";
 const READ = "Read one source";
-// Relaxation from 8:00 PM until midnight.
+// Relaxation from 8:00 PM until 11:59 PM.
 const START = "20:00";
-const END = "00:00";
+const END = "23:59";
 const EIGHT_PM = 1200;
-const EVENING: string = hoursLabel(EIGHT_PM, MINUTES_PER_DAY);
+const EVENING: string = hoursLabel(EIGHT_PM, LAST_CLOCK_MINUTE);
 const ALL_DAY = {
   startMinute: 0,
-  endMinute: MINUTES_PER_DAY,
+  endMinute: LAST_CLOCK_MINUTE,
 } as const;
 const [mondayName]: readonly [string, string] =
   ACTIVITIES_COPY.weekdays[MONDAY];
@@ -82,7 +82,6 @@ async function workIn(
 ): Promise<{
   readonly draft: Passage;
   readonly reading: Passage;
-  readonly readId: string;
 }> {
   const draft = await savePassage(user.id, questId, {
     name: DRAFT,
@@ -113,9 +112,7 @@ async function workIn(
     "The outline task was added",
   );
   requireTestCondition(read.result === "saved", "The reading task was added");
-  const readId = (await readSpellsNow(user.id, questId, reading.id))[0]?.id;
-  requireTestCondition(readId !== undefined, "The reading task has an ID");
-  return { draft, reading, readId };
+  return { draft, reading };
 }
 
 test.describe("activities", () => {
@@ -164,7 +161,8 @@ test.describe("activities", () => {
     await fill(add.getByLabel(ACTIVITIES_COPY.end), END);
     await check(add.getByRole(...named("checkbox", mondayName)));
     await check(add.getByRole(...named("checkbox", DRAFT)));
-    await check(add.getByRole(...named("checkbox", READ)));
+    await check(add.getByRole(...named("checkbox", READING)));
+    await expect(add.getByRole(...named("checkbox", READ))).toHaveCount(0);
     await click(add.getByRole(...named("button", ACTIVITIES_COPY.add)));
 
     await expect(add).toHaveCount(0);
@@ -185,7 +183,7 @@ test.describe("activities", () => {
       edit.getByRole(...named("checkbox", mondayName)),
     ).toBeChecked();
     await expect(edit.getByRole(...named("checkbox", DRAFT))).toBeChecked();
-    await expect(edit.getByRole(...named("checkbox", READ))).toBeChecked();
+    await expect(edit.getByRole(...named("checkbox", READING))).toBeChecked();
     await check(edit.getByRole(...named("checkbox", tuesdayName)));
     await click(edit.getByRole(...named("button", ACTIVITIES_COPY.save)));
 
@@ -200,12 +198,20 @@ test.describe("activities", () => {
     page,
     testData,
   }) => {
+    // Keep the server's current time in the first half of the account's day.
+    const hoursPerHalfDay = 12;
+    const offset =
+      Math.floor(new Date().getUTCHours() / hoursPerHalfDay) * hoursPerHalfDay;
+    const timeZone = `Etc/GMT+${String(offset)}`;
+    requireTestCondition(
+      await saveTimeZone(account.id, timeZone),
+      "The account time zone was saved",
+    );
     const desk = await testData.quest("Writing desk");
     const { draft } = await workIn(account, desk.id);
     const activity = {
       days: [...EVERY_DAY],
       passageIds: [draft.id],
-      taskIds: [],
     };
     await scheduleIn(account, desk.id, [
       [WRITING, { ...activity, ...ALL_DAY }],
@@ -239,25 +245,23 @@ test.describe("activities", () => {
     testData,
   }) => {
     const desk = await testData.quest("Writing desk");
-    const { draft, reading, readId } = await workIn(account, desk.id);
+    const { draft, reading } = await workIn(account, desk.id);
     await scheduleIn(account, desk.id, [
       [
         WRITING,
         {
           ...ALL_DAY,
           days: [...EVERY_DAY],
-          passageIds: [draft.id],
-          taskIds: [readId],
+          passageIds: [draft.id, reading.id],
         },
       ],
       [
         RELAXATION,
         {
           startMinute: EIGHT_PM,
-          endMinute: MINUTES_PER_DAY,
+          endMinute: LAST_CLOCK_MINUTE,
           days: [...EVERY_DAY],
-          passageIds: [],
-          taskIds: [readId],
+          passageIds: [reading.id],
         },
       ],
     ]);

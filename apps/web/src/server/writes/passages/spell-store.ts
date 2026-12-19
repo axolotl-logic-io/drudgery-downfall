@@ -33,6 +33,7 @@ import {
   takeBackEvents,
 } from "@/server/writes/experience/experience-store.ts";
 import {
+  ACTIVITY_REQUEST,
   type ActivityPlan,
   type ActivityRequest,
   activityColor,
@@ -101,11 +102,20 @@ async function activityPlan(
   color: ActivityPlan["color"],
   existing?: ActivityPlan,
 ): Promise<ActivityPlan | undefined> {
-  const links = await editActivityLinks(tx, user, request, existing);
-  if (links === undefined) {
+  const passageIds = await editActivityLinks(
+    tx,
+    user,
+    request.passageIds,
+    existing?.passageIds,
+  );
+  if (passageIds === undefined) {
     return undefined;
   }
-  return activityPlanOf({ ...request, ...links, color });
+  const plan = ACTIVITY_REQUEST.safeParse({ ...request, passageIds }).data;
+  if (plan === undefined) {
+    return undefined;
+  }
+  return { ...plan, color };
 }
 
 async function addItem(

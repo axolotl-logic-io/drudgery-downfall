@@ -13,21 +13,11 @@ const CHOICES: readonly ActivityChoice[] = [
     id: "00000000-0000-4000-8000-000000000501",
     name: "Tasks",
     grimoire: "Life",
-    tasks: [
-      { id: "00000000-0000-4000-8000-000000000511", text: "Water the ferns" },
-      { id: "00000000-0000-4000-8000-000000000512", text: "Evening walk" },
-    ],
   },
   {
     id: "00000000-0000-4000-8000-000000000502",
     name: "Drafting",
     grimoire: "Botanical Field Guide",
-    tasks: [
-      {
-        id: "00000000-0000-4000-8000-000000000513",
-        text: "Revise chapter two introduction",
-      },
-    ],
   },
 ];
 // The dialog reads its choices once, as it opens.
@@ -42,7 +32,6 @@ const WEEK: Passage = {
   version: 1,
 };
 
-// 8:00 PM until midnight, which the end time shows as 12:00 AM.
 const RELAXATION: Spell = {
   id: SPELL_ID.parse("00000000-0000-4000-8000-000000000531"),
   text: "Relaxation",
@@ -55,10 +44,9 @@ const RELAXATION: Spell = {
   activity: {
     days: [...EVERY_DAY],
     startMinute: 1200,
-    endMinute: 1440,
+    endMinute: 1439,
     color: 2,
-    passageIds: [],
-    taskIds: ["00000000-0000-4000-8000-000000000512"],
+    passageIds: ["00000000-0000-4000-8000-000000000501"],
   },
 };
 
@@ -88,7 +76,7 @@ export const AddActivity = meta.story({
   ),
 });
 
-export const EditEndsAtMidnight = meta.story({
+export const EditActivity = meta.story({
   render: () => (
     <ActivityDialog
       choice={{

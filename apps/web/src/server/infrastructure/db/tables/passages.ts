@@ -82,8 +82,8 @@ const spells = pgTable(
     // A date's calendar day, in its quest owner's time zone, on a Dates
     // list's items alone.
     day: date("day", { mode: "string" }),
-    // An activity's weekdays, hours, color and linked task passages and
-    // tasks, on a Schedule passage's spells alone.
+    // An activity's weekdays, hours, color and linked task passages, on a
+    // Schedule passage's spells alone.
     activity: jsonb("activity"),
     movedAt: timestamp("moved_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

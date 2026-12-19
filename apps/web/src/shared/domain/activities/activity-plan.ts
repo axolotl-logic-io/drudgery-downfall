@@ -1,43 +1,37 @@
 import { z } from "zod";
 import {
   EVERY_DAY,
-  MINUTES_PER_DAY,
+  LAST_CLOCK_MINUTE,
   SATURDAY,
   SUNDAY,
 } from "./activity-hours.ts";
 
 // An activity is a spell in a Schedule passage. The spell's text is its
 // name, and its plan says when it takes place, which header color it gives
-// while it does, and which tasks it links.
+// while it does, and which task passages it links.
 
 const ACTIVITY_COLORS = [0, 1, 2] as const;
 const ACTIVITY_COLOR = z.literal(ACTIVITY_COLORS);
 type ActivityColor = z.infer<typeof ACTIVITY_COLOR>;
 const MAX_LINKED_PASSAGES = 100;
-const MAX_LINKED_TASKS = 500;
-// The ids of linked task passages and tasks. They are plain ids, so a
-// link to a removed passage or task reads as not found.
+const CLOCK_MINUTE = z.number().int().min(0).max(LAST_CLOCK_MINUTE);
+// A link to a removed passage reads as not found.
 const LINK_ID = z.guid().toLowerCase();
 
 function unique(values: readonly unknown[]): boolean {
   return new Set(values).size === values.length;
 }
 
-const PLAN_FIELDS = {
+const ACTIVITY_FIELDS = z.object({
   days: z
     .array(z.number().int().min(SUNDAY).max(SATURDAY))
     .min(1)
     .max(EVERY_DAY.length)
     .refine(unique),
-  startMinute: z
-    .number()
-    .int()
-    .min(0)
-    .max(MINUTES_PER_DAY - 1),
-  endMinute: z.number().int().min(1).max(MINUTES_PER_DAY),
+  startMinute: CLOCK_MINUTE,
+  endMinute: CLOCK_MINUTE,
   passageIds: z.array(LINK_ID).max(MAX_LINKED_PASSAGES).refine(unique),
-  taskIds: z.array(LINK_ID).max(MAX_LINKED_TASKS).refine(unique),
-};
+});
 
 function startsBeforeItEnds({
   startMinute,
@@ -51,15 +45,30 @@ function startsBeforeItEnds({
 
 // An activity's plan as its editor asks for it. Its passage gives it a
 // color.
-const ACTIVITY_REQUEST = z
-  .object(PLAN_FIELDS)
-  .refine(startsBeforeItEnds, { path: ["endMinute"] });
+const ACTIVITY_REQUEST = ACTIVITY_FIELDS.refine(startsBeforeItEnds, {
+  path: ["endMinute"],
+});
 type ActivityRequest = z.infer<typeof ACTIVITY_REQUEST>;
 
-// An activity's plan as its spell keeps it.
-const ACTIVITY_PLAN = z
-  .object({ ...PLAN_FIELDS, color: ACTIVITY_COLOR })
-  .refine(startsBeforeItEnds, { path: ["endMinute"] });
+// Older saved plans used 1440 for the end of the day. Fit those ranges into
+// the same-day clock so their activities can still be read and edited.
+const ACTIVITY_PLAN = ACTIVITY_FIELDS.extend({
+  color: ACTIVITY_COLOR,
+  endMinute: z
+    .number()
+    .int()
+    .min(0)
+    .max(LAST_CLOCK_MINUTE + 1),
+})
+  .refine(startsBeforeItEnds, { path: ["endMinute"] })
+  .transform((plan) => {
+    const endMinute = Math.min(plan.endMinute, LAST_CLOCK_MINUTE);
+    return {
+      ...plan,
+      startMinute: Math.min(plan.startMinute, endMinute - 1),
+      endMinute,
+    };
+  });
 type ActivityPlan = z.infer<typeof ACTIVITY_PLAN>;
 
 // Cycle through the theme's colors using the number of activities already saved.
@@ -85,7 +94,6 @@ function planKey(plan: ActivityPlan | undefined): string {
     plan.endMinute,
     plan.color,
     plan.passageIds,
-    plan.taskIds,
   ]);
 }
 
