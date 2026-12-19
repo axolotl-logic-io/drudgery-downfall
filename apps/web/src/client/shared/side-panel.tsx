@@ -26,7 +26,11 @@ const PANEL_TAB =
 
 // Native dialogs can send the last Tab to the document body.
 function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
-  if (event.key !== "Tab" || !event.currentTarget.matches(":modal")) {
+  if (
+    event.defaultPrevented ||
+    event.key !== "Tab" ||
+    !event.currentTarget.matches(":modal")
+  ) {
     return;
   }
   const surface = event.currentTarget.querySelector(
@@ -38,6 +42,7 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
   ].filter(
     (control) =>
       control.tabIndex >= 0 &&
+      !control.hasAttribute("data-base-ui-focus-guard") &&
       !control.matches(":disabled") &&
       control.getClientRects().length > 0 &&
       getComputedStyle(control).visibility === "visible",
@@ -53,6 +58,7 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
       offset = -1;
     }
     event.preventDefault();
+    event.stopPropagation();
     controls.at((index + offset + controls.length) % controls.length)?.focus();
     return;
   }
@@ -60,9 +66,11 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
   const last = controls.at(-1);
   if (event.shiftKey && document.activeElement === first) {
     event.preventDefault();
+    event.stopPropagation();
     last?.focus();
   } else if (!event.shiftKey && document.activeElement === last) {
     event.preventDefault();
+    event.stopPropagation();
     first?.focus();
   }
 }

@@ -194,6 +194,9 @@ export function SelectControl({
     ): void => {
       if (option === null) {
         details.cancel();
+        if (details.reason === "escape-key") {
+          details.allowPropagation();
+        }
         return;
       }
       onValueChange?.(optionValue(option));
@@ -202,6 +205,10 @@ export function SelectControl({
   );
   const edit = useCallback(
     (text: string, details: Combobox.Root.ChangeEventDetails): void => {
+      if (details.reason === "escape-key") {
+        details.cancel();
+        return;
+      }
       if (details.reason === "input-change") {
         onInputValueChange?.(text);
       }

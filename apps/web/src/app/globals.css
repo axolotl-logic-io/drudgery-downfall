@@ -42,6 +42,13 @@
     --outline-indent: clamp(0.22rem, 1.8vw, 1.35rem);
     --keyboard-inset: 0px;
   }
+
+  /* Base UI's visually-hidden focus guards omit pointer-events: none and stay 1px x 1px, which triggers axe-core aria-hidden-focus when modal={false}. */
+  [data-base-ui-focus-guard] {
+    max-inline-size: 0;
+    max-block-size: 0;
+    pointer-events: none;
+  }
 }
 
 @theme inline {

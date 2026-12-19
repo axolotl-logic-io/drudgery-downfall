@@ -60,8 +60,10 @@ function ActionsMenu({
     choices = <Menu.RadioGroup value={selection}>{children}</Menu.RadioGroup>;
   }
   let position = "z-(--z-notification) min-w-40";
+  let hostLayer = "fixed z-(--z-notification)";
   if (menu === "picker") {
-    position = "z-(--z-dialog) min-w-48 max-w-[calc(100dvi-2rem)]";
+    position = "z-(--z-popover) min-w-48 max-w-[calc(100dvi-2rem)]";
+    hostLayer = "fixed z-(--z-popover)";
   }
   const menuHostRef = useRef<HTMLSpanElement>(null);
   const [container, setContainer] = useState<HTMLElement>();
@@ -82,8 +84,14 @@ function ActionsMenu({
       { trigger: anchor }: Menu.Root.ChangeEventDetails,
     ): void => {
       if (open) {
+        const dialog = anchor?.closest<HTMLElement>("[role=dialog]");
+        let dialogPortal: HTMLElement | null | undefined;
+        if (dialog?.getAttribute("data-surface") === "dialog") {
+          dialogPortal = dialog.closest<HTMLElement>("[data-base-ui-portal]");
+        }
         setContainer(
-          anchor?.closest<HTMLElement>("dialog:modal, [role=dialog]") ??
+          dialogPortal ??
+            anchor?.closest<HTMLElement>("dialog:modal") ??
             undefined,
         );
       }
@@ -111,7 +119,7 @@ function ActionsMenu({
           )
         }
       />
-      {portal === false && <span ref={menuHostRef} />}
+      {portal === false && <span className={hostLayer} ref={menuHostRef} />}
       <Menu.Portal container={portalHost} render={landmark}>
         {popup}
       </Menu.Portal>
