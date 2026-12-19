@@ -1,0 +1,124 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, test, vi } from "vitest";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import {
+  zoteroAuthorizations,
+  zoteroConnections,
+} from "@/server/infrastructure/db/tables/zotero.ts";
+import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
+import {
+  endZoteroConnection,
+  saveZoteroAuthorization,
+  saveZoteroConnection,
+  takeZoteroAuthorization,
+} from "@/server/writes/zotero/zotero-connection-store.ts";
+import { AppError } from "@/shared/contracts/app-error.ts";
+import { requireTestCondition } from "../../support/test-condition.ts";
+import { testUser } from "../../support/test-database/user-test-kit.ts";
+
+describe("stored Zotero credentials", () => {
+  test("writes an encrypted key and can still use a connection saved before encryption", async () => {
+    const { id: owner } = await testUser();
+    const access = { zoteroUserId: "123", username: "reader", write: true };
+    const earlierKey = "earlier-key";
+    const apiKey = "current-key";
+    await getDb().insert(zoteroConnections).values({
+      userId: owner,
+      zoteroUserId: access.zoteroUserId,
+      username: access.username,
+      writeAccess: access.write,
+      apiKey: earlierKey,
+    });
+
+    await expect(readZoteroKey(owner)).resolves.toMatchObject({
+      apiKey: earlierKey,
+    });
+    await expect(saveZoteroConnection(owner, apiKey, access)).resolves.toBe(
+      earlierKey,
+    );
+
+    const [stored] = await getDb()
+      .select({ apiKey: zoteroConnections.apiKey })
+      .from(zoteroConnections)
+      .where(eq(zoteroConnections.userId, owner));
+    requireTestCondition(stored !== undefined, "The connection must be stored");
+
+    expect(stored.apiKey).not.toContain(apiKey);
+    await expect(
+      saveZoteroConnection(owner, apiKey, access),
+    ).resolves.toBeUndefined();
+    await expect(endZoteroConnection(owner, earlierKey)).resolves.toBe(false);
+    await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
+    await expect(endZoteroConnection(owner, apiKey)).resolves.toBe(true);
+    await expect(readZoteroKey(owner)).resolves.toBeUndefined();
+  });
+
+  test("temporarily stores an encrypted OAuth secret and prunes expired requests", async () => {
+    const { id: owner } = await testUser();
+    const { id: other } = await testUser();
+    const { id: expiredOwner } = await testUser();
+    const expiredToken = crypto.randomUUID();
+    const legacyToken = crypto.randomUUID();
+    const secret = "temporary-oauth-secret";
+    const returnTo = "/library";
+    await getDb()
+      .insert(zoteroAuthorizations)
+      .values([
+        {
+          userId: expiredOwner,
+          token: expiredToken,
+          secret,
+          returnTo,
+          createdAt: new Date("2000-01-01T00:00:00Z"),
+        },
+        { userId: other, token: legacyToken, secret, returnTo },
+      ]);
+    const token = crypto.randomUUID();
+    await saveZoteroAuthorization(owner, { token, secret, returnTo });
+    const [stored] = await getDb()
+      .select({ secret: zoteroAuthorizations.secret })
+      .from(zoteroAuthorizations)
+      .where(eq(zoteroAuthorizations.token, token));
+    requireTestCondition(stored !== undefined, "The request must be stored");
+
+    expect(stored.secret).not.toContain(secret);
+    await expect(
+      getDb()
+        .select()
+        .from(zoteroAuthorizations)
+        .where(eq(zoteroAuthorizations.token, expiredToken)),
+    ).resolves.toStrictEqual([]);
+    await expect(
+      takeZoteroAuthorization(other, legacyToken),
+    ).resolves.toStrictEqual({ secret, returnTo });
+    await expect(takeZoteroAuthorization(owner, token)).resolves.toStrictEqual({
+      secret,
+      returnTo,
+    });
+    await expect(
+      takeZoteroAuthorization(owner, token),
+    ).resolves.toBeUndefined();
+  });
+
+  test("an OAuth request can be retried after restoring the encryption key", async () => {
+    const { id: owner } = await testUser();
+    const token = crypto.randomUUID();
+    const secret = "temporary-oauth-secret";
+    const returnTo = "/library";
+    await saveZoteroAuthorization(owner, { token, secret, returnTo });
+
+    vi.stubEnv("SESSION_SECRET", undefined);
+    try {
+      await expect(takeZoteroAuthorization(owner, token)).rejects.toThrow(
+        AppError,
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    await expect(takeZoteroAuthorization(owner, token)).resolves.toStrictEqual({
+      secret,
+      returnTo,
+    });
+  });
+});

@@ -14,6 +14,8 @@ import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
 
+const MAX_PINNED_PASSAGES = 200;
+
 const PIN_ARGUMENTS = z.object({ questId: GRIMOIRE_ID, pinned: z.boolean() });
 const PLACE_ARGUMENTS = z
   .object({
@@ -24,7 +26,7 @@ const PLACE_ARGUMENTS = z
   .refine(({ target, edge }) => edge === undefined || target !== undefined);
 const SHOW_ARGUMENTS = z.object({
   questId: GRIMOIRE_ID,
-  listIds: PASSAGE_ID.array().nullable(),
+  listIds: PASSAGE_ID.array().max(MAX_PINNED_PASSAGES).nullable(),
 });
 
 async function pinLibraryGrimoireAction(

@@ -1,14 +1,7 @@
 const OUTER_DROP_FRACTION = 0.25;
 const MIDPOINT = 0.5;
 
-const ROW_INDENT = [
-  ["", "start-0"],
-  ["ms-outline-level-1", "-start-outline-level-1"],
-  ["ms-outline-level-2", "-start-outline-level-2"],
-  ["ms-outline-level-3", "-start-outline-level-3"],
-  ["ms-outline-level-4", "-start-outline-level-4"],
-  ["ms-outline-level-5", "-start-outline-level-5"],
-];
+const MAX_ROW_INDENT_DEPTH = 5;
 
 interface Point {
   readonly x: number;
@@ -167,14 +160,15 @@ function rowAt(
     return undefined;
   }
 
+  // A row dragged in from another list has no branch or place here to keep.
   const source = rows.findIndex(({ id }) => id === dragged);
   const sourceRow = rows[source];
-  if (sourceRow === undefined) {
-    return undefined;
-  }
-  const sourceEnd = afterBranch(source, sourceRow.depth);
-  if (index > source && index < sourceEnd) {
-    return undefined;
+  let sourceEnd = -1;
+  if (sourceRow !== undefined) {
+    sourceEnd = afterBranch(source, sourceRow.depth);
+    if (index > source && index < sourceEnd) {
+      return undefined;
+    }
   }
   let marker = target;
   let { parentId } = target;
@@ -188,6 +182,7 @@ function rowAt(
     before = undefined;
   }
   if (
+    sourceRow !== undefined &&
     parentId === sourceRow.parentId &&
     before === siblingIdAt(sourceEnd, parentId)
   ) {
@@ -200,11 +195,11 @@ function rowAt(
       marker: marker.id,
       parentId,
       indent:
-        Math.min(marker.depth, ROW_INDENT.length - 1) -
-        Math.min(target.depth, ROW_INDENT.length - 1),
+        Math.min(marker.depth, MAX_ROW_INDENT_DEPTH) -
+        Math.min(target.depth, MAX_ROW_INDENT_DEPTH),
     },
   };
 }
 
 export type { Drop, Point, TileEdge };
-export { ROW_INDENT, rowAt, tileAt };
+export { MAX_ROW_INDENT_DEPTH, rowAt, tileAt };

@@ -1,4 +1,4 @@
-import { readProductionOrigin } from "@/server/infrastructure/env.ts";
+import { readLinkOriginSetting } from "@/server/infrastructure/env.ts";
 
 const TOKEN_BYTES = 32;
 const HEXADECIMAL = 16;
@@ -24,15 +24,21 @@ async function hashToken(token: string): Promise<string> {
   ).join("");
 }
 
-// The origin a link leads to: the production domain on Vercel, never the
-// request's, which a forged Host header could make another site's; the
-// request's own origin elsewhere, such as in local runs and the tests.
-function linkOrigin(requestHeaders: Headers): string {
-  return (
-    readProductionOrigin() ??
-    requestHeaders.get("origin") ??
-    `http://${requestHeaders.get("host") ?? "localhost"}`
-  );
+// The site's configured origin for emailed links and OAuth callbacks.
+function linkOrigin(): string {
+  const url = URL.parse(readLinkOriginSetting());
+  if (
+    url === null ||
+    (url.protocol !== "https:" && url.protocol !== "http:") ||
+    url.username !== "" ||
+    url.password !== "" ||
+    url.href !== `${url.origin}/`
+  ) {
+    throw new Error(
+      "The configured site origin must be an HTTP or HTTPS origin.",
+    );
+  }
+  return url.origin;
 }
 
 export { hashToken, linkOrigin, newToken, TOKEN_FORMAT };

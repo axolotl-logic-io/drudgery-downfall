@@ -60,14 +60,16 @@ const SPELL_CHANGE = z.discriminatedUnion("kind", [
     checkedOff: z.boolean(),
   }),
   z.object({ kind: z.literal("remove"), id: SPELL_ID }),
-  // A list item moved to the end of another list; into a Dates list, as a
-  // date on day, or today without one.
+  // A list item moved to another list, just before the spell before, or to
+  // its end when before is omitted or no longer in it; into a Dates list, as
+  // a date on day, or today without one.
   z.object({
     kind: z.literal("move"),
     id: SPELL_ID,
     destination: PASSAGE_ID,
     destinationGrimoire: GRIMOIRE_ID.optional(),
     day: SPELL_DAY.optional(),
+    before: SPELL_ID.optional(),
   }),
   z.object({
     kind: z.literal("place"),

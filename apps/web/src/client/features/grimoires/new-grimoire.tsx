@@ -25,6 +25,7 @@ import {
   checkGrimoireName,
   GRIMOIRE_NAME_MAX_LENGTH,
 } from "@/shared/domain/grimoires/grimoire-name.ts";
+import { STARTING_CONTEXT_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-starting-context.ts";
 import {
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,
@@ -158,6 +159,7 @@ function NewGrimoireForm({
         defaultValue={entered.motivation}
         label={GRIMOIRES_COPY.motivationLabel}
         hint={GRIMOIRES_COPY.motivationHint}
+        maxLength={STARTING_CONTEXT_MAX_LENGTH}
         name="motivation"
         rows={3}
       />
@@ -219,7 +221,7 @@ function NewGrimoire({
       const checked = checkGrimoireName(details.name);
       if (checked.kind !== "named") {
         setProblem(
-          NEW_GRIMOIRE_COPY.nameProblem(checked.kind, GRIMOIRE_NAME_MAX_LENGTH),
+          GRIMOIRES_COPY.nameProblem(checked.kind, GRIMOIRE_NAME_MAX_LENGTH),
         );
         return;
       }

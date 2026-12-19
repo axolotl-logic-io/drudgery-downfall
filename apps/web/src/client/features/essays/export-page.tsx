@@ -95,9 +95,9 @@ function previewBlock(
   } else if (kind === "title" || kind === "works-cited") {
     layout = "text-center";
   } else if (kind === "paragraph") {
-    layout = "indent-export-text";
+    layout = "indent-export-hanging";
   } else {
-    layout = "ps-export-hanging indent-export-hanging";
+    layout = "ps-export-hanging -indent-export-hanging";
   }
   let offset = 0;
   return (
@@ -299,7 +299,7 @@ function ExportPage({
           <Tabs.Panel
             key={name}
             value={name}
-            className="wrap-anywhere max-h-export-preview min-w-0 overflow-auto focus-visible:outline-offset-export-preview"
+            className="wrap-anywhere max-h-export-preview min-w-0 overflow-auto focus-visible:-outline-offset-2"
           >
             {format === name && (
               <div

@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/current-user.ts";
@@ -164,7 +163,7 @@ async function connectZoteroAction(
   }
   const { questId, section, write } = input.data;
   const started = await beginZoteroConnection(user.id, {
-    origin: linkOrigin(await headers()),
+    origin: linkOrigin(),
     returnTo: grimoirePath(questId, section),
     write,
   });

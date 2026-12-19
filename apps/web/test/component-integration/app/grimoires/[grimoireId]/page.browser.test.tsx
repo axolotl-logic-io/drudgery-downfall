@@ -60,6 +60,7 @@ import {
   FIRST_TASK,
   FOURTH_TASK,
   mockGrimoireOverview,
+  PHRASE,
   PHRASES,
   TASKS,
 } from "../../../grimoires/grimoire-overview-fixtures.ts";
@@ -126,6 +127,15 @@ const CHORE: Spell = {
   cadence: "daily",
   day: null,
   createdAt: new Date("2026-11-20T09:00:00Z"),
+};
+
+// A plain passage with no spells, after Tasks and Phrases.
+const PACKING: Passage = {
+  id: PASSAGE_ID.parse("3d9e8f7a-6b5c-4d4e-8f3a-2b1c0d9e8f7a"),
+  position: 2,
+  name: "Packing",
+  type: "plain",
+  version: 0,
 };
 
 // Has the quest's Overview hold Tasks and Phrases, pinned, and Chores,
@@ -593,6 +603,111 @@ describe("quest Overview", () => {
       await expect
         .element(phrases.getByRole(...named("button", REPEAT_BUTTON)))
         .not.toBeInTheDocument();
+    });
+  });
+
+  describe("use_case_open_grimoire: dragging a spell to another pinned passage", () => {
+    function handleOf(spell: Spell): ReturnType<typeof page.getByRole> {
+      return page
+        .getByRole(...named("region", TASKS.name))
+        .getByRole(...named("button", REORDER_COPY.reorder(spell.text)));
+    }
+
+    beforeEach(() => {
+      mockGrimoireOverview();
+      vi.mocked(changeSpellAction).mockReset();
+    });
+
+    test("drops a task on a spell in another pinned passage, just before it", {
+      tags: ["visual-pointer"],
+    }, async () => {
+      const move = holdAction(vi.mocked(changeSpellAction));
+      await open(FOX_GRIMOIRE);
+      const phrase = page
+        .getByRole(...named("region", PHRASES.name))
+        .getByRole("listitem")
+        .filter({ hasText: PHRASE.text });
+      const { width } = await boxOf(phrase);
+
+      await userEvent.dragAndDrop(handleOf(FIRST_TASK), phrase, {
+        force: true,
+        targetPosition: { x: width / 2, y: 2 },
+      });
+
+      await expect(move.called).resolves.toStrictEqual([
+        {
+          questId: FOX_GRIMOIRE.id,
+          listId: TASKS.id,
+          change: {
+            kind: "move",
+            id: FIRST_TASK.id,
+            destination: PHRASES.id,
+            before: PHRASE.id,
+          },
+        },
+      ]);
+
+      move.answer({ kind: "saved" });
+
+      await expect
+        .element(page.getByText(REORDER_COPY.moved))
+        .toBeInTheDocument();
+    });
+
+    test("drops a task on a pinned passage with no spells, at its end", {
+      tags: ["visual-pointer"],
+    }, async () => {
+      vi.mocked(readPassages).mockResolvedValue([TASKS, PHRASES, PACKING]);
+      vi.mocked(readPassagePins).mockResolvedValue(
+        [TASKS, PHRASES, PACKING].map(({ id }) => ({ id, row: null })),
+      );
+      const move = holdAction(vi.mocked(changeSpellAction));
+      await open(FOX_GRIMOIRE);
+
+      await userEvent.dragAndDrop(
+        handleOf(FOURTH_TASK),
+        page.getByRole(...named("region", PACKING.name)),
+        { force: true },
+      );
+
+      await expect(move.called).resolves.toStrictEqual([
+        {
+          questId: FOX_GRIMOIRE.id,
+          listId: TASKS.id,
+          change: {
+            kind: "move",
+            id: FOURTH_TASK.id,
+            destination: PACKING.id,
+            before: undefined,
+          },
+        },
+      ]);
+
+      move.answer({ kind: "saved" });
+    });
+
+    test("says why and keeps the task when the server refuses the move", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      vi.mocked(changeSpellAction).mockResolvedValue({
+        kind: "problem",
+        text: PASSAGES_COPY.changeProblems["invalid-text"],
+      });
+      await open(FOX_GRIMOIRE);
+
+      await userEvent.dragAndDrop(
+        handleOf(FIRST_TASK),
+        page.getByRole(...named("region", PHRASES.name)),
+        { force: true },
+      );
+
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent(PASSAGES_COPY.changeProblems["invalid-text"]);
+      await expect
+        .element(page.getByText(REORDER_COPY.failed))
+        .toBeInTheDocument();
+      await expect.element(handleOf(FIRST_TASK)).toBeVisible();
     });
   });
 

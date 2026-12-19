@@ -299,10 +299,10 @@ async function paragraphConflict(
   let savedBy: string | null = null;
   if (node.savedBy !== null) {
     const [author] = await tx
-      .select({ name: users.name, email: users.email })
+      .select({ name: users.name })
       .from(users)
       .where(eq(users.id, node.savedBy));
-    savedBy = author?.name ?? author?.email ?? null;
+    savedBy = author?.name ?? null;
   }
   let latest: ParagraphView | undefined;
   if (node.removal === null) {

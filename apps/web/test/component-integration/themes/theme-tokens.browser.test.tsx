@@ -1,13 +1,6 @@
-// Every theme sets every token the contract reads; every colour token shows a colour in sRGB; each pair of
-// colour tokens that meet on the page passes WCAG AA, as does the page's text
-// on its veil and translucent content over the darkest and lightest parts
-// of its texture. Its headings step down in size from the site's title
-// to body text. The values are read from
-// the page through the real cascade, so the test works with any stylesheet
-// layout. Which tokens exist is read from the contract
-// (theme-stylesheets.ts); a pair or size below that names a token the
-// contract no longer has fails saying so, so the list here is updated rather
-// than silently skipped.
+// Check theme tokens through the browser cascade, including colour contrast
+// over the lightest and darkest parts of the page texture and the hierarchy
+// of heading sizes. Read the set of tokens from the source stylesheets.
 
 import {
   converter,
@@ -162,7 +155,7 @@ const HEADER_TITLE = "header-title-size";
 const PAGE_OVER_SECTION_HEADING = 1.2;
 
 const THIS_FILE = "theme-tokens.browser.test.tsx";
-// The colour tokens: those the contract's colour utilities read, and the
+// The colour tokens: those the colour utilities read, and the
 // colour of shadows, which only the shadow tokens read.
 const COLOR_TOKENS: readonly string[] = [
   ...colorTokens(),
@@ -192,7 +185,7 @@ function tokenValue(token: string): string {
 function color(token: string): string {
   if (!COLOR_TOKENS.includes(token)) {
     throw new Error(
-      `--${token} is not one of the contract's colour tokens (${COLOR_TOKENS.join(", ")}); update the pairs in ${THIS_FILE}`,
+      `--${token} is missing from the colour tokens (${COLOR_TOKENS.join(", ")}). Update the pairs in ${THIS_FILE}.`,
     );
   }
   probe.style.backgroundColor = `var(--${token})`;
@@ -203,7 +196,7 @@ function color(token: string): string {
 function size(token: string): number {
   if (tokenValue(token) === "") {
     throw new Error(
-      `--${token} is unset; if the contract renamed or dropped it, update the heading sizes in ${THIS_FILE}`,
+      `--${token} is unset. If it was renamed or dropped, update the heading sizes in ${THIS_FILE}.`,
     );
   }
   probe.style.fontSize = `var(--${token})`;
@@ -301,13 +294,13 @@ describe("theme tokens", () => {
       applyTheme(theme);
     });
 
-    test("sets every token the contract reads", {
+    test("sets every token the shared stylesheet requires", {
       tags: ["visual-pointer"],
     }, () => {
       expect(THEME_SET_TOKENS.length).toBeGreaterThan(0);
       expect(
         THEME_SET_TOKENS.filter((token) => tokenValue(token) === ""),
-        "tokens the contract reads that this theme leaves unset",
+        "tokens the shared stylesheet reads that this theme leaves unset",
       ).toStrictEqual([]);
     });
 

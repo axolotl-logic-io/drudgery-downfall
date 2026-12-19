@@ -7,7 +7,8 @@ const CHOICE = z.object({ theme: z.enum(THEMES) });
 
 // Saves only this browser's theme. Signed-out pages use this route too.
 export async function PUT(request: Request): Promise<Response> {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  const url = new URL(request.url);
+  if (request.headers.get("origin") !== url.origin) {
     return new Response(null, { status: HTTP_STATUS.forbidden });
   }
   const contentType = request.headers.get("content-type")?.split(";").at(0);
@@ -21,6 +22,11 @@ export async function PUT(request: Request): Promise<Response> {
   }
   return new Response(null, {
     status: HTTP_STATUS.noContent,
-    headers: { "set-cookie": themeCookieHeader(choice.data.theme) },
+    headers: {
+      "set-cookie": themeCookieHeader(
+        choice.data.theme,
+        url.protocol === "https:",
+      ),
+    },
   });
 }

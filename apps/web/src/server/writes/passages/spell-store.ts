@@ -449,7 +449,12 @@ async function moveItem(
       day,
       questId: destinationGrimoire,
       listId: change.destination,
-      position: await insertionPosition(tx, user, change.destination),
+      position: await insertionPosition(
+        tx,
+        user,
+        change.destination,
+        change.before,
+      ),
     })
     .where(target)
     .returning();

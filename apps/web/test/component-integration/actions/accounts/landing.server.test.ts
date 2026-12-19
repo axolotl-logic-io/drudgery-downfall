@@ -8,6 +8,8 @@ import { testUser } from "../../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../../test-database/navigation-test-kit.ts";
 import { emailedLoginToken } from "../../test-database/sign-in-link-test-kit.ts";
 
+const OVERSIZED_TOKEN_LENGTH = 4096;
+
 describe("sign-in landing destination", () => {
   test.each([
     { name: "missing", fields: {} },
@@ -38,15 +40,13 @@ describe("sign-in landing destination", () => {
     expect((await currentUser())?.id).toBe(user.id);
   });
 
-  test.each(["invalid", newToken()])(
+  test.each(["invalid", newToken(), "x".repeat(OVERSIZED_TOKEN_LENGTH)])(
     "an unrecognized sign-in token cannot open a return destination or create a session",
     async (token) => {
       const form = new FormData();
       form.set("token", token);
       form.set("next", "/library");
-      await expectRedirect(() => continueSignInAction(form), "/login/link", {
-        token,
-      });
+      await expectRedirect(() => continueSignInAction(form), "/login/link");
 
       await expect(currentUser()).resolves.toBeUndefined();
     },

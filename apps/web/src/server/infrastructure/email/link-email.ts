@@ -11,6 +11,7 @@ const HTML_ESCAPES: Readonly<Record<string, string>> = {
   "'": "&#39;",
 };
 const HTML_SPECIAL_CHARACTERS = /[&<>"']/gu;
+const SUBJECT_CONTROL_RUN = /[\p{Cc}\u2028\u2029]+/gu;
 
 function escapeHtml(text: string): string {
   return text.replaceAll(
@@ -36,7 +37,7 @@ function linkEmail(email: LinkEmail): EmailMessage {
   const { before, after, url, linkText, signOff, signature } = email;
   return {
     to: email.to,
-    subject: email.subject,
+    subject: email.subject.replaceAll(SUBJECT_CONTROL_RUN, " ").trim(),
     text: [...before, url, ...after, `${signOff}\n${signature}\n`].join("\n\n"),
     html: [
       ...before.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`),

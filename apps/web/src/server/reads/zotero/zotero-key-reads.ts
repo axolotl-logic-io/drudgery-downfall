@@ -5,6 +5,7 @@ import { zoteroConnectionOwnedBy } from "@/server/infrastructure/db/owner-scope.
 import { zoteroConnections } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { ZoteroKey } from "@/server/infrastructure/zotero/zotero-api.ts";
+import { openZoteroSecret } from "@/server/infrastructure/zotero/zotero-secret.ts";
 import type { ZoteroConnection } from "@/shared/contracts/zotero/zotero-setup.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
@@ -25,7 +26,14 @@ function readZoteroKey(
       })
       .from(zoteroConnections)
       .where(zoteroConnectionOwnedBy(owner));
-    return row;
+    if (row === undefined) {
+      return;
+    }
+    const apiKey = await openZoteroSecret(row.apiKey, {
+      kind: "connection",
+      owner,
+    });
+    return { ...row, apiKey };
   });
 }
 

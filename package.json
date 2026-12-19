@@ -26,10 +26,14 @@
       "esbuild": "^0.25.12"
     },
     "cross-spawn": "8.0.0",
+    "semver@>=7.0.0 <7.8.6": "7.8.6",
     "vercel": {
       "@vercel/cli-config": "0.4.0",
       "@vercel/cli-support": {
-        "@vercel/fun": "1.4.1"
+        "@vercel/fun": "1.4.1",
+        "@vercel/redwood": {
+          "semver": "6.3.2"
+        }
       },
       "@vercel/nft": "1.11.5",
       "ajv": "8.20.0",

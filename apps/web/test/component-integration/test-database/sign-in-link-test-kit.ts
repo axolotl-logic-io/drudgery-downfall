@@ -9,9 +9,9 @@ import {
   type OutboxEmail,
 } from "../../support/email/outbox-files.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
+import { testClientAddress } from "./client-address.ts";
 import { expectRedirect } from "./navigation-test-kit.ts";
 
-const SITE = "http://localhost:3494";
 const SIGN_IN_LINK = /https?:\/\/\S+\/login\/link\?token=[\w-]+/u;
 
 // Observes the email caused by one request. Repeated requests can share a
@@ -48,14 +48,13 @@ async function emailedLoginToken(
   user: User,
   clock: Clock = systemNow,
 ): Promise<string> {
-  const clientKey = `login-link-${crypto.randomUUID()}`;
+  const clientKey = testClientAddress();
   try {
     const message = await emailSentTo(user.email, () =>
       requestSignInLink(
         {
           email: user.email,
           requestHeaders: new Headers({
-            origin: SITE,
             "x-forwarded-for": clientKey,
           }),
         },

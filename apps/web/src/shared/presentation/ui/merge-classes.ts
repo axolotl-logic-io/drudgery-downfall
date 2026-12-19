@@ -22,7 +22,6 @@ const mergeClasses = extendTailwindMerge({
       shadow: ["add-box-field", "control", "frame", "raised"],
       text: [
         "dense",
-        "export-heading",
         "export-tab",
         "export-word",
         "finder-name",

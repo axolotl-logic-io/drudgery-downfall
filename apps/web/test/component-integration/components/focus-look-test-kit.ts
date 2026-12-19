@@ -12,8 +12,8 @@ interface ShadowLayer {
 }
 
 // A focused element's filter and outline, the layers of its box-shadow, the
-// theme's focus glow as one such layer, and the gap the token contract asks
-// for between an element and its focus outline.
+// theme's focus glow as one such layer, and the gap between an element and
+// its focus outline.
 interface FocusLook {
   readonly filter: string;
   readonly outline: string;

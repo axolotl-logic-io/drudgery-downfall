@@ -7,6 +7,9 @@ import { writeExpiresRead } from "../../test-database/read-cache-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 import { twoUsers } from "../../test-database/two-users-test-kit.ts";
 
+const LINE_SEPARATOR = "\u2028";
+const NEXT_LINE = "\u0085";
+
 function form(questId: string, name: string): FormData {
   const data = new FormData();
   data.set("questId", questId);
@@ -37,18 +40,21 @@ describe("use_case_rename_grimoire", () => {
     expect((await getGrimoire(her.id, quest.id))?.name).toBe("Fox den");
   });
 
-  test.each(["", "   ", "x".repeat(GRIMOIRE_NAME_MAX_LENGTH + 1)])(
-    "refuses an invalid name %s",
-    async (name) => {
-      const { her, herData } = await twoUsers();
-      const quest = await herData.quest();
+  test.each([
+    "",
+    "   ",
+    `Fox${LINE_SEPARATOR}den`,
+    `Fox${NEXT_LINE}den`,
+    "x".repeat(GRIMOIRE_NAME_MAX_LENGTH + 1),
+  ])("refuses an invalid name %s", async (name) => {
+    const { her, herData } = await twoUsers();
+    const quest = await herData.quest();
 
-      await expect(
-        renameGrimoireAction({ kind: "idle" }, form(quest.id, name)),
-      ).resolves.toMatchObject({ kind: "invalid" });
-      expect((await getGrimoire(her.id, quest.id))?.name).toBe(quest.name);
-    },
-  );
+    await expect(
+      renameGrimoireAction({ kind: "idle" }, form(quest.id, name)),
+    ).resolves.toMatchObject({ kind: "invalid" });
+    expect((await getGrimoire(her.id, quest.id))?.name).toBe(quest.name);
+  });
 
   test("former members and outsiders cannot rename a quest", async () => {
     const { her, herData, other, otherData } = await twoUsers();

@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
@@ -54,7 +53,7 @@ async function inviteToGrimoireAction(
     user.id,
     {
       ...invite,
-      origin: linkOrigin(await headers()),
+      origin: linkOrigin(),
     },
     systemNow(),
   );

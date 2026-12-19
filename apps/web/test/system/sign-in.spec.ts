@@ -30,6 +30,30 @@ import {
 } from "./sign-in-pages.ts";
 
 test.describe("sign-in links", () => {
+  test("the built site protects sign-in pages and link referrers", async ({
+    request,
+  }) => {
+    const [signIn, link] = await Promise.all([
+      request.get(SIGN_IN_PATH),
+      request.get("/login/link"),
+    ]);
+    const headers = signIn.headers();
+    const {
+      "content-security-policy": policy,
+      "x-frame-options": framing,
+      "x-content-type-options": contentType,
+      "referrer-policy": referrer,
+    } = headers;
+    const { "referrer-policy": linkReferrer } = link.headers();
+    expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).toContain("object-src 'none'");
+    expect(policy).not.toContain("'unsafe-eval'");
+    expect(framing).toBe("DENY");
+    expect(contentType).toBe("nosniff");
+    expect(referrer).toBe("same-origin");
+    expect(linkReferrer).toBe("no-referrer");
+  });
+
   test("use_case_sign_in_by_link", {
     tag: "@webkit",
   }, async ({ account, newAddress, newDevice, page, testData }) => {

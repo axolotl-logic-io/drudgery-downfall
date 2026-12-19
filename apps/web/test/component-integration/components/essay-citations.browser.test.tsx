@@ -176,6 +176,27 @@ describe("essay citations", () => {
       .not.toBeInTheDocument();
   });
 
+  test("dropping formatted text inserts only prose", async () => {
+    await render(editor(PARAGRAPH));
+    const field = page.getByRole(...named("textbox", COPY.paragraphText));
+    const dataTransfer = new DataTransfer();
+    dataTransfer.setData("text/plain", " Plain drop.");
+    dataTransfer.setData("text/html", "<strong>Formatted drop.</strong>");
+    const event = new DragEvent("drop", {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer,
+    });
+
+    field.element().dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    await expect.element(field).toHaveTextContent(`${PROSE} Plain drop.`);
+    await expect
+      .element(field.getByText("Formatted drop."))
+      .not.toBeInTheDocument();
+  });
+
   test("use_case_edit_citation", { tags: ["keyboard-focus"] }, async () => {
     const id = crypto.randomUUID();
     const original = {

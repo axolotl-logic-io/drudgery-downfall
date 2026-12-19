@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   type JSX,
-  startTransition,
   useCallback,
   useEffect,
   useId,
@@ -400,29 +399,33 @@ function Library({
   const notify = useNotification();
   const fieldRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<string | undefined>(undefined);
-  const [lifePrepared, setLifePrepared] = useState<boolean>(false);
+  const [lifePreparationFinished, setLifePreparationFinished] =
+    useState<boolean>(false);
+  const [refreshingLife, startLifePreparation] = useTransition();
   const [, startSearch] = useTransition();
   const value = draft ?? query;
   const search = value.trim();
-  const preparingLife = needsLife === true && !lifePrepared;
+  const shouldPrepareLife = needsLife === true && !lifePreparationFinished;
+  // The action can resolve before the Library renders the new Life card.
+  const preparingLife = shouldPrepareLife || refreshingLife;
   let settling: "" | undefined;
   if (preparingLife) {
     settling = "";
   }
 
   useEffect(() => {
-    if (preparingLife) {
-      startTransition(async () => {
+    if (shouldPrepareLife) {
+      startLifePreparation(async () => {
         try {
           await prepareLibraryLifeAction();
         } catch {
           notify(LIBRARY_COPY.failed, { error: true });
         } finally {
-          setLifePrepared(true);
+          setLifePreparationFinished(true);
         }
       });
     }
-  }, [preparingLife, notify]);
+  }, [shouldPrepareLife, notify]);
   useEffect(() => {
     const left = takeLeftGrimoire();
     if (left !== undefined) {

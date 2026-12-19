@@ -33,6 +33,10 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
 import { PinnedPassageCard } from "@/client/shared/ui/pinned-card.tsx";
 import { ReorderableList } from "@/client/shared/ui/placement.tsx";
+import {
+  type ReorderZone,
+  useCrossingInto,
+} from "@/client/shared/ui/use-reorder-group.ts";
 import { useEntry } from "@/client/shared/use-entry.ts";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
@@ -129,6 +133,7 @@ function PassageCardSpells({
   readonly children: ReactNode;
 }): JSX.Element {
   const { list } = card;
+  const crossing = useCrossingInto(list.id);
   const size = GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count);
   let addLabel = LIBRARY_COPY.addTo(list.name);
   let accessibleLabel: string | undefined;
@@ -156,6 +161,7 @@ function PassageCardSpells({
         href={card.href}
         size={size}
         onPin={card.onPin}
+        dropTarget={crossing}
         ref={sectionRef}
       >
         {children}
@@ -327,6 +333,23 @@ function PassageSpells(props: PassageProps): JSX.Element {
   } else if (isSchedule) {
     addInDialog = addActivity;
   }
+  // Moves a spell dragged here to another pinned passage, just before the
+  // spell before there, or to its end.
+  const transfer = useCallback(
+    (id: string, to: string, before: string | undefined): Promise<boolean> => {
+      const change = SPELL_CHANGE.safeParse({
+        kind: "move",
+        id,
+        destination: to,
+        before,
+      }).data;
+      if (change === undefined) {
+        return Promise.resolve(false);
+      }
+      return run(change);
+    },
+    [run],
+  );
   const startAdding = useCallback((): void => {
     if (addInDialog === undefined) {
       setItemDialog({ kind: "add" });
@@ -404,12 +427,18 @@ function PassageSpells(props: PassageProps): JSX.Element {
       label: string,
       reorder = false,
     ): JSX.Element | null => {
-      if (rows.length === 0) {
-        return null;
-      }
       let onMove: typeof place | undefined;
+      let zone: ReorderZone | undefined;
       if (reorder && !isDate && !isSchedule && search === "") {
         onMove = place;
+        // A pinned passage's spells move to and from the other pinned
+        // passages, even while it has none.
+        if (view === "pinned") {
+          zone = { key: list.id, area: sectionRef, transfer };
+        }
+      }
+      if (rows.length === 0 && zone === undefined) {
+        return null;
       }
       return (
         <ReorderableList
@@ -419,15 +448,17 @@ function PassageSpells(props: PassageProps): JSX.Element {
             layout === "rows" && "divide-y divide-line/40",
             layout === "cards" && "grid grid-cols-editable-cards gap-3",
             view === "pinned" && "py-1",
+            rows.length === 0 && "hidden",
           )}
           layout={layout}
           onMove={onMove}
+          zone={zone}
         >
           {rows.map(row)}
         </ReorderableList>
       );
     },
-    [isDate, isSchedule, layout, place, row, search, view],
+    [isDate, isSchedule, layout, list.id, place, row, search, transfer, view],
   );
   // A Schedule passage lists its activities in the order of their day.
   function inOrder(spells: readonly Spell[]): readonly Spell[] {
