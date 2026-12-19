@@ -41,12 +41,19 @@ function Alert({
 function Notice({
   children,
   leading,
+  variant = "boxed",
 }: {
   readonly children?: ReactNode;
   readonly leading?: ReactNode;
+  readonly variant?: "boxed" | "plain";
 }): JSX.Element {
   let content = children;
   let look = "border-s-3 border-primary bg-notice py-1.5 text-foreground";
+  let surface = NOTICE_SURFACE;
+  if (variant === "plain") {
+    look = "mt-2 text-muted";
+    surface = "notice min-w-0 wrap-anywhere text-sm [&_a]:inline-flex [&_a]:min-h-(--target-size) [&_a]:max-w-full [&_a]:items-center [&_a]:underline [&_a]:underline-offset-4";
+  }
   if (leading !== undefined) {
     look += " flex items-center gap-3";
     content = (
@@ -58,7 +65,7 @@ function Notice({
   }
   return (
     <p
-      className={`${NOTICE_SURFACE} ${look} in-quest-panel:rounded-none in-quest-panel:border-0 in-quest-panel:bg-transparent in-quest-panel:p-0 in-quest-panel:shadow-none`}
+      className={`${surface} ${look}`}
     >
       {content}
     </p>

@@ -73,13 +73,15 @@ function FieldFrame({
   words: { label, hint, error },
   ids: { hintId, errorId, wiring },
   children,
+  className = "",
 }: {
   readonly words: FieldWords;
   readonly ids: ReturnType<typeof useFieldIds>;
   readonly children: ReactNode;
+  readonly className?: string;
 }): JSX.Element {
   return (
-    <div className="field flex flex-col gap-1.5">
+    <div className={`field flex flex-col gap-1.5 ${className}`}>
       <Label.Root className="font-medium text-sm" htmlFor={wiring.id}>
         {label}
       </Label.Root>
@@ -128,12 +130,13 @@ export function TextField({
   label,
   hint,
   error,
+  wrapperClassName = "",
   ...input
-}: FieldWords & ControlProps<"input">): JSX.Element {
+}: FieldWords & ControlProps<"input"> & { readonly wrapperClassName?: string }): JSX.Element {
   const words = { label, hint, error };
   const ids = useFieldIds(words);
   return (
-    <FieldFrame ids={ids} words={words}>
+    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
       <TextInput {...input} {...ids.wiring} />
     </FieldFrame>
   );
@@ -144,12 +147,13 @@ export function TextAreaField({
   label,
   hint,
   error,
+  wrapperClassName = "",
   ...textarea
-}: FieldWords & ControlProps<"textarea">): JSX.Element {
+}: FieldWords & ControlProps<"textarea"> & { readonly wrapperClassName?: string }): JSX.Element {
   const words = { label, hint, error };
   const ids = useFieldIds(words);
   return (
-    <FieldFrame ids={ids} words={words}>
+    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
       <TextArea {...textarea} {...ids.wiring} />
     </FieldFrame>
   );

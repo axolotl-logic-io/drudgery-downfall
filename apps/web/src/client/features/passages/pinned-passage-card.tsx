@@ -38,7 +38,7 @@ function PinnedPassageCard({
       }
       ref={ref}
     >
-      <div className="pinned-list list-section px-3 pb-1 [&>.editable-list]:py-1 [&>.notice-slot>*>.editable-list]:py-1 [&>.notice-slot>*>.notice]:mt-2 [&>.notice-slot>*>.notice]:rounded-none [&>.notice-slot>*>.notice]:border-0 [&>.notice-slot>*>.notice]:bg-transparent [&>.notice-slot>*>.notice]:p-0 [&>.notice-slot>*>.notice]:text-muted [&>.zotero-references]:py-1">
+      <div className="pinned-list list-section px-3 pb-1 [&>.editable-list]:py-1 [&>.notice-slot>*>.editable-list]:py-1 [&>.zotero-references]:py-1">
         {children}
       </div>
     </PinnedCard>

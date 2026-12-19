@@ -5,7 +5,7 @@ export function AddBox(props: ComponentProps<"form">): JSX.Element {
   return (
     <form
       {...props}
-      className="inset-shadow-add-box flex min-w-0 flex-col rounded-box border border-line bg-field p-3.5 [&>.notice]:mt-2 [&>.notice]:rounded-none [&>.notice]:border-0 [&>.notice]:bg-transparent [&>.notice]:p-0 [&>.notice]:text-muted"
+      className="inset-shadow-add-box flex min-w-0 flex-col rounded-box border border-line bg-field p-3.5"
     />
   );
 }
