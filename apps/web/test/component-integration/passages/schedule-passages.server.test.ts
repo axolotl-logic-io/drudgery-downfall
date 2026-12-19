@@ -472,11 +472,11 @@ describe("Schedule passages", () => {
         },
       })
       .where(eq(spells.id, stored.id));
+    const { activities } = await readTodayActivities(owner.id, UTC);
 
     await expect(activitiesOf(setup)).resolves.toStrictEqual([
       { name: "Chores", activity: { ...activity, color: 0 } },
     ]);
-    const { activities } = await readTodayActivities(owner.id, UTC);
     expect(
       activities.flatMap(({ tasks }) => tasks.map(({ text }) => text)),
     ).toStrictEqual([dishes]);

@@ -90,7 +90,7 @@ The panel, open from any page, that adds a spell to a passage of an Active grimo
 
 ### Add dialog
 
-The dialog that a pinned passage's Add opens on a grimoire's Overview, which adds one spell to that passage. It has the passage's text rules and refuses a text the passage already has. For a task passage, a cadence menu beside the field chooses whether the task is one-off or repeats daily, weekly or monthly. A Prophecies passage's Add opens the Add prophecy dialog instead, which also chooses the prophecy's day. A Schedule passage's Add opens the Add activity dialog, which also chooses the activity's hours, weekdays and linked work. Unlike Quick Add, it adds only to its own passage. [Open grimoire use case](../apps/web/use-cases/library-and-grimoires.md#use_case_open_grimoire)
+The dialog that a pinned passage's Add opens on a grimoire's Overview, which adds one spell to that passage. It has the passage's text rules and refuses a text the passage already has. For a task passage, a cadence menu beside the field chooses whether the task is one-off or repeats daily, weekly or monthly. A Prophecies passage's Add opens the Add prophecy dialog instead, which also chooses the prophecy's day. A Schedule passage's Add opens the Add activity dialog, which also chooses the activity's hours, weekdays and linked task passages. Unlike Quick Add, it adds only to its own passage. [Open grimoire use case](../apps/web/use-cases/library-and-grimoires.md#use_case_open_grimoire)
 
 ### Pinned passage
 

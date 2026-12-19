@@ -336,6 +336,7 @@ const SCHEDULE_SPELLS: readonly Spell[] = [
 ];
 
 const PINNED_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${TASKS_PASSAGE.id}`;
+const PINNED_SCHEDULE_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${SCHEDULE_PASSAGE.id}`;
 
 const meta = preview.meta({
   title: "Features/Passages/Editable Passage",
@@ -409,6 +410,30 @@ export const Schedule = meta.story({
     contents: SCHEDULE_SPELLS,
     moveGrimoires: MOVE_GRIMOIRES,
     today: TODAY,
+  },
+});
+
+export const EmptySchedule = meta.story({
+  args: {
+    view: "page",
+    questId: THESIS_GRIMOIRE_ID,
+    list: SCHEDULE_PASSAGE,
+    contents: [],
+    moveGrimoires: MOVE_GRIMOIRES,
+    today: TODAY,
+  },
+});
+
+export const PinnedSchedule = meta.story({
+  args: {
+    view: "pinned",
+    questId: THESIS_GRIMOIRE_ID,
+    list: SCHEDULE_PASSAGE,
+    contents: SCHEDULE_SPELLS,
+    moveGrimoires: MOVE_GRIMOIRES,
+    today: TODAY,
+    href: PINNED_SCHEDULE_HREF,
+    onPin: fn(),
   },
 });
 
