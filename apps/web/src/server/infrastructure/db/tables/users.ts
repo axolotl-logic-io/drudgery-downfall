@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -25,6 +26,8 @@ import {
 // health_since is when the user's health started, full: when the account
 // was made, or when health began for an account made before it
 // (src/shared/domain/health/health.ts).
+// home_pins is the user's pinned Home sections in order, each with its row
+// (src/shared/domain/home/home-pins.ts). It is null until they change them.
 export const users = pgTable(
   "users",
   {
@@ -41,6 +44,7 @@ export const users = pgTable(
     healthSince: timestamp("health_since", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    homePins: jsonb("home_pins"),
   },
   (table) => [
     check("users_role_valid", sql`${table.role} in ('user', 'admin')`),

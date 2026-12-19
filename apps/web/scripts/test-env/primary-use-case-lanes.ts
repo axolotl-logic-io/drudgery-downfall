@@ -42,6 +42,7 @@ const PRIMARY_USE_CASE_LANES = {
     "use_case_experience",
     "use_case_export_essay",
     "use_case_health",
+    "use_case_home_pins",
     "use_case_invite_to_grimoire",
     "use_case_life",
     "use_case_passage_kinds",

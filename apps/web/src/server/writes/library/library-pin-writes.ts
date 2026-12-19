@@ -11,7 +11,7 @@ import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { lockPassageGrimoires } from "@/server/writes/passages/passage-moves.ts";
-import type { LibraryPinResult } from "@/shared/contracts/library-pins.ts";
+import type { PinResult } from "@/shared/contracts/pins.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -146,7 +146,7 @@ async function changeLibraryPin(
   user: UserId,
   ids: readonly GrimoireId[],
   write: (tx: Transaction) => Promise<PinWrite>,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   const outcome = await withAppErrors("changeLibraryPin", () =>
     inTransaction(async (tx): Promise<PinWrite> => {
       const [account] = await tx
@@ -178,7 +178,7 @@ function pinLibraryGrimoire(
   user: UserId,
   questId: GrimoireId,
   pinned: boolean,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   return changeLibraryPin(user, [questId], async (tx) => {
     const here = and(
       eq(libraryPins.userId, user),
@@ -204,7 +204,7 @@ function pinLibraryGrimoire(
 function placeLibraryPin(
   user: UserId,
   placement: LibraryPinPlacement,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   const { questId, target, edge } = placement;
   if (edge !== undefined && target === undefined) {
     return Promise.resolve("missing");
@@ -222,7 +222,7 @@ function setLibraryPinPassages(
   user: UserId,
   questId: GrimoireId,
   listIds: readonly PassageId[] | null,
-): Promise<LibraryPinResult> {
+): Promise<PinResult> {
   return changeLibraryPin(user, [questId], async (tx) => {
     const here = and(
       eq(libraryPins.userId, user),

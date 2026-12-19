@@ -3,9 +3,7 @@
 import {
   type ComponentProps,
   type JSX,
-  type ReactNode,
   useCallback,
-  useId,
   useOptimistic,
 } from "react";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
@@ -23,7 +21,6 @@ import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.
 import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
-  CADENCES,
   type Cadence,
   type DayMark,
   type LocalDate,
@@ -40,12 +37,9 @@ import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
-import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
-import { SectionRule } from "@/shared/presentation/section-rule.tsx";
-import { Card } from "@/shared/presentation/ui/card.tsx";
 import { CheckSquare } from "@/shared/presentation/ui/check-square.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
+import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 // The marks a square can be checked or unchecked on: every period up to the
 // quest's current one, before the task was added too.
@@ -221,43 +215,35 @@ function GrimoireRows({
 }
 
 // The quests' recurring tasks of one cadence over its last seven periods,
-// grouped by quest, under the cadence's heading.
+// grouped by quest.
 function CadenceTable({
   cadence,
   quests,
   today,
-  children,
   onMark,
 }: {
   readonly cadence: Cadence;
   readonly quests: readonly StreakGrimoire[];
   readonly today: string;
-  readonly children: ReactNode;
   readonly onMark: (change: Mark) => void;
 }): JSX.Element {
-  const headingId = useId();
-  const { heading, starts } = CADENCE_COPY.words(cadence);
   const dates = sharedPeriods(
     quests.map(({ history }) => history.today),
     cadence,
     STREAK_TABLE_PERIODS,
   );
   return (
-    <Card
-      aria-labelledby={headingId}
-      className="@container flex flex-col gap-1"
-    >
-      <header className="flex flex-wrap items-baseline gap-x-2">
-        <Heading id={headingId}>{heading}</Heading>
-        <p className="text-muted text-sm">{starts}</p>
-      </header>
+    <>
       {quests.length === 0 && (
         <p className="py-2 ps-3 text-muted italic">
           {HOME_COPY.noTasks(cadence)}
         </p>
       )}
       {quests.length > 0 && (
-        <table aria-labelledby={headingId} className="flex w-full flex-col">
+        <table
+          aria-label={CADENCE_COPY.words(cadence).heading}
+          className="flex w-full flex-col"
+        >
           <thead className="flex flex-col">
             <tr className={STREAK_ROW}>
               <th className="@max-streak-table:sr-only" scope="col">
@@ -291,10 +277,7 @@ function CadenceTable({
           ))}
         </table>
       )}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {children}
-      </div>
-    </Card>
+    </>
   );
 }
 
@@ -312,16 +295,18 @@ function grimoiresOf(
   });
 }
 
-// Recurring task streaks across the user's Active grimoires. Each cadence has
-// a grid of the last seven periods, grouped by grimoire, and a row for
-// adding a recurring task of that cadence to a chosen Tasks passage.
-// Checking a square in its grimoire's current period checks off the task.
-// In an earlier period, the square adds or takes back that period's
-// check-off. On a phone each task's name stands above its squares.
+// The streaks of one cadence's recurring tasks across the user's Active
+// grimoires: a grid of the last seven periods, grouped by grimoire, and a
+// row for adding a recurring task of that cadence to a chosen Tasks
+// passage. Checking a square in its grimoire's current period checks off
+// the task. In an earlier period, the square adds or takes back that
+// period's check-off. On a phone each task's name stands above its squares.
 function StreakTable({
+  cadence,
   quests,
   taskPassages,
 }: {
+  readonly cadence: Cadence;
   readonly quests: readonly StreakGrimoire[];
   readonly taskPassages: StreakTaskPassages;
 }): JSX.Element {
@@ -345,34 +330,19 @@ function StreakTable({
   );
 
   return (
-    <div
-      className="@container flex flex-col gap-3"
-      data-settling={settling}
-      id={STREAKS_ID}
-    >
-      {CADENCES.flatMap((cadence, index) => {
-        const table = (
-          <CadenceTable
-            cadence={cadence}
-            key={cadence}
-            onMark={onMark}
-            quests={grimoiresOf(shown, cadence)}
-            today={today}
-          >
-            <HomeSpellAdd
-              action={add}
-              destination={{ passages: taskPassages, cadence }}
-            />
-          </CadenceTable>
-        );
-        if (index === 0) {
-          return [table];
-        }
-        return [
-          <SectionRule className="my-3" key={`${cadence}-rule`} />,
-          table,
-        ];
-      })}
+    <div className="@container flex flex-col gap-1" data-settling={settling}>
+      <CadenceTable
+        cadence={cadence}
+        onMark={onMark}
+        quests={grimoiresOf(shown, cadence)}
+        today={today}
+      />
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <HomeSpellAdd
+          action={add}
+          destination={{ passages: taskPassages, cadence }}
+        />
+      </div>
     </div>
   );
 }

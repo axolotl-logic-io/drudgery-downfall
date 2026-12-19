@@ -16,7 +16,7 @@ type PinChange<Id extends string> =
   | {
       readonly kind: "move";
       readonly id: Id;
-      readonly target: Id | undefined;
+      readonly target?: Id | undefined;
       readonly edge?: PinEdge | undefined;
     };
 

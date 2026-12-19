@@ -1,10 +1,18 @@
+import type { HomeSection } from "@/shared/domain/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/shared/domain/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
+import { formatCount } from "@/shared/presentation/copy/count.ts";
+import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { pageTitle } from "@/shared/presentation/copy/site.ts";
 
-// Home, the signed-in landing page: today's activities, then the streaks of
-// every recurring task across grimoires, in a grid for each cadence
-// (src/shared/presentation/copy/cadence.ts), and the site panel's link to it.
+// Home, the signed-in landing page: the sections the user pins, which are
+// their health and experience (src/shared/presentation/copy/health.ts),
+// their Fight card (src/shared/presentation/copy/fights.ts), today's
+// activities, the streaks of every recurring task across their grimoires in a
+// grid for each cadence (src/shared/presentation/copy/cadence.ts), and Coming
+// Up (src/shared/presentation/copy/dates.ts). Then the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "done",
   missed: "not done",
@@ -15,8 +23,53 @@ const MARK_TEXT: Readonly<Record<DayMark, string>> = {
 
 // A passage in a Home add row's menu, by its grimoire.
 function passageName(quest: string, list: string): string {
-  return `${quest} › ${list}`;
+  return `${quest} \u203a ${list}`;
 }
+
+// A Home section's name and type, and what it shows, in the All sections
+// table.
+interface SectionCopy {
+  readonly name: string;
+  readonly type: string;
+  readonly shows: string;
+}
+
+function streaksSection(cadence: Cadence): SectionCopy {
+  const { heading, many, adverb } = CADENCE_COPY.words(cadence);
+  return {
+    name: heading,
+    type: "Recurring tasks",
+    shows: `The last seven ${many} of each ${adverb} task`,
+  };
+}
+
+const ACTIVITIES_HEADING = "Today\u2019s activities";
+
+const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
+  vitals: {
+    name: HEALTH_COPY.heading,
+    type: "Vitals",
+    shows: "Your health, and your circle of experience",
+  },
+  fight: {
+    name: FIGHTS_COPY.heading,
+    type: "Fight",
+    shows: "Your Badlands fight, or how the last one ended",
+  },
+  activities: {
+    name: ACTIVITIES_HEADING,
+    type: "Activities",
+    shows: "Tasks from the activities scheduled for today",
+  },
+  daily: streaksSection("daily"),
+  weekly: streaksSection("weekly"),
+  monthly: streaksSection("monthly"),
+  "coming-up": {
+    name: DATES_COPY.home.heading,
+    type: "Prophecies",
+    shows: "Prophecies from today on",
+  },
+};
 
 const HOME_COPY = {
   title: pageTitle("Home"),
@@ -26,11 +79,17 @@ const HOME_COPY = {
   taskColumn: "Recurring task",
   streakColumn: "Streak",
   today: "Today",
-  activitiesHeading: "Today’s activities",
+  activitiesHeading: ACTIVITIES_HEADING,
   noActivities: "No activities scheduled today.",
-  noActivityTasks: "No tasks are linked to today’s activities.",
+  noActivityTasks: "No tasks are linked to today\u2019s activities.",
   activityDate: (weekday: string, month: string, day: string): string =>
     `${weekday}, ${month} ${day}`,
+  activityCount: (count: number): string => {
+    if (count === 1) {
+      return "1 activity";
+    }
+    return `${formatCount(count)} activities`;
+  },
   checkedOffCount: (checked: number, total: number): string =>
     `${String(checked)} of ${String(total)} checked off`,
   checkActivityTask: (task: string): string => `Check off ${task}`,
@@ -60,9 +119,25 @@ const HOME_COPY = {
   passageField: "Passage",
   passageName,
   taskAdded: (text: string, quest: string, list: string): string =>
-    `Added “${text}” to ${passageName(quest, list)}.`,
+    `Added \u201c${text}\u201d to ${passageName(quest, list)}.`,
+  // The pinned sections, and the table of every section under them.
+  pinned: "Pinned",
+  sectionCount: (count: number): string => {
+    if (count === 1) {
+      return "1 section";
+    }
+    return `${formatCount(count)} sections`;
+  },
+  separator: " \u00b7 ",
+  drag: "drag to arrange",
+  noPins: "Pin a section from All sections to show it here.",
+  all: "All sections",
+  sections: SECTIONS,
+  // A Fight section's size while no fight runs.
+  noFight: "No fight",
+  pinFailed: "The Home change could not be saved.",
   markUnavailable:
-    "That can’t be changed. Only the last seven days, weeks or months can be marked.",
+    "That can\u2019t be changed. Only the last seven days, weeks or months can be marked.",
 } as const;
 
 export { HOME_COPY };

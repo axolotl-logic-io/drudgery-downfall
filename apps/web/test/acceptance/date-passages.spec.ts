@@ -129,6 +129,14 @@ function dateRow(page: Page, text: string): Locator {
   return page.getByRole("listitem").filter({ hasText: text });
 }
 
+// A date's row in Home's Coming Up.
+function homeDateRow(page: Page, text: string): Locator {
+  return page
+    .getByRole(...named("list", DATES_COPY.home.heading))
+    .getByRole("listitem")
+    .filter({ hasText: text });
+}
+
 function searchBox(page: Page): Locator {
   return page.getByRole(
     ...named("searchbox", PASSAGE_PAGE_COPY.searchIn("date", "Deadlines")),
@@ -630,7 +638,7 @@ test.describe("use_case_home_prophecies", () => {
 
     await logIn(page, otherAccount);
 
-    const row = dateRow(page, "Advisor check-in");
+    const row = homeDateRow(page, "Advisor check-in");
     await expect(row).toBeVisible();
     await expect(row.getByRole(...named("link", "Thesis"))).toHaveAttribute(
       "href",

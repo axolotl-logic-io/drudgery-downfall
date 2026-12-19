@@ -16,9 +16,7 @@ import {
   longWeekdayOf,
 } from "@/shared/presentation/dates/calendar-days.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
-import { Card } from "@/shared/presentation/ui/card.tsx";
 import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 interface ActivityTask {
   readonly id: string;
@@ -108,7 +106,6 @@ function HomeActivityTasks({
   readonly activities: readonly TodayActivity[];
   readonly date: string;
 }): JSX.Element {
-  const headingId = useId();
   const [shown, showCheck] = useOptimistic(activities, withCheck);
   const { run, busy } = usePassageChangeAction();
   const withTasks = shown.filter((activity) => activity.tasks.length > 0);
@@ -157,9 +154,9 @@ function HomeActivityTasks({
             data-activity-palette={activity.color}
             key={activity.id}
           >
-            <h3 className="wrap-anywhere px-3 py-2 font-semibold">
+            <h4 className="wrap-anywhere px-3 py-2 font-semibold">
               {activity.name}
-            </h3>
+            </h4>
             <ul className="flex flex-col">
               {activity.tasks.map((task) => (
                 <ActivityTaskRow
@@ -177,21 +174,15 @@ function HomeActivityTasks({
   }
 
   return (
-    <Card
-      aria-labelledby={headingId}
-      className="@container flex flex-col gap-3"
-    >
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <Heading id={headingId}>{HOME_COPY.activitiesHeading}</Heading>
-          <time className="text-muted text-sm" dateTime={date}>
-            {HOME_COPY.activityDate(
-              longWeekdayOf(date),
-              longMonthOf(date),
-              dayOfMonth(date),
-            )}
-          </time>
-        </div>
+    <div className="@container flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <time className="text-muted text-sm" dateTime={date}>
+          {HOME_COPY.activityDate(
+            longWeekdayOf(date),
+            longMonthOf(date),
+            dayOfMonth(date),
+          )}
+        </time>
         <p className="text-muted text-sm" aria-live="polite">
           {HOME_COPY.checkedOffCount(checked, tasks.length)}
         </p>
@@ -201,9 +192,9 @@ function HomeActivityTasks({
         >
           {ACTIVITIES_COPY.title}
         </Link>
-      </header>
+      </div>
       {taskContent}
-    </Card>
+    </div>
   );
 }
 

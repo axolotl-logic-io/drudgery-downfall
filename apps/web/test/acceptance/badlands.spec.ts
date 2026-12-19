@@ -1,11 +1,12 @@
 // Issues #1443 and #1474, one acceptance test per scenario, through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
+import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { getDb } from "@/server/infrastructure/db/client.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { recordEvents } from "@/server/writes/experience/experience-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
 import {
@@ -123,6 +124,10 @@ test.describe("use_case_home_streaks", () => {
     tag: "@discoverability",
   }, async ({ account, page, testData }) => {
     await life(account, testData);
+    await getDb()
+      .update(users)
+      .set({ homePins: [] })
+      .where(eq(users.id, account.id));
     await logIn(page, account);
     const link = page
       .getByRole(...named("navigation", SITE_PANEL_COPY.placesLabel))
@@ -376,7 +381,7 @@ test.describe("use_case_badlands_fight", () => {
     await click(currentFight);
     await expect(
       page
-        .getByRole(...named("region", HEALTH_COPY.heading))
+        .getByRole(...named("region", SKELETON.name))
         .getByRole(...named("meter", FIGHTS_COPY.meter(SKELETON))),
     ).toHaveAttribute("value", String(SKELETON.hitPoints));
   });

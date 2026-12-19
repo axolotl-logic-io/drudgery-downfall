@@ -328,6 +328,8 @@ export default defineConfig(
       "scripts/**/*.{ts,mts}",
       "apps/web/scripts/**/*.{ts,mts}",
       "apps/web/*.config.{ts,mts}",
+      "apps/loc-history/src/**/*.ts",
+      "apps/loc-history/*.config.mts",
     ],
     extends: [node.configs["flat/all"]],
     settings: { node: { version: "^24.10.0" } },

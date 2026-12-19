@@ -1,0 +1,41 @@
+// The report's Biome config. It extends the root biome.jsonc, which holds the
+// lint policy. Globs here resolve from this folder.
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "extends": "//",
+  "overrides": [
+    // The report is a Node command: it runs git and writes the report file.
+    {
+      "includes": ["src/**"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
+    },
+    // The history test builds its fixture repository on disk. Git reads its
+    // settings from SCREAMING_CASE environment variables.
+    {
+      "includes": ["test/component-integration/history.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": { "noNodejsModules": "off" },
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "PATH|GIT_[A-Z_]+|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // Vitest loads its configuration from this default export.
+    {
+      "includes": ["vitest.config.mts"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    }
+  ]
+}

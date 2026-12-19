@@ -49,6 +49,8 @@ function FolioPin<Id extends string>({
   );
 }
 
+const TITLE = "inline-flex min-h-target items-center";
+
 function PinnedCard<Id extends string>({
   id,
   name,
@@ -62,7 +64,8 @@ function PinnedCard<Id extends string>({
   ref,
   children,
 }: Omit<FolioPinProps<Id>, "pinned"> & {
-  readonly href: Route;
+  // The name links to href, when the card's subject has a page of its own.
+  readonly href?: Route | undefined;
   readonly heading: "h3" | "h4";
   readonly leading: ReactNode;
   readonly details?: ReactNode;
@@ -71,6 +74,14 @@ function PinnedCard<Id extends string>({
   readonly children: ReactNode;
 }): JSX.Element {
   const headingId = useId();
+  let title = <span className={TITLE}>{name}</span>;
+  if (href !== undefined) {
+    title = (
+      <Link href={href} className={`${TITLE} hover:underline`}>
+        {name}
+      </Link>
+    );
+  }
   return (
     <Card
       aria-labelledby={headingId}
@@ -84,12 +95,7 @@ function PinnedCard<Id extends string>({
           id={headingId}
           className="wrap-anywhere min-w-0 flex-1 ps-1 font-heading font-semibold text-base leading-snug"
         >
-          <Link
-            href={href}
-            className="inline-flex min-h-target items-center hover:underline"
-          >
-            {name}
-          </Link>
+          {title}
         </Heading>
         {details}
         <FolioPin

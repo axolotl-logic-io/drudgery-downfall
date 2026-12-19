@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { pinAction } from "@/actions/shared/pin-action.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import {
@@ -8,11 +9,7 @@ import {
   placeLibraryPin,
   setLibraryPinPassages,
 } from "@/server/writes/library/library-pin-writes.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
-import type {
-  LibraryPinActionResult,
-  LibraryPinResult,
-} from "@/shared/contracts/library-pins.ts";
+import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
@@ -30,23 +27,10 @@ const SHOW_ARGUMENTS = z.object({
   listIds: PASSAGE_ID.array().nullable(),
 });
 
-async function pinAction(
-  write: () => Promise<LibraryPinResult>,
-): Promise<LibraryPinActionResult> {
-  try {
-    return { ok: (await write()) !== "missing" };
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { ok: false, message: error.message };
-    }
-    throw error;
-  }
-}
-
 async function pinLibraryGrimoireAction(
   questId: string,
   pinned: boolean,
-): Promise<LibraryPinActionResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = PIN_ARGUMENTS.safeParse({ questId, pinned });
   if (!input.success) {
@@ -61,7 +45,7 @@ async function placeLibraryPinAction(
   questId: string,
   target?: string,
   edge?: string,
-): Promise<LibraryPinActionResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = PLACE_ARGUMENTS.safeParse({ questId, target, edge });
   if (!input.success) {
@@ -73,7 +57,7 @@ async function placeLibraryPinAction(
 async function setLibraryPinPassagesAction(
   questId: string,
   listIds: readonly string[] | null,
-): Promise<LibraryPinActionResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = SHOW_ARGUMENTS.safeParse({ questId, listIds });
   if (!input.success) {

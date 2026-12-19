@@ -17,7 +17,6 @@ import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/shared/presentation/fights/monster-art-classes.ts";
 import { MonsterAttackStat } from "@/shared/presentation/fights/monster-details.tsx";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
-import { Card } from "@/shared/presentation/ui/card.tsx";
 import { HealthChange } from "@/shared/presentation/ui/health-change.tsx";
 import { HealthMeter } from "@/shared/presentation/ui/health-meter.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
@@ -206,19 +205,28 @@ function FightCardLayout({
   readonly identity: JSX.Element;
   readonly children: ReactNode;
 }): JSX.Element {
-  let surfaceClass = "@container min-w-0 p-0";
+  let Surface: "div" | "section" = "div";
+  let surfaceClass = "@container min-w-0";
   let layout = "";
-  const details = "min-w-0 p-3.5 has-[>[data-outcome]]:py-2";
+  let details = "min-w-0 has-[>[data-outcome]]:py-2";
   let summary =
     "group/fight data-[active=true]:mb-2.5 data-[active=true]:grid data-[active=true]:grid-fight-summary data-[active=true]:items-center data-[active=true]:gap-x-3 data-[active=true]:gap-y-1.5 @max-fight-summary:data-[active=true]:grid-fight-narrow";
   if (showStatSheet) {
     surfaceClass += " overflow-hidden";
     layout = "grid grid-cols-row-leading";
+    details = "min-w-0 p-3.5 has-[>[data-outcome]]:py-2";
     summary = "group/fight grid grid-fight-sheet items-center gap-x-3";
   }
+  if (active) {
+    Surface = "section";
+  }
+  let labelledBy: string | undefined;
+  if (Surface === "section") {
+    labelledBy = headingId;
+  }
   return (
-    <Card
-      aria-labelledby={headingId}
+    <Surface
+      aria-labelledby={labelledBy}
       className={surfaceClass}
       data-stat-sheet={showStatSheet}
     >
@@ -238,7 +246,7 @@ function FightCardLayout({
           </div>
         </div>
       </NoticeSlot>
-    </Card>
+    </Surface>
   );
 }
 
@@ -248,16 +256,13 @@ interface FightCardProps {
 
 function FightCardContents({
   view: { fight, result, blockers },
-}: FightCardProps): JSX.Element | null {
+}: FightCardProps): JSX.Element {
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusHeading = useCallback((): void => {
     headingRef.current?.focus({ preventScroll: true });
   }, []);
   const { busy, flee } = useFlee(fight, focusHeading);
-  if (fight === undefined && result === undefined) {
-    return null;
-  }
   let shown: FightResult | undefined;
   let label: string = FIGHTS_COPY.heading;
   let headingClass =
@@ -267,7 +272,7 @@ function FightCardContents({
     label = FIGHTS_COPY.resultHeading;
     headingClass = MONSTER_NAME_CLASSES;
   }
-  const monster = fight?.monster ?? result?.monster;
+  const monster = fight?.monster ?? shown?.monster;
   return (
     <FightCardLayout
       headingId={headingId}
@@ -287,15 +292,34 @@ function FightCardContents({
       identity={
         <>
           <div className="area-fight-identity">
-            <h2
-              className={headingClass}
-              id={headingId}
-              ref={headingRef}
-              tabIndex={-1}
-            >
-              {monster?.name}
-            </h2>
-            <p className={FIGHT_LABEL}>{label}</p>
+            {monster === undefined && (
+              <>
+                <h4
+                  className="sr-only"
+                  id={headingId}
+                  ref={headingRef}
+                  tabIndex={-1}
+                >
+                  {FIGHTS_COPY.heading}
+                </h4>
+                <p className="mt-1 mb-2.5 text-muted text-sm">
+                  {FIGHTS_COPY.noMonster}
+                </p>
+              </>
+            )}
+            {monster !== undefined && (
+              <>
+                <h4
+                  className={headingClass}
+                  id={headingId}
+                  ref={headingRef}
+                  tabIndex={-1}
+                >
+                  {monster.name}
+                </h4>
+                <p className={FIGHT_LABEL}>{label}</p>
+              </>
+            )}
           </div>
           {shown !== undefined && <FightOutcome result={shown} />}
           {fight !== undefined && <FightProgress fight={fight} />}

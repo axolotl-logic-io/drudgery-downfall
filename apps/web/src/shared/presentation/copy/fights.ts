@@ -134,6 +134,7 @@ const FIGHTS_COPY = {
   artLicense: "CC BY 3.0",
 
   noHealth: "Heal by checking off recurring tasks to start a fight.",
+  noMonster: "No monster yet.",
   flee: "Flee",
   fled: (monster: string): string => `You fled from the ${monster}.`,
   fleeUndone: "Flee undone.",
