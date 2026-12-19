@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type JSX, useCallback, useId, useTransition } from "react";
 import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
-import { useTimerDurationFields } from "@/client/features/timer/use-timer-duration-fields.tsx";
+import { TimerDurationFields } from "@/client/features/timer/timer-duration-fields.tsx";
+import { useTimerDurationFields } from "@/client/features/timer/use-timer-duration-fields.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
@@ -76,7 +77,7 @@ function TimerSettings({
   readonly onJoinGlobal?: (schedule: TimerSchedule) => void;
   readonly schedule?: TimerSchedule | undefined;
 }): JSX.Element {
-  const { durations, fields } = useTimerDurationFields(schedule);
+  const { durations, work, rest } = useTimerDurationFields(schedule);
   const settling = useSettling();
   const startHintId = useId();
   const globalHintId = useId();
@@ -103,7 +104,9 @@ function TimerSettings({
     }
     return (
       <div className="flex flex-col gap-3">
-        <div className={fieldLayout}>{fields}</div>
+        <div className={fieldLayout}>
+          <TimerDurationFields work={work} rest={rest} />
+        </div>
         <Button disabled={durations === undefined} onClick={start}>
           {label}
         </Button>
@@ -112,7 +115,9 @@ function TimerSettings({
   }
   return (
     <div className="flex flex-col gap-5" data-settling={settling}>
-      <div className={fieldLayout}>{fields}</div>
+      <div className={fieldLayout}>
+        <TimerDurationFields work={work} rest={rest} />
+      </div>
       <FolioDivider />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
