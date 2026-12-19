@@ -254,7 +254,6 @@
       var(--monster-portrait-glow),
       var(--monster-portrait-surface) 74%
     );
-  --leading-monster-name: 1.1;
 
   --breakpoint-timer-hourglass: 28.75rem;
   --spacing-timer-preview: clamp(17rem, 56vw, 24rem);
@@ -372,7 +371,6 @@
   --text-seal: 1.2rem;
   --text-finder-name: 1.03rem;
   --text-finder-name-compact: 0.94rem;
-  --color-rubric: var(--rubric);
   --color-search-hit: color-mix(in oklab, var(--header-gold) 50%, transparent);
   --grid-template-columns-finder-row: auto minmax(0, 1fr) auto 0.875rem;
   --container-streak-table: 30rem;
@@ -433,7 +431,6 @@
     color-mix(in oklab, var(--health-ink) 70%, var(--highlight-ink)),
     var(--health-ink)
   );
-  --content-log-date: "· ";
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
   --spacing-dialog-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
@@ -466,7 +463,13 @@
   --content-note-separator: "·";
   --spacing-half-target: calc(var(--target-size) / 2);
   --spacing-split-part-text: calc(2.5 * var(--target-size));
-  --spacing-split-add: calc(var(--target-size) + 0.5rem - 0.75rem);
+  --spacing-split-add: calc(var(--target-size) - 0.25rem);
+  --z-header: 20;
+  --z-dock: 20;
+  --z-notification: 30;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-popover: 60;
   --spacing-rule-mark: 5px;
   --spacing-frame-corner: max(
     0px,

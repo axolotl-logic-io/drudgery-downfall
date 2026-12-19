@@ -136,7 +136,7 @@ export function NameForm({
   } else {
     shown = (
       <div className="flex flex-wrap items-center justify-center gap-x-3 sm:justify-start">
-        <h2 className="min-w-0 break-words font-bold text-3xl">{name}</h2>
+        <h2 className="min-w-0 wrap-anywhere font-bold text-3xl">{name}</h2>
         <Button onClick={open} ref={renameRef} variant="link" icon="pencil">
           {ACCOUNT_COPY.rename}
         </Button>

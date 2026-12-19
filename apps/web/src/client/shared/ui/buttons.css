@@ -218,7 +218,7 @@
 
   [data-menu] {
     @apply p-1;
-    box-shadow: 0 10px 24px color-mix(in srgb, var(--shadow) 35%, transparent);
+    box-shadow: 0 10px 24px color-mix(in oklab, var(--shadow) 35%, transparent);
 
     & [data-button="row"] {
       @apply w-auto;

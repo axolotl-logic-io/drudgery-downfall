@@ -99,7 +99,7 @@ export function AppearanceChoices({
               {...attributes}
             />
             <span
-              className="invisible absolute bottom-full left-1/2 z-10 -translate-x-1/2 pb-2 group-first/appearance:left-0 group-first/appearance:translate-x-0 group-last/appearance:right-0 group-last/appearance:left-auto group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible"
+              className="invisible absolute bottom-full start-1/2 z-10 -translate-x-1/2 pb-2 group-first/appearance:start-0 group-first/appearance:translate-x-0 group-last/appearance:end-0 group-last/appearance:start-auto group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible"
               role="tooltip"
             >
               <span className="block whitespace-nowrap rounded-control border border-line bg-surface px-2 py-1 text-foreground text-xs">

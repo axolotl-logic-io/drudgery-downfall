@@ -26,6 +26,11 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-navigation-surface: var(--navigation-surface);
+  --color-content-surface: var(--content-surface);
+  --color-side-panel-surface: var(--side-panel-surface);
+  --color-card-paper: var(--card-paper);
+  --color-rubric: var(--rubric);
+  --color-label-ink: var(--label-ink);
   --color-trail-surface: var(--trail-surface);
   --color-sidebar-surface: var(--sidebar-surface);
   --color-secondary-surface: var(--secondary-surface);
@@ -77,9 +82,15 @@
   --font-body: var(--body-font);
   --font-heading: var(--heading-font);
   --font-mono: var(--mono-font);
+  --font-display: var(--display-font);
+  --font-label: var(--label-font);
+  --font-initial: var(--initial-font);
 
   --radius-control: var(--control-radius);
   --radius-box: var(--box-radius);
+  --radius-frame: var(--frame-radius);
+  --spacing-target: var(--target-size);
+  --spacing-header-gutter: var(--header-gutter);
   --default-border-width: var(--line-width);
   --shadow-control: var(--control-shadow);
   --shadow-raised: var(--raised-shadow);
@@ -208,10 +219,10 @@
 
     /* The tint over the page's texture, and the fills of content on it.
        Text must meet WCAG AA over the texture's full range. */
-    --page-veil: color-mix(in srgb, var(--surface) 50%, transparent);
-    --content-surface: color-mix(in srgb, var(--surface) 55%, transparent);
+    --page-veil: color-mix(in oklab, var(--surface) 50%, transparent);
+    --content-surface: color-mix(in oklab, var(--surface) 55%, transparent);
     --card-paper: color-mix(
-      in srgb,
+      in oklab,
       color-mix(in oklab, var(--surface), var(--foreground) 7%) 55%,
       transparent
     );
@@ -284,16 +295,16 @@
     --action-line-width: 1px;
     --action-small-size: 2rem;
     --action-transition: 120ms;
-    --action-edge: color-mix(in srgb, var(--shadow) 30%, transparent);
+    --action-edge: color-mix(in oklab, var(--shadow) 30%, transparent);
     --action-highlight: inset 0 1px 0
-      color-mix(in srgb, var(--highlight-ink) 28%, transparent);
+      color-mix(in oklab, var(--highlight-ink) 28%, transparent);
     --action-fill-edge: inset 0 -2px 0 var(--action-edge);
     --action-paper-edge: inset 0 -2px 0
-      color-mix(in srgb, var(--line) 35%, transparent);
+      color-mix(in oklab, var(--line) 35%, transparent);
     --action-shadow: 0 1px 2px var(--action-edge);
     --action-hover-shadow: 0 5px 12px var(--action-edge);
     --action-pressed-shadow: inset 0 2px 4px
-      color-mix(in srgb, var(--shadow) 40%, transparent);
+      color-mix(in oklab, var(--shadow) 40%, transparent);
 
     /* A framed component (card, panel, dialog): its border and an inner
        keyline frame-inset inside it. */
@@ -326,7 +337,7 @@
     --timer-ornament-ink: var(--muted);
     --timer-marker-active: var(--foreground);
     --timer-mark-glow: drop-shadow(
-      0 0 3px color-mix(in srgb, var(--timer-marker-active) 45%, transparent)
+      0 0 3px color-mix(in oklab, var(--timer-marker-active) 45%, transparent)
     );
     --timer-radius: 164px;
     --timer-stroke: 10px;
