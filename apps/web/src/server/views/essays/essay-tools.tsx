@@ -11,6 +11,8 @@ import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progr
 import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 
+const DAY_CELL = "border-line/50 border-b px-2 py-1.5";
+
 function EssayTools({
   address,
   view,
@@ -38,10 +40,7 @@ function EssayTools({
           />
         </section>
       )}
-      <table
-        className="[&_td]:border-line/50 [&_td]:border-b [&_td]:px-2 [&_td]:py-1.5 [&_th]:border-line/50 [&_th]:border-b [&_th]:px-2 [&_th]:py-1.5"
-        aria-label={ESSAY_COPY.dayTotals}
-      >
+      <table aria-label={ESSAY_COPY.dayTotals}>
         <tbody>
           {days.toReversed().map(({ date, total }) => {
             let label = longWeekdayOf(date);
@@ -54,10 +53,15 @@ function EssayTools({
                 key={date}
                 data-current={date === today}
               >
-                <th className="text-start font-normal" scope="row">
+                <th
+                  className={`${DAY_CELL} text-start font-normal`}
+                  scope="row"
+                >
                   <time dateTime={date}>{label}</time>
                 </th>
-                <td className="text-end font-semibold tabular-nums">
+                <td
+                  className={`${DAY_CELL} text-end font-semibold tabular-nums`}
+                >
                   {signedWords(total)}
                 </td>
               </tr>
