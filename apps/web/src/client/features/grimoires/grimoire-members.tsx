@@ -99,7 +99,7 @@ function RemoveControl({
         cancelLabel={GRIMOIRE_MEMBERS_COPY.leaveCancel}
         onConfirm={remove}
         focusHandledOnConfirm={true}
-        variant="danger"
+        tone="danger"
       />
     );
   }
@@ -121,7 +121,7 @@ function RemoveControl({
       cancelLabel={GRIMOIRE_MEMBERS_COPY.removeCancel}
       onConfirm={remove}
       focusHandledOnConfirm={true}
-      variant="danger"
+      tone="danger"
     />
   );
 }
@@ -340,7 +340,7 @@ function GrimoireMembers({
             className="flex min-w-0 flex-1 items-center gap-2 font-heading font-semibold text-muted text-sm uppercase tracking-wider sm:flex-initial sm:shrink"
             id={peopleId}
           >
-            <span className="flex min-h-(--target-size) items-center text-foreground">
+            <span className="flex min-h-target items-center text-foreground">
               {GRIMOIRE_MEMBERS_COPY.people}
             </span>
           </h3>

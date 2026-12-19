@@ -1,0 +1,36 @@
+@layer base {
+  :is([data-activity-palette="0"], header[data-activity-color="0"]) {
+    --activity-fill: var(--activity-color-0);
+    --activity-ink: var(--activity-on-color-0);
+  }
+
+  :is([data-activity-palette="1"], header[data-activity-color="1"]) {
+    --activity-fill: var(--activity-color-1);
+    --activity-ink: var(--activity-on-color-1);
+  }
+
+  :is([data-activity-palette="2"], header[data-activity-color="2"]) {
+    --activity-fill: var(--activity-color-2);
+    --activity-ink: var(--activity-on-color-2);
+  }
+
+  header[data-activity-color] [data-trail-band] {
+    --trail-surface: var(--activity-fill);
+  }
+
+  header[data-activity-color] :is([data-trail-heading], [data-activity-label]) {
+    color: var(--activity-ink);
+  }
+
+  header[data-activity-color] [data-breadcrumbs] {
+    --foreground: var(--activity-ink);
+    --muted: color-mix(in oklab, var(--activity-ink) 78%, var(--activity-fill));
+  }
+
+  header[data-activity-color] button[data-side] {
+    --navigation-surface: var(--activity-fill);
+    --sidebar-surface: var(--activity-fill);
+    --side-panel-surface: var(--activity-fill);
+    --foreground: var(--activity-ink);
+  }
+}

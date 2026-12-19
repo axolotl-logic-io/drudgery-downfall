@@ -155,6 +155,7 @@ describe("activities theme tokens", () => {
       const monday = week.getByRole(
         ...named("button", containing(MONDAY_NAME)),
       );
+      await week.getByRole("status").hover();
 
       expect(getComputedStyle(monday.element()).backgroundColor).toBe(field);
 

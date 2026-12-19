@@ -1,12 +1,18 @@
 "use client";
 
-import { Dialog } from "radix-ui";
-import type { FocusEvent, JSX, ReactNode } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import {
+  type FocusEvent,
+  isValidElement,
+  type JSX,
+  type ReactNode,
+  useCallback,
+} from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogSurface } from "@/client/shared/ui/dialog-surface.tsx";
 import { useDialogPortal } from "@/client/shared/ui/use-dialog-portal.ts";
 
-// Radix wraps focus with preventScroll. Reveal controls inside this panel
+// The dialog wraps focus with preventScroll. Reveal controls inside this panel
 // without moving focus or changing the browser's selection in a field.
 function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
   const { target, currentTarget } = event;
@@ -20,9 +26,8 @@ function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
 }
 
 // An expanded combobox, a populated search, or an open note handles Escape.
-function keepDialogForField(event: KeyboardEvent): void {
-  const { target } = event;
-  if (
+function fieldHandlesEscape(target: EventTarget | null): boolean {
+  return (
     target instanceof HTMLElement &&
     (target.hasAttribute("data-note-field") ||
       (target instanceof HTMLInputElement &&
@@ -30,13 +35,7 @@ function keepDialogForField(event: KeyboardEvent): void {
         target.value !== "") ||
       (target.getAttribute("role") === "combobox" &&
         target.getAttribute("aria-expanded") === "true"))
-  ) {
-    event.preventDefault();
-  }
-}
-
-function preventDismiss(event: Event): void {
-  event.preventDefault();
+  );
 }
 
 // A modal form with a supplied trigger.
@@ -67,45 +66,56 @@ export function FormDialog({
   trigger: ReactNode;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
-  onOpenAutoFocus?: ((event: Event) => void) | undefined;
-  onCloseAutoFocus?: ((event: Event) => void) | undefined;
+  onOpenAutoFocus?:
+    | ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined)
+    | undefined;
+  onCloseAutoFocus?:
+    | (() => boolean | HTMLElement | null | undefined)
+    | undefined;
 }): JSX.Element {
   const { triggerRef, container, changeOpen } = useDialogPortal(onOpenChange);
-  let handleEscape: (event: KeyboardEvent) => void = keepDialogForField;
-  let outside: ((event: Event) => void) | undefined;
-  if (closeDisabled === true) {
-    handleEscape = preventDismiss;
-    outside = preventDismiss;
-  }
+  const handleOpenChange = useCallback(
+    (next: boolean, details: Dialog.Root.ChangeEventDetails): void => {
+      if (
+        !next &&
+        ((details.reason === "outside-press" && closeDisabled === true) ||
+          (details.reason === "escape-key" &&
+            (closeDisabled === true ||
+              fieldHandlesEscape(details.event.target))))
+      ) {
+        details.cancel();
+        return;
+      }
+      changeOpen(next);
+    },
+    [changeOpen, closeDisabled],
+  );
   return (
-    <Dialog.Root open={open} onOpenChange={changeOpen}>
-      {trigger !== null && (
-        <Dialog.Trigger asChild={true} ref={triggerRef}>
-          {trigger}
-        </Dialog.Trigger>
+    <Dialog.Root open={open} onOpenChange={handleOpenChange}>
+      {isValidElement(trigger) && (
+        <Dialog.Trigger render={trigger} ref={triggerRef} />
       )}
       <Dialog.Portal container={container}>
         <DialogSurface
-          parts={Dialog}
           title={title}
           description={description}
           close={
-            <Dialog.Close asChild={true}>
-              <Button
-                variant="icon"
-                icon="close"
-                label={closeLabel}
-                disabled={closeDisabled}
-              />
-            </Dialog.Close>
+            <Dialog.Close
+              render={
+                <Button
+                  variant="icon"
+                  icon="close"
+                  label={closeLabel}
+                  disabled={closeDisabled}
+                />
+              }
+            />
           }
           sheet={sheet}
           wide={wide}
           onFocusCapture={revealFocusedControl}
-          onEscapeKeyDown={handleEscape}
-          onInteractOutside={outside}
-          onOpenAutoFocus={onOpenAutoFocus}
-          onCloseAutoFocus={onCloseAutoFocus}
+          focusPopup={onOpenAutoFocus}
+          finalFocus={onCloseAutoFocus}
         >
           {children}
         </DialogSurface>

@@ -14,59 +14,60 @@ import type {
   EditorOptions,
   SplitOptions,
 } from "@/shared/presentation/ui/editable-list-contract.ts";
+import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
 import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 
 function EditableListRow({
   id,
   text,
-  editor,
-  editLabel,
-  onEdit,
-  move,
-  afterMove,
-  actionsLabel,
-  menuLabel,
+  edit: { editor, label: editLabel, show: onEdit, split },
+  actions: { label: actionsLabel, heading: menuLabel, move, children },
+  check,
   disabled,
-  checked,
-  toggleLabel,
-  onToggle,
   badge,
   detail,
-  leading,
-  split,
+  date,
   match = "",
+  layout = "rows",
 }: {
   readonly id: string;
   readonly text: string;
-  readonly editor: EditorOptions;
-  readonly editLabel: string;
-  readonly onEdit: (opener: HTMLElement) => void;
-  readonly actionsLabel: string;
-  readonly menuLabel?: string | undefined;
-  readonly disabled: boolean;
-  readonly afterMove?: ReactNode;
-  readonly move?:
+  readonly edit: {
+    readonly editor: EditorOptions;
+    readonly label: string;
+    readonly show: (opener: HTMLElement) => void;
+    readonly split?: SplitOptions | undefined;
+  };
+  readonly actions: {
+    readonly label: string;
+    readonly heading?: string | undefined;
+    readonly move?: {
+      readonly label: string;
+      readonly show: (opener: HTMLElement | null) => void;
+    };
+    readonly children: ReactNode;
+  };
+  readonly check?:
     | {
+        readonly checked: boolean;
         readonly label: string;
-        readonly show: (opener: HTMLElement | null) => void;
+        readonly toggle: () => Promise<void>;
       }
     | undefined;
-  readonly checked?: boolean | undefined;
-  readonly toggleLabel?: string;
-  readonly onToggle?: () => Promise<void>;
-  // A short note about the item, shown before its actions, such as a
-  // recurring task's repeat icon.
+  readonly disabled: boolean;
   readonly badge?: ReactNode;
-  // Content before the text, such as a symbol or a saved date.
-  readonly leading?: ReactNode;
-  // More about the item, such as a tally's counter.
+  readonly date?:
+    | {
+        readonly leaf: ReactNode;
+        readonly past: boolean;
+        readonly today: boolean;
+        readonly fresh: boolean;
+      }
+    | undefined;
   readonly detail?: ReactNode;
-  // A Split action at the top of the menu, which opens a dialog that
-  // replaces the item with parts.
-  readonly split?: SplitOptions | undefined;
-  // Text being searched for, marked where the item's text holds it.
   readonly match?: string;
+  readonly layout?: "rows" | "cards";
 }): JSX.Element {
   const [splitting, setSplitting] = useState(false);
   const [splitDraft, setSplitDraft] = useState(0);
@@ -79,18 +80,14 @@ function EditableListRow({
   }, []);
   // The dialog takes focus from the closing menu, and gives it back to the
   // menu's button.
-  const keepFocusForSplit = useCallback(
-    (event: Event): void => {
-      if (splitting === true || focusTakenRef.current === true) {
-        focusTakenRef.current = false;
-        event.preventDefault();
-      }
-    },
-    [splitting],
-  );
-  const returnFocus = useCallback((event: Event): void => {
-    event.preventDefault();
+  const keepFocusForSplit = useCallback((): boolean => {
+    const restore = !(splitting === true || focusTakenRef.current === true);
+    focusTakenRef.current = false;
+    return restore;
+  }, [splitting]);
+  const returnFocus = useCallback((): boolean => {
     moreRef.current?.focus();
+    return false;
   }, []);
   const editFromMenu = useCallback((): void => {
     focusTakenRef.current = true;
@@ -108,40 +105,51 @@ function EditableListRow({
     }
   }, [onEdit]);
   const toggleItem = useCallback((): void => {
-    reportAsyncEventFailure(onToggle?.());
-  }, [onToggle]);
-  let toggle: (() => void) | undefined;
-  if (onToggle !== undefined) {
-    toggle = toggleItem;
+    reportAsyncEventFailure(check?.toggle());
+  }, [check]);
+  const withControl = check !== undefined || date !== undefined;
+  const card = layout === "cards";
+  let columns = "grid-cols-row-actions max-item-actions:grid-cols-1";
+  if (withControl) {
+    columns = "grid-cols-control-row max-item-actions:grid-cols-row-leading";
   }
-  const textStyle =
-    "min-w-0 whitespace-pre-wrap group-has-[.date-mark[data-today=true]]/edit-row:font-bold in-[.date-past]:text-muted in-[.editable-list[data-layout=cards]]:font-semibold";
-  const rowStyle =
-    "editable-row group/edit-row in-[:is(.list-page,.list-section)]:[.editable-row+&]:border-line/30 in-[:is(.list-page,.list-section)]:[.editable-row+&]:border-t relative grid min-w-0 grid-cols-row-actions max-item-actions:grid-cols-1 max-item-actions:has-[.task-check]:grid-cols-row-leading max-item-actions:has-[.editable-leading]:grid-cols-row-leading items-start rounded-control hover:bg-field/60 focus-within:bg-field/60 has-[.task-check]:grid-cols-control-row has-[:is([data-text-list-marker])]:grid-cols-control-row has-[:is([data-text-list-marker])]:gap-x-2 has-[.date-mark]:grid-cols-control-row has-[.date-mark]:gap-x-1 has-[.date-mark]:py-0.5 has-[.date-mark[data-today=true]]:bg-accent/14 has-[.date-mark[data-fresh=true]]:inset-ring-2 has-[.date-mark[data-fresh=true]]:inset-ring-accent in-[.editable-list[data-layout=cards]]:border in-[.editable-list[data-layout=cards]]:border-line/60 in-[.editable-list[data-layout=cards]]:bg-surface in-[.editable-list[data-layout=cards]]:px-3 in-[.editable-list[data-layout=cards]]:pb-3 in-[.editable-list[data-layout=cards]]:hover:bg-surface in-[.editable-list[data-layout=cards]]:focus-within:bg-surface";
+  const rowStyle = mergeClasses(
+    "relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
+    columns,
+    date !== undefined && "gap-x-1 py-0.5",
+    date?.today === true && "bg-accent/14",
+    date?.fresh === true && "inset-ring-2 inset-ring-accent",
+    card &&
+      "border border-line/60 bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
+  );
   return (
     <ReorderableItem
       id={id}
       className={rowStyle}
-      data-completed={checked === true}
+      data-layout={layout}
+      data-completed={check?.checked === true}
     >
-      {checked !== undefined && (
+      {check !== undefined && (
         <TaskCheck
-          checked={checked}
+          checked={check.checked}
           disabled={disabled}
-          label={toggleLabel}
-          onChange={toggle}
+          label={check.label}
+          onChange={toggleItem}
         />
       )}
-      {leading !== undefined && (
-        <span className="editable-leading min-w-0 has-[.date-mark]:row-span-2 has-[.date-mark]:self-center">
-          {leading}
-        </span>
+      {date !== undefined && (
+        <span className="row-span-2 min-w-0 self-center">{date.leaf}</span>
       )}
       <Button
         ref={editRef}
         variant="item"
-        data-completed={checked}
-        className={textStyle}
+        data-completed={check?.checked}
+        className={mergeClasses(
+          "min-w-0 whitespace-pre-wrap",
+          withControl && "max-item-actions:font-semibold",
+          date?.past === true && "text-muted",
+          card && "font-semibold",
+        )}
         aria-label={EDITABLE_LIST_COPY.edit(editLabel, text)}
         onClick={editText}
         aria-haspopup="dialog"
@@ -172,7 +180,7 @@ function EditableListRow({
               {move.label}
             </MenuAction>
           )}
-          {afterMove}
+          {children}
         </ActionsMenu>
         {split !== undefined && splitDraft > 0 && (
           <SplitDialog
@@ -187,7 +195,13 @@ function EditableListRow({
         )}
       </span>
       {detail !== undefined && (
-        <span className="col-start-1 -col-end-1 -mt-1.5 in-[.editable-list[data-layout=cards]]:mt-0 min-w-0 in-[.editable-list[data-layout=cards]]:pb-0 pb-2.5 group-has-[.date-mark]/edit-row:col-start-2 group-has-[.task-check]/edit-row:col-start-2 group-has-[.date-mark]/edit-row:col-end-3 max-item-actions:-col-end-1">
+        <span
+          className={mergeClasses(
+            "col-start-1 -col-end-1 min-w-0 max-item-actions:-col-end-1",
+            !card && "-mt-1.5 pb-2.5",
+            date !== undefined && "col-start-2 col-end-3",
+          )}
+        >
           {detail}
         </span>
       )}

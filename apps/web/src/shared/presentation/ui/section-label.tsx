@@ -8,7 +8,7 @@ export function SectionLabel({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <Tag className="label-caps label-case font-(family-name:--label-font) text-(color:--label-ink) shrink-0 font-semibold text-sm tracking-(--label-tracking)">
+    <Tag className="label-caps label-case shrink-0 font-label font-semibold text-label-ink text-sm tracking-(--label-tracking)">
       {children}
     </Tag>
   );

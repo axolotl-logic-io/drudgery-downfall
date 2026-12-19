@@ -46,6 +46,7 @@
     --rubric: rgb(150 50 32);
     --ornament-accent-ink: rgb(171 126 47);
     --page-decoration: url("/textures/ivory-vellum.webp");
+    /* Keep translucent paper in sRGB for the theme colour contract. */
     --card-paper: color-mix(in srgb, var(--field) 55%, transparent);
 
     --body-font: var(--typeface-nunito);

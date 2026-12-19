@@ -20,7 +20,7 @@ interface ParagraphMove {
   readonly moving: boolean;
   readonly moveProblem: string;
   readonly closeMove: () => void;
-  readonly restoreMoveFocus: (event: Event) => void;
+  readonly restoreMoveFocus: () => boolean;
   readonly submitMove: (change: OutlineChange) => void;
 }
 
@@ -48,9 +48,9 @@ function useParagraphMove(
   const closeMove = useCallback((): void => {
     setMoving(false);
   }, []);
-  const restoreMoveFocus = useCallback((event: Event): void => {
-    event.preventDefault();
+  const restoreMoveFocus = useCallback((): boolean => {
     moveRef.current?.focus();
+    return false;
   }, []);
   // Moving keeps the draft: the refreshed view brings the new section and
   // place, and any unsaved text stays in the field.

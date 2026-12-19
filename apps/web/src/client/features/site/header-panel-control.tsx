@@ -18,8 +18,15 @@ function HeaderPanel({
   readonly children: ReactNode;
 }): JSX.Element {
   const [host, setHost] = useState<HTMLElement | null>(null);
-  const value = useMemo(() => ({ host, setHost }), [host]);
-  return <HeaderPanelContext value={value}>{children}</HeaderPanelContext>;
+  const [shell, setShell] = useState<HTMLDivElement | null>(null);
+  const value = useMemo(() => ({ host, setHost, shell }), [host, shell]);
+  return (
+    <HeaderPanelContext value={value}>
+      <div data-header-shell="" ref={setShell}>
+        {children}
+      </div>
+    </HeaderPanelContext>
+  );
 }
 
 function HeaderPanelControl({

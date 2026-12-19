@@ -193,6 +193,7 @@ describe("visual Timer", () => {
                 <TimerLayout running={true}>
                   <TimerDisplay clock={startTime} schedule={FIFTY_TEN} />
                 </TimerLayout>,
+                true,
               )}
             </div>
           </CurrentTimerProvider>,
@@ -468,6 +469,7 @@ describe("visual Timer", () => {
               <TimerLayout running={true}>
                 <TimerDisplay clock={halfMinuteIntoWork} schedule={FIFTY_TEN} />
               </TimerLayout>,
+              true,
             )}
           </div>,
         );

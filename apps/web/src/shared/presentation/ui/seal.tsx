@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "./merge-classes.ts";
 
 export function Seal({
   compact = false,
@@ -15,7 +16,10 @@ export function Seal({
   }
   return (
     <span
-      className={`font-(family-name:--initial-font) grid shrink-0 place-items-center rounded-full bg-header-ink text-header-gold leading-none ${size} ${className}`}
+      className={mergeClasses(
+        `grid shrink-0 place-items-center rounded-full bg-header-ink font-initial text-header-gold leading-none ${size}`,
+        className,
+      )}
       aria-hidden="true"
     >
       {children}

@@ -92,7 +92,7 @@ function CollectionTree({
     <ul className={`m-0 list-disc p-0 [&>li]:marker:text-transparent ${inset}`}>
       {nodes.map((node) => (
         <li key={node.key}>
-          <label className="relative flex min-h-9 pointer-coarse:min-h-(--target-size) cursor-pointer items-center gap-2 rounded-control px-3 py-1 has-checked:bg-secondary-surface has-checked:font-semibold has-checked:before:absolute has-checked:before:start-1 has-checked:before:size-rule-mark has-checked:before:rotate-45 has-checked:before:bg-header-gold">
+          <label className="relative flex min-h-9 pointer-coarse:min-h-target cursor-pointer items-center gap-2 rounded-control px-3 py-1 has-checked:bg-secondary-surface has-checked:font-semibold has-checked:before:absolute has-checked:before:start-1 has-checked:before:size-rule-mark has-checked:before:rotate-45 has-checked:before:bg-header-gold">
             <input
               className="m-0 grid size-3.5 shrink-0 appearance-none place-items-center rounded-full border border-line bg-field checked:before:size-2 checked:before:rounded-full checked:before:bg-primary forced-colors:appearance-auto forced-colors:checked:before:content-none"
               type="radio"
@@ -163,7 +163,7 @@ function ConnectedStep({
           confirmLabel={COPY.disconnectConfirm.confirm}
           cancelLabel={COPY.disconnectConfirm.cancel}
           onConfirm={disconnect}
-          variant="danger"
+          tone="danger"
         />
       </small>
     </>

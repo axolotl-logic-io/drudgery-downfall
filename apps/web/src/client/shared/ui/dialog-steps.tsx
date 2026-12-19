@@ -16,6 +16,7 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 
 const STEP_LAYOUT = "flex flex-col gap-4";
 interface Back {
@@ -29,7 +30,10 @@ function StepMark({ className }: { readonly className: string }): JSX.Element {
   return (
     <span
       aria-hidden={true}
-      className={`size-rule-mark shrink-0 rotate-45 bg-header-gold ${className}`}
+      className={mergeClasses(
+        "size-rule-mark shrink-0 rotate-45 bg-header-gold",
+        className,
+      )}
     />
   );
 }
@@ -86,20 +90,18 @@ function StepDialog({
       focusDialogStepStart(stepRef.current, firstField);
     }
   }, [current, open, firstField]);
-  const focusOnOpen = useCallback(
-    (event: Event): void => {
-      if (focusFirstStep === true && current === 0) {
-        event.preventDefault();
-        focusDialogStepStart(stepRef.current, firstField);
-      }
-    },
-    [current, firstField, focusFirstStep],
-  );
+  const focusOnOpen = useCallback((): boolean => {
+    if (focusFirstStep === true && current === 0) {
+      focusDialogStepStart(stepRef.current, firstField);
+      return false;
+    }
+    return true;
+  }, [current, firstField, focusFirstStep]);
   return (
     <FormDialog {...dialog} open={open} onOpenAutoFocus={focusOnOpen}>
       <div className={STEP_LAYOUT} data-dialog-steps="" ref={stepRef}>
         <ol
-          className="font-(family-name:--label-font) all-small-caps -mt-1 flex list-none items-center gap-2 p-0 font-semibold text-muted text-sm tracking-(--label-tracking)"
+          className="all-small-caps -mt-1 flex list-none items-center gap-2 p-0 font-label font-semibold text-muted text-sm tracking-(--label-tracking)"
           aria-label={label}
         >
           {steps.map((name, index) => {
@@ -170,7 +172,10 @@ function DialogChoice<Value extends string>({
   }
   return (
     <label
-      className={`relative flex min-h-(--target-size) cursor-pointer items-center rounded-control border border-line/45 bg-field hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-(--focus-offset) ${layout} ${className}`}
+      className={mergeClasses(
+        `relative flex min-h-target cursor-pointer items-center rounded-control border border-line/45 bg-field hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-(--focus-offset) ${layout}`,
+        className,
+      )}
     >
       <input
         aria-label={label}

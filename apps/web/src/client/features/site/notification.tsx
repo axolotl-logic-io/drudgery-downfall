@@ -38,8 +38,8 @@ interface Visit {
 }
 
 const PAGE_BAR =
-  "fixed inset-x-3 bottom-notification-bottom z-30 mx-auto max-w-lg max-sm:[:root:has([data-essay-dock])_&]:bottom-paragraph-bottom";
-const MODAL_BAR = "absolute inset-x-0 bottom-0 z-20 mx-auto max-w-lg";
+  "fixed inset-x-3 bottom-notification-bottom z-(--z-notification) mx-auto max-w-lg max-sm:[:root:has([data-essay-dock])_&]:bottom-paragraph-bottom";
+const MODAL_BAR = "absolute inset-x-0 bottom-0 z-(--z-dock) mx-auto max-w-lg";
 const DIALOG = "[role=dialog], [role=alertdialog], dialog";
 
 function NotificationProvider({

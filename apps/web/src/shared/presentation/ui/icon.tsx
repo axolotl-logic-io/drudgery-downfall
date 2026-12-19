@@ -1,6 +1,10 @@
 import {
   ArchiveRestore,
+  ArrowRight,
+  Crosshair,
+  Feather,
   ListChecks,
+  LockKeyhole,
   Pencil,
   Repeat,
   Settings,
@@ -8,6 +12,7 @@ import {
   Split,
 } from "lucide-react";
 import type { JSX } from "react";
+import { mergeClasses } from "./merge-classes.ts";
 
 // The outline each icon draws on a 16 by 16 grid.
 interface IconPaths {
@@ -141,6 +146,10 @@ const ICON_PATHS = {
 // Shared symbols for Tasks and editing controls: a shovel buries a
 // Zotero reference, and a box opening unburies it.
 const PLACE_ICONS = {
+  "arrow-right": ArrowRight,
+  crosshair: Crosshair,
+  feather: Feather,
+  lock: LockKeyhole,
   bury: Shovel,
   unbury: ArchiveRestore,
   checklist: ListChecks,
@@ -160,6 +169,9 @@ type IconName = keyof typeof ICON_PATHS | keyof typeof PLACE_ICONS;
 
 const ICON_SIZES = {
   text: "size-4 in-button-icon:size-4.5",
+  small: "size-3",
+  compact: "size-3.5",
+  heading: "size-5",
   banner: "size-3 sm:size-4",
   panel: "size-7",
   tile: "size-4.5",
@@ -217,7 +229,10 @@ function Icon({
   }
   return (
     <span
-      className={`icon flex shrink-0 items-center ${box} ${className}`}
+      className={mergeClasses(
+        `icon flex shrink-0 items-center ${box}`,
+        className,
+      )}
       data-icon=""
     >
       {drawing}

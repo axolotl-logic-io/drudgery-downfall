@@ -8,7 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { HeaderPanelContext } from "@/client/features/site/header-panel-context.ts";
+import {
+  HeaderPanelContext,
+  usePanelLayout,
+} from "@/client/features/site/header-panel-context.ts";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
 import { useSettling } from "@/client/shared/use-hydrated.ts";
 import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
@@ -45,29 +48,36 @@ function GrimoireSidePanel({
     open = choice.expanded;
   }
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [slides, setSlides] = useState(false);
+  usePanelLayout("quest", open, slides);
   const changeOpen = useCallback(
     (next: boolean): void => {
       setChoice({ location, expanded: next });
+      setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
     },
     [location],
   );
   return (
     <div
-      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:has-[>[data-side-panel-kind=quest][data-slides]]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
+      className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:data-[slides=true]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"
       data-settling={settling}
       data-sidebar-open={open}
+      data-slides={slides}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-8">{children}</div>
       <SidePanel
-        kind="quest"
-        className="side-panel-quest side-panel-sidebar text-sm lg:z-20"
+        className="side-panel-quest side-panel-sidebar text-sm lg:z-(--z-dock)"
         dialogRef={dialogRef}
-        triggerClassName="side-panel-sidebar quest-panel-open:invisible pointer-events-auto end-0"
-        triggerHost={triggerHost}
+        trigger={{
+          className: "side-panel-sidebar pointer-events-auto end-0",
+          host: triggerHost,
+        }}
         side="right"
-        label={labels.label}
-        openLabel={labels.expand}
-        closeLabel={labels.collapse}
+        labels={{
+          panel: labels.label,
+          expand: labels.expand,
+          collapse: labels.collapse,
+        }}
         open={open}
         wide={wide}
         onOpenChange={changeOpen}

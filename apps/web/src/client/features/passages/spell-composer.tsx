@@ -15,12 +15,7 @@ import {
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
 import { DateCalendar } from "@/client/features/passages/date-calendar.tsx";
 import { chosenCalendarDay } from "@/client/features/passages/date-calendar-focus.ts";
-import {
-  editorFor,
-  type PassageChangeAction,
-  type PassageChanges,
-  usePassageChangeAction,
-} from "@/client/features/passages/passage-changes.ts";
+import { editorFor } from "@/client/features/passages/passage-changes.ts";
 import type {
   Refuse,
   SpellDraft,
@@ -32,33 +27,14 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
-import {
-  SelectControl,
-  TextAreaField,
-  TextField,
-} from "@/client/shared/ui/field.tsx";
-import type {
-  ComingDate,
-  PropheciesPassages,
-} from "@/shared/contracts/passages/dates.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
-import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
-import { sameText } from "@/shared/domain/passages/passage.ts";
-import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import { TextAreaField, TextField } from "@/client/shared/ui/field.tsx";
 import type { Cadence, LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
-import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
-const ADD_COPY: typeof GRIMOIRE_OVERVIEW_COPY.adder =
-  GRIMOIRE_OVERVIEW_COPY.adder;
 const DATE_COPY: typeof DATES_COPY.dialog = DATES_COPY.dialog;
 
 interface DateStep {
@@ -243,8 +219,8 @@ function ComposerDialogForm({
   readonly body: ReactNode;
   readonly problem: string | undefined;
   readonly changeOpen: (next: boolean) => void;
-  readonly opened: (event: Event) => void;
-  readonly reset: (event: Event) => void;
+  readonly opened: () => boolean | HTMLElement | null | undefined;
+  readonly reset: () => boolean | HTMLElement | null | undefined;
 }): JSX.Element {
   let { submitLabel, pending, cancelLabel } = dialog;
   const { modal } = dialog;
@@ -404,28 +380,22 @@ function SpellComposer({
     [back, inCalendar],
   );
   const closeFocus = dialog?.modal?.onCloseAutoFocus;
-  const reset = useCallback(
-    (event: Event): void => {
-      setText(initial);
-      setInvalid(undefined);
-      setProblem(undefined);
-      setCadence(defaultCadence);
-      setDateDraft(undefined);
-      setDay(undefined);
-      closeFocus?.(event);
-    },
-    [closeFocus, defaultCadence, initial],
-  );
-  const opened = useCallback(
-    (event: Event): void => {
-      event.preventDefault();
-      focusText();
-      if (initial !== "") {
-        (inputRef.current ?? areaRef.current)?.select();
-      }
-    },
-    [focusText, initial],
-  );
+  const reset = useCallback((): boolean | HTMLElement => {
+    setText(initial);
+    setInvalid(undefined);
+    setProblem(undefined);
+    setCadence(defaultCadence);
+    setDateDraft(undefined);
+    setDay(undefined);
+    return closeFocus?.() ?? true;
+  }, [closeFocus, defaultCadence, initial]);
+  const opened = useCallback((): boolean => {
+    focusText();
+    if (initial !== "") {
+      (inputRef.current ?? areaRef.current)?.select();
+    }
+    return false;
+  }, [focusText, initial]);
   const choose = useCallback(
     (value: LocalDate): void => {
       if (destination !== undefined) {
@@ -590,264 +560,4 @@ function SpellComposer({
   );
 }
 
-type HomeSpellDestination =
-  | {
-      readonly passages: PropheciesPassages;
-      readonly dates: readonly ComingDate[];
-    }
-  | {
-      readonly passages: StreakTaskPassages;
-      readonly cadence: Cadence;
-    };
-
-function HomeSpellAdd({
-  destination,
-  action: { run, busy },
-}: {
-  readonly destination: HomeSpellDestination;
-  readonly action: PassageChangeAction;
-}): JSX.Element | null {
-  const [picked, setPicked] = useState<string | undefined>();
-  const { choices } = destination.passages;
-  let defaultPassage: string | undefined;
-  let title: string = DATES_COPY.home.addDate;
-  let field: ComposerProps["field"] = {
-    label: DATES_COPY.home.field,
-    hint: DATES_COPY.home.hint,
-  };
-  let cadence: Cadence | undefined;
-  if ("cadence" in destination) {
-    ({ cadence } = destination);
-    defaultPassage = destination.passages.defaults[cadence];
-    title = HOME_COPY.addTask(cadence);
-    field = { label: HOME_COPY.taskField };
-  } else {
-    ({ defaultPassage } = destination.passages);
-  }
-  const list =
-    choices.find(({ id }) => id === (picked ?? defaultPassage)) ?? choices[0];
-  const save = useCallback(
-    (draft: SpellDraft, refuse: Refuse): Promise<boolean> => {
-      if (list === undefined) {
-        return Promise.resolve(false);
-      }
-      const { id, questId, grimoireName, name } = list;
-      const { text, day } = draft;
-      let savedStatus: string;
-      if ("dates" in destination) {
-        if (
-          day === undefined ||
-          !("today" in list) ||
-          typeof list.today !== "string"
-        ) {
-          return Promise.resolve(false);
-        }
-        const words = dayWords(day, list.today).inStatus;
-        const match = destination.dates.find(
-          (item) =>
-            item.listId === id && item.day === day && sameText(item, text),
-        );
-        if (match !== undefined) {
-          refuse(DATE_COPY.already(match.text, words));
-          return Promise.resolve(false);
-        }
-        savedStatus = DATES_COPY.home.added(
-          text,
-          HOME_COPY.passageName(grimoireName, name),
-          words,
-        );
-      } else {
-        savedStatus = HOME_COPY.taskAdded(text, grimoireName, name);
-      }
-      return run(
-        { questId, listId: id, change: { kind: "add", ...draft } },
-        { formProblem: refuse, savedStatus },
-      );
-    },
-    [destination, list, run],
-  );
-  if (list === undefined) {
-    return null;
-  }
-  let date: DateStep | undefined;
-  let type: "task" | "date" = "task";
-  if ("today" in list && typeof list.today === "string") {
-    type = "date";
-    date = {
-      today: list.today,
-      destination: list.id,
-      title: DATE_COPY.addTitle(
-        HOME_COPY.passageName(list.grimoireName, list.name),
-      ),
-    };
-  }
-  return (
-    <SpellComposer
-      field={field}
-      validate={editorFor(type).validate}
-      blocked={busy}
-      dialog={{
-        cancelLabel: HOME_COPY.cancel,
-        submitLabel: HOME_COPY.add,
-        modal: {
-          title,
-          closeLabel: HOME_COPY.close,
-          onCloseAutoFocus: (): void => {
-            setPicked(undefined);
-          },
-          trigger: (
-            <Button className="self-start" variant="link" icon="plus">
-              {title}
-            </Button>
-          ),
-        },
-      }}
-      after={
-        <SelectControl
-          aria-label={HOME_COPY.passageField}
-          disabled={busy}
-          onValueChange={setPicked}
-          value={list.id}
-          options={choices.map(({ id, grimoireName, name }) => ({
-            value: id,
-            label: HOME_COPY.passageName(grimoireName, name),
-          }))}
-        />
-      }
-      defaultCadence={cadence}
-      offerCadence={type === "task"}
-      date={date}
-      save={save}
-    />
-  );
-}
-
-function ComingDateAdd({
-  passages,
-  dates,
-}: {
-  readonly passages: PropheciesPassages;
-  readonly dates: readonly ComingDate[];
-}): JSX.Element {
-  const action = usePassageChangeAction();
-  return <HomeSpellAdd action={action} destination={{ passages, dates }} />;
-}
-
-type SpellDialogChoice =
-  | { readonly kind: "add" }
-  | {
-      readonly kind: "edit";
-      readonly item: Spell;
-      readonly opener: HTMLElement;
-    };
-
-// A refusal stays in the scroll's dialog. A successful mutation
-// publishes its feedback and Undo through the scroll's action.
-function SpellDialog({
-  choice,
-  list,
-  contents,
-  run,
-  fallback,
-  onClose,
-}: {
-  readonly choice: SpellDialogChoice;
-  readonly list: Passage;
-  readonly contents: readonly Spell[];
-  readonly run: PassageChanges["runOn"];
-  readonly fallback: RefObject<HTMLElement | null>;
-  readonly onClose: () => void;
-}): JSX.Element {
-  const { id, type, name } = list;
-  const editor = editorFor(type);
-  let title = GRIMOIRE_OVERVIEW_COPY.addTo(type, name);
-  let initial = "";
-  let submitLabel: string = ADD_COPY.add;
-  let pending: string = ADD_COPY.adding;
-  let initialCadence: Cadence | undefined;
-  if (choice.kind === "edit") {
-    ({ label: title, save: submitLabel } = editor);
-    initial = choice.item.text;
-    pending = EDITABLE_LIST_COPY.saving;
-    if (type === "task" && choice.item.recurring) {
-      initialCadence = choice.item.cadence;
-    }
-  }
-
-  const validate = useCallback(
-    (text: string): ReturnType<EditorOptions["validate"]> => {
-      const checked = editor.validate(text);
-      if ("text" in checked && !sameText({ text: initial }, checked.text)) {
-        const same = contents.find((item) => sameText(item, checked.text));
-        if (same !== undefined) {
-          return { problem: ADD_COPY.already(same.text, same.checkedOff) };
-        }
-      }
-      return checked;
-    },
-    [contents, editor, initial],
-  );
-  const save = useCallback(
-    ({ text, cadence }: SpellDraft, refuse: Refuse): Promise<boolean> => {
-      let change: SpellChange;
-      if (choice.kind === "edit") {
-        const cadenceChanged = type === "task" && cadence !== initialCadence;
-        if (text === choice.item.text && !cadenceChanged) {
-          return Promise.resolve(true);
-        }
-        change = {
-          kind: "edit",
-          id: choice.item.id,
-          text,
-          ...(cadenceChanged && { cadence: cadence ?? null }),
-        };
-      } else {
-        change = {
-          kind: "add",
-          text,
-          ...(cadence !== undefined && { cadence }),
-        };
-      }
-      return run({ id, type }, change, { formProblem: refuse });
-    },
-    [choice, id, initialCadence, run, type],
-  );
-  const closed = useCallback(
-    (event: Event): void => {
-      event.preventDefault();
-      if (choice.kind === "edit" && choice.opener.isConnected) {
-        choice.opener.focus();
-      }
-      if (choice.kind === "add" || document.activeElement !== choice.opener) {
-        fallback.current?.focus();
-      }
-      onClose();
-    },
-    [fallback, choice, onClose],
-  );
-  return (
-    <SpellComposer
-      initial={initial}
-      field={{ label: ADD_COPY.text(type), maxLength: editor.maxLength }}
-      multiline={editor.multiline === true}
-      validate={validate}
-      save={save}
-      defaultCadence={initialCadence}
-      offerCadence={type === "task"}
-      dialog={{
-        cancelLabel: PASSAGES_COPY.cancel,
-        submitLabel,
-        pending,
-        modal: {
-          title,
-          closeLabel: PASSAGES_COPY.close,
-          trigger: null,
-          initiallyOpen: true,
-          onCloseAutoFocus: closed,
-        },
-      }}
-    />
-  );
-}
-
-export { ComingDateAdd, HomeSpellAdd, SpellComposer, SpellDialog };
+export { SpellComposer };

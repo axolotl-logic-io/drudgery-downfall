@@ -62,7 +62,7 @@ function PanelLink({
 }): JSX.Element {
   return (
     <Link
-      className="flex min-h-(--target-size) items-center gap-2 rounded-action px-2 text-action-ink hover:bg-field hover:underline hover:underline-offset-4 focus-visible:bg-field focus-visible:text-action-ink focus-visible:outline-dashed"
+      className="flex min-h-target items-center gap-2 rounded-action px-2 text-action-ink hover:bg-field hover:underline hover:underline-offset-4 focus-visible:bg-field focus-visible:text-action-ink focus-visible:outline-dashed"
       href={href}
       onClick={closeOnFollow}
     >
@@ -72,7 +72,7 @@ function PanelLink({
 }
 
 // A dialog like Quick Add can sit in front of the docked site panel.
-const DIALOG_IN_FRONT = "[role=dialog][data-state=open]";
+const DIALOG_IN_FRONT = "[data-surface=dialog][data-open]";
 
 function SitePanelShell({
   links,
@@ -147,16 +147,17 @@ function SitePanelShell({
 
   return (
     <SidePanel
-      kind="site"
       className="site-panel"
       dialogRef={dialogRef}
-      triggerClassName="start-0 bg-navigation-surface"
+      trigger={{ className: "start-0 bg-navigation-surface" }}
       side="left"
       open={open}
       wide={wide}
       onOpenChange={changeOpen}
-      openLabel={SITE_PANEL_COPY.title}
-      closeLabel={SITE_PANEL_COPY.close}
+      labels={{
+        expand: SITE_PANEL_COPY.title,
+        collapse: SITE_PANEL_COPY.close,
+      }}
     >
       {links}
       <PanelRule />

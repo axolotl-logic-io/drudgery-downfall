@@ -1,58 +1,67 @@
 import type { ComponentPropsWithRef, JSX } from "react";
 import { FRAME_CLASSES } from "@/shared/presentation/ui/frame-classes.ts";
 import { FrameCorners } from "@/shared/presentation/ui/frame-corners.tsx";
+import { mergeClasses } from "./merge-classes.ts";
 
-type PanelProps =
-  | (ComponentPropsWithRef<"div"> & {
-      readonly as?: "div";
-      readonly emphasis?: "feature";
-    })
-  | (ComponentPropsWithRef<"section"> & {
-      readonly as: "section";
-      readonly emphasis?: "feature";
-    });
+type PanelProps = {
+  readonly emphasis?: "feature";
+  readonly flush?: boolean;
+  readonly flat?: boolean;
+} & (
+  | (ComponentPropsWithRef<"div"> & { readonly as?: "div" })
+  | (ComponentPropsWithRef<"section"> & { readonly as: "section" })
+);
 
-function panelClassName(
-  emphasis: "feature" | undefined,
-  className: string,
-): string {
+function Panel(props: PanelProps): JSX.Element {
+  const { emphasis, flush, flat, className } = props;
+  let surface = "rounded-frame bg-content-surface p-5 sm:p-6";
   let corners = "frame-corners-panel";
   if (emphasis === "feature") {
     corners = "frame-corners-feature";
   }
-  return `in-[:is([data-surface],[data-page-workspace],li)]:flat-frame relative flush-panel:rounded-none rounded-(--frame-radius) flush-panel:border-0 bg-(--content-surface) flush-panel:bg-transparent flush-panel:p-0 p-5 flush-panel:shadow-none sm:flush-panel:p-0 sm:p-6 ${FRAME_CLASSES} ${corners} ${className}`;
-}
-
-// A framed surface for content that needs its own panel on the page.
-function Panel(props: PanelProps): JSX.Element {
+  if (flush === true) {
+    surface = "rounded-none border-0 bg-transparent p-0 shadow-none";
+  }
+  if (flat === true) {
+    corners = "[--frame-corner:0px]";
+  }
+  const appearance = {
+    className: mergeClasses(
+      "relative",
+      FRAME_CLASSES,
+      corners,
+      surface,
+      className,
+    ),
+    "data-surface": "panel",
+    "data-frame": emphasis,
+  };
   if (props.as === "section") {
     const {
       as: _as,
-      emphasis,
-      className = "",
+      emphasis: _emphasis,
+      flush: _flush,
+      flat: _flat,
       children,
       ...attributes
     } = props;
     return (
-      <section
-        {...attributes}
-        className={panelClassName(emphasis, className)}
-        data-surface="panel"
-        data-frame={emphasis}
-      >
+      <section {...attributes} {...appearance}>
         <FrameCorners />
         {children}
       </section>
     );
   }
-  const { as: _as, emphasis, className = "", children, ...attributes } = props;
+  const {
+    as: _as,
+    emphasis: _emphasis,
+    flush: _flush,
+    flat: _flat,
+    children,
+    ...attributes
+  } = props;
   return (
-    <div
-      {...attributes}
-      className={panelClassName(emphasis, className)}
-      data-surface="panel"
-      data-frame={emphasis}
-    >
+    <div {...attributes} {...appearance}>
       <FrameCorners />
       {children}
     </div>

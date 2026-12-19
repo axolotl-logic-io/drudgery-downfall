@@ -13,6 +13,7 @@ import {
 } from "@/shared/contracts/app-error.ts";
 import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { Panel } from "@/shared/presentation/ui/panel.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
@@ -47,10 +48,12 @@ function noTrailHeadingOnServer(): boolean {
 // with a fresh document.
 function PageError({
   error,
+  flush = false,
   retry,
 }: {
   error: Error & { digest?: string };
   retry: () => void;
+  flush?: boolean;
 }): JSX.Element {
   useEffect(() => {
     if (isUnrecognisedCaseName(error.digest)) {
@@ -78,6 +81,7 @@ function PageError({
     <Panel
       className="flex flex-col gap-4"
       emphasis="feature"
+      flush={flush}
       data-settling={settling}
     >
       <SavedChoices />
@@ -87,9 +91,12 @@ function PageError({
       <Alert>{message}</Alert>
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={retry}>{PROBLEMS_COPY.retry}</Button>
-        <Button asChild={true} variant="secondary">
-          <Link href={LIBRARY_PATH}>{PROBLEMS_COPY.grimoiresLink}</Link>
-        </Button>
+        <Link
+          href={LIBRARY_PATH}
+          {...buttonAppearance({ variant: "secondary" })}
+        >
+          {PROBLEMS_COPY.grimoiresLink}
+        </Link>
       </div>
     </Panel>
   );

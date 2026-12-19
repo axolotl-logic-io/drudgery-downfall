@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ComponentProps, JSX } from "react";
+import { mergeClasses } from "./merge-classes.ts";
 
 const HEADING_STYLES = {
-  site: "font-(family-name:--display-font) font-(--display-weight) text-site-title tracking-(--display-tracking) sm:text-site-title-wide",
+  site: "font-display font-(--display-weight) text-site-title tracking-(--display-tracking) sm:text-site-title-wide",
   page: "min-w-0 wrap-anywhere font-heading font-semibold text-page-heading-phone tracking-tight sm:text-page-heading",
   folio:
-    "wrap-anywhere font-heading font-semibold text-page-heading-phone leading-tight first-letter:me-(--initial-gap) first-letter:font-(family-name:--initial-font) first-letter:font-normal first-letter:text-(color:--rubric) first-letter:text-folio-initial first-letter:leading-none sm:text-page-heading",
+    "wrap-anywhere font-heading font-semibold text-page-heading-phone leading-tight first-letter:me-(--initial-gap) first-letter:font-initial first-letter:font-normal first-letter:text-rubric first-letter:text-folio-initial first-letter:leading-none sm:text-page-heading",
   section: "font-heading font-semibold text-section-heading",
   header: "font-heading font-semibold text-header-title",
 };
@@ -26,7 +27,7 @@ function Heading({
   return (
     <Element
       {...props}
-      className={`${HEADING_STYLES[size]} ${className}`}
+      className={mergeClasses(HEADING_STYLES[size], className)}
       data-heading={size}
     />
   );
@@ -42,7 +43,7 @@ function TextLink(props: TextLinkProps): JSX.Element {
     return (
       <a
         {...anchor}
-        className={`${TEXT_LINK_STYLE} ${className}`}
+        className={mergeClasses(TEXT_LINK_STYLE, className)}
         data-text-link=""
       />
     );
@@ -51,7 +52,7 @@ function TextLink(props: TextLinkProps): JSX.Element {
   return (
     <Link
       {...link}
-      className={`${TEXT_LINK_STYLE} ${className}`}
+      className={mergeClasses(TEXT_LINK_STYLE, className)}
       data-text-link=""
     />
   );
