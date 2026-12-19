@@ -4,7 +4,7 @@
 # test database server as CI does and serve the server tests that make
 # servers of their own; jq, lsof and ss are read by the release scripts and
 # the database scripts. pwuser runs the lanes, as a runner's user does.
-ARG BASE=mcr.microsoft.com/playwright:v1.64.0-noble
+ARG BASE=mcr.microsoft.com/playwright:v1.66.1-noble
 FROM ${BASE}
 RUN apt-get update \
   && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \

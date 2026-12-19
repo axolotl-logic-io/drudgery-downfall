@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@next/env": "16.5.0",
-    "@playwright/test": "^1.64.0",
+    "@playwright/test": "^1.66.1",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/nextjs-vite": "^11.0.7",
