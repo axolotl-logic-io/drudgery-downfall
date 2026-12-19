@@ -25,10 +25,8 @@
       color var(--action-transition),
       filter var(--action-transition);
 
-    @media (hover: hover) {
-      &:where(
-          :not(:disabled, [aria-disabled="true"], [aria-busy="true"])
-        ):hover {
+    &:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      @variant hover {
         transform: translateY(-1px);
       }
     }
@@ -57,10 +55,8 @@
       var(--shadow)
     );
 
-    @media (hover: hover) {
-      &:where(
-          :not(:disabled, [aria-disabled="true"], [aria-busy="true"])
-        ):hover {
+    &:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      @variant hover {
         filter: brightness(1.06);
         box-shadow:
           var(--action-highlight), var(--action-fill-edge),
@@ -82,10 +78,8 @@
   :where([data-button="secondary"], [data-button="icon"]):where(
     :not(:disabled, [aria-busy="true"])
   ) {
-    @media (hover: hover) {
-      &:hover {
-        box-shadow: var(--action-paper-edge), var(--action-hover-shadow);
-      }
+    @variant hover {
+      box-shadow: var(--action-paper-edge), var(--action-hover-shadow);
     }
   }
 
@@ -175,12 +169,22 @@
       @apply text-primary;
     }
 
-    &:where(:not(:disabled, [data-disabled])):is(
-        :hover,
-        [data-highlighted],
-        [data-state="checked"]
-      ) {
-      background: color-mix(in oklab, var(--primary) 12%, var(--action-paper));
+    &:where(:not(:disabled, [data-disabled])) {
+      &:is([data-highlighted], [data-state="checked"]) {
+        background: color-mix(
+          in oklab,
+          var(--primary) 12%,
+          var(--action-paper)
+        );
+      }
+
+      @variant hover {
+        background: color-mix(
+          in oklab,
+          var(--primary) 12%,
+          var(--action-paper)
+        );
+      }
     }
   }
 
@@ -312,8 +316,14 @@
       transition: none;
     }
 
-    :where([data-button]:not([role="tab"])):is(:hover, :active) {
-      transform: none;
+    :where([data-button]:not([role="tab"])) {
+      &:active {
+        transform: none;
+      }
+
+      @variant hover {
+        transform: none;
+      }
     }
 
     :where([data-button][aria-busy="true"])::before {
