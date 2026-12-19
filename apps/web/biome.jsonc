@@ -707,6 +707,14 @@
     {
       "includes": [".storybook/server-actions-plugin.ts"],
       "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
+    },
+
+    // Storybook's component audit plugin runs only in Node during `storybook
+    // dev` and `storybook build`: it reads the site's source files and runs
+    // React Doctor to build the audit that the Audit/Components story shows.
+    {
+      "includes": [".storybook/component-tree/component-audit-plugin.ts"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
     }
   ]
 }

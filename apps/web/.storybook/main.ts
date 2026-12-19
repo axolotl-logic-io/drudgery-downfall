@@ -1,6 +1,7 @@
 import { defineMain } from "@storybook/nextjs-vite/node";
 import tailwindcss from "@tailwindcss/vite";
 import type { InlineConfig } from "vite";
+import { componentAuditPlugin } from "./component-tree/component-audit-plugin.ts";
 import { storybookServerActionsPlugin } from "./server-actions-plugin.ts";
 
 export default defineMain({
@@ -14,6 +15,7 @@ export default defineMain({
       plugins: [
         ...(config.plugins ?? []),
         storybookServerActionsPlugin(),
+        componentAuditPlugin(),
         tailwindcss(),
       ],
     };
