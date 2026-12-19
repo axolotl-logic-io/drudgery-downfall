@@ -12,36 +12,44 @@ const START: number = Date.parse("2026-01-01T00:00:00Z");
 const HEX = 16;
 const HASH_LENGTH = 40;
 // The first commit's counts; each later commit adds to them.
-const FIRST_FILES = 10;
-const FIRST_CODE = 1000;
-const CODE_GROWTH = 37;
-const FIRST_IMPORTS = 100;
-const FIRST_COMMENTS = 50;
-const FIRST_BLANKS = 80;
+const FIRST_PROD_FILES = 6;
+const FIRST_TEST_FILES = 4;
+const FIRST_PROD_LINES = 600;
+const FIRST_TEST_LINES = 400;
+const PROD_GROWTH = 25;
+const TEST_GROWTH = 12;
+const SMALL_BUCKET_LINES = 20;
+const LARGE_BUCKET_LINES = 5000;
+const EXTRA_BUCKETS = 6;
+const ZERO_COUNTS = { files: 0, lines: 0 } as const;
 // Attributes that would make the page load something.
 const LOADS_RESOURCE = /\b(?:src|href)=/u;
+const MENTIONED_EXCLUDED = /\b(?:comment|comments|blank|import|imports)\b/iu;
 
 function snapshot(index: number, subject: string): Snapshot {
-  const counts = {
-    code: FIRST_CODE + index * CODE_GROWTH,
-    import: FIRST_IMPORTS + index,
-    comment: FIRST_COMMENTS + index,
-    blank: FIRST_BLANKS + index,
+  const production = {
+    files: FIRST_PROD_FILES + index,
+    lines: FIRST_PROD_LINES + index * PROD_GROWTH,
+  };
+  const tests = {
+    files: FIRST_TEST_FILES + index,
+    lines: FIRST_TEST_LINES + index * TEST_GROWTH,
   };
   return {
     commit: index.toString(HEX).padStart(HASH_LENGTH, "0"),
     date: new Date(START + index * DAY_MS).toISOString(),
     subject,
-    files: FIRST_FILES + index,
-    totals: counts,
-    languages: new Map([
-      ["TypeScript", { files: FIRST_FILES + index, counts }],
+    production,
+    tests,
+    directories: new Map([
+      ["/apps/web/src", { production, tests: ZERO_COUNTS }],
+      ["/apps/web/test", { production: ZERO_COUNTS, tests }],
     ]),
   };
 }
 
 describe("renderReport", () => {
-  test("shows the latest commit's totals", () => {
+  test("shows the latest commit's production, test and total counts", () => {
     const html = renderReport({
       snapshots: [snapshot(0, "First"), snapshot(1, "Second")],
       repository: "example",
@@ -49,6 +57,8 @@ describe("renderReport", () => {
     });
 
     expect(html).toContain("1,037");
+    expect(html).toContain("625");
+    expect(html).toContain("412");
     expect(html).toContain("2 commits from 2026-01-01 to 2026-01-02");
   });
 
@@ -92,8 +102,116 @@ describe("renderReport", () => {
       ref: "main",
     });
 
-    expect(html).toContain(
-      `${subject.slice(0, SUBJECT_LIMIT - 1).trimEnd()}…"`,
-    );
+    expect(html).toContain(`${subject.slice(0, SUBJECT_LIMIT - 1).trimEnd()}…`);
+  });
+
+  test("shows Tests vs. Production Code and scoped directory breakdowns", () => {
+    const directories = new Map([
+      [
+        "/apps/web/src",
+        {
+          production: { files: 1, lines: SMALL_BUCKET_LINES },
+          tests: ZERO_COUNTS,
+        },
+      ],
+      [
+        "/apps/web/test",
+        {
+          production: ZERO_COUNTS,
+          tests: { files: 1, lines: SMALL_BUCKET_LINES },
+        },
+      ],
+      [
+        "/scripts",
+        {
+          production: { files: 1, lines: LARGE_BUCKET_LINES },
+          tests: ZERO_COUNTS,
+        },
+      ],
+      [
+        "/.github",
+        {
+          production: ZERO_COUNTS,
+          tests: { files: 1, lines: LARGE_BUCKET_LINES },
+        },
+      ],
+    ]);
+    for (let index = 0; index < EXTRA_BUCKETS + 2; index += 1) {
+      directories.set(`/apps/web/src/mod-${index}`, {
+        production: { files: 1, lines: LARGE_BUCKET_LINES - index },
+        tests: ZERO_COUNTS,
+      });
+      directories.set(`/apps/web/test/suite-${index}`, {
+        production: ZERO_COUNTS,
+        tests: { files: 1, lines: LARGE_BUCKET_LINES - index },
+      });
+    }
+    const html = renderReport({
+      snapshots: [
+        {
+          commit: "0".repeat(HASH_LENGTH),
+          date: new Date(START).toISOString(),
+          subject: "Initial commit",
+          production: { files: 10, lines: 45_000 },
+          tests: { files: 10, lines: 45_000 },
+          directories,
+        },
+      ],
+      repository: "example",
+      ref: "main",
+    });
+
+    expect(html).toContain('id="tests-vs-production"');
+    expect(html).toContain('id="production-by-directory"');
+    expect(html).toContain('id="tests-by-directory"');
+    expect(html).toContain('"/apps/web/src/mod-0"');
+    expect(html).toContain('"/apps/web/test/suite-0"');
+    expect(html).not.toContain('"/scripts"');
+    expect(html).not.toContain('"/.github"');
+    expect(html).toContain("Other directories");
+    expect(html).toContain(">/apps/web/src<");
+    expect(html).toContain('"Other"');
+    expect(html).not.toMatch(MENTIONED_EXCLUDED);
+  });
+
+  test("omits directories that no longer exist from named chart series", () => {
+    const html = renderReport({
+      snapshots: [
+        {
+          commit: "0".repeat(HASH_LENGTH),
+          date: new Date(START).toISOString(),
+          subject: "Before cleanup",
+          production: { files: 2, lines: LARGE_BUCKET_LINES },
+          tests: { files: 2, lines: FIRST_TEST_LINES },
+          directories: new Map([
+            [
+              "/apps/web/src/legacy",
+              {
+                production: { files: 2, lines: LARGE_BUCKET_LINES },
+                tests: ZERO_COUNTS,
+              },
+            ],
+            [
+              "/apps/web/test/old-e2e",
+              {
+                production: ZERO_COUNTS,
+                tests: { files: 2, lines: FIRST_TEST_LINES },
+              },
+            ],
+          ]),
+        },
+        snapshot(1, "Cleaned up"),
+      ],
+      repository: "example",
+      ref: "main",
+    });
+
+    expect(html).not.toContain('"/apps/web/src/legacy"');
+    expect(html).not.toContain(">/apps/web/src/legacy<");
+    expect(html).not.toContain('"/apps/web/test/old-e2e"');
+    expect(html).not.toContain(">/apps/web/test/old-e2e<");
+    expect(html).toContain('"Other"');
+    expect(html).toContain(`[${LARGE_BUCKET_LINES},0]`);
+    expect(html).toContain(`[${FIRST_TEST_LINES},0]`);
   });
 });

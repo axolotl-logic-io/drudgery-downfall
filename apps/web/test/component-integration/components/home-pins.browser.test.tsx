@@ -18,6 +18,8 @@ import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 
+const VITALS: string = HOME_COPY.sections.vitals.name;
+const FIGHT: string = HOME_COPY.sections.fight.name;
 const DAILY: string = HOME_COPY.sections.daily.name;
 const WEEKLY: string = HOME_COPY.sections.weekly.name;
 const COMING_UP: string = HOME_COPY.sections["coming-up"].name;
@@ -51,6 +53,51 @@ function allSections(): ReturnType<typeof page.getByRole> {
 }
 
 describe("use_case_home_pins", () => {
+  test("starts empty and pins Vitals and Fight from All sections", async () => {
+    const pinVitals = holdAction(vi.mocked(changeHomePinAction));
+    const pinFight = holdAction(vi.mocked(changeHomePinAction));
+    await renderPins([]);
+
+    await expect.element(pinned().getByText(HOME_COPY.noPins)).toBeVisible();
+    await expect
+      .element(pinned().getByText(HOME_COPY.sectionCount(0)))
+      .toBeVisible();
+    await expect
+      .element(allSections().getByRole("row"))
+      .toHaveLength(TABLE_ROWS);
+
+    await allSections()
+      .getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(VITALS)))
+      .click();
+    await expect(pinVitals.called).resolves.toStrictEqual([
+      { kind: "pin", id: "vitals", pinned: true },
+    ]);
+    await expect
+      .element(
+        pinned()
+          .getByRole(...named("region", VITALS))
+          .getByText("vitals body"),
+      )
+      .toBeVisible();
+
+    await allSections()
+      .getByRole(...named("button", QUEST_OVERVIEW_COPY.pin(FIGHT)))
+      .click();
+    await expect(pinFight.called).resolves.toStrictEqual([
+      { kind: "pin", id: "fight", pinned: true },
+    ]);
+    await expect
+      .element(
+        pinned()
+          .getByRole(...named("region", FIGHT))
+          .getByText("fight body"),
+      )
+      .toBeVisible();
+
+    pinVitals.answer({ ok: true });
+    pinFight.answer({ ok: true });
+  });
+
   test("shows pinned sections as cards and every section in All sections", async () => {
     await renderPins([
       { id: "daily", row: 0 },

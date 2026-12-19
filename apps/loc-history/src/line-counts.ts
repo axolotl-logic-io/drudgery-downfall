@@ -1,23 +1,11 @@
-// Decides which files count as source code and sorts each line of one into
-// code, import, comment or blank. Classification works line by line from
-// each language's comment and import syntax; it doesn't parse the language,
-// so a comment marker inside a multiline string counts as a comment.
-
-const LINE_KINDS = ["code", "import", "comment", "blank"] as const;
-
-type LineKind = (typeof LINE_KINDS)[number];
-
-type LineCounts = Readonly<Record<LineKind, number>>;
-
-interface FileCount {
-  readonly language: string;
-  readonly counts: LineCounts;
-}
+// Decides which files count as source code and counts their code lines.
+// Classification works line by line from each language's syntax so only
+// substantive source lines are counted; it doesn't parse the language, so a
+// marker inside a multiline string is treated like a normal marker.
 
 type ImportStyle = "es" | "css" | "python" | "shell" | "perl" | "none";
 
 interface Language {
-  readonly name: string;
   readonly lineComments: readonly string[];
   readonly blockComment?: readonly [open: string, close: string];
   readonly imports: ImportStyle;
@@ -25,33 +13,30 @@ interface Language {
 
 // Files larger than this are generated data, not code anyone wrote.
 const MAX_SOURCE_BYTES = 1_048_576;
-// An import statement longer than this is a misread, so it stops counting.
+// An import statement longer than this is a misread, so it stops matching.
 const MAX_IMPORT_LINES = 200;
 
 const C_BLOCK = ["/*", "*/"] as const;
 const MARKUP_BLOCK = ["<!--", "-->"] as const;
 
 const TYPESCRIPT: Language = {
-  name: "TypeScript",
   lineComments: ["//"],
   blockComment: C_BLOCK,
   imports: "es",
 };
-const JAVASCRIPT: Language = { ...TYPESCRIPT, name: "JavaScript" };
+const JAVASCRIPT: Language = { ...TYPESCRIPT };
 const SHELL: Language = {
-  name: "Shell",
   lineComments: ["#"],
   imports: "shell",
 };
 const PYTHON: Language = {
-  name: "Python",
   lineComments: ["#"],
   imports: "python",
 };
-const PERL: Language = { name: "Perl", lineComments: ["#"], imports: "perl" };
+const PERL: Language = { lineComments: ["#"], imports: "perl" };
 
-function hashCommented(name: string): Language {
-  return { name, lineComments: ["#"], imports: "none" };
+function hashCommented(): Language {
+  return { lineComments: ["#"], imports: "none" };
 }
 
 const BY_EXTENSION: ReadonlyMap<string, Language> = new Map([
@@ -63,62 +48,27 @@ const BY_EXTENSION: ReadonlyMap<string, Language> = new Map([
   ["jsx", JAVASCRIPT],
   ["mjs", JAVASCRIPT],
   ["cjs", JAVASCRIPT],
-  [
-    "css",
-    { name: "CSS", lineComments: [], blockComment: C_BLOCK, imports: "css" },
-  ],
-  [
-    "sql",
-    {
-      name: "SQL",
-      lineComments: ["--"],
-      blockComment: C_BLOCK,
-      imports: "none",
-    },
-  ],
+  ["css", { lineComments: [], blockComment: C_BLOCK, imports: "css" }],
+  ["sql", { lineComments: ["--"], blockComment: C_BLOCK, imports: "none" }],
   ["sh", SHELL],
   ["bash", SHELL],
   ["zsh", SHELL],
   ["py", PYTHON],
   ["pl", PERL],
   ["pm", PERL],
-  [
-    "html",
-    {
-      name: "HTML",
-      lineComments: [],
-      blockComment: MARKUP_BLOCK,
-      imports: "none",
-    },
-  ],
-  [
-    "xml",
-    {
-      name: "XML",
-      lineComments: [],
-      blockComment: MARKUP_BLOCK,
-      imports: "none",
-    },
-  ],
-  ["yml", hashCommented("YAML")],
-  ["yaml", hashCommented("YAML")],
-  ["toml", hashCommented("TOML")],
-  ["conf", hashCommented("Config")],
-  ["json", { name: "JSON", lineComments: [], imports: "none" }],
-  [
-    "jsonc",
-    {
-      name: "JSON",
-      lineComments: ["//"],
-      blockComment: C_BLOCK,
-      imports: "none",
-    },
-  ],
-  ["grit", { name: "GritQL", lineComments: ["//"], imports: "none" }],
+  ["html", { lineComments: [], blockComment: MARKUP_BLOCK, imports: "none" }],
+  ["xml", { lineComments: [], blockComment: MARKUP_BLOCK, imports: "none" }],
+  ["yml", hashCommented()],
+  ["yaml", hashCommented()],
+  ["toml", hashCommented()],
+  ["conf", hashCommented()],
+  ["json", { lineComments: [], imports: "none" }],
+  ["jsonc", { lineComments: ["//"], blockComment: C_BLOCK, imports: "none" }],
+  ["grit", { lineComments: ["//"], imports: "none" }],
 ]);
 
 const BY_FILE_NAME: ReadonlyMap<string, Language> = new Map([
-  ["Dockerfile", hashCommented("Dockerfile")],
+  ["Dockerfile", hashCommented()],
 ]);
 
 const BY_INTERPRETER: ReadonlyMap<string, Language> = new Map([
@@ -152,18 +102,6 @@ const PYTHON_IMPORT_END = /\)/u;
 const SHELL_IMPORT = /^(?:source|\.)\s+\S/u;
 const PERL_IMPORT = /^(?:use|require)\s+\S/u;
 
-function emptyCounts(): Record<LineKind, number> {
-  return { code: 0, import: 0, comment: 0, blank: 0 };
-}
-
-// A line is an import when its language's import rule matched it.
-function kindIf(isImport: boolean): "import" | "code" {
-  if (isImport) {
-    return "import";
-  }
-  return "code";
-}
-
 function fileName(path: string): string {
   return FILE_NAME.exec(path)?.[0] ?? path;
 }
@@ -193,10 +131,10 @@ function languageByShebang(firstLine: string): Language | undefined {
   return BY_INTERPRETER.get(interpreter);
 }
 
-// Tracks statements and comments that span lines while a file is read.
+// Tracks multiline constructs while scanning a file so only code lines count.
 class LineClassifier {
   readonly #language: Language;
-  readonly #kinds: LineKind[] = [];
+  readonly #counted: boolean[] = [];
   #blockClose: string | undefined;
   #importLines = 0;
   #importCloser: RegExp | undefined;
@@ -210,35 +148,31 @@ class LineClassifier {
 
   add(line: string): void {
     const trimmed = line.trim();
-    const index = this.#kinds.length;
-    this.#kinds.push(this.#classify(trimmed, index));
+    const index = this.#counted.length;
+    this.#counted.push(this.#isCode(trimmed, index));
   }
 
-  counts(): LineCounts {
-    const counts = emptyCounts();
-    for (const kind of this.#kinds) {
-      counts[kind] += 1;
-    }
-    return counts;
+  codeLines(): number {
+    return this.#counted.filter(Boolean).length;
   }
 
-  #classify(trimmed: string, index: number): LineKind {
+  #isCode(trimmed: string, index: number): boolean {
     if (this.#blockClose !== undefined) {
       if (trimmed.includes(this.#blockClose)) {
         this.#blockClose = undefined;
       }
-      return "comment";
+      return false;
     }
     if (trimmed === "") {
-      return "blank";
+      return false;
     }
     if (index === 0 && trimmed.startsWith("#!")) {
-      return "comment";
+      return false;
     }
     if (this.#isComment(trimmed)) {
-      return "comment";
+      return false;
     }
-    return this.#classifyStatement(trimmed, index);
+    return this.#isStatementCode(trimmed, index);
   }
 
   #isComment(trimmed: string): boolean {
@@ -255,11 +189,11 @@ class LineClassifier {
       this.#blockClose = close;
       return true;
     }
-    // Code after a closed comment on the same line makes it a code line.
+    // Code after a closed comment on the same line keeps the line counted.
     return trimmed.slice(closeAt + close.length).trim() === "";
   }
 
-  #classifyStatement(trimmed: string, index: number): LineKind {
+  #isStatementCode(trimmed: string, index: number): boolean {
     if (this.#importCloser !== undefined) {
       return this.#continueImport(trimmed);
     }
@@ -270,49 +204,49 @@ class LineClassifier {
       case "es":
         return this.#startEsStatement(trimmed, index);
       case "css":
-        return kindIf(CSS_IMPORT.test(trimmed));
+        return !CSS_IMPORT.test(trimmed);
       case "python":
         return this.#startPythonStatement(trimmed);
       case "shell":
-        return kindIf(SHELL_IMPORT.test(trimmed));
+        return !SHELL_IMPORT.test(trimmed);
       case "perl":
-        return kindIf(PERL_IMPORT.test(trimmed));
+        return !PERL_IMPORT.test(trimmed);
       case "none":
-        return "code";
+        return true;
       default:
-        return "code";
+        return true;
     }
   }
 
-  #startEsStatement(trimmed: string, index: number): LineKind {
+  #startEsStatement(trimmed: string, index: number): boolean {
     if (ES_REQUIRE.test(trimmed)) {
-      return "import";
+      return false;
     }
     if (ES_IMPORT_START.test(trimmed)) {
       if (!(ES_FROM_CLAUSE.test(trimmed) || ES_BARE_IMPORT.test(trimmed))) {
         this.#openImport(ES_FROM_CLAUSE);
       }
-      return "import";
+      return false;
     }
     if (ES_EXPORT_START.test(trimmed)) {
       if (ES_FROM_CLAUSE.test(trimmed)) {
-        return "import";
+        return false;
       }
       if (!trimmed.includes("}")) {
         this.#exportStart = index;
       }
     }
-    return "code";
+    return true;
   }
 
-  #startPythonStatement(trimmed: string): LineKind {
+  #startPythonStatement(trimmed: string): boolean {
     if (!PYTHON_IMPORT.test(trimmed)) {
-      return "code";
+      return true;
     }
     if (trimmed.endsWith("(")) {
       this.#openImport(PYTHON_IMPORT_END);
     }
-    return "import";
+    return false;
   }
 
   #openImport(closer: RegExp): void {
@@ -320,7 +254,7 @@ class LineClassifier {
     this.#importLines = 0;
   }
 
-  #continueImport(trimmed: string): LineKind {
+  #continueImport(trimmed: string): boolean {
     this.#importLines += 1;
     if (
       this.#importCloser?.test(trimmed) === true ||
@@ -328,24 +262,22 @@ class LineClassifier {
     ) {
       this.#importCloser = undefined;
     }
-    return "import";
+    return false;
   }
 
-  #continueExport(trimmed: string, index: number): LineKind {
+  #continueExport(trimmed: string, index: number): boolean {
     const start = this.#exportStart;
     if (start === undefined || !trimmed.includes("}")) {
-      return "code";
+      return true;
     }
     this.#exportStart = undefined;
     if (!ES_FROM_CLAUSE.test(trimmed)) {
-      return "code";
+      return true;
     }
     for (let line = start; line < index; line += 1) {
-      if (this.#kinds[line] === "code") {
-        this.#kinds[line] = "import";
-      }
+      this.#counted[line] = false;
     }
-    return "import";
+    return false;
   }
 }
 
@@ -359,10 +291,10 @@ function mayCount(path: string, bytes: number): boolean {
   return languageByName(path) !== undefined || hasNoExtension(path);
 }
 
-// Counts the lines of one file by kind, or returns undefined when the file
+// Counts the lines of code in one file, or returns undefined when the file
 // isn't source code: prose, images and other binary files, generated files,
-// and files in languages this report doesn't know.
-function countFile(path: string, text: string): FileCount | undefined {
+// and files in formats this counter doesn't recognize.
+function countFile(path: string, text: string): number | undefined {
   if (text.length > MAX_SOURCE_BYTES || text.includes(NUL)) {
     return undefined;
   }
@@ -381,23 +313,7 @@ function countFile(path: string, text: string): FileCount | undefined {
   for (const line of lines) {
     classifier.add(line);
   }
-  return { language: language.name, counts: classifier.counts() };
+  return classifier.codeLines();
 }
 
-// Adds counts, as for the lines of many files together.
-function addCounts(...all: readonly LineCounts[]): LineCounts {
-  const sum = emptyCounts();
-  for (const counts of all) {
-    for (const kind of LINE_KINDS) {
-      sum[kind] += counts[kind];
-    }
-  }
-  return sum;
-}
-
-function totalLines(counts: LineCounts): number {
-  return counts.code + counts.import + counts.comment + counts.blank;
-}
-
-export type { FileCount, LineCounts, LineKind };
-export { addCounts, countFile, LINE_KINDS, mayCount, totalLines };
+export { countFile, mayCount };

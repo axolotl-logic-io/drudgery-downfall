@@ -33,41 +33,27 @@ export {
 export * from "./f.ts";
 `;
 
+// Expected code lines in TYPESCRIPT after excluding comments, blanks, and imports.
+const TYPESCRIPT_CODE_LINES = 7;
+
 describe("countFile", () => {
-  test("sorts TypeScript lines into code, imports, comments and blanks", () => {
-    expect(countFile("src/example.ts", TYPESCRIPT)).toStrictEqual({
-      language: "TypeScript",
-      counts: { code: 7, import: 12, comment: 5, blank: 2 },
-    });
+  test("counts TypeScript code lines while skipping non-code lines", () => {
+    expect(countFile("src/example.ts", TYPESCRIPT)).toBe(TYPESCRIPT_CODE_LINES);
   });
 
   test("names a script with no extension by its interpreter", () => {
     const script = "#!/bin/sh\n# Start the kiosk.\n. /etc/profile\n\nexec x\n";
 
-    expect(countFile("rootfs/usr/local/bin/start", script)).toStrictEqual({
-      language: "Shell",
-      counts: { code: 1, import: 1, comment: 2, blank: 1 },
-    });
+    expect(countFile("rootfs/usr/local/bin/start", script)).toBe(1);
   });
 
-  test("counts each language's own comment and import syntax", () => {
+  test("handles each language's own syntax when counting code lines", () => {
     expect([
       countFile("a.css", '@import "tailwindcss";\n/* Theme */\n.a { }\n'),
       countFile("a.sql", "-- Up\nCREATE TABLE a ();\n"),
       countFile("a.py", "from x import (\n  y,\n)\nimport z\n# Run\nrun()\n"),
       countFile("a.html", "<!--\n note\n-->\n<p>Hi</p>\n"),
-    ]).toStrictEqual([
-      { language: "CSS", counts: { code: 1, import: 1, comment: 1, blank: 0 } },
-      { language: "SQL", counts: { code: 1, import: 0, comment: 1, blank: 0 } },
-      {
-        language: "Python",
-        counts: { code: 1, import: 4, comment: 1, blank: 0 },
-      },
-      {
-        language: "HTML",
-        counts: { code: 1, import: 0, comment: 3, blank: 0 },
-      },
-    ]);
+    ]).toStrictEqual([1, 1, 1, 1]);
   });
 
   test("leaves out prose, binary, generated and unknown files", () => {

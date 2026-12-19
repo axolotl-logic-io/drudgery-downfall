@@ -228,20 +228,22 @@ interface FightCardProps {
 
 function FightScope({
   here,
+  onHome,
   hasResult,
   work,
   blockers,
 }: Pick<FightView, "work" | "blockers"> & {
   readonly hasResult: boolean;
+  readonly onHome: boolean;
   readonly here: string | undefined;
 }): JSX.Element {
   return (
     <>
-      {!hasResult && blockers.length > 0 && (
+      {!hasResult && (blockers.length > 0 || onHome) && (
         <p className="mt-1 mb-2.5 text-sm">{FIGHTS_COPY.emptyQuestFight}</p>
       )}
       {blockers.length > 0 && <FightBlockers blockers={blockers} here={here} />}
-      {blockers.length === 0 && !hasResult && (
+      {blockers.length === 0 && !hasResult && !onHome && (
         <p className="mt-1 mb-2.5 text-sm">{FIGHTS_COPY.scopePreview(work)}</p>
       )}
     </>
@@ -557,6 +559,7 @@ function FightCardBody({
   return (
     <FightScope
       here={here}
+      onHome={onHome}
       hasResult={hasResult}
       work={work}
       blockers={blockers}
@@ -617,14 +620,20 @@ function FightCardLayout({
     layout = "grid grid-cols-row-leading gap-x-3.5";
     summary = "group/fight grid grid-fight-sheet items-center gap-x-3";
   }
-  if (onHome === false) {
+  if (onHome === false || active) {
     Surface = "section";
+  }
+  if (onHome === false) {
     surfaceClass +=
       " rounded-box border border-line bg-(color:--content-surface) p-3.5";
   }
+  let labelledBy: string | undefined;
+  if (Surface === "section") {
+    labelledBy = headingId;
+  }
   return (
     <Surface
-      aria-labelledby={headingId}
+      aria-labelledby={labelledBy}
       className={surfaceClass}
       data-stat-sheet={showStatSheet}
     >

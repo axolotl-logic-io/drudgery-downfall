@@ -3,27 +3,26 @@
 // each merged pull request, without the commits inside merged branches.
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
-import {
-  addCounts,
-  countFile,
-  type FileCount,
-  type LineCounts,
-  mayCount,
-} from "./line-counts.ts";
+import { countFile, mayCount } from "./line-counts.ts";
+
+interface CodeCounts {
+  readonly files: number;
+  readonly lines: number;
+}
+
+interface DirectoryTotals {
+  readonly production: CodeCounts;
+  readonly tests: CodeCounts;
+}
 
 interface Snapshot {
   readonly commit: string;
   // The committer date, in ISO 8601 with the committer's offset.
   readonly date: string;
   readonly subject: string;
-  readonly files: number;
-  readonly totals: LineCounts;
-  readonly languages: ReadonlyMap<string, LanguageTotals>;
-}
-
-interface LanguageTotals {
-  readonly files: number;
-  readonly counts: LineCounts;
+  readonly production: CodeCounts;
+  readonly tests: CodeCounts;
+  readonly directories: ReadonlyMap<string, DirectoryTotals>;
 }
 
 interface Commit {
@@ -55,6 +54,55 @@ const TREE_ENTRY =
   /^(?<mode>\d+) (?<type>\w+) (?<blob>[0-9a-f]+) +(?<size>\d+|-)\t(?<path>.*)$/su;
 const BLOB_HEADER = /^(?<blob>[0-9a-f]+) (?<type>\w+)(?: (?<size>\d+))?$/u;
 const SYMLINK_MODE = "120000";
+const APPS_SEGMENT = "apps";
+const WEB_SEGMENT = "web";
+const WEB_SRC_SEGMENT = "src";
+const WEB_TEST_SEGMENT = "test";
+const APPS_DEPTH = 2;
+const WEB_SUBDIR_DEPTH = 3;
+const WEB_CHILD_DEPTH = 4;
+const TEST_DIRECTORY = /(?:^|\/)(?:test|tests|__tests__|e2e)\//u;
+const TEST_FILE = /\.(?:test|spec)\.(?!json$)[^./]+$/u;
+const EMPTY_COUNTS: CodeCounts = { files: 0, lines: 0 };
+
+function directoryOf(filePath: string): string {
+  const parts = filePath.split("/");
+  const [top, second, third, fourth] = parts;
+  if (parts.length <= 1 || top === undefined || top === "") {
+    return "/";
+  }
+  if (
+    top === APPS_SEGMENT &&
+    second !== undefined &&
+    parts.length > APPS_DEPTH
+  ) {
+    if (second === WEB_SEGMENT) {
+      if (
+        (third === WEB_SRC_SEGMENT || third === WEB_TEST_SEGMENT) &&
+        parts.length > WEB_SUBDIR_DEPTH
+      ) {
+        if (fourth !== undefined && parts.length > WEB_CHILD_DEPTH) {
+          return `/${APPS_SEGMENT}/${WEB_SEGMENT}/${third}/${fourth}`;
+        }
+        return `/${APPS_SEGMENT}/${WEB_SEGMENT}/${third}`;
+      }
+      return `/${APPS_SEGMENT}/${WEB_SEGMENT}`;
+    }
+    return `/${APPS_SEGMENT}/${second}`;
+  }
+  return `/${top}`;
+}
+
+function isTestFile(filePath: string): boolean {
+  return TEST_DIRECTORY.test(filePath) || TEST_FILE.test(filePath);
+}
+
+function addCount(counts: CodeCounts, lines: number): CodeCounts {
+  return {
+    files: counts.files + 1,
+    lines: counts.lines + lines,
+  };
+}
 
 async function git(
   repository: string,
@@ -150,8 +198,8 @@ async function commitTrees(
 function countBlobs(
   repository: string,
   files: readonly TreeFile[],
-): Promise<Map<string, FileCount | undefined>> {
-  const counted = new Map<string, FileCount | undefined>();
+): Promise<Map<string, number | undefined>> {
+  const counted = new Map<string, number | undefined>();
   const child = spawn("git", ["-C", repository, "cat-file", "--batch"], {
     stdio: ["pipe", "pipe", "pipe"],
     timeout: BLOB_READ_TIMEOUT_MS,
@@ -180,7 +228,7 @@ function countBlobs(
     const file = files[index];
     index += 1;
     if (file !== undefined) {
-      let count: FileCount | undefined;
+      let count: number | undefined;
       if (type === "blob") {
         const text = pending.subarray(start, next - 1).toString("utf8");
         count = countFile(file.path, text);
@@ -217,27 +265,41 @@ function countBlobs(
 function snapshotOf(
   commit: Commit,
   files: readonly TreeFile[],
-  counted: ReadonlyMap<string, FileCount | undefined>,
+  counted: ReadonlyMap<string, number | undefined>,
 ): Snapshot {
-  const languages = new Map<string, LanguageTotals>();
+  const directories = new Map<string, DirectoryTotals>();
+  let production = EMPTY_COUNTS;
+  let tests = EMPTY_COUNTS;
   for (const file of files) {
     const count = counted.get(blobKey(file));
     if (count !== undefined) {
-      const sum = languages.get(count.language);
-      languages.set(count.language, {
-        files: (sum?.files ?? 0) + 1,
-        counts: addCounts(sum?.counts ?? addCounts(), count.counts),
-      });
+      const directory = directoryOf(file.path);
+      const current = directories.get(directory) ?? {
+        production: EMPTY_COUNTS,
+        tests: EMPTY_COUNTS,
+      };
+      if (isTestFile(file.path)) {
+        tests = addCount(tests, count);
+        directories.set(directory, {
+          production: current.production,
+          tests: addCount(current.tests, count),
+        });
+      } else {
+        production = addCount(production, count);
+        directories.set(directory, {
+          production: addCount(current.production, count),
+          tests: current.tests,
+        });
+      }
     }
   }
-  const all = [...languages.values()];
   return {
     commit: commit.hash,
     date: commit.date,
     subject: commit.subject,
-    files: all.reduce((sum, language) => sum + language.files, 0),
-    totals: addCounts(...all.map((language) => language.counts)),
-    languages,
+    production,
+    tests,
+    directories,
   };
 }
 
@@ -261,5 +323,5 @@ async function measureHistory(
   );
 }
 
-export type { LanguageTotals, Snapshot };
-export { measureHistory };
+export type { CodeCounts, DirectoryTotals, Snapshot };
+export { directoryOf, isTestFile, measureHistory };

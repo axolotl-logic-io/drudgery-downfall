@@ -1,16 +1,10 @@
-// Renders measured history as one self-contained HTML page: stat tiles, two
-// stacked area charts with a hover readout, and tables that hold every value.
-// The page loads nothing from the network. It takes its text, card and
-// border colors from T3 Code's theme variables when a host page sets them,
-// so T3 Code can show it inline, and falls back to its own light and dark
-// colors in a browser.
-import type { LanguageTotals, Snapshot } from "./history.ts";
-import {
-  LINE_KINDS,
-  type LineCounts,
-  type LineKind,
-  totalLines,
-} from "./line-counts.ts";
+// Renders measured history as one self-contained HTML page: summary tiles,
+// a Tests vs. Production Code chart over time, directory breakdown charts for
+// both over time, and a directory table at the latest commit. The page loads
+// nothing from the network. It takes its text, card and border colors from
+// T3 Code's theme variables when a host page sets them, so T3 Code can show
+// it inline, and falls back to its own light and dark colors in a browser.
+import type { Snapshot } from "./history.ts";
 
 interface ReportInput {
   readonly snapshots: readonly Snapshot[];
@@ -18,6 +12,8 @@ interface ReportInput {
   readonly repository: string;
   readonly ref: string;
 }
+
+type CodeCategory = "production" | "tests";
 
 interface Series {
   readonly name: string;
@@ -38,29 +34,25 @@ interface Axis {
   readonly ticks: readonly { readonly x: number; readonly label: string }[];
 }
 
-const KIND_NAMES: Readonly<Record<LineKind, string>> = {
-  code: "Code",
-  import: "Imports",
-  comment: "Comments",
-  blank: "Blank lines",
-};
-
 // Categorical slots get their hues in this fixed order.
 const SLOT_COUNT = 8;
-// The language chart names this many languages and folds the rest into Other.
-const NAMED_LANGUAGES = 7;
+// When more than SLOT_COUNT directories exist, this many are named and the
+// rest are folded into Other.
+const NAMED_DIRECTORIES = 7;
+const PRODUCTION_ROOT = "/apps/web/src";
+const TESTS_ROOT = "/apps/web/test";
 const OTHER = "Other";
 const SHORT_HASH = 9;
 
 // The chart's own units match CSS pixels at T3 Code's reply width.
 const WIDTH = 696;
-const HEIGHT = 240;
-const MARGIN = { top: 12, right: 12, bottom: 28, left: 48 } as const;
+const HEIGHT = 134;
+const MARGIN = { top: 10, right: 12, bottom: 24, left: 48 } as const;
 const PLOT_WIDTH: number = WIDTH - MARGIN.left - MARGIN.right;
 const PLOT_HEIGHT: number = HEIGHT - MARGIN.top - MARGIN.bottom;
 const BASELINE: number = MARGIN.top + PLOT_HEIGHT;
 const TICK_GAP = 8;
-const MAX_Y_TICKS = 5;
+const MAX_Y_TICKS = 4;
 const MAX_X_TICKS = 6;
 const COMPACT_FROM = 10_000;
 const DAY_MS = 86_400_000;
@@ -83,7 +75,6 @@ const MONTH_INTERVALS = [
   2 * MONTHS_A_YEAR,
   MONTHS_IN_FIVE_YEARS,
 ] as const;
-const PERCENT = 100;
 const DATE_LENGTH = 10;
 const MONTH_LENGTH = 7;
 const YEAR_LENGTH = 4;
@@ -338,147 +329,325 @@ ${chartSvg(chart, axis)}
 </figure>`;
 }
 
-function kindChart(snapshots: readonly Snapshot[]): Chart {
+function suiteChart(snapshots: readonly Snapshot[]): Chart {
   return {
-    id: "by-kind",
-    title: "Lines by kind",
+    id: "tests-vs-production",
+    title: "Tests vs. production code",
     description:
-      "Code, import, comment and blank lines, stacked, at each commit that landed on the branch.",
-    series: LINE_KINDS.map((kind, slot) => ({
-      name: KIND_NAMES[kind],
-      color: slotColor(slot),
-      values: snapshots.map((snapshot) => snapshot.totals[kind]),
-    })),
+      "Production code and test lines over time, stacked at each commit that landed on the branch.",
+    series: [
+      {
+        name: "Production code",
+        color: slotColor(0),
+        values: snapshots.map((snapshot) => snapshot.production.lines),
+      },
+      {
+        name: "Tests",
+        color: slotColor(1),
+        values: snapshots.map((snapshot) => snapshot.tests.lines),
+      },
+    ],
   };
 }
 
-function languageLines(
+function categoryLines(
   snapshot: Snapshot | undefined,
-  language: string,
+  directory: string,
+  category: CodeCategory,
 ): number {
-  const totals = snapshot?.languages.get(language);
+  const totals = snapshot?.directories.get(directory);
   if (totals === undefined) {
     return 0;
   }
-  return totalLines(totals.counts);
+  return totals[category].lines;
 }
 
-function languagesBySize(snapshot: Snapshot): string[] {
-  return [...snapshot.languages.keys()].sort(
+function directoryTotalLines(snapshot: Snapshot, directory: string): number {
+  const totals = snapshot.directories.get(directory);
+  if (totals === undefined) {
+    return 0;
+  }
+  return totals.production.lines + totals.tests.lines;
+}
+
+function directoriesBySize(snapshot: Snapshot): string[] {
+  return [...snapshot.directories.keys()].sort(
     (first, second) =>
-      languageLines(snapshot, second) - languageLines(snapshot, first) ||
-      first.localeCompare(second),
+      directoryTotalLines(snapshot, second) -
+        directoryTotalLines(snapshot, first) || first.localeCompare(second),
   );
 }
 
-// Every language the history holds, largest at its peak first, so a
-// language that was large once and later removed still gets its own layer.
-function languagesByPeak(snapshots: readonly Snapshot[]): string[] {
+function isWithinDirectory(name: string, root: string): boolean {
+  return name === root || name.startsWith(`${root}/`);
+}
+
+function directoryScope(
+  snapshots: readonly Snapshot[],
+  category: CodeCategory,
+): string | undefined {
+  let root = TESTS_ROOT;
+  if (category === "production") {
+    root = PRODUCTION_ROOT;
+  }
+  const hasScoped = snapshots.some((snapshot) =>
+    [...snapshot.directories.entries()].some(
+      ([name, totals]) =>
+        isWithinDirectory(name, root) && totals[category].lines > 0,
+    ),
+  );
+  if (hasScoped) {
+    return root;
+  }
+  return undefined;
+}
+
+function directoryPeaks(
+  snapshots: readonly Snapshot[],
+  category: CodeCategory,
+  scope: string | undefined,
+): Map<string, number> {
   const peaks = new Map<string, number>();
   for (const snapshot of snapshots) {
-    for (const name of snapshot.languages.keys()) {
-      const lines = languageLines(snapshot, name);
-      peaks.set(name, Math.max(peaks.get(name) ?? 0, lines));
+    for (const [name, totals] of snapshot.directories) {
+      const inScope = scope === undefined || isWithinDirectory(name, scope);
+      const { lines } = totals[category];
+      if (inScope && lines > 0) {
+        peaks.set(name, Math.max(peaks.get(name) ?? 0, lines));
+      }
     }
   }
-  return [...peaks.keys()].sort(
-    (first, second) =>
-      (peaks.get(second) ?? 0) - (peaks.get(first) ?? 0) ||
-      first.localeCompare(second),
-  );
+  return peaks;
 }
 
-function languageChart(snapshots: readonly Snapshot[]): Chart {
-  const ranked = languagesByPeak(snapshots);
-  const named = ranked.slice(0, NAMED_LANGUAGES);
-  const rest = ranked.slice(NAMED_LANGUAGES);
+function selectNamedDirectories(
+  snapshots: readonly Snapshot[],
+  category: CodeCategory,
+  scope: string | undefined,
+): {
+  readonly named: readonly string[];
+  readonly rest: readonly string[];
+  readonly hasEarlier: boolean;
+  readonly hasSmaller: boolean;
+} {
+  const latest = snapshots.at(-1);
+  const peaks = directoryPeaks(snapshots, category, scope);
+  const current = [...peaks.keys()]
+    .filter((name) => categoryLines(latest, name, category) > 0)
+    .sort(
+      (first, second) =>
+        categoryLines(latest, second, category) -
+          categoryLines(latest, first, category) ||
+        (peaks.get(second) ?? 0) - (peaks.get(first) ?? 0) ||
+        first.localeCompare(second),
+    );
+  const hasEarlier = [...peaks.keys()].some(
+    (name) => categoryLines(latest, name, category) === 0,
+  );
+  if (!hasEarlier && current.length <= SLOT_COUNT) {
+    return {
+      named: current,
+      rest: [],
+      hasEarlier: false,
+      hasSmaller: false,
+    };
+  }
+  const named = current.slice(0, NAMED_DIRECTORIES);
+  const picked = new Set<string>(named);
+  const rest = [...peaks.keys()].filter((directory) => !picked.has(directory));
+  return {
+    named,
+    rest,
+    hasEarlier,
+    hasSmaller: current.length > named.length,
+  };
+}
+
+function directoryChart(
+  snapshots: readonly Snapshot[],
+  category: CodeCategory,
+): Chart {
+  const scope = directoryScope(snapshots, category);
+  const { named, rest, hasEarlier, hasSmaller } = selectNamedDirectories(
+    snapshots,
+    category,
+    scope,
+  );
   const series: Series[] = named.map((name, slot) => ({
     name,
     color: slotColor(slot),
-    values: snapshots.map((snapshot) => languageLines(snapshot, name)),
+    values: snapshots.map((snapshot) =>
+      categoryLines(snapshot, name, category),
+    ),
   }));
   if (rest.length > 0) {
     series.push({
       name: OTHER,
       color: "var(--series-other)",
       values: snapshots.map((snapshot) =>
-        rest.reduce((sum, name) => sum + languageLines(snapshot, name), 0),
+        rest.reduce(
+          (sum, name) => sum + categoryLines(snapshot, name, category),
+          0,
+        ),
       ),
     });
   }
-  return {
-    id: "by-language",
-    title: "Lines by language",
-    description: `All lines in the ${NAMED_LANGUAGES} languages that were largest at their peak, stacked, with every other language under ${OTHER}.`,
-    series,
-  };
+  let label = "Test";
+  let title = "Tests by directory";
+  let id = "tests-by-directory";
+  if (category === "production") {
+    label = "Production code";
+    title = "Production code by directory";
+    id = "production-by-directory";
+  }
+  let scopeText = "";
+  if (scope !== undefined) {
+    scopeText = ` in ${scope}`;
+  }
+  let grouping = "";
+  if (hasSmaller && hasEarlier) {
+    grouping = `, with smaller and earlier directories grouped under ${OTHER}`;
+  } else if (hasEarlier) {
+    grouping = `, with earlier directories grouped under ${OTHER}`;
+  } else if (hasSmaller) {
+    grouping = `, with smaller directories grouped under ${OTHER}`;
+  }
+  const description = `${label} lines${scopeText} over time by directory, stacked at each commit that landed on the branch${grouping}.`;
+  return { id, title, description, series };
 }
 
 function statTiles(latest: Snapshot): string {
-  const total = totalLines(latest.totals);
+  const totalLines = latest.production.lines + latest.tests.lines;
+  const totalFiles = latest.production.files + latest.tests.files;
+  const denominator = Math.max(1, totalLines);
   const tiles = [
-    `<div class="tile hero"><p class="label">All lines</p><p class="value">${whole.format(total)}</p><p class="note">in ${whole.format(latest.files)} files</p></div>`,
+    `<div class="tile hero"><p class="label">Lines of code</p><p class="value">${whole.format(totalLines)}</p><p class="note">${whole.format(totalFiles)} files at ${shortHash(latest.commit)}</p></div>`,
+    `<div class="tile"><p class="label">Production code</p><p class="value">${whole.format(latest.production.lines)}</p><p class="note">${share.format(latest.production.lines / denominator)} · ${whole.format(latest.production.files)} files</p></div>`,
+    `<div class="tile"><p class="label">Tests</p><p class="value">${whole.format(latest.tests.lines)}</p><p class="note">${share.format(latest.tests.lines / denominator)} · ${whole.format(latest.tests.files)} files</p></div>`,
   ];
-  for (const kind of LINE_KINDS) {
-    const count = latest.totals[kind];
-    tiles.push(
-      `<div class="tile"><p class="label">${KIND_NAMES[kind]}</p><p class="value">${whole.format(count)}</p><p class="note">${share.format(count / Math.max(1, total))}</p></div>`,
-    );
-  }
   return `<section class="tiles" aria-label="Latest commit">${tiles.join("")}</section>`;
 }
 
-function countCells(counts: LineCounts): string {
-  const cells = LINE_KINDS.map((kind) => `<td>${whole.format(counts[kind])}`);
-  return `${cells.join("")}<td>${whole.format(totalLines(counts))}`;
-}
-
-function kindHeaders(): string {
-  const headers = LINE_KINDS.map(
-    (kind) => `<th scope="col">${KIND_NAMES[kind]}</th>`,
+function categoryTableCard(
+  latest: Snapshot,
+  root: string,
+  category: CodeCategory,
+): string {
+  let title = `Tests in ${root}`;
+  let totalLabel = "tests";
+  if (category === "production") {
+    title = `Production in ${root}`;
+    totalLabel = "production code";
+  }
+  const entries = [...latest.directories.entries()]
+    .filter(
+      ([name, totals]) =>
+        isWithinDirectory(name, root) && totals[category].lines > 0,
+    )
+    .sort(
+      ([firstName, firstTotals], [secondName, secondTotals]) =>
+        secondTotals[category].lines - firstTotals[category].lines ||
+        firstName.localeCompare(secondName),
+    );
+  const scopedTotal = entries.reduce(
+    (sum, [, totals]) => sum + totals[category].lines,
+    0,
   );
-  return `${headers.join("")}<th scope="col">All lines</th>`;
+  const denominator = Math.max(1, scopedTotal);
+  const rows = entries.map(
+    ([name, totals]) =>
+      `<tr><th scope="row">${escapeHtml(name)}</th><td>${whole.format(totals[category].lines)}<td>${share.format(totals[category].lines / denominator)}</tr>`,
+  );
+  const categoryTotal = Math.max(1, latest[category].lines);
+  return `<section class="card">
+<h2>${title}</h2>
+<p>${whole.format(scopedTotal)} lines at ${shortHash(latest.commit)} (${share.format(scopedTotal / categoryTotal)} of ${totalLabel}).</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Directory</th><th scope="col">Lines</th><th scope="col">Share</th></tr></thead>
+<tbody>${rows.join("\n")}</tbody>
+<tfoot><tr><th scope="row">All ${escapeHtml(root)}</th><td>${whole.format(scopedTotal)}<td>${share.format(1)}</tr></tfoot>
+</table></div>
+</section>`;
 }
 
-function mixBar(totals: LanguageTotals): string {
-  const total = Math.max(1, totalLines(totals.counts));
-  const parts = LINE_KINDS.map((kind, slot) => {
-    const count = totals.counts[kind];
-    if (count === 0) {
-      return "";
-    }
-    const grow = ((count / total) * PERCENT).toFixed(2);
-    return `<span style="flex-grow:${grow};background:${slotColor(slot)}"></span>`;
+function otherDirectoriesCard(latest: Snapshot): string {
+  const entries = [...latest.directories.entries()]
+    .filter(
+      ([name]) =>
+        !(
+          isWithinDirectory(name, PRODUCTION_ROOT) ||
+          isWithinDirectory(name, TESTS_ROOT)
+        ),
+    )
+    .sort(
+      ([firstName, firstTotals], [secondName, secondTotals]) =>
+        secondTotals.production.lines +
+          secondTotals.tests.lines -
+          (firstTotals.production.lines + firstTotals.tests.lines) ||
+        firstName.localeCompare(secondName),
+    );
+  if (entries.length === 0) {
+    return "";
+  }
+  let prodSum = 0;
+  let testSum = 0;
+  const rows = entries.map(([name, totals]) => {
+    prodSum += totals.production.lines;
+    testSum += totals.tests.lines;
+    const combined = totals.production.lines + totals.tests.lines;
+    return `<tr><th scope="row">${escapeHtml(name)}</th><td>${whole.format(totals.production.lines)}<td>${whole.format(totals.tests.lines)}<td>${whole.format(combined)}</tr>`;
   });
-  return `<span class="mix" aria-hidden="true">${parts.join("")}</span>`;
+  return `<section class="card">
+<h2>Other directories</h2>
+<p>Outside ${escapeHtml(PRODUCTION_ROOT)} and ${escapeHtml(TESTS_ROOT)}.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Directory</th><th scope="col">Prod</th><th scope="col">Tests</th><th scope="col">Total</th></tr></thead>
+<tbody>${rows.join("\n")}</tbody>
+<tfoot><tr><th scope="row">Other total</th><td>${whole.format(prodSum)}<td>${whole.format(testSum)}<td>${whole.format(prodSum + testSum)}</tr></tfoot>
+</table></div>
+</section>`;
 }
 
-function languageTable(latest: Snapshot): string {
-  const total = Math.max(1, totalLines(latest.totals));
-  const rows = languagesBySize(latest).map((name) => {
-    const totals = latest.languages.get(name);
+function directoryTable(latest: Snapshot): string {
+  const hasScoped = [...latest.directories.keys()].some(
+    (name) =>
+      isWithinDirectory(name, PRODUCTION_ROOT) ||
+      isWithinDirectory(name, TESTS_ROOT),
+  );
+  if (hasScoped) {
+    const productionCard = categoryTableCard(
+      latest,
+      PRODUCTION_ROOT,
+      "production",
+    );
+    const testsCard = categoryTableCard(latest, TESTS_ROOT, "tests");
+    const otherCard = otherDirectoriesCard(latest);
+    return `<div class="tables">${productionCard}<div class="table-stack">${testsCard}${otherCard}</div></div>`;
+  }
+  const total = Math.max(1, latest.production.lines + latest.tests.lines);
+  const rows = directoriesBySize(latest).map((name) => {
+    const totals = latest.directories.get(name);
     if (totals === undefined) {
       return "";
     }
-    const lines = totalLines(totals.counts);
-    return `<tr><th scope="row">${escapeHtml(name)}</th><td>${whole.format(totals.files)}${countCells(totals.counts)}<td>${share.format(lines / total)}<td>${mixBar(totals)}</tr>`;
+    const combined = totals.production.lines + totals.tests.lines;
+    return `<tr><th scope="row">${escapeHtml(name)}</th><td>${whole.format(totals.production.lines)}<td>${whole.format(totals.tests.lines)}<td>${whole.format(combined)}<td>${share.format(combined / total)}</tr>`;
   });
   return `<section class="card">
-<h2>Languages at ${shortHash(latest.commit)}</h2>
-<p>The latest commit, from ${dateOf(latest.date)}: ${escapeHtml(latest.subject)}. Each mix bar splits a language's lines into code, import, comment and blank lines, in the colors of the first chart.</p>
+<h2>Directories at ${shortHash(latest.commit)}</h2>
+<p>The latest commit, from ${dateOf(latest.date)}: ${escapeHtml(latest.subject)}.</p>
 <div class="scroll"><table>
-<thead><tr><th scope="col">Language</th><th scope="col">Files</th>${kindHeaders()}<th scope="col">Share</th><th scope="col" class="start">Mix</th></tr></thead>
+<thead><tr><th scope="col">Directory</th><th scope="col">Production</th><th scope="col">Tests</th><th scope="col">Total</th><th scope="col">Share</th></tr></thead>
 <tbody>${rows.join("\n")}</tbody>
-<tfoot><tr><th scope="row">All languages</th><td>${whole.format(latest.files)}${countCells(latest.totals)}<td>${share.format(1)}<td></tr></tfoot>
+<tfoot><tr><th scope="row">All directories</th><td>${whole.format(latest.production.lines)}<td>${whole.format(latest.tests.lines)}<td>${whole.format(latest.production.lines + latest.tests.lines)}<td>${share.format(1)}</tr></tfoot>
 </table></div>
 </section>`;
 }
 
 const METHOD = `<section class="card method">
 <h2>How lines are counted</h2>
-<p>Each point is one commit on the branch's first-parent line, such as a merged pull request. Commits inside merged branches don't appear. The report counts the files Git stores at each commit, not uncommitted changes.</p>
-<p>A line is blank when it holds only white space, and a comment when it holds only a comment or sits inside a block comment. An import line belongs to an import statement: <code>import</code>, <code>export … from</code> and <code>require</code> in TypeScript and JavaScript, <code>@import</code> in CSS, <code>import</code> and <code>from</code> in Python, <code>source</code> in shell scripts and <code>use</code> in Perl. Every other line is code.</p>
-<p>The count leaves out prose such as Markdown, images and other binary files, files over 1 MiB, lockfiles, generated migration snapshots and files in languages the counter doesn't know. A file with no extension counts when its first line names a known interpreter.</p>
+<p>Each point is one commit on the branch's first-parent line, such as a merged pull request. Files under <code>test/</code>, <code>tests/</code>, <code>__tests__/</code> or <code>e2e/</code> folders, or matching <code>*.test.*</code> or <code>*.spec.*</code>, count as tests; all other recognized source files count as production code.</p>
+<p>Directories split <code>/apps/web/src</code> and <code>/apps/web/test</code> one level deep, keep remaining <code>apps/web</code> files under <code>/apps/web</code>, keep other <code>apps/*</code> and top-level folders in their own buckets, and place root files under <code>/</code>. Prose, binary files, files over 1 MiB, lockfiles and generated snapshots are omitted.</p>
 </section>`;
 
 // Series hues are the validated categorical palette, stepped for each mode.
@@ -530,28 +699,28 @@ const STYLE = `<style>
 .loc-report {
   margin: 0;
   color: var(--text-primary);
-  font: 14px/1.5 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font: 14px/1.45 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
 }
-.loc-report h2 { margin: 0 0 4px; font-size: 16px; }
+.loc-report h2 { margin: 0 0 2px; font-size: 15px; }
 .loc-report p { margin: 0; }
 .loc-report .subtitle, .loc-report figcaption p, .loc-report .card > p,
 .loc-report .note, .loc-report .label, .loc-report .legend { color: var(--text-secondary); }
-.loc-report > * { max-width: 728px; margin: 0 auto 16px; box-sizing: border-box; }
+.loc-report > * { max-width: 728px; margin: 0 auto 10px; box-sizing: border-box; }
 .loc-report .card {
   background: var(--surface-1);
   border: 1px solid var(--grid);
   border-radius: var(--radius, 8px);
-  padding: 16px;
+  padding: 12px 14px;
 }
 .loc-report .chart:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
-.tile { background: var(--surface-1); border: 1px solid var(--grid); border-radius: var(--radius, 8px); padding: 12px 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.tile { background: var(--surface-1); border: 1px solid var(--grid); border-radius: var(--radius, 8px); padding: 10px 14px; }
 .tile .value { font-size: 20px; font-weight: 600; }
 .tile.hero { grid-column: span 2; }
-.tile.hero .value { font-size: 48px; line-height: 1.1; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 8px; padding: 0; list-style: none; }
-.legend li { display: flex; align-items: center; gap: 6px; }
-.swatch { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.tile.hero .value { font-size: 38px; line-height: 1.1; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0 4px; padding: 0; list-style: none; font-size: 12px; }
+.legend li { display: flex; align-items: center; gap: 5px; }
+.swatch { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; }
 .plot { position: relative; }
 .plot svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .plot .grid { stroke: var(--grid); stroke-width: 1; }
@@ -560,7 +729,7 @@ const STYLE = `<style>
 .plot .area { stroke: var(--surface-1); stroke-width: 2; stroke-linejoin: round; }
 .plot .crosshair { stroke: var(--text-primary); stroke-width: 1; }
 .tooltip {
-  position: absolute; top: 0; z-index: 1; width: 220px;
+  position: absolute; top: 0; z-index: 1; width: max-content; min-width: 220px; max-width: 340px;
   padding: 8px 12px; border: 1px solid var(--grid); border-radius: var(--radius, 8px);
   background: var(--tooltip-surface); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   pointer-events: none; font-size: 13px;
@@ -569,22 +738,22 @@ const STYLE = `<style>
 .tooltip .head { color: var(--text-secondary); margin-bottom: 4px; }
 .tooltip .head span { display: block; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tooltip .row { display: flex; align-items: center; gap: 6px; }
-.tooltip .row b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tooltip .row b { margin-left: auto; padding-left: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tooltip .total { border-top: 1px solid var(--grid); margin-top: 4px; padding-top: 4px; }
-.scroll { overflow-x: auto; margin-top: 12px; }
-.loc-report table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
-.loc-report th, .loc-report td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
-.loc-report th:first-child, .loc-report td:first-child, .loc-report .start { text-align: left; }
+.tables, .table-stack { display: grid; gap: 10px; align-items: start; }
+@media (min-width: 600px) { .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.scroll { overflow-x: auto; margin-top: 6px; }
+.loc-report table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 11.5px; line-height: 1.3; }
+.loc-report th, .loc-report td { padding: 1px 6px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+.loc-report th:first-child, .loc-report td:first-child { text-align: left; }
 .loc-report thead th, .loc-report tfoot th, .loc-report tfoot td { color: var(--text-secondary); font-weight: 600; }
 .loc-report tbody th { font-weight: 400; }
-.mix { display: flex; gap: 2px; width: 96px; height: 8px; }
-.mix span { border-radius: 4px; min-width: 2px; }
-.method p + p { margin-top: 8px; }
+.method { margin-bottom: 0; }
+.method p + p { margin-top: 6px; }
 </style>`;
 
-// Moves a crosshair and readout over each chart with the pointer or the
-// arrow keys. The language table holds the latest values for readers
-// without either.
+// Moves a crosshair and readout over each chart with the pointer or the arrow
+// keys. The directory table holds the latest values for readers without either.
 const SCRIPT = `<script>
 (() => {
   const number = new Intl.NumberFormat("en-US");
@@ -639,7 +808,7 @@ const SCRIPT = `<script>
         total += value;
         rows.push(row(series.color, series.name, value, ""));
       }
-      rows.push(row("transparent", "All lines", total, " total"));
+      rows.push(row("transparent", "Total", total, " total"));
       tip.replaceChildren(...rows);
       tip.hidden = false;
       const left = x * (svg.getBoundingClientRect().width / data.width);
@@ -737,9 +906,10 @@ function reportBody(snapshots: readonly Snapshot[], latest: Snapshot): string {
   };
   return [
     statTiles(latest),
-    figure(kindChart(snapshots), axis),
-    figure(languageChart(snapshots), axis),
-    languageTable(latest),
+    figure(suiteChart(snapshots), axis),
+    figure(directoryChart(snapshots, "production"), axis),
+    figure(directoryChart(snapshots, "tests"), axis),
+    directoryTable(latest),
     METHOD,
     `<script type="application/json" id="loc-commits">${scriptJson(commits)}</script>`,
     SCRIPT,
@@ -756,7 +926,7 @@ function renderReport(input: ReportInput): string {
   let body = "";
   if (first !== undefined && latest !== undefined) {
     const { points, period } = thinned(snapshots);
-    summary = `Lines of code in ${where}: ${whole.format(snapshots.length)} commits from ${dateOf(first.date)} to ${dateOf(latest.date)}.`;
+    summary = `Lines of code in ${where}: ${whole.format(snapshots.length)} commits from ${dateOf(first.date)} to ${dateOf(latest.date)} (${escapeHtml(shortSubject(latest.subject))}).`;
     if (period !== "commit") {
       summary += ` Each point is the last commit of its ${period}.`;
     }
