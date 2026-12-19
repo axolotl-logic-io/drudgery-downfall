@@ -17,9 +17,12 @@ import { requireTestCondition } from "../../../support/test-condition.ts";
 
 const EXPECTED_SOURCE_READS = 2;
 const NEXT_ADDRESS = /http:\/\/127\.0\.0\.1:(?<port>\d+)/u;
-// The site's real config, and the module it reads environment variables
-// through, at their paths in the site.
-const CONFIG_FILES = ["next.config.ts", "src/server/infrastructure/env.ts"];
+// The site's real config and its imports, at their paths in the site.
+const CONFIG_FILES = [
+  "next.config.ts",
+  "src/server/infrastructure/env.ts",
+  "src/server/infrastructure/http/security-headers.ts",
+];
 // The site's tsconfig.json setting the config's `.ts` imports need. Next's
 // type check adds its defaults to the rest.
 const TSCONFIG = JSON.stringify({
@@ -27,6 +30,7 @@ const TSCONFIG = JSON.stringify({
 });
 const PATCH_DIRECTORY = "scripts/dependencies";
 const PATCH_FILES = [
+  "configure-browser-zod.mts",
   "next-cache-commonjs.patch",
   "next-cache-esm.patch",
   "patch-next-cache.mts",
@@ -75,7 +79,9 @@ describe("patch next cache", () => {
     try {
       const patchDirectory = join(project, PATCH_DIRECTORY);
       ensureScratchDirectory(route);
-      ensureScratchDirectory(join(project, "src", "server", "infrastructure"));
+      ensureScratchDirectory(
+        join(project, "src", "server", "infrastructure", "http"),
+      );
       ensureScratchDirectory(patchDirectory);
       await Promise.all([
         copyFile(

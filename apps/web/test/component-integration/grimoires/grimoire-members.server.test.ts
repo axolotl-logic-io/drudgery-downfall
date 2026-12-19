@@ -420,7 +420,6 @@ describe("use_case_join_grimoire_by_link", () => {
         expectRedirect(
           () => continueSignInAction(continueForm(token)),
           "/login/link",
-          { token },
         ),
       ),
     );

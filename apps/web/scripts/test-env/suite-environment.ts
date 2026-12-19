@@ -18,7 +18,13 @@ import { localDatabase } from "../db/database-names.ts";
 
 type Suite = "server" | "system";
 type SuiteEnvironment = Record<
-  "DATABASE_URL" | "EMAIL_TRANSPORT" | "EMAIL_OUTBOX_DIR" | "SESSION_SECRET",
+  | "APP_ORIGIN"
+  | "DATABASE_URL"
+  | "EMAIL_TRANSPORT"
+  | "EMAIL_OUTBOX_DIR"
+  | "SESSION_SECRET"
+  | "TRUST_FORWARDED_FOR"
+  | "VERCEL",
   string
 >;
 
@@ -30,10 +36,13 @@ function suiteEnvironment(
   runId: string = crypto.randomUUID(),
 ): SuiteEnvironment {
   return {
+    APP_ORIGIN: "http://localhost:3494",
     DATABASE_URL: localDatabase(suite).url,
     EMAIL_TRANSPORT: "outbox",
     EMAIL_OUTBOX_DIR: `test-email-outbox/${suite}/${runId}`,
     SESSION_SECRET: TEST_SESSION_SECRET,
+    TRUST_FORWARDED_FOR: "1",
+    VERCEL: "",
     ...fakeZoteroClientEnvironment(),
   };
 }

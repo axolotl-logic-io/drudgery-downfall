@@ -6,7 +6,10 @@ import type {
 import process from "node:process";
 import { setDefaultCACertificates } from "node:tls";
 import next from "next";
-import { processSetting } from "../../../../scripts/node-environment.ts";
+import {
+  processSetting,
+  updateProcessEnvironment,
+} from "../../../../scripts/node-environment.ts";
 import { HTTP_STATUS } from "../../src/shared/domain/http-status.ts";
 import {
   createSystemTestCertificate,
@@ -40,6 +43,7 @@ const { origin, server }: SystemTestServer = await startSystemTestServer(
   },
 );
 try {
+  updateProcessEnvironment({ APP_ORIGIN: origin });
   const { hostname, port } = new URL(origin);
   const site = next({
     dev: false,

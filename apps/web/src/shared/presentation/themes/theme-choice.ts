@@ -111,9 +111,13 @@ function applyThemeOverride(theme: Theme | undefined): void {
 }
 
 // The Set-Cookie header that saves a theme for a year.
-function themeCookieHeader(theme: Theme): string {
+function themeCookieHeader(theme: Theme, secure: boolean): string {
   const maxAge = DAYS_PER_YEAR * SECONDS_PER_DAY;
-  return `${COOKIE_NAME}=${theme}; Path=/; SameSite=Lax; Max-Age=${maxAge}`;
+  const cookie = `${COOKIE_NAME}=${theme}; Path=/; SameSite=Lax; Max-Age=${maxAge}`;
+  if (secure) {
+    return `${cookie}; Secure`;
+  }
+  return cookie;
 }
 
 // A client-rendered error recovery can start with a fresh document.

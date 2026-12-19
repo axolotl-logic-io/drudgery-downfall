@@ -1,0 +1,68 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { clientKeyFromHeaders } from "@/server/auth/client-key.ts";
+
+describe("client addresses for sign-in limits", () => {
+  beforeEach(() => {
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("TRUST_FORWARDED_FOR", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("uses Vercel's verified address when forwarding headers disagree", () => {
+    vi.stubEnv("VERCEL", "1");
+
+    expect(
+      clientKeyFromHeaders(
+        new Headers({
+          "x-forwarded-for": "192.0.2.1",
+          "x-real-ip": "192.0.2.2",
+          "x-vercel-forwarded-for": "2001:db8::1",
+        }),
+      ),
+    ).toBe("2001:db8::1");
+  });
+
+  test("trusts only the address appended by a configured proxy", () => {
+    vi.stubEnv("TRUST_FORWARDED_FOR", "1");
+
+    expect(
+      clientKeyFromHeaders(
+        new Headers({
+          "x-forwarded-for": "192.0.2.1, 192.0.2.2",
+          "x-real-ip": "192.0.2.3",
+        }),
+      ),
+    ).toBe("192.0.2.2");
+  });
+
+  test("ignores forwarded addresses without a configured proxy", () => {
+    expect(
+      clientKeyFromHeaders(
+        new Headers({
+          "x-forwarded-for": "192.0.2.1",
+          "x-real-ip": "192.0.2.2",
+          "x-vercel-forwarded-for": "192.0.2.3",
+        }),
+      ),
+    ).toBe("unknown");
+  });
+
+  test.each(["", "unavailable", "192.0.2.1, 192.0.2.2"])(
+    "shares the fallback bucket when Vercel has no verified address (%j)",
+    (address) => {
+      vi.stubEnv("VERCEL", "1");
+
+      expect(
+        clientKeyFromHeaders(
+          new Headers({
+            "x-forwarded-for": "192.0.2.1",
+            "x-vercel-forwarded-for": address,
+          }),
+        ),
+      ).toBe("unknown");
+    },
+  );
+});

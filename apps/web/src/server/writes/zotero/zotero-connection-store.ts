@@ -3,8 +3,13 @@
 // The API key stays in this module and src/zotero/: what pages read is a
 // ZoteroConnection, which holds no key.
 
-import { and, eq, type SQL, sql } from "drizzle-orm";
-import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
+import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
+import { constantTimeEqual } from "@/server/infrastructure/crypto/hmac.ts";
+import {
+  getDb,
+  inTransaction,
+  type Transaction,
+} from "@/server/infrastructure/db/client.ts";
 import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import {
   zoteroAuthorizationOwnedBy,
@@ -12,6 +17,7 @@ import {
   zoteroPassageOwnedBy,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
@@ -19,11 +25,24 @@ import {
 } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { ZoteroAccess } from "@/server/infrastructure/zotero/zotero-api.ts";
+import {
+  openZoteroSecret,
+  sealZoteroSecret,
+} from "@/server/infrastructure/zotero/zotero-secret.ts";
 import type { ZoteroConnection } from "@/shared/contracts/zotero/zotero-setup.ts";
 import { parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
 
 // How long a user has to approve access on Zotero's site.
 const AUTHORIZATION_LIFETIME: SQL = sql`interval '1 hour'`;
+
+// Serialize replacements for the same user even before a Zotero row exists.
+async function lockZoteroOwner(tx: Transaction, owner: UserId): Promise<void> {
+  await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, owner))
+    .for("no key update");
+}
 
 function readZoteroConnection(
   owner: UserId,
@@ -41,7 +60,7 @@ function readZoteroConnection(
 }
 
 // Keeps an OAuth request while the user approves it on Zotero's site, in
-// place of any earlier one of theirs.
+// place of any earlier one of theirs, and prunes expired requests.
 function saveZoteroAuthorization(
   owner: UserId,
   request: {
@@ -50,16 +69,30 @@ function saveZoteroAuthorization(
     readonly returnTo: string;
   },
 ): Promise<void> {
-  return withAppErrors("saveZoteroAuthorization", () =>
-    inTransaction(async (tx) => {
+  return withAppErrors("saveZoteroAuthorization", async () => {
+    const secret = await sealZoteroSecret(request.secret, {
+      kind: "authorization",
+      owner,
+      token: request.token,
+    });
+    await inTransaction(async (tx) => {
+      await lockZoteroOwner(tx, owner);
       await tx
         .delete(zoteroAuthorizations)
-        .where(zoteroAuthorizationOwnedBy(owner));
+        .where(
+          or(
+            zoteroAuthorizationOwnedBy(owner),
+            lte(
+              zoteroAuthorizations.createdAt,
+              sql`${databaseInstant()} - ${AUTHORIZATION_LIFETIME}`,
+            ),
+          ),
+        );
       await tx
         .insert(zoteroAuthorizations)
-        .values({ ...request, userId: owner });
-    }),
-  );
+        .values({ ...request, secret, userId: owner });
+    });
+  });
 }
 
 // The user's OAuth request for the token, which this ends, or undefined
@@ -69,25 +102,33 @@ function takeZoteroAuthorization(
   token: string,
   now?: Date,
 ): Promise<{ readonly secret: string; readonly returnTo: string } | undefined> {
-  return withAppErrors("takeZoteroAuthorization", async () => {
-    const [row] = await getDb()
-      .delete(zoteroAuthorizations)
-      .where(
-        and(
-          eq(zoteroAuthorizations.token, token),
-          zoteroAuthorizationOwnedBy(owner),
-        ),
-      )
-      .returning({
-        secret: zoteroAuthorizations.secret,
-        returnTo: zoteroAuthorizations.returnTo,
-        fresh: sql<boolean>`${zoteroAuthorizations.createdAt} > ${databaseInstant(now)} - ${AUTHORIZATION_LIFETIME}`,
+  return withAppErrors("takeZoteroAuthorization", () =>
+    inTransaction(async (tx) => {
+      const [row] = await tx
+        .delete(zoteroAuthorizations)
+        .where(
+          and(
+            eq(zoteroAuthorizations.token, token),
+            zoteroAuthorizationOwnedBy(owner),
+          ),
+        )
+        .returning({
+          secret: zoteroAuthorizations.secret,
+          returnTo: zoteroAuthorizations.returnTo,
+          fresh: sql<boolean>`${zoteroAuthorizations.createdAt} > ${databaseInstant(now)} - ${AUTHORIZATION_LIFETIME}`,
+        });
+      if (row === undefined || !row.fresh) {
+        return;
+      }
+      // If the deployment cannot open the secret, keep the request retryable.
+      const secret = await openZoteroSecret(row.secret, {
+        kind: "authorization",
+        owner,
+        token,
       });
-    if (row === undefined || !row.fresh) {
-      return;
-    }
-    return { secret: row.secret, returnTo: row.returnTo };
-  });
+      return { secret, returnTo: row.returnTo };
+    }),
+  );
 }
 
 // Saves the user's connection with its key, in place of any earlier one,
@@ -97,15 +138,27 @@ async function saveZoteroConnection(
   apiKey: string,
   access: ZoteroAccess,
 ): Promise<string | undefined> {
-  const earlierKey = await withAppErrors("saveZoteroConnection", () =>
-    inTransaction(async (tx) => {
+  const earlierKey = await withAppErrors("saveZoteroConnection", async () => {
+    const sealedApiKey = await sealZoteroSecret(apiKey, {
+      kind: "connection",
+      owner,
+    });
+    return inTransaction(async (tx) => {
+      await lockZoteroOwner(tx, owner);
       const [earlier] = await tx
         .select({ apiKey: zoteroConnections.apiKey })
         .from(zoteroConnections)
         .where(zoteroConnectionOwnedBy(owner))
         .for("update");
+      let previousApiKey: string | undefined;
+      if (earlier !== undefined) {
+        previousApiKey = await openZoteroSecret(earlier.apiKey, {
+          kind: "connection",
+          owner,
+        });
+      }
       const connection = {
-        apiKey,
+        apiKey: sealedApiKey,
         zoteroUserId: access.zoteroUserId,
         username: access.username,
         writeAccess: access.write,
@@ -117,12 +170,15 @@ async function saveZoteroConnection(
           target: zoteroConnections.userId,
           set: { ...connection, connectedAt: databaseInstant() },
         });
-      if (earlier === undefined || earlier.apiKey === apiKey) {
+      if (
+        previousApiKey === undefined ||
+        (await constantTimeEqual(previousApiKey, apiKey))
+      ) {
         return;
       }
-      return earlier.apiKey;
-    }),
-  );
+      return previousApiKey;
+    });
+  });
   expireReads({ accounts: [owner] });
   return earlierKey;
 }
@@ -136,26 +192,32 @@ async function endZoteroConnection(
 ): Promise<boolean> {
   const changed = await withAppErrors("endZoteroConnection", () =>
     inTransaction(async (tx) => {
-      const ended = await tx
-        .delete(zoteroConnections)
-        .where(
-          and(
-            zoteroConnectionOwnedBy(owner),
-            eq(zoteroConnections.apiKey, apiKey),
-          ),
-        )
-        .returning({ zoteroUserId: zoteroConnections.zoteroUserId });
-      const [connection] = ended;
-      if (connection === undefined) {
+      const [stored] = await tx
+        .select({
+          zoteroUserId: zoteroConnections.zoteroUserId,
+          apiKey: zoteroConnections.apiKey,
+        })
+        .from(zoteroConnections)
+        .where(zoteroConnectionOwnedBy(owner))
+        .for("update");
+      if (stored === undefined) {
         return;
       }
+      const storedApiKey = await openZoteroSecret(stored.apiKey, {
+        kind: "connection",
+        owner,
+      });
+      if (!(await constantTimeEqual(storedApiKey, apiKey))) {
+        return;
+      }
+      await tx.delete(zoteroConnections).where(zoteroConnectionOwnedBy(owner));
       return tx
         .update(zoteroPassages)
         .set({ unavailable: "access-ended" })
         .where(
           and(
             zoteroPassageOwnedBy(owner),
-            eq(zoteroPassages.zoteroUserId, connection.zoteroUserId),
+            eq(zoteroPassages.zoteroUserId, stored.zoteroUserId),
           ),
         )
         .returning({ questId: zoteroPassages.questId });

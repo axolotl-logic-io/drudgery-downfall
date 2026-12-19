@@ -5,6 +5,7 @@ import {
   essayCitations,
   essayWordChanges,
 } from "@/server/infrastructure/db/tables/essays.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
 import {
   readEssayOutline,
   readParagraphEditor,
@@ -89,7 +90,8 @@ describe("paragraph editor", () => {
       "The stale save was accepted",
     );
 
-    expect(second.savedBy).toBe(owner.name ?? owner.email);
+    expect(second.savedBy).toBeNull();
+    expect(JSON.stringify(second)).not.toContain(owner.email);
     expect(second.savedAt).toStrictEqual(at);
     expect(second.latest?.text).toBe("The river rose overnight.");
     expect((await read())?.current).toStrictEqual(second.latest);
@@ -124,6 +126,30 @@ describe("paragraph editor", () => {
     expect(
       (await readEssayOutline(member.id, quest.id, address.essayId)).lastEdited,
     ).toBe(id);
+  });
+
+  test("a conflict shows the name of the writer who saved", async () => {
+    const writer = await testUser();
+    await getDb()
+      .update(users)
+      .set({ name: "River Writer" })
+      .where(eq(users.id, writer.id));
+    const quest = await testData(writer).quest();
+    const address = await testEssay(writer.id, quest.id, "River records");
+    const { id, version } = savedParagraph(
+      await saveParagraph(writer.id, address, { text: "Earlier draft." }),
+    );
+    savedParagraph(
+      await saveParagraph(writer.id, address, {
+        id,
+        version,
+        text: "New draft.",
+      }),
+    );
+
+    await expect(
+      saveParagraph(writer.id, address, { id, version, text: "Stale edit." }),
+    ).resolves.toMatchObject({ kind: "conflict", savedBy: "River Writer" });
   });
 
   test("splitting and joining move citation rows with their markers and keep the net word changes", async () => {

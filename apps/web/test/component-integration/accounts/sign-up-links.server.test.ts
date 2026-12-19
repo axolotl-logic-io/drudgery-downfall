@@ -28,6 +28,7 @@ import {
   testUser,
 } from "../../support/test-database/user-test-kit.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
+import { testClientAddress } from "../test-database/client-address.ts";
 import {
   continueSignIn,
   emailedLoginToken,
@@ -63,8 +64,7 @@ async function request(
       {
         email,
         requestHeaders: new Headers({
-          origin: ORIGIN,
-          "x-forwarded-for": address,
+          "x-forwarded-for": testClientAddress(address),
         }),
       },
       clock,
@@ -84,7 +84,7 @@ describe("sign up links", () => {
         made.map((address) =>
           Promise.all([
             endRateLimitWindowsFor({ address }),
-            endRateLimitWindowsFor({ clientKey: address }),
+            endRateLimitWindowsFor({ clientKey: testClientAddress(address) }),
           ]),
         ),
       );
@@ -175,7 +175,7 @@ describe("sign up links", () => {
     await expect(findUserByEmail(user.email)).resolves.toStrictEqual(user);
 
     await endRateLimitWindowsFor({ address: user.email });
-    await endRateLimitWindowsFor({ clientKey: user.email });
+    await endRateLimitWindowsFor({ clientKey: testClientAddress(user.email) });
   });
 
   test("verification returns the same account if it was created before confirmation, naming it if it had no name", async () => {
@@ -214,8 +214,7 @@ describe("sign up links", () => {
     await requestSignInLink({
       email,
       requestHeaders: new Headers({
-        origin: ORIGIN,
-        "x-forwarded-for": email.trim().toLowerCase(),
+        "x-forwarded-for": testClientAddress(email),
       }),
     });
     await afterTasksDone();

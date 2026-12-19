@@ -68,6 +68,7 @@ The user keeps their most-used grimoires in view and chooses which passages each
   - Choosing the filled pin on a card or in its table row removes the card and empties the row's pin. When the last card leaves **Pinned**, it tells the user to pin a grimoire from **All grimoires**.
   - Deleted grimoires and grimoires closed to the user are omitted from **Pinned**.
   - A card without a shown passage still links to the grimoire. **Add** requires a first shown passage that accepts spells.
+  - The site refuses a custom selection of more than 200 passages and keeps the last saved selection.
 - **Next:**
   - `use_case_open_grimoire`: open a pinned grimoire.
   - `use_case_pin_passages`: choose which passages appear in full on a grimoire's Overview.
@@ -80,7 +81,7 @@ The user starts a grimoire to learn, make or do something.
 - **Steps:**
   - In the Library, they choose **New grimoire** below **All grimoires**. The Template step shows Starter first, already chosen, and Blank below it. Each choice shows what it starts with and which passages it gives the grimoire.
   - They choose a template and select Next. The Details step names the chosen template and asks for the grimoire's name and an optional Why.
-  - They name the grimoire, optionally fill in Why, and choose Start grimoire.
+  - They give the grimoire a single-line name, optionally fill in up to 2,000 characters in Why, and choose Start grimoire.
 - **Outcome:** the dialog closes and the Library stays visible while the grimoire is created. The trail band shows its loading indicator. The new grimoire's name and Overview appear together. The Why becomes the grimoire's starting context. The new grimoire appears first in **All grimoires**, in newest activity order.
   - Starter has Tasks, Ideas and Prophecies, in that order. Tasks is a task passage with three open one-off tasks: Add a task, Add an idea and Add a prophecy. They take task numbers 1 to 3. Ideas is an empty plain passage and Prophecies is an empty Prophecies passage. Tasks starts pinned.
   - Blank has no passages. Overview shows no pinned passages and no All passages table, only New passage.
@@ -173,7 +174,7 @@ Anyone in the grimoire, its owner or an accepted member, changes the grimoire na
 
 - **Prerequisites:** signed in as the grimoire's owner or one of its members.
 - **Steps:** open **Grimoire settings** from the gear on Overview, enter the name, then choose **Save name** or press Enter.
-- **Outcome:** the trimmed name is saved and appears as the grimoire’s name in the Library. A notification at the bottom confirms the save. Cancel name edit, the close button, Escape, or a click outside discards the draft. Closing the dialog returns focus to the gear. Empty names and names longer than 80 characters are refused; failures retain the draft for retry. Pending saves prevent duplicate submissions and cancellation. Everyone in the grimoire sees the new name. Other users, a pending invitee or removed member included, cannot rename the grimoire.
+- **Outcome:** the trimmed name is saved and appears as the grimoire’s name in the Library. A notification at the bottom confirms the save. Cancel name edit, the close button, Escape, or a click outside discards the draft. Closing the dialog returns focus to the gear. A name must fit on one line, contain no control characters, and have 1 to 80 characters. If the site refuses the name, it keeps the draft for another try. Pending saves prevent duplicate submissions and cancellation. Everyone in the grimoire sees the new name. Other users, a pending invitee or removed member included, cannot rename the grimoire.
 
 ## use_case_tailored_grimoire_overviews
 

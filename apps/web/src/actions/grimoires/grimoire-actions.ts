@@ -12,17 +12,24 @@ import {
   checkGrimoireName,
   GRIMOIRE_NAME_MAX_LENGTH,
 } from "@/shared/domain/grimoires/grimoire-name.ts";
+import {
+  STARTING_CONTEXT,
+  STARTING_CONTEXT_MAX_LENGTH,
+} from "@/shared/domain/grimoires/grimoire-starting-context.ts";
 import { GRIMOIRE_STATUS } from "@/shared/domain/grimoires/grimoire-status.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
-import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import {
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { GRIMOIRE_TEMPLATE_ID } from "@/shared/presentation/grimoires/grimoire-template.ts";
 
 const START_REQUEST = z.object({
   submissionId: z.uuid(),
   name: z.string(),
-  motivation: z.string().trim().default(""),
+  motivation: STARTING_CONTEXT,
   templateId: GRIMOIRE_TEMPLATE_ID,
 });
 const STATUS_REQUEST = z.object({
@@ -40,15 +47,19 @@ async function startGrimoireAction(request: unknown): Promise<string> {
     if (parsed.error.issues.some(({ path }) => path[0] === "templateId")) {
       return NEW_GRIMOIRE_COPY.invalidTemplate;
     }
+    if (
+      parsed.error.issues.some(
+        ({ code, path }) => code === "custom" && path[0] === "motivation",
+      )
+    ) {
+      return NEW_GRIMOIRE_COPY.motivationTooLong(STARTING_CONTEXT_MAX_LENGTH);
+    }
     return NEW_GRIMOIRE_COPY.invalid;
   }
   const { submissionId, name, motivation, templateId } = parsed.data;
   const checked = checkGrimoireName(name);
   if (checked.kind !== "named") {
-    return NEW_GRIMOIRE_COPY.nameProblem(
-      checked.kind,
-      GRIMOIRE_NAME_MAX_LENGTH,
-    );
+    return GRIMOIRES_COPY.nameProblem(checked.kind, GRIMOIRE_NAME_MAX_LENGTH);
   }
   const quest = await startGrimoire(user.id, checked.name, {
     submissionId,

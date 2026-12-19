@@ -9,6 +9,7 @@ import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { testClientAddress } from "../test-database/client-address.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 
 import {
@@ -17,10 +18,10 @@ import {
 } from "../test-database/sign-in-link-test-kit.ts";
 
 const ADMIN_EMAIL = "me@modestprogress.com";
-const CLIENT = "initial-admin-test";
 
 describe("initial admin", () => {
   test("the initial admin must prove ownership by normal emailed-link confirmation before signing in", async () => {
+    const client = testClientAddress();
     const admin = await findUserByEmail(ADMIN_EMAIL);
     requireTestCondition(
       admin !== undefined,
@@ -35,8 +36,7 @@ describe("initial admin", () => {
         requestSignInLink({
           email: ` ${ADMIN_EMAIL.toUpperCase()} `,
           requestHeaders: new Headers({
-            origin: "http://localhost:3494",
-            "x-forwarded-for": CLIENT,
+            "x-forwarded-for": client,
           }),
         }),
       );
@@ -53,7 +53,7 @@ describe("initial admin", () => {
     } finally {
       await getDb().delete(signInLinks).where(eq(signInLinks.userId, admin.id));
       await endRateLimitWindowsFor({ address: ADMIN_EMAIL });
-      await endRateLimitWindowsFor({ clientKey: CLIENT });
+      await endRateLimitWindowsFor({ clientKey: client });
     }
   });
 });

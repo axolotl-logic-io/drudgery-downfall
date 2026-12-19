@@ -99,16 +99,39 @@ function readResendApiKey(): string {
   return readRequired("RESEND_API_KEY");
 }
 
-// The origin of the site's production domain, such as
-// "https://example.com", which Vercel names in VERCEL_PROJECT_PRODUCTION_URL
-// on every deployment; or undefined off Vercel, such as in local runs and
-// the end-to-end tests.
-function readProductionOrigin(): string | undefined {
-  const host = readIfSet("VERCEL_PROJECT_PRODUCTION_URL");
-  if (host === undefined) {
-    return undefined;
+function isDevelopmentEnvironment(): boolean {
+  return readIfSet("NODE_ENV") === "development";
+}
+
+function isVercelDeployment(): boolean {
+  return readIfSet("VERCEL") === "1";
+}
+
+// The final proxy must append its verified client address to X-Forwarded-For.
+function trustsForwardedFor(): boolean {
+  return readIfSet("TRUST_FORWARDED_FOR") === "1";
+}
+
+function readVercelLinkHost(): string | undefined {
+  if (readIfSet("VERCEL_ENV") === "preview") {
+    return readIfSet("VERCEL_BRANCH_URL") ?? readIfSet("VERCEL_URL");
   }
-  return `https://${host}`;
+  return readIfSet("VERCEL_PROJECT_PRODUCTION_URL");
+}
+
+function readLinkOriginSetting(): string {
+  const origin = readIfSet("APP_ORIGIN");
+  if (origin !== undefined) {
+    return origin;
+  }
+  const host = readVercelLinkHost();
+  if (host !== undefined) {
+    return `https://${host}`;
+  }
+  if (isDevelopmentEnvironment()) {
+    return `http://localhost:${readIfSet("PORT") ?? "3000"}`;
+  }
+  return readRequired("APP_ORIGIN");
 }
 
 // Whether a CI runner set CI to a non-empty value.
@@ -175,17 +198,20 @@ function readZoteroOrigins(): {
 export {
   emailFromAddressEnvironment,
   isContinuousIntegration,
+  isDevelopmentEnvironment,
   isNextServer,
   isSystemTestBuild,
+  isVercelDeployment,
   readDatabaseUrl,
   readDatabaseUrlForTooling,
   readEmailFromAddress,
   readEmailOutboxDir,
   readEmailTransport,
-  readProductionOrigin,
+  readLinkOriginSetting,
   readResendApiKey,
   readSessionSecret,
   readVercelBypassSecretIfSet,
   readZoteroClientIfSet,
   readZoteroOrigins,
+  trustsForwardedFor,
 };
