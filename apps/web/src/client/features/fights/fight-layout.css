@@ -1,0 +1,80 @@
+@theme inline {
+  --container-fight-summary: 16rem;
+  --spacing-fight-portrait: clamp(3.5rem, 15cqi, 6.5rem);
+  --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
+  /* Reserve at least 70% of the card for the details, including on phones. */
+  --spacing-fight-illustration-max-height: 42cqi;
+  --aspect-trading-card: 5 / 7;
+  --breakpoint-fight-feedback: 22.5rem;
+  --grid-template-columns-badlands-monsters: repeat(
+    auto-fill,
+    minmax(min(100%, 14rem), 1fr)
+  );
+  --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
+  --border-width-medallion: 1.5px;
+  --background-image-monster-portrait:
+    repeating-linear-gradient(
+      130deg,
+      transparent 0 5px,
+      var(--monster-portrait-stripe) 5px 6px
+    ),
+    radial-gradient(
+      circle at 50% 42%,
+      var(--monster-portrait-glow),
+      var(--monster-portrait-surface) 74%
+    );
+
+  --background-image-health-fill: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--health-ink) 70%, var(--highlight-ink)),
+    var(--health-ink)
+  );
+  --container-fight-progress: 22rem;
+  --color-bestiary-locked: color-mix(in oklab, var(--muted) 6%, var(--surface));
+  --grid-template-columns-bestiary: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+@utility grid-fight-summary {
+  grid-template:
+    "portrait identity action"
+    "portrait line line"
+    "portrait progress progress"
+    / auto minmax(0, 1fr) auto;
+}
+
+@utility grid-fight-narrow {
+  grid-template:
+    "portrait identity"
+    "portrait line"
+    "portrait progress"
+    ". action"
+    / auto minmax(0, 1fr);
+}
+
+@utility grid-fight-sheet {
+  grid-template:
+    "identity action"
+    "line line"
+    "progress progress"
+    "stats stats"
+    / minmax(0, 1fr) auto;
+}
+
+@utility area-fight-portrait {
+  grid-area: portrait;
+}
+@utility area-fight-identity {
+  grid-area: identity;
+}
+@utility area-fight-action {
+  grid-area: action;
+}
+@utility area-fight-line {
+  grid-area: line;
+}
+@utility area-fight-progress {
+  grid-area: progress;
+}
+@utility area-fight-stats {
+  grid-area: stats;
+}

@@ -125,7 +125,8 @@ function NoticeSlot({
   const { slotRef, contentRef } = useHeldRoom(fresh);
   return (
     <div
-      className="notice-slot flex min-h-(--notice-slot-height) min-w-0 flex-col gap-inherit"
+      data-notice-slot=""
+      className="flex min-h-(--notice-slot-height) min-w-0 flex-col gap-inherit"
       ref={slotRef}
     >
       <div className="flex min-w-0 flex-col gap-inherit" ref={contentRef}>

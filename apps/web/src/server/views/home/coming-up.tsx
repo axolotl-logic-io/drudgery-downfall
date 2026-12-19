@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { JSX } from "react";
-import { ComingDateAdd } from "@/client/features/passages/spell-composer.tsx";
+import { ComingDateAdd } from "@/client/features/passages/home-spell-add.tsx";
 import type {
   ComingDate,
   PropheciesPassages,

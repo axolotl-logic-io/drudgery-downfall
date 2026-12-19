@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "./merge-classes.ts";
 
 // The content below the trail band. Quest pages share an inset from the
 // quest frame. Features with a grid or a dock supply their own flow.
@@ -26,8 +27,10 @@ function PageWorkspace({
   }
   return (
     <Workspace
-      data-page-workspace=""
-      className={`relative min-w-0 ${gutters} ${layout} ${className}`}
+      className={mergeClasses(
+        `relative min-w-0 ${gutters} ${layout}`,
+        className,
+      )}
     >
       {children}
     </Workspace>
@@ -46,8 +49,7 @@ function WorkspaceContent({
 }): JSX.Element {
   return (
     <div
-      data-workspace-content=""
-      className={`flex min-w-0 flex-col ${spacing} ${className}`}
+      className={mergeClasses(`flex min-w-0 flex-col ${spacing}`, className)}
     >
       {children}
     </div>

@@ -67,11 +67,9 @@ function TallyAmountForm({
     [onClose],
   );
   return (
-    <form
-      className="flex flex-wrap items-end gap-2 [&>.field]:min-w-0 [&>.field]:flex-1 [&>.field]:basis-40"
-      onSubmit={save}
-    >
+    <form className="flex flex-wrap items-end gap-2" onSubmit={save}>
       <TextField
+        wrapperClassName="min-w-0 flex-1 basis-40"
         ref={focusField}
         label={label}
         type="number"

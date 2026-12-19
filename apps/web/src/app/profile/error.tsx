@@ -13,7 +13,7 @@ export default function ProfileError({
 }): JSX.Element {
   return (
     <WorkspaceContent>
-      <PageError error={error} retry={retry} />
+      <PageError flush={true} error={error} retry={retry} />
     </WorkspaceContent>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { LockKeyhole, Swords } from "lucide-react";
 import {
   type JSX,
   useCallback,
@@ -35,6 +34,7 @@ import {
 } from "@/shared/presentation/fights/monster-details.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { HealthMeter } from "@/shared/presentation/ui/health-meter.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { WorkspaceContent } from "@/shared/presentation/ui/page-workspace.tsx";
 import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
@@ -94,7 +94,7 @@ function FightStatus({
         className="absolute end-1.75 top-1.75 z-2 grid size-(--tarot-seal-size) -rotate-10 place-items-center rounded-full text-(--tarot-wax-ink)"
         data-tarot="seal"
       >
-        <Swords className="size-5" />
+        <Icon name="swords" size="heading" />
       </span>
       <div className="px-1.25 pt-1.75">
         <span className="font-(family-name:--tarot-label-font) text-(length:--tarot-label-size) mb-1.5 block text-center font-semibold text-tarot-blood-ink uppercase leading-none tracking-(--tarot-label-tracking)">
@@ -372,7 +372,7 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
                 className="relative grid size-(--tarot-padlock-size) place-items-center rounded-full border border-(--tarot-bronze) text-tarot-gold"
                 data-tarot="padlock"
               >
-                <LockKeyhole className="size-7" strokeWidth={1.6} />
+                <Icon line="glyph" name="lock" size="panel" />
               </span>
             </span>
             <h2
@@ -381,7 +381,7 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
               {FIGHTS_COPY.locked}
             </h2>
             <p className="text-(length:--tarot-unlock-size) mt-1 flex items-center justify-center gap-1.25 font-body text-tarot-faded lining-nums leading-(--tarot-body-leading)">
-              <LockKeyhole aria-hidden="true" className="size-3" />
+              <Icon name="lock" size="small" />
               {FIGHTS_COPY.circle(circle)}
             </p>
           </div>
@@ -436,7 +436,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
         >
           {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
           <TextLink
-            className="wrap-anywhere min-w-(--target-size) font-semibold"
+            className="wrap-anywhere min-w-target font-semibold"
             href="/"
             ref={focusFightLink}
           >

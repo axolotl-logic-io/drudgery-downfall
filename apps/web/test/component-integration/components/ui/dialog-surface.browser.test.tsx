@@ -1,4 +1,4 @@
-import { Dialog } from "radix-ui";
+import { Dialog } from "@base-ui/react/dialog";
 import type { JSX } from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -17,7 +17,7 @@ function shownDialog(className: string | undefined): JSX.Element {
   return (
     <Dialog.Root open={true}>
       <Dialog.Portal>
-        <DialogSurface parts={Dialog} title={TITLE} className={className}>
+        <DialogSurface title={TITLE} className={className}>
           <p>{BODY}</p>
         </DialogSurface>
       </Dialog.Portal>

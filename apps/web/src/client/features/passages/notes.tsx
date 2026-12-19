@@ -119,7 +119,7 @@ function Notes(subject: MarginNotes): JSX.Element | null {
     }
     return (
       <NoteEntry key={note.id}>
-        <span className="font-(family-name:--initial-font) text-(color:--rubric) absolute -start-note-key top-0 font-semibold text-xs not-italic leading-snug">
+        <span className="absolute -start-note-key top-0 font-initial font-semibold text-rubric text-xs not-italic leading-snug">
           <span aria-hidden="true">{numeral}</span>
           <span className="sr-only">{COPY.key(numeral)}</span>
         </span>

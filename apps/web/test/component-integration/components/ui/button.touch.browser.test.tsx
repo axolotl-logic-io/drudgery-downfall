@@ -1,13 +1,17 @@
+import { Tabs } from "@base-ui/react/tabs";
 import { afterEach, describe, expect, test } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { DEFAULT_THEME } from "@/shared/presentation/themes/themes.ts";
+import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
+import { PanelRows } from "@/shared/presentation/ui/panel-section.tsx";
 import { reduceMotion } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
@@ -68,7 +72,7 @@ describe("buttons on touch", () => {
     await render(
       <div>
         <Button variant="primary">{ESSAY_COPY.save}</Button>
-        <Button variant="danger">{ESSAY_COPY.notes.delete}</Button>
+        <Button tone="danger">{ESSAY_COPY.notes.delete}</Button>
         <Button variant="secondary">{ESSAY_COPY.cancel}</Button>
         <Button variant="chip">{GRIMOIRE_OVERVIEW_COPY.pinned.title}</Button>
         <Button variant="icon" icon="settings" label={SETTINGS_COPY.heading} />
@@ -78,9 +82,9 @@ describe("buttons on touch", () => {
           tone="danger"
           label={ESSAY_COPY.remove}
         />
-        <div data-button-rows="">
+        <PanelRows>
           <Button variant="row">{ESSAY_COPY.rename}</Button>
-        </div>
+        </PanelRows>
         <Button variant="item">{DRAFT_ITEM}</Button>
         <Button variant="link">
           {GRIMOIRE_OVERVIEW_COPY.newPassage.details}
@@ -88,29 +92,23 @@ describe("buttons on touch", () => {
         <Button variant="link" tone="danger">
           {ZOTERO_COPY.settings.discardConfirm.confirm}
         </Button>
-        <a data-button="back" href="#back">
+        <BackLink href="#back">
           {GRIMOIRE_OVERVIEW_COPY.newPassage.back}
-        </a>
-        <div role="tablist" data-button-tabs="segmented">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={false}
-            data-button="tab"
-          >
-            {ZOTERO_COPY.notes.heading}
-          </button>
-        </div>
-        <div role="tablist" data-button-tabs="folder">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={false}
-            data-button="tab"
-          >
-            {FOLDER_TAB}
-          </button>
-        </div>
+        </BackLink>
+        <Tabs.Root value={null}>
+          <TabList appearance="segmented">
+            <Tab appearance="segmented" value="sample">
+              {ZOTERO_COPY.notes.heading}
+            </Tab>
+          </TabList>
+        </Tabs.Root>
+        <Tabs.Root value={null}>
+          <TabList appearance="folder">
+            <Tab appearance="folder" value="sample">
+              {FOLDER_TAB}
+            </Tab>
+          </TabList>
+        </Tabs.Root>
       </div>,
     );
 
@@ -203,7 +201,7 @@ describe("buttons on touch", () => {
     applyTheme(DEFAULT_THEME);
     await reduceMotion();
     await render(
-      <div data-button-rows="">
+      <PanelRows>
         <Button variant="row">{PASSAGES_COPY.kinds.plain}</Button>
         <Button variant="row" data-state="checked">
           {SELECTED_ROW}
@@ -211,7 +209,7 @@ describe("buttons on touch", () => {
         <Button variant="row" data-highlighted="">
           {HIGHLIGHTED_ROW}
         </Button>
-      </div>,
+      </PanelRows>,
     );
 
     const plain = page.getByRole(...named("button", PASSAGES_COPY.kinds.plain));

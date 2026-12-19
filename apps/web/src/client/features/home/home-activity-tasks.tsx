@@ -187,7 +187,7 @@ function HomeActivityTasks({
           {HOME_COPY.checkedOffCount(checked, tasks.length)}
         </p>
         <Link
-          className="inline-flex min-h-(--target-size) items-center rounded-control underline underline-offset-4 hover:text-primary"
+          className="inline-flex min-h-target items-center rounded-control underline underline-offset-4 hover:text-primary"
           href="/activities"
         >
           {ACTIVITIES_COPY.title}

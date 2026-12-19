@@ -21,7 +21,7 @@ function CircleRing({
   return (
     <p className="text-(color:--ring-ink) relative grid size-28 shrink-0 place-items-center sm:size-33">
       <ProgressRing experience={experience} />
-      <span className="text-(color:--label-ink) absolute top-1/5 font-extrabold text-xs uppercase tracking-widest">
+      <span className="absolute top-1/5 font-extrabold text-label-ink text-xs uppercase tracking-widest">
         {EXPERIENCE_COPY.circleLabel}
       </span>{" "}
       <span className="circle-number font-(family-name:--numeral-font) relative font-bold text-5xl lining-nums tabular-nums leading-none">
@@ -70,6 +70,7 @@ function ExperienceCard({
   return (
     <Panel
       as="section"
+      flush={true}
       aria-label={EXPERIENCE_COPY.heading}
       className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-6 sm:text-start"
       id={EXPERIENCE_ID}

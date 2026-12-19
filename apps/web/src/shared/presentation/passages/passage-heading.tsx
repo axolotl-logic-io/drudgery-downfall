@@ -78,11 +78,7 @@ function PassageEmpty({
 }: {
   readonly children: ReactNode;
 }): JSX.Element {
-  return (
-    <p className="px-2.5 in-[.pinned-list]:py-1 py-3 text-muted italic">
-      {children}
-    </p>
-  );
+  return <p className="px-2.5 py-3 text-muted italic">{children}</p>;
 }
 
 // A scroll's separate group for done items or buried references.

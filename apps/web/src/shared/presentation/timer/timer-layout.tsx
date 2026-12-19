@@ -15,16 +15,13 @@ function TimerLayout({
   let layout = "";
   if (running === true) {
     viewport = "page";
-    layout = "timer-viewport-container h-timer-page";
-  }
-  // Focus mode hides the header, so the Timer takes its height too.
-  if (focus === true) {
-    layout += " [--timer-page-header:0px]";
+    layout = "h-timer-page";
   }
   return (
     <div
       className={`flex min-w-0 flex-col motion-safe:timer-panel-slides:transition-panel-gutter lg:timer-panel-open:pe-(--timer-dock-inset) ${layout}`}
       data-timer-viewport={viewport}
+      data-timer-focus={focus}
     >
       {children}
     </div>

@@ -1,0 +1,58 @@
+@theme inline {
+  --font-export-serif: "Times New Roman", Times, serif;
+  --font-export-mono: ui-monospace, monospace;
+  --leading-export-code: 1.55;
+  --text-export-word: 12pt;
+  --text-export-word--line-height: 2;
+  --text-export-tab: clamp(0.75rem, 3.3vw, 1rem);
+  --outline-offset-export-preview: -2px;
+  --spacing-export-preview: max(15rem, calc(100dvh - 25rem));
+  --spacing-export-paper: min(1in, 10vw);
+  --spacing-export-hanging: 0.5in;
+  --text-indent-export-text: 0.5in;
+  --text-indent-export-hanging: calc(-1 * 0.5in);
+  --spacing-essay-dock-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  --spacing-paragraph-dock-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  --spacing-paragraph-bottom: calc(
+    5rem +
+    env(safe-area-inset-bottom) +
+    var(--keyboard-inset)
+  );
+  --grid-template-columns-paragraph-dock: 1fr 1fr 1.2fr 1fr;
+  --inset-shadow-outline-marked: 3px 0 var(--primary);
+  --spacing-bibliography: 2em;
+  --text-indent-bibliography: -2em;
+}
+
+@layer components {
+  [data-rich-export-preview] {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+
+    > [data-kind="title"] {
+      margin-block-end: 0.5em;
+      text-align: center;
+      font-size: 1.2em;
+    }
+
+    > [data-kind="section"] {
+      font-style: italic;
+    }
+
+    > [data-kind="works-cited"] {
+      margin-block-start: 0.5em;
+      text-align: center;
+    }
+
+    > [data-kind="entry"] {
+      padding-inline-start: 2em;
+      text-indent: -2em;
+    }
+
+    > [data-kind="paragraph"] {
+      margin-block-end: 0.5em;
+    }
+  }
+}

@@ -34,7 +34,9 @@ function sidebar(): Locator {
 
 // The motion test records transitions on the dialog even while closed.
 function frame(): HTMLDialogElement {
-  const element = document.querySelector("dialog[data-side-panel-kind=quest]");
+  const element = document.querySelector(
+    ".quest-layout > dialog[data-side-panel]",
+  );
   if (!(element instanceof HTMLDialogElement)) {
     throw new Error("The quest panel is not in the page");
   }

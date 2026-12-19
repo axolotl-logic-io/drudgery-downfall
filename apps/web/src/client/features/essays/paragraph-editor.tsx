@@ -18,6 +18,7 @@ import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import { EssayDock } from "./essay-dock.tsx";
+import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { ContextParagraph } from "./paragraph-context.tsx";
 import { useParagraphContext } from "./paragraph-context-state.ts";
 import {
@@ -265,6 +266,7 @@ function ParagraphEditor({
       {problem !== "" && <Alert>{problem}</Alert>}
       <EssayDock label={COPY.paragraphDock} paragraph={true}>
         <Button
+          className={DOCK_ACTION}
           size="sm"
           variant="secondary"
           disabled={busy || previous === undefined}
@@ -280,10 +282,17 @@ function ParagraphEditor({
           onOpenChange={setContextOpen}
           select={selectContext}
         />
-        <Button size="sm" disabled={busy} onClick={openPicker} icon="sparkle">
+        <Button
+          className={DOCK_ACTION}
+          size="sm"
+          disabled={busy}
+          onClick={openPicker}
+          icon="sparkle"
+        >
           {COPY.cite}
         </Button>
         <Button
+          className={DOCK_ACTION}
           size="sm"
           variant="secondary"
           disabled={busy || next === undefined}

@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { usePanelLayout } from "@/client/features/site/header-panel-context.ts";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
 import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
@@ -35,9 +36,13 @@ function TimerPanel({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useWideScreen();
   const [opened, setOpened] = useState<boolean>(false);
+  const [slides, setSlides] = useState(false);
+  const open = opened || openOnArrival === true;
+  usePanelLayout(panel.kind, open, slides);
   const changeOpen = useCallback(
     (next: boolean): void => {
       setOpened(next);
+      setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
       if (!next && openOnArrival === true) {
         const address = new URL(globalThis.location.href);
         if (opensPreferences(address.searchParams)) {
@@ -61,15 +66,12 @@ function TimerPanel({
 
   return (
     <SidePanel
-      kind={panel.kind}
       className="timer-panel side-panel-sidebar"
       dialogRef={dialogRef}
-      triggerClassName="end-0 bg-sidebar-surface"
+      trigger={{ className: "end-0 bg-sidebar-surface" }}
       side="right"
-      label={label}
-      openLabel={openLabel}
-      closeLabel={closeLabel}
-      open={opened || openOnArrival === true}
+      labels={{ panel: label, expand: openLabel, collapse: closeLabel }}
+      open={open}
       wide={wide}
       onOpenChange={changeOpen}
     >

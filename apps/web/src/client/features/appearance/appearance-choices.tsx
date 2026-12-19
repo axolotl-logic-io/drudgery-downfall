@@ -77,7 +77,7 @@ export function AppearanceChoices({
       <div className={`grid max-w-md grid-cols-3 gap-3 pt-10 ${inset}`}>
         {THEME_SWATCHES.map(({ theme, attributes }) => (
           <label
-            className="group/appearance relative block min-h-(--target-size) min-w-0 cursor-pointer rounded-control border-1 border-transparent p-1 focus-within:outline-dashed focus-within:outline-2 focus-within:outline-focus focus-within:outline-offset-(--focus-offset) hover:border-muted has-checked:border-primary"
+            className="group/appearance relative block min-h-target min-w-0 cursor-pointer rounded-control border-1 border-transparent p-1 focus-within:outline-dashed focus-within:outline-2 focus-within:outline-focus focus-within:outline-offset-(--focus-offset) hover:border-muted has-checked:border-primary"
             data-theme-choice=""
             key={theme}
             onPointerEnter={revealThemeName}
@@ -99,7 +99,7 @@ export function AppearanceChoices({
               {...attributes}
             />
             <span
-              className="invisible absolute bottom-full left-1/2 z-10 -translate-x-1/2 pb-2 group-first/appearance:left-0 group-first/appearance:translate-x-0 group-last/appearance:right-0 group-last/appearance:left-auto group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible"
+              className="invisible absolute start-1/2 bottom-full z-(--z-popover) -translate-x-1/2 pb-2 group-first/appearance:start-0 group-first/appearance:translate-x-0 group-last/appearance:start-auto group-last/appearance:end-0 group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible"
               role="tooltip"
             >
               <span className="block whitespace-nowrap rounded-control border border-line bg-surface px-2 py-1 text-foreground text-xs">

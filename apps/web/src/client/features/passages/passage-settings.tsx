@@ -138,7 +138,7 @@ function CheckableFields({
   );
   return (
     <fieldset className="flex flex-col gap-1 border-0 p-0">
-      <label className="flex min-h-(--target-size) items-center gap-2">
+      <label className="flex min-h-target items-center gap-2">
         <input
           type="checkbox"
           name="checkable"
@@ -180,9 +180,9 @@ function SettingsConfirmation({
   readonly busy: boolean;
   readonly danger?: boolean;
 }): JSX.Element {
-  let variant: "danger" | "primary" = "primary";
+  let tone: "danger" | undefined;
   if (danger === true) {
-    variant = "danger";
+    tone = "danger";
   }
   return (
     <ConfirmDialog
@@ -195,7 +195,7 @@ function SettingsConfirmation({
       description={copy.description}
       confirmLabel={copy.confirm}
       cancelLabel={copy.cancel}
-      variant={variant}
+      tone={tone}
       onConfirm={confirm}
     />
   );
@@ -456,12 +456,13 @@ function SettingsForm({
 function PassageSettings(settings: Settings): JSX.Element {
   const [open, setOpen] = useState(false);
   const goalRef = useRef<HTMLInputElement>(null);
-  const focusGoal = useCallback((event: Event): void => {
+  const focusGoal = useCallback((): boolean => {
     const goal = goalRef.current;
     if (goal !== null) {
-      event.preventDefault();
       goal.focus();
+      return false;
     }
+    return true;
   }, []);
   const notify = useNotification();
   const close = useCallback((): void => {

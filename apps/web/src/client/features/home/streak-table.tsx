@@ -8,8 +8,8 @@ import {
 } from "react";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
+import { HomeSpellAdd } from "@/client/features/passages/home-spell-add.tsx";
 import { usePassageChangeAction } from "@/client/features/passages/passage-changes.ts";
-import { HomeSpellAdd } from "@/client/features/passages/spell-composer.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { useBrowserToday } from "@/client/shared/use-browser-today.ts";
 import {
@@ -145,7 +145,9 @@ function GrimoireRows({
   cadence,
   dates,
   onMark,
+  continued,
 }: {
+  readonly continued: boolean;
   readonly entry: StreakGrimoire;
   readonly cadence: Cadence;
   readonly dates: readonly LocalDate[];
@@ -155,11 +157,13 @@ function GrimoireRows({
   const lengths = streakLengths(history, tasks);
   const rows = markRows(history, tasks, dates);
   const current = periodOf(history.today, cadence);
+  let headingRow = `${STREAK_ROW} pt-2`;
+  if (continued) {
+    headingRow += " mt-2 border-line border-t";
+  }
   return (
     <tbody className="flex flex-col">
-      <tr
-        className={`${STREAK_ROW} in-[thead+tbody]:mt-0 mt-2 border-line border-t in-[thead+tbody]:border-t-0 pt-2`}
-      >
+      <tr className={headingRow}>
         <th
           className="wrap-anywhere col-span-full py-1 text-start font-semibold"
           colSpan={dates.length + 2}
@@ -261,8 +265,9 @@ function CadenceTable({
               </th>
             </tr>
           </thead>
-          {quests.map((entry) => (
+          {quests.map((entry, index) => (
             <GrimoireRows
+              continued={index > 0}
               cadence={cadence}
               dates={dates}
               entry={entry}

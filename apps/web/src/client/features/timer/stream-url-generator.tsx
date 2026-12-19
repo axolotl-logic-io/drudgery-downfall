@@ -32,6 +32,7 @@ import {
 import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
@@ -47,13 +48,13 @@ function StreamPreview({
     <figure className="grid min-w-0 content-start gap-2">
       <FieldHint as="figcaption">{TIMER_COPY.streamPreview}</FieldHint>
       <div
-        className="timer-viewport-container flex h-timer-preview flex-col rounded-box border border-line bg-background bg-center bg-cover bg-timer-preview"
+        className="flex h-timer-preview flex-col rounded-box border border-line bg-background bg-center bg-cover bg-timer-preview"
         data-timer-viewport="preview"
         {...themeAttributes(theme)}
       >
-        <div className={TIMER_STAGE_CLASSES}>
+        <div className={TIMER_STAGE_CLASSES} data-timer-stage="">
           {preview.kind !== "not-started" && (
-            <TimerFace phase={preview} words={undefined} />
+            <TimerFace phase={preview} theme={theme} words={undefined} />
           )}
         </div>
       </div>
@@ -152,11 +153,13 @@ function StreamUrlGenerator({
             value={url}
           />
           <DialogActions>
-            <Button asChild={true} variant="secondary">
-              <Link href={{ pathname: path, query }} onNavigate={close}>
-                {TIMER_COPY.streamOpen}
-              </Link>
-            </Button>
+            <Link
+              href={{ pathname: path, query }}
+              onNavigate={close}
+              {...buttonAppearance({ variant: "secondary" })}
+            >
+              {TIMER_COPY.streamOpen}
+            </Link>
             <Button disabled={url === ""} onClick={copyUrl}>
               {TIMER_COPY.streamCopy}
             </Button>

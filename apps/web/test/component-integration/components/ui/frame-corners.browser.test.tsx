@@ -20,7 +20,7 @@ const NESTED_NAME = "Nested";
 function framed(): JSX.Element {
   return (
     <Panel as="section" aria-label={FRAME_NAME} emphasis="feature">
-      <Panel as="section" aria-label={NESTED_NAME} />
+      <Panel as="section" aria-label={NESTED_NAME} flat={true} />
     </Panel>
   );
 }

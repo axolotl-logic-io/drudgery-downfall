@@ -166,7 +166,7 @@ function ExperienceFeedback({
       {children}
       <div
         aria-label={EXPERIENCE_COPY.heading}
-        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-30 flex justify-end sm:inset-x-(--header-gutter) lg:quest-panel-open:end-quest-feedback"
+        className="pointer-events-none fixed inset-x-1.5 top-trail-feedback z-(--z-notification) flex justify-end sm:inset-x-(--header-gutter) lg:quest-panel-open:end-quest-feedback"
         role="status"
       >
         {gain !== undefined && (

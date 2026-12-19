@@ -7,6 +7,7 @@ import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { DEFAULT_THEME, THEMES } from "@/shared/presentation/themes/themes.ts";
+import { PanelRows } from "@/shared/presentation/ui/panel-section.tsx";
 import { boxOf, reduceMotion } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
@@ -115,9 +116,9 @@ describe("buttons in the chosen appearance", () => {
     await render(
       <>
         <Button variant="primary">{ESSAY_COPY.save}</Button>
-        <div data-button-rows="">
+        <PanelRows>
           <Button variant="row">{CANCEL}</Button>
-        </div>
+        </PanelRows>
       </>,
     );
     const primary = page.getByRole(...named("button", ESSAY_COPY.save));

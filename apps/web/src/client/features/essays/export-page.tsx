@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs } from "radix-ui";
+import { Tabs } from "@base-ui/react/tabs";
 import {
   type ChangeEvent,
   type JSX,
@@ -20,6 +20,7 @@ import {
 } from "@/client/features/essays/export-formats.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
@@ -60,49 +61,41 @@ const DOWNLOAD_URL_LIFETIME_MS = 1000;
 const SECTION_INDENT = [
   "",
   "",
-  "ps-export-section-1",
-  "ps-export-section-2",
-  "ps-export-section-3",
-  "ps-export-section-4",
-  "ps-export-section-5",
+  "ps-[min(0.25in,25%)]",
+  "ps-[min(0.5in,25%)]",
+  "ps-[min(0.75in,25%)]",
+  "ps-[min(1.0in,25%)]",
+  "ps-[min(1.25in,25%)]",
 ];
+const RICH_INDENT = ["", "", "ps-3", "ps-6", "ps-9", "ps-12", "ps-15"];
 const PREVIEW_SURFACE =
   "rounded-control border border-line bg-field text-foreground";
-const WORD_SHEET = `${PREVIEW_SURFACE} export-word-sheet whitespace-pre-wrap p-export-paper font-export-serif text-export-word not-first:mt-3`;
+const WORD_SHEET = `${PREVIEW_SURFACE} whitespace-pre-wrap p-export-paper font-export-serif text-export-word not-first:mt-3`;
 
 function previewAppearance(format: Format): string {
   if (format === "word") {
     return "";
   }
-  const surface = `${PREVIEW_SURFACE} px-4 py-3`;
-  if (format === "rich") {
-    return `${surface} export-rich-sheet font-export-serif text-base leading-export-rich`;
-  }
-  return surface;
+  return `${PREVIEW_SURFACE} px-4 py-3`;
 }
 
 function previewBlock(
   { key, kind, depth, runs }: ExportBlock,
-  format: "rich" | "word",
+  word: boolean,
 ): JSX.Element {
-  let layout = "";
-  if (kind === "section") {
+  let layout: string | undefined;
+  if (!word) {
+    if (kind !== "section" || depth < 2) {
+      layout = undefined;
+    } else {
+      layout = RICH_INDENT[Math.min(depth, RICH_INDENT.length - 1)];
+    }
+  } else if (kind === "section") {
     layout = `italic ${SECTION_INDENT[Math.min(depth, SECTION_INDENT.length - 1)] ?? ""}`;
-  } else if (kind === "title") {
+  } else if (kind === "title" || kind === "works-cited") {
     layout = "text-center";
-    if (format === "rich") {
-      layout += " mb-export-paragraph text-export-heading";
-    }
-  } else if (kind === "works-cited") {
-    layout = "text-center";
-    if (format === "rich") {
-      layout += " mt-export-paragraph";
-    }
   } else if (kind === "paragraph") {
     layout = "indent-export-text";
-    if (format === "rich") {
-      layout = "mb-export-paragraph indent-0";
-    }
   } else {
     layout = "ps-export-hanging indent-export-hanging";
   }
@@ -130,17 +123,17 @@ function WordPreview({
   if (works === -1) {
     return (
       <div className={WORD_SHEET}>
-        {blocks.map((block) => previewBlock(block, "word"))}
+        {blocks.map((block) => previewBlock(block, true))}
       </div>
     );
   }
   return (
     <>
       <div className={WORD_SHEET}>
-        {blocks.slice(0, works).map((block) => previewBlock(block, "word"))}
+        {blocks.slice(0, works).map((block) => previewBlock(block, true))}
       </div>
       <div className={WORD_SHEET}>
-        {blocks.slice(works).map((block) => previewBlock(block, "word"))}
+        {blocks.slice(works).map((block) => previewBlock(block, true))}
       </div>
     </>
   );
@@ -185,7 +178,7 @@ function ExportPage({
   }, [show]);
 
   const chooseFormat = useCallback(
-    (value: string): void => {
+    (value: unknown): void => {
       const next = FORMATS.find((item) => item === value);
       if (next !== undefined && next !== format) {
         resetFeedback();
@@ -280,20 +273,20 @@ function ExportPage({
         onValueChange={chooseFormat}
         className="grid min-w-0 gap-2"
       >
-        <Tabs.List aria-label={COPY.exportFormats} data-button-tabs="segmented">
+        <TabList aria-label={COPY.exportFormats} appearance="segmented">
           {FORMATS.map((name) => (
-            <Tabs.Trigger
-              data-button="tab"
+            <Tab
+              appearance="segmented"
               className="text-export-tab"
               key={name}
               value={name}
             >
               {COPY[name]}
-            </Tabs.Trigger>
+            </Tab>
           ))}
-        </Tabs.List>
+        </TabList>
         <label
-          className="flex min-h-(--target-size) w-fit cursor-pointer items-center gap-2 font-action text-action-ink"
+          className="flex min-h-target w-fit cursor-pointer items-center gap-2 font-action text-action-ink"
           htmlFor={switchId}
         >
           <Switch checked={headings} id={switchId} onChange={chooseHeadings} />
@@ -303,7 +296,7 @@ function ExportPage({
           <Notice>{COPY.sectionsOmitted(essay.omitted)}</Notice>
         )}
         {FORMATS.map((name) => (
-          <Tabs.Content
+          <Tabs.Panel
             key={name}
             value={name}
             className="wrap-anywhere max-h-export-preview min-w-0 overflow-auto focus-visible:outline-offset-export-preview"
@@ -316,8 +309,8 @@ function ExportPage({
                 data-format={name}
               >
                 {name === "rich" && (
-                  <div>
-                    {blocks.map((block) => previewBlock(block, "rich"))}
+                  <div data-rich-export-preview="">
+                    {blocks.map((block) => previewBlock(block, false))}
                   </div>
                 )}
                 {name === "plain" && (
@@ -333,7 +326,7 @@ function ExportPage({
                 {name === "word" && <WordPreview blocks={blocks} />}
               </div>
             )}
-          </Tabs.Content>
+          </Tabs.Panel>
         ))}
         <div className="grid border-line border-t bg-surface p-2">
           <Button onClick={exportNow} busy={preparing} disabled={preparing}>

@@ -129,15 +129,16 @@ function GrimoireSettings({
     },
     [notify, pending],
   );
-  const selectTitle = useCallback((event: Event): void => {
-    if (event.target instanceof HTMLElement) {
-      const field = event.target.querySelector<HTMLInputElement>("[name=name]");
+  const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
+    if (popup instanceof HTMLElement) {
+      const field = popup.querySelector<HTMLInputElement>("[name=name]");
       if (field !== null) {
-        event.preventDefault();
         field.focus();
         field.select();
+        return false;
       }
     }
+    return true;
   }, []);
   const close = useCallback((): void => {
     setEditing(false);

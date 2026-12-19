@@ -35,7 +35,7 @@ function SettingChoice({
   return (
     <div>
       <label
-        className={`flex min-h-(--target-size) cursor-pointer items-center ${layout}`}
+        className={`flex min-h-target cursor-pointer items-center ${layout}`}
         htmlFor={id}
       >
         {kind === "checkbox" && (

@@ -111,7 +111,7 @@ function ReferenceEntry({
       <WorksCitedText entry={entry}>
         {numerals !== undefined && numerals.length > 0 && (
           <sup
-            className="font-(family-name:--initial-font) text-(color:--rubric) ms-0.5 font-semibold text-xs"
+            className="ms-0.5 font-initial font-semibold text-rubric text-xs"
             aria-hidden="true"
           >
             {numerals.join(" ")}
@@ -465,7 +465,7 @@ function ZoteroReferences({
       {open.length > 0 && (
         <div className={WORKS_COLUMNS}>
           <div
-            className="label-caps label-case font-(family-name:--label-font) text-(color:--label-ink) @max-works/works:sr-only grid grid-cols-works gap-4 px-2.5 pb-1 font-semibold text-sm tracking-(--label-tracking)"
+            className="label-caps label-case @max-works/works:sr-only grid grid-cols-works gap-4 px-2.5 pb-1 font-label font-semibold text-label-ink text-sm tracking-(--label-tracking)"
             aria-hidden="true"
           >
             <span className={WORKS_LABEL}>{ZOTERO_COPY.notes.works}</span>

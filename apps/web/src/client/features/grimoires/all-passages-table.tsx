@@ -61,7 +61,7 @@ function AllPassagesTable({
           }))}
         />
       )}
-      <div className="flex flex-wrap items-center justify-end gap-x-3 [&>.notice]:rounded-none [&>.notice]:border-0 [&>.notice]:bg-transparent [&>.notice]:p-0 [&>.notice]:text-muted [&>.notice]:text-sm">
+      <div className="flex flex-wrap items-center justify-end gap-x-3">
         {newPassage}
       </div>
     </FolioSection>

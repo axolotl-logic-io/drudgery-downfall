@@ -1,0 +1,20 @@
+@layer base {
+  [data-notice-slot] {
+    --notice-slot-height: 0px;
+  }
+
+  [data-combobox="positioner"] {
+    /* Base UI replaces these fallbacks with its measured dimensions. */
+    --available-width: 100vw;
+    --anchor-width: 12rem;
+    --available-height: 100dvh;
+  }
+}
+
+@theme inline {
+  --spacing-combobox: min(
+    var(--available-width),
+    max(var(--anchor-width), 12rem)
+  );
+  --spacing-combobox-options: min(var(--available-height), 16rem);
+}

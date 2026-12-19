@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   type JSX,
@@ -11,11 +10,16 @@ import {
 } from "react";
 import { saveActivityAction } from "@/actions/activities/activity-actions.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { TextField } from "@/client/shared/ui/field.tsx";
 import {
   type Activity,
   MAX_ACTIVITY_NAME_LENGTH,
 } from "@/shared/contracts/activities.ts";
 import { ACTIVITIES_COPY as COPY } from "@/shared/presentation/copy/activities.ts";
+import { Card } from "@/shared/presentation/ui/card.tsx";
+import { Alert } from "@/shared/presentation/ui/form-message.tsx";
+import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 interface Choice {
   readonly id: string;
@@ -104,48 +108,37 @@ function ActivityEditor({
     <div className="flex min-w-0 flex-col gap-5">
       <form onSubmit={submit} className="flex min-w-0 flex-col gap-5">
         <div className="grid min-w-0 items-start gap-4 sm:grid-cols-2">
-          <section
+          <Card
             aria-labelledby={detailsId}
-            className="flex min-w-0 flex-col gap-4 rounded-box border border-line/50 bg-(--card-paper) p-4 shadow-control sm:p-5"
+            className="flex min-w-0 flex-col gap-4 p-4 sm:p-5"
           >
-            <h2
-              id={detailsId}
-              className="font-heading font-semibold text-section-heading"
-            >
-              {COPY.schedule}
-            </h2>
-            <label className="flex flex-col gap-1.5 font-semibold text-sm">
-              {COPY.name}
-              <input
-                autoComplete="off"
-                maxLength={MAX_ACTIVITY_NAME_LENGTH}
-                name="name"
+            <Heading id={detailsId}>{COPY.schedule}</Heading>
+            <TextField
+              label={COPY.name}
+              autoComplete="off"
+              maxLength={MAX_ACTIVITY_NAME_LENGTH}
+              name="name"
+              required={true}
+              defaultValue={activity?.name}
+              className="min-h-target min-w-0"
+            />
+            <div className="grid min-w-0 gap-3 md:grid-cols-2">
+              <TextField
+                label={COPY.start}
+                type="date"
+                name="start"
                 required={true}
-                defaultValue={activity?.name}
-                className="min-h-(--target-size) rounded-control border border-line bg-field px-3 font-normal"
+                defaultValue={activity?.start ?? today}
+                className="min-h-target min-w-0"
               />
-            </label>
-            <div className="grid min-w-0 gap-3 min-[720px]:grid-cols-2">
-              <label className="flex flex-col gap-1.5 font-semibold text-sm">
-                {COPY.start}
-                <input
-                  type="date"
-                  name="start"
-                  required={true}
-                  defaultValue={activity?.start ?? today}
-                  className="min-h-(--target-size) min-w-0 rounded-control border border-line bg-field px-3 font-normal"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 font-semibold text-sm">
-                {COPY.end}
-                <input
-                  type="date"
-                  name="end"
-                  required={true}
-                  defaultValue={activity?.end ?? today}
-                  className="min-h-(--target-size) min-w-0 rounded-control border border-line bg-field px-3 font-normal"
-                />
-              </label>
+              <TextField
+                label={COPY.end}
+                type="date"
+                name="end"
+                required={true}
+                defaultValue={activity?.end ?? today}
+                className="min-h-target min-w-0"
+              />
             </div>
             <fieldset className="flex flex-col gap-2">
               <legend className="font-semibold text-sm">{COPY.days}</legend>
@@ -153,7 +146,7 @@ function ActivityEditor({
                 {COPY.weekdays.map(([day, short], index) => (
                   <label
                     key={day}
-                    className="relative flex min-h-(--target-size) min-w-(--target-size) cursor-pointer items-center justify-center rounded-control border border-line px-1.5 text-xs has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
+                    className="relative flex min-h-target min-w-target cursor-pointer items-center justify-center rounded-control border border-line px-1.5 text-xs has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
                   >
                     <input
                       aria-label={day}
@@ -172,7 +165,7 @@ function ActivityEditor({
               className="overflow-hidden rounded-control border border-line/50"
               data-activity-palette={color}
             >
-              <div className="flex items-center gap-2 bg-(--card-paper) p-3 text-muted text-sm">
+              <div className="flex items-center gap-2 bg-card-paper p-3 text-muted text-sm">
                 <span
                   className="size-3 rounded-full bg-(--activity-fill)"
                   aria-hidden="true"
@@ -183,17 +176,12 @@ function ActivityEditor({
                 {COPY.headerPreview}
               </div>
             </div>
-          </section>
-          <section
+          </Card>
+          <Card
             aria-labelledby={linkedWorkId}
-            className="flex min-w-0 flex-col gap-4 rounded-box border border-line/50 bg-(--card-paper) p-4 shadow-control sm:p-5"
+            className="flex min-w-0 flex-col gap-4 p-4 sm:p-5"
           >
-            <h2
-              id={linkedWorkId}
-              className="font-heading font-semibold text-section-heading"
-            >
-              {COPY.linkedWork}
-            </h2>
+            <Heading id={linkedWorkId}>{COPY.linkedWork}</Heading>
             <p className="text-muted text-sm">{COPY.linkIntro}</p>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 font-semibold text-sm">
@@ -207,7 +195,7 @@ function ActivityEditor({
                   {choices.map((choice) => (
                     <label
                       key={choice.id}
-                      className="flex min-h-(--target-size) cursor-pointer items-center gap-3 px-2 py-1.5"
+                      className="flex min-h-target cursor-pointer items-center gap-3 px-2 py-1.5"
                     >
                       <input
                         defaultChecked={passageIds.has(choice.id)}
@@ -239,7 +227,7 @@ function ActivityEditor({
                   {tasks.map((task) => (
                     <label
                       key={task.id}
-                      className="flex min-h-(--target-size) cursor-pointer items-center gap-3 px-2 py-1.5"
+                      className="flex min-h-target cursor-pointer items-center gap-3 px-2 py-1.5"
                     >
                       <input
                         defaultChecked={taskIds.has(task.id)}
@@ -259,30 +247,16 @@ function ActivityEditor({
                 </div>
               )}
             </fieldset>
-          </section>
+          </Card>
         </div>
-        {problem !== "" && (
-          <p
-            role="alert"
-            className="rounded-control border border-danger/50 bg-danger/10 p-3 text-sm"
-          >
-            {problem}
-          </p>
-        )}
+        {problem !== "" && <Alert>{problem}</Alert>}
         <div className="flex justify-end gap-3">
-          <Link
-            href="/activities"
-            className="rounded-control px-4 py-3 underline underline-offset-4"
-          >
+          <TextLink href="/activities" className="self-center px-4">
             {COPY.cancel}
-          </Link>
-          <button
-            type="submit"
-            disabled={pending}
-            className="min-h-(--target-size) rounded-control bg-primary px-5 py-3 font-semibold text-on-primary disabled:opacity-60"
-          >
+          </TextLink>
+          <Button type="submit" busy={pending} disabled={pending}>
             {saveLabel}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

@@ -34,16 +34,17 @@ function OutlineDialog({
   readonly problem: string;
   readonly close: () => void;
   readonly submit: (change: OutlineChange) => void;
-  readonly restoreFocus: (event: Event) => void;
+  readonly restoreFocus: () => boolean;
 }): JSX.Element {
   const { kind } = mode;
   const formRef = useRef<HTMLFormElement>(null);
-  const focusField = useCallback((event: Event): void => {
+  const focusField = useCallback((): boolean => {
     const field = formRef.current?.querySelector("input, select");
     if (field instanceof HTMLElement) {
-      event.preventDefault();
       field.focus();
+      return false;
     }
+    return true;
   }, []);
   const onSubmit = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {

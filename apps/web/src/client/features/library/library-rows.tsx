@@ -57,7 +57,7 @@ function LibraryRows({
       >
         <thead className="border-line/45 border-b font-heading text-muted text-xs">
           <tr>
-            <th scope="col" className="w-(--target-size)">
+            <th scope="col" className="w-target">
               <span className="sr-only">{LIBRARY_COPY.pinned}</span>
             </th>
             <th scope="col" className="py-2 text-start font-normal">
@@ -110,7 +110,7 @@ function LibraryRows({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2">
                         <Link
-                          className="wrap-anywhere inline-flex min-h-(--target-size) min-w-0 items-center hover:underline"
+                          className="wrap-anywhere inline-flex min-h-target min-w-0 items-center hover:underline"
                           href={grimoirePath(quest.id)}
                         >
                           {quest.name}

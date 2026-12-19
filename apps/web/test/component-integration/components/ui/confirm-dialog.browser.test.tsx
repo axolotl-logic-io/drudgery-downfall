@@ -32,7 +32,7 @@ function dialog(variant?: "danger"): JSX.Element {
     trigger: <Button variant="secondary">{OPEN}</Button>,
   };
   if (variant === "danger") {
-    return <ConfirmDialog {...props} variant="danger" />;
+    return <ConfirmDialog {...props} tone="danger" />;
   }
   return <ConfirmDialog {...props} />;
 }

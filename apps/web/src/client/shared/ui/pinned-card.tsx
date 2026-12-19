@@ -49,7 +49,7 @@ function FolioPin<Id extends string>({
   );
 }
 
-const TITLE = "inline-flex min-h-(--target-size) items-center";
+const TITLE = "inline-flex min-h-target items-center";
 
 function PinnedCard<Id extends string>({
   id,

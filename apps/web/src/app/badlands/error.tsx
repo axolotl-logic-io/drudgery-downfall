@@ -13,7 +13,7 @@ export default function BadlandsError({
 }): JSX.Element {
   return (
     <WorkspaceContent>
-      <PageError error={error} retry={retry} />
+      <PageError flush={true} error={error} retry={retry} />
     </WorkspaceContent>
   );
 }

@@ -1,4 +1,3 @@
-import { Swords } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
@@ -19,7 +18,7 @@ function HomePlace({
   return (
     <li className="flex items-center @max-sm:not-first:before:hidden not-first:before:h-5 not-first:before:border-line not-first:before:border-l">
       <Link
-        className="flex min-h-(--target-size) items-center @max-sm:gap-1 gap-2 rounded-control @max-sm:px-0 px-3 font-heading @max-sm:text-base text-accent text-xl hover:underline hover:underline-offset-4"
+        className="flex min-h-target items-center @max-sm:gap-1 gap-2 rounded-control @max-sm:px-0 px-3 font-heading @max-sm:text-base text-accent text-xl hover:underline hover:underline-offset-4"
         href={href}
       >
         {children}
@@ -42,7 +41,7 @@ function HomePlaces(): JSX.Element {
         </HomePlace>
         <HomePlace href="/badlands">
           <span className="icon">
-            <Swords aria-hidden="true" />
+            <Icon name="swords" />
           </span>
           {FIGHTS_COPY.badlands}
         </HomePlace>

@@ -350,14 +350,14 @@ function LibraryResults({
                   <h3 className="flex flex-wrap items-center gap-x-2 font-heading font-semibold text-sm">
                     <GrimoireSeal quest={quest} />
                     <Link
-                      className="inline-flex min-h-(--target-size) items-center hover:underline"
+                      className="inline-flex min-h-target items-center hover:underline"
                       href={grimoirePath(quest.id)}
                     >
                       {quest.name}
                     </Link>
                     <Icon name="chevron-right" />
                     <Link
-                      className="wrap-anywhere inline-flex min-h-(--target-size) items-center hover:underline"
+                      className="wrap-anywhere inline-flex min-h-target items-center hover:underline"
                       href={grimoirePath(quest.id, listId)}
                     >
                       <SearchHighlight text={name} query={query} />

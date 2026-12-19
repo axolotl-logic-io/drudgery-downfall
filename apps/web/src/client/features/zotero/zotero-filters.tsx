@@ -20,10 +20,6 @@ import {
 const COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 
 // Keeps the menu open after a filter changes, so both can change at once.
-function keepOpen(event: Event): void {
-  event.preventDefault();
-}
-
 // One filter's checkbox item, which turns that filter on or off and leaves
 // the others as they are.
 function FilterItem({
@@ -44,11 +40,7 @@ function FilterItem({
     [filters, name, onChange],
   );
   return (
-    <MenuCheck
-      checked={filters[name]}
-      onCheckedChange={change}
-      onSelect={keepOpen}
-    >
+    <MenuCheck checked={filters[name]} onCheckedChange={change}>
       {children}
     </MenuCheck>
   );

@@ -95,7 +95,7 @@ function grimoireFrame(): JSX.Element {
 
 function timerFrame(): JSX.Element {
   return (
-    <>
+    <HeaderPanel>
       <PageHeader
         showTimerPanel={false}
         trail={
@@ -114,7 +114,7 @@ function timerFrame(): JSX.Element {
           <p>{PAGE_TEXT}</p>
         </TimerLayout>,
       )}
-    </>
+    </HeaderPanel>
   );
 }
 

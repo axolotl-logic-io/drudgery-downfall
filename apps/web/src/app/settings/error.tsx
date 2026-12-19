@@ -14,7 +14,7 @@ export default function SettingsError({
 }): JSX.Element {
   return (
     <WorkspaceContent>
-      <PageError error={error} retry={retry} />
+      <PageError flush={true} error={error} retry={retry} />
       <SignOutButtons />
     </WorkspaceContent>
   );

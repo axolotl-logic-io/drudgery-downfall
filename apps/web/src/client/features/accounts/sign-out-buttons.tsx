@@ -28,7 +28,7 @@ export function SignOutButtons(): JSX.Element {
       <p className="text-muted">{ACCOUNT_COPY.signOutEverywhereDescription}</p>
       <form action={signOutEverywhereAction} ref={everywhereFormRef}>
         <noscript>
-          <Button type="submit" variant="danger">
+          <Button type="submit" tone="danger">
             {ACCOUNT_COPY.signOutEverywhere}
           </Button>
         </noscript>
@@ -41,7 +41,7 @@ export function SignOutButtons(): JSX.Element {
           trigger={
             <Button
               className="in-[form:has(>noscript>button)]:hidden"
-              variant="danger"
+              tone="danger"
             >
               {ACCOUNT_COPY.signOutEverywhere}
             </Button>

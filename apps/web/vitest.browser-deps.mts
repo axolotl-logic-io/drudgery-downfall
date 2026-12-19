@@ -8,7 +8,11 @@ import type { Plugin, ViteUserConfig } from "vitest/config";
 // and an import missing from here fails, naming itself. This holds only the
 // app's own imports: Vitest and @vitejs/plugin-react add theirs.
 const PREBUNDLED_DEPS: string[] = [
+  "@base-ui/react/alert-dialog",
   "@base-ui/react/combobox",
+  "@base-ui/react/dialog",
+  "@base-ui/react/menu",
+  "@base-ui/react/tabs",
   "@vercel/functions",
   "culori",
   "drizzle-orm",
@@ -28,7 +32,6 @@ const PREBUNDLED_DEPS: string[] = [
   "next/image",
   "next/navigation",
   "next/server",
-  "radix-ui",
   "react-dom/client",
   "react-dom/server",
   "tailwind-merge",

@@ -1,8 +1,9 @@
 import type { ComponentProps, JSX, ReactNode, Ref } from "react";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { mergeClasses } from "./merge-classes.ts";
 
 const NOTICE_SURFACE =
-  "notice min-w-0 wrap-anywhere rounded-box px-4 text-sm empty:absolute empty:border-0 empty:p-0 [&_a]:inline-flex [&_a]:min-h-(--target-size) [&_a]:max-w-full [&_a]:items-center [&_a]:underline [&_a]:underline-offset-4";
+  "min-w-0 wrap-anywhere text-sm empty:absolute empty:border-0 empty:p-0 [&_a]:inline-flex [&_a]:min-h-target [&_a]:max-w-full [&_a]:items-center [&_a]:underline [&_a]:underline-offset-4";
 const ALERT_TEXT = "font-medium text-danger text-sm";
 
 // What went wrong, such as with a form or one of its fields.
@@ -21,13 +22,13 @@ function Alert({
   readonly className?: string;
   readonly children: ReactNode;
 }): JSX.Element {
-  let look = `${NOTICE_SURFACE} ${ALERT_TEXT} border border-danger bg-surface py-3`;
+  let look = `${NOTICE_SURFACE} ${ALERT_TEXT} rounded-box border border-danger bg-surface px-4 py-3`;
   if (variant === "inline") {
     look = ALERT_TEXT;
   }
   return (
     <p
-      className={`${look} flex items-start gap-2 ${className}`}
+      className={mergeClasses(`${look} flex items-start gap-2`, className)}
       id={id}
       role="alert"
     >
@@ -41,12 +42,18 @@ function Alert({
 function Notice({
   children,
   leading,
+  variant = "boxed",
 }: {
   readonly children?: ReactNode;
   readonly leading?: ReactNode;
+  readonly variant?: "boxed" | "plain";
 }): JSX.Element {
   let content = children;
-  let look = "border-s-3 border-primary bg-notice py-1.5 text-foreground";
+  let look =
+    "rounded-box border-s-3 border-primary bg-notice px-4 py-1.5 text-foreground";
+  if (variant === "plain") {
+    look = "text-muted";
+  }
   if (leading !== undefined) {
     look += " flex items-center gap-3";
     content = (
@@ -56,19 +63,13 @@ function Notice({
       </>
     );
   }
-  return (
-    <p
-      className={`${NOTICE_SURFACE} ${look} in-quest-panel:rounded-none in-quest-panel:border-0 in-quest-panel:bg-transparent in-quest-panel:p-0 in-quest-panel:shadow-none`}
-    >
-      {content}
-    </p>
-  );
+  return <p className={`${NOTICE_SURFACE} ${look}`}>{content}</p>;
 }
 
 const STATUS_SURFACE =
   "rounded-control border border-line bg-status-surface text-foreground";
 const STATUS_EMBLEM = "size-6 bg-status-emblem";
-const BOXED_STATUS_LAYOUT = `${STATUS_SURFACE} flex-nowrap gap-x-2.5 has-[>.status-actions:not(:empty)]:flex-wrap px-3 text-sm`;
+const BOXED_STATUS_LAYOUT = `${STATUS_SURFACE} gap-x-2.5 px-3 text-sm`;
 const BOXED_STATUS = {
   emblem: `grid ${STATUS_EMBLEM}`,
   message: "grow basis-32",
@@ -84,7 +85,7 @@ const STATUS_LAYOUTS = {
     ...BOXED_STATUS,
     box: `${BOXED_STATUS_LAYOUT} py-1 shadow-raised data-[error=true]:border-danger`,
     message:
-      "grow basis-32 [&_a]:pointer-events-auto [&_a]:inline-flex [&_a]:min-h-(--target-size) [&_a]:items-center",
+      "grow basis-32 [&_a]:pointer-events-auto [&_a]:inline-flex [&_a]:min-h-target [&_a]:items-center",
     actions: "pointer-events-auto",
   },
   banner: {
@@ -151,21 +152,30 @@ function FormStatus({
   if (layout === "banner") {
     iconSize = "banner";
   }
-  const empty = !(hasContent(children) || hasContent(actions));
+  const hasActions = hasContent(actions);
+  const empty = !(hasContent(children) || hasActions);
   return (
     <div
-      className={`flex min-w-0 items-center gap-y-1 data-[empty=true]:sr-only data-[empty=true]:[&>.status-emblem]:invisible ${appearance.box}`}
+      className={mergeClasses(
+        "flex min-w-0 items-center gap-y-1 data-[empty=true]:sr-only",
+        appearance.box,
+        hasActions && layout !== "banner" && "flex-wrap",
+      )}
       data-empty={empty}
       data-error={error}
     >
       <span
-        className={`status-emblem shrink-0 place-items-center rounded-full text-primary ${appearance.emblem}`}
+        className={mergeClasses(
+          "shrink-0 place-items-center rounded-full text-primary",
+          appearance.emblem,
+          empty && "invisible",
+        )}
         aria-hidden={true}
       >
         <Icon name={emblem} size={iconSize} />
       </span>
       <div
-        className={`status-message wrap-anywhere min-w-0 ${appearance.message}`}
+        className={`wrap-anywhere min-w-0 ${appearance.message}`}
         aria-live={live}
         role={role}
         ref={ref}
@@ -175,7 +185,7 @@ function FormStatus({
       </div>
       {actions !== undefined && (
         <div
-          className={`status-actions ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-2 empty:hidden ${appearance.actions}`}
+          className={`ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-2 empty:hidden ${appearance.actions}`}
         >
           {actions}
         </div>

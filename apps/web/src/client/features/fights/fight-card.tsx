@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
 import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
@@ -17,6 +16,7 @@ import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/shared/presentation/fights/monster-art-classes.ts";
 import { MonsterAttackStat } from "@/shared/presentation/fights/monster-details.tsx";
+import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { HealthChange } from "@/shared/presentation/ui/health-change.tsx";
 import { HealthMeter } from "@/shared/presentation/ui/health-meter.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
@@ -330,15 +330,15 @@ function FightCardContents({
         <FightBlockers blockers={blockers} />
       )}
       {fight === undefined && blockers.length === 0 && (
-        <Button
-          asChild={true}
-          className="self-start text-sm"
-          variant="secondary"
+        <Link
+          href="/badlands"
+          {...buttonAppearance({
+            className: "self-start text-sm",
+            variant: "secondary",
+          })}
         >
-          <Link href="/badlands">
-            {FIGHTS_COPY.choose} <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
+          {FIGHTS_COPY.choose} <Icon name="arrow-right" />
+        </Link>
       )}
     </FightCardLayout>
   );

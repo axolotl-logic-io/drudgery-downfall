@@ -77,7 +77,7 @@ function QuickAddCheckedOff({
   const hintId = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex min-h-(--target-size) cursor-pointer items-center gap-2">
+      <label className="flex min-h-target cursor-pointer items-center gap-2">
         <input
           aria-describedby={hintId}
           checked={checked}
@@ -269,11 +269,10 @@ function QuickAdd({
         // and focus returns to Quick Add, which a click doesn't focus in
         // Safari.
         returnFocusRef.current = item;
-        if (closePanelAround(item)) {
-          const { activeElement } = document;
-          if (activeElement instanceof HTMLElement) {
-            returnFocusRef.current = activeElement;
-          }
+        if (drawer !== null && closePanelAround(item)) {
+          returnFocusRef.current = document.querySelector(
+            `button[aria-controls="${CSS.escape(drawer.id)}"][data-opened]`,
+          );
         }
         setState({ ...result, open: true });
       }
@@ -295,10 +294,10 @@ function QuickAdd({
     },
     [loadAction, loading, pathname],
   );
-  const restoreFocus = useCallback((event: Event): void => {
-    event.preventDefault();
-    returnFocusRef.current?.focus();
-  }, []);
+  const restoreFocus = useCallback(
+    (): HTMLElement | true => returnFocusRef.current ?? true,
+    [],
+  );
   const closeDialog = useCallback((): void => {
     // Keep the dialog's content through its closing animation.
     if (typeof state === "object") {
