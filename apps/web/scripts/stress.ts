@@ -43,7 +43,7 @@ import {
 import { createSubprocesses } from "./subprocesses.mts";
 
 // The image CI's browser lanes match: Playwright's, at the site's version.
-const BASE_IMAGE = "mcr.microsoft.com/playwright:v1.64.0-noble";
+const BASE_IMAGE = "mcr.microsoft.com/playwright:v1.66.1-noble";
 // A GitHub ubuntu-latest runner's CPUs.
 const RUNNER_CPUS = 4;
 // CI's job deadline.
