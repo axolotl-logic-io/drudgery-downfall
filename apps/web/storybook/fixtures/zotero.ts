@@ -5,10 +5,16 @@ import {
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
 } from "@/shared/domain/zotero/zotero.ts";
+import type { ReferenceFilters } from "@/shared/presentation/zotero/reference-view.ts";
 
 // A synced Zotero Collection list with notes, a reference waiting to send,
 // and a buried reference.
 
+const NO_FILTERS: ReferenceFilters = {
+  hideChecked: false,
+  withNotes: false,
+  uncheckedOrNotes: false,
+};
 const QUEST_ID = GRIMOIRE_ID.parse("33333333-3333-4333-8333-333333333301");
 const PASSAGE = PASSAGE_ID.parse("33333333-3333-4333-8333-333333333302");
 const SYNCED_AT = new Date("2026-12-19T14:20:00.000Z");
@@ -98,4 +104,4 @@ const POPULATED_ZOTERO: ZoteroPassage = {
   ],
 };
 
-export { PASSAGE, POPULATED_ZOTERO, QUEST_ID, SYNCED_AT };
+export { NO_FILTERS, PASSAGE, POPULATED_ZOTERO, QUEST_ID, SYNCED_AT };
