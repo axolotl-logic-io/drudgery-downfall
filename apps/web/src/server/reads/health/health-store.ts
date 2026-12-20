@@ -653,23 +653,24 @@ async function closeFightSlot(
     .where(and(eq(fighters.fightId, fight), isNull(fighters.leftAt)));
 }
 
+// A fight that has ended, by a slaying or a flee, keeps its slot until
+// closed, so close it here. Undoing a flee passes the fight it reopens.
 async function releaseFightSlot(
   tx: Transaction,
   replay: ReplayRead,
-  alreadyClosed?: FightId,
+  reopening?: FightId,
 ): Promise<boolean> {
-  const fight = replay.latest.find(
-    (each) =>
-      each.id !== alreadyClosed &&
-      each.fighters.some(({ leftAt }) => leftAt === null),
-  );
-  const fighter = fight?.fighters.find(({ leftAt }) => leftAt === null);
-  if (fight === undefined || fighter === undefined) {
+  const fight = replay.latest.find((each) => each.id !== reopening);
+  if (fight === undefined) {
     return true;
   }
   const result = replay.results.get(fight.id);
   if (result !== undefined) {
     await closeFightSlot(tx, fight.id, result.endedAt);
+    return true;
+  }
+  const fighter = fight.fighters.find(({ leftAt }) => leftAt === null);
+  if (fighter === undefined) {
     return true;
   }
   const defeat = replay.defeats.get(fighter.id);
@@ -754,7 +755,7 @@ async function undoFlee(
   ) {
     return false;
   }
-  if (!(await releaseFightSlot(tx, replay))) {
+  if (!(await releaseFightSlot(tx, replay, fight.id))) {
     return false;
   }
   await tx

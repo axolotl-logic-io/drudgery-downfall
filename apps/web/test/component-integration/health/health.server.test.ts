@@ -348,6 +348,30 @@ describe("use_case_health", () => {
     ).resolves.toBe(true);
   });
 
+  test("a fight can start after fleeing the last one", async () => {
+    const { owner } = await morning();
+
+    await expect(
+      changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
+    ).resolves.toBe(true);
+
+    const fled = (await readActivityNow(owner.id)).fight;
+    requireTestCondition(fled !== undefined, "The first fight did not start");
+
+    await expect(
+      changeFight(owner.id, { kind: "flee", fight: fled.id }),
+    ).resolves.toBe(true);
+
+    await expect(
+      changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
+    ).resolves.toBe(true);
+
+    const started = (await readActivityNow(owner.id)).fight;
+
+    expect(started?.id).toBeDefined();
+    expect(started?.id).not.toBe(fled.id);
+  });
+
   test("a recurring check-off expires both health reads and Undo restores the original healing", async () => {
     const morningGrimoire = await morning();
     const { owner, quest, stretch, tasksPassage } = morningGrimoire;
