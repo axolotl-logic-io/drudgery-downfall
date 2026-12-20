@@ -1,15 +1,15 @@
 // Accounts, stored in Postgres. A user is found by the email address they
 // signed up with, stored normalized (normalizeEmail), so each address has
-// one account however it is typed; and by the id and session epoch a
-// session token names (src/server/auth/session-token.ts).
+// one account however it is typed.
 //
-// An account is invited when a quest invitation created it, until its user
-// completes sign-up by continuing from an emailed link with a name and a
-// time zone (completeSignUp); every other account is signed up. Account state says
+// An account is invited when a quest invitation created it, or an emailed
+// link to an address with none just did, until its user completes sign-up by
+// continuing from an emailed link with a name and a time zone
+// (completeSignUp); every other account is signed up. Account state says
 // nothing about which quest invitations the user has accepted.
 
 import { and, eq, exists, type SQL, sql } from "drizzle-orm";
-import type { SessionUser } from "@/server/auth/session-token.ts";
+import { endSessionsAndLinksIn } from "@/server/auth/sessions.ts";
 import {
   type Database,
   getDb,
@@ -17,8 +17,7 @@ import {
 } from "@/server/infrastructure/db/client.ts";
 import { expireAccountReads } from "@/server/infrastructure/db/grimoire-read-cache.ts";
 import { grimoireInvitations } from "@/server/infrastructure/db/tables/grimoire-members.ts";
-import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
-import { signInLinks, users } from "@/server/infrastructure/db/tables/users.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { toUser } from "@/server/reads/accounts/user-rows.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
@@ -59,31 +58,18 @@ async function findUserByEmail(email: string): Promise<User | undefined> {
   return toUser(row);
 }
 
-// Signs the user out everywhere: raises their session epoch, which every
-// earlier session no longer matches, and deletes the sign-in links sent to
-// them, together.
+// Signs the user out everywhere: ends every session of theirs and the
+// sign-in links sent to them, together.
 async function endEverySession(id: UserId): Promise<void> {
   await withAppErrors("endEverySession", () =>
     inTransaction(async (tx) => {
-      await tx
-        .update(users)
-        .set({ sessionEpoch: sql`${users.sessionEpoch} + 1` })
-        .where(eq(users.id, id));
-      await tx.delete(signInLinks).where(eq(signInLinks.userId, id));
+      await endSessionsAndLinksIn(tx, id);
       // Their pending quest invitations stay pending, at the top of Quests, but their
       // emailed acceptance links, which sign in, stop working.
       await tx
         .update(grimoireInvitations)
         .set({ tokenHash: null, linkExpiresAt: null })
         .where(eq(grimoireInvitations.inviteeId, id));
-      await tx
-        .delete(signUpLinks)
-        .where(
-          eq(
-            signUpLinks.email,
-            sql`(select email from users where id = ${id})`,
-          ),
-        );
     }),
   );
 }
@@ -144,52 +130,39 @@ async function findOrInviteAccount(
   return id;
 }
 
-// Completes sign-up for an invited account and returns its session identity.
-// An invalid name leaves the invited account untouched. A signed-up account
-// keeps its name, time zone and session epoch.
+// Completes sign-up for an invited account, in tx, and answers whether the
+// account is now signed up. An invalid name leaves the invited account
+// untouched. A signed-up account keeps its name and time zone.
 async function completeSignUpIn(
   tx: Database,
   id: UserId,
   { name, timeZone }: SignUpDetails,
-): Promise<SessionUser | undefined> {
+): Promise<boolean> {
   const [row] = await tx
-    .select({
-      accountState: users.accountState,
-      sessionEpoch: users.sessionEpoch,
-    })
+    .select({ accountState: users.accountState })
     .from(users)
     .where(eq(users.id, id));
   if (row === undefined) {
-    return undefined;
+    return false;
   }
   if (row.accountState !== "invited") {
-    return { id, sessionEpoch: row.sessionEpoch };
+    return true;
   }
   const checked = checkUserName(name);
   if (checked.kind !== "valid") {
-    return undefined;
+    return false;
   }
-  const [saved] = await tx
+  await tx
     .update(users)
     .set({
       accountState: "signed_up",
       name: sql`coalesce(${users.name}, ${checked.name})`,
       timeZone: signUpTimeZone(timeZone),
     })
-    .where(and(eq(users.id, id), eq(users.accountState, "invited")))
-    .returning({ sessionEpoch: users.sessionEpoch });
-  if (saved !== undefined) {
-    return { id, sessionEpoch: saved.sessionEpoch };
-  }
-  // Another request may have completed sign-up since the read.
-  const [current] = await tx
-    .select({ sessionEpoch: users.sessionEpoch })
-    .from(users)
-    .where(and(eq(users.id, id), eq(users.accountState, "signed_up")));
-  if (current === undefined) {
-    return undefined;
-  }
-  return { id, sessionEpoch: current.sessionEpoch };
+    .where(and(eq(users.id, id), eq(users.accountState, "invited")));
+  // Another request may have completed sign-up since the read; either way,
+  // the account is signed up now.
+  return true;
 }
 
 async function completeSignUp(
@@ -199,11 +172,10 @@ async function completeSignUp(
   const completed = await withAppErrors("complete sign-up", () =>
     completeSignUpIn(getDb(), id, details),
   );
-  if (completed === undefined) {
-    return false;
+  if (completed) {
+    await expireAccountReads(id);
   }
-  await expireAccountReads(id);
-  return true;
+  return completed;
 }
 
 export type { SignUpDetails };

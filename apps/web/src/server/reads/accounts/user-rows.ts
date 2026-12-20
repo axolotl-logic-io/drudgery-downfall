@@ -35,7 +35,6 @@ function toUser(row: UserRow | undefined): User | undefined {
     id,
     email: row.email,
     role: userRole(row.role),
-    sessionEpoch: row.sessionEpoch,
     name: row.name ?? undefined,
     accountState: accountState(row.accountState),
     timeZone: row.timeZone,

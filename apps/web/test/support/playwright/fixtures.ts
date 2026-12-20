@@ -45,9 +45,9 @@ import {
   type LaunchOptions,
   type WorkerInfo,
 } from "@playwright/test";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
-import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
+import { verifications } from "@/server/infrastructure/db/tables/sessions.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
@@ -187,7 +187,9 @@ async function useNewAddress(
 ): Promise<void> {
   const address = normalizeEmail(`e2e-new-${crypto.randomUUID()}@example.test`);
   await use(address);
-  await database.delete(signUpLinks).where(eq(signUpLinks.email, address));
+  await database
+    .delete(verifications)
+    .where(eq(sql`(${verifications.value})::jsonb ->> 'email'`, address));
   await database.delete(users).where(eq(users.email, address));
   await endRateLimitWindowsFor({ address });
 }

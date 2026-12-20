@@ -16,12 +16,33 @@ function newToken(): string {
     .replace(BASE64_PADDING, "");
 }
 
-// The token's SHA-256, in hexadecimal, as login_links stores it.
-async function hashToken(token: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", ENCODER.encode(token));
-  return Array.from(new Uint8Array(digest), (byte) =>
+function hexadecimal(bytes: ArrayBuffer): string {
+  return Array.from(new Uint8Array(bytes), (byte) =>
     byte.toString(HEXADECIMAL).padStart(BYTE_HEX_DIGITS, "0"),
   ).join("");
+}
+
+// The token's SHA-256, in hexadecimal, as the site stores emailed links'
+// tokens.
+async function hashToken(token: string): Promise<string> {
+  return hexadecimal(
+    await crypto.subtle.digest("SHA-256", ENCODER.encode(token)),
+  );
+}
+
+// The HMAC-SHA-256 of message under key, in hexadecimal: a key for one
+// purpose derived from a secret shared by several.
+async function deriveKey(key: string, message: string): Promise<string> {
+  const hmacKey = await crypto.subtle.importKey(
+    "raw",
+    ENCODER.encode(key),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return hexadecimal(
+    await crypto.subtle.sign("HMAC", hmacKey, ENCODER.encode(message)),
+  );
 }
 
 // The site's configured origin for emailed links and OAuth callbacks.
@@ -41,4 +62,4 @@ function linkOrigin(): string {
   return url.origin;
 }
 
-export { hashToken, linkOrigin, newToken, TOKEN_FORMAT };
+export { deriveKey, hashToken, linkOrigin, newToken, TOKEN_FORMAT };

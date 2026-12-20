@@ -162,11 +162,11 @@ The signed-in landing page at the site's root, above the Library, the Timer and 
 
 ### Account
 
-A user's identity and saved data, tied to their email address. Public sign-up creates the account when the user confirms their verification link and supplies a name. An **invited account** is set aside when a grimoire invitation goes to an address without an account. Its user supplies a name when completing sign-up. [Account use cases](../apps/web/use-cases/accounts.md) and [invitation acceptance](../apps/web/use-cases/grimoire-members.md#use_case_join_grimoire_by_link)
+A user's identity and saved data, tied to their email address. Public sign-up creates the account when the user continues from their emailed link and supplies a name. An **invited account** is set aside when a grimoire invitation goes to an address without an account. Its user supplies a name when completing sign-up. [Account use cases](../apps/web/use-cases/accounts.md) and [invitation acceptance](../apps/web/use-cases/grimoire-members.md#use_case_join_grimoire_by_link)
 
 ### Session
 
-The signed-in state established when a user confirms an emailed link. Signing out ends the current browser's session. Signing out everywhere ends the account's sessions across browsers and devices. [Account use cases](../apps/web/use-cases/accounts.md)
+The signed-in state established when a user continues from an emailed link. A session lasts 30 days, and the site keeps a record of each one, so it can end them. Signing out ends the current browser's session. Signing out everywhere ends the account's sessions across browsers and devices. [Account use cases](../apps/web/use-cases/accounts.md)
 
 ### Event
 
@@ -292,4 +292,4 @@ An account timer URL with a theme selected for a browser source. The account can
 
 ### Sound effects
 
-The soft fantasy sounds the site plays, from three CC BY 4.0 packs, which Credits names. **Timer sounds** play a low bell as each work period begins and a harp as each break begins. **Experience sounds** play a soft chime for experience gained, fuller for a bigger gain, and a slow swell for a new circle. Each kind has a switch that this browser keeps, in Settings and, for Timer sounds, in Timer preferences. Timer sounds start on and experience sounds off. [Choose sounds use case](../apps/web/use-cases/appearance.md#use_case_choose_sounds)
+The soft fantasy sounds the site plays, from three CC BY 4.0 packs, which Credits names. **Timer sounds** play a low bell as each work period begins and a harp as each break begins. **Experience sounds** play a soft chime for experience gained, fuller for a bigger gain, and a slow swell for a new circle. Each kind has a switch that this browser keeps, in Settings and, for Timer sounds, in Timer preferences. Both start on. [Choose sounds use case](../apps/web/use-cases/appearance.md#use_case_choose_sounds)

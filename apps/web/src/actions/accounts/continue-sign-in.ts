@@ -1,9 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { signInCookie } from "@/server/auth/sign-in-cookie.ts";
 import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
 import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
@@ -25,7 +23,7 @@ const NAME_INVALID: ContinueSignInState = {
 };
 
 // Signs the browser in for 30 days as the user whose emailed link holds the
-// form's token, then opens where the link leads:
+// form's token, using up a sign-in link, then opens where the link leads:
 // - A quest invitation's acceptance link accepts that one invitation and
 //   opens its quest.
 // - A sign-in link opens its local destination, if it has one, or else
@@ -55,7 +53,6 @@ async function continueSignInAction(
   if (authentication.kind !== "authenticated") {
     return redirect(SIGN_IN_LINK_PATH);
   }
-  (await cookies()).set(await signInCookie(authentication.user, now));
   if (authentication.questId !== undefined) {
     return redirect(grimoirePath(authentication.questId));
   }

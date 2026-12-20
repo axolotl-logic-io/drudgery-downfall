@@ -5,8 +5,14 @@
 import { describe, expect, test } from "vitest";
 import config from "../../vitest.ui-integration.config.mts";
 
-// Each browser project's name and the browsers that run its tests.
-function browserProjects(): { name: string; browsers: string[] }[] {
+// Each browser project's name, and the browsers that run its tests, with
+// the files each runs when it runs fewer than the project's.
+interface BrowserProject {
+  name: string;
+  browsers: { browser: string; include?: string[] | undefined }[];
+}
+
+function browserProjects(): BrowserProject[] {
   return (config.test?.projects ?? []).flatMap((project) => {
     if (typeof project !== "object" || !("test" in project)) {
       return [];
@@ -18,16 +24,21 @@ function browserProjects(): { name: string; browsers: string[] }[] {
     return [
       {
         name: String(name),
-        browsers: (browser.instances ?? []).map(({ browser: b }) => b),
+        browsers: (browser.instances ?? []).map(({ browser: b, include }) => ({
+          browser: b,
+          include,
+        })),
       },
     ];
   });
 }
 
 describe("Vitest configuration", () => {
-  // Firefox is the Kindle's only browser (#1466).
-  test("every browser project runs its tests in Chromium, WebKit and Firefox", () => {
+  // Firefox is the Kindle's only browser (apps/kindle/).
+  test("every browser test runs in Chromium, and the same listed files in Firefox and WebKit", () => {
     const projects = browserProjects();
+    const [ui, ...chromiumOnly] = projects;
+    const [chromium, webkit, firefox] = ui?.browsers ?? [];
 
     expect(config.test?.projects).toHaveLength(projects.length);
     expect(projects.map(({ name }) => name)).toStrictEqual([
@@ -36,11 +47,13 @@ describe("Vitest configuration", () => {
       "ui-integration-Asia/Tokyo",
       "ui-integration-touch",
     ]);
-    expect(projects).toStrictEqual(
-      projects.map(({ name }) => ({
-        name,
-        browsers: ["chromium", "webkit", "firefox"],
-      })),
+    expect(chromium).toStrictEqual({ browser: "chromium", include: undefined });
+    expect(webkit?.browser).toBe("webkit");
+    expect(firefox?.browser).toBe("firefox");
+    expect(webkit?.include?.length).toBeGreaterThan(0);
+    expect(firefox?.include).toStrictEqual(webkit?.include);
+    expect(chromiumOnly.map(({ browsers }) => browsers)).toStrictEqual(
+      chromiumOnly.map(() => [{ browser: "chromium", include: undefined }]),
     );
   });
 });

@@ -1,7 +1,7 @@
 // Sign-in link tokens and URLs for the development commands, made as
-// src/server/auth/emailed-link.ts and src/server/writes/accounts/sign-in-links.ts make them:
-// 32 random bytes in base64url in the URL's token parameter, stored as their
-// SHA-256 in hexadecimal. The development commands run under plain Node,
+// src/server/auth/emailed-link.ts and src/server/auth/better-auth.ts make
+// them: 32 random bytes in base64url in the URL's token parameter, stored
+// as their SHA-256 in hexadecimal after Better Auth's magic-link: prefix. The development commands run under plain Node,
 // which can't resolve the site's @/ imports, so this repeats the format, and
 // test/component-integration/scripts/development/sign-in-link-token.test.ts
 // checks it against the site's.
@@ -26,9 +26,14 @@ function newLinkToken(): string {
   return randomBytes(TOKEN_BYTES).toString("base64url");
 }
 
-// The token's SHA-256, in hexadecimal, as login_links stores it.
+// The token's SHA-256, in hexadecimal.
 function hashLinkToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
+}
+
+// The verifications identifier of the sign-in link that holds token.
+function signInLinkIdentifier(token: string): string {
+  return `magic-link:${hashLinkToken(token)}`;
 }
 
 function signInLinkUrl(origin: string, token: string): URL {
@@ -37,4 +42,4 @@ function signInLinkUrl(origin: string, token: string): URL {
   return url;
 }
 
-export { hashLinkToken, linkEmail, newLinkToken, signInLinkUrl };
+export { linkEmail, newLinkToken, signInLinkIdentifier, signInLinkUrl };

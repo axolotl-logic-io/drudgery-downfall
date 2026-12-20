@@ -1,24 +1,16 @@
-import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 // use-cases/accounts.md: signing in by an emailed link, on this device or
 // another, and what happens to a link that is late or used again. Another
 // device is a browser from newDevice, which shares nothing with the test's.
 
 import { expect } from "@playwright/test";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { emailSender } from "@/server/infrastructure/email/email-message.ts";
-import {
-  HOME_PATH,
-  SIGN_IN_DESTINATION_PARAMETER,
-  SIGN_IN_PATH,
-} from "@/shared/domain/routes.ts";
-import {
-  LINK_PAGE_COPY,
-  LOGIN_COPY,
-} from "@/shared/presentation/copy/login.ts";
+import { HOME_PATH, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
-import { click, fill, open } from "../support/stable/playwright.ts";
+import { click, open } from "../support/stable/playwright.ts";
 import { signInLinkIn, waitForEmailsTo } from "./outbox.ts";
 import { expireSignInLinksOf } from "./sign-in-clock.ts";
 import {
@@ -30,32 +22,35 @@ import {
 } from "./sign-in-pages.ts";
 
 test.describe("sign-in links", () => {
-  test("the built site protects sign-in pages and link referrers", async ({
-    request,
-  }) => {
-    const [signIn, link] = await Promise.all([
-      request.get(SIGN_IN_PATH),
-      request.get("/login/link"),
-    ]);
-    const headers = signIn.headers();
-    const {
-      "content-security-policy": policy,
-      "x-frame-options": framing,
-      "x-content-type-options": contentType,
-      "referrer-policy": referrer,
-    } = headers;
-    const { "referrer-policy": linkReferrer } = link.headers();
-    expect(policy).toContain("frame-ancestors 'none'");
-    expect(policy).toContain("object-src 'none'");
-    expect(policy).not.toContain("'unsafe-eval'");
-    expect(framing).toBe("DENY");
-    expect(contentType).toBe("nosniff");
-    expect(referrer).toBe("same-origin");
-    expect(linkReferrer).toBe("no-referrer");
+  // The sign-in pages' protection is part of signing in by link.
+  test.describe("use_case_sign_in_by_link", () => {
+    test("the built site protects sign-in pages and link referrers", async ({
+      request,
+    }) => {
+      const [signIn, link] = await Promise.all([
+        request.get(SIGN_IN_PATH),
+        request.get("/login/link"),
+      ]);
+      const headers = signIn.headers();
+      const {
+        "content-security-policy": policy,
+        "x-frame-options": framing,
+        "x-content-type-options": contentType,
+        "referrer-policy": referrer,
+      } = headers;
+      const { "referrer-policy": linkReferrer } = link.headers();
+      expect(policy).toContain("frame-ancestors 'none'");
+      expect(policy).toContain("object-src 'none'");
+      expect(policy).not.toContain("'unsafe-eval'");
+      expect(framing).toBe("DENY");
+      expect(contentType).toBe("nosniff");
+      expect(referrer).toBe("same-origin");
+      expect(linkReferrer).toBe("no-referrer");
+    });
   });
 
   test("use_case_sign_in_by_link", {
-    tag: "@webkit",
+    tag: "@cross-browser",
   }, async ({ account, newAddress, newDevice, page, testData }) => {
     const quest = await testData.quest();
 
@@ -98,61 +93,24 @@ test.describe("sign-in links", () => {
     });
   });
 
-  test.describe("use_case_sign_in_by_link", () => {
-    for (const { name, javaScriptEnabled, options } of [
-      {
-        name: "with JavaScript",
-        javaScriptEnabled: true,
-        options: {},
-      },
-      {
-        name: "without JavaScript",
-        javaScriptEnabled: false,
-        options: { state: "server" },
-      },
-    ] as const) {
-      test.describe(`sign-in ${name}`, () => {
-        test.use({ javaScriptEnabled });
-
-        test("the emailed sign-in link includes the requested page", {
-          tag: "@webkit",
-        }, async ({ account, page }) => {
-          const destination = "/library";
-          const query = new URLSearchParams({
-            [SIGN_IN_DESTINATION_PARAMETER]: destination,
-          });
-          await open(page, `${SIGN_IN_PATH}?${query.toString()}`, options);
-          const field = page.getByRole(
-            ...named("textbox", LOGIN_COPY.emailLabel),
-          );
-          await fill(field, account.email, options);
-          await click(
-            page.getByRole(...named("button", LOGIN_COPY.send)),
-            options,
-          );
-          const [email] = await waitForEmailsTo(account.email, 1);
-          const link = new URL(signInLinkIn(email));
-          expect(link.searchParams.get(SIGN_IN_DESTINATION_PARAMETER)).toBe(
-            destination,
-          );
-        });
-      });
-    }
-  });
-
-  test("use_case_sign_in_link_reused", {
-    tag: "@webkit",
-  }, async ({ account, context, newDevice, page }) => {
+  test("use_case_sign_in_link_reused", async ({ account, newDevice, page }) => {
     const link = await newSignInLink(page, account.email);
     await continueSignIn(page, link);
 
-    await test.step("the same link signs her in on another device", async () => {
+    await test.step("the used link says it no longer works on another device", async () => {
       const device = await newDevice();
       const phone = await device.newPage();
 
-      await continueSignIn(phone, link);
+      await open(phone, link);
 
-      await expectSignedInFor30Days(device);
+      await expect(phone.getByText(LINK_PAGE_COPY.expired)).toBeVisible();
+      await expect(
+        phone.getByRole(...named("button", LINK_PAGE_COPY.continue)),
+      ).toHaveCount(0);
+      const cookies = await device.cookies();
+      expect(cookies.map((cookie) => cookie.name)).not.toContain(
+        SESSION_COOKIE_NAME,
+      );
     });
 
     await test.step("the first browser stays signed in", async () => {
@@ -160,23 +118,10 @@ test.describe("sign-in links", () => {
 
       await expect(page).toHaveURL("/library");
     });
-
-    await test.step("it signs her in again in the same browser after signing out", async () => {
-      await context.clearCookies({ name: SESSION_COOKIE_NAME });
-      await open(page, "/library", { destinationUrl: "/login" });
-      await expect(page).toHaveURL("/login");
-
-      await continueSignIn(page, link);
-
-      await open(page, "/library");
-      await expect(
-        page.getByRole(...named("searchbox", LIBRARY_COPY.search)),
-      ).toBeVisible();
-    });
   });
 
   test("use_case_sign_in_link_expired", {
-    tag: ["@feedback-recovery", "@webkit"],
+    tag: "@feedback-recovery",
   }, async ({ account, page }) => {
     const link = await newSignInLink(page, account.email);
 

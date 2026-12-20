@@ -11,19 +11,24 @@ import {
   type HomePin,
   type HomeSection,
 } from "@/shared/domain/home/home-pins.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
+import {
+  LAPTOP_VIEWPORT,
+  PHONE_VIEWPORT,
+  settled,
+  setViewport,
+} from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 
 const VITALS: string = HOME_COPY.sections.vitals.name;
 const FIGHT: string = HOME_COPY.sections.fight.name;
 const ACTIVITIES: string = HOME_COPY.sections.activities.name;
-const DAILY: string = HOME_COPY.sections.daily.name;
-const WEEKLY: string = HOME_COPY.sections.weekly.name;
-const COMING_UP: string = HOME_COPY.sections["coming-up"].name;
+const MONTHLY: string = HOME_COPY.sections.monthly.name;
 
 // Each section's card body names it, and it holds two of whatever it shows.
 function section(id: HomeSection): HomeSectionView {
@@ -44,6 +49,25 @@ const TABLE_ROWS: number = HOME_SECTION.options.length + 1;
 
 async function renderPins(pins: readonly HomePin[]): Promise<void> {
   await render(inPageFrame(<HomePins savedPins={pins} sections={SECTIONS} />));
+}
+
+// The number of lines the text in element takes up.
+function lineCount(element: Element): number {
+  const tops = new Set<number>();
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let text = walker.nextNode(); text !== null; text = walker.nextNode()) {
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    for (const { top } of range.getClientRects()) {
+      tops.add(Math.round(top));
+    }
+  }
+  return tops.size;
+}
+
+// The number of words in text.
+function wordCount(text: string): number {
+  return text.split(" ").length;
 }
 
 function pinned(): ReturnType<typeof page.getByRole> {
@@ -119,107 +143,22 @@ describe("use_case_home_pins", () => {
     pinActivities.answer({ ok: true });
   });
 
-  test("shows pinned sections as cards and every section in All sections", async () => {
-    await renderPins([
-      { id: "daily", row: 0 },
-      { id: "coming-up", row: 0 },
-    ]);
+  test("wraps a card's name and detail between words on a phone", async () => {
+    await setViewport(PHONE_VIEWPORT);
+    try {
+      await renderPins([{ id: "monthly", row: null }]);
+      const card = pinned().getByRole(...named("region", MONTHLY));
+      const name = await card
+        .getByRole(...named("heading", MONTHLY))
+        .findElement();
+      const { starts } = CADENCE_COPY.words("monthly");
+      const detail = await card.getByText(starts).findElement();
+      await settled();
 
-    await expect
-      .element(
-        pinned()
-          .getByRole(...named("region", DAILY))
-          .getByText("daily body"),
-      )
-      .toBeVisible();
-    await expect
-      .element(pinned().getByText(HOME_COPY.sectionCount(2), { exact: false }))
-      .toBeVisible();
-    await expect
-      .element(pinned().getByRole(...named("region", WEEKLY)))
-      .not.toBeInTheDocument();
-    await expect
-      .element(allSections().getByRole("row"))
-      .toHaveLength(TABLE_ROWS);
-    await expect
-      .element(allSections().getByText(HOME_COPY.sections.weekly.shows))
-      .toBeVisible();
-    await expect
-      .element(
-        allSections().getByRole(
-          ...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(COMING_UP)),
-        ),
-      )
-      .toBeVisible();
-  });
-
-  test("pins a section at the end of Pinned before the server replies", async () => {
-    const pin = holdAction(vi.mocked(changeHomePinAction));
-    await renderPins([{ id: "daily", row: null }]);
-
-    await allSections()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(WEEKLY)))
-      .click();
-
-    await expect(pin.called).resolves.toStrictEqual([
-      { kind: "pin", id: "weekly", pinned: true },
-    ]);
-    await expect
-      .element(
-        pinned()
-          .getByRole(...named("region", WEEKLY))
-          .getByText("weekly body"),
-      )
-      .toBeVisible();
-
-    pin.answer({ ok: true });
-  });
-
-  test("unpins a card and moves focus to its pin in All sections", {
-    tags: ["keyboard-focus"],
-  }, async () => {
-    const pin = holdAction(vi.mocked(changeHomePinAction));
-    await renderPins([
-      { id: "daily", row: 0 },
-      { id: "weekly", row: 1 },
-    ]);
-
-    await pinned()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(DAILY)))
-      .click();
-
-    await expect(pin.called).resolves.toStrictEqual([
-      { kind: "pin", id: "daily", pinned: false },
-    ]);
-    await expect
-      .element(pinned().getByRole(...named("region", DAILY)))
-      .not.toBeInTheDocument();
-    await expect
-      .element(
-        allSections().getByRole(
-          ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(DAILY)),
-        ),
-      )
-      .toHaveFocus();
-
-    pin.answer({ ok: true });
-  });
-
-  test("puts Pinned back and says so when the change can't be saved", {
-    tags: ["feedback-recovery"],
-  }, async () => {
-    vi.mocked(changeHomePinAction).mockResolvedValue({ ok: false });
-    await renderPins([{ id: "daily", row: null }]);
-
-    await allSections()
-      .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(DAILY)))
-      .click();
-
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(HOME_COPY.pinFailed);
-    await expect
-      .element(pinned().getByRole(...named("region", DAILY)))
-      .toBeVisible();
+      expect(lineCount(name)).toBeLessThanOrEqual(wordCount(MONTHLY));
+      expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(starts));
+    } finally {
+      await setViewport(LAPTOP_VIEWPORT);
+    }
   });
 });

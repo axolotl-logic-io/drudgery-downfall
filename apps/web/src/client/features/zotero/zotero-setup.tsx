@@ -153,7 +153,7 @@ function ConnectedStep({
               size="sm"
               tone="danger"
               disabled={busy}
-              aria-label={COPY.disconnect}
+              aria-label={STEPS.changeName}
             >
               {STEPS.change}
             </Button>

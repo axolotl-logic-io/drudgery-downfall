@@ -39,7 +39,8 @@ function readDatabaseUrlForTooling(): string {
   return readIfSet("DATABASE_URL") ?? "";
 }
 
-// The HMAC key that signs the session cookie.
+// The secret that Better Auth's key (src/server/auth/better-auth.ts), the
+// rate limits' keys and the Zotero credential key are derived from.
 function readSessionSecret(): string {
   return readRequired("SESSION_SECRET");
 }

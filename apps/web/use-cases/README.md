@@ -2,11 +2,11 @@
 
 How users use Drudgery's Downfall, described from the user's side of the screen. Tests are derived from these cases.
 
-Choose each case's primary lane in `scripts/test-env/primary-use-case-lanes.ts`. Use the test levels and lane guidance in `docs/project-practices.md` to choose the lane that can observe the case's main risk.
+Test a case where it has a risk to observe: an interaction, a layout, or behavior such as saving or timing. Use the test levels and lane guidance in `docs/project-practices.md` to choose the lane. A case needs no test that only checks static text or links.
 
-Name a test with the use-case slug, or put tests for the case in a group named with the slug. In a full local test run, each lane's runner must report a passing test for every case assigned to that lane. A group needs a passing descendant. Review the test's assertions to confirm they exercise the risk.
+Name a test with the use-case slug, or put tests for the case in a group named with the slug. Review the test's assertions to confirm they exercise the risk.
 
-The repository guard checks slug uniqueness, lane assignments, Areas index entries, and relative links.
+The repository guard checks slug uniqueness, Areas index entries and relative links. It also checks that the system and acceptance tests name only cases that exist.
 
 ## Who uses the site
 

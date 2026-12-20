@@ -17,7 +17,7 @@ function preference(origin: string, theme: string, site = SITE): NextRequest {
 
 describe("appearance", () => {
   test("a signed-out visitor can save a theme", async () => {
-    expect((await proxy(preference(SITE, "espresso-leather"))).status).toBe(
+    expect(proxy(preference(SITE, "espresso-leather")).status).toBe(
       HTTP_STATUS.ok,
     );
 

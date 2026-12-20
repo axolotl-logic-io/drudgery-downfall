@@ -4,8 +4,7 @@ import { connection } from "next/server";
 import type { JSX } from "react";
 import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
-import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { readSignUpEmail } from "@/server/reads/accounts/sign-up-link-reads.ts";
+import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/reads/grimoires/membership-reads.ts";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
 import { timeZoneChoices } from "@/shared/domain/accounts/time-zone.ts";
@@ -40,8 +39,8 @@ export const metadata: Metadata = {
 // continuing creates or completes their account, and with their time zone,
 // which starts at the browser's own. An acceptance link names
 // the quest and who invited them, and warns when the browser is signed in
-// to another account. For a link that has expired or no longer works,
-// whatever kind it was, it says so, and where a pending invitation is
+// to another account. For a link that has expired, been used or no longer
+// works, whatever kind it was, it says so, and where a pending invitation is
 // found, with a way to log in, or to Quests when the browser is signed in.
 // It says nothing of whose link it was.
 export default async function SignInLinkPage({
@@ -55,10 +54,9 @@ export default async function SignInLinkPage({
   // a prerender, such as a prefetch's.
   await connection();
   const now = systemNow();
-  const [invitation, user, signupEmail] = await Promise.all([
+  const [invitation, link] = await Promise.all([
     readInvitationLink(token, now),
-    readSignInLinkUser(token, now),
-    readSignUpEmail(token, now),
+    readSignInLink(token, now),
   ]);
   if (invitation !== undefined) {
     const viewer = await currentUser();
@@ -85,7 +83,7 @@ export default async function SignInLinkPage({
       </SignInPanel>
     );
   }
-  if (user === undefined && signupEmail === undefined) {
+  if (link === undefined) {
     const viewer = await currentUser();
     return (
       <SignInPanel intro={LINK_PAGE_COPY.expired}>
@@ -104,7 +102,7 @@ export default async function SignInLinkPage({
     );
   }
   let intro: string = LINK_PAGE_COPY.intro;
-  const signup = user === undefined || user.needsName;
+  const signup = link.needsName;
   if (signup) {
     intro = LINK_PAGE_COPY.signupIntro;
   }

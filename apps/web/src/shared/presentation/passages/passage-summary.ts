@@ -6,7 +6,10 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import type { ZoteroReferenceSummary } from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { outlineSummary } from "@/shared/domain/essays/outline.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { shownItems } from "@/shared/domain/passages/passage-filters.ts";
+import {
+  shownCount,
+  shownItems,
+} from "@/shared/domain/passages/passage-filters.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
@@ -42,7 +45,7 @@ function passageSize(
   }
   return GRIMOIRE_OVERVIEW_COPY.passageSize(
     list.type,
-    shownItems(list, contents, today).length,
+    shownCount(list, shownItems(list, contents, today)),
   );
 }
 

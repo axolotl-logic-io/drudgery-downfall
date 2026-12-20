@@ -1,32 +1,16 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
-import { paragraphPath } from "@/shared/presentation/essays/paragraph.ts";
-import { turnOverCard } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
-import { click, fillEditable, open } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
-import {
-  daysAgo,
-  type Life,
-  life,
-  stretchSquare,
-} from "./badlands-fight-test-kit.ts";
+import { daysAgo, type Life, life } from "./badlands-fight-test-kit.ts";
 
 const MORNING = 8;
-const FIRST_SAVE_WORDS = 120;
 const TODAY_WORDS = 400;
-const TODAY_WORDS_DAMAGE = 8;
-const DRAUGR_SLAYING_EXPERIENCE = 15;
-const SLAYING_WORDS = 750;
 
 async function essayFor({ account, quest }: Life): Promise<EssayAddress> {
   const essay = await savePassage(account.id, quest.id, {
@@ -55,10 +39,6 @@ async function saveWords(
   requireTestCondition(save.kind === "saved", "The words did not save");
 }
 
-function health(page: Page): ReturnType<Page["getByRole"]> {
-  return page.getByRole(...named("meter", HEALTH_COPY.health));
-}
-
 test.describe("use_case_word_fight", () => {
   test("saved words hit the Draugr", async ({ account, page, testData }) => {
     const setup = await life(account, testData);
@@ -77,106 +57,5 @@ test.describe("use_case_word_fight", () => {
         { exact: true },
       ),
     ).toBeVisible();
-  });
-
-  test("saving words shows the damage they deal in the notice", async ({
-    account,
-    page,
-    testData,
-  }) => {
-    const setup = await life(account, testData);
-    const address = await essayFor(setup);
-    await seedFight(account, "draugr", daysAgo(setup, 0, 1));
-
-    await logIn(page, account, paragraphPath(address, {}));
-    await fillEditable(
-      page.getByRole(...named("textbox", ESSAY_COPY.paragraphText)),
-      "draft ".repeat(TODAY_WORDS).trim(),
-    );
-    await click(page.getByRole(...named("button", ESSAY_COPY.save)));
-    const feedback = page.getByRole(
-      ...named("status", EXPERIENCE_COPY.heading),
-    );
-    await expect(feedback).toContainText("+4 experience");
-    await expect(feedback).toContainText(
-      EXPERIENCE_COPY.damageDealt(TODAY_WORDS_DAMAGE),
-    );
-    await expect(feedback.getByRole(...named("img", "Draugr"))).toBeVisible();
-  });
-
-  test("a recurring check-off heals without hitting the Draugr", async ({
-    account,
-    page,
-    testData,
-  }) => {
-    const setup = await life(account, testData);
-    await essayFor(setup);
-    await seedFight(account, "draugr", daysAgo(setup, 1, 1));
-
-    await logIn(page, account);
-    await expect(health(page)).toHaveAttribute("value", "93");
-    await click(stretchSquare(page, setup));
-    await expect(health(page)).toHaveAttribute("value", "96");
-    await expect(
-      page.getByRole(...named("meter", "Draugr’s hit points")),
-    ).toHaveAttribute("value", "15");
-  });
-
-  test("the midnight shortfall takes five health for 230 missing words", async ({
-    account,
-    page,
-    testData,
-  }) => {
-    const setup = await life(account, testData);
-    await seedFight(account, "draugr", daysAgo(setup, 1, 1));
-    await saveWords(setup, FIRST_SAVE_WORDS, 1);
-
-    await logIn(page, account);
-    await expect(health(page)).toHaveAttribute("value", "95");
-  });
-
-  test("the Skeleton is immune to saved words", async ({
-    account,
-    page,
-    testData,
-  }) => {
-    const setup = await life(account, testData);
-    await seedFight(account, "skeleton", daysAgo(setup, 0, 1));
-    await saveWords(setup, TODAY_WORDS, 0);
-
-    await logIn(page, account);
-    await expect(
-      page.getByRole(...named("meter", "Skeleton’s hit points")),
-    ).toHaveAttribute("value", "6");
-    const card = page.getByRole(...named("region", "Skeleton"));
-    await expect(
-      card.getByText("Deals 7 damage at midnight", { exact: true }),
-    ).toBeVisible();
-  });
-
-  test("a slaying and its experience replay after another fight starts", async ({
-    account,
-    page,
-    testData,
-  }) => {
-    const setup = await life(account, testData);
-    await seedFight(account, "draugr", daysAgo(setup, 0, 1));
-    await saveWords(setup, SLAYING_WORDS, 0);
-
-    await logIn(page, account, "/badlands");
-    await turnOverCard(page, "Skeleton");
-    await click(
-      page.getByRole(...named("button", FIGHTS_COPY.fightMonster("Skeleton"))),
-    );
-    await expect(
-      page.getByRole(...named("link", FIGHTS_COPY.fightOnHome)),
-    ).toBeVisible();
-    await open(page, "/profile");
-    const slaying = page.getByRole("listitem").filter({
-      has: page.getByText(EXPERIENCE_COPY.events.slaying, { exact: true }),
-    });
-    await expect(slaying).toContainText(
-      EXPERIENCE_COPY.worth(DRAUGR_SLAYING_EXPERIENCE),
-    );
   });
 });

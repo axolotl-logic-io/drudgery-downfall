@@ -35,12 +35,9 @@ test.describe("site access", () => {
     });
   });
 
-  test("use_case_return_signed_in", { tag: "@navigation-context" }, async ({
-    account,
-    context,
-    page,
-    testData,
-  }) => {
+  test("use_case_return_signed_in", {
+    tag: ["@navigation-context", "@cross-browser"],
+  }, async ({ account, context, page, testData }) => {
     const grimoire = await testData.quest();
     await signInByLink(page, account.email);
     await page.close();

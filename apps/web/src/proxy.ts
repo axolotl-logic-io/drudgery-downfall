@@ -1,10 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import {
-  readSessionToken,
-  SESSION_COOKIE_NAME,
-} from "@/server/auth/session-token.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
-import { systemNow } from "@/shared/domain/clock.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import { PAGE_ADDRESS_HEADER, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { TIMER_PATH } from "@/shared/domain/timer/schedule.ts";
@@ -34,9 +29,11 @@ function isPublicPath(pathname: string): boolean {
   );
 }
 
-// Private pages require a signed, unexpired session cookie. The page checks
-// the current user and session epoch. API routes handle their own sessions.
-export async function proxy(request: NextRequest): Promise<Response> {
+// Private pages require a session cookie. The page checks that the cookie
+// holds a session that is still the user's (src/server/auth/current-user.ts),
+// which needs the database, so the proxy only looks for it. API routes handle
+// their own sessions.
+export function proxy(request: NextRequest): Response {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/")) {
     return NextResponse.next();
@@ -49,13 +46,7 @@ export async function proxy(request: NextRequest): Promise<Response> {
     return NextResponse.next({ request: { headers } });
   }
 
-  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const session = await readSessionToken(
-    token,
-    readSessionSecret(),
-    systemNow(),
-  );
-  if (session !== undefined) {
+  if (request.cookies.has(SESSION_COOKIE_NAME)) {
     return NextResponse.next({ request: { headers } });
   }
 

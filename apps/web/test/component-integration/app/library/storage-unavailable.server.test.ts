@@ -17,11 +17,11 @@ import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import LibraryPage from "@/app/library/page.tsx";
 import { spyOnErrorLog } from "../../errors/error-log-spy.ts";
-import { signIn } from "../../test-database/session-test-kit.ts";
+import { sessionCookies } from "../../test-database/session-test-kit.ts";
 import {
+  heldSessionCookie,
   restoreStorage,
   stubStorageDown,
-  unstoredUser,
 } from "../../test-database/storage-down-test-kit.ts";
 
 // The storage failure, as the error boundary reads it.
@@ -30,16 +30,16 @@ const UNREACHABLE = {
   digest: "database-unreachable",
 };
 
-const user = unstoredUser();
-
 describe("storage unavailability", () => {
   beforeAll(() => {
     stubStorageDown();
   });
 
-  // Failures are logged; the tests read what each call did instead.
-  beforeEach(() => {
+  // Failures are logged; the tests read what each call did instead. Her
+  // browser holds the session it got before the storage went down.
+  beforeEach(async () => {
     spyOnErrorLog();
+    (await sessionCookies()).set(await heldSessionCookie());
   });
 
   afterAll(() => {
@@ -48,8 +48,6 @@ describe("storage unavailability", () => {
 
   describe("use_case_storage_unavailable", () => {
     test("her quests and a quest fail with the storage case", async () => {
-      await signIn(user);
-
       await Promise.all([
         expect(
           LibraryPage({
@@ -67,8 +65,6 @@ describe("storage unavailability", () => {
     });
 
     test("starting a quest fails with the storage case", async () => {
-      await signIn(user);
-
       await expect(
         startGrimoireAction({
           submissionId: crypto.randomUUID(),

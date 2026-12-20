@@ -4,7 +4,7 @@
 // about something else.
 
 import { type BrowserContext, expect, type Page } from "@playwright/test";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import {
   LINK_PAGE_COPY,

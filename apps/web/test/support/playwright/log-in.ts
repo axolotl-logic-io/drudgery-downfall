@@ -1,36 +1,61 @@
 import { expect, type Page, test } from "@playwright/test";
-import {
-  type SessionUser,
-  sessionCookie,
-} from "@/server/auth/session-token.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { eq } from "drizzle-orm";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
+import { newSessionCookie } from "@/server/auth/sessions.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { type OpenOptions, open } from "../stable/playwright.ts";
 
 const MS_PER_SECOND = 1000;
+const MS_PER_DAY = 86_400_000;
+const SESSION_DAYS = 30;
+const SESSION_MS: number = SESSION_DAYS * MS_PER_DAY;
 
-// Signs the page's browser in as account, without opening a page.
+// The session token that a signed session cookie value holds before the
+// dot that starts its signature.
+function sessionToken(value: string): string {
+  const [token = ""] = decodeURIComponent(value).split(".");
+  return token;
+}
+
+// Signs the page's browser in as account, without opening a page, with a
+// new session that started at signedInAt. A session lasts 30 days, and so
+// does its cookie, so for a session that has since ended the browser has
+// dropped the cookie: it then holds none.
 async function addSession(
   page: Page,
-  account: SessionUser,
+  account: Pick<User, "id">,
   signedInAt: Date = new Date(),
 ): Promise<void> {
   const { baseURL } = test.info().project.use;
   if (baseURL === undefined) {
     throw new Error("Signing in needs the config's baseURL");
   }
-  const { maxAge, sameSite, ...cookie } = await sessionCookie(
-    account,
-    readSessionSecret(),
-    signedInAt,
-  );
-  // Keep the browser cookie present when a test supplies an expired token.
+  const cookie = await newSessionCookie(account.id);
+  if (cookie === undefined) {
+    throw new Error("Signing in needs a saved account");
+  }
+  const expiresAt = new Date(signedInAt.getTime() + SESSION_MS);
+  await getDb()
+    .update(sessions)
+    .set({ createdAt: signedInAt, expiresAt })
+    .where(eq(sessions.token, sessionToken(cookie.value)));
+  if (expiresAt.getTime() <= Date.now()) {
+    await page.context().clearCookies({ name: SESSION_COOKIE_NAME });
+    return;
+  }
   await page.context().addCookies([
     {
-      ...cookie,
+      name: cookie.name,
+      value: cookie.value,
       domain: new URL(baseURL).hostname,
-      sameSite: "Lax" satisfies Capitalize<typeof sameSite>,
-      expires: Math.floor(Date.now() / MS_PER_SECOND) + maxAge,
+      path: cookie.path ?? "/",
+      httpOnly: cookie.httpOnly ?? true,
+      secure: cookie.secure ?? true,
+      sameSite: "Lax",
+      expires: Math.floor(expiresAt.getTime() / MS_PER_SECOND),
     },
   ]);
 }
@@ -41,7 +66,7 @@ async function addSession(
 // the session as well.
 async function logIn(
   page: Page,
-  account: SessionUser,
+  account: Pick<User, "id">,
   path = HOME_PATH,
   options: OpenOptions = {},
 ): Promise<void> {

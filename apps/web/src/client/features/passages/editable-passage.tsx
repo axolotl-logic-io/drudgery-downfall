@@ -47,6 +47,7 @@ import { sameText } from "@/shared/domain/passages/passage.ts";
 import {
   byActivityStart,
   holds,
+  shownCount,
   shownItems,
 } from "@/shared/domain/passages/passage-filters.ts";
 import {
@@ -85,6 +86,9 @@ type PassageView =
   | { readonly view: "page" }
   | {
       readonly view: "preview";
+      // The section's name, which tells it from another quest's list of the
+      // same name on the Library.
+      readonly label: string;
       readonly heading?: boolean;
       readonly className?: string;
       readonly footer?: ReactNode;
@@ -176,7 +180,7 @@ function PassageCardSpells({
       <section
         ref={sectionRef}
         tabIndex={-1}
-        aria-label={list.name}
+        aria-label={card.label}
         className={`min-w-0 px-3 pt-1 pb-2 ${card.className ?? ""}`}
       >
         {card.heading === true && (
@@ -282,14 +286,19 @@ function PassageSpells(props: PassageProps): JSX.Element {
       if (!pinned || change.kind !== "check") {
         return runOn(list, change);
       }
-      keepFocus(sectionRef.current, addRef.current ?? sectionRef.current);
+      // A one-off task leaves the pinned passage when checked off, and a
+      // recurring task stays, checked, until its next period.
+      const leaving = items.find(({ id }) => id === change.id);
+      if (leaving?.recurring !== true) {
+        keepFocus(sectionRef.current, addRef.current ?? sectionRef.current);
+      }
       return runOn(list, change, {
         show: (): void => {
           showCheck(change);
         },
       });
     },
-    [list, pinned, runOn, showCheck],
+    [items, list, pinned, runOn, showCheck],
   );
   const place = useCallback(
     (id: string, before: string | undefined): Promise<boolean> => {
@@ -479,7 +488,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
     body = (
       <PassageCardSpells
         card={props}
-        count={shown.length}
+        count={shownCount(list, shown)}
         sectionRef={sectionRef}
         addRef={addRef}
         onAdd={startAdding}

@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
-import { signInLinks, users } from "@/server/infrastructure/db/tables/users.ts";
+import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { databaseErrorCase } from "@/server/infrastructure/errors/neon-errors.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -78,9 +79,9 @@ describe("database client", () => {
 
   test("a native PostgreSQL constraint error is a failed query", async () => {
     const failure = await getDb()
-      .insert(signInLinks)
+      .insert(sessions)
       .values({
-        tokenHash: crypto.randomUUID(),
+        token: crypto.randomUUID(),
         userId: crypto.randomUUID(),
         expiresAt: await testDatabaseTime(),
       })

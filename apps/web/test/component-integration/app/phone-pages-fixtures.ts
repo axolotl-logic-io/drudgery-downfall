@@ -2,15 +2,10 @@
 // stores return it: what each page shows beyond page-fixtures.ts's
 // quests.
 
-import type { SessionUser } from "@/server/auth/session-token.ts";
-import { userIdFixture } from "../../support/id-fixtures.ts";
+import type { SignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 
-// The user a sign-in link that works signs in: a signed-up account, so
-// continuing needs no name.
-const LINK_USER: SessionUser & { readonly needsName: boolean } = {
-  id: userIdFixture("5b1f0c3e-8a2d-4c6b-9e7f-0a1b2c3d4e5f"),
-  sessionEpoch: 0,
-  needsName: false,
-};
+// A sign-in link that works, for a signed-up account, so continuing needs
+// no name.
+const SIGN_IN_LINK: SignInLink = { needsName: false };
 
-export { LINK_USER };
+export { SIGN_IN_LINK };

@@ -8,7 +8,7 @@ Anyone can create an account by verifying their email address.
 
 - **Prerequisites:** The address has no account.
 - **Steps:** Open Log in or sign up, or Sign up, enter an email address and request a link. Open the emailed link, enter a required Name, check the Time zone, which starts at the browser's own, and choose Continue.
-- **Outcome:** Requesting a link and opening it create no account or session. Confirmation validates and saves the name and the time zone, or UTC for a time zone the site doesn't know, and creates one ordinary account for the verified, normalized address, signs the browser in for 30 days, reaching Home. No invitation, code or password is required. Verification links expire after 30 minutes, are replaced by a fresh request, and can be confirmed once. Invalid, expired, replaced and used links create no account or session. Concurrent confirmations create at most one account; a failed account insert preserves the link for retry. Public sign-up shares sign-in request limits.
+- **Outcome:** Requesting a link and opening it create no account or session. Confirmation validates and saves the name and the time zone, or UTC for a time zone the site doesn't know, and creates one ordinary account for the verified, normalized address, signs the browser in for 30 days, reaching Home. No invitation, code or password is required. A link works once, within 30 minutes of being sent; a name that isn't valid leaves it unused. Each request sends a new link, and a link already sent keeps working. Invalid, expired and used links create no account or session. Concurrent confirmations create at most one account. If saving the account fails, the link is used up, and the user requests a new one. Public sign-up shares sign-in request limits.
 
 ## use_case_sign_up_existing_email
 
@@ -16,7 +16,7 @@ An existing user enters their address on Sign up.
 
 - **Prerequisites:** `use_case_sign_up`.
 - **Steps:** Enter the same email, optionally with different casing or surrounding whitespace, and request a link. Open it and continue.
-- **Outcome:** The address receives a normal reusable sign-in link. The user reaches the same account with its role and data unchanged. No duplicate account is created. The form gives the same confirmation as for a new address. An account a grimoire invitation created gets a sign-in link too; continuing from it asks for a name and completes sign-up ([`use_case_join_grimoire_by_link`](grimoire-members.md#use_case_join_grimoire_by_link)).
+- **Outcome:** The address receives a normal sign-in link. The user reaches the same account with its role and data unchanged. No duplicate account is created. The form gives the same confirmation as for a new address. An account a grimoire invitation created gets a sign-in link too; continuing from it asks for a name and completes sign-up ([`use_case_join_grimoire_by_link`](grimoire-members.md#use_case_join_grimoire_by_link)).
 
 ## use_case_sign_in_by_link
 
@@ -35,7 +35,7 @@ The user signs in with a link the site emails them, on this device or another.
   - [`use_case_view_library`](library-and-grimoires.md#use_case_view_library): see what the user has been working on.
   - [`use_case_new_grimoire`](library-and-grimoires.md#use_case_new_grimoire): start learning something new.
   - [`use_case_return_signed_in`](access.md#use_case_return_signed_in): come back another day without signing in again.
-  - `use_case_sign_in_link_reused`: sign in on another device with the same link.
+  - `use_case_sign_in_link_reused`: the user opens the same link again.
   - `use_case_sign_in_link_expired`: the user opens the link too late.
 
 ## use_case_sign_in_link_expired
@@ -52,15 +52,15 @@ The user opens a sign-in link more than 30 minutes after the site sent it.
 
 ## use_case_sign_in_link_reused
 
-The user follows the same sign-in link more than once within its 30 minutes.
+The user opens a sign-in link they have already continued from.
 
-- **Prerequisites:** `use_case_sign_in_by_link`, less than 30 minutes after the link was sent.
+- **Prerequisites:** `use_case_sign_in_by_link`.
 - **Steps:**
   - The user opens the same link again, in another browser or on another device, or in the same browser after signing out.
-  - The user continues, as the first time.
-- **Outcome:** the user is signed in there too, for 30 days, and the browser the user signed in on first stays signed in. The link keeps working for any number of sign-ins until 30 minutes after it was sent, unless the user signs out everywhere first.
+  - The page says the link has expired or no longer works, with a link to the sign-in page to ask for a new one.
+- **Outcome:** a sign-in link signs in once. The browser that opened it again stays signed out, and the browser the user signed in on first stays signed in. To sign in on another device, the user asks for a new link there.
 - **Next:**
-  - `use_case_sign_in_link_expired`: the user tries the link again after 30 minutes.
+  - `use_case_sign_in_by_link`: ask for a new link.
   - `use_case_sign_out_everywhere`: the user shouldn't have signed in on a shared computer.
 
 ## use_case_too_many_sign_in_requests

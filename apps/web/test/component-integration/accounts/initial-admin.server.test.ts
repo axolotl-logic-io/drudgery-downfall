@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
-import { signInLinks } from "@/server/infrastructure/db/tables/users.ts";
+import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
 import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
 import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
@@ -51,7 +51,7 @@ describe("initial admin", () => {
       expect((await currentUser())?.id).toBe(admin.id);
       expect((await currentUser())?.role).toBe("admin");
     } finally {
-      await getDb().delete(signInLinks).where(eq(signInLinks.userId, admin.id));
+      await getDb().delete(sessions).where(eq(sessions.userId, admin.id));
       await endRateLimitWindowsFor({ address: ADMIN_EMAIL });
       await endRateLimitWindowsFor({ clientKey: client });
     }

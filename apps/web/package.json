@@ -5,6 +5,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@vercel/functions": "^3.11.3",
+    "better-auth": "1.7.31",
     "docx": "9.16.2",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "1.70.0",
@@ -21,6 +22,7 @@
     "@playwright/test": "^1.66.1",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
+    "@storybook/addon-vitest": "^11.0.7",
     "@storybook/nextjs-vite": "^11.0.7",
     "@tailwindcss/turbopack": "^4",
     "@tailwindcss/vite": "4.3.3",

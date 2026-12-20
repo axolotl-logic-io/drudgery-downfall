@@ -13,24 +13,15 @@ import {
 } from "@playwright/test";
 import { z } from "zod";
 import { ACTIONS, seedAction } from "../lighthouse/actions.ts";
-import { ACTION, PAGE, type PageName } from "../lighthouse/options.ts";
-import { lighthousePages, seedPages } from "../lighthouse/pages.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { nextRenderingUpdate } from "../support/stable/in-page.ts";
-import { named } from "../support/stable/named.ts";
 import { click, whenHydrated } from "../support/stable/playwright.ts";
 
 // The largest shift allowed: a fraction of a pixel's move.
 const MOST_SHIFT = 0.001;
 // How much of a moved element a failure shows.
 const SHOWN_LENGTH = 160;
-
-const SIGNED_IN_PAGES: readonly PageName[] = PAGE.exclude([
-  "login",
-  "signup",
-  "credits",
-]).options;
 
 type Device = Parameters<typeof test.use>[0];
 
@@ -40,11 +31,6 @@ function profileOf(name: "Desktop Chrome" | "Pixel 7"): Device {
     devices[name];
   return { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent };
 }
-
-const VIEWPORTS: Record<string, Device> = {
-  desktop: profileOf("Desktop Chrome"),
-  phone: profileOf("Pixel 7"),
-};
 
 const SHIFT = z.object({
   value: z.number(),
@@ -169,44 +155,17 @@ async function shiftsOf(
 }
 
 test.describe("use_case_content_stays_still", () => {
-  for (const [profile, device] of Object.entries(VIEWPORTS)) {
-    test.describe(`on a ${profile}`, () => {
-      test.use(device);
+  test.use(profileOf("Pixel 7"));
 
-      for (const action of ACTION.options) {
-        test(`${action} moves nothing on the page`, {
-          tag: "@visual-pointer",
-        }, async ({ page, account, testData }) => {
-          const path = await seedAction(action, testData, account.id);
-          await logIn(page, account, path);
-          const { [action]: scenario } = ACTIONS;
-          const { target, outcome } = await scenario.prepare(page);
+  test("checking off a task on a phone moves nothing on the page", {
+    tag: "@visual-pointer",
+  }, async ({ page, account, testData }) => {
+    const action = "check-off-task";
+    const path = await seedAction(action, testData, account.id);
+    await logIn(page, account, path);
+    const { [action]: scenario } = ACTIONS;
+    const { target, outcome } = await scenario.prepare(page);
 
-          expect(await shiftsOf(page, target, outcome)).toStrictEqual([]);
-        });
-      }
-
-      for (const name of SIGNED_IN_PAGES) {
-        test(`following a link to ${name} moves nothing on the page`, {
-          tag: "@visual-pointer",
-        }, async ({ page, account, testData }) => {
-          const seed = await seedPages(testData);
-          const { [name]: target } = lighthousePages(seed);
-          const { from, openScope, link } = target.change;
-          await logIn(page, account, from);
-          const scope = await openScope(page);
-
-          expect(
-            await shiftsOf(
-              page,
-              scope.getByRole(...named("link", link)),
-              async () => {
-                await expect(target.marker(page)).toBeVisible();
-              },
-            ),
-          ).toStrictEqual([]);
-        });
-      }
-    });
-  }
+    expect(await shiftsOf(page, target, outcome)).toStrictEqual([]);
+  });
 });

@@ -87,9 +87,14 @@ description = "The repository guards and the in-process Vite checks"
 run = "perl ../../scripts/keep-awake.pl test:repository vitest run --project repository --project vite-integration --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
 
 [tasks."test:ui-integration"]
-description = "Render and interact with the UI in Chromium, WebKit, and Firefox"
+description = "Render and interact with the UI in Chromium, and the listed cross-browser files in WebKit and Firefox"
 depends = ["browsers:install"]
 run = "perl ../../scripts/keep-awake.pl test:ui-integration node --import ./scripts/dependencies/patch-vitest-browser.mts ../../node_modules/vitest/vitest.mjs run --config vitest.ui-integration.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+
+[tasks."test:stories"]
+description = "Render every Storybook story in Chromium and fail on an error or an axe-core accessibility violation"
+depends = ["browsers:install"]
+run = "perl ../../scripts/keep-awake.pl test:stories vitest run --config vitest.stories.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
 
 [tasks."test:server"]
 description = "The server tests, against this branch's server test database, which they empty and migrate first"

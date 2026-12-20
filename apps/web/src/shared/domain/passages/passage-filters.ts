@@ -24,9 +24,10 @@ function byActivityStart(contents: readonly Spell[]): Spell[] {
   ];
 }
 
-// Pinned passages show open tasks, prophecies from the current grimoire day
-// onward, activities in the order of their day, and all spells in other
-// passage kinds.
+// Pinned passages show open tasks and recurring tasks checked off in their
+// current period, prophecies from the current grimoire day onward,
+// activities in the order of their day, and all spells in other passage
+// kinds.
 function shownItems(
   list: Passage,
   contents: readonly Spell[],
@@ -41,7 +42,18 @@ function shownItems(
   if (list.type !== "task") {
     return [...contents];
   }
-  return contents.filter(({ checkedOff }) => !checkedOff);
+  return contents.filter(
+    ({ checkedOff, recurring }) => !checkedOff || recurring,
+  );
 }
 
-export { byActivityStart, holds, shownItems };
+// How many spells a pinned passage counts beside its name: a task passage's
+// open tasks, else every spell it shows.
+function shownCount(list: Passage, shown: readonly Spell[]): number {
+  if (list.type === "task") {
+    return shown.filter(({ checkedOff }) => !checkedOff).length;
+  }
+  return shown.length;
+}
+
+export { byActivityStart, holds, shownCount, shownItems };

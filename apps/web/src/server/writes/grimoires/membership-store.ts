@@ -20,7 +20,6 @@ import {
   newToken,
   TOKEN_FORMAT,
 } from "@/server/auth/emailed-link.ts";
-import type { SessionUser } from "@/server/auth/session-token.ts";
 import {
   inTransaction,
   type Transaction,
@@ -84,7 +83,7 @@ type InviteResult =
 type AcceptLinkResult =
   | {
       readonly kind: "accepted";
-      readonly user: SessionUser;
+      readonly userId: UserId;
       readonly questId: GrimoireId;
     }
   | { readonly kind: "needs-name" }
@@ -459,26 +458,15 @@ async function acceptInvitationLink(
       if (questId === undefined || inviteeId === undefined) {
         return { kind: "gone" };
       }
-      if ((await completeSignUpIn(tx, inviteeId, details)) === undefined) {
+      if (!(await completeSignUpIn(tx, inviteeId, details))) {
         return { kind: "needs-name" };
       }
       await acceptInTransaction(tx, inviteeId, questId);
-      const [account] = await tx
-        .select({ sessionEpoch: users.sessionEpoch })
-        .from(users)
-        .where(eq(users.id, inviteeId));
-      if (account === undefined) {
-        return { kind: "gone" };
-      }
-      return {
-        kind: "accepted",
-        user: { id: inviteeId, sessionEpoch: account.sessionEpoch },
-        questId,
-      };
+      return { kind: "accepted", userId: inviteeId, questId };
     }),
   );
   if (result.kind === "accepted") {
-    expireReads({ accounts: [result.user.id], quests: [result.questId] });
+    expireReads({ accounts: [result.userId], quests: [result.questId] });
   }
   return result;
 }

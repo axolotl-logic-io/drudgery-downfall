@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
@@ -18,7 +18,11 @@ import {
 } from "./sign-in-pages.ts";
 
 test.describe("account sign-up", () => {
-  test("use_case_sign_up", async ({ context, newAddress, page }) => {
+  test("use_case_sign_up", { tag: "@cross-browser" }, async ({
+    context,
+    newAddress,
+    page,
+  }) => {
     await open(page, "/login");
 
     await fill(

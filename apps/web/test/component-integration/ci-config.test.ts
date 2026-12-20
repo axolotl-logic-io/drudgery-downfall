@@ -42,7 +42,11 @@ const REQUIRED_WORKFLOWS = [
   {
     file: "ui-integration-tests",
     pushBranches: ["main"],
-    jobNames: ["test-ui-integration", "test-playwright-helpers"],
+    jobNames: [
+      "test-ui-integration",
+      "test-stories",
+      "test-playwright-helpers",
+    ],
   },
   {
     file: "built-site-tests",
@@ -119,6 +123,7 @@ describe("required workflows", () => {
     { job: "test-scripts", task: "test:scripts" },
     { job: "test-server", task: "test:server" },
     { job: "test-ui-integration", task: "test:ui-integration" },
+    { job: "test-stories", task: "test:stories" },
     { job: "test-playwright-helpers", task: "test:playwright-helpers" },
     { job: "test-built-site-shards", task: "test:built-site" },
   ])("$job runs only its matching test task", ({ job, task }) => {

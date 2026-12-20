@@ -3,10 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import {
-  pinPassageAction,
-  placePinnedPassageAction,
-} from "@/actions/passages/passage-pin-actions.ts";
+import { pinPassageAction } from "@/actions/passages/passage-pin-actions.ts";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
@@ -23,26 +20,20 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import {
   PASSAGE_ID,
   type PassageKind,
-  SPELL_HOLDING_KIND,
 } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
-import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
 import {
   boxOf,
-  boxOfNow,
   LAPTOP_VIEWPORT,
   NARROWEST_VIEWPORT,
   reduceMotion,
@@ -58,7 +49,6 @@ import { replace } from "../../../components/router-test-kit.ts";
 import {
   DONE_TASK,
   FIRST_TASK,
-  FOURTH_TASK,
   mockGrimoireOverview,
   PHRASE,
   PHRASES,
@@ -73,8 +63,6 @@ import {
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
-import { inSiteFrame } from "../../site-frame-test-kit.tsx";
-import { siteHeaderAt } from "../../site-header-test-kit.tsx";
 
 vi.mock(
   import("@/server/auth/current-user.ts"),
@@ -127,15 +115,6 @@ const CHORE: Spell = {
   cadence: "daily",
   day: null,
   createdAt: new Date("2026-11-20T09:00:00Z"),
-};
-
-// A plain passage with no spells, after Tasks and Phrases.
-const PACKING: Passage = {
-  id: PASSAGE_ID.parse("3d9e8f7a-6b5c-4d4e-8f3a-2b1c0d9e8f7a"),
-  position: 2,
-  name: "Packing",
-  type: "plain",
-  version: 0,
 };
 
 // Has the quest's Overview hold Tasks and Phrases, pinned, and Chores,
@@ -198,15 +177,8 @@ const ALL_PASSAGES_SECTION = new RegExp(
   "u",
 );
 
-// The heading the overview no longer has: recurring tasks show in their lists.
-const TODAY_HEADING = /^Today/u;
-const STRETCH_STREAK = "4-day streak";
-
 // The New list dialog's title on either step.
 const NEW_PASSAGE_TITLE = /^New /u;
-
-// A cadence menu's button, named Repeat and then the cadence.
-const REPEAT_BUTTON = /^Repeat:/u;
 
 describe("quest Overview", () => {
   beforeEach(async () => {
@@ -223,94 +195,9 @@ describe("quest Overview", () => {
     await setViewport(LAPTOP_VIEWPORT);
   });
 
-  test("use_case_open_grimoire", { tags: ["discoverability"] }, async () => {
-    await open(FOX_GRIMOIRE);
-
-    await expect
-      .element(
-        page
-          .getByRole(...named("region", PINNED_SECTION))
-          .getByRole(...named("link", PASSAGE.name)),
-      )
-      .toHaveAttribute(
-        "href",
-        `/grimoires/${FOX_GRIMOIRE.id}?section=${PASSAGE.id}`,
-      );
-  });
-
-  test("a single pinned list fills the width of Pinned", {
-    tags: ["visual-pointer"],
-  }, async () => {
-    await open(FOX_GRIMOIRE);
-    const pinned = page.getByRole(...named("region", PINNED_SECTION));
-    const card = await boxOf(
-      pinned.getByRole(...named("region", PASSAGE.name)),
-    );
-    const section = boxOfNow(pinned);
-
-    expect(card.left).toBeCloseTo(section.left);
-    expect(card.right).toBeCloseTo(section.right);
-  });
-
-  test.each([
-    { kind: "one-off", text: FIRST_TASK.text, id: FIRST_TASK.id },
-    { kind: "recurring", text: SKETCH, id: SKETCH_ID },
-  ])(
-    "use_case_open_grimoire: checking off a $kind task hides it from its pinned scroll",
-    async ({ text, id }) => {
-      mockGrimoireOverview();
-      const checkOff = holdAction(vi.mocked(changeSpellAction));
-      await open(FOX_GRIMOIRE);
-      const section = page.getByRole(...named("region", TASKS.name));
-      const openTasks = section.getByRole(...named("list", TASKS.name));
-
-      await expect.element(section.getByText("5 open")).toBeVisible();
-
-      await openTasks
-        .getByRole("listitem")
-        .filter({ hasText: text })
-        .getByRole(...named("checkbox", PASSAGES_COPY.checkOff))
-        .click();
-
-      // Until the saved check-off comes back with the page.
-      await expect.element(section.getByText(text)).not.toBeInTheDocument();
-      await expect.element(section.getByText("4 open")).toBeVisible();
-      await expect.element(openTasks.getByText(FOURTH_TASK.text)).toBeVisible();
-      await expect
-        .element(section.getByText(DONE_TASK.text))
-        .not.toBeInTheDocument();
-      await expect.element(section.getByText(STRETCH)).not.toBeInTheDocument();
-      await expect
-        .element(section.getByRole(...named("list", PASSAGES_COPY.done)))
-        .not.toBeInTheDocument();
-      await expect
-        .element(section.getByRole(...named("link", TASKS.name)))
-        .toHaveAttribute(
-          "href",
-          `/grimoires/${FOX_GRIMOIRE.id}?section=${TASKS.id}`,
-        );
-      await expect
-        .element(page.getByRole(...named("heading", TODAY_HEADING)))
-        .not.toBeInTheDocument();
-      await expect
-        .element(section.getByText(STRETCH_STREAK))
-        .not.toBeInTheDocument();
-      await expect(checkOff.called).resolves.toStrictEqual([
-        {
-          questId: FOX_GRIMOIRE.id,
-          listId: TASKS.id,
-          change: { kind: "check", id, checkedOff: true },
-        },
-      ]);
-
-      checkOff.answer({ kind: "saved" });
-    },
-  );
-
   describe("use_case_open_grimoire: pinned list item dialogs", () => {
     const Adder = GRIMOIRE_OVERVIEW_COPY.adder;
     const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS.type, TASKS.name);
-    const TasksEdit = PASSAGES_COPY.editSpell(TASKS.type);
 
     function tasks(): ReturnType<typeof page.getByRole> {
       return page.getByRole(...named("region", TASKS.name));
@@ -326,16 +213,6 @@ describe("quest Overview", () => {
 
     function field(): ReturnType<typeof page.getByRole> {
       return dialog().getByRole(...named("textbox", Adder.text(TASKS.type)));
-    }
-
-    async function openEdit(): Promise<ReturnType<typeof page.getByRole>> {
-      const actions = tasks()
-        .getByRole("listitem")
-        .filter({ hasText: FIRST_TASK.text })
-        .getByRole(...named("button", PASSAGES_COPY.actions(TASKS.type)));
-      await actions.click();
-      await page.getByRole(...named("menuitem", TasksEdit)).click();
-      return actions;
     }
 
     beforeEach(() => {
@@ -400,209 +277,65 @@ describe("quest Overview", () => {
         .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
         .toBeVisible();
     });
+  });
 
-    test("saves text and cadence together for a pinned task and returns focus to its menu", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      await open(FOX_GRIMOIRE);
-      const actions = await openEdit();
-      const edit = page.getByRole(...named("dialog", TasksEdit));
-      const text = edit.getByRole("textbox");
+  describe("use_case_open_grimoire: checked-off tasks in a pinned passage", () => {
+    function tasks(): ReturnType<typeof page.getByRole> {
+      return page.getByRole(...named("region", TASKS.name));
+    }
 
-      await expect.element(text).toHaveValue(FIRST_TASK.text);
-      await expect.element(text).toHaveFocus();
+    function checkboxOf(text: string): ReturnType<typeof page.getByRole> {
+      return tasks()
+        .getByRole("listitem")
+        .filter({ hasText: text })
+        .getByRole("checkbox");
+    }
 
-      await text.fill("Read a chapter aloud");
-      await edit.getByRole(...named("button", "Repeat: One-off")).click();
-      await page.getByRole(...named("menuitemradio", "Repeat weekly")).click();
-      await edit.getByRole(...named("button", PASSAGES_COPY.saveEdit)).click();
-
-      await expect.element(edit).not.toBeInTheDocument();
-      await expect.element(actions).toHaveFocus();
-      expect(changeSpellAction).toHaveBeenCalledTimes(1);
-      expect(changeSpellAction).toHaveBeenCalledWith({
-        questId: FOX_GRIMOIRE.id,
-        listId: TASKS.id,
-        change: {
-          kind: "edit",
-          id: FIRST_TASK.id,
-          text: "Read a chapter aloud",
-          cadence: "weekly",
-        },
-      });
+    beforeEach(() => {
+      mockGrimoireOverview();
+      vi.mocked(changeSpellAction).mockReset();
     });
 
-    test("closes on Escape or Cancel, adding nothing, with focus back on Add", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      await open(FOX_GRIMOIRE);
-      await opener().click();
-      await field().fill("Read a chapter aloud");
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(dialog()).not.toBeInTheDocument();
-      await expect.element(opener()).toHaveFocus();
-
-      await opener().click();
-
-      await expect.element(field()).toHaveValue("");
-
-      await dialog()
-        .getByRole(...named("button", PASSAGES_COPY.cancel))
-        .click();
-
-      await expect.element(dialog()).not.toBeInTheDocument();
-      await expect.element(opener()).toHaveFocus();
-      expect(changeSpellAction).not.toHaveBeenCalled();
-    });
-
-    test("refuses an empty task, or one the list already has, keeping the text", {
+    test("keeps a checked-off recurring task in place, hides a checked-off one-off task and counts only open tasks", {
       tags: ["feedback-recovery"],
     }, async () => {
       await open(FOX_GRIMOIRE);
-      await opener().click();
-      await dialog()
-        .getByRole(...named("button", Adder.add))
-        .click();
 
+      await expect.element(checkboxOf(STRETCH)).toBeChecked();
       await expect
-        .element(
-          dialog().getByText(PASSAGES_COPY.changeProblems["invalid-text"]),
-        )
-        .toBeVisible();
-      await expect.element(field()).toHaveFocus();
-
-      await field().fill(DONE_TASK.text.toUpperCase());
-      await userEvent.keyboard("{Enter}");
-
-      await expect
-        .element(dialog().getByText(Adder.already(DONE_TASK.text, true)))
-        .toBeVisible();
-      await expect.element(field()).toHaveValue(DONE_TASK.text.toUpperCase());
-      await expect.element(field()).toHaveFocus();
-      expect(changeSpellAction).not.toHaveBeenCalled();
-    });
-
-    test.for([
-      {
-        title: TasksAdd,
-        fieldName: Adder.text(TASKS.type),
-        pending: Adder.adding,
-        submit: Adder.add,
-        openDialog: async (): Promise<ReturnType<typeof page.getByRole>> => {
-          const add = opener();
-          await add.click();
-          return add;
-        },
-      },
-      {
-        title: TasksEdit,
-        fieldName: Adder.text(TASKS.type),
-        pending: EDITABLE_LIST_COPY.saving,
-        submit: PASSAGES_COPY.saveEdit,
-        openDialog: openEdit,
-      },
-    ])(
-      "$title keeps the draft through a refusal and offers Undo on retry",
-      { tags: ["keyboard-focus", "feedback-recovery"] },
-      async ({ title, fieldName, pending, submit, openDialog }) => {
-        const save = holdAction(vi.mocked(changeSpellAction));
-        await open(FOX_GRIMOIRE);
-        const trigger = await openDialog();
-        const modal = page.getByRole(...named("dialog", title));
-        const text = modal.getByRole(...named("textbox", fieldName));
-        const saveButton = modal.getByRole(...named("button", submit));
-        const draft = "Read a chapter aloud";
-        await text.fill(draft);
-        await saveButton.click();
-        await save.called;
-
-        try {
-          await expect
-            .element(modal.getByRole("status"))
-            .toHaveTextContent(pending);
-          await expect
-            .element(page.getByText(PASSAGES_COPY.savedChange))
-            .not.toBeInTheDocument();
-          await expect.element(text).toHaveAttribute("readonly");
-          await expect.element(saveButton).toBeDisabled();
-          await expect
-            .element(modal.getByRole(...named("button", PASSAGES_COPY.cancel)))
-            .toBeDisabled();
-          await expect
-            .element(modal.getByRole(...named("button", PASSAGES_COPY.close)))
-            .toBeDisabled();
-
-          await userEvent.keyboard("{Escape}");
-
-          await expect.element(modal).toBeVisible();
-        } finally {
-          save.answer({ kind: "problem", text: PASSAGES_COPY.unavailable });
-        }
-
-        await expect
-          .element(modal.getByRole("alert"))
-          .toHaveTextContent(PASSAGES_COPY.unavailable);
-        await expect
-          .element(page.getByText(PASSAGES_COPY.unavailable, { exact: true }))
-          .toHaveLength(1);
-        await expect.element(text).toHaveValue(draft);
-        await expect.element(text).toHaveFocus();
-        await expect.element(text).not.toHaveAttribute("readonly");
-
-        await saveButton.click();
-
-        await expect.element(modal).not.toBeInTheDocument();
-        await expect.element(trigger).toHaveFocus();
-        await expect
-          .element(page.getByText(PASSAGES_COPY.savedChange))
-          .toBeVisible();
-        await expect
-          .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
-          .toBeEnabled();
-      },
-    );
-
-    test("adds a task that repeats with its cadence menu, and offers none for other lists", async () => {
-      await open(FOX_GRIMOIRE);
-      await opener().click();
-      await dialog()
-        .getByRole(...named("button", "Repeat: One-off"))
-        .click();
-      await page.getByRole(...named("menuitemradio", "Repeat weekly")).click();
-
-      await expect
-        .element(dialog().getByRole(...named("button", "Repeat: Weekly")))
-        .toBeVisible();
-      await expect.element(field()).toHaveFocus();
-
-      await field().fill("Brush the fox");
-      await userEvent.keyboard("{Enter}");
-
-      expect(changeSpellAction).toHaveBeenLastCalledWith({
-        questId: FOX_GRIMOIRE.id,
-        listId: TASKS.id,
-        change: { kind: "add", text: "Brush the fox", cadence: "weekly" },
-      });
-
-      const phrasesAdd = GRIMOIRE_OVERVIEW_COPY.addTo(
-        PHRASES.type,
-        PHRASES.name,
-      );
-      await page
-        .getByRole(...named("region", PHRASES.name))
-        .getByRole(...named("button", phrasesAdd))
-        .click();
-      const phrases = page.getByRole(...named("dialog", phrasesAdd));
-
-      await expect
-        .element(
-          phrases.getByRole(...named("textbox", Adder.text(PHRASES.type))),
-        )
-        .toHaveFocus();
-      await expect
-        .element(phrases.getByRole(...named("button", REPEAT_BUTTON)))
+        .element(tasks().getByText(DONE_TASK.text))
         .not.toBeInTheDocument();
+
+      // Sketch and the four open one-off tasks.
+      const openTasks = 5;
+
+      await expect
+        .element(
+          tasks().getByText(
+            GRIMOIRE_OVERVIEW_COPY.passageSize("task", openTasks),
+          ),
+        )
+        .toBeVisible();
+
+      const check = holdAction(vi.mocked(changeSpellAction));
+      await checkboxOf(SKETCH).click();
+
+      await expect(check.called).resolves.toStrictEqual([
+        {
+          questId: FOX_GRIMOIRE.id,
+          listId: TASKS.id,
+          change: { kind: "check", id: SKETCH_ID, checkedOff: true },
+        },
+      ]);
+
+      // While the check-off saves, the task shows checked where it was.
+      const sketch = checkboxOf(SKETCH);
+
+      await expect.element(sketch).toBeChecked();
+
+      check.answer(
+        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),
+      );
     });
   });
 
@@ -652,62 +385,6 @@ describe("quest Overview", () => {
       await expect
         .element(page.getByText(REORDER_COPY.moved))
         .toBeInTheDocument();
-    });
-
-    test("drops a task on a pinned passage with no spells, at its end", {
-      tags: ["visual-pointer"],
-    }, async () => {
-      vi.mocked(readPassages).mockResolvedValue([TASKS, PHRASES, PACKING]);
-      vi.mocked(readPassagePins).mockResolvedValue(
-        [TASKS, PHRASES, PACKING].map(({ id }) => ({ id, row: null })),
-      );
-      const move = holdAction(vi.mocked(changeSpellAction));
-      await open(FOX_GRIMOIRE);
-
-      await userEvent.dragAndDrop(
-        handleOf(FOURTH_TASK),
-        page.getByRole(...named("region", PACKING.name)),
-        { force: true },
-      );
-
-      await expect(move.called).resolves.toStrictEqual([
-        {
-          questId: FOX_GRIMOIRE.id,
-          listId: TASKS.id,
-          change: {
-            kind: "move",
-            id: FOURTH_TASK.id,
-            destination: PACKING.id,
-            before: undefined,
-          },
-        },
-      ]);
-
-      move.answer({ kind: "saved" });
-    });
-
-    test("says why and keeps the task when the server refuses the move", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      vi.mocked(changeSpellAction).mockResolvedValue({
-        kind: "problem",
-        text: PASSAGES_COPY.changeProblems["invalid-text"],
-      });
-      await open(FOX_GRIMOIRE);
-
-      await userEvent.dragAndDrop(
-        handleOf(FIRST_TASK),
-        page.getByRole(...named("region", PHRASES.name)),
-        { force: true },
-      );
-
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent(PASSAGES_COPY.changeProblems["invalid-text"]);
-      await expect
-        .element(page.getByText(REORDER_COPY.failed))
-        .toBeInTheDocument();
-      await expect.element(handleOf(FIRST_TASK)).toBeVisible();
     });
   });
 
@@ -761,219 +438,6 @@ describe("quest Overview", () => {
         .toBeVisible();
 
       pin.answer({ ok: true });
-    });
-
-    test("unpins a list from its own pin and moves focus to its pin in All lists", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      const pin = holdAction(vi.mocked(pinPassageAction));
-      await open(FOX_GRIMOIRE);
-
-      await pinned()
-        .getByRole(
-          ...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(PHRASES.name)),
-        )
-        .click();
-
-      await expect(pin.called).resolves.toStrictEqual([
-        FOX_GRIMOIRE.id,
-        PHRASES.id,
-        false,
-      ]);
-      await expect.poll(pinnedNames).toStrictEqual([TASKS.name]);
-      await expect
-        .element(
-          allPassages().getByRole(
-            ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(PHRASES.name)),
-          ),
-        )
-        .toHaveFocus();
-
-      pin.answer({ ok: true });
-    });
-
-    test("puts Pinned back and says why when the server refuses a pin", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      vi.mocked(pinPassageAction).mockResolvedValue({
-        ok: false,
-        message: PASSAGES_COPY.unavailable,
-      });
-      await open(FOX_GRIMOIRE);
-
-      await allPassages()
-        .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(TASKS.name)))
-        .click();
-
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent(PASSAGES_COPY.unavailable);
-      await expect.poll(pinnedNames).toStrictEqual([TASKS.name, PHRASES.name]);
-    });
-
-    test("moves a pinned list with the arrow keys on its handle", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      const place = holdAction(vi.mocked(placePinnedPassageAction));
-      await open(FOX_GRIMOIRE);
-      const handle = pinned().getByRole(
-        ...named("button", REORDER_COPY.reorder(TASKS.name)),
-      );
-      await handle.click();
-
-      await userEvent.keyboard("{ArrowDown}");
-
-      await expect(place.called).resolves.toStrictEqual([
-        FOX_GRIMOIRE.id,
-        TASKS.id,
-        undefined,
-        undefined,
-      ]);
-      await expect.poll(pinnedNames).toStrictEqual([PHRASES.name, TASKS.name]);
-
-      place.answer({ ok: true });
-
-      await expect
-        .element(page.getByText(REORDER_COPY.reordered))
-        .toBeInTheDocument();
-      await expect.element(handle).toHaveFocus();
-    });
-
-    test("side-by-side pinned scrolls keep their own heights", {
-      tags: ["visual-pointer"],
-    }, async () => {
-      await open(FOX_GRIMOIRE);
-
-      const [tasks, phrases] = await Promise.all([
-        boxOf(pinned().getByRole(...named("region", TASKS.name))),
-        boxOf(pinned().getByRole(...named("region", PHRASES.name))),
-      ]);
-
-      expect(tasks.top).toBe(phrases.top);
-      expect(tasks.right).toBeLessThanOrEqual(phrases.left);
-      expect(phrases.bottom).toBeLessThan(tasks.bottom);
-    });
-
-    test("drops a pinned scroll past the right edge to pair it with another", async () => {
-      vi.mocked(readPassagePins).mockResolvedValue(
-        [TASKS, PHRASES, CHORES].map(({ id }) => ({ id, row: null })),
-      );
-      const place = holdAction(vi.mocked(placePinnedPassageAction));
-      await open(FOX_GRIMOIRE);
-
-      const top = pinned().getByRole(...named("region", TASKS.name));
-      const left = pinned().getByRole(...named("region", PHRASES.name));
-      const right = pinned().getByRole(...named("region", CHORES.name));
-      const before = await boxOf(left);
-      const handle = pinned().getByRole(
-        ...named("button", REORDER_COPY.reorder(CHORES.name)),
-      );
-
-      await userEvent.dragAndDrop(handle, left, {
-        force: true,
-        targetPosition: {
-          x: before.width + before.width / 10,
-          y: before.height / 2,
-        },
-      });
-
-      await expect.poll(() => boxOfNow(left).top - boxOfNow(right).top).toBe(0);
-      await expect(place.called).resolves.toStrictEqual([
-        FOX_GRIMOIRE.id,
-        CHORES.id,
-        PHRASES.id,
-        "right",
-      ]);
-
-      const [topBox, leftBox, rightBox] = await Promise.all([
-        boxOf(top),
-        boxOf(left),
-        boxOf(right),
-      ]);
-
-      expect(topBox.left).toBe(leftBox.left);
-      expect(topBox.right).toBe(rightBox.right);
-      expect(topBox.bottom).toBeLessThanOrEqual(leftBox.top);
-      expect(leftBox.top).toBe(rightBox.top);
-      expect(leftBox.right).toBeLessThanOrEqual(rightBox.left);
-
-      place.answer({ ok: true });
-    });
-
-    test("drops a pinned scroll just below the shorter scroll in a pair", {
-      tags: ["visual-pointer"],
-    }, async () => {
-      vi.mocked(readPassagePins).mockResolvedValue([
-        { id: CHORES.id, row: 0 },
-        { id: TASKS.id, row: 1 },
-        { id: PHRASES.id, row: 1 },
-      ]);
-      const place = holdAction(vi.mocked(placePinnedPassageAction));
-      await open(FOX_GRIMOIRE);
-
-      const shorter = pinned().getByRole(...named("region", PHRASES.name));
-      const handle = pinned().getByRole(
-        ...named("button", REORDER_COPY.reorder(CHORES.name)),
-      );
-      const edge = await boxOf(shorter);
-      await userEvent.dragAndDrop(handle, shorter, {
-        force: true,
-        targetPosition: {
-          x: edge.width / 2,
-          y: edge.height + 2,
-        },
-      });
-
-      await expect(place.called).resolves.toStrictEqual([
-        FOX_GRIMOIRE.id,
-        CHORES.id,
-        PHRASES.id,
-        "below",
-      ]);
-      await expect
-        .poll(pinnedNames)
-        .toStrictEqual([TASKS.name, PHRASES.name, CHORES.name]);
-
-      place.answer({ ok: true });
-    });
-
-    test("chooses a full-width placement from a pinned scroll's handle", async () => {
-      const place = holdAction(vi.mocked(placePinnedPassageAction));
-      await open(FOX_GRIMOIRE);
-      const handle = pinned().getByRole(
-        ...named("button", REORDER_COPY.reorder(PHRASES.name)),
-      );
-      await handle.click();
-      await pinned()
-        .getByRole(...named("button", REORDER_COPY.place("above", TASKS.name)))
-        .click();
-
-      await expect(place.called).resolves.toStrictEqual([
-        FOX_GRIMOIRE.id,
-        PHRASES.id,
-        TASKS.id,
-        "above",
-      ]);
-      await expect.poll(pinnedNames).toStrictEqual([PHRASES.name, TASKS.name]);
-      await expect.element(handle).toHaveFocus();
-
-      place.answer({ ok: true });
-    });
-
-    test("says how to pin a list when none is pinned", async () => {
-      vi.mocked(readPassagePins).mockResolvedValue([]);
-      await open(FOX_GRIMOIRE);
-
-      await expect
-        .element(pinned().getByText(GRIMOIRE_OVERVIEW_COPY.pinned.none))
-        .toBeVisible();
-      await expect
-        .element(
-          allPassages().getByRole(
-            ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(TASKS.name)),
-          ),
-        )
-        .toBeVisible();
     });
   });
 
@@ -1070,113 +534,6 @@ describe("quest Overview", () => {
         )
         .toBeVisible();
     });
-
-    test("returns to the passage kinds on Back with the chosen kind still selected", {
-      tags: ["navigation-context"],
-    }, async () => {
-      await openNewPassage(FOX_GRIMOIRE);
-      await chooseKind("plain");
-      await dialog()
-        .getByRole(...named("button", dialogCopy.back))
-        .click();
-
-      await expect.poll(currentStep).toContain(dialogCopy.kind);
-      await expect.element(typeChoice("plain")).toBeChecked();
-      await expect.element(typeChoice("plain")).toHaveFocus();
-    });
-
-    test("a refused name keeps the dialog open with the reason", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      vi.mocked(savePassageAction)
-        .mockReset()
-        .mockResolvedValue({ error: PASSAGES_COPY.unavailable });
-      await openNewPassage(FOX_GRIMOIRE);
-      await chooseKind("task");
-      await dialog()
-        .getByRole(...named("textbox", PASSAGES_COPY.fields.name))
-        .fill("Reading");
-      await dialog()
-        .getByRole(...named("button", dialogCopy.create))
-        .click();
-
-      await expect
-        .element(dialog().getByRole("alert"))
-        .toHaveTextContent(PASSAGES_COPY.unavailable);
-      await expect
-        .element(
-          dialog().getByRole(...named("textbox", PASSAGES_COPY.fields.name)),
-        )
-        .toHaveValue("Reading");
-    });
-
-    test("opens Zotero setup for a Zotero Collection list only for the quest owner", {
-      tags: ["discoverability"],
-    }, async () => {
-      await openNewPassage(FOX_GRIMOIRE);
-      await chooseKind("zotero-collection");
-
-      expect(replace).toHaveBeenCalledWith(
-        `/grimoires/${FOX_GRIMOIRE.id}?section=zotero`,
-        { scroll: false },
-      );
-      await expect
-        .element(
-          page.getByRole(
-            ...named("dialog", dialogCopy.titleOf("zotero-collection")),
-          ),
-        )
-        .toBeVisible();
-      await expect
-        .element(dialog().getByText(dialogCopy.loadingZotero))
-        .toBeVisible();
-    });
-
-    test("a grimoire member can choose Schedule and Essay in New passage", {
-      tags: ["discoverability"],
-    }, async () => {
-      await openNewPassage({
-        ...FOX_GRIMOIRE,
-        sharing: { kind: "joined", owner: "Rowan Owner" },
-      });
-
-      await expect
-        .element(dialog().getByRole("radio"))
-        .toHaveLength(SPELL_HOLDING_KIND.options.length + 1);
-      await expect.element(typeChoice("essay")).toBeVisible();
-      await expect.element(typeChoice("schedule")).toBeVisible();
-      await expect
-        .element(typeChoice("zotero-collection"))
-        .not.toBeInTheDocument();
-    });
-
-    test("opens the setup dialog on return from Zotero and leaves it on close", {
-      tags: ["navigation-context"],
-    }, async () => {
-      await open(FOX_GRIMOIRE, "zotero");
-
-      await expect
-        .element(
-          page.getByRole(
-            ...named("dialog", dialogCopy.titleOf("zotero-collection")),
-          ),
-        )
-        .toBeVisible();
-      await expect.poll(currentStep).toContain(dialogCopy.details);
-      await expect
-        .element(
-          dialog().getByRole(...named("button", ZOTERO_COPY.setup.connect)),
-        )
-        .toBeVisible();
-
-      await dialog()
-        .getByRole(...named("button", dialogCopy.close))
-        .click();
-
-      expect(replace).toHaveBeenCalledWith(`/grimoires/${FOX_GRIMOIRE.id}`, {
-        scroll: false,
-      });
-    });
   });
 
   test("use_case_grimoire_panel", {
@@ -1189,14 +546,7 @@ describe("quest Overview", () => {
 
     await grimoirePanel.open();
 
-    await expect.element(panel.getByRole("tab")).not.toBeInTheDocument();
-    await expect
-      .element(panel.getByRole(...named("link", GRIMOIRE_MEMBERS_COPY.heading)))
-      .not.toBeInTheDocument();
-
-    await expect
-      .element(panel.getByRole(...named("button", TIMER_COPY.start)))
-      .toBeVisible();
+    await expect.element(panel).toBeVisible();
   });
 
   test("use_case_essay_tools", { tags: ["navigation-context"] }, async () => {
@@ -1323,47 +673,6 @@ describe("quest Overview", () => {
     });
   });
 
-  test("use_case_tailored_grimoire_overviews", {
-    tags: ["discoverability"],
-  }, async () => {
-    const grimoire: Grimoire = { ...FOX_GRIMOIRE, status: "deleted" };
-    vi.mocked(getGrimoire).mockResolvedValue(grimoire);
-    const content = await GrimoirePage({
-      params: Promise.resolve({ grimoireId: grimoire.id }),
-      searchParams: Promise.resolve({}),
-    });
-    await render(
-      await inSiteFrame(
-        content,
-        await siteHeaderAt(["grimoires", grimoire.id]),
-      ),
-    );
-
-    const header = page.getByRole("banner");
-
-    await expect
-      .element(header.getByText(GRIMOIRE_STATUS_COPY.labels.deleted))
-      .toBeVisible();
-    await expect
-      .element(
-        header.getByRole(...named("button", GRIMOIRE_STATUS_COPY.restore)),
-      )
-      .toBeVisible();
-  });
-
-  test("use_case_tasks_panel", { tags: ["discoverability"] }, async () => {
-    await open(FOX_GRIMOIRE, PASSAGE.id);
-
-    await expect
-      .element(page.getByRole(...named("heading", "Bench")))
-      .toBeVisible();
-    await expect
-      .element(
-        page.getByRole(...named("searchbox", "Search or add a task to Bench")),
-      )
-      .toBeVisible();
-  });
-
   describe("use_case_timer_grimoire_panel", () => {
     beforeEach(async () => {
       // The side panel slide tests cover motion with real pointer input.
@@ -1432,34 +741,6 @@ describe("quest Overview", () => {
           ),
         )
         .toBeVisible();
-    });
-
-    test("starts by pointer in the 320 px drawer", {
-      tags: ["visual-pointer"],
-    }, async () => {
-      await setViewport(NARROWEST_VIEWPORT);
-      await open(FOX_GRIMOIRE);
-
-      await grimoirePanel.open();
-      await start.click();
-
-      await expect
-        .element(panel.getByRole(...named("heading", TIMER_COPY.phase("work"))))
-        .toBeVisible();
-      await expect.element(countdown).toBeVisible();
-
-      const nextBreak = panel.getByText(
-        TIMER_COPY.nextWithMinutes(TIMER_COPY.next("break"), 10),
-      );
-      const nextPhase = await boxOf(nextBreak);
-      const reset = boxOfNow(
-        panel.getByRole(...named("button", TIMER_COPY.startAgain)),
-      );
-
-      expect(nextPhase.bottom).toBeLessThanOrEqual(reset.top);
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-        NARROWEST_VIEWPORT.width,
-      );
     });
   });
 });

@@ -2,31 +2,24 @@ import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
-import { signUpLinks } from "@/server/infrastructure/db/tables/sign-up-links.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { readSignUpEmail } from "@/server/reads/accounts/sign-up-link-reads.ts";
+import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
 import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
 import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
 import {
-  confirmSignUp,
-  sendSignUpLink,
-} from "@/server/writes/accounts/sign-up-links.ts";
-import {
   endEverySession,
+  findOrInviteAccount,
   findUserByEmail,
+  type SignUpDetails,
 } from "@/server/writes/accounts/users-store.ts";
 import { LIFE_NAME, listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import {
-  createTestAccount,
-  testUser,
-} from "../../support/test-database/user-test-kit.ts";
+import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import {
@@ -37,9 +30,7 @@ import {
 } from "../test-database/sign-in-link-test-kit.ts";
 
 const TOKEN_LENGTH = 43;
-const LIFETIME_MS = 1_800_000;
 const MABEL = { name: "Mabel", timeZone: "UTC" };
-const ORIGIN = "http://localhost:3494";
 const addresses: string[] = [];
 
 function newAddress(): string {
@@ -54,23 +45,26 @@ async function livesOf(user: UserId): Promise<string[]> {
   return quests.filter(({ life }) => life).map(({ name }) => name);
 }
 
-async function request(
-  email: string,
-  clock: Clock = systemNow,
-): Promise<string> {
+async function request(email: string): Promise<string> {
   const address = email.trim().toLowerCase();
   const message = await emailSentTo(address, () =>
-    requestSignInLink(
-      {
-        email,
-        requestHeaders: new Headers({
-          "x-forwarded-for": testClientAddress(address),
-        }),
-      },
-      clock,
-    ),
+    requestSignInLink({
+      email,
+      requestHeaders: new Headers({
+        "x-forwarded-for": testClientAddress(address),
+      }),
+    }),
   );
   return emailLinkToken(message);
+}
+
+// Continues from the link with details, as the link page's form does, and
+// answers what came of it.
+async function confirm(
+  token: string,
+  details: SignUpDetails = MABEL,
+): Promise<"invalid" | "needs-name" | "authenticated"> {
+  return (await authenticateEmailedLink(token, details, new Date())).kind;
 }
 
 describe("sign up links", () => {
@@ -78,7 +72,6 @@ describe("sign up links", () => {
     await afterTasksDone();
     const made = addresses.splice(0);
     if (made.length > 0) {
-      await getDb().delete(signUpLinks).where(inArray(signUpLinks.email, made));
       await getDb().delete(users).where(inArray(users.email, made));
       await Promise.all(
         made.map((address) =>
@@ -96,10 +89,9 @@ describe("sign up links", () => {
     const token = await request(` ${email.toUpperCase()} `);
 
     await expect(findUserByEmail(email)).resolves.toBeUndefined();
-    await expect(readSignUpEmail(token, new Date())).resolves.toBe(email);
-    await expect(
-      readSignInLinkUser(token, new Date()),
-    ).resolves.toBeUndefined();
+    await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
+      needsName: true,
+    });
     await expect(findUserByEmail(email)).resolves.toBeUndefined();
 
     await continueSignIn(token);
@@ -107,53 +99,37 @@ describe("sign up links", () => {
 
     expect(user?.role).toBe("user");
     expect(user?.name).toBe("Mabel");
-
-    requireTestCondition(user !== undefined, "No verified account was created");
-
-    await expect(
-      confirmSignUp(token, new Date(), MABEL),
-    ).resolves.toBeUndefined();
+    expect(user?.accountState).toBe("signed_up");
+    await expect(confirm(token)).resolves.toBe("invalid");
   });
 
-  test("a new request replaces verification, and links expire at thirty minutes", async () => {
+  test("each requested link works once, and the first does not stop the second", async () => {
     const email = newAddress();
-    const now = new Date("2026-03-10T12:00:00Z");
-    const oldToken = await request(email, () => now);
-    const token = await request(email, () => now);
+    const first = await request(email);
+    const second = await request(email);
 
-    await expect(readSignUpEmail(oldToken, now)).resolves.toBeUndefined();
-    await expect(confirmSignUp(oldToken, now, MABEL)).resolves.toBeUndefined();
-    await expect(
-      readSignUpEmail(token, new Date(now.getTime() + LIFETIME_MS - 1)),
-    ).resolves.toBe(email);
-    await expect(
-      readSignUpEmail(token, new Date(now.getTime() + LIFETIME_MS)),
-    ).resolves.toBeUndefined();
-    await expect(
-      confirmSignUp(token, new Date(now.getTime() + LIFETIME_MS), MABEL),
-    ).resolves.toBeUndefined();
-    await expect(findUserByEmail(email)).resolves.toBeUndefined();
+    await expect(confirm(first)).resolves.toBe("authenticated");
+    await expect(confirm(first)).resolves.toBe("invalid");
+    await expect(readSignInLink(second, new Date())).resolves.toStrictEqual({
+      needsName: false,
+    });
+    await expect(confirm(second)).resolves.toBe("authenticated");
   });
 
   test.each(["", "malformed", "a".repeat(TOKEN_LENGTH)])(
     "invalid or unknown verification %s creates nothing",
     async (token) => {
-      await expect(readSignUpEmail(token, new Date())).resolves.toBeUndefined();
-      await expect(
-        confirmSignUp(token, new Date(), MABEL),
-      ).resolves.toBeUndefined();
+      await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
+      await expect(confirm(token)).resolves.toBe("invalid");
     },
   );
 
   test("concurrent confirmations consume verification once", async () => {
     const email = newAddress();
     const token = await request(email);
-    const confirmed = await Promise.all([
-      confirmSignUp(token, new Date(), MABEL),
-      confirmSignUp(token, new Date(), MABEL),
-    ]);
+    const confirmed = await Promise.all([confirm(token), confirm(token)]);
 
-    expect(confirmed.filter((value) => value !== undefined)).toHaveLength(1);
+    expect(confirmed.toSorted()).toStrictEqual(["authenticated", "invalid"]);
 
     const rows = await getDb()
       .select()
@@ -167,8 +143,9 @@ describe("sign up links", () => {
     const user = await testUser();
     const token = await request(user.email);
 
-    expect((await readSignInLinkUser(token, new Date()))?.id).toBe(user.id);
-    await expect(readSignUpEmail(token, new Date())).resolves.toBeUndefined();
+    await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
+      needsName: false,
+    });
 
     await continueSignIn(token);
 
@@ -178,31 +155,30 @@ describe("sign up links", () => {
     await endRateLimitWindowsFor({ clientKey: testClientAddress(user.email) });
   });
 
-  test("verification returns the same account if it was created before confirmation, naming it if it had no name", async () => {
+  test("verification completes the account a quest invitation made before confirmation, naming it", async () => {
     const email = newAddress();
     const token = await request(email);
-    const existing = await createTestAccount(email);
+    await getDb().transaction((tx) => findOrInviteAccount(tx, email));
+    const existing = await findUserByEmail(email);
+    requireTestCondition(existing !== undefined, "No invited account");
 
-    expect((await confirmSignUp(token, new Date(), MABEL))?.id).toBe(
-      existing.id,
-    );
+    await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
+      needsName: true,
+    });
+    await expect(confirm(token)).resolves.toBe("authenticated");
     await expect(findUserByEmail(email)).resolves.toStrictEqual({
       ...existing,
       name: "Mabel",
+      accountState: "signed_up",
     });
   });
 
   test("signing out everywhere revokes pending verification for that account", async () => {
     const user = await testUser();
-    const message = await emailSentTo(user.email, () =>
-      sendSignUpLink(user.email, ORIGIN),
-    );
-    const token = emailLinkToken(message);
+    const token = await emailedLoginToken(user);
     await endEverySession(user.id);
 
-    await expect(
-      confirmSignUp(token, new Date(), MABEL),
-    ).resolves.toBeUndefined();
+    await expect(confirm(token)).resolves.toBe("invalid");
   });
 
   test("sign-up requests share the public email request limits", async () => {
@@ -242,14 +218,16 @@ describe("sign up links", () => {
         kind: "invalid",
         message: LINK_PAGE_COPY.nameInvalid,
       });
-      await expect(
-        confirmSignUp(token, new Date(), { ...MABEL, name }),
-      ).resolves.toBeUndefined();
+      await expect(confirm(token, { ...MABEL, name })).resolves.toBe(
+        "needs-name",
+      );
       await expect(findUserByEmail(email)).resolves.toBeUndefined();
-      await expect(readSignUpEmail(token, new Date())).resolves.toBe(email);
+      await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
+        needsName: true,
+      });
       await expect(
-        confirmSignUp(token, new Date(), { ...MABEL, name: "  Mabel  " }),
-      ).resolves.toBeDefined();
+        confirm(token, { ...MABEL, name: "  Mabel  " }),
+      ).resolves.toBe("authenticated");
       expect((await findUserByEmail(email))?.name).toBe("Mabel");
     },
   );
@@ -257,10 +235,7 @@ describe("sign up links", () => {
   test("use_case_sign_up saves the time zone the new user chose", async () => {
     const email = newAddress();
     const token = await request(email);
-    await confirmSignUp(token, new Date(), {
-      ...MABEL,
-      timeZone: "America/New_York",
-    });
+    await confirm(token, { ...MABEL, timeZone: "America/New_York" });
 
     expect((await findUserByEmail(email))?.timeZone).toBe("America/New_York");
   });
@@ -270,7 +245,7 @@ describe("sign up links", () => {
     async (timeZone) => {
       const email = newAddress();
       const token = await request(email);
-      await confirmSignUp(token, new Date(), { ...MABEL, timeZone });
+      await confirm(token, { ...MABEL, timeZone });
 
       expect((await findUserByEmail(email))?.timeZone).toBe("UTC");
     },

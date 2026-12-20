@@ -33,20 +33,20 @@ describe("Playwright configuration", () => {
     expect(project("chromium")?.use).toStrictEqual(devices["Desktop Chrome"]);
   });
 
-  // Firefox is the Kindle's only browser, so it runs the whole suite (#1466).
-  // Every Firefox test opens the site, so a Firefox that refused the run's
-  // certificate would fail them all.
+  // Firefox is the Kindle's only browser. Every Firefox test opens the site,
+  // so a Firefox that refused the run's certificate would fail them all.
   test("the system tests run in Desktop Firefox", () => {
     expect(project("firefox")?.use).toMatchObject(devices["Desktop Firefox"]);
   });
 
-  test("the Firefox project runs the same tests as Chromium, and WebKit a tagged subset", () => {
+  test("every test runs in Chromium, and the same tagged subset in Firefox and WebKit", () => {
     const chromium = project("chromium");
     const firefox = project("firefox");
+    const webkit = project("webkit");
 
-    expect(firefox?.grep).toStrictEqual(chromium?.grep);
-    expect(firefox?.grepInvert).toStrictEqual(chromium?.grepInvert);
-    expect(project("webkit")?.grep).not.toStrictEqual(chromium?.grep);
+    expect(firefox?.grep).not.toStrictEqual(chromium?.grep);
+    expect(firefox?.grep).toStrictEqual(webkit?.grep);
+    expect(String(firefox?.grep)).toContain("@cross-browser");
   });
 
   test("each CI system run writes a per-test JSON report beside its diagnostics", async () => {

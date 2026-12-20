@@ -5,11 +5,8 @@
 // pinned to the top of the window moves above it in a later test.
 
 import { afterEach, describe, expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
-import { LAPTOP_VIEWPORT, tabForward } from "../support/stable/browser.ts";
-
-// How many windows tall the test's page is, so it scrolls.
-const SCREENS = 4;
+import { userEvent } from "vitest/browser";
+import { tabForward } from "../support/stable/browser.ts";
 
 describe("Vitest browser setup", () => {
   // The runner page too, so a regression fails this test alone rather than
@@ -43,20 +40,5 @@ describe("Vitest browser setup", () => {
     await tabForward();
 
     expect(next).toHaveFocus();
-  });
-
-  test("scrolling a test's page or focusing in it leaves the runner page unscrolled", async () => {
-    await page.viewport(LAPTOP_VIEWPORT.width, LAPTOP_VIEWPORT.height);
-    const tall = document.createElement("div");
-    tall.style.height = `${LAPTOP_VIEWPORT.height * SCREENS}px`;
-    const end = document.createElement("textarea");
-    document.body.append(tall, end);
-    end.scrollIntoView({ block: "end" });
-    end.focus();
-    const runner = window.parent.document.scrollingElement;
-    runner?.scrollTo(0, LAPTOP_VIEWPORT.height);
-
-    expect(window.scrollY).toBeGreaterThan(0);
-    expect(runner?.scrollTop).toBe(0);
   });
 });

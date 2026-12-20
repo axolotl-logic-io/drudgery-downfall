@@ -1,24 +1,24 @@
-import type { SessionUser } from "@/server/auth/session-token.ts";
-import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { readSignUpEmail } from "@/server/reads/accounts/sign-up-link-reads.ts";
+import { signInAs, signInWithLink } from "@/server/auth/sessions.ts";
+import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import { acceptInvitationLink } from "@/server/writes/grimoires/membership-store.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { confirmSignUp } from "./sign-up-links.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { completeSignUp, type SignUpDetails } from "./users-store.ts";
 
 type LinkAuthentication =
   | { readonly kind: "invalid" | "needs-name" }
   | {
       readonly kind: "authenticated";
-      readonly user: SessionUser;
+      readonly userId: UserId;
       readonly questId?: GrimoireId;
     };
 
-// Who holds an unexpired emailed link. A quest invitation also opens its
-// quest, and sign-up completes only with a valid name. A time zone Postgres
-// doesn't know saves as UTC.
+// Signs this browser in as the holder of an unexpired emailed link. A quest
+// invitation's acceptance link also accepts that invitation and opens its
+// quest. Sign-up, for an address with no account or an invited one,
+// completes only with a valid name, and a name that isn't valid leaves the
+// link unused. A time zone Postgres doesn't know saves as UTC.
 async function authenticateLink(
   token: string,
   details: SignUpDetails,
@@ -29,30 +29,25 @@ async function authenticateLink(
     return { kind: "needs-name" };
   }
   if (invitation.kind === "accepted") {
+    await signInAs(invitation.userId);
     return {
       kind: "authenticated",
-      user: invitation.user,
+      userId: invitation.userId,
       questId: invitation.questId,
     };
   }
-  const linked = await readSignInLinkUser(token, now);
-  if (linked !== undefined) {
-    if (linked.needsName && !(await completeSignUp(linked.id, details))) {
-      return { kind: "needs-name" };
-    }
-    return { kind: "authenticated", user: linked };
-  }
-  if ((await readSignUpEmail(token, now)) === undefined) {
+  const link = await readSignInLink(token, now);
+  if (link === undefined) {
     return { kind: "invalid" };
   }
-  if (checkUserName(details.name).kind !== "valid") {
+  if (link.needsName && checkUserName(details.name).kind !== "valid") {
     return { kind: "needs-name" };
   }
-  const signedUp = await confirmSignUp(token, now, details);
-  if (signedUp === undefined) {
+  const userId = await signInWithLink(token);
+  if (userId === undefined || !(await completeSignUp(userId, details))) {
     return { kind: "invalid" };
   }
-  return { kind: "authenticated", user: signedUp };
+  return { kind: "authenticated", userId };
 }
 
 // Authenticates the holder of an unexpired emailed link, as
@@ -65,7 +60,7 @@ async function authenticateEmailedLink(
 ): Promise<LinkAuthentication> {
   const authentication = await authenticateLink(token, details, now);
   if (authentication.kind === "authenticated") {
-    await ensureLife(authentication.user.id);
+    await ensureLife(authentication.userId);
   }
   return authentication;
 }

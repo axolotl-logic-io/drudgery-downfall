@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { sessionCookie } from "@/server/auth/session-token.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { matching } from "../../support/matchers.mts";
+import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { withDevelopmentServer } from "./dev-server-test-kit.ts";
@@ -35,11 +35,8 @@ describe("dev server instant validation", () => {
       { path: "/library?q=fox", content: HIGHLIGHTED_FOX },
       { path: "/badlands", content: FIGHTS_COPY.badlands },
     ];
-    const session = await sessionCookie(
-      account,
-      readSessionSecret(),
-      new Date(),
-    );
+    const session = await newSessionCookie(account.id);
+    requireTestCondition(session !== undefined, "Missing session");
 
     const { result, stdout, stderr } = await withDevelopmentServer(
       { hostname: "localhost", signal, logValidation: true },

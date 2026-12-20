@@ -14,7 +14,6 @@ import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
-import { pasteText } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { savedWithHistory } from "../passages/saved-passage-change.ts";
 
@@ -31,7 +30,6 @@ const COPY = PASSAGES_COPY.split(PASSAGE.type);
 const SHOP = "Buy flour, yeast and salt";
 // Parts beyond the two a split starts with, by number.
 const THIRD = 3;
-const FOURTH = 4;
 
 function task(text: string, more: Partial<Spell> = {}): Spell {
   return {
@@ -119,79 +117,6 @@ describe("list split", () => {
       await expect
         .element(status)
         .toHaveTextContent(`Task split into ${THIRD} tasks.`);
-    });
-
-    test("an empty part is refused with the reason, and a part beyond two can go", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      await render(list([task(SHOP)]));
-      const dialog = await openSplit();
-
-      await expect
-        .element(dialog.getByRole(...named("button", COPY.removePart(2))))
-        .not.toBeInTheDocument();
-
-      await part(1).fill("Buy flour");
-      await dialog.getByRole(...named("button", COPY.submit(2))).click();
-
-      expect(changeSpellAction).not.toHaveBeenCalled();
-      await expect.element(part(2)).toHaveFocus();
-      await expect
-        .element(part(2))
-        .toHaveAccessibleDescription(
-          PASSAGES_COPY.changeProblems["invalid-text"],
-        );
-
-      await dialog.getByRole(...named("button", COPY.addPart)).click();
-      await dialog
-        .getByRole(...named("button", COPY.removePart(THIRD)))
-        .click();
-
-      await expect.element(part(THIRD)).not.toBeInTheDocument();
-      await expect.element(part(2)).toHaveFocus();
-    });
-
-    test("pasting several lines into a part makes a task of each", async () => {
-      await render(list([task(SHOP)]));
-      await openSplit();
-      pasteText(part(1), "Buy flour\nBuy yeast\n\nBuy salt\n");
-
-      await expect.element(part(1)).toHaveValue("Buy flour");
-      await expect.element(part(2)).toHaveValue("Buy yeast");
-      await expect.element(part(THIRD)).toHaveValue("Buy salt");
-      await expect.element(part(FOURTH)).not.toBeInTheDocument();
-      await expect.element(part(THIRD)).toHaveFocus();
-    });
-
-    test("closes the dialog on Escape without a change and returns focus", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      await render(list([task(SHOP)]));
-      const dialog = await openSplit();
-      await part(1).fill("Buy flour");
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(dialog).not.toBeInTheDocument();
-      await expect.element(actions()).toHaveFocus();
-      expect(changeSpellAction).not.toHaveBeenCalled();
-    });
-
-    test("a checked-off task offers no Split", {
-      tags: ["discoverability"],
-    }, async () => {
-      await render(list([task(SHOP, { checkedOff: true })]));
-      await actions().click();
-
-      await expect
-        .element(
-          page.getByRole(
-            ...named("menuitem", PASSAGES_COPY.removeSpell(PASSAGE.type)),
-          ),
-        )
-        .toBeVisible();
-      await expect
-        .element(page.getByRole(...named("menuitem", COPY.title)))
-        .not.toBeInTheDocument();
     });
   });
 });

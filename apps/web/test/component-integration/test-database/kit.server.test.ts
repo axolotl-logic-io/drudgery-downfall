@@ -2,16 +2,14 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { describe, expect, test } from "vitest";
+import { auth } from "@/server/auth/better-auth.ts";
 import { currentUser, requireUser } from "@/server/auth/current-user.ts";
-import {
-  readSessionToken,
-  SESSION_COOKIE_NAME,
-  sessionCookie,
-} from "@/server/auth/session-token.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
+import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
@@ -26,8 +24,6 @@ import {
   signIn,
   signOut,
 } from "./session-test-kit.ts";
-
-const SESSION_IN_COOKIE = /(?:^|; )session=(?<token>[^;]+)/u;
 
 describe("a server test's session", () => {
   test("starts signed out", async () => {
@@ -57,9 +53,9 @@ describe("a server test's session", () => {
   test("reads what code sets and deletes through cookies()", async () => {
     const user = await testUser();
 
-    (await cookies()).set(
-      await sessionCookie(user, readSessionSecret(), new Date()),
-    );
+    const cookie = await newSessionCookie(user.id);
+    requireTestCondition(cookie !== undefined, "Missing session");
+    (await cookies()).set(cookie);
 
     expect((await currentUser())?.id).toBe(user.id);
 
@@ -78,14 +74,13 @@ describe("a server test's request", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
     });
-    const { token } =
-      SESSION_IN_COOKIE.exec(request.headers.get("cookie") ?? "")?.groups ?? {};
+    const session = await (await auth()).api.getSession({
+      headers: request.headers,
+    });
 
     expect(request.method).toBe("POST");
     expect(request.headers.get("content-type")).toBe("application/json");
-    expect(
-      (await readSessionToken(token, readSessionSecret(), new Date()))?.id,
-    ).toBe(user.id);
+    expect(session?.user.id).toBe(user.id);
   });
 
   test("carries no cookie when signed out", () => {

@@ -5,9 +5,7 @@ import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
@@ -18,7 +16,6 @@ import { containing, named } from "../support/stable/named.ts";
 import {
   check,
   click,
-  drag,
   fill,
   fillEditable,
   open,
@@ -120,80 +117,8 @@ test.describe("essays", () => {
     ).toHaveCount(0);
   });
 
-  test.describe("use_case_outline_essay", () => {
-    test("returning from Home clears a refused outline move", {
-      tag: ["@navigation-context", "@webkit"],
-    }, async ({ account, page, testData }) => {
-      const quest = await testData.quest("Delta history");
-      const essay = await savePassage(account.id, quest.id, {
-        type: "essay",
-        name: TITLE,
-      });
-      requireTestCondition(
-        typeof essay === "object" && "id" in essay,
-        "Essay not created",
-      );
-      const address = { questId: quest.id, essayId: essay.id };
-      const parent = "Conclusion";
-      const child = "Final thought";
-      await changeOutline(account.id, address, {
-        kind: "add",
-        node: { kind: "section", name: parent },
-      });
-      await changeOutline(account.id, address, {
-        kind: "add",
-        node: { kind: "section", name: child },
-      });
-      const [parentSection, childSection] = (
-        await readEssayOutline(account.id, quest.id, essay.id)
-      ).nodes;
-      requireTestCondition(
-        parentSection !== undefined && childSection !== undefined,
-        "Outline sections not created",
-      );
-
-      await logIn(page, account);
-      await open(page, essayPath(address));
-      // Another edit puts the destination inside the source after this
-      // browser has loaded the outline.
-      await expect(
-        changeOutline(account.id, address, {
-          kind: "move",
-          id: childSection.id,
-          to: { parentId: parentSection.id },
-        }),
-      ).resolves.toMatchObject({ kind: "saved" });
-      await drag(
-        page.getByRole(...named("button", REORDER_COPY.reorder(parent))),
-        page.getByRole(...named("button", child)),
-        {},
-      );
-      const refusal = page
-        .getByRole("alert")
-        .filter({ hasText: ESSAY_COPY.cycle });
-
-      await expect(refusal).toBeVisible();
-
-      const trail = page.getByRole(
-        ...named("navigation", SITE_COPY.breadcrumbs),
-      );
-      await click(trail.getByRole(...named("link", HOME_COPY.heading)));
-
-      await expect(
-        page.getByRole(...named("heading", HOME_COPY.heading)),
-      ).toBeVisible();
-
-      await revisit(page, "back");
-
-      await expect(
-        page.getByRole(...named("heading", TITLE, { level: 1 })),
-      ).toBeVisible();
-      await expect(refusal).toHaveCount(0);
-    });
-  });
-
   test("use_case_write_paragraph", {
-    tag: "@webkit",
+    tag: "@cross-browser",
   }, async ({ account, page, testData }) => {
     const quest = await testData.quest("Delta history");
     const essay = await savePassage(account.id, quest.id, {

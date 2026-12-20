@@ -1,8 +1,4 @@
 import { defineConfig } from "vitest/config";
-import {
-  QUARANTINE_TAG,
-  vitestTagsFilter,
-} from "./scripts/test-env/quarantine.mts";
 import { suiteEnvironment } from "./scripts/test-env/suite-environment.ts";
 import { SERVER_TEST_BUDGET } from "./test/support/test-timeouts.mts";
 import { MOCK_ISOLATION } from "./vitest.mock-isolation.mts";
@@ -23,10 +19,6 @@ export default defineConfig({
   test: {
     ...MOCK_ISOLATION,
     name: "server",
-    // A flaky test that test/quarantine.mts lists with its open issue. Run,
-    // skip or run only those (scripts/test-env/quarantine.mts).
-    tags: [{ name: QUARANTINE_TAG }],
-    ...vitestTagsFilter(),
     environment: "node",
     include: ["test/component-integration/**/*.server.test.ts"],
     env: suiteEnvironment("server"),

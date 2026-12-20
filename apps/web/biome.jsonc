@@ -38,8 +38,6 @@
         "!**/apps/web/test/component-integration/touch-targets-test-kit.ts",
         // The date mark is a visual wrapper without a role.
         "!**/apps/web/test/support/parts/date-list/browser.ts",
-        // The Fight card portrait is decorative and has no accessible name.
-        "!**/apps/web/test/support/parts/fight-card/playwright.ts",
         // The frame observer reads the DOM synchronously during navigation.
         "!**/apps/web/test/support/parts/page-change/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
@@ -307,6 +305,29 @@
       }
     },
 
+    // Better Auth supplies the names of its base URL option, its session
+    // cookie's settings key and its server-only endpoint flag.
+    {
+      "includes": ["src/server/auth/better-auth.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "baseURL|session_token|SERVER_ONLY|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+
     // Playwright supplies the names of its browser and request options.
     {
       "includes": [
@@ -366,31 +387,6 @@
       "linter": {
         "rules": {
           "style": { "noDefaultExport": "off" }
-        }
-      }
-    },
-    // Read the job summary that the quarantine report writes to a scratch
-    // file, and mock the quarantine list by its export's name.
-    {
-      "includes": [
-        "test/component-integration/scripts/test-env/quarantine-report.test.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" },
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "QUARANTINED_TESTS|(.+)"
-                  }
-                ]
-              }
-            }
-          }
         }
       }
     },

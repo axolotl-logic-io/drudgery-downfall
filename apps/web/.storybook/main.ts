@@ -6,7 +6,11 @@ import { storybookServerActionsPlugin } from "./server-actions-plugin.ts";
 
 export default defineMain({
   stories: ["../storybook/**/*.stories.tsx"],
-  addons: ["@storybook/addon-a11y", "@storybook/addon-docs"],
+  addons: [
+    "@storybook/addon-a11y",
+    "@storybook/addon-docs",
+    "@storybook/addon-vitest",
+  ],
   framework: "@storybook/nextjs-vite",
   staticDirs: ["../public"],
   viteFinal(config: InlineConfig): InlineConfig {

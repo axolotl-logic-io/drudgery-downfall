@@ -3,14 +3,27 @@
 // users.
 
 import { describe, expect, test } from "vitest";
-import { readSessionUser } from "@/server/reads/accounts/session-user-reads.ts";
-import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { auth } from "@/server/auth/better-auth.ts";
+import { newSessionCookie } from "@/server/auth/sessions.ts";
+import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import {
   endEverySession,
   findUserByEmail,
 } from "@/server/writes/accounts/users-store.ts";
+import type { User } from "@/shared/contracts/accounts/user.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
+
+// Starts a session for user, and gives a way to read whose it is later.
+async function startSession(user: User): Promise<() => Promise<string>> {
+  const cookie = await newSessionCookie(user.id);
+  if (cookie === undefined) {
+    throw new Error("Better Auth started no session");
+  }
+  const headers = new Headers({ cookie: `${cookie.name}=${cookie.value}` });
+  return async (): Promise<string> =>
+    (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
+}
 
 describe("users store", () => {
   test("an account is found by its address in any case, with spaces around", async () => {
@@ -23,22 +36,20 @@ describe("users store", () => {
 
   test("endEverySession ends the user's sessions and sign-in links, and no one else's", async () => {
     const [user, other] = [await testUser(), await testUser()];
+    const [session, otherSession] = [
+      await startSession(user),
+      await startSession(other),
+    ];
     const token = await emailedLoginToken(user);
     const otherToken = await emailedLoginToken(other);
 
     await endEverySession(user.id);
 
-    await expect(
-      readSessionUser(user.id, user.sessionEpoch),
-    ).resolves.toBeUndefined();
-    await expect(
-      readSignInLinkUser(token, new Date()),
-    ).resolves.toBeUndefined();
-    expect((await readSessionUser(other.id, other.sessionEpoch))?.id).toBe(
-      other.id,
-    );
-    expect((await readSignInLinkUser(otherToken, new Date()))?.id).toBe(
-      other.id,
+    await expect(session()).resolves.toBe("none");
+    await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
+    await expect(otherSession()).resolves.toBe(other.id);
+    await expect(readSignInLink(otherToken, new Date())).resolves.toStrictEqual(
+      { needsName: false },
     );
   });
 });

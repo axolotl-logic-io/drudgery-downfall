@@ -8,7 +8,6 @@ import {
   type ReporterDescription,
 } from "@playwright/test";
 import { processSetting } from "../../scripts/node-environment.ts";
-import { playwrightFilter } from "./scripts/test-env/quarantine.mts";
 import {
   applySuiteEnvironment,
   isBrowserStressRun,
@@ -27,7 +26,7 @@ import { SYSTEM_TEST_TIMEOUT_MS } from "./test/support/test-timeouts.mts";
 const CPUS_PER_WORKER = 2;
 const SERVER_START_TIMEOUT_MS = 180_000;
 const ALL_TESTS = /.*/u;
-const WEBKIT_TESTS = /@webkit/u;
+const CROSS_BROWSER_TESTS = /@cross-browser/u;
 const SYSTEM_SPECS = "system/**/*.spec.ts";
 const ACCEPTANCE_SPECS = "acceptance/**/*.spec.ts";
 const selection = processSetting("playwrightSuite");
@@ -94,15 +93,13 @@ if (!helperTests) {
 }
 
 const run = runSettings();
-function webkitFilter(): ReturnType<typeof playwrightFilter> {
-  if (helperTests) {
-    return {};
+// The tests WebKit and Firefox run. The helper tests and a manual stress
+// run, which already selects one exact file and one browser, run them all.
+function crossBrowserGrep(): RegExp {
+  if (helperTests || isBrowserStressRun()) {
+    return ALL_TESTS;
   }
-  // A manual stress run already selects one exact file and one browser.
-  if (isBrowserStressRun()) {
-    return playwrightFilter();
-  }
-  return playwrightFilter(WEBKIT_TESTS);
+  return CROSS_BROWSER_TESTS;
 }
 
 // Playwright captures both values before launching its workers. Node reads
@@ -155,16 +152,6 @@ function testWebServers(
   ];
 }
 
-function defaultEngineFilter(): ReturnType<typeof playwrightFilter> {
-  if (helperTests) {
-    return {};
-  }
-  return playwrightFilter();
-}
-
-// Chromium and Firefox run the whole suite.
-const wholeSuite = defaultEngineFilter();
-
 function suiteBaseUrl(): string | undefined {
   if (helperTests) {
     return "https://playwright-helpers.test";
@@ -178,7 +165,7 @@ function suiteWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
   }
   return testWebServers();
 }
-const webkit = webkitFilter();
+const crossBrowser = crossBrowserGrep();
 
 export default defineConfig({
   testDir: "./test",
@@ -207,38 +194,33 @@ export default defineConfig({
     // Every run keeps a failing test's trace, in its run's results.
     trace: "retain-on-failure",
   },
-  // Each project runs, skips or runs only the tests tagged @quarantined,
-  // which test/quarantine.mts lists (scripts/test-env/quarantine.mts).
   projects: [
     {
       name: "chromium",
-      grep: wholeSuite.grep ?? ALL_TESTS,
-      grepInvert: wholeSuite.grepInvert ?? [],
+      grep: ALL_TESTS,
       use: { ...devices["Desktop Chrome"] },
     },
-    // Only the tests tagged @webkit run in WebKit too: Back and Forward,
-    // the router cache, Server Action redirects, and forms and cookies
-    // without JavaScript, which differ between engines. Tag a test @webkit
-    // to add it here; the rest of the suite runs in Chromium and Firefox.
+    // Chromium runs every built-site test. Only the tests tagged
+    // @cross-browser run in WebKit and Firefox too: signing in and out,
+    // Back and Forward, the editable paragraph, timer links, and forms and
+    // cookies without JavaScript, which differ between engines. Tag a test
+    // @cross-browser to add it to both.
     // WebKit paints on the CPU, so a click on Linux doesn't wait seconds for
     // the page to paint (scripts/test-env/webkit-cpu-rendering.mts, #1275).
     {
       name: "webkit",
-      grep: webkit.grep ?? ALL_TESTS,
-      grepInvert: webkit.grepInvert ?? [],
+      grep: crossBrowser,
       use: {
         ...devices["Desktop Safari"],
         ignoreHTTPSErrors: true,
         launchOptions: { env: cpuRenderingEnvironment() },
       },
     },
-    // Firefox runs the whole suite, as Chromium does: it is the Kindle's
-    // only browser (apps/kindle/). Like WebKit, it accepts the run's
-    // certificate through Playwright's project setting.
+    // Firefox is the Kindle's only browser (apps/kindle/). Like WebKit, it
+    // accepts the run's certificate through Playwright's project setting.
     {
       name: "firefox",
-      grep: wholeSuite.grep ?? ALL_TESTS,
-      grepInvert: wholeSuite.grepInvert ?? [],
+      grep: crossBrowser,
       use: { ...devices["Desktop Firefox"], ignoreHTTPSErrors: true },
     },
   ],

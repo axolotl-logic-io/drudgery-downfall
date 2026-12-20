@@ -2,7 +2,8 @@
 # `mise run //apps/web:test`: every test of the site. Each stage is one of the
 # site's test tasks, so its rerun command is its own task. The stages run in
 # three parallel lanes: the repository and script tests, the server tests,
-# and the browser install followed by UI integration, Playwright helpers, and built-site tests. Every stage
+# and the browser install followed by UI integration, story, Playwright helper,
+# and built-site tests. Every stage
 # runs to completion. The stage reports, failed stages' output and rerun
 # commands are printed after the lanes finish.
 set -uo pipefail
@@ -26,13 +27,7 @@ stage() {
   local task="$1" started="$SECONDS" status
   shift
   local key="${task//:/-}"
-  # The reporters check primary use cases when a whole gated lane runs.
-  local evidence_lane="${task#test:}"
-  case "$task" in
-    test:ui-integration) evidence_lane=browser ;;
-    test:built-site) evidence_lane=system ;;
-  esac
-  PB_USE_CASE_LANE="$evidence_lane" mise run --skip-deps "//apps/web:$task" "$@" > "$logs/$key.log" 2>&1
+  mise run --skip-deps "//apps/web:$task" "$@" > "$logs/$key.log" 2>&1
   status=$?
   if (( status == 0 )); then
     report PASS "$task" "$started" "$logs/$key.log"
@@ -61,12 +56,13 @@ repository() {
 browser_suites() {
   local result=0
   if ! stage browsers:install; then
-    printf 'BLOCKED test:ui-integration, test:playwright-helpers, and test:built-site (browser installation failed)\n'
+    printf 'BLOCKED test:ui-integration, test:stories, test:playwright-helpers, and test:built-site (browser installation failed)\n'
     return 1
   fi
   # The Playwright build and browsers compete with Vitest's browsers for
   # rendering time. Give each browser suite its own turn on the same runner.
   stage test:ui-integration || result=1
+  stage test:stories || result=1
   stage test:playwright-helpers || result=1
   stage test:built-site || result=1
   return "$result"

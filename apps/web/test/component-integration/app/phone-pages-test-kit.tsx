@@ -23,7 +23,10 @@ import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import TimerSetupPage from "@/app/timer/setup/page.tsx";
 import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
-import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import {
+  readSignInLink,
+  type SignInLink,
+} from "@/server/reads/accounts/sign-in-link-reads.ts";
 import {
   readActivityHeader,
   readTodayActivities,
@@ -68,7 +71,7 @@ import { mockGrimoireOverview } from "../grimoires/grimoire-overview-fixtures.ts
 import { MABEL_ACTIVITY } from "../health/health-store-test-kit.ts";
 import { STREAK_GRIMOIRE } from "../streaks/streak-grimoire-fixtures.ts";
 import { FOX_GRIMOIRE } from "./page-fixtures.ts";
-import { LINK_USER } from "./phone-pages-fixtures.ts";
+import { SIGN_IN_LINK } from "./phone-pages-fixtures.ts";
 
 // One page as the phone checks render it.
 
@@ -124,13 +127,11 @@ function signedOut(content: () => JSX.Element): () => Promise<JSX.Element> {
   };
 }
 
-// A sign-in link's page, for a link that readSignInLinkUser finds or not.
-function linkPage(
-  user: typeof LINK_USER | undefined,
-): () => Promise<JSX.Element> {
+// A sign-in link's page, for a link that readSignInLink finds or not.
+function linkPage(link: SignInLink | undefined): () => Promise<JSX.Element> {
   return async (): Promise<JSX.Element> => {
     signOut();
-    vi.mocked(readSignInLinkUser).mockResolvedValue(user);
+    vi.mocked(readSignInLink).mockResolvedValue(link);
     return await SignInLinkPage({
       params: NO_PARAMS,
       searchParams: Promise.resolve({ token: LINK_TOKEN }),
@@ -328,7 +329,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   { name: "the Credits page", render: signedOut(CreditsPage) },
   { name: "the sign-in page", render: signedOut(SignInPage) },
   { name: "the sign-up page", render: signedOut(SignUpPage) },
-  { name: "a sign-in link's page", render: linkPage(LINK_USER) },
+  { name: "a sign-in link's page", render: linkPage(SIGN_IN_LINK) },
   { name: "an expired sign-in link's page", render: linkPage(undefined) },
   { name: "the Library", path: GRIMOIRES_PATH, render: grimoiresPage },
   {

@@ -35,7 +35,11 @@ async function openSecurity(page: Page): Promise<void> {
 }
 
 test.describe("account sessions", () => {
-  test("use_case_sign_out", async ({ account, newDevice, page }) => {
+  test("use_case_sign_out", { tag: "@cross-browser" }, async ({
+    account,
+    newDevice,
+    page,
+  }) => {
     const link = await newSignInLink(page, account.email);
     await logIn(page, account, SECURITY_PATH);
     const other = await anotherBrowser(newDevice, account, "/library");
@@ -155,7 +159,7 @@ test.describe("account sessions", () => {
 
   test.describe("use_case_sign_out", () => {
     test("sign out submits without JavaScript and keeps the saved theme", {
-      tag: "@webkit",
+      tag: "@cross-browser",
     }, async ({ account, newDevice }) => {
       const device = await newDevice({ javaScriptEnabled: false });
       const page = await device.newPage();
@@ -176,27 +180,6 @@ test.describe("account sessions", () => {
       );
       await open(page, "/settings", { state: "server" });
       await expect(page).toHaveURL("/login");
-    });
-  });
-
-  test.describe("use_case_sign_out_everywhere", () => {
-    test("sign out everywhere submits without JavaScript and ends other sessions", {
-      tag: "@webkit",
-    }, async ({ account, newDevice }) => {
-      const page = await (
-        await newDevice({ javaScriptEnabled: false })
-      ).newPage();
-      const other = await (await newDevice()).newPage();
-      await logIn(page, account, "/settings", { state: "server" });
-      await logIn(other, account);
-      const signOutEverywhere = page.getByRole(
-        ...named("button", ACCOUNT_COPY.signOutEverywhere),
-      );
-      await expect(signOutEverywhere).toHaveCount(1);
-      await click(signOutEverywhere, { state: "server" });
-      await expect(page).toHaveURL("/login");
-      await open(other, "/settings", { destinationUrl: "/login" });
-      await expect(other).toHaveURL("/login");
     });
   });
 });

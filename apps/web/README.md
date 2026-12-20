@@ -26,6 +26,27 @@ shared theme, notification, and header panel providers, and the Vite plugin in
 `src/actions/` with `storybook/test` mocks so feature components can render in
 isolation without bundling server-only code.
 
+### Story tests
+
+Run `mise run //apps/web:test:stories` to render every story in Chromium as a
+Vitest test, in the default theme. A story fails when it throws, when its
+`play` function fails, or when axe-core finds an accessibility violation in it.
+`mise run //apps/web:test` and the UI integration workflow run this task. The
+Accessibility panel in Storybook shows the same axe-core results for the open
+story, and the panel's Run tests button runs the story tests on demand.
+`mise run //apps/web:storybook:build` doesn't run them.
+
+To leave one axe-core rule out of a story, set it in the story's parameters and
+say why beside it:
+
+```tsx
+parameters: {
+  a11y: { config: { rules: [{ id: "RULE_ID", enabled: false }] } },
+},
+```
+
+`RULE_ID` is the axe-core rule's ID, such as `color-contrast`.
+
 ### Component review
 
 Storybook has two views for reviewing how components fit together. Both point
@@ -174,17 +195,19 @@ folders when the test job fails. Each server test, system test, or Lighthouse ru
 starts with a fresh outbox under `apps/web/test-email-outbox/`. CI's
 diagnostic upload excludes that directory.
 
-System and acceptance tests run in Chromium and Firefox. Firefox is the
-Kindle's only browser (`apps/kindle/`). Tests tagged `@webkit` also run in
-WebKit, such as Back and Forward and forms without JavaScript. To select a
+System and acceptance tests run in Chromium. Tests tagged `@cross-browser`
+also run in WebKit and Firefox, such as signing in, Back and Forward, and
+forms without JavaScript. Firefox is the Kindle's only browser
+(`apps/kindle/`). To select a
 Playwright engine, pass `--project=chromium`, `--project=firefox`, or
 `--project=webkit`.
 
-UI integration tests run in Chromium, WebKit, and Firefox. To select one
-engine across the UI integration projects, run:
+UI integration tests run in Chromium. The files that `CROSS_BROWSER_TESTS` in
+`vitest.config.mts` lists also run in WebKit and Firefox. To select one engine,
+run:
 
 ```sh
-mise run //apps/web:test:ui-integration -- --project 'ui-integration* (webkit)'
+mise run //apps/web:test:ui-integration -- --project 'ui-integration (webkit)'
 ```
 
 Each stage of `mise run //apps/web:test` prints its wall time. The built-site
