@@ -47,6 +47,7 @@ import { sameText } from "@/shared/domain/passages/passage.ts";
 import {
   byActivityStart,
   holds,
+  shownCount,
   shownItems,
 } from "@/shared/domain/passages/passage-filters.ts";
 import {
@@ -285,14 +286,19 @@ function PassageSpells(props: PassageProps): JSX.Element {
       if (!pinned || change.kind !== "check") {
         return runOn(list, change);
       }
-      keepFocus(sectionRef.current, addRef.current ?? sectionRef.current);
+      // A one-off task leaves the pinned passage when checked off, and a
+      // recurring task stays, checked, until its next period.
+      const leaving = items.find(({ id }) => id === change.id);
+      if (leaving?.recurring !== true) {
+        keepFocus(sectionRef.current, addRef.current ?? sectionRef.current);
+      }
       return runOn(list, change, {
         show: (): void => {
           showCheck(change);
         },
       });
     },
-    [list, pinned, runOn, showCheck],
+    [items, list, pinned, runOn, showCheck],
   );
   const place = useCallback(
     (id: string, before: string | undefined): Promise<boolean> => {
@@ -482,7 +488,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
     body = (
       <PassageCardSpells
         card={props}
-        count={shown.length}
+        count={shownCount(list, shown)}
         sectionRef={sectionRef}
         addRef={addRef}
         onAdd={startAdding}

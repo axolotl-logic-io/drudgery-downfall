@@ -47,6 +47,7 @@ import {
 } from "../../../auth/current-user-test-kit.ts";
 import { replace } from "../../../components/router-test-kit.ts";
 import {
+  DONE_TASK,
   FIRST_TASK,
   mockGrimoireOverview,
   PHRASE,
@@ -54,6 +55,11 @@ import {
   TASKS,
 } from "../../../grimoires/grimoire-overview-fixtures.ts";
 import { savedWithHistory } from "../../../passages/saved-passage-change.ts";
+import {
+  SKETCH,
+  SKETCH_ID,
+  STRETCH,
+} from "../../../streaks/streak-grimoire-fixtures.ts";
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
@@ -270,6 +276,66 @@ describe("quest Overview", () => {
       await expect
         .element(page.getByRole(...named("button", PASSAGES_COPY.undo)))
         .toBeVisible();
+    });
+  });
+
+  describe("use_case_open_grimoire: checked-off tasks in a pinned passage", () => {
+    function tasks(): ReturnType<typeof page.getByRole> {
+      return page.getByRole(...named("region", TASKS.name));
+    }
+
+    function checkboxOf(text: string): ReturnType<typeof page.getByRole> {
+      return tasks()
+        .getByRole("listitem")
+        .filter({ hasText: text })
+        .getByRole("checkbox");
+    }
+
+    beforeEach(() => {
+      mockGrimoireOverview();
+      vi.mocked(changeSpellAction).mockReset();
+    });
+
+    test("keeps a checked-off recurring task in place, hides a checked-off one-off task and counts only open tasks", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      await open(FOX_GRIMOIRE);
+
+      await expect.element(checkboxOf(STRETCH)).toBeChecked();
+      await expect
+        .element(tasks().getByText(DONE_TASK.text))
+        .not.toBeInTheDocument();
+
+      // Sketch and the four open one-off tasks.
+      const openTasks = 5;
+
+      await expect
+        .element(
+          tasks().getByText(
+            GRIMOIRE_OVERVIEW_COPY.passageSize("task", openTasks),
+          ),
+        )
+        .toBeVisible();
+
+      const check = holdAction(vi.mocked(changeSpellAction));
+      await checkboxOf(SKETCH).click();
+
+      await expect(check.called).resolves.toStrictEqual([
+        {
+          questId: FOX_GRIMOIRE.id,
+          listId: TASKS.id,
+          change: { kind: "check", id: SKETCH_ID, checkedOff: true },
+        },
+      ]);
+
+      // While the check-off saves, the task shows checked where it was.
+      const sketch = checkboxOf(SKETCH);
+
+      await expect.element(sketch).toBeChecked();
+
+      check.answer(
+        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),
+      );
     });
   });
 
