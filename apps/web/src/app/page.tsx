@@ -80,7 +80,7 @@ export default async function HomePage(): Promise<JSX.Element> {
   ]);
   const fight = fightView(activity);
   return (
-    <PageWorkspace className="mx-(--home-column-inset) lg:site-timer-panel-open:me-home-docked-inset lg:motion-safe:site-timer-panel-slides:transition-trail-panels">
+    <PageWorkspace>
       <WorkspaceContent spacing="gap-6">
         <div className="flex flex-col">
           <HomePlaces />
