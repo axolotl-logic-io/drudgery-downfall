@@ -11,16 +11,24 @@ import {
   type HomePin,
   type HomeSection,
 } from "@/shared/domain/home/home-pins.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
+import {
+  LAPTOP_VIEWPORT,
+  PHONE_VIEWPORT,
+  settled,
+  setViewport,
+} from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 
 const VITALS: string = HOME_COPY.sections.vitals.name;
 const FIGHT: string = HOME_COPY.sections.fight.name;
 const ACTIVITIES: string = HOME_COPY.sections.activities.name;
+const MONTHLY: string = HOME_COPY.sections.monthly.name;
 
 // Each section's card body names it, and it holds two of whatever it shows.
 function section(id: HomeSection): HomeSectionView {
@@ -41,6 +49,25 @@ const TABLE_ROWS: number = HOME_SECTION.options.length + 1;
 
 async function renderPins(pins: readonly HomePin[]): Promise<void> {
   await render(inPageFrame(<HomePins savedPins={pins} sections={SECTIONS} />));
+}
+
+// The number of lines the text in element takes up.
+function lineCount(element: Element): number {
+  const tops = new Set<number>();
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let text = walker.nextNode(); text !== null; text = walker.nextNode()) {
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    for (const { top } of range.getClientRects()) {
+      tops.add(Math.round(top));
+    }
+  }
+  return tops.size;
+}
+
+// The number of words in text.
+function wordCount(text: string): number {
+  return text.split(" ").length;
 }
 
 function pinned(): ReturnType<typeof page.getByRole> {
@@ -114,5 +141,24 @@ describe("use_case_home_pins", () => {
     pinVitals.answer({ ok: true });
     pinFight.answer({ ok: true });
     pinActivities.answer({ ok: true });
+  });
+
+  test("wraps a card's name and detail between words on a phone", async () => {
+    await setViewport(PHONE_VIEWPORT);
+    try {
+      await renderPins([{ id: "monthly", row: null }]);
+      const card = pinned().getByRole(...named("region", MONTHLY));
+      const name = await card
+        .getByRole(...named("heading", MONTHLY))
+        .findElement();
+      const { starts } = CADENCE_COPY.words("monthly");
+      const detail = await card.getByText(starts).findElement();
+      await settled();
+
+      expect(lineCount(name)).toBeLessThanOrEqual(wordCount(MONTHLY));
+      expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(starts));
+    } finally {
+      await setViewport(LAPTOP_VIEWPORT);
+    }
   });
 });
