@@ -11,8 +11,11 @@ const ZOTERO_COPY = {
       connect: "Connect",
       connected: "Connected",
       connectedAs: (username: string): string => `as ${username}`,
-      // Disconnects, so the owner can connect another account.
+      // Disconnects, so the owner can connect another account. A screen
+      // reader and voice control use changeName, which starts with the
+      // visible word.
       change: "change",
+      changeName: "change: disconnect Zotero",
       collection: "Collection",
       // How many works are directly in a collection, as a screen reader
       // reads the count beside it.
@@ -26,7 +29,6 @@ const ZOTERO_COPY = {
       "Zotero asks you to approve access to your personal library and its notes, then sends you back to this dialog.",
     connected: (username: string): string =>
       `Connected to Zotero as ${username}.`,
-    disconnect: "Disconnect Zotero",
     disconnectConfirm: {
       title: "Disconnect Zotero?",
       description: `${SITE_COPY.name} stops reaching your Zotero library. Your Zotero Collection passages stay, and show their last sync until you connect again.`,

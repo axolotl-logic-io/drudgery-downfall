@@ -17,9 +17,10 @@ import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
 // Starts a session for user, and gives a way to read whose it is later.
 async function startSession(user: User): Promise<() => Promise<string>> {
   const cookie = await newSessionCookie(user.id);
-  const headers = new Headers({
-    cookie: `${cookie?.name}=${cookie?.value}`,
-  });
+  if (cookie === undefined) {
+    throw new Error("Better Auth started no session");
+  }
+  const headers = new Headers({ cookie: `${cookie.name}=${cookie.value}` });
   return async (): Promise<string> =>
     (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
 }

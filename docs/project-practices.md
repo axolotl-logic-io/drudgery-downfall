@@ -45,7 +45,7 @@ Tests are sorted by the ISTQB (CTFL v4.0) test levels. A test lives in `test/<le
 | System integration | the program against real external services; opt-in, never in the default gates | `system-integration/` |
 | Acceptance | an issue's Gherkin scenarios, one test each, through the built program's entry points | `acceptance/` |
 
-- **A flake is a failure**. Fix the cause or the measurement; never rerun until it passes. A passing repeat adds no evidence, and no test may depend on timing. While its fix is in progress, a flake with an open issue can be [tracked in quarantine](project-practices-tests.md#quarantined-tests). CI still runs it.
+- **A flake is a failure**. Fix the cause or the measurement; never rerun until it passes. A passing repeat adds no evidence, and no test may depend on timing.
 - **Fix a known flake first, on its own,** before other work that would trip on it. A flake left open costs a run in every branch that meets it.
 - **Test a feature or reproduce a bug, not an implementation.** A test checks behavior that a user or caller relies on, or reproduces a bug that was fixed. It doesn't pin private helpers, call order, internal state or wording that nothing relies on.
 - **No tautological tests.** A test that can't fail while the code is wrong proves nothing: one that checks a mock returns what it was given, compares a value with itself, or re-proves the language or framework. Delete it, or rewrite it to check an outcome.
@@ -106,7 +106,8 @@ If a test needs a prerequisite to continue, assert it with
 
 See [Drudgery's Downfall test practices](project-practices-tests.md) for local test runs, product test categories, mock assertions, and the audit checklist.
 
-- Give each use case a primary test in the lane that can observe its risk. Use the repository lane for behavior a component can establish on its own, UI integration tests for rendering and interaction, system tests for outcomes that depend on the built site and its router, acceptance tests for issue scenarios, and server tests for real server or database behavior that needs no page.
+- Test a use case's risk in the lane that can observe it. Use the repository lane for behavior a component can establish on its own, UI integration tests for rendering and interaction, system tests for outcomes that depend on the built site and its router, acceptance tests for issue scenarios, and server tests for real server or database behavior that needs no page.
+- Don't write a test that only checks static text, links or fixed values. A test needs to interact, check layout, or check behavior.
 - Add a second test only for a distinct risk. Run a regression test with the bug present and confirm it fails for the expected reason.
 - Run `mise run test` again after fixing failures.
 - Inject only the storage fault the case exercises. Keep server and Playwright runs isolated in separate test databases.

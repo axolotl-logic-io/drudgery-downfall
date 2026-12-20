@@ -26,6 +26,27 @@ shared theme, notification, and header panel providers, and the Vite plugin in
 `src/actions/` with `storybook/test` mocks so feature components can render in
 isolation without bundling server-only code.
 
+### Story tests
+
+Run `mise run //apps/web:test:stories` to render every story in Chromium as a
+Vitest test, in the default theme. A story fails when it throws, when its
+`play` function fails, or when axe-core finds an accessibility violation in it.
+`mise run //apps/web:test` and the UI integration workflow run this task. The
+Accessibility panel in Storybook shows the same axe-core results for the open
+story, and the panel's Run tests button runs the story tests on demand.
+`mise run //apps/web:storybook:build` doesn't run them.
+
+To leave one axe-core rule out of a story, set it in the story's parameters and
+say why beside it:
+
+```tsx
+parameters: {
+  a11y: { config: { rules: [{ id: "RULE_ID", enabled: false }] } },
+},
+```
+
+`RULE_ID` is the axe-core rule's ID, such as `color-contrast`.
+
 ### Component review
 
 Storybook has two views for reviewing how components fit together. Both point

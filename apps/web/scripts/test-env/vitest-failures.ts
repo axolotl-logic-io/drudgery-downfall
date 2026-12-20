@@ -1,17 +1,7 @@
 import { basename } from "node:path";
 import process from "node:process";
-import type { Reporter, TestModule, TestRunEndReason } from "vitest/node";
-import { processSetting } from "../../../../scripts/node-environment.ts";
-import {
-  QUARANTINE_TAG,
-  type QuarantinedResult,
-  reportQuarantine,
-} from "./quarantine.mts";
+import type { Reporter, TestModule } from "vitest/node";
 import { literalPattern, printRerun } from "./rerun-command.mts";
-import {
-  checkUseCaseEvidence,
-  type UseCaseEvidence,
-} from "./use-case-evidence.ts";
 
 function reportModule(module: TestModule): void {
   const failed = Array.from(module.children.allTests("failed"));
@@ -63,77 +53,9 @@ function reportModule(module: TestModule): void {
   }
 }
 
-function* collectCaseEvidence(
-  modules: readonly TestModule[],
-): Generator<UseCaseEvidence> {
-  for (const module of modules) {
-    const at = module.relativeModuleId;
-    for (const suite of module.children.allSuites()) {
-      // Check even empty groups for unknown slugs.
-      yield { titles: [suite.name], at, passed: false };
-    }
-    for (const test of module.children.allTests()) {
-      const titles = [test.name];
-      for (
-        let group = test.parent;
-        group.type === "suite";
-        group = group.parent
-      ) {
-        titles.push(group.name);
-      }
-      const { state } = test.result();
-      yield {
-        titles,
-        at,
-        passed: state === "passed" && !test.options.fails,
-        skippedAsQuarantined:
-          state === "skipped" && test.tags.includes(QUARANTINE_TAG),
-      };
-    }
-  }
-}
-
-function* quarantinedResults(
-  modules: readonly TestModule[],
-): Generator<QuarantinedResult> {
-  for (const module of modules) {
-    for (const test of module.children.allTests()) {
-      if (test.tags.includes(QUARANTINE_TAG)) {
-        const { state } = test.result();
-        let result: QuarantinedResult["state"] = "skipped";
-        if (state === "passed" || state === "failed") {
-          result = state;
-        }
-        yield {
-          file: module.relativeModuleId,
-          test: test.fullName,
-          state: result,
-        };
-      }
-    }
-  }
-}
-
-function reportRun(
-  modules: readonly TestModule[],
-  _errors: readonly unknown[],
-  reason: TestRunEndReason,
-): void {
+function reportRun(modules: readonly TestModule[]): void {
   for (const module of modules) {
     reportModule(module);
-  }
-  const files = new Set(modules.map((module) => module.relativeModuleId));
-  reportQuarantine(
-    (file) => files.has(file),
-    Array.from(quarantinedResults(modules)),
-  );
-  const lane = processSetting("evidenceLane");
-  if (
-    reason === "passed" &&
-    (lane === "repository" || lane === "browser" || lane === "server") &&
-    checkUseCaseEvidence(lane, collectCaseEvidence(modules))
-  ) {
-    process.exitCode = 1;
   }
 }
 

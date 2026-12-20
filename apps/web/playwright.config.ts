@@ -8,7 +8,6 @@ import {
   type ReporterDescription,
 } from "@playwright/test";
 import { processSetting } from "../../scripts/node-environment.ts";
-import { playwrightFilter } from "./scripts/test-env/quarantine.mts";
 import {
   applySuiteEnvironment,
   isBrowserStressRun,
@@ -94,15 +93,13 @@ if (!helperTests) {
 }
 
 const run = runSettings();
-function crossBrowserFilter(): ReturnType<typeof playwrightFilter> {
-  if (helperTests) {
-    return {};
+// The tests WebKit and Firefox run. The helper tests and a manual stress
+// run, which already selects one exact file and one browser, run them all.
+function crossBrowserGrep(): RegExp {
+  if (helperTests || isBrowserStressRun()) {
+    return ALL_TESTS;
   }
-  // A manual stress run already selects one exact file and one browser.
-  if (isBrowserStressRun()) {
-    return playwrightFilter();
-  }
-  return playwrightFilter(CROSS_BROWSER_TESTS);
+  return CROSS_BROWSER_TESTS;
 }
 
 // Playwright captures both values before launching its workers. Node reads
@@ -155,16 +152,6 @@ function testWebServers(
   ];
 }
 
-function defaultEngineFilter(): ReturnType<typeof playwrightFilter> {
-  if (helperTests) {
-    return {};
-  }
-  return playwrightFilter();
-}
-
-// Chromium runs the whole suite.
-const wholeSuite = defaultEngineFilter();
-
 function suiteBaseUrl(): string | undefined {
   if (helperTests) {
     return "https://playwright-helpers.test";
@@ -178,7 +165,7 @@ function suiteWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
   }
   return testWebServers();
 }
-const crossBrowser = crossBrowserFilter();
+const crossBrowser = crossBrowserGrep();
 
 export default defineConfig({
   testDir: "./test",
@@ -207,13 +194,10 @@ export default defineConfig({
     // Every run keeps a failing test's trace, in its run's results.
     trace: "retain-on-failure",
   },
-  // Each project runs, skips or runs only the tests tagged @quarantined,
-  // which test/quarantine.mts lists (scripts/test-env/quarantine.mts).
   projects: [
     {
       name: "chromium",
-      grep: wholeSuite.grep ?? ALL_TESTS,
-      grepInvert: wholeSuite.grepInvert ?? [],
+      grep: ALL_TESTS,
       use: { ...devices["Desktop Chrome"] },
     },
     // Chromium runs every built-site test. Only the tests tagged
@@ -225,8 +209,7 @@ export default defineConfig({
     // the page to paint (scripts/test-env/webkit-cpu-rendering.mts, #1275).
     {
       name: "webkit",
-      grep: crossBrowser.grep ?? ALL_TESTS,
-      grepInvert: crossBrowser.grepInvert ?? [],
+      grep: crossBrowser,
       use: {
         ...devices["Desktop Safari"],
         ignoreHTTPSErrors: true,
@@ -237,8 +220,7 @@ export default defineConfig({
     // accepts the run's certificate through Playwright's project setting.
     {
       name: "firefox",
-      grep: crossBrowser.grep ?? ALL_TESTS,
-      grepInvert: crossBrowser.grepInvert ?? [],
+      grep: crossBrowser,
       use: { ...devices["Desktop Firefox"], ignoreHTTPSErrors: true },
     },
   ],

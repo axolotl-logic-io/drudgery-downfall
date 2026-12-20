@@ -222,6 +222,7 @@ function PinnedGrimoireCard({
             <EditablePassage
               key={list.id}
               view="preview"
+              label={LIBRARY_COPY.passageIn(list.name, quest.name)}
               questId={quest.id}
               list={list}
               contents={contents}

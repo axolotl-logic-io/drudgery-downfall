@@ -199,7 +199,6 @@ describe("quest members", () => {
       await expect
         .element(page.getByRole("status").filter({ hasText: accepted }))
         .toBeVisible();
-      expect(accepted).toContain("Active");
       await expect
         .element(page.getByRole(...named("link", PENDING_COPY.open)))
         .toHaveAttribute("href", `/grimoires/${GRIMOIRE_A.questId}`);

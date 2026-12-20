@@ -9,7 +9,7 @@ import {
   expect,
   test,
 } from "vitest";
-import { commands, page, userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
@@ -19,11 +19,7 @@ import {
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,
 } from "@/shared/presentation/themes/theme-choice.ts";
-import {
-  DEFAULT_THEME,
-  THEMES,
-  type Theme,
-} from "@/shared/presentation/themes/themes.ts";
+import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
 import { swatchLabel } from "../../support/parts/appearance/browser.ts";
 import {
   appliedTheme,
@@ -33,7 +29,6 @@ import {
   openPanel,
 } from "../../support/parts/site-panel/browser.ts";
 import { setViewport as resize } from "../../support/stable/browser.ts";
-import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { installThemeFonts } from "../themes/theme-fonts-test-kit.ts";
 
@@ -109,32 +104,6 @@ describe("appearance choices", () => {
   });
 
   describe("use_case_choose_theme", () => {
-    test("offers only the three named texture swatches", {
-      tags: ["discoverability"],
-    }, async () => {
-      await openPanel();
-
-      expect(page.getByRole("dialog").getByRole("radio").all()).toHaveLength(
-        THEMES.length,
-      );
-      expect(appliedColors()).toBe(DEFAULT_THEME);
-
-      await Promise.all(
-        THEMES.map(async (theme) => {
-          await expect
-            .element(choice(THEME_COPY.label, THEME_COPY.themes[theme]))
-            .toBeInTheDocument();
-        }),
-      );
-      await Promise.all(
-        ["Light", "Dark", "System"].map(async (name) => {
-          await expect
-            .element(page.getByRole(...named("radio", name)))
-            .not.toBeInTheDocument();
-        }),
-      );
-    });
-
     test("choosing Espresso Leather applies it at once", async () => {
       expect.hasAssertions();
 

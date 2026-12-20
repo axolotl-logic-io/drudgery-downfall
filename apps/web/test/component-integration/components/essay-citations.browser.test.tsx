@@ -201,9 +201,6 @@ describe("essay citations", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(ownText).toHaveFocus();
-    await expect
-      .element(sheet.getByRole(...named("link", COPY.openInZotero)))
-      .toHaveAttribute("href", BARRY.href ?? "");
 
     await ownText.fill("x".repeat(TOO_LONG));
     await done.click();

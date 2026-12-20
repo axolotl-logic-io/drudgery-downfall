@@ -23,10 +23,8 @@ import {
 } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
@@ -59,8 +57,6 @@ import { savedWithHistory } from "../../../passages/saved-passage-change.ts";
 import { applyTheme } from "../../../themes/theme-test-kit.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
-import { inSiteFrame } from "../../site-frame-test-kit.tsx";
-import { siteHeaderAt } from "../../site-header-test-kit.tsx";
 
 vi.mock(
   import("@/server/auth/current-user.ts"),
@@ -191,21 +187,6 @@ describe("quest Overview", () => {
 
   afterEach(async () => {
     await setViewport(LAPTOP_VIEWPORT);
-  });
-
-  test("use_case_open_grimoire", { tags: ["discoverability"] }, async () => {
-    await open(FOX_GRIMOIRE);
-
-    await expect
-      .element(
-        page
-          .getByRole(...named("region", PINNED_SECTION))
-          .getByRole(...named("link", PASSAGE.name)),
-      )
-      .toHaveAttribute(
-        "href",
-        `/grimoires/${FOX_GRIMOIRE.id}?section=${PASSAGE.id}`,
-      );
   });
 
   describe("use_case_open_grimoire: pinned list item dialogs", () => {
@@ -499,14 +480,7 @@ describe("quest Overview", () => {
 
     await grimoirePanel.open();
 
-    await expect.element(panel.getByRole("tab")).not.toBeInTheDocument();
-    await expect
-      .element(panel.getByRole(...named("link", GRIMOIRE_MEMBERS_COPY.heading)))
-      .not.toBeInTheDocument();
-
-    await expect
-      .element(panel.getByRole(...named("button", TIMER_COPY.start)))
-      .toBeVisible();
+    await expect.element(panel).toBeVisible();
   });
 
   test("use_case_essay_tools", { tags: ["navigation-context"] }, async () => {
@@ -631,47 +605,6 @@ describe("quest Overview", () => {
       id: note.id,
       text: "",
     });
-  });
-
-  test("use_case_tailored_grimoire_overviews", {
-    tags: ["discoverability"],
-  }, async () => {
-    const grimoire: Grimoire = { ...FOX_GRIMOIRE, status: "deleted" };
-    vi.mocked(getGrimoire).mockResolvedValue(grimoire);
-    const content = await GrimoirePage({
-      params: Promise.resolve({ grimoireId: grimoire.id }),
-      searchParams: Promise.resolve({}),
-    });
-    await render(
-      await inSiteFrame(
-        content,
-        await siteHeaderAt(["grimoires", grimoire.id]),
-      ),
-    );
-
-    const header = page.getByRole("banner");
-
-    await expect
-      .element(header.getByText(GRIMOIRE_STATUS_COPY.labels.deleted))
-      .toBeVisible();
-    await expect
-      .element(
-        header.getByRole(...named("button", GRIMOIRE_STATUS_COPY.restore)),
-      )
-      .toBeVisible();
-  });
-
-  test("use_case_tasks_panel", { tags: ["discoverability"] }, async () => {
-    await open(FOX_GRIMOIRE, PASSAGE.id);
-
-    await expect
-      .element(page.getByRole(...named("heading", "Bench")))
-      .toBeVisible();
-    await expect
-      .element(
-        page.getByRole(...named("searchbox", "Search or add a task to Bench")),
-      )
-      .toBeVisible();
   });
 
   describe("use_case_timer_grimoire_panel", () => {

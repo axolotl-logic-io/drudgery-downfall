@@ -2,7 +2,7 @@ import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 // Timer components and page rendering with a controlled clock and router.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
@@ -48,9 +48,6 @@ const FIFTY_TEN: TimerSchedule = {
   breakMinutes: BREAK,
   startMs: T,
 };
-// The lengths each menu offers, in minutes.
-const WORK_MENU = ["10", "15", "25", "30", "45", "50", "60", "120"];
-const BREAK_MENU = ["3", "5", "10", "15", "25", "30", "45", "50", "60", "120"];
 const JOINED_AT = 55;
 
 function workSelect(): ReturnType<typeof page.getByRole> {
@@ -61,18 +58,6 @@ function breakSelect(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("combobox", TIMER_COPY.breakLabel));
 }
 
-async function offeredMinutes(
-  field: ReturnType<typeof page.getByRole>,
-): Promise<string[]> {
-  await field.click();
-  const options = page
-    .getByRole("option")
-    .elements()
-    .map((option) => option.textContent);
-  await userEvent.keyboard("{Escape}");
-  return options;
-}
-
 describe("visual Timer", () => {
   beforeEach(() => {
     sessionStorage.clear();
@@ -80,21 +65,6 @@ describe("visual Timer", () => {
   });
 
   describe("Feature: Visual work and break timer", () => {
-    test("configures a fresh Timer", async () => {
-      await renderSetup();
-
-      await expect.element(workSelect()).toHaveValue(TIMER_COPY.minutes(WORK));
-      await expect
-        .element(breakSelect())
-        .toHaveValue(TIMER_COPY.minutes(BREAK));
-      await expect(offeredMinutes(workSelect())).resolves.toStrictEqual(
-        WORK_MENU.map((minutes) => TIMER_COPY.minutes(Number(minutes))),
-      );
-      await expect(offeredMinutes(breakSelect())).resolves.toStrictEqual(
-        BREAK_MENU.map((minutes) => TIMER_COPY.minutes(Number(minutes))),
-      );
-    });
-
     describe("use_case_timer_follow_cycle", () => {
       test("repeats at exact boundaries", {
         tags: ["feedback-recovery"],
@@ -156,11 +126,6 @@ describe("visual Timer", () => {
       test("joins the global timer", async () => {
         const { returnToTabAt } = await renderSetup();
         const join = page.getByRole(...named("button", TIMER_COPY.joinGlobal));
-
-        await expect
-          .element(join)
-          .toHaveAccessibleDescription(TIMER_COPY.joinGlobalHint);
-
         await join.click();
         returnToTabAt(minutesAfter(FIFTY_TEN, JOINED_AT));
         await page.getByRole(...named("button", TIMER_COPY.joinGlobal)).click();

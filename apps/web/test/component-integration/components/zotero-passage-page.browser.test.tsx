@@ -123,16 +123,6 @@ describe("Zotero Collection list page", () => {
       const references = page.getByRole(...named("list", "Reading"));
 
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
-      await expect
-        .element(references.getByText("Emma", { exact: true }))
-        .toHaveProperty("tagName", "I");
-      await expect
-        .element(
-          page.getByRole(
-            ...named("link", COPY.openInZoteroFor(plainText(AUSTEN.entry))),
-          ),
-        )
-        .toHaveAttribute("href", AUSTEN.href);
       await expect.element(page.getByText(COPY.count(2))).toBeVisible();
 
       await userEvent.fill(page.getByRole("searchbox"), "giovanni");

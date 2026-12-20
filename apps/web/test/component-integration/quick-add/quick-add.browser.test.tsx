@@ -5,7 +5,7 @@ import { chooseOption } from "../../support/stable/combobox.browser.ts";
 import { usePathname } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
 import {
@@ -18,7 +18,6 @@ import type {
   QuickAddRequest,
 } from "@/shared/domain/passages/quick-add.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
@@ -131,11 +130,6 @@ describe("Quick Add", () => {
 
       const list = quickAdd.list();
       await list.fill("Sketch");
-
-      await expect
-        .element(page.getByRole(...named("option", "Sketches")))
-        .toHaveAccessibleDescription(PASSAGES_COPY.kinds.plain);
-
       await userEvent.keyboard("{ArrowDown}");
       await userEvent.keyboard("{Enter}");
 

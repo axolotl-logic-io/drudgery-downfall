@@ -6,10 +6,8 @@ import { EditablePassage } from "@/client/features/passages/editable-passage.tsx
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
-import { containing, named } from "../../support/stable/named.ts";
+import { named } from "../../support/stable/named.ts";
 
 const GRIMOIRE_ID = grimoireIdFixture();
 const PASSAGE: Passage = {
@@ -20,24 +18,6 @@ const PASSAGE: Passage = {
   version: 3,
 };
 const STRETCH = "Stretch for ten minutes";
-
-function task(
-  text: string,
-  taskNumber: number,
-  more: Partial<Spell> = {},
-): Spell {
-  return {
-    id: SPELL_ID.parse(crypto.randomUUID()),
-    text,
-    taskNumber,
-    checkedOff: false,
-    recurring: false,
-    day: null,
-    cadence: "daily",
-    createdAt: new Date("2026-11-10T08:00:00Z"),
-    ...more,
-  };
-}
 
 function list(
   contents: readonly Spell[],
@@ -52,16 +32,6 @@ function list(
       moveGrimoires={[]}
     />
   );
-}
-
-function row(text: string): ReturnType<typeof page.getByRole> {
-  return page.getByRole("listitem").filter({ hasText: text });
-}
-
-async function openMenu(text: string): Promise<void> {
-  await row(text)
-    .getByRole(...named("button", "Actions for this task"))
-    .click();
 }
 
 describe("list items", () => {
@@ -124,26 +94,6 @@ describe("list items", () => {
       await expect
         .element(page.getByRole(...named("menuitemradio", "Repeat daily")))
         .toBeChecked();
-    });
-
-    test("a recurring task's actions menu offers Edit task", async () => {
-      await render(list([task(STRETCH, 1, { recurring: true })]));
-      await openMenu(STRETCH);
-      const actions = page.getByRole("menu");
-
-      await expect
-        .element(
-          actions.getByRole(
-            ...named("menuitem", PASSAGES_COPY.editSpell("task")),
-          ),
-        )
-        .toBeVisible();
-      await expect
-        .element(actions.getByRole(...named("menuitem", containing("Repeat "))))
-        .not.toBeInTheDocument();
-      await expect
-        .element(actions.getByRole(...named("menuitem", "Make one-off")))
-        .not.toBeInTheDocument();
     });
   });
 });

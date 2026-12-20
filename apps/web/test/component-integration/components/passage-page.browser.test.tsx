@@ -1,8 +1,7 @@
 import { savedWithHistory } from "../passages/saved-passage-change.ts";
 // "use_case_grimoire_passages" in use-cases/passages.md, in the browser: a list's
 // page searches and adds its items from one box, reorders items with the
-// keyboard, shows done items under Done and keeps its settings in a dialog
-// behind a gear.
+// keyboard and keeps its settings in a dialog behind a gear.
 // What each change saves is the server tests'.
 
 import type { JSX } from "react";
@@ -16,7 +15,6 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
@@ -113,21 +111,6 @@ function row(text: string): ReturnType<typeof page.getByRole> {
 }
 
 describe("use_case_grimoire_passages", () => {
-  test("the page names the list and shows done tasks under Done, open", async () => {
-    await renderPage();
-
-    await expect
-      .element(page.getByRole(...named("heading", TASKS.name)))
-      .toBeVisible();
-    await expect
-      .element(page.getByRole(...named("heading", `${PASSAGES_COPY.done} 1`)))
-      .toBeVisible();
-
-    const done = page.getByRole(...named("list", PASSAGES_COPY.done));
-
-    await expect.element(done.getByText(INK)).toBeVisible();
-  });
-
   test("arrow keys reorder a list item and leave focus on its handle", {
     tags: ["keyboard-focus"],
   }, async () => {

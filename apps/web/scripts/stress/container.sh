@@ -178,20 +178,12 @@ vitest_arguments() {
 
 lane_repository() {
   local copy="$1"
-  if [[ -z "${STRESS_FILES:-}${STRESS_TEST_NAME:-}" ]]; then
-    export PB_USE_CASE_LANE=repository
-    export PB_USE_CASE_EVIDENCE_DIR="$RUN_DIR/use-case-evidence"
-  fi
   vitest_arguments "$RUN_DIR/vitest.json"
   step test:repository "$copy" mise run //apps/web:test:repository "${args[@]}"
 }
 
 lane_server() {
   local copy="$1"
-  if [[ -z "${STRESS_FILES:-}${STRESS_TEST_NAME:-}" ]]; then
-    export PB_USE_CASE_LANE=server
-    export PB_USE_CASE_EVIDENCE_DIR="$RUN_DIR/use-case-evidence"
-  fi
   vitest_arguments "$RUN_DIR/vitest.json"
   step test:server "$copy" mise run //apps/web:test:server "${args[@]}"
 }
@@ -202,10 +194,6 @@ lane_ui_integration() {
   if ! grep -qxF '[tasks."test:ui-integration"]' "$copy/apps/web/mise.toml"; then
     task=test:browser
   fi
-  if [[ -z "${STRESS_FILES:-}${STRESS_TEST_NAME:-}${STRESS_BROWSER:-}" ]]; then
-    export PB_USE_CASE_LANE=browser
-    export PB_USE_CASE_EVIDENCE_DIR="$RUN_DIR/use-case-evidence"
-  fi
   vitest_arguments "$RUN_DIR/vitest.json"
   step test:ui-integration "$copy" mise run --skip-deps "//apps/web:$task" "${args[@]}"
 }
@@ -213,10 +201,6 @@ lane_ui_integration() {
 lane_playwright() {
   local copy="$1" file task="test:$STRESS_LANE"
   args=("--reporter=line,json")
-  if [[ "$STRESS_LANE" == built-site && -z "${STRESS_FILES:-}${STRESS_TEST_NAME:-}${STRESS_BROWSER:-}" ]]; then
-    export PB_USE_CASE_LANE=system
-    export PB_USE_CASE_EVIDENCE_DIR="$RUN_DIR/use-case-evidence"
-  fi
   if [[ -n "${STRESS_TEST_NAME:-}" ]]; then args+=("--grep=$STRESS_TEST_NAME"); fi
   if [[ -n "${STRESS_BROWSER:-}" ]]; then args+=("--project=$STRESS_BROWSER"); fi
   if [[ -n "${STRESS_FILES:-}" ]]; then

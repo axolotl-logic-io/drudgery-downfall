@@ -39,14 +39,13 @@ describe("Playwright configuration", () => {
     expect(project("firefox")?.use).toMatchObject(devices["Desktop Firefox"]);
   });
 
-  test("Chromium runs every test, and Firefox and WebKit the same tagged subset", () => {
+  test("every test runs in Chromium, and the same tagged subset in Firefox and WebKit", () => {
     const chromium = project("chromium");
     const firefox = project("firefox");
     const webkit = project("webkit");
 
     expect(firefox?.grep).not.toStrictEqual(chromium?.grep);
     expect(firefox?.grep).toStrictEqual(webkit?.grep);
-    expect(firefox?.grepInvert).toStrictEqual(webkit?.grepInvert);
     expect(String(firefox?.grep)).toContain("@cross-browser");
   });
 

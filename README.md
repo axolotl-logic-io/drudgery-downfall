@@ -76,7 +76,7 @@ and requires `lint`, `test-repository`, `test-scripts`, `test-server`,
 `test-ui-integration`, `test-playwright-helpers`, `test-built-site`,
 `migration-upgrade`, and `preview`.
 
-CI runs the full suite, including [quarantined tests](docs/project-practices-tests.md#quarantined-tests).
+CI runs the full suite.
 For pull requests from branches in this repository, the `preview` job builds
 and smoke-tests the proposed merge in Vercel's Preview environment. Pull
 requests from forks run CI and skip the preview job.

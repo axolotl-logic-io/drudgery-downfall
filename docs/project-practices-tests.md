@@ -13,6 +13,7 @@ the repository root, use its task:
 | `mise run //apps/web:test:scripts` | GitHub workflow, local test runner, and operations scripts. |
 | `mise run //apps/web:test:server` | Server entry points, permissions, and persistence against the test database. |
 | `mise run //apps/web:test:ui-integration` | Rendering and interaction in a real browser. |
+| `mise run //apps/web:test:stories` | Every Storybook story renders in Chromium without an error or an axe-core accessibility violation. |
 | `mise run //apps/web:test:playwright-helpers` | Playwright helpers against pages the tests supply. |
 | `mise run //apps/web:test:system` | Application behavior that depends on the built site. |
 | `mise run //apps/web:test:acceptance` | Acceptance scenarios through the built site. |
@@ -30,6 +31,7 @@ The Playwright helper self-tests live in
 and runs them against pages supplied by the tests. Vitest runs the browser
 helper tests in the same folder through UI integration. The
 `test-playwright-helpers` job in the UI integration workflow is a required check.
+The same workflow's `test-stories` job runs `test:stories`.
 
 You can run test tasks in multiple checkouts at the same time. On macOS,
 `caffeinate` prevents idle system sleep while each local test task runs.
@@ -244,60 +246,6 @@ Record each finding with the test or use case, its category, the regression, the
 
 ## Category tags
 
-Use runner tag metadata on each product test or on a suite whose cases share the same category. Preserve use-case titles so the existing use-case check can still find them. Vitest uses `tags: ["keyboard-focus"]` and Playwright uses `tag: "@keyboard-focus"`. See the [Vitest tag guide](https://main.vitest.dev/guide/test-tags) and [Playwright annotation guide](https://playwright.dev/docs/test-annotations#tag-tests).
+Use runner tag metadata on each product test or on a suite whose cases share the same category. Keep use-case titles, which link each test to its case. Vitest uses `tags: ["keyboard-focus"]` and Playwright uses `tag: "@keyboard-focus"`. See the [Vitest tag guide](https://main.vitest.dev/guide/test-tags) and [Playwright annotation guide](https://playwright.dev/docs/test-annotations#tag-tests).
 
 During review, check that each product test has one category and that the tag matches what the test proves. Use the suite tag only when every case in the suite shares that category.
-
-## Quarantined tests
-
-A quarantined test is a flaky test tracked by an open issue. Every CI run
-includes quarantined tests, and a failure blocks the pull request. Use the
-quarantine locally to run flaky tests together while fixing them.
-
-Each runner marks a quarantined test with a tag in the test's options.
-The list in `apps/web/test/quarantine.mts` gives each test's issue and the date
-it was quarantined. The test logs and job summaries record the quarantine mode
-and each quarantined test's result.
-
-### When to quarantine a test
-
-Quarantine a test only when all of these are true:
-
-- The test fails intermittently on code that is correct, and passes on other runs of the same commit.
-- An open issue describes the flake, with the failing run.
-- Fixing the flake now would hold up other work.
-
-Never quarantine a test that fails because the code is wrong, or one that fails every time. Fix the code or the test instead.
-
-### Quarantine a test
-
-1. Open an issue about the flake, or find the open one, and link the failing run.
-2. Tag the test, or the group around it:
-   - In a Vitest file, add `"quarantined"` to the test's `tags` option, such as `test("keeps its place", { tags: ["quarantined"] }, () => {})`.
-   - In a Playwright spec, add `"@quarantined"` to the test's `tag` option, such as `test("signs out", { tag: "@quarantined" }, async () => {})`.
-
-   A tagged group quarantines every test in it, and a tagged `test.each` quarantines every case.
-3. Add an entry to `apps/web/test/quarantine.mts` with the test file, the test's titles, the issue number, and today's date as YYYY-MM-DD.
-4. Open the pull request into `main`.
-
-The quarantine check in `test:repository` fails when a tagged test has no entry, when an entry has no tagged test, or when the tag sits anywhere but a test's options. Give the tagged test and each group around it a literal title, so the entry can name it.
-
-### Take a test out of quarantine
-
-To take a test out of quarantine, fix the flake's cause in a pull request that removes the test's tag and its entry in `apps/web/test/quarantine.mts`. Then close the issue.
-
-### Run the quarantined tests yourself
-
-To skip the quarantined tests in a local run, set `PB_QUARANTINE=skip`:
-
-```sh
-PB_QUARANTINE=skip mise run test
-```
-
-To run only the quarantined tests in a lane, such as when checking a fix, set `PB_QUARANTINE=only`:
-
-```sh
-PB_QUARANTINE=only mise run //apps/web:test:built-site
-```
-
-`PB_QUARANTINE` accepts `run`, `skip`, or `only`. The default is `run`.

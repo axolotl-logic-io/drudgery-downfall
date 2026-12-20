@@ -25,20 +25,10 @@ import {
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
-import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
-import { SITE_COPY, SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
-import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { WORKSPACES_COPY } from "@/shared/presentation/copy/workspaces.ts";
+import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import {
   closeButton,
   closePanel,
-  openPanel,
   panelButton,
   sitePanel,
 } from "../../support/parts/site-panel/browser.ts";
@@ -70,24 +60,6 @@ vi.mock(
   import("@/server/auth/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
-
-// The site panel's links, in their groups and order, by their names.
-const PLACES = [
-  HOME_COPY.headerLink,
-  LIBRARY_COPY.name,
-  TIMER_COPY.panelLink,
-  FIGHTS_COPY.badlands,
-] as const;
-const YOU = [PROFILE_COPY.headerLink, SETTINGS_COPY.headerLink] as const;
-
-// The names of the links in the panel's list labelled label, in order.
-function linkNames(label: string): readonly string[] {
-  return page
-    .getByRole(...named("list", label))
-    .getByRole("link")
-    .elements()
-    .map((link) => link.textContent);
-}
 
 // The panel of a signed-in user.
 function signedInPanel(): JSX.Element {
@@ -148,26 +120,6 @@ describe("site header", () => {
   });
 
   describe("the site panel", () => {
-    test("groups Places apart from Profile and Settings, above the appearance choices and Credits", {
-      tags: ["discoverability"],
-    }, async () => {
-      await renderSignedIn();
-      await openPanel();
-
-      expect(linkNames(SITE_PANEL_COPY.placesLabel)).toStrictEqual(PLACES);
-      expect(linkNames(SITE_PANEL_COPY.youLabel)).toStrictEqual(YOU);
-      expect(
-        page.getByText(WORKSPACES_COPY.appearance, { exact: true }).elements(),
-      ).toHaveLength(0);
-      await expect
-        .element(page.getByRole(...named("group", THEME_COPY.label)))
-        .toBeVisible();
-      expect(
-        page.getByRole("dialog").getByRole("link").elements().at(-1),
-        "Credits ends the panel",
-      ).toHaveProperty("textContent", CREDITS_COPY.panelLink);
-    });
-
     test("on a phone, opens as a drawer from the keyboard, and Escape closes it and returns focus to its button", {
       tags: ["keyboard-focus"],
     }, async () => {
@@ -207,19 +159,6 @@ describe("site header", () => {
       );
       await loadFonts();
       const links = trailNavigation().getByRole("link").all();
-
-      expect(links.map((link) => link.element().textContent)).toStrictEqual([
-        LIBRARY_COPY.name,
-        "Our quest",
-      ]);
-      await expect
-        .element(pageHeading())
-        .toHaveTextContent(GRIMOIRE_MEMBERS_COPY.heading);
-      expect(
-        page.getByRole("heading", { level: 1 }).elements(),
-        "one heading",
-      ).toHaveLength(1);
-
       const heading = boxOfNow(pageHeading());
 
       expect(

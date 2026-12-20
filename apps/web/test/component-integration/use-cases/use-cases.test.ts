@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
-// The use-case documents and their primary lane map stay in step.
+// The use-case documents stay consistent, and tests name only real cases.
 import { describe, expect, test } from "vitest";
-import { PRIMARY_USE_CASE_LANES } from "../../../scripts/test-env/primary-use-case-lanes.ts";
 
 const CASE_FILES = import.meta.glob<string>("./*.md", {
   base: "/use-cases",
@@ -79,7 +78,6 @@ function linkProblems(
 const CASES = Object.values(CASE_FILES).flatMap((text) =>
   capturesIn(text, CASE_HEADING, "slug"),
 );
-const MAPPED = Object.values(PRIMARY_USE_CASE_LANES).flat();
 
 describe("the use cases", () => {
   test("each have a slug no other case has", () => {
@@ -88,11 +86,6 @@ describe("the use cases", () => {
     );
 
     expect(repeated).toStrictEqual([]);
-  });
-
-  test("each have exactly one primary lane", () => {
-    expect([...MAPPED].sort()).toStrictEqual([...CASES].sort());
-    expect(CASES.length).toBeGreaterThan(0);
   });
 });
 

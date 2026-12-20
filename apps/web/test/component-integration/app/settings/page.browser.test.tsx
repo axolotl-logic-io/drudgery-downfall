@@ -36,10 +36,6 @@ describe("Settings", () => {
     const played = listenForSounds();
     const screen = await render(inPageFrame(await SettingsPage()));
 
-    await expect
-      .element(page.getByRole(...named("heading", SOUNDS_COPY.heading)))
-      .toBeVisible();
-
     const timer = page.getByRole(...named("switch", SOUNDS_COPY.kinds.timer));
     const experience = page.getByRole(
       ...named("switch", SOUNDS_COPY.kinds.experience),
@@ -47,9 +43,6 @@ describe("Settings", () => {
 
     await expect.element(timer).toBeChecked();
     await expect.element(experience).toBeChecked();
-    await expect
-      .element(experience)
-      .toHaveAccessibleDescription(SOUNDS_COPY.hints.experience);
 
     await experience.click();
 

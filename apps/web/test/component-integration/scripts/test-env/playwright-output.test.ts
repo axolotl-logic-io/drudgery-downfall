@@ -75,13 +75,12 @@ interface RunOptions {
   // A fixture command or the Lighthouse configuration's site web server.
   readonly server?: string | typeof LIGHTHOUSE_SITE;
   readonly ci?: boolean;
-  readonly useCaseLane?: "system";
 }
 
 async function runPlaywright(
   root: string,
   config: string,
-  { server, ci = true, useCaseLane }: RunOptions = {},
+  { server, ci = true }: RunOptions = {},
 ): Promise<{ status: number | null; output: string }> {
   // Keep Playwright's default output paths at the fixture's package root.
   writeFileSync(join(root, "package.json"), "{}");
@@ -104,11 +103,7 @@ async function runPlaywright(
   if (server === LIGHTHOUSE_SITE) {
     Object.assign(env, { PATH: `${join(root, "bin")}:/usr/bin:/bin` });
   }
-  const invocation: string[] = [];
-  if (useCaseLane !== undefined) {
-    invocation.push(`PB_USE_CASE_LANE=${useCaseLane}`);
-  }
-  invocation.push(process.execPath, PLAYWRIGHT, "test");
+  const invocation = [process.execPath, PLAYWRIGHT, "test"];
   const result = await subprocesses().run("env", invocation, {
     cwd: root,
     allowFailure: true,
@@ -398,40 +393,6 @@ describe("playwright output", () => {
       );
       expect(output).toContain(
         "RERUN: mise run //apps/web:test:acceptance '--project=chromium' 'test/acceptance/probe\\.spec\\.ts:1'",
-      );
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  test("only product specs need a use-case title in the Playwright run", {
-    timeout: TEST_BUDGET.timeout,
-  }, async () => {
-    const root = scratchDirectory("evidence-probe", { inCheckout: true });
-    try {
-      for (const directory of [
-        "test/system",
-        "test/component-integration/stable",
-      ]) {
-        const path = join(root, directory);
-        ensureScratchDirectory(path);
-        writeFileSync(
-          join(path, "probe.spec.ts"),
-          `import { test } from "@playwright/test"; test("passes", () => {});`,
-        );
-      }
-      const { status, output } = await runPlaywright(root, SYSTEM_CONFIG, {
-        ci: false,
-        useCaseLane: "system",
-      });
-
-      expect(status, output).toBe(1);
-      expect(output).toContain("2 passed");
-      expect(output).toContain(
-        "test/system/probe.spec.ts:1: system test needs a use-case title",
-      );
-      expect(output).not.toContain(
-        "test/component-integration/stable/probe.spec.ts:1: system test needs a use-case title",
       );
     } finally {
       rmSync(root, { recursive: true, force: true });

@@ -59,6 +59,8 @@ const LIBRARY_COPY = {
   addTo: (name: string): string => `Add to ${name}`,
   shows: "Shows",
   showing: (names: string): string => `Shows: ${names}`,
+  passageIn: (passage: string, quest: string): string =>
+    `${passage} in ${quest}`,
   followsPins: "Grimoire’s pinned passages",
   noPassages: "No passages",
   taskNumber: (number: number): string => `#${formatCount(number)}`,

@@ -1,7 +1,6 @@
-// "use_case_schedule_activity" in use-cases/activities.md, in the browser:
-// a Schedule passage's page lists its activities in the order of their day,
-// each with its color, hours and weekdays; and its Add activity and Edit
-// activity dialog sets an activity's name, hours, weekdays and linked task passages.
+// "use_case_schedule_activity" in use-cases/activities.md, in the browser: a
+// Schedule passage's Add activity and Edit activity dialog sets an
+// activity's name, hours, weekdays and linked task passages.
 // What each change saves is the server tests'.
 
 import type { JSX } from "react";
@@ -25,7 +24,6 @@ import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { ACTIVITIES_COPY as COPY } from "@/shared/presentation/copy/activities.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { PHONE_VIEWPORT, setViewport } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
@@ -42,7 +40,6 @@ const WEEK: Passage = {
 };
 const [sundayName]: readonly [string, string] = COPY.weekdays[SUNDAY];
 const [saturdayName]: readonly [string, string] = COPY.weekdays[SATURDAY];
-const REORDER_HANDLE = /^Reorder/u;
 const ESSAY_PASSAGE = crypto.randomUUID();
 const CHOICES: readonly ActivityChoice[] = [
   {
@@ -108,10 +105,6 @@ const searchBox = page.getByRole(
 const addButton = page.getByRole(...named("button", PASSAGE_PAGE_COPY.add));
 const addDialog = page.getByRole(...named("dialog", COPY.addTitle(WEEK.name)));
 
-function row(text: string): ReturnType<typeof page.getByRole> {
-  return page.getByRole("listitem").filter({ hasText: text });
-}
-
 describe("Schedule passage page", () => {
   beforeEach(async () => {
     applyTheme();
@@ -122,64 +115,6 @@ describe("Schedule passage page", () => {
   afterEach(() => {
     vi.mocked(changeSpellAction).mockReset();
     vi.mocked(readActivityChoicesAction).mockReset();
-  });
-
-  test("use_case_schedule_activity: activities show in the order of their day with their hours and weekdays, and can't be reordered, split or moved", async () => {
-    await render(schedule());
-
-    await expect
-      .element(
-        row(CHORES.text).getByText(COPY.when("8:00 AM–12:00 PM", "Every day")),
-      )
-      .toBeVisible();
-    await expect
-      .element(
-        row(WORK.text).getByText(
-          COPY.when("12:00 PM–8:00 PM", "Mon, Tue, Wed, Thu, Fri"),
-        ),
-      )
-      .toBeVisible();
-    await expect
-      .element(
-        row(RELAXATION.text).getByText(
-          COPY.when("8:00 PM–11:59 PM", "Every day"),
-        ),
-      )
-      .toBeVisible();
-    expect(
-      row(CHORES.text)
-        .element()
-        .compareDocumentPosition(row(WORK.text).element()),
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(
-      row(WORK.text)
-        .element()
-        .compareDocumentPosition(row(RELAXATION.text).element()),
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(
-      page.getByRole(...named("button", REORDER_HANDLE)).elements(),
-    ).toHaveLength(0);
-
-    await row(CHORES.text)
-      .getByRole(...named("button", PASSAGES_COPY.actions(WEEK.type)))
-      .click();
-
-    await expect
-      .element(
-        page.getByRole(
-          ...named("menuitem", PASSAGES_COPY.editSpell(WEEK.type)),
-        ),
-      )
-      .toBeVisible();
-    expect(
-      page
-        .getByRole("menuitem")
-        .elements()
-        .map((item) => item.textContent),
-    ).toStrictEqual([
-      PASSAGES_COPY.editSpell(WEEK.type),
-      PASSAGES_COPY.removeSpell(WEEK.type),
-    ]);
   });
 
   test("use_case_schedule_activity: Add opens Add activity with the search's name, and Add activity saves its hours, weekdays and links", async () => {

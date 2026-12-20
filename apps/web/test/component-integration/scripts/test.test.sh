@@ -16,7 +16,6 @@ cat > "$work/bin/mise" <<'FAKE'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$CALLS"
 task="${3#//apps/web:}"
-printf '%s %s\n' "$task" "${PB_USE_CASE_LANE-}" >> "$LANES"
 echo "output of $task"
 if [[ "$task" == test:server ]]; then
   echo 'TIME: 7 server tests ran in 8.0s'
@@ -35,11 +34,10 @@ for failing in $FAIL_TASKS; do
 done
 FAKE
 chmod +x "$work/bin/mise"
-export PATH="$work/bin:$PATH" CALLS="$work/calls" LANES="$work/lanes"
+export PATH="$work/bin:$PATH" CALLS="$work/calls"
 
 test_run() {
   : > "$CALLS"
-  : > "$LANES"
   FAIL_TASKS="$1" bash "$script" > "$work/output" 2>&1
 }
 
@@ -47,21 +45,17 @@ test_run() {
 # the run installs the browsers itself, once.
 test_run '' || die 'A run with no failures must pass'
 for task in test:scripts test:repository test:server \
-  browsers:install test:ui-integration test:playwright-helpers test:built-site; do
+  browsers:install test:ui-integration test:stories test:playwright-helpers \
+  test:built-site; do
   contains "$CALLS" "run --skip-deps //apps/web:$task"
   contains "$work/output" "PASS $task"
 done
-for lane in repository server; do
-  contains "$LANES" "test:$lane $lane"
-done
-contains "$LANES" "test:ui-integration browser"
-contains "$LANES" "test:built-site system"
 not_contains "$CALLS" '//apps/web:test:system-integration'
-[[ "$(wc -l < "$CALLS")" -eq 7 ]] || die 'Each stage must run exactly once'
+[[ "$(wc -l < "$CALLS")" -eq 8 ]] || die 'Each stage must run exactly once'
 # The concurrent lanes report in a fixed order, with each stage's timings
 # under its result, including the timings from the web server.
 reports="$(sed -nE 's/^PASS ([^ ]+) \([0-9]+s\)$/\1/p' "$work/output")"
-[[ "$reports" == $'test:scripts\ntest:repository\ntest:server\nbrowsers:install\ntest:ui-integration\ntest:playwright-helpers\ntest:built-site' ]] ||
+[[ "$reports" == $'test:scripts\ntest:repository\ntest:server\nbrowsers:install\ntest:ui-integration\ntest:stories\ntest:playwright-helpers\ntest:built-site' ]] ||
   die "Unexpected stage reports: $reports"
 block_contains_lines "$work/output" '^PASS test:server [(]' '  7 server tests ran in 8.0s'
 block_contains_lines "$work/output" '^PASS test:built-site [(]' \
@@ -89,8 +83,9 @@ not_contains "$work/output" 'RERUN:'
 # A failed browser install blocks the browser and system tests.
 if test_run 'browsers:install'; then die 'A failed install must fail the run'; fi
 contains "$work/output" 'FAIL browsers:install'
-contains "$work/output" 'BLOCKED test:ui-integration, test:playwright-helpers, and test:built-site'
+contains "$work/output" 'BLOCKED test:ui-integration, test:stories, test:playwright-helpers, and test:built-site'
 not_contains "$CALLS" '//apps/web:test:ui-integration'
+not_contains "$CALLS" '//apps/web:test:stories'
 not_contains "$CALLS" '//apps/web:test:playwright-helpers'
 not_contains "$CALLS" '//apps/web:test:built-site'
 contains "$work/output" 'PASS test:server'

@@ -85,6 +85,9 @@ type PassageView =
   | { readonly view: "page" }
   | {
       readonly view: "preview";
+      // The section's name, which tells it from another quest's list of the
+      // same name on the Library.
+      readonly label: string;
       readonly heading?: boolean;
       readonly className?: string;
       readonly footer?: ReactNode;
@@ -176,7 +179,7 @@ function PassageCardSpells({
       <section
         ref={sectionRef}
         tabIndex={-1}
-        aria-label={list.name}
+        aria-label={card.label}
         className={`min-w-0 px-3 pt-1 pb-2 ${card.className ?? ""}`}
       >
         {card.heading === true && (

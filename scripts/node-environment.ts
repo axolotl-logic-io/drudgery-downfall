@@ -2,21 +2,14 @@
 // change while a test suite prepares its workers.
 import { env } from "node:process";
 
-const QUARANTINE_MODES = ["run", "skip", "only"] as const;
 const TCP_PORT = /^\d+$/u;
 const MAX_TCP_PORT = 65_535;
-
-type QuarantineSetting = (typeof QUARANTINE_MODES)[number];
 
 const TEXT_SETTINGS = {
   systemRunId: "DRUDGERY_DOWNFALL_PLAYWRIGHT_RUN_ID",
   systemTestOrigin: "DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN",
   databaseUrl: "DATABASE_URL",
   emailTransport: "EMAIL_TRANSPORT",
-  githubApiUrl: "GITHUB_API_URL",
-  githubRepository: "GITHUB_REPOSITORY",
-  githubStepSummary: "GITHUB_STEP_SUMMARY",
-  githubToken: "GITHUB_TOKEN",
   nodeExtraCaCerts: "NODE_EXTRA_CA_CERTS",
   path: "PATH",
   allWebKit: "PB_PLAYWRIGHT_ALL_WEBKIT_TESTS",
@@ -24,8 +17,6 @@ const TEXT_SETTINGS = {
   zoteroTestKey: "PB_ZOTERO_TEST_KEY",
   zoteroTestCollection: "PB_ZOTERO_TEST_COLLECTION",
   zoteroTestReference: "PB_ZOTERO_TEST_REFERENCE",
-  evidenceDir: "PB_USE_CASE_EVIDENCE_DIR",
-  evidenceLane: "PB_USE_CASE_LANE",
   piCodingAgentDir: "PI_CODING_AGENT_DIR",
   productionDatabaseIsolated: "PRODUCTION_DATABASE_ISOLATED",
   opsDir: "DRUDGERY_DOWNFALL_OPS_DIR",
@@ -55,22 +46,6 @@ function developmentPortSetting(): string | undefined {
   return PORT;
 }
 
-function quarantineSetting(): QuarantineSetting | undefined {
-  const { PB_QUARANTINE } = env;
-  if (PB_QUARANTINE === undefined || PB_QUARANTINE === "") {
-    return undefined;
-  }
-  const mode = QUARANTINE_MODES.find(
-    (candidate) => candidate === PB_QUARANTINE,
-  );
-  if (mode === undefined) {
-    throw new Error(
-      `PB_QUARANTINE must be run, skip, or only, not ${JSON.stringify(PB_QUARANTINE)}`,
-    );
-  }
-  return mode;
-}
-
 // Copy all OS settings when a child or a configuration reader needs to inherit
 // them, including settings the command itself never reads.
 function inheritedEnvironment(): NodeJS.ProcessEnv {
@@ -86,6 +61,5 @@ export {
   developmentPortSetting,
   inheritedEnvironment,
   processSetting,
-  quarantineSetting,
   updateProcessEnvironment,
 };

@@ -68,7 +68,7 @@ describe("directoryOf", () => {
       directoryOf("apps/web/src/routes.ts"),
       directoryOf("apps/web/src/app/page.tsx"),
       directoryOf("apps/web/src/components/home/card.tsx"),
-      directoryOf("apps/web/test/quarantine.mts"),
+      directoryOf("apps/web/test/setup.ts"),
       directoryOf("apps/web/test/unit/a.test.ts"),
       directoryOf("apps/web/next.config.ts"),
       directoryOf("apps/web/scripts/build.ts"),
