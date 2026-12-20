@@ -80,11 +80,10 @@ const SOUNDS: Readonly<Record<SoundEffect, Sound>> = {
   },
 };
 
-// Which kinds are on. A new visitor hears the timer and no experience
-// sounds.
+// Which kinds are on. A new visitor hears both.
 type SoundChoices = Readonly<Record<SoundKind, boolean>>;
 
-const DEFAULT_SOUND_CHOICES: SoundChoices = { timer: true, experience: false };
+const DEFAULT_SOUND_CHOICES: SoundChoices = { timer: true, experience: true };
 
 const STORAGE_KEY = "sounds";
 

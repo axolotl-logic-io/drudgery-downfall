@@ -113,21 +113,20 @@ describe("Settings", () => {
     );
 
     await expect.element(timer).toBeChecked();
-    await expect.element(experience).not.toBeChecked();
+    await expect.element(experience).toBeChecked();
     await expect
       .element(experience)
       .toHaveAccessibleDescription(SOUNDS_COPY.hints.experience);
 
     await experience.click();
-    await timer.click();
 
-    await expect.element(experience).toBeChecked();
-    await expect.element(timer).not.toBeChecked();
+    await expect.element(experience).not.toBeChecked();
+    await expect.element(timer).toBeChecked();
 
     playSound("work-begins");
     playSound("small-gain");
 
-    expect(played()).toStrictEqual(effects("small-gain"));
+    expect(played()).toStrictEqual(effects("work-begins"));
 
     // The browser keeps the choices for the next page.
     await screen.unmount();
@@ -135,10 +134,10 @@ describe("Settings", () => {
 
     await expect
       .element(page.getByRole(...named("switch", SOUNDS_COPY.kinds.experience)))
-      .toBeChecked();
+      .not.toBeChecked();
     await expect
       .element(page.getByRole(...named("switch", SOUNDS_COPY.kinds.timer)))
-      .not.toBeChecked();
+      .toBeChecked();
   });
 
   test("use_case_set_time_zone", async () => {

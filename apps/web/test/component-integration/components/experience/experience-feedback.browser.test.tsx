@@ -271,8 +271,9 @@ describe("experience feedback", () => {
     expect(status.element()).toBeEmptyDOMElement();
   });
 
-  test("plays a chime for a gain, a swell for a new circle, and nothing until switched on", async () => {
+  test("plays a chime for a gain, a swell for a new circle, and nothing while switched off", async () => {
     const played = listenForSounds();
+    chooseSound("experience", false);
     signInAs(SIGNED_IN_USER);
     const screen = await render(await frame(BEFORE));
     const status = page.getByRole(...named("status", EXPERIENCE_COPY.heading));
