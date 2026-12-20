@@ -132,7 +132,7 @@ function EditableListRow({
       {check !== undefined && (
         <TaskCheck
           checked={check.checked}
-          disabled={disabled}
+          busy={disabled}
           label={check.label}
           onChange={toggleItem}
         />

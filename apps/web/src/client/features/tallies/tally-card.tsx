@@ -173,7 +173,7 @@ function TallyCard({
   );
 }
 
-function TallyPreview({
+function CompactTally({
   tally,
   today,
   changes,
@@ -204,4 +204,4 @@ function TallyPreview({
   );
 }
 
-export { TallyCard, TallyPreview };
+export { CompactTally, TallyCard };

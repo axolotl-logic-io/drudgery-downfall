@@ -20,7 +20,6 @@ export function signInLinkEmail({
     intro,
     linkText,
     expiry,
-    notRequested,
     signOff,
     signature,
   } = LOGIN_EMAIL_COPY;
@@ -30,7 +29,7 @@ export function signInLinkEmail({
     before: [greeting, intro],
     url,
     linkText,
-    after: [expiry, notRequested],
+    after: [expiry],
     signOff,
     signature,
     idempotencyKey,

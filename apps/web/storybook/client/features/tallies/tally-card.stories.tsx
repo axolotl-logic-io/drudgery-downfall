@@ -1,8 +1,8 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import {
+  CompactTally,
   TallyCard,
-  TallyPreview,
 } from "@/client/features/tallies/tally-card.tsx";
 import type { TallyChanges } from "@/shared/domain/tallies/tally.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
@@ -47,10 +47,10 @@ export const FreshTally = meta.story({
   args: { tally: FRESH_TALLY },
 });
 
-// A tally's preview in a list row: today's total, and a button that adds one.
-export const PreviewSevenDays = meta.story({
+// A tally's compact form in a list row: today's total, and a button that adds one.
+export const CompactSevenDays = meta.story({
   render: () => (
-    <TallyPreview
+    <CompactTally
       tally={SEVEN_DAY_TALLY}
       today={TALLY_TODAY}
       changes={CHANGES}
@@ -59,9 +59,9 @@ export const PreviewSevenDays = meta.story({
   ),
 });
 
-export const PreviewFractionalAndNegative = meta.story({
+export const CompactFractionalAndNegative = meta.story({
   render: () => (
-    <TallyPreview
+    <CompactTally
       tally={FRACTIONAL_TALLY}
       today={TALLY_TODAY}
       changes={CHANGES}
@@ -70,9 +70,9 @@ export const PreviewFractionalAndNegative = meta.story({
   ),
 });
 
-export const PreviewFreshTally = meta.story({
+export const CompactFreshTally = meta.story({
   render: () => (
-    <TallyPreview
+    <CompactTally
       tally={FRESH_TALLY}
       today={TALLY_TODAY}
       changes={CHANGES}
@@ -81,9 +81,9 @@ export const PreviewFreshTally = meta.story({
   ),
 });
 
-export const PreviewBusy = meta.story({
+export const CompactBusy = meta.story({
   render: () => (
-    <TallyPreview
+    <CompactTally
       tally={SEVEN_DAY_TALLY}
       today={TALLY_TODAY}
       changes={CHANGES}
@@ -92,9 +92,9 @@ export const PreviewBusy = meta.story({
   ),
 });
 
-export const PreviewIncrementOne = meta.story({
+export const CompactIncrementOne = meta.story({
   render: () => (
-    <TallyPreview
+    <CompactTally
       tally={SEVEN_DAY_TALLY}
       today={TALLY_TODAY}
       changes={CHANGES}

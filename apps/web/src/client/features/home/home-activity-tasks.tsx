@@ -58,7 +58,7 @@ function ActivityTaskRow({
       <div className="row-span-2">
         <TaskCheck
           checked={task.checkedOff}
-          disabled={busy}
+          busy={busy}
           id={checkId}
           label={label}
           onChange={change}

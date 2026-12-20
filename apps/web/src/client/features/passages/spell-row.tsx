@@ -13,8 +13,8 @@ import {
   type TallyOf,
 } from "@/client/features/passages/passage-changes.ts";
 import {
+  CompactTally,
   TallyCard,
-  TallyPreview,
 } from "@/client/features/tallies/tally-card.tsx";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { LocalTime } from "@/client/shared/local-time.tsx";
@@ -86,7 +86,7 @@ function SpellRow({
   const toggle = useCallback(async (): Promise<void> => {
     await run({ kind: "check", id, checkedOff: !checkedOff });
   }, [id, run, checkedOff]);
-  const togglePreview = useCallback((): void => {
+  const toggleCompact = useCallback((): void => {
     reportAsyncEventFailure(toggle());
   }, [toggle]);
   const removeItem = useCallback((): void => {
@@ -139,7 +139,7 @@ function SpellRow({
   let dateClass = "block text-muted text-xs";
   let when = dated?.words.when;
   if (compact) {
-    Tally = TallyPreview;
+    Tally = CompactTally;
     dateClass = "text-end text-muted text-xs";
     when = dated?.words.countdown;
   }
@@ -190,9 +190,9 @@ function SpellRow({
           <TaskCheck
             compact={true}
             checked={checked}
-            disabled={busy}
+            busy={busy}
             label={`${toggleLabel} ${item.text}`}
-            onChange={togglePreview}
+            onChange={toggleCompact}
           />
         )}
         {leading}
