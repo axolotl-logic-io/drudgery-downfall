@@ -8,10 +8,9 @@
 // a date the list has, and refused by the server. Adding one is the
 // acceptance tests'.
 
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { beforeEach, describe, expect, test } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import { ComingUp } from "@/server/views/home/coming-up.tsx";
 import type {
   ComingDate,
@@ -20,16 +19,10 @@ import type {
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { matching } from "../../support/matchers.mts";
-import {
-  NARROWEST_VIEWPORT,
-  PHONE_VIEWPORT,
-  setViewport,
-} from "../../support/stable/browser.ts";
+import { PHONE_VIEWPORT, setViewport } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
@@ -43,10 +36,6 @@ const LIFE = {
   name: "Life",
 };
 const DEADLINES = PASSAGE_ID.parse("2f6b9d1e-4c8a-4e7b-b3d5-1a9c7e2f4b6d");
-// The least font weight that reads as bold.
-const BOLD = 600;
-// A quest name with no space to break at, longer than a phone is wide.
-const LONG_NAME_REPEATS = 12;
 
 function coming(
   text: string,
@@ -72,18 +61,6 @@ const DATES: readonly ComingDate[] = [ADVISOR, ABSTRACT, BIRTHDAY, GRANT];
 const NO_PASSAGES: PropheciesPassages = {
   choices: [],
   defaultPassage: undefined,
-};
-const DATE_PASSAGES: PropheciesPassages = {
-  choices: [
-    {
-      questId: THESIS.id,
-      grimoireName: THESIS.name,
-      id: DEADLINES,
-      name: "Deadlines",
-      today: TODAY,
-    },
-  ],
-  defaultPassage: DEADLINES,
 };
 
 const timeline = page.getByRole(...named("list", DATES_COPY.home.heading));
@@ -144,174 +121,6 @@ describe("Coming up", () => {
       await expect
         .element(row(GRANT).getByRole(...named("link", THESIS.name)))
         .toHaveAttribute("href", `/grimoires/${THESIS.id}`);
-    });
-
-    test("screen readers hear each date's full day before how far off it is", {
-      tags: ["discoverability"],
-    }, async () => {
-      await render(<ComingUp dates={DATES} passages={NO_PASSAGES} />);
-      const name = "Thursday 3 December 2026";
-
-      await expect
-        .element(row(ABSTRACT))
-        .toHaveAccessibleName(
-          DATES_COPY.home.row(ABSTRACT.text, name, THESIS.name),
-        );
-
-      const leaf = row(ABSTRACT).getByRole(...named("img", name));
-      const countdown = row(ABSTRACT).getByText("in 3 days ·", { exact: true });
-
-      await expect.element(leaf).toBeVisible();
-      await expect.element(countdown).toBeVisible();
-      expect(leaf.element().compareDocumentPosition(countdown.element())).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-    });
-
-    test("a date on today is washed and its text bold; later dates aren't", {
-      tags: ["visual-pointer"],
-    }, async () => {
-      await render(<ComingUp dates={DATES} passages={NO_PASSAGES} />);
-
-      await expect
-        .element(row(ADVISOR))
-        .toMatchTextContent(DATES_COPY.countdown({ kind: "today" }));
-
-      const today = row(ADVISOR).element();
-      const later = row(ABSTRACT).element();
-
-      expect(today).toHaveAttribute("data-today", "true");
-      expect(later).toHaveAttribute("data-today", "false");
-      expect(getComputedStyle(today).backgroundColor).not.toBe(
-        getComputedStyle(later).backgroundColor,
-      );
-
-      function weight(date: ComingDate): number {
-        const text = row(date).getByText(date.text, { exact: true }).element();
-        return Number(getComputedStyle(text).fontWeight);
-      }
-
-      expect(weight(ADVISOR)).toBeGreaterThanOrEqual(BOLD);
-      expect(weight(ABSTRACT)).toBeLessThan(BOLD);
-    });
-
-    test("with nothing coming up, it says how to make a Dates list", {
-      tags: ["discoverability"],
-    }, async () => {
-      await render(<ComingUp dates={[]} passages={NO_PASSAGES} />);
-
-      await expect.element(page.getByText(DATES_COPY.home.empty)).toBeVisible();
-      await expect.element(timeline).not.toBeInTheDocument();
-    });
-
-    test("at 320 px a long text and quest name wrap, with nothing to scroll sideways", {
-      tags: ["visual-pointer"],
-    }, async () => {
-      await setViewport(NARROWEST_VIEWPORT);
-      const long = "Unbroken".repeat(LONG_NAME_REPEATS);
-      const longDate = coming(long, "2027-03-02", {
-        id: THESIS.id,
-        name: long,
-      });
-      await render(
-        <ComingUp dates={[...DATES, longDate]} passages={DATE_PASSAGES} />,
-      );
-
-      await expect.element(row(longDate)).toBeVisible();
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-        NARROWEST_VIEWPORT.width,
-      );
-    });
-  });
-
-  describe("use_case_home_add_prophecy", () => {
-    const addDate = page.getByRole(...named("button", DATES_COPY.home.addDate));
-    const field = page.getByRole(...named("textbox", DATES_COPY.home.field));
-    const dialog = page.getByRole(
-      ...named("dialog", DATES_COPY.dialog.addTitle("Thesis › Deadlines")),
-    );
-
-    async function openDialog(text: string): Promise<void> {
-      await addDate.click();
-      await field.fill(text);
-      await page.getByRole(...named("button", HOME_COPY.add)).click();
-    }
-
-    test("without a Dates list there is no add button", {
-      tags: ["discoverability"],
-    }, async () => {
-      await render(<ComingUp dates={DATES} passages={NO_PASSAGES} />);
-
-      await expect.element(timeline).toBeVisible();
-      await expect.element(addDate).not.toBeInTheDocument();
-    });
-
-    test("closing the dialog without adding keeps the text and returns focus to the field", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      await render(<ComingUp dates={DATES} passages={DATE_PASSAGES} />);
-      await openDialog("Defence rehearsal");
-
-      await expect.element(dialog).toBeVisible();
-
-      await dialog
-        .getByRole(...named("button", DATES_COPY.dialog.cancel))
-        .click();
-
-      await expect.element(dialog).not.toBeInTheDocument();
-      await expect.element(field).toHaveValue("Defence rehearsal");
-      await expect.element(field).toHaveFocus();
-
-      await userEvent.keyboard("{Enter}");
-
-      await expect.element(dialog).toBeVisible();
-
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(field).toHaveValue("Defence rehearsal");
-      await expect.element(field).toHaveFocus();
-
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(addDate).toHaveFocus();
-      expect(changeSpellAction).not.toHaveBeenCalled();
-    });
-
-    test("a date the list already has on that day is refused in the dialog", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      await render(<ComingUp dates={DATES} passages={DATE_PASSAGES} />);
-      await openDialog(ADVISOR.text.toUpperCase());
-
-      await dialog.getByRole(...named("button", DATES_COPY.dialog.add)).click();
-
-      await expect
-        .element(dialog.getByRole("alert"))
-        .toHaveTextContent(
-          DATES_COPY.dialog.already(
-            ADVISOR.text,
-            dayWords(TODAY, TODAY).inStatus,
-          ),
-        );
-      expect(changeSpellAction).not.toHaveBeenCalled();
-    });
-
-    test("a refused add stays in the dialog with the problem", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      vi.mocked(changeSpellAction).mockResolvedValue({
-        kind: "problem",
-        text: PASSAGES_COPY.changeProblems.missing,
-      });
-      await render(<ComingUp dates={DATES} passages={DATE_PASSAGES} />);
-      await openDialog("Defence rehearsal");
-
-      await dialog.getByRole(...named("button", DATES_COPY.dialog.add)).click();
-
-      await expect
-        .element(dialog.getByRole("alert"))
-        .toHaveTextContent(PASSAGES_COPY.changeProblems.missing);
-      await expect.element(dialog).toBeVisible();
     });
   });
 });

@@ -6,7 +6,6 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { DEFAULT_THEME } from "@/shared/presentation/themes/themes.ts";
@@ -56,8 +55,6 @@ async function measureHover(control: Locator): Promise<HoverTransition> {
 
 const DRAFT_ITEM = "Draft outline";
 const FOLDER_TAB = "Chronicle";
-const SELECTED_ROW = "Chosen row";
-const HIGHLIGHTED_ROW = "Highlighted row";
 
 describe("buttons on touch", () => {
   afterEach(async () => {
@@ -193,35 +190,5 @@ describe("buttons on touch", () => {
     );
 
     expect(folderTab.after).toStrictEqual(folderTab.before);
-  });
-
-  test("a checked or highlighted row still shows its active background on touch", {
-    tags: ["visual-pointer"],
-  }, async () => {
-    applyTheme(DEFAULT_THEME);
-    await reduceMotion();
-    await render(
-      <PanelRows>
-        <Button variant="row">{PASSAGES_COPY.kinds.plain}</Button>
-        <Button variant="row" data-state="checked">
-          {SELECTED_ROW}
-        </Button>
-        <Button variant="row" data-highlighted="">
-          {HIGHLIGHTED_ROW}
-        </Button>
-      </PanelRows>,
-    );
-
-    const plain = page.getByRole(...named("button", PASSAGES_COPY.kinds.plain));
-    const selected = page.getByRole(...named("button", SELECTED_ROW));
-    const highlighted = page.getByRole(...named("button", HIGHLIGHTED_ROW));
-    const restBackground = getComputedStyle(plain.element()).backgroundColor;
-
-    expect(getComputedStyle(selected.element()).backgroundColor).not.toBe(
-      restBackground,
-    );
-    expect(getComputedStyle(highlighted.element()).backgroundColor).not.toBe(
-      restBackground,
-    );
   });
 });

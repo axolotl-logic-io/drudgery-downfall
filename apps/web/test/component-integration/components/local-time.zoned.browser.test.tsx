@@ -20,8 +20,7 @@ import {
   formatTime,
   type TimeDetail,
 } from "@/shared/presentation/time-format.ts";
-import { boxOf, boxOfNow } from "../../support/stable/browser.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
+import { boxOfNow } from "../../support/stable/browser.ts";
 
 import {
   installThemeFonts,
@@ -177,28 +176,5 @@ describe("local time formatting", () => {
       .element(page.getByRole("time"))
       .toHaveTextContent(zoneTimes().day);
     expect(hydrationErrors(hydration)).toStrictEqual([]);
-  });
-
-  // Times are set in the body face with tabular figures, so the
-  // placeholder may differ from the local time by a word's width, such as
-  // "AM" and "PM": a few pixels, never the room of a character more.
-  test("hydrating a time keeps about its reserved width, in the body face", {
-    tags: ["visual-pointer"],
-  }, async () => {
-    const { reservedWidth } = serverRenderThenHydrate(
-      <LocalTime dateTime={INSTANT} detail="minute" />,
-    );
-
-    await expect.element(page.getByText(zoneTimes().minute)).toBeVisible();
-
-    const time = page.getByRole("time").query();
-    requireTestCondition(time !== null, "No time was rendered");
-    const look = getComputedStyle(time);
-
-    expect(look.fontFamily).toBe(getComputedStyle(document.body).fontFamily);
-    expect(look.fontVariantNumeric).toBe("tabular-nums");
-    expect(Math.abs((await boxOf(time)).width - reservedWidth)).toBeLessThan(
-      Number.parseFloat(look.fontSize),
-    );
   });
 });

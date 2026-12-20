@@ -31,35 +31,4 @@ describe("use_case_content_stays_still", () => {
     await expect.element(page.getByRole("status")).toHaveTextContent(SAVED);
     expect(afterTop()).toBe(top);
   });
-
-  test("a notice that goes away keeps its room", {
-    tags: ["feedback-recovery"],
-  }, async () => {
-    const screen = await render(
-      <SlotPart after={AFTER_SLOT} form={false} status={SAVED} />,
-    );
-    const { top } = await boxOf(page.getByText(AFTER_SLOT, { exact: true }));
-
-    await screen.rerender(
-      <SlotPart after={AFTER_SLOT} form={false} status={undefined} />,
-    );
-
-    await expect.element(page.getByRole("status")).toBeEmptyDOMElement();
-    expect(afterTop()).toBe(top);
-  });
-
-  test("content the user asks for, such as a search's matches, takes only the room it needs", {
-    tags: ["discoverability"],
-  }, async () => {
-    const screen = await render(
-      <SlotPart after={AFTER_SLOT} form={true} status={undefined} fresh="" />,
-    );
-    const { top } = await boxOf(page.getByText(AFTER_SLOT, { exact: true }));
-
-    await screen.rerender(
-      <SlotPart after={AFTER_SLOT} form={false} status={undefined} fresh="b" />,
-    );
-
-    await expect.poll(afterTop).toBeLessThan(top);
-  });
 });

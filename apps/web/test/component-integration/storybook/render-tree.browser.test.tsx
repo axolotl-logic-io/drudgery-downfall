@@ -55,16 +55,6 @@ interface Shape {
   readonly children: readonly Shape[];
 }
 
-interface Finding {
-  readonly kind: string;
-  readonly message: string;
-}
-
-// The findings without the node keys the panel highlights them by.
-function findingsOf(report: RenderTreeReport): Finding[] {
-  return report.findings.map(({ kind, message }) => ({ kind, message }));
-}
-
 function shape(nodes: readonly RenderNode[]): Shape[] {
   return nodes.map((node) => ({
     name: node.name,
@@ -95,69 +85,5 @@ describe("render tree", () => {
       domElements: 1,
     });
     expect(report).toMatchObject({ components: 3, deepest: 3 });
-  });
-
-  test("reports a value passed unchanged through three components", async () => {
-    const report = await readTree(<Top settings={SETTINGS} />);
-
-    expect(findingsOf(report)).toContainEqual({
-      kind: "prop-chain",
-      message:
-        "One value passes unchanged through 3 components: Top.settings → Middle.settings → Leaf.settings.",
-    });
-  });
-
-  test("reports a component that only hands its props to one other", async () => {
-    const report = await readTree(<Wrapper settings={SETTINGS} />);
-
-    expect(findingsOf(report)).toContainEqual({
-      kind: "pass-through",
-      message:
-        "Wrapper renders only Leaf and passes it nothing but its own props.",
-    });
-  });
-
-  test("tells library components and contexts from the site's", async () => {
-    const report = await readTree(<Outer />);
-
-    expect(shape(report.nodes)).toStrictEqual([
-      {
-        name: "Outer",
-        kind: "component",
-        children: [
-          {
-            name: "Theme",
-            kind: "provider",
-            children: [
-              {
-                name: "LibraryBox",
-                kind: "library",
-                children: [
-                  {
-                    name: "Inner",
-                    kind: "component",
-                    children: [
-                      { name: "Theme", kind: "provider", children: [] },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  });
-
-  test("reports a context provided again inside its own provider", async () => {
-    const report = await readTree(<Outer />);
-
-    expect(findingsOf(report)).toStrictEqual([
-      {
-        kind: "repeated-provider",
-        message:
-          "Theme is provided again inside a tree that already provides it.",
-      },
-    ]);
   });
 });

@@ -181,11 +181,12 @@ forms without JavaScript. Firefox is the Kindle's only browser
 Playwright engine, pass `--project=chromium`, `--project=firefox`, or
 `--project=webkit`.
 
-UI integration tests run in Chromium, WebKit, and Firefox. To select one
-engine across the UI integration projects, run:
+UI integration tests run in Chromium. The files that `CROSS_BROWSER_TESTS` in
+`vitest.config.mts` lists also run in WebKit and Firefox. To select one engine,
+run:
 
 ```sh
-mise run //apps/web:test:ui-integration -- --project 'ui-integration* (webkit)'
+mise run //apps/web:test:ui-integration -- --project 'ui-integration (webkit)'
 ```
 
 Each stage of `mise run //apps/web:test` prints its wall time. The built-site

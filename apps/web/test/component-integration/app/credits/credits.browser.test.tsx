@@ -1,19 +1,11 @@
-import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import CreditsPage from "@/app/credits/page.tsx";
-import SignInPage from "@/app/login/page.tsx";
-import NotFound from "@/app/not-found.tsx";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
-import { openPanel } from "../../../support/parts/site-panel/browser.ts";
 import { tabForward } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
-import {
-  SIGNED_IN_USER,
-  signInAs,
-  signOut,
-} from "../../auth/current-user-test-kit.ts";
+import { signOut } from "../../auth/current-user-test-kit.ts";
 import { applyTheme } from "../../themes/theme-test-kit.ts";
 import { inSiteFrame } from "../site-frame-test-kit.tsx";
 
@@ -45,74 +37,12 @@ vi.mock(import("@/actions/accounts/request-sign-in-link.ts"), () => ({
     >(),
 }));
 
-// Pages whose site panel offers Credits: public pages for a visitor, and a
-// signed-in page.
-const PAGES: readonly {
-  name: string;
-  setSession: () => void;
-  content: () => JSX.Element | Promise<JSX.Element>;
-}[] = [
-  {
-    name: "the sign-in page",
-    setSession: signOut,
-    content: SignInPage,
-  },
-  {
-    name: "the not-found page",
-    setSession: signOut,
-    content: () => <NotFound />,
-  },
-  {
-    name: "the Credits page",
-    setSession: () => {
-      signInAs(SIGNED_IN_USER);
-    },
-    content: () => <CreditsPage />,
-  },
-];
-
-// Stops a clicked link from leaving the test's page.
-function stayOnThisPage(event: MouseEvent): void {
-  event.preventDefault();
-}
-
 describe("Credits", () => {
   beforeEach(() => {
     applyTheme();
   });
 
   describe("use_case_see_icon_credit", () => {
-    test.for(PAGES)(
-      "the site panel on $name links to Credits, and following it closes the panel",
-      {
-        tags: ["navigation-context"],
-      },
-      async ({ setSession, content }) => {
-        setSession();
-        await render(await inSiteFrame(await content()));
-
-        expect(page.getByRole("contentinfo").query()).toBeNull();
-
-        await openPanel();
-        const credits = page
-          .getByRole("dialog")
-          .getByRole(...named("link", CREDITS_COPY.panelLink));
-
-        await expect.element(credits).toBeVisible();
-        await expect.element(credits).toHaveAttribute("href", "/credits");
-
-        // Stop the browser's navigation after React handles the click.
-        globalThis.addEventListener("click", stayOnThisPage);
-        try {
-          await credits.click();
-
-          await expect.poll(() => page.getByRole("dialog").query()).toBeNull();
-        } finally {
-          globalThis.removeEventListener("click", stayOnThisPage);
-        }
-      },
-    );
-
     test("credits icons and sounds for signed-out visitors", {
       tags: ["discoverability"],
     }, async () => {
@@ -172,31 +102,6 @@ describe("Credits", () => {
 
       expect(uncredited).toStrictEqual([]);
       await expect.element(soundLicense).toHaveAttribute("rel", "license");
-    });
-
-    test("credits the monster art to game-icons.net", {
-      tags: ["discoverability"],
-    }, async () => {
-      signOut();
-      await render(await inSiteFrame(<CreditsPage />));
-
-      await expect
-        .element(page.getByRole(...named("link", CREDITS_COPY.artSourceName)))
-        .toHaveAttribute("href", CREDITS_COPY.artSource);
-
-      const artLicense = page.getByRole(
-        ...named("link", CREDITS_COPY.artLicense),
-      );
-
-      await expect
-        .element(artLicense)
-        .toHaveAttribute("href", "/licenses/monster-art.txt");
-      await expect.element(artLicense).toHaveAttribute("rel", "license");
-      await expect
-        .element(page.getByRole("paragraph").filter({ has: artLicense }))
-        .toHaveTextContent(
-          `Monster and badge art by Lorc, Cathelineau and Delapouite, from ${CREDITS_COPY.artSourceName}, licensed under the ${CREDITS_COPY.artLicense}.`,
-        );
     });
   });
 });

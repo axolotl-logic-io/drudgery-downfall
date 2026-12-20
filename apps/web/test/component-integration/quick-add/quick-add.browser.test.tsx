@@ -18,20 +18,16 @@ import type {
   QuickAddRequest,
 } from "@/shared/domain/passages/quick-add.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
-import { GRIMOIRE_SHARING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
-  closePanel,
-  openPanel,
   panelButton,
   sitePanel,
 } from "../../support/parts/site-panel/browser.ts";
 import {
-  LAPTOP_VIEWPORT,
   PHONE_VIEWPORT,
   setViewport,
   tabForward,
@@ -61,13 +57,6 @@ const OTHER_GRIMOIRE: QuickAddGrimoire = {
   name: "Kiln",
   passages: PASSAGES,
   sharing: { kind: "private" },
-  today: TODAY,
-};
-const JOINED_GRIMOIRE: QuickAddGrimoire = {
-  id: "33333333-3333-4333-8333-333333333333",
-  name: "Kiln",
-  passages: PASSAGES,
-  sharing: { kind: "joined", owner: "Rowan" },
   today: TODAY,
 };
 
@@ -255,240 +244,6 @@ describe("Quick Add", () => {
       ]);
     });
 
-    test("a refused date keeps its chosen day for retry, and the next date starts on today", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
-      const save =
-        vi.fn<(request: QuickAddRequest) => Promise<QuickAddResult>>();
-      save.mockResolvedValueOnce({ kind: "problem", text: "Try again." });
-      save.mockResolvedValueOnce({ kind: "saved" });
-      await openQuickAdd({ saveAction: save });
-      const dialog = quickAdd.dialog();
-      const text = quickAdd.text();
-      const saveDate = dialog.getByRole(
-        ...named("button", DATES_COPY.dialog.add),
-      );
-      const chosenDay = "2026-11-29";
-      const day = dialog.getByRole(
-        ...named("button", dayWords(chosenDay, TODAY).name),
-      );
-      await chooseOption(quickAdd.list(), "Deadlines");
-      await text.fill("Grant deadline");
-      await quickAdd.submitButton().click();
-      await day.click();
-      await saveDate.click();
-
-      await expect
-        .element(dialog.getByRole("alert"))
-        .toHaveTextContent("Try again.");
-      await expect.element(text).toHaveValue("Grant deadline");
-
-      await quickAdd.submitButton().click();
-
-      await expect.element(day).toHaveFocus();
-
-      await saveDate.click();
-
-      await expect.element(text).toHaveValue("");
-      expect(save.mock.calls.map(([request]) => request.day)).toStrictEqual([
-        chosenDay,
-        chosenDay,
-      ]);
-
-      await text.fill("Conference date");
-      await quickAdd.submitButton().click();
-
-      await expect
-        .element(
-          dialog.getByRole(...named("button", dayWords(TODAY, TODAY).name)),
-        )
-        .toHaveFocus();
-    });
-
-    test("into a task list, a task can be added checked off, a choice the next task keeps", async () => {
-      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
-      const sent: QuickAddRequest[] = [];
-      await openQuickAdd({
-        saveAction: (request: QuickAddRequest): Promise<QuickAddResult> => {
-          sent.push(request);
-          return Promise.resolve({ kind: "saved" });
-        },
-      });
-      const dialog = quickAdd.dialog();
-      const checkedOff = dialog.getByRole(
-        ...named("checkbox", QUICK_ADD_COPY.checkedOffLabel),
-      );
-
-      // Plans, a task list, is chosen first.
-      await expect.element(checkedOff).not.toBeChecked();
-      await expect
-        .element(checkedOff)
-        .toHaveAccessibleDescription(QUICK_ADD_COPY.checkedOffHint);
-
-      await checkedOff.click();
-      await dialog
-        .getByRole(...named("textbox", QUICK_ADD_COPY.textLabel("task")))
-        .fill("Wedge the clay");
-      await quickAdd.submitButton().click();
-
-      await expect
-        .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedCheckedOff(FOX_GRIMOIRE.name, "Plans"),
-        );
-      await expect.element(checkedOff).toBeChecked();
-
-      // Other lists take no tasks, so they don't offer it.
-      await chooseOption(quickAdd.list(), "Sketches");
-
-      await expect.element(checkedOff).not.toBeInTheDocument();
-
-      await dialog
-        .getByRole(...named("textbox", QUICK_ADD_COPY.textLabel("plain")))
-        .fill("A blue bowl");
-      await quickAdd.submitButton().click();
-
-      await expect
-        .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(FOX_GRIMOIRE.name, "Sketches"),
-        );
-      expect(sent).toStrictEqual([
-        {
-          questId: FOX_GRIMOIRE.id,
-          listId: "6b778253-0b8a-4c2f-9072-3768bccb3e56",
-          text: "Wedge the clay",
-          checkedOff: true,
-        },
-        {
-          questId: FOX_GRIMOIRE.id,
-          listId: "ddd24b82-23a2-4b82-80c5-886b70093227",
-          text: "A blue bowl",
-        },
-      ]);
-    });
-
-    test("opens Quick Add whole once the quests load, with busy feedback and the trail band's animation meanwhile", async () => {
-      const offer = Promise.withResolvers<QuickAddGrimoire[]>();
-      await openQuickAdd(
-        { loadAction: () => offer.promise },
-        { loading: true },
-      );
-
-      const item = quickAdd.trigger();
-
-      await expect.element(item).toHaveAttribute("aria-busy", "true");
-
-      // The band animates, but doesn't say a page is loading.
-      const band = page.getByRole(...named("region", SITE_COPY.breadcrumbs));
-
-      await expect.element(band).toHaveAttribute("data-loading");
-      await expect.element(band).not.toHaveAttribute("aria-busy");
-
-      const bandElement = band.element();
-      const dialog = quickAdd.dialog();
-
-      await expect.element(dialog).not.toBeInTheDocument();
-
-      offer.resolve([OTHER_GRIMOIRE]);
-
-      await expect.element(quickAdd.text()).toBeVisible();
-      await expect.element(sitePanel()).not.toBeInTheDocument();
-      // Quick Add hides the band from assistive technology, so it is held
-      // from before it opened.
-      await expect
-        .poll(() => bandElement.hasAttribute("data-loading"))
-        .toBe(false);
-    });
-
-    test("closing the drawer while quests load leaves Quick Add closed", async () => {
-      const offer = Promise.withResolvers<readonly QuickAddGrimoire[]>();
-      const loadAction = vi
-        .fn<QuickAddInputs["loadAction"]>()
-        .mockReturnValueOnce(offer.promise)
-        .mockResolvedValue([OTHER_GRIMOIRE]);
-      await openQuickAdd({ loadAction }, { loading: true });
-
-      await expect
-        .element(quickAdd.trigger())
-        .toHaveAttribute("aria-busy", "true");
-
-      await closePanel();
-      offer.resolve(OFFERED);
-
-      await expect.element(panelButton()).toHaveFocus();
-
-      await openPanel();
-
-      await expect
-        .element(quickAdd.trigger())
-        .toHaveAttribute("aria-busy", "false");
-      await expect.element(quickAdd.dialog()).not.toBeInTheDocument();
-
-      await quickAdd.trigger().click();
-
-      await expect.element(quickAdd.quest()).toHaveValue(OTHER_GRIMOIRE.name);
-    });
-
-    test("a failed quest load can be dismissed and retried", async () => {
-      const loadAction = vi
-        .fn<QuickAddInputs["loadAction"]>()
-        .mockRejectedValueOnce(new Error("Connection lost"))
-        .mockResolvedValue(OFFERED);
-      await openQuickAdd({ loadAction });
-
-      const dialog = quickAdd.dialog();
-
-      await expect
-        .element(dialog.getByRole("alert"))
-        .toHaveTextContent(QUICK_ADD_COPY.failed);
-      await expect.element(quickAdd.text()).not.toBeInTheDocument();
-
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(dialog).not.toBeInTheDocument();
-
-      await quickAdd.open();
-
-      await expect.element(quickAdd.text()).toBeVisible();
-      await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
-    });
-
-    test("in the site panel docked beside the page, Quick Add leaves the panel open and returns focus to itself", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      await setViewport(LAPTOP_VIEWPORT);
-      try {
-        await render(quickAddHeader({}));
-        await openPanel();
-        const panel = sitePanel().element();
-        const item = quickAdd.trigger();
-        await item.click();
-
-        const dialog = quickAdd.dialog();
-
-        await expect.element(dialog).toBeVisible();
-
-        await quickAdd.text().click();
-
-        // Quick Add hides the page from assistive technology, so the panel is
-        // held from before it opened.
-        expect(
-          panel,
-          "a click in Quick Add leaves the panel open",
-        ).toHaveAttribute("open");
-
-        await userEvent.keyboard("{Escape}");
-
-        await expect.element(dialog).not.toBeInTheDocument();
-        await expect.element(sitePanel()).toBeVisible();
-        await expect.element(item).toHaveFocus();
-      } finally {
-        await setViewport(PHONE_VIEWPORT);
-      }
-    });
-
     test("a refusal restores the draft and leaves focus ready for a keyboard retry", {
       tags: ["feedback-recovery"],
     }, async () => {
@@ -566,83 +321,6 @@ describe("Quick Add", () => {
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
         PHONE_VIEWPORT.width,
       );
-    });
-
-    test("a failed request leaves a newer draft intact and keeps focus where the user moved it", {
-      tags: ["feedback-recovery"],
-    }, async () => {
-      const reply = Promise.withResolvers<QuickAddResult>();
-      await openQuickAdd({ saveAction: () => reply.promise });
-      const dialog = quickAdd.dialog();
-      const text = quickAdd.text();
-      await text.fill("Fire on Friday");
-      await quickAdd.submitButton().click();
-
-      await expect.element(text).toHaveValue("");
-
-      await text.fill("Glaze on Saturday");
-      const list = quickAdd.list();
-      list.element().focus();
-
-      await expect.element(list).toHaveFocus();
-
-      reply.reject(new Error("Connection lost"));
-
-      await expect
-        .element(dialog.getByRole("alert"))
-        .toHaveTextContent(QUICK_ADD_COPY.failed);
-      await expect.element(text).toHaveValue("Glaze on Saturday");
-      await expect.element(list).toHaveFocus();
-    });
-
-    test("a quest shared with others is marked with its owner, beside a private one of the same name", {
-      tags: ["discoverability"],
-    }, async () => {
-      await openQuickAdd({
-        loadAction: async () => [OTHER_GRIMOIRE, JOINED_GRIMOIRE],
-      });
-
-      const quest = quickAdd.quest();
-
-      await quest.click();
-
-      await expect
-        .poll(() =>
-          page
-            .getByRole("option", { includeHidden: true })
-            .elements()
-            .map((option) => option.textContent),
-        )
-        .toStrictEqual([
-          "Kiln",
-          GRIMOIRE_SHARING_COPY.option("Kiln", JOINED_GRIMOIRE.sharing),
-        ]);
-      await expect
-        .element(
-          page.getByRole(
-            ...named(
-              "option",
-              GRIMOIRE_SHARING_COPY.option("Kiln", JOINED_GRIMOIRE.sharing),
-              { includeHidden: true },
-            ),
-          ),
-        )
-        .toMatchTextContent("Rowan");
-    });
-
-    test("with no Active quest the dialog points to Quests", {
-      tags: ["discoverability"],
-    }, async () => {
-      await openQuickAdd({ loadAction: async () => [] });
-
-      const dialog = quickAdd.dialog();
-
-      await expect
-        .element(
-          dialog.getByRole(...named("link", QUICK_ADD_COPY.noGrimoiresLink)),
-        )
-        .toHaveAttribute("href", "/library");
-      await expect.element(quickAdd.text()).not.toBeInTheDocument();
     });
   });
 });

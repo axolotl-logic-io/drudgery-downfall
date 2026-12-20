@@ -157,8 +157,9 @@ can select a specific behavior for a rerun or review:
 | `visual-pointer` | Layout, motion, and pointer or touch input work where they affect use. |
 | `@cross-browser` | A Playwright test also runs in WebKit and Firefox, for example when the browser handles cookies, history or a form without JavaScript. |
 
-UI integration runs in Chromium, WebKit, and Firefox, including the touch and
-time zone projects. Chromium runs every built-site spec. WebKit and Firefox run
+UI integration runs in Chromium, including the touch and time zone projects.
+WebKit and Firefox run the UI integration files that `CROSS_BROWSER_TESTS` in
+`apps/web/vitest.config.mts` lists. Chromium runs every built-site spec. WebKit and Firefox run
 the built-site tests tagged `@cross-browser`. Playwright helper self-tests run in all
 three engines. The opt-in Zotero Web API test runs in Chromium and Firefox.
 
@@ -166,7 +167,7 @@ Select a tag with `--tagsFilter` in Vitest and `--grep` in Playwright. Pass a
 project to select an engine:
 
 ```sh
-mise run //apps/web:test:ui-integration -- --project 'ui-integration* (webkit)' --tagsFilter keyboard-focus
+mise run //apps/web:test:ui-integration -- --project 'ui-integration (webkit)' --tagsFilter keyboard-focus
 mise run //apps/web:test:built-site -- --project=chromium --grep @keyboard-focus
 mise run //apps/web:test:system -- --project=webkit --grep @cross-browser
 ```

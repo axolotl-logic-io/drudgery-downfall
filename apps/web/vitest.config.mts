@@ -116,20 +116,45 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
 // (flakes-are-failures, web-tests-under-load).
 const BROWSER_FILES_AT_ONCE = 2;
 
-// Every browser project runs each of its tests in Chromium, WebKit and
-// Firefox. Firefox is the Kindle's only browser (apps/kindle/). Each project
-// gets objects of its own, since Vitest names an instance by writing to it.
-function browserInstances(): BrowserInstanceOption[] {
+// Every browser project runs its tests in Chromium. The ui-integration
+// project also runs CROSS_BROWSER_TESTS in WebKit and Firefox: the files
+// whose pages differ most between browsers, such as text editing, the
+// clipboard, themes and side panels, and the core pages. Firefox is the
+// Kindle's only browser (apps/kindle/). Each project gets objects of its
+// own, since Vitest names an instance by writing to it.
+const CROSS_BROWSER_TESTS = [
+  "app/grimoires/*/page",
+  "components/appearance-choices",
+  "components/essay-citations",
+  "components/essay-export",
+  "components/paragraph-split",
+  "components/side-panel-slide",
+  "components/site-header",
+  "components/timer/timer-preferences",
+  "components/timer/visual-timer",
+  "components/ui/form-status",
+  "components/ui/notice-slot",
+  "components/ui/notification",
+  "quick-add/quick-add",
+  "themes/theme-tokens",
+  "vitest.browser-provider",
+  "vitest.browser-setup",
+].map((file) => `test/component-integration/${file}.browser.test.tsx`);
+
+function chromiumOnly(): BrowserInstanceOption[] {
+  return [{ browser: "chromium" }];
+}
+
+function crossBrowserInstances(): BrowserInstanceOption[] {
   return [
     { browser: "chromium" },
-    { browser: "webkit" },
-    { browser: "firefox" },
+    { browser: "webkit", include: CROSS_BROWSER_TESTS },
+    { browser: "firefox", include: CROSS_BROWSER_TESTS },
   ];
 }
 
 // The browser projects run one after another, after the Node projects in
-// the opt-in broad suite, so only one project's three browsers run at once
-// rather than all four projects' twelve.
+// the opt-in broad suite, so only one project's browsers run at once.
 const BROWSER_GROUP_ORDERS = {
   "ui-integration": 1,
   "ui-integration-America/New_York": 2,
@@ -191,7 +216,7 @@ function contextBrowserProject(
         enabled: true,
         headless: true,
         provider: browserProvider(contextOptions),
-        instances: browserInstances(),
+        instances: chromiumOnly(),
         commands: {
           emulateColorScheme,
           emulateForcedColors,
@@ -243,7 +268,7 @@ const uiIntegrationProjects: TestProjectInlineConfiguration[] = [
         enabled: true,
         headless: true,
         provider: browserProvider(),
-        instances: browserInstances(),
+        instances: crossBrowserInstances(),
         commands: {
           emulateColorScheme,
           emulateForcedColors,

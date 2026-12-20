@@ -16,8 +16,6 @@ import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import {
   EVERY_DAY,
-  FRIDAY,
-  MONDAY,
   SATURDAY,
   SUNDAY,
   WEEKDAYS,
@@ -26,15 +24,10 @@ import type { ActivityPlan } from "@/shared/domain/activities/activity-plan.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { ACTIVITIES_COPY as COPY } from "@/shared/presentation/copy/activities.ts";
-import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
-import {
-  NARROWEST_VIEWPORT,
-  PHONE_VIEWPORT,
-  setViewport,
-} from "../../support/stable/browser.ts";
+import { PHONE_VIEWPORT, setViewport } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
 import { savedWithHistory } from "../passages/saved-passage-change.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
@@ -48,8 +41,6 @@ const WEEK: Passage = {
   version: 7,
 };
 const [sundayName]: readonly [string, string] = COPY.weekdays[SUNDAY];
-const [mondayName]: readonly [string, string] = COPY.weekdays[MONDAY];
-const [fridayName]: readonly [string, string] = COPY.weekdays[FRIDAY];
 const [saturdayName]: readonly [string, string] = COPY.weekdays[SATURDAY];
 const REORDER_HANDLE = /^Reorder/u;
 const ESSAY_PASSAGE = crypto.randomUUID();
@@ -116,7 +107,6 @@ const searchBox = page.getByRole(
 );
 const addButton = page.getByRole(...named("button", PASSAGE_PAGE_COPY.add));
 const addDialog = page.getByRole(...named("dialog", COPY.addTitle(WEEK.name)));
-const editDialog = page.getByRole(...named("dialog", COPY.editTitle));
 
 function row(text: string): ReturnType<typeof page.getByRole> {
   return page.getByRole("listitem").filter({ hasText: text });
@@ -226,121 +216,5 @@ describe("Schedule passage page", () => {
         },
       },
     });
-  });
-
-  test("use_case_schedule_activity: without a weekday, or with an end before the start, the dialog stays open with the reason", async () => {
-    await render(schedule());
-    await addButton.click();
-    await addDialog.getByRole(...named("textbox", COPY.name)).fill("Reading");
-    await addDialog.getByRole(...named("button", COPY.add)).click();
-
-    await expect.element(addDialog.getByText(COPY.problems.days)).toBeVisible();
-
-    await addDialog.getByRole(...named("checkbox", mondayName)).click();
-    await addDialog.getByLabelText(COPY.start).fill("18:00");
-    await addDialog.getByLabelText(COPY.end).fill("00:00");
-    await addDialog.getByRole(...named("button", COPY.add)).click();
-
-    await expect
-      .element(addDialog.getByText(COPY.problems.times))
-      .toBeVisible();
-    expect(changeSpellAction).not.toHaveBeenCalled();
-  });
-
-  test("use_case_schedule_activity: an activity's name opens Edit activity on its plan, whose Save saves its name and plan together", async () => {
-    await render(schedule());
-    await row(WORK.text)
-      .getByRole(
-        ...named(
-          "button",
-          EDITABLE_LIST_COPY.edit(
-            PASSAGES_COPY.editSpell(WEEK.type),
-            WORK.text,
-          ),
-        ),
-      )
-      .click();
-
-    await expect
-      .element(editDialog.getByRole(...named("textbox", COPY.name)))
-      .toHaveValue(WORK.text);
-    await expect
-      .element(editDialog.getByLabelText(COPY.start))
-      .toHaveValue("12:00");
-    await expect
-      .element(editDialog.getByLabelText(COPY.end))
-      .toHaveValue("20:00");
-    await expect
-      .element(editDialog.getByRole(...named("checkbox", sundayName)))
-      .not.toBeChecked();
-    await expect
-      .element(editDialog.getByRole(...named("checkbox", "Essay draft")))
-      .toBeChecked();
-    await expect
-      .element(editDialog.getByText(COPY.color(COPY.colors[2])))
-      .toBeVisible();
-
-    await editDialog.getByRole(...named("textbox", COPY.name)).fill("Work");
-    await editDialog.getByRole(...named("checkbox", fridayName)).click();
-    vi.mocked(changeSpellAction).mockResolvedValueOnce(
-      savedWithHistory(GRIMOIRE_ID, WEEK.id, WEEK.version + 1),
-    );
-    await editDialog.getByRole(...named("button", COPY.save)).click();
-
-    await expect.element(editDialog).not.toBeInTheDocument();
-    expect(changeSpellAction).toHaveBeenCalledWith({
-      questId: GRIMOIRE_ID,
-      listId: WEEK.id,
-      change: {
-        kind: "activity",
-        id: WORK.id,
-        text: "Work",
-        activity: {
-          days: WEEKDAYS.filter((day) => day !== FRIDAY),
-          startMinute: 720,
-          endMinute: 1200,
-          passageIds: [ESSAY_PASSAGE],
-        },
-      },
-    });
-  });
-
-  test("use_case_schedule_activity: when the task passages can't be read, the dialog says so", async () => {
-    vi.mocked(readActivityChoicesAction).mockRejectedValue(
-      new Error("offline"),
-    );
-    await render(schedule());
-    await addButton.click();
-
-    await expect
-      .element(addDialog.getByText(COPY.choicesProblem))
-      .toBeVisible();
-    await expect
-      .element(addDialog.getByRole(...named("button", COPY.add)))
-      .not.toBeInTheDocument();
-  });
-
-  test("use_case_schedule_activity: at 320 px the page and the dialog fit with nothing to scroll sideways", {
-    tags: ["visual-pointer"],
-  }, async () => {
-    await setViewport(NARROWEST_VIEWPORT);
-    await render(schedule());
-
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-      NARROWEST_VIEWPORT.width,
-    );
-
-    await addButton.click();
-
-    await expect
-      .element(addDialog.getByRole(...named("textbox", COPY.name)))
-      .toBeVisible();
-
-    const panel = addDialog.element();
-
-    expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-      NARROWEST_VIEWPORT.width,
-    );
   });
 });

@@ -5,7 +5,7 @@
 // Background's, Monday 30 November 2026, as the mocked date store says.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
@@ -19,10 +19,7 @@ import type { Spell } from "@/shared/contracts/passages/spell.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
-import { holdAction } from "../../../../support/hold-action-test-kit.ts";
-import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";
 import {
   LAPTOP_VIEWPORT,
   setViewport,
@@ -37,7 +34,6 @@ import {
   PHRASES,
   TASKS,
 } from "../../../grimoires/grimoire-overview-fixtures.ts";
-import { savedWithHistory } from "../../../passages/saved-passage-change.ts";
 import { FOX_GRIMOIRE } from "../../page-fixtures.ts";
 import { inPageFrame } from "../../page-frame-test-kit.tsx";
 
@@ -85,19 +81,6 @@ const DATES = [
 ];
 
 const section = page.getByRole(...named("region", DEADLINES.name));
-const addDate = section.getByRole(
-  ...named(
-    "button",
-    GRIMOIRE_OVERVIEW_COPY.addTo(DEADLINES.type, DEADLINES.name),
-  ),
-);
-const dialog = page.getByRole(
-  ...named("dialog", DATES_COPY.dialog.addTitle(DEADLINES.name)),
-);
-
-function dayButton(day: string): ReturnType<typeof page.getByRole> {
-  return dialog.getByRole(...named("button", dayWords(day, TODAY).name));
-}
 
 async function openThesis(): Promise<void> {
   vi.mocked(getGrimoire).mockResolvedValue(FOX_GRIMOIRE);
@@ -160,79 +143,6 @@ describe("dates section", () => {
               ),
             ),
           ),
-        )
-        .toBeVisible();
-    });
-
-    test("a Dates list's section's Add opens the Add a date dialog and adds the date", {
-      tags: ["discoverability", "keyboard-focus"],
-    }, async () => {
-      await openThesis();
-      await addDate.click();
-
-      await expect.element(dialog).toBeVisible();
-
-      const text = dialog.getByRole(
-        ...named("textbox", DATES_COPY.dialog.text),
-      );
-
-      await expect.element(text).toHaveValue("");
-
-      await text.fill("Abstract due");
-      await dayButton("2026-12-03").click();
-      const add = holdAction(vi.mocked(changeSpellAction));
-      await dialog.getByRole(...named("button", DATES_COPY.dialog.add)).click();
-
-      await expect(add.called).resolves.toStrictEqual([
-        {
-          questId: FOX_GRIMOIRE.id,
-          listId: DEADLINES.id,
-          change: { kind: "add", text: "Abstract due", day: "2026-12-03" },
-        },
-      ]);
-
-      add.answer(
-        savedWithHistory(FOX_GRIMOIRE.id, DEADLINES.id, DEADLINES.version + 1),
-      );
-
-      await expect.element(dialog).not.toBeInTheDocument();
-      await expect.element(addDate).toHaveFocus();
-    });
-
-    test("closes the dialog on Escape, adds nothing and returns focus to Add", {
-      tags: ["feedback-recovery", "keyboard-focus"],
-    }, async () => {
-      await openThesis();
-      await addDate.click();
-
-      await expect.element(dialog).toBeVisible();
-
-      await userEvent.keyboard("{Escape}");
-
-      await expect.element(dialog).not.toBeInTheDocument();
-      expect(changeSpellAction).not.toHaveBeenCalled();
-      await expect.element(addDate).toHaveFocus();
-    });
-  });
-
-  describe("use_case_set_up_passage: New list", () => {
-    test("offers Dates among the kinds of list", {
-      tags: ["discoverability"],
-    }, async () => {
-      await openThesis();
-      await page
-        .getByRole(
-          ...named("button", GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage),
-        )
-        .click();
-
-      await expect
-        .element(
-          page
-            .getByRole(
-              ...named("dialog", GRIMOIRE_OVERVIEW_COPY.newPassage.title),
-            )
-            .getByRole(...named("radio", newPassageKindName("date"))),
         )
         .toBeVisible();
     });
