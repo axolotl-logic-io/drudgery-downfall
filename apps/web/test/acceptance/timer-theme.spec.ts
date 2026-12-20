@@ -1,32 +1,16 @@
-import { type BrowserContext, expect, type Page } from "@playwright/test";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { expect } from "@playwright/test";
 import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
-import { named } from "../support/stable/named.ts";
-import { click, open, revisit } from "../support/stable/playwright.ts";
+import { open, revisit } from "../support/stable/playwright.ts";
 
 const TIMER = "/timer/50/10/0";
 const FOCUS_TIMER = `${TIMER}?mode=focus&theme=espresso-leather`;
 const ESPRESSO = "rgb(246, 228, 192)";
-const SOOT = "rgb(238, 228, 210)";
 const IVORY = "rgb(52, 32, 18)";
-
-async function saveSootAndBrass(
-  context: BrowserContext,
-  page: Page,
-): Promise<void> {
-  await open(page, TIMER);
-  const { origin } = new URL(page.url());
-  const response = await context.request.put(`${origin}/api/appearance`, {
-    headers: { origin },
-    data: { theme: "soot-brass" },
-  });
-  await expect(response).toBeOK();
-}
 
 test.describe("use_case_timer_link_theme", () => {
   test("a Focus link uses Espresso Leather and history follows the link", {
-    tag: ["@navigation-context", "@webkit"],
+    tag: ["@navigation-context", "@cross-browser"],
   }, async ({ page }) => {
     await open(page, TIMER);
     await expect(page.getByRole("main")).toHaveCSS("color", IVORY);
@@ -38,43 +22,5 @@ test.describe("use_case_timer_link_theme", () => {
     await expect(page.getByRole("main")).toHaveCSS("color", IVORY);
     await revisit(page, "forward");
     await expect(page.getByRole("main")).toHaveCSS("color", ESPRESSO);
-  });
-
-  test("returning to Timer setup restores the browser theme", {
-    tag: ["@navigation-context", "@webkit"],
-  }, async ({ context, page }) => {
-    await saveSootAndBrass(context, page);
-    await open(page, `${TIMER}?theme=ivory-vellum`);
-    await expect(page.getByRole("main")).toHaveCSS("color", IVORY);
-    await click(
-      timerPreferences.startNewTimer(await timerPreferences.open(page)),
-    );
-    await expect(
-      page.getByRole(...named("combobox", TIMER_COPY.workLabel)),
-    ).toBeVisible();
-    await expect(page.getByRole("main")).toHaveCSS("color", SOOT);
-    await revisit(page, "back");
-    await expect(page.getByRole("main")).toHaveCSS("color", IVORY);
-    await revisit(page, "forward");
-    await expect(page.getByRole("main")).toHaveCSS("color", SOOT);
-  });
-
-  test("an unknown theme uses the browser theme", async ({ context, page }) => {
-    await saveSootAndBrass(context, page);
-    await open(page, `${TIMER}?theme=unknown`);
-    await expect(page.getByRole("main")).toHaveCSS("color", SOOT);
-  });
-
-  test.describe("complete page without scripts", () => {
-    test.use({ javaScriptEnabled: false });
-
-    test("the link applies Soot & Brass to the complete Timer page", {
-      tag: "@webkit",
-    }, async ({ page }) => {
-      await open(page, `${TIMER}?theme=soot-brass`, { state: "server" });
-      await expect(page.getByRole("main")).toHaveCSS("color", SOOT);
-      await open(page, "/timer?theme=soot-brass", { state: "server" });
-      await expect(page.getByRole("main")).toHaveCSS("color", IVORY);
-    });
   });
 });

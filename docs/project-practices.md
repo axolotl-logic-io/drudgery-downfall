@@ -138,4 +138,6 @@ Protect generated deployment URLs. Move Preview and Development off the producti
 
 If a migration or smoke check fails, fix the failure and retry the release. A Vercel rollback restores code only. Check schema compatibility before restoring an earlier deployment.
 
+Better Auth, the library that runs sessions and sign-in links, signs session cookies with a key derived from `SESSION_SECRET`. Changing `SESSION_SECRET` signs everyone out.
+
 New Zotero connections and authorization requests encrypt their credentials with a key derived from `SESSION_SECRET`. Existing connection keys are encrypted the next time the user connects. Keep the same `SESSION_SECRET` across deployments that share a database. Changing it makes encrypted Zotero credentials unreadable, so plan a credential migration first. Choose a rollback target that can read encrypted Zotero credentials once a deployment has written them.

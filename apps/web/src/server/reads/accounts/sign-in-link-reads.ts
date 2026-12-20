@@ -1,51 +1,59 @@
-// The user an emailed sign-in link signs in, read without changing anything.
+// What an emailed sign-in link would do, read without using it up.
 
 import { and, eq, gt } from "drizzle-orm";
-import { hashToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
-import type { SessionUser } from "@/server/auth/session-token.ts";
+import {
+  signInLinkAddress,
+  signInLinkIdentifier,
+} from "@/server/auth/better-auth.ts";
+import { TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
-import { signInLinks, users } from "@/server/infrastructure/db/tables/users.ts";
+import { verifications } from "@/server/infrastructure/db/tables/sessions.ts";
+import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { parseUserId } from "@/shared/domain/ids.ts";
+import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
 
-// The user the token's link signs in, with whether continuing needs their
-// name, as it does for an invited account, which continuing completes the
-// sign-up of; or undefined if the token is not one the site made, or its
-// link has expired or been deleted. Reads nothing for a token of the wrong
-// form.
-async function readSignInLinkUser(
+// An unused, unexpired sign-in link: whether continuing from it needs a
+// name, as it does when its address has no account, which continuing
+// creates, or an invited one, whose sign-up continuing completes.
+interface SignInLink {
+  readonly needsName: boolean;
+}
+
+// The sign-in link that holds token, or undefined if the token is not one
+// the site sent, or its link has expired or been used. Opening a link reads
+// it only, so a mail program that opens it to check it signs no one in.
+// Reads nothing for a token of the wrong form.
+async function readSignInLink(
   token: string,
   now: Date,
-): Promise<(SessionUser & { readonly needsName: boolean }) | undefined> {
+): Promise<SignInLink | undefined> {
   if (!TOKEN_FORMAT.test(token)) {
     return undefined;
   }
-  const tokenHash = await hashToken(token);
-  const [row] = await withAppErrors("read sign-in link user", () =>
+  const identifier = await signInLinkIdentifier(token);
+  const [link] = await withAppErrors("read sign-in link", () =>
     getDb()
-      .select({
-        id: users.id,
-        sessionEpoch: users.sessionEpoch,
-        accountState: users.accountState,
-      })
-      .from(signInLinks)
-      .innerJoin(users, eq(users.id, signInLinks.userId))
+      .select({ value: verifications.value })
+      .from(verifications)
       .where(
         and(
-          eq(signInLinks.tokenHash, tokenHash),
-          gt(signInLinks.expiresAt, now),
+          eq(verifications.identifier, identifier),
+          gt(verifications.expiresAt, now),
         ),
       ),
   );
-  const id = parseUserId(row?.id ?? "");
-  if (row === undefined || id === undefined) {
+  const email = signInLinkAddress(link?.value ?? "");
+  if (email === undefined) {
     return undefined;
   }
-  return {
-    id,
-    sessionEpoch: row.sessionEpoch,
-    needsName: row.accountState === "invited",
-  };
+  const [account] = await withAppErrors("read sign-in link account", () =>
+    getDb()
+      .select({ accountState: users.accountState })
+      .from(users)
+      .where(eq(users.email, normalizeEmail(email))),
+  );
+  return { needsName: account?.accountState !== "signed_up" };
 }
 
-export { readSignInLinkUser };
+export type { SignInLink };
+export { readSignInLink };

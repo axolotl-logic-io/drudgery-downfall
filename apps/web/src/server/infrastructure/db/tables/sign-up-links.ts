@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { check, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
-// Pending email verification, separate from accounts. A fresh request replaces
-// the previous link for the address. Confirmation consumes the link once.
+// The sign-up links of builds before Better Auth. No longer read or written:
+// drop it once no live build uses it.
 export const signUpLinks = pgTable(
   "signup_links",
   {

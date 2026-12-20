@@ -27,7 +27,7 @@ import { SYSTEM_TEST_TIMEOUT_MS } from "./test/support/test-timeouts.mts";
 const CPUS_PER_WORKER = 2;
 const SERVER_START_TIMEOUT_MS = 180_000;
 const ALL_TESTS = /.*/u;
-const WEBKIT_TESTS = /@webkit/u;
+const CROSS_BROWSER_TESTS = /@cross-browser/u;
 const SYSTEM_SPECS = "system/**/*.spec.ts";
 const ACCEPTANCE_SPECS = "acceptance/**/*.spec.ts";
 const selection = processSetting("playwrightSuite");
@@ -94,7 +94,7 @@ if (!helperTests) {
 }
 
 const run = runSettings();
-function webkitFilter(): ReturnType<typeof playwrightFilter> {
+function crossBrowserFilter(): ReturnType<typeof playwrightFilter> {
   if (helperTests) {
     return {};
   }
@@ -102,7 +102,7 @@ function webkitFilter(): ReturnType<typeof playwrightFilter> {
   if (isBrowserStressRun()) {
     return playwrightFilter();
   }
-  return playwrightFilter(WEBKIT_TESTS);
+  return playwrightFilter(CROSS_BROWSER_TESTS);
 }
 
 // Playwright captures both values before launching its workers. Node reads
@@ -162,7 +162,7 @@ function defaultEngineFilter(): ReturnType<typeof playwrightFilter> {
   return playwrightFilter();
 }
 
-// Chromium and Firefox run the whole suite.
+// Chromium runs the whole suite.
 const wholeSuite = defaultEngineFilter();
 
 function suiteBaseUrl(): string | undefined {
@@ -178,7 +178,7 @@ function suiteWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
   }
   return testWebServers();
 }
-const webkit = webkitFilter();
+const crossBrowser = crossBrowserFilter();
 
 export default defineConfig({
   testDir: "./test",
@@ -216,29 +216,29 @@ export default defineConfig({
       grepInvert: wholeSuite.grepInvert ?? [],
       use: { ...devices["Desktop Chrome"] },
     },
-    // Only the tests tagged @webkit run in WebKit too: Back and Forward,
-    // the router cache, Server Action redirects, and forms and cookies
-    // without JavaScript, which differ between engines. Tag a test @webkit
-    // to add it here; the rest of the suite runs in Chromium and Firefox.
+    // Chromium runs every built-site test. Only the tests tagged
+    // @cross-browser run in WebKit and Firefox too: signing in and out,
+    // Back and Forward, the editable paragraph, timer links, and forms and
+    // cookies without JavaScript, which differ between engines. Tag a test
+    // @cross-browser to add it to both.
     // WebKit paints on the CPU, so a click on Linux doesn't wait seconds for
     // the page to paint (scripts/test-env/webkit-cpu-rendering.mts, #1275).
     {
       name: "webkit",
-      grep: webkit.grep ?? ALL_TESTS,
-      grepInvert: webkit.grepInvert ?? [],
+      grep: crossBrowser.grep ?? ALL_TESTS,
+      grepInvert: crossBrowser.grepInvert ?? [],
       use: {
         ...devices["Desktop Safari"],
         ignoreHTTPSErrors: true,
         launchOptions: { env: cpuRenderingEnvironment() },
       },
     },
-    // Firefox runs the whole suite, as Chromium does: it is the Kindle's
-    // only browser (apps/kindle/). Like WebKit, it accepts the run's
-    // certificate through Playwright's project setting.
+    // Firefox is the Kindle's only browser (apps/kindle/). Like WebKit, it
+    // accepts the run's certificate through Playwright's project setting.
     {
       name: "firefox",
-      grep: wholeSuite.grep ?? ALL_TESTS,
-      grepInvert: wholeSuite.grepInvert ?? [],
+      grep: crossBrowser.grep ?? ALL_TESTS,
+      grepInvert: crossBrowser.grepInvert ?? [],
       use: { ...devices["Desktop Firefox"], ignoreHTTPSErrors: true },
     },
   ],

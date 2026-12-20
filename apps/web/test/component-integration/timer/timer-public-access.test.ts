@@ -1,23 +1,18 @@
 // The Timer opened without a session: the proxy lets its setup and every
 // timer link through, and still sends other signed-out pages to sign in.
 import { NextRequest } from "next/server";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { proxy } from "@/proxy.ts";
 import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 
 const SITE = "http://localhost:3494";
 
 // The proxy's answer to a signed-out request for path.
-function signedOut(path: string): Promise<Response> {
-  vi.stubEnv("SESSION_SECRET", "timer-test-session-secret");
+function signedOut(path: string): Response {
   return proxy(new NextRequest(`${SITE}${path}`));
 }
 
 describe("timer public access", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   describe("use_case_timer_join_link", () => {
     test.each([
       "/timer",
@@ -27,18 +22,18 @@ describe("timer public access", () => {
       "/timer/50",
       "/timer/50/10",
       "/timer/50/10/0/extra",
-    ])("a signed-out visitor opens %s without signing in", async (path) => {
-      const response = await signedOut(path);
+    ])("a signed-out visitor opens %s without signing in", (path) => {
+      const response = signedOut(path);
 
       expect(response.status).toBe(HTTP_STATUS.ok);
       expect(response.headers.get("location")).toBeNull();
     });
 
-    test("other signed-out pages still lead to sign-in", async () => {
-      const response = await signedOut("/library");
+    test("other signed-out pages still lead to sign-in", () => {
+      const response = signedOut("/library");
 
       expect(response.headers.get("location")).toBe(`${SITE}/login`);
-      expect((await signedOut("/timers")).headers.get("location")).toBe(
+      expect(signedOut("/timers").headers.get("location")).toBe(
         `${SITE}/login`,
       );
     });

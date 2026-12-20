@@ -4,12 +4,12 @@
 // requestWithSession makes a route handler's request carry the same cookies.
 // What code under test sets or deletes through `cookies()` is what later
 // reads see. Each test starts signed out, with no cookies.
+import { eq } from "drizzle-orm";
 import type { cookies as nextCookies } from "next/headers";
-import {
-  createSessionToken,
-  SESSION_COOKIE_NAME,
-} from "@/server/auth/session-token.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
+import { newSessionCookie } from "@/server/auth/sessions.ts";
+import { getDb } from "@/server/infrastructure/db/client.ts";
+import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 
 type CookieStore = Awaited<ReturnType<typeof nextCookies>>;
@@ -100,22 +100,23 @@ function sessionCookies(): Promise<TestCookieStore> {
   return Promise.resolve(testSession());
 }
 
-// Signs user in, with a session token like the one signing in issues.
+// Signs user in, with a new session like the one signing in starts.
 async function signIn(user: User): Promise<void> {
-  const store = testSession();
-  store.set({
-    name: SESSION_COOKIE_NAME,
-    value: await createSessionToken(user, readSessionSecret(), new Date()),
-  });
+  const cookie = await newSessionCookie(user.id);
+  if (cookie === undefined) {
+    throw new Error("Signing in needs a saved user");
+  }
+  testSession().set(cookie);
 }
 
-// Gives the test user's session, signed properly but expired long ago.
+// Gives the test a session of user's that expired long ago, in a cookie
+// signed properly. Every session of theirs expires with it.
 async function lapsed(user: User): Promise<void> {
-  const store = testSession();
-  store.set({
-    name: SESSION_COOKIE_NAME,
-    value: await createSessionToken(user, readSessionSecret(), new Date(0)),
-  });
+  await signIn(user);
+  await getDb()
+    .update(sessions)
+    .set({ expiresAt: new Date(0) })
+    .where(eq(sessions.userId, user.id));
 }
 
 // Signs the test out: its requests carry no session.

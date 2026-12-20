@@ -8,8 +8,6 @@ interface User {
   // Normalized: trimmed and lower-cased.
   readonly email: string;
   readonly role: "user" | "admin";
-  // Only sessions signed at this epoch are signed in.
-  readonly sessionEpoch: number;
   // The name shown in Members, if the user has given one.
   readonly name: string | undefined;
   readonly accountState: AccountState;

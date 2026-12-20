@@ -18,7 +18,7 @@ const SIGNUP_REQUEST = /\/signup(?:\?|$)/u;
 
 test.describe("navigation between sign-in and sign-up", () => {
   test("use_case_change_auth_page", {
-    tag: ["@feedback-recovery", "@webkit"],
+    tag: ["@feedback-recovery", "@cross-browser"],
   }, async ({ page }) => {
     const signUp = page.getByRole(...named("link", LOGIN_COPY.signUpLink));
     const band = page.getByRole(...named("region", SITE_COPY.breadcrumbs));

@@ -34,7 +34,7 @@ describe("the theme picker", { tags: ["${QUARANTINE_TAG}"] }, () => {
 const SPEC_SOURCE = `
 test.describe("signing out", () => {
   test("use_case_sign_out", { tag: "${PLAYWRIGHT_QUARANTINE_TAG}" }, async () => {});
-  test("use_case_sign_out_everywhere", { tag: ["@webkit", "${PLAYWRIGHT_QUARANTINE_TAG}"] }, async () => {});
+  test("use_case_sign_out_everywhere", { tag: ["@cross-browser", "${PLAYWRIGHT_QUARANTINE_TAG}"] }, async () => {});
 });
 `;
 

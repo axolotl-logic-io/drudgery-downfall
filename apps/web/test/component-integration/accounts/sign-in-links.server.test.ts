@@ -1,29 +1,47 @@
 // A sign-in link's lifetime, against the test database: the link
-// requestSignInLink saves and emails reads as its user for 30 minutes, and
-// then as nothing.
+// requestSignInLink saves and emails works once, within 30 minutes of being
+// sent, and then not.
 
 import { describe, expect, test } from "vitest";
-import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { SIGN_IN_LINK_LIFETIME_MINUTES } from "@/server/writes/accounts/sign-in-links.ts";
-import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
+import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { SIGN_IN_LINK_PATH } from "@/shared/domain/routes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
+import { expectRedirect } from "../test-database/navigation-test-kit.ts";
+import {
+  continueSignIn,
+  emailedLoginToken,
+} from "../test-database/sign-in-link-test-kit.ts";
 
 const MS_PER_MINUTE = 60_000;
+const LIFETIME_MINUTES = 30;
+const LIFETIME_MS: number = LIFETIME_MINUTES * MS_PER_MINUTE;
 
 describe("sign in links", () => {
-  test("a sign-in link signs its user in for 30 minutes, and then not", async () => {
+  test("a sign-in link works for 30 minutes after it is sent, and then not", async () => {
     const user = await testUser();
-    const sentAt = await testDatabaseTime();
-    const token = await emailedLoginToken(user, () => sentAt);
-    const expiry =
-      sentAt.getTime() + SIGN_IN_LINK_LIFETIME_MINUTES * MS_PER_MINUTE;
+    const before = Date.now();
+    const token = await emailedLoginToken(user);
+    const after = Date.now();
 
-    expect((await readSignInLinkUser(token, new Date(expiry - 1)))?.id).toBe(
-      user.id,
-    );
     await expect(
-      readSignInLinkUser(token, new Date(expiry)),
+      readSignInLink(token, new Date(before + LIFETIME_MS - 1)),
+    ).resolves.toStrictEqual({ needsName: false });
+    await expect(
+      readSignInLink(token, new Date(after + LIFETIME_MS)),
     ).resolves.toBeUndefined();
+  });
+
+  test("use_case_sign_in_link_reused: a sign-in link signs in once", async () => {
+    const user = await testUser();
+    const token = await emailedLoginToken(user);
+
+    await continueSignIn(token);
+
+    await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
+
+    const form = new FormData();
+    form.set("token", token);
+    await expectRedirect(() => continueSignInAction(form), SIGN_IN_LINK_PATH);
   });
 });

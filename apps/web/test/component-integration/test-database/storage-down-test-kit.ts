@@ -6,6 +6,8 @@
 // module graph (restoreStorage).
 
 import { vi } from "vitest";
+import { authSecret } from "@/server/auth/better-auth.ts";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import { userIdFixture } from "../../support/id-fixtures.ts";
@@ -29,18 +31,38 @@ function restoreStorage(): void {
 }
 
 // A user who was never stored, since nothing can be stored while the
-// storage is down. A session for them is signed like any other, without
-// the database.
+// storage is down.
 function unstoredUser(): User {
   return {
     id: userIdFixture(),
     email: `storage-down-${crypto.randomUUID()}@example.test`,
     role: "user",
-    sessionEpoch: 0,
     name: undefined,
     accountState: "signed_up",
     timeZone: "UTC",
   };
 }
 
-export { restoreStorage, stubStorageDown, unstoredUser };
+const HMAC = { name: "HMAC", hash: "SHA-256" } as const;
+
+// The value of a session cookie that the browser got before the storage
+// went down: the session's token, signed the way Better Auth signs it, so
+// reading the session gets as far as the database.
+async function heldSessionCookie(): Promise<{ name: string; value: string }> {
+  const token = crypto.randomUUID();
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(await authSecret()),
+    HMAC,
+    false,
+    ["sign"],
+  );
+  const signature = new Uint8Array(
+    await crypto.subtle.sign(HMAC.name, key, encoder.encode(token)),
+  );
+  const signed = `${token}.${btoa(String.fromCharCode(...signature))}`;
+  return { name: SESSION_COOKIE_NAME, value: encodeURIComponent(signed) };
+}
+
+export { heldSessionCookie, restoreStorage, stubStorageDown, unstoredUser };

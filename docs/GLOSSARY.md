@@ -162,11 +162,11 @@ The signed-in landing page at the site's root, above the Library, the Timer and 
 
 ### Account
 
-A user's identity and saved data, tied to their email address. Public sign-up creates the account when the user confirms their verification link and supplies a name. An **invited account** is set aside when a grimoire invitation goes to an address without an account. Its user supplies a name when completing sign-up. [Account use cases](../apps/web/use-cases/accounts.md) and [invitation acceptance](../apps/web/use-cases/grimoire-members.md#use_case_join_grimoire_by_link)
+A user's identity and saved data, tied to their email address. Public sign-up creates the account when the user continues from their emailed link and supplies a name. An **invited account** is set aside when a grimoire invitation goes to an address without an account. Its user supplies a name when completing sign-up. [Account use cases](../apps/web/use-cases/accounts.md) and [invitation acceptance](../apps/web/use-cases/grimoire-members.md#use_case_join_grimoire_by_link)
 
 ### Session
 
-The signed-in state established when a user confirms an emailed link. Signing out ends the current browser's session. Signing out everywhere ends the account's sessions across browsers and devices. [Account use cases](../apps/web/use-cases/accounts.md)
+The signed-in state established when a user continues from an emailed link. A session lasts 30 days, and the site keeps a record of each one, so it can end them. Signing out ends the current browser's session. Signing out everywhere ends the account's sessions across browsers and devices. [Account use cases](../apps/web/use-cases/accounts.md)
 
 ### Event
 

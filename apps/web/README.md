@@ -174,9 +174,10 @@ folders when the test job fails. Each server test, system test, or Lighthouse ru
 starts with a fresh outbox under `apps/web/test-email-outbox/`. CI's
 diagnostic upload excludes that directory.
 
-System and acceptance tests run in Chromium and Firefox. Firefox is the
-Kindle's only browser (`apps/kindle/`). Tests tagged `@webkit` also run in
-WebKit, such as Back and Forward and forms without JavaScript. To select a
+System and acceptance tests run in Chromium. Tests tagged `@cross-browser`
+also run in WebKit and Firefox, such as signing in, Back and Forward, and
+forms without JavaScript. Firefox is the Kindle's only browser
+(`apps/kindle/`). To select a
 Playwright engine, pass `--project=chromium`, `--project=firefox`, or
 `--project=webkit`.
 

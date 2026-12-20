@@ -1,9 +1,8 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-token.ts";
+import { signOutHere } from "@/server/auth/sessions.ts";
 import {
   endEverySession,
   saveTimeZone,
@@ -35,7 +34,7 @@ async function setTimeZoneAction(
 
 // Signs this browser out, keeping other sessions and sign-in links valid.
 async function signOutAction(): Promise<never> {
-  (await cookies()).delete(SESSION_COOKIE_NAME);
+  await signOutHere();
   return redirect(SIGN_IN_PATH);
 }
 
@@ -45,7 +44,7 @@ async function signOutEverywhereAction(): Promise<never> {
   try {
     await endEverySession(user.id);
   } finally {
-    (await cookies()).delete(SESSION_COOKIE_NAME);
+    await signOutHere();
   }
   return redirect(SIGN_IN_PATH);
 }

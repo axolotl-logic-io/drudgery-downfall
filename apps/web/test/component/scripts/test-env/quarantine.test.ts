@@ -11,7 +11,7 @@ import {
   vitestTagsFilter,
 } from "../../../../scripts/test-env/quarantine.mts";
 
-const WEBKIT = /@webkit/u;
+const CROSS_BROWSER = /@cross-browser/u;
 
 // The titles, each followed by its tags as Playwright matches them, that a
 // project with the filter runs.
@@ -19,8 +19,8 @@ function selected(filter: { grep?: RegExp; grepInvert?: RegExp }): string[] {
   const titles = [
     "plain",
     `flaky ${PLAYWRIGHT_QUARANTINE_TAG}`,
-    "router @webkit",
-    `flaky router @webkit ${PLAYWRIGHT_QUARANTINE_TAG}`,
+    "router @cross-browser",
+    `flaky router @cross-browser ${PLAYWRIGHT_QUARANTINE_TAG}`,
   ];
   return titles.filter(
     (title) =>
@@ -89,12 +89,12 @@ describe("quarantine", () => {
       ["skip", ["router"]],
       ["only", ["flaky router"]],
     ])(
-      "configures Playwright's WebKit project, which runs @webkit tests, for %s",
+      "configures the WebKit and Firefox projects, which run @cross-browser tests, for %s",
       (mode, titles) => {
         vi.stubEnv("PB_QUARANTINE", mode);
 
         expect(
-          selected(playwrightFilter(WEBKIT)).map(
+          selected(playwrightFilter(CROSS_BROWSER)).map(
             (title) => title.split(" @")[0],
           ),
         ).toStrictEqual(titles);

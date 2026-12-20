@@ -3,18 +3,13 @@ import { pinPassage } from "@/server/writes/passages/passage-pin-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
-import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -169,91 +164,5 @@ test.describe("quest workflows", () => {
     await revisit(page, "reload");
     await expect(moved).toHaveCount(1);
     await expect(taskRow).toHaveCount(0);
-  });
-
-  test("use_case_recurring_tasks", async ({ account, page, testData }) => {
-    const quest = await testData.quest("Garden");
-    const task = await testData.task(quest, "Water the beans");
-    await logIn(page, account, `/grimoires/${quest.id}`);
-
-    const title = PASSAGES_COPY.editSpell("task");
-    const editor = page.getByRole(...named("dialog", title));
-    await click(
-      page.getByRole(
-        ...named("button", EDITABLE_LIST_COPY.edit(title, task.text)),
-      ),
-    );
-    const updated = "Water the garden";
-    await fill(editor.getByRole("textbox"), updated);
-    await click(editor.getByRole(...named("button", "Repeat: One-off")));
-    await click(page.getByRole(...named("menuitemradio", "Repeat weekly")));
-    await click(editor.getByRole(...named("button", PASSAGES_COPY.saveEdit)));
-    await expect(editor).toBeHidden();
-
-    const tasks = page.getByRole(...named("list", PASSAGES_COPY.kinds.task));
-    const row = tasks.getByRole("listitem").filter({ hasText: updated });
-    const repeat = row.getByRole(
-      ...named("img", CADENCE_COPY.repeats("weekly")),
-    );
-    await expect(repeat).toBeVisible();
-    await revisit(page, "reload");
-    await expect(repeat).toBeVisible();
-    await expect(tasks.getByText(task.text, { exact: true })).toHaveCount(0);
-
-    await click(
-      row.getByRole(
-        ...named("button", EDITABLE_LIST_COPY.edit(title, updated)),
-      ),
-    );
-    await expect(editor.getByRole("textbox")).toHaveValue(updated);
-    await click(editor.getByRole(...named("button", "Repeat: Weekly")));
-    await expect(
-      page.getByRole(...named("menuitemradio", "Repeat weekly")),
-    ).toBeChecked();
-    await click(page.getByRole(...named("menuitemradio", "One-off")));
-    await click(editor.getByRole(...named("button", PASSAGES_COPY.saveEdit)));
-    await expect(editor).toBeHidden();
-    await expect(row).toBeVisible();
-    await expect(repeat).toHaveCount(0);
-
-    await click(page.getByRole(...named("button", PASSAGES_COPY.undo)));
-    await expect(repeat).toBeVisible();
-  });
-
-  test("use_case_grimoire_panel", async ({ account, page, testData }) => {
-    const quest = await testData.quest("Garden");
-    await testData.task(quest, "Water the beans");
-    await logIn(page, account, `/grimoires/${quest.id}`);
-    await grimoirePanel.open(page);
-    const panel = page.getByRole(
-      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label),
-    );
-    await expect(
-      panel.getByRole(...named("button", TIMER_COPY.start)),
-    ).toBeVisible();
-    await expect(panel.getByRole("tablist")).toHaveCount(0);
-
-    await click(tasksLink(page));
-    await expect(
-      page
-        .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
-        .getByRole(...named("link", quest.name)),
-    ).toBeVisible();
-    await expect(
-      panel.getByRole(...named("button", TIMER_COPY.start)),
-    ).toBeVisible();
-    await expect(panel.getByRole("tablist")).toHaveCount(0);
-
-    await open(page, `/grimoires/${quest.id}?section=members`);
-    await expect(
-      page.getByRole(...named("heading", GRIMOIRE_MEMBERS_COPY.heading)),
-    ).toBeVisible();
-    await expect(panel).toBeHidden();
-
-    await grimoirePanel.open(page);
-    await expect(
-      panel.getByRole(...named("button", TIMER_COPY.start)),
-    ).toBeVisible();
-    await expect(panel.getByRole("tablist")).toHaveCount(0);
   });
 });

@@ -1,7 +1,7 @@
 // Who is signed in, for pages, Server Actions and route handlers. The proxy
-// has already checked the session cookie's signature and expiry; this checks
-// them again and reads the user, so a session whose epoch the user has since
-// raised, or whose user is gone, is signed out.
+// has only checked that the request has a session cookie; this checks that
+// the cookie holds an unexpired session, which signing out, or signing out
+// everywhere, ends, and reads its user.
 //
 // The check is a private cache ("use cache: private"): Next never keeps it
 // on the server, so every request that renders, every Server Action and
@@ -11,32 +11,21 @@
 // for that long, and nothing it sends is accepted.
 
 import { cacheLife } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  readSessionToken,
-  SESSION_COOKIE_NAME,
-} from "@/server/auth/session-token.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
+import { sessionUserId } from "@/server/auth/sessions.ts";
 import { readSessionUser } from "@/server/reads/accounts/session-user-reads.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
-import { systemNow } from "@/shared/domain/clock.ts";
 import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 
 // The signed-in user, or undefined when the request has no valid session.
 async function currentUser(): Promise<User | undefined> {
   "use cache: private";
   cacheLife("default");
-  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
-  const session = await readSessionToken(
-    token,
-    readSessionSecret(),
-    systemNow(),
-  );
-  if (session === undefined) {
+  const userId = await sessionUserId();
+  if (userId === undefined) {
     return;
   }
-  return await readSessionUser(session.id, session.sessionEpoch);
+  return await readSessionUser(userId);
 }
 
 // The signed-in user. A signed-out request is redirected to the sign-in

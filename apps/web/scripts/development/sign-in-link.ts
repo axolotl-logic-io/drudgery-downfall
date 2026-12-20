@@ -5,15 +5,15 @@
 // quest on its first use of the command. Other addresses are invited and
 // continuing from the link asks for a name, as sign-up does.
 //
-// The link is saved as src/server/writes/accounts/sign-in-links.ts saves one: its token's
-// hash in login_links, working for 30 minutes, with the user's expired links
-// deleted. Runs after npm ci, so it may import pg.
+// The link is saved as Better Auth's magic-link plugin saves one
+// (src/server/auth/better-auth.ts): its token's hash in verifications,
+// working once, within 30 minutes. Runs after npm ci, so it may import pg.
 import pg from "pg";
 import { DEVELOPER_EMAIL, DEVELOPER_NAME } from "./environment.ts";
 import { seedExampleGrimoire } from "./example-grimoire.ts";
 import {
-  hashLinkToken,
   newLinkToken,
+  signInLinkIdentifier,
   signInLinkUrl,
 } from "./sign-in-link-token.ts";
 
@@ -61,12 +61,11 @@ async function createSignInLink(
       await seedExampleGrimoire(client, userId);
     }
     await client.query(
-      "DELETE FROM login_links WHERE user_id = $1 AND expires_at <= now()",
-      [userId],
-    );
-    await client.query(
-      "INSERT INTO login_links (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '30 minutes')",
-      [hashLinkToken(token), userId],
+      "INSERT INTO verifications (identifier, value, expires_at) VALUES ($1, $2, now() + interval '30 minutes')",
+      [
+        signInLinkIdentifier(token),
+        JSON.stringify({ type: "magic-link", email }),
+      ],
     );
     await client.query("COMMIT");
   } catch (error) {

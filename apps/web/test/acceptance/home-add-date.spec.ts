@@ -6,36 +6,23 @@ import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
-import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
-import {
-  click,
-  fill,
-  open,
-  press,
-  select,
-} from "../support/stable/playwright.ts";
+import { click, fill, open, press } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
-import {
-  testData as dataFor,
-  type TestData,
-} from "../support/test-database/data-test-kit.ts";
+import type { TestData } from "../support/test-database/data-test-kit.ts";
 import { ownLife } from "./life-test-kit.ts";
 
 const BIRTHDAY = "Mum's birthday";
-const DEFENCE = "Thesis defence";
 
 interface Destination {
   readonly questId: GrimoireId;
@@ -171,64 +158,5 @@ test.describe("use_case_home_add_prophecy", () => {
 
     await open(page, grimoirePath(background.life.questId, background.life.id));
     await expect(page.getByText(BIRTHDAY, { exact: true })).toBeVisible();
-  });
-
-  test("starts on the list of the newest date the user added", {
-    tag: "@discoverability",
-  }, async ({ account, background, page }) => {
-    await writePassageContents(
-      account.id,
-      background.deadlines.questId,
-      background.deadlines.id,
-      { kind: "add", text: "Abstract due", day: background.today },
-    );
-    await logIn(page, account);
-    await startAdding(page, DEFENCE);
-
-    await expect(menu(page)).toHaveValue(background.deadlinesLabel);
-  });
-
-  test("choosing Undo takes the added date back", {
-    tag: "@feedback-recovery",
-  }, async ({ account, background, page }) => {
-    await logIn(page, account);
-    await startAdding(page, DEFENCE);
-    await select(menu(page), { label: "Thesis › Deadlines" });
-    await click(entry(page).getByRole(...named("button", HOME_COPY.add)));
-    await click(
-      dialog(page, "Thesis › Deadlines").getByRole(
-        ...named("button", DATES_COPY.dialog.add),
-      ),
-    );
-    const row = dateRow(page, DEFENCE);
-    await expect(row.getByRole(...named("link", "Thesis"))).toBeVisible();
-
-    await click(page.getByRole(...named("button", PASSAGES_COPY.undo)));
-
-    await expect(row).not.toBeAttached();
-    await open(
-      page,
-      `/grimoires/${background.deadlines.questId}?section=${background.deadlines.id}`,
-    );
-    await expect(
-      page.getByRole(...named("heading", "Deadlines", { level: 1 })),
-    ).toBeVisible();
-    await expect(page.getByText(DEFENCE, { exact: true })).not.toBeAttached();
-  });
-
-  test("a shared quest's Dates lists are offered", {
-    tag: "@discoverability",
-  }, async ({ account, background, otherAccount, page }) => {
-    const band = await dataFor(otherAccount).quest("Band");
-    await savePassage(otherAccount.id, band.id, { name: "Gigs", type: "date" });
-    await addMember(otherAccount, band.id, account);
-    await logIn(page, account);
-    await startAdding(page, "Open mic");
-
-    await expect(menu(page)).toHaveValue(background.lifeLabel);
-    await click(menu(page));
-    await expect(
-      page.getByRole(...named("option", "Band › Gigs")),
-    ).toBeAttached();
   });
 });

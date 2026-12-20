@@ -1,5 +1,5 @@
 // The development command's sign-in links, against the test database: the
-// site reads each link as its account's. A new address gets an invited
+// site reads each link as one for its account. A new address gets an invited
 // account, so the link asks for a name, and an existing account keeps its
 // state.
 import { eq } from "drizzle-orm";
@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
-import { readSignInLinkUser } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
@@ -49,12 +49,8 @@ describe("sign in link", () => {
     expect(account.accountState).toBe("invited");
     await expect(listGrimoires(account.id)).resolves.toStrictEqual([]);
     await expect(
-      readSignInLinkUser(tokenOf(link), new Date()),
-    ).resolves.toStrictEqual({
-      id: account.id,
-      sessionEpoch: 0,
-      needsName: true,
-    });
+      readSignInLink(tokenOf(link), new Date()),
+    ).resolves.toStrictEqual({ needsName: true });
   });
 
   test("an existing account keeps its state, and its link signs it in", async () => {
@@ -62,12 +58,8 @@ describe("sign in link", () => {
     const link = await createSignInLink(readDatabaseUrl(), ORIGIN, user.email);
 
     await expect(
-      readSignInLinkUser(tokenOf(link), new Date()),
-    ).resolves.toStrictEqual({
-      id: user.id,
-      sessionEpoch: user.sessionEpoch,
-      needsName: false,
-    });
+      readSignInLink(tokenOf(link), new Date()),
+    ).resolves.toStrictEqual({ needsName: false });
   });
 
   test("an existing developer account gets one editable example quest", async () => {

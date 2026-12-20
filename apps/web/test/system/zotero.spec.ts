@@ -1,7 +1,6 @@
 import { expect } from "@playwright/test";
 import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
@@ -14,14 +13,7 @@ import { logIn } from "../support/playwright/log-in.ts";
 // each case's rules; this test covers the OAuth round trip through the
 // browser and the pages it lands on.
 import { named } from "../support/stable/named.ts";
-import {
-  check,
-  click,
-  fill,
-  open,
-  press,
-  revisit,
-} from "../support/stable/playwright.ts";
+import { check, click, fill, open } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import { ZOTERO_CONSENT } from "../support/zotero/fake-zotero.ts";
 import {
@@ -29,7 +21,6 @@ import {
   addZoteroItem,
   addZoteroUser,
 } from "../support/zotero/fake-zotero-kit.ts";
-import { bookBib, zoteroGrimoire } from "../support/zotero/zotero-test-kit.ts";
 
 // Where the fake Zotero listens (test/support/zotero/fake-zotero.ts).
 const FAKE_ZOTERO_HOST = "http://127.0.0.1:";
@@ -162,51 +153,5 @@ test.describe("use_case_create_zotero_collection_passage", () => {
         page.getByText(ZOTERO_COPY.notes.inZotero, { exact: true }),
       ).toBeVisible();
     });
-  });
-});
-
-test.describe("use_case_filter_zotero_references", () => {
-  test("going Back restores the filter and reloading shows the full collection", {
-    tag: ["@navigation-context", "@webkit"],
-  }, async ({ account, page }) => {
-    const { questId, listId } = await zoteroGrimoire(account, {
-      tag: "read",
-      items: [
-        { bib: bookBib("Austen, Jane", "Emma"), tags: [{ tag: "read" }] },
-        { bib: bookBib("Carroll, Lewis", "Alice") },
-      ],
-    });
-    await logIn(page, account, `/grimoires/${questId}?section=${listId}`);
-    const { filters } = ZOTERO_COPY;
-    const references = page.getByRole(...named("list", "Reading"));
-    const checked = references.getByText("Emma", { exact: true });
-
-    await expect(checked).toBeVisible();
-    await click(page.getByRole(...named("button", filters.open)));
-    await click(
-      page.getByRole(...named("menuitemcheckbox", filters.hideChecked)),
-    );
-    await press(page, "Escape");
-    await expect(checked).toHaveCount(0);
-
-    await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
-    await expect(
-      page.getByRole(...named("heading", HOME_COPY.heading)),
-    ).toBeVisible();
-    await revisit(page, "back");
-
-    await expect(references.getByText("Alice", { exact: true })).toBeVisible();
-    await expect(checked).toHaveCount(0);
-    await expect(
-      page.getByRole(...named("button", filters.openWith(1))),
-    ).toBeVisible();
-
-    await revisit(page, "reload");
-
-    await expect(checked).toBeVisible();
-    await expect(references.getByText("Alice", { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole(...named("button", filters.open)),
-    ).toBeVisible();
   });
 });

@@ -15,7 +15,7 @@ const SCRIPT_CHUNK = /\/_next\/static\/chunks\/[^?]+\.js(?:\?|$)/u;
 
 test.describe("use_case_new_grimoire", () => {
   test("the New grimoire dialog opens on the first click after Life is prepared", {
-    tag: ["@feedback-recovery", "@webkit"],
+    tag: ["@feedback-recovery", "@cross-browser"],
   }, async ({ account, holdRequests, page }) => {
     await addSession(page, account);
     // Routing turns off the browser's cache, so the page asks for every

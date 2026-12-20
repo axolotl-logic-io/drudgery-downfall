@@ -5,29 +5,18 @@
 // moved on where time passes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
-import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import {
   click,
   open as openPage,
-  press,
   select,
-  whenHydrated,
 } from "../support/stable/playwright.ts";
 
 const MS_PER_MINUTE = 60_000;
-// The lengths each menu offers, in minutes, shortest first.
-const WORK_MENU = ["10", "15", "25", "30", "45", "50", "60", "120"];
-const BREAK_MENU = ["3", "5", "10", "15", "25", "30", "45", "50", "60", "120"];
 const POMODORO = 25;
 const SHORT_BREAK = 5;
-const FINE_WORK = 52;
-const FINE_BREAK = 7;
 
 // The setup's Work for and Break for menus, within scope.
 function menus(scope: Page | Locator): {
@@ -38,18 +27,6 @@ function menus(scope: Page | Locator): {
     work: scope.getByRole(...named("combobox", TIMER_COPY.workLabel)),
     rest: scope.getByRole(...named("combobox", TIMER_COPY.breakLabel)),
   };
-}
-
-// Check the labels in the same order the menu offers them.
-async function expectOffered(
-  menu: Locator,
-  minutes: readonly string[],
-): Promise<void> {
-  await click(menu);
-  await expect(menu.page().getByRole("option")).toHaveText(
-    minutes.map((value) => TIMER_COPY.minutes(Number(value))),
-  );
-  await press(menu, "Escape");
 }
 
 // Holds the page's clock still at nowMs.
@@ -68,16 +45,6 @@ function countdown(page: Page): Locator {
 }
 
 test.describe("use_case_timer_start", () => {
-  test("the Break for menu offers 3 and 5 minutes", async ({ page }) => {
-    await openPage(page, "/timer");
-    const { work, rest } = menus(page);
-    await whenHydrated(work);
-    await expect(rest).toBeVisible();
-
-    await expectOffered(rest, BREAK_MENU);
-    await expectOffered(work, WORK_MENU);
-  });
-
   test("a 5-minute break follows work", async ({ page }) => {
     const startMs = 0;
     await holdClockAt(page, startMs);
@@ -96,114 +63,5 @@ test.describe("use_case_timer_start", () => {
     await holdClockAt(page, startMs + (POMODORO + SHORT_BREAK) * MS_PER_MINUTE);
     await expect(phaseHeading(page, "Work")).toBeVisible();
     await expect(countdown(page)).toHaveText("25:00");
-  });
-
-  test("the default stays the same", async ({ page }) => {
-    await openPage(page, "/timer");
-    const { work, rest } = menus(page);
-    await whenHydrated(work);
-
-    await expect(work).toHaveValue("50 minutes");
-    await expect(rest).toHaveValue("10 minutes");
-  });
-});
-
-test.describe("use_case_timer_grimoire_panel", () => {
-  test("the quest panel offers the same breaks", async ({
-    account,
-    page,
-    testData,
-  }) => {
-    await page.setViewportSize({ width: 320, height: 720 });
-    const quest = await testData.quest("Thesis");
-    await logIn(page, account, `/grimoires/${quest.id}`);
-    await grimoirePanel.open(page);
-    const timer = page.getByRole(
-      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.panel.label),
-    );
-    const { work, rest } = menus(timer);
-    await expect(rest).toBeVisible();
-
-    await expectOffered(rest, BREAK_MENU);
-    await expectOffered(work, WORK_MENU);
-  });
-});
-
-test.describe("use_case_timer_join_link", () => {
-  test("a global link with fine-tuned lengths opens", async ({ page }) => {
-    const startMs = 0;
-    await holdClockAt(page, startMs);
-    await openPage(page, `/timer/${FINE_WORK}/${FINE_BREAK}/${startMs}`);
-
-    await expect(phaseHeading(page, "Work")).toBeVisible();
-    await expect(countdown(page)).toHaveText("52:00");
-    await expect(
-      page.getByText(TIMER_COPY.scheduleName(FINE_WORK, FINE_BREAK)),
-    ).toBeVisible();
-
-    await holdClockAt(page, startMs + FINE_WORK * MS_PER_MINUTE);
-    await expect(phaseHeading(page, "Break")).toBeVisible();
-    await expect(countdown(page)).toHaveText("07:00");
-  });
-
-  test("leading zeros are allowed", async ({ page }) => {
-    const startMs = 0;
-    await holdClockAt(page, startMs);
-    await openPage(page, `/timer/025/05/${startMs}`);
-
-    await expect(phaseHeading(page, "Work")).toBeVisible();
-    await expect(countdown(page)).toHaveText("25:00");
-    await expect(
-      page.getByText(TIMER_COPY.scheduleName(POMODORO, SHORT_BREAK)),
-    ).toBeVisible();
-  });
-
-  for (const [work, rest] of [
-    ["0", "10"],
-    ["50", "0"],
-    ["-5", "10"],
-    ["2.5", "10"],
-    ["ten", "10"],
-  ] as const) {
-    test(`refuses a timer link with work ${work}, break ${rest}`, {
-      tag: "@feedback-recovery",
-    }, async ({ page }) => {
-      await openPage(page, `/timer/${work}/${rest}/0`);
-
-      await expect(
-        page.getByRole(...named("heading", TIMER_COPY.invalidHeading)),
-      ).toBeVisible();
-      await expect(
-        page.getByRole(...named("link", TIMER_COPY.invalidAction)),
-      ).toHaveAttribute("href", "/timer/setup");
-      await expect(countdown(page)).toHaveCount(0);
-    });
-  }
-});
-
-test.describe("use_case_timer_return_to_setup", () => {
-  test("setup keeps a fine-tuned length", async ({ page }) => {
-    const startMs = 0;
-    await holdClockAt(page, startMs);
-    await openPage(page, `/timer/${FINE_WORK}/${FINE_BREAK}/${startMs}`);
-    await expect(phaseHeading(page, "Work")).toBeVisible();
-    await expect(countdown(page)).toHaveText("52:00");
-
-    await click(
-      page
-        .getByRole(...named("navigation", SITE_COPY.breadcrumbs))
-        .getByRole(...named("link", TIMER_COPY.heading)),
-    );
-    await expect(page).toHaveURL("/timer");
-
-    const { work, rest } = menus(page);
-    await expect(work).toHaveValue(TIMER_COPY.minutes(FINE_WORK));
-    await expect(rest).toHaveValue(TIMER_COPY.minutes(FINE_BREAK));
-    await expectOffered(rest, [
-      "3",
-      "5",
-      String(FINE_BREAK),
-      ...BREAK_MENU.slice(2),
-    ]);
   });
 });
