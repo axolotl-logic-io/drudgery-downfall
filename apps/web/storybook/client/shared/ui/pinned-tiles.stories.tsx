@@ -44,7 +44,6 @@ function tiles(
 
 // The pinned cards of a page, as tiles that the reader can reorder.
 const meta = preview.meta({
-  title: "Shared UI/Pinned Tiles",
   component: PinnedTiles,
   tags: ["autodocs"],
 });

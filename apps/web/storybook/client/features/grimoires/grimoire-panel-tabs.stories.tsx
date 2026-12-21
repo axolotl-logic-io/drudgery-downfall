@@ -13,7 +13,6 @@ const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
 
 // The essay, notes, and timer tabs of the grimoire side panel.
 const meta = preview.meta({
-  title: "Features/Grimoires/Grimoire Panel Tabs",
   component: GrimoirePanelTabs,
   tags: ["autodocs"],
   decorators: [

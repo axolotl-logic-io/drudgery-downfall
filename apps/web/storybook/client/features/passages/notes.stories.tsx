@@ -8,7 +8,6 @@ const NOTES = POPULATED_ZOTERO.references.flatMap(({ notes }) => notes);
 // A reference's margin notes, keyed by rubric numeral, with buttons to edit
 // them and add another.
 const meta = preview.meta({
-  title: "Features/Passages/Notes",
   component: Notes,
   tags: ["autodocs"],
   args: {

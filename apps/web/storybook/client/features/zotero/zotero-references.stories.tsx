@@ -17,7 +17,6 @@ const onPin = fn();
 // A Zotero Collection list's references, with their checkmarks, notes, and
 // actions, as its page lists them.
 const meta = preview.meta({
-  title: "Features/Zotero/Zotero References",
   component: ZoteroReferences,
   tags: ["autodocs"],
   args: {

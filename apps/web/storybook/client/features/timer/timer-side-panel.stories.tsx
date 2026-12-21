@@ -27,7 +27,6 @@ function signedIn(Story: ComponentType): JSX.Element {
 
 // The side panel that holds timer tools beside a page's content.
 const meta = preview.meta({
-  title: "Features/Timer/Timer Side Panel",
   component: TimerSidePanel,
   tags: ["autodocs"],
   decorators: [signedIn],

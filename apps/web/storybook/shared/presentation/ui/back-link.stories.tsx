@@ -2,7 +2,6 @@ import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Back Link",
   component: BackLink,
   tags: ["autodocs"],
   args: { href: "/library", children: "Library" },

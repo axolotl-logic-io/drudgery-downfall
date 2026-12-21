@@ -9,7 +9,6 @@ import {
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Vital Rows",
   component: VitalRows,
   tags: ["autodocs"],
 });

@@ -58,7 +58,6 @@ const ICON_NAMES: readonly IconName[] = [
 ];
 
 const meta = preview.meta({
-  title: "Shared UI/Icon",
   component: Icon,
   tags: ["autodocs"],
   args: { name: "compass" },

@@ -11,7 +11,6 @@ const MARKS = [
 ] as const;
 
 const meta = preview.meta({
-  title: "Shared UI/Check Square",
   component: CheckSquare,
   tags: ["autodocs"],
   args: { mark: "unchecked" },

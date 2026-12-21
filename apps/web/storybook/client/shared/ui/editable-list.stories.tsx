@@ -7,7 +7,6 @@ import preview from "../../../../.storybook/preview.tsx";
 import { EDITOR, SPLIT } from "../../../fixtures/editable-list.ts";
 
 const meta = preview.meta({
-  title: "Shared UI/Editable List Row",
   component: EditableListRow,
   tags: ["autodocs"],
   args: {

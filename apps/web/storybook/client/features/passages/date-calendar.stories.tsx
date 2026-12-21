@@ -6,7 +6,6 @@ import preview from "../../../../.storybook/preview.tsx";
 const TODAY: LocalDate = "2026-12-19";
 
 const meta = preview.meta({
-  title: "Features/Passages/Date Calendar",
   component: DateCalendar,
   tags: ["autodocs"],
   args: {

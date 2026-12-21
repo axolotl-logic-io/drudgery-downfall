@@ -19,7 +19,6 @@ function settingBody(): JSX.Element {
 // One section of the account settings page: a panel with a heading and the
 // settings it holds.
 const meta = preview.meta({
-  title: "Views/Accounts/Settings Section",
   component: SettingsSection,
   tags: ["autodocs"],
   args: {

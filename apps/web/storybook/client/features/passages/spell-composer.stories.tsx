@@ -14,7 +14,6 @@ const TRIGGER: JSX.Element = <Button>Add a task</Button>;
 // The form that writes a new spell. Home, quick add, and the spell dialogs all
 // open it.
 const meta = preview.meta({
-  title: "Features/Passages/Spell Composer",
   component: SpellComposer,
   tags: ["autodocs"],
   args: {

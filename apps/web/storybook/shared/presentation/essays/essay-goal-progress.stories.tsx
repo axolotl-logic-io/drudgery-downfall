@@ -2,7 +2,6 @@ import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progr
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Presentation/Essays/Essay Goal Progress",
   component: EssayGoalProgress,
   tags: ["autodocs"],
   args: { wordGoal: 2000, words: 1240, paragraphs: 9 },

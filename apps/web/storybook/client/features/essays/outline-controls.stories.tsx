@@ -28,7 +28,6 @@ function dock(
 }
 
 const meta = preview.meta({
-  title: "Features/Essays/Outline Controls",
   component: OutlineTotals,
   tags: ["autodocs"],
   args: { words: 412, paragraphs: 5, wordGoal: 600 },

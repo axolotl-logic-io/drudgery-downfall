@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // A small label that names a section, as a heading or as plain text.
 const meta = preview.meta({
-  title: "Shared UI/Section Label",
   component: SectionLabel,
   tags: ["autodocs"],
 });

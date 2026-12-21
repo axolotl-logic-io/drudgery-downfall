@@ -121,7 +121,6 @@ const LIFE_ENTRY: LibraryEntry = {
 };
 
 const meta = preview.meta({
-  title: "Features/Library/Pinned Grimoire Card",
   component: PinnedGrimoireCard,
   parameters: {
     layout: "padded",

@@ -2,7 +2,6 @@ import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Field Hint",
   component: FieldHint,
   tags: ["autodocs"],
   args: { children: "Choose a name you will recognize in your library." },

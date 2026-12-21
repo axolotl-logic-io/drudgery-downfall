@@ -25,7 +25,6 @@ function sendLink(
 }
 
 const meta = preview.meta({
-  title: "Features/Accounts/Link Request Form",
   component: LinkRequestForm,
   tags: ["autodocs"],
   args: {

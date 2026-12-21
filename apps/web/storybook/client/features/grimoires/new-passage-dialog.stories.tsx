@@ -10,7 +10,6 @@ const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;
 
 const meta = preview.meta({
-  title: "Features/Grimoires/New Passage Dialog",
   component: NewPassageDialog,
   parameters: {
     layout: "centered",

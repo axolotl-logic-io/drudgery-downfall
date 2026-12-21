@@ -15,7 +15,6 @@ function narrowFrame(Story: ComponentType): JSX.Element {
 
 // Home's places: the links to the Library, the Timer, and the Badlands.
 const meta = preview.meta({
-  title: "Views/Home/Home Places",
   component: HomePlaces,
   tags: ["autodocs"],
 });

@@ -64,7 +64,6 @@ function tiles(
 }
 
 const meta = preview.meta({
-  title: "Shared UI/Placement",
   component: ReorderableList,
   tags: ["autodocs"],
   args: { label: "Tasks", className: "", children: null },

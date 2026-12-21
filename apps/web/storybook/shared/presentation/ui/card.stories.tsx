@@ -2,7 +2,6 @@ import { Card } from "@/shared/presentation/ui/card.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Card",
   component: Card,
   tags: ["autodocs"],
   args: {

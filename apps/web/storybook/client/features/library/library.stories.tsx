@@ -149,7 +149,6 @@ const MATCHES: readonly LibraryMatch[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Library/Library",
   component: Library,
   parameters: {
     layout: "padded",

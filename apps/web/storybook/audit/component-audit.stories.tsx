@@ -5,7 +5,6 @@ import { ComponentAuditPage } from "./component-audit-page.tsx";
 // The audit comes from Storybook's component audit plugin, not from args,
 // so the Controls panel doesn't carry it.
 const meta = preview.meta({
-  title: "Audit/Components",
   parameters: { layout: "fullscreen" },
 });
 

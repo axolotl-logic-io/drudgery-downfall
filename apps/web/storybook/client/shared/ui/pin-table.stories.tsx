@@ -10,7 +10,6 @@ const onPin = fn();
 
 // A table of everything a page can pin, with a pin button on each row.
 const meta = preview.meta({
-  title: "Shared UI/Pin Table",
   component: PinTable,
   tags: ["autodocs"],
 });

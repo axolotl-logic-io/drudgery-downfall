@@ -4,7 +4,6 @@ import preview from "../../../.storybook/preview.tsx";
 import { StoryState } from "../../fixtures/story-state.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Side Panel",
   component: SidePanel,
   tags: ["autodocs"],
   parameters: { layout: "fullscreen" },

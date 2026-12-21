@@ -23,7 +23,6 @@ function ringBox(Story: ComponentType): JSX.Element {
 // The ring that fills toward the next circle. Circle 2 runs from 5 to 15
 // experience, so its states are easy to read.
 const meta = preview.meta({
-  title: "Views/Experience/Progress Ring",
   component: ProgressRing,
   tags: ["autodocs"],
   decorators: [ringBox],

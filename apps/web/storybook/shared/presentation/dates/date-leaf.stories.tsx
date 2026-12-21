@@ -2,7 +2,6 @@ import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Presentation/Dates/Date Leaf",
   component: DateLeaf,
   tags: ["autodocs"],
   args: {

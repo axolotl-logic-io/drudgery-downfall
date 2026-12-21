@@ -40,7 +40,6 @@ const DRAFT_VIEW: EssayToolsView = {
 // The panel beside an essay: its word count, its goal, the words written
 // each day, and a link to export the essay.
 const meta = preview.meta({
-  title: "Views/Essays/Essay Tools",
   component: EssayTools,
   tags: ["autodocs"],
   args: {

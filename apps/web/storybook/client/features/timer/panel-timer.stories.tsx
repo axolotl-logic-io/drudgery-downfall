@@ -18,7 +18,6 @@ const ACTIVE_SCHEDULE: TimerSchedule = {
 const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
 
 const meta = preview.meta({
-  title: "Features/Timer/Panel Timer",
   component: PanelTimer,
   parameters: {
     layout: "centered",

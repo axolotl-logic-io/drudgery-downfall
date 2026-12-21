@@ -6,7 +6,6 @@ import {
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Panel Section",
   component: PanelRows,
   tags: ["autodocs"],
 });

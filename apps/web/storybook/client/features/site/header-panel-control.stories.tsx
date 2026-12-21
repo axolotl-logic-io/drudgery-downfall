@@ -32,7 +32,6 @@ const HEADER_ROW_CLASS =
 // header's HeaderPanelControl, and a GrimoireSidePanel portals its trigger
 // into that target.
 const meta = preview.meta({
-  title: "Features/Site/Header Panel",
   component: HeaderPanel,
   tags: ["autodocs"],
   parameters: {

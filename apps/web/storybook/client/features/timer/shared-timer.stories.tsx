@@ -8,7 +8,6 @@ import {
 // Another account's timer, as a stream link shows it. It polls that
 // account's timer for changes.
 const meta = preview.meta({
-  title: "Features/Timer/Shared Timer",
   component: SharedTimer,
   tags: ["autodocs"],
   args: {

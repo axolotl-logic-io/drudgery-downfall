@@ -54,7 +54,6 @@ const LOCKED_CIRCLES: readonly number[] = MONSTERS.slice(
 const FULL_WORK = { recurring: 3, oneOff: 5, words: 420 };
 
 const meta = preview.meta({
-  title: "Features/Fights/Badlands",
   component: Badlands,
   tags: ["autodocs"],
 });

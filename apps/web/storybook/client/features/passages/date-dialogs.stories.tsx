@@ -15,7 +15,6 @@ const setOpen = fn();
 
 // The dialog that adds a date to a list, or changes a date already in it.
 const meta = preview.meta({
-  title: "Features/Passages/Date Dialogs",
   component: DateDialog,
   tags: ["autodocs"],
 });

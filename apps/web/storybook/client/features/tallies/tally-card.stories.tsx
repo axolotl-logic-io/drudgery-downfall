@@ -25,7 +25,6 @@ const CHANGES: TallyChanges = {
 // A tally's counter card, with its last seven days, its total, and the
 // controls that change today's total.
 const meta = preview.meta({
-  title: "Features/Tallies/Tally Card",
   component: TallyCard,
   tags: ["autodocs"],
   args: {

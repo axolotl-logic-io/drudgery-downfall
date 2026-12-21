@@ -55,7 +55,6 @@ const POPULATED_ESSAY: EssayExport = {
 };
 
 const meta = preview.meta({
-  title: "Features/Essays/Export Page",
   component: ExportPage,
   tags: ["autodocs"],
   args: {

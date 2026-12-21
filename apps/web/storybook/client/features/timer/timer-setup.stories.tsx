@@ -29,7 +29,6 @@ const startSettings = fn();
 const joinGlobal = fn();
 
 const meta = preview.meta({
-  title: "Features/Timer/Timer Setup",
   component: TimerSetup,
   parameters: {
     layout: "padded",

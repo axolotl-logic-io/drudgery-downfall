@@ -52,7 +52,7 @@ parameters: {
 Storybook has two views for reviewing how components fit together. Both point
 out shapes worth a human look; neither fails a build.
 
-The **Audit/Components** story lists every component under `src/` and the
+The **audit/component-audit** story lists every component under `src/` and the
 findings for each. The Vite plugin in
 `.storybook/component-tree/component-audit-plugin.ts` builds the audit when
 Storybook starts or builds, and rebuilds it when a source file changes. It

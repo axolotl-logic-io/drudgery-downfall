@@ -11,7 +11,6 @@ const SCHEDULE: TimerSchedule = {
 };
 
 const meta = preview.meta({
-  title: "Features/Timer/Stream URL Generator",
   component: StreamUrlGenerator,
   parameters: {
     layout: "centered",

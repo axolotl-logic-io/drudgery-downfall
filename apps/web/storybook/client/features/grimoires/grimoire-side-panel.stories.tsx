@@ -13,7 +13,6 @@ const ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000592");
 const startTimer = fn((schedule: TimerSchedule) => Promise.resolve(schedule));
 
 const meta = preview.meta({
-  title: "Features/Grimoires/Grimoire Side Panel",
   component: GrimoireSidePanel,
   parameters: {
     layout: "padded",

@@ -2,7 +2,6 @@ import { TimerHourglass } from "@/shared/presentation/timer/timer-hourglass.tsx"
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Presentation/Timer/Timer Faces",
   component: TimerHourglass,
   tags: ["autodocs"],
   args: { elapsedFraction: 0.4 },

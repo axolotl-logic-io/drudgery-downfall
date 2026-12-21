@@ -50,7 +50,6 @@ function headerFrame(Story: ComponentType): JSX.Element {
 // The trail band in a page's header: the links to the pages above the
 // current page, then the current page's name.
 const meta = preview.meta({
-  title: "Views/Site/Trail Band",
   component: TrailBand,
   tags: ["autodocs"],
   args: { items: NESTED },

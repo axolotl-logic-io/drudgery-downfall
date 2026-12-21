@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // A grimoire's seal, which is a sun for Life and otherwise its initial.
 const meta = preview.meta({
-  title: "Features/Library/Grimoire Seal",
   component: GrimoireSeal,
   tags: ["autodocs"],
 });

@@ -15,7 +15,6 @@ const PINNED_GRIMOIRES: ReadonlySet<GrimoireId> = new Set([THESIS_ID]);
 
 // The table of every grimoire in the library, with a row for each grimoire.
 const meta = preview.meta({
-  title: "Features/Library/Library Rows",
   component: LibraryRows,
   tags: ["autodocs"],
 });

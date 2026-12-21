@@ -36,7 +36,6 @@ const LAST_TITLE = experienceOf({
 // The head of Profile: the user's circle and title beside their name, with a
 // bar toward the next circle.
 const meta = preview.meta({
-  title: "Views/Experience/Experience Card",
   component: ExperienceCard,
   tags: ["autodocs"],
   args: {

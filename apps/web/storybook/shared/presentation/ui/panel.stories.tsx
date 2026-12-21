@@ -3,7 +3,6 @@ import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Panel",
   component: Panel,
   tags: ["autodocs"],
   args: {

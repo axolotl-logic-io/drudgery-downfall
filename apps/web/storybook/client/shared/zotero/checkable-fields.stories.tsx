@@ -20,7 +20,6 @@ function fields(
 }
 
 const meta = preview.meta({
-  title: "Shared UI/Zotero Checkable Fields",
   component: CheckableFields,
   tags: ["autodocs"],
   args: { checkable: false, tag: undefined, onCheckable: fn() },

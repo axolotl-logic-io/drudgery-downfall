@@ -36,7 +36,6 @@ function group(items: readonly Spell[], label: string): JSX.Element | null {
 }
 
 const meta = preview.meta({
-  title: "Features/Passages/Passage Search",
   component: PassageSearch,
   tags: ["autodocs"],
   args: {

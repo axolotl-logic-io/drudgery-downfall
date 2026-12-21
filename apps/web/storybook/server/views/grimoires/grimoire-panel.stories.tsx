@@ -81,7 +81,6 @@ function withSchedule(
 // The panel beside a grimoire. With an essay, it shows the essay's tabs and
 // the time left in the running timer. Without one, it shows the timer alone.
 const meta = preview.meta({
-  title: "Views/Grimoires/Grimoire Panel",
   component: GrimoirePanel,
   tags: ["autodocs"],
   args: {

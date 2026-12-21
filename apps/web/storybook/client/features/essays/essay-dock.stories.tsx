@@ -4,7 +4,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // The fixed control bar under a paragraph, or the sticky bar of an outline.
 const meta = preview.meta({
-  title: "Features/Essays/Essay Dock",
   component: EssayDock,
   tags: ["autodocs"],
 });

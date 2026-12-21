@@ -4,7 +4,6 @@ import { PASSAGES, PINS, TODAY } from "../../../fixtures/grimoires.ts";
 import { THESIS_ID } from "../../../fixtures/passages.ts";
 
 const meta = preview.meta({
-  title: "Features/Grimoires/Grimoire Overview",
   component: GrimoireOverview,
   parameters: {
     layout: "padded",

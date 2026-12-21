@@ -61,7 +61,6 @@ function moveDialog(problem: string): JSX.Element {
 }
 
 const meta = preview.meta({
-  title: "Features/Essays/Paragraph Dialogs",
   component: ParagraphCitationDialog,
   tags: ["autodocs"],
   args: {

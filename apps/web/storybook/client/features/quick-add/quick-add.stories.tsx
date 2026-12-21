@@ -55,7 +55,6 @@ function saveQuickAdd(): Promise<{ readonly kind: "saved" }> {
 }
 
 const meta = preview.meta({
-  title: "Features/Quick Add/Quick Add",
   component: QuickAdd,
   tags: ["autodocs"],
   args: {

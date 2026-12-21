@@ -14,7 +14,6 @@ const onValueChange = fn();
 
 // The work and break length fields that set a timer's schedule.
 const meta = preview.meta({
-  title: "Features/Timer/Timer Duration Fields",
   component: TimerDurationFields,
   tags: ["autodocs"],
   parameters: { layout: "centered" },

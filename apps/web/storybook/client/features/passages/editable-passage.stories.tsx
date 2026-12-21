@@ -339,7 +339,6 @@ const PINNED_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${TASKS_PASSAGE.id}
 const PINNED_SCHEDULE_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${SCHEDULE_PASSAGE.id}`;
 
 const meta = preview.meta({
-  title: "Features/Passages/Editable Passage",
   component: EditablePassage,
   parameters: {
     layout: "padded",

@@ -14,7 +14,6 @@ const CORNERS = [
 // Ornaments are masked shapes. Some appearances draw none, so these stories
 // show nothing in them.
 const meta = preview.meta({
-  title: "Shared UI/Ornament",
   component: Ornament,
   tags: ["autodocs"],
 });

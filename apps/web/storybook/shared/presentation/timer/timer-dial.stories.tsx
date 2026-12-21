@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // The timer's dial: its rings, seal, inscriptions, and markers.
 const meta = preview.meta({
-  title: "Presentation/Timer/Timer Dial",
   component: TimerDial,
   tags: ["autodocs"],
   args: { elapsedFraction: 0.4 },

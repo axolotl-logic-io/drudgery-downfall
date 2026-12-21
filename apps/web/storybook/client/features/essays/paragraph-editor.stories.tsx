@@ -91,7 +91,6 @@ const PARAGRAPHS: readonly ParagraphView[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Essays/Paragraph Editor",
   component: ParagraphEditor,
   tags: ["autodocs"],
   args: {

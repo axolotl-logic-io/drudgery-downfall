@@ -113,7 +113,6 @@ const TASK_PASSAGES: StreakTaskPassages = {
 };
 
 const meta = preview.meta({
-  title: "Features/Home/Streak Table",
   component: StreakTable,
   parameters: {
     layout: "padded",

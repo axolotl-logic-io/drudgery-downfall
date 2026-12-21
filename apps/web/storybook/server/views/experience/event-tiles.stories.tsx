@@ -12,7 +12,6 @@ const SLAYINGS_FULL = 3;
 // The user's events as tiles, most experience first. An untried event says
 // what its first point is worth.
 const meta = preview.meta({
-  title: "Views/Experience/Event Tiles",
   component: EventTiles,
   tags: ["autodocs"],
 });

@@ -3,7 +3,6 @@ import { NoteEditor } from "@/client/shared/ui/note-editor.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Note Editor",
   component: NoteEditor,
   tags: ["autodocs"],
   args: {

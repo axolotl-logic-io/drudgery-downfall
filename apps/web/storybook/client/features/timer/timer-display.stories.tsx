@@ -43,7 +43,6 @@ const LONG_WORK_SCHEDULE: TimerSchedule = {
 
 // The timer's countdown display for a schedule, plus its dial on its own.
 const meta = preview.meta({
-  title: "Features/Timer/Timer Display",
   component: TimerDisplay,
   parameters: {
     layout: "centered",
