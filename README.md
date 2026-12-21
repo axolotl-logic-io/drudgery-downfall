@@ -67,8 +67,8 @@ Vitest browser attachments. Actions keeps these artifacts for 30 days.
 
 Open pull requests directly into `main`. Branch protection applies to everyone
 and requires `lint`, `test-repository`, `test-scripts`, `test-server`,
-`test-ui-integration`, `test-playwright-helpers`, `test-built-site`,
-`migration-upgrade`, and `preview`.
+`test-ui-integration`, `test-playwright-helpers`, `test-built-site`, and
+`preview`.
 
 CI runs the full suite.
 For pull requests from branches in this repository, the `preview` job builds

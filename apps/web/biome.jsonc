@@ -176,11 +176,9 @@
     {
       "includes": [
         "test/component-integration/app/dev-server-test-kit.ts",
-        "test/component-integration/scripts/db/migration-upgrade.test.ts",
         "test/component-integration/scripts/dependencies/patch-next-cache.test.ts",
         "test/component-integration/scripts/development/*.test.ts",
-        "test/component-integration/scripts/release/migrate.server.test.ts",
-        "test/component-integration/scripts/test-env/start-system-server.test.ts"
+        "test/component-integration/scripts/release/migrate.server.test.ts"
       ],
       "linter": {
         "rules": {
@@ -218,7 +216,6 @@
         "src/app/**/page.tsx",
         "src/app/**/template.tsx",
         "src/app/**/unauthorized.tsx",
-        "src/app/global-error.tsx",
         "src/app/global-not-found.tsx",
         "src/app/manifest.ts",
         ".storybook/main.ts",
@@ -341,31 +338,6 @@
                   {
                     "selector": { "kind": "objectLiteralProperty" },
                     "match": "baseURL|browserURL|extraHTTPHeaders|ignore(?:HTTPS)Errors|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
-    // Exercise Playwright's real file cleanup with the subprocess environment.
-    {
-      "includes": [
-        "test/component-integration/scripts/test-env/playwright-output.test.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" },
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "NODE_ENV|CI|PATH|(.+)"
                   }
                 ]
               }
@@ -500,29 +472,6 @@
       }
     },
 
-    // The browsers' launch environment names the variable that has WebKit
-    // paint on the CPU (#1263).
-    {
-      "includes": ["scripts/test-env/webkit-cpu-rendering.mts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "WEBKIT_SKIA_ENABLE_CPU_RENDERING|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
     // Turbopack loaders, test reporters and global setup use the
     // default export their runners load.
     {
@@ -545,17 +494,11 @@
     // temporary repositories, migration folders and test artifacts.
     {
       "includes": [
-        "test/component-integration/ci-config.test.ts",
-        "test/component-integration/ci-migration-upgrade.test.ts",
         "test/component-integration/drizzle/*.test.ts",
         "test/component-integration/drizzle/migration-test-kit.ts",
         "test/component-integration/lint/lint-fixtures.ts",
         "test/component-integration/scripts/development/*.test.ts",
-        "test/component-integration/scripts/db/*.test.ts",
-        "test/component-integration/scripts/test-env/browser-certificate-policy.test.ts",
-        "test/component-integration/scripts/test-env/start-system-server.test.ts",
-        "test/component-integration/scripts/test-env/system-test-server.test.ts",
-        "test/component-integration/scripts/test-env/test-clock.test.ts"
+        "test/component-integration/scripts/db/*.test.ts"
       ],
       "linter": {
         "rules": {
@@ -572,7 +515,6 @@
     {
       "includes": [
         "test/component-integration/app/dev-server-test-kit.ts",
-        "test/component-integration/scripts/db/migration-upgrade.test.ts",
         "test/component-integration/scripts/dependencies/patch-next-cache.test.ts",
         "test/component-integration/scripts/ops/query.server.test.ts",
         "test/component-integration/scripts/release/migrate.server.test.ts"
@@ -610,26 +552,10 @@
       }
     },
 
-    // Retirement tests execute the public worker in its own Node VM context.
-    {
-      "includes": [
-        "test/component-integration/app/retire-service-worker.test.ts"
-      ],
-      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
-    },
-
     // Storybook's Vite plugin runs only in Node during `storybook dev` and
     // `storybook build` to read Server Action files before replacing them.
     {
       "includes": [".storybook/server-actions-plugin.ts"],
-      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
-    },
-
-    // Storybook's component audit plugin runs only in Node during `storybook
-    // dev` and `storybook build`: it reads the site's source files and runs
-    // React Doctor to build the audit that the audit/component-audit story shows.
-    {
-      "includes": [".storybook/component-tree/component-audit-plugin.ts"],
       "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
     }
   ]

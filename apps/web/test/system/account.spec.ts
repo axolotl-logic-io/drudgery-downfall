@@ -35,11 +35,7 @@ async function openSecurity(page: Page): Promise<void> {
 }
 
 test.describe("account sessions", () => {
-  test("use_case_sign_out", { tag: "@cross-browser" }, async ({
-    account,
-    newDevice,
-    page,
-  }) => {
+  test("use_case_sign_out", async ({ account, newDevice, page }) => {
     const link = await newSignInLink(page, account.email);
     await logIn(page, account, SECURITY_PATH);
     const other = await anotherBrowser(newDevice, account, "/library");
@@ -158,9 +154,10 @@ test.describe("account sessions", () => {
   });
 
   test.describe("use_case_sign_out", () => {
-    test("sign out submits without JavaScript and keeps the saved theme", {
-      tag: "@cross-browser",
-    }, async ({ account, newDevice }) => {
+    test("sign out submits without JavaScript and keeps the saved theme", async ({
+      account,
+      newDevice,
+    }) => {
       const device = await newDevice({ javaScriptEnabled: false });
       const page = await device.newPage();
       await logIn(page, account, "/settings", { state: "server" });

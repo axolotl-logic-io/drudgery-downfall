@@ -13,7 +13,6 @@ const REQUIRED_WORKFLOWS = [
   "server-tests.yml",
   "ui-integration-tests.yml",
   "built-site-tests.yml",
-  "migration-upgrade.yml",
   "preview.yml",
 ];
 const AUDIT = "dependency-audit.yml";

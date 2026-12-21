@@ -1,5 +1,5 @@
 import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
-// The pinned page header and its site panel in Chromium, WebKit and Firefox.
+// The pinned page header and its site panel.
 
 import type { JSX } from "react";
 import {

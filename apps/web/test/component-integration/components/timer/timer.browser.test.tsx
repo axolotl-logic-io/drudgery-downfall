@@ -1,6 +1,5 @@
 import { chooseOption } from "../../../support/stable/combobox.browser.ts";
-// The Timer's setup and a running timer, in Chromium, WebKit and Firefox,
-// with a clock the test sets.
+// The Timer's setup and a running timer, with a clock the test sets.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";

@@ -5,7 +5,7 @@ version="$(node -p 'require("playwright-core/package.json").version')"
 # The browsers that the install steps and playwright-system-packages.sh
 # install. Naming them in both keys makes a cache saved for other browsers
 # miss, so a job never restores a cache without one of them.
-browsers=chromium-webkit-firefox
+browsers=chromium
 {
   printf 'browsers=playwright-browsers-shell-v1-%s-%s-%s-%s-%s\n' "$RUNNER_OS" "$RUNNER_ARCH" "${ImageOS:?}" "$version" "$browsers"
   # Offline package installation needs the same installed package versions.

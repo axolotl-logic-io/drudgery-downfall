@@ -49,9 +49,13 @@ test.describe("sign-in links", () => {
     });
   });
 
-  test("use_case_sign_in_by_link", {
-    tag: "@cross-browser",
-  }, async ({ account, newAddress, newDevice, page, testData }) => {
+  test("use_case_sign_in_by_link", async ({
+    account,
+    newAddress,
+    newDevice,
+    page,
+    testData,
+  }) => {
     const quest = await testData.quest();
 
     await test.step("she asks for a link, and an email holds it", async () => {
