@@ -151,15 +151,6 @@ function parseTimerDurations(value: unknown): TimerDurations | undefined {
   return DURATIONS.safeParse(value).data;
 }
 
-// A whole number of minutes typed into a timer length field.
-function parseTimerMinutes(input: string): number | undefined {
-  const digits = input.trim();
-  if (!DIGITS.test(digits)) {
-    return undefined;
-  }
-  return MINUTES.safeParse(digits).data;
-}
-
 function timeIntoCycle(schedule: TimerSchedule, elapsedMs: number): number {
   const cycleMs =
     (schedule.workMinutes + schedule.breakMinutes) * MS_PER_MINUTE;
@@ -257,7 +248,6 @@ export {
   msUntilNextSecond,
   parseGlobalTimerSchedule,
   parseTimerDurations,
-  parseTimerMinutes,
   parseTimerSchedule,
   SCHEDULE,
   sprintStartMs,

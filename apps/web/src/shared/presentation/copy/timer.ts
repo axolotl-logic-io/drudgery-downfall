@@ -53,7 +53,6 @@ export const TIMER_COPY = {
   sharedWaiting: "This timer hasn’t started yet.",
   workLabel: "Work for",
   breakLabel: "Break for",
-  minutesHint: "Choose a preset or enter the number of minutes",
   minutes: minutesLabel,
   start: "Start",
   startAgain: "Start again",
@@ -65,8 +64,12 @@ export const TIMER_COPY = {
   thisSprint: (words: number): string => `${sprintWords(words)} this sprint`,
   // What a screen reader hears once, as each phase begins.
   phaseStarted: (kind: keyof typeof PHASES): string => `${PHASES[kind]} time.`,
-  // The Timer panel group that holds Make Stream URL.
+  // The Timer panel group that holds Make Stream URL and Copy URL.
   share: "Share",
+  // Copies the link to the user's own timer page for others to follow.
+  copyTimerUrl: "Copy URL",
+  copyTimerUrlFailed: (url: string): string =>
+    `The URL couldn't be copied. Copy it from here: ${url}`,
   makeStreamUrl: "Make Stream URL",
   closeStreamUrl: "Close Make Stream URL",
   streamTheme: "Timer theme",

@@ -2,6 +2,7 @@
 
 import { type JSX, useCallback } from "react";
 import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
+import { CopyTimerUrl } from "@/client/features/timer/copy-timer-url.tsx";
 import {
   startBrowserTimer,
   usePanelSchedule,
@@ -33,9 +34,7 @@ function TimerSettings({
 }): JSX.Element {
   const { durations, work, rest } = useTimerDurationFields(schedule);
   const start = useCallback((): void => {
-    if (durations !== undefined) {
-      onStart({ ...durations, startMs: clock() });
-    }
+    onStart({ ...durations, startMs: clock() });
   }, [durations, clock, onStart]);
   let label: string = TIMER_COPY.start;
   if (schedule !== undefined) {
@@ -47,15 +46,13 @@ function TimerSettings({
         <SelectField {...work} />
         <SelectField {...rest} />
       </div>
-      <Button disabled={durations === undefined} onClick={start}>
-        {label}
-      </Button>
+      <Button onClick={start}>{label}</Button>
     </div>
   );
 }
 
 // The Timer panel's contents: the current timer, its controls, and, for a
-// signed-in user, a public link that follows it.
+// signed-in user, a stream URL and a link to copy that follow it.
 function PanelTimer({
   clock,
   questId,
@@ -93,6 +90,7 @@ function PanelTimer({
           <PanelLabel>{TIMER_COPY.share}</PanelLabel>
           <PanelRows>
             <StreamUrlGenerator account={timer.account} schedule={schedule} />
+            <CopyTimerUrl account={timer.account} />
           </PanelRows>
         </div>
       )}

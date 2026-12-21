@@ -111,11 +111,7 @@ type SelectProps = Omit<
   readonly defaultValue?: string | number | undefined;
   readonly options: readonly SelectOption[];
   readonly onValueChange?: (value: string) => void;
-  readonly onInputValueChange?: (value: string) => void;
-} & Pick<
-    Combobox.Root.Props<SelectOption>,
-    "autoHighlight" | "filter" | "inputValue"
-  >;
+};
 
 function optionValue(option: SelectOption): string {
   return String(option.value);
@@ -172,10 +168,6 @@ export function SelectControl({
   form,
   required,
   disabled,
-  autoHighlight,
-  filter,
-  inputValue,
-  onInputValueChange,
   className = "",
   ...input
 }: SelectProps): JSX.Element {
@@ -203,17 +195,14 @@ export function SelectControl({
     },
     [onValueChange],
   );
+  // Escape closes the list and keeps the chosen option's text.
   const edit = useCallback(
-    (text: string, details: Combobox.Root.ChangeEventDetails): void => {
+    (_text: string, details: Combobox.Root.ChangeEventDetails): void => {
       if (details.reason === "escape-key") {
         details.cancel();
-        return;
-      }
-      if (details.reason === "input-change") {
-        onInputValueChange?.(text);
       }
     },
-    [onInputValueChange],
+    [],
   );
   const selected = options.find((option) => option.value === value) ?? null;
   const initial =
@@ -233,9 +222,6 @@ export function SelectControl({
       form={form}
       required={required}
       disabled={disabled}
-      autoHighlight={autoHighlight}
-      filter={filter}
-      inputValue={inputValue}
       onInputValueChange={edit}
       itemToStringValue={optionValue}
       isItemEqualToValue={sameOption}

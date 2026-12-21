@@ -178,14 +178,9 @@
   overflow: hidden;
 }
 
+/* A breadcrumb's column: as wide as its name and separator, down to a tap
+   target's width when the trail runs short of room. */
 @utility auto-cols-breadcrumbs {
-  grid-auto-columns: minmax(
-    calc(var(--target-size) + --spacing(4)),
-    max-content
-  );
-}
-
-@utility auto-cols-breadcrumb-targets {
   grid-auto-columns: minmax(var(--target-size), max-content);
 }
 

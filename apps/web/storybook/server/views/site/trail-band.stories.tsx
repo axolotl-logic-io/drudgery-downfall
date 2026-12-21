@@ -18,6 +18,7 @@ const EDIT_ACTION: JSX.Element = (
 );
 const SINGLE: readonly Breadcrumb[] = [{ label: "Timer" }];
 const NESTED: readonly Breadcrumb[] = [
+  { label: "Home", href: "/" },
   { label: "Grimoires", href: GRIMOIRES_PATH },
   { label: "Thesis", href: grimoirePath(THESIS_ID) },
   { label: "Chapter two draft" },

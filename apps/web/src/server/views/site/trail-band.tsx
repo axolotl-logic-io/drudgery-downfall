@@ -11,8 +11,11 @@ function isLink(item: Breadcrumb): item is Breadcrumb & { href: Route } {
 }
 
 // The links to the pages above the current page, small and muted, lead
-// into the current page's name. Each parent is a full-size target with
-// its whole name available to assistive technology.
+// into the current page's name, one even gap apart. Each parent's padding
+// reaches into the gaps beside it, so it stays a full-size target without
+// widening the trail. A long parent name shrinks to a target's width and
+// truncates, with its whole name available to assistive technology. Only
+// the current page shows its details and action.
 // The last item is the current page; an empty trail draws no content.
 // The current page's name is the page's only title, at the same size on
 // every page, with a rubricated first letter.
@@ -38,7 +41,7 @@ function TrailBand({
   }
   return (
     <div
-      className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 lg:trail-site-docked:ms-trail-docked-start"
+      className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-1.5 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start"
       data-has-details={hasDetails}
     >
       {parents.length > 0 && (
@@ -47,24 +50,20 @@ function TrailBand({
           className="shrink-1000 text-muted text-sm"
           data-breadcrumbs=""
         >
-          <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5 max-trail-compact:auto-cols-breadcrumb-targets">
+          <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5">
             {parents.map((parent) => (
               <li
                 className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:first:not-last:hidden"
                 key={`${parent.href}/${parent.label}`}
               >
                 <Link
-                  className="-my-target-reach block min-w-target truncate rounded-control py-target-reach underline underline-offset-4 hover:text-foreground"
+                  className="-mx-1.5 -my-target-reach block min-w-target truncate rounded-control px-1.5 py-target-reach underline underline-offset-4 hover:text-foreground"
                   href={parent.href}
                   title={parent.label}
                 >
                   {parent.label}
                 </Link>
-                {parent.action}
-                <span
-                  aria-hidden="true"
-                  className="shrink-0 max-trail-compact:hidden"
-                >
+                <span aria-hidden="true" className="shrink-0">
                   {SITE_COPY.breadcrumbSeparator}
                 </span>
               </li>

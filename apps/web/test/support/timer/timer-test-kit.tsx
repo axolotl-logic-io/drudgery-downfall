@@ -254,6 +254,7 @@ function progressColor(): string {
 export {
   countdown,
   minutesAfter,
+  PANEL_ACCOUNT,
   phaseHeading,
   progressColor,
   progressShown,
