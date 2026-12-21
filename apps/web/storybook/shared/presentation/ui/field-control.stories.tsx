@@ -1,4 +1,5 @@
 import {
+  NativeSelect,
   TextArea,
   TextInput,
 } from "@/shared/presentation/ui/field-control.tsx";
@@ -25,4 +26,17 @@ export const DisabledInput = meta.story({
 
 export const Area = meta.story({
   render: () => <TextArea aria-label="Note" defaultValue={NOTE} rows={4} />,
+});
+
+export const Select = meta.story({
+  render: () => (
+    <NativeSelect
+      aria-label="Cadence"
+      defaultValue="weekdays"
+      options={[
+        { value: "daily", label: "Every day" },
+        { value: "weekdays", label: "Weekdays" },
+      ]}
+    />
+  ),
 });

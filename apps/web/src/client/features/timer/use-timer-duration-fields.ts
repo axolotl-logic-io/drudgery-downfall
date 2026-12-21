@@ -1,13 +1,13 @@
 import { type ComponentProps, useCallback, useState } from "react";
 import { useRememberedDurations } from "@/client/features/timer/remembered-durations.ts";
-import type { SelectField } from "@/client/shared/ui/field.tsx";
+import type { NativeSelectField } from "@/client/shared/ui/field.tsx";
 import {
   menuMinutes,
   type TimerDurations,
 } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 
-type DurationField = ComponentProps<typeof SelectField>;
+type DurationField = ComponentProps<typeof NativeSelectField>;
 
 // One period's length: the presets, plus the starting length when it is not
 // one of them, so the field never shows blank. Until the user chooses, the

@@ -12,7 +12,7 @@ import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
 import { useTimerDurationFields } from "@/client/features/timer/use-timer-duration-fields.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { SelectField } from "@/client/shared/ui/field.tsx";
+import { NativeSelectField } from "@/client/shared/ui/field.tsx";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
@@ -43,8 +43,8 @@ function TimerSettings({
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-4">
-        <SelectField {...work} />
-        <SelectField {...rest} />
+        <NativeSelectField {...work} />
+        <NativeSelectField {...rest} />
       </div>
       <Button onClick={start}>{label}</Button>
     </div>

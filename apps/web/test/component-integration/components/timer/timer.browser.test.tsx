@@ -1,4 +1,3 @@
-import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 // The Timer panel's controls, in Chromium, WebKit and Firefox, with a clock
 // the test sets.
 
@@ -35,11 +34,11 @@ describe("Timer", () => {
     test("starts a new schedule on Start with the chosen durations and begins with work immediately", async () => {
       const { startTimer } = await renderPanelTimer();
 
-      await expect.element(workSelect()).toHaveValue("50 minutes");
-      await expect.element(breakSelect()).toHaveValue("10 minutes");
+      await expect.element(workSelect()).toHaveValue("50");
+      await expect.element(breakSelect()).toHaveValue("10");
 
-      await chooseOption(workSelect(), "25 minutes");
-      await chooseOption(breakSelect(), "15 minutes");
+      await workSelect().selectOptions("25 minutes");
+      await breakSelect().selectOptions("15 minutes");
       await page.getByRole(...named("button", TIMER_COPY.start)).click();
 
       expect(startTimer).toHaveBeenCalledWith({
