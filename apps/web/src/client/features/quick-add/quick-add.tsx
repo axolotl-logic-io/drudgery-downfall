@@ -280,6 +280,16 @@ function QuickAdd({
     }
   }, [state]);
   const ready = typeof state === "object" && state.kind === "ready" && state;
+  // Quick Add needs a grimoire with a passage to add to.
+  let grimoires = 0;
+  let passages = 0;
+  if (ready) {
+    grimoires = ready.quests.length;
+    passages = ready.quests.reduce(
+      (count, quest) => count + quest.passages.length,
+      0,
+    );
+  }
 
   return (
     <>
@@ -300,7 +310,7 @@ function QuickAdd({
         onOpenChange={closeDialog}
         onCloseAutoFocus={restoreFocus}
       >
-        {ready && ready.quests.length === 0 && (
+        {ready && grimoires === 0 && (
           <Notice>
             {QUICK_ADD_COPY.noGrimoires}{" "}
             <Link href={GRIMOIRES_PATH} onClick={closeDialog}>
@@ -308,7 +318,10 @@ function QuickAdd({
             </Link>
           </Notice>
         )}
-        {ready && ready.quests.length > 0 && (
+        {grimoires > 0 && passages === 0 && (
+          <Notice>{QUICK_ADD_COPY.noPassages}</Notice>
+        )}
+        {ready && passages > 0 && (
           <QuickAddForm
             questId={ready.questId}
             quests={ready.quests}

@@ -351,6 +351,11 @@ function GrimoireMembers({
             />
           ))}
         </ul>
+        {rows.length === 1 && (
+          <p className="mt-2 text-muted text-sm">
+            {GRIMOIRE_MEMBERS_COPY.alone}
+          </p>
+        )}
       </section>
     </PageWorkspace>
   );

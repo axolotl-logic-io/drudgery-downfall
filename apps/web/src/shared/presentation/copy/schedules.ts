@@ -9,6 +9,7 @@ const WEEKDAYS = [
 ] as const;
 const DAYS_PER_WEEK = 7;
 const SEPARATOR = " · ";
+const ADD = "Add schedule";
 
 // A passage's schedules in its settings, and the form that adds or edits
 // one.
@@ -16,7 +17,7 @@ const SCHEDULES_COPY = {
   heading: "Schedules",
   intro:
     "While a schedule runs, the header shows this passage in its color, and Home lists it for the day.",
-  none: "No schedules yet.",
+  none: `To add a schedule, select ${ADD} below.`,
   loading: "Loading schedules…",
   loadProblem: "Schedules couldn’t be loaded. Close and try again.",
   // The names of the form that adds a schedule and of the one that edits it.
@@ -26,7 +27,7 @@ const SCHEDULES_COPY = {
   end: "End time",
   days: "Days of the week",
   color: "Header color",
-  add: "Add schedule",
+  add: ADD,
   save: "Save schedule",
   saving: "Saving…",
   cancel: "Cancel",

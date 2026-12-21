@@ -190,7 +190,10 @@ function GrimoiresBrowse({
             </>
           }
         />
-        {pins.length === 0 && <Notice>{GRIMOIRES_PAGE_COPY.emptyPins}</Notice>}
+        {pins.length === 0 &&
+          listed.some(({ quest }) => quest.status === "active") && (
+            <Notice>{GRIMOIRES_PAGE_COPY.emptyPins}</Notice>
+          )}
         {pins.length > 0 && (
           <PinnedTiles
             label={GRIMOIRES_PAGE_COPY.pinned}
@@ -248,6 +251,7 @@ function GrimoiresBrowse({
             </>
           }
         />
+        {listed.length === 0 && <Notice>{GRIMOIRES_PAGE_COPY.none}</Notice>}
         <PinTable
           labelledBy={tableHeadingId}
           place="grimoires-table"

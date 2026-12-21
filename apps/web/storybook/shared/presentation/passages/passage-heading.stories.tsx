@@ -1,3 +1,4 @@
+import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import {
   PassageCount,
   PassageCountSeparator,
@@ -35,7 +36,7 @@ export const Parts = meta.story({
       <p>
         Field Notes<PassageCount>8 notes</PassageCount>
       </p>
-      <PassageEmpty>No tasks yet. Add one above.</PassageEmpty>
+      <PassageEmpty>{PASSAGE_PAGE_COPY.empty("task")}</PassageEmpty>
       <PassageSection count={3} title="Done">
         <ul className="px-2.5">
           <li>Draft the abstract</li>

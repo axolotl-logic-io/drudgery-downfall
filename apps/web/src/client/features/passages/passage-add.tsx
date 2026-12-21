@@ -10,7 +10,10 @@ import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { PassageSection } from "@/shared/presentation/passages/passage-heading.tsx";
+import {
+  PassageEmpty,
+  PassageSection,
+} from "@/shared/presentation/passages/passage-heading.tsx";
 import {
   AddBox,
   AddBoxField,
@@ -88,10 +91,12 @@ function PassageAdd({
 }
 
 function PassageTaskGroups({
+  type,
   contents,
   name,
   group,
 }: {
+  readonly type: Passage["type"];
   readonly contents: readonly Task[];
   readonly name: string;
   readonly group: TaskGroup;
@@ -100,6 +105,9 @@ function PassageTaskGroups({
   const done = contents.filter(({ checkedOff }) => checkedOff);
   return (
     <>
+      {contents.length === 0 && (
+        <PassageEmpty>{PASSAGE_PAGE_COPY.empty(type)}</PassageEmpty>
+      )}
       {group(open, name, true)}
       {done.length > 0 && (
         <PassageSection title={PASSAGES_COPY.done} count={done.length}>

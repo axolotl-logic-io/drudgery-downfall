@@ -28,10 +28,12 @@ interface OldDatabase {
   readonly query: (sql: string) => Promise<unknown[]>;
 }
 
-// Writes into folder the site's migrations before migration.
+// Writes into folder the site's migrations before migration, or through
+// it when through is true.
 async function migrationsBefore(
   migration: string,
   folder: string,
+  through = false,
 ): Promise<void> {
   const journal = JOURNAL.parse(
     JSON.parse(
@@ -42,7 +44,11 @@ async function migrationsBefore(
   if (index < 0) {
     throw new Error(`The journal has no ${migration}`);
   }
-  const entries = journal.entries.slice(0, index);
+  let end = index;
+  if (through) {
+    end += 1;
+  }
+  const entries = journal.entries.slice(0, end);
   ensureScratchDirectory(join(folder, "meta"));
   await Promise.all(
     entries.map(({ tag }) =>
@@ -61,12 +67,18 @@ async function migrationsBefore(
 // Seeds a database of the test's own, named for scratch, at the
 // migrations before migration, migrates it, and checks it. Dropped when
 // the test ends. A file's tests run one at a time, so they can share the
-// one scratch name.
+// one scratch name. With until, migration stops after that one, so the
+// check can read a table that a later migration drops.
 async function migrated(
   {
     migration,
     scratch,
-  }: { readonly migration: string; readonly scratch: string },
+    until,
+  }: {
+    readonly migration: string;
+    readonly scratch: string;
+    readonly until?: string;
+  },
   seed: (database: OldDatabase) => Promise<void>,
   check: (database: OldDatabase) => Promise<void>,
 ): Promise<void> {
@@ -81,7 +93,12 @@ async function migrated(
     await migrationsBefore(migration, folder);
     await resetDatabase(database, folder);
     await seed(old);
-    await applyMigrations(database.url);
+    if (until === undefined) {
+      await applyMigrations(database.url);
+    } else {
+      await migrationsBefore(until, folder, true);
+      await applyMigrations(database.url, folder);
+    }
     await check(old);
   } finally {
     try {

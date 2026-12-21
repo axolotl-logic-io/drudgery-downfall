@@ -58,7 +58,19 @@ export const WeeklyCadence = meta.story({ args: { cadence: "weekly" } });
 export const Results = meta.story({
   render: () => (
     <PassageTaskGroups
+      type="task"
       contents={TASK_PASSAGE_TASKS}
+      group={group}
+      name={TASKS.name}
+    />
+  ),
+});
+
+export const NoResults = meta.story({
+  render: () => (
+    <PassageTaskGroups
+      type="tally"
+      contents={[]}
       group={group}
       name={TASKS.name}
     />

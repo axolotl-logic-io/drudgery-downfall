@@ -220,9 +220,12 @@ function CadenceTable({
   cadence,
   quests,
   today,
+  canAdd,
   onMark,
 }: {
   readonly cadence: Cadence;
+  // Whether the user has a Tasks passage to add a recurring task to.
+  readonly canAdd: boolean;
   readonly quests: readonly StreakGrimoire[];
   readonly today: string;
   readonly onMark: (change: Mark) => void;
@@ -236,7 +239,7 @@ function CadenceTable({
     <>
       {quests.length === 0 && (
         <p className="py-2 ps-3 text-muted italic">
-          {HOME_COPY.noTasks(cadence)}
+          {HOME_COPY.noTasks(cadence, canAdd)}
         </p>
       )}
       {quests.length > 0 && (
@@ -333,6 +336,7 @@ function StreakTable({
     <div className="@container flex flex-col gap-1" data-settling={settling}>
       <CadenceTable
         cadence={cadence}
+        canAdd={taskPassages.choices.length > 0}
         onMark={onMark}
         quests={grimoiresOf(shown, cadence)}
         today={today}

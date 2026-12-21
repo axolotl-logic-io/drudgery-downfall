@@ -13,6 +13,8 @@ describe("plain, date and note passages migration", () => {
       {
         migration: "0136_drop_plain_date_and_note_passages",
         scratch: "drop_retired_passages",
+        // The check counts task notes, whose table 0137 drops.
+        until: "0136_drop_plain_date_and_note_passages",
       },
       async (database) => {
         await database.query(`

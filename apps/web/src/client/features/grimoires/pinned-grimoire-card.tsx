@@ -154,6 +154,10 @@ function PinnedGrimoireCard({
   if (first?.list.type === "task") {
     summary = GRIMOIRES_PAGE_COPY.taskCount(openTasks);
   }
+  let emptyText: string = GRIMOIRES_PAGE_COPY.noneShown;
+  if (passageCount === 0) {
+    emptyText = GRIMOIRES_PAGE_COPY.noPassagesHere;
+  }
   const overviewHref: Route = grimoirePath(id);
   const open = (
     <Link
@@ -234,6 +238,11 @@ function PinnedGrimoireCard({
             />
           );
         })}
+        {shown.length === 0 && (
+          <p className="col-span-full px-3 py-2 text-muted text-sm">
+            {emptyText}
+          </p>
+        )}
         {!add && (
           <div className="col-span-full flex items-center justify-between gap-2 border-line/35 border-t px-3 text-muted text-xs">
             {summary}

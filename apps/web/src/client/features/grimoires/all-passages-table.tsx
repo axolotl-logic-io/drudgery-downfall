@@ -43,6 +43,9 @@ function AllPassagesTable({
           {COPY.count(passages.length)}
         </PassageCount>
       </FolioSectionHeading>
+      {passages.length === 0 && (
+        <p className="text-muted text-sm">{COPY.none}</p>
+      )}
       {passages.length > 0 && (
         <PinTable
           labelledBy={headingId}

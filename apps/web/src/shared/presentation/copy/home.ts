@@ -3,8 +3,11 @@ import type { Cadence, DayMark } from "@/shared/domain/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { SCHEDULES_COPY } from "@/shared/presentation/copy/schedules.ts";
 import { pageTitle } from "@/shared/presentation/copy/site.ts";
 
 // Home, the signed-in landing page: the widgets the user pins, which are
@@ -43,6 +46,12 @@ function streaksWidget(cadence: Cadence): WidgetCopy {
   };
 }
 
+function addTask(cadence: Cadence): string {
+  return `Add ${CADENCE_COPY.words(cadence).adverb} task`;
+}
+
+const ALL_WIDGETS = "All widgets";
+
 const SCHEDULE_HEADING = "Today\u2019s schedule";
 
 const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
@@ -75,7 +84,7 @@ const HOME_COPY = {
   streakColumn: "Streak",
   today: "Today",
   scheduleHeading: SCHEDULE_HEADING,
-  noSchedules: "No passages scheduled today.",
+  noSchedules: `To list a passage here, open it, select ${PASSAGES_COPY.settings}, then select ${SCHEDULES_COPY.add}.`,
   scheduleDate: (weekday: string, month: string, day: string): string =>
     `${weekday}, ${month} ${day}`,
   scheduleCount: (count: number): string => {
@@ -102,10 +111,16 @@ const HOME_COPY = {
   // A square's period and mark, for screen readers.
   period: (period: string, mark: DayMark): string =>
     `${period}: ${MARK_TEXT[mark]}`,
-  noTasks: (cadence: Cadence): string =>
-    `No ${CADENCE_COPY.words(cadence).adverb} tasks yet.`,
-  addTask: (cadence: Cadence): string =>
-    `Add ${CADENCE_COPY.words(cadence).adverb} task`,
+  // In place of a streak table with no task: how to add one, below the
+  // table, or, with no Tasks passage to add it to, how to make one first.
+  noTasks: (cadence: Cadence, canAdd: boolean): string => {
+    const { adverb } = CADENCE_COPY.words(cadence);
+    if (canAdd) {
+      return `To add a ${adverb} task, select ${addTask(cadence)} below.`;
+    }
+    return `To add a ${adverb} task, first add a ${PASSAGES_COPY.kinds.task} passage. Go to ${GRIMOIRES_PAGE_COPY.name}, open a grimoire and select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`;
+  },
+  addTask,
   add: "Add",
   cancel: "Cancel",
   close: "Close",
@@ -124,8 +139,8 @@ const HOME_COPY = {
   },
   separator: " \u00b7 ",
   drag: "drag to arrange",
-  noPins: "Pin a widget from All widgets to show it here.",
-  all: "All widgets",
+  noPins: `To show a widget here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL_WIDGETS}.`,
+  all: ALL_WIDGETS,
   widgets: WIDGETS,
   // A Fight widget's size while no fight runs.
   noFight: "No fight",

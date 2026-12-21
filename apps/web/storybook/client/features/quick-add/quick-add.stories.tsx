@@ -63,3 +63,13 @@ export const NoGrimoires = meta.story({
     loadAction: fn(async () => []),
   },
 });
+
+export const NoPassages = meta.story({
+  args: {
+    loadAction: fn(() =>
+      Promise.resolve(
+        GRIMOIRES.map((grimoire) => ({ ...grimoire, passages: [] })),
+      ),
+    ),
+  },
+});

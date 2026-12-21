@@ -31,11 +31,13 @@ function sprintWords(words: number): string {
 }
 
 const PHASES = { work: "Work", break: "Break" } as const;
+const OPEN_PANEL = "Open Timer panel";
+const START = "Start";
 
 export const TIMER_COPY = {
   heading: "Timer",
   panelLabel: "Timer panel",
-  openPanel: "Open Timer panel",
+  openPanel: OPEN_PANEL,
   closePanel: "Close Timer panel",
   displayLabel: "Running timer",
   dial: {
@@ -49,12 +51,12 @@ export const TIMER_COPY = {
   panelLink: "Timer",
   runningTitle: pageTitle("Running timer"),
   sharedTitle: pageTitle("Shared timer"),
-  idle: "No timer is running. To start one, open the Timer panel.",
+  idle: `To start a timer, select ${OPEN_PANEL}, then select ${START}.`,
   sharedWaiting: "This timer hasn’t started yet.",
   workLabel: "Work for",
   breakLabel: "Break for",
   minutes: minutesLabel,
-  start: "Start",
+  start: START,
   startAgain: "Start again",
   startFailed: "Couldn't start the timer. Try again.",
   phase: (kind: keyof typeof PHASES): string => PHASES[kind],

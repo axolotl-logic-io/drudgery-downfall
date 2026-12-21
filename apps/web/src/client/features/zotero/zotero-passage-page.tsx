@@ -232,6 +232,11 @@ function ZoteroPassagePage({
   } else if (zotero.checkmarksShown) {
     checkmarks = "shown";
   }
+  const { empty: ownerEmpty, emptyShared } = COPY;
+  let empty: string = emptyShared;
+  if (owner) {
+    empty = ownerEmpty;
+  }
   // The filters that read checkmarks wait while the list shows none.
   const checkable = checkmarks !== "hidden";
   const inEffect: ReferenceFilters = {
@@ -268,9 +273,7 @@ function ZoteroPassagePage({
           onChange={setFilters}
         />
       </div>
-      {zotero.references.length === 0 && (
-        <PassageEmpty>{COPY.empty}</PassageEmpty>
-      )}
+      {zotero.references.length === 0 && <PassageEmpty>{empty}</PassageEmpty>}
       <ZoteroReferences
         questId={questId}
         listId={list.id}

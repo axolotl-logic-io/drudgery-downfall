@@ -432,7 +432,12 @@ function PassageTasks(props: PassageProps): JSX.Element {
           busy={busy}
         />
         <FolioDivider />
-        <PassageTaskGroups contents={contents} name={list.name} group={group} />
+        <PassageTaskGroups
+          type={type}
+          contents={contents}
+          name={list.name}
+          group={group}
+        />
       </>
     );
   }

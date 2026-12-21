@@ -9,6 +9,8 @@ describe("retired feature migration", () => {
       {
         migration: "0128_retire_grimoire_fights_and_imprints",
         scratch: "retired_features",
+        // The check counts task notes, whose table 0137 drops.
+        until: "0136_drop_plain_date_and_note_passages",
       },
       async (database) => {
         await database.query(`

@@ -132,6 +132,9 @@ function PinnedZoteroReferences({
       size={COPY.count(open.length)}
       onPin={onPin}
     >
+      {references.length === 0 && (
+        <p className="py-2 text-muted text-sm">{COPY.pinnedEmpty}</p>
+      )}
       {open.length > 0 && rows(list.name, open)}
       {buried.length > 0 && (
         <>
@@ -244,7 +247,7 @@ function ReferenceRow({
     onEdit({ kind: "bury", id: reference.id, buried: !reference.buried });
   }, [onEdit, reference.buried, reference.id]);
   let burialIcon: "bury" | "unbury" = "bury";
-  let burialLabel = COPY.bury;
+  let burialLabel: string = COPY.bury;
   if (reference.buried) {
     burialIcon = "unbury";
     burialLabel = COPY.unbury;

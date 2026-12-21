@@ -960,6 +960,13 @@
       "when": 1797878557989,
       "tag": "0136_drop_plain_date_and_note_passages",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1797881360687,
+      "tag": "0137_drop_list_item_notes",
+      "breakpoints": true
     }
   ]
 }

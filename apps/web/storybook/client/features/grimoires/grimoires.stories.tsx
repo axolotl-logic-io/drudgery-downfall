@@ -165,3 +165,13 @@ export const NoSearchMatches = meta.story({
     matches: [],
   },
 });
+
+export const NoGrimoires = meta.story({
+  args: {
+    entries: [],
+    pins: [],
+    folios: [],
+    query: "",
+    matches: [],
+  },
+});

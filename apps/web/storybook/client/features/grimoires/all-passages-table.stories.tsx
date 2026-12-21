@@ -22,3 +22,14 @@ export const AllPassages = meta.story({
     />
   ),
 });
+
+export const NoPassages = meta.story({
+  render: () => (
+    <AllPassagesTable
+      newPassage={<Button variant="secondary">New passage</Button>}
+      onPin={pinPassage}
+      passages={[]}
+      pins={[]}
+    />
+  ),
+});

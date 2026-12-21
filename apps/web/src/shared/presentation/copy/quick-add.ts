@@ -3,6 +3,9 @@ import {
   type QuickAddTextProblem,
 } from "@/shared/domain/passages/quick-add.ts";
 import { formatCount } from "./count.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "./grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "./grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "./grimoires-page.ts";
 import { PASSAGES_COPY } from "./passages.ts";
 
 const EMPTY = "Write something to add. Empty text can't be saved.";
@@ -37,7 +40,7 @@ export const QUICK_ADD_COPY = {
     return TOO_LONG;
   },
   failed: "The text couldn't be added. Try again.",
-  noGrimoires:
-    "Quick Add adds to an Active grimoire. Start a grimoire or restore one from the Grimoires page first.",
-  noGrimoiresLink: "Go to Grimoires",
+  noGrimoires: `To use Quick Add, first add a grimoire. Go to ${GRIMOIRES_PAGE_COPY.name} and select ${NEW_GRIMOIRE_COPY.open}.`,
+  noPassages: `To use Quick Add, first add a ${PASSAGES_COPY.kinds.task} passage. Open a grimoire and select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`,
+  noGrimoiresLink: `Go to ${GRIMOIRES_PAGE_COPY.name}`,
 } as const;

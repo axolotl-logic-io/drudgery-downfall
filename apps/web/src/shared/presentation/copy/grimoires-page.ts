@@ -1,7 +1,12 @@
 import { formatCount } from "./count.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "./grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "./grimoires.ts";
 import { pageTitle } from "./site.ts";
 
 const NAME = "Grimoires";
+const ALL = "All grimoires";
+const OPEN = "Open";
+const SHOWS = "Shows";
 
 function passageCount(count: number): string {
   if (count === 1) {
@@ -42,8 +47,10 @@ const GRIMOIRES_PAGE_COPY = {
     return `${formatCount(count)} grimoires`;
   },
   drag: "drag to arrange",
-  emptyPins: "Pin a grimoire from All grimoires to show it here.",
-  all: "All grimoires",
+  emptyPins: `To show a grimoire here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL}.`,
+  all: ALL,
+  // In place of the table while there is no grimoire.
+  none: `To add a grimoire, select ${NEW_GRIMOIRE_COPY.open} below.`,
   sorted: "sorted by recent activity",
   passageCount,
   taskCount,
@@ -56,15 +63,19 @@ const GRIMOIRES_PAGE_COPY = {
   hideDeleted: "Hide deleted grimoires",
   today: "today",
   lastWeek: "last week",
-  open: "Open",
+  open: OPEN,
   openNamed: (name: string): string => `Open ${name}`,
   addTo: (name: string): string => `Add to ${name}`,
-  shows: "Shows",
+  shows: SHOWS,
   showing: (names: string): string => `Shows: ${names}`,
   passageIn: (passage: string, quest: string): string =>
     `${passage} in ${quest}`,
   followsPins: "Grimoire’s pinned passages",
   noPassages: "No passages",
+  // In a pinned grimoire's card that shows no passage: how to make one,
+  // or, when it has some, how to show them.
+  noPassagesHere: `To add a passage, select ${OPEN}, then select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`,
+  noneShown: `To show a passage here, select it in ${SHOWS} above.`,
   taskNumber: (number: number): string => `#${formatCount(number)}`,
   failed: "The change to your grimoires could not be saved.",
 } as const;

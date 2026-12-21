@@ -42,6 +42,9 @@ function EssayPassageSection({
       size={ESSAY_COPY.words(essay.words)}
       onPin={onPin}
     >
+      {essay.sections.length === 0 && essay.paragraphs === 0 && (
+        <p className="py-2 text-muted text-sm">{ESSAY_COPY.pinnedEmpty}</p>
+      )}
       {essay.sections.length > 0 && (
         <ol
           aria-label={GRIMOIRE_OVERVIEW_COPY.pinned.sections}
