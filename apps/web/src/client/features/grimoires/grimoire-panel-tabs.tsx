@@ -13,7 +13,7 @@ import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const TAB_ICONS = {
   essay: "list-essay",
-  notes: "list-quick-note",
+  notes: "pencil",
   timer: "hourglass",
 } as const;
 

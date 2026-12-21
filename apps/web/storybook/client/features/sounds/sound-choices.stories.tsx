@@ -6,21 +6,4 @@ const meta = preview.meta({
   tags: ["autodocs"],
 });
 
-export const Panel = meta.story({
-  args: {
-    settings: false,
-  },
-});
-
-export const Settings = meta.story({
-  args: {
-    settings: true,
-  },
-});
-
-export const TimerOnly = meta.story({
-  args: {
-    kinds: ["timer"],
-    settings: false,
-  },
-});
+export const Settings = meta.story({});

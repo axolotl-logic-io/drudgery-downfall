@@ -10,20 +10,17 @@ import { dateInTimeZone } from "@/server/infrastructure/db/grimoire-today.ts";
 import {
   grimoireOpenTo,
   passageOpenTo,
-  spellOpenTo,
   tallyDayOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import {
   TALLY_DAYS,
@@ -102,21 +99,21 @@ async function readGrimoireTallies(
     }
     const rows = await db
       .select({
-        id: spells.id,
-        listId: spells.listId,
-        text: spells.text,
+        id: tasks.id,
+        listId: tasks.listId,
+        text: tasks.text,
       })
-      .from(spells)
-      .innerJoin(passages, eq(passages.id, spells.listId))
+      .from(tasks)
+      .innerJoin(passages, eq(passages.id, tasks.listId))
       .where(
         and(
-          eq(spells.questId, questId),
-          spellOpenTo(user),
+          eq(tasks.questId, questId),
+          taskOpenTo(user),
           passageOpenTo(user),
           eq(passages.type, "tally"),
         ),
       )
-      .orderBy(passages.position, spells.position, spells.id);
+      .orderBy(passages.position, tasks.position, tasks.id);
     const ids = rows.map(({ id }) => id);
     let days: ReadonlyMap<string, TallyDay[]> = new Map();
     let sums: ReadonlyMap<string, string> = new Map();
@@ -130,7 +127,7 @@ async function readGrimoireTallies(
       ]);
     }
     const tallies: Tally[] = rows.map(({ id, listId, text }) => ({
-      id: SPELL_ID.parse(id),
+      id: TASK_ID.parse(id),
       listId: PASSAGE_ID.parse(listId),
       text,
       days: days.get(id) ?? [],

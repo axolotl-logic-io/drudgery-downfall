@@ -14,7 +14,7 @@ import {
   listPendingGrimoires,
 } from "@/server/reads/grimoires/membership-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import {
   saveTimeZone,
@@ -26,7 +26,7 @@ import {
   listGrimoires,
   renameGrimoire,
 } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
@@ -77,7 +77,7 @@ describe("a shared quest's kept reads", () => {
       writeExpiresRead(
         () =>
           Promise.all([
-            readSpellsNow(owner.id, quest.id, listId),
+            readTasksNow(owner.id, quest.id, listId),
             readGrimoireEntries(owner.id),
           ]),
         () =>
@@ -88,7 +88,7 @@ describe("a shared quest's kept reads", () => {
       ),
     ).resolves.toBe(true);
     expect(
-      (await readSpellsNow(owner.id, quest.id, listId)).map(({ text }) => text),
+      (await readTasksNow(owner.id, quest.id, listId)).map(({ text }) => text),
     ).toStrictEqual(["Sweep"]);
   });
 
@@ -123,7 +123,7 @@ describe("a shared quest's kept reads", () => {
           Promise.all([
             getGrimoire(member.id, quest.id),
             listGrimoires(member.id),
-            readSpellsNow(member.id, quest.id, listId),
+            readTasksNow(member.id, quest.id, listId),
           ]),
         () =>
           removeFromGrimoire(owner.id, {
@@ -137,7 +137,7 @@ describe("a shared quest's kept reads", () => {
       quest.id,
     );
     await expect(
-      readSpellsNow(member.id, quest.id, listId),
+      readTasksNow(member.id, quest.id, listId),
     ).resolves.toStrictEqual([]);
   });
 

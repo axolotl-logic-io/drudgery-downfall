@@ -1,9 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
-import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
+import { timerPanel } from "../support/parts/timer-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -14,67 +14,27 @@ const PHONE_HEIGHT = 568;
 const DEFAULT_WORK_MINUTES = 50;
 const DEFAULT_BREAK_MINUTES = 10;
 const NEW_BREAK_MINUTES = 5;
-const COPIED_TIMER_URL = "copied-timer-url";
-
-async function captureClipboard(page: Page): Promise<void> {
-  await page.addInitScript((key) => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: {
-        writeText: (value: string): Promise<void> => {
-          sessionStorage.setItem(key, value);
-          return Promise.resolve();
-        },
-      },
-    });
-  }, COPIED_TIMER_URL);
-}
-
-async function expectCopiedTimer(page: Page, path: string): Promise<void> {
-  const preferences = page.getByRole(
-    ...named("dialog", TIMER_COPY.preferences),
-  );
-  await click(preferences.getByRole(...named("button", TIMER_COPY.copyLink)));
-  await expect(
-    page.getByText(TIMER_COPY.copied, { exact: true }),
-  ).toBeVisible();
-  const copied = await page.evaluate(
-    (key) => sessionStorage.getItem(key),
-    COPIED_TIMER_URL,
-  );
-  expect(copied).toBe(new URL(path, page.url()).href);
-}
 
 test.describe("use_case_timer_stream_url", () => {
-  test("the Timer page opens the current timer and its Stream URL follows it while signed out", {
+  test("the Timer panel starts the current timer, and its Stream URL follows it while signed out", {
     tag: "@navigation-context",
   }, async ({ account, page, newDevice }) => {
-    const ownPath = sharedTimerPath(account.id);
-    const path = `${ownPath}?theme=soot-brass`;
-    await captureClipboard(page);
+    const path = `${sharedTimerPath(account.id)}?theme=soot-brass`;
     const visitor = await (await newDevice()).newPage();
     await open(visitor, path);
     const shared = visitor.getByRole("main");
     await expect(shared.getByText(TIMER_COPY.sharedWaiting)).toBeVisible();
 
     await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
-    await logIn(page, account, "/timer/setup");
-    await click(page.getByRole(...named("button", TIMER_COPY.start)));
-    const ownCountdown = page.getByRole("main").getByRole("timer");
-    await expect(page).toHaveURL(ownPath);
-    await expect(ownCountdown).toBeVisible();
-
-    await open(page, "/");
-    const places = await sitePanel.open(page);
-    await click(places.getByRole(...named("link", TIMER_COPY.panelLink)));
-    await expect(page).toHaveURL(ownPath);
-    await expect(ownCountdown).toBeVisible();
+    await logIn(page, account, "/timer");
+    await expect(page.getByText(TIMER_COPY.idle)).toBeVisible();
+    const panel = await timerPanel.open(page);
+    await click(panel.getByRole(...named("button", TIMER_COPY.start)));
     await expect(
-      page.getByRole(...named("button", TIMER_COPY.makeStreamUrl)),
-    ).toBeHidden();
+      panel.getByRole(...named("button", TIMER_COPY.startAgain)),
+    ).toBeVisible();
 
-    const preferences = await timerPreferences.open(page);
-    await expectCopiedTimer(page, ownPath);
-    const opener = preferences.getByRole(
+    const opener = panel.getByRole(
       ...named("button", TIMER_COPY.makeStreamUrl),
     );
     await click(opener);
@@ -105,13 +65,10 @@ test.describe("use_case_timer_stream_url", () => {
 
     await press(page, "Escape");
     await expect(opener).toBeFocused();
-    await click(timerPreferences.startNewTimer(preferences));
-    await select(page.getByRole(...named("combobox", TIMER_COPY.breakLabel)), {
+    await select(panel.getByRole(...named("combobox", TIMER_COPY.breakLabel)), {
       label: TIMER_COPY.minutes(NEW_BREAK_MINUTES),
     });
-    await click(page.getByRole(...named("button", TIMER_COPY.start)));
-    await expect(page).toHaveURL(ownPath);
-    await expect(ownCountdown).toBeVisible();
+    await click(panel.getByRole(...named("button", TIMER_COPY.startAgain)));
     await expect(
       shared.getByText(
         TIMER_COPY.nextWithMinutes(TIMER_COPY.next("break"), NEW_BREAK_MINUTES),
@@ -125,5 +82,11 @@ test.describe("use_case_timer_stream_url", () => {
       breakMinutes: NEW_BREAK_MINUTES,
       startMs: expect.any(Number),
     });
+
+    await open(page, "/");
+    const places = await sitePanel.open(page);
+    await click(places.getByRole(...named("link", TIMER_COPY.panelLink)));
+    await expect(page).toHaveURL("/timer");
+    await expect(page.getByRole("main").getByRole("timer")).toBeVisible();
   });
 });

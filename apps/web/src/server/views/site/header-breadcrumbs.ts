@@ -5,21 +5,18 @@ import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.t
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { GRIMOIRES_SEGMENT, LIBRARY_PATH } from "@/shared/domain/routes.ts";
-import {
-  parseGlobalTimerSchedule,
-  TIMER_PATH,
-  type TimerSchedule,
-} from "@/shared/domain/timer/schedule.ts";
+import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
-import { sharedTimerAccount } from "@/shared/presentation/timer/shared-timer.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;
@@ -27,88 +24,51 @@ interface HeaderBreadcrumb extends Breadcrumb {
     readonly address: EssayAddress;
     readonly wordGoal: number | null;
   };
-  // A running timer's schedule, whose tools the band shows at its right.
-  readonly timer?: TimerSchedule;
-  readonly timerAccount?: UserId;
 }
-
-// /timer/<work>/<break>/<start>.
-const TIMER_LINK_DEPTH = 4;
 
 const HOME: Breadcrumb & { readonly href: Route } = {
   label: HOME_COPY.heading,
   href: "/",
 };
-const LIBRARY: Breadcrumb & { readonly href: Route } = {
-  label: LIBRARY_COPY.name,
-  href: LIBRARY_PATH,
+const GRIMOIRES: Breadcrumb & { readonly href: Route } = {
+  label: GRIMOIRES_PAGE_COPY.name,
+  href: GRIMOIRES_PATH,
 };
 const BADLANDS: Breadcrumb & { readonly href: Route } = {
   label: FIGHTS_COPY.badlands,
   href: "/badlands",
 };
-const TIMER_ROOT: Breadcrumb & { readonly href: Route } = {
-  label: TIMER_COPY.heading,
-  href: TIMER_PATH,
-};
+const TIMER: Breadcrumb = { label: TIMER_COPY.heading };
 
 const ROOTS: ReadonlyMap<string, Breadcrumb & { readonly href: Route }> =
   new Map([
-    ["library", LIBRARY],
+    ["grimoires", GRIMOIRES],
     ["badlands", BADLANDS],
     ["profile", { label: PROFILE_COPY.heading, href: "/profile" }],
     ["settings", { label: SETTINGS_COPY.heading, href: "/settings" }],
+    ["credits", { label: CREDITS_COPY.heading, href: "/credits" }],
   ]);
 
 // The sections whose trails start at Home for a signed-in user. Profile
 // and Settings stand alone.
-const UNDER_HOME: ReadonlySet<Breadcrumb> = new Set([LIBRARY, BADLANDS]);
+const UNDER_HOME: ReadonlySet<Breadcrumb> = new Set([GRIMOIRES, BADLANDS]);
 
-function timerLinkBreadcrumbs(
-  root: Breadcrumb,
-  path: readonly string[],
-): readonly HeaderBreadcrumb[] {
-  if (path.length !== TIMER_LINK_DEPTH) {
-    return [];
-  }
-  const [, work, rest, start] = path;
-  const schedule = parseGlobalTimerSchedule({ work, break: rest, start });
-  if (schedule === undefined) {
-    return [root, { label: TIMER_COPY.unknownTrail }];
-  }
-  const label = TIMER_COPY.scheduleName(
-    schedule.workMinutes,
-    schedule.breakMinutes,
-  );
-  return [root, { label, timer: schedule }];
-}
-
-// The trail of a page anyone may open, signed in or not: the Timer's setup
-// and its links. Any other path has none.
+// The trail of a page anyone may open, signed in or not: the Credits, and
+// every Timer page, which the trail names Timer alone. Any other path has
+// none.
 function publicBreadcrumbs(
   path: readonly string[],
 ): readonly HeaderBreadcrumb[] {
-  const [section, id] = path;
-  if (section !== "timer") {
+  if (path.length === 1 && path[0] === "credits") {
+    return [{ label: CREDITS_COPY.heading }];
+  }
+  if (path[0] !== "timer") {
     return [];
   }
-  if (id === undefined) {
-    return [{ label: TIMER_ROOT.label }];
-  }
-  if (id === "setup" && path.length === 2) {
-    return [TIMER_ROOT, { label: TIMER_COPY.startNewTimer }];
-  }
-  const account = sharedTimerAccount(`/${path.join("/")}`);
-  if (account !== undefined) {
-    return [
-      TIMER_ROOT,
-      { label: TIMER_COPY.sharedHeading, timerAccount: account },
-    ];
-  }
-  return timerLinkBreadcrumbs(TIMER_ROOT, path);
+  return [TIMER];
 }
 
-// The Library, grimoires, Timer and Badlands start their trail at Home.
+// Grimoires, each grimoire, Timer and Badlands start their trail at Home.
 // Profile and Settings stand alone.
 // Resolve names only through the same acting-user stores as the page. Unknown
 // or inaccessible destinations, such as Invitations for anyone but an admin,
@@ -122,21 +82,16 @@ async function headerBreadcrumbs(
   {
     section: passageSection,
     showEssaySettings = false,
+    exporting = false,
   }: {
     readonly section?: string | undefined;
     readonly showEssaySettings?: boolean;
+    readonly exporting?: boolean;
   } = {},
 ): Promise<readonly HeaderBreadcrumb[]> {
   const [section = "", id] = path;
   if (section === "timer") {
-    const trail = publicBreadcrumbs(path);
-    if (trail.length === 0) {
-      return trail;
-    }
-    return [HOME, ...trail];
-  }
-  if (path.length === 0) {
-    return [{ label: HOME.label }];
+    return [HOME, TIMER];
   }
   const root = ROOTS.get(section);
   if (id === undefined) {
@@ -158,8 +113,21 @@ async function headerBreadcrumbs(
       grimoire.id,
       passageSection,
     );
+    const grimoireCrumb = {
+      label: grimoire.name,
+      href: grimoirePath(grimoire.id),
+    };
     if (current.kind === "passage") {
       const { passage } = current;
+      if (exporting === true && passage.type === "essay") {
+        return [
+          HOME,
+          GRIMOIRES,
+          grimoireCrumb,
+          { label: passage.name, href: grimoirePath(grimoire.id, passage.id) },
+          { label: ESSAY_COPY.export },
+        ];
+      }
       let essay: HeaderBreadcrumb["essay"];
       if (showEssaySettings === true && passage.type === "essay") {
         const address = { questId: grimoire.id, essayId: passage.id };
@@ -170,15 +138,20 @@ async function headerBreadcrumbs(
       }
       return [
         HOME,
-        LIBRARY,
-        { label: grimoire.name, href: grimoirePath(grimoire.id) },
+        GRIMOIRES,
+        grimoireCrumb,
         { label: passage.name, ...(essay !== undefined && { essay }) },
       ];
     }
     if (current.kind === "members") {
-      return [HOME, LIBRARY, { label: grimoire.name }];
+      return [
+        HOME,
+        GRIMOIRES,
+        grimoireCrumb,
+        { label: GRIMOIRE_MEMBERS_COPY.heading },
+      ];
     }
-    return [HOME, LIBRARY, { label: grimoire.name, overview: grimoire }];
+    return [HOME, GRIMOIRES, { label: grimoire.name, overview: grimoire }];
   }
   return [];
 }

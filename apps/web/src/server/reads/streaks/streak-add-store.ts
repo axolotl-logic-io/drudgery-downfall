@@ -6,18 +6,16 @@ import {
   eventOwnedBy,
   grimoireOpenTo,
   passageOpenTo,
-  spellOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID, type UserId } from "@/shared/domain/ids.ts";
 import {
+  LEGACY_LIFE_TASKS_NAME,
   PASSAGE_ID,
   type PassageId,
   STARTING_TASKS_NAME,
@@ -64,28 +62,28 @@ async function readStreakTaskPassages(
       return { choices, defaults: {} };
     }
     const latest = await db
-      .selectDistinctOn([spells.cadence], {
-        cadence: spells.cadence,
-        id: spells.listId,
+      .selectDistinctOn([tasks.cadence], {
+        cadence: tasks.cadence,
+        id: tasks.listId,
       })
-      .from(spells)
+      .from(tasks)
       .innerJoin(
         events,
         and(
-          eq(events.source, sql`${spells.id}::text`),
-          eq(events.questId, spells.questId),
+          eq(events.source, sql`${tasks.id}::text`),
+          eq(events.questId, tasks.questId),
           eq(events.event, "adding"),
           eventOwnedBy(user),
         ),
       )
-      .where(and(eq(spells.recurring, true), spellOpenTo(user)))
-      .orderBy(spells.cadence, desc(events.recordedAt), desc(spells.id));
+      .where(and(eq(tasks.recurring, true), taskOpenTo(user)))
+      .orderBy(tasks.cadence, desc(events.recordedAt), desc(tasks.id));
     // Existing Life passages can still have the original default name.
     const life = rows.find(
       ({ life: ownLife, owner, name }) =>
         ownLife &&
         owner === user &&
-        (name === STARTING_TASKS_NAME || name === "Spells"),
+        (name === STARTING_TASKS_NAME || name === LEGACY_LIFE_TASKS_NAME),
     );
     const fallback = choices.find(({ id }) => id === life?.id) ?? choices[0];
     const defaults: Partial<Record<Cadence, PassageId>> = {};

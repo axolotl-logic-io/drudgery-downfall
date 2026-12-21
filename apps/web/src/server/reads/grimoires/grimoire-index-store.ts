@@ -8,15 +8,12 @@ import {
   eventOwnedBy,
   grimoireOpenTo,
   passageOpenTo,
-  spellOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { keepRead } from "@/server/infrastructure/db/read-cache.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import {
   GRIMOIRE_COLUMNS,
@@ -30,7 +27,7 @@ import type { UserId } from "@/shared/domain/ids.ts";
 // subquery refers to it.
 const OUTER_GRIMOIRE = sql.raw(`"quests"."id"`);
 
-// Keep the Library activity clock for one minute.
+// Keep the Grimoires page's activity clock for one minute.
 const COUNTED_TO_SECONDS = 60;
 
 // Every quest open to the user, newest activity first.
@@ -41,12 +38,10 @@ async function readGrimoireEntries(
   await keepGrimoiresReadToday(user);
   return await withAppErrors("readQuestEntries", async () => {
     const db = getDb();
-    const spellAdded = db
-      .select({ time: sql`max(${spells.createdAt})` })
-      .from(spells)
-      .where(
-        and(sql`${spells.questId} = ${OUTER_GRIMOIRE}`, spellOpenTo(user)),
-      );
+    const taskAdded = db
+      .select({ time: sql`max(${tasks.createdAt})` })
+      .from(tasks)
+      .where(and(sql`${tasks.questId} = ${OUTER_GRIMOIRE}`, taskOpenTo(user)));
     const event = db
       .select({ time: sql`max(${events.gainedAt})` })
       .from(events)
@@ -55,12 +50,12 @@ async function readGrimoireEntries(
       );
     const open = db
       .select({ count: sql`count(*)` })
-      .from(spells)
-      .innerJoin(passages, eq(passages.id, spells.listId))
+      .from(tasks)
+      .innerJoin(passages, eq(passages.id, tasks.listId))
       .where(
         and(
-          sql`${spells.questId} = ${OUTER_GRIMOIRE}`,
-          spellOpenTo(user),
+          sql`${tasks.questId} = ${OUTER_GRIMOIRE}`,
+          taskOpenTo(user),
           passageOpenTo(user),
           eq(passages.type, "task"),
           not(CHECKED_OFF_NOW),
@@ -72,7 +67,7 @@ async function readGrimoireEntries(
       .where(
         and(sql`${passages.questId} = ${OUTER_GRIMOIRE}`, passageOpenTo(user)),
       );
-    const lastActive = sql`greatest(${quests.createdAt}, (${spellAdded}), (${event}))`;
+    const lastActive = sql`greatest(${quests.createdAt}, (${taskAdded}), (${event}))`;
     const rows = await db
       .select({
         ...GRIMOIRE_COLUMNS,
@@ -103,10 +98,10 @@ async function readGrimoireEntries(
 }
 
 // Use the same clock as the stored activity timestamps.
-async function readLibraryTime(user: UserId): Promise<Date> {
+async function readGrimoiresTime(user: UserId): Promise<Date> {
   "use cache";
   keepRead(user, [], COUNTED_TO_SECONDS);
   return await databaseNow();
 }
 
-export { readGrimoireEntries, readLibraryTime };
+export { readGrimoireEntries, readGrimoiresTime };

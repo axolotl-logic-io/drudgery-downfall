@@ -1,4 +1,4 @@
-import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { named } from "../support/stable/named.ts";
 // The browser's Back and Forward buttons across the signed-in site, which
@@ -50,7 +50,7 @@ async function expectTrail(
 
 // The quest rows in the finder.
 function listedGrimoires(page: Page): ReturnType<Page["getByRole"]> {
-  return page.getByRole(...named("region", LIBRARY_COPY.all));
+  return page.getByRole(...named("region", GRIMOIRES_PAGE_COPY.all));
 }
 
 test.describe("use_case_open_grimoire", () => {
@@ -65,16 +65,19 @@ test.describe("use_case_open_grimoire", () => {
       .getByRole(...named("button", GRIMOIRE_COPY.settings));
 
     await test.step("going forward through the site", async () => {
-      await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
-      await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
+      await click(page.getByRole(...named("link", GRIMOIRES_PAGE_COPY.name)));
+      await expectTrail(page, GRIMOIRES_PAGE_COPY.name, [HOME_COPY.headerLink]);
       const garden = listedGrimoires(page).getByRole(
         ...named("link", "Garden"),
       );
-      await settled(page, { destination: garden, title: LIBRARY_COPY.title });
+      await settled(page, {
+        destination: garden,
+        title: GRIMOIRES_PAGE_COPY.title,
+      });
       await click(garden);
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
-        LIBRARY_COPY.name,
+        GRIMOIRES_PAGE_COPY.name,
       ]);
       await expect(settings).toBeVisible();
       await click(page.getByRole(...named("link", HOME_COPY.headerLink)));
@@ -86,11 +89,11 @@ test.describe("use_case_open_grimoire", () => {
       await revisit(page, "back");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
-        LIBRARY_COPY.name,
+        GRIMOIRES_PAGE_COPY.name,
       ]);
       await expect(settings).toBeVisible();
       await revisit(page, "back");
-      await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
+      await expectTrail(page, GRIMOIRES_PAGE_COPY.name, [HOME_COPY.headerLink]);
       await expect(settings).toHaveCount(0);
     });
 
@@ -98,7 +101,7 @@ test.describe("use_case_open_grimoire", () => {
       await revisit(page, "forward");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
-        LIBRARY_COPY.name,
+        GRIMOIRES_PAGE_COPY.name,
       ]);
       await expect(settings).toBeVisible();
       await revisit(page, "forward");
@@ -115,15 +118,17 @@ test.describe("use_case_find_grimoire", () => {
   }, async ({ account, page, testData }) => {
     const quest = await testData.quest("Garden");
     await logIn(page, account);
-    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
-    const search = page.getByRole(...named("searchbox", LIBRARY_COPY.search));
+    await click(page.getByRole(...named("link", GRIMOIRES_PAGE_COPY.name)));
+    const search = page.getByRole(
+      ...named("searchbox", GRIMOIRES_PAGE_COPY.search),
+    );
     await search.pressSequentially("Gard");
     await expect(page).toHaveURL(GARD_SEARCH);
 
     await click(page.getByRole(...named("link", quest.name)));
     await expectTrail(page, quest.name, [
       HOME_COPY.headerLink,
-      LIBRARY_COPY.name,
+      GRIMOIRES_PAGE_COPY.name,
     ]);
     await revisit(page, "back");
 
@@ -133,28 +138,28 @@ test.describe("use_case_find_grimoire", () => {
     await expect(found).toBeVisible();
     await click(page.getByRole(...named("button", SEARCH_COPY.clear)));
     await expect(listedGrimoires(page)).toBeVisible();
-    await expect(page).toHaveURL("/library");
+    await expect(page).toHaveURL("/grimoires");
 
     await revisit(page, "back");
     await expectTrail(page, HOME_COPY.heading, []);
   });
 });
 
-test.describe("use_case_view_library", () => {
-  test("the Library lists a grimoire with no open tasks and starts with Life pinned", async ({
+test.describe("use_case_view_grimoires", () => {
+  test("the Grimoires page lists a grimoire with no open tasks and starts with Life pinned", async ({
     account,
     page,
     testData,
   }) => {
     const quest = await testData.quest("Garden");
-    await logIn(page, account, "/library");
+    await logIn(page, account, "/grimoires");
 
     await expect(
       listedGrimoires(page).getByRole(...named("link", quest.name)),
     ).toBeVisible();
     await expect(
       page
-        .getByRole(...named("region", LIBRARY_COPY.pinned))
+        .getByRole(...named("region", GRIMOIRES_PAGE_COPY.pinned))
         .getByRole(...named("link", "Life")),
     ).toBeVisible();
     await expect(
@@ -170,8 +175,8 @@ test.describe("use_case_open_missing_page", () => {
     const quest = await testData.quest("Garden");
     await testData.task(quest, "Order seeds");
     await logIn(page, account);
-    await click(page.getByRole(...named("link", LIBRARY_COPY.name)));
-    await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
+    await click(page.getByRole(...named("link", GRIMOIRES_PAGE_COPY.name)));
+    await expectTrail(page, GRIMOIRES_PAGE_COPY.name, [HOME_COPY.headerLink]);
     await expect(
       listedGrimoires(page).getByRole(...named("link", "Garden")),
     ).toBeVisible();
@@ -183,7 +188,7 @@ test.describe("use_case_open_missing_page", () => {
 
     await revisit(page, "back");
 
-    await expectTrail(page, LIBRARY_COPY.name, [HOME_COPY.headerLink]);
+    await expectTrail(page, GRIMOIRES_PAGE_COPY.name, [HOME_COPY.headerLink]);
     await expect(
       page.getByRole(...named("heading", PROBLEMS_COPY.notFoundHeading)),
     ).toHaveCount(0);

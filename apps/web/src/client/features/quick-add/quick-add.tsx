@@ -12,15 +12,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { editorFor } from "@/client/features/passages/passage-changes.ts";
-import { SpellComposer } from "@/client/features/passages/spell-composer.tsx";
+import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { closePanelAround } from "@/client/shared/close-panel-around.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import {
   grimoireOption,
   usePassageDestination,
 } from "@/client/shared/passage-destination.ts";
-import type { Refuse, SpellDraft } from "@/client/shared/spell-draft.ts";
+import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { SelectField } from "@/client/shared/ui/field.tsx";
 import {
@@ -32,7 +31,7 @@ import {
   type QuickAddGrimoire,
   type QuickAddRequest,
 } from "@/shared/domain/passages/quick-add.ts";
-import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
@@ -60,6 +59,14 @@ function chosenGrimoire(
     return grimoireId;
   }
   return quests[0]?.id ?? "";
+}
+
+function validateQuickAdd(text: string): ReturnType<EditorOptions["validate"]> {
+  const checked = checkQuickAddText(text);
+  if ("problem" in checked) {
+    return { problem: QUICK_ADD_COPY.problem(checked.problem) };
+  }
+  return checked;
 }
 
 // Whether a task is added checked off, as done already, which only a task
@@ -93,7 +100,6 @@ function QuickAddCheckedOff({
 }
 
 // The text to add and the list to add it to, in a quest Quick Add offers.
-// Into a Dates list, Add moves on to the Date step, which asks for its day.
 // Into a task list, the task can be added checked off.
 // Saving shows where the text went beside the button and clears the text
 // at once; a refusal brings the text back, unless a new one has been
@@ -118,7 +124,6 @@ function QuickAddForm({
     QuickAddGrimoire
   >(quests, questId);
   const { value: listId } = passageField;
-  const today = chosen?.today;
   const passageKind = chosenPassage?.type;
   // Kept as the list changes, like the quest and list, and sent only into
   // a task list.
@@ -138,28 +143,9 @@ function QuickAddForm({
     },
     [],
   );
-  const validate = useCallback(
-    (text: string): ReturnType<EditorOptions["validate"]> => {
-      const checked = checkQuickAddText(text);
-      if ("problem" in checked) {
-        return { problem: QUICK_ADD_COPY.problem(checked.problem) };
-      }
-      if (
-        passageKind === "date" &&
-        "problem" in editorFor("date").validate(text)
-      ) {
-        return { problem: QUICK_ADD_COPY.tooLongForPassage };
-      }
-      return { text };
-    },
-    [passageKind],
-  );
   const save = useCallback(
-    ({ text, day }: SpellDraft, refuse: Refuse): Promise<boolean> => {
+    ({ text }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       let request: QuickAddRequest = { questId: chosenId, listId, text };
-      if (day !== undefined) {
-        request = { ...request, day };
-      }
       let savedTo = QUICK_ADD_COPY.savedToPassage;
       if (addsCheckedOff) {
         request = { ...request, checkedOff: true };
@@ -174,14 +160,8 @@ function QuickAddForm({
     },
     [addsCheckedOff, chosen, chosenId, chosenPassage, listId, report, run],
   );
-  let date:
-    | { today: QuickAddGrimoire["today"]; destination: string }
-    | undefined;
-  if (passageKind === "date" && today !== undefined) {
-    date = { today, destination: listId };
-  }
   return (
-    <SpellComposer
+    <TaskComposer
       before={
         <>
           <SelectField
@@ -199,10 +179,9 @@ function QuickAddForm({
         </>
       }
       field={{
-        label: QUICK_ADD_COPY.textLabel(passageKind),
+        label: QUICK_ADD_COPY.textLabel,
         hint: QUICK_ADD_COPY.textHint,
       }}
-      multiline={true}
       after={
         passageKind === "task" && (
           <QuickAddCheckedOff
@@ -211,10 +190,9 @@ function QuickAddForm({
           />
         )
       }
-      date={date}
       repeat={{ save: QUICK_ADD_COPY.save, saving: QUICK_ADD_COPY.saving }}
       save={save}
-      validate={validate}
+      validate={validateQuickAdd}
     />
   );
 }
@@ -302,6 +280,16 @@ function QuickAdd({
     }
   }, [state]);
   const ready = typeof state === "object" && state.kind === "ready" && state;
+  // Quick Add needs a grimoire with a passage to add to.
+  let grimoires = 0;
+  let passages = 0;
+  if (ready) {
+    grimoires = ready.quests.length;
+    passages = ready.quests.reduce(
+      (count, quest) => count + quest.passages.length,
+      0,
+    );
+  }
 
   return (
     <>
@@ -322,15 +310,18 @@ function QuickAdd({
         onOpenChange={closeDialog}
         onCloseAutoFocus={restoreFocus}
       >
-        {ready && ready.quests.length === 0 && (
+        {ready && grimoires === 0 && (
           <Notice>
             {QUICK_ADD_COPY.noGrimoires}{" "}
-            <Link href={LIBRARY_PATH} onClick={closeDialog}>
+            <Link href={GRIMOIRES_PATH} onClick={closeDialog}>
               {QUICK_ADD_COPY.noGrimoiresLink}
             </Link>
           </Notice>
         )}
-        {ready && ready.quests.length > 0 && (
+        {grimoires > 0 && passages === 0 && (
+          <Notice>{QUICK_ADD_COPY.noPassages}</Notice>
+        )}
+        {ready && passages > 0 && (
           <QuickAddForm
             questId={ready.questId}
             quests={ready.quests}

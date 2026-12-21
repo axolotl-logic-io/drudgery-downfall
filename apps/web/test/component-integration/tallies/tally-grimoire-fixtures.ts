@@ -2,7 +2,7 @@
 // in UTC, with words written over the last days, one below zero, and books
 // read with no day yet.
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
@@ -11,8 +11,8 @@ const BOOKS = "Books read";
 const TALLY_PASSAGE_ID = PASSAGE_ID.parse(
   "2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f",
 );
-const WORDS_ID = SPELL_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
-const BOOKS_ID = SPELL_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
+const WORDS_ID = TASK_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
+const BOOKS_ID = TASK_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
 
 const TALLY_GRIMOIRE: TallyGrimoire = {
   quest: {

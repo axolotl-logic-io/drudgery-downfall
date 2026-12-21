@@ -17,6 +17,7 @@ import {
   removeZoteroPassageAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
+import { PassageSchedules } from "@/client/features/schedules/passage-schedules.tsx";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { grimoireOption } from "@/client/shared/passage-destination.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
@@ -25,7 +26,11 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
-import { SelectField, TextField } from "@/client/shared/ui/field.tsx";
+import {
+  NativeSelectField,
+  SelectField,
+  TextField,
+} from "@/client/shared/ui/field.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { useFormAction } from "@/client/shared/use-form-action.ts";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
@@ -40,8 +45,8 @@ import {
 } from "@/shared/domain/essays/essay-goal.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
+  LIST_PASSAGE_KIND,
   PASSAGE_WORD_MAX,
-  SPELL_PASSAGE_KIND,
 } from "@/shared/domain/passages/passage.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
@@ -57,7 +62,7 @@ interface ZoteroSettings {
 }
 
 type Settings =
-  | SpellPassageSettings
+  | ListPassageSettings
   | {
       readonly essay: EssayAddress;
       readonly title: string;
@@ -70,7 +75,7 @@ interface FormState {
   readonly error?: string;
   readonly saved?: boolean | string;
 }
-interface SpellPassageSettings {
+interface ListPassageSettings {
   readonly questId: GrimoireId;
   readonly list: Passage;
   // The quests the list can move to, its own among them.
@@ -84,7 +89,7 @@ function PassageMoveSettings({
   list,
   quests,
   count,
-}: SpellPassageSettings): JSX.Element | null {
+}: ListPassageSettings): JSX.Element | null {
   const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
     undefined,
   );
@@ -107,7 +112,12 @@ function PassageMoveSettings({
       />
       {target !== undefined && target.id !== source.id && (
         <Notice>
-          {PASSAGES_COPY.passageLeaves(list, source.name, target.name, count)}
+          {PASSAGES_COPY.passageLeaves(
+            list.name,
+            source.name,
+            target.name,
+            count,
+          )}
         </Notice>
       )}
     </>
@@ -355,24 +365,17 @@ function SettingsForm({
   } else {
     ({ questId } = settings);
     ({ id: listId, name } = settings.list);
-    // A Schedule passage's activities keep their kind.
-    let kind = (
-      <SelectField
-        label={PASSAGES_COPY.fields.kind}
-        name="type"
-        defaultValue={draftType ?? settings.list.type}
-        options={SPELL_PASSAGE_KIND.options.map((type) => ({
-          value: type,
-          label: PASSAGES_COPY.kinds[type],
-        }))}
-      />
-    );
-    if (settings.list.type === "schedule") {
-      kind = <input type="hidden" name="type" value="schedule" />;
-    }
     fields = (
       <>
-        {kind}
+        <NativeSelectField
+          label={PASSAGES_COPY.fields.kind}
+          name="type"
+          defaultValue={draftType ?? settings.list.type}
+          options={LIST_PASSAGE_KIND.options.map((type) => ({
+            value: type,
+            label: PASSAGES_COPY.kinds[type],
+          }))}
+        />
         <PassageMoveSettings {...settings} />
       </>
     );
@@ -407,6 +410,7 @@ function SettingsForm({
           </Button>
         </DialogActions>
       </form>
+      <PassageSchedules questId={questId} listId={listId} />
       <RemoveSettings settings={settings} />
     </div>
   );

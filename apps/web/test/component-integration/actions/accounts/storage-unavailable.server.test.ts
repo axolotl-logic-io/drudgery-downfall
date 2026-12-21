@@ -1,7 +1,7 @@
 // Storage outages, for the sign-in form: with the database unreachable, asking for a sign-in
 // link answers with the database-unreachable case's message, which the form
 // shows. The pages' part is
-// test/component-integration/app/library/storage-unavailable.server.test.ts's.
+// test/component-integration/app/grimoires/storage-unavailable.server.test.ts's.
 
 import {
   afterAll,

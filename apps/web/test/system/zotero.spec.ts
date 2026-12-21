@@ -27,7 +27,7 @@ const FAKE_ZOTERO_HOST = "http://127.0.0.1:";
 // The Reading collection's choice, named for it and then its count.
 const READING = /^Reading/u;
 
-test.describe("use_case_create_zotero_collection_passage", () => {
+test.describe("use_case_create_zotero_list_passage", () => {
   test("connect Zotero, then Create and sync a collection as a list", async ({
     account,
     page,
@@ -49,7 +49,7 @@ test.describe("use_case_create_zotero_collection_passage", () => {
     const quest = await testData.quest("Thesis");
     await logIn(page, account);
 
-    // The dialog's second step, named for a Zotero Collection list.
+    // The dialog's second step, named for a Zotero List passage.
     const setup = page.getByRole(
       ...named(
         "dialog",
@@ -125,7 +125,7 @@ test.describe("use_case_create_zotero_collection_passage", () => {
       await expect(create).toBeInViewport();
       await click(create);
       await expect(
-        page.getByRole(...named("heading", "Reading", { level: 2 })),
+        page.getByRole(...named("heading", "Reading", { level: 1 })),
       ).toBeVisible();
       const references = page.getByRole(...named("list", "Reading"));
       await expect(references.getByText("Emma", { exact: true })).toBeVisible();

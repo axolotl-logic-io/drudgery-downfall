@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { type JSX, useEffect, useSyncExternalStore } from "react";
 import { SavedChoices } from "@/client/features/appearance/saved-choices.tsx";
 import { reloadForNewerBuild } from "@/client/shared/newer-build-reload.ts";
@@ -11,12 +10,8 @@ import {
   readAppErrorCase,
   userMessage,
 } from "@/shared/contracts/app-error.ts";
-import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { Panel } from "@/shared/presentation/ui/panel.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
+import { ProblemPanel } from "@/shared/presentation/ui/problem-panel.tsx";
 
 // The trail band's heading names the page wherever there is a band, and it
 // stays in the header when the page fails. Nothing changes it while the
@@ -78,27 +73,17 @@ function PageError({
     message = PROBLEMS_COPY.unknownError;
   }
   return (
-    <Panel
-      className="flex flex-col gap-4"
-      emphasis="feature"
+    <ProblemPanel
+      announce={true}
       flush={flush}
-      data-settling={settling}
+      heading={PROBLEMS_COPY.errorHeading}
+      headingLevel={headingLevel}
+      message={message}
+      settling={settling}
     >
       <SavedChoices />
-      <Heading as={headingLevel} size="page">
-        {PROBLEMS_COPY.errorHeading}
-      </Heading>
-      <Alert>{message}</Alert>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={retry}>{PROBLEMS_COPY.retry}</Button>
-        <Link
-          href={LIBRARY_PATH}
-          {...buttonAppearance({ variant: "secondary" })}
-        >
-          {PROBLEMS_COPY.grimoiresLink}
-        </Link>
-      </div>
-    </Panel>
+      <Button onClick={retry}>{PROBLEMS_COPY.retry}</Button>
+    </ProblemPanel>
   );
 }
 

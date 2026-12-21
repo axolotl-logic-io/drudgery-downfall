@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { z } from "zod";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
-import { TimerTrailTools } from "@/client/features/timer/timer-trail-tools.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { grimoireOverviewBreadcrumb } from "@/server/views/grimoires/grimoire-overview-breadcrumb.tsx";
 import {
@@ -9,10 +8,11 @@ import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/server/views/site/header-breadcrumbs.ts";
+import { HomePlaces } from "@/server/views/site/home-places.tsx";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
+import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import { GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 
 const SECTION = z.string();
 
@@ -22,14 +22,20 @@ async function HeaderLinksAt({
   path,
   section,
   showEssaySettings = false,
+  exporting = false,
   timerFocus = false,
 }: {
   readonly path: readonly string[];
   readonly section?: string | string[] | undefined;
   readonly showEssaySettings?: boolean;
+  readonly exporting?: boolean;
   readonly timerFocus?: boolean;
 }): Promise<JSX.Element> {
   const user = await currentUser();
+  // Home's band links to the places under it instead of naming it.
+  if (user !== undefined && path.length === 0) {
+    return SignedInHeader({ trail: <HomePlaces /> });
+  }
   let resolved: readonly HeaderBreadcrumb[];
   if (user === undefined) {
     resolved = publicBreadcrumbs(path);
@@ -37,34 +43,13 @@ async function HeaderLinksAt({
     resolved = await headerBreadcrumbs(user, path, {
       section: SECTION.safeParse(section).data,
       showEssaySettings,
+      exporting,
     });
   }
-  const timerHome =
-    user !== undefined && path.length === 1 && path[0] === "timer";
   const breadcrumbs: readonly Breadcrumb[] = resolved.map(
-    ({ essay, overview, timer, timerAccount, ...item }, index) => {
+    ({ essay, overview, ...item }) => {
       if (overview !== undefined) {
         return grimoireOverviewBreadcrumb(overview);
-      }
-      if (timerHome && index === resolved.length - 1) {
-        return { ...item, action: <TimerTrailTools /> };
-      }
-      if (timerAccount !== undefined) {
-        let { label } = item;
-        if (timerAccount === user?.id) {
-          label = TIMER_COPY.ownHeading;
-        }
-        return {
-          ...item,
-          label,
-          action: <TimerTrailTools account={timerAccount} />,
-        };
-      }
-      if (timer !== undefined) {
-        return {
-          ...item,
-          action: <TimerTrailTools schedule={timer} />,
-        };
       }
       if (essay !== undefined) {
         return {
@@ -83,19 +68,15 @@ async function HeaderLinksAt({
       return item;
     },
   );
-  const compactTitle = path.length === 2 && path[0] === GRIMOIRES_SEGMENT;
   const [, , grimoire] = resolved;
-  const hasGrimoirePanel = compactTitle && grimoire !== undefined;
-  const hasTimerPreferences =
-    timerHome ||
-    resolved.some(
-      ({ timer, timerAccount }) =>
-        timer !== undefined || timerAccount !== undefined,
-    );
+  const hasGrimoirePanel =
+    path.length === 2 &&
+    path[0] === GRIMOIRES_SEGMENT &&
+    grimoire !== undefined;
+  // The Focus Timer hides the header, so its page shows the Timer panel.
   return SignedInHeader({
-    breadcrumbs,
-    compactTitle,
-    showTimerPanel: !(hasGrimoirePanel || hasTimerPreferences),
+    trail: <TrailBand items={breadcrumbs} />,
+    showTimerPanel: !hasGrimoirePanel && timerFocus !== true,
     timerFocus,
   });
 }

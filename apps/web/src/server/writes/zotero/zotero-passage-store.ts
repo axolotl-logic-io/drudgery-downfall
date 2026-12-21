@@ -1,6 +1,6 @@
-// Zotero Collection lists in Postgres: each list's collection, settings and
+// Zotero List passages in Postgres: each list's collection, settings and
 // sync result, and the references it imported with their checkmarks and
-// notes. Everyone a quest is open to may read its Zotero Collection lists,
+// notes. Everyone a quest is open to may read its Zotero List passages,
 // mark their references and write notes on them; the rest is its owner's (src/server/infrastructure/db/owner-scope.ts).
 // The sync (src/server/writes/zotero/zotero-sync.ts) talks to Zotero between
 // beginZoteroSync and finishZoteroSync, outside any transaction.
@@ -76,7 +76,7 @@ import { formatCount } from "@/shared/presentation/copy/count.ts";
 const SYNC_HOLD: ReturnType<typeof sql> = sql`interval '5 minutes'`;
 const LINE_BREAKS = /\s+/gu;
 // The list's name when its collection's name makes no list name.
-const FALLBACK_NAME = "Zotero Collection";
+const FALLBACK_NAME = "Zotero List";
 const PASSAGE_NAME_MAX = 80;
 
 interface SyncedReference {
@@ -224,7 +224,7 @@ async function lockOwnedGrimoire(
   return quest !== undefined;
 }
 
-// Adds a Zotero Collection list at the end of the owner's quest, holding
+// Adds a Zotero List passage at the end of the owner's quest, holding
 // the items in their order with their notes, as one successful import.
 // Undefined when the quest isn't the owner's.
 async function insertZoteroPassage(
@@ -774,7 +774,7 @@ async function saveZoteroPassageSettings(
   return outcome;
 }
 
-// Removes the owner's Zotero Collection list with its references and
+// Removes the owner's Zotero List passage with its references and
 // pending changes, leaving Zotero as it is. False when there was none.
 async function removeZoteroPassage(
   owner: UserId,

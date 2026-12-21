@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import { z } from "zod";
 import {
-  STARTING_DATES_NAME,
   STARTING_TASKS_NAME,
   type StartingPassage,
 } from "@/shared/domain/passages/passage.ts";
@@ -21,7 +20,7 @@ interface GrimoireTemplate {
 // The starting lists for callers that create a quest without a template.
 const DEFAULT_GRIMOIRE_PASSAGES: readonly [StartingPassage, StartingPassage] = [
   { name: STARTING_TASKS_NAME, type: "task" },
-  { name: "Ideas", type: "plain" },
+  { name: "Ideas", type: "task" },
 ];
 
 const [tasks, ideas]: typeof DEFAULT_GRIMOIRE_PASSAGES =
@@ -36,14 +35,9 @@ const GRIMOIRE_TEMPLATES: readonly [GrimoireTemplate, ...GrimoireTemplate[]] = [
     passages: [
       {
         ...tasks,
-        items: [
-          { text: "Add a task" },
-          { text: "Add an idea" },
-          { text: "Add a prophecy" },
-        ],
+        items: [{ text: "Add a task" }, { text: "Add an idea" }],
       },
       ideas,
-      { name: STARTING_DATES_NAME, type: "date" },
     ],
   },
   {

@@ -41,7 +41,7 @@ describe("essay outline", () => {
       savePassage(
         writer.id,
         quest.id,
-        { type: "plain", name: "Items" },
+        { type: "task", name: "Items" },
         { listId: address.essayId },
       ),
     ).resolves.toBeUndefined();

@@ -5,6 +5,8 @@ import { TimerContext } from "@/client/features/timer/account-timer-context.ts";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000593");
@@ -56,9 +58,9 @@ export const Default = meta.story({
 export const EmptyPages = meta.story({
   args: {
     pages: {
-      essay: <p className="text-muted text-sm">No essay yet.</p>,
-      notes: <p className="text-muted text-sm">No notes yet.</p>,
-      timer: <p className="text-muted text-sm">No timer running.</p>,
+      essay: <p className="text-muted text-sm">{ESSAY_COPY.empty}</p>,
+      notes: <p className="text-muted text-sm">{ESSAY_COPY.notes.empty}</p>,
+      timer: <p className="text-muted text-sm">{TIMER_COPY.idle}</p>,
     },
   },
 });

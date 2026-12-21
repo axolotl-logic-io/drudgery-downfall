@@ -1,11 +1,13 @@
 import { formatCount, formatQuantity } from "./count.ts";
 import { SITE_COPY } from "./site.ts";
 
-// Zotero setup in the New passage dialog, the Zotero Collection passage page,
+const SYNC = "Sync";
+
+// Zotero setup in the New passage dialog, the Zotero List passage page,
 // and its section on the grimoire's overview.
 const ZOTERO_COPY = {
   setup: {
-    title: "Add a Zotero Collection",
+    title: "Add a Zotero List",
     // The steps of Zotero setup in the New passage dialog.
     steps: {
       connect: "Connect",
@@ -31,7 +33,7 @@ const ZOTERO_COPY = {
       `Connected to Zotero as ${username}.`,
     disconnectConfirm: {
       title: "Disconnect Zotero?",
-      description: `${SITE_COPY.name} stops reaching your Zotero library. Your Zotero Collection passages stay, and show their last sync until you connect again.`,
+      description: `${SITE_COPY.name} stops reaching your Zotero library. Your Zotero List passages stay, and show their last sync until you connect again.`,
       confirm: "Disconnect",
       cancel: "Cancel",
     },
@@ -42,7 +44,8 @@ const ZOTERO_COPY = {
     collection: "Collection",
     collectionHint:
       "The passage shows the works directly in this collection. Works only in its subcollections stay out.",
-    noCollections: "Your Zotero library has no collections yet.",
+    noCollections:
+      "To make a Zotero List, first add a collection to your library in Zotero.",
     collectionsUnavailable:
       "Zotero didn’t return your collections just now. Try again in a few minutes.",
     chooseCollection: "Choose a collection.",
@@ -60,7 +63,6 @@ const ZOTERO_COPY = {
       "Everyone in this grimoire can see this passage’s references and checkmarks, and mark them. Only you can sync the passage or change its settings.",
     create: "Create and sync",
     creating: "Importing from Zotero…",
-    back: (quest: string): string => `Back to ${quest}`,
   },
   // Why a sync or an import stopped, and what to do next.
   problems: {
@@ -84,7 +86,7 @@ const ZOTERO_COPY = {
     "other-account": `${SITE_COPY.name} can’t reach this collection because Zotero is connected to a different account.`,
   },
   list: {
-    sync: "Sync",
+    sync: SYNC,
     syncing: "Syncing…",
     // Beside Sync: how many checkmark changes and notes wait for it.
     pending: ({
@@ -169,8 +171,13 @@ const ZOTERO_COPY = {
       "Checkmarks can’t change until a sync succeeds. You can still read and search the references.",
     newTag: "Sync to show checkmarks for the new checkmark tag.",
     search: "Search references",
-    noMatch: (text: string): string => `No reference matches “${text}”.`,
-    empty: "This collection has no works yet. Add them in Zotero, then sync.",
+    noMatch: (text: string): string => `No references match “${text}”.`,
+    // While the collection has no works, for its owner, who can sync it,
+    // and for everyone else, and on its pinned card.
+    empty: `To add references, add works to this collection in Zotero, then select ${SYNC} above.`,
+    emptyShared:
+      "To add references, add works to this collection in Zotero, then ask the passage’s owner to sync it.",
+    pinnedEmpty: `To add references, add works to this collection in Zotero, then open this passage and select ${SYNC}.`,
     openInZotero: "Open in Zotero",
     openInZoteroFor: (entry: string): string => `Open in Zotero: ${entry}`,
     check: (entry: string): string => `Checkmark for ${entry}`,
@@ -188,7 +195,7 @@ const ZOTERO_COPY = {
     count: (count: number): string =>
       formatQuantity(count, "reference", "references"),
   },
-  // The Filter menu beside the search on a Zotero Collection passage's page,
+  // The Filter menu beside the search on a Zotero List passage's page,
   // and what it hides.
   filters: {
     open: "Filter",
@@ -258,6 +265,6 @@ const ZOTERO_COPY = {
     },
     unavailable: "This passage is no longer available.",
   },
-};
+} as const;
 
 export { ZOTERO_COPY };

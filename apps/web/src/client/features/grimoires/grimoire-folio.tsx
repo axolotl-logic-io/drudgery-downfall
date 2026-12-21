@@ -33,7 +33,6 @@ import {
   pinRows,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
@@ -58,14 +57,13 @@ const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
   GRIMOIRE_OVERVIEW_COPY.pinned;
 
 // Pinned lists in their shared arrangement, stacked in reading order
-// when the page is too narrow for paired cards. A spell's handle drags it
+// when the page is too narrow for paired cards. A task's handle drags it
 // within its pinned list or into another.
 function PinnedPassages({
   questId,
   pinned,
   moveGrimoires,
   tallies,
-  today,
   hasPassages,
   onPin,
   onMove,
@@ -74,7 +72,6 @@ function PinnedPassages({
   readonly pinned: readonly (readonly PassageSummary[])[];
   readonly moveGrimoires: readonly MoveGrimoire[];
   readonly tallies: TallyGrimoire | undefined;
-  readonly today: LocalDate | undefined;
   // Whether the quest has any list to pin, which the hint needs.
   readonly hasPassages: boolean;
   readonly onPin: PinChanger;
@@ -131,7 +128,6 @@ function PinnedPassages({
                     moveGrimoires={moveGrimoires}
                     href={href}
                     tallies={tallies}
-                    today={today}
                     onPin={onPin}
                   />
                 );
@@ -169,7 +165,6 @@ function GrimoireOverview({
   moveGrimoires = NO_MOVE_GRIMOIRES,
   tallies,
   newPassageZotero,
-  today,
 }: {
   readonly questId: GrimoireId;
   readonly passages: readonly PassageSummary[];
@@ -178,8 +173,6 @@ function GrimoireOverview({
   readonly tallies: TallyGrimoire | undefined;
   // Zotero setup in New list, for the quest's owner alone.
   readonly newPassageZotero: NewPassageZotero | undefined;
-  // The quest's today, which its dates are shown against.
-  readonly today: LocalDate | undefined;
 }): JSX.Element {
   const [pins, showPinChange] = useOptimistic(savedPins, withPinChange);
   const notify = useNotification();
@@ -269,7 +262,6 @@ function GrimoireOverview({
         pinned={pinnedRows}
         moveGrimoires={moveGrimoires}
         tallies={tallies}
-        today={today}
         hasPassages={passages.length > 0}
         onPin={pin}
         onMove={move}
@@ -278,7 +270,6 @@ function GrimoireOverview({
       <AllPassagesTable
         passages={passages}
         pins={pins.map(({ id }) => id)}
-        today={today}
         onPin={pin}
         newPassage={
           <NewPassageDialog grimoireId={questId} zotero={newPassageZotero} />

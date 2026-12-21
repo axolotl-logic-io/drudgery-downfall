@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useOptimistic } from "react";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import {
   incrementTallyAction,
   setTallyDayAction,
@@ -15,18 +15,14 @@ import {
 } from "@/client/shared/use-grimoire-action.ts";
 import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import {
-  type PassageKind,
-  spellLimit,
-  spellText,
-} from "@/shared/domain/passages/passage.ts";
+import { TASK_LINE_MAX, TASK_TEXT } from "@/shared/domain/passages/passage.ts";
 import type {
   PassageChangeRequest,
-  SpellChange,
-  SpellId,
-} from "@/shared/domain/passages/spell.ts";
+  TaskChange,
+  TaskId,
+} from "@/shared/domain/passages/task.ts";
 import {
   type Tally,
   type TallyChange,
@@ -57,7 +53,7 @@ interface PassageChanges {
   // once: shown's status, or the change's own.
   readonly runOn: (
     list: ListOf,
-    change: SpellChange,
+    change: TaskChange,
     shown?: ChangeShown,
   ) => Promise<boolean>;
   readonly busy: boolean;
@@ -71,13 +67,13 @@ interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
 }
 
 type SavedPassageChange = Extract<
-  Awaited<ReturnType<typeof changeSpellAction>>,
+  Awaited<ReturnType<typeof changeTaskAction>>,
   { readonly kind: "saved" }
 >;
 
 function usePassageChangeAction(): PassageChangeAction {
   const show = useNotification();
-  const { run: save, busy } = useGrimoireAction(changeSpellAction);
+  const { run: save, busy } = useGrimoireAction(changeTaskAction);
   const run = useCallback(
     function runWithNotification(
       request: PassageChangeRequest,
@@ -120,10 +116,10 @@ function usePassageChanges(questId: GrimoireId): PassageChanges {
   const runOn = useCallback(
     (
       list: ListOf,
-      change: SpellChange,
+      change: TaskChange,
       {
         show,
-        status = PASSAGES_COPY.changed(change, list.type),
+        status = PASSAGES_COPY.changed(change),
         formProblem,
       }: ChangeShown = {},
     ): Promise<boolean> =>
@@ -147,7 +143,7 @@ interface TallyOf {
 
 // A tally's change, shown on its card before the server saves it.
 interface ShownChange {
-  readonly id: SpellId;
+  readonly id: TaskId;
   readonly change: TallyChange;
 }
 
@@ -165,7 +161,7 @@ function useTallyCards(
   questId: GrimoireId,
   tallies: TallyGrimoire | undefined,
   passageBusy: boolean,
-): (item: Spell) => TallyOf | undefined {
+): (item: Task) => TallyOf | undefined {
   const report = useGrimoireActionNotification();
   const { start, busy } = useGrimoireAction(
     ({ id, change }: ShownChange): Promise<GrimoireActionResult> => {
@@ -181,7 +177,7 @@ function useTallyCards(
     },
   );
   const [shown, showChange] = useOptimistic(tallies, withChange);
-  return function cardOf(item: Spell): TallyOf | undefined {
+  return function cardOf(item: Task): TallyOf | undefined {
     const tally = shown?.tallies.find((each) => each.id === item.id);
     if (shown === undefined || tally === undefined) {
       return;
@@ -215,21 +211,24 @@ function useTallyCards(
   };
 }
 
-function editorFor(type: PassageKind): EditorOptions {
-  return {
-    label: PASSAGES_COPY.editSpell(type),
-    save: PASSAGES_COPY.saveEdit,
-    maxLength: spellLimit(type),
-    multiline: type === "quick-note",
-    validate: (value: string): ReturnType<EditorOptions["validate"]> => {
-      const text = spellText(type).safeParse(value).data;
-      if (text === undefined) {
-        return { problem: PASSAGES_COPY.changeProblems["invalid-text"] };
-      }
-      return { text };
-    },
-  };
-}
+// How a task's text is edited and checked, in every passage kind.
+const TASK_EDITOR: EditorOptions = {
+  label: PASSAGES_COPY.editTask,
+  save: PASSAGES_COPY.saveEdit,
+  maxLength: TASK_LINE_MAX,
+  validate: (value: string): ReturnType<EditorOptions["validate"]> => {
+    const text = TASK_TEXT.safeParse(value).data;
+    if (text === undefined) {
+      return { problem: PASSAGES_COPY.changeProblems["invalid-text"] };
+    }
+    return { text };
+  },
+};
 
 export type { PassageChangeAction, PassageChanges, TallyOf };
-export { editorFor, usePassageChangeAction, usePassageChanges, useTallyCards };
+export {
+  TASK_EDITOR,
+  usePassageChangeAction,
+  usePassageChanges,
+  useTallyCards,
+};

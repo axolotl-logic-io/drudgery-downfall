@@ -3,7 +3,7 @@ import {
   checkedOffOnDate,
   GRIMOIRE_TODAY,
 } from "@/server/infrastructure/db/grimoire-today.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { readTaskHistory } from "@/server/reads/streaks/streak-reads.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {
@@ -27,21 +27,21 @@ interface TaskDetails {
 }
 
 function taskSearchColumns(today: SQL<string> = GRIMOIRE_TODAY): {
-  readonly number: typeof spells.taskNumber;
-  readonly createdAt: typeof spells.createdAt;
-  readonly recurring: typeof spells.recurring;
-  readonly cadence: typeof spells.cadence;
+  readonly number: typeof tasks.taskNumber;
+  readonly createdAt: typeof tasks.createdAt;
+  readonly recurring: typeof tasks.recurring;
+  readonly cadence: typeof tasks.cadence;
   readonly done: SQL<boolean>;
   readonly earlier: SQL<boolean>;
 } {
   return {
-    number: spells.taskNumber,
-    createdAt: spells.createdAt,
-    recurring: spells.recurring,
-    cadence: spells.cadence,
+    number: tasks.taskNumber,
+    createdAt: tasks.createdAt,
+    recurring: tasks.recurring,
+    cadence: tasks.cadence,
     done: checkedOffOnDate(today).mapWith(Boolean),
     earlier:
-      sql`(${spells.checkedOff} and not ${spells.recurring} and ${spells.checkedOffOn} is distinct from ${today})`.mapWith(
+      sql`(${tasks.checkedOff} and not ${tasks.recurring} and ${tasks.checkedOffOn} is distinct from ${today})`.mapWith(
         Boolean,
       ),
   };

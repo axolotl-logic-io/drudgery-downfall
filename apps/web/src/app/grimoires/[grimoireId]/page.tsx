@@ -20,10 +20,9 @@ import {
 import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
-import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import { readMoveGrimoires } from "@/server/reads/passages/passage-move-choices.ts";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
 import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
@@ -101,15 +100,12 @@ async function overviewOf(
   outcome: unknown,
 ): Promise<JSX.Element> {
   const questId = quest.id;
-  const [folio, pins, moveGrimoires, day, newPassageZotero] = await Promise.all(
-    [
-      readPassageSummaries(user, questId),
-      readPassagePins(user, questId),
-      readMoveGrimoires(user, questId),
-      readGrimoireToday(user, questId),
-      newPassageSetup(user, quest, showZoteroSetup, outcome),
-    ],
-  );
+  const [folio, pins, moveGrimoires, newPassageZotero] = await Promise.all([
+    readPassageSummaries(user, questId),
+    readPassagePins(user, questId),
+    readMoveGrimoires(user, questId),
+    newPassageSetup(user, quest, showZoteroSetup, outcome),
+  ]);
   return (
     <PageWorkspace inset="quest">
       {quest.startingContext !== undefined && quest.startingContext !== "" && (
@@ -128,7 +124,6 @@ async function overviewOf(
         )}
         tallies={folio.tallies}
         newPassageZotero={newPassageZotero}
-        today={day}
       />
     </PageWorkspace>
   );
@@ -148,9 +143,7 @@ async function essayPage(
   if (exporting) {
     const essay = await readEssayExport(user, address);
     if (essay !== undefined) {
-      return (
-        <ExportPage key={address.essayId} address={address} essay={essay} />
-      );
+      return <ExportPage key={address.essayId} essay={essay} />;
     }
   }
   if (target !== undefined) {
@@ -202,7 +195,7 @@ async function renderPassage(
   list: Passage,
   essay: EssaySelection,
 ): Promise<JSX.Element | undefined> {
-  const { id: questId, name } = quest;
+  const { id: questId } = quest;
   if (list.type === "essay") {
     return await essayPage(
       { questId, essayId: list.id },
@@ -218,8 +211,6 @@ async function renderPassage(
         <ZoteroPassagePage
           key={list.id}
           questId={questId}
-          quest={name}
-          back={grimoirePath(questId)}
           zotero={zotero}
           owner={quest.sharing.kind !== "joined"}
         />
@@ -227,11 +218,10 @@ async function renderPassage(
     }
     return;
   }
-  const [contents, moveGrimoires, tallies, day] = await Promise.all([
-    readSpellsNow(user, questId, list.id),
+  const [contents, moveGrimoires, tallies] = await Promise.all([
+    readTasksNow(user, questId, list.id),
     readMoveGrimoires(user, questId),
     readWhen(list.type === "tally", () => readGrimoireTallies(user, questId)),
-    readGrimoireToday(user, questId),
   ]);
   return (
     <EditablePassage
@@ -241,7 +231,6 @@ async function renderPassage(
       list={list}
       contents={contents}
       moveGrimoires={moveGrimoires}
-      today={day}
       tallies={tallies}
     />
   );
@@ -307,12 +296,7 @@ export default async function GrimoirePage({
       >
         {content}
         {current.kind === "members" && people !== undefined && (
-          <GrimoireMembers
-            viewer={user}
-            people={people}
-            quest={quest}
-            back={grimoirePath(quest.id)}
-          />
+          <GrimoireMembers viewer={user} people={people} quest={quest} />
         )}
       </div>
     </GrimoireSidePanel>

@@ -14,8 +14,6 @@ const meta = preview.meta({
   tags: ["autodocs"],
   args: {
     questId: QUEST_ID,
-    quest: "Botanical Field Guide",
-    back: `/grimoires/${QUEST_ID}`,
     owner: true,
   },
 });

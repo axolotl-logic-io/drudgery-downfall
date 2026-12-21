@@ -11,8 +11,8 @@
 @import "../client/shared/ui/buttons.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tarot cards declare their own base and components layers. */
 @import "../client/features/fights/tarot-card.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Activity colors declare their own base layer. */
-@import "../client/features/activities/activity-colors.css";
+/* biome-ignore lint/nursery/useLayeredStyles: Schedule colors declare their own base layer. */
+@import "../client/features/schedules/schedule-colors.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../client/features/site/site-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
@@ -118,7 +118,6 @@
   --spacing-note-key: 1.1rem;
   --content-note-separator: "·";
   --spacing-half-target: calc(var(--target-size) / 2);
-  --spacing-split-part-text: calc(2.5 * var(--target-size));
   --spacing-split-add: calc(var(--target-size) - 0.25rem);
   --z-sticky-control: 10;
   --z-header: 20;
@@ -235,6 +234,6 @@
   --tile-columns: 2;
 }
 
-@utility library-passage-heading {
+@utility grimoire-card-passage-heading {
   font-variant: small-caps;
 }

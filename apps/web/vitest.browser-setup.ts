@@ -2,18 +2,18 @@
 // Tailwind utilities included, as the root layout does.
 import { createElement, type ReactNode } from "react";
 import { beforeEach, vi } from "vitest";
-import type * as ActivityChoiceActions from "@/actions/activities/activity-choice-actions.ts";
 import type * as EssayActions from "@/actions/essays/essay-actions.ts";
 import type * as MembershipActions from "@/actions/grimoires/membership-actions.ts";
+import type * as ScheduleActions from "@/actions/schedules/schedule-actions.ts";
 import type * as SprintAction from "@/actions/timer/sprint-action.ts";
 import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
-import type * as ActivityReads from "@/server/reads/activities/activity-reads.ts";
 import type * as EssayNoteReads from "@/server/reads/essays/essay-note-reads.ts";
 import type * as EssayReads from "@/server/reads/essays/essay-reads.ts";
 import type * as EssayWordReads from "@/server/reads/essays/essay-word-reads.ts";
 import type * as GrimoireIndexStore from "@/server/reads/grimoires/grimoire-index-store.ts";
 import type * as MembershipReads from "@/server/reads/grimoires/membership-reads.ts";
-import type * as SpellReads from "@/server/reads/passages/spell-reads.ts";
+import type * as TaskReads from "@/server/reads/passages/task-reads.ts";
+import type * as ScheduleReads from "@/server/reads/schedules/schedule-reads.ts";
 import type * as StreakReads from "@/server/reads/streaks/streak-reads.ts";
 import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/presentation/themes/theme-choice.ts";
 import "./src/app/globals.css";
@@ -57,22 +57,26 @@ function unmocked(name: string): () => never {
   };
 }
 
-vi.mock(import("@/server/reads/activities/activity-reads.ts"), () => ({
-  readActivityHeader: vi
-    .fn<typeof ActivityReads.readActivityHeader>()
-    .mockResolvedValue(undefined),
-  readTodayActivities: vi
-    .fn<typeof ActivityReads.readTodayActivities>()
-    .mockResolvedValue({ today: "2026-12-18", activities: [] }),
-  readActivityChoices: vi.fn<typeof ActivityReads.readActivityChoices>(
-    unmocked("readActivityChoices"),
+vi.mock(import("@/server/reads/schedules/schedule-reads.ts"), () => ({
+  readScheduleHeader: vi.fn<typeof ScheduleReads.readScheduleHeader>(() =>
+    Promise.resolve(undefined),
+  ),
+  readTodaySchedules: vi.fn<typeof ScheduleReads.readTodaySchedules>(() =>
+    Promise.resolve({ today: "2026-12-18", passages: [] }),
   ),
 }));
 
-vi.mock(import("@/actions/activities/activity-choice-actions.ts"), () => ({
-  readActivityChoicesAction: vi
-    .fn<typeof ActivityChoiceActions.readActivityChoicesAction>()
-    .mockResolvedValue([]),
+// Passage settings read their schedules when they open.
+vi.mock(import("@/actions/schedules/schedule-actions.ts"), () => ({
+  readPassageSchedulesAction: vi.fn<
+    typeof ScheduleActions.readPassageSchedulesAction
+  >(() => Promise.resolve({ ok: true, schedules: [] })),
+  savePassageScheduleAction: vi.fn<
+    typeof ScheduleActions.savePassageScheduleAction
+  >(unmocked("save passage schedule")),
+  removePassageScheduleAction: vi.fn<
+    typeof ScheduleActions.removePassageScheduleAction
+  >(unmocked("remove passage schedule")),
 }));
 
 vi.mock(import("@/actions/grimoires/grimoire-actions.ts"), () => ({
@@ -240,16 +244,14 @@ vi.mock(import("@/actions/passages/passage-actions.ts"), () => ({
   >(unmocked("saveListAction")),
 }));
 
-vi.mock(import("@/server/reads/passages/spell-reads.ts"), () => ({
-  readSpells: vi.fn<typeof SpellReads.readSpells>(() => Promise.resolve([])),
-  readSpellsNow: vi.fn<typeof SpellReads.readSpellsNow>(() =>
-    Promise.resolve([]),
-  ),
+vi.mock(import("@/server/reads/passages/task-reads.ts"), () => ({
+  readTasks: vi.fn<typeof TaskReads.readTasks>(() => Promise.resolve([])),
+  readTasksNow: vi.fn<typeof TaskReads.readTasksNow>(() => Promise.resolve([])),
 }));
 
-vi.mock(import("@/actions/passages/spell-actions.ts"), () => ({
-  changeSpellAction: vi.fn<
-    typeof import("@/actions/passages/spell-actions.ts").changeSpellAction
+vi.mock(import("@/actions/passages/task-actions.ts"), () => ({
+  changeTaskAction: vi.fn<
+    typeof import("@/actions/passages/task-actions.ts").changeTaskAction
   >(unmocked("changeListItemAction")),
 }));
 
@@ -299,22 +301,6 @@ vi.mock(import("@/server/reads/tallies/tally-reads.ts"), () => ({
   >(() => Promise.resolve(undefined)),
 }));
 
-// Home reads the dates coming up and the Dates lists it can add to, and a
-// quest's page its today. Tests of those pages supply their own answers; by
-// default nothing is coming up, there is no Dates list and the quest's
-// today is 30 November 2026.
-vi.mock(import("@/server/reads/passages/date-store.ts"), () => ({
-  readComingUp: vi.fn<
-    typeof import("@/server/reads/passages/date-store.ts").readComingUp
-  >(() => Promise.resolve([])),
-  readGrimoireToday: vi.fn<
-    typeof import("@/server/reads/passages/date-store.ts").readGrimoireToday
-  >(() => Promise.resolve("2026-11-30")),
-  readPropheciesPassages: vi.fn<
-    typeof import("@/server/reads/passages/date-store.ts").readPropheciesPassages
-  >(() => Promise.resolve({ choices: [], defaultPassage: undefined })),
-}));
-
 // Quests reads these. Tests of the page supply their own answers; by
 // default the user has no quests and no task matches, and
 // the page counts its words to the test's own time.
@@ -322,23 +308,23 @@ vi.mock(import("@/server/reads/grimoires/grimoire-index-store.ts"), () => ({
   readGrimoireEntries: vi.fn<typeof GrimoireIndexStore.readGrimoireEntries>(
     () => Promise.resolve([]),
   ),
-  readLibraryTime: vi.fn<typeof GrimoireIndexStore.readLibraryTime>(() =>
+  readGrimoiresTime: vi.fn<typeof GrimoireIndexStore.readGrimoiresTime>(() =>
     Promise.resolve(new Date()),
   ),
 }));
-vi.mock(import("@/actions/library/library-pin-actions.ts"), () => ({
-  prepareLibraryLifeAction: vi.fn<
-    typeof import("@/actions/library/library-pin-actions.ts").prepareLibraryLifeAction
+vi.mock(import("@/actions/grimoires/grimoire-pin-actions.ts"), () => ({
+  prepareGrimoiresLifeAction: vi.fn<
+    typeof import("@/actions/grimoires/grimoire-pin-actions.ts").prepareGrimoiresLifeAction
   >(() => Promise.resolve()),
 }));
-vi.mock(import("@/server/reads/library/library-search-store.ts"), () => ({
-  searchLibrary: vi.fn<
-    typeof import("@/server/reads/library/library-search-store.ts").searchLibrary
-  >(() => Promise.resolve({ passages: [], spells: [] })),
+vi.mock(import("@/server/reads/grimoires/grimoire-search-store.ts"), () => ({
+  searchGrimoires: vi.fn<
+    typeof import("@/server/reads/grimoires/grimoire-search-store.ts").searchGrimoires
+  >(() => Promise.resolve({ passages: [], tasks: [] })),
 }));
-vi.mock(import("@/server/reads/library/library-pin-reads.ts"), () => ({
-  readLibraryPins: vi.fn<
-    typeof import("@/server/reads/library/library-pin-reads.ts").readLibraryPins
+vi.mock(import("@/server/reads/grimoires/grimoire-pin-reads.ts"), () => ({
+  readGrimoirePins: vi.fn<
+    typeof import("@/server/reads/grimoires/grimoire-pin-reads.ts").readGrimoirePins
   >(() => Promise.resolve([])),
 }));
 

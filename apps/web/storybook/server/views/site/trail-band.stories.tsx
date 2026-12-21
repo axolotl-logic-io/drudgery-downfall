@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
-import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
@@ -18,22 +18,23 @@ const EDIT_ACTION: JSX.Element = (
 );
 const SINGLE: readonly Breadcrumb[] = [{ label: "Timer" }];
 const NESTED: readonly Breadcrumb[] = [
-  { label: "Library", href: LIBRARY_PATH },
+  { label: "Home", href: "/" },
+  { label: "Grimoires", href: GRIMOIRES_PATH },
   { label: "Thesis", href: grimoirePath(THESIS_ID) },
   { label: "Chapter two draft" },
 ];
 const WITH_DETAILS: readonly Breadcrumb[] = [
-  { label: "Library", href: LIBRARY_PATH },
+  { label: "Grimoires", href: GRIMOIRES_PATH },
   { label: "Thesis", href: grimoirePath(THESIS_ID) },
   { label: "Chapter two draft", details: DUE_DETAILS, action: EDIT_ACTION },
 ];
 const WITH_ACTION: readonly Breadcrumb[] = [
-  { label: "Library", href: LIBRARY_PATH },
+  { label: "Grimoires", href: GRIMOIRES_PATH },
   { label: "Thesis", href: grimoirePath(THESIS_ID) },
   { label: "Chapter two draft", action: EDIT_ACTION },
 ];
 const LONG: readonly Breadcrumb[] = [
-  { label: "Library", href: LIBRARY_PATH },
+  { label: "Grimoires", href: GRIMOIRES_PATH },
   { label: "Thesis", href: grimoirePath(THESIS_ID) },
   { label: LONG_TITLE },
 ];
@@ -59,8 +60,6 @@ const meta = preview.meta({
 export const TopLevel = meta.story({ args: { items: SINGLE } });
 
 export const Nested = meta.story({});
-
-export const CompactTitle = meta.story({ args: { compactTitle: true } });
 
 export const WithDetails = meta.story({ args: { items: WITH_DETAILS } });
 

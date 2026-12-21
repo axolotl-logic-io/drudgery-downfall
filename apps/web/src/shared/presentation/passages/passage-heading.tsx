@@ -1,7 +1,6 @@
-import { type JSX, type ReactNode, type Ref, useId } from "react";
+import { type JSX, type ReactNode, useId } from "react";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 const COUNT_SEPARATOR = "·";
 
@@ -25,51 +24,20 @@ function PassageCount({
   );
 }
 
-function PassageTitle({
-  title,
-  count,
-  headingRef,
-}: {
-  readonly title: string;
-  readonly count: ReactNode;
-  readonly headingRef?: Ref<HTMLHeadingElement>;
-}): JSX.Element {
-  let tabIndex: number | undefined;
-  if (headingRef !== undefined) {
-    tabIndex = -1;
-  }
-  return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
-      <Heading size="folio" ref={headingRef} tabIndex={tabIndex}>
-        {title}
-      </Heading>
-      <PassageCount>{count}</PassageCount>
-    </div>
-  );
-}
-
+// The bar above a passage's contents: how much it holds and its tools. The
+// passage's name is the page's title, in the header.
 function PassageHeader({
-  title,
   count,
-  back,
   actions,
-  children,
 }: {
-  readonly title: string;
   readonly count: ReactNode;
-  readonly back?: ReactNode;
   readonly actions?: ReactNode;
-  readonly children?: ReactNode;
 }): JSX.Element {
   return (
-    <header className="flex min-w-0 flex-col">
-      {back}
-      <div className="-me-2 flex items-center gap-x-1">
-        <PassageTitle title={title} count={count} />
-        {actions}
-      </div>
-      {children}
-    </header>
+    <div className="-me-2 flex min-h-target min-w-0 items-center gap-x-1">
+      <p className="min-w-0 flex-1 text-muted">{count}</p>
+      {actions}
+    </div>
   );
 }
 
@@ -115,5 +83,4 @@ export {
   PassageEmpty,
   PassageHeader,
   PassageSection,
-  PassageTitle,
 };

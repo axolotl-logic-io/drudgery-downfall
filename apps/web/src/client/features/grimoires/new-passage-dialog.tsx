@@ -35,14 +35,10 @@ import { Icon } from "@/shared/presentation/ui/icon.tsx";
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;
 
-// Zotero Collection is available to the grimoire owner.
+// Zotero List is available to the grimoire owner.
 const KINDS: readonly PassageKind[] = [
   "task",
-  "plain",
-  "quick-note",
   "tally",
-  "date",
-  "schedule",
   "zotero-collection",
   "essay",
 ];
@@ -72,27 +68,20 @@ function KindStep({
   );
   return (
     <DialogStepForm onSubmit={next}>
-      <fieldset className="m-0 grid grid-cols-3 gap-2 border-0 p-0">
+      <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
         <legend className="sr-only">{COPY.kindLegend}</legend>
-        {kinds.map((option) => {
-          let className = "";
-          if (option === "zotero-collection") {
-            className = "col-span-2 flex-row gap-2.5 px-3 text-start";
-          }
-          return (
-            <DialogChoice
-              key={option}
-              className={className}
-              group={groupId}
-              value={option}
-              checked={option === kind}
-              icon={`list-${option}`}
-              name={PASSAGES_COPY.kinds[option]}
-              hint={COPY.tiles(option)}
-              onChoose={onChoose}
-            />
-          );
-        })}
+        {kinds.map((option) => (
+          <DialogChoice
+            key={option}
+            group={groupId}
+            value={option}
+            checked={option === kind}
+            icon={`list-${option}`}
+            name={PASSAGES_COPY.kinds[option]}
+            hint={COPY.tiles(option)}
+            onChoose={onChoose}
+          />
+        ))}
       </fieldset>
       <DialogStepFoot>
         <DialogCancel>{COPY.cancel}</DialogCancel>
@@ -182,7 +171,7 @@ function NamedPassageForm({
   );
 }
 
-// Choose a passage kind, then name it or set up the Zotero Collection.
+// Choose a passage kind, then name it or set up the Zotero List.
 // Reopen the Zotero setup step when Zotero sends the owner back.
 function NewPassageDialog({
   grimoireId,

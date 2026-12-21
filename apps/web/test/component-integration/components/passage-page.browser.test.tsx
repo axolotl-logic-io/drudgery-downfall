@@ -1,6 +1,6 @@
 import { savedWithHistory } from "../passages/saved-passage-change.ts";
 // A list's page, in the browser: the
-// page searches and adds its items from one box, reorders items with the
+// page adds its items from one box, reorders items with the
 // keyboard and keeps its settings in a dialog behind a gear.
 // What each change saves is the server tests'.
 
@@ -8,13 +8,15 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
@@ -44,15 +46,14 @@ const INK = "Order printer ink";
 function task(
   text: string,
   taskNumber: number,
-  more: Partial<Spell> = {},
-): Spell {
+  more: Partial<Task> = {},
+): Task {
   return {
-    id: SPELL_ID.parse(crypto.randomUUID()),
+    id: TASK_ID.parse(crypto.randomUUID()),
     text,
     taskNumber,
     checkedOff: false,
     recurring: false,
-    day: null,
     cadence: "daily",
     createdAt: new Date("2026-11-10T08:00:00Z"),
     ...more,
@@ -64,7 +65,7 @@ const ITEMS = [PASSPORT, DENTIST, INK].map((text, index) =>
   task(text, index + 1, { checkedOff: text === INK }),
 );
 
-function shownPassage(contents: readonly Spell[]): JSX.Element {
+function shownPassage(contents: readonly Task[]): JSX.Element {
   return (
     <EditablePassage
       view="page"
@@ -78,12 +79,10 @@ function shownPassage(contents: readonly Spell[]): JSX.Element {
           active: true,
           sharing: { kind: "private" },
           nextTaskNumber: 4,
-          today: "2026-12-01",
           passages: [ERRANDS],
         },
       ]}
       tallies={undefined}
-      today={undefined}
     />
   );
 }
@@ -92,7 +91,7 @@ async function renderPage(): Promise<void> {
   await render(shownPassage(ITEMS));
 }
 
-function rowId(text: string): Spell["id"] {
+function rowId(text: string): Task["id"] {
   const item = ITEMS.find((each) => each.text === text);
   if (item === undefined) {
     throw new Error(`No fixture for ${text}`);
@@ -100,10 +99,8 @@ function rowId(text: string): Spell["id"] {
   return item.id;
 }
 
-function searchBox(): ReturnType<typeof page.getByRole> {
-  return page.getByRole(
-    ...named("searchbox", PASSAGE_PAGE_COPY.searchIn(TASKS.type, TASKS.name)),
-  );
+function addBox(): ReturnType<typeof page.getByRole> {
+  return page.getByRole(...named("textbox", PASSAGES_COPY.addTask));
 }
 
 function row(text: string): ReturnType<typeof page.getByRole> {
@@ -114,7 +111,7 @@ describe("use_case_grimoire_passages", () => {
   test("arrow keys reorder a list item and leave focus on its handle", {
     tags: ["keyboard-focus"],
   }, async () => {
-    const place = holdAction(vi.mocked(changeSpellAction));
+    const place = holdAction(vi.mocked(changeTaskAction));
     const view = await render(shownPassage(ITEMS));
     const handle = page.getByRole(
       ...named("button", REORDER_COPY.reorder(PASSPORT)),
@@ -168,9 +165,9 @@ describe("use_case_grimoire_passages", () => {
   });
 
   test("adds the text as a new task on Enter and empties the box", async () => {
-    const add = holdAction(vi.mocked(changeSpellAction));
+    const add = holdAction(vi.mocked(changeTaskAction));
     await renderPage();
-    await searchBox().fill("Call the bank");
+    await addBox().fill("Call the bank");
     await userEvent.keyboard("{Enter}");
 
     await expect(add.called).resolves.toStrictEqual([
@@ -180,15 +177,27 @@ describe("use_case_grimoire_passages", () => {
         change: { kind: "add", text: "Call the bank" },
       },
     ]);
-    expect(changeSpellAction).toHaveBeenCalledTimes(1);
+    expect(changeTaskAction).toHaveBeenCalledTimes(1);
 
     add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
 
-    await expect.element(searchBox()).toHaveValue("");
+    await expect.element(addBox()).toHaveValue("");
     await expect
       .element(
         page.getByText(PASSAGE_PAGE_COPY.added("Call the bank", TASKS.name)),
       )
       .toBeVisible();
+  });
+
+  test("refuses a task the passage already has, says why and keeps the text", async () => {
+    await renderPage();
+    await addBox().fill(DENTIST);
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(GRIMOIRE_OVERVIEW_COPY.adder.already(DENTIST, false));
+    await expect.element(addBox()).toHaveValue(DENTIST);
+    expect(changeTaskAction).not.toHaveBeenCalled();
   });
 });

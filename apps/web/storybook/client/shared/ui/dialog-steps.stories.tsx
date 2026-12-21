@@ -11,7 +11,7 @@ import { TextField } from "@/client/shared/ui/field.tsx";
 import type { Icon } from "@/shared/presentation/ui/icon.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
-type Kind = "task" | "quick-note";
+type Kind = "task" | "tally";
 
 const KINDS: readonly {
   readonly value: Kind;
@@ -26,10 +26,10 @@ const KINDS: readonly {
     icon: "list-task",
   },
   {
-    value: "quick-note",
-    name: "Notes",
-    hint: "Short thoughts to keep.",
-    icon: "list-quick-note",
+    value: "tally",
+    name: "Tallies",
+    hint: "Daily counts.",
+    icon: "list-tally",
   },
 ];
 

@@ -12,15 +12,13 @@ import {
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
-import { readActivityHeader } from "@/server/reads/activities/activity-reads.ts";
 import { readFeedbackTotals } from "@/server/reads/experience/experience-reads.ts";
-import { TrailBand } from "@/server/views/site/trail-band.tsx";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import { readScheduleHeader } from "@/server/reads/schedules/schedule-reads.ts";
 
 interface HeaderAccount {
   readonly links: JSX.Element;
   readonly feedback: JSX.Element;
-  readonly activity?: { readonly name: string; readonly color: 0 | 1 | 2 };
+  readonly schedule?: { readonly name: string; readonly color: 0 | 1 | 2 };
 }
 
 async function readHeaderAccount(): Promise<HeaderAccount> {
@@ -28,12 +26,12 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
   if (user === undefined) {
     return { links: <VisitorLinks />, feedback: <ReportExperienceTotal /> };
   }
-  const [totals, activity] = await Promise.all([
+  const [totals, schedule] = await Promise.all([
     readFeedbackTotals(user.id),
-    readActivityHeader(user.id, user.timeZone),
+    readScheduleHeader(user.id, user.timeZone),
   ]);
   return {
-    ...(activity !== undefined && { activity }),
+    ...(schedule !== undefined && { schedule }),
     links: (
       <AccountLinks
         quickAdd={
@@ -52,23 +50,18 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
   };
 }
 
-// Attach the page trail and the Site panel for the current session.
+// Attach the page's trail band, such as a TrailBand, and the Site panel for
+// the current session.
 async function SignedInHeader({
-  breadcrumbs,
-  compactTitle = false,
+  trail,
   showTimerPanel = true,
   timerFocus = false,
 }: {
-  readonly breadcrumbs?: readonly Breadcrumb[];
-  readonly compactTitle?: boolean;
+  readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
   readonly timerFocus?: boolean;
 } = {}): Promise<JSX.Element> {
-  const { links, feedback, activity } = await readHeaderAccount();
-  let trail: ReactNode;
-  if (breadcrumbs !== undefined) {
-    trail = <TrailBand items={breadcrumbs} compactTitle={compactTitle} />;
-  }
+  const { links, feedback, schedule } = await readHeaderAccount();
   return (
     <>
       <PageHeader
@@ -76,7 +69,7 @@ async function SignedInHeader({
         trail={trail}
         showTimerPanel={showTimerPanel}
         timerFocus={timerFocus}
-        {...(activity !== undefined && { activity })}
+        {...(schedule !== undefined && { schedule })}
       />
       {feedback}
     </>

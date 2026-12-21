@@ -55,12 +55,12 @@
   --color-line: var(--line);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
-  --color-activity-color-0: var(--activity-color-0);
-  --color-activity-color-1: var(--activity-color-1);
-  --color-activity-color-2: var(--activity-color-2);
-  --color-activity-on-color-0: var(--activity-on-color-0);
-  --color-activity-on-color-1: var(--activity-on-color-1);
-  --color-activity-on-color-2: var(--activity-on-color-2);
+  --color-schedule-color-0: var(--schedule-color-0);
+  --color-schedule-color-1: var(--schedule-color-1);
+  --color-schedule-color-2: var(--schedule-color-2);
+  --color-schedule-on-color-0: var(--schedule-on-color-0);
+  --color-schedule-on-color-1: var(--schedule-on-color-1);
+  --color-schedule-on-color-2: var(--schedule-on-color-2);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
@@ -148,8 +148,8 @@
   [data-theme] {
     /* Each on- colour is the text on the fill it names. The theme tests
        check these pairs for WCAG AA. */
-    --activity-on-color-0: rgb(255 245 225);
-    --activity-on-color-2: rgb(255 246 224);
+    --schedule-on-color-0: rgb(255 245 225);
+    --schedule-on-color-2: rgb(255 246 224);
     --highlight-ink: rgb(255 255 255);
     --health-ink: var(--danger);
     --hud-ink: var(--header-ink);
@@ -198,8 +198,8 @@
     --display-font: var(--typeface-im-fell-english);
     --display-weight: 400;
     --display-tracking: 0.01em;
-    /* Small labels: the current quest, a menu's label, a dated list's date,
-       the progress ring's caption and the site panel's groups. */
+    /* Small labels: the current quest, a menu's label, the progress
+       ring's caption and the site panel's groups. */
     --label-font: var(--heading-font);
     --label-ink: var(--muted);
     --label-case: none;

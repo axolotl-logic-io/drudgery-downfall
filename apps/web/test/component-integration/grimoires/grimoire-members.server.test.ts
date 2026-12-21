@@ -34,7 +34,7 @@ import {
   removeFromGrimoire,
 } from "@/server/writes/grimoires/membership-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import { INVITATIONS_PER_HOUR } from "@/shared/contracts/grimoires/membership.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
@@ -445,7 +445,7 @@ describe("use_case_join_grimoire_by_link", () => {
       renderToStaticMarkup(LINK_PAGE_COPY.expiredNext),
     );
     expect(signedIn).toContain(
-      `href="/library">${LINK_PAGE_COPY.openGrimoires}</a>`,
+      `href="/grimoires">${LINK_PAGE_COPY.openGrimoires}</a>`,
     );
     expect(signedIn).not.toContain(first.name);
     expect(signedIn).not.toContain('href="/login"');

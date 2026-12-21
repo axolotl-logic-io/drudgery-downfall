@@ -10,7 +10,7 @@ import {
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { SelectField } from "@/client/shared/ui/field.tsx";
 import type { MovePassage } from "@/shared/contracts/passages/move-choices.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
@@ -19,7 +19,7 @@ import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import type { ItemMoveDialogProps } from "./item-move-state.ts";
 
 function taskHint(
-  item: Spell,
+  item: Task,
   destination: MovePassage,
   current: GrimoireId,
 ): string {
@@ -43,7 +43,6 @@ function taskHint(
 }
 
 function ItemMoveDialog({
-  type,
   item,
   open,
   setOpen,
@@ -61,7 +60,7 @@ function ItemMoveDialog({
   if (item === undefined) {
     return null;
   }
-  const copy = PASSAGES_COPY.move(type);
+  const copy = PASSAGES_COPY.move;
   let hint = "";
   let { options } = passageField;
   if (destination === undefined) {

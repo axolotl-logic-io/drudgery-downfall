@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { DateDialogs } from "@/client/features/passages/date-dialog-state.ts";
 import type { PassageChanges } from "@/client/features/passages/passage-changes.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { usePassageDestination } from "@/client/shared/passage-destination.ts";
@@ -18,11 +17,11 @@ import type {
   MovePassage,
 } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 
 interface ItemMove {
-  readonly show: (item: Spell, opener: HTMLElement | null) => void;
+  readonly show: (item: Task, opener: HTMLElement | null) => void;
   readonly dialog: ItemMoveDialogProps;
 }
 
@@ -31,17 +30,15 @@ function useItemMove({
   list,
   quests,
   changes: { busy, runOn },
-  toDate,
   fallback,
 }: {
   readonly questId: GrimoireId;
   readonly list: Passage;
   readonly quests: readonly MoveGrimoire[];
   readonly changes: PassageChanges;
-  readonly toDate: DateDialogs["move"];
   readonly fallback: { readonly current: HTMLElement | null };
 }): ItemMove {
-  const [item, setItem] = useState<Spell | undefined>(undefined);
+  const [item, setItem] = useState<Task | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const {
@@ -58,9 +55,8 @@ function useItemMove({
     return undefined;
   }, [quest, scroll]);
   const openerRef = useRef<HTMLElement | null>(null);
-  const dayRef = useRef<MovePassage | undefined>(undefined);
   const show = useCallback(
-    (subject: Spell, opener: HTMLElement | null): void => {
+    (subject: Task, opener: HTMLElement | null): void => {
       openerRef.current = opener;
       setProblem(undefined);
       chooseGrimoire();
@@ -70,14 +66,7 @@ function useItemMove({
     [chooseGrimoire],
   );
   const move = useCallback(
-    async (subject: Spell, target: MovePassage): Promise<void> => {
-      // A list item becoming a date needs its day first. A date moved
-      // from another Dates list keeps its own day, so it moves at once.
-      if (target.list.type === "date" && list.type !== "date") {
-        dayRef.current = target;
-        setOpen(false);
-        return;
-      }
+    async (subject: Task, target: MovePassage): Promise<void> => {
       setProblem(undefined);
       if (
         await runOn(
@@ -106,24 +95,17 @@ function useItemMove({
     [busy, destination, item, move],
   );
   const closed = useCallback((): false => {
-    const day = dayRef.current;
-    dayRef.current = undefined;
     const opener = openerRef.current;
-    if (day !== undefined && item !== undefined) {
-      toDate(item, day, opener, fallback.current);
-      return false;
-    }
     if (opener?.isConnected === true) {
       opener.focus();
     } else {
       fallback.current?.focus();
     }
     return false;
-  }, [fallback, item, toDate]);
+  }, [fallback]);
   return {
     show,
     dialog: {
-      type: list.type,
       item,
       open,
       setOpen,
@@ -142,8 +124,7 @@ function useItemMove({
 }
 
 interface ItemMoveDialogProps {
-  readonly type: Passage["type"];
-  readonly item: Spell | undefined;
+  readonly item: Task | undefined;
   readonly open: boolean;
   readonly setOpen: (open: boolean) => void;
   readonly busy: boolean;

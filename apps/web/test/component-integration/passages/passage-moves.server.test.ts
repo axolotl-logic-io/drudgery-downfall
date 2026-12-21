@@ -1,17 +1,17 @@
 import { describe, expect, test } from "vitest";
 import { readActivity } from "@/server/reads/health/health-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readTaskHistory } from "@/server/reads/streaks/streak-reads.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { SKELETON } from "../../support/fights-test-kit.ts";
 import {
@@ -37,7 +37,7 @@ async function twoGrimoires(cadence?: Cadence): Promise<{
   readonly destination: Grimoire;
   readonly tasks: Passage;
   readonly incoming: Passage;
-  readonly task: Spell;
+  readonly task: Task;
 }> {
   const owner = await testUser();
   const data = testData(owner);
@@ -93,7 +93,7 @@ describe("use_case_grimoire_passages", () => {
       ),
     ).resolves.toBeUndefined();
     await expect(
-      readSpellsNow(owner.id, origin.id, tasks.id),
+      readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }]);
   });
 
@@ -114,17 +114,17 @@ describe("use_case_grimoire_passages", () => {
     const following = await testData(owner).task(origin, "Renew the passport");
 
     await expect(
-      readSpellsNow(oldMember.id, origin.id, tasks.id),
+      readTasksNow(oldMember.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }, { id: following.id }]);
     await expect(
-      readSpellsNow(newMember.id, destination.id, incoming.id),
+      readTasksNow(newMember.id, destination.id, incoming.id),
     ).resolves.toStrictEqual([]);
 
     const originReads = await tagsKeptBy(() =>
-      readSpellsNow(oldMember.id, origin.id, tasks.id),
+      readTasksNow(oldMember.id, origin.id, tasks.id),
     );
     const destinationReads = await tagsKeptBy(() =>
-      readSpellsNow(newMember.id, destination.id, incoming.id),
+      readTasksNow(newMember.id, destination.id, incoming.id),
     );
     const expired = await tagsExpiredBy(async () => {
       await expect(
@@ -140,13 +140,13 @@ describe("use_case_grimoire_passages", () => {
     expect([...originReads].some((tag) => expired.has(tag))).toBe(true);
     expect([...destinationReads].some((tag) => expired.has(tag))).toBe(true);
     await expect(
-      readSpellsNow(oldMember.id, origin.id, tasks.id),
+      readTasksNow(oldMember.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: following.id }]);
     await expect(
-      readSpellsNow(oldMember.id, destination.id, incoming.id),
+      readTasksNow(oldMember.id, destination.id, incoming.id),
     ).resolves.toStrictEqual([]);
     await expect(
-      readSpellsNow(newMember.id, destination.id, incoming.id),
+      readTasksNow(newMember.id, destination.id, incoming.id),
     ).resolves.toMatchObject([{ id: task.id }]);
   });
 
@@ -186,7 +186,7 @@ describe("use_case_grimoire_passages", () => {
       destinationGrimoire: destination.id,
     });
 
-    requireTestCondition(moved.result === "saved", "The spell was moved");
+    requireTestCondition(moved.result === "saved", "The task was moved");
     const sourceAfterMove = (await readPassages(owner.id, origin.id)).find(
       ({ id }) => id === tasks.id,
     );
@@ -207,7 +207,7 @@ describe("use_case_grimoire_passages", () => {
       checkOffs: [{ number: 2, dates: checkOff.dates }],
     });
     await expect(
-      readSpellsNow(member.id, destination.id, incoming.id),
+      readTasksNow(member.id, destination.id, incoming.id),
     ).resolves.toMatchObject([
       { text: "Review flashcards" },
       {
@@ -221,7 +221,7 @@ describe("use_case_grimoire_passages", () => {
   });
 });
 
-describe("use_case_open_grimoire: a spell dragged to another pinned passage", () => {
+describe("use_case_open_grimoire: a task dragged to another pinned passage", () => {
   // A quest's Tasks with one task, and Ideas with Pack and then Book.
   async function tasksAndIdeas(): Promise<{
     readonly change: (
@@ -231,9 +231,9 @@ describe("use_case_open_grimoire: a spell dragged to another pinned passage", ()
     readonly order: (listId: Passage["id"]) => Promise<readonly string[]>;
     readonly tasks: Passage;
     readonly ideas: Passage;
-    readonly task: Spell;
-    readonly pack: Spell;
-    readonly book: Spell;
+    readonly task: Task;
+    readonly pack: Task;
+    readonly book: Task;
   }> {
     const owner = await testUser();
     const data = testData(owner);
@@ -250,21 +250,21 @@ describe("use_case_open_grimoire: a spell dragged to another pinned passage", ()
       return writePassageContents(owner.id, quest.id, listId, body);
     }
     async function order(listId: Passage["id"]): Promise<readonly string[]> {
-      const spells = await readSpellsNow(owner.id, quest.id, listId);
-      return spells.map(({ id }) => id);
+      const rows = await readTasksNow(owner.id, quest.id, listId);
+      return rows.map(({ id }) => id);
     }
     const task = await data.task(quest, "Buy the train tickets");
     await change(ideas.id, { kind: "add", text: "Pack light" });
     await change(ideas.id, { kind: "add", text: "Book a tram tour" });
-    const [pack, book] = await readSpellsNow(owner.id, quest.id, ideas.id);
+    const [pack, book] = await readTasksNow(owner.id, quest.id, ideas.id);
     requireTestCondition(
       pack !== undefined && book !== undefined,
-      "Ideas has two spells",
+      "Ideas has two tasks",
     );
     return { change, order, tasks, ideas, task, pack, book };
   }
 
-  test("lands just before the spell it was dropped on, and Undo and Redo keep that place", async () => {
+  test("lands just before the task it was dropped on, and Undo and Redo keep that place", async () => {
     const { change, order, tasks, ideas, task, pack, book } =
       await tasksAndIdeas();
 
@@ -274,7 +274,7 @@ describe("use_case_open_grimoire: a spell dragged to another pinned passage", ()
       destination: ideas.id,
       before: book.id,
     });
-    requireTestCondition(moved.result === "saved", "The spell was moved");
+    requireTestCondition(moved.result === "saved", "The task was moved");
 
     await expect(order(ideas.id)).resolves.toStrictEqual([
       pack.id,
@@ -301,7 +301,7 @@ describe("use_case_open_grimoire: a spell dragged to another pinned passage", ()
     ]);
   });
 
-  test("goes to the end when the spell it was dropped on isn't in that passage", async () => {
+  test("goes to the end when the task it was dropped on isn't in that passage", async () => {
     const { change, order, tasks, ideas, task, pack, book } =
       await tasksAndIdeas();
     await change(tasks.id, { kind: "add", text: "Renew the passport" });
@@ -312,7 +312,7 @@ describe("use_case_open_grimoire: a spell dragged to another pinned passage", ()
       kind: "move",
       id: task.id,
       destination: ideas.id,
-      before: SPELL_ID.parse(passport),
+      before: TASK_ID.parse(passport),
     });
 
     expect(moved.result).toBe("saved");
@@ -345,13 +345,13 @@ describe("use_case_move_passage", () => {
       ),
     ).resolves.toMatchObject({ id: tasks.id, name: "Practice" });
     await expect(
-      readSpellsNow(owner.id, origin.id, tasks.id),
+      readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toStrictEqual([]);
     expect((await readPassages(owner.id, destination.id)).at(-1)?.id).toBe(
       tasks.id,
     );
     await expect(
-      readSpellsNow(owner.id, destination.id, tasks.id),
+      readTasksNow(owner.id, destination.id, tasks.id),
     ).resolves.toMatchObject([
       {
         id: task.id,
@@ -363,7 +363,7 @@ describe("use_case_move_passage", () => {
       { id: second.id, taskNumber: 3 },
     ]);
     await expect(
-      readSpellsNow(owner.id, destination.id, incoming.id),
+      readTasksNow(owner.id, destination.id, incoming.id),
     ).resolves.toMatchObject([{ text: "Review flashcards" }]);
   });
 
@@ -385,11 +385,11 @@ describe("use_case_move_passage", () => {
     });
     expect((await readPassages(owner.id, origin.id)).at(0)?.id).toBe(tasks.id);
     await expect(
-      readSpellsNow(owner.id, origin.id, tasks.id),
+      readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id }]);
   });
 
-  test("a spell move can be undone and redone across both scroll versions", async () => {
+  test("a task move can be undone and redone across both scroll versions", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires();
     const moved = await writePassageContents(owner.id, origin.id, tasks.id, {
@@ -424,10 +424,10 @@ describe("use_case_move_passage", () => {
       version: destinationAfterMove.version + 1,
     });
     await expect(
-      readSpellsNow(owner.id, origin.id, tasks.id),
+      readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toMatchObject([{ id: task.id, taskNumber: 1 }]);
     await expect(
-      readSpellsNow(owner.id, destination.id, incoming.id),
+      readTasksNow(owner.id, destination.id, incoming.id),
     ).resolves.toStrictEqual([]);
 
     const sourceAfterUndo = (await readPassages(owner.id, origin.id)).find(
@@ -444,14 +444,14 @@ describe("use_case_move_passage", () => {
 
     expect(redone.result).toBe("saved");
     await expect(
-      readSpellsNow(owner.id, origin.id, tasks.id),
+      readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toStrictEqual([]);
     await expect(
-      readSpellsNow(owner.id, destination.id, incoming.id),
+      readTasksNow(owner.id, destination.id, incoming.id),
     ).resolves.toMatchObject([{ id: task.id, taskNumber: 1 }]);
   });
 
-  test("undo leaves a moved spell in place after its destination changes", async () => {
+  test("undo leaves a moved task in place after its destination changes", async () => {
     const { owner, origin, destination, tasks, incoming, task } =
       await twoGrimoires();
     await writePassageContents(owner.id, origin.id, tasks.id, {
@@ -485,10 +485,10 @@ describe("use_case_move_passage", () => {
 
     expect(staleUndo.result).toBe("unchanged");
     await expect(
-      readSpellsNow(owner.id, origin.id, tasks.id),
+      readTasksNow(owner.id, origin.id, tasks.id),
     ).resolves.toStrictEqual([]);
     await expect(
-      readSpellsNow(owner.id, destination.id, incoming.id),
+      readTasksNow(owner.id, destination.id, incoming.id),
     ).resolves.toMatchObject([
       { id: task.id, text: "Buy the Portuguese phrasebook" },
     ]);

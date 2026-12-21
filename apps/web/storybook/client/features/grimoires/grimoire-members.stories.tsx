@@ -1,4 +1,3 @@
-import type { Route } from "next";
 import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
 import type { GrimoirePeople } from "@/shared/contracts/grimoires/membership.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
@@ -37,8 +36,6 @@ const PRIVATE_PEOPLE: GrimoirePeople = {
   invited: [],
 };
 
-const BACK_ROUTE: Route = `/grimoires/${GRIMOIRE.id}`;
-
 const meta = preview.meta({
   component: GrimoireMembers,
   parameters: {
@@ -46,7 +43,6 @@ const meta = preview.meta({
   },
   args: {
     quest: GRIMOIRE,
-    back: BACK_ROUTE,
   },
 });
 

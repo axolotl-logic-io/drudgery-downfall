@@ -66,7 +66,7 @@ describe("account deletion", () => {
       undoRole: "owner",
       expected: {
         result: "saved",
-        list: { spells: [{ checkedOff: true }] },
+        list: { tasks: [{ checkedOff: true }] },
       },
     },
   ] as const)(
@@ -82,7 +82,7 @@ describe("account deletion", () => {
         kind: "add",
         text: "Mix the glaze",
       });
-      const task = added.list?.spells[0];
+      const task = added.list?.tasks[0];
       requireTestCondition(task !== undefined, "Missing task");
       const grimoireActors = { owner, member };
       const { [role]: earner, [undoRole]: undoer } = grimoireActors;

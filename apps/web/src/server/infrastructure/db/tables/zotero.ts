@@ -51,7 +51,7 @@ const zoteroAuthorizations = pgTable(
   (table) => [index("zotero_authorizations_user_idx").on(table.userId)],
 );
 
-// The Zotero side of a Zotero Collection list (a lists row of that type):
+// The Zotero side of a Zotero List passage (a lists row of that type):
 // the collection it imports from its owner's personal library, and how its
 // last sync went. custom_name stops the list from following the
 // collection's renames. checkmark_tag is null unless the list is checkable;
@@ -93,7 +93,7 @@ const zoteroPassages = pgTable(
   ],
 );
 
-// A reference that a Zotero Collection list imported: one bibliographic
+// A reference that a Zotero List passage imported: one bibliographic
 // item directly in the collection, as its Works Cited entry. position is its
 // place in the list, which people in the quest may change. checked is the
 // item's checkmark as the last sync read it, or null before a sync read the
@@ -133,7 +133,7 @@ const zoteroReferences = pgTable(
   ],
 );
 
-// A note on a reference of a Zotero Collection list: a child note of the
+// A note on a reference of a Zotero List passage: a child note of the
 // reference's item in Zotero, or one written in Drudgery's Downfall that waits
 // for the next sync to add it. note_key and version are the Zotero note's,
 // null until a sync adds it. text is the note as the last sync left it,

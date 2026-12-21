@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import {
@@ -29,7 +29,7 @@ describe("task undo", () => {
     requireTestCondition(list !== undefined, "Missing list");
     await signIn(owner);
 
-    const added = await changeSpellAction({
+    const added = await changeTaskAction({
       questId: quest.id,
       listId: list.id,
       change: { kind: "add", text: "Buy flour" },
@@ -38,26 +38,26 @@ describe("task undo", () => {
       added.kind === "saved" && added.historyRequest?.change.kind === "undo",
       "The add offered no Undo",
     );
-    const undone = await changeSpellAction(added.historyRequest);
+    const undone = await changeTaskAction(added.historyRequest);
     requireTestCondition(
       undone.kind === "saved" && undone.historyRequest?.change.kind === "redo",
       "The Undo offered no Redo",
     );
 
     await expect(
-      readSpellsNow(owner.id, quest.id, list.id),
+      readTasksNow(owner.id, quest.id, list.id),
     ).resolves.toStrictEqual([]);
+    await expect(changeTaskAction(added.historyRequest)).resolves.toMatchObject(
+      { kind: "problem" },
+    );
     await expect(
-      changeSpellAction(added.historyRequest),
-    ).resolves.toMatchObject({ kind: "problem" });
-    await expect(
-      changeSpellAction(undone.historyRequest),
+      changeTaskAction(undone.historyRequest),
     ).resolves.toMatchObject({ kind: "saved" });
     await expect(
-      changeSpellAction(undone.historyRequest),
+      changeTaskAction(undone.historyRequest),
     ).resolves.toMatchObject({ kind: "problem" });
     await expect(
-      readSpellsNow(owner.id, quest.id, list.id),
+      readTasksNow(owner.id, quest.id, list.id),
     ).resolves.toMatchObject([{ text: "Buy flour" }]);
   });
 
@@ -73,13 +73,13 @@ describe("task undo", () => {
     requireTestCondition(added.list?.version === 1, "Missing add change");
     const [before] = await getDb()
       .select()
-      .from(spells)
-      .where(eq(spells.listId, list.id));
+      .from(tasks)
+      .where(eq(tasks.listId, list.id));
     requireTestCondition(before !== undefined, "Missing task row");
     await signIn(owner);
 
     await expect(
-      changeSpellAction({
+      changeTaskAction({
         questId: quest.id,
         listId: list.id,
         change: { kind: "recurring", id: before.id, cadence: "weekly" },
@@ -90,13 +90,13 @@ describe("task undo", () => {
     });
 
     const [after] = await getDb()
-      .update(spells)
+      .update(tasks)
       .set({
         recurring: true,
         cadence: "weekly",
         recurringSince: before.createdAt,
       })
-      .where(eq(spells.id, before.id))
+      .where(eq(tasks.id, before.id))
       .returning();
     requireTestCondition(after !== undefined, "Missing recurring task row");
     await getDb()
@@ -111,7 +111,7 @@ describe("task undo", () => {
     const redoVersion = undone.list?.version;
     requireTestCondition(redoVersion !== undefined, "Missing redo change");
 
-    expect(undone.list?.spells[0]).toMatchObject({
+    expect(undone.list?.tasks[0]).toMatchObject({
       recurring: false,
       cadence: "daily",
     });
@@ -121,7 +121,7 @@ describe("task undo", () => {
       version: redoVersion,
     });
 
-    expect(redone.list?.spells[0]).toMatchObject({
+    expect(redone.list?.tasks[0]).toMatchObject({
       recurring: true,
       cadence: "weekly",
     });
@@ -144,7 +144,7 @@ describe("task undo", () => {
       kind: "add",
       text: "Buy flour",
     });
-    const task = added.list?.spells[0];
+    const task = added.list?.tasks[0];
     requireTestCondition(task !== undefined, "Missing task");
     const checked = await writeAndReadPassage(member.id, quest.id, list.id, {
       kind: "check",
@@ -171,7 +171,7 @@ describe("task undo", () => {
       version,
     });
 
-    expect(undone.list?.spells).toMatchObject([
+    expect(undone.list?.tasks).toMatchObject([
       { id: task.id, text: edit.text, checkedOff: false },
     ]);
     expect((await readExperience(member.id)).counts["checking-off"]).toBe(0);
@@ -191,7 +191,7 @@ describe("task undo", () => {
       version: redoVersion,
     });
 
-    expect(redone.list?.spells).toMatchObject([
+    expect(redone.list?.tasks).toMatchObject([
       { id: task.id, text: edit.text, checkedOff: true },
     ]);
     expect((await readExperience(member.id)).counts["checking-off"]).toBe(1);
@@ -204,7 +204,7 @@ describe("task undo", () => {
       version: undoVersion,
     });
 
-    expect(undoneAgain.list?.spells).toMatchObject([
+    expect(undoneAgain.list?.tasks).toMatchObject([
       { id: task.id, checkedOff: false },
     ]);
   });
@@ -223,7 +223,7 @@ describe("task undo", () => {
     await change({ kind: "add", text: "Mix" });
     await change({ kind: "add", text: "Proof" });
     await change({ kind: "add", text: "Bake" });
-    const [mix, proof, bake] = await readSpellsNow(owner.id, quest.id, list.id);
+    const [mix, proof, bake] = await readTasksNow(owner.id, quest.id, list.id);
     requireTestCondition(
       mix !== undefined && proof !== undefined && bake !== undefined,
       "Missing tasks",
@@ -243,7 +243,7 @@ describe("task undo", () => {
     // Proof's old neighbour, Bake, is gone, so Proof goes back at the end.
     const restored = await change({ kind: "undo", version: removed });
 
-    expect(restored.list?.spells).toMatchObject([
+    expect(restored.list?.tasks).toMatchObject([
       { id: proof.id, text: "Proof", taskNumber: proof.taskNumber },
     ]);
     // Mix was removed after its edit, so undoing the edit leaves it removed.
@@ -272,7 +272,7 @@ describe("task undo", () => {
       text: "Mix rye dough",
     });
 
-    expect(renamed.list?.spells).toMatchObject([
+    expect(renamed.list?.tasks).toMatchObject([
       { text: "Mix rye dough", recurring: true, cadence: "weekly" },
     ]);
 
@@ -282,7 +282,7 @@ describe("task undo", () => {
     });
     requireTestCondition(undone.result === "saved", "Missing Undo");
 
-    expect(undone.list?.spells).toMatchObject([
+    expect(undone.list?.tasks).toMatchObject([
       { text: "Mix rye dough", recurring: false },
     ]);
 
@@ -291,12 +291,12 @@ describe("task undo", () => {
       version: undone.version,
     });
 
-    expect(redone.list?.spells).toMatchObject([
+    expect(redone.list?.tasks).toMatchObject([
       { text: "Mix rye dough", recurring: true, cadence: "weekly" },
     ]);
   });
 
-  test("a placed spell can return before its old neighbour and move again", async () => {
+  test("a placed task can return before its old neighbour and move again", async () => {
     const owner = await testUser();
     const quest = await testData(owner).quest();
     const [list] = await readPassages(owner.id, quest.id);
@@ -311,7 +311,7 @@ describe("task undo", () => {
     await change({ kind: "add", text: "Mix" });
     await change({ kind: "add", text: "Proof" });
     const added = await change({ kind: "add", text: "Bake" });
-    const [mix, proof, bake] = added.list?.spells ?? [];
+    const [mix, proof, bake] = added.list?.tasks ?? [];
     requireTestCondition(
       mix !== undefined && proof !== undefined && bake !== undefined,
       "Missing tasks",
@@ -320,7 +320,7 @@ describe("task undo", () => {
     const placed = await change({ kind: "place", id: mix.id, before: bake.id });
     requireTestCondition(placed.list !== undefined, "Missing placement");
 
-    expect(placed.list.spells).toMatchObject([
+    expect(placed.list.tasks).toMatchObject([
       { id: proof.id },
       { id: mix.id },
       { id: bake.id },
@@ -329,7 +329,7 @@ describe("task undo", () => {
     const undone = await change({ kind: "undo", version: placed.list.version });
     requireTestCondition(undone.list !== undefined, "Missing Undo version");
 
-    expect(undone.list.spells).toMatchObject([
+    expect(undone.list.tasks).toMatchObject([
       { id: mix.id },
       { id: proof.id },
       { id: bake.id },
@@ -337,7 +337,7 @@ describe("task undo", () => {
 
     const redone = await change({ kind: "redo", version: undone.list.version });
 
-    expect(redone.list?.spells).toStrictEqual(placed.list.spells);
+    expect(redone.list?.tasks).toStrictEqual(placed.list.tasks);
   });
 
   test("redo restores an added task and expires after a later list change", async () => {
@@ -359,7 +359,7 @@ describe("task undo", () => {
     const redone = await change({ kind: "redo", version: undone.list.version });
     requireTestCondition(redone.list !== undefined, "Missing redone change");
 
-    expect(redone.list.spells).toStrictEqual(added.list.spells);
+    expect(redone.list.tasks).toStrictEqual(added.list.tasks);
     expect((await readExperience(owner.id)).counts.adding).toBe(1);
 
     const undoneAgain = await change({
@@ -374,7 +374,7 @@ describe("task undo", () => {
         .result,
     ).toBe("unchanged");
     await expect(
-      readSpellsNow(owner.id, quest.id, list.id),
+      readTasksNow(owner.id, quest.id, list.id),
     ).resolves.toMatchObject([{ text: "Bake" }]);
   });
 });

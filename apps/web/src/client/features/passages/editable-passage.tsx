@@ -11,23 +11,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { ActivityDialog } from "@/client/features/activities/activity-dialog.tsx";
-import {
-  type ActivityDialogChoice,
-  linkChoices,
-} from "@/client/features/activities/activity-dialog-choice.ts";
-import { useDateDialogs } from "@/client/features/passages/date-dialog-state.ts";
-import { DateDialog } from "@/client/features/passages/date-dialogs.tsx";
-import type { DateDraft, DatedRow } from "@/client/features/passages/dated.ts";
 import { useItemMove } from "@/client/features/passages/item-move-state.ts";
 import { ItemMoveDialog } from "@/client/features/passages/move-item-dialog.tsx";
 import {
-  editorFor,
+  TASK_EDITOR,
   usePassageChanges,
   useTallyCards,
 } from "@/client/features/passages/passage-changes.ts";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
-import { SpellDialog } from "@/client/features/passages/spell-dialog.tsx";
+import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
 import { keepFocus } from "@/client/shared/keep-focus.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
@@ -40,52 +32,48 @@ import {
 import { useEntry } from "@/client/shared/use-entry.ts";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { isPast } from "@/shared/domain/passages/dates.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
 import {
-  byActivityStart,
-  holds,
   shownCount,
   shownItems,
 } from "@/shared/domain/passages/passage-filters.ts";
 import {
-  SPELL_CHANGE,
-  type SpellChange,
-  type SpellId,
-} from "@/shared/domain/passages/spell.ts";
-import type { Cadence, LocalDate } from "@/shared/domain/streaks/streaks.ts";
+  TASK_CHANGE,
+  type TaskChange,
+  type TaskId,
+} from "@/shared/domain/passages/task.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
 import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
+import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 
-import { PassageSearch, PassageSearchResults } from "./passage-search.tsx";
-import { SpellRow } from "./spell-row.tsx";
+import { PassageAdd, PassageTaskGroups } from "./passage-add.tsx";
+import { TaskRow } from "./task-row.tsx";
 
 interface PassageData {
   readonly questId: GrimoireId;
   readonly list: Passage;
-  readonly contents: readonly Spell[];
+  readonly contents: readonly Task[];
   readonly moveGrimoires: readonly MoveGrimoire[];
   readonly tallies?: TallyGrimoire | undefined;
-  readonly today?: LocalDate | undefined;
 }
 
 type PassageView =
   | { readonly view: "page" }
   | {
-      readonly view: "library";
+      readonly view: "grimoires";
       // The section's name, which tells it from another quest's list of the
-      // same name on the Library.
+      // same name on the Grimoires page.
       readonly label: string;
       readonly heading?: boolean;
       readonly className?: string;
@@ -94,7 +82,7 @@ type PassageView =
   | {
       readonly view: "matches";
       readonly query: string;
-      readonly matches: readonly SpellId[];
+      readonly matches: readonly TaskId[];
     }
   | {
       readonly view: "pinned";
@@ -105,9 +93,9 @@ type PassageView =
 type PassageProps = PassageData & PassageView;
 
 function withCheck(
-  items: readonly Spell[],
-  { id, checkedOff }: { readonly id: SpellId; readonly checkedOff: boolean },
-): readonly Spell[] {
+  items: readonly Task[],
+  { id, checkedOff }: { readonly id: TaskId; readonly checkedOff: boolean },
+): readonly Task[] {
   return items.map((item) => {
     if (item.id === id) {
       return { ...item, checkedOff };
@@ -116,9 +104,9 @@ function withCheck(
   });
 }
 
-// The Overview card and Library card show the same spells with different
+// The Overview card and Grimoires card show the same tasks with different
 // headings and add controls.
-function PassageCardSpells({
+function PassageCardTasks({
   card,
   count,
   sectionRef,
@@ -127,7 +115,7 @@ function PassageCardSpells({
   children,
 }: {
   readonly card: PassageData &
-    Extract<PassageView, { view: "pinned" | "library" }>;
+    Extract<PassageView, { view: "pinned" | "grimoires" }>;
   readonly count: number;
   readonly sectionRef: RefObject<HTMLElement | null>;
   readonly addRef: RefObject<HTMLButtonElement | null>;
@@ -137,11 +125,11 @@ function PassageCardSpells({
   const { list } = card;
   const crossing = useCrossingInto(list.id);
   const size = GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count);
-  let addLabel = LIBRARY_COPY.addTo(list.name);
+  let addLabel = GRIMOIRES_PAGE_COPY.addTo(list.name);
   let accessibleLabel: string | undefined;
   if (card.view === "pinned") {
-    addLabel = PASSAGES_COPY.addSpell(list.type);
-    accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(list.type, list.name);
+    addLabel = PASSAGES_COPY.addTask;
+    accessibleLabel = GRIMOIRE_OVERVIEW_COPY.addTo(list.name);
   }
   const add = (
     <Button
@@ -182,11 +170,11 @@ function PassageCardSpells({
         className={`min-w-0 px-3 pt-1 pb-2 ${card.className ?? ""}`}
       >
         {card.heading === true && (
-          <h4 className="library-passage-heading font-heading font-semibold text-sm">
+          <h4 className="grimoire-card-passage-heading font-heading font-semibold text-sm">
             {list.name}
             {list.type === "task" && (
               <>
-                {LIBRARY_COPY.separator}
+                {GRIMOIRES_PAGE_COPY.separator}
                 {size}
               </>
             )}
@@ -206,23 +194,18 @@ function PassageCardSpells({
   );
 }
 
-// Overview and the Passage page share the spell groups and their dialogs.
-function PassageSpells(props: PassageProps): JSX.Element {
-  const { questId, list, contents, moveGrimoires, tallies, today, view } =
-    props;
+// Overview and the Passage page share the task groups and their dialogs.
+function PassageTasks(props: PassageProps): JSX.Element {
+  const { questId, list, contents, moveGrimoires, tallies, view } = props;
   const { type } = list;
-  const isDate = type === "date";
-  const isSchedule = type === "schedule";
-  const library = view === "library";
-  const showNumber = !(library && props.heading === true);
-  const pinned = view === "pinned" || library;
+  const onGrimoires = view === "grimoires";
+  const showNumber = !(onGrimoires && props.heading === true);
+  const pinned = view === "pinned" || onGrimoires;
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
-  const [pastOpen, setPastOpen] = useState(false);
   const [cadence, setCadence] = useState<Cadence>();
   const [itemDialog, setItemDialog] =
-    useState<ComponentProps<typeof SpellDialog>["choice"]>();
-  const [activityDialog, setActivityDialog] = useState<ActivityDialogChoice>();
+    useState<ComponentProps<typeof TaskDialog>["choice"]>();
   const [items, showCheck] = useOptimistic(contents, withCheck);
   const changes = usePassageChanges(questId);
   const { runOn, busy } = changes;
@@ -231,10 +214,26 @@ function PassageSpells(props: PassageProps): JSX.Element {
   if (type === "task") {
     addCadence = cadence;
   }
+  // Refuses a text the passage already has, and says why.
+  const validate = useCallback(
+    (value: string): ReturnType<EditorOptions["validate"]> => {
+      const checked = TASK_EDITOR.validate(value);
+      if ("text" in checked) {
+        const same = contents.find((item) => sameText(item, checked.text));
+        if (same !== undefined) {
+          return {
+            problem: GRIMOIRE_OVERVIEW_COPY.adder.already(
+              same.text,
+              same.checkedOff,
+            ),
+          };
+        }
+      }
+      return checked;
+    },
+    [contents],
+  );
   function add(draft: string): Promise<boolean> {
-    if (contents.some((item) => sameText(item, draft))) {
-      return Promise.resolve(false);
-    }
     return runOn(
       list,
       {
@@ -247,26 +246,8 @@ function PassageSpells(props: PassageProps): JSX.Element {
       },
     );
   }
-  const entry = useEntry(editorFor(type).validate, add);
-  const { text, inputRef, clear } = entry;
-  const savedDate = useCallback(
-    ({ day }: DateDraft): void => {
-      if (view === "page" && isDate && today !== undefined) {
-        clear();
-        if (isPast(day, today)) {
-          setPastOpen(true);
-        }
-      }
-    },
-    [clear, isDate, today, view],
-  );
-  const {
-    add: addDate,
-    change: changeDate,
-    move: moveDate,
-    fresh,
-    dialog: dateDialog,
-  } = useDateDialogs({ list, contents, today, changes, onSaved: savedDate });
+  const entry = useEntry(validate, add);
+  const { inputRef } = entry;
   let fallback: RefObject<HTMLElement | null> = inputRef;
   if (pinned) {
     fallback = addRef;
@@ -276,11 +257,10 @@ function PassageSpells(props: PassageProps): JSX.Element {
     list,
     quests: moveGrimoires,
     changes,
-    toDate: moveDate,
     fallback,
   });
   const run = useCallback(
-    (change: SpellChange): Promise<boolean> => {
+    (change: TaskChange): Promise<boolean> => {
       if (!pinned || change.kind !== "check") {
         return runOn(list, change);
       }
@@ -300,7 +280,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
   );
   const place = useCallback(
     (id: string, before: string | undefined): Promise<boolean> => {
-      const change = SPELL_CHANGE.safeParse({
+      const change = TASK_CHANGE.safeParse({
         kind: "place",
         id,
         before,
@@ -312,39 +292,11 @@ function PassageSpells(props: PassageProps): JSX.Element {
     },
     [run],
   );
-  const addActivity = useCallback(
-    (name: string, opener: HTMLElement | null): void => {
-      setActivityDialog({
-        kind: "add",
-        text: name,
-        opener,
-        choices: linkChoices(),
-      });
-    },
-    [],
-  );
-  const editActivity = useCallback(
-    (item: Spell, opener: HTMLElement | null): void => {
-      setActivityDialog({ kind: "edit", item, opener, choices: linkChoices() });
-    },
-    [],
-  );
-  const closeActivityDialog = useCallback((): void => {
-    setActivityDialog(undefined);
-  }, []);
-  let addInDialog:
-    | ((text: string, opener: HTMLElement | null) => void)
-    | undefined;
-  if (isDate) {
-    addInDialog = addDate;
-  } else if (isSchedule) {
-    addInDialog = addActivity;
-  }
-  // Moves a spell dragged here to another pinned passage, just before the
-  // spell before there, or to its end.
+  // Moves a task dragged here to another pinned passage, just before the
+  // task before there, or to its end.
   const transfer = useCallback(
     (id: string, to: string, before: string | undefined): Promise<boolean> => {
-      const change = SPELL_CHANGE.safeParse({
+      const change = TASK_CHANGE.safeParse({
         kind: "move",
         id,
         destination: to,
@@ -358,87 +310,63 @@ function PassageSpells(props: PassageProps): JSX.Element {
     [run],
   );
   const startAdding = useCallback((): void => {
-    if (addInDialog === undefined) {
-      setItemDialog({ kind: "add" });
-    } else {
-      addInDialog("", addRef.current);
-    }
-  }, [addInDialog]);
-  const editItem = useCallback((item: Spell, opener: HTMLElement): void => {
+    setItemDialog({ kind: "add" });
+  }, []);
+  const editItem = useCallback((item: Task, opener: HTMLElement): void => {
     setItemDialog({ kind: "edit", item, opener });
   }, []);
   const closeItemDialog = useCallback((): void => {
     setItemDialog(undefined);
   }, []);
-  let search = text.trim();
+  let match = "";
   if (props.view === "matches") {
-    search = props.query;
+    match = props.query;
   }
   let layout: "rows" | "cards" = "rows";
   if (type === "tally") {
     layout = "cards";
   }
   const row = useCallback(
-    (item: Spell): JSX.Element => {
-      let dated: DatedRow | undefined;
-      let edit = editItem;
-      if (isDate && today !== undefined && item.day !== null) {
-        dated = {
-          words: dayWords(item.day, today),
-          fresh: fresh?.day === item.day && fresh.text === item.text,
-        };
-        edit = changeDate;
-      } else if (isSchedule) {
-        edit = editActivity;
-      }
-      return (
-        <SpellRow
-          key={item.id}
-          item={item}
-          list={list}
-          run={run}
-          busy={busy}
-          dated={dated}
-          layout={layout}
-          card={tallyCardOf(item)}
-          match={search}
-          compact={library}
-          showNumber={showNumber}
-          showMove={showMove}
-          onEdit={edit}
-        />
-      );
-    },
+    (item: Task): JSX.Element => (
+      <TaskRow
+        key={item.id}
+        item={item}
+        list={list}
+        run={run}
+        busy={busy}
+        layout={layout}
+        card={tallyCardOf(item)}
+        match={match}
+        compact={onGrimoires}
+        showNumber={showNumber}
+        showMove={showMove}
+        onEdit={editItem}
+      />
+    ),
     [
       busy,
-      changeDate,
-      editActivity,
       editItem,
-      fresh,
-      isDate,
-      isSchedule,
       layout,
       list,
       run,
-      search,
-      library,
+      match,
+      onGrimoires,
       showMove,
       showNumber,
       tallyCardOf,
-      today,
     ],
   );
   const group = useCallback(
     (
-      rows: readonly Spell[],
+      rows: readonly Task[],
       label: string,
       reorder = false,
     ): JSX.Element | null => {
       let onMove: typeof place | undefined;
       let zone: ReorderZone | undefined;
-      if (reorder && !isDate && !isSchedule && search === "") {
+      if (reorder) {
         onMove = place;
-        // A pinned passage's spells move to and from the other pinned
+        // A pinned passage's tasks move to and from the other pinned
         // passages, even while it has none.
         if (view === "pinned") {
           zone = { key: list.id, area: sectionRef, transfer };
@@ -465,68 +393,50 @@ function PassageSpells(props: PassageProps): JSX.Element {
         </ReorderableList>
       );
     },
-    [isDate, isSchedule, layout, list.id, place, row, search, transfer, view],
+    [layout, list.id, place, row, transfer, view],
   );
-  // A Schedule passage lists its activities in the order of their day.
-  function inOrder(spells: readonly Spell[]): readonly Spell[] {
-    if (isSchedule) {
-      return byActivityStart(spells);
-    }
-    return spells;
-  }
   let body: JSX.Element | null;
-  if (props.view === "pinned" || props.view === "library") {
-    const shown = shownItems(list, items, today);
-    let spells: ReactNode;
+  if (props.view === "pinned" || props.view === "grimoires") {
+    const shown = shownItems(list, items);
+    let tasks: ReactNode;
     if (props.view === "pinned") {
-      spells = <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>;
+      tasks = <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>;
     } else {
-      spells = shown.map(row);
+      tasks = shown.map(row);
     }
     body = (
-      <PassageCardSpells
+      <PassageCardTasks
         card={props}
         count={shownCount(list, shown)}
         sectionRef={sectionRef}
         addRef={addRef}
         onAdd={startAdding}
       >
-        {spells}
-      </PassageCardSpells>
+        {tasks}
+      </PassageCardTasks>
     );
   } else if (props.view === "matches") {
     const matchingIds = new Set(props.matches);
     body = group(
-      inOrder(contents.filter(({ id }) => matchingIds.has(id))),
+      contents.filter(({ id }) => matchingIds.has(id)),
       list.name,
     );
   } else {
-    const found = inOrder(contents.filter((item) => holds(item, search)));
     body = (
       <>
-        <PassageSearch
+        <PassageAdd
           type={type}
-          name={list.name}
-          entries={contents}
-          found={found}
           entry={entry}
-          search={search}
-          addInDialog={addInDialog}
           cadence={addCadence}
           setCadence={setCadence}
           busy={busy}
         />
         <FolioDivider />
-        <PassageSearchResults
-          found={found}
-          name={list.name}
+        <PassageTaskGroups
           type={type}
-          today={today}
-          fresh={fresh}
-          pastOpen={pastOpen}
-          setPastOpen={setPastOpen}
+          contents={contents}
+          name={list.name}
           group={group}
-          search={search}
         />
       </>
     );
@@ -535,7 +445,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
     <>
       {body}
       {itemDialog !== undefined && (
-        <SpellDialog
+        <TaskDialog
           choice={itemDialog}
           list={list}
           contents={contents}
@@ -544,19 +454,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
           onClose={closeItemDialog}
         />
       )}
-      {activityDialog !== undefined && (
-        <ActivityDialog
-          choice={activityDialog}
-          list={list}
-          contents={contents}
-          run={runOn}
-          fallback={fallback}
-          onAdded={clear}
-          onClose={closeActivityDialog}
-        />
-      )}
       <ItemMoveDialog {...moveDialog} />
-      <DateDialog {...dateDialog} />
     </>
   );
 }
@@ -564,7 +462,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
 function EditablePassage(props: PassageProps): JSX.Element {
   const { list, contents, moveGrimoires, questId } = props;
   if (props.view !== "page") {
-    return <PassageSpells {...props} />;
+    return <PassageTasks {...props} />;
   }
   let count = contents.length;
   if (list.type === "task") {
@@ -573,7 +471,6 @@ function EditablePassage(props: PassageProps): JSX.Element {
   return (
     <PageWorkspace inset="quest">
       <PassageHeader
-        title={list.name}
         count={GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count)}
         actions={
           <PassageSettings
@@ -584,9 +481,7 @@ function EditablePassage(props: PassageProps): JSX.Element {
           />
         }
       />
-      {(list.type !== "date" || props.today !== undefined) && (
-        <PassageSpells key={String(list.type === "date")} {...props} />
-      )}
+      <PassageTasks {...props} />
     </PageWorkspace>
   );
 }

@@ -1,4 +1,3 @@
-import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 // Timer components and page rendering with a controlled clock and router.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -8,13 +7,11 @@ import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import { named } from "../../../support/stable/named.ts";
-import { pushTimerRoute } from "../../../support/timer/timer-router.ts";
 import {
   countdown,
   minutesAfter,
   phaseHeading,
   progressShown,
-  renderSetup,
   renderTimer,
   T,
 } from "../../../support/timer/timer-test-kit.tsx";
@@ -48,20 +45,10 @@ const FIFTY_TEN: TimerSchedule = {
   breakMinutes: BREAK,
   startMs: T,
 };
-const JOINED_AT = 55;
-
-function workSelect(): ReturnType<typeof page.getByRole> {
-  return page.getByRole(...named("combobox", TIMER_COPY.workLabel));
-}
-
-function breakSelect(): ReturnType<typeof page.getByRole> {
-  return page.getByRole(...named("combobox", TIMER_COPY.breakLabel));
-}
 
 describe("visual Timer", () => {
   beforeEach(() => {
     sessionStorage.clear();
-    pushTimerRoute.mockReset();
   });
 
   describe("Feature: Visual work and break timer", () => {
@@ -119,27 +106,6 @@ describe("visual Timer", () => {
         await expect
           .poll(played)
           .toStrictEqual(effects("break-begins", "work-begins"));
-      });
-    });
-
-    describe("use_case_timer_join_global", () => {
-      test("joins the global timer", async () => {
-        const { returnToTabAt } = await renderSetup();
-        const join = page.getByRole(...named("button", TIMER_COPY.joinGlobal));
-        await join.click();
-        returnToTabAt(minutesAfter(FIFTY_TEN, JOINED_AT));
-        await page.getByRole(...named("button", TIMER_COPY.joinGlobal)).click();
-
-        expect(pushTimerRoute.mock.calls).toStrictEqual([
-          ["/timer/50/10/0"],
-          ["/timer/50/10/0"],
-        ]);
-
-        await chooseOption(workSelect(), "30 minutes");
-        await chooseOption(breakSelect(), "15 minutes");
-        await join.click();
-
-        expect(pushTimerRoute).toHaveBeenLastCalledWith("/timer/30/15/0");
       });
     });
   });

@@ -1,13 +1,10 @@
 import { ReadonlyURLSearchParams } from "next/dist/client/components/readonly-url-search-params.js";
-// Where the timer's setup navigates in a browser test. A test file mocks
-// next/navigation with it:
+// The Timer page's route in a browser test, where nothing navigates. A
+// test file mocks next/navigation with it:
 //   vi.mock(import("next/navigation"), () => import("../../support/timer/timer-router.ts"));
-import { vi } from "vitest";
-
 import { createRouter } from "../../component-integration/components/router-test-kit.ts";
 
-const pushTimerRoute = vi.fn<(href: string) => void>();
-const timerRouter = createRouter({ push: pushTimerRoute });
+const timerRouter = createRouter({});
 
 function router(): typeof timerRouter {
   return timerRouter;
@@ -23,7 +20,6 @@ function searchParams(): ReadonlyURLSearchParams {
 
 export {
   pathname as usePathname,
-  pushTimerRoute,
   router as useRouter,
   searchParams as useSearchParams,
 };

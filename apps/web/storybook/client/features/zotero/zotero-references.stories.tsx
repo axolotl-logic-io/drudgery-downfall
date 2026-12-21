@@ -14,7 +14,7 @@ import {
 const { list, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 const onPin = fn();
 
-// A Zotero Collection list's references, with their checkmarks, notes, and
+// A Zotero List passage's references, with their checkmarks, notes, and
 // actions, as its page lists them.
 const meta = preview.meta({
   component: ZoteroReferences,

@@ -1,31 +1,32 @@
-import type { ComponentProps } from "react";
+import { type ComponentProps, createElement } from "react";
 import type { PinTable } from "@/client/shared/ui/pin-table.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 // The rows that the pin table and the pinned tiles stories share.
 const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
   {
     id: "tasks",
     name: "Tasks",
-    icon: "list-task",
+    glyph: createElement(Icon, { name: "list-task" }),
     type: "Tasks",
-    href: "/library",
+    href: "/grimoires",
     shows: "Open tasks",
     size: "4 tasks",
   },
   {
-    id: "notes",
-    name: "Field Notes",
-    icon: "list-quick-note",
-    type: "Notes",
-    size: "8 notes",
+    id: "tallies",
+    name: "Exercise",
+    glyph: createElement(Icon, { name: "list-tally" }),
+    type: "Tallies",
+    size: "3 tasks",
   },
   {
-    id: "dates",
-    name: "Deadlines",
-    icon: "list-date",
-    type: "Dates",
-    href: "/library",
-    size: "2 dates",
+    id: "reading",
+    name: "Reading",
+    glyph: createElement(Icon, { name: "list-zotero-collection" }),
+    type: "Zotero List",
+    href: "/grimoires",
+    size: "2 references",
   },
 ];
 

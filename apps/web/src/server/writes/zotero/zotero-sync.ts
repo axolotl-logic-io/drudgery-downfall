@@ -344,7 +344,7 @@ async function sendChanges(
   );
 }
 
-// Syncs the owner's Zotero Collection list with its collection: reads its
+// Syncs the owner's Zotero List passage with its collection: reads its
 // name and items, sends each pending checkmark change, and saves the
 // result. "synced", or the problem that stopped it; "missing" when the list
 // isn't the owner's.

@@ -113,8 +113,8 @@ describe("the navigation checks", () => {
 
   test("fail when the action redirects elsewhere or throws another error", async () => {
     await expect(
-      expectRedirect(() => redirect("/library"), SIGN_IN_PATH),
-    ).rejects.toThrow("not to /library");
+      expectRedirect(() => redirect("/grimoires"), SIGN_IN_PATH),
+    ).rejects.toThrow("not to /grimoires");
     await expect(
       expectRedirect(() => notFound(), SIGN_IN_PATH),
     ).rejects.toThrow("Expected a redirect");

@@ -1,20 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import {
-  type JSX,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, useCallback, useLayoutEffect, useState } from "react";
 import { TimerFace } from "@/client/features/timer/timer-display.tsx";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { useCopyUrl } from "@/client/features/timer/use-copy-url.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { SelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
+import { NativeSelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
 import { useHydrated } from "@/client/shared/use-hydrated.ts";
 import { useThemeChoice } from "@/client/shared/use-theme-choice.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
@@ -74,8 +67,6 @@ function StreamUrlGenerator({
   const preference = useThemeChoice();
   const [opened, setOpened] = useState(false);
   const [selected, setSelected] = useState<Theme | undefined>(undefined);
-  const show = useNotification();
-  const copyAttemptRef = useRef(0);
   const theme = selected ?? preference;
   const query = { [TIMER_THEME_PARAM]: theme };
   const path = sharedTimerPath(account);
@@ -86,33 +77,13 @@ function StreamUrlGenerator({
       globalThis.location.origin,
     ).href;
   }
+  const { copy, forget } = useCopyUrl(url, TIMER_COPY.streamCopyFailed);
   useLayoutEffect(() => {
     if (opened === false || url === "") {
       return;
     }
-    return (): void => {
-      copyAttemptRef.current += 1;
-      show(undefined);
-    };
-  }, [opened, show, url]);
-  const copy = useCallback(async (): Promise<void> => {
-    const attempt = copyAttemptRef.current + 1;
-    copyAttemptRef.current = attempt;
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      if (copyAttemptRef.current === attempt) {
-        show(TIMER_COPY.streamCopyFailed, { error: true });
-      }
-      return;
-    }
-    if (copyAttemptRef.current === attempt) {
-      show(TIMER_COPY.copied);
-    }
-  }, [show, url]);
-  const copyUrl = useCallback((): void => {
-    reportAsyncEventFailure(copy());
-  }, [copy]);
+    return forget;
+  }, [opened, forget, url]);
 
   const changeTheme = useCallback((value: string): void => {
     setSelected(parseTimerTheme(value));
@@ -137,7 +108,7 @@ function StreamUrlGenerator({
     >
       <div className="grid min-w-0 gap-5 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">
-          <SelectField
+          <NativeSelectField
             label={TIMER_COPY.streamTheme}
             onValueChange={changeTheme}
             value={theme}
@@ -160,7 +131,7 @@ function StreamUrlGenerator({
             >
               {TIMER_COPY.streamOpen}
             </Link>
-            <Button disabled={url === ""} onClick={copyUrl}>
+            <Button disabled={url === ""} onClick={copy}>
               {TIMER_COPY.streamCopy}
             </Button>
           </DialogActions>

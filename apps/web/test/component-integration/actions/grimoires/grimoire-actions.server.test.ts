@@ -53,7 +53,7 @@ async function startGrimoire(
   return quest;
 }
 
-describe("use_case_view_library", () => {
+describe("use_case_view_grimoires", () => {
   test("their quests are listed newest first", async () => {
     const user = await testUser();
     const data = testData(user);
@@ -86,8 +86,7 @@ describe("use_case_new_grimoire", () => {
       })),
     ).toStrictEqual([
       { name: "Tasks", type: "task" },
-      { name: "Ideas", type: "plain" },
-      { name: "Prophecies", type: "date" },
+      { name: "Ideas", type: "task" },
     ]);
   });
 

@@ -1,4 +1,4 @@
-// A Zotero Collection list's page in the browser: read-only Works Cited entries with their italics, a search
+// A Zotero List passage's page in the browser: read-only Works Cited entries with their italics, a search
 // and the Filter menu,
 // shared checkmarks that wait for the owner's Sync, an order of the quest's
 // own, buried references, and why the collection can't be reached. What each mark and sync saves is the server tests'
@@ -80,13 +80,7 @@ async function renderPage(
   owner: boolean,
 ): Promise<void> {
   await render(
-    <ZoteroPassagePage
-      questId={GRIMOIRE_ID}
-      quest="Thesis"
-      back={`/grimoires/${GRIMOIRE_ID}`}
-      zotero={zotero}
-      owner={owner}
-    />,
+    <ZoteroPassagePage questId={GRIMOIRE_ID} zotero={zotero} owner={owner} />,
   );
 }
 
@@ -103,7 +97,7 @@ const NOTED: readonly ZoteroReference[] = [
   },
 ];
 
-describe("Zotero Collection list page", () => {
+describe("Zotero List passage page", () => {
   afterEach(() => {
     vi.mocked(changeZoteroReferenceAction).mockReset();
     vi.mocked(saveZoteroPassageSettingsAction).mockReset();
@@ -111,7 +105,7 @@ describe("Zotero Collection list page", () => {
     vi.mocked(syncZoteroPassageAction).mockReset();
   });
 
-  describe("Zotero Collection list page", () => {
+  describe("Zotero List passage page", () => {
     test("shows Works Cited entries and offers search and settings", {
       tags: ["discoverability"],
     }, async () => {
@@ -219,8 +213,6 @@ describe("Zotero Collection list page", () => {
       return (
         <ZoteroPassagePage
           questId={GRIMOIRE_ID}
-          quest="Thesis"
-          back={`/grimoires/${GRIMOIRE_ID}`}
           zotero={zoteroPassage({ references: order, pending: 0 })}
           owner={false}
         />
@@ -274,8 +266,6 @@ describe("Zotero Collection list page", () => {
       return (
         <ZoteroPassagePage
           questId={GRIMOIRE_ID}
-          quest="Thesis"
-          back={`/grimoires/${GRIMOIRE_ID}`}
           zotero={zoteroPassage({ references: order, pending: 0 })}
           owner={false}
         />

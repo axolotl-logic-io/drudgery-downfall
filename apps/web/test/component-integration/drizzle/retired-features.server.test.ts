@@ -2,13 +2,15 @@ import { describe, expect, test } from "vitest";
 import { migrated } from "./migration-test-kit.ts";
 
 describe("retired feature migration", () => {
-  test("removes retired records and keeps current fights, spells, and Undo", async () => {
+  test("removes retired records and keeps current fights, tasks, and Undo", async () => {
     expect.hasAssertions();
 
     await migrated(
       {
         migration: "0128_retire_grimoire_fights_and_imprints",
         scratch: "retired_features",
+        // The check counts task notes, whose table 0137 drops.
+        until: "0136_drop_plain_date_and_note_passages",
       },
       async (database) => {
         await database.query(`
@@ -20,13 +22,13 @@ describe("retired feature migration", () => {
             SELECT id, 'Garden' FROM owner RETURNING id, user_id
           ), passage AS (
             INSERT INTO lists (quest_id, name, type, position)
-            SELECT id, 'Ideas', 'plain', 0 FROM grimoire RETURNING id, quest_id
-          ), spell AS (
+            SELECT id, 'Ideas', 'tally', 0 FROM grimoire RETURNING id, quest_id
+          ), task AS (
             INSERT INTO list_items (quest_id, list_id, position, text)
             SELECT quest_id, id, 0, 'Plant a tree' FROM passage RETURNING id
           ), notes AS (
             INSERT INTO list_item_notes (list_item_id, text)
-            SELECT id, 'Retired note' FROM spell
+            SELECT id, 'Retired note' FROM task
           ), revisions AS (
             INSERT INTO list_changes (list_id, version, inverse)
             SELECT id, 1, '{"kind":"remove","notes":[{"text":"Retired note"}]}'::jsonb
@@ -59,7 +61,7 @@ describe("retired feature migration", () => {
             (SELECT array_agg(monster ORDER BY monster) FROM fights) AS monsters,
             (SELECT count(*)::integer FROM fighters) AS fighters,
             (SELECT array_agg(event ORDER BY event) FROM events) AS events,
-            (SELECT text FROM list_items) AS spell,
+            (SELECT text FROM list_items) AS task,
             (SELECT inverse FROM list_changes) AS inverse,
             (SELECT count(*)::integer FROM list_item_notes) AS notes
         `),
@@ -68,7 +70,7 @@ describe("retired feature migration", () => {
             monsters: ["skeleton"],
             fighters: 1,
             events: ["adding"],
-            spell: "Plant a tree",
+            task: "Plant a tree",
             inverse: { kind: "remove" },
             notes: 0,
           },

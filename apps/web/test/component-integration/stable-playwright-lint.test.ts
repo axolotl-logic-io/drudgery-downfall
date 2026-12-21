@@ -142,7 +142,7 @@ const BROWSER_SCOPE_EXAMPLES: readonly LintExample[] = [
     BROWSER_SCOPE_MESSAGE,
   ],
   [
-    '{ const path = "/library"; page.evaluate(() => location.pathname === path); }',
+    '{ const path = "/grimoires"; page.evaluate(() => location.pathname === path); }',
     BROWSER_SCOPE_MESSAGE,
   ],
   ["page.evaluate((title) => document.title === title, title);"],

@@ -4,7 +4,7 @@ import preview from "../../../../.storybook/preview.tsx";
 const meta = preview.meta({
   component: SectionHead,
   tags: ["autodocs"],
-  args: { id: "coming-up", title: "Coming up", detail: "3 dates" },
+  args: { id: "daily", title: "Daily", detail: "3 tasks" },
 });
 
 export const Default = meta.story({});

@@ -946,6 +946,27 @@
       "when": 1797729729745,
       "tag": "0134_better_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1797874943473,
+      "tag": "0135_passage_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1797878557989,
+      "tag": "0136_drop_plain_date_and_note_passages",
+      "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1797881360687,
+      "tag": "0137_drop_list_item_notes",
+      "breakpoints": true
     }
   ]
 }

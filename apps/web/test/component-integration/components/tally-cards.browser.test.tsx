@@ -8,7 +8,7 @@ import { render } from "vitest-browser-react";
 import { incrementTallyAction } from "@/actions/tallies/tally-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
@@ -31,7 +31,7 @@ const PASSAGE: Passage = {
 };
 const status = page.getByRole("status").filter({ hasText: TALLIES_COPY.saved });
 
-const CONTENTS: readonly Spell[] = TALLY_GRIMOIRE.tallies.map(
+const CONTENTS: readonly Task[] = TALLY_GRIMOIRE.tallies.map(
   ({ id, text }) => ({
     id,
     text,
@@ -95,16 +95,10 @@ describe("use_case_tally_passages", () => {
     // A tally has no check-off and can't be made recurring.
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
 
-    await words
-      .getByRole(...named("button", PASSAGES_COPY.actions("tally")))
-      .click();
+    await words.getByRole(...named("button", PASSAGES_COPY.actions)).click();
 
     await expect
-      .element(
-        page.getByRole(
-          ...named("menuitem", PASSAGES_COPY.removeSpell("tally")),
-        ),
-      )
+      .element(page.getByRole(...named("menuitem", PASSAGES_COPY.removeTask)))
       .toBeVisible();
   });
 

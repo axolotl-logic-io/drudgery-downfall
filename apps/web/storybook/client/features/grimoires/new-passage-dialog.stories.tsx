@@ -20,7 +20,7 @@ const meta = preview.meta({
   },
 });
 
-export const NewSchedulePassage = meta.story({
+export const NewTaskPassage = meta.story({
   play: async ({
     canvas,
     userEvent,
@@ -35,16 +35,16 @@ export const NewSchedulePassage = meta.story({
     );
     await userEvent.click(
       kind.getByRole("radio", {
-        name: `${PASSAGES_COPY.kinds.schedule} ${COPY.tiles("schedule")}`,
+        name: `${PASSAGES_COPY.kinds.task} ${COPY.tiles("task")}`,
       }),
     );
     await userEvent.click(kind.getByRole("button", { name: COPY.next }));
     const details = within(
-      await screen.findByRole("dialog", { name: COPY.titleOf("schedule") }),
+      await screen.findByRole("dialog", { name: COPY.titleOf("task") }),
     );
     await userEvent.type(
       details.getByRole("textbox", { name: PASSAGES_COPY.fields.name }),
-      "Week",
+      "Chores",
     );
   },
 });

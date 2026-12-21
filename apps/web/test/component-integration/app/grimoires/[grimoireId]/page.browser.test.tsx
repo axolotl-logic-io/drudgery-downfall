@@ -4,7 +4,7 @@ import { render } from "vitest-browser-react";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import { pinPassageAction } from "@/actions/passages/passage-pin-actions.ts";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
 import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
@@ -13,15 +13,15 @@ import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import {
   PASSAGE_ID,
   type PassageKind,
 } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
@@ -39,7 +39,6 @@ import {
   reduceMotion,
   setViewport,
 } from "../../../../support/stable/browser.ts";
-import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 import {
   SIGNED_IN_USER,
@@ -106,14 +105,13 @@ const CHORES: Passage = {
   type: "task",
   version: 0,
 };
-const CHORE: Spell = {
-  id: SPELL_ID.parse("7b2a1d3f-4c5e-4f6a-9b0c-1d2e3f4a5b6c"),
+const CHORE: Task = {
+  id: TASK_ID.parse("7b2a1d3f-4c5e-4f6a-9b0c-1d2e3f4a5b6c"),
   text: "Find subtitles for the film night",
   taskNumber: 40,
   checkedOff: false,
   recurring: false,
   cadence: "daily",
-  day: null,
   createdAt: new Date("2026-11-20T09:00:00Z"),
 };
 
@@ -121,19 +119,17 @@ const CHORE: Spell = {
 // unpinned.
 function mockChores(): void {
   mockGrimoireOverview();
-  const items = vi.mocked(readSpellsNow).getMockImplementation();
+  const items = vi.mocked(readTasksNow).getMockImplementation();
   vi.mocked(readPassages).mockResolvedValue([TASKS, PHRASES, CHORES]);
-  vi.mocked(readSpellsNow).mockImplementation(
-    (user, quest, listId, ...rest) => {
-      if (listId === CHORES.id) {
-        return Promise.resolve([CHORE]);
-      }
-      if (items === undefined) {
-        return Promise.resolve([]);
-      }
-      return items(user, quest, listId, ...rest);
-    },
-  );
+  vi.mocked(readTasksNow).mockImplementation((user, quest, listId, ...rest) => {
+    if (listId === CHORES.id) {
+      return Promise.resolve([CHORE]);
+    }
+    if (items === undefined) {
+      return Promise.resolve([]);
+    }
+    return items(user, quest, listId, ...rest);
+  });
 }
 
 // The names of the pinned lists, in their order.
@@ -197,7 +193,7 @@ describe("quest Overview", () => {
 
   describe("use_case_open_grimoire: pinned list item dialogs", () => {
     const Adder = GRIMOIRE_OVERVIEW_COPY.adder;
-    const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS.type, TASKS.name);
+    const TasksAdd = GRIMOIRE_OVERVIEW_COPY.addTo(TASKS.name);
 
     function tasks(): ReturnType<typeof page.getByRole> {
       return page.getByRole(...named("region", TASKS.name));
@@ -212,12 +208,12 @@ describe("quest Overview", () => {
     }
 
     function field(): ReturnType<typeof page.getByRole> {
-      return dialog().getByRole(...named("textbox", Adder.text(TASKS.type)));
+      return dialog().getByRole(...named("textbox", Adder.text));
     }
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeSpellAction)
+      vi.mocked(changeTaskAction)
         .mockReset()
         .mockResolvedValue(
           savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),
@@ -236,7 +232,7 @@ describe("quest Overview", () => {
       await field().fill("Read a chapter aloud");
       await userEvent.keyboard("{Enter}");
 
-      expect(changeSpellAction).toHaveBeenLastCalledWith({
+      expect(changeTaskAction).toHaveBeenLastCalledWith({
         questId: FOX_GRIMOIRE.id,
         listId: TASKS.id,
         change: { kind: "add", text: "Read a chapter aloud" },
@@ -248,12 +244,12 @@ describe("quest Overview", () => {
         .toBeVisible();
 
       const redoVersion = TASKS.version + 2;
-      vi.mocked(changeSpellAction).mockResolvedValueOnce(
+      vi.mocked(changeTaskAction).mockResolvedValueOnce(
         savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, redoVersion, "redo"),
       );
       await page.getByRole(...named("button", PASSAGES_COPY.undo)).click();
 
-      expect(changeSpellAction).toHaveBeenLastCalledWith({
+      expect(changeTaskAction).toHaveBeenLastCalledWith({
         questId: FOX_GRIMOIRE.id,
         listId: TASKS.id,
         change: { kind: "undo", version: TASKS.version + 1 },
@@ -263,12 +259,12 @@ describe("quest Overview", () => {
         .element(page.getByText(PASSAGES_COPY.undoneChange))
         .toBeVisible();
 
-      vi.mocked(changeSpellAction).mockResolvedValueOnce(
+      vi.mocked(changeTaskAction).mockResolvedValueOnce(
         savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, redoVersion + 1),
       );
       await page.getByRole(...named("button", PASSAGES_COPY.redo)).click();
 
-      expect(changeSpellAction).toHaveBeenLastCalledWith({
+      expect(changeTaskAction).toHaveBeenLastCalledWith({
         questId: FOX_GRIMOIRE.id,
         listId: TASKS.id,
         change: { kind: "redo", version: redoVersion },
@@ -293,7 +289,7 @@ describe("quest Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeSpellAction).mockReset();
+      vi.mocked(changeTaskAction).mockReset();
     });
 
     test("keeps a checked-off recurring task in place, hides a checked-off one-off task and counts only open tasks", {
@@ -317,7 +313,7 @@ describe("quest Overview", () => {
         )
         .toBeVisible();
 
-      const check = holdAction(vi.mocked(changeSpellAction));
+      const check = holdAction(vi.mocked(changeTaskAction));
       checkboxOf(SKETCH).element().focus();
       await userEvent.keyboard(" ");
 
@@ -341,22 +337,22 @@ describe("quest Overview", () => {
     });
   });
 
-  describe("use_case_open_grimoire: dragging a spell to another pinned passage", () => {
-    function handleOf(spell: Spell): ReturnType<typeof page.getByRole> {
+  describe("use_case_open_grimoire: dragging a task to another pinned passage", () => {
+    function handleOf(task: Task): ReturnType<typeof page.getByRole> {
       return page
         .getByRole(...named("region", TASKS.name))
-        .getByRole(...named("button", REORDER_COPY.reorder(spell.text)));
+        .getByRole(...named("button", REORDER_COPY.reorder(task.text)));
     }
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeSpellAction).mockReset();
+      vi.mocked(changeTaskAction).mockReset();
     });
 
-    test("drops a task on a spell in another pinned passage, just before it", {
+    test("drops a task on a task in another pinned passage, just before it", {
       tags: ["visual-pointer"],
     }, async () => {
-      const move = holdAction(vi.mocked(changeSpellAction));
+      const move = holdAction(vi.mocked(changeTaskAction));
       await open(FOX_GRIMOIRE);
       const phrase = page
         .getByRole(...named("region", PHRASES.name))
@@ -526,7 +522,7 @@ describe("quest Overview", () => {
       expect(form?.get("questId")).toBe(FOX_GRIMOIRE.id);
       expect(form?.get("name")).toBe("Words");
       expect(form?.get("type")).toBe("tally");
-      expect(changeSpellAction).not.toHaveBeenCalled();
+      expect(changeTaskAction).not.toHaveBeenCalled();
       await expect.element(dialog()).not.toBeInTheDocument();
       await expect
         .element(
@@ -699,14 +695,12 @@ describe("quest Overview", () => {
       await open(FOX_GRIMOIRE);
 
       await grimoirePanel.open();
-      await chooseOption(
-        panel.getByLabelText(TIMER_COPY.workLabel),
-        "25 minutes",
-      );
-      await chooseOption(
-        panel.getByLabelText(TIMER_COPY.breakLabel),
-        TIMER_COPY.minutes(CHOSEN_BREAK_MINUTES),
-      );
+      await panel
+        .getByLabelText(TIMER_COPY.workLabel)
+        .selectOptions("25 minutes");
+      await panel
+        .getByLabelText(TIMER_COPY.breakLabel)
+        .selectOptions(TIMER_COPY.minutes(CHOSEN_BREAK_MINUTES));
 
       const startedAt = Date.now();
       const clock = vi.spyOn(Date, "now").mockReturnValue(startedAt);

@@ -4,8 +4,6 @@ import { named } from "../../stable/named.ts";
 import { click, fill, select } from "../../stable/playwright.ts";
 import { sitePanel } from "../site-panel/playwright.ts";
 
-const TEXT_FIELD = /^(?:Task|Spell|Prophecy)$/u;
-
 function trigger(panel: Locator): Locator {
   return panel.getByRole(...named("button", QUICK_ADD_COPY.panelItem));
 }
@@ -15,7 +13,7 @@ function dialog(page: Page): Locator {
 }
 
 function text(panel: Locator): Locator {
-  return panel.getByRole(...named("textbox", TEXT_FIELD));
+  return panel.getByRole(...named("textbox", QUICK_ADD_COPY.textLabel));
 }
 
 function submitButton(panel: Locator): Locator {

@@ -2,13 +2,13 @@
 
 import { describe, expect, test } from "vitest";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
@@ -26,14 +26,13 @@ function list(id: PassageId, name: string, type: Passage["type"]): Passage {
   return { id, position: 0, name, type, version: 0 };
 }
 
-function item(id: string, text: string, checkedOff = false): Spell {
+function item(id: string, text: string, checkedOff = false): Task {
   return {
-    id: SPELL_ID.parse(id),
+    id: TASK_ID.parse(id),
     text,
     taskNumber: null,
     checkedOff,
     recurring: false,
-    day: null,
     cadence: "daily",
     createdAt: new Date("2026-11-20T09:00:00Z"),
   };
@@ -54,7 +53,7 @@ const OTHER_QUOTE = item(
 );
 
 const QUOTES_FOLIO: PassageSummary = {
-  list: list(QUOTES, "Quotes", "plain"),
+  list: list(QUOTES, "Quotes", "task"),
   contents: [OPEN_QUOTE, OTHER_QUOTE],
   href: grimoirePath(GRIMOIRE, QUOTES),
 };
@@ -73,18 +72,16 @@ const ESSAY_FOLIO: PassageSummary = {
 };
 
 describe("use_case_open_grimoire: a list's size in the All lists table", () => {
-  test("counts a list's items, and a task list's open tasks", () => {
-    expect(passageSize(QUOTES_FOLIO, undefined)).toBe(
-      GRIMOIRE_OVERVIEW_COPY.passageSize("plain", 2),
+  test("counts a task list's open tasks", () => {
+    expect(passageSize(QUOTES_FOLIO)).toBe(
+      GRIMOIRE_OVERVIEW_COPY.passageSize("task", 2),
     );
-    expect(passageSize(TASKS_FOLIO, undefined)).toBe(
+    expect(passageSize(TASKS_FOLIO)).toBe(
       GRIMOIRE_OVERVIEW_COPY.passageSize("task", 0),
     );
   });
 
   test("counts an essay's words", () => {
-    expect(passageSize(ESSAY_FOLIO, undefined)).toBe(
-      ESSAY_COPY.words(ESSAY_WORDS),
-    );
+    expect(passageSize(ESSAY_FOLIO)).toBe(ESSAY_COPY.words(ESSAY_WORDS));
   });
 });

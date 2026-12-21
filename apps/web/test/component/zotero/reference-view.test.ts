@@ -6,7 +6,7 @@ import {
 } from "@/shared/presentation/zotero/reference-view.ts";
 import { note, reference } from "../../support/zotero/reference-test-kit.ts";
 
-describe("Zotero Collection list filters", () => {
+describe("Zotero List passage filters", () => {
   const checked = reference("Austen, Jane", "Emma", { checked: true });
   const waiting = reference("Baldwin, James", "Giovanni's Room", {
     pending: true,

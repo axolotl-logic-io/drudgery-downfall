@@ -1,4 +1,4 @@
-// What the Zotero Collection list pages show of a list and its references:
+// What the Zotero List passage pages show of a list and its references:
 // the list, each reference with its checkmark, Burial and notes, and the
 // notes waiting for the next sync. The browser imports this module, so it
 // imports nothing server-only.
@@ -34,7 +34,7 @@ interface ZoteroReferenceSummary {
   readonly buried: boolean;
 }
 
-// One reference of a Zotero Collection list, as its Scroll page shows it.
+// One reference of a Zotero List passage, as its Scroll page shows it.
 interface ZoteroReference extends ZoteroReferenceSummary {
   // The item's page on zotero.org, if Zotero gave one.
   readonly href: string | undefined;
@@ -47,7 +47,7 @@ interface ZoteroReference extends ZoteroReferenceSummary {
   readonly notes: readonly ZoteroReferenceNote[];
 }
 
-// A Zotero Collection list, as everyone in its quest sees it.
+// A Zotero List passage, as everyone in its quest sees it.
 interface ZoteroPassage {
   readonly list: Passage;
   readonly collectionName: string;

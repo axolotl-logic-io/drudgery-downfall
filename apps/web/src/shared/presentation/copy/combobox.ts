@@ -1,5 +1,5 @@
 const COMBOBOX_COPY = {
-  noMatches: "No matches",
+  noMatches: "No matches.",
   searchStatus: "Search results",
 };
 

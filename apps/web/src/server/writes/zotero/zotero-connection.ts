@@ -14,7 +14,7 @@ import {
 } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { LIBRARY_PATH, localPath } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH, localPath } from "@/shared/domain/routes.ts";
 import {
   endZoteroConnection,
   saveZoteroAuthorization,
@@ -30,7 +30,7 @@ function returnPathOf(value: string): string {
   const [path = "", query] = value.split("?", 2);
   const local = localPath(path);
   if (local === undefined) {
-    return LIBRARY_PATH;
+    return GRIMOIRES_PATH;
   }
   const section = new URLSearchParams(query).get("section");
   if (section === null || localPath(`/${section}`) === undefined) {
@@ -98,7 +98,7 @@ async function finishZoteroConnection(
 ): Promise<string> {
   const request = await takeZoteroAuthorization(owner, token);
   if (request === undefined) {
-    return withOutcome(LIBRARY_PATH, "failed");
+    return withOutcome(GRIMOIRES_PATH, "failed");
   }
   try {
     const apiKey = await finishAuthorization({

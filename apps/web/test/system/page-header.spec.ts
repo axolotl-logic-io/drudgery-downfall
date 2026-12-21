@@ -61,7 +61,7 @@ test.describe("use_case_current_timer", () => {
     await click(focus.getByRole(...named("button", TIMER_COPY.openPanel)));
     await expect(
       focusPanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
-    ).toHaveValue("25 minutes");
+    ).toHaveValue("25");
     await click(
       focusPanel.getByRole(...named("button", TIMER_COPY.closePanel)),
     );
@@ -77,6 +77,6 @@ test.describe("use_case_current_timer", () => {
     await expect(homePanel.getByRole("tablist")).toHaveCount(0);
     await expect(
       homePanel.getByRole(...named("combobox", TIMER_COPY.workLabel)),
-    ).toHaveValue("25 minutes");
+    ).toHaveValue("25");
   });
 });

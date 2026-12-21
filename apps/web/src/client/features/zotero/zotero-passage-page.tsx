@@ -1,6 +1,5 @@
 "use client";
 
-import type { Route } from "next";
 import {
   type JSX,
   useActionState,
@@ -25,7 +24,6 @@ import {
   PassageEmpty,
   PassageHeader,
 } from "@/shared/presentation/passages/passage-heading.tsx";
-import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
@@ -203,21 +201,16 @@ function PassageNotices({
   );
 }
 
-// A Zotero Collection list on its own page: a link back to the quest, the
-// list's name and size, and for the quest's owner its settings and Sync;
+// A Zotero List passage on its own page, under its name in the header: the
+// list's size, and for the quest's owner its settings and Sync;
 // then the last sync, a search field with the Filter menu, and the
 // references in the list's order.
 function ZoteroPassagePage({
   questId,
-  quest,
-  back,
   zotero,
   owner,
 }: {
   readonly questId: GrimoireId;
-  // The quest's name, for the link back to it.
-  readonly quest: string;
-  readonly back: Route;
   readonly zotero: ZoteroPassage;
   // Whether the viewer owns the quest.
   readonly owner: boolean;
@@ -239,6 +232,11 @@ function ZoteroPassagePage({
   } else if (zotero.checkmarksShown) {
     checkmarks = "shown";
   }
+  const { empty: ownerEmpty, emptyShared } = COPY;
+  let empty: string = emptyShared;
+  if (owner) {
+    empty = ownerEmpty;
+  }
   // The filters that read checkmarks wait while the list shows none.
   const checkable = checkmarks !== "hidden";
   const inEffect: ReferenceFilters = {
@@ -253,13 +251,7 @@ function ZoteroPassagePage({
       className="list-page"
     >
       <PassageHeader
-        title={list.name}
         count={COPY.count(open.length)}
-        back={
-          <BackLink href={back} aria-label={ZOTERO_COPY.setup.back(quest)}>
-            {quest}
-          </BackLink>
-        }
         actions={
           owner === true && (
             <PassageSettings questId={questId} zotero={zotero} />
@@ -281,9 +273,7 @@ function ZoteroPassagePage({
           onChange={setFilters}
         />
       </div>
-      {zotero.references.length === 0 && (
-        <PassageEmpty>{COPY.empty}</PassageEmpty>
-      )}
+      {zotero.references.length === 0 && <PassageEmpty>{empty}</PassageEmpty>}
       <ZoteroReferences
         questId={questId}
         listId={list.id}

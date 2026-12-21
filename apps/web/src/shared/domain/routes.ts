@@ -6,7 +6,7 @@ const SIGN_IN_PATH = "/login";
 
 // Home is the signed-in landing destination.
 const HOME_PATH = "/";
-const LIBRARY_PATH = "/library";
+const GRIMOIRES_PATH = "/grimoires";
 const GRIMOIRES_SEGMENT = "grimoires";
 
 // The page a sign-in link opens, and its parameter naming where continuing
@@ -29,9 +29,9 @@ function localPath(value: unknown): string | undefined {
 }
 
 export {
+  GRIMOIRES_PATH,
   GRIMOIRES_SEGMENT,
   HOME_PATH,
-  LIBRARY_PATH,
   localPath,
   PAGE_ADDRESS_HEADER,
   SIGN_IN_DESTINATION_PARAMETER,

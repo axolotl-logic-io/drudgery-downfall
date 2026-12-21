@@ -22,15 +22,11 @@ import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
-import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
-import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { Switch } from "@/shared/presentation/ui/switch.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 
 type Format = "rich" | "plain" | "markdown" | "word";
 const FORMATS: readonly Format[] = ["rich", "plain", "markdown", "word"];
@@ -139,13 +135,7 @@ function WordPreview({
   );
 }
 
-function ExportPage({
-  address,
-  essay,
-}: {
-  readonly address: EssayAddress;
-  readonly essay: EssayExport;
-}): JSX.Element {
+function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   const [format, setFormat] = useState<Format>("rich");
   const [headings, setHeadings] = useState(false);
   const switchId = useId();
@@ -264,10 +254,6 @@ function ExportPage({
       flow="grid gap-2"
       className="list-page"
     >
-      <header>
-        <BackLink href={essayPath(address)}>{essay.title}</BackLink>
-        <Heading size="folio">{COPY.export}</Heading>
-      </header>
       <Tabs.Root
         value={format}
         onValueChange={chooseFormat}

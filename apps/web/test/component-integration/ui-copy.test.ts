@@ -1,5 +1,18 @@
 import ts from "typescript";
 import { describe, expect, test } from "vitest";
+import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
+import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
+import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { SCHEDULES_COPY } from "@/shared/presentation/copy/schedules.ts";
+import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 
 const COPY_MODULES = import.meta.glob<Record<string, unknown>>(
   "/src/shared/presentation/copy/*.ts",
@@ -147,5 +160,151 @@ describe("UI copy", () => {
     }
 
     expect(diagnostics.join("\n")).toBe("");
+  });
+});
+
+// Each empty state teaches the next step: the goal, then the place and the
+// control to select, named as the UI labels them. Renaming a control without
+// its tutorial fails here.
+const NEW_PASSAGE: string = GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage;
+const PIN: string = GRIMOIRE_OVERVIEW_COPY.pinAction;
+const ZOTERO_LIST: string = PASSAGES_COPY.kinds["zotero-collection"];
+const TUTORIALS: readonly (readonly [string, string, readonly string[]])[] = [
+  ["HOME_COPY.noPins", HOME_COPY.noPins, [PIN, HOME_COPY.all]],
+  [
+    "HOME_COPY.noSchedules",
+    HOME_COPY.noSchedules,
+    [PASSAGES_COPY.settings, SCHEDULES_COPY.add],
+  ],
+  [
+    "HOME_COPY.noTasks(daily, true)",
+    HOME_COPY.noTasks("daily", true),
+    [HOME_COPY.addTask("daily")],
+  ],
+  [
+    "HOME_COPY.noTasks(weekly, false)",
+    HOME_COPY.noTasks("weekly", false),
+    [PASSAGES_COPY.kinds.task, GRIMOIRES_PAGE_COPY.name, NEW_PASSAGE],
+  ],
+  [
+    "GRIMOIRES_PAGE_COPY.emptyPins",
+    GRIMOIRES_PAGE_COPY.emptyPins,
+    [PIN, GRIMOIRES_PAGE_COPY.all],
+  ],
+  [
+    "GRIMOIRES_PAGE_COPY.none",
+    GRIMOIRES_PAGE_COPY.none,
+    [NEW_GRIMOIRE_COPY.open],
+  ],
+  [
+    "GRIMOIRES_PAGE_COPY.noPassagesHere",
+    GRIMOIRES_PAGE_COPY.noPassagesHere,
+    [GRIMOIRES_PAGE_COPY.open, NEW_PASSAGE],
+  ],
+  [
+    "GRIMOIRES_PAGE_COPY.noneShown",
+    GRIMOIRES_PAGE_COPY.noneShown,
+    [GRIMOIRES_PAGE_COPY.shows],
+  ],
+  [
+    "GRIMOIRE_OVERVIEW_COPY.pinned.none",
+    GRIMOIRE_OVERVIEW_COPY.pinned.none,
+    [PIN, GRIMOIRE_OVERVIEW_COPY.allPassages.title],
+  ],
+  [
+    "GRIMOIRE_OVERVIEW_COPY.allPassages.none",
+    GRIMOIRE_OVERVIEW_COPY.allPassages.none,
+    [NEW_PASSAGE],
+  ],
+  [
+    "PASSAGE_PAGE_COPY.empty(task)",
+    PASSAGE_PAGE_COPY.empty("task"),
+    [PASSAGES_COPY.addTask, PASSAGE_PAGE_COPY.add],
+  ],
+  [
+    "PASSAGE_PAGE_COPY.empty(tally)",
+    PASSAGE_PAGE_COPY.empty("tally"),
+    [PASSAGES_COPY.addTask, PASSAGE_PAGE_COPY.add],
+  ],
+  [
+    "ESSAY_COPY.empty",
+    ESSAY_COPY.empty,
+    [ESSAY_COPY.paragraph, ESSAY_COPY.section],
+  ],
+  [
+    "ESSAY_COPY.pinnedEmpty",
+    ESSAY_COPY.pinnedEmpty,
+    [ESSAY_COPY.paragraph, ESSAY_COPY.section],
+  ],
+  ["ESSAY_COPY.notes.empty", ESSAY_COPY.notes.empty, [ESSAY_COPY.notes.add]],
+  [
+    "ESSAY_COPY.noCitationCollections",
+    ESSAY_COPY.noCitationCollections,
+    [NEW_PASSAGE, ZOTERO_LIST],
+  ],
+  [
+    "ESSAY_COPY.noReferences",
+    ESSAY_COPY.noReferences,
+    [ZOTERO_COPY.list.sync, ZOTERO_LIST],
+  ],
+  ["ZOTERO_COPY.list.empty", ZOTERO_COPY.list.empty, [ZOTERO_COPY.list.sync]],
+  ["ZOTERO_COPY.list.emptyShared", ZOTERO_COPY.list.emptyShared, []],
+  [
+    "ZOTERO_COPY.list.pinnedEmpty",
+    ZOTERO_COPY.list.pinnedEmpty,
+    [ZOTERO_COPY.list.sync],
+  ],
+  ["ZOTERO_COPY.setup.noCollections", ZOTERO_COPY.setup.noCollections, []],
+  ["SCHEDULES_COPY.none", SCHEDULES_COPY.none, [SCHEDULES_COPY.add]],
+  [
+    "TIMER_COPY.idle",
+    TIMER_COPY.idle,
+    [TIMER_COPY.openPanel, TIMER_COPY.start],
+  ],
+  ["FIGHTS_COPY.noMonster", FIGHTS_COPY.noMonster, [FIGHTS_COPY.choose]],
+  [
+    "GRIMOIRE_MEMBERS_COPY.alone",
+    GRIMOIRE_MEMBERS_COPY.alone,
+    [GRIMOIRE_MEMBERS_COPY.emailLabel, GRIMOIRE_MEMBERS_COPY.invite],
+  ],
+  [
+    "QUICK_ADD_COPY.noGrimoires",
+    QUICK_ADD_COPY.noGrimoires,
+    [GRIMOIRES_PAGE_COPY.name, NEW_GRIMOIRE_COPY.open],
+  ],
+  [
+    "QUICK_ADD_COPY.noPassages",
+    QUICK_ADD_COPY.noPassages,
+    [PASSAGES_COPY.kinds.task, NEW_PASSAGE],
+  ],
+];
+
+// Each tutorial with each label it names, and the word it asks the user
+// to act with.
+const NAMED: readonly (readonly [string, string, string])[] = TUTORIALS.flatMap(
+  ([name, text, labels]) => {
+    if (labels.length === 0) {
+      return [];
+    }
+    return [...labels, "select"].map(
+      (label): readonly [string, string, string] => [name, text, label],
+    );
+  },
+);
+const GOAL_FIRST = /^To /u;
+const POINTER_WORDS = /\b(?:click|tap)/iu;
+
+describe("Empty-state tutorials", () => {
+  test.each(TUTORIALS)("%s puts the goal first", (_, text) => {
+    expect(text).toMatch(GOAL_FIRST);
+    expect(text).not.toMatch(POINTER_WORDS);
+  });
+
+  test.each(NAMED)("%s names %s", (_, text, label) => {
+    expect(text).toContain(label);
+  });
+
+  test("the pin buttons start with the label the tutorials name", () => {
+    expect(GRIMOIRE_OVERVIEW_COPY.pin("Notes")).toBe(`${PIN} Notes`);
   });
 });

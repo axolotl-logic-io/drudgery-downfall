@@ -6,7 +6,7 @@ import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { type HomePin, homePins } from "@/shared/domain/home/home-pins.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
-// The user's pinned Home sections, in order.
+// The user's pinned Home widgets, in order.
 async function readHomePins(user: UserId): Promise<readonly HomePin[]> {
   "use cache";
   keepRead(user, []);

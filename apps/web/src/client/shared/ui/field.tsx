@@ -2,6 +2,7 @@
 
 import { Combobox } from "@base-ui/react/combobox";
 import {
+  type ChangeEvent,
   type ComponentProps,
   type JSX,
   type ReactNode,
@@ -11,6 +12,7 @@ import {
 } from "react";
 import { COMBOBOX_COPY } from "@/shared/presentation/copy/combobox.ts";
 import {
+  NativeSelect,
   TextArea,
   TextInput,
 } from "@/shared/presentation/ui/field-control.tsx";
@@ -39,7 +41,7 @@ interface ControlWiring {
 
 // A control's own attributes. className adds utilities to the field's look,
 // such as a textarea's height.
-type ControlProps<Tag extends "input" | "textarea"> = Omit<
+type ControlProps<Tag extends "input" | "textarea" | "select"> = Omit<
   ComponentProps<Tag>,
   "id" | "aria-describedby" | "aria-invalid"
 >;
@@ -111,11 +113,7 @@ type SelectProps = Omit<
   readonly defaultValue?: string | number | undefined;
   readonly options: readonly SelectOption[];
   readonly onValueChange?: (value: string) => void;
-  readonly onInputValueChange?: (value: string) => void;
-} & Pick<
-    Combobox.Root.Props<SelectOption>,
-    "autoHighlight" | "filter" | "inputValue"
-  >;
+};
 
 function optionValue(option: SelectOption): string {
   return String(option.value);
@@ -163,6 +161,36 @@ export function TextAreaField({
   );
 }
 
+// A labelled browser select menu of fixed options, such as a timer length.
+// The user picks one option and cannot type.
+export function NativeSelectField({
+  label,
+  hint,
+  error,
+  wrapperClassName = "",
+  onValueChange,
+  ...select
+}: FieldWords &
+  Omit<ControlProps<"select">, "children" | "onChange"> & {
+    readonly options: ComponentProps<typeof NativeSelect>["options"];
+    readonly onValueChange?: ((value: string) => void) | undefined;
+    readonly wrapperClassName?: string;
+  }): JSX.Element {
+  const words = { label, hint, error };
+  const ids = useFieldIds(words);
+  const change = useCallback(
+    (event: ChangeEvent<HTMLSelectElement>): void => {
+      onValueChange?.(event.currentTarget.value);
+    },
+    [onValueChange],
+  );
+  return (
+    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
+      <NativeSelect {...select} {...ids.wiring} onChange={change} />
+    </FieldFrame>
+  );
+}
+
 export function SelectControl({
   options,
   onValueChange,
@@ -172,10 +200,6 @@ export function SelectControl({
   form,
   required,
   disabled,
-  autoHighlight,
-  filter,
-  inputValue,
-  onInputValueChange,
   className = "",
   ...input
 }: SelectProps): JSX.Element {
@@ -203,17 +227,14 @@ export function SelectControl({
     },
     [onValueChange],
   );
+  // Escape closes the list and keeps the chosen option's text.
   const edit = useCallback(
-    (text: string, details: Combobox.Root.ChangeEventDetails): void => {
+    (_text: string, details: Combobox.Root.ChangeEventDetails): void => {
       if (details.reason === "escape-key") {
         details.cancel();
-        return;
-      }
-      if (details.reason === "input-change") {
-        onInputValueChange?.(text);
       }
     },
-    [onInputValueChange],
+    [],
   );
   const selected = options.find((option) => option.value === value) ?? null;
   const initial =
@@ -233,9 +254,6 @@ export function SelectControl({
       form={form}
       required={required}
       disabled={disabled}
-      autoHighlight={autoHighlight}
-      filter={filter}
-      inputValue={inputValue}
       onInputValueChange={edit}
       itemToStringValue={optionValue}
       isItemEqualToValue={sameOption}

@@ -6,7 +6,7 @@ import { click } from "../../stable/playwright.ts";
 // Wait for this Sync's reply and for the List page to finish applying it.
 // The list and its last sync status still show the previous result in flight.
 async function syncZoteroPassage(page: Page): Promise<void> {
-  await test.step("Sync the Zotero Collection list", async () => {
+  await test.step("Sync the Zotero List passage", async () => {
     const ready = page.getByRole(
       ...named("button", ZOTERO_COPY.list.sync, { disabled: false }),
     );
