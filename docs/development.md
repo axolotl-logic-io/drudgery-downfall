@@ -34,7 +34,9 @@ To generate a migration after changing the tables in `apps/web/src/server/infras
 mise run //apps/web:db:generate
 ```
 
-Include its output in the pull request. Drizzle Kit generates the next migration from the latest schema snapshot in `apps/web/drizzle/meta/`. The migrator uses the SQL files and `_journal.json`. If Drizzle's upgrade tooling asks for pruned snapshots, restore them from Git.
+Include its output in the pull request. Don't change a migration that `main` already has: every merge into `main` applies its migrations to production, and the release refuses to migrate when an applied file or its `_journal.json` entry changes. The `lint` check fails a pull request that changes one. To restore a migration to what production applied, label the pull request `applied-migration-repair`.
+
+Drizzle Kit generates the next migration from the latest schema snapshot in `apps/web/drizzle/meta/`. The migrator uses the SQL files and `_journal.json`. If Drizzle's upgrade tooling asks for pruned snapshots, restore them from Git.
 
 ## Storybook
 

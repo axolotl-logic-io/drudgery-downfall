@@ -3,7 +3,8 @@ name: Lint
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited]
+    # labeled and unlabeled rerun the check when applied-migration-repair changes.
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -35,9 +36,15 @@ jobs:
           retry-on-snapshot-warnings: true
           show-openssf-scorecard: false
 
+      # Depth 2 keeps the merge commit's first parent, the tip of main.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          fetch-depth: 2
           persist-credentials: false
+
+      - name: Keep applied migrations unchanged
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'applied-migration-repair')
+        run: bash .github/scripts/applied-migrations.sh HEAD^1 HEAD
 
       # Node and the tasks, from the root mise.toml.
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
