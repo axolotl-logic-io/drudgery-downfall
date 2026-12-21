@@ -11,7 +11,13 @@ import type { Monster } from "@/shared/domain/fights/monsters.ts";
 import type { FightResult } from "@/shared/domain/health/health.ts";
 import { formatAmount } from "@/shared/presentation/copy/count.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { MONSTER_NAME_CLASSES } from "@/shared/presentation/fights/fight-classes.ts";
+import {
+  FIGHT_HEADING_CLASSES,
+  FIGHT_LABEL_CLASSES,
+  FIGHT_PORTRAIT_STRETCH_CLASSES,
+  FIGHT_STAT_SHEET_CLASSES,
+  MONSTER_NAME_CLASSES,
+} from "@/shared/presentation/fights/fight-classes.ts";
 import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/shared/presentation/fights/monster-art-classes.ts";
@@ -26,8 +32,6 @@ import {
   VitalValue,
 } from "@/shared/presentation/ui/vital-rows.tsx";
 
-const FIGHT_LABEL =
-  "mb-0.5 font-body text-muted text-xs uppercase tracking-wider";
 const FIGHT_LINE = "area-fight-line font-heading text-muted text-sm italic";
 
 function FightStatSheet({
@@ -36,7 +40,7 @@ function FightStatSheet({
   readonly monster: Monster;
 }): JSX.Element {
   return (
-    <dl className="area-fight-stats [&_dd]:wrap-anywhere mt-2 grid min-w-0 grid-cols-fight-stats gap-x-2 text-sm [&>div]:col-span-full [&>div]:grid [&>div]:grid-cols-subgrid [&>div]:py-0.5 [&_dd]:min-w-0 [&_dt]:whitespace-nowrap [&_dt]:font-semibold [&_dt]:text-muted">
+    <dl className={`area-fight-stats mt-2 ${FIGHT_STAT_SHEET_CLASSES}`}>
       <div>
         <dt>{FIGHTS_COPY.weakAgainstLabel}</dt>
         <dd>{FIGHTS_COPY.weakness(monster)}</dd>
@@ -73,6 +77,7 @@ function ResultEffects({
   );
 }
 
+// The monster's hit points, as a labelled meter.
 function FightHitPoints({
   monster,
   hitPointsLeft,
@@ -99,6 +104,9 @@ function FightHitPoints({
   );
 }
 
+// The monster's drawing. Beside a stat sheet it stands as a trading card,
+// with Flee beneath it while the user can flee. A stretched portrait keeps
+// its width and takes its card's height, as on the Badlands.
 function FightPortrait({
   monster,
   showStatSheet,
@@ -106,6 +114,7 @@ function FightPortrait({
   canFlee,
   busy,
   flee,
+  stretch = false,
 }: {
   readonly monster: Monster | undefined;
   readonly showStatSheet: boolean;
@@ -113,6 +122,7 @@ function FightPortrait({
   readonly canFlee: boolean;
   readonly busy: boolean;
   readonly flee: () => void;
+  readonly stretch?: boolean;
 }): JSX.Element | null {
   if (monster === undefined) {
     return null;
@@ -124,6 +134,9 @@ function FightPortrait({
     figureLayout =
       "aspect-trading-card h-full max-h-fight-illustration-max-height min-w-fight-illustration";
     portraitStyle = `min-h-0 flex-1 ${MONSTER_INK}`;
+    if (stretch === true) {
+      figureLayout = FIGHT_PORTRAIT_STRETCH_CLASSES;
+    }
   } else if (result) {
     portraitStyle += " text-muted";
     figureLayout += " max-w-18";
@@ -265,8 +278,7 @@ function FightCardContents({
   const { busy, flee } = useFlee(fight, focusHeading);
   let shown: FightResult | undefined;
   let label: string = FIGHTS_COPY.heading;
-  let headingClass =
-    "wrap-anywhere font-heading font-semibold text-2xl text-primary";
+  let headingClass: string = FIGHT_HEADING_CLASSES;
   if (fight === undefined) {
     shown = result;
     label = FIGHTS_COPY.resultHeading;
@@ -319,7 +331,7 @@ function FightCardContents({
                 >
                   {monster.name}
                 </h4>
-                <p className={FIGHT_LABEL}>{label}</p>
+                <p className={FIGHT_LABEL_CLASSES}>{label}</p>
               </>
             )}
           </div>
@@ -351,4 +363,4 @@ function FightCard(props: FightCardProps): JSX.Element {
   return <FightCardContents key={fight?.id ?? result?.fightId} {...props} />;
 }
 
-export { FightCard };
+export { FightCard, FightHitPoints, FightPortrait };

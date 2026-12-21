@@ -4,10 +4,10 @@ import { getDb } from "@/server/infrastructure/db/client.ts";
 import { recordEvents } from "@/server/writes/experience/experience-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { SKELETON } from "../support/fights-test-kit.ts";
+import { GNOME } from "../support/fights-test-kit.ts";
 import {
+  monsterCard,
   monsterGrid,
-  turnOverCard,
 } from "../support/parts/badlands/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -79,34 +79,28 @@ test.describe("use_case_badlands_fight", () => {
   }, async ({ account, page, testData }) => {
     await prepare(account, testData);
     await logIn(page, account, "/badlands");
-    const skeleton = await turnOverCard(page, SKELETON.name);
-    await click(choose(page, SKELETON.name));
+    const gnome = monsterCard(page, GNOME.name);
+    await click(choose(page, GNOME.name));
     const currentFight = page.getByRole(
       ...named("link", FIGHTS_COPY.fightOnHome),
     );
     await expect(currentFight).toBeFocused();
     await expect(
-      page.getByText(FIGHTS_COPY.finishFight(SKELETON.name)),
+      page.getByText(FIGHTS_COPY.finishFight(GNOME.name)),
     ).toBeVisible();
-    // The card turns face up, sealed as the fight in progress, with the
-    // monster's meter.
+    // The card shows the fight in progress, with the monster's meter.
     await expect(
-      skeleton.getByRole(
-        ...named("button", FIGHTS_COPY.turnOver(SKELETON.name)),
-      ),
-    ).toHaveAttribute("aria-expanded", "false");
-    await expect(
-      skeleton.getByText(FIGHTS_COPY.fightingLabel, { exact: true }),
+      gnome.getByText(FIGHTS_COPY.fightingLabel, { exact: true }),
     ).toBeVisible();
     await expect(
-      skeleton.getByRole(...named("meter", FIGHTS_COPY.meter(SKELETON))),
-    ).toHaveAttribute("value", String(SKELETON.hitPoints));
+      gnome.getByRole(...named("meter", FIGHTS_COPY.meter(GNOME))),
+    ).toHaveAttribute("value", String(GNOME.hitPoints));
     await expect(fightButtons(page)).toHaveCount(0);
     await click(currentFight);
     await expect(
       page
-        .getByRole(...named("region", SKELETON.name))
-        .getByRole(...named("meter", FIGHTS_COPY.meter(SKELETON))),
-    ).toHaveAttribute("value", String(SKELETON.hitPoints));
+        .getByRole(...named("region", GNOME.name))
+        .getByRole(...named("meter", FIGHTS_COPY.meter(GNOME))),
+    ).toHaveAttribute("value", String(GNOME.hitPoints));
   });
 });

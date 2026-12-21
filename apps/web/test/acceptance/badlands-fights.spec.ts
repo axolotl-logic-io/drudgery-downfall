@@ -10,8 +10,7 @@ import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { GHOUL, SKELETON } from "../support/fights-test-kit.ts";
-import { turnOverCard } from "../support/parts/badlands/playwright.ts";
+import { GLUTTON, GNOME } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -40,7 +39,7 @@ function hitPoints(page: Page, monster: Monster): Locator {
 
 function chooseFight(page: Page): Locator {
   return page.getByRole(
-    ...named("button", FIGHTS_COPY.fightMonster(SKELETON.name)),
+    ...named("button", FIGHTS_COPY.fightMonster(GNOME.name)),
   );
 }
 
@@ -67,19 +66,18 @@ async function checkOffBank(page: Page, setup: Life): Promise<void> {
 test.describe("use_case_slay_monster", () => {
   test("slaying a monster", async ({ account, page, testData: data }) => {
     const setup = await life(account, data);
-    await seedFight(account, GHOUL.id, daysAgo(setup, NEAR_SLAYING, 1));
+    await seedFight(account, GLUTTON.id, daysAgo(setup, NEAR_SLAYING, 1));
     await seedHits(setup, NEAR_SLAYING);
     await logIn(page, account);
-    await expect(hitPoints(page, GHOUL)).toHaveAttribute("value", "1");
+    await expect(hitPoints(page, GLUTTON)).toHaveAttribute("value", "1");
     await click(stretchSquare(page, setup));
     const feedback = page.getByRole(
       ...named("status", EXPERIENCE_COPY.heading),
     );
-    await expect(feedback).toContainText(EXPERIENCE_COPY.slew(GHOUL.name));
+    await expect(feedback).toContainText(EXPERIENCE_COPY.slew(GLUTTON.name));
     await expect(feedback).toContainText("+12 experience");
-    await expect(hitPoints(page, GHOUL)).toHaveCount(0);
+    await expect(hitPoints(page, GLUTTON)).toHaveCount(0);
     await open(page, "/badlands");
-    await turnOverCard(page, SKELETON.name);
     await expect(chooseFight(page)).toBeVisible();
   });
 });
@@ -90,7 +88,7 @@ test.describe("use_case_defeated", () => {
   }, async ({ account, page, testData: data }) => {
     const setup = await life(account, data);
     await seedWounds(setup, MISSES_BEFORE_DEFEAT);
-    await seedFight(account, GHOUL.id, daysAgo(setup, 1, 1));
+    await seedFight(account, GLUTTON.id, daysAgo(setup, 1, 1));
     await logIn(page, account);
     await expect(health(page)).toHaveAttribute("value", "0");
     await open(page, "/badlands");
@@ -100,7 +98,7 @@ test.describe("use_case_defeated", () => {
     await expect(health(page)).toHaveAttribute("value", "0");
     await click(stretchSquare(page, setup));
     await expect(health(page)).toHaveAttribute("value", "3");
-    await expect(hitPoints(page, GHOUL)).toHaveCount(0);
+    await expect(hitPoints(page, GLUTTON)).toHaveCount(0);
   });
 });
 
@@ -111,7 +109,7 @@ test.describe("use_case_flee", () => {
     testData: data,
   }) => {
     const setup = await life(account, data);
-    const fight = await seedFight(account, GHOUL.id, daysAgo(setup, 1, 1));
+    const fight = await seedFight(account, GLUTTON.id, daysAgo(setup, 1, 1));
     await getDb()
       .update(tasks)
       .set({ createdAt: daysAgo(setup, 0) })
@@ -124,7 +122,7 @@ test.describe("use_case_flee", () => {
     await click(page.getByRole(...named("button", FIGHTS_COPY.flee)));
     const notice = page
       .getByRole("status")
-      .filter({ hasText: FIGHTS_COPY.fled(GHOUL.name) });
+      .filter({ hasText: FIGHTS_COPY.fled(GLUTTON.name) });
     await expect(notice).toBeVisible();
     await expect(
       page.getByRole(...named("link", FIGHTS_COPY.choose)),

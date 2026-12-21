@@ -12,7 +12,3 @@ export const Meter = meta.story({});
 export const LowMeter = meta.story({
   args: { value: 8 },
 });
-
-export const TarotMeter = meta.story({
-  args: { variant: "tarot" },
-});

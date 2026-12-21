@@ -20,27 +20,27 @@ function requireMonster(id: MonsterId): Monster {
   return monster;
 }
 
-const SKELETON: Monster = requireMonster("skeleton");
-const GHOUL: Monster = requireMonster("ghoul");
-const DRAUGR: Monster = requireMonster("draugr");
+const GNOME: Monster = requireMonster("gnome");
+const GLUTTON: Monster = requireMonster("glutton");
+const TROGLODYTE: Monster = requireMonster("troglodyte");
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111112");
 const RECENT_SLAY: LocalDate = "2026-12-16";
 
 const WITHIN_REACH: readonly BestiaryRow[] = [
   {
-    monster: SKELETON,
+    monster: GNOME,
     locked: false,
     slayings: { count: 4, date: RECENT_SLAY },
     mastery: 4,
   },
   {
-    monster: GHOUL,
+    monster: GLUTTON,
     locked: false,
     slayings: { count: 1, date: RECENT_SLAY },
     mastery: 1,
   },
   {
-    monster: DRAUGR,
+    monster: TROGLODYTE,
     locked: false,
     slayings: undefined,
     mastery: 0,
@@ -75,7 +75,7 @@ export const ActiveFight = meta.story({
     view: {
       fight: {
         id: FIGHT,
-        monster: GHOUL,
+        monster: GLUTTON,
         hitPointsLeft: 5,
         wordsToday: 0,
         checkOffsToday: 2,

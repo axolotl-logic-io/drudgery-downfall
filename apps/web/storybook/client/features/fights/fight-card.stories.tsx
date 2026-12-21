@@ -17,9 +17,9 @@ function requireMonster(id: MonsterId): Monster {
   return monster;
 }
 
-const SKELETON: Monster = requireMonster("skeleton");
-const GHOUL: Monster = requireMonster("ghoul");
-const DRAUGR: Monster = requireMonster("draugr");
+const GNOME: Monster = requireMonster("gnome");
+const GLUTTON: Monster = requireMonster("glutton");
+const TROGLODYTE: Monster = requireMonster("troglodyte");
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111111");
 
 const meta = preview.meta({
@@ -32,7 +32,7 @@ export const ActiveFight = meta.story({
     view: {
       fight: {
         id: FIGHT,
-        monster: DRAUGR,
+        monster: TROGLODYTE,
         hitPointsLeft: 9.5,
         wordsToday: 275,
         checkOffsToday: 2,
@@ -51,8 +51,8 @@ export const SlainResult = meta.story({
       result: {
         fightId: FIGHT,
         outcome: "slaying",
-        monster: SKELETON,
-        experience: SKELETON.hitPoints,
+        monster: GNOME,
+        experience: GNOME.hitPoints,
         health: 0,
       },
       blockers: [],
@@ -67,7 +67,7 @@ export const DefeatedResult = meta.story({
       result: {
         fightId: FIGHT,
         outcome: "defeated",
-        monster: GHOUL,
+        monster: GLUTTON,
         experience: 0,
         health: -12,
       },
@@ -88,7 +88,7 @@ export const FledResult = meta.story({
       result: {
         fightId: FIGHT,
         outcome: "fled",
-        monster: GHOUL,
+        monster: GLUTTON,
         experience: 0,
         health: -4,
       },

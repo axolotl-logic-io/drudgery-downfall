@@ -1,12 +1,12 @@
 import type { Monster, MonsterId } from "@/shared/domain/fights/monsters.ts";
 
 export const MONSTER_MASK: Readonly<Record<MonsterId, string>> = {
-  skeleton: "mask-[url(/monsters/skeleton.svg)]",
-  ghoul: "mask-[url(/monsters/ghoul.svg)]",
-  draugr: "mask-[url(/monsters/draugr.svg)]",
-  revenant: "mask-[url(/monsters/revenant.svg)]",
-  wraith: "mask-[url(/monsters/wraith.svg)]",
-  lich: "mask-[url(/monsters/lich.svg)]",
+  gnome: "mask-[url(/monsters/gnome.svg)]",
+  glutton: "mask-[url(/monsters/glutton.svg)]",
+  troglodyte: "mask-[url(/monsters/troglodyte.svg)]",
+  parasite: "mask-[url(/monsters/parasite.svg)]",
+  ifrit: "mask-[url(/monsters/ifrit.svg)]",
+  daemon: "mask-[url(/monsters/daemon.svg)]",
 };
 
 export const BADGE_MASK: Readonly<Record<Monster["badge"], string>> = {

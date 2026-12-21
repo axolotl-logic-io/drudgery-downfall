@@ -13,7 +13,7 @@ import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";
 import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import { SKELETON } from "../../support/fights-test-kit.ts";
+import { GNOME } from "../../support/fights-test-kit.ts";
 import {
   addInvitee,
   addMember,
@@ -158,8 +158,8 @@ describe("use_case_grimoire_passages", () => {
     const member = await testUser();
     await addMember(owner, destination.id, member);
     await testData(owner).task(destination, "Review flashcards");
-    await seedFight(owner, SKELETON.id, now);
-    await seedFight(member, SKELETON.id, now);
+    await seedFight(owner, GNOME.id, now);
+    await seedFight(member, GNOME.id, now);
 
     await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "check",
@@ -200,7 +200,7 @@ describe("use_case_grimoire_passages", () => {
     expect(oldFight.experience).toStrictEqual(original.experience);
     expect(oldFight.health).toBe(original.health);
     expect(oldFight.fight?.hitPointsLeft).toBe(original.fight.hitPointsLeft);
-    expect(newFight.fight?.hitPointsLeft).toBe(SKELETON.hitPoints);
+    expect(newFight.fight?.hitPointsLeft).toBe(GNOME.hitPoints);
     await expect(
       readTaskHistory(member.id, destination.id, afterMove),
     ).resolves.toMatchObject({

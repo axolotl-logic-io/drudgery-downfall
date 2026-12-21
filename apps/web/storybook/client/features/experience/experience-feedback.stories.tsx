@@ -16,9 +16,9 @@ type Snapshot = NonNullable<
 >;
 
 const USER = USER_ID.parse("00000000-0000-4000-8000-000000000901");
-const GHOUL: MonsterDamage["monster"] = { id: "ghoul", name: "Ghoul" };
+const GLUTTON: MonsterDamage["monster"] = { id: "glutton", name: "Glutton" };
 const CHECK_OFF = "Check off a task";
-const SLAY = "Slay the ghoul";
+const SLAY = "Slay the glutton";
 const CHECK_OFF_EXPERIENCE = 15;
 const CHECK_OFF_HEALING = 2;
 const CHECK_OFF_DAMAGE = 3;
@@ -30,7 +30,7 @@ const START: Snapshot = {
   checkOffs: 3,
   wordSaves: 0,
   healing: 4,
-  damage: [{ monster: GHOUL, amount: 6 }],
+  damage: [{ monster: GLUTTON, amount: 6 }],
   slain: [],
 };
 
@@ -41,7 +41,7 @@ function checkedOff(before: Snapshot): Snapshot {
     experience: before.experience + CHECK_OFF_EXPERIENCE,
     checkOffs: before.checkOffs + 1,
     healing: before.healing + CHECK_OFF_HEALING,
-    damage: [{ monster: GHOUL, amount: dealt + CHECK_OFF_DAMAGE }],
+    damage: [{ monster: GLUTTON, amount: dealt + CHECK_OFF_DAMAGE }],
   };
 }
 
@@ -50,7 +50,7 @@ function slew(before: Snapshot): Snapshot {
   return {
     ...before,
     experience: before.experience + SLAYING_EXPERIENCE,
-    slain: [{ monster: GHOUL, count: count + 1 }],
+    slain: [{ monster: GLUTTON, count: count + 1 }],
   };
 }
 

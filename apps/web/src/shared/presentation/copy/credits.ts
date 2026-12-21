@@ -2,6 +2,19 @@
 import type { ReactNode } from "react";
 import { pageTitle } from "./site.ts";
 
+// Runs items as a list: "A, B and C".
+function listOf(items: readonly ReactNode[]): ReactNode[] {
+  return items.flatMap((item, index): ReactNode[] => {
+    if (index === 0) {
+      return [item];
+    }
+    if (index === items.length - 1) {
+      return [" and ", item];
+    }
+    return [", ", item];
+  });
+}
+
 export const CREDITS_COPY = {
   title: pageTitle("Credits"),
   heading: "Credits",
@@ -19,21 +32,13 @@ export const CREDITS_COPY = {
   ],
   iconLibrary: "Lucide",
   iconLicense: "ISC License",
-  // The packs, each a link and its author, run as a list: "A, B and C".
+  // The packs, each a link and its author, run as a list.
   soundCredit: (
     packs: readonly ReactNode[],
     licenseLink: ReactNode,
   ): ReactNode[] => [
     "Sound effects from ",
-    ...packs.flatMap((pack, index): ReactNode[] => {
-      if (index === 0) {
-        return [pack];
-      }
-      if (index === packs.length - 1) {
-        return [" and ", pack];
-      }
-      return [", ", pack];
-    }),
+    ...listOf(packs),
     ", licensed under the ",
     licenseLink,
     ".",
@@ -61,14 +66,70 @@ export const CREDITS_COPY = {
   ],
   soundLicense: "Creative Commons Attribution 4.0 International License",
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
-    "Monster and badge art by Lorc, Cathelineau and Delapouite, from ",
+    "Monster and badge art by Cathelineau, Lorc and Delapouite, from ",
     sourceLink,
     ", licensed under the ",
     licenseLink,
     ".",
   ],
-  artDrawings:
-    "Lorc drew Skull Crack, Leaky Skull, Fanged Skull, Grim Reaper, Spectre, Crowned Skull, Sprint and Quill and Ink. Delapouite drew Alarm Clock. The license notice lists artwork used in past fights.",
+  // Each artist's drawings, each a link to its page, run as a list.
+  artistDrawings: (
+    artist: string,
+    drawings: readonly ReactNode[],
+  ): ReactNode[] => [`${artist} drew `, ...listOf(drawings), "."],
+  artists: [
+    {
+      name: "Cathelineau",
+      drawings: [
+        {
+          title: "Bad Gnome",
+          href: "https://game-icons.net/1x1/cathelineau/bad-gnome.html",
+        },
+      ],
+    },
+    {
+      name: "Lorc",
+      drawings: [
+        {
+          title: "Gluttonous Smile",
+          href: "https://game-icons.net/1x1/lorc/gluttonous-smile.html",
+        },
+        {
+          title: "Ifrit",
+          href: "https://game-icons.net/1x1/lorc/ifrit.html",
+        },
+        {
+          title: "Daemon Skull",
+          href: "https://game-icons.net/1x1/lorc/daemon-skull.html",
+        },
+        {
+          title: "Sprint",
+          href: "https://game-icons.net/1x1/lorc/sprint.html",
+        },
+        {
+          title: "Quill and Ink",
+          href: "https://game-icons.net/1x1/lorc/quill-ink.html",
+        },
+      ],
+    },
+    {
+      name: "Delapouite",
+      drawings: [
+        {
+          title: "Troglodyte",
+          href: "https://game-icons.net/1x1/delapouite/troglodyte.html",
+        },
+        {
+          title: "Metroid",
+          href: "https://game-icons.net/1x1/delapouite/metroid.html",
+        },
+        {
+          title: "Alarm Clock",
+          href: "https://game-icons.net/1x1/delapouite/alarm-clock.html",
+        },
+      ],
+    },
+  ],
   artSource: "https://game-icons.net",
   artSourceName: "game-icons.net",
   artLicense: "Creative Commons Attribution 3.0 Unported License",

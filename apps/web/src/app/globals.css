@@ -9,8 +9,6 @@
 @import "../shared/presentation/themes/themes.css" layer(base);
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../client/shared/ui/buttons.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tarot cards declare their own base and components layers. */
-@import "../client/features/fights/tarot-card.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Schedule colors declare their own base layer. */
 @import "../client/features/schedules/schedule-colors.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
