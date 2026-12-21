@@ -3,15 +3,15 @@ import { fn } from "storybook/test";
 import type { useEntry } from "@/client/shared/use-entry.ts";
 import type {
   ComingDate,
-  PropheciesPassages,
+  DatePassageChoices,
 } from "@/shared/contracts/passages/dates.ts";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 
 // Shared passage data for the stories of a passage's parts: its rows, its
 // search, and its dialogs.
@@ -46,8 +46,8 @@ const INBOX: Passage = {
   version: 1,
 };
 
-const OPEN_TASK: Spell = {
-  id: SPELL_ID.parse("00000000-0000-4000-8000-000000000821"),
+const OPEN_TASK: Task = {
+  id: TASK_ID.parse("00000000-0000-4000-8000-000000000821"),
   text: "Tighten the opening argument in section two",
   taskNumber: 1,
   checkedOff: false,
@@ -57,8 +57,8 @@ const OPEN_TASK: Spell = {
   createdAt: CREATED_AT,
 };
 
-const RECURRING_TASK: Spell = {
-  id: SPELL_ID.parse("00000000-0000-4000-8000-000000000822"),
+const RECURRING_TASK: Task = {
+  id: TASK_ID.parse("00000000-0000-4000-8000-000000000822"),
   text: "Write 300 words before noon",
   taskNumber: 2,
   checkedOff: false,
@@ -68,8 +68,8 @@ const RECURRING_TASK: Spell = {
   createdAt: CREATED_AT,
 };
 
-const DONE_TASK: Spell = {
-  id: SPELL_ID.parse("00000000-0000-4000-8000-000000000823"),
+const DONE_TASK: Task = {
+  id: TASK_ID.parse("00000000-0000-4000-8000-000000000823"),
   text: "Send weekly progress note to adviser",
   taskNumber: 3,
   checkedOff: true,
@@ -79,10 +79,14 @@ const DONE_TASK: Spell = {
   createdAt: CREATED_AT,
 };
 
-const TASK_SPELLS: readonly Spell[] = [OPEN_TASK, RECURRING_TASK, DONE_TASK];
+const TASK_PASSAGE_TASKS: readonly Task[] = [
+  OPEN_TASK,
+  RECURRING_TASK,
+  DONE_TASK,
+];
 
-const COMING_DATE: Spell = {
-  id: SPELL_ID.parse("00000000-0000-4000-8000-000000000831"),
+const COMING_DATE: Task = {
+  id: TASK_ID.parse("00000000-0000-4000-8000-000000000831"),
   text: "Submit chapter two draft to committee",
   taskNumber: null,
   checkedOff: false,
@@ -92,8 +96,8 @@ const COMING_DATE: Spell = {
   createdAt: CREATED_AT,
 };
 
-const PAST_DATE: Spell = {
-  id: SPELL_ID.parse("00000000-0000-4000-8000-000000000832"),
+const PAST_DATE: Task = {
+  id: TASK_ID.parse("00000000-0000-4000-8000-000000000832"),
   text: "Prospectus signed by chair",
   taskNumber: null,
   checkedOff: false,
@@ -103,7 +107,7 @@ const PAST_DATE: Spell = {
   createdAt: CREATED_AT,
 };
 
-const DATE_SPELLS: readonly Spell[] = [COMING_DATE, PAST_DATE];
+const DATE_TASKS: readonly Task[] = [COMING_DATE, PAST_DATE];
 
 const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
   {
@@ -126,7 +130,7 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
   },
 ];
 
-const PROPHECIES: PropheciesPassages = {
+const DATE_PASSAGES: DatePassageChoices = {
   choices: [
     {
       questId: THESIS_ID,
@@ -181,17 +185,17 @@ function entryWith(
 export {
   COMING_DATE,
   COMING_DATES,
-  DATE_SPELLS,
+  DATE_PASSAGES,
+  DATE_TASKS,
   DEADLINES,
   DONE_TASK,
   entryWith,
   MOVE_GRIMOIRES,
   OPEN_TASK,
   PAST_DATE,
-  PROPHECIES,
   RECURRING_TASK,
   STREAK_PASSAGES,
-  TASK_SPELLS,
+  TASK_PASSAGE_TASKS,
   TASKS,
   THESIS_ID,
   TODAY,

@@ -2,7 +2,7 @@
 import { expect, type Locator } from "@playwright/test";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
 import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
@@ -107,7 +107,7 @@ test.describe("use_case_move_passage", () => {
     );
     await expect(
       page.getByText(
-        "Ideas and its 1 spell will leave Life for Learn Portuguese.",
+        "Ideas and its 1 task will leave Life for Learn Portuguese.",
         { exact: true },
       ),
     ).toBeVisible();
@@ -144,10 +144,7 @@ test.describe("use_case_move_passage", () => {
       page.getByRole(
         ...named(
           "button",
-          EDITABLE_LIST_COPY.edit(
-            PASSAGES_COPY.editSpell("plain"),
-            "Read more poetry",
-          ),
+          EDITABLE_LIST_COPY.edit(PASSAGES_COPY.editTask, "Read more poetry"),
         ),
       ),
     ).toBeVisible();
@@ -163,8 +160,8 @@ test.describe("use_case_move_passage", () => {
     await expect(passageRow(allPassages, STARTING_TASKS_NAME)).toContainText(
       "3 open",
     );
-    await expect(passageRow(allPassages, "Ideas")).toContainText("0 spells");
-    await expect(passageRow(allPassages, "Poetry")).toContainText("1 spell");
+    await expect(passageRow(allPassages, "Ideas")).toContainText("0 tasks");
+    await expect(passageRow(allPassages, "Poetry")).toContainText("1 task");
     await open(page, pages.life);
     await expect(passageNames.filter({ hasText: "Ideas" })).toHaveCount(0);
   });

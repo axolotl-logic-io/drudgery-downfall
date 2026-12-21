@@ -6,8 +6,8 @@ import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 
 export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 
-// Incomplete links and links with extra path segments keep public setup
-// recovery available, just like invalid values in a complete timer link.
+// Incomplete links and links with extra path segments say why, just like
+// invalid values in a complete timer link.
 export default function InvalidTimerPage(): JSX.Element {
   return (
     <TimerLayout>

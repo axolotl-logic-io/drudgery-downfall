@@ -5,10 +5,10 @@ import { HeaderPanelControl } from "@/client/features/site/header-panel-control.
 import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
-import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
 import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
 import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
 import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
@@ -33,7 +33,7 @@ const PLACES: readonly {
   readonly opens: "anyone" | "signed-in";
 }[] = [
   { href: "/", label: HOME_COPY.headerLink, opens: "signed-in" },
-  { href: LIBRARY_PATH, label: LIBRARY_COPY.name, opens: "signed-in" },
+  { href: GRIMOIRES_PATH, label: GRIMOIRES_PAGE_COPY.name, opens: "signed-in" },
   { href: "/timer", label: TIMER_COPY.panelLink, opens: "anyone" },
   { href: "/badlands", label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
@@ -111,33 +111,33 @@ function PageHeader({
   trail,
   showTimerPanel = true,
   timerFocus = false,
-  activity,
+  schedule,
 }: {
   readonly panel?: ReactNode;
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
   readonly timerFocus?: boolean;
-  readonly activity?: { readonly name: string; readonly color: 0 | 1 | 2 };
+  readonly schedule?: { readonly name: string; readonly color: 0 | 1 | 2 };
 }): JSX.Element {
   return (
     <header
       className="sticky top-0 z-(--z-header) shadow-raised"
-      data-activity-color={activity?.color}
+      data-schedule-color={schedule?.color}
       hidden={timerFocus}
     >
       <PageChangeBand>
         {panel}
         {trail}
-        {activity !== undefined && (
+        {schedule !== undefined && (
           <span
             className="ms-auto me-(--trail-end) hidden max-w-1/3 shrink-0 truncate rounded-control border border-current/40 px-3 py-1 font-semibold text-sm sm:block"
-            data-activity-label=""
-            title={activity.name}
+            data-schedule-label=""
+            title={schedule.name}
           >
-            {activity.name}
+            {schedule.name}
           </span>
         )}
-        {showTimerPanel === true && <TimerSidePanel kind="site-timer" />}
+        {showTimerPanel === true && <TimerSidePanel />}
         {/* The grimoire tab accepts clicks. Its host can outlive the active grimoire. */}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 end-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </PageChangeBand>

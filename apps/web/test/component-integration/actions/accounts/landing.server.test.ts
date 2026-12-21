@@ -45,7 +45,7 @@ describe("sign-in landing destination", () => {
     async (token) => {
       const form = new FormData();
       form.set("token", token);
-      form.set("next", "/library");
+      form.set("next", "/grimoires");
       await expectRedirect(() => continueSignInAction(form), "/login/link");
 
       await expect(currentUser()).resolves.toBeUndefined();

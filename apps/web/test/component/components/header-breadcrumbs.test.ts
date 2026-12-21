@@ -65,26 +65,24 @@ function signedIn(): { readonly id: UserId } {
 
 const MEMBER = signedIn();
 const HOME = { label: "Home", href: "/" };
-const GRIMOIRES = { label: "Library", href: "/library" };
-// A schedule that started at the Unix epoch, so it is running now.
-const RUNNING = ["timer", "25", "15", "0"];
-const RUNNING_TRAIL = [
-  { label: "Timer", href: "/timer" },
-  {
-    label: "Work 25 · Break 15",
-    timer: { workMinutes: 25, breakMinutes: 15, startMs: 0 },
-  },
+const GRIMOIRES = { label: "Grimoires", href: "/grimoires" };
+// Every Timer page: the page, a global timer link, a link that names no
+// schedule, a shared timer, and the old setup page.
+const TIMER_PATHS = [
+  ["timer"],
+  ["timer", "25", "15", "0"],
+  ["timer", "25", "0", "0"],
+  ["timer", "user", "x"],
+  ["timer", "setup"],
 ];
 
 describe("header breadcrumbs", () => {
-  test("uses Home as the root", async () => {
-    await expect(headerBreadcrumbs(MEMBER, [])).resolves.toStrictEqual([
-      { label: "Home" },
-    ]);
+  test("gives Home no trail, since its band shows places", async () => {
+    await expect(headerBreadcrumbs(MEMBER, [])).resolves.toStrictEqual([]);
   });
 
   test.each([
-    { section: "library", label: "Library" },
+    { section: "grimoires", label: "Grimoires" },
     { section: "timer", label: "Timer" },
   ])("$label sits under Home", async ({ section, label }) => {
     await expect(headerBreadcrumbs(MEMBER, [section])).resolves.toStrictEqual([
@@ -96,48 +94,31 @@ describe("header breadcrumbs", () => {
   test.each([
     { section: "profile", label: "Profile" },
     { section: "settings", label: "Settings" },
+    { section: "credits", label: "Credits" },
   ])("$label is a top-level destination", async ({ section, label }) => {
     await expect(headerBreadcrumbs(MEMBER, [section])).resolves.toStrictEqual([
       { label },
     ]);
   });
 
-  test("a timer link sits under Home and Timer, named by its durations, and carries its running schedule", async () => {
-    await expect(headerBreadcrumbs(MEMBER, RUNNING)).resolves.toStrictEqual([
-      HOME,
-      ...RUNNING_TRAIL,
-    ]);
+  test("every Timer page's trail is Home, then Timer", async () => {
     await expect(
-      headerBreadcrumbs(MEMBER, ["timer", "25", "0", "0"]),
-    ).resolves.toStrictEqual([
-      HOME,
-      { label: "Timer", href: "/timer" },
-      { label: "Unknown timer" },
-    ]);
-    await expect(
-      headerBreadcrumbs(MEMBER, ["timer", "25"]),
-    ).resolves.toStrictEqual([]);
+      Promise.all(TIMER_PATHS.map((path) => headerBreadcrumbs(MEMBER, path))),
+    ).resolves.toStrictEqual(TIMER_PATHS.map(() => [HOME, { label: "Timer" }]));
   });
 
-  test("a non-global schedule link carries no running timer", async () => {
-    await expect(
-      headerBreadcrumbs(MEMBER, ["timer", "25", "15", "1760000000000"]),
-    ).resolves.toStrictEqual([
-      HOME,
-      { label: "Timer", href: "/timer" },
-      { label: "Unknown timer" },
+  test("a signed-out visitor gets the Credits' trail", () => {
+    expect(publicBreadcrumbs(["credits"])).toStrictEqual([
+      { label: "Credits" },
     ]);
   });
 
   test("a signed-out visitor gets the Timer's trails and no other", () => {
-    expect(publicBreadcrumbs(["timer"])).toStrictEqual([{ label: "Timer" }]);
-    expect(publicBreadcrumbs(RUNNING)).toStrictEqual(RUNNING_TRAIL);
-    expect(publicBreadcrumbs(["timer", "x", "y", "z"])).toStrictEqual([
-      { label: "Timer", href: "/timer" },
-      { label: "Unknown timer" },
-    ]);
+    expect(TIMER_PATHS.map((path) => publicBreadcrumbs(path))).toStrictEqual(
+      TIMER_PATHS.map(() => [{ label: "Timer" }]),
+    );
     expect(
-      [["library"], ["grimoires", "x"], [], ["settings"]].map((path) =>
+      [["grimoires"], ["grimoires", "x"], [], ["settings"]].map((path) =>
         publicBreadcrumbs(path),
       ),
     ).toStrictEqual([[], [], [], []]);
@@ -184,6 +165,43 @@ describe("header breadcrumbs", () => {
       );
     },
   );
+
+  test("the Members page sits under its grimoire", async () => {
+    stores.getGrimoire.mockResolvedValue(MORNINGS);
+
+    await expect(
+      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+        section: "members",
+      }),
+    ).resolves.toStrictEqual([
+      HOME,
+      GRIMOIRES,
+      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
+      { label: "Members" },
+    ]);
+  });
+
+  test("an essay's Export sits under the essay", async () => {
+    const essay: Passage = { ...CHORES, name: "Rivers", type: "essay" };
+    stores.getGrimoire.mockResolvedValue(MORNINGS);
+    stores.readGrimoirePassage.mockResolvedValue(essay);
+
+    await expect(
+      headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
+        section: essay.id,
+        exporting: true,
+      }),
+    ).resolves.toStrictEqual([
+      HOME,
+      GRIMOIRES,
+      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
+      {
+        label: "Rivers",
+        href: `/grimoires/${MORNINGS_ID}?section=${essay.id}`,
+      },
+      { label: "Export" },
+    ]);
+  });
 
   test("shows Home as the parent of Badlands", async () => {
     await expect(

@@ -13,7 +13,7 @@ import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
@@ -90,10 +90,8 @@ function comingOn(page: Page): Locator {
   return page.getByRole(...named("list", "Deadlines"));
 }
 
-function searchBox(page: Page): Locator {
-  return page.getByRole(
-    ...named("searchbox", PASSAGE_PAGE_COPY.searchIn("date", "Deadlines")),
-  );
+function addBox(page: Page): Locator {
+  return page.getByRole(...named("textbox", PASSAGES_COPY.addTask));
 }
 
 function addButton(page: Page): Locator {
@@ -138,10 +136,10 @@ async function chooseDay(
   await click(dayButton(scope, today, day));
 }
 
-// Types text into the list's search box once the page has hydrated, and
+// Types text into the list's add box once the page has hydrated, and
 // opens the Add a date dialog on it with Add.
 async function openAddDialog(page: Page, text: string): Promise<Locator> {
-  const box = searchBox(page);
+  const box = addBox(page);
   await fill(box, text);
   await click(addButton(page));
   const dialog = addDialog(page);
@@ -149,7 +147,7 @@ async function openAddDialog(page: Page, text: string): Promise<Locator> {
   return dialog;
 }
 
-test.describe("use_case_prophecies_passages", () => {
+test.describe("use_case_date_passages", () => {
   test("adding a date puts it in its place", async ({
     account,
     page,
@@ -187,7 +185,7 @@ test.describe("use_case_prophecies_passages", () => {
   });
 });
 
-test.describe("use_case_home_prophecies", () => {
+test.describe("use_case_home_dates", () => {
   // Home's Coming up, and the dates it shows.
   function comingUp(page: Page): Locator {
     return page.getByRole(...named("list", DATES_COPY.home.heading));

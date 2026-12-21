@@ -1,11 +1,11 @@
 import { fn } from "storybook/test";
 import { DateDialog } from "@/client/features/passages/date-dialogs.tsx";
 import type { DateDraft } from "@/client/features/passages/dated.ts";
-import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import type { TaskChange } from "@/shared/domain/passages/task.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { COMING_DATE, DEADLINES, TODAY } from "../../../fixtures/passages.ts";
 
-function addDate({ text, day }: DateDraft): SpellChange {
+function addDate({ text, day }: DateDraft): TaskChange {
   return { kind: "add", text, day };
 }
 

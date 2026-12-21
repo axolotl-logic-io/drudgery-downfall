@@ -38,7 +38,7 @@ export default async function GlobalTimerPage({
         {theme !== undefined && <TimerLinkTheme theme={theme} />}
         {display}
       </TimerLayout>
-      {timerOnly && <TimerSidePanel kind="site-timer" />}
+      {timerOnly && <TimerSidePanel />}
     </>
   );
 }

@@ -9,13 +9,13 @@ import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
 import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import {
   listGrimoires,
   renameGrimoire,
 } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import { DEVELOPER_EMAIL } from "../../../../scripts/development/environment.ts";
 import { createSignInLink } from "../../../../scripts/development/sign-in-link.ts";
@@ -88,24 +88,21 @@ describe("sign in link", () => {
       ]);
 
       const contents = await Promise.all(
-        scrolls.map(({ id }) => readSpellsNow(developer.id, quest.id, id)),
+        scrolls.map(({ id }) => readTasksNow(developer.id, quest.id, id)),
       );
 
       expect(contents.every((items) => items.length > 0)).toBe(true);
 
-      const [tasks] = scrolls;
+      const [tasksPassage] = scrolls;
       requireTestCondition(
-        tasks !== undefined,
+        tasksPassage !== undefined,
         "The example task scroll was saved",
       );
-      const [spells] = contents;
-      requireTestCondition(
-        spells !== undefined,
-        "The example tasks were saved",
-      );
+      const [tasks] = contents;
+      requireTestCondition(tasks !== undefined, "The example tasks were saved");
 
       expect(
-        spells
+        tasks
           .filter(({ recurring }) => recurring)
           .map(({ cadence }) => cadence),
       ).toStrictEqual(["daily", "weekly", "monthly"]);
@@ -116,7 +113,7 @@ describe("sign in link", () => {
       const added = await writePassageContents(
         developer.id,
         quest.id,
-        tasks.id,
+        tasksPassage.id,
         {
           kind: "add",
           text,
@@ -131,12 +128,12 @@ describe("sign in link", () => {
         { id: quest.id, name },
       ]);
 
-      const after = await readSpellsNow(developer.id, quest.id, tasks.id);
+      const after = await readTasksNow(developer.id, quest.id, tasksPassage.id);
 
-      expect(after).toHaveLength(spells.length + 1);
+      expect(after).toHaveLength(tasks.length + 1);
       expect(after).toStrictEqual(
         expect.arrayContaining([
-          expect.objectContaining({ text, taskNumber: spells.length + 1 }),
+          expect.objectContaining({ text, taskNumber: tasks.length + 1 }),
         ]),
       );
     } finally {

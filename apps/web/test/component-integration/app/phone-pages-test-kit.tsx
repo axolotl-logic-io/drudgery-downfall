@@ -1,4 +1,4 @@
-import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
+import { readGrimoirePins } from "@/server/reads/grimoires/grimoire-pin-reads.ts";
 // Every page of the site, as the phone checks render it
 // (phone-pages.touch.browser.test.tsx): each page's components, from fixed
 // data, in the site's frame. A new page gets an entry in
@@ -12,7 +12,7 @@ import { page } from "vitest/browser";
 import BadlandsPage from "@/app/badlands/page.tsx";
 import CreditsPage from "@/app/credits/page.tsx";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import LibraryPage from "@/app/library/page.tsx";
+import GrimoiresPage from "@/app/grimoires/page.tsx";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import SignInPage from "@/app/login/page.tsx";
 import HomePage from "@/app/page.tsx";
@@ -21,16 +21,11 @@ import SettingsPage from "@/app/settings/page.tsx";
 import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
-import TimerSetupPage from "@/app/timer/setup/page.tsx";
 import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import {
   readSignInLink,
   type SignInLink,
 } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import {
-  readActivityHeader,
-  readTodayActivities,
-} from "@/server/reads/activities/activity-reads.ts";
 import {
   readEssayExport,
   readEssayOutline,
@@ -42,18 +37,21 @@ import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts
 import { readActivityNow } from "@/server/reads/health/health-store.ts";
 import {
   readComingUp,
-  readPropheciesPassages,
+  readDatePassages,
 } from "@/server/reads/passages/date-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import {
+  readScheduleHeader,
+  readTodaySchedules,
+} from "@/server/reads/schedules/schedule-reads.ts";
 import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
-import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import type { GrimoirePeople } from "@/shared/contracts/grimoires/membership.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import {
   GRIMOIRE_COPY,
   NEW_GRIMOIRE_COPY,
@@ -116,7 +114,7 @@ const GRIMOIRE_PEOPLE: GrimoirePeople = {
     },
   ],
 };
-const GRIMOIRES_PATH = ["library"] as const;
+const GRIMOIRES_PATH = ["grimoires"] as const;
 const QUEST_PATH = ["grimoires", FOX_GRIMOIRE.id] as const;
 
 // A page signed out, as a visitor sees it.
@@ -160,7 +158,7 @@ function noData(): void {
 // shared quest under a long name.
 const grimoiresPage = signedInPage(
   () => {
-    vi.mocked(readLibraryPins).mockResolvedValue([]);
+    vi.mocked(readGrimoirePins).mockResolvedValue([]);
     vi.mocked(readGrimoireEntries).mockResolvedValue([
       {
         quest: {
@@ -185,7 +183,7 @@ const grimoiresPage = signedInPage(
       },
     ]);
   },
-  () => LibraryPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
+  () => GrimoiresPage({ params: NO_PARAMS, searchParams: NO_PARAMS }),
 );
 
 // A quest's page, as its owner sees it.
@@ -239,18 +237,18 @@ const ESSAY: Passage = {
 
 const PARAGRAPH = NODE_ID.parse(crypto.randomUUID());
 
-const PHONE_ACTIVITY = {
+const PHONE_SCHEDULE = {
   id: "writing",
-  name: "Writing block",
+  name: "Essay draft",
   startMinute: 480,
   endMinute: 720,
   color: 0,
 } as const;
 
-function activityData(): void {
-  vi.mocked(readActivityHeader).mockResolvedValue({
-    name: PHONE_ACTIVITY.name,
-    color: PHONE_ACTIVITY.color,
+function scheduleData(): void {
+  vi.mocked(readScheduleHeader).mockResolvedValue({
+    name: PHONE_SCHEDULE.name,
+    color: PHONE_SCHEDULE.color,
   });
 }
 
@@ -260,25 +258,29 @@ const PHONE_PAGES: readonly PhonePage[] = [
     path: [],
     render: signedInPage(
       () => {
-        activityData();
-        vi.mocked(readTodayActivities).mockResolvedValue({
+        scheduleData();
+        vi.mocked(readTodaySchedules).mockResolvedValue({
           today: "2026-12-18",
-          activities: [
+          passages: [
             {
-              id: PHONE_ACTIVITY.id,
-              name: PHONE_ACTIVITY.name,
-              color: PHONE_ACTIVITY.color,
-              startMinute: PHONE_ACTIVITY.startMinute,
-              endMinute: PHONE_ACTIVITY.endMinute,
+              name: PHONE_SCHEDULE.name,
+              color: PHONE_SCHEDULE.color,
+              hours: [
+                {
+                  id: PHONE_SCHEDULE.id,
+                  startMinute: PHONE_SCHEDULE.startMinute,
+                  endMinute: PHONE_SCHEDULE.endMinute,
+                },
+              ],
+              type: "task",
+              grimoire: LONG_GRIMOIRE_NAME,
+              questId: STREAK_GRIMOIRE.quest.id,
+              listId: "8c3e6a0d-4f7b-4c1e-9d5a-2b8f4e6c0a3d",
               tasks: [
                 {
                   id: "6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e",
                   text: "Outline the next section",
                   checkedOff: false,
-                  passage: "Essay draft",
-                  grimoire: LONG_GRIMOIRE_NAME,
-                  questId: STREAK_GRIMOIRE.quest.id,
-                  listId: "8c3e6a0d-4f7b-4c1e-9d5a-2b8f4e6c0a3d",
                 },
               ],
             },
@@ -286,7 +288,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
         });
         vi.mocked(readComingUp).mockResolvedValue([
           {
-            id: SPELL_ID.parse("6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e"),
+            id: TASK_ID.parse("6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e"),
             listId: PASSAGE_ID.parse("8c3e6a0d-4f7b-4c1e-9d5a-2b8f4e6c0a3d"),
             text: LONG_GRIMOIRE_NAME,
             day: "2026-12-03",
@@ -298,7 +300,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
           choices: [],
           defaults: {},
         });
-        vi.mocked(readPropheciesPassages).mockResolvedValue({
+        vi.mocked(readDatePassages).mockResolvedValue({
           choices: [],
           defaultPassage: undefined,
         });
@@ -326,12 +328,16 @@ const PHONE_PAGES: readonly PhonePage[] = [
       () => BadlandsPage(),
     ),
   },
-  { name: "the Credits page", render: signedOut(CreditsPage) },
+  {
+    name: "the Credits page",
+    path: ["credits"],
+    render: signedOut(CreditsPage),
+  },
   { name: "the sign-in page", render: signedOut(SignInPage) },
   { name: "the sign-up page", render: signedOut(SignUpPage) },
   { name: "a sign-in link's page", render: linkPage(SIGN_IN_LINK) },
   { name: "an expired sign-in link's page", render: linkPage(undefined) },
-  { name: "the Library", path: GRIMOIRES_PATH, render: grimoiresPage },
+  { name: "Grimoires", path: GRIMOIRES_PATH, render: grimoiresPage },
   {
     name: "the Template step of New quest",
     path: GRIMOIRES_PATH,
@@ -454,14 +460,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
   {
     name: "the Timer before the first start",
     path: ["timer"],
-    render: signedInPage(() => {
-      vi.mocked(readSharedTimer).mockResolvedValue(null);
-    }, TimerPage),
-  },
-  {
-    name: "the Timer's setup",
-    path: ["timer", "setup"],
-    render: signedInPage(noData, TimerSetupPage),
+    render: signedInPage(noData, TimerPage),
   },
   {
     name: "a shared timer",

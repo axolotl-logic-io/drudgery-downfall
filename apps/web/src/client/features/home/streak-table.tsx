@@ -8,7 +8,7 @@ import {
 } from "react";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
-import { HomeSpellAdd } from "@/client/features/passages/home-spell-add.tsx";
+import { HomeTaskAdd } from "@/client/features/passages/home-task-add.tsx";
 import { usePassageChangeAction } from "@/client/features/passages/passage-changes.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { useBrowserToday } from "@/client/shared/use-browser-today.ts";
@@ -338,7 +338,7 @@ function StreakTable({
         today={today}
       />
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <HomeSpellAdd
+        <HomeTaskAdd
           action={add}
           destination={{ passages: taskPassages, cadence }}
         />

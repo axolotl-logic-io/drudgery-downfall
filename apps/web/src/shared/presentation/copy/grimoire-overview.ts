@@ -11,8 +11,6 @@ const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
   "quick-note": "Thoughts of up to 1000 characters, each with its date.",
   tally: "Counts of something done each day.",
   date: "Days to keep in mind, such as deadlines and birthdays, in day order.",
-  schedule:
-    "Activities at set hours on chosen weekdays. Each colors the header while it takes place and gathers its tasks on Home.",
   "zotero-collection":
     "Works Cited entries from one of your Zotero collections.",
 };
@@ -24,7 +22,6 @@ const NEW_PASSAGE_TILES: Readonly<Record<PassageKind, string>> = {
   "quick-note": "Dated thoughts",
   tally: "Daily counts",
   date: "Days ahead",
-  schedule: "Hours of the week",
   "zotero-collection": "Works Cited from your library",
 };
 
@@ -61,14 +58,13 @@ const GRIMOIRE_OVERVIEW_COPY = {
   },
   // A pinned passage's button that opens its Add dialog, and the dialog's
   // title, named for its passage.
-  addTo: (kind: PassageKind, list: string): string =>
-    `${PASSAGES_COPY.addSpell(kind)} to ${list}`,
-  // The dialog a pinned passage's Add opens, which adds one spell.
+  addTo: (list: string): string => `${PASSAGES_COPY.addTask} to ${list}`,
+  // The dialog a pinned passage's Add opens, which adds one task.
   adder: {
-    text: (kind: PassageKind): string => PASSAGES_COPY.spellName(kind).label,
+    text: PASSAGES_COPY.task,
     add: "Add",
     adding: "Adding…",
-    // Why the text is refused: the passage has a spell with that text.
+    // Why the text is refused: the passage has a task with that text.
     already: (text: string, done: boolean): string => {
       if (done) {
         return `“${text}” is already done.`;
@@ -113,7 +109,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     if (kind === "zotero-collection") {
       return ZOTERO_COPY.list.count(count);
     }
-    return PASSAGES_COPY.itemCount(kind, count);
+    return PASSAGES_COPY.itemCount(count);
   },
 } as const;
 

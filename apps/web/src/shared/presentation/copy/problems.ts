@@ -11,5 +11,5 @@ export const PROBLEMS_COPY = {
   // not-found case's own message (src/shared/contracts/app-error.ts).
   pageNotFound:
     "That page can't be found. The link may be wrong, or it may have been deleted.",
-  grimoiresLink: "Library",
+  grimoiresLink: "Grimoires",
 } as const;

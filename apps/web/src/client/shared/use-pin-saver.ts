@@ -24,7 +24,7 @@ interface PinSaver<Pin, Change> {
 }
 
 // The pins of a page of pinned cards over a table of everything that can
-// be pinned, as the Library and Home arrange them.
+// be pinned, as the Grimoires page and Home arrange them.
 function usePinSaver<Pin extends { readonly id: string }, Change>(
   saved: readonly Pin[],
   reduce: (pins: readonly Pin[], change: Change) => readonly Pin[],

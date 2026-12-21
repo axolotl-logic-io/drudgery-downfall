@@ -69,7 +69,7 @@ test.describe("account sign-up", () => {
     await expect(formStatus(page)).toHaveText(LOGIN_COPY.checkEmail);
     const [email] = await waitForEmailsTo(account.email, 1);
     await continueSignIn(page, signInLinkIn(email));
-    await open(page, "/library");
+    await open(page, "/grimoires");
     await expect(page.getByRole(...named("link", quest.name))).toBeVisible();
     expect(await findUserByEmail(account.email)).toStrictEqual(before);
   });

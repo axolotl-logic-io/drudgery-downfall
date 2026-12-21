@@ -26,8 +26,8 @@ export const WithShortcut = meta.story({
   args: { shortcut: "/" },
 });
 
-export const Library = meta.story({
-  args: { frame: "library", label: "Search the library" },
+export const Grimoires = meta.story({
+  args: { frame: "grimoires", label: "Search grimoires" },
 });
 
 export const Typing = meta.story({

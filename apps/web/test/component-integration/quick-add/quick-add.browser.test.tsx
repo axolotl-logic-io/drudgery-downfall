@@ -134,7 +134,7 @@ describe("Quick Add", () => {
       await userEvent.keyboard("{Enter}");
 
       await expect.element(list).toHaveValue("Sketches");
-      await expect.element(text).toHaveAccessibleName("Spell");
+      await expect.element(text).toHaveAccessibleName(QUICK_ADD_COPY.textLabel);
 
       await text.fill("Glaze the blue bowl");
       await quickAdd.submitButton().click();
@@ -165,7 +165,7 @@ describe("Quick Add", () => {
       await expect.element(panelButton()).toHaveFocus();
     });
 
-    test("into a Prophecies passage, Add moves to the Date step, whose Back keeps the text and whose Add prophecy sends the day", {
+    test("into a Dates passage, Add moves to the Date step, whose Back keeps the text and whose Add task sends the day", {
       tags: ["keyboard-focus"],
     }, async () => {
       vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
@@ -180,9 +180,7 @@ describe("Quick Add", () => {
       const text = quickAdd.text();
       await chooseOption(quickAdd.list(), "Deadlines");
 
-      await expect
-        .element(text)
-        .toHaveAccessibleName(QUICK_ADD_COPY.textLabel("date"));
+      await expect.element(text).toHaveAccessibleName(QUICK_ADD_COPY.textLabel);
 
       await text.fill("Grant deadline");
       await quickAdd.submitButton().click();

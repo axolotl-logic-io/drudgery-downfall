@@ -9,7 +9,7 @@ const meta = preview.meta({
   component: DateCalendar,
   tags: ["autodocs"],
   args: {
-    label: "Prophecy day",
+    label: "Task day",
     today: TODAY,
     onChoose: fn(),
   },

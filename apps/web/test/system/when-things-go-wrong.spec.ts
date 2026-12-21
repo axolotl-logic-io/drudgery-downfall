@@ -1,10 +1,10 @@
-import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 // An expired session: the signed-out access
 // gate for a session that lapsed, which only the built site's proxy shows.
 
 import { expect } from "@playwright/test";
 import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { SITE_COPY, SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { addSession, logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
@@ -27,7 +27,7 @@ test.describe("recovery from an expired session", () => {
     await addSession(page, account, signedInAt);
 
     await test.step("an expired session stops background page prefetches", async () => {
-      const response = await page.request.get("/library", {
+      const response = await page.request.get("/grimoires", {
         headers: {
           rsc: "1",
           "next-router-prefetch": "1",
@@ -41,8 +41,8 @@ test.describe("recovery from an expired session", () => {
 
     await test.step("every page shows the sign-in page", async () => {
       const quests = page
-        .getByRole("main")
-        .getByRole(...named("link", LIBRARY_COPY.name));
+        .getByRole(...named("navigation", SITE_PANEL_COPY.placesLabel))
+        .getByRole(...named("link", GRIMOIRES_PAGE_COPY.name));
       await click(quests);
       await expect(page).toHaveURL("/login");
       await expect(
@@ -59,8 +59,8 @@ test.describe("recovery from an expired session", () => {
       await signInByLink(page, account.email);
 
       await expectSignedInFor30Days(context);
-      await open(page, "/library");
-      await expect(page).toHaveURL("/library");
+      await open(page, "/grimoires");
+      await expect(page).toHaveURL("/grimoires");
     });
   });
 });

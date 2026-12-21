@@ -5,7 +5,7 @@ import {
 } from "@/shared/domain/passages/passage-pin-layout.ts";
 
 // Home's own sections, which the user pins and arranges like a grimoire's
-// passages: health and experience, Fight card, today's activities, a grid
+// passages: health and experience, Fight card, the passages scheduled today, a grid
 // of streaks for each cadence, and Coming Up.
 const HOME_SECTION = z.enum([
   "vitals",

@@ -1,19 +1,19 @@
 import { describe, expect, test } from "vitest";
 import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
-import { readLibraryPins } from "@/server/reads/library/library-pin-reads.ts";
+import { readGrimoirePins } from "@/server/reads/grimoires/grimoire-pin-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { pinGrimoire } from "@/server/writes/grimoires/grimoire-pin-writes.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   LIFE_NAME,
   listGrimoires,
 } from "@/server/writes/grimoires/store.ts";
-import { pinLibraryGrimoire } from "@/server/writes/library/library-pin-writes.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -43,7 +43,7 @@ async function tasksOf(user: User, quest: Grimoire): Promise<PassageId> {
 async function checkOff(
   user: User,
   quest: Grimoire,
-  task: Spell,
+  task: Task,
 ): Promise<void> {
   await writePassageContents(user.id, quest.id, await tasksOf(user, quest), {
     kind: "check",
@@ -53,7 +53,7 @@ async function checkOff(
 }
 
 describe("use_case_life", () => {
-  test("each user gets one Life with Tasks, Ideas and Prophecies, however often it is asked for", async () => {
+  test("each user gets one Life with Tasks, Ideas and Dates, however often it is asked for", async () => {
     const user = await testUser();
 
     await Promise.all([ensureLife(user.id), ensureLife(user.id)]);
@@ -76,14 +76,14 @@ describe("use_case_life", () => {
     ).toStrictEqual([
       { name: "Tasks", type: "task" },
       { name: "Ideas", type: "plain" },
-      { name: "Prophecies", type: "date" },
+      { name: "Dates", type: "date" },
     ]);
   });
 
   test("pins new Life and keeps it unpinned after the user removes the pin", async () => {
     const user = await testUser();
-    function read(): ReturnType<typeof readLibraryPins> {
-      return readLibraryPins(user.id);
+    function read(): ReturnType<typeof readGrimoirePins> {
+      return readGrimoirePins(user.id);
     }
 
     await expect(
@@ -96,7 +96,7 @@ describe("use_case_life", () => {
       { id: life.id, row: null, shownPassageIds: null },
     ]);
 
-    await pinLibraryGrimoire(user.id, life.id, false);
+    await pinGrimoire(user.id, life.id, false);
     await ensureLife(user.id);
 
     await expect(read()).resolves.toStrictEqual([]);
@@ -113,7 +113,7 @@ describe("use_case_life", () => {
   });
 });
 
-describe("use_case_view_library", () => {
+describe("use_case_view_grimoires", () => {
   test("counts passages in the grimoires open to the reader", async () => {
     const owner = await testUser();
     const member = await testUser();

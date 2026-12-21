@@ -7,7 +7,7 @@
 import { z } from "zod";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { SpellId } from "@/shared/domain/passages/spell.ts";
+import type { TaskId } from "@/shared/domain/passages/task.ts";
 import { datesUpTo, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 
 // How many dates a tally shows and how far back a day total can be changed.
@@ -42,7 +42,7 @@ interface TallyDay {
 // A tally as it is shown: its list item and list, its totals on the dates
 // it shows, and the sum of all its totals.
 interface Tally {
-  readonly id: SpellId;
+  readonly id: TaskId;
   readonly listId: PassageId;
   readonly text: string;
   readonly days: readonly TallyDay[];
@@ -161,7 +161,7 @@ function changedTally(
 // A quest's tallies with one tally changed.
 function withTallyChange(
   entry: TallyGrimoire,
-  id: SpellId,
+  id: TaskId,
   change: TallyChange,
 ): TallyGrimoire {
   return {

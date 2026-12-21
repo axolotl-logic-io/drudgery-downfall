@@ -12,7 +12,7 @@ export const QUICK_ADD_COPY = {
   panelItem: "Quick Add",
   heading: "Quick Add",
   close: "Close Quick Add",
-  intro: "Add a spell to one of your grimoire's passages without opening it.",
+  intro: "Add a task to one of your grimoire's passages without opening it.",
   passageLabel: "Passage",
   choosePassage: "Choose a grimoire and a passage.",
   passageUnavailable:
@@ -24,8 +24,7 @@ export const QUICK_ADD_COPY = {
   savedCheckedOff: (quest: string, list: string): string =>
     `Saved to ${list} in ${quest}, checked off.`,
   grimoireLabel: "Quick Add to",
-  textLabel: (kind: Parameters<typeof PASSAGES_COPY.spellName>[0]): string =>
-    PASSAGES_COPY.spellName(kind).label,
+  textLabel: PASSAGES_COPY.task,
   checkedOffLabel: "Add it checked off",
   checkedOffHint: "Adds the task as done today.",
   textHint: `Up to ${formatCount(QUICK_ADD_MAX_LENGTH)} characters.`,
@@ -39,6 +38,6 @@ export const QUICK_ADD_COPY = {
   },
   failed: "The text couldn't be added. Try again.",
   noGrimoires:
-    "Quick Add adds to an Active grimoire. Start a grimoire or restore one from the Library first.",
-  noGrimoiresLink: "Go to the Library",
+    "Quick Add adds to an Active grimoire. Start a grimoire or restore one from the Grimoires page first.",
+  noGrimoiresLink: "Go to Grimoires",
 } as const;

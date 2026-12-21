@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { FightCard } from "@/client/features/fights/fight-card.tsx";
-import { HomeActivityTasks } from "@/client/features/home/home-activity-tasks.tsx";
 import { HomePins } from "@/client/features/home/home-pins.tsx";
+import { HomeSchedules } from "@/client/features/home/home-schedules.tsx";
 import { StreakTable } from "@/client/features/home/streak-table.tsx";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { readTodayActivities } from "@/server/reads/activities/activity-reads.ts";
 import { readActivityNow } from "@/server/reads/health/health-store.ts";
 import { readHomePins } from "@/server/reads/home/home-pin-reads.ts";
 import {
   readComingUp,
-  readPropheciesPassages,
+  readDatePassages,
 } from "@/server/reads/passages/date-store.ts";
+import { readTodaySchedules } from "@/server/reads/schedules/schedule-reads.ts";
 import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import { Vitals } from "@/server/views/health/vitals.tsx";
 import { ComingUp } from "@/server/views/home/coming-up.tsx";
-import { HomePlaces } from "@/server/views/home/home-places.tsx";
 import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
@@ -25,7 +24,6 @@ import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { fightView } from "@/shared/presentation/fights/fight-view.ts";
 import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
-import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,
@@ -49,43 +47,33 @@ function streaks(
         taskPassages={taskPassages}
       />
     ),
-    size: PASSAGES_COPY.itemCount("task", count),
+    size: PASSAGES_COPY.itemCount(count),
   };
 }
 
 export const metadata: Metadata = { title: HOME_COPY.title };
 
-// Home, where a signed-in user lands: a ribbon of links to the Library,
-// Timer and Badlands, then the Home sections they pin: their health and
-// experience, their Fight card, today's activities, recurring tasks of
-// each cadence, and Coming Up prophecies across their Active grimoires.
+// Home, where a signed-in user lands. Its header links to Grimoires, Timer
+// and Badlands (home-places.tsx). The page shows the Home sections the user
+// pins: their health and experience, their Fight card, the passages
+// scheduled today, recurring tasks of each cadence, and Coming Up dated tasks
+// across their Active grimoires.
 export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
-  const [
-    activity,
-    quests,
-    taskPassages,
-    dates,
-    propheciesPassages,
-    today,
-    pins,
-  ] = await Promise.all([
-    readActivityNow(user.id),
-    readStreakGrimoires(user.id),
-    readStreakTaskPassages(user.id),
-    readComingUp(user.id),
-    readPropheciesPassages(user.id),
-    readTodayActivities(user.id, user.timeZone),
-    readHomePins(user.id),
-  ]);
+  const [activity, quests, taskPassages, dates, datePassages, today, pins] =
+    await Promise.all([
+      readActivityNow(user.id),
+      readStreakGrimoires(user.id),
+      readStreakTaskPassages(user.id),
+      readComingUp(user.id),
+      readDatePassages(user.id),
+      readTodaySchedules(user.id, user.timeZone),
+      readHomePins(user.id),
+    ]);
   const fight = fightView(activity);
   return (
     <PageWorkspace>
       <WorkspaceContent spacing="gap-6">
-        <div className="flex flex-col">
-          <HomePlaces />
-          <FolioDivider />
-        </div>
         <HomePins
           savedPins={pins}
           sections={{
@@ -104,19 +92,16 @@ export default async function HomePage(): Promise<JSX.Element> {
             },
             activities: {
               body: (
-                <HomeActivityTasks
-                  activities={today.activities}
-                  date={today.today}
-                />
+                <HomeSchedules passages={today.passages} date={today.today} />
               ),
-              size: HOME_COPY.activityCount(today.activities.length),
+              size: HOME_COPY.scheduleCount(today.passages.length),
             },
             daily: streaks("daily", quests, taskPassages),
             weekly: streaks("weekly", quests, taskPassages),
             monthly: streaks("monthly", quests, taskPassages),
             "coming-up": {
-              body: <ComingUp dates={dates} passages={propheciesPassages} />,
-              size: PASSAGES_COPY.itemCount("date", dates.length),
+              body: <ComingUp dates={dates} passages={datePassages} />,
+              size: PASSAGES_COPY.itemCount(dates.length),
             },
           }}
         />

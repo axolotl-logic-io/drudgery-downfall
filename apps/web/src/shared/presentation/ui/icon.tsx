@@ -100,8 +100,8 @@ const ICON_PATHS = {
     stroke:
       "M11 4C9 1 4 3 5 6c.5 1.5 4 2 5 3s1 2-1 3m-4 0c2 3 7 1 6-2-.5-1.5-4-2-5-3S5 5 7 4",
   },
-  // A clock face, for a Schedule passage's weekly hours.
-  "list-schedule": {
+  // A clock face, for a passage's schedules.
+  clock: {
     stroke: "M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2zM8 4.5V8l2.5 1.5",
   },
   "list-essay": { stroke: "M10 3H6a3 3 0 0 0 0 6h1m0-6v10m3-10v10m0-10h3" },
@@ -206,9 +206,9 @@ function Icon({
   const glyph = ICON_SIZES[size];
   let drawing: JSX.Element;
   if (isPlaceIcon(name)) {
-    const LibraryIcon = PLACE_ICONS[name];
+    const PlaceIcon = PLACE_ICONS[name];
     drawing = (
-      <LibraryIcon aria-hidden="true" className={glyph} focusable="false" />
+      <PlaceIcon aria-hidden="true" className={glyph} focusable="false" />
     );
   } else {
     const paths: IconPaths = ICON_PATHS[name];

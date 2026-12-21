@@ -5,7 +5,7 @@ import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import { boxOf } from "../../../support/stable/browser.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 
-const SAVING = "Saving your spell";
+const SAVING = "Saving your task";
 // A visually hidden box is at most this many pixels across.
 const HIDDEN_WIDTH = 1;
 

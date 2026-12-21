@@ -6,7 +6,6 @@ import {
   foreignKey,
   index,
   integer,
-  jsonb,
   type PgColumn,
   pgTable,
   text,
@@ -49,7 +48,7 @@ const passages = pgTable(
     ),
     check(
       "lists_type_valid",
-      sql`${table.type} in ('plain', 'task', 'quick-note', 'tally', 'date', 'schedule', 'zotero-collection', 'essay')`,
+      sql`${table.type} in ('plain', 'task', 'quick-note', 'tally', 'date', 'zotero-collection', 'essay')`,
     ),
     check(
       "lists_essay_word_goal_valid",
@@ -58,7 +57,7 @@ const passages = pgTable(
   ],
 );
 
-const spells = pgTable(
+const tasks = pgTable(
   "list_items",
   {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -82,9 +81,6 @@ const spells = pgTable(
     // A date's calendar day, in its quest owner's time zone, on a Dates
     // list's items alone.
     day: date("day", { mode: "string" }),
-    // An activity's weekdays, hours, color and linked task passages, on a
-    // Schedule passage's spells alone.
-    activity: jsonb("activity"),
     movedAt: timestamp("moved_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -107,4 +103,37 @@ const spells = pgTable(
   ],
 );
 
-export { passageNameKey, passages, spells };
+// When a passage takes place: every week on its days, from its start minute
+// up to its end minute, in its owner's time zone
+// (src/shared/domain/schedules/schedule-hours.ts). While it does, the
+// header shows the passage's name in the schedule's color.
+const passageSchedules = pgTable(
+  "passage_schedules",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listId: uuid("list_id")
+      .notNull()
+      .references(() => passages.id, { onDelete: "cascade" }),
+    days: integer("days").array().notNull(),
+    startMinute: integer("start_minute").notNull(),
+    endMinute: integer("end_minute").notNull(),
+    color: integer("color").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("passage_schedules_list_idx").on(table.listId),
+    check(
+      "passage_schedules_days_valid",
+      sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[0,1,2,3,4,5,6]`,
+    ),
+    check(
+      "passage_schedules_minutes_valid",
+      sql`${table.startMinute} >= 0 and ${table.startMinute} < ${table.endMinute} and ${table.endMinute} < 1440`,
+    ),
+    check("passage_schedules_color_valid", sql`${table.color} in (0, 1, 2)`),
+  ],
+);
+
+export { passageNameKey, passageSchedules, passages, tasks };

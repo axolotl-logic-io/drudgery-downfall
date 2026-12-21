@@ -8,7 +8,7 @@ const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
     name: "Tasks",
     icon: "list-task",
     type: "Tasks",
-    href: "/library",
+    href: "/grimoires",
     shows: "Open tasks",
     size: "4 tasks",
   },
@@ -24,7 +24,7 @@ const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
     name: "Deadlines",
     icon: "list-date",
     type: "Dates",
-    href: "/library",
+    href: "/grimoires",
     size: "2 dates",
   },
 ];

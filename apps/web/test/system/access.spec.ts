@@ -28,6 +28,15 @@ test.describe("site access", () => {
       await expect(page).toHaveURL("/login");
     });
 
+    await test.step("the old Library address leads to Grimoires", async () => {
+      const response = await request.get("/library?q=fox", {
+        maxRedirects: 0,
+      });
+
+      expect(response.status()).toBe(HTTP_STATUS.permanentRedirect);
+      expect(response.headers()).toHaveProperty("location", "/grimoires?q=fox");
+    });
+
     await test.step("the retired API address is unavailable", async () => {
       const response = await request.get("/api/v1/me");
 
@@ -69,7 +78,7 @@ test.describe("site access", () => {
       );
     });
 
-    await test.step("retired Library and grimoire addresses return 404", async () => {
+    await test.step("retired quest addresses return 404", async () => {
       const responses = await Promise.all(
         ["/quests", `/quests/${grimoire.id}`].map((path) =>
           context.request.get(path, { maxRedirects: 0 }),

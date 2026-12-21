@@ -49,7 +49,7 @@ describe("experience", () => {
       kind: "add",
       text: "Pack lunch",
     });
-    const task = added.list?.spells[0];
+    const task = added.list?.tasks[0];
     requireTestCondition(task !== undefined, "Missing task");
     await writeAndReadPassage(owner.id, quest.id, list.id, {
       kind: "check",
@@ -83,7 +83,7 @@ describe("experience", () => {
       }),
     ).resolves.toMatchObject({
       result: "saved",
-      list: { spells: [{ checkedOff: true }] },
+      list: { tasks: [{ checkedOff: true }] },
     });
     expect((await readExperience(owner.id)).counts["checking-off"]).toBe(1);
     expect((await readExperience(member.id)).counts["checking-off"]).toBe(0);
@@ -133,15 +133,15 @@ describe("experience", () => {
       kind: "add",
       text: "Sweep the studio",
     });
-    const [spell] = added.list?.spells ?? [];
-    requireTestCondition(spell !== undefined, "Missing list item");
+    const [task] = added.list?.tasks ?? [];
+    requireTestCondition(task !== undefined, "Missing list item");
 
     await expect(
       writeAndReadPassage(owner.id, quest.id, tasks.id, {
         kind: "remove",
-        id: spell.id,
+        id: task.id,
       }),
-    ).resolves.toMatchObject({ result: "saved", list: { spells: [] } });
+    ).resolves.toMatchObject({ result: "saved", list: { tasks: [] } });
     expect((await readExperience(owner.id)).counts.adding).toBe(1);
   });
 

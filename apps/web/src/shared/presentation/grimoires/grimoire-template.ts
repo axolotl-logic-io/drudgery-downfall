@@ -39,7 +39,7 @@ const GRIMOIRE_TEMPLATES: readonly [GrimoireTemplate, ...GrimoireTemplate[]] = [
         items: [
           { text: "Add a task" },
           { text: "Add an idea" },
-          { text: "Add a prophecy" },
+          { text: "Add a dated task" },
         ],
       },
       ideas,

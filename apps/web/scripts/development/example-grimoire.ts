@@ -4,27 +4,27 @@ import type pg from "pg";
 import { quests } from "../../src/server/infrastructure/db/tables/grimoires.ts";
 import {
   passages,
-  spells,
+  tasks,
 } from "../../src/server/infrastructure/db/tables/passages.ts";
 import { users } from "../../src/server/infrastructure/db/tables/users.ts";
-import type { SpellPassageKind } from "../../src/shared/domain/passages/passage.ts";
+import type { ListPassageKind } from "../../src/shared/domain/passages/passage.ts";
 import type { Cadence } from "../../src/shared/domain/streaks/streaks.ts";
 
 // This stable ID lets concurrent sign-in commands agree on one example and
 // keeps later sign-ins from changing it, even after it has been renamed.
 const EXAMPLE_GRIMOIRE_ID = "7bc0165b-a767-45c3-a1bd-58d1a7823423";
 
-interface ExampleSpell {
+interface ExampleTask {
   readonly text: string;
   readonly cadence?: Cadence;
   readonly daysFromToday?: number;
 }
 
 interface ExamplePassage {
-  readonly type: SpellPassageKind;
+  readonly type: ListPassageKind;
   readonly name: string;
   readonly pinned?: boolean;
-  readonly spells: readonly ExampleSpell[];
+  readonly tasks: readonly ExampleTask[];
 }
 
 const EXAMPLE_SCROLLS: readonly ExamplePassage[] = [
@@ -32,7 +32,7 @@ const EXAMPLE_SCROLLS: readonly ExamplePassage[] = [
     type: "task",
     name: "Garden tasks",
     pinned: true,
-    spells: [
+    tasks: [
       { text: "Measure the balcony for planters" },
       { text: "Pick up potting soil" },
       { text: "Check whether the seedlings need water", cadence: "daily" },
@@ -43,7 +43,7 @@ const EXAMPLE_SCROLLS: readonly ExamplePassage[] = [
   {
     type: "plain",
     name: "Plant ideas",
-    spells: [
+    tasks: [
       { text: "Basil for the sunny corner" },
       { text: "Mint in a pot of its own" },
     ],
@@ -51,7 +51,7 @@ const EXAMPLE_SCROLLS: readonly ExamplePassage[] = [
   {
     type: "quick-note",
     name: "Garden journal",
-    spells: [
+    tasks: [
       {
         text: "The balcony gets direct sun until early afternoon.\nThe corner by the door stays cooler.",
       },
@@ -60,13 +60,13 @@ const EXAMPLE_SCROLLS: readonly ExamplePassage[] = [
   {
     type: "tally",
     name: "Seedlings planted",
-    spells: [{ text: "Herbs" }, { text: "Flowers" }],
+    tasks: [{ text: "Herbs" }, { text: "Flowers" }],
   },
   {
     type: "date",
     name: "Garden dates",
     pinned: true,
-    spells: [
+    tasks: [
       { text: "Plan the first round of planting", daysFromToday: -3 },
       { text: "Start seeds indoors", daysFromToday: 0 },
       { text: "Visit the seed swap", daysFromToday: 7 },
@@ -112,7 +112,7 @@ async function seedExampleGrimoire(
 
   let nextTaskNumber = 1;
   const items = EXAMPLE_SCROLLS.flatMap(
-    ({ type, spells: entries }, passagePosition) => {
+    ({ type, tasks: entries }, passagePosition) => {
       const listId = passageIds.get(passagePosition);
       if (listId === undefined) {
         throw new Error("The example scroll was not saved.");
@@ -145,7 +145,7 @@ async function seedExampleGrimoire(
       });
     },
   );
-  await db.insert(spells).values(items);
+  await db.insert(tasks).values(items);
   await db
     .update(quests)
     .set({ nextTaskNumber })

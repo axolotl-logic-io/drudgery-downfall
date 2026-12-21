@@ -12,7 +12,7 @@ const meta = preview.meta({
   tags: ["autodocs"],
   args: {
     title: "Rename grimoire",
-    description: "Choose a name you will recognize in your library.",
+    description: "Choose a name you will recognize in your grimoires.",
     closeLabel: "Close",
     trigger: <Button>Rename</Button>,
     children: (

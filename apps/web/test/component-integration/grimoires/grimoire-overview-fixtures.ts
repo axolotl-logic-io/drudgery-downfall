@@ -5,12 +5,12 @@
 import { vi } from "vitest";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readRecurringTasks } from "@/server/reads/streaks/streak-reads.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,
@@ -36,9 +36,9 @@ const ADDED = new Date("2026-11-20T09:00:00Z");
 // The one-off tasks' numbers count on from the recurring tasks'.
 let lastTaskNumber: number = STREAK_GRIMOIRE.tasks.length;
 
-function item(id: string, text: string, checkedOff = false): Spell {
+function item(id: string, text: string, checkedOff = false): Task {
   return {
-    id: SPELL_ID.parse(id),
+    id: TASK_ID.parse(id),
     text,
     taskNumber: null,
     checkedOff,
@@ -49,7 +49,7 @@ function item(id: string, text: string, checkedOff = false): Spell {
   };
 }
 
-function task(id: string, text: string, checkedOff = false): Spell {
+function task(id: string, text: string, checkedOff = false): Task {
   lastTaskNumber += 1;
   return { ...item(id, text, checkedOff), taskNumber: lastTaskNumber };
 }
@@ -76,7 +76,7 @@ const DONE_TASK = task(
   true,
 );
 
-const RECURRING_ITEMS: readonly Spell[] = STREAK_GRIMOIRE.tasks.map(
+const RECURRING_ITEMS: readonly Task[] = STREAK_GRIMOIRE.tasks.map(
   ({ id, text, number, done, cadence, createdAt }) => ({
     id,
     text,
@@ -89,7 +89,7 @@ const RECURRING_ITEMS: readonly Spell[] = STREAK_GRIMOIRE.tasks.map(
   }),
 );
 
-const TASK_ITEMS: readonly Spell[] = [
+const TASK_ITEMS: readonly Task[] = [
   ...RECURRING_ITEMS,
   FIRST_TASK,
   SECOND_TASK,
@@ -109,7 +109,7 @@ function mockGrimoireOverview(): void {
     { id: TASKS.id, row: null },
     { id: PHRASES.id, row: null },
   ]);
-  vi.mocked(readSpellsNow).mockImplementation((_user, _grimoire, listId) => {
+  vi.mocked(readTasksNow).mockImplementation((_user, _grimoire, listId) => {
     if (listId === TASKS.id) {
       return Promise.resolve([...TASK_ITEMS]);
     }

@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { timerPreferences } from "../support/parts/timer-preferences/playwright.ts";
+import { timerPanel } from "../support/parts/timer-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { open, revisit } from "../support/stable/playwright.ts";
 
@@ -16,7 +16,7 @@ test.describe("use_case_timer_link_theme", () => {
     await expect(page.getByRole("main")).toHaveCSS("color", IVORY);
     await open(page, FOCUS_TIMER);
     await expect(page.getByRole("timer")).toBeVisible();
-    await expect(timerPreferences.trigger(page)).toBeHidden();
+    await expect(timerPanel.trigger(page)).toBeVisible();
     await expect(page.getByRole("main")).toHaveCSS("color", ESPRESSO);
     await revisit(page, "back");
     await expect(page.getByRole("main")).toHaveCSS("color", IVORY);

@@ -13,14 +13,14 @@ import {
   useState,
 } from "react";
 import { editorFor } from "@/client/features/passages/passage-changes.ts";
-import { SpellComposer } from "@/client/features/passages/spell-composer.tsx";
+import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { closePanelAround } from "@/client/shared/close-panel-around.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import {
   grimoireOption,
   usePassageDestination,
 } from "@/client/shared/passage-destination.ts";
-import type { Refuse, SpellDraft } from "@/client/shared/spell-draft.ts";
+import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { SelectField } from "@/client/shared/ui/field.tsx";
 import {
@@ -32,7 +32,7 @@ import {
   type QuickAddGrimoire,
   type QuickAddRequest,
 } from "@/shared/domain/passages/quick-add.ts";
-import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
@@ -155,7 +155,7 @@ function QuickAddForm({
     [passageKind],
   );
   const save = useCallback(
-    ({ text, day }: SpellDraft, refuse: Refuse): Promise<boolean> => {
+    ({ text, day }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       let request: QuickAddRequest = { questId: chosenId, listId, text };
       if (day !== undefined) {
         request = { ...request, day };
@@ -181,7 +181,7 @@ function QuickAddForm({
     date = { today, destination: listId };
   }
   return (
-    <SpellComposer
+    <TaskComposer
       before={
         <>
           <SelectField
@@ -199,7 +199,7 @@ function QuickAddForm({
         </>
       }
       field={{
-        label: QUICK_ADD_COPY.textLabel(passageKind),
+        label: QUICK_ADD_COPY.textLabel,
         hint: QUICK_ADD_COPY.textHint,
       }}
       multiline={true}
@@ -325,7 +325,7 @@ function QuickAdd({
         {ready && ready.quests.length === 0 && (
           <Notice>
             {QUICK_ADD_COPY.noGrimoires}{" "}
-            <Link href={LIBRARY_PATH} onClick={closeDialog}>
+            <Link href={GRIMOIRES_PATH} onClick={closeDialog}>
               {QUICK_ADD_COPY.noGrimoiresLink}
             </Link>
           </Notice>

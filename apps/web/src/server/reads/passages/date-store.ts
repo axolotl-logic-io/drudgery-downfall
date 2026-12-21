@@ -2,7 +2,7 @@
 // one quest's today, which its Dates lists show each date against, Home's
 // Coming Up, every date of today or later in the Active quests open to the
 // user, and the Dates lists Coming Up can add to. Dates are written as list
-// items (src/server/writes/passages/spell-store.ts).
+// items (src/server/writes/passages/task-store.ts).
 
 import { and, asc, desc, eq, gte, isNotNull, type SQL, sql } from "drizzle-orm";
 import { getDb } from "@/server/infrastructure/db/client.ts";
@@ -15,19 +15,16 @@ import {
   eventOwnedBy,
   grimoireOpenTo,
   passageOpenTo,
-  spellOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type {
   ComingDate,
-  PropheciesPassages,
+  DatePassageChoices,
 } from "@/shared/contracts/passages/dates.ts";
 import {
   GRIMOIRE_ID,
@@ -36,10 +33,11 @@ import {
   type UserId,
 } from "@/shared/domain/ids.ts";
 import {
+  LEGACY_LIFE_DATES_NAME,
   PASSAGE_ID,
   STARTING_DATES_NAME,
 } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 
 // Today in the time zone of the owner of the quest a row reads.
@@ -79,33 +77,33 @@ async function readComingUp(
       .select({
         questId: quests.id,
         grimoireName: quests.name,
-        id: spells.id,
-        listId: spells.listId,
-        text: spells.text,
-        day: spells.day,
+        id: tasks.id,
+        listId: tasks.listId,
+        text: tasks.text,
+        day: tasks.day,
         today: sql<string>`${ownerToday(now)}::text`,
       })
-      .from(spells)
-      .innerJoin(passages, eq(passages.id, spells.listId))
-      .innerJoin(quests, eq(quests.id, spells.questId))
+      .from(tasks)
+      .innerJoin(passages, eq(passages.id, tasks.listId))
+      .innerJoin(quests, eq(quests.id, tasks.questId))
       .innerJoin(users, eq(users.id, quests.userId))
       .where(
         and(
           grimoireOpenTo(user),
           passageOpenTo(user),
-          spellOpenTo(user),
+          taskOpenTo(user),
           eq(quests.status, "active"),
           eq(passages.type, "date"),
-          gte(spells.day, ownerToday(now)),
+          gte(tasks.day, ownerToday(now)),
         ),
       )
       .orderBy(
-        asc(spells.day),
+        asc(tasks.day),
         asc(quests.createdAt),
         asc(quests.id),
         passages.position,
-        spells.position,
-        spells.id,
+        tasks.position,
+        tasks.id,
       );
     return rows.flatMap(
       ({ questId, grimoireName, id, listId, day, ...date }) => {
@@ -116,7 +114,7 @@ async function readComingUp(
         return [
           {
             ...date,
-            id: SPELL_ID.parse(id),
+            id: TASK_ID.parse(id),
             listId: PASSAGE_ID.parse(listId),
             day,
             quest: { id: parsed, name: grimoireName },
@@ -132,10 +130,10 @@ async function readComingUp(
 // newest date the user added, if it is offered, then on their Life's Dates
 // list, then on the first. A date that moved counts toward its current
 // list.
-async function readPropheciesPassages(
+async function readDatePassages(
   user: UserId,
   now?: Date,
-): Promise<PropheciesPassages> {
+): Promise<DatePassageChoices> {
   "use cache";
   await keepGrimoiresReadToday(user);
   return await withAppErrors("readDateLists", async () => {
@@ -173,19 +171,19 @@ async function readPropheciesPassages(
       return { choices, defaultPassage: undefined };
     }
     const [latest] = await db
-      .select({ listId: spells.listId })
-      .from(spells)
+      .select({ listId: tasks.listId })
+      .from(tasks)
       .innerJoin(
         events,
         and(
-          eq(events.source, sql`${spells.id}::text`),
-          eq(events.questId, spells.questId),
+          eq(events.source, sql`${tasks.id}::text`),
+          eq(events.questId, tasks.questId),
           eq(events.event, "adding"),
           eventOwnedBy(user),
         ),
       )
-      .where(and(isNotNull(spells.day), spellOpenTo(user)))
-      .orderBy(desc(events.recordedAt), desc(spells.id))
+      .where(and(isNotNull(tasks.day), taskOpenTo(user)))
+      .orderBy(desc(events.recordedAt), desc(tasks.id))
       .limit(1);
     const offered = choices.find(({ id }) => id === latest?.listId);
     if (offered !== undefined) {
@@ -196,11 +194,11 @@ async function readPropheciesPassages(
       ({ life: ownLife, owner, name }) =>
         ownLife &&
         owner === user &&
-        (name === STARTING_DATES_NAME || name === "Dates"),
+        (name === STARTING_DATES_NAME || name === LEGACY_LIFE_DATES_NAME),
     );
     const fallback = choices.find(({ id }) => id === life?.id) ?? choices[0];
     return { choices, defaultPassage: fallback?.id };
   });
 }
 
-export { readComingUp, readGrimoireToday, readPropheciesPassages };
+export { readComingUp, readDatePassages, readGrimoireToday };

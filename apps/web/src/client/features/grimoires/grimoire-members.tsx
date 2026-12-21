@@ -1,6 +1,5 @@
 "use client";
 
-import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { type JSX, type SubmitEvent, useCallback, useId, useRef } from "react";
 import {
@@ -20,14 +19,13 @@ import type {
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { PassageTitle } from "@/shared/presentation/passages/passage-heading.tsx";
+import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
 import {
   AddBox,
   AddBoxField,
   AddBoxHint,
   AddBoxRow,
 } from "@/shared/presentation/ui/add-box.tsx";
-import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
@@ -254,15 +252,14 @@ function InviteForm({
   );
 }
 
-// A quest's Members page, laid out like a list's page: a link
-// back to the quest, the title with how many are in the quest, what
-// members share, the invite box, then each person under an ornamented
-// rule: the owner first, then members, then invitations not accepted yet.
+// A quest's Members page, laid out like a list's page under its title in
+// the header: how many are in the quest, what members share, the invite
+// box, then each person under an ornamented rule: the owner first, then
+// members, then invitations not accepted yet.
 function GrimoireMembers({
   viewer,
   people,
   quest,
-  back,
 }: {
   readonly viewer: UserId;
   readonly people: GrimoirePeople;
@@ -270,8 +267,6 @@ function GrimoireMembers({
     readonly id: GrimoireId;
     readonly name: string;
   };
-  // The quest's overview, which the link back returns to.
-  readonly back: Route;
 }): JSX.Element {
   const { run, busy } = useGrimoireAction(removeFromGrimoireAction);
   const notify = useNotification();
@@ -314,17 +309,7 @@ function GrimoireMembers({
   return (
     <PageWorkspace inset="quest">
       <header className="flex min-w-0 flex-col">
-        <BackLink
-          href={back}
-          aria-label={GRIMOIRE_MEMBERS_COPY.back(quest.name)}
-        >
-          {quest.name}
-        </BackLink>
-        <PassageTitle
-          title={GRIMOIRE_MEMBERS_COPY.heading}
-          count={GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)}
-          headingRef={headingRef}
-        />
+        <PassageHeader count={GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)} />
         <p className="wrap-anywhere mt-2 max-w-prose whitespace-pre-line text-muted">
           {GRIMOIRE_MEMBERS_COPY.intro}
         </p>
@@ -337,6 +322,8 @@ function GrimoireMembers({
       >
         <div className="-me-2 mb-1 flex items-center gap-x-3">
           <h3
+            ref={headingRef}
+            tabIndex={-1}
             className="flex min-w-0 flex-1 items-center gap-2 font-heading font-semibold text-muted text-sm uppercase tracking-wider sm:flex-initial sm:shrink"
             id={peopleId}
           >

@@ -20,7 +20,7 @@ const meta = preview.meta({
     name: "Tasks",
     place: "story",
     onPin: fn(),
-    href: "/library",
+    href: "/grimoires",
     heading: "h3",
     leading: <Icon className="text-primary" name="list-task" />,
     details: <span className="text-muted text-sm">4 tasks</span>,
@@ -33,7 +33,7 @@ export const Card = meta.story({});
 export const PassageCard = meta.story({
   render: () => (
     <PinnedPassageCard
-      href="/library"
+      href="/grimoires"
       list={{
         id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000901"),
         name: "Field Notes",

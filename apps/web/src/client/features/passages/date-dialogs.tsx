@@ -4,7 +4,7 @@ import type { JSX, SyntheticEvent } from "react";
 import { chosenCalendarDay } from "@/client/features/passages/date-calendar-focus.ts";
 import type { DateDialogProps } from "@/client/features/passages/date-dialog-state.ts";
 import { editorFor } from "@/client/features/passages/passage-changes.ts";
-import { SpellComposer } from "@/client/features/passages/spell-composer.tsx";
+import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 
@@ -42,7 +42,7 @@ function DateDialog({
       onCloseAutoFocus={closed}
     >
       <div onSubmit={stopSubmit}>
-        <SpellComposer
+        <TaskComposer
           initial={opened.draft.text}
           field={{ label: COPY.text }}
           date={{

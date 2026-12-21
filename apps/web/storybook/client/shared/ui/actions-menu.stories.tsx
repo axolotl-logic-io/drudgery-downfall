@@ -30,8 +30,8 @@ export const RowActions = meta.story({
       <MenuAction icon="move-item" onSelect={fn()}>
         Move to another passage
       </MenuAction>
-      <MenuLink href="/library" icon="compass">
-        Open the library
+      <MenuLink href="/grimoires" icon="compass">
+        Open Grimoires
       </MenuLink>
       <MenuSeparator />
       <MenuAction icon="trash" onSelect={fn()} tone="danger">

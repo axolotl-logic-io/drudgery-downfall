@@ -5,12 +5,13 @@ import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { pageTitle } from "@/shared/presentation/copy/site.ts";
 
 // Home, the signed-in landing page: the sections the user pins, which are
 // their health and experience (src/shared/presentation/copy/health.ts),
-// their Fight card (src/shared/presentation/copy/fights.ts), today's
-// activities, the streaks of every recurring task across their grimoires in a
+// their Fight card (src/shared/presentation/copy/fights.ts), the passages
+// scheduled today, the streaks of every recurring task across their grimoires in a
 // grid for each cadence (src/shared/presentation/copy/cadence.ts), and Coming
 // Up (src/shared/presentation/copy/dates.ts). Then the site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
@@ -43,7 +44,7 @@ function streaksSection(cadence: Cadence): SectionCopy {
   };
 }
 
-const ACTIVITIES_HEADING = "Today\u2019s activities";
+const SCHEDULE_HEADING = "Today\u2019s schedule";
 
 const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
   vitals: {
@@ -57,17 +58,17 @@ const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
     shows: "Your Badlands fight, or how the last one ended",
   },
   activities: {
-    name: ACTIVITIES_HEADING,
-    type: "Activities",
-    shows: "Tasks from the activities scheduled for today",
+    name: SCHEDULE_HEADING,
+    type: "Schedule",
+    shows: "The passages scheduled for today, with their tasks",
   },
   daily: streaksSection("daily"),
   weekly: streaksSection("weekly"),
   monthly: streaksSection("monthly"),
   "coming-up": {
     name: DATES_COPY.home.heading,
-    type: "Prophecies",
-    shows: "Prophecies from today on",
+    type: "Dates",
+    shows: "Dated tasks from today on",
   },
 };
 
@@ -79,20 +80,20 @@ const HOME_COPY = {
   taskColumn: "Recurring task",
   streakColumn: "Streak",
   today: "Today",
-  activitiesHeading: ACTIVITIES_HEADING,
-  noActivities: "No activities scheduled today.",
-  activityDate: (weekday: string, month: string, day: string): string =>
+  scheduleHeading: SCHEDULE_HEADING,
+  noSchedules: "No passages scheduled today.",
+  scheduleDate: (weekday: string, month: string, day: string): string =>
     `${weekday}, ${month} ${day}`,
-  activityCount: (count: number): string => {
+  scheduleCount: (count: number): string => {
     if (count === 1) {
-      return "1 activity";
+      return "1 scheduled";
     }
-    return `${formatCount(count)} activities`;
+    return `${formatCount(count)} scheduled`;
   },
   checkedOffCount: (checked: number, total: number): string =>
     `${String(checked)} of ${String(total)} checked off`,
-  checkActivityTask: (task: string): string => `Check off ${task}`,
-  uncheckActivityTask: (task: string): string => `Uncheck ${task}`,
+  checkScheduledTask: (task: string): string => `Check off ${task}`,
+  uncheckScheduledTask: (task: string): string => `Uncheck ${task}`,
   // A recurring task's streak unit, after its number.
   streakUnit: (streak: number, cadence: Cadence): string => {
     const { one, many } = CADENCE_COPY.words(cadence);
@@ -114,7 +115,7 @@ const HOME_COPY = {
   add: "Add",
   cancel: "Cancel",
   close: "Close",
-  taskField: "Task",
+  taskField: PASSAGES_COPY.task,
   passageField: "Passage",
   passageName,
   taskAdded: (text: string, quest: string, list: string): string =>

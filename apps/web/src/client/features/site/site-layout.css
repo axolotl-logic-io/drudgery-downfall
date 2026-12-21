@@ -1,5 +1,3 @@
-@custom-variant timer-panel-open ([data-timer-open] &);
-@custom-variant timer-panel-slides ([data-timer-slides] &);
 @custom-variant site-timer-panel-open ([data-site-timer-open] &);
 @custom-variant site-timer-panel-slides ([data-site-timer-slides] &);
 @custom-variant quest-panel-open ([data-quest-open] &);
@@ -108,7 +106,6 @@
     var(--header-gutter)
   );
   --spacing-target-reach: calc((var(--target-size) - 1lh) / 2);
-  --leading-trail-title-compact: calc(var(--target-size) / 2);
   --animate-trail-loading: trail-loading 1.2s linear infinite;
   @keyframes trail-loading {
     from {
@@ -168,6 +165,17 @@
     var(--panel-tab-width) +
     var(--header-gutter)
   );
+}
+
+/* Two lines of the page's title at most, in every browser. The title stays
+   a block, not line-clamp's -webkit-box, because Safari draws no
+   ::first-letter in a -webkit-box. The first line also holds the larger
+   initial letter, so it may be up to 1.5em tall. Where the browser clamps a
+   block, as Safari does, the clamp adds an ellipsis. */
+@utility trail-title-clamp {
+  -webkit-line-clamp: 2;
+  max-block-size: calc(1lh + 1.5em);
+  overflow: hidden;
 }
 
 @utility auto-cols-breadcrumbs {

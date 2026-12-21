@@ -8,7 +8,7 @@ describe("Home", () => {
   });
 
   describe("Home landing navigation", () => {
-    test.each(["/", "/library"])(
+    test.each(["/", "/grimoires"])(
       "%s still requires sign-in before reading quests",
       (path) => {
         vi.stubEnv("SESSION_SECRET", "landing-test-session-secret");

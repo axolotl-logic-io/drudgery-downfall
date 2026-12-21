@@ -16,14 +16,14 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import LibraryPage from "@/app/library/page.tsx";
+import GrimoiresPage from "@/app/grimoires/page.tsx";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
   checkOffInGrimoireOpenTo,
@@ -36,8 +36,8 @@ import {
   grimoirePendingFor,
   passageChangeOpenTo,
   passageOpenTo,
-  spellOpenTo,
   tallyDayOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import {
@@ -46,10 +46,7 @@ import {
 } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import {
@@ -60,17 +57,17 @@ import {
   readGrimoirePassage,
   readPassages,
 } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import type { TaskChange } from "@/shared/domain/passages/task.ts";
 import { localDate } from "@/shared/domain/streaks/streaks.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
@@ -113,7 +110,7 @@ async function grimoirePageHtml(grimoireId: string): Promise<string> {
 // The signed-in user's Quests page, as HTML.
 async function grimoiresHtml(): Promise<string> {
   return renderToStaticMarkup(
-    await LibraryPage({
+    await GrimoiresPage({
       params: Promise.resolve({}),
       searchParams: Promise.resolve({ view: "all" }),
     }),
@@ -178,17 +175,17 @@ const OUTSIDERS = ["pending invitee", "removed member", "stranger"] as const;
 
 // The owner's quest shared with a member, with a pending invitee and a
 // removed member, and a stranger beside it: two tasks in its Tasks list,
-// the change version of the second, a spell the removed member added to
+// the change version of the second, a task the removed member added to
 // Ideas before their removal, and the member's
 // check-off of the first task.
 async function sharedGrimoire(): Promise<{
   readonly users: Readonly<Record<Role, User>>;
   readonly quest: Grimoire;
   readonly otherGrimoire: Grimoire;
-  readonly tasks: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly tasksPassage: Awaited<ReturnType<typeof readPassages>>[number];
   readonly ideas: Awaited<ReturnType<typeof readPassages>>[number];
-  readonly first: Awaited<ReturnType<typeof readSpellsNow>>[number];
-  readonly second: Awaited<ReturnType<typeof readSpellsNow>>[number];
+  readonly first: Awaited<ReturnType<typeof readTasksNow>>[number];
+  readonly second: Awaited<ReturnType<typeof readTasksNow>>[number];
   readonly version: number;
 }> {
   const [owner, member, pending, removed, stranger] = await Promise.all(
@@ -213,19 +210,28 @@ async function sharedGrimoire(): Promise<{
     addMember(owner, quest.id, removed),
     addInvitee(owner, quest.id, pending),
   ]);
-  const [tasks, ideas] = await readPassages(owner.id, quest.id);
-  if (tasks === undefined || ideas === undefined) {
+  const [tasksPassage, ideas] = await readPassages(owner.id, quest.id);
+  if (tasksPassage === undefined || ideas === undefined) {
     throw new Error("The starting lists were not saved");
   }
-  await writePassageContents(owner.id, quest.id, tasks.id, {
+  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
     kind: "add",
     text: "Wedge clay",
   });
-  const written = await writePassageContents(owner.id, quest.id, tasks.id, {
-    kind: "add",
-    text: "Throw bowls",
-  });
-  const [first, second] = await readSpellsNow(owner.id, quest.id, tasks.id);
+  const written = await writePassageContents(
+    owner.id,
+    quest.id,
+    tasksPassage.id,
+    {
+      kind: "add",
+      text: "Throw bowls",
+    },
+  );
+  const [first, second] = await readTasksNow(
+    owner.id,
+    quest.id,
+    tasksPassage.id,
+  );
   if (
     written.result !== "saved" ||
     first === undefined ||
@@ -238,7 +244,7 @@ async function sharedGrimoire(): Promise<{
     text: "Bisque first",
   });
   if (kept.result !== "saved") {
-    throw new Error("The member's spell was not saved");
+    throw new Error("The member's task was not saved");
   }
   if (
     !(await removeFromGrimoire(owner.id, {
@@ -275,7 +281,7 @@ async function sharedGrimoire(): Promise<{
     },
     quest,
     otherGrimoire,
-    tasks,
+    tasksPassage,
     ideas,
     first,
     second,
@@ -296,7 +302,7 @@ function predicateProbes(
   shared: Shared,
 ): Readonly<Record<string, (user: UserId) => Promise<boolean>>> {
   const db = getDb();
-  const { quest, otherGrimoire, tasks, first, users } = shared;
+  const { quest, otherGrimoire, tasksPassage, first, users } = shared;
   function grimoireRow(
     id: Grimoire["id"],
     where: SQL | undefined,
@@ -324,12 +330,12 @@ function predicateProbes(
           .from(passages)
           .where(and(eq(passages.questId, quest.id), passageOpenTo(user))),
       ),
-    spellOpenTo: (user: UserId): Promise<boolean> =>
+    taskOpenTo: (user: UserId): Promise<boolean> =>
       finds(
         db
-          .select({ id: spells.id })
-          .from(spells)
-          .where(and(eq(spells.questId, quest.id), spellOpenTo(user))),
+          .select({ id: tasks.id })
+          .from(tasks)
+          .where(and(eq(tasks.questId, quest.id), taskOpenTo(user))),
       ),
     passageChangeOpenTo: (user: UserId): Promise<boolean> =>
       finds(
@@ -337,7 +343,10 @@ function predicateProbes(
           .select({ id: passageChanges.id })
           .from(passageChanges)
           .where(
-            and(eq(passageChanges.listId, tasks.id), passageChangeOpenTo(user)),
+            and(
+              eq(passageChanges.listId, tasksPassage.id),
+              passageChangeOpenTo(user),
+            ),
           ),
       ),
     grimoireMemberOpenTo: (user: UserId): Promise<boolean> =>
@@ -420,7 +429,7 @@ const EXPECTED_REACH: Readonly<Record<string, readonly Role[]>> = {
   "questOpenTo, the owner's other quest": ["owner"],
   grimoirePendingFor: ["pending invitee"],
   passageOpenTo: OPEN_TO_OWNER_AND_MEMBER,
-  spellOpenTo: OPEN_TO_OWNER_AND_MEMBER,
+  taskOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   passageChangeOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   grimoireMemberOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   grimoireInvitationOpenTo: OPEN_TO_OWNER_AND_MEMBER,
@@ -432,13 +441,13 @@ const EXPECTED_REACH: Readonly<Record<string, readonly Role[]>> = {
 
 // Everything of the shared quest, as its owner reads it.
 function ownerView(shared: Shared): Promise<unknown> {
-  const { users, quest, tasks, ideas } = shared;
+  const { users, quest, tasksPassage, ideas } = shared;
   const owner = users.owner.id;
   return Promise.all([
     getGrimoire(owner, quest.id),
     readPassages(owner, quest.id),
-    readSpellsNow(owner, quest.id, tasks.id),
-    readSpellsNow(owner, quest.id, ideas.id),
+    readTasksNow(owner, quest.id, tasksPassage.id),
+    readTasksNow(owner, quest.id, ideas.id),
     readExperience(owner),
   ]);
 }
@@ -481,7 +490,7 @@ describe("use_case_grimoire_member_access", () => {
 
     expect(reach).toStrictEqual(EXPECTED_REACH);
     await expect(
-      readSpellsNow(shared.users.owner.id, shared.quest.id, shared.ideas.id),
+      readTasksNow(shared.users.owner.id, shared.quest.id, shared.ideas.id),
     ).resolves.toMatchObject([{ text: "Bisque first" }]);
   });
 
@@ -489,7 +498,7 @@ describe("use_case_grimoire_member_access", () => {
     "a %s reads nothing of the quest and changes nothing in it",
     async (role) => {
       const shared = await sharedGrimoire();
-      const { quest, tasks, ideas, first, second, version } = shared;
+      const { quest, tasksPassage, ideas, first, second, version } = shared;
       const outsider = shared.users[role];
       const before = await ownerView(shared);
       await signIn(outsider);
@@ -499,8 +508,8 @@ describe("use_case_grimoire_member_access", () => {
           listGrimoires(outsider.id),
           getGrimoire(outsider.id, quest.id),
           readPassages(outsider.id, quest.id),
-          readSpellsNow(outsider.id, quest.id, tasks.id),
-          readGrimoirePassage(outsider.id, quest.id, tasks.id),
+          readTasksNow(outsider.id, quest.id, tasksPassage.id),
+          readGrimoirePassage(outsider.id, quest.id, tasksPassage.id),
           listQuickAddGrimoires(),
           readStreakGrimoires(outsider.id),
           readGrimoireTallies(outsider.id, quest.id),
@@ -552,7 +561,7 @@ describe("use_case_grimoire_member_access", () => {
         }),
       ).resolves.toStrictEqual(tallyMissing);
 
-      const changes: readonly SpellChange[] = [
+      const changes: readonly TaskChange[] = [
         { kind: "add", text: "Sweep the studio" },
         {
           kind: "edit",
@@ -570,9 +579,9 @@ describe("use_case_grimoire_member_access", () => {
       await expect(
         Promise.all(
           changes.map((change) =>
-            changeSpellAction({
+            changeTaskAction({
               questId: quest.id,
-              listId: tasks.id,
+              listId: tasksPassage.id,
               change,
             }),
           ),
@@ -587,7 +596,7 @@ describe("use_case_grimoire_member_access", () => {
       await expect(
         Promise.all([
           savePassageAction({}, passageForm(shared)),
-          savePassageAction({}, passageForm(shared, tasks.id)),
+          savePassageAction({}, passageForm(shared, tasksPassage.id)),
         ]),
       ).resolves.toMatchObject([
         { error: PASSAGES_COPY.unavailable },
@@ -596,7 +605,7 @@ describe("use_case_grimoire_member_access", () => {
       await expect(
         saveQuickAdd({
           questId: quest.id,
-          listId: tasks.id,
+          listId: tasksPassage.id,
           text: "Order more cones",
         }),
       ).resolves.toStrictEqual({
@@ -612,7 +621,7 @@ describe("use_case_grimoire_member_access", () => {
     "the %s changes the quest's lists",
     async (role) => {
       const shared = await sharedGrimoire();
-      const { quest, tasks, ideas, first, second } = shared;
+      const { quest, tasksPassage, ideas, first, second } = shared;
       const user = shared.users[role];
       await signIn(user);
 
@@ -620,10 +629,10 @@ describe("use_case_grimoire_member_access", () => {
         quest.id,
       );
 
-      function change(body: SpellChange): ReturnType<typeof changeSpellAction> {
-        return changeSpellAction({
+      function change(body: TaskChange): ReturnType<typeof changeTaskAction> {
+        return changeTaskAction({
           questId: quest.id,
-          listId: tasks.id,
+          listId: tasksPassage.id,
           change: body,
         });
       }
@@ -645,10 +654,10 @@ describe("use_case_grimoire_member_access", () => {
         change({ kind: "move", id: second.id, destination: ideas.id }),
       ).resolves.toStrictEqual(saved);
       await expect(
-        readSpellsNow(user.id, quest.id, tasks.id),
+        readTasksNow(user.id, quest.id, tasksPassage.id),
       ).resolves.toMatchObject([{ id: first.id, text: "Wedge porcelain" }]);
       await expect(
-        readSpellsNow(user.id, quest.id, ideas.id),
+        readTasksNow(user.id, quest.id, ideas.id),
       ).resolves.toMatchObject([
         { text: "Bisque first" },
         { id: second.id, text: second.text },

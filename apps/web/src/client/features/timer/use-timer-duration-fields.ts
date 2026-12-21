@@ -81,5 +81,4 @@ function useTimerDurationFields(initial?: TimerDurations): {
   return { durations, defaults, work, rest };
 }
 
-export type { DurationField };
 export { useTimerDurationFields };

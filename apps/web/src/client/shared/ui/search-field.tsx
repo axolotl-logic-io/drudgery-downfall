@@ -21,7 +21,7 @@ function SearchField({
   value,
   onValueChange,
 }: {
-  readonly frame?: "standard" | "library";
+  readonly frame?: "standard" | "grimoires";
   readonly label: string;
   readonly placeholder?: string;
   readonly shortcut?: string;
@@ -50,7 +50,7 @@ function SearchField({
     [onValueChange],
   );
   let border = "rounded-control";
-  if (frame === "library") {
+  if (frame === "grimoires") {
     border = "rounded-control shadow-control";
   }
   return (

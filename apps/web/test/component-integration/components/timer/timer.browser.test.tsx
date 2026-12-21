@@ -1,17 +1,12 @@
 import { chooseOption } from "../../../support/stable/combobox.browser.ts";
-// The Timer's setup and a running timer, in Chromium, WebKit and Firefox,
-// with a clock the test sets.
+// The Timer panel's controls, in Chromium, WebKit and Firefox, with a clock
+// the test sets.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { named } from "../../../support/stable/named.ts";
-import { pushTimerRoute } from "../../../support/timer/timer-router.ts";
-import {
-  renderSetup,
-  SETUP_TIMER_PATH,
-  T,
-} from "../../../support/timer/timer-test-kit.tsx";
+import { renderPanelTimer, T } from "../../../support/timer/timer-test-kit.tsx";
 
 vi.mock(
   import("next/navigation"),
@@ -29,12 +24,11 @@ function breakSelect(): ReturnType<typeof page.getByRole> {
 describe("Timer", () => {
   beforeEach(() => {
     sessionStorage.clear();
-    pushTimerRoute.mockReset();
   });
 
   describe("use_case_timer_start", () => {
-    test("opens a new schedule on Start with the chosen durations and begins with work immediately", async () => {
-      const { startTimer } = await renderSetup();
+    test("starts a new schedule on Start with the chosen durations and begins with work immediately", async () => {
+      const { startTimer } = await renderPanelTimer();
 
       await expect.element(workSelect()).toHaveValue("50 minutes");
       await expect.element(breakSelect()).toHaveValue("10 minutes");
@@ -48,7 +42,6 @@ describe("Timer", () => {
         breakMinutes: 15,
         startMs: T,
       });
-      expect(pushTimerRoute).toHaveBeenCalledWith(SETUP_TIMER_PATH);
     });
   });
 });

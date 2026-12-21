@@ -63,7 +63,6 @@ function members(viewer = OWNER.id): JSX.Element {
       viewer={viewer}
       people={PEOPLE}
       quest={{ id: GRIMOIRE_ID, name: "Fox quest" }}
-      back={`/grimoires/${GRIMOIRE_ID}`}
     />
   );
 }

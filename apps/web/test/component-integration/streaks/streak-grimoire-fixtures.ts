@@ -2,7 +2,7 @@
 // recurring tasks, one done today and one with a long name, added on
 // 2026-11-19, so earlier dates are before it was added.
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const STRETCH = "Stretch for ten minutes";
@@ -10,8 +10,8 @@ const SKETCH = "Sketch the fox from three angles, ears first, then the tail";
 const STREAK_PASSAGE_ID = PASSAGE_ID.parse(
   "a0c7c952-9f82-4640-9584-45e01b0c2513",
 );
-const STRETCH_ID = SPELL_ID.parse("5d0f43d4-4b0c-4cb5-9d5c-3a8f3e1c0b21");
-const SKETCH_ID = SPELL_ID.parse("8b2e6f1a-0c4d-4e3b-9a7f-1d2c3b4a5e6f");
+const STRETCH_ID = TASK_ID.parse("5d0f43d4-4b0c-4cb5-9d5c-3a8f3e1c0b21");
+const SKETCH_ID = TASK_ID.parse("8b2e6f1a-0c4d-4e3b-9a7f-1d2c3b4a5e6f");
 
 const STREAK_GRIMOIRE = {
   quest: {

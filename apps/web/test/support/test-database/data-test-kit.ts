@@ -3,12 +3,12 @@ import { getDb } from "@/server/infrastructure/db/client.ts";
 import { grimoireOwnedBy } from "@/server/infrastructure/db/owner-scope.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { createGrimoire } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
@@ -21,7 +21,7 @@ interface TestData {
     quest: Grimoire,
     text: string,
     cadence?: Cadence,
-  ) => Promise<Spell>;
+  ) => Promise<Task>;
 }
 
 async function testGrimoire(
@@ -46,7 +46,7 @@ async function writeAndReadPassage(
   Awaited<ReturnType<typeof writePassageContents>> & {
     readonly list?: {
       readonly version: number;
-      readonly spells: readonly Spell[];
+      readonly tasks: readonly Task[];
     };
   }
 > {
@@ -54,8 +54,8 @@ async function writeAndReadPassage(
   if (written.result !== "saved") {
     return written;
   }
-  const spells = await readSpellsNow(user, questId, listId);
-  return { ...written, list: { version: written.version, spells } };
+  const tasks = await readTasksNow(user, questId, listId);
+  return { ...written, list: { version: written.version, tasks } };
 }
 
 async function testTask(
@@ -63,7 +63,7 @@ async function testTask(
   quest: Grimoire,
   text: string,
   cadence?: Cadence,
-): Promise<Spell> {
+): Promise<Task> {
   const [tasks] = await readPassages(owner, quest.id);
   if (tasks === undefined) {
     throw new Error("The quest has no Tasks list");
@@ -73,7 +73,7 @@ async function testTask(
     text,
     cadence,
   });
-  const task = list?.spells.at(-1);
+  const task = list?.tasks.at(-1);
   if (task === undefined) {
     throw new Error("The task was not saved");
   }
@@ -84,7 +84,7 @@ function testData(user: User): TestData {
   return {
     quest: (name?: string, createdAt?: Date): Promise<Grimoire> =>
       testGrimoire(user.id, name ?? "Test quest", createdAt),
-    task: (quest: Grimoire, text: string, cadence?: Cadence): Promise<Spell> =>
+    task: (quest: Grimoire, text: string, cadence?: Cadence): Promise<Task> =>
       testTask(user.id, quest, text, cadence),
   };
 }

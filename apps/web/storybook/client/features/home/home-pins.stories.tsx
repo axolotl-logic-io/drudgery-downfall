@@ -21,10 +21,10 @@ const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
     ),
   },
   activities: {
-    size: "3 tasks today",
+    size: "2 scheduled",
     body: (
       <p className="text-muted text-sm">
-        Deep writing (2 open) and Household (1 open).
+        Thesis tasks (2 open) and Errands (1 open).
       </p>
     ),
   },
@@ -53,7 +53,7 @@ const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
     ),
   },
   "coming-up": {
-    size: "2 prophecies",
+    size: "2 tasks",
     body: (
       <p className="text-muted text-sm">
         Submit chapter two draft in 3 days; colloquium rehearsal in 10 days.

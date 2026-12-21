@@ -4,7 +4,7 @@
 
 import { describe, expect, test } from "vitest";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import {
   addInvitee,
@@ -19,7 +19,7 @@ import {
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 describe("list split", () => {
-  test("use_case_split_spell", async () => {
+  test("use_case_split_task", async () => {
     const [owner, member, pending, removed] = await Promise.all([
       testUser(),
       testUser(),
@@ -65,7 +65,7 @@ describe("list split", () => {
 
     // The first part keeps the task, and the rest follow it with new numbers,
     // repeating as it does.
-    expect(saved.list?.spells).toMatchObject([
+    expect(saved.list?.tasks).toMatchObject([
       { id: mix.id, text: "Mix" },
       { id: shop.id, text: "Shop for flour", taskNumber: shop.taskNumber },
       { text: "Shop for yeast", taskNumber: 4, recurring: true },
@@ -82,7 +82,7 @@ describe("list split", () => {
       version,
     });
 
-    expect(undone.list?.spells.map(({ text }) => text)).toStrictEqual([
+    expect(undone.list?.tasks.map(({ text }) => text)).toStrictEqual([
       "Mix",
       "Shop for flour and yeast",
       "Bake",
@@ -95,11 +95,11 @@ describe("list split", () => {
       version: redoVersion,
     });
 
-    expect(redone.list?.spells).toStrictEqual(saved.list?.spells);
+    expect(redone.list?.tasks).toStrictEqual(saved.list?.tasks);
     expect((await readExperience(member.id)).counts.adding).toBe(2);
   });
 
-  test("use_case_split_spell: Undo keeps a part changed since", async () => {
+  test("use_case_split_task: Undo keeps a part changed since", async () => {
     const owner = await testUser();
     const quest = await testData(owner).quest();
     const [list] = await readPassages(owner.id, quest.id);
@@ -109,14 +109,14 @@ describe("list split", () => {
       kind: "add",
       text: "Wash and dry",
     });
-    const [wash] = await readSpellsNow(owner.id, quest.id, listId);
+    const [wash] = await readTasksNow(owner.id, quest.id, listId);
     requireTestCondition(wash !== undefined, "Missing task");
     const saved = await writeAndReadPassage(owner.id, quest.id, listId, {
       kind: "split",
       id: wash.id,
       texts: ["Wash", "Dry"],
     });
-    const dry = saved.list?.spells[1];
+    const dry = saved.list?.tasks[1];
     const version = saved.list?.version;
     requireTestCondition(
       dry !== undefined && version !== undefined,
@@ -137,7 +137,7 @@ describe("list split", () => {
       ).result,
     ).toBe("unchanged");
     expect(
-      (await readSpellsNow(owner.id, quest.id, listId)).map(({ text }) => text),
+      (await readTasksNow(owner.id, quest.id, listId)).map(({ text }) => text),
     ).toStrictEqual(["Wash", "Dry"]);
   });
 });

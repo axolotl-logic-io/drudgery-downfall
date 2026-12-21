@@ -136,25 +136,19 @@ test.describe("quest workflows", () => {
     const tasks = page.getByRole(...named("list", PASSAGES_COPY.kinds.task));
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(
-      ...named("button", PASSAGES_COPY.actions("task")),
+      ...named("button", PASSAGES_COPY.actions),
     );
     await click(actions);
-    await click(
-      page.getByRole(...named("menuitem", PASSAGES_COPY.move("task").menu)),
-    );
+    await click(page.getByRole(...named("menuitem", PASSAGES_COPY.move.menu)));
 
-    const move = page.getByRole(
-      ...named("dialog", PASSAGES_COPY.move("task").title),
-    );
+    const move = page.getByRole(...named("dialog", PASSAGES_COPY.move.title));
     await select(
       move.getByRole(...named("combobox", PASSAGES_COPY.fields.list)),
       {
         label: "Errands",
       },
     );
-    await click(
-      move.getByRole(...named("button", PASSAGES_COPY.move("task").title)),
-    );
+    await click(move.getByRole(...named("button", PASSAGES_COPY.move.title)));
     await expect(taskRow).toHaveCount(0);
     await click(back);
     await expect(settings).toBeVisible();

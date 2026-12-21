@@ -81,7 +81,7 @@ test.describe("sign-in links", () => {
 
       await expect(phone).toHaveURL(HOME_PATH);
       await expectSignedInFor30Days(device);
-      await open(phone, "/library");
+      await open(phone, "/grimoires");
       // Exact: Continue also links to the quest, labelled with its name.
       await expect(phone.getByRole(...named("link", quest.name))).toBeVisible();
     });
@@ -114,9 +114,9 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("the first browser stays signed in", async () => {
-      await open(page, "/library");
+      await open(page, "/grimoires");
 
-      await expect(page).toHaveURL("/library");
+      await expect(page).toHaveURL("/grimoires");
     });
   });
 
@@ -136,7 +136,7 @@ test.describe("sign-in links", () => {
     });
 
     await test.step("she is still signed out", async () => {
-      await open(page, "/library", { destinationUrl: "/login" });
+      await open(page, "/grimoires", { destinationUrl: "/login" });
 
       await expect(page).toHaveURL("/login");
     });
@@ -157,8 +157,8 @@ test.describe("sign-in links", () => {
 
       await signInByLink(page, account.email);
 
-      await open(page, "/library");
-      await expect(page).toHaveURL("/library");
+      await open(page, "/grimoires");
+      await expect(page).toHaveURL("/grimoires");
     });
   });
 });

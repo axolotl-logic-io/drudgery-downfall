@@ -1,7 +1,7 @@
 // The durations of the timer this browser tab last showed, kept in the
-// tab's session storage, so the Timer's setup offers them again in the same
+// tab's session storage, so the Timer panel offers them again in the same
 // tab and nowhere else. The server never sees them. Without storage, as
-// when the browser blocks it, nothing is kept and setup offers the
+// when the browser blocks it, nothing is kept and the panel offers the
 // defaults. Only the browser imports this module.
 import {
   createBrowserPreferences,

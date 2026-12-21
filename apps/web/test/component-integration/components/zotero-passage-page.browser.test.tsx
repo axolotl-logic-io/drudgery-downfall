@@ -80,13 +80,7 @@ async function renderPage(
   owner: boolean,
 ): Promise<void> {
   await render(
-    <ZoteroPassagePage
-      questId={GRIMOIRE_ID}
-      quest="Thesis"
-      back={`/grimoires/${GRIMOIRE_ID}`}
-      zotero={zotero}
-      owner={owner}
-    />,
+    <ZoteroPassagePage questId={GRIMOIRE_ID} zotero={zotero} owner={owner} />,
   );
 }
 
@@ -219,8 +213,6 @@ describe("Zotero Collection list page", () => {
       return (
         <ZoteroPassagePage
           questId={GRIMOIRE_ID}
-          quest="Thesis"
-          back={`/grimoires/${GRIMOIRE_ID}`}
           zotero={zoteroPassage({ references: order, pending: 0 })}
           owner={false}
         />
@@ -274,8 +266,6 @@ describe("Zotero Collection list page", () => {
       return (
         <ZoteroPassagePage
           questId={GRIMOIRE_ID}
-          quest="Thesis"
-          back={`/grimoires/${GRIMOIRE_ID}`}
           zotero={zoteroPassage({ references: order, pending: 0 })}
           owner={false}
         />

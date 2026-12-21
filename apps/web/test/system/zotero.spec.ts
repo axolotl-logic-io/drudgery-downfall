@@ -125,7 +125,7 @@ test.describe("use_case_create_zotero_collection_passage", () => {
       await expect(create).toBeInViewport();
       await click(create);
       await expect(
-        page.getByRole(...named("heading", "Reading", { level: 2 })),
+        page.getByRole(...named("heading", "Reading", { level: 1 })),
       ).toBeVisible();
       const references = page.getByRole(...named("list", "Reading"));
       await expect(references.getByText("Emma", { exact: true })).toBeVisible();

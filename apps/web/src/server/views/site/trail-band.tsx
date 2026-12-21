@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { JSX } from "react";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { INITIAL_LETTER_STYLE } from "@/shared/presentation/ui/initial-letter-classes.ts";
 
 // A breadcrumb that leads somewhere: every one but the current page.
 function isLink(item: Breadcrumb): item is Breadcrumb & { href: Route } {
@@ -13,23 +14,18 @@ function isLink(item: Breadcrumb): item is Breadcrumb & { href: Route } {
 // into the current page's name. Each parent is a full-size target with
 // its whole name available to assistive technology.
 // The last item is the current page; an empty trail draws no content.
+// The current page's name is the page's only title, at the same size on
+// every page, with a rubricated first letter.
 function TrailBand({
   items,
-  compactTitle = false,
 }: {
   readonly items: readonly Breadcrumb[];
-  readonly compactTitle?: boolean;
 }): JSX.Element | null {
   const current = items.at(-1);
   if (current === undefined) {
     return null;
   }
   const parents = items.slice(0, -1).filter(isLink);
-  const nearest = parents.at(-1);
-  const compactOnPhone =
-    compactTitle === true ||
-    current.action !== undefined ||
-    nearest?.href.startsWith("/grimoires/") === true;
   const hasDetails = current.details !== undefined && current.details !== null;
   let { action } = current;
   if (current.details !== undefined) {
@@ -42,9 +38,7 @@ function TrailBand({
   }
   return (
     <div
-      className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 max-trail-compact:data-[compact-phone=true]:gap-0 lg:trail-site-docked:ms-trail-docked-start"
-      data-compact-phone={compactOnPhone}
-      data-compact-title={compactTitle}
+      className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-2 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset max-trail-compact:gap-1 lg:trail-site-docked:ms-trail-docked-start"
       data-has-details={hasDetails}
     >
       {parents.length > 0 && (
@@ -80,10 +74,10 @@ function TrailBand({
       )}
       {/* page-error.tsx finds the band's heading by data-trail-heading. */}
       <h1
-        className="wrap-anywhere line-clamp-2 min-w-0 font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) group-data-[compact-title=true]/trail:text-section-heading group-data-[compact-title=true]/trail:leading-trail-title-compact max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 max-trail-compact:group-data-[compact-phone=true]/trail:block max-trail-compact:group-data-[compact-phone=true]/trail:truncate max-trail-compact:group-data-[compact-phone=true]/trail:text-base sm:text-page-heading-phone"
+        className={`wrap-anywhere trail-title-clamp min-w-0 font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 sm:text-page-heading-phone ${INITIAL_LETTER_STYLE}`}
         data-trail-heading=""
       >
-        {current.displayLabel ?? current.label}
+        {current.label}
       </h1>
       {action}
     </div>

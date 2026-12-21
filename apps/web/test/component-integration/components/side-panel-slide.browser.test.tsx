@@ -43,7 +43,7 @@ function grimoireFrame(): JSX.Element {
       {inPageFrame(
         <GrimoireSidePanel
           labels={GRIMOIRE_PANEL_LABELS}
-          panel={<a href="/library">{PANEL_TEXT}</a>}
+          panel={<a href="/grimoires">{PANEL_TEXT}</a>}
         >
           <p>{OVERVIEW_TEXT}</p>
         </GrimoireSidePanel>,

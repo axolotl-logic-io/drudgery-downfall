@@ -52,7 +52,7 @@ function sectionDetail(section: HomeSection, size: string): string {
 }
 
 // Home's sections: the pinned ones
-// as cards the user arranges like the Library's, then a table of every
+// as cards the user arranges like the Grimoires page's, then a table of every
 // section with its pin.
 function HomePins({
   savedPins,

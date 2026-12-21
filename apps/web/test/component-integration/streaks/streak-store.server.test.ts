@@ -6,15 +6,12 @@ import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import {
-  readSpells,
-  readSpellsNow,
-} from "@/server/reads/passages/spell-reads.ts";
+import { readTasks, readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import {
   readRecurringTasks,
   readStreakGrimoires,
@@ -22,12 +19,12 @@ import {
 } from "@/server/reads/streaks/streak-reads.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
-import type { PassageHistoryRequest } from "@/shared/domain/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
+import type { PassageHistoryRequest } from "@/shared/domain/passages/task.ts";
 import {
   addDays,
   addPeriods,
@@ -49,9 +46,9 @@ import { signIn } from "../test-database/session-test-kit.ts";
 interface Morning {
   readonly owner: User;
   readonly quest: Grimoire;
-  readonly tasks: Awaited<ReturnType<typeof readPassages>>[number];
-  readonly stretch: Spell;
-  readonly water: Spell;
+  readonly tasksPassage: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly stretch: Task;
+  readonly water: Task;
 }
 
 // The owner's quest with two tasks: Stretch, recurring with the cadence,
@@ -59,35 +56,39 @@ interface Morning {
 async function morningTasks(cadence: Cadence = "daily"): Promise<Morning> {
   const owner = await testUser();
   const quest = await testData(owner).quest("Morning");
-  const [tasks] = await readPassages(owner.id, quest.id);
-  if (tasks === undefined) {
+  const [tasksPassage] = await readPassages(owner.id, quest.id);
+  if (tasksPassage === undefined) {
     throw new Error("The starting lists were not saved");
   }
   // Added one after the other, so Stretch takes the first task number.
-  await writePassageContents(owner.id, quest.id, tasks.id, {
+  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
     kind: "add",
     text: "Stretch",
     cadence,
   });
-  await writePassageContents(owner.id, quest.id, tasks.id, {
+  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
     kind: "add",
     text: "Water the plants",
   });
-  const [stretch, water] = await readSpellsNow(owner.id, quest.id, tasks.id);
+  const [stretch, water] = await readTasksNow(
+    owner.id,
+    quest.id,
+    tasksPassage.id,
+  );
   if (stretch === undefined || water === undefined) {
     throw new Error("The tasks were not saved");
   }
-  return { owner, quest, tasks, stretch, water };
+  return { owner, quest, tasksPassage, stretch, water };
 }
 
 // The owner's quest with two tasks checked off today: Stretch, recurring
 // with the cadence, daily unless given, and Water, a one-off.
 async function morning(cadence: Cadence = "daily"): Promise<Morning> {
   const found = await morningTasks(cadence);
-  const { owner, quest, tasks, stretch, water } = found;
+  const { owner, quest, tasksPassage, stretch, water } = found;
   await Promise.all(
     [stretch, water].map(({ id }) =>
-      writePassageContents(owner.id, quest.id, tasks.id, {
+      writePassageContents(owner.id, quest.id, tasksPassage.id, {
         kind: "check",
         id,
         checkedOff: true,
@@ -101,9 +102,9 @@ async function morning(cadence: Cadence = "daily"): Promise<Morning> {
 // moment.
 async function addedAt(quest: Grimoire, moment: Date): Promise<void> {
   await getDb()
-    .update(spells)
+    .update(tasks)
     .set({ createdAt: moment })
-    .where(eq(spells.questId, quest.id));
+    .where(eq(tasks.questId, quest.id));
 }
 
 // Stretch's check-off dates and today in the owner's time zone, and
@@ -158,11 +159,11 @@ const SATURDAY = 6;
 async function passMidnight(quest: Grimoire): Promise<void> {
   const db = getDb();
   await db
-    .update(spells)
+    .update(tasks)
     .set({
-      checkedOffOn: sql`${spells.checkedOffOn} - 1`,
+      checkedOffOn: sql`${tasks.checkedOffOn} - 1`,
     })
-    .where(eq(spells.questId, quest.id));
+    .where(eq(tasks.questId, quest.id));
   await db
     .update(events)
     .set({ gainedAt: sql`${events.gainedAt} - interval '1 day'` })
@@ -171,10 +172,10 @@ async function passMidnight(quest: Grimoire): Promise<void> {
 
 describe("use_case_recurring_tasks", () => {
   test("after midnight a recurring task reads unchecked and keeps its experience", async () => {
-    const { owner, quest, tasks, stretch, water } = await morning();
+    const { owner, quest, tasksPassage, stretch, water } = await morning();
 
     expect(
-      (await readSpellsNow(owner.id, quest.id, tasks.id)).map(
+      (await readTasksNow(owner.id, quest.id, tasksPassage.id)).map(
         ({ text, checkedOff }) => ({ text, checkedOff }),
       ),
     ).toStrictEqual([
@@ -187,7 +188,7 @@ describe("use_case_recurring_tasks", () => {
     await passMidnight(quest);
 
     await expect(
-      readSpellsNow(owner.id, quest.id, tasks.id),
+      readTasksNow(owner.id, quest.id, tasksPassage.id),
     ).resolves.toMatchObject([
       { id: stretch.id, checkedOff: false, recurring: true },
       { id: water.id, checkedOff: true, recurring: false },
@@ -195,19 +196,19 @@ describe("use_case_recurring_tasks", () => {
     await expect(readExperience(owner.id)).resolves.toStrictEqual(experience);
 
     // Checking it off again counts for today.
-    await writePassageContents(owner.id, quest.id, tasks.id, {
+    await writePassageContents(owner.id, quest.id, tasksPassage.id, {
       kind: "check",
       id: stretch.id,
       checkedOff: true,
     });
 
     expect(
-      (await readSpellsNow(owner.id, quest.id, tasks.id))[0],
+      (await readTasksNow(owner.id, quest.id, tasksPassage.id))[0],
     ).toMatchObject({ checkedOff: true });
   });
 
   test("midnight comes in the owner's time zone", async () => {
-    const { owner, quest, tasks, stretch } = await morningTasks();
+    const { owner, quest, tasksPassage, stretch } = await morningTasks();
 
     await expect(saveTimeZone(owner.id, KIRITIMATI)).resolves.toBe(true);
 
@@ -219,7 +220,7 @@ describe("use_case_recurring_tasks", () => {
       { at: new Date("2026-03-10T08:00:00Z"), timeZone: KIRITIMATI },
     );
     async function checkedOffAt(now: Date): Promise<boolean | undefined> {
-      const [read] = await readSpells(owner.id, quest.id, tasks.id, now);
+      const [read] = await readTasks(owner.id, quest.id, tasksPassage.id, now);
       return read?.checkedOff;
     }
 
@@ -233,15 +234,20 @@ describe("use_case_recurring_tasks", () => {
   test.for(["weekly", "monthly"] as const)(
     "a %s task stays checked off until its period ends",
     async (cadence) => {
-      const { owner, quest, tasks } = await morning(cadence);
+      const { owner, quest, tasksPassage } = await morning(cadence);
       // The Sunday or the 1st this period started on.
       const start = periodOf(localDate(NOW, "UTC"), cadence);
       async function checkedOn(date: string): Promise<boolean | undefined> {
         await getDb()
-          .update(spells)
+          .update(tasks)
           .set({ checkedOffOn: date })
-          .where(eq(spells.questId, quest.id));
-        const [stretch] = await readSpells(owner.id, quest.id, tasks.id, NOW);
+          .where(eq(tasks.questId, quest.id));
+        const [stretch] = await readTasks(
+          owner.id,
+          quest.id,
+          tasksPassage.id,
+          NOW,
+        );
         return stretch?.checkedOff;
       }
 
@@ -251,8 +257,8 @@ describe("use_case_recurring_tasks", () => {
   );
 
   test("changing a task's cadence keeps it and its check-off", async () => {
-    const { owner, quest, tasks, stretch } = await morning();
-    await writePassageContents(owner.id, quest.id, tasks.id, {
+    const { owner, quest, tasksPassage, stretch } = await morning();
+    await writePassageContents(owner.id, quest.id, tasksPassage.id, {
       kind: "edit",
       id: stretch.id,
       text: stretch.text,
@@ -260,10 +266,10 @@ describe("use_case_recurring_tasks", () => {
     });
 
     expect(
-      (await readSpellsNow(owner.id, quest.id, tasks.id))[0],
+      (await readTasksNow(owner.id, quest.id, tasksPassage.id))[0],
     ).toMatchObject({ checkedOff: true, recurring: true, cadence: "monthly" });
 
-    await writePassageContents(owner.id, quest.id, tasks.id, {
+    await writePassageContents(owner.id, quest.id, tasksPassage.id, {
       kind: "edit",
       id: stretch.id,
       text: stretch.text,
@@ -271,16 +277,16 @@ describe("use_case_recurring_tasks", () => {
     });
 
     expect(
-      (await readSpellsNow(owner.id, quest.id, tasks.id))[0],
+      (await readTasksNow(owner.id, quest.id, tasksPassage.id))[0],
     ).toMatchObject({ checkedOff: true, recurring: false });
   });
 
   test("a shared task edit saves text and cadence together with one undo", async () => {
-    const { owner, quest, tasks, stretch } = await morning();
+    const { owner, quest, tasksPassage, stretch } = await morning();
     const member = await testUser();
     await addMember(owner, quest.id, member);
     await signIn(member);
-    const target = { questId: quest.id, listId: tasks.id };
+    const target = { questId: quest.id, listId: tasksPassage.id };
     const edit = {
       kind: "edit",
       id: stretch.id,
@@ -291,10 +297,10 @@ describe("use_case_recurring_tasks", () => {
     const history = await readTaskHistory(owner.id, quest.id, now);
 
     await expect(
-      changeSpellAction({ ...target, change: { ...edit, text: " " } }),
+      changeTaskAction({ ...target, change: { ...edit, text: " " } }),
     ).resolves.toMatchObject({ kind: "problem" });
     await expect(
-      readSpellsNow(owner.id, quest.id, tasks.id),
+      readTasksNow(owner.id, quest.id, tasksPassage.id),
     ).resolves.toMatchObject([{ text: "Stretch", cadence: "daily" }, {}]);
 
     let historyRequest: PassageHistoryRequest | undefined;
@@ -303,7 +309,7 @@ describe("use_case_recurring_tasks", () => {
       writeExpiresRead(
         () => readStreakGrimoires(owner.id),
         async () => {
-          const saved = await changeSpellAction({ ...target, change: edit });
+          const saved = await changeTaskAction({ ...target, change: edit });
           requireTestCondition(saved.kind === "saved", "Edit was refused");
           requireTestCondition(
             saved.historyRequest !== undefined,
@@ -322,7 +328,7 @@ describe("use_case_recurring_tasks", () => {
       { text: edit.text, cadence: "weekly", done: true },
     ]);
 
-    const undone = await changeSpellAction(historyRequest);
+    const undone = await changeTaskAction(historyRequest);
     requireTestCondition(
       undone.kind === "saved" && undone.historyRequest !== undefined,
       "Missing edit Redo",
@@ -335,7 +341,7 @@ describe("use_case_recurring_tasks", () => {
     ]);
 
     await expect(
-      changeSpellAction(undone.historyRequest),
+      changeTaskAction(undone.historyRequest),
     ).resolves.toMatchObject({ kind: "saved" });
     await expect(
       readRecurringTasks(owner.id, quest.id, now),
@@ -344,7 +350,7 @@ describe("use_case_recurring_tasks", () => {
     ]);
 
     await expect(
-      changeSpellAction({
+      changeTaskAction({
         ...target,
         change: { ...edit, cadence: null },
       }),
@@ -353,7 +359,7 @@ describe("use_case_recurring_tasks", () => {
       readRecurringTasks(owner.id, quest.id, now),
     ).resolves.toStrictEqual([]);
     await expect(
-      readSpellsNow(owner.id, quest.id, tasks.id),
+      readTasksNow(owner.id, quest.id, tasksPassage.id),
     ).resolves.toMatchObject([
       { id: stretch.id, text: edit.text, recurring: false, checkedOff: true },
       {},
@@ -653,7 +659,7 @@ describe("use_case_home_streaks", () => {
   });
 
   test("marking the current square checks off the task through the ordinary write", async () => {
-    const { owner, quest, stretch, tasks } = await morningTasks();
+    const { owner, quest, stretch, tasksPassage } = await morningTasks();
     const now = await testDatabaseTime();
     const today = localDate(now, "UTC");
     requireTestCondition(stretch.taskNumber !== null, "Missing task number");
@@ -666,7 +672,7 @@ describe("use_case_home_streaks", () => {
       }),
     ).resolves.toBe(true);
     await expect(
-      readSpellsNow(owner.id, quest.id, tasks.id),
+      readTasksNow(owner.id, quest.id, tasksPassage.id),
     ).resolves.toContainEqual(
       matching.objectContaining({ id: stretch.id, checkedOff: true }),
     );
@@ -675,7 +681,7 @@ describe("use_case_home_streaks", () => {
     ).resolves.toStrictEqual([today]);
 
     const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list?.id === tasks.id, "Missing task scroll");
+    requireTestCondition(list?.id === tasksPassage.id, "Missing task scroll");
 
     await expect(
       writePassageContents(owner.id, quest.id, list.id, {

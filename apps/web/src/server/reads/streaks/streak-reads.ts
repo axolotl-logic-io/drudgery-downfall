@@ -17,14 +17,11 @@ import {
   checkOffInGrimoireOpenTo,
   grimoireOpenTo,
   passageOpenTo,
-  spellOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
@@ -107,23 +104,23 @@ async function readRecurringTasks(
   return await withAppErrors("readRecurringTasks", async () => {
     const rows = await getDb()
       .select({
-        number: spells.taskNumber,
-        text: spells.text,
-        cadence: spells.cadence,
+        number: tasks.taskNumber,
+        text: tasks.text,
+        cadence: tasks.cadence,
         done: checkedOffAt(now).mapWith(Boolean),
-        createdAt: spells.createdAt,
+        createdAt: tasks.createdAt,
       })
-      .from(spells)
-      .innerJoin(passages, eq(passages.id, spells.listId))
+      .from(tasks)
+      .innerJoin(passages, eq(passages.id, tasks.listId))
       .where(
         and(
-          eq(spells.questId, questId),
-          spellOpenTo(user),
+          eq(tasks.questId, questId),
+          taskOpenTo(user),
           passageOpenTo(user),
-          eq(spells.recurring, true),
+          eq(tasks.recurring, true),
         ),
       )
-      .orderBy(passages.position, spells.position, spells.id);
+      .orderBy(passages.position, tasks.position, tasks.id);
     return rows.flatMap(({ number, ...task }) => {
       if (number === null) {
         return [];
@@ -153,10 +150,10 @@ async function readStreakGrimoires(
           eq(quests.status, "active"),
           exists(
             db
-              .select({ id: spells.id })
-              .from(spells)
+              .select({ id: tasks.id })
+              .from(tasks)
               .where(
-                and(eq(spells.questId, quests.id), eq(spells.recurring, true)),
+                and(eq(tasks.questId, quests.id), eq(tasks.recurring, true)),
               ),
           ),
         ),
@@ -169,14 +166,14 @@ async function readStreakGrimoires(
         if (questId === undefined) {
           return [];
         }
-        const [history, tasks] = await Promise.all([
+        const [history, recurring] = await Promise.all([
           readTaskHistory(user, questId, now),
           readRecurringTasks(user, questId, now),
         ]);
         if (history === undefined) {
           return [];
         }
-        return [{ quest: { id: questId, name }, history, tasks }];
+        return [{ quest: { id: questId, name }, history, tasks: recurring }];
       }),
     );
     return found.flat();

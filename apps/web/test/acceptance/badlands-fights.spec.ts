@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { fighters } from "@/server/infrastructure/db/tables/fights.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import type { Monster } from "@/shared/domain/fights/monsters.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
@@ -113,9 +113,9 @@ test.describe("use_case_flee", () => {
     const setup = await life(account, data);
     const fight = await seedFight(account, GHOUL.id, daysAgo(setup, 1, 1));
     await getDb()
-      .update(spells)
+      .update(tasks)
       .set({ createdAt: daysAgo(setup, 0) })
-      .where(eq(spells.id, setup.stretch.id));
+      .where(eq(tasks.id, setup.stretch.id));
     await logIn(page, account);
     const dailies = page.getByRole(
       ...named("heading", CADENCE_COPY.words("daily").heading),
@@ -143,9 +143,9 @@ test.describe("use_case_flee", () => {
       .set({ leftAt: daysAgo(setup, 1, 2) })
       .where(eq(fighters.fightId, fight));
     await getDb()
-      .update(spells)
+      .update(tasks)
       .set({ createdAt: daysAgo(setup, 1) })
-      .where(eq(spells.id, setup.stretch.id));
+      .where(eq(tasks.id, setup.stretch.id));
     await checkOffBank(page, setup);
     await expect(health(page)).toHaveAttribute("value", "100");
   });

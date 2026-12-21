@@ -4,7 +4,7 @@ import preview from "../../../../.storybook/preview.tsx";
 const meta = preview.meta({
   component: BackLink,
   tags: ["autodocs"],
-  args: { href: "/library", children: "Library" },
+  args: { href: "/grimoires", children: "Grimoires" },
 });
 
 export const Default = meta.story({});

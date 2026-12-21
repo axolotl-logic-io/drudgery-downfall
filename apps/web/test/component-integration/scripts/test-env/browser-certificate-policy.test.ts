@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { subprocesses } from "../../../support/subprocess-test-kit.mts";
 
 const REPOSITORY = fileURLToPath(new URL("../../../../../..", import.meta.url));
-// Spell the options in pieces so the guard cannot match its own source.
+// Task the options in pieces so the guard cannot match its own source.
 const PLAYWRIGHT_EXCEPTION = ["ignore", "HTTPS", "Errors"].join("");
 const CHROMIUM_EXCEPTION = ["--ignore", "certificate", "errors"].join("-");
 

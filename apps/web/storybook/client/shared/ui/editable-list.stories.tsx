@@ -10,7 +10,7 @@ const meta = preview.meta({
   component: EditableListRow,
   tags: ["autodocs"],
   args: {
-    id: "spell-1",
+    id: "task-1",
     text: "Tighten the opening argument in section two",
     edit: { editor: EDITOR, label: "Edit task", show: fn(), split: SPLIT },
     actions: {

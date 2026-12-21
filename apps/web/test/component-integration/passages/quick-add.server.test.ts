@@ -7,7 +7,7 @@ import {
   readGrimoirePassage,
   readPassages,
 } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
@@ -52,13 +52,13 @@ describe("Quick Add", () => {
 
     await expect(
       writeExpiresRead(
-        () => readSpellsNow(member.id, quest.id, listId),
+        () => readTasksNow(member.id, quest.id, listId),
         () =>
           saveQuickAdd({ questId: quest.id, listId, text: "Wedge the clay" }),
       ),
     ).resolves.toBe(true);
     await expect(
-      readSpellsNow(member.id, quest.id, listId),
+      readTasksNow(member.id, quest.id, listId),
     ).resolves.toMatchObject([{ text: "Wedge the clay" }]);
   });
 
@@ -87,7 +87,7 @@ describe("Quick Add", () => {
       text: QUICK_ADD_COPY.tooLongForPassage,
     });
     await expect(
-      readSpellsNow(owner.id, quest.id, PASSAGE_ID.parse(ideas.id)),
+      readTasksNow(owner.id, quest.id, PASSAGE_ID.parse(ideas.id)),
     ).resolves.toStrictEqual([]);
   });
 
@@ -115,12 +115,12 @@ describe("Quick Add", () => {
     ).resolves.toStrictEqual({ kind: "saved" });
 
     await expect(
-      readSpellsNow(owner.id, quest.id, listId),
+      readTasksNow(owner.id, quest.id, listId),
     ).resolves.toMatchObject([
       { text: "Wedge the clay", taskNumber: 1, checkedOff: true },
     ]);
     await expect(
-      readSpellsNow(owner.id, quest.id, ideas.id),
+      readTasksNow(owner.id, quest.id, ideas.id),
     ).resolves.toMatchObject([
       {
         text: "Try a celadon glaze",
@@ -146,7 +146,7 @@ describe("Quick Add", () => {
       }),
     ).resolves.toMatchObject({
       result: "saved",
-      list: { spells: [{ text: "Wedge the clay", checkedOff: false }] },
+      list: { tasks: [{ text: "Wedge the clay", checkedOff: false }] },
     });
     expect((await readExperience(owner.id)).counts).toStrictEqual({
       ...NO_EVENTS,
@@ -180,7 +180,7 @@ describe("Quick Add", () => {
       text: QUICK_ADD_COPY.passageUnavailable,
     });
     await expect(
-      readSpellsNow(owner.id, deleted.id, list.id),
+      readTasksNow(owner.id, deleted.id, list.id),
     ).resolves.toStrictEqual([]);
   });
 
@@ -213,7 +213,7 @@ describe("Quick Add", () => {
       text: QUICK_ADD_COPY.problem("too-long"),
     });
     await expect(
-      readSpellsNow(owner.id, quest.id, listId),
+      readTasksNow(owner.id, quest.id, listId),
     ).resolves.toStrictEqual([]);
 
     const longest = "a".repeat(QUICK_ADD_MAX_LENGTH);
@@ -224,7 +224,7 @@ describe("Quick Add", () => {
       kind: "saved",
     });
     await expect(
-      readSpellsNow(owner.id, quest.id, listId),
+      readTasksNow(owner.id, quest.id, listId),
     ).resolves.toMatchObject([{ text: longest }]);
   });
 
@@ -243,7 +243,7 @@ describe("Quick Add", () => {
       saveQuickAdd({ questId: quest.id, listId, text: "Buy glaze" }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
-      readSpellsNow(owner.id, quest.id, listId),
+      readTasksNow(owner.id, quest.id, listId),
     ).resolves.toMatchObject([
       { text: "Buy glaze", taskNumber: 1, checkedOff: false },
     ]);
@@ -292,7 +292,7 @@ describe("Quick Add", () => {
       text: QUICK_ADD_COPY.tooLongForPassage,
     });
     await expect(
-      readSpellsNow(owner.id, quest.id, deadlines.id),
+      readTasksNow(owner.id, quest.id, deadlines.id),
     ).resolves.toMatchObject([
       { text: "Advisor check-in", day: today },
       { text: "Grant deadline", day: deadline },

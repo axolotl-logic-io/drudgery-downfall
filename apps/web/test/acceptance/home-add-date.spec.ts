@@ -109,7 +109,7 @@ async function startAdding(page: Page, text: string): Promise<void> {
   await fill(field(page), text);
 }
 
-test.describe("use_case_home_add_prophecy", () => {
+test.describe("use_case_home_add_date", () => {
   test("adds a date to Life's Dates list on the day chosen", {
     tag: "@keyboard-focus",
   }, async ({ account, background, page }) => {
@@ -119,14 +119,14 @@ test.describe("use_case_home_add_prophecy", () => {
     await expect(menu(page)).toHaveValue(background.lifeLabel);
     await click(menu(page));
     await expect(page.getByRole("option")).toHaveText([
-      "Life › Prophecies",
+      "Life › Dates",
       "Thesis › Deadlines",
     ]);
     await press(menu(page), "Escape");
     await expect(menu(page)).toHaveAttribute("aria-expanded", "false");
 
     await press(field(page), "Enter");
-    const adding = dialog(page, "Life › Prophecies");
+    const adding = dialog(page, "Life › Dates");
     const today = dayWords(background.today, background.today);
     await expect(
       adding.getByRole(...named("button", today.name)),
@@ -146,7 +146,7 @@ test.describe("use_case_home_add_prophecy", () => {
     ).toHaveText(
       DATES_COPY.home.added(
         BIRTHDAY,
-        "Life › Prophecies",
+        "Life › Dates",
         dayWords(tomorrow, background.today).inStatus,
       ),
     );

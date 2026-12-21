@@ -39,8 +39,9 @@ import {
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
 import {
+  passageSchedules,
   passages,
-  spells,
+  tasks,
 } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import {
@@ -158,8 +159,8 @@ function zoteroAuthorizationOwnedBy(owner: UserId): SQL {
   return eq(zoteroAuthorizations.userId, owner);
 }
 
-function spellOpenTo(user: UserId): SQL {
-  return inArray(spells.questId, openGrimoireIds(user));
+function taskOpenTo(user: UserId): SQL {
+  return inArray(tasks.questId, openGrimoireIds(user));
 }
 
 // A `tally_days` row of a quest open to user: a tally's total on a date,
@@ -168,14 +169,21 @@ function tallyDayOpenTo(user: UserId): SQL {
   return inArray(tallyDays.questId, openGrimoireIds(user));
 }
 
+function openPassageIds(user: UserId): SQL {
+  return sql`${new QueryBuilder()
+    .select({ id: passages.id })
+    .from(passages)
+    .where(passageOpenTo(user))}`;
+}
+
 function passageChangeOpenTo(user: UserId): SQL {
-  return inArray(
-    passageChanges.listId,
-    new QueryBuilder()
-      .select({ id: passages.id })
-      .from(passages)
-      .where(passageOpenTo(user)),
-  );
+  return inArray(passageChanges.listId, openPassageIds(user));
+}
+
+// A `passage_schedules` row of a list open to user, who may see and change
+// it.
+function passageScheduleOpenTo(user: UserId): SQL {
+  return inArray(passageSchedules.listId, openPassageIds(user));
 }
 
 // A `quest_members` row of a quest open to user, who may see the member
@@ -223,8 +231,9 @@ export {
   passageChangeOpenTo,
   passageOpenTo,
   passageOwnedBy,
-  spellOpenTo,
+  passageScheduleOpenTo,
   tallyDayOpenTo,
+  taskOpenTo,
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,
   zoteroNoteOpenTo,

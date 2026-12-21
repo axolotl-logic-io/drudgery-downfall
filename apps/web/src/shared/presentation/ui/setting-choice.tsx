@@ -9,7 +9,6 @@ function SettingChoice({
   checked,
   onChange,
   kind,
-  framed = false,
 }: {
   readonly name: string;
   readonly label: string;
@@ -17,19 +16,12 @@ function SettingChoice({
   readonly checked: boolean;
   readonly onChange?: ChangeEventHandler<HTMLInputElement>;
   readonly kind: "checkbox" | "switch";
-  readonly framed?: boolean;
 }): JSX.Element {
   const id = useId();
   const hintId = `${id}-hint`;
   let layout = "gap-2";
-  let hintClass = "";
   if (kind === "switch") {
     layout = "justify-between gap-3";
-  }
-  if (framed === true) {
-    layout +=
-      " rounded-control border-(length:--line-width) border-solid border-line bg-action-paper px-3 py-2 font-action";
-    hintClass = "px-2 pt-1";
   }
 
   return (
@@ -59,9 +51,7 @@ function SettingChoice({
           />
         )}
       </label>
-      <FieldHint className={hintClass} id={hintId}>
-        {hint}
-      </FieldHint>
+      <FieldHint id={hintId}>{hint}</FieldHint>
     </div>
   );
 }

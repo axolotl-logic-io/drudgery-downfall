@@ -3,12 +3,12 @@
 import { useCallback, useRef, useState } from "react";
 import type { DateDraft } from "@/client/features/passages/dated.ts";
 import type { PassageChanges } from "@/client/features/passages/passage-changes.ts";
-import type { Refuse, SpellDraft } from "@/client/shared/spell-draft.ts";
+import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import type { MovePassage } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
-import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import type { TaskChange } from "@/shared/domain/passages/task.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
@@ -27,26 +27,26 @@ interface DateOperation {
   readonly saving?: string;
   readonly fixedText?: true;
   readonly validate?: (text: string) => { readonly text: string };
-  readonly change: (draft: DateDraft) => SpellChange;
+  readonly change: (draft: DateDraft) => TaskChange;
   readonly status?: (text: string, day: string) => string;
 }
-// A Prophecies passage's dialogs for adding or editing a prophecy or moving
-// a spell into the passage. A successful save closes the dialog.
-// Adding or changing a prophecy names its day in the status and marks it as
+// A Dates passage's dialogs for adding or editing a dated task or moving
+// a task into the passage. A successful save closes the dialog.
+// Adding or changing a dated task names its day in the status and marks it as
 // fresh. Closing gives focus back to the control that opened the dialog.
 interface DateDialogs {
-  // Opens Add prophecy with text.
+  // Opens Add task with text.
   readonly add: (text: string, opener: HTMLElement | null) => void;
-  // Opens Edit prophecy on one of the passage's prophecies.
-  readonly change: (item: Spell, opener: HTMLElement | null) => void;
-  // Opens the dialog that moves a spell into a Prophecies passage.
+  // Opens Edit task on one of the passage's dated tasks.
+  readonly change: (item: Task, opener: HTMLElement | null) => void;
+  // Opens the dialog that moves a task into a Dates passage.
   readonly move: (
-    item: Spell,
+    item: Task,
     destination: MovePassage,
     opener: HTMLElement | null,
     fallback: HTMLElement | null,
   ) => void;
-  // The prophecy saved last, which the passage marks.
+  // The dated task saved last, which the passage marks.
   readonly fresh: DateDraft | undefined;
   readonly dialog: DateDialogProps;
 }
@@ -64,7 +64,7 @@ function useDateDialogs({
 }: {
   readonly list: Passage;
   // The list's items, which a new date mustn't repeat.
-  readonly contents: readonly Spell[];
+  readonly contents: readonly Task[];
   // The quest's today, or undefined when no date is shown.
   readonly today: LocalDate | undefined;
   readonly changes: Pick<PassageChanges, "runOn">;
@@ -101,7 +101,7 @@ function useDateDialogs({
             title: COPY.addTitle(list.name),
             submit: COPY.add,
             saving: COPY.adding,
-            change: (draft: DateDraft): SpellChange => ({
+            change: (draft: DateDraft): TaskChange => ({
               kind: "add",
               ...draft,
             }),
@@ -114,7 +114,7 @@ function useDateDialogs({
     [list, show, today],
   );
   const change = useCallback(
-    ({ id, text, day }: Spell, opener: HTMLElement | null): void => {
+    ({ id, text, day }: Task, opener: HTMLElement | null): void => {
       if (today !== undefined && day !== null) {
         show(
           {
@@ -124,7 +124,7 @@ function useDateDialogs({
             title: COPY.changeTitle,
             submit: COPY.save,
             saving: COPY.saving,
-            change: (draft: DateDraft): SpellChange => ({
+            change: (draft: DateDraft): TaskChange => ({
               kind: "date",
               id,
               ...draft,
@@ -139,7 +139,7 @@ function useDateDialogs({
   );
   const move = useCallback(
     (
-      { id, text }: Spell,
+      { id, text }: Task,
       destination: MovePassage,
       opener: HTMLElement | null,
       fallback: HTMLElement | null,
@@ -158,7 +158,7 @@ function useDateDialogs({
           submit: COPY.save,
           fixedText: true,
           validate: unchangedText,
-          change: ({ day }: DateDraft): SpellChange => ({
+          change: ({ day }: DateDraft): TaskChange => ({
             kind: "move",
             id,
             destination: destination.list.id,
@@ -173,7 +173,7 @@ function useDateDialogs({
     [list, show, today],
   );
   const save = useCallback(
-    async ({ text, day }: SpellDraft, refuse: Refuse): Promise<boolean> => {
+    async ({ text, day }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       if (opened === undefined || day === undefined) {
         return false;
       }
@@ -230,7 +230,7 @@ interface DateDialogProps {
   readonly opened: DateOperation | undefined;
   readonly open: boolean;
   readonly setOpen: (open: boolean) => void;
-  readonly save: (draft: SpellDraft, refuse: Refuse) => Promise<boolean>;
+  readonly save: (draft: TaskDraft, refuse: Refuse) => Promise<boolean>;
   readonly closed: () => boolean;
 }
 

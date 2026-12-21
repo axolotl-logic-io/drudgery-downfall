@@ -33,7 +33,7 @@ const ICON_NAMES: readonly IconName[] = [
   "list-tally",
   "list-date",
   "section",
-  "list-schedule",
+  "clock",
   "list-essay",
   "list-zotero-collection",
   "pin",

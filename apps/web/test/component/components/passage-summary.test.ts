@@ -2,13 +2,13 @@
 
 import { describe, expect, test } from "vitest";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
@@ -26,9 +26,9 @@ function list(id: PassageId, name: string, type: Passage["type"]): Passage {
   return { id, position: 0, name, type, version: 0 };
 }
 
-function item(id: string, text: string, checkedOff = false): Spell {
+function item(id: string, text: string, checkedOff = false): Task {
   return {
-    id: SPELL_ID.parse(id),
+    id: TASK_ID.parse(id),
     text,
     taskNumber: null,
     checkedOff,

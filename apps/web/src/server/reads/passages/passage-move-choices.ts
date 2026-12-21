@@ -19,7 +19,7 @@ import {
   parseGrimoireId,
   type UserId,
 } from "@/shared/domain/ids.ts";
-import { SPELL_PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
+import { LIST_PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
 
 async function readMoveGrimoires(
   user: UserId,
@@ -43,7 +43,7 @@ async function readMoveGrimoires(
       passages,
       and(
         eq(passages.questId, quests.id),
-        inArray(passages.type, SPELL_PASSAGE_KIND.options),
+        inArray(passages.type, LIST_PASSAGE_KIND.options),
       ),
     )
     .where(

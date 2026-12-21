@@ -9,18 +9,18 @@ import {
   databaseNow,
 } from "@/server/infrastructure/db/database-clock.ts";
 import { lockPassageGrimoires } from "@/server/infrastructure/db/grimoire-write-lock.ts";
-import { spellOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
+import { taskOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { recordCheckOff } from "@/server/writes/experience/experience-store.ts";
-import { changeWithin } from "@/server/writes/passages/spell-store.ts";
+import { changeWithin } from "@/server/writes/passages/task-store.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import {
   addPeriods,
   localDate,
@@ -48,25 +48,25 @@ async function markTaskPeriod(
       }
       const [task] = await tx
         .select({
-          id: spells.id,
-          listId: spells.listId,
-          createdAt: spells.createdAt,
-          cadence: spells.cadence,
+          id: tasks.id,
+          listId: tasks.listId,
+          createdAt: tasks.createdAt,
+          cadence: tasks.cadence,
           timeZone: users.timeZone,
           today: sql<string>`(${databaseInstant(now)} at time zone ${users.timeZone})::date::text`,
         })
-        .from(spells)
-        .innerJoin(quests, eq(quests.id, spells.questId))
+        .from(tasks)
+        .innerJoin(quests, eq(quests.id, tasks.questId))
         .innerJoin(users, eq(users.id, quests.userId))
         .where(
           and(
-            eq(spells.questId, questId),
-            eq(spells.taskNumber, change.number),
-            eq(spells.recurring, true),
-            spellOpenTo(user),
+            eq(tasks.questId, questId),
+            eq(tasks.taskNumber, change.number),
+            eq(tasks.recurring, true),
+            taskOpenTo(user),
           ),
         )
-        .for("update", { of: spells });
+        .for("update", { of: tasks });
       if (task === undefined) {
         return false;
       }
@@ -80,7 +80,7 @@ async function markTaskPeriod(
           { questId, listId: PASSAGE_ID.parse(task.listId) },
           {
             kind: "check",
-            id: SPELL_ID.parse(task.id),
+            id: TASK_ID.parse(task.id),
             checkedOff: change.done,
           },
         );

@@ -15,7 +15,7 @@ HeaderPanelContext.displayName = "HeaderPanelContext";
 
 // A panel publishes its layout state where the header and page content meet.
 function usePanelLayout(
-  panel: "site-timer" | "timer" | "quest",
+  panel: "site-timer" | "quest",
   open: boolean,
   slides: boolean,
 ): void {

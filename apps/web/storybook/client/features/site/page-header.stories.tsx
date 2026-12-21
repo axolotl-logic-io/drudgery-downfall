@@ -6,6 +6,7 @@ import {
   VisitorLinks,
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { HomePlaces } from "@/server/views/site/home-places.tsx";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
@@ -54,7 +55,7 @@ export const SignedIn = meta.story({
   args: {
     panel: <SitePanel links={<AccountLinks />} />,
     trail: renderTrail([
-      { label: "Library", href: "/grimoires" },
+      { label: "Grimoires", href: "/grimoires" },
       { label: "Thesis", href: "/grimoires/thesis" },
       { label: "Tasks" },
     ]),
@@ -62,11 +63,11 @@ export const SignedIn = meta.story({
   },
 });
 
-export const ActiveActivity = meta.story({
+export const RunningSchedule = meta.story({
   args: {
     panel: <SitePanel links={<AccountLinks />} />,
-    trail: renderTrail([{ label: "Home" }]),
-    activity: { name: "Deep writing", color: 1 },
+    trail: <HomePlaces />,
+    schedule: { name: "Thesis tasks", color: 1 },
     showTimerPanel: true,
   },
 });

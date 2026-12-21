@@ -60,7 +60,6 @@ const ZOTERO_COPY = {
       "Everyone in this grimoire can see this passage’s references and checkmarks, and mark them. Only you can sync the passage or change its settings.",
     create: "Create and sync",
     creating: "Importing from Zotero…",
-    back: (quest: string): string => `Back to ${quest}`,
   },
   // Why a sync or an import stopped, and what to do next.
   problems: {

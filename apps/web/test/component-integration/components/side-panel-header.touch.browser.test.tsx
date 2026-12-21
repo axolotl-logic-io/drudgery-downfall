@@ -17,7 +17,7 @@ import {
   setViewport,
 } from "../../support/stable/browser.ts";
 
-const GRIMOIRES_LINK = "Library";
+const GRIMOIRES_LINK = "Grimoires";
 
 describe("use_case_use_on_phone: a drawer header on touch", () => {
   test("tapping the header closes the drawer without hover", {
@@ -27,7 +27,7 @@ describe("use_case_use_on_phone: a drawer header on touch", () => {
     await setViewport(PHONE_VIEWPORT);
     await render(
       <PageHeader
-        panel={<SitePanel links={<a href="/library">{GRIMOIRES_LINK}</a>} />}
+        panel={<SitePanel links={<a href="/grimoires">{GRIMOIRES_LINK}</a>} />}
       />,
     );
     await commands.tap(panelButton().selector);

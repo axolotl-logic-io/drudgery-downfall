@@ -11,7 +11,7 @@ import {
   readAppErrorCase,
   userMessage,
 } from "@/shared/contracts/app-error.ts";
-import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
@@ -92,7 +92,7 @@ function PageError({
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={retry}>{PROBLEMS_COPY.retry}</Button>
         <Link
-          href={LIBRARY_PATH}
+          href={GRIMOIRES_PATH}
           {...buttonAppearance({ variant: "secondary" })}
         >
           {PROBLEMS_COPY.grimoiresLink}

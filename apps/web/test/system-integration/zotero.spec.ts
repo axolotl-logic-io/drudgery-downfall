@@ -68,7 +68,7 @@ test.describe("collection import from the Zotero Web API", () => {
     await click(setup.getByRole(...named("button", ZOTERO_COPY.setup.create)));
 
     await expect(
-      page.getByRole(...named("heading", collection, { level: 2 })),
+      page.getByRole(...named("heading", collection, { level: 1 })),
     ).toBeVisible();
     await expect(
       page.getByRole(...named("list", collection)).getByText(reference),

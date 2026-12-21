@@ -12,7 +12,6 @@ const meta = preview.meta({
   component: ItemMoveDialog,
   tags: ["autodocs"],
   args: {
-    type: "task",
     item: OPEN_TASK,
     open: true,
     setOpen: fn(),

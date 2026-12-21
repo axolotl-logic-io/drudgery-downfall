@@ -19,7 +19,3 @@ export const Checkbox = meta.story({});
 export const SwitchChoice = meta.story({
   args: { kind: "switch", checked: false, onChange: fn() },
 });
-
-export const Framed = meta.story({
-  args: { kind: "switch", framed: true, onChange: fn() },
-});

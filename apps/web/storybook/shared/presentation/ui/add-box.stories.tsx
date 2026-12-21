@@ -23,9 +23,9 @@ export const TaskRow = meta.story({
 
 export const WithCadence = meta.story({
   render: () => (
-    <AddBox aria-label="Add a spell">
+    <AddBox aria-label="Add a task">
       <AddBoxRow cadence={true} icon="repeat">
-        <AddBoxField aria-label="Spell" placeholder="Water the seedlings" />
+        <AddBoxField aria-label="Task" placeholder="Water the seedlings" />
         <select aria-label="Cadence" className="min-h-target">
           <option>Daily</option>
           <option>Weekly</option>

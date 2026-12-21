@@ -27,7 +27,7 @@ import {
   checkOffInGrimoireOpenTo,
   eventOwnedBy,
   grimoireOpenTo,
-  spellOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import {
   expireReads,
@@ -44,10 +44,7 @@ import {
 } from "@/server/infrastructure/db/tables/fights.ts";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import {
@@ -226,19 +223,19 @@ async function watchedTasks(
       status: quests.status,
       timeZone: users.timeZone,
       joinedAt: grimoireMembers.joinedAt,
-      number: spells.taskNumber,
-      list: spells.listId,
-      text: spells.text,
-      recurring: spells.recurring,
-      cadence: spells.cadence,
-      recurringSince: spells.recurringSince,
-      movedAt: spells.movedAt,
-      createdAt: spells.createdAt,
+      number: tasks.taskNumber,
+      list: tasks.listId,
+      text: tasks.text,
+      recurring: tasks.recurring,
+      cadence: tasks.cadence,
+      recurringSince: tasks.recurringSince,
+      movedAt: tasks.movedAt,
+      createdAt: tasks.createdAt,
       done: checkedOffAt(now).mapWith(Boolean),
     })
-    .from(spells)
-    .innerJoin(passages, eq(passages.id, spells.listId))
-    .innerJoin(quests, eq(quests.id, spells.questId))
+    .from(tasks)
+    .innerJoin(passages, eq(passages.id, tasks.listId))
+    .innerJoin(quests, eq(quests.id, tasks.questId))
     .innerJoin(users, eq(users.id, quests.userId))
     .leftJoin(
       grimoireMembers,
@@ -248,18 +245,14 @@ async function watchedTasks(
       ),
     )
     .where(
-      and(
-        grimoireOpenTo(user),
-        spellOpenTo(user),
-        isNotNull(spells.taskNumber),
-      ),
+      and(grimoireOpenTo(user), taskOpenTo(user), isNotNull(tasks.taskNumber)),
     )
     .orderBy(
       asc(quests.createdAt),
       asc(quests.id),
       asc(passages.position),
-      asc(spells.position),
-      asc(spells.id),
+      asc(tasks.position),
+      asc(tasks.id),
     );
   const questIds = [
     ...new Set(
@@ -544,7 +537,7 @@ async function factsFor(
   const fights = await fightFacts(tx, user, { since, now });
   const recorded = await recordedEvents(tx, user, { since, timeZone }, open);
   // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
-  const tasks = await watchedTasks(tx, user, { since, now });
+  const watched = await watchedTasks(tx, user, { since, now });
   const { essays, words } = await essayFacts(tx, user, now, open);
   return {
     now,
@@ -553,7 +546,7 @@ async function factsFor(
     ...recorded,
     essays,
     words,
-    tasks,
+    tasks: watched,
     fights,
     open,
   };

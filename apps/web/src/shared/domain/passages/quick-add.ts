@@ -3,7 +3,7 @@
 // from the server, so forms and tests can use it.
 import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import type { SpellPassageKind } from "./passage.ts";
+import type { ListPassageKind } from "./passage.ts";
 
 // The longest Quick Add text, in characters, once trimmed: a note's
 // limit. A list of items or tasks takes less, and says so when saving.
@@ -36,7 +36,7 @@ interface QuickAddGrimoire {
   readonly passages: readonly {
     readonly id: string;
     readonly name: string;
-    readonly type: SpellPassageKind;
+    readonly type: ListPassageKind;
   }[];
 }
 

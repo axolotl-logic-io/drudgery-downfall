@@ -7,7 +7,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { spells } from "./passages.ts";
+import { tasks } from "./passages.ts";
 import { users } from "./users.ts";
 
 const listItemNotes = pgTable(
@@ -16,7 +16,7 @@ const listItemNotes = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     listItemId: uuid("list_item_id")
       .notNull()
-      .references(() => spells.id, { onDelete: "cascade" }),
+      .references(() => tasks.id, { onDelete: "cascade" }),
     authorId: uuid("author_id").references(() => users.id, {
       onDelete: "set null",
     }),

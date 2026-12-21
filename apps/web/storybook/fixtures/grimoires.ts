@@ -1,5 +1,5 @@
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import {
   NODE_ID,
   type OutlineNode,
@@ -7,7 +7,7 @@ import {
 } from "@/shared/domain/essays/outline.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import type { PassagePin } from "@/shared/domain/passages/passage-pin-layout.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 import { THESIS_ID } from "./passages.ts";
@@ -66,9 +66,9 @@ const ESSAY_NODES: readonly OutlineNode[] = [
   },
 ];
 
-const TASK_SPELLS: readonly Spell[] = [
+const TASK_PASSAGE_TASKS: readonly Task[] = [
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000531"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000531"),
     text: "Revise introduction thesis sentence",
     taskNumber: 1,
     checkedOff: false,
@@ -78,7 +78,7 @@ const TASK_SPELLS: readonly Spell[] = [
     createdAt: CREATED_AT,
   },
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000532"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000532"),
     text: "Draft 300 words daily",
     taskNumber: 2,
     checkedOff: false,
@@ -89,9 +89,9 @@ const TASK_SPELLS: readonly Spell[] = [
   },
 ];
 
-const DEADLINE_SPELLS: readonly Spell[] = [
+const DEADLINE_TASKS: readonly Task[] = [
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000541"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000541"),
     text: "Send full draft to committee",
     taskNumber: null,
     checkedOff: false,
@@ -105,7 +105,7 @@ const DEADLINE_SPELLS: readonly Spell[] = [
 const PASSAGES: readonly PassageSummary[] = [
   {
     list: TASKS_PASSAGE,
-    contents: TASK_SPELLS,
+    contents: TASK_PASSAGE_TASKS,
     href: grimoirePath(THESIS_ID, TASKS_PASSAGE.id),
   },
   {
@@ -116,7 +116,7 @@ const PASSAGES: readonly PassageSummary[] = [
   },
   {
     list: DEADLINES_PASSAGE,
-    contents: DEADLINE_SPELLS,
+    contents: DEADLINE_TASKS,
     href: grimoirePath(THESIS_ID, DEADLINES_PASSAGE.id),
   },
   {

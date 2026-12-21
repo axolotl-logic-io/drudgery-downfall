@@ -5,17 +5,17 @@ import { requireUser } from "@/server/auth/current-user.ts";
 import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
+  LIST_PASSAGE_KIND,
   PASSAGE_ID,
-  SPELL_PASSAGE_KIND,
 } from "@/shared/domain/passages/passage.ts";
 import {
   checkQuickAddText,
   type QuickAddGrimoire,
 } from "@/shared/domain/passages/quick-add.ts";
-import { SPELL_DAY } from "@/shared/domain/passages/spell.ts";
+import { TASK_DAY } from "@/shared/domain/passages/task.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 
 type QuickAddResult =
@@ -33,7 +33,7 @@ const REQUEST = z.object({
   questId: GRIMOIRE_ID,
   listId: PASSAGE_ID,
   text: z.string(),
-  day: SPELL_DAY.optional(),
+  day: TASK_DAY.optional(),
   checkedOff: z.boolean().optional(),
 });
 
@@ -60,7 +60,7 @@ async function listQuickAddGrimoires(): Promise<QuickAddGrimoire[]> {
             // Only item lists can take Quick Add entries.
             passages: passages.flatMap(
               ({ id: listId, name: passageName, type }) => {
-                const itemType = SPELL_PASSAGE_KIND.safeParse(type).data;
+                const itemType = LIST_PASSAGE_KIND.safeParse(type).data;
                 if (itemType === undefined) {
                   return [];
                 }

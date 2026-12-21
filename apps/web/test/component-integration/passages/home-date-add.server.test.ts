@@ -4,8 +4,8 @@
 
 import { describe, expect, test } from "vitest";
 import {
+  readDatePassages,
   readGrimoireToday,
-  readPropheciesPassages,
 } from "@/server/reads/passages/date-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import {
@@ -14,10 +14,13 @@ import {
   listGrimoires,
 } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import {
+  LEGACY_LIFE_DATES_NAME,
+  type PassageId,
+} from "@/shared/domain/passages/passage.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -69,7 +72,7 @@ async function addDate(
   });
 }
 
-describe("use_case_home_add_prophecy", () => {
+describe("use_case_home_add_date", () => {
   test("offers the Dates lists of Active quests open to the user, with each quest's today, oldest quest first", async () => {
     const owner = await testUser();
     const other = await testUser();
@@ -86,12 +89,12 @@ describe("use_case_home_add_prophecy", () => {
     await addMember(other, band.id, owner);
     const today = await readGrimoireToday(owner.id, thesis.id);
 
-    const { choices, defaultPassage } = await readPropheciesPassages(owner.id);
+    const { choices, defaultPassage } = await readDatePassages(owner.id);
 
     expect(
       choices.map(({ grimoireName, name, id }) => ({ grimoireName, name, id })),
     ).toStrictEqual([
-      { grimoireName: "Life", name: "Prophecies", id: life.id },
+      { grimoireName: "Life", name: "Dates", id: life.id },
       { grimoireName: "Thesis", name: "Deadlines", id: deadlines.id },
       { grimoireName: "Thesis", name: "Talks", id: talks.id },
       { grimoireName: "Band", name: "Gigs", id: gigs.id },
@@ -118,18 +121,14 @@ describe("use_case_home_add_prophecy", () => {
     await addDate(member, latest, "Fly to Lisbon");
     await addDate(owner, shared, "Open mic");
 
-    expect((await readPropheciesPassages(member.id)).defaultPassage).toBe(
-      latest.id,
-    );
+    expect((await readDatePassages(member.id)).defaultPassage).toBe(latest.id);
 
     await changeGrimoireStatus(member.id, latest.questId, "deleted");
 
-    expect((await readPropheciesPassages(member.id)).defaultPassage).toBe(
-      life.id,
-    );
+    expect((await readDatePassages(member.id)).defaultPassage).toBe(life.id);
   });
 
-  test("defaults to the original Life passage ahead of an older grimoire", async () => {
+  test("defaults to the Life passage under its old name, Prophecies, ahead of an older grimoire", async () => {
     const owner = await testUser();
     const older = await testData(owner).quest("Trips");
     await datesPassage(owner, older.id, "Flights");
@@ -139,20 +138,18 @@ describe("use_case_home_add_prophecy", () => {
       savePassage(
         owner.id,
         life.questId,
-        { name: "Dates", type: "date" },
+        { name: LEGACY_LIFE_DATES_NAME, type: "date" },
         { listId: life.id },
       ),
     ).resolves.toMatchObject({ id: life.id });
-    expect((await readPropheciesPassages(owner.id)).defaultPassage).toBe(
-      life.id,
-    );
+    expect((await readDatePassages(owner.id)).defaultPassage).toBe(life.id);
   });
 
   test("without a Dates list there is nothing to offer", async () => {
     const owner = await testUser();
     await testData(owner).quest("Garden");
 
-    await expect(readPropheciesPassages(owner.id)).resolves.toStrictEqual({
+    await expect(readDatePassages(owner.id)).resolves.toStrictEqual({
       choices: [],
       defaultPassage: undefined,
     });
@@ -169,12 +166,10 @@ describe("use_case_home_add_prophecy", () => {
 
     await expect(
       writeExpiresRead(
-        () => readPropheciesPassages(owner.id),
+        () => readDatePassages(owner.id),
         () => addDate(owner, trips, "Fly to Lisbon"),
       ),
     ).resolves.toBe(true);
-    expect((await readPropheciesPassages(owner.id)).defaultPassage).toBe(
-      trips.id,
-    );
+    expect((await readDatePassages(owner.id)).defaultPassage).toBe(trips.id);
   });
 });

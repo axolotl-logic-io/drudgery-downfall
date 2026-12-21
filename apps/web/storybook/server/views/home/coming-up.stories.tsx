@@ -1,23 +1,23 @@
 import { ComingUp } from "@/server/views/home/coming-up.tsx";
 import type { ComingDate } from "@/shared/contracts/passages/dates.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   COMING_DATES,
+  DATE_PASSAGES,
   DEADLINES,
-  PROPHECIES,
   THESIS_ID,
   TODAY,
 } from "../../../fixtures/passages.ts";
 
 const LIFE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000802");
 const FEW_COUNT = 3;
-const NO_PROPHECIES_PASSAGES = { choices: [], defaultPassage: undefined };
+const NO_DATE_PASSAGES = { choices: [], defaultPassage: undefined };
 
 const MANY_DATES: readonly ComingDate[] = [
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000841"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000841"),
     listId: DEADLINES.id,
     text: "Send the committee agenda",
     day: TODAY,
@@ -25,7 +25,7 @@ const MANY_DATES: readonly ComingDate[] = [
     quest: { id: THESIS_ID, name: "Thesis" },
   },
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000842"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000842"),
     listId: DEADLINES.id,
     text: "Submit chapter two draft to committee",
     day: "2026-04-15",
@@ -33,7 +33,7 @@ const MANY_DATES: readonly ComingDate[] = [
     quest: { id: THESIS_ID, name: "Thesis" },
   },
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000843"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000843"),
     listId: DEADLINES.id,
     text: "Pay the conference registration fee",
     day: "2026-04-18",
@@ -41,7 +41,7 @@ const MANY_DATES: readonly ComingDate[] = [
     quest: { id: LIFE_ID, name: "Life" },
   },
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000844"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000844"),
     listId: DEADLINES.id,
     text: "Colloquium rehearsal with the lab",
     day: "2026-04-22",
@@ -49,7 +49,7 @@ const MANY_DATES: readonly ComingDate[] = [
     quest: { id: THESIS_ID, name: "Thesis" },
   },
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000845"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000845"),
     listId: DEADLINES.id,
     text: "Renew library borrowing card",
     day: "2026-05-02",
@@ -57,7 +57,7 @@ const MANY_DATES: readonly ComingDate[] = [
     quest: { id: LIFE_ID, name: "Life" },
   },
   {
-    id: SPELL_ID.parse("00000000-0000-4000-8000-000000000846"),
+    id: TASK_ID.parse("00000000-0000-4000-8000-000000000846"),
     listId: DEADLINES.id,
     text: "Prospectus defense",
     day: "2026-06-01",
@@ -67,11 +67,11 @@ const MANY_DATES: readonly ComingDate[] = [
 ];
 
 // Home's Coming Up: the dates of today or later in the user's active
-// grimoires, in day order, and the row that adds a prophecy.
+// grimoires, in day order, and the row that adds a dated task.
 const meta = preview.meta({
   component: ComingUp,
   tags: ["autodocs"],
-  args: { dates: COMING_DATES, passages: PROPHECIES },
+  args: { dates: COMING_DATES, passages: DATE_PASSAGES },
 });
 
 export const OneDate = meta.story({});
@@ -84,6 +84,6 @@ export const FewDates = meta.story({
 
 export const ManyDates = meta.story({ args: { dates: MANY_DATES } });
 
-export const NoProphecyPassage = meta.story({
-  args: { dates: [], passages: NO_PROPHECIES_PASSAGES },
+export const NoDatePassage = meta.story({
+  args: { dates: [], passages: NO_DATE_PASSAGES },
 });

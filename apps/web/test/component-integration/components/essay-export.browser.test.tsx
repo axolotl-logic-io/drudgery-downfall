@@ -4,9 +4,7 @@ import { render } from "vitest-browser-react";
 import { ExportPage } from "@/client/features/essays/export-page.tsx";
 import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
@@ -40,15 +38,7 @@ describe("essay export", () => {
         },
       ],
     };
-    await render(
-      <ExportPage
-        address={{
-          questId: grimoireIdFixture(),
-          essayId: PASSAGE_ID.parse(crypto.randomUUID()),
-        }}
-        essay={essay}
-      />,
-    );
+    await render(<ExportPage essay={essay} />);
     await page.getByText(ESSAY_COPY.sectionHeadings, { exact: true }).click();
 
     await page.getByRole(...named("button", ESSAY_COPY.copy)).click();

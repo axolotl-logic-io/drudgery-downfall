@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { JSX } from "react";
-import { ComingDateAdd } from "@/client/features/passages/home-spell-add.tsx";
+import { ComingDateAdd } from "@/client/features/passages/home-task-add.tsx";
 import type {
   ComingDate,
-  PropheciesPassages,
+  DatePassageChoices,
 } from "@/shared/contracts/passages/dates.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
@@ -44,14 +44,14 @@ function ComingDateRow({ date }: { readonly date: ComingDate }): JSX.Element {
 
 // Home's Coming Up: every date of
 // today or later in the Active grimoires open to the user, in one timeline in
-// day order, or how to make a Prophecies passage when there is none; then the
-// row that adds a prophecy to one of their Prophecies passages.
+// day order, or how to make a Dates passage when there is none; then the
+// row that adds a dated task to one of their Dates passages.
 function ComingUp({
   dates,
   passages,
 }: {
   readonly dates: readonly ComingDate[];
-  readonly passages: PropheciesPassages;
+  readonly passages: DatePassageChoices;
 }): JSX.Element {
   let body = <p className="text-muted text-sm">{COPY.empty}</p>;
   if (dates.length > 0) {

@@ -3,7 +3,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { parseGrimoireId } from "@/shared/domain/ids.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
@@ -53,7 +53,7 @@ test.describe("use_case_new_grimoire", () => {
     account,
     page,
   }) => {
-    await logIn(page, account, "/library");
+    await logIn(page, account, "/grimoires");
     const details = await next(page, await openNewGrimoire(page), STARTER);
     await fill(nameField(details), "Thesis");
     await start(details);
@@ -68,14 +68,14 @@ test.describe("use_case_new_grimoire", () => {
     expect(passages.map(({ name, type }) => [name, type])).toStrictEqual([
       ["Tasks", "task"],
       ["Ideas", "plain"],
-      ["Prophecies", "date"],
+      ["Dates", "date"],
     ]);
     const [tasks, ideas, dates] = passages;
     requireTestCondition(
       tasks !== undefined && ideas !== undefined && dates !== undefined,
       "Starter has missing lists",
     );
-    const items = await readSpellsNow(account.id, questId, tasks.id);
+    const items = await readTasksNow(account.id, questId, tasks.id);
     expect(
       items.map(({ text, taskNumber, checkedOff, recurring }) => ({
         text,
@@ -97,40 +97,34 @@ test.describe("use_case_new_grimoire", () => {
         recurring: false,
       },
       {
-        text: "Add a prophecy",
+        text: "Add a dated task",
         taskNumber: 3,
         checkedOff: false,
         recurring: false,
       },
     ]);
     await expect(
-      readSpellsNow(account.id, questId, ideas.id),
+      readTasksNow(account.id, questId, ideas.id),
     ).resolves.toStrictEqual([]);
     await expect(
-      readSpellsNow(account.id, questId, dates.id),
+      readTasksNow(account.id, questId, dates.id),
     ).resolves.toStrictEqual([]);
 
     await click(
-      page.getByRole(
-        ...named("button", GRIMOIRE_OVERVIEW_COPY.addTo("task", "Tasks")),
-      ),
+      page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.addTo("Tasks"))),
     );
     const adder = page.getByRole(
-      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.addTo("task", "Tasks")),
+      ...named("dialog", GRIMOIRE_OVERVIEW_COPY.addTo("Tasks")),
     );
     await fill(
-      adder.getByRole(
-        ...named("textbox", GRIMOIRE_OVERVIEW_COPY.adder.text("task")),
-      ),
+      adder.getByRole(...named("textbox", GRIMOIRE_OVERVIEW_COPY.adder.text)),
       "Outline the chapter",
     );
     await click(
       adder.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.adder.add)),
     );
     const added = taskRow(page, "Outline the chapter");
-    await click(
-      added.getByRole(...named("button", PASSAGES_COPY.actions("task"))),
-    );
+    await click(added.getByRole(...named("button", PASSAGES_COPY.actions)));
     await expect(page.getByRole("menu").getByText("Task #4")).toBeVisible();
   });
 });

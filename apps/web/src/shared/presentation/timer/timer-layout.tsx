@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react";
 
-// Setup and invalid links use a reading column. A running Timer fills the
-// space below the header (the entire viewport in focus mode).
+// An idle Timer and invalid links use a reading column. A running Timer
+// fills the space below the header (the entire viewport in focus mode).
 function TimerLayout({
   running = false,
   focus = false,
@@ -19,7 +19,7 @@ function TimerLayout({
   }
   return (
     <div
-      className={`flex min-w-0 flex-col motion-safe:timer-panel-slides:transition-panel-gutter lg:timer-panel-open:pe-(--timer-dock-inset) ${layout}`}
+      className={`flex min-w-0 flex-col ${layout}`}
       data-timer-viewport={viewport}
       data-timer-focus={focus}
     >

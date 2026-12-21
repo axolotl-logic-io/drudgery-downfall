@@ -7,12 +7,12 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
@@ -37,8 +37,8 @@ const DEADLINES: Passage = {
   type: "date",
   version: 4,
 };
-const ABSTRACT: Spell = {
-  id: SPELL_ID.parse("1f3a5c7e-9b2d-4f6a-8c0e-2d4f6a8c0e1b"),
+const ABSTRACT: Task = {
+  id: TASK_ID.parse("1f3a5c7e-9b2d-4f6a-8c0e-2d4f6a8c0e1b"),
   text: "Conference abstract due",
   taskNumber: null,
   checkedOff: false,
@@ -80,22 +80,18 @@ async function moveToDeadlines(): Promise<void> {
   await page
     .getByRole("listitem")
     .filter({ hasText: ABSTRACT.text })
-    .getByRole(...named("button", PASSAGES_COPY.actions("plain")))
+    .getByRole(...named("button", PASSAGES_COPY.actions))
     .click();
-  await page
-    .getByRole(...named("menuitem", PASSAGES_COPY.move("plain").menu))
-    .click();
-  await page
-    .getByRole(...named("button", PASSAGES_COPY.move("plain").title))
-    .click();
+  await page.getByRole(...named("menuitem", PASSAGES_COPY.move.menu)).click();
+  await page.getByRole(...named("button", PASSAGES_COPY.move.title)).click();
 }
 
 describe("date move", () => {
   afterEach(() => {
-    vi.mocked(changeSpellAction).mockReset();
+    vi.mocked(changeTaskAction).mockReset();
   });
 
-  describe("use_case_prophecies_passages: moving into a Dates list", () => {
+  describe("use_case_date_passages: moving into a Dates list", () => {
     test("asks for the day when moving to a Dates list, offers today first and moves the list item with the chosen day", async () => {
       await moveToDeadlines();
 
@@ -107,7 +103,7 @@ describe("date move", () => {
       await expect.element(dayButton(TODAY)).toHaveFocus();
 
       await dayButton("2026-12-03").click();
-      const move = holdAction(vi.mocked(changeSpellAction));
+      const move = holdAction(vi.mocked(changeTaskAction));
       const submit = dialog.getByRole(
         ...named("button", DATES_COPY.dialog.save),
       );

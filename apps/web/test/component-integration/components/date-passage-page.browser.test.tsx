@@ -9,14 +9,13 @@ import type { JSX } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
-import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
@@ -45,9 +44,9 @@ const COMING_TEXTS = [
   "Thesis defense",
 ];
 
-function date(text: string, day: string): Spell {
+function date(text: string, day: string): Task {
   return {
-    id: SPELL_ID.parse(crypto.randomUUID()),
+    id: TASK_ID.parse(crypto.randomUUID()),
     text,
     taskNumber: null,
     checkedOff: false,
@@ -60,7 +59,7 @@ function date(text: string, day: string): Spell {
 
 // The Background's dates, in day order, as the store gives them.
 const COMMITTEE_MEETING = date("Committee meeting", "2026-11-18");
-const DATES: readonly Spell[] = [
+const DATES: readonly Task[] = [
   COMMITTEE_MEETING,
   date("Chapter 2 draft due", "2026-11-25"),
   date("Advisor check-in", TODAY),
@@ -70,7 +69,7 @@ const DATES: readonly Spell[] = [
 ];
 
 function deadlines(
-  contents: readonly Spell[] = DATES,
+  contents: readonly Task[] = DATES,
   list: Passage = DEADLINES,
 ): JSX.Element {
   return (
@@ -86,12 +85,7 @@ function deadlines(
   );
 }
 
-const searchBox = page.getByRole(
-  ...named(
-    "searchbox",
-    PASSAGE_PAGE_COPY.searchIn(DEADLINES.type, DEADLINES.name),
-  ),
-);
+const addBox = page.getByRole(...named("textbox", PASSAGES_COPY.addTask));
 const dialog = page.getByRole(
   ...named("dialog", DATES_COPY.dialog.addTitle(DEADLINES.name)),
 );
@@ -123,10 +117,10 @@ describe("date list page", () => {
   });
 
   afterEach(() => {
-    vi.mocked(changeSpellAction).mockReset();
+    vi.mocked(changeTaskAction).mockReset();
   });
 
-  describe("use_case_prophecies_passages: the list", () => {
+  describe("use_case_date_passages: the list", () => {
     test("dates show in day order with no reorder handles, the past ones under a closed Past fold, oldest first", async () => {
       await render(deadlines());
       const fold = pastFold(2);
@@ -165,13 +159,13 @@ describe("date list page", () => {
     });
   });
 
-  describe("use_case_prophecies_passages: the Add a date dialog", () => {
+  describe("use_case_date_passages: the Add a date dialog", () => {
     test("opens the dialog on Add with the box's text and today focused, then chooses a day by keyboard", {
       tags: ["keyboard-focus"],
     }, async () => {
       await render(deadlines());
       const before = pageShape();
-      await searchBox.fill("Abstract due");
+      await addBox.fill("Abstract due");
       await userEvent.keyboard("{Enter}");
 
       await expect.element(dialog).toBeVisible();
@@ -218,7 +212,7 @@ describe("date list page", () => {
 
       await expect.element(dayButton("2026-12-03")).toHaveFocus();
 
-      const add = holdAction(vi.mocked(changeSpellAction));
+      const add = holdAction(vi.mocked(changeTaskAction));
       await dialog.getByRole(...named("button", DATES_COPY.dialog.add)).click();
       const [request] = await add.called;
 
@@ -233,8 +227,8 @@ describe("date list page", () => {
       );
 
       await expect.element(dialog).not.toBeInTheDocument();
-      await expect.element(searchBox).toHaveValue("");
-      await expect.element(searchBox).toHaveFocus();
+      await expect.element(addBox).toHaveValue("");
+      await expect.element(addBox).toHaveFocus();
       await expect
         .element(
           page.getByRole("status").filter({

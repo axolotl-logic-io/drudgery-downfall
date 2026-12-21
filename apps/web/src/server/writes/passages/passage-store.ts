@@ -6,20 +6,17 @@ import {
 } from "@/server/infrastructure/db/client.ts";
 import {
   grimoireTodayOf,
-  SPELL_COLUMNS,
+  TASK_COLUMNS,
 } from "@/server/infrastructure/db/grimoire-today.ts";
 import { lockPassageGrimoires } from "@/server/infrastructure/db/grimoire-write-lock.ts";
 import {
   passageChangeOpenTo,
   passageOpenTo,
-  spellOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { findPassageNameConflict } from "@/server/reads/passages/passage-name-store.ts";
 import {
@@ -33,13 +30,13 @@ import type {
 } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {
+  LIST_PASSAGE_KIND,
   type NamedPassageSettings,
   type PassageId,
-  SPELL_HOLDING_KIND,
   type StartingPassage,
-  spellText,
+  taskText,
 } from "@/shared/domain/passages/passage.ts";
-import { convertSpells } from "./convert-spells.ts";
+import { convertTasks } from "./convert-tasks.ts";
 import { moveItemHistory, reserveTaskNumbers } from "./passage-moves.ts";
 import { arrivingPassagePlacement } from "./passage-pin-store.ts";
 
@@ -89,7 +86,7 @@ async function seedPassages(
     });
   });
   if (rows.length > 0) {
-    await tx.insert(spells).values(rows);
+    await tx.insert(tasks).values(rows);
   }
 }
 
@@ -176,36 +173,29 @@ async function savePassage(
           }
           return;
         }
-        // Only passages that contain spells can change kind, and a
-        // Schedule passage's activities keep theirs.
-        const from = SPELL_HOLDING_KIND.safeParse(current.type).data;
-        if (
-          from === undefined ||
-          (from === "schedule") !== (settings.type === "schedule")
-        ) {
+        // Only passages that contain tasks can change kind.
+        const from = LIST_PASSAGE_KIND.safeParse(current.type).data;
+        if (from === undefined) {
           return;
         }
         const items = await tx
-          .select(SPELL_COLUMNS)
-          .from(spells)
-          .where(and(eq(spells.listId, id), spellOpenTo(user)))
-          .orderBy(asc(spells.position), asc(spells.id))
+          .select(TASK_COLUMNS)
+          .from(tasks)
+          .where(and(eq(tasks.listId, id), taskOpenTo(user)))
+          .orderBy(asc(tasks.position), asc(tasks.id))
           .for("update");
-        let conversion: Awaited<ReturnType<typeof convertSpells>> = "saved";
+        let conversion: Awaited<ReturnType<typeof convertTasks>> = "saved";
         const becomesTask =
           across && from !== "task" && settings.type === "task";
         if (!becomesTask) {
-          conversion = await convertSpells(tx, { user, questId }, items, {
+          conversion = await convertTasks(tx, { user, questId }, items, {
             from,
             to: settings.type,
           });
         } else if (
-          items.some(({ text }) => !spellText("task").safeParse(text).success)
+          items.some(({ text }) => !taskText("task").safeParse(text).success)
         ) {
           conversion = "invalid-text";
-        }
-        if (conversion === "unchanged") {
-          return;
         }
         if (conversion !== "saved") {
           return conversion;
@@ -236,18 +226,18 @@ async function savePassage(
                 day = grimoireTodayOf(destination);
               }
               await tx
-                .update(spells)
+                .update(tasks)
                 .set({
                   day,
                   questId: destination,
                   taskNumber,
                   movedAt: sql`now()`,
                 })
-                .where(and(eq(spells.id, item.id), spellOpenTo(user)));
+                .where(and(eq(tasks.id, item.id), taskOpenTo(user)));
             }),
           );
           if (becomesTask) {
-            await convertSpells(tx, { user, questId: destination }, items, {
+            await convertTasks(tx, { user, questId: destination }, items, {
               from,
               to: "task",
             });

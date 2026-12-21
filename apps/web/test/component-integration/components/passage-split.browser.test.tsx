@@ -6,12 +6,12 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
@@ -26,14 +26,13 @@ const PASSAGE: Passage = {
   version: 3,
 };
 const status = page.getByRole("status").filter({ hasText: "split into" });
-const COPY = PASSAGES_COPY.split(PASSAGE.type);
 const SHOP = "Buy flour, yeast and salt";
 // Parts beyond the two a split starts with, by number.
 const THIRD = 3;
 
-function task(text: string, more: Partial<Spell> = {}): Spell {
+function task(text: string, more: Partial<Task> = {}): Task {
   return {
-    id: SPELL_ID.parse(crypto.randomUUID()),
+    id: TASK_ID.parse(crypto.randomUUID()),
     text,
     taskNumber: 1,
     checkedOff: false,
@@ -45,7 +44,7 @@ function task(text: string, more: Partial<Spell> = {}): Spell {
   };
 }
 
-function list(contents: readonly Spell[]): React.JSX.Element {
+function list(contents: readonly Task[]): React.JSX.Element {
   return (
     <EditablePassage
       view="page"
@@ -61,27 +60,27 @@ function actions(): ReturnType<typeof page.getByRole> {
   return page
     .getByRole("listitem")
     .filter({ hasText: SHOP })
-    .getByRole(...named("button", PASSAGES_COPY.actions(PASSAGE.type)));
+    .getByRole(...named("button", PASSAGES_COPY.actions));
 }
 
 async function openSplit(): Promise<ReturnType<typeof page.getByRole>> {
   await actions().click();
-  await page.getByRole(...named("menuitem", COPY.title)).click();
-  return page.getByRole(...named("dialog", COPY.title));
+  await page.getByRole(...named("menuitem", PASSAGES_COPY.split.title)).click();
+  return page.getByRole(...named("dialog", PASSAGES_COPY.split.title));
 }
 
 function part(number: number): ReturnType<typeof page.getByRole> {
-  return page.getByRole(...named("textbox", COPY.part(number)));
+  return page.getByRole(...named("textbox", PASSAGES_COPY.split.part(number)));
 }
 
 describe("list split", () => {
   afterEach(() => {
-    vi.mocked(changeSpellAction).mockReset();
+    vi.mocked(changeTaskAction).mockReset();
   });
 
-  describe("use_case_split_spell", () => {
+  describe("use_case_split_task", () => {
     test("shows the task on Split, takes a part for each new task and saves them", async () => {
-      vi.mocked(changeSpellAction).mockResolvedValue(
+      vi.mocked(changeTaskAction).mockResolvedValue(
         savedWithHistory(GRIMOIRE_ID, PASSAGE.id, PASSAGE.version + 1),
       );
       const shop = task(SHOP);
@@ -96,14 +95,18 @@ describe("list split", () => {
 
       await part(1).fill("Buy flour");
       await part(2).fill("Buy yeast");
-      await dialog.getByRole(...named("button", COPY.addPart)).click();
+      await dialog
+        .getByRole(...named("button", PASSAGES_COPY.split.addPart))
+        .click();
 
       await expect.element(part(THIRD)).toHaveFocus();
 
       await userEvent.keyboard("Buy salt");
-      await dialog.getByRole(...named("button", COPY.submit(THIRD))).click();
+      await dialog
+        .getByRole(...named("button", PASSAGES_COPY.split.submit(THIRD)))
+        .click();
 
-      expect(changeSpellAction).toHaveBeenCalledWith({
+      expect(changeTaskAction).toHaveBeenCalledWith({
         questId: GRIMOIRE_ID,
         listId: PASSAGE.id,
         change: {

@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { ExperienceFeedback } from "@/client/features/experience/experience-feedback.tsx";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
+import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import type {
   MonsterDamage,
   MonsterSlayings,
@@ -77,7 +78,9 @@ async function frame(
     damage: hits,
     slain,
   });
-  const header = await SignedInHeader({ breadcrumbs: [{ label: route }] });
+  const header = await SignedInHeader({
+    trail: <TrailBand items={[{ label: route }]} />,
+  });
   return (
     <ExperienceFeedback>
       <div key={route}>{header}</div>

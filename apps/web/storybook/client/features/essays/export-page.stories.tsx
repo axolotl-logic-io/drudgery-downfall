@@ -1,12 +1,8 @@
 import { ExportPage } from "@/client/features/essays/export-page.tsx";
 import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
-const QUEST_ID = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222401");
-const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222402");
 const SECTION_ONE = NODE_ID.parse("22222222-2222-4222-8222-222222222411");
 const PARA_ONE = NODE_ID.parse("22222222-2222-4222-8222-222222222412");
 const SECTION_TWO = NODE_ID.parse("22222222-2222-4222-8222-222222222413");
@@ -57,9 +53,6 @@ const POPULATED_ESSAY: EssayExport = {
 const meta = preview.meta({
   component: ExportPage,
   tags: ["autodocs"],
-  args: {
-    address: { questId: QUEST_ID, essayId: ESSAY_ID },
-  },
 });
 
 export const Populated = meta.story({

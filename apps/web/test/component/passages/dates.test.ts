@@ -22,7 +22,7 @@ const FROM_COMMITTEE = -12;
 const DECEMBER_WEEKS = 5;
 const FEBRUARY_WEEKS = 4;
 
-describe("use_case_prophecies_passages: a date's when-line", () => {
+describe("use_case_date_passages: a date's when-line", () => {
   test.each([
     ["2026-11-18", "12 days ago"],
     ["2026-11-29", "1 day ago"],
@@ -75,7 +75,7 @@ describe("use_case_prophecies_passages: a date's when-line", () => {
   });
 });
 
-describe("use_case_prophecies_passages: the calendar", () => {
+describe("use_case_date_passages: the calendar", () => {
   test("a month's weeks start on Monday and fill out with the days around it", () => {
     const weeks = monthWeeks("2026-12-03");
 
@@ -102,7 +102,7 @@ describe("use_case_prophecies_passages: the calendar", () => {
   });
 });
 
-describe("use_case_prophecies_passages: the Past fold", () => {
+describe("use_case_date_passages: the Past fold", () => {
   test("holds the dates before today, oldest first, and leaves today's out", () => {
     const dates = [
       { text: "Committee meeting", day: "2026-11-18" },

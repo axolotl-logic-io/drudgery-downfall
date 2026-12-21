@@ -1,5 +1,5 @@
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import type { Tally } from "@/shared/domain/tallies/tally.ts";
 
@@ -10,7 +10,7 @@ const TALLY_LIST_ID = PASSAGE_ID.parse("44444444-4444-4444-8444-444444444401");
 const TALLY_TODAY: LocalDate = "2026-12-19";
 
 const SEVEN_DAY_TALLY: Tally = {
-  id: SPELL_ID.parse("44444444-4444-4444-8444-444444444411"),
+  id: TASK_ID.parse("44444444-4444-4444-8444-444444444411"),
   listId: TALLY_LIST_ID,
   text: "Words drafted",
   sum: "3450",
@@ -26,7 +26,7 @@ const SEVEN_DAY_TALLY: Tally = {
 };
 
 const FRACTIONAL_TALLY: Tally = {
-  id: SPELL_ID.parse("44444444-4444-4444-8444-444444444412"),
+  id: TASK_ID.parse("44444444-4444-4444-8444-444444444412"),
   listId: TALLY_LIST_ID,
   text: "Hours of archive reading",
   sum: "6.25",
@@ -39,7 +39,7 @@ const FRACTIONAL_TALLY: Tally = {
 };
 
 const FRESH_TALLY: Tally = {
-  id: SPELL_ID.parse("44444444-4444-4444-8444-444444444413"),
+  id: TASK_ID.parse("44444444-4444-4444-8444-444444444413"),
   listId: TALLY_LIST_ID,
   text: "Field sketches",
   sum: "0",

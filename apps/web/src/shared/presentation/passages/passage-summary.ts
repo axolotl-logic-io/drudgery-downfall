@@ -2,7 +2,7 @@
 // Overview gives it.
 import type { Route } from "next";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { ZoteroReferenceSummary } from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { outlineSummary } from "@/shared/domain/essays/outline.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
@@ -20,7 +20,7 @@ import { splitReferences } from "@/shared/presentation/zotero/reference-view.ts"
 interface PassageSummary {
   readonly list: Passage;
   // Every list item of an item list, done tasks and past dates too.
-  readonly contents: readonly Spell[];
+  readonly contents: readonly Task[];
   readonly href: Route;
   // The list's references, when it is a Zotero Collection list.
   readonly zotero?: readonly ZoteroReferenceSummary[] | undefined;

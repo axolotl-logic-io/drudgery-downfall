@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import { readEssaySummary } from "@/server/reads/essays/essay-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readZoteroReferences } from "@/server/reads/zotero/zotero-passage-reads.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
@@ -31,7 +31,7 @@ async function readPassageSummary(
   return {
     list,
     href,
-    contents: await readSpellsNow(user, questId, list.id),
+    contents: await readTasksNow(user, questId, list.id),
   };
 }
 

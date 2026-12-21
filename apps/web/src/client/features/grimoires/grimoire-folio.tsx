@@ -58,7 +58,7 @@ const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
   GRIMOIRE_OVERVIEW_COPY.pinned;
 
 // Pinned lists in their shared arrangement, stacked in reading order
-// when the page is too narrow for paired cards. A spell's handle drags it
+// when the page is too narrow for paired cards. A task's handle drags it
 // within its pinned list or into another.
 function PinnedPassages({
   questId,

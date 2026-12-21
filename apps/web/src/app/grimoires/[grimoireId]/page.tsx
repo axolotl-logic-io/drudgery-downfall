@@ -23,7 +23,7 @@ import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts
 import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import { readMoveGrimoires } from "@/server/reads/passages/passage-move-choices.ts";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
 import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
@@ -148,9 +148,7 @@ async function essayPage(
   if (exporting) {
     const essay = await readEssayExport(user, address);
     if (essay !== undefined) {
-      return (
-        <ExportPage key={address.essayId} address={address} essay={essay} />
-      );
+      return <ExportPage key={address.essayId} essay={essay} />;
     }
   }
   if (target !== undefined) {
@@ -202,7 +200,7 @@ async function renderPassage(
   list: Passage,
   essay: EssaySelection,
 ): Promise<JSX.Element | undefined> {
-  const { id: questId, name } = quest;
+  const { id: questId } = quest;
   if (list.type === "essay") {
     return await essayPage(
       { questId, essayId: list.id },
@@ -218,8 +216,6 @@ async function renderPassage(
         <ZoteroPassagePage
           key={list.id}
           questId={questId}
-          quest={name}
-          back={grimoirePath(questId)}
           zotero={zotero}
           owner={quest.sharing.kind !== "joined"}
         />
@@ -228,7 +224,7 @@ async function renderPassage(
     return;
   }
   const [contents, moveGrimoires, tallies, day] = await Promise.all([
-    readSpellsNow(user, questId, list.id),
+    readTasksNow(user, questId, list.id),
     readMoveGrimoires(user, questId),
     readWhen(list.type === "tally", () => readGrimoireTallies(user, questId)),
     readGrimoireToday(user, questId),
@@ -307,12 +303,7 @@ export default async function GrimoirePage({
       >
         {content}
         {current.kind === "members" && people !== undefined && (
-          <GrimoireMembers
-            viewer={user}
-            people={people}
-            quest={quest}
-            back={grimoirePath(quest.id)}
-          />
+          <GrimoireMembers viewer={user} people={people} quest={quest} />
         )}
       </div>
     </GrimoireSidePanel>

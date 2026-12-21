@@ -17,7 +17,7 @@ import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts
 import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import {
   beginZoteroConnection,
   disconnectZotero,
@@ -1190,7 +1190,7 @@ describe("Zotero Collection lists", () => {
 
     expect(passages.at(-1)?.id).toBe(quest.listId);
 
-    // The list takes no new spells and stays out of Quick Add.
+    // The list takes no new tasks and stays out of Quick Add.
     expect(
       (
         await writePassageContents(owner.id, quest.questId, quest.listId, {

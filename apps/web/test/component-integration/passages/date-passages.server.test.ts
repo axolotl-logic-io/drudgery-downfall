@@ -11,16 +11,16 @@ import {
   readGrimoireToday,
 } from "@/server/reads/passages/date-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { SpellChange } from "@/shared/domain/passages/spell.ts";
+import type { TaskChange } from "@/shared/domain/passages/task.ts";
 import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import {
   addMember,
@@ -51,7 +51,7 @@ interface Thesis {
   readonly today: LocalDate;
   // Runs a change on Deadlines as the owner, answering what it saved.
   readonly change: (
-    change: SpellChange,
+    change: TaskChange,
   ) => ReturnType<typeof writePassageContents>;
 }
 
@@ -79,7 +79,7 @@ async function thesis(name = "Thesis"): Promise<Thesis> {
     questId: quest.id,
     deadlines,
     today,
-    change: (change: SpellChange) =>
+    change: (change: TaskChange) =>
       writePassageContents(owner.id, quest.id, deadlines.id, change),
   };
 }
@@ -100,12 +100,12 @@ async function datesOf(
   questId: GrimoireId,
   listId: PassageId,
 ): Promise<readonly { readonly text: string; readonly day: string | null }[]> {
-  const items = await readSpellsNow(owner.id, questId, listId);
+  const items = await readTasksNow(owner.id, questId, listId);
   return items.map(({ text, day }) => ({ text, day }));
 }
 
 describe("date lists", () => {
-  test("use_case_prophecies_passages: dates sort by day, ties in the order added, and a date without a day is today's", async () => {
+  test("use_case_date_passages: dates sort by day, ties in the order added, and a date without a day is today's", async () => {
     const setup = await thesis();
     const { owner, questId, deadlines, today, change } = setup;
     await addDates(setup, [
@@ -127,14 +127,14 @@ describe("date lists", () => {
     ]);
   });
 
-  test("use_case_prophecies_passages: Change date saves the text and the day together, and Undo puts them back", async () => {
+  test("use_case_date_passages: Change date saves the text and the day together, and Undo puts them back", async () => {
     const setup = await thesis();
     const { owner, questId, deadlines, today, change } = setup;
     await addDates(setup, [
       ["Abstract due", addDays(today, ABSTRACT)],
       ["Grant deadline", addDays(today, GRANT)],
     ]);
-    const [abstract] = await readSpellsNow(owner.id, questId, deadlines.id);
+    const [abstract] = await readTasksNow(owner.id, questId, deadlines.id);
     requireTestCondition(abstract !== undefined, "The date was not added");
     const before = (await readExperience(owner.id)).counts.adding;
 
@@ -185,7 +185,7 @@ describe("date lists", () => {
     ]);
   });
 
-  test("use_case_prophecies_passages: a list that isn't a Dates list takes no day", async () => {
+  test("use_case_date_passages: a list that isn't a Dates list takes no day", async () => {
     const setup = await thesis();
     const { owner, questId } = setup;
     const [tasks] = await readPassages(owner.id, questId);
@@ -195,7 +195,7 @@ describe("date lists", () => {
       text: "Sweep",
       day: setup.today,
     });
-    const [sweep] = await readSpellsNow(owner.id, questId, tasks.id);
+    const [sweep] = await readTasksNow(owner.id, questId, tasks.id);
     requireTestCondition(sweep !== undefined, "The task was not added");
 
     expect(sweep.day).toBeNull();
@@ -211,7 +211,7 @@ describe("date lists", () => {
     ).toBe("unchanged");
   });
 
-  test("use_case_prophecies_passages: a split keeps the day, and a move into a Dates list takes the day chosen", async () => {
+  test("use_case_date_passages: a split keeps the day, and a move into a Dates list takes the day chosen", async () => {
     const setup = await thesis();
     const { owner, questId, deadlines, today, change } = setup;
     await change({
@@ -219,7 +219,7 @@ describe("date lists", () => {
       text: "Draft and submit",
       day: addDays(today, DRAFT),
     });
-    const [draft] = await readSpellsNow(owner.id, questId, deadlines.id);
+    const [draft] = await readTasksNow(owner.id, questId, deadlines.id);
     requireTestCondition(draft !== undefined, "The date was not added");
     await change({ kind: "split", id: draft.id, texts: ["Draft", "Submit"] });
 
@@ -234,7 +234,7 @@ describe("date lists", () => {
       kind: "add",
       text: "Book the venue",
     });
-    const [venue] = await readSpellsNow(owner.id, questId, tasks.id);
+    const [venue] = await readTasksNow(owner.id, questId, tasks.id);
     requireTestCondition(venue !== undefined, "The task was not added");
     const moved = await writePassageContents(owner.id, questId, tasks.id, {
       kind: "move",
@@ -251,7 +251,7 @@ describe("date lists", () => {
     ]);
 
     // Moved out of the Dates list, it drops its day.
-    const [booked] = await readSpellsNow(owner.id, questId, deadlines.id);
+    const [booked] = await readTasksNow(owner.id, questId, deadlines.id);
     requireTestCondition(booked !== undefined, "The date was not moved");
     await change({ kind: "move", id: booked.id, destination: tasks.id });
 
@@ -271,7 +271,7 @@ describe("date lists", () => {
       text: "Draft and submit",
       day: addDays(today, DRAFT),
     });
-    const [draft] = await readSpellsNow(owner.id, questId, deadlines.id);
+    const [draft] = await readTasksNow(owner.id, questId, deadlines.id);
     requireTestCondition(draft !== undefined, "The date was not added");
 
     const moved = await change({
@@ -324,7 +324,7 @@ describe("date lists", () => {
     ]);
   });
 
-  test("use_case_home_prophecies: Coming up holds the dates of today or later in Active quests, in day order across quests", async () => {
+  test("use_case_home_dates: Coming up holds the dates of today or later in Active quests, in day order across quests", async () => {
     const setup = await thesis();
     const { owner, today } = setup;
     await addDates(setup, [
@@ -367,7 +367,7 @@ describe("date lists", () => {
     ]);
   });
 
-  test("use_case_home_prophecies: a member sees a shared quest's dates, and a removed member doesn't", async () => {
+  test("use_case_home_dates: a member sees a shared quest's dates, and a removed member doesn't", async () => {
     const setup = await thesis();
     const { owner, questId, today } = setup;
     const [member, removed] = await Promise.all([testUser(), testUser()]);
@@ -384,7 +384,7 @@ describe("date lists", () => {
     ).resolves.toBeUndefined();
   });
 
-  test("use_case_home_prophecies: a new date expires the owner's and a member's Coming up", async () => {
+  test("use_case_home_dates: a new date expires the owner's and a member's Coming up", async () => {
     const setup = await thesis();
     const { owner, questId, today } = setup;
     const member = await testUser();
@@ -401,7 +401,7 @@ describe("date lists", () => {
     ]);
   });
 
-  test("use_case_prophecies_passages: days follow the owner's time zone, so a time zone past midnight moves today", async () => {
+  test("use_case_date_passages: days follow the owner's time zone, so a time zone past midnight moves today", async () => {
     const setup = await thesis();
     const { owner, questId } = setup;
     // Twenty-six hours apart, so their todays always differ by a day or two.

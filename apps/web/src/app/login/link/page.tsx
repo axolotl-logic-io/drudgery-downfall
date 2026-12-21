@@ -10,7 +10,7 @@ import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
 import { timeZoneChoices } from "@/shared/domain/accounts/time-zone.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
 import {
-  LIBRARY_PATH,
+  GRIMOIRES_PATH,
   localPath,
   SIGN_IN_PATH,
 } from "@/shared/domain/routes.ts";
@@ -94,7 +94,7 @@ export default async function SignInLinkPage({
           </Link>
         )}
         {viewer !== undefined && (
-          <Link href={LIBRARY_PATH} {...buttonAppearance({})}>
+          <Link href={GRIMOIRES_PATH} {...buttonAppearance({})}>
             {LINK_PAGE_COPY.openGrimoires}
           </Link>
         )}
