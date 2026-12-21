@@ -1,4 +1,4 @@
-// "use_case_home_pins" in use-cases/home.md, on the server: which Home
+// Home's pins, on the server: which Home
 // sections the user pinned, in what order and rows. Nothing starts pinned.
 // A change belongs to the user alone and expires what they read.
 

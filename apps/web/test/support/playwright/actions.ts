@@ -12,22 +12,28 @@ import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
-import { quickAdd } from "../support/parts/quick-add/playwright.ts";
-import { named } from "../support/stable/named.ts";
-import {
-  click,
-  fill,
-  measureVisibility,
-} from "../support/stable/playwright.ts";
-import { testDatabaseTime } from "../support/test-database/clock-test-kit.ts";
-import type { TestData } from "../support/test-database/data-test-kit.ts";
-import type { ActionName, PageName } from "./options.ts";
+import { quickAdd } from "../parts/quick-add/playwright.ts";
+import { named } from "../stable/named.ts";
+import { click, fill, measureVisibility } from "../stable/playwright.ts";
+import { testDatabaseTime } from "../test-database/clock-test-kit.ts";
+import type { TestData } from "../test-database/data-test-kit.ts";
 
-const GRIMOIRE = "Lighthouse garden";
+// Product actions a test can seed and perform: each opens on its page,
+// acts on a target, and waits for the outcome the user sees.
+type ActionName =
+  | "check-off-task"
+  | "uncheck-task"
+  | "increment-tally"
+  | "quick-add-task"
+  | "start-timer"
+  | "start-grimoire";
+type PageName = "home" | "overview" | "timer" | "library";
+
+const GRIMOIRE = "Seed garden";
 const TASK = "Order seeds";
 const TALLY = "Waterings";
 const TALLY_PASSAGE = "Tallies";
-const NEW_GRIMOIRE = "Lighthouse new quest";
+const NEW_GRIMOIRE = "New seed quest";
 const GRIMOIRE_PATH = /\/grimoires\/[^/?]+$/u;
 
 interface Action {

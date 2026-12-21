@@ -1,4 +1,4 @@
-// use-cases/accounts.md: signing in by an emailed link, on this device or
+// Signing in by an emailed link, on this device or
 // another, and what happens to a link that is late or used again. Another
 // device is a browser from newDevice, which shares nothing with the test's.
 

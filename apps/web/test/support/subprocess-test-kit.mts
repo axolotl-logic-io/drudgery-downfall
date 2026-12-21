@@ -3,7 +3,6 @@ import {
   createSubprocesses,
   type Subprocesses,
 } from "../../scripts/subprocesses.mts";
-import { LIGHTHOUSE_RUN_BUDGET } from "./test-timeouts.mts";
 
 function subprocesses(): Subprocesses {
   // Vitest's current test is worker-wide. Concurrent tests can overlap in
@@ -17,10 +16,8 @@ function subprocesses(): Subprocesses {
   return createSubprocesses(task);
 }
 
-const lighthouseSubprocess = createSubprocesses(LIGHTHOUSE_RUN_BUDGET);
-
 export type {
   SubprocessOptions,
   SubprocessResult,
 } from "../../scripts/subprocesses.mts";
-export { lighthouseSubprocess, subprocesses };
+export { subprocesses };

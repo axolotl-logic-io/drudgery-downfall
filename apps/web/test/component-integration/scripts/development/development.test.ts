@@ -27,7 +27,6 @@ const SECRET_MODE = 0o600;
 const FILE_MODE_RANGE = 0o1000;
 const EXECUTABLE = 0o755;
 const SESSION_SETTING = /SESSION_SECRET=\S+/u;
-const DEVELOPMENT_URL = /open http:\/\/localhost:(?<port>2\d{4})\./u;
 // Each fake tool logs its command line to `commands` in its working folder.
 const LOGGING_TOOL =
   '#!/bin/sh\nprintf "%s %s\\n" "$(basename "$0")" "$*" >> commands\n';
@@ -89,7 +88,7 @@ describe("development", () => {
       join(web, "scripts/development"),
     );
     await copyScratchTree(resolve("scripts/db"), join(web, "scripts/db"));
-    for (const task of ["setup", "doctor", "dev"]) {
+    for (const task of ["setup", "doctor"]) {
       copyFileSync(
         resolve(`scripts/${task}.ts`),
         join(web, `scripts/${task}.ts`),
@@ -98,7 +97,7 @@ describe("development", () => {
     for (const file of ["compose.dev-db.yml", "compose.test-db.yml"]) {
       copyFileSync(resolve(file), join(web, file));
     }
-    for (const name of ["docker", "npm", "mise", "next"]) {
+    for (const name of ["docker", "npm", "mise"]) {
       tool(name, LOGGING_TOOL);
     }
     const options = commandOptions();
@@ -141,25 +140,11 @@ describe("development", () => {
       ]);
     });
 
-    test("advertises the port used by the development server", async () => {
+    test("advertises Next's default port when no server is running", async () => {
       const setup = await runTask("setup");
 
       expect(setup.status).toBe(0);
-
-      const { port } = DEVELOPMENT_URL.exec(setup.stdout)?.groups ?? {};
-
-      expect(port).toBeDefined();
-
-      const dev = await subprocesses().run(
-        process.execPath,
-        ["scripts/dev.ts", "--hostname", "localhost"],
-        { ...commandOptions(), cwd: web },
-      );
-
-      expect(dev.status).toBe(0);
-      expect(logged(web)).toContain(
-        `next dev --port ${port ?? "(not assigned)"} --hostname localhost`,
-      );
+      expect(setup.stdout).toContain("open http://localhost:3000.");
     });
 
     test("adds local sign-in settings once and keeps them on repeat runs", async () => {
@@ -200,7 +185,7 @@ describe("development", () => {
       expect(result.stdout).not.toContain("existing-local-session-value");
     });
 
-    // `mise run dev` always serves this branch's database, so a DATABASE_URL
+    // `mise run dev` always serves the development database, so a DATABASE_URL
     // pulled from Vercel is harmless and stays as it was.
     test("leaves a pulled DATABASE_URL alone and never prints it", async () => {
       const file = join(web, ".env.local");

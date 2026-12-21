@@ -1,4 +1,4 @@
-// "use_case_tally_passages" in use-cases/passages.md: Increment adds to a
+// Tally lists: Increment adds to a
 // tally's today, a day's total can be set on the last seven days, amounts
 // keep every digit, and only the quest's people can read or change them.
 

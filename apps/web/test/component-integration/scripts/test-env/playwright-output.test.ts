@@ -1,5 +1,4 @@
 import {
-  copyFileSync,
   existsSync,
   readdirSync,
   readFileSync,
@@ -21,11 +20,8 @@ const SCRATCH_KIT = JSON.stringify(
   resolve("test/support/scratch-directory.mts"),
 );
 const SYSTEM_CONFIG = "playwright.config.ts";
-const LIGHTHOUSE_CONFIG = "playwright.lighthouse.config.ts";
-const LIGHTHOUSE_SITE = Symbol("lighthouse site");
 const SITE_STARTUP = "scripts/test-env/start-system-server.sh";
 const NEXT_STDOUT = "Site startup output";
-const EXECUTABLE = 0o755;
 const TEST_BUDGET = { name: "Playwright evidence", timeout: 45_000 };
 const DIAGNOSTIC = "active-diagnostic.txt";
 const SYSTEM_EMAIL = "active-system-email.json";
@@ -40,10 +36,7 @@ const SETUP_OUTPUT = [
 
 function fixtureConfig(config: string, server: RunOptions["server"]): string {
   let webServer = "undefined";
-  if (server === LIGHTHOUSE_SITE) {
-    webServer = `config.webServer.filter(({ command }) =>
-      command.startsWith(${JSON.stringify(`bash ${SITE_STARTUP}`)}))`;
-  } else if (server !== undefined) {
+  if (server !== undefined) {
     webServer = `{
       ...config.webServer.find(({ command }) =>
         command.startsWith(${JSON.stringify(`bash ${SITE_STARTUP}`)})),
@@ -72,8 +65,8 @@ function fixtureConfig(config: string, server: RunOptions["server"]): string {
 }
 
 interface RunOptions {
-  // A fixture command or the Lighthouse configuration's site web server.
-  readonly server?: string | typeof LIGHTHOUSE_SITE;
+  // A fixture command in place of the site's web server.
+  readonly server?: string;
   readonly ci?: boolean;
 }
 
@@ -88,20 +81,9 @@ async function runPlaywright(
     join(root, "playwright.config.cjs"),
     fixtureConfig(config, server),
   );
-  const lighthouseDirectory = join(root, `lighthouse-${crypto.randomUUID()}`);
-  ensureScratchDirectory(lighthouseDirectory);
-  const env: NodeJS.ProcessEnv = {
-    NODE_ENV: "test",
-    DRUDGERY_DOWNFALL_LIGHTHOUSE: JSON.stringify({
-      samples: 1,
-      directory: lighthouseDirectory,
-    }),
-  };
+  const env: NodeJS.ProcessEnv = { NODE_ENV: "test" };
   if (ci === true) {
     Object.assign(env, { CI: "1" });
-  }
-  if (server === LIGHTHOUSE_SITE) {
-    Object.assign(env, { PATH: `${join(root, "bin")}:/usr/bin:/bin` });
   }
   const invocation = [process.execPath, PLAYWRIGHT, "test"];
   const result = await subprocesses().run("env", invocation, {
@@ -110,80 +92,6 @@ async function runPlaywright(
     env,
   });
   return { status: result.status, output: result.stdout + result.stderr };
-}
-
-async function lighthouseCheckout(root: string): Promise<string> {
-  ensureScratchDirectory(join(root, dirname(SITE_STARTUP)));
-  copyFileSync(resolve(SITE_STARTUP), join(root, SITE_STARTUP));
-  writeFileSync(
-    join(root, ".gitignore"),
-    [
-      "/.next/",
-      "/lighthouse-*/",
-      "/bin/",
-      "/package.json",
-      "/playwright-runs/",
-      "/playwright.config.cjs",
-      "/probe.spec.cjs",
-      "",
-    ].join("\n"),
-  );
-  async function git(args: string[]): Promise<string> {
-    return (await subprocesses().run("git", args, { cwd: root })).stdout.trim();
-  }
-  await git(["init", "--quiet"]);
-  await git(["add", ".gitignore", SITE_STARTUP]);
-  await git([
-    "-c",
-    "user.name=Test Author",
-    "-c",
-    "user.email=author@example.test",
-    "-c",
-    "core.hooksPath=/dev/null",
-    "commit",
-    "--no-gpg-sign",
-    "--quiet",
-    "-m",
-    "Site startup script",
-  ]);
-  const commit = await git(["rev-parse", "HEAD"]);
-
-  ensureScratchDirectory(join(root, ".next"));
-  writeFileSync(join(root, ".next", "BUILD_ID"), "lighthouse-build\n");
-  writeFileSync(join(root, ".next", "lighthouse-commit"), `${commit}\n`);
-  ensureScratchDirectory(join(root, "bin"));
-  writeFileSync(
-    join(root, "bin", "node"),
-    `#!/usr/bin/env bash
-if [[ "$1" == scripts/db/reset.ts && "$2" == system ]]; then
-  exit 0
-fi
-[[ "$1" == scripts/test-env/serve-system.ts ]] || exit 2
-printf '%s\\n' '${NEXT_STDOUT}'
-printf 'System test site DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN=https://localhost:12345 NODE_EXTRA_CA_CERTS=probe-cert.pem\\n'
-read -r
-`,
-    { mode: EXECUTABLE },
-  );
-  writeFileSync(
-    join(root, "bin", "next"),
-    `#!/usr/bin/env bash
-if [[ "$1" == build ]]; then
-  printf 'Unexpected Lighthouse build\\n' >&2
-  exit 17
-fi
-`,
-    { mode: EXECUTABLE },
-  );
-  writeFileSync(
-    join(root, "probe.spec.cjs"),
-    `const { test, expect } = require("@playwright/test");
-    test("lighthouse receives the listening address", ({ baseURL }) => {
-      expect(baseURL).toBe("https://localhost:12345");
-      expect(process.env.NODE_EXTRA_CA_CERTS).toBe("probe-cert.pem");
-    });`,
-  );
-  return commit;
 }
 
 function serverOutboxMessage(root: string): string {
@@ -208,20 +116,14 @@ describe("playwright output", () => {
     }
   });
 
-  test.each([
-    [SYSTEM_CONFIG, SYSTEM_CONFIG],
-    [SYSTEM_CONFIG, LIGHTHOUSE_CONFIG],
-    [LIGHTHOUSE_CONFIG, SYSTEM_CONFIG],
-    [LIGHTHOUSE_CONFIG, LIGHTHOUSE_CONFIG],
-  ])(
-    "diagnostics from %s and both suite outboxes survive refused startup of %s",
-    { timeout: TEST_BUDGET.timeout },
-    async (activeConfig, refusedConfig) => {
-      const root = scratchDirectory("playwright", { inCheckout: true });
-      try {
-        writeFileSync(
-          join(root, "probe.spec.cjs"),
-          `
+  test("an active run's diagnostics and both suite outboxes survive a refused startup", {
+    timeout: TEST_BUDGET.timeout,
+  }, async () => {
+    const root = scratchDirectory("playwright", { inCheckout: true });
+    try {
+      writeFileSync(
+        join(root, "probe.spec.cjs"),
+        `
         const { test } = require("@playwright/test");
         const { writeFileSync } = require("node:fs");
         const { join } = require("node:path");
@@ -235,101 +137,64 @@ describe("playwright output", () => {
           writeFileSync(join(outbox, ${JSON.stringify(SYSTEM_EMAIL)}), "{}");
         });
       `,
-        );
+      );
 
-        const first = await runPlaywright(root, activeConfig);
+      const first = await runPlaywright(root, SYSTEM_CONFIG);
 
-        expect(first.status, first.output).toBe(0);
+      expect(first.status, first.output).toBe(0);
 
-        const files = readdirSync(root, { recursive: true, encoding: "utf8" });
-        const results = files.filter((path) => basename(path) === DIAGNOSTIC);
-        const reports = files.filter((path) =>
-          ["index.html", "summary.json"].includes(basename(path)),
-        );
-        const emails = files.filter((path) => basename(path) === SYSTEM_EMAIL);
+      const files = readdirSync(root, { recursive: true, encoding: "utf8" });
+      const results = files.filter((path) => basename(path) === DIAGNOSTIC);
+      const reports = files.filter((path) =>
+        ["index.html", "summary.json"].includes(basename(path)),
+      );
+      const emails = files.filter((path) => basename(path) === SYSTEM_EMAIL);
 
-        expect(results).toHaveLength(1);
-        expect(reports).toHaveLength(1);
-        expect(emails).toHaveLength(1);
+      expect(results).toHaveLength(1);
+      expect(reports).toHaveLength(1);
+      expect(emails).toHaveLength(1);
 
-        const [result = "", report = "", email = ""] = [
-          ...results,
-          ...reports,
-          ...emails,
-        ];
-        const reportRunDirectory = dirname(dirname(report));
-        const reportSharesRunDirectory = relative(
-          reportRunDirectory,
-          result,
-        ).startsWith(`results${sep}`);
+      const [result = "", report = "", email = ""] = [
+        ...results,
+        ...reports,
+        ...emails,
+      ];
+      const reportRunDirectory = dirname(dirname(report));
+      const reportSharesRunDirectory = relative(
+        reportRunDirectory,
+        result,
+      ).startsWith(`results${sep}`);
 
-        expect(reportSharesRunDirectory).toBe(activeConfig === SYSTEM_CONFIG);
+      expect(reportSharesRunDirectory).toBe(true);
 
-        const active = [
-          join(root, result),
-          join(root, report),
-          join(root, email),
-          serverOutboxMessage(root),
-        ].map((path) => ({ path, content: readFileSync(path, "utf8") }));
+      const active = [
+        join(root, result),
+        join(root, report),
+        join(root, email),
+        serverOutboxMessage(root),
+      ].map((path) => ({ path, content: readFileSync(path, "utf8") }));
 
-        const second = await runPlaywright(root, refusedConfig, {
-          server: REFUSING_SERVER,
-        });
+      const second = await runPlaywright(root, SYSTEM_CONFIG, {
+        server: REFUSING_SERVER,
+      });
 
-        expect(second.status, second.output).toBe(1);
-        expect(second.output).toContain(
-          "Process from config.webServer was not able to start. Exit code: 1",
-        );
+      expect(second.status, second.output).toBe(1);
+      expect(second.output).toContain(
+        "Process from config.webServer was not able to start. Exit code: 1",
+      );
 
-        const changed = active
-          .filter(
-            ({ path, content }) =>
-              !existsSync(path) || readFileSync(path, "utf8") !== content,
-          )
-          .map(({ path }) => path);
+      const changed = active
+        .filter(
+          ({ path, content }) =>
+            !existsSync(path) || readFileSync(path, "utf8") !== content,
+        )
+        .map(({ path }) => path);
 
-        expect(changed).toStrictEqual([]);
-      } finally {
-        rmSync(root, { recursive: true, force: true });
-      }
-    },
-  );
-
-  test.each([
-    { run: "CI", ci: true },
-    { run: "local", ci: false },
-  ])(
-    "a $run Lighthouse run prints the Lighthouse build reuse line once",
-    { timeout: TEST_BUDGET.timeout },
-    async ({ ci }) => {
-      const root = scratchDirectory("playwright", { inCheckout: true });
-      try {
-        const commit = await lighthouseCheckout(root);
-        const { status, output } = await runPlaywright(
-          root,
-          LIGHTHOUSE_CONFIG,
-          {
-            server: LIGHTHOUSE_SITE,
-            ci,
-          },
-        );
-
-        expect(status, output).toBe(0);
-
-        const reuse = `Using the Lighthouse build of ${commit}`;
-
-        expect(
-          output.split("\n").filter((line) => line.includes(reuse)),
-          output,
-        ).toStrictEqual([`[WebServer] ${reuse}`]);
-        expect(
-          output.split("\n").filter((line) => line.includes(NEXT_STDOUT)),
-        ).toStrictEqual([`[WebServer] ${NEXT_STDOUT}`]);
-      } finally {
-        rmSync(root, { recursive: true, force: true });
-      }
-    },
-  );
+      expect(changed).toStrictEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   // Playwright gives reporters the web servers' stderr without a test, which
   // CI's github and html reporters drop (scripts/test-env/playwright-server-output.ts).

@@ -7,7 +7,6 @@ import type {
   TestError,
 } from "@playwright/test/reporter";
 import { literalPattern, printRerun } from "./rerun-command.mts";
-import { isBrowserStressRun } from "./suite-environment.ts";
 
 type PlaywrightTask =
   | "test:system"
@@ -76,11 +75,10 @@ class PlaywrightFailures implements Reporter {
       }
     }
     for (const { task, project, filters } of reruns.values()) {
-      let command = `mise run //apps/web:${task}`;
-      if (project === "webkit" && isBrowserStressRun()) {
-        command = `PB_PLAYWRIGHT_ALL_WEBKIT_TESTS=1 ${command}`;
-      }
-      printRerun(command, [`--project=${project}`, ...filters]);
+      printRerun(`mise run //apps/web:${task}`, [
+        `--project=${project}`,
+        ...filters,
+      ]);
     }
   }
 }

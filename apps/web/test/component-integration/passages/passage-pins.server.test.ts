@@ -1,4 +1,4 @@
-// "use_case_pin_passages" in use-cases/grimoires.md, on the server: which of a
+// Pinned lists, on the server: which of a
 // quest's lists are pinned, in what order, for everyone in the quest. A
 // quest's first list starts pinned, and any list made later or moved in
 // starts unpinned. Pinning adds a list after the others; a move puts it

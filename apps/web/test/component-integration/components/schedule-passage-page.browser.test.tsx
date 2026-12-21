@@ -1,4 +1,4 @@
-// "use_case_schedule_activity" in use-cases/activities.md, in the browser: a
+// Scheduling an activity, in the browser: a
 // Schedule passage's Add activity and Edit activity dialog sets an
 // activity's name, hours, weekdays and linked task passages.
 // What each change saves is the server tests'.

@@ -10,7 +10,6 @@ import {
 import { processSetting } from "../../scripts/node-environment.ts";
 import {
   applySuiteEnvironment,
-  isBrowserStressRun,
   playwrightRunId,
   playwrightSiteOrigin,
 } from "./scripts/test-env/suite-environment.ts";
@@ -93,10 +92,9 @@ if (!helperTests) {
 }
 
 const run = runSettings();
-// The tests WebKit and Firefox run. The helper tests and a manual stress
-// run, which already selects one exact file and one browser, run them all.
+// The tests WebKit and Firefox run. The helper tests run them all.
 function crossBrowserGrep(): RegExp {
-  if (helperTests || isBrowserStressRun()) {
+  if (helperTests) {
     return ALL_TESTS;
   }
   return CROSS_BROWSER_TESTS;
@@ -108,21 +106,13 @@ const OWN_SERVER_LISTENING =
   /DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN=(?<drudgery_downfall_system_test_origin>https:\/\/localhost:\d+) NODE_EXTRA_CA_CERTS=(?<node_extra_ca_certs>[^\n]+)\n/u;
 const FAKE_ZOTERO_LISTENING =
   /ZOTERO_API_ORIGIN=(?<zotero_api_origin>\S+) ZOTERO_OAUTH_ORIGIN=(?<zotero_oauth_origin>\S+)/u;
-// Start the same servers for system tests and Lighthouse runs. Only the site's
-// startup command takes the --lighthouse flag.
-function testWebServers(
-  lighthouse = false,
-): NonNullable<PlaywrightTestConfig["webServer"]> {
+function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
   // Give the web server the sender that the runner expects on test emails.
   const serverEmailEnvironment = emailFromAddressEnvironment(
     readEmailFromAddress(),
   );
-  const command = ["bash scripts/test-env/start-system-server.sh"];
-  if (lighthouse) {
-    command.push("--lighthouse");
-  }
   const site = {
-    command: command.join(" "),
+    command: "bash scripts/test-env/start-system-server.sh",
     wait: { stdout: OWN_SERVER_LISTENING },
     stdout: "pipe",
     stderr: "pipe",
@@ -183,7 +173,7 @@ export default defineConfig({
     ["./scripts/test-env/playwright-durations.ts", { slowest: 0 }],
   ],
   // Playwright resolves percentages against all OS CPUs. Size the pool
-  // against the CPUs this process can use, including a stress runner's CPU set.
+  // against the CPUs this process can use.
   workers: Math.max(1, Math.floor(availableParallelism() / CPUS_PER_WORKER)),
   timeout: SYSTEM_TEST_TIMEOUT_MS,
   // A web-first assertion can use the rest of the test's budget.
@@ -226,5 +216,3 @@ export default defineConfig({
   ],
   webServer: suiteWebServers(),
 });
-
-export { testWebServers };

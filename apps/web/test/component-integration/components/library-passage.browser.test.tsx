@@ -1,5 +1,4 @@
-// "use_case_pin_grimoires" in use-cases/library-and-grimoires.md, in the
-// browser: a Library card lists every spell its passage's pinned card shows,
+// Pinned grimoires, in the browser: a Library card lists every spell its passage's pinned card shows,
 // and a check-off there keeps keyboard focus on a task's checkbox.
 
 import { describe, expect, test, vi } from "vitest";

@@ -330,11 +330,7 @@
 
     // Playwright supplies the names of its browser and request options.
     {
-      "includes": [
-        "playwright.config.ts",
-        "playwright.lighthouse.config.ts",
-        "test/lighthouse/browser.ts"
-      ],
+      "includes": ["playwright.config.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -354,42 +350,6 @@
       }
     },
 
-    // The Lighthouse runner's Node entry point, reporter and browser use local files and
-    // the command's process environment. Playwright loads the reporter by
-    // its default export.
-    {
-      "includes": [
-        "test/lighthouse/browser.ts",
-        "test/lighthouse/command.ts",
-        "test/lighthouse/results.ts",
-        "test/lighthouse/reporter.ts",
-        "test/lighthouse/run-options.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" }
-        }
-      }
-    },
-    {
-      "includes": [
-        "test/lighthouse/command.ts",
-        "test/lighthouse/run-options.ts"
-      ],
-      "linter": {
-        "rules": {
-          "style": { "noProcessEnv": "off" }
-        }
-      }
-    },
-    {
-      "includes": ["test/lighthouse/reporter.ts"],
-      "linter": {
-        "rules": {
-          "style": { "noDefaultExport": "off" }
-        }
-      }
-    },
     // Exercise Playwright's real file cleanup with the subprocess environment.
     {
       "includes": [
@@ -405,7 +365,7 @@
                 "conventions": [
                   {
                     "selector": { "kind": "objectLiteralProperty" },
-                    "match": "NODE_ENV|CI|DRUDGERY_DOWNFALL_LIGHTHOUSE|PATH|(.+)"
+                    "match": "NODE_ENV|CI|PATH|(.+)"
                   }
                 ]
               }
@@ -415,48 +375,12 @@
       }
     },
 
-    // Chromium's active debugging port filename triggers the entropy
-    // heuristic. This boundary reads the browser-generated filename.
-    {
-      "includes": ["test/lighthouse/browser.ts"],
-      "linter": {
-        "rules": {
-          "security": {
-            "noSecrets": {
-              "level": "error",
-              "options": { "entropyThreshold": 50 }
-            }
-          }
-        }
-      }
-    },
     // Swap measurements use rendered text and exclude hidden DOM content.
     {
       "includes": ["test/support/parts/page-change/playwright.ts"],
       "linter": {
         "rules": {
           "nursery": { "useDomNodeTextContent": "off" }
-        }
-      }
-    },
-    // The CLI passes validated options to the Playwright worker environment.
-    {
-      "includes": ["test/lighthouse/command.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "DRUDGERY_DOWNFALL_LIGHTHOUSE|(.+)"
-                  }
-                ]
-              }
-            }
-          }
         }
       }
     },
@@ -486,11 +410,10 @@
 
     // Process environment names are SCREAMING_CASE by platform convention:
     // `emailFromAddressEnvironment` builds the server sender setting, and the
-    // test suites' and the development server's settings are built too.
+    // test suites' settings are built too.
     {
       "includes": [
         "src/server/infrastructure/env.ts",
-        "scripts/dev.ts",
         "scripts/test-env/suite-environment.ts",
         "scripts/test-env/serve-system.ts"
       ],
@@ -606,7 +529,6 @@
       "includes": [
         "scripts/dependencies/configure-browser-zod.mts",
         "scripts/dependencies/patch-next-cache.mts",
-        "scripts/stress/vitest-reporter.ts",
         "scripts/test-env/*-failures.ts",
         "scripts/test-env/playwright-durations.ts",
         "scripts/test-env/playwright-server-output.ts",
@@ -630,12 +552,10 @@
         "test/component-integration/lint/lint-fixtures.ts",
         "test/component-integration/scripts/development/*.test.ts",
         "test/component-integration/scripts/db/*.test.ts",
-        "test/component-integration/scripts/stress/results.test.ts",
         "test/component-integration/scripts/test-env/browser-certificate-policy.test.ts",
         "test/component-integration/scripts/test-env/start-system-server.test.ts",
         "test/component-integration/scripts/test-env/system-test-server.test.ts",
-        "test/component-integration/scripts/test-env/test-clock.test.ts",
-        "test/component-integration/scripts/test-env/use-case-evidence.test.ts"
+        "test/component-integration/scripts/test-env/test-clock.test.ts"
       ],
       "linter": {
         "rules": {

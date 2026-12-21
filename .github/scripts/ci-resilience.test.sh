@@ -6,9 +6,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 work="$(pwd -P)"
-mkdir -p bin node_modules/.bin apps/web/test/system apps/web/test/acceptance "apps/web/test/components/[questId]"
-mkdir -p temporary apps/web/scripts/test-env
-cp "$here/../../apps/web/scripts/test-env/rerun-command.mts" apps/web/scripts/test-env/
+mkdir -p bin node_modules/.bin temporary
 export PATH="$work/bin:$PATH" FIXTURES="$work" RUNNER_TEMP="$work/temporary"
 export GITHUB_OUTPUT="$work/outputs" GITHUB_REF_NAME=main GITHUB_SHA=abcdef
 export GITHUB_SERVER_URL=https://github.example GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=123
@@ -20,16 +18,6 @@ case "$*" in
   *audit:dependencies*)
     cat "$FIXTURES/audit.json"
     exit "$AUDIT_STATUS"
-    ;;
-  *test:ui-integration*|*test:system*|*test:acceptance*|*test:playwright-helpers*)
-    printf '%s\n' "$@" > "$FIXTURES/stress-args"
-    printf 'run\n' >> "$FIXTURES/stress-runs"
-    for arg in "$@"; do
-      case "$arg" in
-        --outputFile.json=*) printf '{}' > "${arg#*=}" ;;
-      esac
-    done
-    [ "$(wc -l < "$FIXTURES/stress-runs")" -ne 1 ]
     ;;
   *) exit 90 ;;
 esac
@@ -144,38 +132,5 @@ if FAIL_APT_INSTALL=1 RUNNER_TEMP="$work/failed-install" bash "$here/playwright-
 fi
 [ "$(wc -l < apt-attempts)" -eq 2 ] || fail "do not restart the entire install after apt fails"
 [ ! -e "$work/failed-install/playwright-debs/complete" ] || fail "never cache a failed install"
-
-browser_file='test/components/[questId]/example.browser.test.tsx'
-mkdir -p apps/web/test/component-integration/stable apps/web/test/system-integration
-helper_file=test/component-integration/stable/example.spec.ts
-live_file=test/system-integration/example.spec.ts
-touch "apps/web/$browser_file" apps/web/test/system/example.spec.ts apps/web/test/acceptance/example.spec.ts "apps/web/$helper_file" "apps/web/$live_file"
-if TEST_FILE="$browser_file" BROWSER=webkit REPETITIONS=3 bash "$here/browser-stress.sh"; then
-  fail "a failure must fail the stress run after completing every iteration"
-fi
-[ "$(wc -l < stress-runs)" -eq 3 ] || fail "the stress run did not execute all three iterations"
-for run in 1 2 3; do
-  [ -f "$RUNNER_TEMP/browser-stress/run-$run/timings.json" ] || fail "keep iteration $run timings"
-done
-grep -qxF 'ui-integration* (webkit)' stress-args || fail "select only WebKit"
-grep -qxF "$work/apps/web/$browser_file" stress-args || fail "select the named browser test"
-TEST_FILE=test/system/example.spec.ts BROWSER=chromium REPETITIONS=5 bash "$here/browser-stress.sh"
-grep -qxF -- '--project=chromium' stress-args || fail "select Chromium for the system stress test"
-grep -qxF -- '--repeat-each=5' stress-args || fail "repeat the system cases five times"
-TEST_FILE=test/system/example.spec.ts BROWSER=firefox REPETITIONS=2 bash "$here/browser-stress.sh"
-grep -qxF -- '--project=firefox' stress-args || fail "select Firefox for the system stress test"
-TEST_FILE=test/acceptance/example.spec.ts BROWSER=webkit REPETITIONS=2 bash "$here/browser-stress.sh"
-grep -qxF -- '//apps/web:test:acceptance' stress-args || fail "run an acceptance spec through its own suite"
-TEST_FILE="$helper_file" BROWSER=webkit REPETITIONS=2 bash "$here/browser-stress.sh"
-grep -qxF -- '//apps/web:test:playwright-helpers' stress-args || fail "run a Playwright helper through its own suite"
-if TEST_FILE="$live_file" BROWSER=chromium REPETITIONS=2 bash "$here/browser-stress.sh"; then
-  fail "keep real-service tests out of browser stress"
-fi
-if TEST_FILE=test/system/example.spec.ts BROWSER=edge REPETITIONS=2 bash "$here/browser-stress.sh"; then
-  fail "reject a browser the suites don't run"
-fi
-if TEST_FILE=../example.spec.ts BROWSER=webkit REPETITIONS=3 bash "$here/browser-stress.sh"; then
-  fail "reject a file outside the site's test tree"
-fi
 
 echo "CI resilience scripts: all tests passed"

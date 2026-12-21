@@ -24,7 +24,7 @@ function defaults(webRoot: string): NodeJS.Dict<string> {
 
 // The development settings Next would see, from its env files and the
 // inherited environment. A DATABASE_URL among them is never used: `mise run
-// dev` gives the site this branch's own development database.
+// dev` gives the site the development database.
 function localSettings(
   webRoot: string,
   overrides: NodeJS.ProcessEnv,

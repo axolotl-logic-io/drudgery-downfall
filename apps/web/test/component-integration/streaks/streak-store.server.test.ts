@@ -1,6 +1,5 @@
 import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
-// "use_case_recurring_tasks" and "use_case_daily_streaks" in
-// use-cases/tasks.md, against the test database: a recurring task checked
+// Recurring tasks and daily streaks, against the test database: a recurring task checked
 // off before its period ends in its quest owner's time zone (midnight, or
 // Sunday for a weekly one) reads unchecked after it, and the quest's
 // history gives each task's check-off dates in that time zone.

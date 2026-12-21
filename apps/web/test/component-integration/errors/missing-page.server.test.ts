@@ -1,4 +1,4 @@
-// "use_case_open_missing_page" in use-cases/access.md: opening a missing
+// Opening a missing
 // quest leaves the user's quests intact.
 
 import { describe, expect, test } from "vitest";

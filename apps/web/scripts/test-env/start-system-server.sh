@@ -28,7 +28,7 @@ run "acquiring the checkout lock" perl -MFcntl=:flock -MErrno=EWOULDBLOCK - <<'P
   open(my $lock, ">&=9") or die "Cannot open the system test lock: $!\n";
   if (!flock($lock, LOCK_EX | LOCK_NB)) {
     die "Cannot acquire the system test lock: $!\n" if $! != EWOULDBLOCK;
-    print STDERR "A system test or Lighthouse run is already running in this checkout. Retry after it stops.\n";
+    print STDERR "A system test run is already running in this checkout. Retry after it stops.\n";
     exit 1;
   }
 PERL
@@ -40,29 +40,12 @@ node scripts/db/reset.ts system &
 reset=$!
 trap 'wait "$reset"' EXIT
 
-# Only a Lighthouse build of the clean, current checkout can be reused. A
-# normal system run rebuilds and clears the recorded commit.
-stamp=.next/lighthouse-commit
-if [[ "${1:-}" == --lighthouse ]]; then
-  commit="$(git rev-parse HEAD)" || exit 1
-  clean="$(git status --porcelain)" || exit 1
-fi
-if [[ "${1:-}" == --lighthouse && -z "$clean" && -s .next/BUILD_ID &&
-      -f "$stamp" && "$(cat "$stamp")" == "$commit" ]]; then
-  printf 'Using the Lighthouse build of %s\n' "$commit" >&2
-else
-  rm -f -- "$stamp" || exit 1
-  started="$SECONDS"
-  # next.config.ts says what this build leaves out and which job checks it.
-  run "building the site" env DRUDGERY_DOWNFALL_SYSTEM_TEST_BUILD=1 next build
-  # On stderr, which Playwright's list reporter and, on CI,
-  # playwright-server-output.ts print (scripts/test.sh prints TIME lines).
-  printf 'TIME: built the site in %ss\n' "$((SECONDS - started))" >&2
-  if [[ "${1:-}" == --lighthouse && -z "$clean" &&
-        "$(git rev-parse HEAD)" == "$commit" && -z "$(git status --porcelain)" ]]; then
-    printf '%s\n' "$commit" > "$stamp" || exit 1
-  fi
-fi
+started="$SECONDS"
+# next.config.ts says what this build leaves out and which job checks it.
+run "building the site" env DRUDGERY_DOWNFALL_SYSTEM_TEST_BUILD=1 next build
+# On stderr, which Playwright's list reporter and, on CI,
+# playwright-server-output.ts print.
+printf 'TIME: built the site in %ss\n' "$((SECONDS - started))" >&2
 trap - EXIT
 run "resetting the test database" wait "$reset"
 NODE_ENV=production exec node scripts/test-env/serve-system.ts

@@ -1,5 +1,4 @@
-// A Zotero Collection list's page in the browser, as use-cases/zotero.md
-// describes it: read-only Works Cited entries with their italics, a search
+// A Zotero Collection list's page in the browser: read-only Works Cited entries with their italics, a search
 // and the Filter menu,
 // shared checkmarks that wait for the owner's Sync, an order of the quest's
 // own, buried references, and why the collection can't be reached. What each mark and sync saves is the server tests'

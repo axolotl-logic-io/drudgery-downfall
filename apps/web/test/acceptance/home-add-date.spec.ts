@@ -1,5 +1,4 @@
-// "use_case_home_add_prophecy" in use-cases/home.md through the built site:
-// Coming Up's Add dialog adds a date to a chosen Dates list, asking for its
+// Adding a date from Home, through the built site: Coming Up's Add dialog adds a date to a chosen Dates list, asking for its
 // day, and Undo takes it back.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";

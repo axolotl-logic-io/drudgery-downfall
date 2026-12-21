@@ -1,5 +1,5 @@
 import { savedWithHistory } from "../passages/saved-passage-change.ts";
-// "use_case_grimoire_passages" in use-cases/passages.md, in the browser: a list's
+// A list's page, in the browser: the
 // page searches and adds its items from one box, reorders items with the
 // keyboard and keeps its settings in a dialog behind a gear.
 // What each change saves is the server tests'.

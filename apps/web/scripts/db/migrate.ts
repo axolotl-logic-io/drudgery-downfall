@@ -1,4 +1,4 @@
-// `mise run //apps/web:db:migrate`: makes this branch's development database
+// `mise run //apps/web:db:migrate`: makes the development database
 // if it's missing, and gives it this checkout's migrations. Drizzle's
 // migrator applies only migrations newer than the last one applied, so it
 // can't repair a history that differs from the checkout, such as one with a

@@ -1,8 +1,8 @@
 // How long a Playwright run took: a TIME line with how long the web servers
 // took to be ready, the build among them (start-system-server.sh prints its
-// own), and how long the tests then ran. scripts/test.sh prints TIME lines
-// under the stage's result. With `slowest`, it also lists the slowest tests
-// and spec files. playwright.config.ts asks for none; on the command line,
+// own), and how long the tests then ran. With `slowest`, it also lists the
+// slowest tests and spec files. playwright.config.ts asks for none; on the
+// command line,
 // `--reporter=list,./scripts/test-env/playwright-durations.ts` lists 15.
 import { relative } from "node:path";
 import process from "node:process";

@@ -43,8 +43,8 @@ function calls(): string[] {
     .sort();
 }
 
-function launch(...args: string[]): Promise<SubprocessResult> {
-  return subprocesses().run("bash", [SCRIPT, ...args], shellOptions());
+function launch(): Promise<SubprocessResult> {
+  return subprocesses().run("bash", [SCRIPT], shellOptions());
 }
 
 describe("start system server", () => {
@@ -103,7 +103,7 @@ fi
   });
 
   test.each(["SIGTERM", "SIGKILL"] satisfies NodeJS.Signals[])(
-    "protects an active run and allows a later Lighthouse run after %s",
+    "protects an active run and allows a later run after %s",
     { timeout: TEST_BUDGET.timeout },
     async (signal): Promise<void> => {
       const hold = join(checkout, "hold");
@@ -118,14 +118,9 @@ fi
 
         expect(activeCalls).toStrictEqual(ONE_LAUNCH);
 
-        await expect(launch("--lighthouse")).rejects.toMatchObject({
-          stderr: matching.stringContaining(
-            "A system test or Lighthouse run is already running in this checkout",
-          ),
-        });
         await expect(launch()).rejects.toMatchObject({
           stderr: matching.stringContaining(
-            "A system test or Lighthouse run is already running in this checkout",
+            "A system test run is already running in this checkout",
           ),
         });
         expect(calls()).toStrictEqual(activeCalls);
@@ -138,7 +133,7 @@ fi
         });
 
         rmSync(hold);
-        await launch("--lighthouse");
+        await launch();
 
         expect(calls()).toStrictEqual([...ONE_LAUNCH, ...ONE_LAUNCH].sort());
       } finally {

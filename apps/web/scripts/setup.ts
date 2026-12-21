@@ -1,6 +1,6 @@
 // `mise run setup`: installs the workspace's dependencies and prepares this
 // checkout: local settings in .env.local, the two Compose database servers,
-// this branch's development database and the test browsers. The test
+// the development database and the test browsers. The test
 // databases need no setup; each suite resets its own when it runs. Runs
 // before npm ci, so it imports only Node built-ins and the files beside it.
 
@@ -54,7 +54,7 @@ async function setup(): Promise<void> {
   );
   requireStep(
     command("mise", ["run", "//apps/web:db:migrate"], { show: true }),
-    "Development database: this branch's own, with this checkout's migrations.",
+    "Development database: migrated to this checkout's migrations.",
   );
   console.log(
     "Installing test browsers (mise run //apps/web:browsers:install)...",

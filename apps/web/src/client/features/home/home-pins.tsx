@@ -51,7 +51,7 @@ function sectionDetail(section: HomeSection, size: string): string {
   return size;
 }
 
-// Home's sections (use-cases/home.md, use_case_home_pins): the pinned ones
+// Home's sections: the pinned ones
 // as cards the user arranges like the Library's, then a table of every
 // section with its pin.
 function HomePins({

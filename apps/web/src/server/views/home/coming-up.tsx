@@ -42,7 +42,7 @@ function ComingDateRow({ date }: { readonly date: ComingDate }): JSX.Element {
   );
 }
 
-// Home's Coming Up (use-cases/home.md, use_case_home_prophecies): every date of
+// Home's Coming Up: every date of
 // today or later in the Active grimoires open to the user, in one timeline in
 // day order, or how to make a Prophecies passage when there is none; then the
 // row that adds a prophecy to one of their Prophecies passages.

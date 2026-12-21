@@ -24,7 +24,6 @@ const WORKFLOWS = import.meta.glob<string>(
     "../../../../.github/workflows/built-site-tests.yml",
     "../../../../.github/workflows/migration-upgrade.yml",
     "../../../../.github/actions/setup-playwright/action.yml",
-    "../../../../.github/workflows/browser-stress.yml",
     "../../../../.github/workflows/dependency-audit.yml",
     "../../../../mise.toml",
   ],
@@ -81,12 +80,10 @@ const SETUP = parseWorkflow(
 );
 const SHARD_SUFFIX = /-\$\{\{\s*matrix\.shard\s*\}\}$/u;
 const INSTALL_MINUTES = / (?<minutes>[0-9]+)m /u;
-const STRESS = parseWorkflow(
-  WORKFLOWS["../../../../.github/workflows/browser-stress.yml"] ?? "",
-);
 const AUDIT = parseWorkflow(
   WORKFLOWS["../../../../.github/workflows/dependency-audit.yml"] ?? "",
 );
+const TEST_TASK_RUN = /mise run (?:--\S+ )*(?:\/\/apps\/web:)?test:/u;
 const MISE: string = WORKFLOWS["../../../../mise.toml"] ?? "";
 const AUDIT_LINT_DEPENDENCY = /depends.*audit:dependencies/u;
 const BROWSER_SUITE =
@@ -119,20 +116,26 @@ function installMinutes(name: string): number {
 
 describe("required workflows", () => {
   test.each([
-    { job: "test-repository", task: "test:repository" },
+    { job: "test-repository", task: "//apps/web:test:repository" },
+    // The root task also tests the workflow scripts.
     { job: "test-scripts", task: "test:scripts" },
-    { job: "test-server", task: "test:server" },
-    { job: "test-ui-integration", task: "test:ui-integration" },
-    { job: "test-stories", task: "test:stories" },
-    { job: "test-playwright-helpers", task: "test:playwright-helpers" },
-    { job: "test-built-site-shards", task: "test:built-site" },
+    { job: "test-server", task: "//apps/web:test:server" },
+    { job: "test-ui-integration", task: "//apps/web:test:ui-integration" },
+    { job: "test-stories", task: "//apps/web:test:stories" },
+    {
+      job: "test-playwright-helpers",
+      task: "//apps/web:test:playwright-helpers",
+    },
+    { job: "test-built-site-shards", task: "//apps/web:test:built-site" },
   ])("$job runs only its matching test task", ({ job, task }) => {
     const commands = stepsOf(WORKFLOW, job)
       .map((step) => textAt(step, "run"))
-      .filter((run) => run.includes("//apps/web:test:"));
+      .filter((run) => TEST_TASK_RUN.test(run));
 
     expect(commands).toHaveLength(1);
-    expect(commands[0]).toContain(`//apps/web:${task}`);
+    expect(commands[0]).toMatch(
+      new RegExp(`mise run (?:--\\S+ )*${task}(?:\\s|$)`, "u"),
+    );
   });
 
   test.each(requiredWorkflows)(
@@ -239,7 +242,6 @@ describe("CI resilience", () => {
       job: "test-built-site-shards",
       minutesForRestOfJob: 30,
     },
-    { workflow: STRESS, job: "browser-stress", minutesForRestOfJob: 60 },
   ])(
     "$job uses the cached and bounded Playwright setup",
     ({ workflow, job, minutesForRestOfJob }) => {
@@ -483,32 +485,5 @@ describe("CI resilience", () => {
     expect(textAt(AUDIT, "jobs", "npm-audit", "permissions", "issues")).toBe(
       "write",
     );
-  });
-
-  test("starts stress testing on demand and uploads results even on failure", () => {
-    expect(
-      at(STRESS, "on", "workflow_dispatch", "inputs", "browser", "options"),
-    ).toStrictEqual(["webkit", "chromium", "firefox"]);
-
-    const run = stepOf(
-      STRESS,
-      "browser-stress",
-      "name",
-      "Run the file under CPU load",
-    );
-
-    expect(textAt(run, "env", "REPETITIONS")).toContain("inputs.repetitions");
-    expect(textAt(run, "env", "TEST_FILE")).toContain("inputs.file");
-    expect(textAt(run, "run")).toContain("browser-stress.sh");
-
-    const upload = stepOf(
-      STRESS,
-      "browser-stress",
-      "name",
-      "Upload stress results",
-    );
-
-    expect(textAt(upload, "if")).toBe("always()");
-    expect(textAt(upload, "with", "retention-days")).toBe("30");
   });
 });

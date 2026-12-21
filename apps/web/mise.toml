@@ -11,17 +11,20 @@
 NODE_OPTIONS = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 
 [tasks.setup]
-description = "Install dependencies, start the database servers, migrate this branch's development database and install the test browsers"
+description = "Install dependencies, start the database servers, migrate the development database and install the test browsers"
 run = "node scripts/setup.ts"
 
 [tasks.doctor]
-description = "Check development prerequisites, settings and this branch's development database without changing them"
+description = "Check development prerequisites, settings and the development database without changing them"
 run = "node scripts/doctor.ts"
 
 [tasks.dev]
-description = "Serve the site on this branch's development database"
+description = "Serve the site on the development database, on PORT or port 3000; arguments go to next dev"
 depends = ["db:migrate"]
-run = "node scripts/dev.ts"
+# Matches localDatabase("dev") in scripts/db/database-names.ts. The task's
+# setting wins over a DATABASE_URL in .env.local.
+env = { DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:5434/pb_dev" }
+run = "next dev"
 
 [tasks.sign-in-link]
 description = "Print a sign-in link for EMAIL, or the developer account, making the account if it's missing"
@@ -34,8 +37,8 @@ description = "Build the site for production"
 run = "next build"
 
 [tasks.storybook]
-description = "Serve Storybook on a port derived from this checkout"
-run = "node scripts/storybook.ts"
+description = "Serve Storybook on port 6006; arguments go to storybook dev"
+run = "storybook dev --port 6006"
 
 [tasks."storybook:build"]
 description = "Build the static Storybook site into build/storybook"
@@ -48,7 +51,6 @@ run = [
   "biome check --error-on-warnings",
   "next typegen",
   "tsc --noEmit",
-  "node --test ../../lint/web-layers.test.mjs",
   # The shared ESLint config resolves Next.js paths from the repository root.
   "cd ../.. && eslint apps/web --max-warnings 0",
 ]
@@ -61,105 +63,80 @@ run = "../../node_modules/.bin/react-doctor --yes --no-score --no-supply-chain"
 description = "Format the site's files with Biome"
 run = "biome format --write"
 
-# The default suites run in parallel lanes (scripts/test.sh). Each suite
-# also runs on its own and takes a file filter and its runner's options.
-# Migration upgrade and real external services have separate runs.
+# `test` runs every suite that doesn't need a built site; `test:e2e` runs
+# the Playwright suites. mise runs a task's dependencies in parallel. Each
+# suite also runs on its own and takes a file filter and its runner's
+# options. Migration upgrade and real external services have separate runs.
 
 [tasks.test]
-description = "Run the default repository, script, server, UI integration, and built-site tests"
-run = "perl ../../scripts/keep-awake.pl test bash scripts/test.sh"
+description = "Run the script, repository, server, UI integration and story tests"
+depends = [
+  "test:scripts",
+  "test:repository",
+  "test:server",
+  "test:ui-integration",
+  "test:stories",
+]
+
+[tasks."test:e2e"]
+description = "Run the Playwright helper tests, then the system and acceptance tests against one built site"
+depends = ["test:playwright-helpers", "test:built-site"]
 
 [tasks."test:scripts"]
-description = "Test the workflow, local test runner, and operations scripts"
-run = """
-perl ../../scripts/keep-awake.pl test:scripts bash -ec '
-  bash ../../.github/scripts/vercel-promote.test.sh
-  bash ../../.github/scripts/deployment-workflows.test.sh
-  bash ../../.github/scripts/ci-resilience.test.sh
-  bash ../../test/component-integration/scripts/keep-awake.test.sh
-  bash test/component-integration/scripts/test.test.sh
-  bash test/component-integration/scripts/ops/ops.test.sh
-'
-"""
+description = "Test the operations scripts"
+run = "bash test/component-integration/scripts/ops/ops.test.sh"
 
 [tasks."test:repository"]
 description = "The repository guards and the in-process Vite checks"
-run = "perl ../../scripts/keep-awake.pl test:repository vitest run --project repository --project vite-integration --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+run = "vitest run --project repository --project vite-integration --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
 
 [tasks."test:ui-integration"]
 description = "Render and interact with the UI in Chromium, and the listed cross-browser files in WebKit and Firefox"
 depends = ["browsers:install"]
-run = "perl ../../scripts/keep-awake.pl test:ui-integration node --import ./scripts/dependencies/patch-vitest-browser.mts ../../node_modules/vitest/vitest.mjs run --config vitest.ui-integration.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+run = "node --import ./scripts/dependencies/patch-vitest-browser.mts ../../node_modules/vitest/vitest.mjs run --config vitest.ui-integration.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
 
 [tasks."test:stories"]
 description = "Render every Storybook story in Chromium and fail on an error or an axe-core accessibility violation"
 depends = ["browsers:install"]
-run = "perl ../../scripts/keep-awake.pl test:stories vitest run --config vitest.stories.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+run = "vitest run --config vitest.stories.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
 
 [tasks."test:server"]
-description = "The server tests, against this branch's server test database, which they empty and migrate first"
-run = "perl ../../scripts/keep-awake.pl test:server vitest run --config vitest.server.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+description = "The server tests, against the server test database, which they empty and migrate first"
+run = "vitest run --config vitest.server.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
 
 [tasks."test:migration-upgrade"]
 description = "Seed a scratch database at MIGRATION_BASE and upgrade it with the Release command"
-run = "perl ../../scripts/keep-awake.pl test:migration-upgrade bash scripts/test-migration-upgrade.sh"
+run = "bash scripts/test-migration-upgrade.sh"
 
 [tasks."test:system"]
 description = "Test application behavior against the built site"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=system perl ../../scripts/keep-awake.pl test:system playwright test"
+run = "PB_PLAYWRIGHT_SUITE=system playwright test"
 
 [tasks."test:acceptance"]
 description = "Test acceptance scenarios against the built site"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=acceptance perl ../../scripts/keep-awake.pl test:acceptance playwright test"
+run = "PB_PLAYWRIGHT_SUITE=acceptance playwright test"
 
 [tasks."test:built-site"]
 description = "Run system and acceptance tests together with one built site"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=built-site perl ../../scripts/keep-awake.pl test:built-site playwright test"
+run = "PB_PLAYWRIGHT_SUITE=built-site playwright test"
 
 [tasks."test:system-integration"]
 description = "Test the built site against real external services"
 depends = ["browsers:install"]
 env = { ZOTERO_API_ORIGIN = "https://api.zotero.org", ZOTERO_OAUTH_ORIGIN = "https://www.zotero.org" }
-run = "PB_PLAYWRIGHT_SUITE=system-integration perl ../../scripts/keep-awake.pl test:system-integration playwright test"
+run = "PB_PLAYWRIGHT_SUITE=system-integration playwright test"
 
 [tasks."test:playwright-helpers"]
 description = "Test Playwright helper behavior in real browsers"
 depends = ["browsers:install"]
-run = "PB_PLAYWRIGHT_SUITE=playwright-helpers perl ../../scripts/keep-awake.pl test:playwright-helpers playwright test"
-
-# Runs one of the lanes above in Linux containers like CI's runners, again
-# and again and several at once, to measure how often each test fails
-# (scripts/stress.ts). It needs Docker, and writes outside the checkout.
-[tasks.stress]
-description = "Run one CI lane repeatedly in CI-like containers under load and report each failing test's rate; --help for the options"
-run = "perl scripts/stress/lock.pl scripts/stress.ts"
+run = "PB_PLAYWRIGHT_SUITE=playwright-helpers playwright test"
 
 [tasks."browsers:install"]
 description = "Install Playwright's Chromium, WebKit and Firefox"
-run = "perl ../../scripts/keep-awake.pl browsers:install playwright install chromium webkit firefox"
-
-[tasks.lighthouse]
-description = "Measure Lighthouse performance, accessibility, best practices, and signed-out SEO on the built site"
-run = "perl ../../scripts/keep-awake.pl lighthouse node test/lighthouse/command.ts --category all"
-
-[tasks."lighthouse:performance"]
-description = "Measure Lighthouse performance and local page and action timings on the built site"
-run = "perl ../../scripts/keep-awake.pl lighthouse:performance node test/lighthouse/command.ts --category performance"
-
-[tasks."lighthouse:accessibility"]
-description = "Measure Lighthouse accessibility on the built site"
-run = "perl ../../scripts/keep-awake.pl lighthouse:accessibility node test/lighthouse/command.ts --category accessibility"
-
-[tasks."lighthouse:best-practices"]
-description = "Measure Lighthouse best practices on the built site"
-run = "perl ../../scripts/keep-awake.pl lighthouse:best-practices node test/lighthouse/command.ts --category best-practices"
-
-[tasks."lighthouse:seo"]
-description = "Measure Lighthouse SEO on signed-out pages of the built site"
-run = "perl ../../scripts/keep-awake.pl lighthouse:seo node test/lighthouse/command.ts --category seo"
+run = "playwright install chromium webkit firefox"
 
 # The local databases (scripts/db/database-names.ts names them by branch).
 
@@ -175,16 +152,12 @@ run = [
 ]
 
 [tasks."db:migrate"]
-description = "Make this branch's development database if it's missing and give it the checkout's migrations, resetting it if its history differs"
+description = "Make the development database if it's missing and give it the checkout's migrations, resetting it if its history differs"
 run = "node scripts/db/migrate.ts"
 
 [tasks."db:reset"]
-description = "Empty one of this branch's databases and migrate it: dev (the default), server or system"
+description = "Empty one of the local databases and migrate it: dev (the default), server or system"
 run = "node scripts/db/reset.ts"
-
-[tasks."db:prune"]
-description = "Drop the local databases whose branch, worktree or repository is gone"
-run = "node scripts/db/prune.ts"
 
 [tasks."db:generate"]
 description = "Generate a migration from the changed tables in src/server/infrastructure/db/tables/"

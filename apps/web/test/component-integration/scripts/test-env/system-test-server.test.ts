@@ -106,44 +106,4 @@ describe("system test server", () => {
       requestStatus(MANIFEST, { ...devToolsHeaders, referer }),
     ).resolves.toBe(HTTP_STATUS.ok);
   });
-
-  test("accepts the Lighthouse run's same-origin CORS manifest fetch", async () => {
-    const headers = {
-      "sec-fetch-dest": "empty",
-      "sec-fetch-site": "same-origin",
-      referer: new URL("/", origin).href,
-    };
-
-    await expect(requestStatus(MANIFEST, headers)).resolves.toBe(
-      HTTP_STATUS.ok,
-    );
-    await expect(requestStatus(MANIFEST)).resolves.toBe(HTTP_STATUS.notFound);
-    await expect(
-      requestStatus(MANIFEST, headers, { method: "POST" }),
-    ).resolves.toBe(HTTP_STATUS.notFound);
-    await expect(requestStatus(PUBLIC_FILE, headers)).resolves.toBe(
-      HTTP_STATUS.notFound,
-    );
-    await expect(requestStatus(`${MANIFEST}?probe=1`, headers)).resolves.toBe(
-      HTTP_STATUS.notFound,
-    );
-    await expect(
-      requestStatus(MANIFEST, headers, { mode: "no-cors" }),
-    ).resolves.toBe(HTTP_STATUS.notFound);
-    await expect(
-      requestStatus(MANIFEST, {
-        ...headers,
-        "sec-fetch-site": "same-site",
-      }),
-    ).resolves.toBe(HTTP_STATUS.notFound);
-    await expect(
-      requestStatus(MANIFEST, { ...headers, referer: "http://localhost/" }),
-    ).resolves.toBe(HTTP_STATUS.notFound);
-
-    const { referer: _referer, ...noReferer } = headers;
-
-    await expect(requestStatus(MANIFEST, noReferer)).resolves.toBe(
-      HTTP_STATUS.notFound,
-    );
-  });
 });

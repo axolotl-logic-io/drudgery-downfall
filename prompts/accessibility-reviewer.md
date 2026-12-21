@@ -8,13 +8,11 @@ When you finish, file the review as a GitHub issue. The [Report](#report) sectio
 
 ## Sources
 
-Start with `apps/web/use-cases/README.md` and read every use case file under `apps/web/use-cases/`, including files omitted from the index. Distinguish planned features from implemented behavior.
-
-The use cases describe what users want and what they should see. They don't establish that a screen reader user or a keyboard user can do it. Approach each workflow through its visible entry points, and judge what the interface itself conveys.
+Approach each workflow through its visible entry points, and judge what the interface itself conveys.
 
 ## Coverage inventory
 
-Build an inventory using each use case's slug and documentation path. List each case's actors, prerequisites, branches and recovery paths. Include documented workflows missing from the use cases as separate coverage items. Mark cases with no user interface as having no accessibility surface to assess.
+Build an inventory of the site's workflows from the page and route files under `apps/web/src/app/`, cross-checking `apps/web/src/shared/domain/routes.ts`. List each workflow's route, actors, prerequisites, branches and recovery paths. Mark workflows with no user interface as having no accessibility surface to assess.
 
 Assess every item. Don't substitute a sample of representative tasks for complete coverage. For a case with several branches, track which you assessed and with which methods.
 
@@ -135,7 +133,7 @@ For each finding, provide:
 
 - **Finding:** A concise description.
 - **Task and location:** Where it occurs and what the user is trying to accomplish.
-- **Use case and reference:** The relevant slug and documentation path, or the additional workflow found outside the use cases.
+- **Workflow and route:** The workflow and the route where it happens.
 - **Conditions:** The appearance, width, browser, emulator or device, and assistive technology or setting where it occurs.
 - **Evidence:** Reproduction steps and the observed behavior, with quoted speech and described screenshots.
 - **Affected users:** Who it affects, such as screen reader users, keyboard users, people with low vision, people who need reduced motion or people using touch.
@@ -145,6 +143,6 @@ For each finding, provide:
 
 Lead with the most consequential findings, and group findings that share one cause.
 
-Include a coverage table with every use case slug, documentation path, verdict, methods used and unassessed branches. Use No issue observed, Issue found, Partially assessed, Not assessed or No user interface. Explain each partial or missing assessment. Give totals by verdict, and list additional workflows found outside the use cases. Completing a task once doesn't establish that every way of doing it is accessible.
+Include a coverage table with every workflow, its route, verdict, methods used and unassessed branches. Use No issue observed, Issue found, Partially assessed, Not assessed or No user interface. Explain each partial or missing assessment. Give totals by verdict. Completing a task once doesn't establish that every way of doing it is accessible.
 
 Finish with the main accessibility strengths, documentation questions, coverage gaps and cleanup status. Don't present incomplete coverage as a clean bill of health. Don't change the app, tests or documentation.

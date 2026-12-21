@@ -225,12 +225,9 @@ export default defineConfig(
     rules: {
       ...playwrightRules(false),
       // Biome's useValidTestTitle requires a literal or template. The
-      // parameterized tests and configurable Lighthouse samples need distinct
-      // titles. apps/web/README.md#run-lighthouse
+      // parameterized tests need distinct titles.
       "playwright/no-template-literal-title": "off",
-      // A failed readiness assertion must stop dependent actions. Soft
-      // assertions can collect independent Lighthouse findings. The rule has no
-      // options for this distinction. docs/project-practices-tests.md#stable-reads
+      // A failed readiness assertion must stop dependent actions.
       "playwright/require-soft-assertions": "off",
     },
   },
@@ -240,9 +237,8 @@ export default defineConfig(
     files: ["apps/web/**/*.spec.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     rules: {
       ...playwrightRules(true),
-      // Use case conventions require checking each promised outcome. This
-      // rule counts assertion calls, even when they prove one outcome.
-      // apps/web/use-cases/README.md#conventions
+      // A test checks each outcome it promises. This rule counts assertion
+      // calls, even when they prove one outcome.
       "playwright/max-expects": "off",
       // The Playwright kits use expect… for helpers that assert an outcome.
       "playwright/prefer-ending-with-an-expect": [
@@ -262,15 +258,13 @@ export default defineConfig(
       ...asErrors(vitest.configs.all.rules),
       // Vitest accepts an optional diagnostic message as its second argument.
       "vitest/valid-expect": ["error", { maxArgs: 2 }],
-      // docs/project-practices-tests.md#product-test-categories permits supporting
-      // assertions across categories when they establish one primary outcome.
+      // A test may make supporting assertions that establish one primary
+      // outcome.
       // A Zotero sync test checks the reference, its notes, and its checkmarks together.
       "vitest/max-expects": "off",
-      // docs/project-practices-tests.md#mock-setup uses beforeEach for per-test
-      // setup. The browser and server setup files also register lane-wide hooks.
+      // Tests use beforeEach for per-test setup. The browser and server setup files also register lane-wide hooks.
       "vitest/no-hooks": "off",
-      // docs/project-practices.md#patterns-the-rules-force names suites for behavior
-      // or commands. The rule also flags product copy calls with a fixture name.
+      // Suites are named for behavior or commands. The rule also flags product copy calls with a fixture name.
       "vitest/prefer-describe-function-title": "off",
       // Extended test fixtures already import test from their kit. Importing the
       // Vitest base test would drop their fixtures.
@@ -491,8 +485,7 @@ export default defineConfig(
       // https://github.com/eslint-community/eslint-plugin-n/blob/master/docs/rules/hashbang.md#-rule-details
       "n/hashbang": "off",
       // Remaining calls are synchronous module/config loading or serial CLI
-      // setup, reads and subprocesses. The stress runner's live I/O is async.
-      // docs/project-practices.md#tasks and eslint-plugin-n no-sync introduction.
+      // setup, reads and subprocesses.
       "n/no-sync": "off",
       // Reports private mise entry points as published. These packages declare
       // `private: true`, and entry points must finish before import returns.

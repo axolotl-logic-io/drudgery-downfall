@@ -1,5 +1,4 @@
-// Each scroll's size in the quest Overview's All scrolls table
-// (use_case_open_grimoire in use-cases/grimoires.md).
+// Each scroll's size in the quest Overview's All scrolls table.
 
 import { describe, expect, test } from "vitest";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
