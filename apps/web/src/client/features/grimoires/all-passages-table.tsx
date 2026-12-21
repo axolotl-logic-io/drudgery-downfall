@@ -15,6 +15,7 @@ import {
   FolioSection,
   FolioSectionHeading,
 } from "@/shared/presentation/ui/folio-section.tsx";
+import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;
@@ -51,7 +52,7 @@ function AllPassagesTable({
           rows={passages.map((folio) => ({
             id: folio.list.id,
             name: folio.list.name,
-            icon: `list-${folio.list.type}`,
+            glyph: <Icon name={`list-${folio.list.type}`} />,
             type: PASSAGES_COPY.kinds[folio.list.type],
             href: folio.href,
             size: passageSize(folio),

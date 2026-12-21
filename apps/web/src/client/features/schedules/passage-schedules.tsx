@@ -1,10 +1,10 @@
 "use client";
 
-import React, {
+import {
   type JSX,
   type SubmitEvent,
-  use,
   useCallback,
+  useEffect,
   useState,
   useTransition,
 } from "react";
@@ -284,12 +284,11 @@ function ScheduleRow({
 
 function ScheduleList({
   passage,
-  loaded,
+  first,
 }: {
   readonly passage: PassageAddress;
-  readonly loaded: Promise<ScheduleResult>;
+  readonly first: ScheduleResult;
 }): JSX.Element {
-  const first = use(loaded);
   const [changed, setChanged] = useState<readonly PassageSchedule[]>();
   const [editing, setEditing] = useState<Editing>();
   const [problem, setProblem] = useState<string | undefined>(undefined);
@@ -413,9 +412,27 @@ function ScheduleList({
 
 // A passage's schedules in its settings: each one's hours and weekdays,
 // with Edit and Remove, and a form that adds or edits one. The list is read
-// when the settings open.
+// once the settings open in the browser.
 function PassageSchedules({ questId, listId }: PassageAddress): JSX.Element {
-  const [loaded] = useState(() => readPassageSchedulesAction(questId, listId));
+  const [loaded, setLoaded] = useState<ScheduleResult>();
+  useEffect(() => {
+    let active = true;
+    async function load(): Promise<void> {
+      let result: ScheduleResult;
+      try {
+        result = await readPassageSchedulesAction(questId, listId);
+      } catch {
+        result = { ok: false, message: COPY.loadProblem };
+      }
+      if (active) {
+        setLoaded(result);
+      }
+    }
+    load().catch(() => undefined);
+    return (): void => {
+      active = false;
+    };
+  }, [questId, listId]);
   return (
     <section
       aria-label={COPY.heading}
@@ -423,11 +440,12 @@ function PassageSchedules({ questId, listId }: PassageAddress): JSX.Element {
     >
       <SectionLabel as="h2">{COPY.heading}</SectionLabel>
       <p className="text-muted text-sm">{COPY.intro}</p>
-      <React.Suspense
-        fallback={<p className="text-muted text-sm">{COPY.loading}</p>}
-      >
-        <ScheduleList passage={{ questId, listId }} loaded={loaded} />
-      </React.Suspense>
+      {loaded === undefined && (
+        <p className="text-muted text-sm">{COPY.loading}</p>
+      )}
+      {loaded !== undefined && (
+        <ScheduleList passage={{ questId, listId }} first={loaded} />
+      )}
     </section>
   );
 }

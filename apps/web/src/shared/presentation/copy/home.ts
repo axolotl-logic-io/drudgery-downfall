@@ -1,4 +1,4 @@
-import type { HomeSection } from "@/shared/domain/home/home-pins.ts";
+import type { HomeWidget } from "@/shared/domain/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/shared/domain/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
@@ -7,7 +7,7 @@ import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { pageTitle } from "@/shared/presentation/copy/site.ts";
 
-// Home, the signed-in landing page: the sections the user pins, which are
+// Home, the signed-in landing page: the widgets the user pins, which are
 // their health and experience (src/shared/presentation/copy/health.ts),
 // their Fight card (src/shared/presentation/copy/fights.ts), the passages
 // scheduled today, the streaks of every recurring task across their grimoires in a
@@ -26,15 +26,15 @@ function passageName(quest: string, list: string): string {
   return `${quest} \u203a ${list}`;
 }
 
-// A Home section's name and type, and what it shows, in the All sections
+// A Home widget's name and type, and what it shows, in the All widgets
 // table.
-interface SectionCopy {
+interface WidgetCopy {
   readonly name: string;
   readonly type: string;
   readonly shows: string;
 }
 
-function streaksSection(cadence: Cadence): SectionCopy {
+function streaksWidget(cadence: Cadence): WidgetCopy {
   const { heading, many, adverb } = CADENCE_COPY.words(cadence);
   return {
     name: heading,
@@ -45,7 +45,7 @@ function streaksSection(cadence: Cadence): SectionCopy {
 
 const SCHEDULE_HEADING = "Today\u2019s schedule";
 
-const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
+const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
   vitals: {
     name: HEALTH_COPY.heading,
     type: "Vitals",
@@ -61,9 +61,9 @@ const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
     type: "Schedule",
     shows: "The passages scheduled for today, with their tasks",
   },
-  daily: streaksSection("daily"),
-  weekly: streaksSection("weekly"),
-  monthly: streaksSection("monthly"),
+  daily: streaksWidget("daily"),
+  weekly: streaksWidget("weekly"),
+  monthly: streaksWidget("monthly"),
 };
 
 const HOME_COPY = {
@@ -114,20 +114,20 @@ const HOME_COPY = {
   passageName,
   taskAdded: (text: string, quest: string, list: string): string =>
     `Added \u201c${text}\u201d to ${passageName(quest, list)}.`,
-  // The pinned sections, and the table of every section under them.
-  pinned: "Pinned",
-  sectionCount: (count: number): string => {
+  // The pinned widgets, and the table of every widget under them.
+  pinned: "Pinned Widgets",
+  widgetCount: (count: number): string => {
     if (count === 1) {
-      return "1 section";
+      return "1 widget";
     }
-    return `${formatCount(count)} sections`;
+    return `${formatCount(count)} widgets`;
   },
   separator: " \u00b7 ",
   drag: "drag to arrange",
-  noPins: "Pin a section from All sections to show it here.",
-  all: "All sections",
-  sections: SECTIONS,
-  // A Fight section's size while no fight runs.
+  noPins: "Pin a widget from All widgets to show it here.",
+  all: "All widgets",
+  widgets: WIDGETS,
+  // A Fight widget's size while no fight runs.
   noFight: "No fight",
   pinFailed: "The Home change could not be saved.",
   markUnavailable:

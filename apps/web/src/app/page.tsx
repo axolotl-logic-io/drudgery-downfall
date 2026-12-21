@@ -18,19 +18,19 @@ import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { fightView } from "@/shared/presentation/fights/fight-view.ts";
-import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
+import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import {
   PageWorkspace,
   WorkspaceContent,
 } from "@/shared/presentation/ui/page-workspace.tsx";
 
-// One cadence's Home section: its streak table and how many recurring
+// One cadence's Home widget: its streak table and how many recurring
 // tasks it has.
 function streaks(
   cadence: Cadence,
   quests: readonly StreakGrimoire[],
   taskPassages: StreakTaskPassages,
-): HomeSectionView {
+): HomeWidgetView {
   const count = quests.flatMap(({ tasks }) =>
     tasks.filter((task) => task.cadence === cadence),
   ).length;
@@ -49,7 +49,7 @@ function streaks(
 export const metadata: Metadata = { title: HOME_COPY.title };
 
 // Home, where a signed-in user lands. Its header links to Grimoires, Timer
-// and Badlands (home-places.tsx). The page shows the Home sections the user
+// and Badlands (home-places.tsx). The page shows the Home widgets the user
 // pins: their health and experience, their Fight card, the passages
 // scheduled today, and recurring tasks of each cadence.
 export default async function HomePage(): Promise<JSX.Element> {
@@ -67,7 +67,7 @@ export default async function HomePage(): Promise<JSX.Element> {
       <WorkspaceContent spacing="gap-6">
         <HomePins
           savedPins={pins}
-          sections={{
+          widgets={{
             vitals: {
               body: (
                 <Vitals

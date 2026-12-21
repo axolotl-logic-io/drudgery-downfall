@@ -8,10 +8,10 @@ import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
 import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
 import { usePinSaver } from "@/client/shared/use-pin-saver.ts";
 import {
-  HOME_SECTION,
+  HOME_WIDGET,
   type HomePin,
   type HomePinChange,
-  type HomeSection,
+  type HomeWidget,
 } from "@/shared/domain/home/home-pins.ts";
 import {
   type PinEdge,
@@ -20,7 +20,7 @@ import {
 } from "@/shared/domain/passages/passage-pin-layout.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
+import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
@@ -31,7 +31,7 @@ import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 const PLACE = "home-table";
 
 const ICONS: Readonly<
-  Record<HomeSection, "checklist" | "heart" | "repeat" | "swords">
+  Record<HomeWidget, "checklist" | "heart" | "repeat" | "swords">
 > = {
   vitals: "heart",
   fight: "swords",
@@ -41,28 +41,27 @@ const ICONS: Readonly<
   monthly: "repeat",
 };
 
-// A pinned card's detail: when a cadence's streaks start, or the section's
+// A pinned card's detail: when a cadence's streaks start, or the widget's
 // size.
-function sectionDetail(section: HomeSection, size: string): string {
-  if (section === "daily" || section === "weekly" || section === "monthly") {
-    return CADENCE_COPY.words(section).starts;
+function widgetDetail(widget: HomeWidget, size: string): string {
+  if (widget === "daily" || widget === "weekly" || widget === "monthly") {
+    return CADENCE_COPY.words(widget).starts;
   }
   return size;
 }
 
-// Home's sections: the pinned ones
-// as cards the user arranges like the Grimoires page's, then a table of every
-// section with its pin.
+// Home's widgets: the pinned ones as cards the user arranges like the
+// Grimoires page's, then a table of every widget with its pin.
 function HomePins({
   savedPins,
-  sections,
+  widgets,
 }: {
   readonly savedPins: readonly HomePin[];
-  readonly sections: Readonly<Record<HomeSection, HomeSectionView>>;
+  readonly widgets: Readonly<Record<HomeWidget, HomeWidgetView>>;
 }): JSX.Element {
   const { pins, save, refocus } = usePinSaver(
     savedPins,
-    withPinChange<HomeSection>,
+    withPinChange<HomeWidget>,
     PLACE,
     HOME_COPY.pinFailed,
   );
@@ -74,13 +73,13 @@ function HomePins({
     [save],
   );
   const pin = useCallback(
-    (id: HomeSection, pinned: boolean): void => {
+    (id: HomeWidget, pinned: boolean): void => {
       reportAsyncEventFailure(change({ kind: "pin", id, pinned }));
     },
     [change],
   );
   const pinFromCard = useCallback(
-    (id: HomeSection, pinned: boolean): void => {
+    (id: HomeWidget, pinned: boolean): void => {
       refocus(id);
       pin(id, pinned);
     },
@@ -92,8 +91,8 @@ function HomePins({
       target: string | undefined,
       edge?: PinEdge,
     ): Promise<boolean> => {
-      const source = HOME_SECTION.safeParse(id).data;
-      const destination = HOME_SECTION.optional().safeParse(target);
+      const source = HOME_WIDGET.safeParse(id).data;
+      const destination = HOME_WIDGET.optional().safeParse(target);
       if (source === undefined || !destination.success) {
         return Promise.resolve(false);
       }
@@ -118,7 +117,7 @@ function HomePins({
           title={HOME_COPY.pinned}
           detail={
             <>
-              {HOME_COPY.sectionCount(pins.length)}
+              {HOME_COPY.widgetCount(pins.length)}
               {pins.length > 1 && (
                 <>
                   {HOME_COPY.separator}
@@ -136,8 +135,8 @@ function HomePins({
             className="items-stretch"
             tiles={pinRows(pins).flatMap((row) =>
               row.map((id) => {
-                const { name } = HOME_COPY.sections[id];
-                const { body, size } = sections[id];
+                const { name } = HOME_COPY.widgets[id];
+                const { body, size } = widgets[id];
                 return {
                   id,
                   label: name,
@@ -157,7 +156,7 @@ function HomePins({
                       }
                       details={
                         <span className="min-w-0 text-muted text-sm">
-                          {sectionDetail(id, size)}
+                          {widgetDetail(id, size)}
                         </span>
                       }
                       className="h-full"
@@ -180,20 +179,20 @@ function HomePins({
         <SectionHead
           id={tableHeadingId}
           title={HOME_COPY.all}
-          detail={HOME_COPY.sectionCount(HOME_SECTION.options.length)}
+          detail={HOME_COPY.widgetCount(HOME_WIDGET.options.length)}
         />
         <PinTable
           labelledBy={tableHeadingId}
           place={PLACE}
           pinned={new Set(pins.map(({ id }) => id))}
           onPin={pin}
-          rows={HOME_SECTION.options.map((id) => ({
+          rows={HOME_WIDGET.options.map((id) => ({
             id,
-            name: HOME_COPY.sections[id].name,
-            icon: ICONS[id],
-            type: HOME_COPY.sections[id].type,
-            shows: HOME_COPY.sections[id].shows,
-            size: sections[id].size,
+            name: HOME_COPY.widgets[id].name,
+            glyph: <Icon name={ICONS[id]} />,
+            type: HOME_COPY.widgets[id].type,
+            shows: HOME_COPY.widgets[id].shows,
+            size: widgets[id].size,
           }))}
         />
       </FolioSection>

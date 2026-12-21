@@ -26,7 +26,11 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
-import { SelectField, TextField } from "@/client/shared/ui/field.tsx";
+import {
+  NativeSelectField,
+  SelectField,
+  TextField,
+} from "@/client/shared/ui/field.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { useFormAction } from "@/client/shared/use-form-action.ts";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
@@ -363,7 +367,7 @@ function SettingsForm({
     ({ id: listId, name } = settings.list);
     fields = (
       <>
-        <SelectField
+        <NativeSelectField
           label={PASSAGES_COPY.fields.kind}
           name="type"
           defaultValue={draftType ?? settings.list.type}

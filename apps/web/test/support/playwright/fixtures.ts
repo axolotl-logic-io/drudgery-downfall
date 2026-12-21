@@ -121,7 +121,7 @@ async function useClientAddresses(
 
 // A new account, under an address no other test uses, deleted with its
 // quests and rate-limit rows when the test ends, together
-// with any other account the test made. It starts with every Home section
+// with any other account the test made. It starts with every Home widget
 // pinned, so tests that use Home's sections find them there.
 async function useAccount(
   { database }: { database: Database },

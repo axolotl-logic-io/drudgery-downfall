@@ -17,10 +17,7 @@ import {
   prepareGrimoiresLifeAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/grimoires/grimoire-pin-actions.ts";
-import {
-  AllGrimoiresTable,
-  GrimoireMarks,
-} from "@/client/features/grimoires/all-grimoires-table.tsx";
+import { GrimoireMarks } from "@/client/features/grimoires/grimoire-marks.tsx";
 import { GrimoireSeal } from "@/client/features/grimoires/grimoire-seal.tsx";
 import { takeLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
 import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
@@ -28,6 +25,7 @@ import { PinnedGrimoireCard } from "@/client/features/grimoires/pinned-grimoire-
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { PinTable } from "@/client/shared/ui/pin-table.tsx";
 import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
@@ -56,6 +54,7 @@ import {
   FinderLink,
   FinderRow,
 } from "@/shared/presentation/ui/finder-results.tsx";
+import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
 import { FormStatus, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
@@ -166,6 +165,9 @@ function GrimoiresBrowse({
       shownFolios(folioById.get(id), shownPassageIds),
     ]),
   );
+  const listed = entries.filter(
+    ({ quest }) => showDeleted || quest.status !== "deleted",
+  );
   let deletedLabel: string = GRIMOIRES_PAGE_COPY.showDeleted;
   if (showDeleted) {
     deletedLabel = GRIMOIRES_PAGE_COPY.hideDeleted;
@@ -229,19 +231,42 @@ function GrimoiresBrowse({
           />
         )}
       </FolioSection>
-      <FolioSection aria-labelledby={tableHeadingId} className="gap-2">
+      <FolioDivider />
+      <FolioSection
+        aria-labelledby={tableHeadingId}
+        className="gap-2"
+        container={true}
+      >
         <SectionHead
           id={tableHeadingId}
           title={GRIMOIRES_PAGE_COPY.all}
-          detail={GRIMOIRES_PAGE_COPY.sorted}
+          detail={
+            <>
+              {GRIMOIRES_PAGE_COPY.pinCount(listed.length)}
+              {GRIMOIRES_PAGE_COPY.separator}
+              {GRIMOIRES_PAGE_COPY.sorted}
+            </>
+          }
         />
-        <AllGrimoiresTable
-          headingId={tableHeadingId}
-          entries={entries.filter(
-            ({ quest }) => showDeleted || quest.status !== "deleted",
-          )}
+        <PinTable
+          labelledBy={tableHeadingId}
+          place="grimoires-table"
           pinned={new Set(pinById.keys())}
           onPin={pin}
+          sizeLabel={GRIMOIRES_PAGE_COPY.lastActive}
+          rows={listed.map((entry) => {
+            const { quest, resting, passageCount, openTasks, activity } = entry;
+            return {
+              id: quest.id,
+              name: quest.name,
+              glyph: <GrimoireSeal quest={quest} resting={resting} />,
+              href: grimoirePath(quest.id),
+              marks: <GrimoireMarks entry={entry} />,
+              shows: GRIMOIRES_PAGE_COPY.contents(passageCount, openTasks),
+              size: activity,
+              pinnable: quest.status === "active",
+            };
+          })}
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <NewGrimoire disabled={preparingLife} />

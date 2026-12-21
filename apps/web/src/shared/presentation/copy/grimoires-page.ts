@@ -3,6 +3,20 @@ import { pageTitle } from "./site.ts";
 
 const NAME = "Grimoires";
 
+function passageCount(count: number): string {
+  if (count === 1) {
+    return "1 passage";
+  }
+  return `${formatCount(count)} passages`;
+}
+
+function taskCount(count: number): string {
+  if (count === 1) {
+    return "1 open task";
+  }
+  return `${formatCount(count)} open tasks`;
+}
+
 const GRIMOIRES_PAGE_COPY = {
   title: pageTitle(NAME),
   name: NAME,
@@ -20,7 +34,7 @@ const GRIMOIRES_PAGE_COPY = {
     }
     return `${formatCount(count)} tasks`;
   },
-  pinned: "Pinned",
+  pinned: "Pinned Grimoires",
   pinCount: (count: number): string => {
     if (count === 1) {
       return "1 grimoire";
@@ -28,26 +42,14 @@ const GRIMOIRES_PAGE_COPY = {
     return `${formatCount(count)} grimoires`;
   },
   drag: "drag to arrange",
-  emptyPins: "Pin a grimoire from All grimoires to keep it here.",
+  emptyPins: "Pin a grimoire from All grimoires to show it here.",
   all: "All grimoires",
   sorted: "sorted by recent activity",
-  grimoire: "Grimoire",
-  passageCount: (count: number): string => {
-    if (count === 1) {
-      return "1 passage";
-    }
-    return `${formatCount(count)} passages`;
-  },
-  taskCount: (count: number): string => {
-    if (count === 1) {
-      return "1 open task";
-    }
-    return `${formatCount(count)} open tasks`;
-  },
-  rowSummary: (passages: number, tasks: number, activity: string): string =>
-    `${formatCount(passages)} passages · ${formatCount(tasks)} open tasks · ${activity}`,
-  passages: "Passages",
-  openTasks: "Open tasks",
+  passageCount,
+  taskCount,
+  // What a grimoire's row in All grimoires shows under its name.
+  contents: (passages: number, tasks: number): string =>
+    `${passageCount(passages)} · ${taskCount(tasks)}`,
   lastActive: "Last active",
   resting: "Resting",
   showDeleted: "Show deleted grimoires",

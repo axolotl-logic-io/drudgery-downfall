@@ -7,7 +7,7 @@ import { useCopyUrl } from "@/client/features/timer/use-copy-url.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { SelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
+import { NativeSelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
 import { useHydrated } from "@/client/shared/use-hydrated.ts";
 import { useThemeChoice } from "@/client/shared/use-theme-choice.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
@@ -108,7 +108,7 @@ function StreamUrlGenerator({
     >
       <div className="grid min-w-0 gap-5 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">
-          <SelectField
+          <NativeSelectField
             label={TIMER_COPY.streamTheme}
             onValueChange={changeTheme}
             value={theme}

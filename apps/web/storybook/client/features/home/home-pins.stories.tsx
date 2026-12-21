@@ -1,9 +1,9 @@
 import { HomePins } from "@/client/features/home/home-pins.tsx";
-import type { HomePin, HomeSection } from "@/shared/domain/home/home-pins.ts";
-import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
+import type { HomePin, HomeWidget } from "@/shared/domain/home/home-pins.ts";
+import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
-const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
+const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   vitals: {
     size: "Level 6 · 480 XP",
     body: (
@@ -68,7 +68,7 @@ const meta = preview.meta({
     layout: "padded",
   },
   args: {
-    sections: SECTIONS,
+    widgets: WIDGETS,
   },
 });
 
