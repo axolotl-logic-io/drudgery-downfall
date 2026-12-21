@@ -65,7 +65,7 @@ describe("retired feature migration", () => {
         `),
         ).resolves.toStrictEqual([
           {
-            monsters: ["skeleton"],
+            monsters: ["gnome"],
             fighters: 1,
             events: ["adding"],
             spell: "Plant a tree",

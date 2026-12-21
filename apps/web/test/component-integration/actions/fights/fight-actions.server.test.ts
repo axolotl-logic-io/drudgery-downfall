@@ -20,7 +20,7 @@ describe("retired quest fight submissions", () => {
   test.each([
     {
       kind: "start",
-      monster: "skeleton",
+      monster: "gnome",
       quest: GRIMOIRE_ID,
     },
     {

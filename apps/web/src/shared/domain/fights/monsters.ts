@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 const MONSTER_ID = z.enum([
-  "skeleton",
-  "ghoul",
-  "draugr",
-  "revenant",
-  "wraith",
-  "lich",
+  "gnome",
+  "glutton",
+  "troglodyte",
+  "parasite",
+  "ifrit",
+  "daemon",
 ]);
 
 type MonsterId = z.infer<typeof MONSTER_ID>;
@@ -45,8 +45,8 @@ const DAMAGE_BY_WEAKNESS: Readonly<Record<Weakness, DamageKinds>> = {
 
 const MONSTERS: readonly Monster[] = [
   {
-    id: "skeleton",
-    name: "Skeleton",
+    id: "gnome",
+    name: "Gnome",
     circle: 1,
     weakness: "any-check-off",
     missedRecurring: 0,
@@ -55,8 +55,8 @@ const MONSTERS: readonly Monster[] = [
     badge: "sprint",
   },
   {
-    id: "ghoul",
-    name: "Ghoul",
+    id: "glutton",
+    name: "Glutton",
     circle: 6,
     weakness: "recurring-check-off",
     missedRecurring: 4,
@@ -65,8 +65,8 @@ const MONSTERS: readonly Monster[] = [
     badge: "alarm-clock",
   },
   {
-    id: "draugr",
-    name: "Draugr",
+    id: "troglodyte",
+    name: "Troglodyte",
     circle: 11,
     weakness: "essay-words",
     missedRecurring: 0,
@@ -76,8 +76,8 @@ const MONSTERS: readonly Monster[] = [
     badge: "quill-ink",
   },
   {
-    id: "revenant",
-    name: "Revenant",
+    id: "parasite",
+    name: "Parasite",
     circle: 16,
     weakness: "any-check-off",
     missedRecurring: 0,
@@ -86,8 +86,8 @@ const MONSTERS: readonly Monster[] = [
     badge: "sprint",
   },
   {
-    id: "wraith",
-    name: "Wraith",
+    id: "ifrit",
+    name: "Ifrit",
     circle: 21,
     weakness: "recurring-check-off",
     missedRecurring: 7,
@@ -96,8 +96,8 @@ const MONSTERS: readonly Monster[] = [
     badge: "alarm-clock",
   },
   {
-    id: "lich",
-    name: "Lich",
+    id: "daemon",
+    name: "Daemon",
     circle: 26,
     weakness: "essay-words",
     missedRecurring: 0,

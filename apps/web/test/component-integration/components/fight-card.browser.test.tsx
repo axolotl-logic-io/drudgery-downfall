@@ -10,13 +10,13 @@ import {
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
-import { SKELETON } from "../../support/fights-test-kit.ts";
+import { GNOME } from "../../support/fights-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 
 const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),
-  monster: SKELETON,
-  hitPointsLeft: SKELETON.hitPoints,
+  monster: GNOME,
+  hitPointsLeft: GNOME.hitPoints,
   wordsToday: 0,
   checkOffsToday: 0,
   healingToday: 0,

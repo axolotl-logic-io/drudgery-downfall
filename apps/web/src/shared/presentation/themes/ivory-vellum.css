@@ -50,8 +50,5 @@
     --action-fill: rgb(128 80 20);
     --on-action: rgb(255 246 226);
     --action-paper: var(--field);
-    --tarot-art-ink: var(--tarot-ink-deep);
-    --tarot-badge: var(--tarot-ink-deep);
-    --tarot-locked-badge: var(--tarot-badge);
   }
 }

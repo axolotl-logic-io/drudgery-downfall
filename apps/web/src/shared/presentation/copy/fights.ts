@@ -107,9 +107,6 @@ const FIGHTS_COPY = {
   effects: "Effects",
   meter: (monster: Monster): string => `${monster.name}’s hit points`,
   circle: (circle: number): string => `Circle ${formatCount(circle)}`,
-  lockedBadge: "?",
-  turnOver: (monster: string): string => `Turn over the ${monster} card`,
-  turnFaceUp: (monster: string): string => `Turn the ${monster} card face up`,
   fightingLabel: "In a fight",
   finishFightFirst: (monster: string): string =>
     `Finish your fight with the ${monster} first.`,
@@ -124,7 +121,7 @@ const FIGHTS_COPY = {
   // The credit at the foot of the Badlands. The links need keys, because the
   // sentence comes back as a list.
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
-    "Monster art by Lorc, from ",
+    "Monster art by Cathelineau, Lorc and Delapouite, from ",
     sourceLink,
     ", ",
     licenseLink,

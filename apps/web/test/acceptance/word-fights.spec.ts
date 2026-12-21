@@ -2,12 +2,16 @@ import { expect } from "@playwright/test";
 import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { fixtureMonster } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
 import { daysAgo, type Life, life } from "./badlands-fight-test-kit.ts";
+
+const TROGLODYTE = fixtureMonster("troglodyte");
 
 const MORNING = 8;
 const TODAY_WORDS = 400;
@@ -40,14 +44,20 @@ async function saveWords(
 }
 
 test.describe("use_case_word_fight", () => {
-  test("saved words hit the Draugr", async ({ account, page, testData }) => {
+  test("saved words hit the Troglodyte", async ({
+    account,
+    page,
+    testData,
+  }) => {
     const setup = await life(account, testData);
-    await seedFight(account, "draugr", daysAgo(setup, 0, 1));
+    await seedFight(account, "troglodyte", daysAgo(setup, 0, 1));
     await saveWords(setup, TODAY_WORDS, 0);
 
     await logIn(page, account);
-    const card = page.getByRole(...named("region", "Draugr"));
-    const meter = card.getByRole(...named("meter", "Draugr’s hit points"));
+    const card = page.getByRole(...named("region", TROGLODYTE.name));
+    const meter = card.getByRole(
+      ...named("meter", FIGHTS_COPY.meter(TROGLODYTE)),
+    );
     await expect(meter).toHaveAttribute("value", "7");
     await expect(meter).toHaveAttribute("max", "15");
     await expect(card.getByText("7 / 15", { exact: true })).toBeVisible();

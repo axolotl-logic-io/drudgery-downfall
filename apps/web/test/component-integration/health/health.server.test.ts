@@ -34,8 +34,8 @@ import {
 import type { BadlandsView } from "@/shared/presentation/fights/badlands-view.ts";
 import {
   fixtureMonster,
-  GHOUL,
-  SKELETON,
+  GLUTTON,
+  GNOME,
 } from "../../support/fights-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -112,7 +112,7 @@ async function atFixedInstants(
     .set({ createdAt: ADDED, recurringSince: ADDED })
     .where(eq(spells.questId, quest.id));
   if (home) {
-    await seedFight(owner, GHOUL.id, HEALTH_SINCE);
+    await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
   }
 }
 
@@ -155,14 +155,14 @@ describe("use_case_health", () => {
     await atFixedInstants(morningGrimoire);
     const activity = await readActivity(owner.id, NOW);
 
-    expect(activity.health).toBe(MAX_HEALTH - 2 * 2 * GHOUL.missedRecurring);
+    expect(activity.health).toBe(MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring);
     expect(activity.atStake).toStrictEqual([
       expect.objectContaining({
         tasks: [
           { text: "Stretch", list: tasksPassage },
           { text: "Floss", list: tasksPassage },
         ],
-        health: -2 * GHOUL.missedRecurring,
+        health: -2 * GLUTTON.missedRecurring,
       }),
     ]);
   });
@@ -186,7 +186,7 @@ describe("use_case_health", () => {
 
     expect(activity.fight?.healingToday).toBe(2 * HEALING);
     expect(activity.fight?.hitPointsLeft).toBe(
-      GHOUL.hitPoints - 2 * CHECK_OFF_DAMAGE,
+      GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE,
     );
     expect(activity.atStake).toStrictEqual([
       expect.objectContaining({
@@ -208,13 +208,13 @@ describe("use_case_health", () => {
     const activity = await readActivity(owner.id, NOW);
 
     expect(activity.health).toBe(
-      before.health + GHOUL.missedRecurring + HEALING,
+      before.health + GLUTTON.missedRecurring + HEALING,
     );
     expect((await readExperience(owner.id)).experience).toBe(
       experience + EVENT_KIND_WEIGHTS["checking-off"],
     );
 
-    expect(activity.fight?.hitPointsLeft).toBe(GHOUL.hitPoints - 2);
+    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
   });
 
   // Issue #1296's second scenario.
@@ -223,7 +223,7 @@ describe("use_case_health", () => {
     const { owner } = morningGrimoire;
     await atFixedInstants(morningGrimoire);
     const today = "2026-03-10";
-    const damaged = MAX_HEALTH - 2 * 2 * GHOUL.missedRecurring;
+    const damaged = MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring;
     const { experience } = await readExperience(owner.id);
 
     // Yesterday, and the day before it, two days late.
@@ -232,13 +232,13 @@ describe("use_case_health", () => {
     let activity = await readActivity(owner.id, NOW);
 
     expect(activity.health).toBe(
-      damaged + 2 * (GHOUL.missedRecurring + HEALING),
+      damaged + 2 * (GLUTTON.missedRecurring + HEALING),
     );
 
     await markFloss(morningGrimoire, addDays(today, -2), false);
     activity = await readActivity(owner.id, NOW);
 
-    expect(activity.health).toBe(damaged + GHOUL.missedRecurring + HEALING);
+    expect(activity.health).toBe(damaged + GLUTTON.missedRecurring + HEALING);
 
     await markFloss(morningGrimoire, addDays(today, -1), false);
     activity = await readActivity(owner.id, NOW);
@@ -264,7 +264,7 @@ describe("use_case_health", () => {
       .update(grimoireMembers)
       .set({ joinedAt: HEALTH_SINCE })
       .where(eq(grimoireMembers.userId, member.id));
-    await seedFight(member, GHOUL.id, HEALTH_SINCE);
+    await seedFight(member, GLUTTON.id, HEALTH_SINCE);
     const [ownerBefore, memberBefore] = await Promise.all([
       readActivity(owner.id, NOW),
       readActivity(member.id, NOW),
@@ -279,13 +279,13 @@ describe("use_case_health", () => {
     ]);
 
     expect(activity.health).toBe(
-      ownerBefore.health + GHOUL.missedRecurring + HEALING,
+      ownerBefore.health + GLUTTON.missedRecurring + HEALING,
     );
     expect(theirs.health).toBe(
-      memberBefore.health + GHOUL.missedRecurring + HEALING,
+      memberBefore.health + GLUTTON.missedRecurring + HEALING,
     );
-    expect(activity.fight?.hitPointsLeft).toBe(GHOUL.hitPoints);
-    expect(theirs.fight?.hitPointsLeft).toBe(GHOUL.hitPoints - 2);
+    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
+    expect(theirs.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
 
     await markFloss(morningGrimoire, "2026-03-09", false);
 
@@ -304,7 +304,7 @@ describe("use_case_health", () => {
       .update(spells)
       .set({ createdAt: startedAt, recurringSince: startedAt })
       .where(eq(spells.questId, quest.id));
-    await seedFight(owner, GHOUL.id, startedAt);
+    await seedFight(owner, GLUTTON.id, startedAt);
 
     await markFloss(setup, "2026-03-09", true);
     const healed = await readActivity(owner.id, NOW);
@@ -324,12 +324,12 @@ describe("use_case_health", () => {
     }
 
     await expect(
-      changeFight(owner.id, { kind: "start", monster: GHOUL.id }),
+      changeFight(owner.id, { kind: "start", monster: GLUTTON.id }),
     ).resolves.toBe(false);
 
     await expect(
       writeExpiresRead(read, () =>
-        changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
+        changeFight(owner.id, { kind: "start", monster: GNOME.id }),
       ),
     ).resolves.toBe(true);
 
@@ -352,7 +352,7 @@ describe("use_case_health", () => {
     const { owner } = await morning();
 
     await expect(
-      changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
+      changeFight(owner.id, { kind: "start", monster: GNOME.id }),
     ).resolves.toBe(true);
 
     const fled = (await readActivityNow(owner.id)).fight;
@@ -363,7 +363,7 @@ describe("use_case_health", () => {
     ).resolves.toBe(true);
 
     await expect(
-      changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
+      changeFight(owner.id, { kind: "start", monster: GNOME.id }),
     ).resolves.toBe(true);
 
     const started = (await readActivityNow(owner.id)).fight;
@@ -379,9 +379,9 @@ describe("use_case_health", () => {
     await addMember(owner, quest.id, member);
     await healthFromTwoDaysAgo(member);
     const yesterday = await testDatabaseTime(-1);
-    await seedFight(owner, SKELETON.id, yesterday);
-    await seedFight(member, SKELETON.id, yesterday);
-    const wounded = MAX_HEALTH - SKELETON.bite;
+    await seedFight(owner, GNOME.id, yesterday);
+    await seedFight(member, GNOME.id, yesterday);
+    const wounded = MAX_HEALTH - GNOME.bite;
 
     await expect(
       writeExpiresRead(
@@ -410,7 +410,7 @@ describe("use_case_health", () => {
     const laterMember = await testUser();
     await addMember(owner, quest.id, laterMember);
     await healthFromTwoDaysAgo(laterMember);
-    await seedFight(laterMember, SKELETON.id, yesterday);
+    await seedFight(laterMember, GNOME.id, yesterday);
 
     expect(
       (
@@ -428,8 +428,8 @@ describe("use_case_health", () => {
   test("concurrent starts only allow one Badlands fight", async () => {
     const { owner } = await morning();
     const started = await Promise.all([
-      changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
-      changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
+      changeFight(owner.id, { kind: "start", monster: GNOME.id }),
+      changeFight(owner.id, { kind: "start", monster: GNOME.id }),
     ]);
 
     expect(started.filter((each) => each)).toHaveLength(1);
@@ -441,7 +441,7 @@ describe("use_case_health", () => {
     const { owner, quest, floss } = morningGrimoire;
     await atFixedInstants(morningGrimoire);
     const moments = Array.from(
-      { length: Math.ceil(GHOUL.hitPoints / 2) },
+      { length: Math.ceil(GLUTTON.hitPoints / 2) },
       (_, index) => ({
         at: new Date(`${addDays("2026-03-08", index)}T12:00:00Z`),
         timeZone: "UTC",
@@ -457,23 +457,23 @@ describe("use_case_health", () => {
     const slain = await readActivityNow(owner.id);
 
     expect(slain.fightResult?.outcome).toBe("slaying");
-    expect(slain.experience.slayingExperience).toBe(GHOUL.hitPoints);
+    expect(slain.experience.slayingExperience).toBe(GLUTTON.hitPoints);
     await expect(
       changeFight(owner.id, {
         kind: "start",
-        monster: SKELETON.id,
+        monster: GNOME.id,
       }),
     ).resolves.toBe(true);
 
     await markFloss(morningGrimoire, "2026-03-08", false);
     const { fight, experience, health } = await readActivityNow(owner.id);
 
-    expect(fight?.monster.id).toBe(SKELETON.id);
+    expect(fight?.monster.id).toBe(GNOME.id);
     expect(experience.slayingExperience).toBe(0);
     expect(experience.experience).toBe(
       slain.experience.experience -
         EVENT_KIND_WEIGHTS["checking-off"] -
-        GHOUL.hitPoints,
+        GLUTTON.hitPoints,
     );
     expect(health).toBeLessThan(slain.health);
   });
@@ -482,14 +482,14 @@ describe("use_case_health", () => {
     const { owner, quest } = await morning();
 
     await expect(
-      changeFight(owner.id, { kind: "start", monster: SKELETON.id }),
+      changeFight(owner.id, { kind: "start", monster: GNOME.id }),
     ).resolves.toBe(true);
 
     await changeGrimoireStatus(owner.id, quest.id, "deleted");
     const activity = await readActivityNow(owner.id);
 
     expect(activity.atStake).toStrictEqual([
-      expect.objectContaining({ kind: "bite", health: -SKELETON.bite }),
+      expect.objectContaining({ kind: "bite", health: -GNOME.bite }),
     ]);
     expect(activity.health).toBe(MAX_HEALTH);
   });
@@ -498,7 +498,7 @@ describe("use_case_health", () => {
 describe("Badlands quest access", () => {
   test("counts only words that raise the quest day's high", async () => {
     const { owner, quest } = await morning();
-    const monster = fixtureMonster("draugr");
+    const monster = fixtureMonster("troglodyte");
     const essay = await savePassage(owner.id, quest.id, {
       type: "essay",
       name: "Chapter 2",

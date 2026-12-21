@@ -3,14 +3,14 @@ import { bestiaryOf } from "@/shared/domain/fights/bestiary.ts";
 import type { Monster, MonsterId } from "@/shared/domain/fights/monsters.ts";
 import {
   fixtureMonster,
-  GHOUL,
-  SKELETON,
+  GLUTTON,
+  GNOME,
 } from "../../support/fights-test-kit.ts";
 
 const ROSTER_COUNT = 6;
 const CIRCLE_FIVE = 5;
 const SLAYING_DATE = new Date("2026-12-02T12:00:00Z");
-const REVENANT = fixtureMonster("revenant");
+const PARASITE = fixtureMonster("parasite");
 
 function slayings(
   monster: Monster,
@@ -28,11 +28,11 @@ describe("Bestiary mastery", () => {
     readonly count: number;
     readonly mastery: number;
   }[] = [
-    { monster: SKELETON, count: 3, mastery: 3 },
-    { monster: GHOUL, count: 9, mastery: 9 },
-    { monster: GHOUL, count: 10, mastery: 10 },
-    { monster: GHOUL, count: 12, mastery: 10 },
-    { monster: REVENANT, count: 1, mastery: 1 },
+    { monster: GNOME, count: 3, mastery: 3 },
+    { monster: GLUTTON, count: 9, mastery: 9 },
+    { monster: GLUTTON, count: 10, mastery: 10 },
+    { monster: GLUTTON, count: 12, mastery: 10 },
+    { monster: PARASITE, count: 1, mastery: 1 },
   ];
 
   test.each(cases)(
@@ -53,8 +53,8 @@ describe("Bestiary mastery", () => {
     readonly monster: MonsterId;
     readonly mastery: number | undefined;
   }[] = [
-    { monster: "skeleton", mastery: 0 },
-    { monster: "ghoul", mastery: undefined },
+    { monster: "gnome", mastery: 0 },
+    { monster: "glutton", mastery: undefined },
   ];
 
   test.each(unslain)(
@@ -74,18 +74,25 @@ describe("Bestiary mastery", () => {
 
 describe("Bestiary roster", () => {
   test.each([
-    { circle: 1, unlocked: ["skeleton"] },
-    { circle: 5, unlocked: ["skeleton"] },
-    { circle: 6, unlocked: ["skeleton", "ghoul"] },
-    { circle: 11, unlocked: ["skeleton", "ghoul", "draugr"] },
-    { circle: 16, unlocked: ["skeleton", "ghoul", "draugr", "revenant"] },
+    { circle: 1, unlocked: ["gnome"] },
+    { circle: 5, unlocked: ["gnome"] },
+    { circle: 6, unlocked: ["gnome", "glutton"] },
+    { circle: 11, unlocked: ["gnome", "glutton", "troglodyte"] },
+    { circle: 16, unlocked: ["gnome", "glutton", "troglodyte", "parasite"] },
     {
       circle: 21,
-      unlocked: ["skeleton", "ghoul", "draugr", "revenant", "wraith"],
+      unlocked: ["gnome", "glutton", "troglodyte", "parasite", "ifrit"],
     },
     {
       circle: 26,
-      unlocked: ["skeleton", "ghoul", "draugr", "revenant", "wraith", "lich"],
+      unlocked: [
+        "gnome",
+        "glutton",
+        "troglodyte",
+        "parasite",
+        "ifrit",
+        "daemon",
+      ],
     },
   ])(
     "unlocks the expected roster at circle $circle",

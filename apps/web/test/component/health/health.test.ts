@@ -17,8 +17,8 @@ import {
   fixtureActivity,
   fixtureFight,
   fixtureMonster,
-  GHOUL,
-  SKELETON,
+  GLUTTON,
+  GNOME,
 } from "../../support/fights-test-kit.ts";
 import {
   grimoireIdFixture,
@@ -39,7 +39,7 @@ const NOW_START = new Date("2026-11-28T00:00:00Z");
 const SINCE = new Date("2026-11-26T00:00:00Z");
 // Issue #1296's Background: health before and after yesterday's damage.
 const WORN = 60;
-const WORN_AND_MISSED: number = WORN - GHOUL.missedRecurring;
+const WORN_AND_MISSED: number = WORN - GLUTTON.missedRecurring;
 const BANK = "Call the bank";
 
 function event(
@@ -141,7 +141,7 @@ describe("activity replay", () => {
       facts({ now: new Date("2026-11-28T15:00:00Z"), tasks }),
     );
 
-    expect(after.health).toBe(before.health - GHOUL.missedRecurring);
+    expect(after.health).toBe(before.health - GLUTTON.missedRecurring);
   });
 
   test("starts with full health", () => {
@@ -155,7 +155,7 @@ describe("activity replay", () => {
       facts({ tasks: [daily("Floss"), daily("Stretch")] }),
     );
 
-    expect(activity.health).toBe(MAX_HEALTH - 2 * 2 * GHOUL.missedRecurring);
+    expect(activity.health).toBe(MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring);
   });
 
   test("does no damage for a period checked off before it ended", () => {
@@ -169,7 +169,7 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(activity.health).toBe(MAX_HEALTH - GHOUL.missedRecurring);
+    expect(activity.health).toBe(MAX_HEALTH - GLUTTON.missedRecurring);
   });
 
   // The check-offs below are made today; each counts for an earlier day.
@@ -192,7 +192,7 @@ describe("activity replay", () => {
     );
 
     expect(activity.health).toBe(
-      MAX_HEALTH - 2 * GHOUL.missedRecurring + 2 * HEALING,
+      MAX_HEALTH - 2 * GLUTTON.missedRecurring + 2 * HEALING,
     );
   });
 
@@ -231,7 +231,7 @@ describe("activity replay", () => {
     test("undoes its period's damage and hits the monster", () => {
       expect(missedYesterday.health).toBe(WORN_AND_MISSED);
       expect(checkedOff.health).toBe(WORN + HEALING);
-      expect(checkedOff.fight?.hitPointsLeft).toBe(GHOUL.hitPoints - 2);
+      expect(checkedOff.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
     });
 
     test("for a week sits at the end of that week, on its Saturday", () => {
@@ -289,7 +289,7 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(caughtUp.health - missedWeek.health).toBe(GHOUL.missedRecurring);
+    expect(caughtUp.health - missedWeek.health).toBe(GLUTTON.missedRecurring);
   });
 
   test("does no damage for periods that ended before the user watched the task", () => {
@@ -301,13 +301,13 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(activity.health).toBe(MAX_HEALTH - GHOUL.missedRecurring);
+    expect(activity.health).toBe(MAX_HEALTH - GLUTTON.missedRecurring);
   });
 
   test("a one-off check-off earns no healing against an immune monster", () => {
     const missed = 3;
     const damage = 4;
-    const monster = fixtureMonster("ghoul");
+    const monster = fixtureMonster("glutton");
     const activity = fixtureActivity(
       facts({
         fights: [{ ...fixtureFight(SINCE), monster }],
@@ -337,14 +337,14 @@ describe("activity replay", () => {
     );
     const unchecked = fixtureActivity(facts({ tasks }));
 
-    expect(checked.fight?.hitPointsLeft).toBe(GHOUL.hitPoints - 2);
-    expect(unchecked.fight?.hitPointsLeft).toBe(GHOUL.hitPoints);
+    expect(checked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
+    expect(unchecked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(unchecked.health).toBe(checked.health - HEALING);
   });
 
   test("unchecking a one-off task that slew the monster reopens the fight", () => {
     const subjects = Array.from(
-      { length: SKELETON.hitPoints / 2 },
+      { length: GNOME.hitPoints / 2 },
       (_, index) => `Errand ${index + 1}`,
     );
     const tasks = subjects.map((text) => daily(text, { cadence: undefined }));
@@ -359,21 +359,21 @@ describe("activity replay", () => {
       facts({
         tasks,
         events: checkOffs,
-        fights: [{ ...fixtureFight(NOW_START), monster: SKELETON }],
+        fights: [{ ...fixtureFight(NOW_START), monster: GNOME }],
       }),
     );
     const restored = fixtureActivity(
       facts({
         tasks,
         events: checkOffs.slice(0, -1),
-        fights: [{ ...fixtureFight(NOW_START), monster: SKELETON }],
+        fights: [{ ...fixtureFight(NOW_START), monster: GNOME }],
       }),
     );
 
     expect(slain.fightResult).toMatchObject({
-      monster: SKELETON,
+      monster: GNOME,
       outcome: "slaying",
-      experience: SKELETON.hitPoints,
+      experience: GNOME.hitPoints,
       health: 0,
     });
     expect(slain.fight).toBeUndefined();
@@ -401,7 +401,7 @@ describe("activity replay", () => {
       }),
     );
 
-    expect(activity.fight?.hitPointsLeft).toBe(GHOUL.hitPoints);
+    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(activity.entries).toContainEqual(
       expect.objectContaining({ kind: "checking-off", hits: [] }),
     );
@@ -412,7 +412,7 @@ describe("activity replay", () => {
       facts({ tasks: [daily(BANK, { cadence: undefined })] }),
     );
 
-    expect(activity.fight?.hitPointsLeft).toBe(GHOUL.hitPoints);
+    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(activity.health).toBe(MAX_HEALTH);
     expect(activity.atStake).toStrictEqual([]);
   });
@@ -446,16 +446,16 @@ describe("activity replay", () => {
           { text: "Floss", list: HABITS },
           { text: "Water plants", list: HABITS },
         ],
-        health: -2 * GHOUL.missedRecurring,
-        monster: GHOUL,
+        health: -2 * GLUTTON.missedRecurring,
+        monster: GLUTTON,
         fightId: fixtureFight(SINCE).id,
       },
       {
         kind: "missing",
         quest: SPANISH,
         tasks: [{ text: "Repaso", list: HABITS }],
-        health: -GHOUL.missedRecurring,
-        monster: GHOUL,
+        health: -GLUTTON.missedRecurring,
+        monster: GLUTTON,
         fightId: fixtureFight(SINCE).id,
       },
     ]);
@@ -479,11 +479,11 @@ const WORDS_TO_SLAY = 750;
 
 describe("stat sheet replay", () => {
   test.each([
-    { monster: fixtureMonster("draugr"), written: 0, lost: 7 },
-    { monster: fixtureMonster("draugr"), written: 299, lost: 2 },
-    { monster: fixtureMonster("draugr"), written: 300, lost: 1 },
-    { monster: fixtureMonster("draugr"), written: 350, lost: 0 },
-    { monster: fixtureMonster("lich"), written: 0, lost: 14 },
+    { monster: fixtureMonster("troglodyte"), written: 0, lost: 7 },
+    { monster: fixtureMonster("troglodyte"), written: 299, lost: 2 },
+    { monster: fixtureMonster("troglodyte"), written: 300, lost: 1 },
+    { monster: fixtureMonster("troglodyte"), written: 350, lost: 0 },
+    { monster: fixtureMonster("daemon"), written: 0, lost: 14 },
   ])(
     "$monster.name takes $lost health after $written words",
     ({ monster, written, lost }) => {
@@ -501,9 +501,9 @@ describe("stat sheet replay", () => {
   );
 
   test.each([
-    { monster: fixtureMonster("draugr"), damage: 2.4 },
-    { monster: fixtureMonster("skeleton"), damage: 0 },
-    { monster: GHOUL, damage: 0 },
+    { monster: fixtureMonster("troglodyte"), damage: 2.4 },
+    { monster: fixtureMonster("gnome"), damage: 0 },
+    { monster: GLUTTON, damage: 0 },
   ])(
     "$monster.name takes $damage hit points from 120 words",
     ({ monster, damage }) => {
@@ -525,7 +525,7 @@ describe("stat sheet replay", () => {
     "applies simultaneous midnight attacks when the bite costs $bite health",
     ({ bite, health, outcome }) => {
       const monster = {
-        ...fixtureMonster("draugr"),
+        ...fixtureMonster("troglodyte"),
         bite,
         missedRecurring: 3,
       };
@@ -544,7 +544,7 @@ describe("stat sheet replay", () => {
   );
 
   test("a one-off check-off hits a biting monster without healing", () => {
-    const monster = SKELETON;
+    const monster = GNOME;
     const startedAt = new Date("2026-11-27T14:00:00Z");
     const activity = fixtureActivity(
       facts({
@@ -563,12 +563,12 @@ describe("stat sheet replay", () => {
       healingToday: 0,
     });
     expect(activity.atStake).toMatchObject([
-      { kind: "bite", health: -SKELETON.bite },
+      { kind: "bite", health: -GNOME.bite },
     ]);
   });
 
   test("a recurring check-off heals while an immune monster takes no damage", () => {
-    const monster = fixtureMonster("draugr");
+    const monster = fixtureMonster("troglodyte");
     const startedAt = new Date("2026-11-27T14:00:00Z");
     const activity = fixtureActivity(
       facts({
@@ -583,7 +583,7 @@ describe("stat sheet replay", () => {
   });
 
   test("a word save that reaches the monster's hit points replays its slaying after closure", () => {
-    const monster = fixtureMonster("draugr");
+    const monster = fixtureMonster("troglodyte");
     const closedAt = new Date("2026-11-28T13:00:00Z");
     const activity = fixtureActivity(
       facts({

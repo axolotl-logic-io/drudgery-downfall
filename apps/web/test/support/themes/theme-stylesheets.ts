@@ -81,7 +81,6 @@ const FEATURE_STYLES = Object.values(
   import.meta.glob<string>(
     [
       "/src/client/features/fights/fight-layout.css",
-      "/src/client/features/fights/tarot-card.css",
       "/src/shared/presentation/timer/timer-layout.css",
     ],
     { query: "?raw", import: "default", eager: true },

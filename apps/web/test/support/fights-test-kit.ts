@@ -30,14 +30,14 @@ function fixtureActivity({ counts, ...facts }: FixtureActivityFacts): Activity {
   return replayActivity(facts, counts).activity;
 }
 
-const SKELETON = fixtureMonster("skeleton");
-const GHOUL = fixtureMonster("ghoul");
+const GNOME = fixtureMonster("gnome");
+const GLUTTON = fixtureMonster("glutton");
 const EXAMPLE_FIGHT_ID = FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22");
 
 function fixtureFight(startedAt: Date): Fight {
   return {
     id: EXAMPLE_FIGHT_ID,
-    monster: GHOUL,
+    monster: GLUTTON,
     startedAt,
     fledAt: null,
     fighters: [
@@ -52,4 +52,4 @@ function fixtureFight(startedAt: Date): Fight {
 }
 
 export type { FixtureActivityFacts };
-export { fixtureActivity, fixtureFight, fixtureMonster, GHOUL, SKELETON };
+export { fixtureActivity, fixtureFight, fixtureMonster, GLUTTON, GNOME };

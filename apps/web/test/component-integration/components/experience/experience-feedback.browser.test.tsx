@@ -13,7 +13,7 @@ import {
   experienceOf,
 } from "@/shared/domain/experience/experience.ts";
 import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
-import { GHOUL } from "../../../support/fights-test-kit.ts";
+import { GLUTTON } from "../../../support/fights-test-kit.ts";
 import {
   boxOfNow,
   NARROWEST_VIEWPORT,
@@ -63,11 +63,11 @@ async function frame(
 ): Promise<JSX.Element> {
   const hits: MonsterDamage[] = [];
   if (damage > 0) {
-    hits.push({ monster: GHOUL, amount: damage });
+    hits.push({ monster: GLUTTON, amount: damage });
   }
   const slain: MonsterSlayings[] = [];
   if (slayings > 0) {
-    slain.push({ monster: GHOUL, count: slayings });
+    slain.push({ monster: GLUTTON, count: slayings });
   }
   readFeedbackTotals.mockResolvedValueOnce({
     experience: experience.experience,

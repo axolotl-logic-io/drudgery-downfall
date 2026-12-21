@@ -20,7 +20,7 @@
   --breakpoint-fight-feedback: 22.5rem;
   --grid-template-columns-badlands-monsters: repeat(
     auto-fill,
-    minmax(min(100%, 14rem), 1fr)
+    minmax(min(100%, 20rem), 1fr)
   );
   --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
   --border-width-medallion: 1.5px;

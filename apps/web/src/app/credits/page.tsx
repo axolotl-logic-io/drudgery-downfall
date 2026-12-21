@@ -68,7 +68,18 @@ export default function CreditsPage(): JSX.Element {
           </TextLink>,
         )}
       </p>
-      <p>{CREDITS_COPY.artDrawings}</p>
+      {CREDITS_COPY.artists.map(({ name, drawings }) => (
+        <p key={name}>
+          {CREDITS_COPY.artistDrawings(
+            name,
+            drawings.map(({ title, href }) => (
+              <TextLink as="a" href={href} key={href}>
+                {title}
+              </TextLink>
+            )),
+          )}
+        </p>
+      ))}
     </Panel>
   );
 }

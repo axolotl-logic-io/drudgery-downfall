@@ -17,7 +17,7 @@ import {
 } from "@/shared/domain/streaks/streaks.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
-import { GHOUL } from "../support/fights-test-kit.ts";
+import { GLUTTON } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {
   checkOffAt,
@@ -109,7 +109,7 @@ async function seedWounds(setup: Life, missed: number): Promise<void> {
     .update(spells)
     .set({ createdAt: startedAt, recurringSince: startedAt })
     .where(eq(spells.id, setup.stretch.id));
-  await seedFight(setup.account, GHOUL.id, startedAt, {
+  await seedFight(setup.account, GLUTTON.id, startedAt, {
     fledAt: daysAgo(setup, 2),
   });
 }
