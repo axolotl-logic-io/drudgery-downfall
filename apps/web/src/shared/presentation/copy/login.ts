@@ -17,8 +17,7 @@ export const LOGIN_COPY = {
   send: "Email me a link",
   sending: "Sending…",
   needsEmail: "Enter your email address, such as name@example.com.",
-  checkEmail:
-    "Check your email for a magic link. It works for 30 minutes.",
+  checkEmail: "Check your email for a magic link. It works for 30 minutes.",
   signUpPrompt: "New here?",
   signUpLink: "Sign up",
 } as const;

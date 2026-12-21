@@ -14,8 +14,8 @@ git fetch origin
 
 mkdir -p "$WORKTREE_PATH"
 
-git worktree add -b "$BRANCH_NAME" $WORKTREE_PATH
-cd $WORKTREE_PATH
+git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH"
+cd "$WORKTREE_PATH"
 
 mise trust
 npm ci
