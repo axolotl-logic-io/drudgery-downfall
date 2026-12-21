@@ -30,22 +30,22 @@ import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
 // A new quest of the owner's, its Tasks and Ideas, and two lists made
-// after them, Quotes and Dates.
+// after them, Quotes and Counts.
 async function grimoireOfFour(owner: User): Promise<{
   readonly quest: Grimoire;
   readonly tasks: Passage;
   readonly ideas: Passage;
   readonly quotes: Passage;
-  readonly dates: Passage;
+  readonly counts: Passage;
 }> {
   const quest = await testData(owner).quest("Essay on third places");
   const quotes = await savePassage(owner.id, quest.id, {
     name: "Quotes",
-    type: "plain",
+    type: "task",
   });
-  const dates = await savePassage(owner.id, quest.id, {
-    name: "Dates",
-    type: "date",
+  const counts = await savePassage(owner.id, quest.id, {
+    name: "Counts",
+    type: "tally",
   });
   const [tasks, ideas] = await readPassages(owner.id, quest.id);
   requireTestCondition(
@@ -53,11 +53,11 @@ async function grimoireOfFour(owner: User): Promise<{
       ideas !== undefined &&
       typeof quotes === "object" &&
       "id" in quotes &&
-      typeof dates === "object" &&
-      "id" in dates,
-    "The quest has Tasks, Ideas, Quotes and Dates",
+      typeof counts === "object" &&
+      "id" in counts,
+    "The quest has Tasks, Ideas, Quotes and Counts",
   );
-  return { quest, tasks, ideas, quotes, dates };
+  return { quest, tasks, ideas, quotes, counts };
 }
 
 // The names of the quest's pinned lists, in their pinned order.
@@ -75,14 +75,14 @@ async function pinnedNames(
 describe("use_case_pin_passages", () => {
   test("only Tasks starts pinned, and other scrolls pin after it and can be unpinned", async () => {
     const owner = await testUser();
-    const { quest, tasks, ideas, quotes, dates } = await grimoireOfFour(owner);
-    const all = [tasks, ideas, quotes, dates];
+    const { quest, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
+    const all = [tasks, ideas, quotes, counts];
 
     await expect(pinnedNames(owner, quest, all)).resolves.toStrictEqual([
       tasks.name,
     ]);
 
-    await expect(pinPassage(owner.id, quest.id, dates.id, true)).resolves.toBe(
+    await expect(pinPassage(owner.id, quest.id, counts.id, true)).resolves.toBe(
       "saved",
     );
     await expect(pinPassage(owner.id, quest.id, quotes.id, true)).resolves.toBe(
@@ -90,11 +90,11 @@ describe("use_case_pin_passages", () => {
     );
     await expect(pinnedNames(owner, quest, all)).resolves.toStrictEqual([
       tasks.name,
-      dates.name,
+      counts.name,
       quotes.name,
     ]);
 
-    await expect(pinPassage(owner.id, quest.id, dates.id, true)).resolves.toBe(
+    await expect(pinPassage(owner.id, quest.id, counts.id, true)).resolves.toBe(
       "unchanged",
     );
     await expect(pinPassage(owner.id, quest.id, tasks.id, false)).resolves.toBe(
@@ -104,7 +104,7 @@ describe("use_case_pin_passages", () => {
       "unchanged",
     );
     await expect(pinnedNames(owner, quest, all)).resolves.toStrictEqual([
-      dates.name,
+      counts.name,
       quotes.name,
     ]);
 
@@ -112,7 +112,7 @@ describe("use_case_pin_passages", () => {
       "saved",
     );
     await expect(pinnedNames(owner, quest, all)).resolves.toStrictEqual([
-      dates.name,
+      counts.name,
       quotes.name,
       tasks.name,
     ]);
@@ -120,22 +120,22 @@ describe("use_case_pin_passages", () => {
 
   test("moves a pinned list before another, or last", async () => {
     const owner = await testUser();
-    const { quest, tasks, ideas, quotes, dates } = await grimoireOfFour(owner);
-    const all = [tasks, ideas, quotes, dates];
+    const { quest, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
+    const all = [tasks, ideas, quotes, counts];
     // Each pin goes after the one before it.
     await pinPassage(owner.id, quest.id, ideas.id, true);
     await pinPassage(owner.id, quest.id, quotes.id, true);
-    await pinPassage(owner.id, quest.id, dates.id, true);
+    await pinPassage(owner.id, quest.id, counts.id, true);
 
     await expect(
       placePinnedPassage(owner.id, quest.id, {
-        listId: dates.id,
+        listId: counts.id,
         target: ideas.id,
       }),
     ).resolves.toBe("saved");
     await expect(pinnedNames(owner, quest, all)).resolves.toStrictEqual([
       tasks.name,
-      dates.name,
+      counts.name,
       ideas.name,
       quotes.name,
     ]);
@@ -147,7 +147,7 @@ describe("use_case_pin_passages", () => {
       }),
     ).resolves.toBe("saved");
     await expect(pinnedNames(owner, quest, all)).resolves.toStrictEqual([
-      dates.name,
+      counts.name,
       ideas.name,
       quotes.name,
       tasks.name,
@@ -188,8 +188,8 @@ describe("use_case_pin_passages", () => {
 
   test("won't move a list that isn't pinned, or before one that isn't", async () => {
     const owner = await testUser();
-    const { quest, tasks, ideas, quotes, dates } = await grimoireOfFour(owner);
-    const all = [tasks, ideas, quotes, dates];
+    const { quest, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
+    const all = [tasks, ideas, quotes, counts];
     await pinPassage(owner.id, quest.id, quotes.id, true);
 
     await expect(
@@ -201,7 +201,7 @@ describe("use_case_pin_passages", () => {
     await expect(
       placePinnedPassage(owner.id, quest.id, {
         listId: quotes.id,
-        target: dates.id,
+        target: counts.id,
       }),
     ).resolves.toBe("missing");
     await expect(pinnedNames(owner, quest, all)).resolves.toStrictEqual([
@@ -212,21 +212,21 @@ describe("use_case_pin_passages", () => {
 
   test("a list moved in from another quest arrives unpinned", async () => {
     const owner = await testUser();
-    const { quest, tasks, ideas, quotes, dates } = await grimoireOfFour(owner);
+    const { quest, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
     const other = await testData(owner).quest("Field notes");
     await pinPassage(owner.id, quest.id, quotes.id, true);
 
     const moved = await savePassage(
       owner.id,
       quest.id,
-      { name: quotes.name, type: "plain" },
+      { name: quotes.name, type: "task" },
       { listId: quotes.id, destination: other.id },
     );
 
     requireTestCondition(typeof moved === "object", "Quotes moved");
 
     await expect(
-      pinnedNames(owner, quest, [tasks, ideas, dates]),
+      pinnedNames(owner, quest, [tasks, ideas, counts]),
     ).resolves.toStrictEqual([tasks.name]);
 
     const otherPins = await readPassagePins(owner.id, other.id);
@@ -237,7 +237,7 @@ describe("use_case_pin_passages", () => {
   test("a member's pins are the quest's, and expire what its owner reads", async () => {
     const owner = await testUser();
     const member = await testUser();
-    const { quest, tasks, ideas, quotes, dates } = await grimoireOfFour(owner);
+    const { quest, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
     await addMember(owner, quest.id, member);
 
     await expect(
@@ -247,7 +247,7 @@ describe("use_case_pin_passages", () => {
       ),
     ).resolves.toBe(true);
     await expect(
-      pinnedNames(owner, quest, [tasks, ideas, quotes, dates]),
+      pinnedNames(owner, quest, [tasks, ideas, quotes, counts]),
     ).resolves.toStrictEqual([tasks.name, ideas.name]);
     await expect(
       writeExpiresRead(
@@ -260,7 +260,7 @@ describe("use_case_pin_passages", () => {
       ),
     ).resolves.toBe(true);
     await expect(
-      pinnedNames(member, quest, [tasks, ideas, quotes, dates]),
+      pinnedNames(member, quest, [tasks, ideas, quotes, counts]),
     ).resolves.toStrictEqual([ideas.name, tasks.name]);
   });
 

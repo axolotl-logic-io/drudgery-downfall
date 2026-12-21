@@ -4,10 +4,10 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { type Cadence, localDate } from "@/shared/domain/streaks/streaks.ts";
 
 interface CheckOff {
@@ -17,8 +17,8 @@ interface CheckOff {
 }
 
 // The task as a check-off names it: its id and its number.
-function taskIdentity(task: Spell): {
-  readonly id: Spell["id"];
+function taskIdentity(task: Task): {
+  readonly id: Task["id"];
   readonly number: number;
 } {
   if (task.taskNumber === null) {
@@ -31,7 +31,7 @@ function taskIdentity(task: Spell): {
 async function checkOffAt(
   user: User,
   quest: Grimoire,
-  task: { readonly id: Spell["id"]; readonly number: number },
+  task: { readonly id: Task["id"]; readonly number: number },
   ...moments: readonly CheckOff[]
 ): Promise<void> {
   const last = moments.at(-1);
@@ -51,12 +51,12 @@ async function checkOffAt(
     })),
   );
   await db
-    .update(spells)
+    .update(tasks)
     .set({
       checkedOff: true,
       checkedOffOn: localDate(last.at, last.timeZone),
     })
-    .where(eq(spells.id, task.id));
+    .where(eq(tasks.id, task.id));
 }
 
 export { checkOffAt, taskIdentity };

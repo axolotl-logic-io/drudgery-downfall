@@ -17,6 +17,7 @@ export default async function DestinationHeaderSlot({
       path={path}
       section={section}
       timerFocus={isTimerFocus(query[TIMER_MODE_PARAM])}
+      exporting={exporting === "1"}
       showEssaySettings={
         exporting !== "1" &&
         parseParagraphTarget(paragraph, after, inside) === undefined

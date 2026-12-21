@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
@@ -92,7 +92,7 @@ const test = base.extend<{ background: Background }>({
     await savePassage(
       account.id,
       garden.id,
-      { name: "Seeds", type: "plain" },
+      { name: "Seeds", type: "tally" },
       { listId: ideas.id },
     );
     await use({

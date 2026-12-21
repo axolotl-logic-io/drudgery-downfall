@@ -1,5 +1,5 @@
-// "use_case_home_pins": Home's pinned sections as cards, over the All
-// sections table that pins and unpins them.
+// "use_case_home_pins": Home's pinned widgets as cards, over the All
+// widgets table that pins and unpins them.
 
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -7,14 +7,14 @@ import { render } from "vitest-browser-react";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
 import { HomePins } from "@/client/features/home/home-pins.tsx";
 import {
-  HOME_SECTION,
+  HOME_WIDGET,
   type HomePin,
-  type HomeSection,
+  type HomeWidget,
 } from "@/shared/domain/home/home-pins.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
+import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import {
   LAPTOP_VIEWPORT,
@@ -25,30 +25,29 @@ import {
 import { named } from "../../support/stable/named.ts";
 import { inPageFrame } from "../app/page-frame-test-kit.tsx";
 
-const VITALS: string = HOME_COPY.sections.vitals.name;
-const FIGHT: string = HOME_COPY.sections.fight.name;
-const ACTIVITIES: string = HOME_COPY.sections.activities.name;
-const MONTHLY: string = HOME_COPY.sections.monthly.name;
+const VITALS: string = HOME_COPY.widgets.vitals.name;
+const FIGHT: string = HOME_COPY.widgets.fight.name;
+const ACTIVITIES: string = HOME_COPY.widgets.activities.name;
+const MONTHLY: string = HOME_COPY.widgets.monthly.name;
 
-// Each section's card body names it, and it holds two of whatever it shows.
-function section(id: HomeSection): HomeSectionView {
+// Each widget's card body names it, and it holds two of whatever it shows.
+function widget(id: HomeWidget): HomeWidgetView {
   return { body: <p>{`${id} body`}</p>, size: "2 things" };
 }
 
-const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
-  vitals: section("vitals"),
-  fight: section("fight"),
-  activities: section("activities"),
-  daily: section("daily"),
-  weekly: section("weekly"),
-  monthly: section("monthly"),
-  "coming-up": section("coming-up"),
+const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
+  vitals: widget("vitals"),
+  fight: widget("fight"),
+  activities: widget("activities"),
+  daily: widget("daily"),
+  weekly: widget("weekly"),
+  monthly: widget("monthly"),
 };
-// A row for each section, under the header row.
-const TABLE_ROWS: number = HOME_SECTION.options.length + 1;
+// A row for each widget, under the header row.
+const TABLE_ROWS: number = HOME_WIDGET.options.length + 1;
 
 async function renderPins(pins: readonly HomePin[]): Promise<void> {
-  await render(inPageFrame(<HomePins savedPins={pins} sections={SECTIONS} />));
+  await render(inPageFrame(<HomePins savedPins={pins} widgets={WIDGETS} />));
 }
 
 // The number of lines the text in element takes up.
@@ -74,12 +73,12 @@ function pinned(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("region", HOME_COPY.pinned));
 }
 
-function allSections(): ReturnType<typeof page.getByRole> {
+function allWidgets(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("region", HOME_COPY.all));
 }
 
 describe("use_case_home_pins", () => {
-  test("starts empty and pins Vitals, Fight, and Today's activities from All sections", async () => {
+  test("starts empty and pins Vitals, Fight, and Today's activities from All widgets", async () => {
     const pinVitals = holdAction(vi.mocked(changeHomePinAction));
     const pinFight = holdAction(vi.mocked(changeHomePinAction));
     const pinActivities = holdAction(vi.mocked(changeHomePinAction));
@@ -87,13 +86,13 @@ describe("use_case_home_pins", () => {
 
     await expect.element(pinned().getByText(HOME_COPY.noPins)).toBeVisible();
     await expect
-      .element(pinned().getByText(HOME_COPY.sectionCount(0)))
+      .element(pinned().getByText(HOME_COPY.widgetCount(0)))
       .toBeVisible();
     await expect
-      .element(allSections().getByRole("row"))
+      .element(allWidgets().getByRole("row"))
       .toHaveLength(TABLE_ROWS);
 
-    await allSections()
+    await allWidgets()
       .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(VITALS)))
       .click();
 
@@ -108,7 +107,7 @@ describe("use_case_home_pins", () => {
       )
       .toBeVisible();
 
-    await allSections()
+    await allWidgets()
       .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(FIGHT)))
       .click();
 
@@ -123,7 +122,7 @@ describe("use_case_home_pins", () => {
       )
       .toBeVisible();
 
-    await allSections()
+    await allWidgets()
       .getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pin(ACTIVITIES)))
       .click();
 

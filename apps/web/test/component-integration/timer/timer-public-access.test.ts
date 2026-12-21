@@ -30,7 +30,7 @@ describe("timer public access", () => {
     });
 
     test("other signed-out pages still lead to sign-in", () => {
-      const response = signedOut("/library");
+      const response = signedOut("/grimoires");
 
       expect(response.headers.get("location")).toBe(`${SITE}/login`);
       expect(signedOut("/timers").headers.get("location")).toBe(

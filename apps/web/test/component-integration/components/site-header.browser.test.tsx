@@ -1,4 +1,4 @@
-import { LIBRARY_COPY } from "@/shared/presentation/copy/library.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 // The pinned page header and its site panel.
 
 import type { JSX } from "react";
@@ -82,7 +82,10 @@ function signedInPanel(): JSX.Element {
 function renderSignedIn(): ReturnType<typeof render> {
   return render(<PageHeader panel={signedInPanel()} />);
 }
-const GRIMOIRES: Breadcrumb = { label: LIBRARY_COPY.name, href: "/library" };
+const GRIMOIRES: Breadcrumb = {
+  label: GRIMOIRES_PAGE_COPY.name,
+  href: "/grimoires",
+};
 
 // The signed-in header with the trail band of items, as the @header slot
 // renders it.

@@ -3,6 +3,9 @@ import {
   type QuickAddTextProblem,
 } from "@/shared/domain/passages/quick-add.ts";
 import { formatCount } from "./count.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "./grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "./grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "./grimoires-page.ts";
 import { PASSAGES_COPY } from "./passages.ts";
 
 const EMPTY = "Write something to add. Empty text can't be saved.";
@@ -12,20 +15,19 @@ export const QUICK_ADD_COPY = {
   panelItem: "Quick Add",
   heading: "Quick Add",
   close: "Close Quick Add",
-  intro: "Add a spell to one of your grimoire's passages without opening it.",
+  intro: "Add a task to one of your grimoire's passages without opening it.",
   passageLabel: "Passage",
   choosePassage: "Choose a grimoire and a passage.",
   passageUnavailable:
     "That passage is no longer available in an Active grimoire.",
   tooLongForPassage:
-    "That passage takes one line of up to 200 characters. Shorten the text or choose a Notes passage.",
+    "A task takes one line of up to 200 characters. Shorten the text.",
   savedToPassage: (quest: string, list: string): string =>
     `Saved to ${list} in ${quest}.`,
   savedCheckedOff: (quest: string, list: string): string =>
     `Saved to ${list} in ${quest}, checked off.`,
   grimoireLabel: "Quick Add to",
-  textLabel: (kind: Parameters<typeof PASSAGES_COPY.spellName>[0]): string =>
-    PASSAGES_COPY.spellName(kind).label,
+  textLabel: PASSAGES_COPY.task,
   checkedOffLabel: "Add it checked off",
   checkedOffHint: "Adds the task as done today.",
   textHint: `Up to ${formatCount(QUICK_ADD_MAX_LENGTH)} characters.`,
@@ -38,7 +40,7 @@ export const QUICK_ADD_COPY = {
     return TOO_LONG;
   },
   failed: "The text couldn't be added. Try again.",
-  noGrimoires:
-    "Quick Add adds to an Active grimoire. Start a grimoire or restore one from the Library first.",
-  noGrimoiresLink: "Go to the Library",
+  noGrimoires: `To use Quick Add, first add a grimoire. Go to ${GRIMOIRES_PAGE_COPY.name} and select ${NEW_GRIMOIRE_COPY.open}.`,
+  noPassages: `To use Quick Add, first add a ${PASSAGES_COPY.kinds.task} passage. Open a grimoire and select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`,
+  noGrimoiresLink: `Go to ${GRIMOIRES_PAGE_COPY.name}`,
 } as const;

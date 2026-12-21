@@ -1,4 +1,4 @@
-// The text of multi-user grimoires: a grimoire's Members page, the Library's
+// The text of multi-user grimoires: a grimoire's Members page, the Grimoires page's
 // invitation notices, the page an invitation's acceptance link opens, and the
 // invitation email.
 
@@ -13,10 +13,12 @@ import {
 } from "@/shared/presentation/copy/site.ts";
 import { formatCount } from "./count.ts";
 
+const EMAIL_LABEL = "Invite by email";
+const INVITE = "Invite";
+
 export const GRIMOIRE_MEMBERS_COPY = {
   heading: "Members",
   // The link back to the grimoire, named for it.
-  back: (quest: string): string => `Back to ${quest}`,
   // The people section's heading, and how many are in the grimoire.
   people: "People",
   peopleCount: (count: number): string => {
@@ -39,10 +41,12 @@ export const GRIMOIRE_MEMBERS_COPY = {
   intro:
     "Everyone here shares this grimoire's passages. Members can do everything the owner can, except remove the owner.",
   inviteLabel: "Invite someone",
-  emailLabel: "Invite by email",
+  emailLabel: EMAIL_LABEL,
   emailHint:
     "They'll get an email with a link to join. People without an account get one when you invite them.",
-  invite: "Invite",
+  invite: INVITE,
+  // Under the people while the owner is alone in the grimoire.
+  alone: `To share this grimoire, write an email address in ${EMAIL_LABEL} above, then select ${INVITE}.`,
   inviting: "Inviting…",
   inGrimoire: (email: string): string =>
     `${email} is already in this grimoire.`,
@@ -144,7 +148,7 @@ export const GRIMOIRE_INVITATION_EMAIL_COPY = {
   },
   linkText: "Join the grimoire",
   expiry: `The link works once, for ${formatCount(INVITATION_LINK_LIFETIME_DAYS)} days, on any device. It signs you in and joins only this grimoire.`,
-  pending: `Until you join, the grimoire waits at the top of your Library whenever you log in to ${SITE_COPY.name}.`,
+  pending: `Until you join, the grimoire waits at the top of your Grimoires page whenever you log in to ${SITE_COPY.name}.`,
   notExpected:
     "If you weren't expecting this, you can set this email aside. An account was set aside for this address so you could join, and it stays unused unless you do.",
   notExpectedMember:

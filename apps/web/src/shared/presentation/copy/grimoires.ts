@@ -45,7 +45,7 @@ export const NEW_GRIMOIRE_COPY = {
   back: "Back",
   noPassages: "No passages",
   templates: {
-    starter: { name: "Starter", summary: "Three passages and three tasks." },
+    starter: { name: "Starter", summary: "Two passages and two tasks." },
     blank: { name: "Blank", summary: "Make your own passages." },
   },
   nameLabel: "Name",

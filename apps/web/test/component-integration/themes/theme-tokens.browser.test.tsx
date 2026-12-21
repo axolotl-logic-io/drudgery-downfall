@@ -52,9 +52,9 @@ const PAIRS: readonly Pair[] = [
   ...pairs("on-primary", ["primary"], TEXT_CONTRAST),
   ...pairs("on-danger", ["danger"], TEXT_CONTRAST),
   ...pairs("on-accent", ["accent"], TEXT_CONTRAST),
-  ...pairs("activity-on-color-0", ["activity-color-0"], TEXT_CONTRAST),
-  ...pairs("activity-on-color-1", ["activity-color-1"], TEXT_CONTRAST),
-  ...pairs("activity-on-color-2", ["activity-color-2"], TEXT_CONTRAST),
+  ...pairs("schedule-on-color-0", ["schedule-color-0"], TEXT_CONTRAST),
+  ...pairs("schedule-on-color-1", ["schedule-color-1"], TEXT_CONTRAST),
+  ...pairs("schedule-on-color-2", ["schedule-color-2"], TEXT_CONTRAST),
   // The highlighted item of a menu stands out from the menu.
   ...pairs("accent", ["surface"], BOUNDARY_CONTRAST),
   ...pairs("line", TEXT_SURFACES, BOUNDARY_CONTRAST),

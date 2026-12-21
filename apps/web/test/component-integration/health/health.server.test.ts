@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import {
   changeFight,
@@ -17,11 +17,11 @@ import { readBadlands } from "@/server/views/fights/badlands.ts";
 import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Spell } from "@/shared/contracts/passages/spell.ts";
+import type { Task } from "@/shared/contracts/passages/task.ts";
 import { EVENT_KIND_WEIGHTS } from "@/shared/domain/experience/experience.ts";
 import { HEALING, MAX_HEALTH } from "@/shared/domain/health/health.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
@@ -53,8 +53,8 @@ interface Morning {
   readonly owner: User;
   readonly quest: Grimoire;
   readonly tasksPassage: PassageId;
-  readonly stretch: Spell;
-  readonly floss: Spell;
+  readonly stretch: Task;
+  readonly floss: Task;
 }
 
 // The user's health began at the start of the day before yesterday.
@@ -77,16 +77,16 @@ async function morning(): Promise<Morning> {
   const quest = await data.quest("Morning");
   const stretch = await data.task(quest, "Stretch", "daily");
   const floss = await data.task(quest, "Floss", "daily");
-  const [tasks] = await readPassages(owner.id, quest.id);
-  if (tasks === undefined) {
+  const [tasksPassage] = await readPassages(owner.id, quest.id);
+  if (tasksPassage === undefined) {
     throw new Error("The starting lists were not saved");
   }
   await getDb()
-    .update(spells)
+    .update(tasks)
     .set({ createdAt: await testDatabaseTime(-TASK_AGE_DAYS) })
-    .where(eq(spells.questId, quest.id));
+    .where(eq(tasks.questId, quest.id));
   await healthFromTwoDaysAgo(owner);
-  return { owner, quest, tasksPassage: tasks.id, stretch, floss };
+  return { owner, quest, tasksPassage: tasksPassage.id, stretch, floss };
 }
 
 // When the fixed-instant tests below read: noon UTC on Tuesday 10 March
@@ -108,9 +108,9 @@ async function atFixedInstants(
     .set({ healthSince: HEALTH_SINCE })
     .where(eq(users.id, owner.id));
   await db
-    .update(spells)
+    .update(tasks)
     .set({ createdAt: ADDED, recurringSince: ADDED })
-    .where(eq(spells.questId, quest.id));
+    .where(eq(tasks.questId, quest.id));
   if (home) {
     await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
   }
@@ -118,7 +118,7 @@ async function atFixedInstants(
 
 function check(
   { owner, quest, tasksPassage }: Morning,
-  task: Spell,
+  task: Task,
   checkedOff: boolean,
   by: User = owner,
 ): Promise<unknown> {
@@ -301,9 +301,9 @@ describe("use_case_health", () => {
     await atFixedInstants(setup, false);
     const startedAt = new Date("2026-01-01T00:00:00Z");
     await getDb()
-      .update(spells)
+      .update(tasks)
       .set({ createdAt: startedAt, recurringSince: startedAt })
-      .where(eq(spells.questId, quest.id));
+      .where(eq(tasks.questId, quest.id));
     await seedFight(owner, GLUTTON.id, startedAt);
 
     await markFloss(setup, "2026-03-09", true);

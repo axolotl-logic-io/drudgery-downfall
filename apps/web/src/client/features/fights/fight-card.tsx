@@ -314,9 +314,11 @@ function FightCardContents({
                 >
                   {FIGHTS_COPY.heading}
                 </h4>
-                <p className="mt-1 mb-2.5 text-muted text-sm">
-                  {FIGHTS_COPY.noMonster}
-                </p>
+                {blockers.length === 0 && (
+                  <p className="mt-1 mb-2.5 text-muted text-sm">
+                    {FIGHTS_COPY.noMonster}
+                  </p>
+                )}
               </>
             )}
             {monster !== undefined && (

@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import {
   incrementTally,
   setTallyDay,

@@ -11,7 +11,7 @@
 
 import { getTableColumns, type SQL, sql } from "drizzle-orm";
 import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 
 // The date of a timestamptz in the quest owner's time zone.
 function dateInTimeZone(instant: SQL, timeZone: SQL): SQL<string> {
@@ -34,24 +34,13 @@ function grimoireDateAt(instant: SQL): SQL<string> {
 // Today's date by the database's clock, as questDateAt gives it.
 const GRIMOIRE_TODAY: SQL<string> = grimoireDateAt(databaseInstant());
 
-// Today's date by the database's clock in the time zone of the owner of
-// the quest, for a row that isn't written yet.
-function grimoireTodayOf(questId: string, now?: Date): SQL<string> {
-  return sql<string>`(
-  select ${dateInTimeZone(databaseInstant(now), sql`owner.time_zone`)}
-  from quests as owned
-  join users as owner on owner.id = owned.user_id
-  where owned.id = ${questId}
-)`;
-}
-
 // The Sunday of the week containing a local calendar date.
 function sundayOf(date: SQL): SQL<string> {
   return sql<string>`(${date}::date - extract(dow from ${date}::date)::int)`;
 }
 
 function periodStart(date: SQL): SQL<string> {
-  return sql<string>`(case ${spells.cadence}
+  return sql<string>`(case ${tasks.cadence}
     when 'weekly' then ${sundayOf(date)}
     when 'monthly' then date_trunc('month', ${date}::timestamp)::date
     else ${date}::date
@@ -62,7 +51,7 @@ function periodStart(date: SQL): SQL<string> {
 // one-off task once checked off, and a recurring task only in its check-off
 // period.
 function checkedOffOnDate(date: SQL<string>): SQL<boolean> {
-  return sql<boolean>`(${spells.checkedOff} and (not ${spells.recurring} or ${periodStart(sql`${spells.checkedOffOn}`)} = ${periodStart(date)}))`;
+  return sql<boolean>`(${tasks.checkedOff} and (not ${tasks.recurring} or ${periodStart(sql`${tasks.checkedOffOn}`)} = ${periodStart(date)}))`;
 }
 
 // Whether a list item counts as checked off now, by the database's clock.
@@ -74,8 +63,8 @@ function checkedOffAt(now: Date): SQL<boolean> {
 }
 
 // Every list_items column, with checkedOff as it counts at some instant.
-type SpellColumns = Omit<
-  ReturnType<typeof getTableColumns<typeof spells>>,
+type TaskColumns = Omit<
+  ReturnType<typeof getTableColumns<typeof tasks>>,
   "checkedOff"
 > & {
   readonly checkedOff: SQL<boolean>;
@@ -84,17 +73,17 @@ type SpellColumns = Omit<
 // Every list_items column, with checkedOff as it counts now, by the
 // database's clock. Every write of list items selects these, so a recurring
 // task checked off on an earlier day is changed as unchecked.
-const SPELL_COLUMNS: SpellColumns = {
-  ...getTableColumns(spells),
+const TASK_COLUMNS: TaskColumns = {
+  ...getTableColumns(tasks),
   checkedOff: CHECKED_OFF_NOW.mapWith(Boolean),
 };
 
 // Every list_items column, with checkedOff as it counts at the instant now,
 // for a read of list items, so a recurring task checked off on an earlier
 // day reads as unchecked.
-function spellColumnsAt(now: Date): SpellColumns {
+function taskColumnsAt(now: Date): TaskColumns {
   return {
-    ...getTableColumns(spells),
+    ...getTableColumns(tasks),
     checkedOff: checkedOffAt(now).mapWith(Boolean),
   };
 }
@@ -112,7 +101,7 @@ function checkedOffOn({
   return null;
 }
 
-export type { SpellColumns };
+export type { TaskColumns };
 export {
   CHECKED_OFF_NOW,
   checkedOffAt,
@@ -120,8 +109,7 @@ export {
   checkedOffOnDate,
   dateInTimeZone,
   GRIMOIRE_TODAY,
-  grimoireTodayOf,
-  SPELL_COLUMNS,
-  spellColumnsAt,
   sundayOf,
+  TASK_COLUMNS,
+  taskColumnsAt,
 };

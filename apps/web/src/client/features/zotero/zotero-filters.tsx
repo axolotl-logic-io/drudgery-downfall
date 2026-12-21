@@ -46,7 +46,7 @@ function FilterItem({
   );
 }
 
-// The Filter button beside a Zotero Collection list's search, with how
+// The Filter button beside a Zotero List passage's search, with how
 // many filters are on, and its menu of them. The filters that read
 // checkmarks are offered only while the list shows them.
 function ZoteroFilterMenu({

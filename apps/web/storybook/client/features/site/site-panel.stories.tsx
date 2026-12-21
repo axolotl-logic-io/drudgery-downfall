@@ -8,7 +8,7 @@ interface LinkItem {
 }
 
 const LINKS: readonly LinkItem[] = [
-  { href: "/grimoires", label: "Library" },
+  { href: "/grimoires", label: "Grimoires" },
   { href: "/timer", label: "Timer" },
   { href: "/credits", label: "Credits" },
 ];

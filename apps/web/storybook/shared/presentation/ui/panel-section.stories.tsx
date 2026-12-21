@@ -15,8 +15,8 @@ export const Sections = meta.story({
     <div className="max-w-xs">
       <PanelLabel>Places</PanelLabel>
       <PanelRows>
-        <a className="block min-h-target px-3 py-2" href="/library">
-          Library
+        <a className="block min-h-target px-3 py-2" href="/grimoires">
+          Grimoires
         </a>
         <a className="block min-h-target px-3 py-2" href="/badlands">
           Badlands

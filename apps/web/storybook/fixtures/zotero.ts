@@ -7,7 +7,7 @@ import {
 } from "@/shared/domain/zotero/zotero.ts";
 import type { ReferenceFilters } from "@/shared/presentation/zotero/reference-view.ts";
 
-// A synced Zotero Collection list with notes, a reference waiting to send,
+// A synced Zotero List passage with notes, a reference waiting to send,
 // and a buried reference.
 
 const NO_FILTERS: ReferenceFilters = {

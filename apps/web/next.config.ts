@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
       },
     ]);
   },
+  // The Grimoires page was the Library. Old links and bookmarks keep
+  // working, with their query strings.
+  redirects(): ReturnType<NonNullable<NextConfig["redirects"]>> {
+    return Promise.resolve([
+      { source: "/library", destination: "/grimoires", permanent: true },
+    ]);
+  },
   cacheComponents: true,
   partialPrefetching: false,
   // The session gate needs to distinguish a segment prefetch from navigation.

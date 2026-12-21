@@ -20,6 +20,8 @@ import { useSettling } from "@/client/shared/use-hydrated.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 
+type IconName = Parameters<typeof Icon>[0]["name"];
+
 const PANEL_CONTROLS = "button, a[href], input, select, textarea, [tabindex]";
 const PANEL_TAB =
   "absolute top-0 m-0 h-panel-tab-height w-panel-tab-width shrink-0 cursor-pointer justify-center rounded-none rounded-ee-box border-0 border-line border-e border-b bg-side-panel-surface p-0 ps-(--line-width) text-foreground focus-visible:-outline-offset-(--focus-offset) hover:text-primary data-[side=right]:rounded-ee-none data-[side=right]:rounded-es-box data-[side=right]:border-e-0 data-[side=right]:border-s data-[side=right]:ps-0 data-[side=right]:pe-(--line-width)";
@@ -81,7 +83,7 @@ function SidePanel({
   children,
   className,
   dialogRef,
-  trigger: { className: triggerClassName, host: triggerHost },
+  trigger: { className: triggerClassName, host: triggerHost, icon: tabIcon },
   side,
   labels: { panel: label, expand: openLabel, collapse: closeLabel },
   open,
@@ -94,6 +96,7 @@ function SidePanel({
   readonly trigger: {
     readonly className: string;
     readonly host?: HTMLElement | null;
+    readonly icon?: IconName;
   };
   readonly side: "left" | "right";
   readonly labels: {
@@ -211,9 +214,9 @@ function SidePanel({
     [onOpenChange, open],
   );
 
-  let icon: Parameters<typeof Icon>[0]["name"] = "sidebar";
+  let icon: IconName = tabIcon ?? "sidebar";
   if (side === "left") {
-    icon = "site-panel";
+    icon = "menu";
   }
 
   const trigger = (

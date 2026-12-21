@@ -2,7 +2,6 @@ import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { EditableListRow } from "@/client/shared/ui/editable-list.tsx";
-import { DateLeaf } from "@/shared/presentation/dates/date-leaf.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { EDITOR, SPLIT } from "../../../fixtures/editable-list.ts";
 
@@ -10,7 +9,7 @@ const meta = preview.meta({
   component: EditableListRow,
   tags: ["autodocs"],
   args: {
-    id: "spell-1",
+    id: "task-1",
     text: "Tighten the opening argument in section two",
     edit: { editor: EDITOR, label: "Edit task", show: fn(), split: SPLIT },
     actions: {
@@ -59,21 +58,6 @@ export const WithDetail = meta.story({
   args: {
     detail: "Every weekday",
     badge: <span className="text-muted text-xs">#4</span>,
-  },
-});
-
-export const Dated = meta.story({
-  args: {
-    check: undefined,
-    text: "Submit the chapter draft",
-    date: {
-      leaf: (
-        <DateLeaf words={{ month: "Dec", dayOfMonth: "24", past: false }} />
-      ),
-      past: false,
-      today: false,
-      fresh: false,
-    },
   },
 });
 

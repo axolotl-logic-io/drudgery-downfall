@@ -31,8 +31,8 @@ describe("dev server instant validation", () => {
     const pages = [
       { path: "/", content: HEALTH_COPY.heading },
       { path: `/grimoires/${quest.id}`, content: quest.name },
-      { path: "/library", content: quest.name },
-      { path: "/library?q=fox", content: HIGHLIGHTED_FOX },
+      { path: "/grimoires", content: quest.name },
+      { path: "/grimoires?q=fox", content: HIGHLIGHTED_FOX },
       { path: "/badlands", content: FIGHTS_COPY.badlands },
     ];
     const session = await newSessionCookie(account.id);

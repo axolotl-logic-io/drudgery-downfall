@@ -1,10 +1,17 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
+import { mocked } from "storybook/test";
+import { readPassageSchedulesAction } from "@/actions/schedules/schedule-actions.ts";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import {
+  EVERY_DAY,
+  FRIDAY,
+  MONDAY,
+} from "@/shared/domain/schedules/schedule-hours.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
@@ -24,13 +31,6 @@ const TASKS_PASSAGE: Passage = {
 const ESSAY_PASSAGE_ID = PASSAGE_ID.parse(
   "00000000-0000-4000-8000-000000000412",
 );
-const SCHEDULE_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000414"),
-  name: "Week",
-  type: "schedule",
-  position: 3,
-  version: 1,
-};
 const ZOTERO_PASSAGE: ZoteroPassage = {
   list: {
     id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000413"),
@@ -64,8 +64,7 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
     active: true,
     sharing: { kind: "private" },
     nextTaskNumber: 4,
-    today: "2026-04-12",
-    passages: [TASKS_PASSAGE, SCHEDULE_PASSAGE],
+    passages: [TASKS_PASSAGE],
   },
   {
     id: LIFE_GRIMOIRE_ID,
@@ -73,7 +72,6 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
     active: true,
     sharing: { kind: "private" },
     nextTaskNumber: 2,
-    today: "2026-04-12",
     passages: [],
   },
 ];
@@ -85,7 +83,7 @@ const meta = preview.meta({
   },
 });
 
-export const SpellPassage = meta.story({
+export const ListPassage = meta.story({
   args: {
     questId: THESIS_GRIMOIRE_ID,
     list: TASKS_PASSAGE,
@@ -94,12 +92,34 @@ export const SpellPassage = meta.story({
   },
 });
 
-export const SchedulePassage = meta.story({
+// The settings open on the passage's schedules.
+export const Schedules = meta.story({
   args: {
     questId: THESIS_GRIMOIRE_ID,
-    list: SCHEDULE_PASSAGE,
+    list: TASKS_PASSAGE,
     quests: MOVE_GRIMOIRES,
-    count: 3,
+    count: 5,
+  },
+  beforeEach: (): void => {
+    mocked(readPassageSchedulesAction).mockResolvedValue({
+      ok: true,
+      schedules: [
+        {
+          id: "00000000-0000-4000-8000-000000000421",
+          days: [MONDAY, FRIDAY],
+          startMinute: 540,
+          endMinute: 660,
+          color: 0,
+        },
+        {
+          id: "00000000-0000-4000-8000-000000000422",
+          days: [...EVERY_DAY],
+          startMinute: 1200,
+          endMinute: 1260,
+          color: 2,
+        },
+      ],
+    });
   },
   play: async ({
     canvas,
@@ -122,7 +142,7 @@ export const EssayPassage = meta.story({
   },
 });
 
-export const ZoteroCollection = meta.story({
+export const ZoteroList = meta.story({
   args: {
     questId: THESIS_GRIMOIRE_ID,
     zotero: ZOTERO_PASSAGE,

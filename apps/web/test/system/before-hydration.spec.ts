@@ -2,7 +2,7 @@
 // scripts to check what the user can read or do in that window.
 
 import { expect } from "@playwright/test";
-import { LIBRARY_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
 import { addSession } from "../support/playwright/log-in.ts";
 import { test } from "../support/playwright/request-fixtures.ts";
@@ -22,10 +22,10 @@ test.describe("use_case_new_grimoire", () => {
     // script again. The held scripts hold the load event too.
     const scripts = await holdRequests(SCRIPT_CHUNK);
     const life = await holdRequests(
-      LIBRARY_PATH,
+      GRIMOIRES_PATH,
       (request) => request.method() === "POST",
     );
-    await openPage(page, LIBRARY_PATH, {
+    await openPage(page, GRIMOIRES_PATH, {
       waitUntil: "commit",
       state: "server",
     });

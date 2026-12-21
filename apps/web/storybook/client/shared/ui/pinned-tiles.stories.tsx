@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { fn } from "storybook/test";
 import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
 import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { PIN_ROWS } from "../../../fixtures/pins.ts";
 import { reorderBy } from "../../../fixtures/reorder.ts";
@@ -29,7 +28,7 @@ function tiles(
             <PinnedCard
               heading="h3"
               id={row.id}
-              leading={<Icon className="text-primary" name={row.icon} />}
+              leading={<span className="text-primary">{row.glyph}</span>}
               name={row.name}
               onPin={onPin}
               place="story"

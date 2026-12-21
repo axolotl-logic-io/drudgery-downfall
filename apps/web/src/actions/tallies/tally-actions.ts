@@ -9,19 +9,19 @@ import {
 } from "@/server/writes/tallies/tally-store.ts";
 import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { SPELL_ID } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { TALLY_AMOUNT } from "@/shared/domain/tallies/tally.ts";
 import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
   questId: GRIMOIRE_ID,
-  id: SPELL_ID,
+  id: TASK_ID,
   amount: TALLY_AMOUNT,
 });
 
 const SET_REQUEST = z.object({
   questId: GRIMOIRE_ID,
-  id: SPELL_ID,
+  id: TASK_ID,
   date: z.iso.date(),
   total: TALLY_AMOUNT,
 });

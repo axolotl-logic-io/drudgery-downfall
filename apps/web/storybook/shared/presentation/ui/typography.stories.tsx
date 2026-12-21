@@ -5,7 +5,7 @@ import preview from "../../../../.storybook/preview.tsx";
 const meta = preview.meta({
   component: TextLink,
   tags: ["autodocs"],
-  args: { href: "/library", children: "Open the library" },
+  args: { href: "/grimoires", children: "Open Grimoires" },
 });
 
 export const NextLink = meta.story({});
@@ -25,15 +25,7 @@ export const HeadingSection = meta.story({
 export const HeadingPage = meta.story({
   render: () => (
     <Heading as="h1" size="page">
-      Library
-    </Heading>
-  ),
-});
-
-export const HeadingFolio = meta.story({
-  render: () => (
-    <Heading as="h1" size="folio">
-      Grimoire
+      Grimoires
     </Heading>
   ),
 });

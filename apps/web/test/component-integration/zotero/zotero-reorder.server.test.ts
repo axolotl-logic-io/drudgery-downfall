@@ -1,4 +1,4 @@
-// Reordering a Zotero Collection list's references against the test
+// Reordering a Zotero List passage's references against the test
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // who in a quest may move a reference, and the order a sync leaves.
 import { describe, expect, test } from "vitest";
@@ -167,7 +167,7 @@ describe("use_case_reorder_zotero_references", () => {
   });
 });
 
-describe("use_case_sync_zotero_collection_passage: the order a sync leaves", () => {
+describe("use_case_sync_zotero_list_passage: the order a sync leaves", () => {
   test("a reordered list keeps its order, adding new works at the end in Works Cited order", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: THREE_BOOKS });

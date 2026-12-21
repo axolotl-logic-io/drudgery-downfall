@@ -12,13 +12,14 @@ import {
   use,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
-import { FIELD_CONTROL } from "@/shared/presentation/ui/field-control-classes.ts";
+import { NativeSelect } from "@/shared/presentation/ui/field-control.tsx";
 import type { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 import type { ReorderTile } from "@/shared/presentation/ui/placement-types.ts";
@@ -428,6 +429,7 @@ function TilePlacementControls({
   readonly reorder: Reorder;
 }): JSX.Element | null {
   const [targetId, setTargetId] = useState<string | undefined>();
+  const selectId = useId();
   const source = reorder.tiles.find((tile) => tile.id === id);
   const targets = reorder.tiles.filter((tile) => tile.id !== id);
   const target = targets.find((tile) => tile.id === targetId) ?? targets[0];
@@ -448,20 +450,22 @@ function TilePlacementControls({
   return (
     <fieldset className="flex min-w-0 flex-wrap items-center gap-y-1 rounded-control border border-primary bg-field px-2">
       <legend className="sr-only">{REORDER_COPY.reorder(source.label)}</legend>
-      <label className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm">
+      <label
+        className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm"
+        htmlFor={selectId}
+      >
         <span className="shrink-0">{REORDER_COPY.relativeTo}</span>
-        <select
-          className={`${FIELD_CONTROL} min-h-target min-w-0 truncate`}
+        <NativeSelect
+          id={selectId}
+          className="min-h-target min-w-0 truncate"
           value={target.id}
           onChange={select}
           onKeyDown={keyDown}
-        >
-          {targets.map((tile) => (
-            <option key={tile.id} value={tile.id}>
-              {tile.label}
-            </option>
-          ))}
-        </select>
+          options={targets.map((tile) => ({
+            value: tile.id,
+            label: tile.label,
+          }))}
+        />
       </label>
       <div className="flex flex-wrap">
         {TILE_EDGES.map(({ edge, icon }) => (

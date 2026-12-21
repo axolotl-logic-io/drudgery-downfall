@@ -1,18 +1,21 @@
-import type { HomeSection } from "@/shared/domain/home/home-pins.ts";
+import type { HomeWidget } from "@/shared/domain/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/shared/domain/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
-import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { SCHEDULES_COPY } from "@/shared/presentation/copy/schedules.ts";
 import { pageTitle } from "@/shared/presentation/copy/site.ts";
 
-// Home, the signed-in landing page: the sections the user pins, which are
+// Home, the signed-in landing page: the widgets the user pins, which are
 // their health and experience (src/shared/presentation/copy/health.ts),
-// their Fight card (src/shared/presentation/copy/fights.ts), today's
-// activities, the streaks of every recurring task across their grimoires in a
-// grid for each cadence (src/shared/presentation/copy/cadence.ts), and Coming
-// Up (src/shared/presentation/copy/dates.ts). Then the site panel's link to it.
+// their Fight card (src/shared/presentation/copy/fights.ts), the passages
+// scheduled today, the streaks of every recurring task across their grimoires in a
+// grid for each cadence (src/shared/presentation/copy/cadence.ts). Then the
+// site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "done",
   missed: "not done",
@@ -26,15 +29,15 @@ function passageName(quest: string, list: string): string {
   return `${quest} \u203a ${list}`;
 }
 
-// A Home section's name and type, and what it shows, in the All sections
+// A Home widget's name and type, and what it shows, in the All widgets
 // table.
-interface SectionCopy {
+interface WidgetCopy {
   readonly name: string;
   readonly type: string;
   readonly shows: string;
 }
 
-function streaksSection(cadence: Cadence): SectionCopy {
+function streaksWidget(cadence: Cadence): WidgetCopy {
   const { heading, many, adverb } = CADENCE_COPY.words(cadence);
   return {
     name: heading,
@@ -43,9 +46,15 @@ function streaksSection(cadence: Cadence): SectionCopy {
   };
 }
 
-const ACTIVITIES_HEADING = "Today\u2019s activities";
+function addTask(cadence: Cadence): string {
+  return `Add ${CADENCE_COPY.words(cadence).adverb} task`;
+}
 
-const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
+const ALL_WIDGETS = "All widgets";
+
+const SCHEDULE_HEADING = "Today\u2019s schedule";
+
+const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
   vitals: {
     name: HEALTH_COPY.heading,
     type: "Vitals",
@@ -57,18 +66,13 @@ const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
     shows: "Your Badlands fight, or how the last one ended",
   },
   activities: {
-    name: ACTIVITIES_HEADING,
-    type: "Activities",
-    shows: "Tasks from the activities scheduled for today",
+    name: SCHEDULE_HEADING,
+    type: "Schedule",
+    shows: "The passages scheduled for today, with their tasks",
   },
-  daily: streaksSection("daily"),
-  weekly: streaksSection("weekly"),
-  monthly: streaksSection("monthly"),
-  "coming-up": {
-    name: DATES_COPY.home.heading,
-    type: "Prophecies",
-    shows: "Prophecies from today on",
-  },
+  daily: streaksWidget("daily"),
+  weekly: streaksWidget("weekly"),
+  monthly: streaksWidget("monthly"),
 };
 
 const HOME_COPY = {
@@ -79,20 +83,20 @@ const HOME_COPY = {
   taskColumn: "Recurring task",
   streakColumn: "Streak",
   today: "Today",
-  activitiesHeading: ACTIVITIES_HEADING,
-  noActivities: "No activities scheduled today.",
-  activityDate: (weekday: string, month: string, day: string): string =>
+  scheduleHeading: SCHEDULE_HEADING,
+  noSchedules: `To list a passage here, open it, select ${PASSAGES_COPY.settings}, then select ${SCHEDULES_COPY.add}.`,
+  scheduleDate: (weekday: string, month: string, day: string): string =>
     `${weekday}, ${month} ${day}`,
-  activityCount: (count: number): string => {
+  scheduleCount: (count: number): string => {
     if (count === 1) {
-      return "1 activity";
+      return "1 scheduled";
     }
-    return `${formatCount(count)} activities`;
+    return `${formatCount(count)} scheduled`;
   },
   checkedOffCount: (checked: number, total: number): string =>
     `${String(checked)} of ${String(total)} checked off`,
-  checkActivityTask: (task: string): string => `Check off ${task}`,
-  uncheckActivityTask: (task: string): string => `Uncheck ${task}`,
+  checkScheduledTask: (task: string): string => `Check off ${task}`,
+  uncheckScheduledTask: (task: string): string => `Uncheck ${task}`,
   // A recurring task's streak unit, after its number.
   streakUnit: (streak: number, cadence: Cadence): string => {
     const { one, many } = CADENCE_COPY.words(cadence);
@@ -107,32 +111,38 @@ const HOME_COPY = {
   // A square's period and mark, for screen readers.
   period: (period: string, mark: DayMark): string =>
     `${period}: ${MARK_TEXT[mark]}`,
-  noTasks: (cadence: Cadence): string =>
-    `No ${CADENCE_COPY.words(cadence).adverb} tasks yet.`,
-  addTask: (cadence: Cadence): string =>
-    `Add ${CADENCE_COPY.words(cadence).adverb} task`,
+  // In place of a streak table with no task: how to add one, below the
+  // table, or, with no Tasks passage to add it to, how to make one first.
+  noTasks: (cadence: Cadence, canAdd: boolean): string => {
+    const { adverb } = CADENCE_COPY.words(cadence);
+    if (canAdd) {
+      return `To add a ${adverb} task, select ${addTask(cadence)} below.`;
+    }
+    return `To add a ${adverb} task, first add a ${PASSAGES_COPY.kinds.task} passage. Go to ${GRIMOIRES_PAGE_COPY.name}, open a grimoire and select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}.`;
+  },
+  addTask,
   add: "Add",
   cancel: "Cancel",
   close: "Close",
-  taskField: "Task",
+  taskField: PASSAGES_COPY.task,
   passageField: "Passage",
   passageName,
   taskAdded: (text: string, quest: string, list: string): string =>
     `Added \u201c${text}\u201d to ${passageName(quest, list)}.`,
-  // The pinned sections, and the table of every section under them.
-  pinned: "Pinned",
-  sectionCount: (count: number): string => {
+  // The pinned widgets, and the table of every widget under them.
+  pinned: "Pinned Widgets",
+  widgetCount: (count: number): string => {
     if (count === 1) {
-      return "1 section";
+      return "1 widget";
     }
-    return `${formatCount(count)} sections`;
+    return `${formatCount(count)} widgets`;
   },
   separator: " \u00b7 ",
   drag: "drag to arrange",
-  noPins: "Pin a section from All sections to show it here.",
-  all: "All sections",
-  sections: SECTIONS,
-  // A Fight section's size while no fight runs.
+  noPins: `To show a widget here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL_WIDGETS}.`,
+  all: ALL_WIDGETS,
+  widgets: WIDGETS,
+  // A Fight widget's size while no fight runs.
   noFight: "No fight",
   pinFailed: "The Home change could not be saved.",
   markUnavailable:

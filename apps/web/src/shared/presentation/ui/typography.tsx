@@ -5,8 +5,6 @@ import { mergeClasses } from "./merge-classes.ts";
 const HEADING_STYLES = {
   site: "font-display font-(--display-weight) text-site-title tracking-(--display-tracking) sm:text-site-title-wide",
   page: "min-w-0 wrap-anywhere font-heading font-semibold text-page-heading-phone tracking-tight sm:text-page-heading",
-  folio:
-    "wrap-anywhere font-heading font-semibold text-page-heading-phone leading-tight first-letter:me-(--initial-gap) first-letter:font-initial first-letter:font-normal first-letter:text-rubric first-letter:text-folio-initial first-letter:leading-none sm:text-page-heading",
   section: "font-heading font-semibold text-section-heading",
   header: "font-heading font-semibold text-header-title",
 };

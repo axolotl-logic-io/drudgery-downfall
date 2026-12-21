@@ -14,7 +14,7 @@ const meta = preview.meta({
   tags: ["autodocs"],
   args: {
     token: "story-verification-token",
-    destination: "/library",
+    destination: "/grimoires",
     timeZones: TIME_ZONES,
   },
 });

@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { fn } from "storybook/test";
 import {
+  NativeSelectField,
   SelectControl,
   SelectField,
   TextAreaField,
@@ -97,6 +98,41 @@ export const SelectDisabled = meta.story({
       label="Cadence"
       name="cadence"
       onValueChange={onCadence}
+      options={OPTIONS}
+    />
+  ),
+});
+
+export const NativeSelectDefault = meta.story({
+  render: () => (
+    <NativeSelectField
+      defaultValue="weekdays"
+      label="Cadence"
+      onValueChange={onCadence}
+      options={OPTIONS}
+    />
+  ),
+});
+
+export const NativeSelectWithHintAndError = meta.story({
+  render: () => (
+    <NativeSelectField
+      defaultValue="weekdays"
+      error="Choose how often the task comes back."
+      hint="How often the task comes back."
+      label="Cadence"
+      onValueChange={onCadence}
+      options={OPTIONS}
+    />
+  ),
+});
+
+export const NativeSelectDisabled = meta.story({
+  render: () => (
+    <NativeSelectField
+      defaultValue="weekdays"
+      disabled={true}
+      label="Cadence"
       options={OPTIONS}
     />
   ),

@@ -11,7 +11,7 @@ import {
 import type { UserId } from "@/shared/domain/ids.ts";
 import { withPinChange } from "@/shared/domain/passages/passage-pin-layout.ts";
 
-// Pins, unpins or moves a Home section. The account's row lock keeps two
+// Pins, unpins or moves a Home widget. The account's row lock keeps two
 // changes from saving over each other.
 async function changeHomePins(
   user: UserId,

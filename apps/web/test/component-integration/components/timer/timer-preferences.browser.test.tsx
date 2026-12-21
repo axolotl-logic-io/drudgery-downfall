@@ -8,16 +8,12 @@ import {
   vi,
 } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
-import { SOUNDS_COPY } from "@/shared/presentation/copy/sounds.ts";
 import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { swatchLabel } from "../../../support/parts/appearance/browser.ts";
 import {
   openPanel,
   sitePanel,
 } from "../../../support/parts/site-panel/browser.ts";
-import { timerPreferences } from "../../../support/parts/timer-preferences/browser.ts";
-import { listenForSounds } from "../../../support/sound-test-kit.ts";
 import { setViewport } from "../../../support/stable/browser.ts";
 import { named } from "../../../support/stable/named.ts";
 import {
@@ -35,7 +31,6 @@ vi.mock(
 );
 
 const SCHEDULE = { workMinutes: 50, breakMinutes: 10, startMs: T } as const;
-const PHONE_WIDTH = 320;
 const DESKTOP_WIDTH = 1280;
 const HEIGHT = 900;
 const PARTWAY = 25;
@@ -103,81 +98,5 @@ describe("Timer preferences", () => {
       .toBeChecked();
     await expect.element(phaseHeading("Break")).toBeVisible();
     await expect.element(countdown()).toHaveTextContent("10:00");
-  });
-
-  describe("use_case_timer_copy_link", () => {
-    test.each([DESKTOP_WIDTH, PHONE_WIDTH])(
-      "reports the copy outcome at %i px",
-      async (width: number) => {
-        await setViewport({ width, height: HEIGHT });
-        await renderTimer(SCHEDULE);
-
-        await expect
-          .element(page.getByRole(...named("button", TIMER_COPY.copyLink)))
-          .not.toBeInTheDocument();
-
-        await timerPreferences.open();
-
-        await expect
-          .element(timerPreferences.dialog().getByRole("radio"))
-          .not.toBeInTheDocument();
-
-        const copy = vi
-          .spyOn(navigator.clipboard, "writeText")
-          .mockResolvedValue();
-        await timerPreferences
-          .dialog()
-          .getByRole(...named("button", TIMER_COPY.copyLink))
-          .click();
-
-        expect(copy).toHaveBeenCalledWith(globalThis.location.href);
-        await expect
-          .element(
-            page.getByRole("status").filter({ hasText: TIMER_COPY.copied }),
-          )
-          .toBeVisible();
-
-        copy.mockRejectedValue(new Error("Clipboard denied"));
-        await timerPreferences
-          .dialog()
-          .getByRole(...named("button", TIMER_COPY.copyLink))
-          .click();
-
-        await expect
-          .element(
-            page.getByRole("alert").filter({ hasText: TIMER_COPY.copyFailed }),
-          )
-          .toBeVisible();
-        await expect.element(countdown()).toBeVisible();
-      },
-    );
-  });
-
-  test("silences the Timer when Timer sounds are off in Timer preferences", async () => {
-    const played = listenForSounds();
-    await setViewport({ width: DESKTOP_WIDTH, height: HEIGHT });
-    const { returnToTabAt } = await renderTimer(SCHEDULE, T);
-    await timerPreferences.open();
-    const timerSounds = timerPreferences
-      .dialog()
-      .getByRole(...named("switch", SOUNDS_COPY.kinds.timer));
-
-    await expect.element(timerSounds).toBeChecked();
-    await expect
-      .element(
-        timerPreferences
-          .dialog()
-          .getByRole(...named("switch", SOUNDS_COPY.kinds.experience)),
-      )
-      .not.toBeInTheDocument();
-
-    await timerSounds.click();
-
-    await expect.element(timerSounds).not.toBeChecked();
-
-    returnToTabAt(minutesAfter(SCHEDULE, SCHEDULE.workMinutes));
-
-    await expect.element(phaseHeading("Break")).toBeVisible();
-    expect(played()).toStrictEqual([]);
   });
 });

@@ -2,23 +2,19 @@ import { and, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
-import { SPELL_COLUMNS } from "@/server/infrastructure/db/grimoire-today.ts";
+import { TASK_COLUMNS } from "@/server/infrastructure/db/grimoire-today.ts";
 import {
   passageChangeOpenTo,
   passageOpenTo,
-  spellOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import {
   events,
   sharedHealing,
 } from "@/server/infrastructure/db/tables/events.ts";
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { sameActivity } from "@/shared/domain/activities/activity-plan.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -26,11 +22,11 @@ import {
   type UserId,
 } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { SPELL_ID, type SpellId } from "@/shared/domain/passages/spell.ts";
+import { TASK_ID, type TaskId } from "@/shared/domain/passages/task.ts";
 import {
   SAVED_INSTANT,
-  SPELL_RECORD,
-} from "@/shared/domain/passages/spell-record.ts";
+  TASK_RECORD,
+} from "@/shared/domain/passages/task-record.ts";
 import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
 import {
   insertionPosition,
@@ -58,8 +54,6 @@ const PASSAGE_INVERSE = z.object({
   kind: z.enum([
     "add",
     "edit",
-    "date",
-    "activity",
     "split",
     "check",
     "recurring",
@@ -70,18 +64,18 @@ const PASSAGE_INVERSE = z.object({
   redo: z.literal(true).optional(),
   // Both lists get a copy of the same move, even with different versions.
   moveId: z.guid().optional(),
-  before: SPELL_RECORD.optional(),
-  after: SPELL_RECORD.optional(),
+  before: TASK_RECORD.optional(),
+  after: TASK_RECORD.optional(),
   // The list items a split added after the item it split.
-  added: z.array(SPELL_RECORD).optional(),
-  neighbour: SPELL_ID.optional(),
+  added: z.array(TASK_RECORD).optional(),
+  neighbour: TASK_ID.optional(),
   checkOff: CHECK_OFF.optional(),
   checkOffAfter: CHECK_OFF.optional(),
 });
 
 type Inverse = z.infer<typeof PASSAGE_INVERSE>;
-type SavedRow = z.infer<typeof SPELL_RECORD>;
-type Row = typeof spells.$inferSelect;
+type SavedRow = z.infer<typeof TASK_RECORD>;
+type Row = typeof tasks.$inferSelect;
 
 interface ExistingRows {
   readonly current: Row;
@@ -142,24 +136,22 @@ async function undoCheckOff(
   }
 }
 
-// Whether a row's task, date and activity are as a record saved them.
-function sameTask(a: Row, b: SavedRow): boolean {
+// Whether a row's check-off state is as a record saved it.
+function sameTaskState(a: Row, b: SavedRow): boolean {
   return (
     a.taskNumber === b.taskNumber &&
     a.checkedOff === b.checkedOff &&
     a.recurring === b.recurring &&
-    a.cadence === b.cadence &&
-    a.day === b.day &&
-    sameActivity(a.activity, b.activity)
+    a.cadence === b.cadence
   );
 }
 
-// Whether a spell still has the content and task state saved for reversal.
-function sameSpell(current: Row, saved: SavedRow): boolean {
+// Whether a task still has the content and task state saved for reversal.
+function sameTask(current: Row, saved: SavedRow): boolean {
   return (
     current.text === saved.text &&
     current.listId === saved.listId &&
-    sameTask(current, saved)
+    sameTaskState(current, saved)
   );
 }
 
@@ -196,15 +188,15 @@ async function unsplit(
   added: readonly SavedRow[],
 ): Promise<boolean> {
   const ids = added.map(({ id }) => id);
-  const parts = and(inArray(spells.id, ids), spellOpenTo(user));
-  const present = await tx.select(SPELL_COLUMNS).from(spells).where(parts);
+  const parts = and(inArray(tasks.id, ids), taskOpenTo(user));
+  const present = await tx.select(TASK_COLUMNS).from(tasks).where(parts);
   const unchanged = added.every((part) =>
-    present.some((row) => row.id === part.id && sameSpell(row, part)),
+    present.some((row) => row.id === part.id && sameTask(row, part)),
   );
   if (!unchanged) {
     return false;
   }
-  await tx.delete(spells).where(parts);
+  await tx.delete(tasks).where(parts);
   return true;
 }
 
@@ -215,8 +207,8 @@ async function reverseExisting(
 ): Promise<number | undefined> {
   const { tx, user } = scope;
   const { current, before, after } = rows;
-  const target = and(eq(spells.id, current.id), spellOpenTo(user));
-  let update: Partial<typeof spells.$inferInsert>;
+  const target = and(eq(tasks.id, current.id), taskOpenTo(user));
+  let update: Partial<typeof tasks.$inferInsert>;
   switch (inverse.kind) {
     case "edit": {
       const changesText = before.text !== after.text;
@@ -235,39 +227,20 @@ async function reverseExisting(
       }
       break;
     }
-    case "activity":
-      if (
-        current.text !== after.text ||
-        !sameActivity(current.activity, after.activity)
-      ) {
-        return;
-      }
-      update = { text: before.text, activity: before.activity ?? null };
-      break;
-    case "date":
     case "split": {
-      if (
-        current.text !== after.text ||
-        (inverse.kind === "date" && current.day !== after.day) ||
-        (inverse.kind === "split" && current.listId !== after.listId)
-      ) {
+      if (current.text !== after.text || current.listId !== after.listId) {
         return;
       }
-      if (inverse.kind === "split") {
-        const added = inverse.added ?? [];
-        if (inverse.redo === true) {
-          if (added.length === 0) {
-            return;
-          }
-          await insertSplitParts(tx, user, current, added);
-        } else if (!(await unsplit(scope, added))) {
+      const added = inverse.added ?? [];
+      if (inverse.redo === true) {
+        if (added.length === 0) {
           return;
         }
+        await insertSplitParts(tx, user, current, added);
+      } else if (!(await unsplit(scope, added))) {
+        return;
       }
       update = { text: before.text };
-      if (inverse.kind === "date") {
-        update.day = before.day;
-      }
       break;
     }
     case "check":
@@ -332,14 +305,13 @@ async function reverseExisting(
         recurring: before.recurring,
         recurringSince: before.recurringSince ?? null,
         cadence: before.cadence,
-        day: before.day,
       };
       break;
     }
     default:
       return;
   }
-  await tx.update(spells).set(update).where(target);
+  await tx.update(tasks).set(update).where(target);
   if (
     inverse.kind === "check" ||
     inverse.kind === "move" ||
@@ -377,22 +349,22 @@ async function reverse(
     return;
   }
   const target = and(
-    eq(spells.id, recorded.id),
-    eq(spells.questId, recorded.questId),
-    spellOpenTo(user),
+    eq(tasks.id, recorded.id),
+    eq(tasks.questId, recorded.questId),
+    taskOpenTo(user),
   );
   let columns:
-    | typeof SPELL_COLUMNS
-    | ReturnType<typeof getTableColumns<typeof spells>> = SPELL_COLUMNS;
+    | typeof TASK_COLUMNS
+    | ReturnType<typeof getTableColumns<typeof tasks>> = TASK_COLUMNS;
   if (
     inverse.kind === "move" ||
     (inverse.redo === true && inverse.kind === "check")
   ) {
-    columns = getTableColumns(spells);
+    columns = getTableColumns(tasks);
   }
   const [current] = await tx
     .select(columns)
-    .from(spells)
+    .from(tasks)
     .where(target)
     .for("update");
   if (after === undefined && before !== undefined && current === undefined) {
@@ -402,7 +374,7 @@ async function reverse(
       before.listId,
       inverse.neighbour,
     );
-    await tx.insert(spells).values({ ...before, position });
+    await tx.insert(tasks).values({ ...before, position });
     return {
       ...flipped(inverse),
       after: { ...before, position },
@@ -426,7 +398,7 @@ async function reverse(
       return;
     }
     const changesPosition = inverse.kind === "place" || inverse.kind === "move";
-    let neighbour: SpellId | undefined;
+    let neighbour: TaskId | undefined;
     if (changesPosition) {
       neighbour = await nextItem(tx, user, current);
     }
@@ -447,11 +419,11 @@ async function reverse(
     }
     return { ...flipped(inverse), after: saved, neighbour };
   }
-  if (!sameSpell(current, after)) {
+  if (!sameTask(current, after)) {
     return;
   }
   const neighbour = await nextItem(tx, user, current);
-  await tx.delete(spells).where(target);
+  await tx.delete(tasks).where(target);
   return { ...flipped(inverse), neighbour };
 }
 

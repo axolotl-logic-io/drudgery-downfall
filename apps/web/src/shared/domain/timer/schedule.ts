@@ -74,7 +74,6 @@ const START_CLOCK_SKEW_MS: number = MS_PER_MINUTE;
 
 // The path segments of a timer link: /timer/<work>/<break>/<start>.
 const TIMER_PATH = "/timer";
-const TIMER_SETUP_PATH = "/timer/setup";
 const DIGITS = /^\d{1,15}$/u;
 
 // A period's length: a whole number of minutes from 1 up to LONGEST_MINUTES.
@@ -150,15 +149,6 @@ function parseGlobalTimerSchedule(
 // are lengths a timer can run.
 function parseTimerDurations(value: unknown): TimerDurations | undefined {
   return DURATIONS.safeParse(value).data;
-}
-
-// A whole number of minutes typed into a timer length field.
-function parseTimerMinutes(input: string): number | undefined {
-  const digits = input.trim();
-  if (!DIGITS.test(digits)) {
-    return undefined;
-  }
-  return MINUTES.safeParse(digits).data;
 }
 
 function timeIntoCycle(schedule: TimerSchedule, elapsedMs: number): number {
@@ -258,12 +248,10 @@ export {
   msUntilNextSecond,
   parseGlobalTimerSchedule,
   parseTimerDurations,
-  parseTimerMinutes,
   parseTimerSchedule,
   SCHEDULE,
   sprintStartMs,
   TIMER_PATH,
-  TIMER_SETUP_PATH,
   type TimerDurations,
   type TimerPhase,
   timerPhaseAt,
@@ -278,7 +266,3 @@ export const TIMER_ONLY_VALUE = "focus";
 export function isTimerFocus(mode: string | string[] | undefined): boolean {
   return mode === TIMER_ONLY_VALUE;
 }
-
-// Existing timer links can open Timer preferences on arrival.
-export const TIMER_PREFERENCES_PARAM = "preferences";
-export const TIMER_PREFERENCES_OPEN = "open";

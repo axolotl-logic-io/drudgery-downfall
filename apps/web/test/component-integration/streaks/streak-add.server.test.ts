@@ -11,7 +11,10 @@ import {
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import {
+  LEGACY_LIFE_TASKS_NAME,
+  type PassageId,
+} from "@/shared/domain/passages/passage.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -29,18 +32,11 @@ interface Destination {
 
 async function newGrimoirePassages(owner: User): Promise<{
   readonly tasks: Destination;
-  readonly ideas: Destination;
 }> {
   const quest = await testData(owner).quest("Garden");
-  const [tasks, ideas] = await readPassages(owner.id, quest.id);
-  requireTestCondition(
-    tasks !== undefined && ideas !== undefined,
-    "Garden has no starting lists",
-  );
-  return {
-    tasks: { id: tasks.id, questId: quest.id },
-    ideas: { id: ideas.id, questId: quest.id },
-  };
+  const [tasks] = await readPassages(owner.id, quest.id);
+  requireTestCondition(tasks !== undefined, "Garden has no starting lists");
+  return { tasks: { id: tasks.id, questId: quest.id } };
 }
 
 function addMonthly(
@@ -103,7 +99,7 @@ describe("use_case_home_add_recurring_task", () => {
 
     expect(version).toBe(before.list.version + 1);
     expect(
-      added.list?.spells.map(({ text, recurring, cadence }) => ({
+      added.list?.tasks.map(({ text, recurring, cadence }) => ({
         text,
         recurring,
         cadence,
@@ -126,18 +122,9 @@ describe("use_case_home_add_recurring_task", () => {
       },
     );
 
-    expect(undone.list?.spells.map(({ text }) => text)).toStrictEqual([
+    expect(undone.list?.tasks.map(({ text }) => text)).toStrictEqual([
       "Buy gloves",
     ]);
-  });
-
-  test("adding a recurring task to a plain list is refused", async () => {
-    const owner = await testUser();
-    const { ideas } = await newGrimoirePassages(owner);
-
-    await expect(
-      addMonthly(owner, ideas, "Prune the roses"),
-    ).resolves.toStrictEqual({ result: "missing" });
   });
 
   test("adding a recurring task to a deleted quest is refused", async () => {
@@ -164,7 +151,7 @@ describe("use_case_home_add_recurring_task", () => {
       savePassage(
         owner.id,
         life.id,
-        { name: "Spells", type: "task" },
+        { name: LEGACY_LIFE_TASKS_NAME, type: "task" },
         { listId: tasks.id },
       ),
     ).resolves.toMatchObject({ id: tasks.id });

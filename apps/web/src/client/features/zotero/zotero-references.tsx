@@ -132,6 +132,9 @@ function PinnedZoteroReferences({
       size={COPY.count(open.length)}
       onPin={onPin}
     >
+      {references.length === 0 && (
+        <p className="py-2 text-muted text-sm">{COPY.pinnedEmpty}</p>
+      )}
       {open.length > 0 && rows(list.name, open)}
       {buried.length > 0 && (
         <>
@@ -244,7 +247,7 @@ function ReferenceRow({
     onEdit({ kind: "bury", id: reference.id, buried: !reference.buried });
   }, [onEdit, reference.buried, reference.id]);
   let burialIcon: "bury" | "unbury" = "bury";
-  let burialLabel = COPY.bury;
+  let burialLabel: string = COPY.bury;
   if (reference.buried) {
     burialIcon = "unbury";
     burialLabel = COPY.unbury;
@@ -304,7 +307,7 @@ function ReferenceRow({
   );
 }
 
-// A Zotero Collection list's references in the list's order, narrowed by
+// A Zotero List passage's references in the list's order, narrowed by
 // the search and the filters, with the buried ones under Buried. Everyone
 // in the quest may reorder the others while nothing narrows them, bury and
 // unbury them, and mark them when markable; each mark waits for the

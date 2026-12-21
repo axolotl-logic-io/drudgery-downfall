@@ -27,7 +27,6 @@ function EditableListRow({
   disabled,
   badge,
   detail,
-  date,
   match = "",
   layout = "rows",
 }: {
@@ -57,14 +56,6 @@ function EditableListRow({
     | undefined;
   readonly disabled: boolean;
   readonly badge?: ReactNode;
-  readonly date?:
-    | {
-        readonly leaf: ReactNode;
-        readonly past: boolean;
-        readonly today: boolean;
-        readonly fresh: boolean;
-      }
-    | undefined;
   readonly detail?: ReactNode;
   readonly match?: string;
   readonly layout?: "rows" | "cards";
@@ -107,7 +98,7 @@ function EditableListRow({
   const toggleItem = useCallback((): void => {
     reportAsyncEventFailure(check?.toggle());
   }, [check]);
-  const withControl = check !== undefined || date !== undefined;
+  const withControl = check !== undefined;
   const card = layout === "cards";
   let columns = "grid-cols-row-actions max-item-actions:grid-cols-1";
   if (withControl) {
@@ -116,9 +107,6 @@ function EditableListRow({
   const rowStyle = mergeClasses(
     "relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
     columns,
-    date !== undefined && "gap-x-1 py-0.5",
-    date?.today === true && "bg-accent/14",
-    date?.fresh === true && "inset-ring-2 inset-ring-accent",
     card &&
       "border border-line/60 bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
   );
@@ -137,9 +125,6 @@ function EditableListRow({
           onChange={toggleItem}
         />
       )}
-      {date !== undefined && (
-        <span className="row-span-2 min-w-0 self-center">{date.leaf}</span>
-      )}
       <Button
         ref={editRef}
         variant="item"
@@ -147,7 +132,6 @@ function EditableListRow({
         className={mergeClasses(
           "min-w-0 whitespace-pre-wrap",
           withControl && "max-item-actions:font-semibold",
-          date?.past === true && "text-muted",
           card && "font-semibold",
         )}
         aria-label={EDITABLE_LIST_COPY.edit(editLabel, text)}
@@ -199,7 +183,6 @@ function EditableListRow({
           className={mergeClasses(
             "col-start-1 -col-end-1 min-w-0 max-item-actions:-col-end-1",
             !card && "-mt-1.5 pb-2.5",
-            date !== undefined && "col-start-2 col-end-3",
           )}
         >
           {detail}

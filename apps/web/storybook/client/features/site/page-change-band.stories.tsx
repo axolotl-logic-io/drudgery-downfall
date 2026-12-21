@@ -6,7 +6,7 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const TRAIL: JSX.Element = (
   <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5">
-    <span className="text-muted">Library</span>
+    <span className="text-muted">Grimoires</span>
     <span aria-hidden="true" className="text-muted">
       /
     </span>

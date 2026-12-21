@@ -7,12 +7,7 @@ import { ZOTERO_COPY } from "./zotero.ts";
 const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
   essay: "Outline sections and write paragraphs.",
   task: "Check off tasks once or set them to repeat.",
-  plain: "Anything to keep, one line each.",
-  "quick-note": "Thoughts of up to 1000 characters, each with its date.",
   tally: "Counts of something done each day.",
-  date: "Days to keep in mind, such as deadlines and birthdays, in day order.",
-  schedule:
-    "Activities at set hours on chosen weekdays. Each colors the header while it takes place and gathers its tasks on Home.",
   "zotero-collection":
     "Works Cited entries from one of your Zotero collections.",
 };
@@ -20,13 +15,15 @@ const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
 const NEW_PASSAGE_TILES: Readonly<Record<PassageKind, string>> = {
   essay: "An outline and prose",
   task: "To check off",
-  plain: "To keep",
-  "quick-note": "Dated thoughts",
   tally: "Daily counts",
-  date: "Days ahead",
-  schedule: "Hours of the week",
   "zotero-collection": "Works Cited from your library",
 };
+
+// The pin button's name before the thing it pins, as the empty-state
+// tutorials name it.
+const PIN = "Pin";
+const ALL_PASSAGES = "All passages";
+const NEW_PASSAGE = "New passage";
 
 const GRIMOIRE_OVERVIEW_COPY = {
   // The grimoire's pinned passages under its name, each shown in full, in the
@@ -37,18 +34,19 @@ const GRIMOIRE_OVERVIEW_COPY = {
     count: (count: number): string => formatCount(count),
     dragHint: { before: "Drag", after: "to stack or pair passages" },
     // In place of the pinned passages while none is pinned.
-    none: "Pin a passage from All passages to show it here in full.",
-    // A pinned Zotero Collection passage's fold of its buried references.
+    none: `To show a passage here in full, select ${PIN} next to it in ${ALL_PASSAGES}.`,
+    // A pinned Zotero List passage's fold of its buried references.
     buried: (count: number): string => `${formatCount(count)} buried`,
     sections: "Sections",
   },
   // The pin buttons of a pinned passage and of the All passages table, named for
   // the passage.
-  pin: (list: string): string => `Pin ${list}`,
+  pinAction: PIN,
+  pin: (list: string): string => `${PIN} ${list}`,
   unpin: (list: string): string => `Unpin ${list}`,
   // The table of every passage in the grimoire, under the pinned passages.
   allPassages: {
-    title: "All passages",
+    title: ALL_PASSAGES,
     count: (count: number): string => formatCount(count),
     pinned: "Pinned",
     kind: PASSAGES_COPY.fields.kind,
@@ -56,19 +54,20 @@ const GRIMOIRE_OVERVIEW_COPY = {
     size: "Size",
     // Under the table: the button that opens the New passage dialog, and what
     // it says once a passage is made.
-    newPassage: "New passage",
+    newPassage: NEW_PASSAGE,
+    // In place of the table while the grimoire has no passage.
+    none: `To add a passage, select ${NEW_PASSAGE} below.`,
     made: (list: string): string => `Made ${list}.`,
   },
   // A pinned passage's button that opens its Add dialog, and the dialog's
   // title, named for its passage.
-  addTo: (kind: PassageKind, list: string): string =>
-    `${PASSAGES_COPY.addSpell(kind)} to ${list}`,
-  // The dialog a pinned passage's Add opens, which adds one spell.
+  addTo: (list: string): string => `${PASSAGES_COPY.addTask} to ${list}`,
+  // The dialog a pinned passage's Add opens, which adds one task.
   adder: {
-    text: (kind: PassageKind): string => PASSAGES_COPY.spellName(kind).label,
+    text: PASSAGES_COPY.task,
     add: "Add",
     adding: "Adding…",
-    // Why the text is refused: the passage has a spell with that text.
+    // Why the text is refused: the passage has a task with that text.
     already: (text: string, done: boolean): string => {
       if (done) {
         return `“${text}” is already done.`;
@@ -105,7 +104,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     collapse: "Close grimoire panel",
   },
   // A passage's size beside its name: a task passage counts its open tasks.
-  // A Zotero Collection passage counts its references.
+  // A Zotero List passage counts its references.
   passageSize: (kind: PassageKind, count: number): string => {
     if (kind === "task") {
       return `${formatCount(count)} open`;
@@ -113,7 +112,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     if (kind === "zotero-collection") {
       return ZOTERO_COPY.list.count(count);
     }
-    return PASSAGES_COPY.itemCount(kind, count);
+    return PASSAGES_COPY.itemCount(count);
   },
 } as const;
 

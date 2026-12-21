@@ -31,7 +31,7 @@ import {
 // health_since is when the user's health started, full: when the account
 // was made, or when health began for an account made before it
 // (src/shared/domain/health/health.ts).
-// home_pins is the user's pinned Home sections in order, each with its row
+// home_pins is the user's pinned Home widgets in order, each with its row
 // (src/shared/domain/home/home-pins.ts). It is null until they change them.
 export const users = pgTable(
   "users",

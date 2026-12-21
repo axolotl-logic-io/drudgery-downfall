@@ -7,18 +7,15 @@ import { inTransaction } from "@/server/infrastructure/db/client.ts";
 import { GRIMOIRE_TODAY } from "@/server/infrastructure/db/grimoire-today.ts";
 import {
   passageOpenTo,
-  spellOpenTo,
   tallyDayOpenTo,
+  taskOpenTo,
 } from "@/server/infrastructure/db/owner-scope.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
-import {
-  passages,
-  spells,
-} from "@/server/infrastructure/db/tables/passages.ts";
+import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { SpellId } from "@/shared/domain/passages/spell.ts";
+import type { TaskId } from "@/shared/domain/passages/task.ts";
 import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
 
@@ -34,7 +31,7 @@ async function writeTallyDay(
   user: UserId,
   questId: GrimoireId,
   change: {
-    readonly id: SpellId;
+    readonly id: TaskId;
     // The quest's today when undefined.
     readonly date?: LocalDate | undefined;
     readonly amount: string;
@@ -45,18 +42,18 @@ async function writeTallyDay(
     inTransaction(async (tx) => {
       const [tally] = await tx
         .select({ today: sql<string>`${GRIMOIRE_TODAY}::text` })
-        .from(spells)
-        .innerJoin(passages, eq(passages.id, spells.listId))
+        .from(tasks)
+        .innerJoin(passages, eq(passages.id, tasks.listId))
         .where(
           and(
-            eq(spells.id, change.id),
-            eq(spells.questId, questId),
-            spellOpenTo(user),
+            eq(tasks.id, change.id),
+            eq(tasks.questId, questId),
+            taskOpenTo(user),
             passageOpenTo(user),
             eq(passages.type, "tally"),
           ),
         )
-        .for("update", { of: spells });
+        .for("update", { of: tasks });
       if (tally === undefined) {
         return "missing";
       }
@@ -96,7 +93,7 @@ async function writeTallyDay(
 function incrementTally(
   user: UserId,
   questId: GrimoireId,
-  { id, amount }: { readonly id: SpellId; readonly amount: string },
+  { id, amount }: { readonly id: TaskId; readonly amount: string },
 ): Promise<TallyResult> {
   return writeTallyDay(user, questId, { id, amount, add: true });
 }
@@ -110,7 +107,7 @@ function setTallyDay(
     date,
     total,
   }: {
-    readonly id: SpellId;
+    readonly id: TaskId;
     readonly date: LocalDate;
     readonly total: string;
   },

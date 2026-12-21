@@ -252,7 +252,7 @@ async function zoteroResult<Input, Outcome extends string>(
   }
 }
 
-// Syncs the owner's Zotero Collection list with its collection.
+// Syncs the owner's Zotero List passage with its collection.
 async function syncZoteroPassageAction(
   questId: string,
   listId: string,
@@ -397,7 +397,7 @@ async function discardZoteroChangesAction(
   return { ok: true, message: ZOTERO_COPY.settings.discarded };
 }
 
-// Removes the owner's Zotero Collection list, then opens the quest.
+// Removes the owner's Zotero List passage, then opens the quest.
 async function removeZoteroPassageAction(
   questId: string,
   listId: string,

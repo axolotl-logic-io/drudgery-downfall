@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { Panel } from "@/shared/presentation/ui/panel.tsx";
-import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
+import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 export const metadata: Metadata = {
   title: CREDITS_COPY.title,
@@ -13,9 +13,6 @@ export const metadata: Metadata = {
 export default function CreditsPage(): JSX.Element {
   return (
     <Panel className="flex flex-col gap-4" emphasis="feature">
-      <Heading as="h1" size="page">
-        {CREDITS_COPY.heading}
-      </Heading>
       <p>
         {CREDITS_COPY.iconCredit(
           <TextLink as="a" href="https://lucide.dev" key="lucide">

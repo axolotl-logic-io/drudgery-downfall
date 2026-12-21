@@ -1,9 +1,9 @@
 import { HomePins } from "@/client/features/home/home-pins.tsx";
-import type { HomePin, HomeSection } from "@/shared/domain/home/home-pins.ts";
-import type { HomeSectionView } from "@/shared/presentation/home/home-section-view.ts";
+import type { HomePin, HomeWidget } from "@/shared/domain/home/home-pins.ts";
+import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
-const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
+const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   vitals: {
     size: "Level 6 · 480 XP",
     body: (
@@ -21,10 +21,10 @@ const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
     ),
   },
   activities: {
-    size: "3 tasks today",
+    size: "2 scheduled",
     body: (
       <p className="text-muted text-sm">
-        Deep writing (2 open) and Household (1 open).
+        Thesis tasks (2 open) and Errands (1 open).
       </p>
     ),
   },
@@ -52,14 +52,6 @@ const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
       </p>
     ),
   },
-  "coming-up": {
-    size: "2 prophecies",
-    body: (
-      <p className="text-muted text-sm">
-        Submit chapter two draft in 3 days; colloquium rehearsal in 10 days.
-      </p>
-    ),
-  },
 };
 
 const DEFAULT_PINS: readonly HomePin[] = [
@@ -67,7 +59,7 @@ const DEFAULT_PINS: readonly HomePin[] = [
   { id: "fight", row: 0 },
   { id: "activities", row: 1 },
   { id: "daily", row: 2 },
-  { id: "coming-up", row: 2 },
+  { id: "weekly", row: 2 },
 ];
 
 const meta = preview.meta({
@@ -76,7 +68,7 @@ const meta = preview.meta({
     layout: "padded",
   },
   args: {
-    sections: SECTIONS,
+    widgets: WIDGETS,
   },
 });
 

@@ -1,15 +1,8 @@
-import type { Metadata } from "next";
-import type { JSX } from "react";
-import { TimerSetup } from "@/client/features/timer/timer-setup.tsx";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
+import { permanentRedirect } from "next/navigation";
+import { TIMER_PATH } from "@/shared/domain/timer/schedule.ts";
 
-export const metadata: Metadata = { title: TIMER_COPY.setupTitle };
-
-export default function TimerSetupPage(): JSX.Element {
-  return (
-    <TimerLayout>
-      <TimerSetup />
-    </TimerLayout>
-  );
+// The Timer panel starts timers now. Old links to the setup page open the
+// Timer page.
+export default function TimerSetupPage(): never {
+  permanentRedirect(TIMER_PATH);
 }

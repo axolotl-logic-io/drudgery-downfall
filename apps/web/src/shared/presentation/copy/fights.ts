@@ -82,12 +82,14 @@ function resultSentence(outcome: Outcome, monster: string): string {
   return `The ${monster} defeated you.`;
 }
 
+const CHOOSE = "Fight a monster";
+
 const FIGHTS_COPY = {
   heading: "Badlands fight",
   resultHeading: "Fight result",
   badlands: "Badlands",
   healAction: "Check off a recurring task",
-  choose: "Fight a monster",
+  choose: CHOOSE,
   fight: "Fight",
   fightMonster: (monster: string): string => `Fight ${monster}`,
   hitBy,
@@ -131,7 +133,7 @@ const FIGHTS_COPY = {
   artLicense: "CC BY 3.0",
 
   noHealth: "Heal by checking off recurring tasks to start a fight.",
-  noMonster: "No monster yet.",
+  noMonster: `To start a fight, select ${CHOOSE} below.`,
   flee: "Flee",
   fled: (monster: string): string => `You fled from the ${monster}.`,
   fleeUndone: "Flee undone.",

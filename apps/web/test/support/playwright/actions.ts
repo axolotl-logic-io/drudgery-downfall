@@ -1,10 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/server/infrastructure/db/client.ts";
-import { spells } from "@/server/infrastructure/db/tables/passages.ts";
+import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { pinPassage } from "@/server/writes/passages/passage-pin-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/spell-store.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { localDate } from "@/shared/domain/streaks/streaks.ts";
 import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
@@ -27,7 +27,7 @@ type ActionName =
   | "quick-add-task"
   | "start-timer"
   | "start-grimoire";
-type PageName = "home" | "overview" | "timer" | "library";
+type PageName = "home" | "overview" | "timer" | "grimoires";
 
 const GRIMOIRE = "Seed garden";
 const TASK = "Order seeds";
@@ -144,7 +144,7 @@ const ACTIONS: Record<
   "increment-tally": { page: "overview", prepare: incrementTally },
   "quick-add-task": { page: "home", prepare: addTask },
   "start-timer": { page: "timer", prepare: startTimer },
-  "start-grimoire": { page: "library", prepare: startGrimoire },
+  "start-grimoire": { page: "grimoires", prepare: startGrimoire },
 };
 
 async function seedAction(
@@ -158,9 +158,9 @@ async function seedAction(
     const task = await testData.task(quest, TASK, "daily");
     const yesterday = await testDatabaseTime(-1);
     await getDb()
-      .update(spells)
+      .update(tasks)
       .set({ createdAt: yesterday, recurringSince: yesterday })
-      .where(eq(spells.id, task.id));
+      .where(eq(tasks.id, task.id));
   } else {
     await testData.task(quest, TASK);
   }

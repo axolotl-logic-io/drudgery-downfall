@@ -127,7 +127,7 @@ function PinnedPassageCard({
   readonly href: Route;
   readonly size: string;
   readonly onPin: PinChanger;
-  // Whether a spell from another pinned passage is being dragged over it.
+  // Whether a task from another pinned passage is being dragged over it.
   readonly dropTarget?: boolean;
   readonly ref?: Ref<HTMLElement>;
   readonly children: ReactNode;

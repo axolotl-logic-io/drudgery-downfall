@@ -12,7 +12,7 @@ const meta = preview.meta({
     children: (
       <>
         <Heading as="h1" size="page">
-          Library
+          Grimoires
         </Heading>
         <Panel>
           <p>Thesis</p>

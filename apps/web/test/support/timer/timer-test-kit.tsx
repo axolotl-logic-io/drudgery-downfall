@@ -1,22 +1,19 @@
-// For the timer's browser tests, at every level: a running timer or its
-// setup rendered with a clock the test sets, and the tab brought back into
+// For the timer's browser tests, at every level: a running timer or the
+// Timer panel's controls rendered with a clock the test sets, and the tab brought back into
 // view, which makes the timer read the clock again. The test file mocks
 // next/navigation with timer-router.ts.
 
-import type { ReactNode } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { PageHeader } from "@/client/features/site/page-header.tsx";
 import { TimerContext } from "@/client/features/timer/account-timer-context.ts";
+import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
-import { TimerSetup } from "@/client/features/timer/timer-setup.tsx";
-import { TimerTrailTools } from "@/client/features/timer/timer-trail-tools.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
-import { USER_ID, type UserId } from "@/shared/domain/ids.ts";
+import { USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import {
   drawsArc,
   filledFraction,
@@ -48,10 +45,10 @@ function createTimerClock(initialMs: number): TestClock {
   };
 }
 
-const SETUP_ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000001");
-const SETUP_TIMER_PATH = sharedTimerPath(SETUP_ACCOUNT);
+const PANEL_ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000001");
 
-async function renderSetup(): Promise<
+// The Timer panel's controls for a signed-in account with no timer running.
+async function renderPanelTimer(): Promise<
   Pick<TestClock, "returnToTabAt"> & {
     readonly startTimer: (schedule: TimerSchedule) => Promise<TimerSchedule>;
   }
@@ -64,13 +61,13 @@ async function renderSetup(): Promise<
   await render(
     <TimerContext
       value={{
-        account: SETUP_ACCOUNT,
+        account: PANEL_ACCOUNT,
         schedule: undefined,
         history: [],
         start: startTimer,
       }}
     >
-      <TimerSetup clock={read} />
+      <PanelTimer clock={read} />
     </TimerContext>,
   );
   return { returnToTabAt, startTimer };
@@ -80,51 +77,22 @@ interface RunningTimer extends Pick<TestClock, "returnToTabAt"> {
   readonly unmount: () => Promise<void>;
 }
 
-// The schedule running, with the clock at nowMs, and the trail band's
-// tools for it, as they appear on the Timer page.
+// The schedule running, with the clock at nowMs, under the header and
+// trail of the Timer page.
 async function renderTimer(
   schedule: TimerSchedule,
   nowMs: number = schedule.startMs,
-  account?: UserId,
 ): Promise<RunningTimer> {
   const { read, returnToTabAt } = createTimerClock(nowMs);
-  let view: ReactNode = (
+  const screen = await render(
     <>
       <PageHeader
         showTimerPanel={false}
-        trail={
-          <TrailBand
-            items={[
-              {
-                label: TIMER_COPY.scheduleName(
-                  schedule.workMinutes,
-                  schedule.breakMinutes,
-                ),
-                action: <TimerTrailTools schedule={schedule} />,
-              },
-            ]}
-          />
-        }
+        trail={<TrailBand items={[{ label: TIMER_COPY.heading }]} />}
       />
       <TimerDisplay clock={read} schedule={schedule} />
-    </>
+    </>,
   );
-  if (account !== undefined) {
-    view = (
-      <TimerContext
-        value={{
-          account,
-          schedule,
-          history: [],
-          start: (next: TimerSchedule): Promise<TimerSchedule> =>
-            Promise.resolve(next),
-        }}
-      >
-        {view}
-      </TimerContext>
-    );
-  }
-  const screen = await render(view);
   return {
     returnToTabAt,
     unmount: (): Promise<void> => Promise.resolve(screen.unmount()),
@@ -286,12 +254,12 @@ function progressColor(): string {
 export {
   countdown,
   minutesAfter,
+  PANEL_ACCOUNT,
   phaseHeading,
   progressColor,
   progressShown,
-  renderSetup,
+  renderPanelTimer,
   renderTimer,
-  SETUP_TIMER_PATH,
   sand,
   sandHeight,
   T,

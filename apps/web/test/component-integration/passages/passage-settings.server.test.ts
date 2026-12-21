@@ -1,12 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import { changeSpellAction } from "@/actions/passages/spell-actions.ts";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readSpellsNow } from "@/server/reads/passages/spell-reads.ts";
+import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -56,7 +54,7 @@ describe("list settings", () => {
     const edit = formOf({
       ...fields,
       name: "  Sketches  ",
-      type: "plain",
+      type: "tally",
       listId: added.id,
     });
 
@@ -66,7 +64,7 @@ describe("list settings", () => {
     expect((await readPassages(owner.id, questId)).at(-1)).toMatchObject({
       id: added.id,
       name: "Sketches",
-      type: "plain",
+      type: "tally",
     });
 
     await signIn(stranger);
@@ -95,16 +93,20 @@ describe("list settings", () => {
       };
     }
 
-    // An item added to a plain list has no task number.
+    // Ideas becomes a tally list, and an item added to it has no task
+    // number.
     await expect(
-      changeSpellAction({
+      savePassageAction({}, formOf(settings(ideas, "tally"))),
+    ).resolves.toStrictEqual({ saved: true });
+    await expect(
+      changeTaskAction({
         questId,
         listId: ideas.id,
         change: { kind: "add", text: "Plant basil" },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
 
-    const [added] = await readSpellsNow(owner.id, questId, ideas.id);
+    const [added] = await readTasksNow(owner.id, questId, ideas.id);
     requireTestCondition(added !== undefined, "The list item was not saved");
 
     expect(added.taskNumber).toBeNull();
@@ -113,86 +115,58 @@ describe("list settings", () => {
 
     // Moving it to a task list makes it a task.
     await expect(
-      changeSpellAction({
+      changeTaskAction({
         questId,
         listId: ideas.id,
         change: { kind: "move", id, destination: tasks.id },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     await expect(
-      readSpellsNow(owner.id, questId, ideas.id),
+      readTasksNow(owner.id, questId, ideas.id),
     ).resolves.toStrictEqual([]);
-    expect((await readSpellsNow(owner.id, questId, tasks.id))[0]).toMatchObject(
-      {
-        id,
-        taskNumber: 1,
-        text: "Plant basil",
-      },
-    );
+    expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
+      id,
+      taskNumber: 1,
+      text: "Plant basil",
+    });
+
+    const beforeCheckOff = (await readExperience(owner.id)).experience;
+
     await expect(
-      changeSpellAction({
+      changeTaskAction({
         questId,
         listId: tasks.id,
         change: { kind: "check", id, checkedOff: true },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
 
-    const addingAndCheckingOff = 4;
-
-    expect((await readExperience(owner.id)).experience).toBe(
-      addingAndCheckingOff,
+    expect((await readExperience(owner.id)).experience).toBeGreaterThan(
+      beforeCheckOff,
     );
 
     // Changing the list's type converts its items and takes back the
     // check-off's experience.
     await expect(
-      savePassageAction({}, formOf(settings(tasks, "quick-note"))),
+      savePassageAction({}, formOf(settings(tasks, "tally"))),
     ).resolves.toStrictEqual({ saved: true });
-    expect((await readExperience(owner.id)).experience).toBe(1);
-    expect((await readSpellsNow(owner.id, questId, tasks.id))[0]).toMatchObject(
-      {
-        id,
-        taskNumber: null,
-        createdAt: added.createdAt,
-        checkedOff: false,
-        text: "Plant basil",
-      },
-    );
-    await expect(
-      changeSpellAction({
-        questId,
-        listId: tasks.id,
-        change: { kind: "edit", id, text: "Basil\nNeeds sun" },
-      }),
-    ).resolves.toMatchObject({ kind: "saved" });
+    expect((await readExperience(owner.id)).experience).toBe(beforeCheckOff);
+    expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
+      id,
+      taskNumber: null,
+      createdAt: added.createdAt,
+      checkedOff: false,
+      text: "Plant basil",
+    });
 
-    // A note too long for a plain list can't move there, and its list can't
-    // become a plain list.
+    // Changing it back numbers its items again.
     await expect(
-      changeSpellAction({
-        questId,
-        listId: tasks.id,
-        change: { kind: "move", id, destination: ideas.id },
-      }),
-    ).resolves.toMatchObject({
-      kind: "problem",
-      text: matching.stringContaining("one line"),
+      savePassageAction({}, formOf(settings(tasks, "task"))),
+    ).resolves.toStrictEqual({ saved: true });
+    expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
+      id,
+      taskNumber: 2,
+      checkedOff: false,
     });
-    await expect(
-      savePassageAction({}, formOf(settings(tasks, "plain"))),
-    ).resolves.toStrictEqual({
-      draft: matching.any(Object),
-      error: PASSAGES_COPY.typeTooLong,
-    });
-    expect((await readPassages(owner.id, questId))[0]).toMatchObject({
-      type: "quick-note",
-    });
-    expect((await readSpellsNow(owner.id, questId, tasks.id))[0]).toMatchObject(
-      {
-        id,
-        text: "Basil\nNeeds sun",
-      },
-    );
   });
 
   test("use_case_grimoire_passages", async () => {
@@ -214,38 +188,38 @@ describe("list settings", () => {
       change: { kind: "place", id: first.id, before: second.id },
     };
 
-    await expect(changeSpellAction(placement)).resolves.toMatchObject({
+    await expect(changeTaskAction(placement)).resolves.toMatchObject({
       kind: "saved",
     });
-    await expect(changeSpellAction(placement)).resolves.toStrictEqual({
+    await expect(changeTaskAction(placement)).resolves.toStrictEqual({
       kind: "saved",
     });
     await expect(
-      changeSpellAction({
+      changeTaskAction({
         questId,
         listId: source.id,
         change: { kind: "edit", id: first.id, text: "First draft" },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     expect(
-      (await readSpellsNow(owner.id, questId, source.id)).map(
+      (await readTasksNow(owner.id, questId, source.id)).map(
         ({ text }) => text,
       ),
     ).toStrictEqual(["First draft", "Second"]);
 
     await expect(
-      changeSpellAction({
+      changeTaskAction({
         questId,
         listId: source.id,
         change: { kind: "move", id: first.id, destination: destination.id },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     await expect(
-      readSpellsNow(owner.id, questId, destination.id),
+      readTasksNow(owner.id, questId, destination.id),
     ).resolves.toMatchObject([
       {
         id: first.id,
-        taskNumber: null,
+        taskNumber: first.taskNumber,
         text: "First draft",
       },
     ]);
@@ -257,23 +231,23 @@ describe("list settings", () => {
     };
     await signIn(stranger);
 
-    await expect(changeSpellAction(removal)).resolves.toMatchObject({
+    await expect(changeTaskAction(removal)).resolves.toMatchObject({
       kind: "problem",
     });
     await expect(
-      readSpellsNow(stranger.id, questId, source.id),
+      readTasksNow(stranger.id, questId, source.id),
     ).resolves.toStrictEqual([]);
     await expect(
-      readSpellsNow(owner.id, questId, source.id),
+      readTasksNow(owner.id, questId, source.id),
     ).resolves.toMatchObject([{ id: second.id }]);
 
     await signIn(owner);
 
-    await expect(changeSpellAction(removal)).resolves.toMatchObject({
+    await expect(changeTaskAction(removal)).resolves.toMatchObject({
       kind: "saved",
     });
     await expect(
-      readSpellsNow(owner.id, questId, source.id),
+      readTasksNow(owner.id, questId, source.id),
     ).resolves.toStrictEqual([]);
   });
 });

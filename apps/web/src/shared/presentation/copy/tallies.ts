@@ -19,7 +19,7 @@ export const TALLIES_COPY = {
   problems: {
     "invalid-amount":
       "Enter a number with at most 12 digits before the decimal point and 6 after it.",
-    missing: "This spell is unavailable.",
+    missing: "This task is unavailable.",
     "out-of-range": "Only the last seven days can be changed.",
     "too-large": "That would make the day’s total too large.",
   },

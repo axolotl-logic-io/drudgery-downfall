@@ -654,7 +654,7 @@ async function api(exchange: Exchange): Promise<void> {
     return;
   }
   if (url.pathname === "/keys/current") {
-    // Zotero spells the field userID.
+    // Zotero tasks the field userID.
     sendJson(response, {
       ...Object.fromEntries([["userID", Number(key.userId)]]),
       key: apiKey,

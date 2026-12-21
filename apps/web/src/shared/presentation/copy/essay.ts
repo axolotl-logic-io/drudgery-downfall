@@ -3,6 +3,14 @@ import {
   WORDS_PER_PARAGRAPH,
 } from "@/shared/domain/essays/essay-goal.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+
+const PARAGRAPH = "+ Paragraph";
+const SECTION = "+ Section";
+const ADD_NOTE = "Add a note";
+const ZOTERO_LIST: string = PASSAGES_COPY.kinds["zotero-collection"];
 
 function wordCount(count: number): string {
   return formatCount(count);
@@ -66,11 +74,13 @@ const ESSAY_COPY = Object.freeze({
   download: (filename: string): string => `Download ${filename}`,
   preparingDownload: "Preparing download…",
   downloadFailed: "Couldn’t prepare the download. Try again.",
-  empty: "Add a section or a paragraph to begin.",
+  // In place of an empty outline, on the essay's page and its pinned card.
+  empty: `To start writing, select ${PARAGRAPH} or ${SECTION} below.`,
+  pinnedEmpty: `To start writing, open this essay and select ${PARAGRAPH} or ${SECTION}.`,
   lastEdited: "Last edited paragraph",
   write: "Write",
-  paragraph: "+ Paragraph",
-  section: "+ Section",
+  paragraph: PARAGRAPH,
+  section: SECTION,
   dayTotals: "Day totals",
   today: "Today",
   dock: "Essay actions",
@@ -109,12 +119,10 @@ const ESSAY_COPY = Object.freeze({
   openInZotero: "Open in Zotero",
   noLongerInZotero: "no longer in Zotero",
   replaceCitation: "Find a replacement",
-  noCitationCollections:
-    "Citations come from Zotero Collection passages. On your grimoire, choose New passage, then Zotero Collection to import one.",
-  noMatchingReferences: "No references match your search.",
-  noReferences: "There are no references in these Zotero Collection passages.",
-  citationNeedsSync:
-    "Sync the Zotero Collection passage for default citation text.",
+  noCitationCollections: `To cite a work, first add a ${ZOTERO_LIST} passage. On the grimoire's page, select ${GRIMOIRE_OVERVIEW_COPY.allPassages.newPassage}, then select ${ZOTERO_LIST}.`,
+  noMatchingReferences: "No references match.",
+  noReferences: `To cite a work, add it to the collection in Zotero, then select ${ZOTERO_COPY.list.sync} on its ${ZOTERO_LIST} passage.`,
+  citationNeedsSync: "Sync the Zotero List passage for default citation text.",
   referenceUnavailable:
     "A reference changed while you were writing. Remove its citation, then save again.",
   buriedMatches: (count: number): string => {
@@ -168,7 +176,7 @@ const ESSAY_COPY = Object.freeze({
   // The Notes tab of the grimoire panel on an essay's pages.
   notes: {
     heading: "Essay notes",
-    add: "Add a note",
+    add: ADD_NOTE,
     field: "Note",
     edit: "Edit",
     delete: "Delete",
@@ -176,7 +184,7 @@ const ESSAY_COPY = Object.freeze({
     saving: "Saving…",
     cancel: "Cancel",
     hint: "Everyone who can edit the essay sees its notes.",
-    empty: "No notes yet.",
+    empty: `To add a note, select ${ADD_NOTE} above.`,
     problem: "Write the note in 1 to 4000 characters.",
     unavailable: "The essay or note is no longer available.",
     failed: "The note wasn’t saved. Try again.",

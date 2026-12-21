@@ -64,7 +64,7 @@ function SharedTimer({
           />
         )}
       </TimerLayout>
-      {focus === true && <TimerSidePanel kind="site-timer" />}
+      {focus === true && <TimerSidePanel />}
     </>
   );
 }

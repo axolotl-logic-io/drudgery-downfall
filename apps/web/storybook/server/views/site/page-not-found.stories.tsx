@@ -5,9 +5,9 @@ import preview from "../../../../.storybook/preview.tsx";
 const MISSING_GRIMOIRE_MESSAGE =
   "That grimoire can't be found. It may have been deleted, or the link may be wrong.";
 const LONG_MESSAGE =
-  "That page can't be found, and the address you followed may point to a page that was moved, renamed, or removed. Check the address, or go back to the Library to find what you were looking for.";
+  "That page can't be found, and the address you followed may point to a page that was moved, renamed, or removed. Check the address, or use the menu to find what you were looking for.";
 
-// What a page that isn't found shows: its message and a link to the Library.
+// What a page that isn't found shows: its heading and message.
 const meta = preview.meta({
   component: PageNotFound,
   tags: ["autodocs"],

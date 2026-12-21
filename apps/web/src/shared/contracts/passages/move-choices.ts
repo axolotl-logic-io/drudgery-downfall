@@ -5,7 +5,6 @@
 import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 
 // A quest a move can name, with its lists that hold items.
 interface MoveGrimoire {
@@ -14,7 +13,6 @@ interface MoveGrimoire {
   readonly active: boolean;
   readonly sharing: GrimoireSharing;
   readonly nextTaskNumber: number;
-  readonly today: LocalDate;
   readonly passages: readonly Passage[];
 }
 

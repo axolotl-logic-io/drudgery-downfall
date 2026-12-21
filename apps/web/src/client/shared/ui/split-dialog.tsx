@@ -4,7 +4,6 @@ import {
   type ChangeEvent,
   type ClipboardEvent,
   type JSX,
-  type KeyboardEvent,
   type SubmitEvent,
   useCallback,
   useId,
@@ -76,16 +75,13 @@ function SplitPart({
   const problemId = useId();
   const { key } = part;
   const change = useCallback(
-    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    (event: ChangeEvent<HTMLInputElement>): void => {
       onChange(key, event.currentTarget.value);
     },
     [key, onChange],
   );
   const paste = useCallback(
-    (event: ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-      if (editor.multiline === true) {
-        return;
-      }
+    (event: ClipboardEvent<HTMLInputElement>): void => {
       const lines = event.clipboardData
         .getData("text/plain")
         .split(LINE_BREAK)
@@ -97,20 +93,7 @@ function SplitPart({
       event.preventDefault();
       onPaste(key, lines);
     },
-    [editor.multiline, key, onPaste],
-  );
-  const keyDown = useCallback(
-    (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-      if (
-        event.key === "Enter" &&
-        (event.metaKey || event.ctrlKey) &&
-        editor.multiline === true
-      ) {
-        event.preventDefault();
-        event.currentTarget.form?.requestSubmit();
-      }
-    },
-    [editor.multiline],
+    [key, onPaste],
   );
   const remove = useCallback((): void => {
     onRemove(key);
@@ -118,10 +101,6 @@ function SplitPart({
   let describedBy: string | undefined;
   if (part.problem !== undefined) {
     describedBy = problemId;
-  }
-  let Field: "input" | "textarea" = "input";
-  if (editor.multiline === true) {
-    Field = "textarea";
   }
   return (
     <li className="relative grid grid-cols-split-part items-start gap-x-2 gap-y-1">
@@ -136,14 +115,13 @@ function SplitPart({
       <label className="sr-only" htmlFor={inputId}>
         {copy.part(number)}
       </label>
-      <Field
+      <input
         id={inputId}
         data-part={key}
-        className={`col-start-2 min-h-target [&:is(textarea)]:min-h-split-part-text [&:is(textarea)]:resize-y ${FIELD_CONTROL}`}
+        className={`col-start-2 min-h-target ${FIELD_CONTROL}`}
         value={part.text}
         onChange={change}
         onPaste={paste}
-        onKeyDown={keyDown}
         aria-invalid={part.problem !== undefined}
         aria-describedby={describedBy}
         maxLength={editor.maxLength * 2}
@@ -310,10 +288,7 @@ function SplitDialog({
     },
     [editor, onOpenChange, onSplit, parts, saving],
   );
-  let hint: JSX.Element | undefined;
-  if (editor.multiline !== true) {
-    hint = <FieldHint>{copy.pasteHint}</FieldHint>;
-  }
+  const hint = <FieldHint>{copy.pasteHint}</FieldHint>;
   const submitSplit = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       reportAsyncEventFailure(submit(event));

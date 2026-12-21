@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { type JSX, useEffect, useId, useSyncExternalStore } from "react";
 import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
 import { rememberDurations } from "@/client/features/timer/remembered-durations.ts";
@@ -14,7 +13,6 @@ import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
   formatRemaining,
-  TIMER_SETUP_PATH,
   type TimerPhase,
   type TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
@@ -36,7 +34,6 @@ import {
 import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
 import { TimerDial } from "@/shared/presentation/timer/timer-dial.tsx";
 import { TimerHourglass } from "@/shared/presentation/timer/timer-hourglass.tsx";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { ProgressArc } from "@/shared/presentation/ui/progress-arc.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
@@ -230,9 +227,9 @@ function SprintPassage({
 }
 
 // A running timer: the schedule's current phase, the time left of it and
-// its progress, kept to the browser's clock. Timer preferences are in the trail band (timer-trail-tools.tsx). It
-// plays the timer's sound as each period begins, and remembers the
-// schedule's durations for setup in this tab. A schedule that hasn't
+// its progress, kept to the browser's clock. It plays the timer's sound as
+// each period begins, and remembers the schedule's durations for the Timer
+// panel in this tab. A schedule that hasn't
 // started yet shows no countdown.
 function TimerDisplay({
   schedule,
@@ -313,16 +310,13 @@ function TimerDisplay({
   );
 }
 
-// What a timer link shows when it names no schedule the site can show:
-// why, and the way to set up a timer.
+// What a timer link shows when it names no schedule the site can show, and
+// why. The Timer panel starts a timer.
 function InvalidTimer(): JSX.Element {
   return (
     <div className="flex flex-col items-start gap-4">
       <Heading>{TIMER_COPY.invalidHeading}</Heading>
       <Notice>{TIMER_COPY.invalid}</Notice>
-      <Link href={TIMER_SETUP_PATH} {...buttonAppearance({})}>
-        {TIMER_COPY.invalidAction}
-      </Link>
     </div>
   );
 }

@@ -29,7 +29,7 @@ export default async function SettingsPage(): Promise<JSX.Element> {
         <AppearanceChoices settings={true} />
       </SettingsSection>
       <SettingsSection id={SOUNDS_ID} heading={SOUNDS_COPY.heading}>
-        <SoundChoices settings={true} />
+        <SoundChoices />
       </SettingsSection>
       <SettingsSection id={TIME_ZONE_ID} heading={ACCOUNT_COPY.timeZoneHeading}>
         <TimeZoneForm saved={user.timeZone} choices={timeZoneChoices()} />
