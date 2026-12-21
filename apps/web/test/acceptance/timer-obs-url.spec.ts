@@ -15,8 +15,8 @@ const DEFAULT_WORK_MINUTES = 50;
 const DEFAULT_BREAK_MINUTES = 10;
 const NEW_BREAK_MINUTES = 5;
 
-test.describe("use_case_timer_stream_url", () => {
-  test("the Timer panel starts the current timer, and its Stream URL follows it while signed out", {
+test.describe("use_case_timer_obs_url", () => {
+  test("the Timer panel starts the current timer, and its OBS URL follows it while signed out", {
     tag: "@navigation-context",
   }, async ({ account, page, newDevice }) => {
     const path = `${sharedTimerPath(account.id)}?theme=soot-brass`;
@@ -34,19 +34,15 @@ test.describe("use_case_timer_stream_url", () => {
       panel.getByRole(...named("button", TIMER_COPY.startAgain)),
     ).toBeVisible();
 
-    const opener = panel.getByRole(
-      ...named("button", TIMER_COPY.makeStreamUrl),
-    );
+    const opener = panel.getByRole(...named("button", TIMER_COPY.copyObsUrl));
     await click(opener);
-    const generator = page.getByRole(
-      ...named("dialog", TIMER_COPY.makeStreamUrl),
-    );
+    const generator = page.getByRole(...named("dialog", TIMER_COPY.copyObsUrl));
     await select(
-      generator.getByRole(...named("combobox", TIMER_COPY.streamTheme)),
+      generator.getByRole(...named("combobox", TIMER_COPY.obsStyle)),
       { label: THEME_COPY.themes["soot-brass"] },
     );
     await expect(
-      generator.getByRole(...named("textbox", TIMER_COPY.streamUrl)),
+      generator.getByRole(...named("textbox", TIMER_COPY.obsUrl)),
     ).toHaveValue(new URL(path, page.url()).href);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

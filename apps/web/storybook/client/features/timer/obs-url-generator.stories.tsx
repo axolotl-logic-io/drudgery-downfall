@@ -1,4 +1,4 @@
-import { StreamUrlGenerator } from "@/client/features/timer/stream-url-generator.tsx";
+import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";
@@ -11,7 +11,7 @@ const SCHEDULE: TimerSchedule = {
 };
 
 const meta = preview.meta({
-  component: StreamUrlGenerator,
+  component: ObsUrlGenerator,
   parameters: {
     layout: "centered",
   },
