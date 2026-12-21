@@ -157,7 +157,7 @@ function HomePins({
                         />
                       }
                       details={
-                        <span className="text-muted text-sm">
+                        <span className="min-w-0 text-muted text-sm">
                           {sectionDetail(id, size)}
                         </span>
                       }
