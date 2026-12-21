@@ -297,7 +297,7 @@ describe("quest Overview", () => {
     });
 
     test("keeps a checked-off recurring task in place, hides a checked-off one-off task and counts only open tasks", {
-      tags: ["feedback-recovery"],
+      tags: ["keyboard-focus"],
     }, async () => {
       await open(FOX_GRIMOIRE);
 
@@ -318,7 +318,8 @@ describe("quest Overview", () => {
         .toBeVisible();
 
       const check = holdAction(vi.mocked(changeSpellAction));
-      await checkboxOf(SKETCH).click();
+      checkboxOf(SKETCH).element().focus();
+      await userEvent.keyboard(" ");
 
       await expect(check.called).resolves.toStrictEqual([
         {
@@ -332,6 +333,7 @@ describe("quest Overview", () => {
       const sketch = checkboxOf(SKETCH);
 
       await expect.element(sketch).toBeChecked();
+      await expect.element(sketch).toHaveFocus();
 
       check.answer(
         savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, TASKS.version + 1),

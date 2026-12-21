@@ -71,8 +71,6 @@ import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { PassageSearch, PassageSearchResults } from "./passage-search.tsx";
 import { SpellRow } from "./spell-row.tsx";
 
-const PREVIEW_SPELLS = 3;
-
 interface PassageData {
   readonly questId: GrimoireId;
   readonly list: Passage;
@@ -85,7 +83,7 @@ interface PassageData {
 type PassageView =
   | { readonly view: "page" }
   | {
-      readonly view: "preview";
+      readonly view: "library";
       // The section's name, which tells it from another quest's list of the
       // same name on the Library.
       readonly label: string;
@@ -118,8 +116,8 @@ function withCheck(
   });
 }
 
-// The Overview card and Library preview show the same open spells with
-// different headings and add controls.
+// The Overview card and Library card show the same spells with different
+// headings and add controls.
 function PassageCardSpells({
   card,
   count,
@@ -129,7 +127,7 @@ function PassageCardSpells({
   children,
 }: {
   readonly card: PassageData &
-    Extract<PassageView, { view: "pinned" | "preview" }>;
+    Extract<PassageView, { view: "pinned" | "library" }>;
   readonly count: number;
   readonly sectionRef: RefObject<HTMLElement | null>;
   readonly addRef: RefObject<HTMLButtonElement | null>;
@@ -215,9 +213,9 @@ function PassageSpells(props: PassageProps): JSX.Element {
   const { type } = list;
   const isDate = type === "date";
   const isSchedule = type === "schedule";
-  const preview = view === "preview";
-  const showNumber = !(preview && props.heading === true);
-  const pinned = view === "pinned" || preview;
+  const library = view === "library";
+  const showNumber = !(library && props.heading === true);
+  const pinned = view === "pinned" || library;
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [pastOpen, setPastOpen] = useState(false);
@@ -404,7 +402,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
           layout={layout}
           card={tallyCardOf(item)}
           match={search}
-          compact={preview}
+          compact={library}
           showNumber={showNumber}
           showMove={showMove}
           onEdit={edit}
@@ -423,7 +421,7 @@ function PassageSpells(props: PassageProps): JSX.Element {
       list,
       run,
       search,
-      preview,
+      library,
       showMove,
       showNumber,
       tallyCardOf,
@@ -477,13 +475,13 @@ function PassageSpells(props: PassageProps): JSX.Element {
     return spells;
   }
   let body: JSX.Element | null;
-  if (props.view === "pinned" || props.view === "preview") {
+  if (props.view === "pinned" || props.view === "library") {
     const shown = shownItems(list, items, today);
     let spells: ReactNode;
     if (props.view === "pinned") {
       spells = <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>;
     } else {
-      spells = shown.slice(0, PREVIEW_SPELLS).map(row);
+      spells = shown.map(row);
     }
     body = (
       <PassageCardSpells

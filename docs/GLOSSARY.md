@@ -26,7 +26,7 @@ The grimoire every user has for the things they do every day. Each user has exac
 
 ### Pinned grimoire
 
-A grimoire the user keeps as a card under **Pinned** in the Library. The pins, their arrangement and each card's **Shows** choices are personal to that user. The card previews spells from the chosen passages, defaulting to the grimoire's pinned passages. The row's pin in **All grimoires** adds or removes its card. [Pin grimoires use case](../apps/web/use-cases/library-and-grimoires.md#use_case_pin_grimoires)
+A grimoire the user keeps as a card under **Pinned** in the Library. The pins, their arrangement and each card's **Shows** choices are personal to that user. The card shows the spells of the chosen passages, defaulting to the grimoire's pinned passages. The row's pin in **All grimoires** adds or removes its card. [Pin grimoires use case](../apps/web/use-cases/library-and-grimoires.md#use_case_pin_grimoires)
 
 ### Grimoire status
 

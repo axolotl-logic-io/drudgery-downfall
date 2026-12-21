@@ -82,11 +82,6 @@
       --page-frame-bottom: --spacing(10);
     }
 
-    --home-column-inset: max(
-      0px,
-      (min(100vw, var(--page-column-width)) - 48rem) /
-      2
-    );
     --side-panel-width: var(--site-panel-width);
     --side-panel-surface: var(--navigation-surface);
   }
@@ -106,11 +101,6 @@
   --spacing-trail-feedback: calc(var(--page-header-height) + --spacing(3));
   --spacing-timer-docked-gutter: calc(
     var(--page-column-wide-gutter) +
-    var(--timer-dock-inset)
-  );
-  --spacing-home-docked-inset: max(
-    0px,
-    var(--home-column-inset) -
     var(--timer-dock-inset)
   );
   --spacing-quest-feedback: calc(

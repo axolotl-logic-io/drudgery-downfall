@@ -14,23 +14,15 @@ export function signInLinkEmail({
   readonly url: string;
   readonly idempotencyKey: string;
 }): EmailMessage {
-  const {
-    subject,
-    greeting,
-    intro,
-    linkText,
-    expiry,
-    notRequested,
-    signOff,
-    signature,
-  } = LOGIN_EMAIL_COPY;
+  const { subject, greeting, intro, linkText, expiry, signOff, signature } =
+    LOGIN_EMAIL_COPY;
   return linkEmail({
     to,
     subject,
     before: [greeting, intro],
     url,
     linkText,
-    after: [expiry, notRequested],
+    after: [expiry],
     signOff,
     signature,
     idempotencyKey,
