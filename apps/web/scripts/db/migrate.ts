@@ -54,7 +54,7 @@ if (import.meta.main) {
     } else {
       // The error may hold connection details, so it isn't printed.
       console.error(
-        "The development database is unavailable or its migrations failed: run mise run doctor, and check Docker.",
+        "The development database is unavailable or its migrations failed: check that Docker is running, then run mise run setup.",
       );
     }
     process.exitCode = 1;

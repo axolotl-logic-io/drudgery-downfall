@@ -13,7 +13,7 @@ mise run setup
 mise run dev
 ```
 
-Run `mise run sign-in-link` in a second terminal in the same checkout and open the printed link to sign in. The developer account comes with an example garden grimoire that has one-off and recurring tasks, ideas, notes, tallies, and dates. Running the command again keeps your edits. The development server runs on port 3000. To use another port, set `PORT` or run `mise run dev -- --port PORT_NUMBER`, where `PORT_NUMBER` is the port you want. `sign-in-link` finds the port of the running server on its own.
+Run `mise run sign-in-link` in a second terminal in the same checkout and open the printed link to sign in. The development server runs on port 3000. To use another port, set `PORT` or run `mise run dev -- --port PORT_NUMBER`, where `PORT_NUMBER` is the port you want. `sign-in-link` finds the port of the running server on its own.
 
 Every checkout shares one development database, which `mise run dev` makes and migrates. If a branch's migrations differ from the database's, `db:migrate` resets it and its data is lost. `mise tasks` lists every task.
 

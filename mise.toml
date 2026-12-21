@@ -21,10 +21,6 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 description = "Install dependencies and prepare every app for development and tests"
 run = "mise run '//apps/...:setup'"
 
-[tasks.doctor]
-description = "Check every app's development prerequisites, settings and databases without changing them"
-run = "mise run '//apps/...:doctor'"
-
 [tasks.dev]
 description = "Serve the site on the development database"
 run = "mise run '//apps/...:dev'"

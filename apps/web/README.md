@@ -58,17 +58,6 @@ diagnostic upload excludes that directory.
 
 Every Playwright and Vitest browser test runs in Chromium only.
 
-The built-site tests print how long the site's build took and how long the
-tests ran once the web servers were ready. To list the 15 slowest tests and spec files
-too, run the built-site tests with the durations reporter:
-
-```sh
-mise run //apps/web:test:built-site -- --reporter=list,./scripts/test-env/playwright-durations.ts
-```
-
-That list replaces the run's usual reporters, so a failure prints no rerun
-command.
-
 To rerun only the failed tests from an earlier Playwright run, pass
 `--last-failed --last-failed-file` followed by the path to that run's
 `results/.last-run.json`.

@@ -1,10 +1,10 @@
 // The two Compose database servers, compose.dev-db.yml's and
 // compose.test-db.yml's: whether each is up, what holds its port when some
 // other program does, and the PostgreSQL version its pinned image runs.
-// `db:up` starts them, `mise run doctor` reports on them, and
-// local-databases.ts refuses a server of another version.
+// `db:up` starts them, and local-databases.ts refuses a server of another
+// version.
 //
-// Node built-ins only: setup and doctor use it before npm ci.
+// Node built-ins only: setup uses it before npm ci.
 
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -318,7 +318,7 @@ function pinnedVersionProblem(
   if (server === undefined || server.version === version) {
     return undefined;
   }
-  return `The server on 127.0.0.1:${port} runs PostgreSQL ${version}, but the ${server.label}'s image (${server.composeFile}) runs ${server.version}: some other server holds its port. Run mise run doctor to find it. ${NO_STAND_IN}`;
+  return `The server on 127.0.0.1:${port} runs PostgreSQL ${version}, but the ${server.label}'s image (${server.composeFile}) runs ${server.version}: some other server holds its port. Stop it, or free the port. ${NO_STAND_IN}`;
 }
 
 export type { DatabaseServer };
