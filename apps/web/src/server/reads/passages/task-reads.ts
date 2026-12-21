@@ -26,13 +26,12 @@ function toTask(row: Row): Task {
     checkedOff: row.checkedOff,
     recurring: row.recurring,
     cadence: row.cadence,
-    day: row.day,
     createdAt: row.createdAt,
   };
 }
 
 // The list's items, with each counted checked off as the columns say, in
-// their saved order; a Dates list's dates in day order before that.
+// their saved order.
 function passageRows(
   tx: Transaction | ReturnType<typeof getDb>,
   user: UserId,
@@ -64,7 +63,7 @@ function passageRows(
         taskOpenTo(user),
       ),
     )
-    .orderBy(tasks.day, tasks.position, tasks.id);
+    .orderBy(tasks.position, tasks.id);
   if (lock === true) {
     return Promise.resolve(query.for("update"));
   }

@@ -37,7 +37,6 @@ function task(text: string, more: Partial<Task> = {}): Task {
     taskNumber: 1,
     checkedOff: false,
     recurring: false,
-    day: null,
     cadence: "daily",
     createdAt: new Date("2026-11-10T08:00:00Z"),
     ...more,

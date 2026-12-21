@@ -43,8 +43,7 @@ const PASSAGES_COPY = {
   invalidChange: "This change is invalid.",
   changeProblems: {
     missing: "This passage or task is unavailable.",
-    "invalid-text":
-      "Use 1 to 200 characters on one line. A Notes passage allows up to 1000 characters across lines.",
+    "invalid-text": "Use 1 to 200 characters on one line.",
     unchanged: "Nothing changed.",
   },
   saveFailed: "The change could not be saved. Try again.",
@@ -97,7 +96,6 @@ const PASSAGES_COPY = {
     }
     return `It will lose its task number when moved to ${name}.`;
   },
-  chooseMoveDay: (list: string): string => `Choose a day for ${list}`,
   passageLeaves: (
     passage: string,
     from: string,
@@ -116,8 +114,6 @@ const PASSAGES_COPY = {
   actions: "Actions for this task",
   task: "Task",
   itemCount,
-  typeTooLong:
-    "Some tasks are too long for that kind. Shorten them to one line of 200 characters or fewer first.",
   taskNumber: (number: number): string => `Task #${formatCount(number)}`,
   fields: {
     name: "Passage name",
@@ -127,12 +123,10 @@ const PASSAGES_COPY = {
   },
   kinds: {
     essay: "Essay",
-    plain: "Plain",
     task: "Tasks",
-    "quick-note": "Notes",
     tally: "Tallies",
-    date: "Dates",
-    "zotero-collection": "Zotero Collection",
+    // The Zotero List kind, stored as "zotero-collection".
+    "zotero-collection": "Zotero List",
   },
 } as const;
 

@@ -12,7 +12,6 @@ interface Task {
   checkedOff: boolean;
   recurring: boolean;
   cadence: Cadence;
-  day: string | null;
   createdAt: Date;
 }
 

@@ -14,7 +14,7 @@ function filterMenu(
   );
 }
 
-// The menu that filters a Zotero Collection list's references, such as
+// The menu that filters a Zotero List passage's references, such as
 // hiding checked ones or showing only those with notes.
 const meta = preview.meta({
   component: ZoteroFilterMenu,

@@ -19,8 +19,7 @@ interface GrimoireSearchListPassage<Type extends PassageKind = PassageKind> {
 
 interface GrimoireSearchPassage extends GrimoireSearchListPassage {
   readonly quest: GrimoireSearchGrimoire;
-  // Open tasks, upcoming dated tasks, unburied references, essay words,
-  // or all tasks for Plain, Notes and Tallies.
+  // Open tasks, unburied references, essay words, or all tallies.
   readonly size: number;
 }
 

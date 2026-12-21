@@ -86,8 +86,7 @@ describe("use_case_new_grimoire", () => {
       })),
     ).toStrictEqual([
       { name: "Tasks", type: "task" },
-      { name: "Ideas", type: "plain" },
-      { name: "Dates", type: "date" },
+      { name: "Ideas", type: "task" },
     ]);
   });
 

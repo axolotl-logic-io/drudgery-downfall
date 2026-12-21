@@ -51,9 +51,8 @@ const ICON_PATHS = {
   flag: { stroke: "M3.5 14V2.5M3.5 3h8.5l-2.25 3 2.25 3H3.5" },
   // A page with a panel docked on its right, for the quest panel.
   sidebar: { stroke: "M2 2.5h12v11H2zM10 2.5v11" },
-  // The mirror image, a page with a panel docked on its left, for the site
-  // panel, with lines standing for the links in it.
-  "site-panel": { stroke: "M2 2.5h12v11H2zM6 2.5v11M3.5 5h1M3.5 7h1" },
+  // Three stacked lines, a hamburger menu, for the site panel.
+  menu: { stroke: "M2.5 4h11M2.5 8h11M2.5 12h11" },
   // Three dots, for additional actions.
   more: { stroke: "M3 8h.01M8 8h.01M13 8h.01" },
   // A four-pointed star, for a highlight.
@@ -79,22 +78,13 @@ const ICON_PATHS = {
   },
   // A screen on a stand, for streaming.
   screen: { stroke: "M2 3h12v8H2zM5.5 13.5h5M8 11v2.5" },
-  // The kinds of list, on New list's tiles: a checked box for Tasks, a
-  // bulleted list for Items, a pen for Notes, tally marks for Tallies and
-  // a calendar leaf for Dates and a written page for a Zotero Collection.
+  // The passage kinds, on New passage's tiles: a checked box for Tasks,
+  // tally marks for Tallies, and a written page for a Zotero List. The
+  // Zotero List icon is named for the stored kind, "zotero-collection".
   "list-task": { stroke: "M2.5 2.5h11v11h-11zM5 8l2 2 4-4" },
   "blank-page": { stroke: "M3 2.5h7l3 3v8H3zM10 2.5v3h3" },
-  "list-plain": {
-    stroke: "M5.5 4h8M5.5 8h8M5.5 12h8M2.75 4h.01M2.75 8h.01M2.75 12h.01",
-  },
-  "list-quick-note": {
-    stroke: "M3 13l.8-3.2L10.6 3 13 5.4l-6.8 6.8zM9.2 4.4l2.4 2.4",
-  },
   "list-tally": {
     stroke: "M3.5 3v10M6.25 3v10M9 3v10M11.75 3v10M2 10.5l11.5-5.5",
-  },
-  "list-date": {
-    stroke: "M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3",
   },
   section: {
     stroke:

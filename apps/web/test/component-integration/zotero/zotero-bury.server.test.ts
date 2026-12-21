@@ -1,4 +1,4 @@
-// Burying a Zotero Collection list's references against the test database
+// Burying a Zotero List passage's references against the test database
 // and the run's fake Zotero (test/support/zotero/fake-zotero.ts): who in a
 // quest may bury and unbury a reference, the place it comes back to, and
 // what a sync leaves.
@@ -204,7 +204,7 @@ describe("use_case_bury_zotero_reference", () => {
   });
 });
 
-describe("use_case_sync_zotero_collection_passage: burials", () => {
+describe("use_case_sync_zotero_list_passage: burials", () => {
   test("a sync keeps a reference buried and sends nothing for it", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: FOUR_BOOKS });

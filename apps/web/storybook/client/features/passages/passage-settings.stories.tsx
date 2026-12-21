@@ -64,7 +64,6 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
     active: true,
     sharing: { kind: "private" },
     nextTaskNumber: 4,
-    today: "2026-04-12",
     passages: [TASKS_PASSAGE],
   },
   {
@@ -73,7 +72,6 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
     active: true,
     sharing: { kind: "private" },
     nextTaskNumber: 2,
-    today: "2026-04-12",
     passages: [],
   },
 ];
@@ -144,7 +142,7 @@ export const EssayPassage = meta.story({
   },
 });
 
-export const ZoteroCollection = meta.story({
+export const ZoteroList = meta.story({
   args: {
     questId: THESIS_GRIMOIRE_ID,
     zotero: ZOTERO_PASSAGE,

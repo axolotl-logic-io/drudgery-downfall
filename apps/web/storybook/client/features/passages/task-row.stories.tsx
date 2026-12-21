@@ -1,17 +1,12 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { TaskRow } from "@/client/features/passages/task-row.tsx";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
-  COMING_DATE,
-  DEADLINES,
   DONE_TASK,
   OPEN_TASK,
-  PAST_DATE,
   RECURRING_TASK,
   TASKS,
-  TODAY,
 } from "../../../fixtures/passages.ts";
 
 const meta = preview.meta({
@@ -51,21 +46,3 @@ export const Compact = meta.story({
 });
 
 export const Busy = meta.story({ args: { busy: true } });
-
-export const ComingDate = meta.story({
-  args: {
-    item: COMING_DATE,
-    list: DEADLINES,
-    showNumber: false,
-    dated: { words: dayWords("2026-04-15", TODAY), fresh: true },
-  },
-});
-
-export const PastDate = meta.story({
-  args: {
-    item: PAST_DATE,
-    list: DEADLINES,
-    showNumber: false,
-    dated: { words: dayWords("2026-04-04", TODAY), fresh: false },
-  },
-});

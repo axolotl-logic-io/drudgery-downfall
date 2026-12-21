@@ -1,11 +1,11 @@
 import { formatCount, formatQuantity } from "./count.ts";
 import { SITE_COPY } from "./site.ts";
 
-// Zotero setup in the New passage dialog, the Zotero Collection passage page,
+// Zotero setup in the New passage dialog, the Zotero List passage page,
 // and its section on the grimoire's overview.
 const ZOTERO_COPY = {
   setup: {
-    title: "Add a Zotero Collection",
+    title: "Add a Zotero List",
     // The steps of Zotero setup in the New passage dialog.
     steps: {
       connect: "Connect",
@@ -31,7 +31,7 @@ const ZOTERO_COPY = {
       `Connected to Zotero as ${username}.`,
     disconnectConfirm: {
       title: "Disconnect Zotero?",
-      description: `${SITE_COPY.name} stops reaching your Zotero library. Your Zotero Collection passages stay, and show their last sync until you connect again.`,
+      description: `${SITE_COPY.name} stops reaching your Zotero library. Your Zotero List passages stay, and show their last sync until you connect again.`,
       confirm: "Disconnect",
       cancel: "Cancel",
     },
@@ -187,7 +187,7 @@ const ZOTERO_COPY = {
     count: (count: number): string =>
       formatQuantity(count, "reference", "references"),
   },
-  // The Filter menu beside the search on a Zotero Collection passage's page,
+  // The Filter menu beside the search on a Zotero List passage's page,
   // and what it hides.
   filters: {
     open: "Filter",

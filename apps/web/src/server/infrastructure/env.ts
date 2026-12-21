@@ -160,7 +160,7 @@ function isNextServer(): boolean {
 
 // The Zotero OAuth client that Drudgery's Downfall registered at
 // https://www.zotero.org/oauth/apps, or undefined when either half is unset,
-// which leaves Zotero Collection lists unavailable on the site.
+// which leaves Zotero List passages unavailable on the site.
 function readZoteroClientIfSet():
   | { readonly key: string; readonly secret: string }
   | undefined {

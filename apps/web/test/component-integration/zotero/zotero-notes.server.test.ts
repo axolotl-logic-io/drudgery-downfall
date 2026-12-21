@@ -1,4 +1,4 @@
-// Notes on the references of Zotero Collection lists, against the test
+// Notes on the references of Zotero List passages, against the test
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // reading Zotero's child notes, writing notes here, and sending them with
 // Sync, with who in a quest may do what.

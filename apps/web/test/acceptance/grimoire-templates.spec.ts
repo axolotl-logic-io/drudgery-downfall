@@ -67,12 +67,11 @@ test.describe("use_case_new_grimoire", () => {
     const passages = await readPassages(account.id, questId);
     expect(passages.map(({ name, type }) => [name, type])).toStrictEqual([
       ["Tasks", "task"],
-      ["Ideas", "plain"],
-      ["Dates", "date"],
+      ["Ideas", "task"],
     ]);
-    const [tasks, ideas, dates] = passages;
+    const [tasks, ideas] = passages;
     requireTestCondition(
-      tasks !== undefined && ideas !== undefined && dates !== undefined,
+      tasks !== undefined && ideas !== undefined,
       "Starter has missing lists",
     );
     const items = await readTasksNow(account.id, questId, tasks.id);
@@ -96,18 +95,9 @@ test.describe("use_case_new_grimoire", () => {
         checkedOff: false,
         recurring: false,
       },
-      {
-        text: "Add a dated task",
-        taskNumber: 3,
-        checkedOff: false,
-        recurring: false,
-      },
     ]);
     await expect(
       readTasksNow(account.id, questId, ideas.id),
-    ).resolves.toStrictEqual([]);
-    await expect(
-      readTasksNow(account.id, questId, dates.id),
     ).resolves.toStrictEqual([]);
 
     await click(
@@ -125,6 +115,6 @@ test.describe("use_case_new_grimoire", () => {
     );
     const added = taskRow(page, "Outline the chapter");
     await click(added.getByRole(...named("button", PASSAGES_COPY.actions)));
-    await expect(page.getByRole("menu").getByText("Task #4")).toBeVisible();
+    await expect(page.getByRole("menu").getByText("Task #3")).toBeVisible();
   });
 });

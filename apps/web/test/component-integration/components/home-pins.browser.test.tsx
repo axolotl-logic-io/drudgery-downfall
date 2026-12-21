@@ -42,7 +42,6 @@ const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
   daily: section("daily"),
   weekly: section("weekly"),
   monthly: section("monthly"),
-  "coming-up": section("coming-up"),
 };
 // A row for each section, under the header row.
 const TABLE_ROWS: number = HOME_SECTION.options.length + 1;

@@ -6,7 +6,6 @@ import {
   passages,
   tasks,
 } from "../../src/server/infrastructure/db/tables/passages.ts";
-import { users } from "../../src/server/infrastructure/db/tables/users.ts";
 import type { ListPassageKind } from "../../src/shared/domain/passages/passage.ts";
 import type { Cadence } from "../../src/shared/domain/streaks/streaks.ts";
 
@@ -17,7 +16,6 @@ const EXAMPLE_GRIMOIRE_ID = "7bc0165b-a767-45c3-a1bd-58d1a7823423";
 interface ExampleTask {
   readonly text: string;
   readonly cadence?: Cadence;
-  readonly daysFromToday?: number;
 }
 
 interface ExamplePassage {
@@ -41,7 +39,7 @@ const EXAMPLE_SCROLLS: readonly ExamplePassage[] = [
     ],
   },
   {
-    type: "plain",
+    type: "task",
     name: "Plant ideas",
     tasks: [
       { text: "Basil for the sunny corner" },
@@ -49,28 +47,10 @@ const EXAMPLE_SCROLLS: readonly ExamplePassage[] = [
     ],
   },
   {
-    type: "quick-note",
-    name: "Garden journal",
-    tasks: [
-      {
-        text: "The balcony gets direct sun until early afternoon.\nThe corner by the door stays cooler.",
-      },
-    ],
-  },
-  {
     type: "tally",
     name: "Seedlings planted",
-    tasks: [{ text: "Herbs" }, { text: "Flowers" }],
-  },
-  {
-    type: "date",
-    name: "Garden dates",
     pinned: true,
-    tasks: [
-      { text: "Plan the first round of planting", daysFromToday: -3 },
-      { text: "Start seeds indoors", daysFromToday: 0 },
-      { text: "Visit the seed swap", daysFromToday: 7 },
-    ],
+    tasks: [{ text: "Herbs" }, { text: "Flowers" }],
   },
 ];
 
@@ -106,9 +86,6 @@ async function seedExampleGrimoire(
     )
     .returning({ id: passages.id, position: passages.position });
   const passageIds = new Map(scrolls.map(({ id, position }) => [position, id]));
-  const today = sql`(
-    now() AT TIME ZONE (SELECT ${users.timeZone} FROM ${users} WHERE ${users.id} = ${userId})
-  )::date`;
 
   let nextTaskNumber = 1;
   const items = EXAMPLE_SCROLLS.flatMap(
@@ -117,17 +94,13 @@ async function seedExampleGrimoire(
       if (listId === undefined) {
         throw new Error("The example scroll was not saved.");
       }
-      return entries.map(({ text, cadence, daysFromToday }, position) => {
+      return entries.map(({ text, cadence }, position) => {
         let taskNumber: number | undefined;
         if (type === "task") {
           taskNumber = nextTaskNumber;
           nextTaskNumber += 1;
         }
-        let day: typeof today | undefined;
-        if (daysFromToday !== undefined) {
-          day = sql`${today} + ${daysFromToday}::int`;
-        }
-        let recurringSince: typeof today | undefined;
+        let recurringSince: ReturnType<typeof sql> | undefined;
         if (cadence !== undefined) {
           recurringSince = sql`now()`;
         }
@@ -137,7 +110,6 @@ async function seedExampleGrimoire(
           position,
           text,
           taskNumber,
-          day,
           cadence,
           recurring: cadence !== undefined,
           recurringSince,

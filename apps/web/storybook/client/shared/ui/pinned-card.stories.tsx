@@ -36,13 +36,13 @@ export const PassageCard = meta.story({
       href="/grimoires"
       list={{
         id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000901"),
-        name: "Field Notes",
-        type: "quick-note",
+        name: "Field Tasks",
+        type: "task",
         position: 0,
         version: 1,
       }}
       onPin={onPin}
-      size="8 notes"
+      size="8 tasks"
     >
       <p className="px-3 pb-2">The pressed ferns came from two collectors.</p>
     </PinnedPassageCard>

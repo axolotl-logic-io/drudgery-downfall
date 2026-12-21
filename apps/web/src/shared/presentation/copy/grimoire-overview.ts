@@ -7,10 +7,7 @@ import { ZOTERO_COPY } from "./zotero.ts";
 const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
   essay: "Outline sections and write paragraphs.",
   task: "Check off tasks once or set them to repeat.",
-  plain: "Anything to keep, one line each.",
-  "quick-note": "Thoughts of up to 1000 characters, each with its date.",
   tally: "Counts of something done each day.",
-  date: "Days to keep in mind, such as deadlines and birthdays, in day order.",
   "zotero-collection":
     "Works Cited entries from one of your Zotero collections.",
 };
@@ -18,10 +15,7 @@ const NEW_PASSAGE_HINTS: Readonly<Record<PassageKind, string>> = {
 const NEW_PASSAGE_TILES: Readonly<Record<PassageKind, string>> = {
   essay: "An outline and prose",
   task: "To check off",
-  plain: "To keep",
-  "quick-note": "Dated thoughts",
   tally: "Daily counts",
-  date: "Days ahead",
   "zotero-collection": "Works Cited from your library",
 };
 
@@ -35,7 +29,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     dragHint: { before: "Drag", after: "to stack or pair passages" },
     // In place of the pinned passages while none is pinned.
     none: "Pin a passage from All passages to show it here in full.",
-    // A pinned Zotero Collection passage's fold of its buried references.
+    // A pinned Zotero List passage's fold of its buried references.
     buried: (count: number): string => `${formatCount(count)} buried`,
     sections: "Sections",
   },
@@ -101,7 +95,7 @@ const GRIMOIRE_OVERVIEW_COPY = {
     collapse: "Close grimoire panel",
   },
   // A passage's size beside its name: a task passage counts its open tasks.
-  // A Zotero Collection passage counts its references.
+  // A Zotero List passage counts its references.
   passageSize: (kind: PassageKind, count: number): string => {
     if (kind === "task") {
       return `${formatCount(count)} open`;

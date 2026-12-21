@@ -33,7 +33,6 @@ function item(id: string, text: string, checkedOff = false): Task {
     taskNumber: null,
     checkedOff,
     recurring: false,
-    day: null,
     cadence: "daily",
     createdAt: new Date("2026-11-20T09:00:00Z"),
   };
@@ -54,7 +53,7 @@ const OTHER_QUOTE = item(
 );
 
 const QUOTES_FOLIO: PassageSummary = {
-  list: list(QUOTES, "Quotes", "plain"),
+  list: list(QUOTES, "Quotes", "task"),
   contents: [OPEN_QUOTE, OTHER_QUOTE],
   href: grimoirePath(GRIMOIRE, QUOTES),
 };
@@ -73,18 +72,16 @@ const ESSAY_FOLIO: PassageSummary = {
 };
 
 describe("use_case_open_grimoire: a list's size in the All lists table", () => {
-  test("counts a list's items, and a task list's open tasks", () => {
-    expect(passageSize(QUOTES_FOLIO, undefined)).toBe(
-      GRIMOIRE_OVERVIEW_COPY.passageSize("plain", 2),
+  test("counts a task list's open tasks", () => {
+    expect(passageSize(QUOTES_FOLIO)).toBe(
+      GRIMOIRE_OVERVIEW_COPY.passageSize("task", 2),
     );
-    expect(passageSize(TASKS_FOLIO, undefined)).toBe(
+    expect(passageSize(TASKS_FOLIO)).toBe(
       GRIMOIRE_OVERVIEW_COPY.passageSize("task", 0),
     );
   });
 
   test("counts an essay's words", () => {
-    expect(passageSize(ESSAY_FOLIO, undefined)).toBe(
-      ESSAY_COPY.words(ESSAY_WORDS),
-    );
+    expect(passageSize(ESSAY_FOLIO)).toBe(ESSAY_COPY.words(ESSAY_WORDS));
   });
 });

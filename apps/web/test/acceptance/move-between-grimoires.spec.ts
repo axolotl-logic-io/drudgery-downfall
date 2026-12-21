@@ -1,7 +1,6 @@
 // The scenarios in issue #1529, through the built site.
 import { expect, type Locator } from "@playwright/test";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
@@ -15,7 +14,6 @@ import { named } from "../support/stable/named.ts";
 import { click, fill, open, select } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
-import { ownLife } from "./life-test-kit.ts";
 
 const PHRASEBOOK = "Buy a Portuguese phrasebook";
 const ALL_PASSAGES = new RegExp(
@@ -24,8 +22,7 @@ const ALL_PASSAGES = new RegExp(
 );
 
 interface Pages {
-  readonly life: string;
-  readonly lifeId: string;
+  readonly notebook: string;
   readonly ideasId: string;
   readonly tasks: string;
   readonly ideas: string;
@@ -41,22 +38,20 @@ const test = base.extend<{ readonly pages: Pages }>({
     }: { readonly account: User; readonly testData: TestData },
     use: (pages: Pages) => Promise<void>,
   ): Promise<void> => {
-    await ensureLife(account.id);
-    const life = await ownLife(account.id);
+    const notebook = await testData.quest("Notebook");
     const portuguese = await testData.quest("Learn Portuguese");
-    const [tasks, ideas, dates] = await readPassages(account.id, life.id);
+    const [tasks, ideas] = await readPassages(account.id, notebook.id);
     const [portugueseTasks] = await readPassages(account.id, portuguese.id);
     requireTestCondition(
       tasks !== undefined &&
         ideas !== undefined &&
-        dates !== undefined &&
         portugueseTasks !== undefined,
       "The starting lists are present",
     );
     await ["First task", "Second task", "Third task", PHRASEBOOK].reduce(
       async (previous, text) => {
         await previous;
-        await writePassageContents(account.id, life.id, tasks.id, {
+        await writePassageContents(account.id, notebook.id, tasks.id, {
           kind: "add",
           text,
         });
@@ -71,17 +66,16 @@ const test = base.extend<{ readonly pages: Pages }>({
       await previous;
       await testData.task(portuguese, text);
     }, Promise.resolve());
-    await writePassageContents(account.id, life.id, ideas.id, {
+    await writePassageContents(account.id, notebook.id, ideas.id, {
       kind: "add",
       text: "Read more poetry",
     });
 
     await use({
-      life: `/grimoires/${life.id}`,
-      lifeId: life.id,
+      notebook: `/grimoires/${notebook.id}`,
       ideasId: ideas.id,
-      tasks: `/grimoires/${life.id}?section=${tasks.id}`,
-      ideas: `/grimoires/${life.id}?section=${ideas.id}`,
+      tasks: `/grimoires/${notebook.id}?section=${tasks.id}`,
+      ideas: `/grimoires/${notebook.id}?section=${ideas.id}`,
       portuguese: `/grimoires/${portuguese.id}`,
       portugueseTasks: `/grimoires/${portuguese.id}?section=${portugueseTasks.id}`,
     });
@@ -107,7 +101,7 @@ test.describe("use_case_move_passage", () => {
     );
     await expect(
       page.getByText(
-        "Ideas and its 1 task will leave Life for Learn Portuguese.",
+        "Ideas and its 1 task will leave Notebook for Learn Portuguese.",
         { exact: true },
       ),
     ).toBeVisible();
@@ -160,9 +154,9 @@ test.describe("use_case_move_passage", () => {
     await expect(passageRow(allPassages, STARTING_TASKS_NAME)).toContainText(
       "3 open",
     );
-    await expect(passageRow(allPassages, "Ideas")).toContainText("0 tasks");
-    await expect(passageRow(allPassages, "Poetry")).toContainText("1 task");
-    await open(page, pages.life);
+    await expect(passageRow(allPassages, "Ideas")).toContainText("0 open");
+    await expect(passageRow(allPassages, "Poetry")).toContainText("1 open");
+    await open(page, pages.notebook);
     await expect(passageNames.filter({ hasText: "Ideas" })).toHaveCount(0);
   });
 });

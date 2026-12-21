@@ -13,7 +13,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000751");
 const LIFE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000752");
-const TODAY = "2026-04-12";
 const CREATED_AT = new Date("2026-03-10T10:00:00Z");
 
 const TASKS_PASSAGE: Passage = {
@@ -24,10 +23,10 @@ const TASKS_PASSAGE: Passage = {
   version: 3,
 };
 
-const DEADLINES_PASSAGE: Passage = {
+const READING_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000762"),
-  name: "Deadlines",
-  type: "date",
+  name: "Reading",
+  type: "task",
   position: 1,
   version: 1,
 };
@@ -40,7 +39,6 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
   {
@@ -50,20 +48,18 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: true,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
 ];
 
-const DEADLINE_TASKS: readonly Task[] = [
+const READING_TASKS: readonly Task[] = [
   {
     id: TASK_ID.parse("00000000-0000-4000-8000-000000000773"),
-    text: "Submit seminar response paper",
-    taskNumber: null,
+    text: "Read the seminar response papers",
+    taskNumber: 3,
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: "2026-04-16",
     createdAt: CREATED_AT,
   },
 ];
@@ -74,10 +70,10 @@ const THESIS_TASKS_SUMMARY: PassageSummary = {
   href: grimoirePath(THESIS_ID, TASKS_PASSAGE.id),
 };
 
-const THESIS_DEADLINES_SUMMARY: PassageSummary = {
-  list: DEADLINES_PASSAGE,
-  contents: DEADLINE_TASKS,
-  href: grimoirePath(THESIS_ID, DEADLINES_PASSAGE.id),
+const THESIS_READING_SUMMARY: PassageSummary = {
+  list: READING_PASSAGE,
+  contents: READING_TASKS,
+  href: grimoirePath(THESIS_ID, READING_PASSAGE.id),
 };
 
 const THESIS_ENTRY: GrimoireListEntry = {
@@ -98,9 +94,8 @@ const THESIS_ENTRY: GrimoireListEntry = {
 
 const THESIS_FOLIO: GrimoireFolio = {
   id: THESIS_ID,
-  passages: [THESIS_TASKS_SUMMARY, THESIS_DEADLINES_SUMMARY],
+  passages: [THESIS_TASKS_SUMMARY, THESIS_READING_SUMMARY],
   defaultPassages: [TASKS_PASSAGE.id],
-  today: TODAY,
   tallies: undefined,
 };
 
@@ -144,8 +139,8 @@ export const PairedPassages = meta.story({
   args: {
     entry: THESIS_ENTRY,
     folio: THESIS_FOLIO,
-    selected: [TASKS_PASSAGE.id, DEADLINES_PASSAGE.id],
-    shown: [THESIS_TASKS_SUMMARY, THESIS_DEADLINES_SUMMARY],
+    selected: [TASKS_PASSAGE.id, READING_PASSAGE.id],
+    shown: [THESIS_TASKS_SUMMARY, THESIS_READING_SUMMARY],
   },
 });
 

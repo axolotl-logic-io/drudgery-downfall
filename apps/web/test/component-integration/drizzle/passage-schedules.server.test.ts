@@ -52,7 +52,7 @@ describe("passage schedules migration", () => {
         `),
         ).resolves.toStrictEqual([
           {
-            types: ["date", "plain", "task", "task"],
+            types: ["task", "task"],
             tasks: ["task"],
             notes: 1,
             changes: 1,

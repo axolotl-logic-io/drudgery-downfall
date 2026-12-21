@@ -335,22 +335,6 @@ vi.mock(import("@/server/reads/tallies/tally-reads.ts"), () => ({
   >(() => Promise.resolve(undefined)),
 }));
 
-// Home reads the dates coming up and the Dates lists it can add to, and a
-// quest's page its today. Tests of those pages supply their own answers; by
-// default nothing is coming up, there is no Dates list and the quest's
-// today is 30 November 2026.
-vi.mock(import("@/server/reads/passages/date-store.ts"), () => ({
-  readComingUp: vi.fn<
-    typeof import("@/server/reads/passages/date-store.ts").readComingUp
-  >(() => Promise.resolve([])),
-  readGrimoireToday: vi.fn<
-    typeof import("@/server/reads/passages/date-store.ts").readGrimoireToday
-  >(() => Promise.resolve("2026-11-30")),
-  readDatePassages: vi.fn<
-    typeof import("@/server/reads/passages/date-store.ts").readDatePassages
-  >(() => Promise.resolve({ choices: [], defaultPassage: undefined })),
-}));
-
 // Quests reads these. Tests of the page supply their own answers; by
 // default the user has no quests and no task matches, and
 // the page counts its words to the test's own time.

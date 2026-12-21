@@ -6,18 +6,14 @@ import { PASSAGE_ID } from "./passage.ts";
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;
 
-// A date's calendar day, such as 2026-12-03.
-const TASK_DAY = z.iso.date();
-
 // How many list items a split can make from one.
 const SPLIT_PARTS = { min: 2, max: 20 } as const;
 
 const TASK_CHANGE = z.discriminatedUnion("kind", [
-  // A new list item, with an optional day for a date or cadence for a task.
+  // A new list item, with an optional cadence for a task.
   z.object({
     kind: z.literal("add"),
     text: z.string(),
-    day: TASK_DAY.optional(),
     cadence: z.enum(CADENCES).optional(),
   }),
   z.object({ kind: z.literal("undo"), version: z.number().int().positive() }),
@@ -28,13 +24,6 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     id: TASK_ID,
     text: z.string(),
     cadence: z.enum(CADENCES).nullable().optional(),
-  }),
-  // A date's text and day changed together, as Change date saves them.
-  z.object({
-    kind: z.literal("date"),
-    id: TASK_ID,
-    text: z.string(),
-    day: TASK_DAY,
   }),
   // A list item replaced by its parts, in its place: the first part keeps
   // the item, and the rest are new list items after it.
@@ -50,14 +39,12 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
   }),
   z.object({ kind: z.literal("remove"), id: TASK_ID }),
   // A list item moved to another list, just before the task before, or to
-  // its end when before is omitted or no longer in it; into a Dates list, as
-  // a date on day, or today without one.
+  // its end when before is omitted or no longer in it.
   z.object({
     kind: z.literal("move"),
     id: TASK_ID,
     destination: PASSAGE_ID,
     destinationGrimoire: GRIMOIRE_ID.optional(),
-    day: TASK_DAY.optional(),
     before: TASK_ID.optional(),
   }),
   z.object({
@@ -83,4 +70,4 @@ type PassageHistoryRequest = Pick<
 };
 
 export type { PassageChangeRequest, PassageHistoryRequest, TaskChange, TaskId };
-export { PASSAGE_CHANGE_REQUEST, SPLIT_PARTS, TASK_CHANGE, TASK_DAY, TASK_ID };
+export { PASSAGE_CHANGE_REQUEST, SPLIT_PARTS, TASK_CHANGE, TASK_ID };

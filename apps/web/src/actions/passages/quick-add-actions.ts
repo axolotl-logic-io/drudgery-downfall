@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
@@ -15,7 +14,6 @@ import {
   checkQuickAddText,
   type QuickAddGrimoire,
 } from "@/shared/domain/passages/quick-add.ts";
-import { TASK_DAY } from "@/shared/domain/passages/task.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 
 type QuickAddResult =
@@ -33,7 +31,6 @@ const REQUEST = z.object({
   questId: GRIMOIRE_ID,
   listId: PASSAGE_ID,
   text: z.string(),
-  day: TASK_DAY.optional(),
   checkedOff: z.boolean().optional(),
 });
 
@@ -44,20 +41,13 @@ async function listQuickAddGrimoires(): Promise<QuickAddGrimoire[]> {
     quests
       .filter(({ status }) => status === "active")
       .map(async ({ id, name, sharing }) => {
-        const [passages, today] = await Promise.all([
-          readPassages(user.id, id),
-          readGrimoireToday(user.id, id),
-        ]);
-        if (today === undefined) {
-          return [];
-        }
+        const passages = await readPassages(user.id, id);
         return [
           {
             id,
             name,
             sharing,
-            today,
-            // Only item lists can take Quick Add entries.
+            // Only list passages can take Quick Add entries.
             passages: passages.flatMap(
               ({ id: listId, name: passageName, type }) => {
                 const itemType = LIST_PASSAGE_KIND.safeParse(type).data;
@@ -89,7 +79,6 @@ async function saveQuickAdd(request: unknown): Promise<QuickAddResult> {
     kind: "quick-add",
     checkedOff: input.checkedOff,
     text: checked.text,
-    day: input.day,
   });
   if (result === "invalid-text") {
     return { kind: "problem", text: QUICK_ADD_COPY.tooLongForPassage };

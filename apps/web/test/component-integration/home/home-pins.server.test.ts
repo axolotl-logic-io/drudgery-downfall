@@ -38,21 +38,18 @@ describe("use_case_home_pins", () => {
       changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
     ).resolves.toStrictEqual({ ok: true });
     await expect(
-      changeHomePinAction({ kind: "pin", id: "coming-up", pinned: true }),
+      changeHomePinAction({ kind: "pin", id: "daily", pinned: true }),
     ).resolves.toStrictEqual({ ok: true });
     await expect(
       changeHomePinAction({
         kind: "move",
-        id: "coming-up",
+        id: "daily",
         target: "activities",
         edge: "above",
       }),
     ).resolves.toStrictEqual({ ok: true });
 
-    expect(pinRows(await read())).toStrictEqual([
-      ["coming-up"],
-      ["activities"],
-    ]);
+    expect(pinRows(await read())).toStrictEqual([["daily"], ["activities"]]);
     await expect(readHomePins(other.id)).resolves.toStrictEqual([]);
   });
 

@@ -11,7 +11,7 @@
 // reading a quest reads its owner's time zone too
 // (src/server/infrastructure/db/grimoire-today.ts), which names no one.
 //
-// A Zotero Collection list is reached through its quest like any list:
+// A Zotero List passage is reached through its quest like any list:
 // everyone the quest is open to may see its references, checkmarks and
 // sync results, and mark its references, which leaves pending changes that
 // they all share. Only the quest's owner may set it up, change its
@@ -112,7 +112,7 @@ function passageOpenTo(user: UserId): SQL {
 }
 
 // A `lists` row of a quest owner owns, for what only the owner may do to
-// a list, such as removing a Zotero Collection list.
+// a list, such as removing a Zotero List passage.
 function passageOwnedBy(owner: UserId): SQL {
   return inArray(passages.questId, ownedGrimoireIds(owner));
 }

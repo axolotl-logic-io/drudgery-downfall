@@ -338,10 +338,7 @@ function StreakTable({
         today={today}
       />
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <HomeTaskAdd
-          action={add}
-          destination={{ passages: taskPassages, cadence }}
-        />
+        <HomeTaskAdd action={add} passages={taskPassages} cadence={cadence} />
       </div>
     </div>
   );

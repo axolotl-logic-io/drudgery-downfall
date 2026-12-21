@@ -17,11 +17,7 @@ import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import {
-  type PassageKind,
-  taskLimit,
-  taskText,
-} from "@/shared/domain/passages/passage.ts";
+import { TASK_LINE_MAX, TASK_TEXT } from "@/shared/domain/passages/passage.ts";
 import type {
   PassageChangeRequest,
   TaskChange,
@@ -215,21 +211,24 @@ function useTallyCards(
   };
 }
 
-function editorFor(type: PassageKind): EditorOptions {
-  return {
-    label: PASSAGES_COPY.editTask,
-    save: PASSAGES_COPY.saveEdit,
-    maxLength: taskLimit(type),
-    multiline: type === "quick-note",
-    validate: (value: string): ReturnType<EditorOptions["validate"]> => {
-      const text = taskText(type).safeParse(value).data;
-      if (text === undefined) {
-        return { problem: PASSAGES_COPY.changeProblems["invalid-text"] };
-      }
-      return { text };
-    },
-  };
-}
+// How a task's text is edited and checked, in every passage kind.
+const TASK_EDITOR: EditorOptions = {
+  label: PASSAGES_COPY.editTask,
+  save: PASSAGES_COPY.saveEdit,
+  maxLength: TASK_LINE_MAX,
+  validate: (value: string): ReturnType<EditorOptions["validate"]> => {
+    const text = TASK_TEXT.safeParse(value).data;
+    if (text === undefined) {
+      return { problem: PASSAGES_COPY.changeProblems["invalid-text"] };
+    }
+    return { text };
+  },
+};
 
 export type { PassageChangeAction, PassageChanges, TallyOf };
-export { editorFor, usePassageChangeAction, usePassageChanges, useTallyCards };
+export {
+  TASK_EDITOR,
+  usePassageChangeAction,
+  usePassageChanges,
+  useTallyCards,
+};

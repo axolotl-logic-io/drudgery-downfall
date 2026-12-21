@@ -36,11 +36,6 @@ import type {
 } from "@/shared/contracts/grimoires/grimoire-search.ts";
 import { parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
 import {
-  type DateDistance,
-  distance,
-  isPast,
-} from "@/shared/domain/passages/dates.ts";
-import {
   LIST_PASSAGE_KIND,
   type ListPassageKind,
   PASSAGE_ID,
@@ -75,19 +70,12 @@ interface TaskMatch<Type extends ListPassageKind> {
 }
 
 type GrimoireSearchTask =
-  | TaskMatch<"plain">
   | (TaskMatch<"task"> & {
       readonly done: boolean;
       readonly earlier: boolean;
       readonly number: number | null;
       readonly repeats: Repeats | undefined;
     })
-  | (TaskMatch<"date"> & {
-      readonly day: LocalDate | null;
-      readonly past: boolean;
-      readonly distance: DateDistance | undefined;
-    })
-  | (TaskMatch<"quick-note"> & { readonly createdAt: Date })
   | (TaskMatch<"tally"> & {
       readonly today: LocalDate;
       readonly dayTotal: string;
@@ -138,7 +126,6 @@ async function findPassages(
         select count(*) from ${tasks}
         where ${tasks.listId} = ${passages.id}
           and (${passages.type} <> 'task' or not ${checkedOffOnDate(today)})
-          and (${passages.type} <> 'date' or ${tasks.day} is null or ${tasks.day} >= ${today})
       ) end`.mapWith(Number),
     })
     .from(passages)
@@ -195,7 +182,6 @@ async function findTasks(
       listId: passages.id,
       passageName: passages.name,
       type: passages.type,
-      day: tasks.day,
       today: sql<string>`${grimoireDay}::text`,
       ...taskSearchColumns(grimoireDay),
       dayTotal: sql<string>`case when ${passages.type} = 'tally' then coalesce((
@@ -221,7 +207,7 @@ async function findTasks(
         containsText(tasks.text, query),
       ),
     )
-    .orderBy(...GRIMOIRE_ORDER, tasks.day, tasks.position, tasks.id)
+    .orderBy(...GRIMOIRE_ORDER, tasks.position, tasks.id)
     .limit(MAX_MATCHES);
 
   const found = await withTaskRepeats(
@@ -239,17 +225,7 @@ async function findTasks(
   );
 
   return found.map((row): GrimoireSearchTask => {
-    const {
-      day,
-      today,
-      done,
-      earlier,
-      number,
-      repeats,
-      createdAt,
-      total,
-      dayTotal,
-    } = row;
+    const { today, done, earlier, number, repeats, total, dayTotal } = row;
     const task = {
       id: TASK_ID.parse(row.id),
       text: row.text,
@@ -257,45 +233,25 @@ async function findTasks(
     };
     const list = { id: PASSAGE_ID.parse(row.listId), name: row.passageName };
     const type = LIST_PASSAGE_KIND.parse(row.type);
-    switch (type) {
-      case "task":
-        return {
-          ...task,
-          type,
-          list: { ...list, type },
-          done,
-          earlier,
-          number,
-          repeats,
-        };
-      case "quick-note":
-        return { ...task, type, list: { ...list, type }, createdAt };
-      case "date": {
-        let howFar: DateDistance | undefined;
-        if (day !== null) {
-          howFar = distance(day, today);
-        }
-        return {
-          ...task,
-          type,
-          list: { ...list, type },
-          day,
-          past: day !== null && isPast(day, today),
-          distance: howFar,
-        };
-      }
-      case "tally":
-        return {
-          ...task,
-          type,
-          list: { ...list, type },
-          today,
-          dayTotal,
-          total,
-        };
-      default:
-        return { ...task, type, list: { ...list, type } };
+    if (type === "tally") {
+      return {
+        ...task,
+        type,
+        list: { ...list, type },
+        today,
+        dayTotal,
+        total,
+      };
     }
+    return {
+      ...task,
+      type,
+      list: { ...list, type },
+      done,
+      earlier,
+      number,
+      repeats,
+    };
   });
 }
 

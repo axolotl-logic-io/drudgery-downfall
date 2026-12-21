@@ -14,7 +14,6 @@ import { THESIS_ID } from "./passages.ts";
 
 // Shared grimoire data for the stories of a grimoire's passage lists.
 
-const TODAY = "2026-04-12";
 const CREATED_AT = new Date("2026-04-02T12:00:00Z");
 
 const TASKS_PASSAGE: Passage = {
@@ -31,22 +30,6 @@ const ESSAY_PASSAGE: Passage = {
   type: "essay",
   position: 1,
   version: 2,
-};
-
-const DEADLINES_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000513"),
-  name: "Deadlines",
-  type: "date",
-  position: 2,
-  version: 1,
-};
-
-const NOTES_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000514"),
-  name: "Field Notes",
-  type: "quick-note",
-  position: 3,
-  version: 1,
 };
 
 const ESSAY_SECTION_ID = NODE_ID.parse("00000000-0000-4000-8000-000000000521");
@@ -74,7 +57,6 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
   {
@@ -84,20 +66,6 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: true,
     cadence: "daily",
-    day: null,
-    createdAt: CREATED_AT,
-  },
-];
-
-const DEADLINE_TASKS: readonly Task[] = [
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000541"),
-    text: "Send full draft to committee",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: "2026-04-18",
     createdAt: CREATED_AT,
   },
 ];
@@ -114,22 +82,11 @@ const PASSAGES: readonly PassageSummary[] = [
     href: grimoirePath(THESIS_ID, ESSAY_PASSAGE.id),
     essay: outlineSummary(ESSAY_NODES),
   },
-  {
-    list: DEADLINES_PASSAGE,
-    contents: DEADLINE_TASKS,
-    href: grimoirePath(THESIS_ID, DEADLINES_PASSAGE.id),
-  },
-  {
-    list: NOTES_PASSAGE,
-    contents: [],
-    href: grimoirePath(THESIS_ID, NOTES_PASSAGE.id),
-  },
 ];
 
 const PINS: readonly PassagePin[] = [
   { id: TASKS_PASSAGE.id, row: 0 },
   { id: ESSAY_PASSAGE.id, row: 0 },
-  { id: DEADLINES_PASSAGE.id, row: 1 },
 ];
 
-export { PASSAGES, PINS, TODAY };
+export { PASSAGES, PINS };

@@ -1,13 +1,11 @@
-// What Quick Add is: text the user adds to a list in one of their quests
-// without opening it. The item takes the list's type. It imports nothing
-// from the server, so forms and tests can use it.
+// What Quick Add is: a task the user adds to a passage in one of their quests
+// without opening it. It imports nothing from the server, so forms and tests
+// can use it.
 import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import type { ListPassageKind } from "./passage.ts";
+import { type ListPassageKind, TASK_LINE_MAX } from "./passage.ts";
 
-// The longest Quick Add text, in characters, once trimmed: a note's
-// limit. A list of items or tasks takes less, and says so when saving.
-const QUICK_ADD_MAX_LENGTH = 1000;
+// The longest Quick Add text, in characters, once trimmed: a task's limit.
+const QUICK_ADD_MAX_LENGTH: number = TASK_LINE_MAX;
 
 // Why typed Quick Add text can't be saved.
 type QuickAddTextProblem = "empty" | "too-long";
@@ -26,13 +24,12 @@ function checkQuickAddText(
   return { text };
 }
 
-// An Active quest Quick Add can add to, how it is shared, its today, which
-// a date starts on, and its lists with their types.
+// An Active quest Quick Add can add to, how it is shared, and its list
+// passages with their kinds.
 interface QuickAddGrimoire {
   readonly id: string;
   readonly name: string;
   readonly sharing: GrimoireSharing;
-  readonly today: LocalDate;
   readonly passages: readonly {
     readonly id: string;
     readonly name: string;
@@ -40,13 +37,12 @@ interface QuickAddGrimoire {
   }[];
 }
 
-// The text to add to a list and, for a Dates list, its day. A task can be
-// added checked off, as done already.
+// The text to add to a passage. A task can be added checked off, as done
+// already.
 interface QuickAddRequest {
   readonly questId: string;
   readonly listId: string;
   readonly text: string;
-  readonly day?: LocalDate;
   readonly checkedOff?: boolean;
 }
 

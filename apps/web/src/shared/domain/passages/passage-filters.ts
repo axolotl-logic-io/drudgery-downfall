@@ -1,19 +1,9 @@
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";
-import { isPast } from "@/shared/domain/passages/dates.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 
 // Pinned passages show open tasks and recurring tasks checked off in their
-// current period, dated tasks from the current grimoire day onward, and all
-// tasks in other passage kinds.
-function shownItems(
-  list: Passage,
-  contents: readonly Task[],
-  today: LocalDate | undefined,
-): Task[] {
-  if (list.type === "date" && today !== undefined) {
-    return contents.filter(({ day }) => day === null || !isPast(day, today));
-  }
+// current period, and all tasks in other passage kinds.
+function shownItems(list: Passage, contents: readonly Task[]): Task[] {
   if (list.type !== "task") {
     return [...contents];
   }

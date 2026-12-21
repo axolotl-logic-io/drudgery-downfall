@@ -18,7 +18,7 @@ export const QUICK_ADD_COPY = {
   passageUnavailable:
     "That passage is no longer available in an Active grimoire.",
   tooLongForPassage:
-    "That passage takes one line of up to 200 characters. Shorten the text or choose a Notes passage.",
+    "A task takes one line of up to 200 characters. Shorten the text.",
   savedToPassage: (quest: string, list: string): string =>
     `Saved to ${list} in ${quest}.`,
   savedCheckedOff: (quest: string, list: string): string =>

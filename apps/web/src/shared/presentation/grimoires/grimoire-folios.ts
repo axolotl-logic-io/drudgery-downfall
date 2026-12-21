@@ -9,7 +9,6 @@ import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 
@@ -17,7 +16,6 @@ interface GrimoireFolio {
   readonly id: GrimoireId;
   readonly passages: readonly PassageSummary[];
   readonly defaultPassages: readonly PassageId[];
-  readonly today: LocalDate | undefined;
   readonly tallies: TallyGrimoire | undefined;
 }
 
@@ -27,7 +25,6 @@ interface GrimoireSearchMatch {
   readonly passage: GrimoireSearchPassage | undefined;
   readonly folio: PassageSummary | undefined;
   readonly matches: readonly PassageSummary["contents"][number]["id"][];
-  readonly today: LocalDate | undefined;
   readonly tallies: TallyGrimoire | undefined;
   readonly moveGrimoires: readonly MoveGrimoire[];
 }

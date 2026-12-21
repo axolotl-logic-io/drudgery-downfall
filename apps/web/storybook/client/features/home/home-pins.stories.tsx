@@ -52,14 +52,6 @@ const SECTIONS: Readonly<Record<HomeSection, HomeSectionView>> = {
       </p>
     ),
   },
-  "coming-up": {
-    size: "2 tasks",
-    body: (
-      <p className="text-muted text-sm">
-        Submit chapter two draft in 3 days; colloquium rehearsal in 10 days.
-      </p>
-    ),
-  },
 };
 
 const DEFAULT_PINS: readonly HomePin[] = [
@@ -67,7 +59,7 @@ const DEFAULT_PINS: readonly HomePin[] = [
   { id: "fight", row: 0 },
   { id: "activities", row: 1 },
   { id: "daily", row: 2 },
-  { id: "coming-up", row: 2 },
+  { id: "weekly", row: 2 },
 ];
 
 const meta = preview.meta({

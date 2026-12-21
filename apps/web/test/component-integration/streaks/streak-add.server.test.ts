@@ -32,18 +32,11 @@ interface Destination {
 
 async function newGrimoirePassages(owner: User): Promise<{
   readonly tasks: Destination;
-  readonly ideas: Destination;
 }> {
   const quest = await testData(owner).quest("Garden");
-  const [tasks, ideas] = await readPassages(owner.id, quest.id);
-  requireTestCondition(
-    tasks !== undefined && ideas !== undefined,
-    "Garden has no starting lists",
-  );
-  return {
-    tasks: { id: tasks.id, questId: quest.id },
-    ideas: { id: ideas.id, questId: quest.id },
-  };
+  const [tasks] = await readPassages(owner.id, quest.id);
+  requireTestCondition(tasks !== undefined, "Garden has no starting lists");
+  return { tasks: { id: tasks.id, questId: quest.id } };
 }
 
 function addMonthly(
@@ -132,15 +125,6 @@ describe("use_case_home_add_recurring_task", () => {
     expect(undone.list?.tasks.map(({ text }) => text)).toStrictEqual([
       "Buy gloves",
     ]);
-  });
-
-  test("adding a recurring task to a plain list is refused", async () => {
-    const owner = await testUser();
-    const { ideas } = await newGrimoirePassages(owner);
-
-    await expect(
-      addMonthly(owner, ideas, "Prune the roses"),
-    ).resolves.toStrictEqual({ result: "missing" });
   });
 
   test("adding a recurring task to a deleted quest is refused", async () => {

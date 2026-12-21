@@ -210,7 +210,7 @@ describe("Passage schedules", () => {
       text: dishes,
     });
     const notes = saved(
-      await savePassage(owner.id, quest.id, { name: "Notes", type: "plain" }),
+      await savePassage(owner.id, quest.id, { name: "Notes", type: "tally" }),
     );
     const tomorrow = (weekdayToday() + 1) % EVERY_DAY.length;
     // The later stretch is saved first, so the card's color comes from the

@@ -92,7 +92,7 @@ const test = base.extend<{ background: Background }>({
     await savePassage(
       account.id,
       garden.id,
-      { name: "Seeds", type: "plain" },
+      { name: "Seeds", type: "tally" },
       { listId: ideas.id },
     );
     await use({

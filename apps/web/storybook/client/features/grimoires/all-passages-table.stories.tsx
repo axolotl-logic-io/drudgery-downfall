@@ -2,7 +2,7 @@ import { fn } from "storybook/test";
 import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { PASSAGES, PINS, TODAY } from "../../../fixtures/grimoires.ts";
+import { PASSAGES, PINS } from "../../../fixtures/grimoires.ts";
 
 const pinPassage = fn();
 
@@ -19,7 +19,6 @@ export const AllPassages = meta.story({
       onPin={pinPassage}
       passages={PASSAGES}
       pins={PINS.map(({ id }) => id)}
-      today={TODAY}
     />
   ),
 });

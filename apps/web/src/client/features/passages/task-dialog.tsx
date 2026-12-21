@@ -2,8 +2,8 @@
 
 import { type JSX, type RefObject, useCallback } from "react";
 import {
-  editorFor,
   type PassageChanges,
+  TASK_EDITOR,
 } from "@/client/features/passages/passage-changes.ts";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
@@ -47,14 +47,13 @@ function TaskDialog({
   readonly onClose: () => void;
 }): JSX.Element {
   const { id, type, name } = list;
-  const editor = editorFor(type);
   let title = GRIMOIRE_OVERVIEW_COPY.addTo(name);
   let initial = "";
   let submitLabel: string = ADD_COPY.add;
   let pending: string = ADD_COPY.adding;
   let initialCadence: Cadence | undefined;
   if (choice.kind === "edit") {
-    ({ label: title, save: submitLabel } = editor);
+    ({ label: title, save: submitLabel } = TASK_EDITOR);
     initial = choice.item.text;
     pending = EDITABLE_LIST_COPY.saving;
     if (type === "task" && choice.item.recurring) {
@@ -64,7 +63,7 @@ function TaskDialog({
 
   const validate = useCallback(
     (text: string): ReturnType<EditorOptions["validate"]> => {
-      const checked = editor.validate(text);
+      const checked = TASK_EDITOR.validate(text);
       if ("text" in checked && !sameText({ text: initial }, checked.text)) {
         const same = contents.find((item) => sameText(item, checked.text));
         if (same !== undefined) {
@@ -73,7 +72,7 @@ function TaskDialog({
       }
       return checked;
     },
-    [contents, editor, initial],
+    [contents, initial],
   );
   const save = useCallback(
     ({ text, cadence }: TaskDraft, refuse: Refuse): Promise<boolean> => {
@@ -113,8 +112,7 @@ function TaskDialog({
   return (
     <TaskComposer
       initial={initial}
-      field={{ label: ADD_COPY.text, maxLength: editor.maxLength }}
-      multiline={editor.multiline === true}
+      field={{ label: ADD_COPY.text, maxLength: TASK_EDITOR.maxLength }}
       validate={validate}
       save={save}
       defaultCadence={initialCadence}

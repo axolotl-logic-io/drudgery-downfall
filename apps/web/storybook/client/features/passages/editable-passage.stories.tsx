@@ -27,35 +27,11 @@ const TASKS_PASSAGE: Passage = {
   version: 4,
 };
 
-const DATES_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000312"),
-  name: "Deadlines",
-  type: "date",
-  position: 1,
-  version: 2,
-};
-
 const TALLIES_PASSAGE: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000313"),
   name: "Writing Counts",
   type: "tally",
   position: 2,
-  version: 1,
-};
-
-const NOTES_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000314"),
-  name: "Field Notes",
-  type: "quick-note",
-  position: 3,
-  version: 3,
-};
-
-const PLAIN_PASSAGE: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000315"),
-  name: "Reading Shelf",
-  type: "plain",
-  position: 4,
   version: 1,
 };
 
@@ -66,14 +42,7 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
     active: true,
     sharing: { kind: "private" },
     nextTaskNumber: 6,
-    today: TODAY,
-    passages: [
-      TASKS_PASSAGE,
-      DATES_PASSAGE,
-      TALLIES_PASSAGE,
-      NOTES_PASSAGE,
-      PLAIN_PASSAGE,
-    ],
+    passages: [TASKS_PASSAGE, TALLIES_PASSAGE],
   },
   {
     id: LIFE_GRIMOIRE_ID,
@@ -81,7 +50,6 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
     active: true,
     sharing: { kind: "private" },
     nextTaskNumber: 3,
-    today: TODAY,
     passages: [
       {
         id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000321"),
@@ -102,7 +70,6 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
   {
@@ -112,7 +79,6 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: true,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
   {
@@ -122,7 +88,6 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: true,
     recurring: true,
     cadence: "weekly",
-    day: null,
     createdAt: CREATED_AT,
   },
   {
@@ -132,40 +97,6 @@ const TASK_PASSAGE_TASKS: readonly Task[] = [
     checkedOff: true,
     recurring: false,
     cadence: "daily",
-    day: null,
-    createdAt: CREATED_AT,
-  },
-];
-
-const DATED_TASKS: readonly Task[] = [
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000341"),
-    text: "Submit chapter two draft to committee",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: "2026-04-15",
-    createdAt: CREATED_AT,
-  },
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000342"),
-    text: "Department colloquium rehearsal",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: "2026-04-22",
-    createdAt: CREATED_AT,
-  },
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000343"),
-    text: "Prospectus signed by chair",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: "2026-04-04",
     createdAt: CREATED_AT,
   },
 ];
@@ -181,7 +112,6 @@ const TALLY_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
   {
@@ -191,7 +121,6 @@ const TALLY_TASKS: readonly Task[] = [
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
 ];
@@ -233,52 +162,6 @@ const TALLIES: TallyGrimoire = {
   ],
 };
 
-const NOTE_TASKS: readonly Task[] = [
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000361"),
-    text: "Notice how the archive catalog separates parish registers from municipal ledgers after 1842.",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: null,
-    createdAt: new Date("2026-04-10T09:15:00Z"),
-  },
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000362"),
-    text: "Check whether the second edition footnote clarifies the translator's emendation.",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: null,
-    createdAt: new Date("2026-04-11T16:40:00Z"),
-  },
-];
-
-const PLAIN_TASKS: readonly Task[] = [
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000371"),
-    text: "Ann Blair — Too Much to Know",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: null,
-    createdAt: CREATED_AT,
-  },
-  {
-    id: TASK_ID.parse("00000000-0000-4000-8000-000000000372"),
-    text: "Anthony Grafton — The Footnote: A Curious History",
-    taskNumber: null,
-    checkedOff: false,
-    recurring: false,
-    cadence: "daily",
-    day: null,
-    createdAt: CREATED_AT,
-  },
-];
-
 const PINNED_HREF: Route = `/grimoires/${THESIS_GRIMOIRE_ID}/${TASKS_PASSAGE.id}`;
 
 const meta = preview.meta({
@@ -295,18 +178,6 @@ export const Tasks = meta.story({
     list: TASKS_PASSAGE,
     contents: TASK_PASSAGE_TASKS,
     moveGrimoires: MOVE_GRIMOIRES,
-    today: TODAY,
-  },
-});
-
-export const Dates = meta.story({
-  args: {
-    view: "page",
-    questId: THESIS_GRIMOIRE_ID,
-    list: DATES_PASSAGE,
-    contents: DATED_TASKS,
-    moveGrimoires: MOVE_GRIMOIRES,
-    today: TODAY,
   },
 });
 
@@ -318,29 +189,6 @@ export const Tallies = meta.story({
     contents: TALLY_TASKS,
     moveGrimoires: MOVE_GRIMOIRES,
     tallies: TALLIES,
-    today: TODAY,
-  },
-});
-
-export const Notes = meta.story({
-  args: {
-    view: "page",
-    questId: THESIS_GRIMOIRE_ID,
-    list: NOTES_PASSAGE,
-    contents: NOTE_TASKS,
-    moveGrimoires: MOVE_GRIMOIRES,
-    today: TODAY,
-  },
-});
-
-export const Plain = meta.story({
-  args: {
-    view: "page",
-    questId: THESIS_GRIMOIRE_ID,
-    list: PLAIN_PASSAGE,
-    contents: PLAIN_TASKS,
-    moveGrimoires: MOVE_GRIMOIRES,
-    today: TODAY,
   },
 });
 
@@ -351,7 +199,6 @@ export const PinnedCard = meta.story({
     list: TASKS_PASSAGE,
     contents: TASK_PASSAGE_TASKS,
     moveGrimoires: MOVE_GRIMOIRES,
-    today: TODAY,
     href: PINNED_HREF,
     onPin: fn(),
   },
@@ -364,6 +211,5 @@ export const Empty = meta.story({
     list: TASKS_PASSAGE,
     contents: [],
     moveGrimoires: MOVE_GRIMOIRES,
-    today: TODAY,
   },
 });

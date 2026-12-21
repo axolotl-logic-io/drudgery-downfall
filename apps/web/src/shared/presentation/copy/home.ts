@@ -2,7 +2,6 @@ import type { HomeSection } from "@/shared/domain/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/shared/domain/streaks/streaks.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
-import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
@@ -12,8 +11,8 @@ import { pageTitle } from "@/shared/presentation/copy/site.ts";
 // their health and experience (src/shared/presentation/copy/health.ts),
 // their Fight card (src/shared/presentation/copy/fights.ts), the passages
 // scheduled today, the streaks of every recurring task across their grimoires in a
-// grid for each cadence (src/shared/presentation/copy/cadence.ts), and Coming
-// Up (src/shared/presentation/copy/dates.ts). Then the site panel's link to it.
+// grid for each cadence (src/shared/presentation/copy/cadence.ts). Then the
+// site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "done",
   missed: "not done",
@@ -65,11 +64,6 @@ const SECTIONS: Readonly<Record<HomeSection, SectionCopy>> = {
   daily: streaksSection("daily"),
   weekly: streaksSection("weekly"),
   monthly: streaksSection("monthly"),
-  "coming-up": {
-    name: DATES_COPY.home.heading,
-    type: "Dates",
-    shows: "Dated tasks from today on",
-  },
 };
 
 const HOME_COPY = {

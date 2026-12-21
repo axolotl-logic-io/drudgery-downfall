@@ -23,7 +23,7 @@ test.describe("use_case_pin_grimoires", () => {
     const garden = await testData.quest("Garden");
     await testData.task(garden, "Order seeds");
     const ideas = (await readPassages(account.id, garden.id)).find(
-      (list) => list.type === "plain",
+      (list) => list.name === "Ideas",
     );
     requireTestCondition(ideas !== undefined, "The grimoire needs Ideas");
     await writePassageContents(account.id, garden.id, ideas.id, {

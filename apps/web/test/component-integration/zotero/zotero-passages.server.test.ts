@@ -1,4 +1,4 @@
-// Zotero Collection lists against the test database and the run's fake
+// Zotero List passages against the test database and the run's fake
 // Zotero (test/support/zotero/fake-zotero.ts): connecting through OAuth,
 // importing a collection, syncing it, marking its references, changing its
 // checkmark tag and recovering it, with who in a quest may do what.
@@ -174,7 +174,7 @@ const THREE_BOOKS = [
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
 
-describe("Zotero Collection list access", () => {
+describe("Zotero List passage access", () => {
   test("the quest's members share marks; only the owner configures and syncs", async () => {
     expect.hasAssertions();
 
@@ -281,7 +281,7 @@ describe("Zotero Collection list access", () => {
   });
 });
 
-describe("use_case_sync_zotero_collection_passage", () => {
+describe("use_case_sync_zotero_list_passage", () => {
   test("a sync keeps the list name when the collection's new name is taken", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: [] });
@@ -787,7 +787,7 @@ function passageIdOf(imported: unknown): PassageId {
   return data;
 }
 
-describe("Zotero Collection list names", () => {
+describe("Zotero List passage names", () => {
   test("an import refuses a name that is already in use", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: [] });
@@ -936,7 +936,7 @@ describe("use_case_change_zotero_checkmark_tag", () => {
   });
 });
 
-describe("use_case_recover_zotero_collection_passage", () => {
+describe("use_case_recover_zotero_list_passage", () => {
   test("a revoked key closes marks until the owner reconnects and syncs", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, {
@@ -1060,7 +1060,7 @@ describe("use_case_recover_zotero_collection_passage", () => {
   });
 });
 
-describe("Zotero Collection lists", () => {
+describe("Zotero List passages", () => {
   test("use_case_connect_zotero", async () => {
     const owner = await testUser();
     const account = await zoteroAccount();
@@ -1152,7 +1152,7 @@ describe("Zotero Collection lists", () => {
     );
   });
 
-  test("use_case_create_zotero_collection_passage", async () => {
+  test("use_case_create_zotero_list_passage", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, {
       items: [

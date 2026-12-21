@@ -18,8 +18,6 @@ import {
 } from "../../../fixtures/grimoire-entries.ts";
 import { THESIS_ID } from "../../../fixtures/passages.ts";
 
-const TODAY = "2026-04-12";
-
 const LIFE_TASKS: Passage = {
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000711"),
   name: "Tasks",
@@ -36,14 +34,6 @@ const THESIS_TASKS: Passage = {
   version: 5,
 };
 
-const THESIS_NOTES: Passage = {
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000713"),
-  name: "Field Notes",
-  type: "quick-note",
-  position: 1,
-  version: 1,
-};
-
 const MATCH_TASK_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000721");
 
 const THESIS_CONTENTS: readonly Task[] = [
@@ -54,7 +44,6 @@ const THESIS_CONTENTS: readonly Task[] = [
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
   {
@@ -64,7 +53,6 @@ const THESIS_CONTENTS: readonly Task[] = [
     checkedOff: false,
     recurring: true,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
 ];
@@ -77,7 +65,6 @@ const LIFE_CONTENTS: readonly Task[] = [
     checkedOff: false,
     recurring: false,
     cadence: "daily",
-    day: null,
     createdAt: CREATED_AT,
   },
 ];
@@ -99,21 +86,12 @@ const FOLIOS: readonly GrimoireFolio[] = [
       },
     ],
     defaultPassages: [LIFE_TASKS.id],
-    today: TODAY,
     tallies: undefined,
   },
   {
     id: THESIS_ID,
-    passages: [
-      THESIS_TASKS_SUMMARY,
-      {
-        list: THESIS_NOTES,
-        contents: [],
-        href: grimoirePath(THESIS_ID, THESIS_NOTES.id),
-      },
-    ],
+    passages: [THESIS_TASKS_SUMMARY],
     defaultPassages: [THESIS_TASKS.id],
-    today: TODAY,
     tallies: undefined,
   },
 ];
@@ -146,7 +124,6 @@ const MATCHES: readonly GrimoireSearchMatch[] = [
     },
     folio: THESIS_TASKS_SUMMARY,
     matches: [MATCH_TASK_ID],
-    today: TODAY,
     tallies: undefined,
     moveGrimoires: [],
   },

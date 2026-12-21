@@ -54,7 +54,6 @@ function task(
     taskNumber,
     checkedOff: false,
     recurring: false,
-    day: null,
     cadence: "daily",
     createdAt: new Date("2026-11-10T08:00:00Z"),
     ...more,
@@ -80,12 +79,10 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
           active: true,
           sharing: { kind: "private" },
           nextTaskNumber: 4,
-          today: "2026-12-01",
           passages: [ERRANDS],
         },
       ]}
       tallies={undefined}
-      today={undefined}
     />
   );
 }

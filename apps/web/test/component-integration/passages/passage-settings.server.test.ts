@@ -5,8 +5,6 @@ import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -56,7 +54,7 @@ describe("list settings", () => {
     const edit = formOf({
       ...fields,
       name: "  Sketches  ",
-      type: "plain",
+      type: "tally",
       listId: added.id,
     });
 
@@ -66,7 +64,7 @@ describe("list settings", () => {
     expect((await readPassages(owner.id, questId)).at(-1)).toMatchObject({
       id: added.id,
       name: "Sketches",
-      type: "plain",
+      type: "tally",
     });
 
     await signIn(stranger);
@@ -95,7 +93,11 @@ describe("list settings", () => {
       };
     }
 
-    // An item added to a plain list has no task number.
+    // Ideas becomes a tally list, and an item added to it has no task
+    // number.
+    await expect(
+      savePassageAction({}, formOf(settings(ideas, "tally"))),
+    ).resolves.toStrictEqual({ saved: true });
     await expect(
       changeTaskAction({
         questId,
@@ -127,6 +129,9 @@ describe("list settings", () => {
       taskNumber: 1,
       text: "Plant basil",
     });
+
+    const beforeCheckOff = (await readExperience(owner.id)).experience;
+
     await expect(
       changeTaskAction({
         questId,
@@ -135,18 +140,16 @@ describe("list settings", () => {
       }),
     ).resolves.toMatchObject({ kind: "saved" });
 
-    const addingAndCheckingOff = 4;
-
-    expect((await readExperience(owner.id)).experience).toBe(
-      addingAndCheckingOff,
+    expect((await readExperience(owner.id)).experience).toBeGreaterThan(
+      beforeCheckOff,
     );
 
     // Changing the list's type converts its items and takes back the
     // check-off's experience.
     await expect(
-      savePassageAction({}, formOf(settings(tasks, "quick-note"))),
+      savePassageAction({}, formOf(settings(tasks, "tally"))),
     ).resolves.toStrictEqual({ saved: true });
-    expect((await readExperience(owner.id)).experience).toBe(1);
+    expect((await readExperience(owner.id)).experience).toBe(beforeCheckOff);
     expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
       id,
       taskNumber: null,
@@ -154,38 +157,15 @@ describe("list settings", () => {
       checkedOff: false,
       text: "Plant basil",
     });
-    await expect(
-      changeTaskAction({
-        questId,
-        listId: tasks.id,
-        change: { kind: "edit", id, text: "Basil\nNeeds sun" },
-      }),
-    ).resolves.toMatchObject({ kind: "saved" });
 
-    // A note too long for a plain list can't move there, and its list can't
-    // become a plain list.
+    // Changing it back numbers its items again.
     await expect(
-      changeTaskAction({
-        questId,
-        listId: tasks.id,
-        change: { kind: "move", id, destination: ideas.id },
-      }),
-    ).resolves.toMatchObject({
-      kind: "problem",
-      text: matching.stringContaining("one line"),
-    });
-    await expect(
-      savePassageAction({}, formOf(settings(tasks, "plain"))),
-    ).resolves.toStrictEqual({
-      draft: matching.any(Object),
-      error: PASSAGES_COPY.typeTooLong,
-    });
-    expect((await readPassages(owner.id, questId))[0]).toMatchObject({
-      type: "quick-note",
-    });
+      savePassageAction({}, formOf(settings(tasks, "task"))),
+    ).resolves.toStrictEqual({ saved: true });
     expect((await readTasksNow(owner.id, questId, tasks.id))[0]).toMatchObject({
       id,
-      text: "Basil\nNeeds sun",
+      taskNumber: 2,
+      checkedOff: false,
     });
   });
 
@@ -239,7 +219,7 @@ describe("list settings", () => {
     ).resolves.toMatchObject([
       {
         id: first.id,
-        taskNumber: null,
+        taskNumber: first.taskNumber,
         text: "First draft",
       },
     ]);

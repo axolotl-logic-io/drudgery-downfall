@@ -50,10 +50,6 @@ import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import {
-  readComingUp,
-  readGrimoireToday,
-} from "@/server/reads/passages/date-store.ts";
-import {
   readGrimoirePassage,
   readPassages,
 } from "@/server/reads/passages/passage-reads.ts";
@@ -513,8 +509,6 @@ describe("use_case_grimoire_member_access", () => {
           listQuickAddGrimoires(),
           readStreakGrimoires(outsider.id),
           readGrimoireTallies(outsider.id, quest.id),
-          readGrimoireToday(outsider.id, quest.id),
-          readComingUp(outsider.id),
         ]),
       ).resolves.toStrictEqual([
         [],
@@ -525,8 +519,6 @@ describe("use_case_grimoire_member_access", () => {
         [],
         [],
         undefined,
-        undefined,
-        [],
       ]);
       await expect(
         markTaskPeriodAction({

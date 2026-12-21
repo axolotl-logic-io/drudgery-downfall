@@ -953,6 +953,13 @@
       "when": 1797874943473,
       "tag": "0135_passage_schedules",
       "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1797878557989,
+      "tag": "0136_drop_plain_date_and_note_passages",
+      "breakpoints": true
     }
   ]
 }

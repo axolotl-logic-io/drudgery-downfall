@@ -1,4 +1,3 @@
-import { chooseOption } from "../../support/stable/combobox.browser.ts";
 // Quick Add with controlled replies at its I/O boundary. The built-site
 // Quick Add flow checks persistence through the real Server Action.
 
@@ -13,14 +12,9 @@ import {
   PageHeader,
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import type {
-  QuickAddGrimoire,
-  QuickAddRequest,
-} from "@/shared/domain/passages/quick-add.ts";
-import { DATES_COPY } from "@/shared/presentation/copy/dates.ts";
+import type { QuickAddGrimoire } from "@/shared/domain/passages/quick-add.ts";
 import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   panelButton,
@@ -35,19 +29,12 @@ import { containing, named } from "../../support/stable/named.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
-const TODAY = "2026-11-30";
-
 const PASSAGES: QuickAddGrimoire["passages"] = [
   { id: "6b778253-0b8a-4c2f-9072-3768bccb3e56", name: "Plans", type: "task" },
   {
     id: "ddd24b82-23a2-4b82-80c5-886b70093227",
     name: "Sketches",
-    type: "plain",
-  },
-  {
-    id: "0f4f3c38-6a55-4d8e-9a43-0f8f7f1f6d21",
-    name: "Deadlines",
-    type: "date",
+    type: "tally",
   },
 ];
 
@@ -56,7 +43,6 @@ const OTHER_GRIMOIRE: QuickAddGrimoire = {
   name: "Kiln",
   passages: PASSAGES,
   sharing: { kind: "private" },
-  today: TODAY,
 };
 
 vi.mock(
@@ -74,7 +60,6 @@ const OFFERED: readonly QuickAddGrimoire[] = [
     name: FOX_GRIMOIRE.name,
     sharing: FOX_GRIMOIRE.sharing,
     passages: PASSAGES,
-    today: TODAY,
   },
 ];
 
@@ -163,77 +148,6 @@ describe("Quick Add", () => {
 
       await expect.element(dialog).not.toBeInTheDocument();
       await expect.element(panelButton()).toHaveFocus();
-    });
-
-    test("into a Dates passage, Add moves to the Date step, whose Back keeps the text and whose Add task sends the day", {
-      tags: ["keyboard-focus"],
-    }, async () => {
-      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
-      const sent: QuickAddRequest[] = [];
-      await openQuickAdd({
-        saveAction: (request: QuickAddRequest): Promise<QuickAddResult> => {
-          sent.push(request);
-          return Promise.resolve({ kind: "saved" });
-        },
-      });
-      const dialog = quickAdd.dialog();
-      const text = quickAdd.text();
-      await chooseOption(quickAdd.list(), "Deadlines");
-
-      await expect.element(text).toHaveAccessibleName(QUICK_ADD_COPY.textLabel);
-
-      await text.fill("Grant deadline");
-      await quickAdd.submitButton().click();
-
-      // The Date step, in the same dialog, starts on the quest's today.
-      const step = dialog.getByRole(
-        ...named("group", DATES_COPY.quickAdd.step),
-      );
-
-      await expect.element(step).toBeVisible();
-      await expect.element(text).not.toBeInTheDocument();
-      await expect.element(dialog.getByText("Grant deadline")).toBeVisible();
-      await expect
-        .element(
-          step.getByRole(...named("button", dayWords(TODAY, TODAY).name)),
-        )
-        .toHaveFocus();
-      expect(sent).toStrictEqual([]);
-
-      // Back keeps the text, which takes focus.
-      await dialog
-        .getByRole(...named("button", DATES_COPY.quickAdd.back))
-        .click();
-
-      await expect.element(text).toHaveValue("Grant deadline");
-      await expect.element(text).toHaveFocus();
-
-      await quickAdd.submitButton().click();
-      const next = step.getByRole(
-        ...named("button", DATES_COPY.dialog.nextMonth),
-      );
-      await next.click();
-      await next.click();
-      await step
-        .getByRole(...named("button", dayWords("2027-01-15", TODAY).name))
-        .click();
-      await dialog.getByRole(...named("button", DATES_COPY.dialog.add)).click();
-
-      await expect
-        .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(
-          QUICK_ADD_COPY.savedToPassage(FOX_GRIMOIRE.name, "Deadlines"),
-        );
-      await expect.element(text).toHaveValue("");
-      await expect.element(text).toHaveFocus();
-      expect(sent).toStrictEqual([
-        {
-          questId: FOX_GRIMOIRE.id,
-          listId: "0f4f3c38-6a55-4d8e-9a43-0f8f7f1f6d21",
-          text: "Grant deadline",
-          day: "2027-01-15",
-        },
-      ]);
     });
 
     test("a refusal restores the draft and leaves focus ready for a keyboard retry", {

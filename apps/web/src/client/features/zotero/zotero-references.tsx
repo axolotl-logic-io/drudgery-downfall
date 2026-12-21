@@ -304,7 +304,7 @@ function ReferenceRow({
   );
 }
 
-// A Zotero Collection list's references in the list's order, narrowed by
+// A Zotero List passage's references in the list's order, narrowed by
 // the search and the filters, with the buried ones under Buried. Everyone
 // in the quest may reorder the others while nothing narrows them, bury and
 // unbury them, and mark them when markable; each mark waits for the

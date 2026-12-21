@@ -201,7 +201,7 @@ function PassageNotices({
   );
 }
 
-// A Zotero Collection list on its own page, under its name in the header: the
+// A Zotero List passage on its own page, under its name in the header: the
 // list's size, and for the quest's owner its settings and Sync;
 // then the last sync, a search field with the Filter menu, and the
 // references in the list's order.

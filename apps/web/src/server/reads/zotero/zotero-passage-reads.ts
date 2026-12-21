@@ -1,4 +1,4 @@
-// The Zotero Collection lists a quest's pages show, as the viewer sees them:
+// The Zotero List passages a quest's pages show, as the viewer sees them:
 // each list, its references with their checkmarks and notes, and the notes
 // waiting for the next sync. The writes that change them are in
 // src/server/writes/zotero/zotero-passage-store.ts.
@@ -196,7 +196,7 @@ async function readOne(
   };
 }
 
-// The quest's Zotero Collection list, as user sees it, or undefined when it
+// The quest's Zotero List passage, as user sees it, or undefined when it
 // isn't one or isn't open to them.
 async function readZoteroPassage(
   user: UserId,

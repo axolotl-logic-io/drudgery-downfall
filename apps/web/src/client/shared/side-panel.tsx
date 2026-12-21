@@ -216,7 +216,7 @@ function SidePanel({
 
   let icon: IconName = tabIcon ?? "sidebar";
   if (side === "left") {
-    icon = "site-panel";
+    icon = "menu";
   }
 
   const trigger = (

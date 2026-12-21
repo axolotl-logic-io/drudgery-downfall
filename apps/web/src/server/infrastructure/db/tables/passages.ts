@@ -30,6 +30,8 @@ const passages = pgTable(
       .references(() => quests.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
+    // The passage's kind (src/shared/domain/passages/passage.ts). A Zotero
+    // List passage is stored as "zotero-collection".
     type: text("type").notNull(),
     essayWordGoal: integer("essay_word_goal"),
     version: integer("version").notNull().default(0),
@@ -48,7 +50,7 @@ const passages = pgTable(
     ),
     check(
       "lists_type_valid",
-      sql`${table.type} in ('plain', 'task', 'quick-note', 'tally', 'date', 'zotero-collection', 'essay')`,
+      sql`${table.type} in ('task', 'tally', 'zotero-collection', 'essay')`,
     ),
     check(
       "lists_essay_word_goal_valid",
@@ -78,9 +80,6 @@ const tasks = pgTable(
     cadence: text("cadence", { enum: ["daily", "weekly", "monthly"] })
       .notNull()
       .default("daily"),
-    // A date's calendar day, in its quest owner's time zone, on a Dates
-    // list's items alone.
-    day: date("day", { mode: "string" }),
     movedAt: timestamp("moved_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

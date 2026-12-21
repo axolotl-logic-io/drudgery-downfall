@@ -1,6 +1,6 @@
 // A quest's overview as the quest page reads it: a task list, Tasks, with
 // four open one-off tasks, one checked off and STREAK_QUEST's two recurring
-// tasks, and a list of quick notes, Phrases, with one note. Both lists are
+// tasks, and a second task list, Phrases, with one task. Both lists are
 // pinned, Tasks first. mockQuestOverview supplies those scrolls and items.
 import { vi } from "vitest";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
@@ -28,7 +28,7 @@ const PHRASES: Passage = {
   id: PASSAGE_ID.parse("c4d2e1f0-7a6b-4c5d-8e9f-0a1b2c3d4e5f"),
   position: 1,
   name: "Phrases",
-  type: "quick-note",
+  type: "task",
   version: 0,
 };
 
@@ -43,7 +43,6 @@ function item(id: string, text: string, checkedOff = false): Task {
     taskNumber: null,
     checkedOff,
     recurring: false,
-    day: null,
     cadence: "daily",
     createdAt: ADDED,
   };
@@ -84,7 +83,6 @@ const RECURRING_ITEMS: readonly Task[] = STREAK_GRIMOIRE.tasks.map(
     checkedOff: done,
     recurring: true,
     cadence,
-    day: null,
     createdAt,
   }),
 );
@@ -98,7 +96,7 @@ const TASK_ITEMS: readonly Task[] = [
   DONE_TASK,
 ];
 
-const PHRASE = item(
+const PHRASE = task(
   "f1e2d3c4-b5a6-4978-8a1b-2c3d4e5f6a7b",
   "¿Me pones un café con leche?",
 );

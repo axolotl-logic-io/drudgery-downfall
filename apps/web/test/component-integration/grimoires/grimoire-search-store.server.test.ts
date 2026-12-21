@@ -19,11 +19,7 @@ import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { ListPassageKind } from "@/shared/domain/passages/passage.ts";
-import {
-  addDays,
-  type LocalDate,
-  localDate,
-} from "@/shared/domain/streaks/streaks.ts";
+import { addDays, localDate } from "@/shared/domain/streaks/streaks.ts";
 import {
   addInvitee,
   addMember,
@@ -67,17 +63,13 @@ async function addTask(
   owner: User,
   quest: Grimoire,
   list: Passage,
-  { text, day }: { readonly text: string; readonly day?: LocalDate },
+  { text }: { readonly text: string },
 ): Promise<Task> {
   const { list: saved } = await writeAndReadPassage(
     owner.id,
     quest.id,
     list.id,
-    {
-      kind: "add",
-      text,
-      day,
-    },
+    { kind: "add", text },
   );
   const task = saved?.tasks.find((item) => item.text === text);
   requireTestCondition(task !== undefined, "Task was not saved");
@@ -105,18 +97,9 @@ describe("Grimoire search", () => {
       timeZone,
     });
     await testData(owner).task(quest, "Water plants");
-    const plain = await passage(owner, quest, "Rain plans", "plain");
-    const first = await addTask(owner, quest, plain, { text: "Rain dance" });
-    const second = await addTask(owner, quest, plain, { text: "Rain walk" });
-    const notePassage = await passage(
-      owner,
-      quest,
-      "Rain journal",
-      "quick-note",
-    );
-    const note = await addTask(owner, quest, notePassage, {
-      text: "Rain arrived",
-    });
+    const plans = await passage(owner, quest, "Rain plans", "task");
+    const first = await addTask(owner, quest, plans, { text: "Rain dance" });
+    const second = await addTask(owner, quest, plans, { text: "Rain walk" });
     const tallyPassage = await passage(owner, quest, "Rain totals", "tally");
     const tally = await addTask(owner, quest, tallyPassage, {
       text: "Rain drops",
@@ -132,16 +115,6 @@ describe("Grimoire search", () => {
         total: "3",
       }),
     ).resolves.toBe("saved");
-
-    const dates = await passage(owner, quest, "Rain calendar", "date");
-    const future = await addTask(owner, quest, dates, {
-      text: "Rain tomorrow",
-      day: addDays(today, 1),
-    });
-    const past = await addTask(owner, quest, dates, {
-      text: "Rain yesterday",
-      day: addDays(today, -1),
-    });
 
     const result = await searchGrimoires(owner.id, "rain");
 
@@ -164,13 +137,14 @@ describe("Grimoire search", () => {
       },
       {
         id: first.id,
-        type: "plain",
+        type: "task",
         text: first.text,
-        list: { id: plain.id, name: plain.name, type: "plain" },
+        list: { id: plans.id, name: plans.name, type: "task" },
         quest: { id: quest.id, name: "Garden", shared: false, life: false },
+        done: false,
+        number: first.taskNumber,
       },
-      { id: second.id, type: "plain" },
-      { id: note.id, type: "quick-note", createdAt: note.createdAt },
+      { id: second.id, type: "task", done: false },
       {
         id: tally.id,
         type: "tally",
@@ -178,32 +152,16 @@ describe("Grimoire search", () => {
         dayTotal: "2.250000",
         total: "5.250000",
       },
-      {
-        id: past.id,
-        type: "date",
-        day: past.day,
-        past: true,
-        distance: { kind: "past", days: 1 },
-      },
-      {
-        id: future.id,
-        type: "date",
-        day: future.day,
-        past: false,
-        distance: { kind: "days", days: 1 },
-      },
     ]);
     expect(result.passages).toMatchObject([
       {
-        id: plain.id,
-        name: plain.name,
-        type: "plain",
+        id: plans.id,
+        name: plans.name,
+        type: "task",
         quest: { id: quest.id },
         size: 2,
       },
-      { id: notePassage.id, type: "quick-note", size: 1 },
       { id: tallyPassage.id, type: "tally", size: 1 },
-      { id: dates.id, type: "date", size: 1 },
     ]);
     expect((await searchGrimoires(owner.id, "tasks")).passages).toMatchObject([
       { type: "task", size: 1 },
@@ -259,8 +217,8 @@ describe("Grimoire search", () => {
       const owner = await testUser();
       const quest = await testData(owner).quest();
       const literal = `Save 10${pattern}`;
-      const exact = await passage(owner, quest, literal, "plain");
-      const other = await passage(owner, quest, otherText, "plain");
+      const exact = await passage(owner, quest, literal, "task");
+      const other = await passage(owner, quest, otherText, "task");
       const match = await addTask(owner, quest, exact, { text: literal });
       await addTask(owner, quest, other, { text: other.name });
       const results = await searchGrimoires(owner.id, pattern);
@@ -279,7 +237,7 @@ describe("Grimoire search", () => {
     await ensureLife(viewer.id);
     const life = (await listGrimoires(viewer.id)).find((quest) => quest.life);
     requireTestCondition(life !== undefined, "Life was not created");
-    const own = await passage(viewer, life, "Garden", "plain");
+    const own = await passage(viewer, life, "Garden", "task");
     const ownTask = await addTask(viewer, life, own, {
       text: "Garden advice",
     });
@@ -287,7 +245,7 @@ describe("Grimoire search", () => {
       "Shared",
       await testDatabaseTime(1),
     );
-    const joined = await passage(owner, shared, "Garden", "plain");
+    const joined = await passage(owner, shared, "Garden", "task");
     const sharedTask = await addTask(owner, shared, joined, {
       text: "Garden flowers",
     });
@@ -296,13 +254,13 @@ describe("Grimoire search", () => {
       "Deleted",
       await testDatabaseTime(2),
     );
-    const deletedPassage = await passage(viewer, deleted, "Garden", "plain");
+    const deletedPassage = await passage(viewer, deleted, "Garden", "task");
     const deletedTask = await addTask(viewer, deleted, deletedPassage, {
       text: "Garden tools",
     });
     await changeGrimoireStatus(viewer.id, deleted.id, "deleted");
     const privateGrimoire = await testData(owner).quest("Private");
-    const closed = await passage(owner, privateGrimoire, "Garden", "plain");
+    const closed = await passage(owner, privateGrimoire, "Garden", "task");
     await addTask(owner, privateGrimoire, closed, { text: "Garden gate" });
     await addInvitee(owner, privateGrimoire.id, viewer);
 

@@ -113,7 +113,7 @@ describe("personal grimoire pins", () => {
         savePassage(
           her.id,
           source.id,
-          { name: "Garden ideas", type: "plain" },
+          { name: "Garden ideas", type: "task" },
           { listId: ideas.id, destination: destination.id },
         ),
       ),

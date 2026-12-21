@@ -37,9 +37,9 @@ describe("pinned lists", () => {
           INSERT INTO lists (quest_id, position, name, type)
           SELECT id, 0, 'Draft', 'essay' FROM quest WHERE name = 'Thesis'
           UNION ALL SELECT id, 1, 'Tasks', 'task' FROM quest WHERE name = 'Thesis'
-          UNION ALL SELECT id, 2, 'Quotes', 'plain' FROM quest WHERE name = 'Thesis'
-          UNION ALL SELECT id, 3, 'Deadlines', 'date' FROM quest WHERE name = 'Thesis'
-          UNION ALL SELECT id, 4, 'Field notes', 'quick-note' FROM quest WHERE name = 'Thesis'
+          UNION ALL SELECT id, 2, 'Quotes', 'task' FROM quest WHERE name = 'Thesis'
+          UNION ALL SELECT id, 3, 'Counts', 'tally' FROM quest WHERE name = 'Thesis'
+          UNION ALL SELECT id, 4, 'Chores', 'task' FROM quest WHERE name = 'Thesis'
           UNION ALL SELECT id, 0, 'Tasks', 'task' FROM quest WHERE name = 'Garden'`,
         );
       },
@@ -60,8 +60,8 @@ describe("pinned lists", () => {
           { quest: "Thesis", name: "Draft", pinned: null },
           { quest: "Thesis", name: "Tasks", pinned: 0 },
           { quest: "Thesis", name: "Quotes", pinned: 1 },
-          { quest: "Thesis", name: "Deadlines", pinned: 2 },
-          { quest: "Thesis", name: "Field notes", pinned: null },
+          { quest: "Thesis", name: "Counts", pinned: 2 },
+          { quest: "Thesis", name: "Chores", pinned: null },
         ]);
       },
     );

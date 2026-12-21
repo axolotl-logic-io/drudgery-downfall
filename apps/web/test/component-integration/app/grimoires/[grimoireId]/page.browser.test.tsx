@@ -39,7 +39,6 @@ import {
   reduceMotion,
   setViewport,
 } from "../../../../support/stable/browser.ts";
-import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 import {
   SIGNED_IN_USER,
@@ -113,7 +112,6 @@ const CHORE: Task = {
   checkedOff: false,
   recurring: false,
   cadence: "daily",
-  day: null,
   createdAt: new Date("2026-11-20T09:00:00Z"),
 };
 
@@ -697,14 +695,12 @@ describe("quest Overview", () => {
       await open(FOX_GRIMOIRE);
 
       await grimoirePanel.open();
-      await chooseOption(
-        panel.getByLabelText(TIMER_COPY.workLabel),
-        "25 minutes",
-      );
-      await chooseOption(
-        panel.getByLabelText(TIMER_COPY.breakLabel),
-        TIMER_COPY.minutes(CHOSEN_BREAK_MINUTES),
-      );
+      await panel
+        .getByLabelText(TIMER_COPY.workLabel)
+        .selectOptions("25 minutes");
+      await panel
+        .getByLabelText(TIMER_COPY.breakLabel)
+        .selectOptions(TIMER_COPY.minutes(CHOSEN_BREAK_MINUTES));
 
       const startedAt = Date.now();
       const clock = vi.spyOn(Date, "now").mockReturnValue(startedAt);

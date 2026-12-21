@@ -335,7 +335,6 @@ function GrimoireSearchResults({
               passage,
               folio,
               matches: ids,
-              today,
               tallies,
               moveGrimoires,
             }) => {
@@ -370,7 +369,6 @@ function GrimoireSearchResults({
                       questId={quest.id}
                       list={folio.list}
                       contents={folio.contents}
-                      today={today}
                       tallies={tallies}
                       moveGrimoires={moveGrimoires}
                     />

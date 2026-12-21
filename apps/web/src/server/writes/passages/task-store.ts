@@ -8,7 +8,6 @@ import {
 import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
 import {
   checkedOffOn,
-  grimoireTodayOf,
   TASK_COLUMNS,
 } from "@/server/infrastructure/db/grimoire-today.ts";
 import { lockPassageGrimoires } from "@/server/infrastructure/db/grimoire-write-lock.ts";
@@ -38,7 +37,7 @@ import {
   type ListPassageKind,
   type PassageId,
   sameText,
-  taskText,
+  TASK_TEXT,
 } from "@/shared/domain/passages/passage.ts";
 import {
   TASK_ID,
@@ -84,14 +83,10 @@ interface PassageWrite {
 async function addItem(
   write: PassageWrite,
   rows: readonly Row[],
-  {
-    text: draft,
-    cadence,
-    day: requestedDay,
-  }: Extract<ForwardChange, { kind: "add" }>,
+  { text: draft, cadence }: Extract<ForwardChange, { kind: "add" }>,
 ): Promise<StoredChange> {
   const { tx, user, questId, listId, type } = write;
-  const text = taskText(type).safeParse(draft).data;
+  const text = TASK_TEXT.safeParse(draft).data;
   if (text === undefined) {
     return "invalid-text";
   }
@@ -102,14 +97,9 @@ async function addItem(
   if (type === "task") {
     taskNumber = await reserveTaskNumbers(tx, questId, 1);
   }
-  // Dates on the same day stay in the order they were added.
   let position = Math.max(-1, ...rows.map((each) => each.position)) + 1;
-  if (write.atTop && type !== "date") {
+  if (write.atTop) {
     position = (rows[0]?.position ?? 1) - 1;
-  }
-  let day: string | ReturnType<typeof grimoireTodayOf> | null = null;
-  if (type === "date") {
-    day = requestedDay ?? grimoireTodayOf(questId);
   }
   let recurringSince: ReturnType<typeof sql> | null = null;
   if (cadence !== undefined) {
@@ -123,7 +113,6 @@ async function addItem(
       text,
       taskNumber,
       position,
-      day,
       cadence,
       recurring: cadence !== undefined,
       recurringSince,
@@ -145,7 +134,7 @@ async function split(
   texts: readonly string[],
 ): Promise<StoredChange> {
   const { tx, user, questId, listId, type } = write;
-  const parts = taskText(type).array().safeParse(texts).data;
+  const parts = TASK_TEXT.array().safeParse(texts).data;
   const [first, ...rest] = parts ?? [];
   if (first === undefined) {
     return "invalid-text";
@@ -174,7 +163,6 @@ async function split(
         taskNumber,
         recurring: row.recurring,
         cadence: row.cadence,
-        day: row.day,
       };
     }),
   );
@@ -225,27 +213,16 @@ async function applyExisting(
   const target = and(eq(tasks.id, row.id), taskOpenTo(user));
   let update: PgUpdateSetSource<typeof tasks>;
   switch (change.kind) {
-    case "edit":
-    case "date": {
-      if (change.kind === "date" && write.type !== "date") {
-        return "unchanged";
-      }
-      const text = taskText(write.type).safeParse(change.text).data;
+    case "edit": {
+      const text = TASK_TEXT.safeParse(change.text).data;
       if (text === undefined) {
         return "invalid-text";
       }
-      if (change.kind === "date") {
-        if (text === row.text && change.day === row.day) {
-          return "unchanged";
-        }
-        update = { text, day: change.day };
-      } else {
-        const recurrence = cadenceUpdate(row, change.cadence);
-        if (text === row.text && recurrence === undefined) {
-          return "unchanged";
-        }
-        update = { text, ...recurrence };
+      const recurrence = cadenceUpdate(row, change.cadence);
+      if (text === row.text && recurrence === undefined) {
+        return "unchanged";
       }
+      update = { text, ...recurrence };
       break;
     }
     case "split":
@@ -327,9 +304,6 @@ async function moveItem(
   if (to === undefined) {
     return "missing";
   }
-  if (!taskText(to).safeParse(row.text).success) {
-    return "invalid-text";
-  }
   const across = destinationGrimoire !== questId;
   // Convert out of Tasks before changing scope, and into Tasks afterward,
   // so the check-off and the next number belong to their respective quests.
@@ -351,19 +325,11 @@ async function moveItem(
       number,
     );
   }
-  let day: string | ReturnType<typeof grimoireTodayOf> | undefined;
-  if (to === "date") {
-    ({ day } = change);
-    if (day === undefined && from !== "date") {
-      day = grimoireTodayOf(destinationGrimoire);
-    }
-  }
   const target = and(eq(tasks.id, row.id), taskOpenTo(user));
   let [after] = await tx
     .update(tasks)
     .set({
       ...relocated,
-      day,
       questId: destinationGrimoire,
       listId: change.destination,
       position: await insertionPosition(
@@ -458,7 +424,6 @@ async function applyWithInverse(
 interface QuickAddWrite {
   readonly kind: "quick-add";
   readonly text: string;
-  readonly day?: string | undefined;
   readonly checkedOff?: boolean | undefined;
 }
 
@@ -483,7 +448,7 @@ async function changeWithin(
   const quickAdd = operation.kind === "quick-add";
   let change: TaskChange;
   if (quickAdd) {
-    change = { kind: "add", text: operation.text, day: operation.day };
+    change = { kind: "add", text: operation.text };
   } else {
     change = operation;
   }
@@ -534,7 +499,7 @@ async function changeWithin(
         passageOpenTo(user),
       ),
     );
-  // A Zotero Collection list's references are read-only.
+  // A Zotero List passage's references are read-only.
   const type = LIST_PASSAGE_KIND.safeParse(list?.type).data;
   if (type === undefined || (taskCadence && type !== "task")) {
     return "missing";

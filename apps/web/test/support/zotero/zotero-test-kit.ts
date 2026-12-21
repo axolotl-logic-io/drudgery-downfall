@@ -1,4 +1,4 @@
-// Zotero Collection lists for a server, system or acceptance test: a Zotero
+// Zotero List passages for a server, system or acceptance test: a Zotero
 // account of the test's own in the run's fake Zotero (fake-zotero.ts),
 // connected through the OAuth flow the site uses, and a quest with a list
 // imported from one of its collections, made through the site's stores.
@@ -175,7 +175,7 @@ async function zoteroPassageOf(
 ): Promise<ZoteroPassage> {
   const zotero = await readZoteroPassage(user.id, questId, listId);
   if (zotero === undefined) {
-    throw new Error("The Zotero Collection list is not open to the user");
+    throw new Error("The Zotero List passage is not open to the user");
   }
   return zotero;
 }

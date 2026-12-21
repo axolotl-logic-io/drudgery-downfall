@@ -1,4 +1,4 @@
-// The words and shapes of Zotero Collection lists that the store, the sync,
+// The words and shapes of Zotero List passages that the store, the sync,
 // the actions and the pages share: a reference's Works Cited entry, a
 // checkmark tag, why a collection is unavailable and how a sync went.
 import { z } from "zod";

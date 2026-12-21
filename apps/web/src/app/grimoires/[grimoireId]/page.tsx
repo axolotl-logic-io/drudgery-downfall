@@ -20,7 +20,6 @@ import {
 import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
-import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import { readMoveGrimoires } from "@/server/reads/passages/passage-move-choices.ts";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
@@ -101,15 +100,12 @@ async function overviewOf(
   outcome: unknown,
 ): Promise<JSX.Element> {
   const questId = quest.id;
-  const [folio, pins, moveGrimoires, day, newPassageZotero] = await Promise.all(
-    [
-      readPassageSummaries(user, questId),
-      readPassagePins(user, questId),
-      readMoveGrimoires(user, questId),
-      readGrimoireToday(user, questId),
-      newPassageSetup(user, quest, showZoteroSetup, outcome),
-    ],
-  );
+  const [folio, pins, moveGrimoires, newPassageZotero] = await Promise.all([
+    readPassageSummaries(user, questId),
+    readPassagePins(user, questId),
+    readMoveGrimoires(user, questId),
+    newPassageSetup(user, quest, showZoteroSetup, outcome),
+  ]);
   return (
     <PageWorkspace inset="quest">
       {quest.startingContext !== undefined && quest.startingContext !== "" && (
@@ -128,7 +124,6 @@ async function overviewOf(
         )}
         tallies={folio.tallies}
         newPassageZotero={newPassageZotero}
-        today={day}
       />
     </PageWorkspace>
   );
@@ -223,11 +218,10 @@ async function renderPassage(
     }
     return;
   }
-  const [contents, moveGrimoires, tallies, day] = await Promise.all([
+  const [contents, moveGrimoires, tallies] = await Promise.all([
     readTasksNow(user, questId, list.id),
     readMoveGrimoires(user, questId),
     readWhen(list.type === "tally", () => readGrimoireTallies(user, questId)),
-    readGrimoireToday(user, questId),
   ]);
   return (
     <EditablePassage
@@ -237,7 +231,6 @@ async function renderPassage(
       list={list}
       contents={contents}
       moveGrimoires={moveGrimoires}
-      today={day}
       tallies={tallies}
     />
   );

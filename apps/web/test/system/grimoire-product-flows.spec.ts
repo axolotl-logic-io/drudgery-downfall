@@ -89,7 +89,7 @@ test.describe("quest workflows", () => {
     const quest = await testData.quest("Pottery");
     await pinnedPassage(account, quest.id, {
       name: "Sketches",
-      type: "quick-note",
+      type: "task",
     });
     const note = "Sketch the blue bowl";
     await logIn(page, account, `/grimoires/${quest.id}`);

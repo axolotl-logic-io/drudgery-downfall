@@ -58,9 +58,6 @@ async function savePassageAction(
     if (list === undefined) {
       return { draft, error: PASSAGES_COPY.unavailable };
     }
-    if (list === "invalid-text") {
-      return { draft, error: PASSAGES_COPY.typeTooLong };
-    }
     if ("kind" in list) {
       return { draft, error: PASSAGES_COPY.nameTaken(list) };
     }

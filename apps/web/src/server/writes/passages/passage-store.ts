@@ -4,10 +4,7 @@ import {
   inTransaction,
   type Transaction,
 } from "@/server/infrastructure/db/client.ts";
-import {
-  grimoireTodayOf,
-  TASK_COLUMNS,
-} from "@/server/infrastructure/db/grimoire-today.ts";
+import { TASK_COLUMNS } from "@/server/infrastructure/db/grimoire-today.ts";
 import { lockPassageGrimoires } from "@/server/infrastructure/db/grimoire-write-lock.ts";
 import {
   passageChangeOpenTo,
@@ -34,7 +31,6 @@ import {
   type NamedPassageSettings,
   type PassageId,
   type StartingPassage,
-  taskText,
 } from "@/shared/domain/passages/passage.ts";
 import { convertTasks } from "./convert-tasks.ts";
 import { moveItemHistory, reserveTaskNumbers } from "./passage-moves.ts";
@@ -76,13 +72,13 @@ async function seedPassages(
     if (listId === undefined) {
       throw new Error("Inserting a starting list returned no list");
     }
-    return (items ?? []).map(({ text, day }, position) => {
+    return (items ?? []).map(({ text }, position) => {
       let taskNumber: number | undefined;
       if (type === "task") {
         taskNumber = nextTaskNumber;
         nextTaskNumber += 1;
       }
-      return { questId, listId, position, text, day, taskNumber };
+      return { questId, listId, position, text, taskNumber };
     });
   });
   if (rows.length > 0) {
@@ -103,19 +99,19 @@ function savePassage(
     readonly listId?: PassageId | undefined;
     readonly destination?: undefined;
   },
-): Promise<Passage | PassageNameConflict | "invalid-text" | undefined>;
+): Promise<Passage | PassageNameConflict | undefined>;
 function savePassage(
   user: UserId,
   questId: GrimoireId,
   settings: NamedPassageSettings,
   edit: PassageEdit,
-): Promise<Passage | PassageNameConflict | "invalid-text" | undefined>;
+): Promise<Passage | PassageNameConflict | undefined>;
 async function savePassage(
   user: UserId,
   questId: GrimoireId,
   { wordGoal, ...settings }: NamedPassageSettings,
   { listId, destination = questId }: PassageEdit = {},
-): Promise<Passage | PassageNameConflict | "invalid-text" | undefined> {
+): Promise<Passage | PassageNameConflict | undefined> {
   const saved = await withAppErrors("saveList", () =>
     inTransaction(async (tx) => {
       if (!(await lockAccountForWrite(tx, user))) {
@@ -184,21 +180,13 @@ async function savePassage(
           .where(and(eq(tasks.listId, id), taskOpenTo(user)))
           .orderBy(asc(tasks.position), asc(tasks.id))
           .for("update");
-        let conversion: Awaited<ReturnType<typeof convertTasks>> = "saved";
         const becomesTask =
           across && from !== "task" && settings.type === "task";
         if (!becomesTask) {
-          conversion = await convertTasks(tx, { user, questId }, items, {
+          await convertTasks(tx, { user, questId }, items, {
             from,
             to: settings.type,
           });
-        } else if (
-          items.some(({ text }) => !taskText("task").safeParse(text).success)
-        ) {
-          conversion = "invalid-text";
-        }
-        if (conversion !== "saved") {
-          return conversion;
         }
         if (across) {
           // The parent and all its items change quests in this transaction.
@@ -221,14 +209,9 @@ async function savePassage(
                 item,
                 taskNumber,
               );
-              let day: ReturnType<typeof grimoireTodayOf> | undefined;
-              if (from !== "date" && settings.type === "date") {
-                day = grimoireTodayOf(destination);
-              }
               await tx
                 .update(tasks)
                 .set({
-                  day,
                   questId: destination,
                   taskNumber,
                   movedAt: sql`now()`,

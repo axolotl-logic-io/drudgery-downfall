@@ -198,8 +198,8 @@
     --display-font: var(--typeface-im-fell-english);
     --display-weight: 400;
     --display-tracking: 0.01em;
-    /* Small labels: the current quest, a menu's label, a dated list's date,
-       the progress ring's caption and the site panel's groups. */
+    /* Small labels: the current quest, a menu's label, the progress
+       ring's caption and the site panel's groups. */
     --label-font: var(--heading-font);
     --label-ink: var(--muted);
     --label-case: none;

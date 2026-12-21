@@ -8,7 +8,6 @@ import {
   searchGrimoires,
 } from "@/server/reads/grimoires/grimoire-search-store.ts";
 import { listPendingGrimoires } from "@/server/reads/grimoires/membership-reads.ts";
-import { readGrimoireToday } from "@/server/reads/passages/date-store.ts";
 import { readMoveGrimoires } from "@/server/reads/passages/passage-move-choices.ts";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
 import { readGrimoirePassage } from "@/server/reads/passages/passage-reads.ts";
@@ -64,16 +63,14 @@ function readWhen<T>(
 }
 
 async function readFolio(user: UserId, id: GrimoireId): Promise<GrimoireFolio> {
-  const [{ passages, tallies }, pins, today] = await Promise.all([
+  const [{ passages, tallies }, pins] = await Promise.all([
     readPassageSummaries(user, id),
     readPassagePins(user, id),
-    readGrimoireToday(user, id),
   ]);
   return {
     id,
     passages,
     defaultPassages: pins.map((pin) => pin.id),
-    today,
     tallies,
   };
 }
@@ -126,9 +123,8 @@ function readMatches(
           choices = readMoveGrimoires(user, quest.id);
           destinations.set(quest.id, choices);
         }
-        const [list, today, tallies, moveGrimoires] = await Promise.all([
+        const [list, tallies, moveGrimoires] = await Promise.all([
           ids.length > 0 && readGrimoirePassage(user, quest.id, listId),
-          readWhen(type === "date", () => readGrimoireToday(user, quest.id)),
           readWhen(type === "tally", () => readGrimoireTallies(user, quest.id)),
           choices,
         ]);
@@ -142,7 +138,6 @@ function readMatches(
           passage,
           folio,
           matches: ids,
-          today,
           tallies,
           moveGrimoires: moveGrimoires ?? NO_MOVE_GRIMOIRES,
         };

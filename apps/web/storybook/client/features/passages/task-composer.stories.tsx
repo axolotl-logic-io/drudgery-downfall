@@ -1,12 +1,11 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
-import { editorFor } from "@/client/features/passages/passage-changes.ts";
+import { TASK_EDITOR } from "@/client/features/passages/passage-changes.ts";
 import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { DEADLINES, TODAY } from "../../../fixtures/passages.ts";
 
-const { validate } = editorFor("task");
+const validate: typeof TASK_EDITOR.validate = TASK_EDITOR.validate;
 const save = fn((): Promise<boolean> => Promise.resolve(true));
 const keepFocus = fn((): boolean => true);
 const TRIGGER: JSX.Element = <Button>Add a task</Button>;
@@ -46,13 +45,6 @@ export const Editing = meta.story({
 });
 
 export const Blocked = meta.story({ args: { blocked: true } });
-
-export const InDateDialog = meta.story({
-  args: {
-    field: { label: "Date", hint: "Name the day." },
-    date: { destination: DEADLINES.name, today: TODAY, title: "Pick a day" },
-  },
-});
 
 export const Repeating = meta.story({
   args: {

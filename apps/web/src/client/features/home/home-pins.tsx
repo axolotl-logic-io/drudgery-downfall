@@ -31,7 +31,7 @@ import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 const PLACE = "home-table";
 
 const ICONS: Readonly<
-  Record<HomeSection, "checklist" | "heart" | "list-date" | "repeat" | "swords">
+  Record<HomeSection, "checklist" | "heart" | "repeat" | "swords">
 > = {
   vitals: "heart",
   fight: "swords",
@@ -39,7 +39,6 @@ const ICONS: Readonly<
   daily: "repeat",
   weekly: "repeat",
   monthly: "repeat",
-  "coming-up": "list-date",
 };
 
 // A pinned card's detail: when a cadence's streaks start, or the section's

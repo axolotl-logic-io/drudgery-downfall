@@ -118,7 +118,6 @@
   --spacing-note-key: 1.1rem;
   --content-note-separator: "·";
   --spacing-half-target: calc(var(--target-size) / 2);
-  --spacing-split-part-text: calc(2.5 * var(--target-size));
   --spacing-split-add: calc(var(--target-size) - 0.25rem);
   --z-sticky-control: 10;
   --z-header: 20;

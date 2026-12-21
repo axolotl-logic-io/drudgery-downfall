@@ -90,8 +90,8 @@ export const PassagesWithoutTasks = meta.story({
   args: {
     passages: [
       {
-        name: "Reading notes",
-        type: "plain",
+        name: "Chapter draft",
+        type: "essay",
         grimoire: "Thesis",
         questId: THESIS_ID,
         listId: "00000000-0000-4000-8000-000000000633",

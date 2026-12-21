@@ -81,10 +81,8 @@ describe("sign in link", () => {
 
       expect(scrolls.map(({ type }) => type)).toStrictEqual([
         "task",
-        "plain",
-        "quick-note",
+        "task",
         "tally",
-        "date",
       ]);
 
       const contents = await Promise.all(
@@ -106,6 +104,11 @@ describe("sign in link", () => {
           .filter(({ recurring }) => recurring)
           .map(({ cadence }) => cadence),
       ).toStrictEqual(["daily", "weekly", "monthly"]);
+
+      // Both task passages share the quest's task numbers.
+      const numbered = contents
+        .flat()
+        .filter(({ taskNumber }) => taskNumber !== null).length;
 
       const name = GRIMOIRE_NAME.parse("My balcony garden");
       await renameGrimoire(developer.id, quest.id, name);
@@ -133,7 +136,7 @@ describe("sign in link", () => {
       expect(after).toHaveLength(tasks.length + 1);
       expect(after).toStrictEqual(
         expect.arrayContaining([
-          expect.objectContaining({ text, taskNumber: tasks.length + 1 }),
+          expect.objectContaining({ text, taskNumber: numbered + 1 }),
         ]),
       );
     } finally {

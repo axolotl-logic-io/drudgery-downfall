@@ -254,7 +254,7 @@ describe("database migration upgrade", () => {
           SELECT user_id, 'Pottery' FROM rite RETURNING id, user_id
         ), scroll AS (
           INSERT INTO lists (quest_id, name, type, position)
-          SELECT id, 'Ideas', 'plain', 0 FROM quest RETURNING id, quest_id
+          SELECT id, 'Ideas', 'tally', 0 FROM quest RETURNING id, quest_id
         ), performance AS (
           INSERT INTO performances (quest_id, list_id, rite_snapshot, added)
           SELECT quest_id, id, '{"name":"Capture"}'::jsonb, 1 FROM scroll
@@ -328,7 +328,7 @@ describe("database migration upgrade", () => {
           RETURNING id, name
         )
         INSERT INTO lists (quest_id, position, name, type)
-        SELECT id, position, list_name, 'plain'
+        SELECT id, position, list_name, 'tally'
         FROM made JOIN (VALUES
           ('Workshop', 0, 'Tasks'),
           ('Workshop', 1, U&'\\00A0Tasks\\0009'),
@@ -358,7 +358,7 @@ describe("database migration upgrade", () => {
       await expect(
         pool.query(`
         INSERT INTO lists (quest_id, position, name, type)
-        SELECT q.id, 4, U&'\\0009tAsKs 3\\00A0', 'plain'
+        SELECT q.id, 4, U&'\\0009tAsKs 3\\00A0', 'tally'
         FROM quests q JOIN users u ON u.id = q.user_id
         WHERE u.email = 'list-owner@example.test' AND q.name = 'Workshop'
       `),

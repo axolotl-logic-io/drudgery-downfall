@@ -34,17 +34,6 @@ function grimoireDateAt(instant: SQL): SQL<string> {
 // Today's date by the database's clock, as questDateAt gives it.
 const GRIMOIRE_TODAY: SQL<string> = grimoireDateAt(databaseInstant());
 
-// Today's date by the database's clock in the time zone of the owner of
-// the quest, for a row that isn't written yet.
-function grimoireTodayOf(questId: string, now?: Date): SQL<string> {
-  return sql<string>`(
-  select ${dateInTimeZone(databaseInstant(now), sql`owner.time_zone`)}
-  from quests as owned
-  join users as owner on owner.id = owned.user_id
-  where owned.id = ${questId}
-)`;
-}
-
 // The Sunday of the week containing a local calendar date.
 function sundayOf(date: SQL): SQL<string> {
   return sql<string>`(${date}::date - extract(dow from ${date}::date)::int)`;
@@ -120,7 +109,6 @@ export {
   checkedOffOnDate,
   dateInTimeZone,
   GRIMOIRE_TODAY,
-  grimoireTodayOf,
   sundayOf,
   TASK_COLUMNS,
   taskColumnsAt,

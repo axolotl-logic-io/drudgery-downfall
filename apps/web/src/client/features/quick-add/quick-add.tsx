@@ -12,7 +12,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { editorFor } from "@/client/features/passages/passage-changes.ts";
 import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { closePanelAround } from "@/client/shared/close-panel-around.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
@@ -62,6 +61,14 @@ function chosenGrimoire(
   return quests[0]?.id ?? "";
 }
 
+function validateQuickAdd(text: string): ReturnType<EditorOptions["validate"]> {
+  const checked = checkQuickAddText(text);
+  if ("problem" in checked) {
+    return { problem: QUICK_ADD_COPY.problem(checked.problem) };
+  }
+  return checked;
+}
+
 // Whether a task is added checked off, as done already, which only a task
 // list offers.
 function QuickAddCheckedOff({
@@ -93,7 +100,6 @@ function QuickAddCheckedOff({
 }
 
 // The text to add and the list to add it to, in a quest Quick Add offers.
-// Into a Dates list, Add moves on to the Date step, which asks for its day.
 // Into a task list, the task can be added checked off.
 // Saving shows where the text went beside the button and clears the text
 // at once; a refusal brings the text back, unless a new one has been
@@ -118,7 +124,6 @@ function QuickAddForm({
     QuickAddGrimoire
   >(quests, questId);
   const { value: listId } = passageField;
-  const today = chosen?.today;
   const passageKind = chosenPassage?.type;
   // Kept as the list changes, like the quest and list, and sent only into
   // a task list.
@@ -138,28 +143,9 @@ function QuickAddForm({
     },
     [],
   );
-  const validate = useCallback(
-    (text: string): ReturnType<EditorOptions["validate"]> => {
-      const checked = checkQuickAddText(text);
-      if ("problem" in checked) {
-        return { problem: QUICK_ADD_COPY.problem(checked.problem) };
-      }
-      if (
-        passageKind === "date" &&
-        "problem" in editorFor("date").validate(text)
-      ) {
-        return { problem: QUICK_ADD_COPY.tooLongForPassage };
-      }
-      return { text };
-    },
-    [passageKind],
-  );
   const save = useCallback(
-    ({ text, day }: TaskDraft, refuse: Refuse): Promise<boolean> => {
+    ({ text }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       let request: QuickAddRequest = { questId: chosenId, listId, text };
-      if (day !== undefined) {
-        request = { ...request, day };
-      }
       let savedTo = QUICK_ADD_COPY.savedToPassage;
       if (addsCheckedOff) {
         request = { ...request, checkedOff: true };
@@ -174,12 +160,6 @@ function QuickAddForm({
     },
     [addsCheckedOff, chosen, chosenId, chosenPassage, listId, report, run],
   );
-  let date:
-    | { today: QuickAddGrimoire["today"]; destination: string }
-    | undefined;
-  if (passageKind === "date" && today !== undefined) {
-    date = { today, destination: listId };
-  }
   return (
     <TaskComposer
       before={
@@ -202,7 +182,6 @@ function QuickAddForm({
         label: QUICK_ADD_COPY.textLabel,
         hint: QUICK_ADD_COPY.textHint,
       }}
-      multiline={true}
       after={
         passageKind === "task" && (
           <QuickAddCheckedOff
@@ -211,10 +190,9 @@ function QuickAddForm({
           />
         )
       }
-      date={date}
       repeat={{ save: QUICK_ADD_COPY.save, saving: QUICK_ADD_COPY.saving }}
       save={save}
-      validate={validate}
+      validate={validateQuickAdd}
     />
   );
 }

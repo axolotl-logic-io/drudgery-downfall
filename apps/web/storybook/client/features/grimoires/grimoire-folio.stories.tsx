@@ -1,6 +1,6 @@
 import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { PASSAGES, PINS, TODAY } from "../../../fixtures/grimoires.ts";
+import { PASSAGES, PINS } from "../../../fixtures/grimoires.ts";
 import { THESIS_ID } from "../../../fixtures/passages.ts";
 
 const meta = preview.meta({
@@ -17,7 +17,6 @@ export const Populated = meta.story({
     pins: PINS,
     tallies: undefined,
     newPassageZotero: undefined,
-    today: TODAY,
   },
 });
 
@@ -28,7 +27,6 @@ export const NothingPinned = meta.story({
     pins: [],
     tallies: undefined,
     newPassageZotero: undefined,
-    today: TODAY,
   },
 });
 
@@ -39,6 +37,5 @@ export const EmptyGrimoire = meta.story({
     pins: [],
     tallies: undefined,
     newPassageZotero: undefined,
-    today: TODAY,
   },
 });

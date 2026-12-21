@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { DateDialogs } from "@/client/features/passages/date-dialog-state.ts";
 import type { PassageChanges } from "@/client/features/passages/passage-changes.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { usePassageDestination } from "@/client/shared/passage-destination.ts";
@@ -31,14 +30,12 @@ function useItemMove({
   list,
   quests,
   changes: { busy, runOn },
-  toDate,
   fallback,
 }: {
   readonly questId: GrimoireId;
   readonly list: Passage;
   readonly quests: readonly MoveGrimoire[];
   readonly changes: PassageChanges;
-  readonly toDate: DateDialogs["move"];
   readonly fallback: { readonly current: HTMLElement | null };
 }): ItemMove {
   const [item, setItem] = useState<Task | undefined>(undefined);
@@ -58,7 +55,6 @@ function useItemMove({
     return undefined;
   }, [quest, scroll]);
   const openerRef = useRef<HTMLElement | null>(null);
-  const dayRef = useRef<MovePassage | undefined>(undefined);
   const show = useCallback(
     (subject: Task, opener: HTMLElement | null): void => {
       openerRef.current = opener;
@@ -71,13 +67,6 @@ function useItemMove({
   );
   const move = useCallback(
     async (subject: Task, target: MovePassage): Promise<void> => {
-      // A list item becoming a date needs its day first. A date moved
-      // from another Dates list keeps its own day, so it moves at once.
-      if (target.list.type === "date" && list.type !== "date") {
-        dayRef.current = target;
-        setOpen(false);
-        return;
-      }
       setProblem(undefined);
       if (
         await runOn(
@@ -106,20 +95,14 @@ function useItemMove({
     [busy, destination, item, move],
   );
   const closed = useCallback((): false => {
-    const day = dayRef.current;
-    dayRef.current = undefined;
     const opener = openerRef.current;
-    if (day !== undefined && item !== undefined) {
-      toDate(item, day, opener, fallback.current);
-      return false;
-    }
     if (opener?.isConnected === true) {
       opener.focus();
     } else {
       fallback.current?.focus();
     }
     return false;
-  }, [fallback, item, toDate]);
+  }, [fallback]);
   return {
     show,
     dialog: {

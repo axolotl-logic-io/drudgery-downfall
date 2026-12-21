@@ -203,7 +203,7 @@ function PinnedGrimoireCard({
                   {list.name}
                 </Link>
                 {GRIMOIRES_PAGE_COPY.separator}
-                {passageSize(passage, folio?.today)}
+                {passageSize(passage)}
               </div>
             );
           }
@@ -227,7 +227,6 @@ function PinnedGrimoireCard({
               list={list}
               contents={contents}
               tallies={folio?.tallies}
-              today={folio?.today}
               moveGrimoires={NO_MOVE_GRIMOIRES}
               heading={shown.length > 1}
               footer={footer}

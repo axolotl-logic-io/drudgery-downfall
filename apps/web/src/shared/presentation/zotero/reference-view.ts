@@ -2,7 +2,7 @@ import type { ZoteroReference } from "@/shared/contracts/zotero/zotero-passage.t
 import { entryHolds } from "@/shared/domain/zotero/works-cited.ts";
 import type { ReferenceChange } from "@/shared/domain/zotero/zotero.ts";
 
-// What one person's view of a Zotero Collection list leaves out. The
+// What one person's view of a Zotero List passage leaves out. The
 // filters are that page's own: other people in the quest and Zotero never
 // see them.
 interface ReferenceFilters {

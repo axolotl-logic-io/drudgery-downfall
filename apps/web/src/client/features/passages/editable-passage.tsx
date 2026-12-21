@@ -11,13 +11,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { useDateDialogs } from "@/client/features/passages/date-dialog-state.ts";
-import { DateDialog } from "@/client/features/passages/date-dialogs.tsx";
-import type { DateDraft, DatedRow } from "@/client/features/passages/dated.ts";
 import { useItemMove } from "@/client/features/passages/item-move-state.ts";
 import { ItemMoveDialog } from "@/client/features/passages/move-item-dialog.tsx";
 import {
-  editorFor,
+  TASK_EDITOR,
   usePassageChanges,
   useTallyCards,
 } from "@/client/features/passages/passage-changes.ts";
@@ -37,7 +34,6 @@ import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { isPast } from "@/shared/domain/passages/dates.ts";
 import { sameText } from "@/shared/domain/passages/passage.ts";
 import {
   shownCount,
@@ -48,15 +44,15 @@ import {
   type TaskChange,
   type TaskId,
 } from "@/shared/domain/passages/task.ts";
-import type { Cadence, LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { dayWords } from "@/shared/presentation/dates/date-words.ts";
 import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
 import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
+import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
@@ -70,7 +66,6 @@ interface PassageData {
   readonly contents: readonly Task[];
   readonly moveGrimoires: readonly MoveGrimoire[];
   readonly tallies?: TallyGrimoire | undefined;
-  readonly today?: LocalDate | undefined;
 }
 
 type PassageView =
@@ -201,16 +196,13 @@ function PassageCardTasks({
 
 // Overview and the Passage page share the task groups and their dialogs.
 function PassageTasks(props: PassageProps): JSX.Element {
-  const { questId, list, contents, moveGrimoires, tallies, today, view } =
-    props;
+  const { questId, list, contents, moveGrimoires, tallies, view } = props;
   const { type } = list;
-  const isDate = type === "date";
   const onGrimoires = view === "grimoires";
   const showNumber = !(onGrimoires && props.heading === true);
   const pinned = view === "pinned" || onGrimoires;
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
-  const [pastOpen, setPastOpen] = useState(false);
   const [cadence, setCadence] = useState<Cadence>();
   const [itemDialog, setItemDialog] =
     useState<ComponentProps<typeof TaskDialog>["choice"]>();
@@ -224,8 +216,8 @@ function PassageTasks(props: PassageProps): JSX.Element {
   }
   // Refuses a text the passage already has, and says why.
   const validate = useCallback(
-    (value: string): ReturnType<ReturnType<typeof editorFor>["validate"]> => {
-      const checked = editorFor(type).validate(value);
+    (value: string): ReturnType<EditorOptions["validate"]> => {
+      const checked = TASK_EDITOR.validate(value);
       if ("text" in checked) {
         const same = contents.find((item) => sameText(item, checked.text));
         if (same !== undefined) {
@@ -239,7 +231,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
       }
       return checked;
     },
-    [contents, type],
+    [contents],
   );
   function add(draft: string): Promise<boolean> {
     return runOn(
@@ -255,25 +247,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
     );
   }
   const entry = useEntry(validate, add);
-  const { inputRef, clear } = entry;
-  const savedDate = useCallback(
-    ({ day }: DateDraft): void => {
-      if (view === "page" && isDate && today !== undefined) {
-        clear();
-        if (isPast(day, today)) {
-          setPastOpen(true);
-        }
-      }
-    },
-    [clear, isDate, today, view],
-  );
-  const {
-    add: addDate,
-    change: changeDate,
-    move: moveDate,
-    fresh,
-    dialog: dateDialog,
-  } = useDateDialogs({ list, contents, today, changes, onSaved: savedDate });
+  const { inputRef } = entry;
   let fallback: RefObject<HTMLElement | null> = inputRef;
   if (pinned) {
     fallback = addRef;
@@ -283,7 +257,6 @@ function PassageTasks(props: PassageProps): JSX.Element {
     list,
     quests: moveGrimoires,
     changes,
-    toDate: moveDate,
     fallback,
   });
   const run = useCallback(
@@ -319,12 +292,6 @@ function PassageTasks(props: PassageProps): JSX.Element {
     },
     [run],
   );
-  let addInDialog:
-    | ((text: string, opener: HTMLElement | null) => void)
-    | undefined;
-  if (isDate) {
-    addInDialog = addDate;
-  }
   // Moves a task dragged here to another pinned passage, just before the
   // task before there, or to its end.
   const transfer = useCallback(
@@ -343,12 +310,8 @@ function PassageTasks(props: PassageProps): JSX.Element {
     [run],
   );
   const startAdding = useCallback((): void => {
-    if (addInDialog === undefined) {
-      setItemDialog({ kind: "add" });
-    } else {
-      addInDialog("", addRef.current);
-    }
-  }, [addInDialog]);
+    setItemDialog({ kind: "add" });
+  }, []);
   const editItem = useCallback((item: Task, opener: HTMLElement): void => {
     setItemDialog({ kind: "edit", item, opener });
   }, []);
@@ -364,40 +327,25 @@ function PassageTasks(props: PassageProps): JSX.Element {
     layout = "cards";
   }
   const row = useCallback(
-    (item: Task): JSX.Element => {
-      let dated: DatedRow | undefined;
-      let edit = editItem;
-      if (isDate && today !== undefined && item.day !== null) {
-        dated = {
-          words: dayWords(item.day, today),
-          fresh: fresh?.day === item.day && fresh.text === item.text,
-        };
-        edit = changeDate;
-      }
-      return (
-        <TaskRow
-          key={item.id}
-          item={item}
-          list={list}
-          run={run}
-          busy={busy}
-          dated={dated}
-          layout={layout}
-          card={tallyCardOf(item)}
-          match={match}
-          compact={onGrimoires}
-          showNumber={showNumber}
-          showMove={showMove}
-          onEdit={edit}
-        />
-      );
-    },
+    (item: Task): JSX.Element => (
+      <TaskRow
+        key={item.id}
+        item={item}
+        list={list}
+        run={run}
+        busy={busy}
+        layout={layout}
+        card={tallyCardOf(item)}
+        match={match}
+        compact={onGrimoires}
+        showNumber={showNumber}
+        showMove={showMove}
+        onEdit={editItem}
+      />
+    ),
     [
       busy,
-      changeDate,
       editItem,
-      fresh,
-      isDate,
       layout,
       list,
       run,
@@ -406,7 +354,6 @@ function PassageTasks(props: PassageProps): JSX.Element {
       showMove,
       showNumber,
       tallyCardOf,
-      today,
     ],
   );
   const group = useCallback(
@@ -417,7 +364,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
     ): JSX.Element | null => {
       let onMove: typeof place | undefined;
       let zone: ReorderZone | undefined;
-      if (reorder && !isDate) {
+      if (reorder) {
         onMove = place;
         // A pinned passage's tasks move to and from the other pinned
         // passages, even while it has none.
@@ -446,11 +393,11 @@ function PassageTasks(props: PassageProps): JSX.Element {
         </ReorderableList>
       );
     },
-    [isDate, layout, list.id, place, row, transfer, view],
+    [layout, list.id, place, row, transfer, view],
   );
   let body: JSX.Element | null;
   if (props.view === "pinned" || props.view === "grimoires") {
-    const shown = shownItems(list, items, today);
+    const shown = shownItems(list, items);
     let tasks: ReactNode;
     if (props.view === "pinned") {
       tasks = <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>;
@@ -480,22 +427,12 @@ function PassageTasks(props: PassageProps): JSX.Element {
         <PassageAdd
           type={type}
           entry={entry}
-          addInDialog={addInDialog}
           cadence={addCadence}
           setCadence={setCadence}
           busy={busy}
         />
         <FolioDivider />
-        <PassageTaskGroups
-          contents={contents}
-          name={list.name}
-          type={type}
-          today={today}
-          fresh={fresh}
-          pastOpen={pastOpen}
-          setPastOpen={setPastOpen}
-          group={group}
-        />
+        <PassageTaskGroups contents={contents} name={list.name} group={group} />
       </>
     );
   }
@@ -513,7 +450,6 @@ function PassageTasks(props: PassageProps): JSX.Element {
         />
       )}
       <ItemMoveDialog {...moveDialog} />
-      <DateDialog {...dateDialog} />
     </>
   );
 }
@@ -540,9 +476,7 @@ function EditablePassage(props: PassageProps): JSX.Element {
           />
         }
       />
-      {(list.type !== "date" || props.today !== undefined) && (
-        <PassageTasks key={String(list.type === "date")} {...props} />
-      )}
+      <PassageTasks {...props} />
     </PageWorkspace>
   );
 }

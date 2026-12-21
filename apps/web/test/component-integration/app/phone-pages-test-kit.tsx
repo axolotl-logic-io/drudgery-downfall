@@ -35,10 +35,6 @@ import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-sto
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
 import { readActivityNow } from "@/server/reads/health/health-store.ts";
-import {
-  readComingUp,
-  readDatePassages,
-} from "@/server/reads/passages/date-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import {
   readScheduleHeader,
@@ -51,7 +47,6 @@ import type { GrimoirePeople } from "@/shared/contracts/grimoires/membership.ts"
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import {
   GRIMOIRE_COPY,
   NEW_GRIMOIRE_COPY,
@@ -286,23 +281,9 @@ const PHONE_PAGES: readonly PhonePage[] = [
             },
           ],
         });
-        vi.mocked(readComingUp).mockResolvedValue([
-          {
-            id: TASK_ID.parse("6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e"),
-            listId: PASSAGE_ID.parse("8c3e6a0d-4f7b-4c1e-9d5a-2b8f4e6c0a3d"),
-            text: LONG_GRIMOIRE_NAME,
-            day: "2026-12-03",
-            today: "2026-11-30",
-            quest: { ...STREAK_GRIMOIRE.quest, name: LONG_GRIMOIRE_NAME },
-          },
-        ]);
         vi.mocked(readStreakTaskPassages).mockResolvedValue({
           choices: [],
           defaults: {},
-        });
-        vi.mocked(readDatePassages).mockResolvedValue({
-          choices: [],
-          defaultPassage: undefined,
         });
         vi.mocked(readStreakGrimoires).mockResolvedValue([
           {

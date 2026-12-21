@@ -53,7 +53,7 @@ async function checkOff(
 }
 
 describe("use_case_life", () => {
-  test("each user gets one Life with Tasks, Ideas and Dates, however often it is asked for", async () => {
+  test("each user gets one Life with Tasks, however often it is asked for", async () => {
     const user = await testUser();
 
     await Promise.all([ensureLife(user.id), ensureLife(user.id)]);
@@ -73,11 +73,7 @@ describe("use_case_life", () => {
         name,
         type,
       })),
-    ).toStrictEqual([
-      { name: "Tasks", type: "task" },
-      { name: "Ideas", type: "plain" },
-      { name: "Dates", type: "date" },
-    ]);
+    ).toStrictEqual([{ name: "Tasks", type: "task" }]);
   });
 
   test("pins new Life and keeps it unpinned after the user removes the pin", async () => {
@@ -141,7 +137,7 @@ describe("use_case_view_grimoires", () => {
     ]);
     await expect(
       writeExpiresRead(read, () =>
-        savePassage(owner.id, shared.id, { name: "Planting", type: "plain" }),
+        savePassage(owner.id, shared.id, { name: "Planting", type: "task" }),
       ),
     ).resolves.toBe(true);
     expect(

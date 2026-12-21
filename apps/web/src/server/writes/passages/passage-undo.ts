@@ -54,7 +54,6 @@ const PASSAGE_INVERSE = z.object({
   kind: z.enum([
     "add",
     "edit",
-    "date",
     "split",
     "check",
     "recurring",
@@ -137,14 +136,13 @@ async function undoCheckOff(
   }
 }
 
-// Whether a row's check-off state and date are as a record saved them.
+// Whether a row's check-off state is as a record saved it.
 function sameTaskState(a: Row, b: SavedRow): boolean {
   return (
     a.taskNumber === b.taskNumber &&
     a.checkedOff === b.checkedOff &&
     a.recurring === b.recurring &&
-    a.cadence === b.cadence &&
-    a.day === b.day
+    a.cadence === b.cadence
   );
 }
 
@@ -229,30 +227,20 @@ async function reverseExisting(
       }
       break;
     }
-    case "date":
     case "split": {
-      if (
-        current.text !== after.text ||
-        (inverse.kind === "date" && current.day !== after.day) ||
-        (inverse.kind === "split" && current.listId !== after.listId)
-      ) {
+      if (current.text !== after.text || current.listId !== after.listId) {
         return;
       }
-      if (inverse.kind === "split") {
-        const added = inverse.added ?? [];
-        if (inverse.redo === true) {
-          if (added.length === 0) {
-            return;
-          }
-          await insertSplitParts(tx, user, current, added);
-        } else if (!(await unsplit(scope, added))) {
+      const added = inverse.added ?? [];
+      if (inverse.redo === true) {
+        if (added.length === 0) {
           return;
         }
+        await insertSplitParts(tx, user, current, added);
+      } else if (!(await unsplit(scope, added))) {
+        return;
       }
       update = { text: before.text };
-      if (inverse.kind === "date") {
-        update.day = before.day;
-      }
       break;
     }
     case "check":
@@ -317,7 +305,6 @@ async function reverseExisting(
         recurring: before.recurring,
         recurringSince: before.recurringSince ?? null,
         cadence: before.cadence,
-        day: before.day,
       };
       break;
     }

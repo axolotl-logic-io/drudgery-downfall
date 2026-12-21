@@ -37,16 +37,16 @@ export const WithCadence = meta.story({
 
 export const WithHint = meta.story({
   render: () => (
-    <AddBox aria-label="Add a date">
-      <AddBoxRow icon="list-date">
+    <AddBox aria-label="Add a task">
+      <AddBoxRow icon="list-tally">
         <AddBoxField
           aria-invalid={true}
-          aria-label="Date"
-          defaultValue="Friday"
+          aria-label="Task"
+          defaultValue="Water the seedlings"
         />
       </AddBoxRow>
       <AddBoxHint className="text-danger">
-        Enter a date such as 2026-12-24.
+        Exercise already has that text.
       </AddBoxHint>
     </AddBox>
   ),

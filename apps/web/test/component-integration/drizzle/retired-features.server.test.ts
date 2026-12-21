@@ -20,7 +20,7 @@ describe("retired feature migration", () => {
             SELECT id, 'Garden' FROM owner RETURNING id, user_id
           ), passage AS (
             INSERT INTO lists (quest_id, name, type, position)
-            SELECT id, 'Ideas', 'plain', 0 FROM grimoire RETURNING id, quest_id
+            SELECT id, 'Ideas', 'tally', 0 FROM grimoire RETURNING id, quest_id
           ), task AS (
             INSERT INTO list_items (quest_id, list_id, position, text)
             SELECT quest_id, id, 0, 'Plant a tree' FROM passage RETURNING id
