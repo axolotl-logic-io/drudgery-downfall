@@ -2,7 +2,7 @@ min_version = "2026.9.4"
 monorepo_root = true
 
 [monorepo]
-config_roots = ["apps/loc-history", "apps/web"]
+config_roots = ["apps/web"]
 
 [tools]
 node = "24"
@@ -49,12 +49,12 @@ tools = { actionlint = "1.7.12", shellcheck = "0.11.0", zizmor = "1.33.1" }
 run = ["actionlint", "zizmor --offline .github/workflows .github/actions"]
 
 [tasks."lint:shell"]
-description = "Check repository shell scripts, including the Kindle entry points"
+description = "Check repository shell scripts"
 tools = { shellcheck = "0.11.0" }
 shell = "bash -e -o pipefail -c"
 run = '''
 git ls-files --cached --others --exclude-standard --deduplicate -z -- \
-  '*.sh' '.github/scripts/*' apps/kindle/probe/init 'apps/kindle/rootfs/usr/local/bin/*' |
+  '*.sh' '.github/scripts/*' |
   xargs -0 shellcheck --external-sources --source-path=SCRIPTDIR --
 '''
 

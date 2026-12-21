@@ -34,7 +34,7 @@ function browserProjects(): BrowserProject[] {
 }
 
 describe("Vitest configuration", () => {
-  // Firefox is the Kindle's only browser (apps/kindle/).
+  // Firefox is the Kindle's only browser.
   test("every browser test runs in Chromium, and the same listed files in Firefox and WebKit", () => {
     const projects = browserProjects();
     const [ui, ...chromiumOnly] = projects;

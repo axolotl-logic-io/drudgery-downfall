@@ -197,8 +197,7 @@ diagnostic upload excludes that directory.
 
 System and acceptance tests run in Chromium. Tests tagged `@cross-browser`
 also run in WebKit and Firefox, such as signing in, Back and Forward, and
-forms without JavaScript. Firefox is the Kindle's only browser
-(`apps/kindle/`). To select a
+forms without JavaScript. Firefox is the Kindle's only browser. To select a
 Playwright engine, pass `--project=chromium`, `--project=firefox`, or
 `--project=webkit`.
 

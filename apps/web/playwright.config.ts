@@ -216,7 +216,7 @@ export default defineConfig({
         launchOptions: { env: cpuRenderingEnvironment() },
       },
     },
-    // Firefox is the Kindle's only browser (apps/kindle/). Like WebKit, it
+    // Firefox is the Kindle's only browser. Like WebKit, it
     // accepts the run's certificate through Playwright's project setting.
     {
       name: "firefox",

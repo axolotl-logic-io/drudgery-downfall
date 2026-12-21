@@ -116,7 +116,7 @@ const BROWSER_FILES_AT_ONCE = 2;
 // project also runs CROSS_BROWSER_TESTS in WebKit and Firefox: the files
 // whose pages differ most between browsers, such as text editing, the
 // clipboard, themes and side panels, and the core pages. Firefox is the
-// Kindle's only browser (apps/kindle/). Each project gets objects of its
+// Kindle's only browser. Each project gets objects of its
 // own, since Vitest names an instance by writing to it.
 const CROSS_BROWSER_TESTS = [
   "app/grimoires/*/page",
