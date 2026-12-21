@@ -11,7 +11,6 @@ import {
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Presentation/Fights/Monster",
   component: MonsterDetails,
   tags: ["autodocs"],
 });

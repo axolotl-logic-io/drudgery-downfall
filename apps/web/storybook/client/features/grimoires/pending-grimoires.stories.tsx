@@ -29,7 +29,6 @@ const answerInvitation: AnswerInvitation = fn(() =>
 );
 
 const meta = preview.meta({
-  title: "Features/Grimoires/Pending Grimoires",
   component: PendingGrimoires,
   parameters: {
     layout: "padded",

@@ -19,7 +19,6 @@ const NOTES = [
 ] as const;
 
 const meta = preview.meta({
-  title: "Shared UI/Note List",
   component: NoteList,
   tags: ["autodocs"],
 });

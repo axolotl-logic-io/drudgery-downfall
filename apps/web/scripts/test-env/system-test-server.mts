@@ -8,9 +8,8 @@ const MANIFEST = "/manifest.webmanifest";
 // same hostname for the router's origin and the browser's.
 const HOSTNAME = "localhost";
 
-// Chromium can fetch the manifest outside the page's request headers.
-// Lighthouse also triggers a CORS fetch whose destination is "empty".
-// Both must come from a page on this test server.
+// Chromium can fetch the manifest outside the page's request headers. The
+// fetch must come from a page on this test server.
 function isSameOriginManifest(
   request: IncomingMessage,
   siteOrigin: string,
@@ -18,14 +17,12 @@ function isSameOriginManifest(
   const {
     referer,
     "sec-fetch-dest": destination,
-    "sec-fetch-mode": mode,
     "sec-fetch-site": site,
   } = request.headers;
   return (
     request.method === "GET" &&
     request.url === MANIFEST &&
-    (destination === "manifest" ||
-      (destination === "empty" && mode === "cors")) &&
+    destination === "manifest" &&
     site === "same-origin" &&
     referer !== undefined &&
     URL.parse(referer)?.origin === siteOrigin

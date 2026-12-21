@@ -18,7 +18,7 @@ runs:
     - name: Install Playwright browsers
       if: steps.playwright-browsers.outputs.cache-hit != 'true'
       shell: bash
-      run: timeout --kill-after=5s 5m ./node_modules/.bin/playwright install --only-shell chromium webkit firefox
+      run: timeout --kill-after=5s 5m ./node_modules/.bin/playwright install --only-shell chromium
 
     - name: Save Playwright browsers
       if: steps.playwright-browsers.outputs.cache-hit != 'true'

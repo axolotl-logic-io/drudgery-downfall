@@ -1,5 +1,4 @@
-// "use_case_content_stays_still" in use-cases/access.md, in Chromium and
-// WebKit: a notice takes the room of the content it replaces, and what
+// Content stays still: a notice takes the room of the content it replaces, and what
 // follows the slot stays put as the notice comes and goes.
 
 import { describe, expect, test } from "vitest";

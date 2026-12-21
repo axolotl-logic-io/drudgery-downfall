@@ -10,7 +10,6 @@ import {
 } from "../../../fixtures/zotero.ts";
 
 const meta = preview.meta({
-  title: "Features/Zotero/Zotero Passage Page",
   component: ZoteroPassagePage,
   tags: ["autodocs"],
   args: {

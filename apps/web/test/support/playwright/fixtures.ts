@@ -1,10 +1,8 @@
 // Shared fixtures for system and acceptance tests. Suites can extend test
-// with their own fixtures, and import expect from Playwright. Name each
-// test or its group with the slug in use-cases/. A spec file groups the
-// cases that exercise one part
-// of the site and share its helpers, whichever area's file they
-// are in: when-things-go-wrong.spec.ts, for example, holds Access's
-// lapsed-session case. `logIn` in log-in.ts signs a page in as
+// with their own fixtures, and import expect from Playwright. A spec file
+// groups the tests that exercise one part of the site and share its
+// helpers: when-things-go-wrong.spec.ts, for example, holds the
+// lapsed-session test. `logIn` in log-in.ts signs a page in as
 // the test's account.
 //
 // The accounts and their data come from the server tests' kit in

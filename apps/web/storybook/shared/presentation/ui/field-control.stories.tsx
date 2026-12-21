@@ -8,7 +8,6 @@ const NOTE =
   "Press the specimens flat before the ink dries.\nLabel each sheet with the date and place.";
 
 const meta = preview.meta({
-  title: "Shared UI/Field Control",
   component: TextInput,
   tags: ["autodocs"],
   args: { "aria-label": "Grimoire name", defaultValue: "Garden" },

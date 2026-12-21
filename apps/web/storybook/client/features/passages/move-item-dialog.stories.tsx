@@ -9,7 +9,6 @@ import {
 } from "../../../fixtures/passages.ts";
 
 const meta = preview.meta({
-  title: "Features/Passages/Item Move Dialog",
   component: ItemMoveDialog,
   tags: ["autodocs"],
   args: {

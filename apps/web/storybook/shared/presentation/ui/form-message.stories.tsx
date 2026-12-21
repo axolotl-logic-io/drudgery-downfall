@@ -11,7 +11,6 @@ const onUndo = fn();
 
 // Alert, FormStatus, and Notice are the messages for forms and pages.
 const meta = preview.meta({
-  title: "Shared UI/Form Message",
   component: Alert,
   tags: ["autodocs"],
   args: { children: "The grimoire could not be saved. Try again." },

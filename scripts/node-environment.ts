@@ -12,7 +12,6 @@ const TEXT_SETTINGS = {
   emailTransport: "EMAIL_TRANSPORT",
   nodeExtraCaCerts: "NODE_EXTRA_CA_CERTS",
   path: "PATH",
-  allWebKit: "PB_PLAYWRIGHT_ALL_WEBKIT_TESTS",
   playwrightSuite: "PB_PLAYWRIGHT_SUITE",
   zoteroTestKey: "PB_ZOTERO_TEST_KEY",
   zoteroTestCollection: "PB_ZOTERO_TEST_COLLECTION",
@@ -21,7 +20,6 @@ const TEXT_SETTINGS = {
   productionDatabaseIsolated: "PRODUCTION_DATABASE_ISOLATED",
   opsDir: "DRUDGERY_DOWNFALL_OPS_DIR",
   siteUrl: "DRUDGERY_DOWNFALL_URL",
-  stressVitestReport: "STRESS_VITEST_REPORT",
 } as const;
 
 function processSetting(

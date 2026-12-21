@@ -9,7 +9,6 @@ const setOpen = fn();
 
 // The dialog that writes a spell into a list, such as a task.
 const meta = preview.meta({
-  title: "Features/Passages/Spell Dialog",
   component: SpellDialog,
   tags: ["autodocs"],
 });

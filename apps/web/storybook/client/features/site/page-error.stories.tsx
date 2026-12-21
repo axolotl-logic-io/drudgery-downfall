@@ -4,7 +4,6 @@ import { AppError } from "@/shared/contracts/app-error.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Features/Site/Page Error",
   component: PageError,
   parameters: {
     layout: "padded",

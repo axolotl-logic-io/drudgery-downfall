@@ -12,7 +12,6 @@ const TIME_ZONES: readonly string[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Accounts/Time Zone Form",
   component: TimeZoneForm,
   tags: ["autodocs"],
   args: {

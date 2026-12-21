@@ -1,5 +1,4 @@
-// "use_case_set_time_zone" in use-cases/accounts.md, against the test
-// database: Settings saves the signed-in user's time zone, and refuses a
+// Setting a time zone, against the test database: Settings saves the signed-in user's time zone, and refuses a
 // name the site doesn't know.
 
 import { describe, expect, test } from "vitest";

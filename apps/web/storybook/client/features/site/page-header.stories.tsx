@@ -44,7 +44,6 @@ function renderTrail(
 }
 
 const meta = preview.meta({
-  title: "Features/Site/Page Header",
   component: PageHeader,
   parameters: {
     layout: "fullscreen",

@@ -1,4 +1,4 @@
-// use-cases/accounts.md: signing in by an emailed link, on this device or
+// Signing in by an emailed link, on this device or
 // another, and what happens to a link that is late or used again. Another
 // device is a browser from newDevice, which shares nothing with the test's.
 
@@ -49,9 +49,13 @@ test.describe("sign-in links", () => {
     });
   });
 
-  test("use_case_sign_in_by_link", {
-    tag: "@cross-browser",
-  }, async ({ account, newAddress, newDevice, page, testData }) => {
+  test("use_case_sign_in_by_link", async ({
+    account,
+    newAddress,
+    newDevice,
+    page,
+    testData,
+  }) => {
     const quest = await testData.quest();
 
     await test.step("she asks for a link, and an email holds it", async () => {

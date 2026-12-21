@@ -22,7 +22,6 @@ const onClose = fn();
 // today. Escape or Cancel closes it. A refused save leaves it open with the
 // amount.
 const meta = preview.meta({
-  title: "Features/Tallies/Tally Amount Form",
   component: TallyAmountForm,
   tags: ["autodocs"],
   args: {

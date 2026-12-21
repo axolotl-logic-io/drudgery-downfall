@@ -1,4 +1,4 @@
-// "use_case_prophecies_passages" in use-cases/passages.md, in the browser: a Dates
+// Dates lists, in the browser: a Dates
 // list's page shows its dates in day order, each with its leaf and when it
 // is, its past ones under a closed Past fold; and its Add a date dialog
 // chooses a new date's day with the keyboard or a pointer. Today is the

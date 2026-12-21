@@ -39,7 +39,6 @@ const EMPTY = field(false);
 const BUSY = field(true);
 
 const meta = preview.meta({
-  title: "Features/Essays/Paragraph Field",
   component: ParagraphField,
   tags: ["autodocs"],
 });

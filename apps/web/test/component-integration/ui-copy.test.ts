@@ -9,7 +9,6 @@ const SPECS = import.meta.glob<string>(
   [
     "/test/**/*.spec.{ts,tsx}",
     "/test/**/*.browser.test.{ts,tsx}",
-    "/test/lighthouse/pages.ts",
     "/test/support/parts/**/*.{ts,tsx}",
   ],
   { query: "?raw", import: "default", eager: true },

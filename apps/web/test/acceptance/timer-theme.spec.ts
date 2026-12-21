@@ -10,7 +10,7 @@ const IVORY = "rgb(52, 32, 18)";
 
 test.describe("use_case_timer_link_theme", () => {
   test("a Focus link uses Espresso Leather and history follows the link", {
-    tag: ["@navigation-context", "@cross-browser"],
+    tag: "@navigation-context",
   }, async ({ page }) => {
     await open(page, TIMER);
     await expect(page.getByRole("main")).toHaveCSS("color", IVORY);

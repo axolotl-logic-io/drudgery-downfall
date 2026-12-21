@@ -6,7 +6,6 @@ import { TODAY } from "../../../fixtures/passages.ts";
 // A period's column heading in Home's streak tables, in a table row of its
 // own.
 const meta = preview.meta({
-  title: "Features/Passages/Period Heading",
   component: PeriodHeading,
   tags: ["autodocs"],
   args: { cadence: "daily", start: TODAY, today: TODAY },

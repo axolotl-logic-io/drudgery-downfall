@@ -7,7 +7,6 @@ const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000571");
 const LIFE_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000572");
 
 const meta = preview.meta({
-  title: "Features/Grimoires/Grimoire Settings",
   component: GrimoireSettings,
   parameters: {
     layout: "centered",

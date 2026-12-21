@@ -46,7 +46,7 @@ async function expectCopiedTimer(page: Page, path: string): Promise<void> {
 
 test.describe("use_case_timer_stream_url", () => {
   test("the Timer page opens the current timer and its Stream URL follows it while signed out", {
-    tag: ["@navigation-context", "@cross-browser"],
+    tag: "@navigation-context",
   }, async ({ account, page, newDevice }) => {
     const ownPath = sharedTimerPath(account.id);
     const path = `${ownPath}?theme=soot-brass`;

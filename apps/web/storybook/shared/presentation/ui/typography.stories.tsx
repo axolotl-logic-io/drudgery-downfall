@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // Text links and headings, the shared type styles for page text.
 const meta = preview.meta({
-  title: "Shared UI/Typography",
   component: TextLink,
   tags: ["autodocs"],
   args: { href: "/library", children: "Open the library" },

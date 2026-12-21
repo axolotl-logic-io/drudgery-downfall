@@ -95,7 +95,6 @@ const COLLECTIONS: readonly CitationCollection[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Essays/Citation Picker",
   component: CitationPicker,
   tags: ["autodocs"],
   args: {

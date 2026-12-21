@@ -3,7 +3,6 @@ import { SettingChoice } from "@/shared/presentation/ui/setting-choice.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Setting Choice",
   component: SettingChoice,
   tags: ["autodocs"],
   args: {

@@ -7,7 +7,6 @@ import { StoryState } from "../../../fixtures/story-state.tsx";
 
 // A two-state setting drawn as a switch, with no label beside it.
 const meta = preview.meta({
-  title: "Shared UI/Switch",
   component: Switch,
   tags: ["autodocs"],
   args: { "aria-label": "Show seconds", checked: false, onChange: fn() },

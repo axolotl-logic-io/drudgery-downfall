@@ -6,7 +6,6 @@ import preview from "../../../../.storybook/preview.tsx";
 // The surface every dialog draws in. Base UI's Dialog provides its state, so
 // the story keeps the dialog open.
 const meta = preview.meta({
-  title: "Shared UI/Dialog Surface",
   component: DialogSurface,
   tags: ["autodocs"],
   args: {

@@ -1,5 +1,5 @@
 // `mise run doctor`: checks the development prerequisites, the local
-// settings, the database servers and this branch's development database,
+// settings, the database servers and the development database,
 // changing nothing.
 
 import { existsSync } from "node:fs";
@@ -52,7 +52,7 @@ async function checkDatabase(): Promise<void> {
     if (state === "diverged") {
       report(
         false,
-        "This branch's development database has a different migration history from this checkout. Run mise run //apps/web:db:migrate to reset it; its data is lost.",
+        "The development database has a different migration history from this checkout. Run mise run //apps/web:db:migrate to reset it; its data is lost.",
       );
     } else if (state === "pending") {
       report(

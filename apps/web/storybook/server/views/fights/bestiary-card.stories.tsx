@@ -59,7 +59,6 @@ const OVER_MASTERY: Bestiary = bestiaryOf(
 // The profile's bestiary: each monster with its slayings, its latest date,
 // its mastery meter, and an unlock note for locked monsters.
 const meta = preview.meta({
-  title: "Views/Fights/Bestiary Card",
   component: BestiaryCard,
   tags: ["autodocs"],
   args: { bestiary: EMPTY },

@@ -13,7 +13,6 @@ const NOTES_ID = "notes";
 const onPin = fn();
 
 const meta = preview.meta({
-  title: "Shared UI/Pins",
   component: PinnedCard,
   tags: ["autodocs"],
   args: {

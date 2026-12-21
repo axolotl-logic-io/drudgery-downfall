@@ -8,7 +8,6 @@ import { TextField } from "@/client/shared/ui/field.tsx";
 import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Dialogs",
   component: FormDialog,
   tags: ["autodocs"],
   args: {

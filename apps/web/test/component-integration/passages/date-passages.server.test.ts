@@ -1,6 +1,5 @@
 import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
-// "use_case_prophecies_passages" in use-cases/passages.md and "use_case_home_prophecies" in
-// use-cases/home.md, against the database: a Dates list keeps each date's
+// Dates lists and Home's Coming Up, against the database: a Dates list keeps each date's
 // day, in day order, through every change a list item takes; and Home's
 // Coming up reads the dates of today or later in the Active quests open
 // to the user. The database's clock is real, so each day is counted from

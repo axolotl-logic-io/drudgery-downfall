@@ -17,7 +17,6 @@ const RESULTS = [
 ] as const;
 
 const meta = preview.meta({
-  title: "Shared UI/Finder Results",
   component: FinderRow,
   tags: ["autodocs"],
 });

@@ -48,7 +48,6 @@ function withSchedule(
 // The time left in the grimoire's running timer, shown in the grimoire
 // panel's header as a link to the Timer tab.
 const meta = preview.meta({
-  title: "Features/Grimoires/Grimoire Panel Time Left",
   component: GrimoirePanelTimeLeft,
   tags: ["autodocs"],
 });

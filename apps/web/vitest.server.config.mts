@@ -3,8 +3,8 @@ import { suiteEnvironment } from "./scripts/test-env/suite-environment.ts";
 import { SERVER_TEST_BUDGET } from "./test/support/test-timeouts.mts";
 import { MOCK_ISOLATION } from "./vitest.mock-isolation.mts";
 
-// The server tests (test/component-integration/**/*.server.test.ts): Vitest in Node against this
-// branch's server test database, with real users and sessions from the kit
+// The server tests (test/component-integration/**/*.server.test.ts): Vitest in Node against the
+// server test database, with real users and sessions from the kit
 // in test/*/test-database/. The global setup empties and migrates the
 // database before the first file runs.
 

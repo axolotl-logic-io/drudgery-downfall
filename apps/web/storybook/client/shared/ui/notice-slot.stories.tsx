@@ -3,7 +3,6 @@ import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Notice Slot",
   component: NoticeSlot,
   tags: ["autodocs"],
   args: {

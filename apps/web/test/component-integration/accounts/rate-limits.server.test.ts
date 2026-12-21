@@ -28,7 +28,7 @@ vi.mock(import("next/headers"), async () => {
   };
 });
 
-// The limits in use-cases/accounts.md, and their windows.
+// The sign-in limits, and their windows.
 const PER_ADDRESS_AND_CLIENT = 3;
 const PER_CLIENT = 20;
 const MS_PER_MINUTE = 60_000;

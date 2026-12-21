@@ -69,7 +69,6 @@ const MANY_DATES: readonly ComingDate[] = [
 // Home's Coming Up: the dates of today or later in the user's active
 // grimoires, in day order, and the row that adds a prophecy.
 const meta = preview.meta({
-  title: "Views/Home/Coming Up",
   component: ComingUp,
   tags: ["autodocs"],
   args: { dates: COMING_DATES, passages: PROPHECIES },

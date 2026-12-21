@@ -1,4 +1,4 @@
-// use-cases/accounts.md: asking for too many sign-in emails for one
+// Asking for too many sign-in emails for one
 // address from one connection, through the sign-in page. The page's answer
 // never changes; past the limit, no email is sent until its window has
 // passed. rate-limits.server.test.ts counts every limit against the test

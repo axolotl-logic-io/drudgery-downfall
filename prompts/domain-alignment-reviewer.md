@@ -1,6 +1,6 @@
 # Domain alignment reviewer prompt
 
-Review whether this app’s UI accurately represents its conceptual domain. Read the repository's `AGENTS.md` instructions, `docs/project-practices.md`, `docs/docs-style-guide.md`, `docs/GLOSSARY.md` and the relevant use cases under `apps/web/use-cases/` before evaluating the interface. Distinguish current behavior from tasks and retained compatibility names.
+Review whether this app’s UI accurately represents its conceptual domain. Distinguish current behavior from retained compatibility names.
 
 Use the glossary as a reference, while allowing that it may contain gaps or outdated definitions. The goal is to identify meaningful conceptual drift and its consequences for users.
 
@@ -16,7 +16,7 @@ Inspect representative screens and workflows in each of the site's three appeara
 
 Do not flag every wording difference as a defect. Prioritize discrepancies that could produce an incorrect mental model, mistaken action, or misunderstanding of a result. Distinguish terminology inconsistencies from deeper problems in the product’s conceptual model.
 
-Use isolated review accounts and disposable data in a local environment with an isolated local database. Follow `docs/Site-Operations.md`; Production, Preview and Development share one database and are not review sandboxes. Clean up review data afterward.
+Use isolated review accounts and disposable data in a local environment with an isolated local database. Production, Preview and Development share one database and are not review sandboxes. Clean up review data afterward.
 
 Record the revision, environment, roles, appearances and widths actually assessed, and distinguish observed UI evidence from code inspection. Do not claim to have viewed a screen or tested a workflow you did not assess.
 

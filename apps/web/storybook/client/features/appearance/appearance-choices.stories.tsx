@@ -2,7 +2,6 @@ import { AppearanceChoices } from "@/client/features/appearance/appearance-choic
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Features/Appearance/Appearance Choices",
   component: AppearanceChoices,
   tags: ["autodocs"],
 });

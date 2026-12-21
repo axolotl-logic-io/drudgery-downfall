@@ -1,8 +1,7 @@
 // Content stays still while the user acts and moves between the signed-in
 // pages, in the built site, where only the real App Router and server show
 // when each change lands. Chrome reports every layout shift to a
-// PerformanceObserver; shifts right after input count too, as they do in a
-// Lighthouse timespan.
+// PerformanceObserver; shifts right after input count too.
 
 import {
   devices,
@@ -12,7 +11,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { z } from "zod";
-import { ACTIONS, seedAction } from "../lighthouse/actions.ts";
+import { ACTIONS, seedAction } from "../support/playwright/actions.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { nextRenderingUpdate } from "../support/stable/in-page.ts";
@@ -25,7 +24,7 @@ const SHOWN_LENGTH = 160;
 
 type Device = Parameters<typeof test.use>[0];
 
-// The Lighthouse runner's profiles, without the browser type that a describe can't set.
+// The desktop and phone profiles, without the browser type that a describe can't set.
 function profileOf(name: "Desktop Chrome" | "Pixel 7"): Device {
   const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } =
     devices[name];

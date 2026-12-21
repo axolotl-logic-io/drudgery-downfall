@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 import { EDITOR, SPLIT } from "../../../fixtures/editable-list.ts";
 
 const meta = preview.meta({
-  title: "Shared UI/Split Dialog",
   component: SplitDialog,
   tags: ["autodocs"],
   args: {

@@ -4,7 +4,6 @@ import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Confirm Dialog",
   component: ConfirmDialog,
   tags: ["autodocs"],
   args: {

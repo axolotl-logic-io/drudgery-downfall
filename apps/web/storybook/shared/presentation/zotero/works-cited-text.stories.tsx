@@ -2,7 +2,6 @@ import { WorksCitedText } from "@/shared/presentation/zotero/works-cited-text.ts
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Presentation/Zotero/Works Cited Text",
   component: WorksCitedText,
   tags: ["autodocs"],
   args: {

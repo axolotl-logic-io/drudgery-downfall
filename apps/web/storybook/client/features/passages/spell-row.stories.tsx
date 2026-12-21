@@ -15,7 +15,6 @@ import {
 } from "../../../fixtures/passages.ts";
 
 const meta = preview.meta({
-  title: "Features/Passages/Spell Row",
   component: SpellRow,
   tags: ["autodocs"],
   args: {

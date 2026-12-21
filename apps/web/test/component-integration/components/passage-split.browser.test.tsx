@@ -1,4 +1,4 @@
-// "use_case_split_spell" in use-cases/passages.md, in the browser: a list
+// Splitting a list item, in the browser: a list
 // item's menu opens the Split dialog, which shows the item, starts with two
 // parts, takes more, and checks every part before it saves. What the split
 // saves is the server tests'.

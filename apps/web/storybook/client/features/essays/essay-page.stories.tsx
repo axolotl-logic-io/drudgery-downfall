@@ -60,7 +60,6 @@ const POPULATED_NODES: readonly OutlineNode[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Essays/Essay Page",
   component: EssayPage,
   tags: ["autodocs"],
   args: {

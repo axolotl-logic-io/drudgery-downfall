@@ -1,10 +1,4 @@
-import {
-  commands,
-  type Locator,
-  page,
-  server,
-  userEvent,
-} from "vitest/browser";
+import { commands, type Locator, page, userEvent } from "vitest/browser";
 import {
   waitForCondition as pollForCondition,
   nextRenderingUpdate as renderFrame,
@@ -62,13 +56,8 @@ async function boxOf(target: Element | Locator): Promise<DOMRect> {
   return boxOfNow(target);
 }
 
-// Safari's plain Tab skips buttons, radio buttons and native selects.
 async function tabForward(): Promise<void> {
-  if (server.browser === "webkit") {
-    await userEvent.keyboard("{Alt>}{Tab}{/Alt}");
-  } else {
-    await userEvent.tab();
-  }
+  await userEvent.tab();
 }
 
 async function nextRenderingUpdate(): Promise<void> {
@@ -135,17 +124,9 @@ async function press(key: string): Promise<void> {
   await userEvent.keyboard(key);
 }
 
-// Firefox's ClipboardEvent constructor ignores clipboardData and builds the
-// event's data from these two older fields, which Chromium and WebKit ignore.
-interface ClipboardEventInitWithData extends ClipboardEventInit {
-  readonly dataType: string;
-  readonly data: string;
-}
-
 // Paste text into target as a paste from the clipboard would, without
 // touching the clipboard, which tests running at once share, and with html
-// as the copy's rich text when given. Every browser gets the same data from
-// one event.
+// as the copy's rich text when given.
 function pasteText(target: Locator, text: string, html?: string): void {
   const types = new Map([["text/plain", text]]);
   if (html !== undefined) {
@@ -155,20 +136,11 @@ function pasteText(target: Locator, text: string, html?: string): void {
   for (const [type, value] of types) {
     clipboardData.setData(type, value);
   }
-  const init: ClipboardEventInitWithData = {
+  const paste = new ClipboardEvent("paste", {
     clipboardData,
-    dataType: "text/plain",
-    data: text,
     bubbles: true,
     cancelable: true,
-  };
-  const paste = new ClipboardEvent("paste", init);
-  // Firefox's data has only the text, and takes the other types afterwards.
-  for (const [type, value] of types) {
-    if (paste.clipboardData?.getData(type) !== value) {
-      paste.clipboardData?.setData(type, value);
-    }
-  }
+  });
   target.element().dispatchEvent(paste);
 }
 

@@ -1,4 +1,4 @@
-// "use_case_home_add_prophecy" in use-cases/home.md, against the database: the
+// Adding a date from Home, against the database: the
 // Dates lists Home's Coming Up offers, each with its quest's today, and the
 // one its menu starts on.
 

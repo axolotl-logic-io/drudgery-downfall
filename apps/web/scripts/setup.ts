@@ -1,6 +1,6 @@
 // `mise run setup`: installs the workspace's dependencies and prepares this
 // checkout: local settings in .env.local, the two Compose database servers,
-// this branch's development database and the test browsers. The test
+// the development database and the test browsers. The test
 // databases need no setup; each suite resets its own when it runs. Runs
 // before npm ci, so it imports only Node built-ins and the files beside it.
 
@@ -21,7 +21,7 @@ import {
   WEB_ROOT,
 } from "./development/steps.ts";
 
-// The first browser install downloads Chromium, WebKit and Firefox.
+// The first browser install downloads Chromium.
 const BROWSER_INSTALL_TIMEOUT_MS = 600_000;
 
 function requireStep(ok: boolean, message: string): void {
@@ -54,7 +54,7 @@ async function setup(): Promise<void> {
   );
   requireStep(
     command("mise", ["run", "//apps/web:db:migrate"], { show: true }),
-    "Development database: this branch's own, with this checkout's migrations.",
+    "Development database: migrated to this checkout's migrations.",
   );
   console.log(
     "Installing test browsers (mise run //apps/web:browsers:install)...",
@@ -63,7 +63,7 @@ async function setup(): Promise<void> {
     command("mise", ["run", "//apps/web:browsers:install"], {
       timeout: BROWSER_INSTALL_TIMEOUT_MS,
     }),
-    "Test browsers: Playwright's Chromium, WebKit and Firefox are installed.",
+    "Test browsers: Playwright's Chromium is installed.",
   );
   console.log(
     `Ready. Run mise run dev, then open ${devOrigin()}.\nSign-in emails are JSON files in the configured EMAIL_OUTBOX_DIR under apps/web. Or run mise run sign-in-link EMAIL to print a sign-in link at once.\nRun mise run doctor to check this environment, and mise run test for every test.`,

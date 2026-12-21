@@ -13,7 +13,6 @@ import {
 // Home's add buttons: one adds a task to a streak table, the other adds a
 // coming date.
 const meta = preview.meta({
-  title: "Features/Passages/Home Spell Add",
   component: HomeSpellAdd,
   tags: ["autodocs"],
   args: {

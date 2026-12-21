@@ -12,7 +12,6 @@ const THESIS_TASKS_ID = PASSAGE_ID.parse(
 const LIFE_TASKS_ID = PASSAGE_ID.parse("00000000-0000-4000-8000-000000000632");
 
 const meta = preview.meta({
-  title: "Features/Home/Home Activity Tasks",
   component: HomeActivityTasks,
   parameters: {
     layout: "padded",

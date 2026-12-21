@@ -1,4 +1,4 @@
-// `mise run //apps/web:db:reset [dev|server|system]`: drops this branch's
+// `mise run //apps/web:db:reset [dev|server|system]`: drops the local
 // database for that role, the development one by default, and makes it
 // afresh with the checkout's migrations and no rows. The system test server
 // script runs it before each Playwright run; the server tests' global setup

@@ -10,7 +10,6 @@ import preview from "../../../../.storybook/preview.tsx";
 // The row of buttons at the foot of a dialog. Its Cancel button closes the
 // dialog that holds it, so the stories sit inside an open dialog root.
 const meta = preview.meta({
-  title: "Shared UI/Dialog Actions",
   component: DialogActions,
   tags: ["autodocs"],
   decorators: [

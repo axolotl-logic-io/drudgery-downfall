@@ -40,7 +40,6 @@ const PRIVATE_PEOPLE: GrimoirePeople = {
 const BACK_ROUTE: Route = `/grimoires/${GRIMOIRE.id}`;
 
 const meta = preview.meta({
-  title: "Features/Grimoires/Grimoire Members",
   component: GrimoireMembers,
   parameters: {
     layout: "padded",

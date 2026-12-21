@@ -2,7 +2,7 @@ min_version = "2026.9.4"
 monorepo_root = true
 
 [monorepo]
-config_roots = ["apps/loc-history", "apps/web"]
+config_roots = ["apps/web"]
 
 [tools]
 node = "24"
@@ -26,7 +26,7 @@ description = "Check every app's development prerequisites, settings and databas
 run = "mise run '//apps/...:doctor'"
 
 [tasks.dev]
-description = "Serve the site on this branch's development database"
+description = "Serve the site on the development database"
 run = "mise run '//apps/...:dev'"
 
 [tasks.build]
@@ -39,6 +39,7 @@ depends = ["lint:workflows", "lint:shell"]
 run = [
   "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
   "biome check --error-on-warnings scripts lint eslint.config.mjs tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
+  "node --test lint/web-layers.test.mjs",
   "mise run '//apps/...:lint'",
   "eslint . --ignore-pattern 'apps/web/**' --max-warnings 0",
 ]
@@ -49,12 +50,12 @@ tools = { actionlint = "1.7.12", shellcheck = "0.11.0", zizmor = "1.33.1" }
 run = ["actionlint", "zizmor --offline .github/workflows .github/actions"]
 
 [tasks."lint:shell"]
-description = "Check repository shell scripts, including the Kindle entry points"
+description = "Check repository shell scripts"
 tools = { shellcheck = "0.11.0" }
 shell = "bash -e -o pipefail -c"
 run = '''
 git ls-files --cached --others --exclude-standard --deduplicate -z -- \
-  '*.sh' '.github/scripts/*' apps/kindle/probe/init 'apps/kindle/rootfs/usr/local/bin/*' |
+  '*.sh' '.github/scripts/*' |
   xargs -0 shellcheck --external-sources --source-path=SCRIPTDIR --
 '''
 
@@ -67,17 +68,30 @@ description = "Format every app's files with Biome"
 run = "mise run '//apps/...:format'"
 
 [tasks.test]
-description = "Run the default test suites for all apps"
-run = "perl scripts/keep-awake.pl test mise run '//apps/...:test'"
+description = "Run the workflow script tests and the default test suites for all apps"
+depends = ["test:workflows"]
+run = "mise run '//apps/...:test'"
+
+[tasks."test:e2e"]
+description = "Run the end-to-end Playwright suites for all apps"
+run = "mise run '//apps/...:test:e2e'"
+
+[tasks."test:scripts"]
+description = "Test the workflow scripts and every app's scripts"
+depends = ["test:workflows"]
+run = "mise run '//apps/...:test:scripts'"
+
+[tasks."test:workflows"]
+description = "Test the GitHub workflow scripts"
+run = [
+  "bash .github/scripts/vercel-promote.test.sh",
+  "bash .github/scripts/deployment-workflows.test.sh",
+]
 
 [tasks.sign-in-link]
 description = "Print a sign-in link to the development site for EMAIL, or the developer account, making the account if it's missing"
 usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
 run = "mise run '//apps/...:sign-in-link' {{usage.email}}"
-
-[tasks."db:prune"]
-description = "Drop every app's local databases whose branch, worktree or repository is gone"
-run = "mise run '//apps/...:db:prune'"
 
 # Vercel operations. They need a personal `vercel login`. Pulled environments
 # are written outside the checkout; see scripts/ops/project.sh.
@@ -105,9 +119,3 @@ run = 'node scripts/ops/query.ts "$usage_environment" "$usage_sql"'
 [tasks."ops:required-checks"]
 description = "List the CI and preview jobs that main's branch protection doesn't require, and print the commands that fix it; changes nothing"
 run = 'node scripts/ops/required-checks.ts'
-
-# Which local scripts recent T3 Code threads for this project ran, and which
-# they did not, read from T3 Code's local database.
-[tasks.script-usage]
-description = "List the mise tasks and script files the last N T3 Code threads ran, and those they did not, with where each is defined; --help for the options"
-run = 'node scripts/script-usage.mts'

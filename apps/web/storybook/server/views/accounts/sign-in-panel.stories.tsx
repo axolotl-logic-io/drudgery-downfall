@@ -21,7 +21,6 @@ function signInForm(): JSX.Element {
 // the page a sign-in link opens. It holds the site name, the page's intro,
 // and the page's form.
 const meta = preview.meta({
-  title: "Views/Accounts/Sign In Panel",
   component: SignInPanel,
   tags: ["autodocs"],
   parameters: {

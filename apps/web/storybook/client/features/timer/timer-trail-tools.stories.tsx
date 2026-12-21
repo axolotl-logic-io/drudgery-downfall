@@ -29,7 +29,6 @@ function signedIn(Story: ComponentType): JSX.Element {
 // The Timer page's trail tools: a side panel to start a new timer, share
 // this one, and pick its sounds.
 const meta = preview.meta({
-  title: "Features/Timer/Timer Trail Tools",
   component: TimerTrailTools,
   tags: ["autodocs"],
   decorators: [signedIn],

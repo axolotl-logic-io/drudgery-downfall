@@ -1,14 +1,7 @@
-// Making, migrating, listing and dropping the local databases that
-// database-names.ts names. Each database made here records its owner in its
-// Postgres comment, so a prune can tell which ones a deleted branch left.
+// Making, migrating and dropping the local databases that
+// database-names.ts names.
 import pg from "pg";
-import { z } from "zod";
-import {
-  checkoutOwner,
-  type DatabaseOwner,
-  isLocalDatabaseName,
-  type LocalDatabase,
-} from "./database-names.ts";
+import { isLocalDatabaseName, type LocalDatabase } from "./database-names.ts";
 import { applyMigrations } from "./migrations.ts";
 import { pinnedVersionProblem } from "./servers.ts";
 
@@ -16,16 +9,6 @@ import { pinnedVersionProblem } from "./servers.ts";
 const MAINTENANCE_DATABASE = "postgres";
 // Bound an unavailable server or a stuck statement.
 const OPERATION_TIMEOUT_MS = 30_000;
-const OWNER = z.object({
-  repository: z.string().min(1),
-  branch: z.string().min(1).nullable(),
-  worktree: z.string().min(1),
-});
-
-// A database on a local server, with its owner if it recorded one.
-interface ServerDatabase extends LocalDatabase {
-  readonly owner: DatabaseOwner | undefined;
-}
 
 function checkedName({ name }: LocalDatabase): string {
   if (!isLocalDatabaseName(name)) {
@@ -74,17 +57,6 @@ async function onServer<T>(
   }
 }
 
-function parseOwner(comment: string | null): DatabaseOwner | undefined {
-  if (comment === null) {
-    return undefined;
-  }
-  try {
-    return OWNER.parse(JSON.parse(comment));
-  } catch {
-    return undefined;
-  }
-}
-
 async function databaseExists(database: LocalDatabase): Promise<boolean> {
   return await onServer(database, async (client) => {
     const { rowCount } = await client.query(
@@ -110,44 +82,18 @@ async function dropDatabase(database: LocalDatabase): Promise<void> {
   });
 }
 
-// Drops the database if it exists and makes it afresh for this checkout,
-// with the checkout's migrations and no rows.
+// Drops the database if it exists and makes it afresh, with the checkout's
+// migrations and no rows.
 async function resetDatabase(
   database: LocalDatabase,
   migrationsFolder?: string,
 ): Promise<void> {
   const name = checkedName(database);
-  const owner = JSON.stringify(checkoutOwner());
   await onServer(database, async (client) => {
     await client.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
     await client.query(`CREATE DATABASE ${name}`);
-    await client.query(
-      `COMMENT ON DATABASE ${name} IS ${client.escapeLiteral(owner)}`,
-    );
   });
   await applyMigrations(database.url, migrationsFolder);
-}
-
-// The databases database-names.ts names on database's server, from any
-// checkout, with the owner each recorded.
-async function serverDatabases(
-  database: LocalDatabase,
-): Promise<ServerDatabase[]> {
-  return await onServer(database, async (client) => {
-    const { rows } = await client.query<{
-      name: string;
-      comment: string | null;
-    }>(
-      "SELECT datname AS name, shobj_description(oid, 'pg_database') AS comment FROM pg_database",
-    );
-    return rows
-      .filter(({ name }) => isLocalDatabaseName(name))
-      .map(({ name, comment }) => ({
-        name,
-        url: urlOn(database, name),
-        owner: parseOwner(comment),
-      }));
-  });
 }
 
 export {
@@ -155,6 +101,5 @@ export {
   dropDatabase,
   migrateDatabase,
   resetDatabase,
-  serverDatabases,
   WrongServerError,
 };

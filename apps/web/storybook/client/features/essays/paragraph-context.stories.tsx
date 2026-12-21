@@ -33,7 +33,6 @@ function contextSheet(
 }
 
 const meta = preview.meta({
-  title: "Features/Essays/Paragraph Context",
   component: ContextParagraph,
   tags: ["autodocs"],
   args: {

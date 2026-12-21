@@ -10,7 +10,6 @@ import {
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Actions Menu",
   component: ActionsMenu,
   tags: ["autodocs"],
   args: {

@@ -1,4 +1,4 @@
-// "use_case_split_spell" in use-cases/passages.md, against the database:
+// Splitting a list item, against the database:
 // a split replaces a list item with its parts in its place, and Undo puts
 // the item back.
 

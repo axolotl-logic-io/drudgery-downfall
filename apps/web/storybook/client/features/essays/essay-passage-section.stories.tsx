@@ -5,7 +5,6 @@ import preview from "../../../../.storybook/preview.tsx";
 import { ADDRESS, NODES } from "../../../fixtures/essays.ts";
 
 const meta = preview.meta({
-  title: "Features/Essays/Essay Passage Section",
   component: EssayPassageSection,
   tags: ["autodocs"],
   args: {

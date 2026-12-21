@@ -59,7 +59,6 @@ const RELAXATION: Spell = {
 };
 
 const meta = preview.meta({
-  title: "Features/Activities/Activity Dialog",
   component: ActivityDialog,
   args: {
     choice: {

@@ -1,4 +1,4 @@
-// "use_case_prophecies_passages" in use-cases/passages.md, in the browser: a list
+// Dates lists, in the browser: a list
 // item moved to a Dates list opens a dialog that chooses its day, and
 // saves the move with it; Cancel moves nothing. A date moved from one
 // Dates list to another keeps its day and moves at once. What the move saves is the

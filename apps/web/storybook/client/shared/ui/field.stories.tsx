@@ -18,7 +18,6 @@ const OPTIONS: ComponentProps<typeof SelectField>["options"] = [
 ];
 
 const meta = preview.meta({
-  title: "Shared UI/Text Field",
   component: TextField,
   tags: ["autodocs"],
   args: {

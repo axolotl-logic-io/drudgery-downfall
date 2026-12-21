@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // A change to health or experience, toned by its kind.
 const meta = preview.meta({
-  title: "Shared UI/Health Change",
   component: HealthChange,
   tags: ["autodocs"],
 });

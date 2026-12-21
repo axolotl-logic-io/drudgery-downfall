@@ -9,7 +9,6 @@ const PANELS = [
 ] as const;
 
 const meta = preview.meta({
-  title: "Shared UI/Tabs",
   component: TabList,
   tags: ["autodocs"],
   args: { appearance: "segmented" },

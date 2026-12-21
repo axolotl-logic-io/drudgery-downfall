@@ -1,4 +1,4 @@
-// What a date is (use-cases/passages.md, use_case_prophecies_passages): a list item of
+// What a date is: a list item of
 // a Dates list, with one line of text and a calendar day, which is past
 // once its day ends in its quest owner's time zone. Days are ISO calendar
 // dates, compared as text, and a quest's today is its owner's

@@ -1,5 +1,4 @@
-// "use_case_storage_unavailable" in use-cases/when-things-go-wrong.md, for
-// the pages and the forms she uses while signed in: with the database
+// Storage outages, for the pages and the forms she uses while signed in: with the database
 // unreachable, each fails with the database-unreachable case, which the
 // error boundary shows as its fixed message (error.test.tsx, and
 // @header/error.test.tsx for the empty header), and saves nothing. The

@@ -6,15 +6,13 @@ Begin by stating the product's intended tone and audience from the available pro
 
 ## Sources
 
-Read the repository's `AGENTS.md` instructions, `docs/project-practices.md`, `docs/docs-style-guide.md`, `docs/GLOSSARY.md` and the relevant use cases under `apps/web/use-cases/`. Distinguish current behavior from tasks and historical design records.
-
 Read the theme names in `apps/web/src/shared/presentation/themes/themes.ts`, the shared tokens in `apps/web/src/shared/presentation/themes/themes.css`, and each theme's values in `apps/web/src/shared/presentation/themes/<theme>.css`. Read the feature stylesheets, the shared layout utilities in `apps/web/src/app/globals.css`, and the Tailwind classes in the components that use them.
 
 The token files tell you what the design intends. The rendered site tells you what users see. Base findings on the rendered site, and use the files to explain causes and to aim recommendations.
 
 ## Coverage inventory
 
-Build a screen inventory from `apps/web/use-cases/`, including files omitted from its index, and from the page and route files under `apps/web/src/app/`, cross-checking `apps/web/src/shared/domain/routes.ts`. Include the shared header and trail band, local section tabs, query-selected sections and legacy redirects; route constants alone are not a complete page inventory. List every page, plus the dialogs, menus, notices and conversation states that appear within them. Record the use case slug and documentation path for each screen where one applies. Mark screens that have no visual surface, such as operational cases. Do not substitute a sample of representative screens for complete coverage.
+Build a screen inventory from the page and route files under `apps/web/src/app/`, cross-checking `apps/web/src/shared/domain/routes.ts`. Include the shared header and trail band, local section tabs, query-selected sections and legacy redirects; route constants alone are not a complete page inventory. List every page, plus the dialogs, menus, notices and conversation states that appear within them. Record the route for each screen. Do not substitute a sample of representative screens for complete coverage.
 
 View every screen in Ivory Vellum, Soot & Brass and Espresso Leather. View each at widths of 360 px (phone), 768 px (tablet) and 1920 px (desktop). Look at each screen in these states where they apply:
 
@@ -60,7 +58,7 @@ Place each recommendation where the style is defined. That may be a component, a
 ## Test data
 
 
-Use isolated review accounts and disposable data in a local environment with an isolated local database. Production, Preview and Development share one database; do not use those deployments for test writes. Create the content needed to show empty, typical and crowded states, and clean it up afterward. Do not alter unrelated user data or send sign-in emails to uninvolved people. Use the file outbox for review email. Follow `docs/Site-Operations.md` for production boundaries. If an account, service or device is unavailable, report the affected screens as coverage gaps.
+Use isolated review accounts and disposable data in a local environment with an isolated local database. Production, Preview and Development share one database; do not use those deployments for test writes. Create the content needed to show empty, typical and crowded states, and clean it up afterward. Do not alter unrelated user data or send sign-in emails to uninvolved people. Use the file outbox for review email. If an account, service or device is unavailable, report the affected screens as coverage gaps.
 
 ## Report
 
@@ -70,13 +68,13 @@ For each finding, provide:
 
 - **Finding:** A concise description.
 - **Screen and state:** The screen, appearance, width and state where it occurs.
-- **Use case and reference:** The relevant slug and documentation path, or the route if no use case covers it.
+- **Screen and route:** The screen and its route.
 - **Evidence:** Screenshot paths and what they show. Add the relevant token, role or component file when you traced the cause.
 - **Defect or taste:** Whether it is a craft defect or a design judgment, with the principle behind a judgment.
 - **Effect:** How it weakens the product's tone, polish or credibility.
 - **Severity:** Polish (seen only on close inspection), noticeable (most users would see it), distracting (pulls attention from content) or damaging (makes the product look broken or untrustworthy).
 - **Recommendation:** A concrete change, and whether it belongs in a component, a shared role or the theme.
 
-Lead with the most consequential findings, and group findings that share one cause. Include a coverage table with every screen, its use case slug or route, verdict, the appearances and widths viewed, and unassessed states. Use No issue observed, Issue found, Partially assessed, Not assessed or No visual surface. Explain each partial assessment and each missing one. Give totals by verdict.
+Lead with the most consequential findings, and group findings that share one cause. Include a coverage table with every screen, its route, verdict, the appearances and widths viewed, and unassessed states. Use No issue observed, Issue found, Partially assessed, or Not assessed. Explain each partial assessment and each missing one. Give totals by verdict.
 
 Finish with the main visual strengths, open questions about the intended tone, coverage gaps and cleanup status. Do not make changes to the app, tests or documentation.

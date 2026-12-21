@@ -344,7 +344,7 @@ const fixtures: readonly LintFixture[] = [
     name: "Playwright reads use web-first assertions",
     rules: ["playwright-web-first"],
     samples: {
-      "test/lighthouse/web-first.spec.ts": WEB_FIRST_EXAMPLES,
+      "test/example/web-first.spec.ts": WEB_FIRST_EXAMPLES,
       "test/example/ordinary.ts": [
         ['import { test } from "./fixtures.ts";'],
         ["store.count();"],
@@ -380,7 +380,7 @@ const fixtures: readonly LintFixture[] = [
     name: "Playwright browser callbacks receive values as arguments",
     rules: ["playwright-browser-references", "stable-playwright"],
     samples: {
-      "test/lighthouse/browser-scope.spec.ts": BROWSER_SCOPE_EXAMPLES,
+      "test/example/browser-scope.spec.ts": BROWSER_SCOPE_EXAMPLES,
       "test/example/ordinary.ts": [
         ['const value = "Home";'],
         ["parser.evaluate(() => value);"],
@@ -407,7 +407,7 @@ const fixtures: readonly LintFixture[] = [
     name: "system and stable verbs tests use the shared deadlines",
     rules: ["playwright-test-deadline", "system-test-deadline"],
     samples: {
-      "test/lighthouse/deadlines.spec.ts": [
+      "test/example/deadlines.spec.ts": [
         ['import { expect, test } from "@playwright/test";'],
         ["await expect(status).toBeVisible();"],
         ["await expect(page).toHaveURL(HOME_PATH);"],
@@ -476,7 +476,7 @@ const fixtures: readonly LintFixture[] = [
     name: "tests open extra browser contexts through the newDevice fixture",
     rules: ["system-test-devices"],
     samples: {
-      "test/lighthouse/devices.spec.ts": [
+      "test/example/devices.spec.ts": [
         ["await browser.newContext();", "through newDevice"],
         ["await browser.newPage();", "through newDevice"],
         ["await newDevice();"],

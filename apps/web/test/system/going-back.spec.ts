@@ -55,7 +55,7 @@ function listedGrimoires(page: Page): ReturnType<Page["getByRole"]> {
 
 test.describe("use_case_open_grimoire", () => {
   test("choosing Back and Forward keep the trail band in step with the page", {
-    tag: ["@navigation-context", "@cross-browser"],
+    tag: "@navigation-context",
   }, async ({ account, page, testData }) => {
     const quest = await testData.quest("Garden");
     await testData.task(quest, "Order seeds");
@@ -111,7 +111,7 @@ test.describe("use_case_open_grimoire", () => {
 
 test.describe("use_case_find_grimoire", () => {
   test("going Back from a found quest brings the search back, and typing added no steps to Back", {
-    tag: ["@navigation-context", "@cross-browser"],
+    tag: "@navigation-context",
   }, async ({ account, page, testData }) => {
     const quest = await testData.quest("Garden");
     await logIn(page, account);

@@ -3,7 +3,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // The four corner ornaments that frame a box, such as a panel or a dialog.
 const meta = preview.meta({
-  title: "Shared UI/Frame Corners",
   component: FrameCorners,
   tags: ["autodocs"],
 });

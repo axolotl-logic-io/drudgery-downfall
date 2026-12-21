@@ -18,7 +18,6 @@ const EXPERIENCED = experienceOf({
 
 // The user's health and experience as two bars with their values.
 const meta = preview.meta({
-  title: "Views/Health/Vitals",
   component: Vitals,
   tags: ["autodocs"],
   args: { health: MAX_HEALTH, experience: EXPERIENCED },

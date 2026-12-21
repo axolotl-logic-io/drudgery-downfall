@@ -71,7 +71,6 @@ const DEFAULT_PINS: readonly HomePin[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Home/Home Pins",
   component: HomePins,
   parameters: {
     layout: "padded",

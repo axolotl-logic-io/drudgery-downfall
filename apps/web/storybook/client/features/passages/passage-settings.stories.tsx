@@ -79,7 +79,6 @@ const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Passages/Passage Settings",
   component: PassageSettings,
   parameters: {
     layout: "centered",

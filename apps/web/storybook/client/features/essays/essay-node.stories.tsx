@@ -14,7 +14,6 @@ import {
 } from "../../../fixtures/essays.ts";
 
 const meta = preview.meta({
-  title: "Features/Essays/Essay Node",
   component: EssayNode,
   tags: ["autodocs"],
   decorators: [

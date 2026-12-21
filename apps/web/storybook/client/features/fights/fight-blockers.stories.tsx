@@ -5,7 +5,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // The reasons a fight can't start, each with a link to clear it when one exists.
 const meta = preview.meta({
-  title: "Features/Fights/Fight Blockers",
   component: FightBlockers,
   tags: ["autodocs"],
 });

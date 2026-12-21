@@ -9,7 +9,6 @@ const TASKS_HEADING = "folio-tasks";
 const NOTES_HEADING = "folio-notes";
 
 const meta = preview.meta({
-  title: "Shared UI/Folio",
   component: FolioSection,
   tags: ["autodocs"],
 });

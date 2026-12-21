@@ -23,7 +23,6 @@ const DRAUGR: Monster = requireMonster("draugr");
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111111");
 
 const meta = preview.meta({
-  title: "Features/Fights/Fight Card",
   component: FightCard,
   tags: ["autodocs"],
 });

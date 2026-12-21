@@ -6,7 +6,6 @@ import {
 } from "@playwright/test";
 import { describe, expect, test, vi } from "vitest";
 import config from "../../playwright.config.ts";
-import { WEBKIT_CPU_RENDERING } from "../../scripts/test-env/webkit-cpu-rendering.mts";
 import { matching } from "../support/matchers.mts";
 
 function project(
@@ -15,38 +14,17 @@ function project(
   return config.projects?.find((candidate) => candidate.name === name);
 }
 
-const ALL_CASES = /.*/u;
 const TIMING_REPORT = /^playwright-runs\/[^/]+\/timings\.json$/u;
 
 describe("Playwright configuration", () => {
-  // With no GPU, Linux WebKit's frames wait on painting through software
-  // OpenGL, and a click after a render can wait seconds for them (#1275).
-  test("the system tests' WebKit paints on the CPU and keeps this process's environment", () => {
-    const webkit = project("webkit");
-
-    expect(webkit?.use).toMatchObject(devices["Desktop Safari"]);
-    expect(webkit?.use?.launchOptions?.env).toMatchObject(WEBKIT_CPU_RENDERING);
-    expect(webkit?.use?.launchOptions?.env).toHaveProperty("PATH");
-  });
-
   test("the system tests' Chromium launches as it did", () => {
     expect(project("chromium")?.use).toStrictEqual(devices["Desktop Chrome"]);
   });
 
-  // Firefox is the Kindle's only browser. Every Firefox test opens the site,
-  // so a Firefox that refused the run's certificate would fail them all.
-  test("the system tests run in Desktop Firefox", () => {
-    expect(project("firefox")?.use).toMatchObject(devices["Desktop Firefox"]);
-  });
-
-  test("every test runs in Chromium, and the same tagged subset in Firefox and WebKit", () => {
-    const chromium = project("chromium");
-    const firefox = project("firefox");
-    const webkit = project("webkit");
-
-    expect(firefox?.grep).not.toStrictEqual(chromium?.grep);
-    expect(firefox?.grep).toStrictEqual(webkit?.grep);
-    expect(String(firefox?.grep)).toContain("@cross-browser");
+  test("every suite runs in Chromium only", () => {
+    expect(config.projects?.map(({ name }) => name)).toStrictEqual([
+      "chromium",
+    ]);
   });
 
   test("each CI system run writes a per-test JSON report beside its diagnostics", async () => {
@@ -99,18 +77,4 @@ describe("Playwright configuration", () => {
       }
     },
   );
-
-  test("runs the Playwright helpers in WebKit without tags", async () => {
-    vi.stubEnv("PB_PLAYWRIGHT_SUITE", "playwright-helpers");
-    vi.resetModules();
-    try {
-      const { default: selected } = await import("../../playwright.config.ts");
-
-      expect(
-        selected.projects?.find(({ name }) => name === "webkit")?.grep,
-      ).toStrictEqual(ALL_CASES);
-    } finally {
-      vi.unstubAllEnvs();
-    }
-  });
 });

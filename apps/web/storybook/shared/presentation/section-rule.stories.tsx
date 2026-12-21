@@ -3,7 +3,6 @@ import preview from "../../../.storybook/preview.tsx";
 
 // The hairline that marks a break between a page's sections.
 const meta = preview.meta({
-  title: "Presentation/Section Rule",
   component: SectionRule,
   tags: ["autodocs"],
 });

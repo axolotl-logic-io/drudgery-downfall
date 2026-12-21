@@ -19,7 +19,6 @@ function taskCheck(
 }
 
 const meta = preview.meta({
-  title: "Shared UI/Task Check",
   component: TaskCheck,
   tags: ["autodocs"],
   args: {

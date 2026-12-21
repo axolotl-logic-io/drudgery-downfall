@@ -34,7 +34,6 @@ const COLLECTIONS: readonly CollectionNode[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Zotero/Zotero Setup",
   component: ZoteroSetupPanel,
   tags: ["autodocs"],
   args: {

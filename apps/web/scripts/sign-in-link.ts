@@ -1,6 +1,7 @@
 // `mise run sign-in-link [EMAIL]`: prints a sign-in link to the development
 // site for EMAIL, or the developer account, making the account if it's
-// missing. The task migrates this branch's development database first.
+// missing. The link points at the running development server's port. The
+// task migrates the development database first.
 
 import process from "node:process";
 import { processSetting } from "../../../scripts/node-environment.ts";

@@ -11,7 +11,6 @@ function search(value: string, change: (next: string) => void): JSX.Element {
 }
 
 const meta = preview.meta({
-  title: "Shared UI/Search Field",
   component: SearchField,
   tags: ["autodocs"],
   args: {

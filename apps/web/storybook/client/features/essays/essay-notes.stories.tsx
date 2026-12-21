@@ -21,7 +21,6 @@ const NOTES: readonly EssayNote[] = [
 ];
 
 const meta = preview.meta({
-  title: "Features/Essays/Essay Notes",
   component: EssayNotes,
   tags: ["autodocs"],
   args: {

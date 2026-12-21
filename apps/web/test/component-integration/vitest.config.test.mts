@@ -34,11 +34,8 @@ function browserProjects(): BrowserProject[] {
 }
 
 describe("Vitest configuration", () => {
-  // Firefox is the Kindle's only browser (apps/kindle/).
-  test("every browser test runs in Chromium, and the same listed files in Firefox and WebKit", () => {
+  test("every browser project runs in Chromium only", () => {
     const projects = browserProjects();
-    const [ui, ...chromiumOnly] = projects;
-    const [chromium, webkit, firefox] = ui?.browsers ?? [];
 
     expect(config.test?.projects).toHaveLength(projects.length);
     expect(projects.map(({ name }) => name)).toStrictEqual([
@@ -47,13 +44,8 @@ describe("Vitest configuration", () => {
       "ui-integration-Asia/Tokyo",
       "ui-integration-touch",
     ]);
-    expect(chromium).toStrictEqual({ browser: "chromium", include: undefined });
-    expect(webkit?.browser).toBe("webkit");
-    expect(firefox?.browser).toBe("firefox");
-    expect(webkit?.include?.length).toBeGreaterThan(0);
-    expect(firefox?.include).toStrictEqual(webkit?.include);
-    expect(chromiumOnly.map(({ browsers }) => browsers)).toStrictEqual(
-      chromiumOnly.map(() => [{ browser: "chromium", include: undefined }]),
+    expect(projects.map(({ browsers }) => browsers)).toStrictEqual(
+      projects.map(() => [{ browser: "chromium", include: undefined }]),
     );
   });
 });

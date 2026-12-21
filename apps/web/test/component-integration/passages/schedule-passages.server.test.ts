@@ -1,6 +1,5 @@
-// "use_case_schedule_activity" and "use_case_activity_header_color" in
-// use-cases/activities.md, and "use_case_check_off_activity_tasks" in
-// use-cases/home.md, against the database: a Schedule passage's activities
+// Scheduled activities, their header color, and checking off their tasks
+// on Home, against the database: a Schedule passage's activities
 // keep their hours, weekdays, color and linked task passages through every change
 // they take; and the header and Home read the activities in the Schedule
 // passages of the user's Active grimoires.

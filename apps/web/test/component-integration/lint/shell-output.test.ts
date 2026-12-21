@@ -19,7 +19,7 @@ const GREP_CONTEXT =
 describe("shell output", () => {
   test("shell tests locate output by content and block boundaries", () => {
     expect(Object.keys(SCRIPTS)).toContain(
-      "/test/component-integration/scripts/test.test.sh",
+      "/test/component-integration/scripts/ops/ops.test.sh",
     );
 
     const violations = Object.entries(SCRIPTS).flatMap(([file, source]) =>
@@ -34,9 +34,6 @@ describe("shell output", () => {
         ),
     );
 
-    expect(
-      violations,
-      "Match lines by content or use block_contains_lines from output-test-kit.sh.",
-    ).toStrictEqual([]);
+    expect(violations, "Match lines by content.").toStrictEqual([]);
   });
 });

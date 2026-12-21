@@ -2,7 +2,6 @@ import { GrimoireSharingMark } from "@/shared/presentation/grimoires/grimoire-sh
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Presentation/Grimoires/Grimoire Sharing Mark",
   component: GrimoireSharingMark,
   tags: ["autodocs"],
   args: { sharing: { kind: "shared" } },

@@ -2,7 +2,6 @@ import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Features/Sounds/Sound Choices",
   component: SoundChoices,
   tags: ["autodocs"],
 });

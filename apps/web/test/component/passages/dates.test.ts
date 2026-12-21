@@ -1,4 +1,4 @@
-// What a date is (use-cases/passages.md, use_case_prophecies_passages): how far off it
+// What a date is: how far off it
 // is from its quest's today, in words under its text and on Home, its
 // calendar's weeks and months, and its list's Past fold. Today is the
 // issue's Background's, Monday 30 November 2026.

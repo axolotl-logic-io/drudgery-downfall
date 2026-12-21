@@ -4,7 +4,6 @@ import preview from "../../../../.storybook/preview.tsx";
 
 // A monster's drawing, which a name or a feedback icon labels.
 const meta = preview.meta({
-  title: "Presentation/Fights/Monster Art",
   component: MonsterArt,
   tags: ["autodocs"],
 });

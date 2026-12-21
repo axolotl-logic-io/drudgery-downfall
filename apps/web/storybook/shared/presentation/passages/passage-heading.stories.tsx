@@ -10,7 +10,6 @@ import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Presentation/Passages/Passage Heading",
   component: PassageHeader,
   tags: ["autodocs"],
   args: {

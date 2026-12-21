@@ -8,7 +8,6 @@ import {
 } from "../../../fixtures/essays.ts";
 
 const meta = preview.meta({
-  title: "Features/Essays/Outline Dialog",
   component: OutlineDialog,
   tags: ["autodocs"],
   args: {

@@ -3,7 +3,6 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
-  title: "Shared UI/Button",
   component: Button,
   tags: ["autodocs"],
   args: { onClick: fn() },
