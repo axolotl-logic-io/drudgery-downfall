@@ -3,11 +3,11 @@
 import { type JSX, useCallback } from "react";
 import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
 import { CopyTimerUrl } from "@/client/features/timer/copy-timer-url.tsx";
+import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
 import {
   startBrowserTimer,
   usePanelSchedule,
 } from "@/client/features/timer/panel-schedule.ts";
-import { StreamUrlGenerator } from "@/client/features/timer/stream-url-generator.tsx";
 import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
 import { useTimerDurationFields } from "@/client/features/timer/use-timer-duration-fields.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
@@ -52,7 +52,7 @@ function TimerSettings({
 }
 
 // The Timer panel's contents: the current timer, its controls, and, for a
-// signed-in user, a stream URL and a link to copy that follow it.
+// signed-in user, an OBS URL and a link to copy that follow it.
 function PanelTimer({
   clock,
   questId,
@@ -89,7 +89,7 @@ function PanelTimer({
         <div className="flex min-w-0 flex-col">
           <PanelLabel>{TIMER_COPY.share}</PanelLabel>
           <PanelRows>
-            <StreamUrlGenerator account={timer.account} schedule={schedule} />
+            <ObsUrlGenerator account={timer.account} schedule={schedule} />
             <CopyTimerUrl account={timer.account} />
           </PanelRows>
         </div>
