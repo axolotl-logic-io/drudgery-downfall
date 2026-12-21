@@ -1,5 +1,4 @@
-// The Timer panel's controls, in Chromium, WebKit and Firefox, with a clock
-// the test sets.
+// The Timer panel's controls, with a clock the test sets.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";

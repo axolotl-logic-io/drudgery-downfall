@@ -1,5 +1,4 @@
-// Choosing a theme applies it immediately in Chromium, WebKit and
-// Firefox.
+// Choosing a theme applies it immediately.
 
 import {
   afterEach,

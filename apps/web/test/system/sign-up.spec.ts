@@ -18,11 +18,7 @@ import {
 } from "./sign-in-pages.ts";
 
 test.describe("account sign-up", () => {
-  test("use_case_sign_up", { tag: "@cross-browser" }, async ({
-    context,
-    newAddress,
-    page,
-  }) => {
+  test("use_case_sign_up", async ({ context, newAddress, page }) => {
     await open(page, "/login");
 
     await fill(

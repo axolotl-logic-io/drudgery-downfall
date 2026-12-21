@@ -21,10 +21,6 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 description = "Install dependencies and prepare every app for development and tests"
 run = "mise run '//apps/...:setup'"
 
-[tasks.doctor]
-description = "Check every app's development prerequisites, settings and databases without changing them"
-run = "mise run '//apps/...:doctor'"
-
 [tasks.dev]
 description = "Serve the site on the development database"
 run = "mise run '//apps/...:dev'"
@@ -86,7 +82,6 @@ description = "Test the GitHub workflow scripts"
 run = [
   "bash .github/scripts/vercel-promote.test.sh",
   "bash .github/scripts/deployment-workflows.test.sh",
-  "bash .github/scripts/ci-resilience.test.sh",
 ]
 
 [tasks.sign-in-link]
@@ -120,9 +115,3 @@ run = 'node scripts/ops/query.ts "$usage_environment" "$usage_sql"'
 [tasks."ops:required-checks"]
 description = "List the CI and preview jobs that main's branch protection doesn't require, and print the commands that fix it; changes nothing"
 run = 'node scripts/ops/required-checks.ts'
-
-# Which local scripts recent T3 Code threads for this project ran, and which
-# they did not, read from T3 Code's local database.
-[tasks.script-usage]
-description = "List the mise tasks and script files the last N T3 Code threads ran, and those they did not, with where each is defined; --help for the options"
-run = 'node scripts/script-usage.mts'

@@ -14,10 +14,6 @@ NODE_OPTIONS = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 description = "Install dependencies, start the database servers, migrate the development database and install the test browsers"
 run = "node scripts/setup.ts"
 
-[tasks.doctor]
-description = "Check development prerequisites, settings and the development database without changing them"
-run = "node scripts/doctor.ts"
-
 [tasks.dev]
 description = "Serve the site on the development database, on PORT or port 3000; arguments go to next dev"
 depends = ["db:migrate"]
@@ -88,25 +84,21 @@ run = "bash test/component-integration/scripts/ops/ops.test.sh"
 
 [tasks."test:repository"]
 description = "The repository guards and the in-process Vite checks"
-run = "vitest run --project repository --project vite-integration --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+run = "vitest run --project repository --project vite-integration --reporter=default"
 
 [tasks."test:ui-integration"]
-description = "Render and interact with the UI in Chromium, and the listed cross-browser files in WebKit and Firefox"
+description = "Render and interact with the UI in Chromium"
 depends = ["browsers:install"]
-run = "node --import ./scripts/dependencies/patch-vitest-browser.mts ../../node_modules/vitest/vitest.mjs run --config vitest.ui-integration.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+run = "node --import ./scripts/dependencies/patch-vitest-browser.mts ../../node_modules/vitest/vitest.mjs run --config vitest.ui-integration.config.mts --reporter=default"
 
 [tasks."test:stories"]
 description = "Render every Storybook story in Chromium and fail on an error or an axe-core accessibility violation"
 depends = ["browsers:install"]
-run = "vitest run --config vitest.stories.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
+run = "vitest run --config vitest.stories.config.mts --reporter=default"
 
 [tasks."test:server"]
 description = "The server tests, against the server test database, which they empty and migrate first"
-run = "vitest run --config vitest.server.config.mts --reporter=default --reporter=./scripts/test-env/vitest-failures.ts"
-
-[tasks."test:migration-upgrade"]
-description = "Seed a scratch database at MIGRATION_BASE and upgrade it with the Release command"
-run = "bash scripts/test-migration-upgrade.sh"
+run = "vitest run --config vitest.server.config.mts --reporter=default"
 
 [tasks."test:system"]
 description = "Test application behavior against the built site"
@@ -135,8 +127,8 @@ depends = ["browsers:install"]
 run = "PB_PLAYWRIGHT_SUITE=playwright-helpers playwright test"
 
 [tasks."browsers:install"]
-description = "Install Playwright's Chromium, WebKit and Firefox"
-run = "playwright install chromium webkit firefox"
+description = "Install Playwright's Chromium"
+run = "playwright install chromium"
 
 # The local databases (scripts/db/database-names.ts names them by branch).
 

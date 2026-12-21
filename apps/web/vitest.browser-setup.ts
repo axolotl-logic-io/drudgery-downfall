@@ -1,7 +1,6 @@
 // The browser tests (*.browser.test.tsx) render with the site's stylesheet,
 // Tailwind utilities included, as the root layout does.
 import { createElement, type ReactNode } from "react";
-import type { TestError } from "vitest";
 import { beforeEach, vi } from "vitest";
 import type * as EssayActions from "@/actions/essays/essay-actions.ts";
 import type * as MembershipActions from "@/actions/grimoires/membership-actions.ts";
@@ -107,20 +106,6 @@ vi.mock(import("@/actions/fights/fight-actions.ts"), () => ({
   >(unmocked("changeFightAction")),
 }));
 
-// A WebKit error's stack lists only its frames, without the "Name: message"
-// line Chromium's starts with, and reporters that print an error's stack
-// rather than its message, such as the JSON reporter, then show a failure as
-// a bare frame. Each failed test's errors, and their causes, get that line.
-function withMessageInStack(error: TestError): void {
-  const heading = `${error.name ?? "Error"}: ${error.message}`;
-  if (error.stack !== undefined && !error.stack.startsWith(heading)) {
-    error.stack = `${heading}\n${error.stack}`;
-  }
-  if (error.cause !== undefined) {
-    withMessageInStack(error.cause);
-  }
-}
-
 // Vitest shows each test file's page in an iframe on its own runner page.
 // As an inline box, the iframe leaves a few pixels below it, so the runner
 // page is that much taller than the window. A test's scrollIntoView() or
@@ -143,21 +128,8 @@ function keepRunnerPageStill(): void {
   runner.head.append(style);
 }
 
-// A user's keys and focus go to the page they are using, but a test file's
-// page opens in an iframe that its runner page holds focus outside of. In
-// Firefox, a script's first focus() in that page then moves focus only as
-// far as the iframe, so the element stays unfocused and keys meant for it
-// do nothing (#1466). Each test starts with its page focused, as the site's
-// window is when someone uses it.
-function focusTestPage(): void {
-  if (!document.hasFocus()) {
-    window.focus();
-  }
-}
-
-// The site's sound effects play muted. Playwright mutes Chromium but not
-// WebKit, whose sounds would otherwise reach the developer's speakers from
-// every test that crosses a timer period or earns experience. Muted, a sound
+// The site's sound effects play muted, so a test that crosses a timer
+// period or earns experience makes no sound. Muted, a sound
 // still plays, or is refused, as it would be aloud, and listenForSounds
 // (test/support/sound-test-kit.ts) still hears it. This is a wrapper rather
 // than a spy so that restoring mocks between tests leaves it in place.
@@ -178,20 +150,14 @@ HTMLMediaElement.prototype.play = function playMuted(
   return mediaPlay.call(this);
 };
 
-beforeEach(({ onTestFailed }) => {
+beforeEach(() => {
   // Component tests skip RootLayout, which supplies these theme tokens.
   for (const [name, value] of Object.entries(DEFAULT_THEME_ATTRIBUTES)) {
     document.documentElement.setAttribute(name, value);
   }
   keepRunnerPageStill();
-  focusTestPage();
   localStorage.clear();
   sessionStorage.clear();
-  onTestFailed(({ task }) => {
-    for (const error of task.result?.errors ?? []) {
-      withMessageInStack(error);
-    }
-  });
 });
 
 // The site panel's Quick Note dialog and a quest's Quick Notes tab reach these

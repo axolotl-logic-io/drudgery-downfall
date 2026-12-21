@@ -1,5 +1,5 @@
 // "use_case_use_on_phone": every page on a phone, by the rules of WCAG 2.2,
-// in Chromium, WebKit and Firefox with touch (the ui-integration-touch project in
+// with touch (the ui-integration-touch project in
 // vitest.config.mts). At 320 and 390 CSS px wide nothing scrolls sideways
 // (1.4.10, Reflow), and every visible control is at least 24×24 CSS px
 // (2.5.8, Target Size (Minimum)). A row of tabs stays one row, and scrolls

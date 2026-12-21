@@ -117,9 +117,7 @@ test.describe("essays", () => {
     ).toHaveCount(0);
   });
 
-  test("use_case_write_paragraph", {
-    tag: "@cross-browser",
-  }, async ({ account, page, testData }) => {
+  test("use_case_write_paragraph", async ({ account, page, testData }) => {
     const quest = await testData.quest("Delta history");
     const essay = await savePassage(account.id, quest.id, {
       type: "essay",

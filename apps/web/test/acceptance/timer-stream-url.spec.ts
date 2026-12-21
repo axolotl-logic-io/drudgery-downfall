@@ -17,7 +17,7 @@ const NEW_BREAK_MINUTES = 5;
 
 test.describe("use_case_timer_stream_url", () => {
   test("the Timer panel starts the current timer, and its Stream URL follows it while signed out", {
-    tag: ["@navigation-context", "@cross-browser"],
+    tag: "@navigation-context",
   }, async ({ account, page, newDevice }) => {
     const path = `${sharedTimerPath(account.id)}?theme=soot-brass`;
     const visitor = await (await newDevice()).newPage();

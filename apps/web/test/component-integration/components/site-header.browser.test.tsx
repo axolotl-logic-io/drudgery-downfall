@@ -1,5 +1,5 @@
 import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-// The pinned page header and its site panel in Chromium, WebKit and Firefox.
+// The pinned page header and its site panel.
 
 import type { JSX } from "react";
 import {
