@@ -80,6 +80,7 @@ run = "mise run '//apps/...:test:scripts'"
 [tasks."test:workflows"]
 description = "Test the GitHub workflow scripts"
 run = [
+  "bash .github/scripts/applied-migrations.test.sh",
   "bash .github/scripts/vercel-promote.test.sh",
   "bash .github/scripts/deployment-workflows.test.sh",
 ]
