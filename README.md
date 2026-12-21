@@ -24,5 +24,3 @@ mise run dev
 ```
 
 The site runs at <http://localhost:3000>. To sign in, run `mise run sign-in-link` in a second terminal and open the link it prints.
-
-For tests, migrations, CI and operations, see [docs/development.md](docs/development.md).
