@@ -1,4 +1,4 @@
-// The checks and steps `mise run setup` and `mise run doctor` share. Node
+// The checks and steps of `mise run setup`. Node
 // built-ins only: setup runs them before npm ci.
 
 import { spawnSync } from "node:child_process";

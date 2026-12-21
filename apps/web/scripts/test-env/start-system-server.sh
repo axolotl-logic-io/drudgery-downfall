@@ -43,8 +43,7 @@ trap 'wait "$reset"' EXIT
 started="$SECONDS"
 # next.config.ts says what this build leaves out and which job checks it.
 run "building the site" env DRUDGERY_DOWNFALL_SYSTEM_TEST_BUILD=1 next build
-# On stderr, which Playwright's list reporter and, on CI,
-# playwright-server-output.ts print.
+# On stderr, which Playwright's list reporter prints.
 printf 'TIME: built the site in %ss\n' "$((SECONDS - started))" >&2
 trap - EXIT
 run "resetting the test database" wait "$reset"

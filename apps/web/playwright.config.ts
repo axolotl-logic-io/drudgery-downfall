@@ -60,14 +60,14 @@ interface RunSettings {
 
 const CI_RUN: RunSettings = {
   forbidOnly: true,
-  // Annotations on the PR, and an HTML report with each failure's trace,
-  // which the CI workflow uploads when the run fails. Neither prints the
-  // web servers' output, so the last reporter puts it in the job's log.
+  // The list reporter prints the web servers' output in the job's log. The
+  // github reporter annotates the PR, and the CI workflow uploads the HTML
+  // report, with each failure's trace, when the run fails.
   reporter: [
+    ["list"],
     ["github"],
     ["html", { open: "never", outputFolder: `${runDirectory}/report` }],
     ["json", { outputFile: `${runDirectory}/timings.json` }],
-    ["./scripts/test-env/playwright-server-output.ts"],
   ],
 };
 
@@ -156,12 +156,7 @@ export default defineConfig({
   // No run retries a failed test, in CI or locally: a test that passes only
   // on a retry is a flake, and a flake is a failure (flakes-are-failures).
   retries: 0,
-  reporter: [
-    ...run.reporter,
-    ["./scripts/test-env/playwright-failures.ts"],
-    // One TIME line: the web servers' start, then the tests' run.
-    ["./scripts/test-env/playwright-durations.ts", { slowest: 0 }],
-  ],
+  reporter: run.reporter,
   // Playwright resolves percentages against all OS CPUs. Size the pool
   // against the CPUs this process can use.
   workers: Math.max(1, Math.floor(availableParallelism() / CPUS_PER_WORKER)),
