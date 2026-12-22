@@ -1,4 +1,4 @@
-import { EventTiles } from "@/server/views/experience/event-tiles.tsx";
+import { EventTiles } from "@/components/features/experience/event-tiles.tsx";
 import {
   experienceOf,
   NO_EVENTS,

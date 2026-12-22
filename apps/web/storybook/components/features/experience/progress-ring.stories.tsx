@@ -1,5 +1,5 @@
 import type { ComponentType, JSX } from "react";
-import { ProgressRing } from "@/server/views/experience/progress-ring.tsx";
+import { ProgressRing } from "@/components/features/experience/progress-ring.tsx";
 import {
   experienceOf,
   NO_EVENTS,

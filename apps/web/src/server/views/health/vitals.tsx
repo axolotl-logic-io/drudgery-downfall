@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { CircleProgress } from "@/components/features/experience/experience-card.tsx";
 import { HealthMeter } from "@/components/ui/health-meter.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import {
@@ -8,7 +9,6 @@ import {
 } from "@/components/ui/vital-rows.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
-import { CircleProgress } from "@/server/views/experience/experience-card.tsx";
 import type { Experience } from "@/shared/domain/experience/experience.ts";
 import { MAX_HEALTH } from "@/shared/domain/health/health.ts";
 

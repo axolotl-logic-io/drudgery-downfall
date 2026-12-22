@@ -3,7 +3,6 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
-import { ReportExperienceTotal } from "@/client/features/experience/experience-feedback.tsx";
 import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
 import {
   AccountLinks,
@@ -11,6 +10,7 @@ import {
   VisitorLinks,
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { ReportExperienceTotal } from "@/components/features/experience/experience-feedback.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readFeedbackTotals } from "@/server/reads/experience/experience-reads.ts";
 import { readScheduleHeader } from "@/server/reads/schedules/schedule-reads.ts";

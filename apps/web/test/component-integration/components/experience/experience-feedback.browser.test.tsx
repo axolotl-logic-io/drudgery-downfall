@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { ExperienceFeedback } from "@/client/features/experience/experience-feedback.tsx";
+import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";

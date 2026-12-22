@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import {
   ExperienceFeedback,
   ReportExperienceTotal,
-} from "@/client/features/experience/experience-feedback.tsx";
+} from "@/components/features/experience/experience-feedback.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import type { MonsterDamage } from "@/shared/domain/experience/feedback-totals.ts";
 import { USER_ID } from "@/shared/domain/ids.ts";

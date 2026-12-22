@@ -1,7 +1,7 @@
 import {
   CircleProgress,
   ExperienceCard,
-} from "@/server/views/experience/experience-card.tsx";
+} from "@/components/features/experience/experience-card.tsx";
 import {
   experienceOf,
   NO_EVENTS,

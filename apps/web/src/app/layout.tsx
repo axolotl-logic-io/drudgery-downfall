@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { JSX, ReactNode } from "react";
-import { ExperienceFeedback } from "@/client/features/experience/experience-feedback.tsx";
 import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
 import { HydrationMark } from "@/client/features/site/hydration-mark.tsx";
 import { NotificationProvider } from "@/client/features/site/notification.tsx";
 import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
+import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { readSavedTheme } from "@/server/views/appearance/saved-theme-choice.ts";

@@ -1,15 +1,15 @@
 import type { JSX, ReactNode } from "react";
+import { EXPERIENCE_ID } from "@/components/features/experience/experience-id.ts";
+import { ProgressRing } from "@/components/features/experience/progress-ring.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { Panel } from "@/components/ui/panel.tsx";
 import { ProgressBar } from "@/components/ui/progress-bar.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import { ProgressRing } from "@/server/views/experience/progress-ring.tsx";
 import {
   type Experience,
   nextTitleOf,
 } from "@/shared/domain/experience/experience.ts";
-import { EXPERIENCE_ID } from "@/shared/presentation/experience/experience-id.ts";
 
 // The user's circle: its number in a ring that fills as they near the next
 // circle. The ring is decoration; the words say the circle.
