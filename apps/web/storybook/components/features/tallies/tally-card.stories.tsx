@@ -3,7 +3,7 @@ import { expect, fn } from "storybook/test";
 import {
   CompactTally,
   TallyCard,
-} from "@/client/features/tallies/tally-card.tsx";
+} from "@/components/features/tallies/tally-card.tsx";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { TallyChanges } from "@/shared/domain/tallies/tally.ts";
 import preview from "../../../../.storybook/preview.tsx";

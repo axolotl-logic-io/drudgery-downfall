@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
-import { TallyAmountForm } from "@/client/features/tallies/tally-amount-form.tsx";
+import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";

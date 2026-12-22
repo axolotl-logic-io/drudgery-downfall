@@ -6,11 +6,11 @@ import {
   type MouseEvent,
   useCallback,
 } from "react";
+import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import {
   CompactTally,
   TallyCard,
-} from "@/client/features/tallies/tally-card.tsx";
-import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
+} from "@/components/features/tallies/tally-card.tsx";
 import { MenuAction } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { EditableListRow } from "@/components/ui/editable-list.tsx";
