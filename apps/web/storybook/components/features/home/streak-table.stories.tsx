@@ -1,4 +1,4 @@
-import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import { StreakTable } from "@/components/features/home/streak-table.tsx";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";

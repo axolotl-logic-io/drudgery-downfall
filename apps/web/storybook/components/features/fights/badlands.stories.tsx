@@ -1,4 +1,5 @@
 import { Badlands } from "@/components/features/fights/badlands.tsx";
+import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { BestiaryRow } from "@/shared/domain/fights/bestiary.ts";
 import { FIGHT_ID } from "@/shared/domain/fights/fight.ts";
@@ -9,7 +10,6 @@ import {
   monsterById,
 } from "@/shared/domain/fights/monsters.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 function requireMonster(id: MonsterId): Monster {

@@ -1,6 +1,6 @@
-import { HomePins } from "@/client/features/home/home-pins.tsx";
+import { HomePins } from "@/components/features/home/home-pins.tsx";
+import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import type { HomePin, HomeWidget } from "@/shared/domain/home/home-pins.ts";
-import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {

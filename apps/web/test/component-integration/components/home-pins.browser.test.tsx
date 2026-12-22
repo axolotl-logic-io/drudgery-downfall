@@ -5,7 +5,8 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
-import { HomePins } from "@/client/features/home/home-pins.tsx";
+import { HomePins } from "@/components/features/home/home-pins.tsx";
+import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { HOME_COPY } from "@/copy/home.ts";
@@ -14,7 +15,6 @@ import {
   type HomePin,
   type HomeWidget,
 } from "@/shared/domain/home/home-pins.ts";
-import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import {
   LAPTOP_VIEWPORT,

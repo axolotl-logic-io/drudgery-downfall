@@ -2,6 +2,8 @@
 
 import { type JSX, useId } from "react";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
+import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
+import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
 import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { PinTable } from "@/components/ui/pin-table.tsx";
@@ -19,8 +21,6 @@ import {
   pinRows,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
-import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
-import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
 
 const PLACE = "home-table";
 

@@ -22,7 +22,7 @@
 
 /* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
 @import "../components/ui/field.css";
-@import "../client/features/home/streak-table.css" layer(theme);
+@import "../components/features/home/streak-table.css" layer(theme);
 @import "../client/features/zotero/zotero-layout.css" layer(theme);
 
 /* Keep classes used only by tests and stories out of the site's CSS. */
