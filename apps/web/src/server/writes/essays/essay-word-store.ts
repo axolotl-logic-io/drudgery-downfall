@@ -1,4 +1,8 @@
 import { eq, type SQL, sql } from "drizzle-orm";
+import { WORDS_PER_EXPERIENCE } from "@/data/experience.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { NodeId } from "@/domain/essays/outline.ts";
+import type { UserId } from "@/domain/ids.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/infrastructure/db/grimoire-today.ts";
@@ -7,10 +11,6 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { DELTA } from "@/server/reads/essays/essay-word-reads.ts";
 import { recordEvents } from "@/server/writes/experience/experience-store.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import { WORDS_PER_EXPERIENCE } from "@/shared/domain/essays/essay-words.ts";
-import type { NodeId } from "@/shared/domain/essays/outline.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 
 interface WordChange {
   readonly nodeId: NodeId;

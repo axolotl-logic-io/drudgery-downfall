@@ -15,9 +15,9 @@ import { TextField } from "@/components/ui/field.tsx";
 import { TimeZoneField } from "@/components/ui/time-zone-field.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import type { ContinueSignInState } from "@/shared/domain/accounts/continue-sign-in-state.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
-import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/domain/routes.ts";
+import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
+import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
+import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/constants/routes.ts";
 
 const IDLE: ContinueSignInState = { kind: "idle" };
 function continueSignIn(

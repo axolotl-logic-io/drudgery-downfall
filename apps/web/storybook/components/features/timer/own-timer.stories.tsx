@@ -1,9 +1,9 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { OwnTimer } from "@/components/features/timer/own-timer.tsx";
+import { USER_ID } from "@/domain/ids.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
-import { USER_ID } from "@/shared/domain/ids.ts";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000813");

@@ -3,6 +3,13 @@
 // transaction, so a point is there exactly while what gave it stands.
 import { and, desc, eq, inArray, ne, type SQL } from "drizzle-orm";
 import type {
+  Event,
+  Experience,
+  RecordedEventKind,
+} from "@/domain/experience/experience.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type {
   Database,
   Transaction,
 } from "@/server/infrastructure/db/client.ts";
@@ -13,13 +20,6 @@ import {
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { readActivityNow } from "@/server/reads/health/health-store.ts";
-import type {
-  Event,
-  Experience,
-  RecordedEventKind,
-} from "@/shared/domain/experience/experience.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
 // Who gains counts, and the quest they did it in.
 interface PointGainer {

@@ -5,6 +5,17 @@
 // another user's is not found.
 
 import { and, desc, eq, sql } from "drizzle-orm";
+import {
+  DEFAULT_GRIMOIRE_PASSAGES,
+  GRIMOIRE_TEMPLATES,
+  LIFE_STARTING_PASSAGES,
+} from "@/data/grimoire-templates.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { GrimoireName } from "@/domain/grimoires/grimoire-name.ts";
+import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
+import type { GrimoireTemplateId } from "@/domain/grimoires/grimoire-template.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import type { StartingPassage } from "@/domain/passages/passage.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
 import { grimoireOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
@@ -20,24 +31,7 @@ import {
 } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/reads/grimoires/grimoire-sharing.ts";
 import { seedPassages } from "@/server/writes/passages/passage-store.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import type { GrimoireName } from "@/shared/domain/grimoires/grimoire-name.ts";
-import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
-import {
-  DEFAULT_GRIMOIRE_PASSAGES,
-  GRIMOIRE_TEMPLATES,
-  type GrimoireTemplateId,
-} from "@/shared/domain/grimoires/grimoire-template.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  parseGrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import {
-  LIFE_STARTING_PASSAGES,
-  type StartingPassage,
-} from "@/shared/domain/passages/passage.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // The quests open to the user, their own and those they are a member of,
 // newest first.

@@ -1,4 +1,20 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayExport } from "@/domain/essays/essay-export.ts";
+import type { EssayOutline } from "@/domain/essays/essay-outline.ts";
+import {
+  CONTENT,
+  NODE_ID,
+  type NodeId,
+  type OutlineNode,
+} from "@/domain/essays/outline.ts";
+import type {
+  ParagraphEditorView,
+  ParagraphTarget,
+  ParagraphView,
+} from "@/domain/essays/paragraph.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { keepGrimoireRead } from "@/server/infrastructure/db/grimoire-read-cache.ts";
 import { passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
@@ -14,32 +30,18 @@ import {
   type StoredCitation,
   toCitation,
 } from "@/server/reads/essays/citation-reads.ts";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
-  type EssayExport,
-  flattenEssay,
-} from "@/shared/domain/essays/essay-export.ts";
-import type { EssayOutline } from "@/shared/domain/essays/essay-outline.ts";
-import {
-  CITATION_MARKER,
-  CONTENT,
-  NODE_ID,
-  type NodeId,
-  type OutlineNode,
   outlineBranch,
   outlineChildren,
   outlineSummary,
-  prosePreview,
-} from "@/shared/domain/essays/outline.ts";
+} from "@/shared/rules/essays/outline.ts";
 import {
-  type ParagraphEditorView,
-  type ParagraphTarget,
-  type ParagraphView,
-  paragraphText,
-} from "@/shared/domain/essays/paragraph.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
+  CITATION_MARKER,
+  citationMarker,
+} from "@/shared/text/essays/citation-marker.ts";
+import { flattenEssay } from "@/shared/text/essays/essay-export.ts";
+import { paragraphText } from "@/shared/text/essays/paragraph.ts";
+import { prosePreview } from "@/shared/text/essays/prose.ts";
 
 // The essay at address, when it is open to user.
 function essayScope(

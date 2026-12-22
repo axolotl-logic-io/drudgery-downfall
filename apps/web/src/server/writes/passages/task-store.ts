@@ -1,5 +1,18 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type ListPassageKind,
+  type PassageId,
+  TASK_TEXT,
+} from "@/domain/passages/passage.ts";
+import {
+  TASK_ID,
+  type TaskChange,
+  type TaskId,
+} from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import {
   inTransaction,
@@ -27,24 +40,7 @@ import {
   recordEvents,
   takeBackEvents,
 } from "@/server/writes/experience/experience-store.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import {
-  LIST_PASSAGE_KIND,
-  type ListPassageKind,
-  type PassageId,
-  sameText,
-  TASK_TEXT,
-} from "@/shared/domain/passages/passage.ts";
-import {
-  TASK_ID,
-  type TaskChange,
-  type TaskId,
-} from "@/shared/domain/passages/task.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { sameText } from "@/shared/rules/passages/task-text.ts";
 import { convertTasks } from "./convert-tasks.ts";
 import {
   insertionPosition,

@@ -16,6 +16,24 @@ import {
   sql,
 } from "drizzle-orm";
 import { formatCount } from "@/copy/count.ts";
+import type { Clock } from "@/domain/clock.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { NOTE_TEXT } from "@/domain/notes/plain-note.ts";
+import {
+  PASSAGE_ID,
+  PASSAGE_WORD,
+  type PassageId,
+  type PassageNameConflict,
+} from "@/domain/passages/passage.ts";
+import {
+  type SyncProblem,
+  type SyncResult,
+  UNAVAILABLE,
+  WORKS_CITED_ENTRY,
+  type WorksCitedEntry,
+  type ZoteroNoteId,
+  type ZoteroReferenceId,
+} from "@/domain/zotero/zotero.ts";
 import {
   getDb,
   inTransaction,
@@ -50,26 +68,9 @@ import { findPassageNameConflict } from "@/server/reads/passages/passage-name-st
 import type { ReferenceRow } from "@/server/reads/zotero/zotero-passage-reads.ts";
 import { orUndefined } from "@/server/shared/zotero/zotero-values.ts";
 import { arrivingPassagePlacement } from "@/server/writes/passages/passage-pin-store.ts";
-import type { Clock } from "@/shared/domain/clock.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { NOTE_MAX, NOTE_TEXT } from "@/shared/domain/notes/plain-note.ts";
-import {
-  PASSAGE_ID,
-  PASSAGE_WORD,
-  type PassageId,
-  type PassageNameConflict,
-} from "@/shared/domain/passages/passage.ts";
-import { noteFromHtml } from "@/shared/domain/zotero/note-text.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import {
-  type SyncProblem,
-  type SyncResult,
-  UNAVAILABLE,
-  WORKS_CITED_ENTRY,
-  type WorksCitedEntry,
-  type ZoteroNoteId,
-  type ZoteroReferenceId,
-} from "@/shared/domain/zotero/zotero.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
+import { noteFromHtml } from "@/shared/text/zotero/note-text.ts";
+import { plainText } from "@/shared/text/zotero/works-cited.ts";
 
 // How long a sync may hold its list before another may start: longer than
 // any sync takes, so only a sync that never finished is overtaken.

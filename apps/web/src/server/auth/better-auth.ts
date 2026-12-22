@@ -36,7 +36,7 @@ import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
-} from "@/shared/domain/routes.ts";
+} from "@/shared/constants/routes.ts";
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_DAY = 86_400;

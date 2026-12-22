@@ -7,13 +7,10 @@ import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { SCHEDULE, type TimerSchedule } from "@/domain/timer/schedule.ts";
 import { useAccountTimer } from "@/hooks/use-account-timer.ts";
 import { useTimerSync } from "@/hooks/use-timer-sync.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import {
-  SCHEDULE,
-  type TimerSchedule,
-} from "@/shared/domain/timer/schedule.ts";
 import type { Theme } from "@/shared/themes/themes.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();

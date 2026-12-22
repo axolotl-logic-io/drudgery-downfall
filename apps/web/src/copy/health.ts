@@ -1,4 +1,4 @@
-import { MAX_HEALTH } from "@/shared/domain/health/health.ts";
+import { MAX_HEALTH } from "@/data/health.ts";
 import { formatCount } from "./count.ts";
 
 export const HEALTH_COPY = {

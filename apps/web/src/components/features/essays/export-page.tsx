@@ -24,9 +24,9 @@ import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
 import { Tab, TabList } from "@/components/ui/tabs.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import type { EssayExport } from "@/domain/essays/essay-export.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
 
 type Format = "rich" | "plain" | "markdown" | "word";
 const FORMATS: readonly Format[] = ["rich", "plain", "markdown", "word"];

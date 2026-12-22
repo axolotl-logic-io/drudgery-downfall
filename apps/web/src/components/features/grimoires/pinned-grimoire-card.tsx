@@ -19,12 +19,10 @@ import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { PinnedCard } from "@/components/ui/pinned-card.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import {
-  type GrimoireListEntry,
-  NO_MOVE_GRIMOIRES,
-} from "@/shared/domain/grimoires/grimoire-list.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 function PassageChoice({

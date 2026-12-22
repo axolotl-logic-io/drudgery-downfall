@@ -11,10 +11,8 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import {
-  IDLE,
-  type LinkRequestState,
-} from "@/shared/domain/accounts/link-request-state.ts";
+import type { LinkRequestState } from "@/domain/accounts/link-request-state.ts";
+import { IDLE } from "@/shared/constants/link-request.ts";
 
 interface LinkRequestFormWords {
   readonly emailLabel: string;

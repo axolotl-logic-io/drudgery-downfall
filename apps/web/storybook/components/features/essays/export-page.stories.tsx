@@ -1,6 +1,6 @@
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
-import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
-import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import type { EssayExport } from "@/domain/essays/essay-export.ts";
+import { NODE_ID } from "@/domain/essays/outline.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const SECTION_ONE = NODE_ID.parse("22222222-2222-4222-8222-222222222411");

@@ -4,15 +4,15 @@ import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
-import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
 import type {
   ScheduleTask,
   TodayPassage,
-} from "@/shared/domain/schedules/passage-schedule.ts";
+} from "@/domain/schedules/passage-schedule.ts";
+import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import {
   dayOfMonth,
   longMonthOf,

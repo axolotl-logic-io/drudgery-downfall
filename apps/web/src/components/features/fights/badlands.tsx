@@ -26,18 +26,15 @@ import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
+import type { BestiaryRow } from "@/domain/fights/bestiary.ts";
+import type { FightInProgress } from "@/domain/fights/fight.ts";
+import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";
 import { useFlee } from "@/hooks/use-flee.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/hooks/use-grimoire-action.ts";
-import type { BestiaryRow } from "@/shared/domain/fights/bestiary.ts";
-import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
-import {
-  canHit,
-  type Monster,
-  type MonsterId,
-} from "@/shared/domain/fights/monsters.ts";
+import { canHit } from "@/shared/rules/fights/monsters.ts";
 
 // Starts a fight with a monster.
 type Choose = (monster: MonsterId) => void;

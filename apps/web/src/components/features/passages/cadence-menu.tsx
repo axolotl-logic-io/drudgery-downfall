@@ -9,8 +9,9 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { useWideScreen } from "@/hooks/use-wide-screen.ts";
-import { CADENCES, type Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const ONE_OFF = "one-off";
 

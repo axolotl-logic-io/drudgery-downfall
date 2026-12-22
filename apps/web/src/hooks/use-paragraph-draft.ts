@@ -8,6 +8,14 @@ import {
 } from "react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { NodeId } from "@/domain/essays/outline.ts";
+import type {
+  ParagraphConflict,
+  ParagraphEditorView,
+  ParagraphTarget,
+  ParagraphWrite,
+} from "@/domain/essays/paragraph.ts";
 import {
   type LeaveTarget,
   useDraftNavigation,
@@ -20,14 +28,6 @@ import {
 } from "@/hooks/use-paragraph-citations.ts";
 import { useParagraphViewport } from "@/hooks/use-paragraph-viewport.ts";
 import { noteSavedWords } from "@/hooks/use-saved-words.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { NodeId } from "@/shared/domain/essays/outline.ts";
-import type {
-  ParagraphConflict,
-  ParagraphEditorView,
-  ParagraphTarget,
-  ParagraphWrite,
-} from "@/shared/domain/essays/paragraph.ts";
 import { essayPath, paragraphPath } from "@/shared/paths/essay-path.ts";
 
 type Destination = LeaveTarget | { readonly kind: "previous" | "next" };

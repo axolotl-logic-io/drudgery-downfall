@@ -1,10 +1,8 @@
 import type { JSX } from "react";
 import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
-import { parseParagraphTarget } from "@/shared/domain/essays/paragraph.ts";
-import {
-  isTimerFocus,
-  TIMER_MODE_PARAM,
-} from "@/shared/domain/timer/schedule.ts";
+import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
+import { parseParagraphTarget } from "@/shared/text/essays/paragraph.ts";
+import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";
 
 export default async function DestinationHeaderSlot({
   params,

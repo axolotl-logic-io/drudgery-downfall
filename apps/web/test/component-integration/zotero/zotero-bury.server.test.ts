@@ -3,6 +3,12 @@
 // quest may bury and unbury a reference, the place it comes back to, and
 // what a sync leaves.
 import { describe, expect, test } from "vitest";
+import type { User } from "@/domain/accounts/user.ts";
+import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
+import type {
+  ZoteroPassage,
+  ZoteroReferenceSummary,
+} from "@/domain/zotero/zotero-passage.ts";
 import {
   readZoteroPassage,
   readZoteroReferences,
@@ -12,13 +18,7 @@ import {
   moveZoteroReference,
 } from "@/server/writes/zotero/zotero-passage-store.ts";
 import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReferenceSummary,
-} from "@/shared/domain/zotero/zotero-passage.ts";
+import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   zoteroNoteWrites,

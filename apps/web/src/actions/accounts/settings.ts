@@ -2,15 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
+import type { SetTimeZoneState } from "@/domain/accounts/set-time-zone-state.ts";
+import { TIME_ZONE } from "@/domain/accounts/time-zone.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { signOutHere } from "@/server/auth/sessions.ts";
 import {
   endEverySession,
   saveTimeZone,
 } from "@/server/writes/accounts/users-store.ts";
-import type { SetTimeZoneState } from "@/shared/domain/accounts/set-time-zone-state.ts";
-import { TIME_ZONE } from "@/shared/domain/accounts/time-zone.ts";
-import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const SAVED: SetTimeZoneState = { kind: "saved" };
 const UNKNOWN: SetTimeZoneState = {

@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import type { WorksCitedEntry } from "@/shared/domain/zotero/zotero.ts";
+import type { WorksCitedEntry } from "@/domain/zotero/zotero.ts";
 
 // A Works Cited entry as MLA sets it: its titles in italics, wrapping
 // anywhere a long address needs to, and anything that follows its last

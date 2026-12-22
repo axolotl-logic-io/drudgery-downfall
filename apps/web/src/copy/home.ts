@@ -7,8 +7,8 @@ import { HEALTH_COPY } from "@/copy/health.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SCHEDULES_COPY } from "@/copy/schedules.ts";
 import { pageTitle } from "@/copy/site.ts";
-import type { HomeWidget } from "@/shared/domain/home/home-pins.ts";
-import type { Cadence, DayMark } from "@/shared/domain/streaks/streaks.ts";
+import type { HomeWidget } from "@/domain/home/home-pins.ts";
+import type { Cadence, DayMark } from "@/domain/streaks/streaks.ts";
 
 // Home, the signed-in landing page: the widgets the user pins, which are
 // their health and experience (src/copy/health.ts),

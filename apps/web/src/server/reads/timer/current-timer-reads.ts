@@ -1,16 +1,16 @@
 import { eq } from "drizzle-orm";
+import type { UserId } from "@/domain/ids.ts";
+import {
+  CURRENT_TIMER,
+  type CurrentTimer,
+} from "@/domain/timer/current-timer.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
 import { keepRead } from "@/server/infrastructure/db/read-cache.ts";
 import { accountTimers } from "@/server/infrastructure/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import {
-  CURRENT_TIMER,
-  type CurrentTimer,
-  EMPTY_TIMER,
-} from "@/shared/domain/timer/current-timer.ts";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
-import { activeTimer } from "@/shared/domain/timer/sprints.ts";
+import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
+import { activeTimer } from "@/shared/rules/timer/sprints.ts";
 
 async function readTimer(
   db: Pick<Database, "select">,

@@ -2,8 +2,8 @@
 // timer link that names no schedule.
 
 import { pageTitle } from "@/copy/site.ts";
-import { signedWords } from "@/shared/domain/essays/essay-words.ts";
-import { MINUTES_PER_HOUR } from "@/shared/domain/timer/schedule.ts";
+import { MINUTES_PER_HOUR } from "@/shared/constants/time.ts";
+import { signedWords } from "@/shared/format/signed-words.ts";
 import { formatCount } from "./count.ts";
 
 // A duration in minutes as an option names it, with its hours when it is

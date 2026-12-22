@@ -8,11 +8,9 @@ import {
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import {
-  isTimerFocus,
-  parseGlobalTimerSchedule,
-  TIMER_MODE_PARAM,
-} from "@/shared/domain/timer/schedule.ts";
+import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
+import { parseGlobalTimerSchedule } from "@/shared/text/timer/schedule.ts";
+import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

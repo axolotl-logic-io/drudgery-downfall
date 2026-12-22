@@ -1,12 +1,12 @@
 import { and, eq, inArray } from "drizzle-orm";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { essayNotes } from "@/server/infrastructure/db/tables/essays.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { essayScope } from "@/server/reads/essays/essay-reads.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 
 // Adds a note when id is undefined, or replaces note id's text. Empty text
 // deletes the note. Returns false when the essay or the note is gone.

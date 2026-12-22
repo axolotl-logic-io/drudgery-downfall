@@ -1,11 +1,9 @@
 import { type ComponentProps, useCallback, useState } from "react";
 import type { NativeSelectField } from "@/components/ui/field.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import type { TimerDurations } from "@/domain/timer/schedule.ts";
 import { useRememberedDurations } from "@/hooks/use-remembered-durations.ts";
-import {
-  menuMinutes,
-  type TimerDurations,
-} from "@/shared/domain/timer/schedule.ts";
+import { menuMinutes } from "@/shared/rules/timer/schedule.ts";
 
 type DurationField = ComponentProps<typeof NativeSelectField>;
 

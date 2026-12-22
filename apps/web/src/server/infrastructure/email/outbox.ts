@@ -7,11 +7,12 @@
 
 import { appendFile, mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { Clock } from "@/domain/clock.ts";
 import {
   type EmailMessage,
   emailSender,
 } from "@/server/infrastructure/email/email-message.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
 
 // The file in the outbox that names each entry once it is in place, one per
 // line. The tests watch it to learn of each new entry

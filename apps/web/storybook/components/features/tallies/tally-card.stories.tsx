@@ -5,7 +5,7 @@ import {
   TallyCard,
 } from "@/components/features/tallies/tally-card.tsx";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { TallyChanges } from "@/shared/domain/tallies/tally.ts";
+import type { TallyChanges } from "@/domain/tallies/tally.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   FRACTIONAL_TALLY,

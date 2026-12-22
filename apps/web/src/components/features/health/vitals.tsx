@@ -9,8 +9,8 @@ import {
 } from "@/components/ui/vital-rows.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
-import type { Experience } from "@/shared/domain/experience/experience.ts";
-import { MAX_HEALTH } from "@/shared/domain/health/health.ts";
+import { MAX_HEALTH } from "@/data/health.ts";
+import type { Experience } from "@/domain/experience/experience.ts";
 
 // The user's health and experience as two bars with labels and values.
 function Vitals({

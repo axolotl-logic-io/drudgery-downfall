@@ -1,10 +1,10 @@
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type {
   ParagraphResult,
   ParagraphView,
-} from "@/shared/domain/essays/paragraph.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+} from "@/domain/essays/paragraph.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
 async function testEssay(

@@ -1,6 +1,6 @@
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import type { CollectionNode } from "@/shared/domain/zotero/zotero-setup.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import type { CollectionNode } from "@/domain/zotero/zotero-setup.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const QUEST_ID = GRIMOIRE_ID.parse("33333333-3333-4333-8333-333333333401");

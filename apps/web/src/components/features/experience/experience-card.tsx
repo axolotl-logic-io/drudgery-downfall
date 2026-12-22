@@ -6,10 +6,8 @@ import { Panel } from "@/components/ui/panel.tsx";
 import { ProgressBar } from "@/components/ui/progress-bar.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import {
-  type Experience,
-  nextTitleOf,
-} from "@/shared/domain/experience/experience.ts";
+import type { Experience } from "@/domain/experience/experience.ts";
+import { nextTitleOf } from "@/shared/rules/experience/experience.ts";
 
 // The user's circle: its number in a ring that fills as they near the next
 // circle. The ring is decoration; the words say the circle.

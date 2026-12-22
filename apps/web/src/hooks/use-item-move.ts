@@ -9,16 +9,16 @@ import {
   useState,
 } from "react";
 import type { SelectField } from "@/components/ui/field.tsx";
-import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
-import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
 import type {
   MoveGrimoire,
   MovePassage,
-} from "@/shared/domain/passages/move-choices.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import type { Task } from "@/shared/domain/passages/task.ts";
+} from "@/domain/passages/move-choices.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
+import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface ItemMove {
   readonly show: (item: Task, opener: HTMLElement | null) => void;

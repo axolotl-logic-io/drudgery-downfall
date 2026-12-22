@@ -11,13 +11,10 @@ import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { ReorderableItem, ReorderHandle } from "@/components/ui/placement.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import {
-  type Destination,
-  type NodeId,
-  nodeLabel,
-} from "@/shared/domain/essays/outline.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { Destination, NodeId } from "@/domain/essays/outline.ts";
 import { paragraphPath } from "@/shared/paths/essay-path.ts";
+import { nodeLabel } from "@/shared/text/essays/prose.ts";
 import type { OutlineDialogMode, OutlineRow } from "./outline-view.ts";
 
 function EssayNode({

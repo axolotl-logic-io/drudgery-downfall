@@ -15,6 +15,11 @@ import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-p
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { ParagraphTarget } from "@/domain/essays/paragraph.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { Passage, PassageId } from "@/domain/passages/passage.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
 import {
@@ -33,16 +38,9 @@ import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.t
 import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
 import { readPassageSummaries } from "@/server/views/grimoires/passage-summary.ts";
-import { userMessage } from "@/shared/domain/app-error.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import {
-  type ParagraphTarget,
-  parseParagraphTarget,
-} from "@/shared/domain/essays/paragraph.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
+import { userMessage } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { parseParagraphTarget } from "@/shared/text/essays/paragraph.ts";
 
 // What Zotero answered when it sent the owner back to setup or a list.
 const ZOTERO_OUTCOME = z.enum(["connected", "failed"]);

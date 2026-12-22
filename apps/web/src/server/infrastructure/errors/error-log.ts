@@ -1,8 +1,8 @@
 // The app's log, which Vercel collects from the console: one line per
 // failure on the error stream. The only module that writes to the console.
 
+import type { AppErrorCase } from "@/domain/app-error.ts";
 import type { EmailProblem } from "@/server/infrastructure/email/email-failure.ts";
-import type { AppErrorCase } from "@/shared/domain/app-error.ts";
 import { databaseErrorDetails, describeDatabaseQuery } from "./neon-errors.ts";
 
 type ErrorDetails = Readonly<Record<string, unknown>>;

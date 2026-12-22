@@ -2,18 +2,18 @@
 
 import { z } from "zod";
 import { SCHEDULES_COPY } from "@/copy/schedules.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import {
+  type PassageSchedule,
+  SCHEDULE_REQUEST,
+} from "@/domain/schedules/passage-schedule.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   readPassageSchedules,
   removePassageSchedule,
   savePassageSchedule,
 } from "@/server/writes/schedules/schedule-store.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import {
-  type PassageSchedule,
-  SCHEDULE_REQUEST,
-} from "@/shared/domain/schedules/passage-schedule.ts";
 
 // The passage's schedules after the action, or why it couldn't run.
 type ScheduleResult =

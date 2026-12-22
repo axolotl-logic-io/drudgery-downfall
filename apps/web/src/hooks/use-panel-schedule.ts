@@ -1,13 +1,10 @@
+import { SCHEDULE, type TimerSchedule } from "@/domain/timer/schedule.ts";
 import { useAccountTimer } from "@/hooks/use-account-timer.ts";
 import { useBrowserPreference } from "@/hooks/use-browser-preference.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
 } from "@/shared/browser/browser-preferences.ts";
-import {
-  SCHEDULE,
-  type TimerSchedule,
-} from "@/shared/domain/timer/schedule.ts";
 
 const PANEL_SCHEDULE = "timer:panel";
 const preferences = createBrowserPreferences(

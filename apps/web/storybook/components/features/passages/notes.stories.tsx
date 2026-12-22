@@ -1,5 +1,5 @@
 import { Notes } from "@/components/features/passages/notes.tsx";
-import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { POPULATED_ZOTERO, QUEST_ID } from "../../../fixtures/zotero.ts";
 

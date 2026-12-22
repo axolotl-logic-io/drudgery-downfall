@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
 import { readHomePins } from "@/server/reads/home/home-pin-reads.ts";
 import { changeHomePins } from "@/server/writes/home/home-pin-writes.ts";
-import { pinRows } from "@/shared/domain/passages/passage-pin-layout.ts";
+import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 

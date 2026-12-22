@@ -4,18 +4,14 @@
 // the browser refuses to play, or that fails to load, changes nothing else.
 // Only the browser imports this module's players.
 import { z } from "zod";
+import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
+import type { SoundKind } from "@/domain/sounds/sound-kinds.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
 } from "@/shared/browser/browser-preferences.ts";
-import {
-  circleAt,
-  EVENT_KIND_WEIGHTS,
-} from "@/shared/domain/experience/experience.ts";
-import {
-  SOUND_KINDS,
-  type SoundKind,
-} from "@/shared/domain/sounds/sound-kinds.ts";
+import { SOUND_KINDS } from "@/shared/constants/sounds.ts";
+import { circleAt } from "@/shared/rules/experience/experience.ts";
 
 const FULL_CHIME_EXPERIENCE = 9;
 

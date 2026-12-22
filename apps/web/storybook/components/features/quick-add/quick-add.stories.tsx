@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
-import type { QuickAddGrimoire } from "@/shared/domain/passages/quick-add.ts";
+import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const GRIMOIRES: readonly QuickAddGrimoire[] = [

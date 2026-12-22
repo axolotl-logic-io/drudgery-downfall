@@ -37,22 +37,17 @@ import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import { ESSAY_WORD_GOAL } from "@/domain/essays/essay-goal.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import { LIST_PASSAGE_KIND, type Passage } from "@/domain/passages/passage.ts";
+import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import {
-  ESSAY_WORD_GOAL,
-  MAX_ESSAY_WORD_GOAL,
-  paragraphGoal,
-} from "@/shared/domain/essays/essay-goal.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
-import {
-  LIST_PASSAGE_KIND,
-  PASSAGE_WORD_MAX,
-  type Passage,
-} from "@/shared/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
+import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 

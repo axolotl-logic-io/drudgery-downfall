@@ -30,6 +30,17 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import {
+  TASK_CHANGE,
+  type Task,
+  type TaskChange,
+  type TaskId,
+} from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
 import { useEntry } from "@/hooks/use-entry.ts";
 import { useItemMove } from "@/hooks/use-item-move.ts";
 import { usePassageChanges } from "@/hooks/use-passage-changes.ts";
@@ -38,21 +49,11 @@ import {
   useCrossingInto,
 } from "@/hooks/use-reorder-group.ts";
 import { useTallyCards } from "@/hooks/use-tally-cards.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
-import { type Passage, sameText } from "@/shared/domain/passages/passage.ts";
 import {
   shownCount,
   shownItems,
-} from "@/shared/domain/passages/passage-filters.ts";
-import {
-  TASK_CHANGE,
-  type Task,
-  type TaskChange,
-  type TaskId,
-} from "@/shared/domain/passages/task.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
+} from "@/shared/rules/passages/passage-filters.ts";
+import { sameText } from "@/shared/rules/passages/task-text.ts";
 
 import { PassageAdd, PassageTaskGroups } from "./passage-add.tsx";
 import { TaskRow } from "./task-row.tsx";

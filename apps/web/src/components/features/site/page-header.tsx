@@ -18,7 +18,7 @@ import { SETTINGS_COPY } from "@/copy/settings.ts";
 import { SIGNUP_COPY } from "@/copy/signup.ts";
 import { SITE_PANEL_COPY } from "@/copy/site.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 // The ids of the site panel's two groups' names. The header is on every
 // page once, so they are unique.

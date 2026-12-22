@@ -1,8 +1,8 @@
 // A Zotero note's text: tidying what someone types, writing it as the
 // plain HTML Zotero keeps, and reading Zotero's HTML back as text.
 import { describe, expect, test } from "vitest";
-import { tidyNote } from "@/shared/domain/notes/plain-note.ts";
-import { noteFromHtml, noteHtml } from "@/shared/domain/zotero/note-text.ts";
+import { tidyNote } from "@/shared/text/notes/plain-note.ts";
+import { noteFromHtml, noteHtml } from "@/shared/text/zotero/note-text.ts";
 
 describe("tidyNote", () => {
   test("trims, ends lines the same way and keeps at most one blank line", () => {

@@ -4,16 +4,14 @@
 // when the browser blocks it, nothing is kept and the panel offers the
 // defaults. Only the browser imports this module.
 
+import type { TimerDurations } from "@/domain/timer/schedule.ts";
 import { useBrowserPreference } from "@/hooks/use-browser-preference.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
 } from "@/shared/browser/browser-preferences.ts";
-import {
-  DEFAULT_DURATIONS,
-  parseTimerDurations,
-  type TimerDurations,
-} from "@/shared/domain/timer/schedule.ts";
+import { DEFAULT_DURATIONS } from "@/shared/constants/timer.ts";
+import { parseTimerDurations } from "@/shared/text/timer/schedule.ts";
 
 const KEY = "timer:durations";
 

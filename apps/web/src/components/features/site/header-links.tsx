@@ -12,7 +12,7 @@ import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/server/views/site/header-breadcrumbs.ts";
-import { GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_SEGMENT } from "@/shared/constants/routes.ts";
 
 const SECTION = z.string();
 

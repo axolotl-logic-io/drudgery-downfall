@@ -1,4 +1,13 @@
 import { and, asc, eq, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type NamedPassageSettings,
+  type Passage,
+  type PassageId,
+  type PassageNameConflict,
+  type StartingPassage,
+} from "@/domain/passages/passage.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import {
   inTransaction,
@@ -21,15 +30,6 @@ import {
   toPassage,
 } from "@/server/reads/passages/passage-reads.ts";
 import { recordEvents } from "@/server/writes/experience/experience-store.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import {
-  LIST_PASSAGE_KIND,
-  type NamedPassageSettings,
-  type Passage,
-  type PassageId,
-  type PassageNameConflict,
-  type StartingPassage,
-} from "@/shared/domain/passages/passage.ts";
 import { convertTasks } from "./convert-tasks.ts";
 import { moveItemHistory, reserveTaskNumbers } from "./passage-moves.ts";
 import { arrivingPassagePlacement } from "./passage-pin-store.ts";

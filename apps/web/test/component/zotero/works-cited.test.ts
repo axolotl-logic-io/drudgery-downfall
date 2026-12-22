@@ -6,7 +6,7 @@ import {
   entryHolds,
   inWorksCitedOrder,
   plainText,
-} from "@/shared/domain/zotero/works-cited.ts";
+} from "@/shared/text/zotero/works-cited.ts";
 
 // An entry as Zotero's MLA bib HTML wraps it.
 function bib(entry: string): string {

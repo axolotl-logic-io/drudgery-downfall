@@ -4,6 +4,10 @@
 // passages in the user's Active grimoires.
 
 import { describe, expect, test, vi } from "vitest";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
 import {
   readScheduleHeader,
   readTodaySchedules,
@@ -16,15 +20,11 @@ import {
   removePassageSchedule,
   savePassageSchedule,
 } from "@/server/writes/schedules/schedule-store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import type { ScheduleRequest } from "@/shared/domain/schedules/passage-schedule.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,
   WEEKDAYS,
-} from "@/shared/domain/schedules/schedule-hours.ts";
+} from "@/shared/constants/schedules.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

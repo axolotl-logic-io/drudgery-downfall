@@ -1,9 +1,9 @@
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { signInAs, signInWithLink } from "@/server/auth/sessions.ts";
 import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import { acceptInvitationLink } from "@/server/writes/grimoires/membership-store.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
-import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 import { completeSignUp, type SignUpDetails } from "./users-store.ts";
 
 type LinkAuthentication =

@@ -11,16 +11,16 @@ import { PinnedCard } from "@/components/ui/pinned-card.tsx";
 import { PinnedSection } from "@/components/ui/pinned-section.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
-import { usePinSaver } from "@/hooks/use-pin-saver.ts";
 import {
   HOME_WIDGET,
   type HomePin,
   type HomeWidget,
-} from "@/shared/domain/home/home-pins.ts";
+} from "@/domain/home/home-pins.ts";
+import { usePinSaver } from "@/hooks/use-pin-saver.ts";
 import {
   pinRows,
   withPinChange,
-} from "@/shared/domain/passages/passage-pin-layout.ts";
+} from "@/shared/rules/passages/passage-pin-layout.ts";
 
 const PLACE = "home-table";
 

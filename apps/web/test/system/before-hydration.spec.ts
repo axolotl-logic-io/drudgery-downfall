@@ -3,7 +3,7 @@
 
 import { expect } from "@playwright/test";
 import { NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import { addSession } from "../support/playwright/log-in.ts";
 import { test } from "../support/playwright/request-fixtures.ts";
 import { named } from "../support/stable/named.ts";

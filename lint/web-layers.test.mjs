@@ -126,7 +126,7 @@ test("source modules live in a known layer or are Next.js root entries", () => {
     assert.deepEqual(check(path), [], path);
   }
   assert.deepEqual(check("db/client.ts"), [
-    "Move this module into app/, actions/, components/, copy/, hooks/, server/, or shared/.",
+    "Move this module into app/, actions/, components/, copy/, data/, domain/, hooks/, server/, or shared/.",
   ]);
   assert.deepEqual(check("components/features/page.tsx"), [
     "Client code must reach server-only operations through a Server Action.",

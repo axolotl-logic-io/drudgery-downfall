@@ -3,11 +3,11 @@
 // invitation email.
 
 import { EMAIL_SENDER_COPY, SITE_COPY } from "@/copy/site.ts";
+import type { GrimoireSharing } from "@/domain/grimoires/membership.ts";
 import {
-  type GrimoireSharing,
   INVITATION_LINK_LIFETIME_DAYS,
   INVITATIONS_PER_HOUR,
-} from "@/shared/domain/grimoires/membership.ts";
+} from "@/shared/constants/grimoires.ts";
 import { formatCount } from "./count.ts";
 
 const EMAIL_LABEL = "Invite by email";

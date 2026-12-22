@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { USER_ID } from "@/domain/ids.ts";
 import {
   openZoteroSecret,
   sealZoteroSecret,
 } from "@/server/infrastructure/zotero/zotero-secret.ts";
-import { USER_ID } from "@/shared/domain/ids.ts";
 
 describe("Zotero credential encryption", () => {
   afterEach(() => {

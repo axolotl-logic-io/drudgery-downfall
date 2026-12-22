@@ -5,7 +5,7 @@ import type { JSX, ReactNode, Ref } from "react";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 import { PinnedCard } from "@/components/ui/pinned-card.tsx";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
 
 function PinnedPassageCard({
   list,

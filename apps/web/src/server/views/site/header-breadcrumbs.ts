@@ -9,13 +9,16 @@ import { HOME_COPY } from "@/copy/home.ts";
 import { PROFILE_COPY } from "@/copy/profile.ts";
 import { SETTINGS_COPY } from "@/copy/settings.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
+import {
+  GRIMOIRES_PATH,
+  GRIMOIRES_SEGMENT,
+} from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {

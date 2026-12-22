@@ -1,8 +1,6 @@
 import { EventTiles } from "@/components/features/experience/event-tiles.tsx";
-import {
-  experienceOf,
-  NO_EVENTS,
-} from "@/shared/domain/experience/experience.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
+import { experienceOf } from "@/shared/rules/experience/experience.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const SLAYING_EXPERIENCE_PARTIAL = 7;

@@ -2,7 +2,7 @@
 // falls in, or a swell for a new circle.
 import { describe, expect, test } from "vitest";
 import { experienceSound } from "@/shared/browser/sound-effects.ts";
-import { circleStart } from "@/shared/domain/experience/experience.ts";
+import { circleStart } from "@/shared/rules/experience/experience.ts";
 
 // Experience well inside circle 10, so gains up to 20 stay in it.
 const CIRCLE = 10;

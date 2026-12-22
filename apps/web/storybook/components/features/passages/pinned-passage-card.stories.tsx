@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

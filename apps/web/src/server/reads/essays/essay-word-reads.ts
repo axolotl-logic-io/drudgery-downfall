@@ -1,4 +1,8 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import { keepGrimoireReadToday } from "@/server/infrastructure/db/grimoire-read-cache.ts";
@@ -12,15 +16,8 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
-import { datesUpTo } from "@/shared/domain/streaks/streaks.ts";
-import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { datesUpTo } from "@/shared/rules/streaks/streaks.ts";
 
 const DELTA: SQL = sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`;
 

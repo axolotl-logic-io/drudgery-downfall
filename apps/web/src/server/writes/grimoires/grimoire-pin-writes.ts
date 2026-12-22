@@ -1,4 +1,8 @@
 import { and, asc, eq, inArray, max, sql } from "drizzle-orm";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { PinEdge } from "@/domain/passages/passage-pin-layout.ts";
+import type { PinResult } from "@/domain/pins.ts";
 import {
   inTransaction,
   type Transaction,
@@ -11,17 +15,7 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import {
-  type PinEdge,
-  withPinChange,
-} from "@/shared/domain/passages/passage-pin-layout.ts";
-import type { PinResult } from "@/shared/domain/pins.ts";
+import { withPinChange } from "@/shared/rules/passages/passage-pin-layout.ts";
 
 interface GrimoirePinPlacement {
   readonly questId: GrimoireId;

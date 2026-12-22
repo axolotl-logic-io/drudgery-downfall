@@ -13,12 +13,10 @@ import {
   useRef,
 } from "react";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import {
-  type Citation,
-  citationMarker,
-} from "@/shared/domain/essays/citation.ts";
-import { wordCount } from "@/shared/domain/essays/outline.ts";
-import { citationParts } from "@/shared/domain/essays/paragraph.ts";
+import type { Citation } from "@/domain/essays/citation.ts";
+import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { citationParts } from "@/shared/text/essays/paragraph.ts";
+import { wordCount } from "@/shared/text/essays/prose.ts";
 
 import {
   paragraphCaret,

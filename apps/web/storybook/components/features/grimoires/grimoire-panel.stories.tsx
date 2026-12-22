@@ -1,12 +1,12 @@
 import type { ComponentType, ContextType, JSX } from "react";
 import { fn } from "storybook/test";
 import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayNote } from "@/domain/essays/essay-note.ts";
+import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
+import { USER_ID } from "@/domain/ids.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
-import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";
-import { USER_ID } from "@/shared/domain/ids.ts";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { ADDRESS } from "../../../fixtures/essays.ts";
 

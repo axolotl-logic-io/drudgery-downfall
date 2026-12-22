@@ -24,8 +24,8 @@ import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { TextField } from "@/components/ui/field.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
 interface ComposerDialog {
   readonly modal?: Pick<

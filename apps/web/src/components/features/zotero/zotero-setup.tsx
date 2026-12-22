@@ -20,12 +20,12 @@ import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
 import type {
   CollectionNode,
   ZoteroSetup,
-} from "@/shared/domain/zotero/zotero-setup.ts";
+} from "@/domain/zotero/zotero-setup.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import { romanNumeral } from "@/shared/format/roman-numeral.ts";
 import { ReconnectForm } from "./zotero-passage-page.tsx";
 

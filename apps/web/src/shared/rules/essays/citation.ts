@@ -1,0 +1,51 @@
+import type {
+  CitationCollection,
+  CitationReference,
+} from "@/domain/essays/citation.ts";
+import { entryHolds } from "@/shared/text/zotero/works-cited.ts";
+
+function matchingReferences(
+  collections: readonly CitationCollection[],
+  search: string,
+): {
+  readonly groups: readonly CitationCollection[];
+  readonly buried: readonly CitationCollection[];
+  readonly buriedCount: number;
+} {
+  const seen = new Set<string>();
+  const buriedMatches = new Map<string, CitationReference>();
+  const groups = collections.map((collection) => ({
+    ...collection,
+    references: collection.references.filter((reference) => {
+      if (seen.has(reference.work) || !entryHolds(reference.entry, search)) {
+        return false;
+      }
+      if (reference.buried) {
+        if (search.trim() !== "" && !buriedMatches.has(reference.work)) {
+          buriedMatches.set(reference.work, reference);
+        }
+        return false;
+      }
+      seen.add(reference.work);
+      return true;
+    }),
+  }));
+  const buried = collections.map((collection) => ({
+    ...collection,
+    references: collection.references.filter(
+      (reference) =>
+        buriedMatches.get(reference.work) === reference &&
+        !seen.has(reference.work),
+    ),
+  }));
+  return {
+    groups,
+    buried,
+    buriedCount: buried.reduce(
+      (count, group) => count + group.references.length,
+      0,
+    ),
+  };
+}
+
+export { matchingReferences };

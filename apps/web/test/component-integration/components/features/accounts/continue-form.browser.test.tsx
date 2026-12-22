@@ -5,11 +5,11 @@ import type { continueSignInAction } from "@/actions/accounts/continue-sign-in.t
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
+import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import {
-  DEFAULT_TIME_ZONE,
   localTimeZone,
   timeZoneChoices,
-} from "@/shared/domain/accounts/time-zone.ts";
+} from "@/shared/rules/accounts/time-zone.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";

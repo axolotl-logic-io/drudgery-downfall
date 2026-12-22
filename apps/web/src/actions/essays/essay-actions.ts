@@ -3,6 +3,15 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ESSAY_COPY } from "@/copy/essay.ts";
+import type { OutlineResult } from "@/domain/essays/essay-outline.ts";
+import { OUTLINE_CHANGE } from "@/domain/essays/outline.ts";
+import {
+  PARAGRAPH_WRITE,
+  type ParagraphResult,
+} from "@/domain/essays/paragraph.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { saveEssayNote } from "@/server/writes/essays/essay-note-store.ts";
 import {
@@ -10,20 +19,9 @@ import {
   removeEssay,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
-import type { OutlineResult } from "@/shared/domain/essays/essay-outline.ts";
-import { OUTLINE_CHANGE } from "@/shared/domain/essays/outline.ts";
-import {
-  PARAGRAPH_WRITE,
-  type ParagraphResult,
-} from "@/shared/domain/essays/paragraph.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import {
-  NOTE_MAX,
-  type NoteSaveResult,
-  tidyNote,
-} from "@/shared/domain/notes/plain-note.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { tidyNote } from "@/shared/text/notes/plain-note.ts";
 
 const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });
 const REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });

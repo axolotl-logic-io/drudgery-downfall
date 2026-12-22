@@ -2,6 +2,13 @@
 // add, change and remove one. Everyone a passage is open to may change its
 // schedules.
 import { and, asc, eq } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import {
+  type PassageSchedule,
+  SCHEDULE_REQUEST,
+  type ScheduleRequest,
+} from "@/domain/schedules/passage-schedule.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import {
   getDb,
@@ -19,13 +26,6 @@ import {
   passages,
 } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import {
-  type PassageSchedule,
-  SCHEDULE_REQUEST,
-  type ScheduleRequest,
-} from "@/shared/domain/schedules/passage-schedule.ts";
 
 interface PassageAddress {
   readonly questId: GrimoireId;

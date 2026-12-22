@@ -1,20 +1,9 @@
-import type { EventCounts } from "@/shared/domain/experience/experience.ts";
-import {
-  FIGHT_ID,
-  FIGHTER_ID,
-  type Fight,
-} from "@/shared/domain/fights/fight.ts";
-import {
-  type Monster,
-  type MonsterId,
-  monsterById,
-} from "@/shared/domain/fights/monsters.ts";
-
-import {
-  type Activity,
-  type ActivityFacts,
-  replayActivity,
-} from "@/shared/domain/health/health.ts";
+import type { EventCounts } from "@/domain/experience/experience.ts";
+import { FIGHT_ID, FIGHTER_ID, type Fight } from "@/domain/fights/fight.ts";
+import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";
+import type { Activity, ActivityFacts } from "@/domain/health/health.ts";
+import { monsterById } from "@/shared/rules/fights/monsters.ts";
+import { replayActivity } from "@/shared/rules/health/health.ts";
 
 function fixtureMonster(id: MonsterId): Monster {
   const monster = monsterById(id);

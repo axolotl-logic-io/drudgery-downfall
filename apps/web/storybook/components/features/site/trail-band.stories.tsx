@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { THESIS_ID } from "../../../fixtures/passages.ts";

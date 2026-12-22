@@ -3,15 +3,15 @@
 import { redirect } from "next/navigation";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { AppError } from "@/shared/domain/app-error.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import {
   NAMED_PASSAGE_SETTINGS,
   PASSAGE_ID,
   type PassageId,
-} from "@/shared/domain/passages/passage.ts";
+} from "@/domain/passages/passage.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { AppError } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 interface PassageFormState {

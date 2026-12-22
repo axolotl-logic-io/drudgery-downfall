@@ -4,7 +4,7 @@ import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
 import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
-import { MAX_ESSAY_WORD_GOAL } from "@/shared/domain/essays/essay-goal.ts";
+import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

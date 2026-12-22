@@ -4,7 +4,7 @@ import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { BADGE_MASK } from "@/components/features/fights/monster-art-classes.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { Monster } from "@/shared/domain/fights/monsters.ts";
+import type { Monster } from "@/domain/fights/monsters.ts";
 
 function MonsterAttackStat({
   monster,

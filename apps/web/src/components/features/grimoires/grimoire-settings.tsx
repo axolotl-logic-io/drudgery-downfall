@@ -22,12 +22,12 @@ import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
+import type { RenameState } from "@/domain/grimoires/rename-state.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-name.ts";
-import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
-import type { RenameState } from "@/shared/domain/grimoires/rename-state.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
 
 const IDLE: RenameState = { kind: "idle" };
 const STATUS_CONTROL = {

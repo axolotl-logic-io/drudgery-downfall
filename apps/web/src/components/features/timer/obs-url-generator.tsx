@@ -13,15 +13,13 @@ import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { THEME_COPY } from "@/copy/theme.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import type { UserId } from "@/domain/ids.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { useCopyUrl } from "@/hooks/use-copy-url.ts";
 import { useHydrated } from "@/hooks/use-hydrated.ts";
 import { useThemeChoice } from "@/hooks/use-theme-choice.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import {
-  type TimerSchedule,
-  timerPhaseAt,
-} from "@/shared/domain/timer/schedule.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
+import { timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

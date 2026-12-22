@@ -1,4 +1,21 @@
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import type { CitationChange } from "@/domain/essays/citation.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { OutlineResult } from "@/domain/essays/essay-outline.ts";
+import {
+  NODE_ID,
+  type NodeContent,
+  type NodeId,
+  type OutlineChange,
+  type OutlineNode,
+  PARAGRAPH_TEXT,
+} from "@/domain/essays/outline.ts";
+import type {
+  ParagraphResult,
+  ParagraphView,
+  ParagraphWrite,
+} from "@/domain/essays/paragraph.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import {
   getDb,
@@ -34,31 +51,16 @@ import {
   type WordChange,
 } from "@/server/writes/essays/essay-word-store.ts";
 import {
-  type CitationChange,
-  citationMarker,
-} from "@/shared/domain/essays/citation.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { OutlineResult } from "@/shared/domain/essays/essay-outline.ts";
-import {
-  CITATION_MARKER,
   moveOutline,
-  NODE_ID,
-  type NodeContent,
-  type NodeId,
-  type OutlineChange,
-  type OutlineNode,
   outlineBranch,
   outlineChildren,
-  PARAGRAPH_TEXT,
-  wordCount,
-} from "@/shared/domain/essays/outline.ts";
+} from "@/shared/rules/essays/outline.ts";
 import {
-  type ParagraphResult,
-  type ParagraphView,
-  type ParagraphWrite,
-  splitParagraphs,
-} from "@/shared/domain/essays/paragraph.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
+  CITATION_MARKER,
+  citationMarker,
+} from "@/shared/text/essays/citation-marker.ts";
+import { splitParagraphs } from "@/shared/text/essays/paragraph.ts";
+import { wordCount } from "@/shared/text/essays/prose.ts";
 
 // Outline changes and paragraph saves share this lock before reading or
 // changing nodes and awarding Writing events.

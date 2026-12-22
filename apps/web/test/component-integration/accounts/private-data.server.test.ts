@@ -28,6 +28,10 @@ import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { UserId } from "@/domain/ids.ts";
+import type { TaskChange } from "@/domain/passages/task.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
   checkOffInGrimoireOpenTo,
@@ -64,11 +68,7 @@ import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import type { TaskChange } from "@/shared/domain/passages/task.ts";
-import { localDate } from "@/shared/domain/streaks/streaks.ts";
+import { localDate } from "@/shared/rules/streaks/streaks.ts";
 import {
   addInvitee,
   addMember,

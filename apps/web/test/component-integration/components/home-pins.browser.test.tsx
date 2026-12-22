@@ -14,7 +14,7 @@ import {
   HOME_WIDGET,
   type HomePin,
   type HomeWidget,
-} from "@/shared/domain/home/home-pins.ts";
+} from "@/domain/home/home-pins.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import {
   LAPTOP_VIEWPORT,

@@ -7,7 +7,7 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { SITE_PANEL_COPY } from "@/copy/site.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 // The places Home links to, in order.
 const PLACES: readonly {

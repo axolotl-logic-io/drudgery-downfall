@@ -3,20 +3,20 @@ import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SCHEDULES_COPY } from "@/copy/schedules.ts";
 import { SITE_COPY } from "@/copy/site.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { savePassageSchedule } from "@/server/writes/schedules/schedule-store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import type { ScheduleRequest } from "@/shared/domain/schedules/passage-schedule.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,
   MONDAY,
   TUESDAY,
-} from "@/shared/domain/schedules/schedule-hours.ts";
+} from "@/shared/constants/schedules.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { test } from "../support/playwright/fixtures.ts";

@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button.tsx";
 import { NativeSelectField } from "@/components/ui/field.tsx";
 import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { useAccountTimer } from "@/hooks/use-account-timer.ts";
 import {
   startBrowserTimer,
@@ -15,9 +17,7 @@ import {
 } from "@/hooks/use-panel-schedule.ts";
 import { useTimerDurationFields } from "@/hooks/use-timer-duration-fields.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import { systemNowMs } from "@/shared/domain/clock.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 
 // Work and break lengths, and a button that starts a schedule of them now.
 function TimerSettings({

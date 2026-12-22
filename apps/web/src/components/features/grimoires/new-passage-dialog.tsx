@@ -26,10 +26,10 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { PassageKind } from "@/domain/passages/passage.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageKind } from "@/shared/domain/passages/passage.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =

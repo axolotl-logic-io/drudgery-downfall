@@ -7,13 +7,13 @@ import {
 } from "@/components/features/passages/passage-summary.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import {
   PASSAGE_ID,
   type Passage,
   type PassageId,
-} from "@/shared/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
+} from "@/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/passages/task.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("3f6c2a1e-8b4d-4c5e-9f0a-1b2c3d4e5f60");

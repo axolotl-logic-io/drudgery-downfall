@@ -21,15 +21,12 @@ import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { Task, TaskChange } from "@/domain/passages/task.ts";
 import type { ItemMove } from "@/hooks/use-item-move.ts";
 import type { TallyOf } from "@/hooks/use-tally-cards.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import {
-  SPLIT_PARTS,
-  type Task,
-  type TaskChange,
-} from "@/shared/domain/passages/task.ts";
+import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
 
 type RunChange = (change: TaskChange) => Promise<boolean>;
 

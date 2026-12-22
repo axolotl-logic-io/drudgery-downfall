@@ -11,13 +11,10 @@ import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/reads/grimoires/membership-reads.ts";
-import { timeZoneChoices } from "@/shared/domain/accounts/time-zone.ts";
-import { systemNow } from "@/shared/domain/clock.ts";
-import {
-  GRIMOIRES_PATH,
-  localPath,
-  SIGN_IN_PATH,
-} from "@/shared/domain/routes.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
+import { localPath } from "@/shared/paths/local-path.ts";
+import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.

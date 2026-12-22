@@ -15,11 +15,11 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import type { useEntry } from "@/hooks/use-entry.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import type { Task } from "@/shared/domain/passages/task.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
 type TaskGroup = (
   items: readonly Task[],

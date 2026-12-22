@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextArea } from "@/components/ui/field-control.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
-import type { NoteSaveResult } from "@/shared/domain/notes/plain-note.ts";
+import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
 
 const NOTE_ROWS = 3;
 

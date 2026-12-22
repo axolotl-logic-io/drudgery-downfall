@@ -1,4 +1,15 @@
 import { and, eq } from "drizzle-orm";
+import type {
+  Citation,
+  CitationCollection,
+  CitationReference,
+} from "@/domain/essays/citation.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import {
+  WORKS_CITED_ENTRY,
+  ZOTERO_REFERENCE_ID,
+} from "@/domain/zotero/zotero.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import type { essayCitations } from "@/server/infrastructure/db/tables/essays.ts";
@@ -7,17 +18,6 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/infrastructure/db/tables/zotero.ts";
-import type {
-  Citation,
-  CitationCollection,
-  CitationReference,
-} from "@/shared/domain/essays/citation.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import {
-  WORKS_CITED_ENTRY,
-  ZOTERO_REFERENCE_ID,
-} from "@/shared/domain/zotero/zotero.ts";
 
 type StoredCitation = typeof essayCitations.$inferSelect;
 

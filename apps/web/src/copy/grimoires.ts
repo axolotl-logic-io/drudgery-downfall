@@ -1,6 +1,6 @@
 // The text of Grimoires, the New grimoire form and a grimoire's overview page.
 
-import type { GrimoireNameProblem } from "@/shared/domain/grimoires/grimoire-name.ts";
+import type { GrimoireNameProblem } from "@/domain/grimoires/grimoire-name.ts";
 import { formatCount } from "./count.ts";
 
 export const GRIMOIRES_COPY = {

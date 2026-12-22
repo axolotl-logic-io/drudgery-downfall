@@ -1,4 +1,10 @@
 import { and, eq, gte, lt, ne, type SQL, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type {
+  FollowedTimer,
+  Sprint,
+  SprintWords,
+} from "@/domain/timer/sprints.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
   keepGrimoireRead,
@@ -13,20 +19,14 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import { timerPath } from "@/shared/paths/timer-path.ts";
 import {
   addDays,
   localDate,
   startOfDate,
-} from "@/shared/domain/streaks/streaks.ts";
-import { sprintStartMs, timerPhaseAt } from "@/shared/domain/timer/schedule.ts";
-import {
-  type FollowedTimer,
-  type Sprint,
-  type SprintWords,
-  sameSchedule,
-} from "@/shared/domain/timer/sprints.ts";
-import { timerPath } from "@/shared/paths/timer-path.ts";
+} from "@/shared/rules/streaks/streaks.ts";
+import { sprintStartMs, timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
+import { sameSchedule } from "@/shared/rules/timer/sprints.ts";
 
 async function sprintTimeZone(
   user: UserId,

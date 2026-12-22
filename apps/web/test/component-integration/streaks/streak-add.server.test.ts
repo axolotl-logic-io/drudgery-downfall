@@ -1,4 +1,8 @@
 import { describe, expect, test } from "vitest";
+import { LEGACY_LIFE_TASKS_NAME } from "@/data/grimoire-templates.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
@@ -9,12 +13,6 @@ import {
   listGrimoires,
 } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import {
-  LEGACY_LIFE_TASKS_NAME,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

@@ -8,7 +8,7 @@ export const PROBLEMS_COPY = {
   retry: "Try again",
   notFoundHeading: "Not found",
   // Any page that isn't found; a missing grimoire has the
-  // not-found case's own message (src/shared/domain/app-error.ts).
+  // not-found case's own message (src/shared/errors/app-error.ts).
   pageNotFound:
     "That page can't be found. The link may be wrong, or it may have been deleted.",
 } as const;

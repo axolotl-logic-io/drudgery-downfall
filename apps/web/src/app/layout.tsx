@@ -11,7 +11,7 @@ import { currentUser } from "@/server/auth/current-user.ts";
 import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { readSavedTheme } from "@/server/views/appearance/saved-theme-choice.ts";
 import { SITE_METADATA, SITE_VIEWPORT } from "@/server/views/site-metadata.ts";
-import { PAGE_ADDRESS_HEADER } from "@/shared/domain/routes.ts";
+import { PAGE_ADDRESS_HEADER } from "@/shared/constants/routes.ts";
 import {
   themeAttributes,
   timerThemeOverride,

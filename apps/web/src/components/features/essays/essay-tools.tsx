@@ -3,12 +3,10 @@ import type { JSX } from "react";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import {
-  type EssayToolsView,
-  signedWords,
-} from "@/shared/domain/essays/essay-words.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
 import { longWeekdayOf } from "@/shared/format/calendar-days.ts";
+import { signedWords } from "@/shared/format/signed-words.ts";
 import { essayExportPath } from "@/shared/paths/essay-path.ts";
 
 const DAY_CELL = "border-line/50 border-b px-2 py-1.5";

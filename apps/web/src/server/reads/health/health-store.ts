@@ -14,6 +14,32 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 import {
+  EVENT_KIND,
+  type Event,
+  type EventCounts,
+} from "@/domain/experience/experience.ts";
+import type { GrimoireRef } from "@/domain/fights/fight.ts";
+import {
+  FIGHT_ID,
+  FIGHTER_ID,
+  type Fight,
+  type FightId,
+} from "@/domain/fights/fight.ts";
+import type { MonsterId } from "@/domain/fights/monsters.ts";
+import type {
+  Activity,
+  ActivityFacts,
+  ActivityReplay,
+  EssayWords,
+  FightEssay,
+  ReceivedHealing,
+  RecordedEvent,
+  WatchedTask,
+} from "@/domain/health/health.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
+import {
   type Database,
   getDb,
   type Transaction,
@@ -47,48 +73,16 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import {
-  EVENT_KIND,
-  type Event,
-  type EventCounts,
-  NO_EVENTS,
-} from "@/shared/domain/experience/experience.ts";
-import {
-  FIGHT_ID,
-  FIGHTER_ID,
-  type Fight,
-  type FightId,
-} from "@/shared/domain/fights/fight.ts";
-import {
-  canHit,
-  type MonsterId,
-  monsterById,
-} from "@/shared/domain/fights/monsters.ts";
-import {
-  type Activity,
-  type ActivityFacts,
-  type ActivityReplay,
-  type EssayWords,
-  type FightEssay,
-  type GrimoireRef,
-  type ReceivedHealing,
-  type RecordedEvent,
-  replayActivity,
-  type WatchedTask,
-} from "@/shared/domain/health/health.ts";
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
+import { canHit, monsterById } from "@/shared/rules/fights/monsters.ts";
+import { replayActivity } from "@/shared/rules/health/health.ts";
 import {
   addDays,
-  CADENCES,
-  type Cadence,
   localDate,
   startOfDate,
-} from "@/shared/domain/streaks/streaks.ts";
+} from "@/shared/rules/streaks/streaks.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // The longest period, a month, can start this many days before it ends, so
 // check-offs this long before a user's health began can still save a

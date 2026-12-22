@@ -1,8 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import { PAGE_ADDRESS_HEADER, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
-import { TIMER_PATH } from "@/shared/domain/timer/schedule.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import {
+  PAGE_ADDRESS_HEADER,
+  SIGN_IN_PATH,
+} from "@/shared/constants/routes.ts";
+import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
 // Next.js requires the request gate in proxy.ts to run on Node.js. In #1547,
 // the first cold Sign in paint took 276 ms longer and final headers arrived

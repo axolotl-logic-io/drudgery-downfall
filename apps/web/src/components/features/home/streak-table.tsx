@@ -16,6 +16,15 @@ import { TextLink } from "@/components/ui/typography.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { formatCount } from "@/copy/count.ts";
 import { HOME_COPY } from "@/copy/home.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import type {
+  Cadence,
+  DayMark,
+  LocalDate,
+  MarkChange,
+} from "@/domain/streaks/streaks.ts";
 import { useBrowserToday } from "@/hooks/use-browser-today.ts";
 import {
   useGrimoireAction,
@@ -23,23 +32,16 @@ import {
 } from "@/hooks/use-grimoire-action.ts";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
+import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
+import { periodName } from "@/shared/format/calendar-days.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {
-  type Cadence,
-  type DayMark,
-  type LocalDate,
-  type MarkChange,
   markRows,
   periodOf,
-  STREAK_TABLE_PERIODS,
   sharedPeriods,
   streakLengths,
   withMark,
-} from "@/shared/domain/streaks/streaks.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+} from "@/shared/rules/streaks/streaks.ts";
 
 // The marks a square can be checked or unchecked on: every period up to the
 // quest's current one, before the task was added too.

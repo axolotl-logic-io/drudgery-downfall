@@ -30,9 +30,9 @@ import { LocalTime } from "@/components/ui/local-time.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import { ZoteroFilterMenu } from "./zotero-filters.tsx";
 import { ZoteroReferences } from "./zotero-references.tsx";
 

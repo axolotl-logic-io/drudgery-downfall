@@ -2,7 +2,7 @@
 // the email that holds the link.
 
 import { EMAIL_SENDER_COPY, pageTitle, SITE_COPY } from "@/copy/site.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/domain/grimoires/membership.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
 import { formatCount } from "./count.ts";
 
 export const LOGIN_COPY = {

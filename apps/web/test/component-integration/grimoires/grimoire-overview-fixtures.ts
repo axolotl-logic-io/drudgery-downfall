@@ -3,12 +3,12 @@
 // tasks, and a second task list, Phrases, with one task. Both lists are
 // pinned, Tasks first. mockQuestOverview supplies those scrolls and items.
 import { vi } from "vitest";
+import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/passages/task.ts";
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readRecurringTasks } from "@/server/reads/streaks/streak-reads.ts";
-import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
 import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,

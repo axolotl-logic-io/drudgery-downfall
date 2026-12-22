@@ -7,15 +7,16 @@
 
 import { z } from "zod";
 import { SITE_COPY } from "@/copy/site.ts";
+import type { Clock } from "@/domain/clock.ts";
+import type { WorksCitedEntry } from "@/domain/zotero/zotero.ts";
 import { hmacSha1 } from "@/server/infrastructure/crypto/hmac.ts";
 import {
   readZoteroClientIfSet,
   readZoteroOrigins,
 } from "@/server/infrastructure/env.ts";
 import { logZoteroFailure } from "@/server/infrastructure/errors/error-log.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
-import { entryFromBib, plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { WorksCitedEntry } from "@/shared/domain/zotero/zotero.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { entryFromBib, plainText } from "@/shared/text/zotero/works-cited.ts";
 
 // How long one Zotero request may take before it counts as Zotero not
 // answering. It only fails a request; nothing waits on it.

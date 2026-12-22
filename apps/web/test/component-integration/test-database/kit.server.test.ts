@@ -8,7 +8,7 @@ import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

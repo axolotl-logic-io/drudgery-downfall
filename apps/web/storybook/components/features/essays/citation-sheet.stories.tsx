@@ -4,12 +4,9 @@ import {
   CitationPicker,
   CitationSheet,
 } from "@/components/features/essays/citation-sheet.tsx";
-import type {
-  Citation,
-  CitationCollection,
-} from "@/shared/domain/essays/citation.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
+import type { Citation, CitationCollection } from "@/domain/essays/citation.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { keepFocus } from "../../../fixtures/callbacks.ts";
 import { CITATION } from "../../../fixtures/essays.ts";

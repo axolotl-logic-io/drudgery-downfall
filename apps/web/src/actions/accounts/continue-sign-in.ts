@@ -3,16 +3,16 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
+import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
 import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
-import type { ContinueSignInState } from "@/shared/domain/accounts/continue-sign-in-state.ts";
-import { systemNow } from "@/shared/domain/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
 import {
   HOME_PATH,
-  localPath,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
-} from "@/shared/domain/routes.ts";
+} from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { localPath } from "@/shared/paths/local-path.ts";
 
 // A missing or non-text token reads as an empty one, which no link holds.
 const TOKEN_FIELD = z.string().catch("");

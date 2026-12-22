@@ -22,15 +22,15 @@ import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Seal } from "@/components/ui/seal.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
-import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import type { SavedGrimoireAction } from "@/shared/domain/grimoires/grimoire-action.ts";
+import type { SavedGrimoireAction } from "@/domain/grimoires/grimoire-action.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
-} from "@/shared/domain/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { HOME_PATH } from "@/shared/domain/routes.ts";
+} from "@/domain/grimoires/membership.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
 
 type Role = "owner" | "member" | "invited";
 

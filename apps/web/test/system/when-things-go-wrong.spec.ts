@@ -4,7 +4,7 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 
 import { expect } from "@playwright/test";
 import { SITE_COPY, SITE_PANEL_COPY } from "@/copy/site.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { addSession, logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

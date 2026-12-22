@@ -4,6 +4,13 @@ import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
+import { HEALING, MAX_HEALTH } from "@/data/health.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
@@ -20,18 +27,11 @@ import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import { EVENT_KIND_WEIGHTS } from "@/shared/domain/experience/experience.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import { HEALING, MAX_HEALTH } from "@/shared/domain/health/health.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { Task } from "@/shared/domain/passages/task.ts";
 import {
   addDays,
-  type Cadence,
   localDate,
   startOfDate,
-} from "@/shared/domain/streaks/streaks.ts";
+} from "@/shared/rules/streaks/streaks.ts";
 import {
   fixtureMonster,
   GLUTTON,

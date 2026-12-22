@@ -7,13 +7,13 @@ import {
   useOptimistic,
   useRef,
 } from "react";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type {
   PinChange,
   PinEdge,
-} from "@/shared/domain/passages/passage-pin-layout.ts";
-import type { PinActionResult } from "@/shared/domain/pins.ts";
+} from "@/domain/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/domain/pins.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface PinSaver<Id extends string, Pin, Change> {
   readonly pins: readonly Pin[];

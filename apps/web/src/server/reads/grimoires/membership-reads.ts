@@ -4,6 +4,12 @@
 
 import { and, asc, desc, eq, gt } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import type {
+  GrimoirePeople,
+  GrimoirePerson,
+  PendingGrimoire,
+} from "@/domain/grimoires/membership.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { hashToken, TOKEN_FORMAT } from "@/server/auth/emailed-link.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { keepGrimoireRead } from "@/server/infrastructure/db/grimoire-read-cache.ts";
@@ -22,18 +28,8 @@ import {
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { displayName } from "@/shared/domain/accounts/display-name.ts";
-import type {
-  GrimoirePeople,
-  GrimoirePerson,
-  PendingGrimoire,
-} from "@/shared/domain/grimoires/membership.ts";
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  parseUserId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
+import { displayName } from "@/shared/rules/accounts/display-name.ts";
+import { parseGrimoireId, parseUserId } from "@/shared/text/ids.ts";
 
 // The inviter, joined beside the invitee when a query reads both.
 const inviters = alias(users, "inviters");

@@ -5,14 +5,14 @@ import { splitReferences } from "@/components/features/zotero/reference-view.ts"
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import type { outlineSummary } from "@/shared/domain/essays/outline.ts";
-import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
+import type { Passage, PassageId } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { ZoteroReferenceSummary } from "@/domain/zotero/zotero-passage.ts";
+import type { outlineSummary } from "@/shared/rules/essays/outline.ts";
 import {
   shownCount,
   shownItems,
-} from "@/shared/domain/passages/passage-filters.ts";
-import type { Task } from "@/shared/domain/passages/task.ts";
-import type { ZoteroReferenceSummary } from "@/shared/domain/zotero/zotero-passage.ts";
+} from "@/shared/rules/passages/passage-filters.ts";
 
 // One of the quest's lists, with what it holds and where it opens.
 interface PassageSummary {

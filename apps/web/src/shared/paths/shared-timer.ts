@@ -1,5 +1,6 @@
 import type { Route } from "next";
-import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { parseUserId } from "@/shared/text/ids.ts";
 
 const SHARED_TIMER_PATH = /^\/timer\/user\/(?<account>[^/]+)$/u;
 

@@ -6,20 +6,20 @@ import {
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
+import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { Task, TaskId } from "@/domain/passages/task.ts";
+import type {
+  Tally,
+  TallyChange,
+  TallyChanges,
+  TallyGrimoire,
+} from "@/domain/tallies/tally.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/hooks/use-grimoire-action.ts";
-import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { Task, TaskId } from "@/shared/domain/passages/task.ts";
-import {
-  type Tally,
-  type TallyChange,
-  type TallyChanges,
-  type TallyGrimoire,
-  withTallyChange,
-} from "@/shared/domain/tallies/tally.ts";
+import { withTallyChange } from "@/shared/rules/tallies/tally.ts";
 
 // A tally list's counter card for a list item, with its quest's today and
 // the changes it runs.

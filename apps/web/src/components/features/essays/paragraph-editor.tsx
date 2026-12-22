@@ -7,19 +7,19 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type {
+  ParagraphConflict,
+  ParagraphEditorView,
+  ParagraphTarget,
+  ParagraphView,
+} from "@/domain/essays/paragraph.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { useParagraphContext } from "@/hooks/use-paragraph-context.ts";
 import { useParagraphDraft } from "@/hooks/use-paragraph-draft.ts";
 import { useParagraphMove } from "@/hooks/use-paragraph-move.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import {
-  type ParagraphConflict,
-  type ParagraphEditorView,
-  type ParagraphTarget,
-  type ParagraphView,
-  paragraphText,
-} from "@/shared/domain/essays/paragraph.ts";
 import { paragraphPath } from "@/shared/paths/essay-path.ts";
+import { paragraphText } from "@/shared/text/essays/paragraph.ts";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { ContextParagraph } from "./paragraph-context.tsx";

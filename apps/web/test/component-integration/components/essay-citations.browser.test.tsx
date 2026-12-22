@@ -5,15 +5,15 @@ import { render } from "vitest-browser-react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import {
-  type CitationCollection,
-  type CitationReference,
-  citationMarker,
-} from "@/shared/domain/essays/citation.ts";
-import { NODE_ID } from "@/shared/domain/essays/outline.ts";
-import type { ParagraphView } from "@/shared/domain/essays/paragraph.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
+import type {
+  CitationCollection,
+  CitationReference,
+} from "@/domain/essays/citation.ts";
+import { NODE_ID } from "@/domain/essays/outline.ts";
+import type { ParagraphView } from "@/domain/essays/paragraph.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
+import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { pasteText } from "../../support/stable/browser.ts";

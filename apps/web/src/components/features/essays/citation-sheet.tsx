@@ -25,8 +25,8 @@ import {
   type Citation,
   type CitationCollection,
   type CitationReference,
-  matchingReferences,
-} from "@/shared/domain/essays/citation.ts";
+} from "@/domain/essays/citation.ts";
+import { matchingReferences } from "@/shared/rules/essays/citation.ts";
 
 function ReferenceChoice({
   reference,

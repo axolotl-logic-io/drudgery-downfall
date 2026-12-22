@@ -11,8 +11,8 @@ import {
   changeOutline,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
-import { entryFromBib } from "@/shared/domain/zotero/works-cited.ts";
+import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { entryFromBib } from "@/shared/text/zotero/works-cited.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

@@ -27,10 +27,10 @@ import {
 } from "@/components/ui/vital-rows.tsx";
 import { formatAmount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
+import type { FightInProgress } from "@/domain/fights/fight.ts";
+import type { Monster } from "@/domain/fights/monsters.ts";
+import type { FightResult } from "@/domain/health/health.ts";
 import { useFlee } from "@/hooks/use-flee.ts";
-import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
-import type { Monster } from "@/shared/domain/fights/monsters.ts";
-import type { FightResult } from "@/shared/domain/health/health.ts";
 
 const FIGHT_LINE = "area-fight-line font-heading text-muted text-sm italic";
 

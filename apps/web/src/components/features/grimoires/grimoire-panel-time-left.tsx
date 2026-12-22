@@ -4,14 +4,12 @@ import { type JSX, useCallback } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { selectGrimoirePanelTab } from "@/hooks/use-grimoire-panel-tab.ts";
 import { usePanelSchedule } from "@/hooks/use-panel-schedule.ts";
 import { useTimerNow } from "@/hooks/use-timer-now.ts";
-import { systemNowMs } from "@/shared/domain/clock.ts";
-import {
-  formatRemaining,
-  type TimerSchedule,
-} from "@/shared/domain/timer/schedule.ts";
+import { systemNowMs } from "@/shared/clock.ts";
+import { formatRemaining } from "@/shared/format/countdown.ts";
 
 function RunningTimeLeft({
   schedule,

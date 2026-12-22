@@ -8,6 +8,9 @@ import { Notice } from "@/components/ui/form-message.tsx";
 import { ProgressArc } from "@/components/ui/progress-arc.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { TimerPhase, TimerSchedule } from "@/domain/timer/schedule.ts";
+import type { SprintWords } from "@/domain/timer/sprints.ts";
 import { useAccountTimer } from "@/hooks/use-account-timer.ts";
 import { rememberDurations } from "@/hooks/use-remembered-durations.ts";
 import {
@@ -16,17 +19,9 @@ import {
 } from "@/hooks/use-sprint-words.ts";
 import { useTimerNow } from "@/hooks/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
-import { systemNowMs } from "@/shared/domain/clock.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import {
-  formatRemaining,
-  type TimerPhase,
-  type TimerSchedule,
-} from "@/shared/domain/timer/schedule.ts";
-import {
-  type SprintWords,
-  sameSchedule,
-} from "@/shared/domain/timer/sprints.ts";
+import { systemNowMs } from "@/shared/clock.ts";
+import { formatRemaining } from "@/shared/format/countdown.ts";
+import { sameSchedule } from "@/shared/rules/timer/sprints.ts";
 import {
   readAppliedTheme,
   subscribeToThemeChoice,

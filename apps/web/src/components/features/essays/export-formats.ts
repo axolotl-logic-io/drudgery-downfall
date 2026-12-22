@@ -1,7 +1,7 @@
 import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { EntryRun } from "@/shared/domain/zotero/zotero.ts";
+import type { EssayExport } from "@/domain/essays/essay-export.ts";
+import type { EntryRun } from "@/domain/zotero/zotero.ts";
+import { plainText } from "@/shared/text/zotero/works-cited.ts";
 
 interface ExportBlock {
   readonly key: string;

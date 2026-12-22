@@ -4,7 +4,7 @@ import {
   PassageAdd,
   PassageTaskGroups,
 } from "@/components/features/passages/passage-add.tsx";
-import type { Task } from "@/shared/domain/passages/task.ts";
+import type { Task } from "@/domain/passages/task.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   entryWith,

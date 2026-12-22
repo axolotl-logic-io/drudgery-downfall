@@ -1,11 +1,11 @@
 import type { Route } from "next";
 import { fn } from "storybook/test";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
-import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
-import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_GRIMOIRE_ID = GRIMOIRE_ID.parse(

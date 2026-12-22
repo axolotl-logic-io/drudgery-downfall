@@ -2,16 +2,9 @@
 // fixture makes a new random id, or the id that a given value names, and
 // throws instead of returning undefined, so a test reads like the fixture it
 // builds. Add a fixture for a new id type as one more `idFixture` line.
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  parseUserId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import { parseGrimoireId, parseUserId } from "@/shared/text/ids.ts";
 
 // Makes the id that value names, by default a new random UUID; throws,
 // naming the fixture and the value, if it names none.

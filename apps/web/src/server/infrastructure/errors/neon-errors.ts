@@ -6,7 +6,7 @@
 
 import { DrizzleQueryError } from "drizzle-orm";
 import { z } from "zod";
-import type { AppErrorCase } from "@/shared/domain/app-error.ts";
+import type { AppErrorCase } from "@/domain/app-error.ts";
 
 type DatabaseErrorCase = Extract<
   AppErrorCase,

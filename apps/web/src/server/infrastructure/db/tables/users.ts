@@ -12,7 +12,7 @@ import {
 
 // One row per account, and Better Auth's user model
 // (src/server/auth/better-auth.ts). The email is stored normalized (trimmed
-// and lower-cased; see src/shared/domain/accounts/email.ts), so each address
+// and lower-cased; see src/shared/text/accounts/email.ts), so each address
 // has one account however it was typed.
 // The name is trimmed and is null when the user has given none.
 // account_state is "invited" until the user completes sign-up with a name:
@@ -29,9 +29,9 @@ import {
 // It is UTC until they choose one.
 // health_since is when the user's health started, full: when the account
 // was made, or when health began for an account made before it
-// (src/shared/domain/health/health.ts).
+// (src/shared/rules/health/health.ts).
 // home_pins is the user's pinned Home widgets in order, each with its row
-// (src/shared/domain/home/home-pins.ts). It is null until they change them.
+// (src/domain/home/home-pins.ts). It is null until they change them.
 export const users = pgTable(
   "users",
   {

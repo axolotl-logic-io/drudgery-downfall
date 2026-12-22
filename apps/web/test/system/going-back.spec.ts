@@ -12,7 +12,7 @@ import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PROBLEMS_COPY } from "@/copy/problems.ts";
 import { SEARCH_COPY } from "@/copy/search.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import {

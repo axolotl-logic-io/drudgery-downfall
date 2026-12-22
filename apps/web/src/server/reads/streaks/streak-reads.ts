@@ -3,6 +3,9 @@
 // src/server/writes/streaks/streak-store.ts.
 
 import { and, asc, eq, exists, gte, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
+import type { TaskHistory, TrackedTask } from "@/domain/streaks/streaks.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
   databaseInstant,
@@ -24,17 +27,8 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
-import {
-  HISTORY_DAYS,
-  type TaskHistory,
-  type TrackedTask,
-} from "@/shared/domain/streaks/streaks.ts";
+import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // The quest's check-off history at the instant now, in its owner's time
 // zone, or undefined when the quest isn't open to user. It is read inside a

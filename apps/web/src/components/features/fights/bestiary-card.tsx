@@ -7,12 +7,12 @@ import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PROFILE_COPY } from "@/copy/profile.ts";
-import {
-  type Bestiary,
-  type BestiaryRecord,
-  type BestiaryRow,
-  MASTERY_SLAYINGS,
-} from "@/shared/domain/fights/bestiary.ts";
+import { MASTERY_SLAYINGS } from "@/data/monsters.ts";
+import type {
+  Bestiary,
+  BestiaryRecord,
+  BestiaryRow,
+} from "@/domain/fights/bestiary.ts";
 
 const SLAYING_DATE = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",

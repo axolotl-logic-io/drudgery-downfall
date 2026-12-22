@@ -17,7 +17,7 @@ import type {
   GrimoirePeople,
   MembershipResult,
   PendingGrimoire,
-} from "@/shared/domain/grimoires/membership.ts";
+} from "@/domain/grimoires/membership.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { boxOfNow, settled } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";

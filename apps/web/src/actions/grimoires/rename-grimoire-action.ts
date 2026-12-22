@@ -3,15 +3,13 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { GRIMOIRES_COPY } from "@/copy/grimoires.ts";
+import type { RenameState } from "@/domain/grimoires/rename-state.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { renameGrimoire } from "@/server/writes/grimoires/store.ts";
-import { AppError } from "@/shared/domain/app-error.ts";
-import {
-  checkGrimoireName,
-  GRIMOIRE_NAME_MAX_LENGTH,
-} from "@/shared/domain/grimoires/grimoire-name.ts";
-import type { RenameState } from "@/shared/domain/grimoires/rename-state.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
+import { AppError } from "@/shared/errors/app-error.ts";
+import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 
 const RENAME_FORM = z.object({ questId: GRIMOIRE_ID, name: z.string() });
 

@@ -1,10 +1,8 @@
 import { BestiaryCard } from "@/components/features/fights/bestiary-card.tsx";
-import {
-  type Bestiary,
-  bestiaryOf,
-  MASTERY_SLAYINGS,
-} from "@/shared/domain/fights/bestiary.ts";
-import { MONSTERS, type Monster } from "@/shared/domain/fights/monsters.ts";
+import { MASTERY_SLAYINGS, MONSTERS } from "@/data/monsters.ts";
+import type { Bestiary } from "@/domain/fights/bestiary.ts";
+import type { Monster } from "@/domain/fights/monsters.ts";
+import { bestiaryOf } from "@/shared/rules/fights/bestiary.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 interface SlayingFact {

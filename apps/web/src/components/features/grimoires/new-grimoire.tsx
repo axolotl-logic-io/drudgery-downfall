@@ -26,15 +26,15 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import {
-  checkGrimoireName,
-  GRIMOIRE_NAME_MAX_LENGTH,
-} from "@/shared/domain/grimoires/grimoire-name.ts";
-import { STARTING_CONTEXT_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-starting-context.ts";
-import {
   DEFAULT_GRIMOIRE_TEMPLATE,
   GRIMOIRE_TEMPLATES,
-  type GrimoireTemplateId,
-} from "@/shared/domain/grimoires/grimoire-template.ts";
+} from "@/data/grimoire-templates.ts";
+import type { GrimoireTemplateId } from "@/domain/grimoires/grimoire-template.ts";
+import {
+  GRIMOIRE_NAME_MAX_LENGTH,
+  STARTING_CONTEXT_MAX_LENGTH,
+} from "@/shared/constants/grimoires.ts";
+import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 
 // What the user entered in the dialog.
 interface Entered {

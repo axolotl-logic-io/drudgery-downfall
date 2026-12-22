@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
-import { USER_ID } from "@/shared/domain/ids.ts";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import { USER_ID } from "@/domain/ids.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 
 const MINUTE_MS = 60_000;
 const ELAPSED_MINUTES = 8;

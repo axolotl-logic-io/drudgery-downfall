@@ -3,7 +3,7 @@ import {
   TimerDisplay,
   TimerFace,
 } from "@/components/features/timer/timer-display.tsx";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const MINUTE_MS = 60_000;

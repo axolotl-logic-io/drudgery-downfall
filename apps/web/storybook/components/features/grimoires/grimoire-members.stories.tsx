@@ -1,6 +1,6 @@
 import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
-import type { GrimoirePeople } from "@/shared/domain/grimoires/membership.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
+import type { GrimoirePeople } from "@/domain/grimoires/membership.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const GRIMOIRE = {

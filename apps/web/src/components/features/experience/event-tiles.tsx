@@ -3,13 +3,13 @@ import { Icon } from "@/components/ui/icon.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import {
-  EVENT_KIND_WEIGHTS,
-  type Event,
-  type EventStanding,
-  type Experience,
-  eventsByExperience,
-} from "@/shared/domain/experience/experience.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
+import type {
+  Event,
+  EventStanding,
+  Experience,
+} from "@/domain/experience/experience.ts";
+import { eventsByExperience } from "@/shared/rules/experience/experience.ts";
 
 const EVENTS_HEADING_ID = "events-heading";
 

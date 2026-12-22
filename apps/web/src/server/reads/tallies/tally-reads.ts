@@ -1,8 +1,13 @@
 // The tallies of a quest's tally lists, with their totals on the last
-// TALLY_DAYS dates up to the quest's today (src/shared/domain/tallies/tally.ts).
+// TALLY_DAYS dates up to the quest's today (src/shared/constants/tallies.ts).
 // The changes to them are in src/server/writes/tallies/tally-store.ts.
 
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
+import type { LocalDate } from "@/domain/streaks/streaks.ts";
+import type { Tally, TallyDay, TallyGrimoire } from "@/domain/tallies/tally.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { databaseInstant } from "@/server/infrastructure/db/database-clock.ts";
 import { keepGrimoireReadToday } from "@/server/infrastructure/db/grimoire-read-cache.ts";
@@ -18,16 +23,8 @@ import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
-import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import {
-  TALLY_DAYS,
-  type Tally,
-  type TallyDay,
-  type TallyGrimoire,
-} from "@/shared/domain/tallies/tally.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { addDays } from "@/shared/rules/streaks/streaks.ts";
 
 // Each tally's totals on the dates from first to last, by its id.
 async function readDays(

@@ -5,8 +5,8 @@ import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { TimeZoneField } from "@/components/ui/time-zone-field.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
+import type { SetTimeZoneState } from "@/domain/accounts/set-time-zone-state.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import type { SetTimeZoneState } from "@/shared/domain/accounts/set-time-zone-state.ts";
 
 const IDLE: SetTimeZoneState = { kind: "idle" };
 

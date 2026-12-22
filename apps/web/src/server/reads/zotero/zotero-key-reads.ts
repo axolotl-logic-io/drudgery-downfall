@@ -1,13 +1,14 @@
 // A user's Zotero connection with its API key, read for the Zotero sync and
 // the connection's own actions.
+
+import type { UserId } from "@/domain/ids.ts";
+import type { ZoteroConnection } from "@/domain/zotero/zotero-setup.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { zoteroConnectionOwnedBy } from "@/server/infrastructure/db/owner-scope.ts";
 import { zoteroConnections } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import type { ZoteroKey } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { openZoteroSecret } from "@/server/infrastructure/zotero/zotero-secret.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import type { ZoteroConnection } from "@/shared/domain/zotero/zotero-setup.ts";
 
 // The connection with its key, for src/server/writes/zotero/zotero-sync.ts and
 // the connection's own actions alone.

@@ -1,6 +1,7 @@
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { TASK_LINE_MAX, TASK_TEXT } from "@/shared/domain/passages/passage.ts";
+import { TASK_TEXT } from "@/domain/passages/passage.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 // How a task's text is edited and checked, in every passage kind.
 const TASK_EDITOR: EditorOptions = {

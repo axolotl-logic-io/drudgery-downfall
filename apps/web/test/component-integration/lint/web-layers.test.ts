@@ -21,17 +21,27 @@ describe("web module boundaries", () => {
           "components/features/header.js":
             'import "@/server/reads/user.js"; import "@/components/ui/form.js";',
           "components/ui/form.js": 'import "@/copy/form.js";',
-          "copy/form.js": 'import "@/shared/domain/fields.js";',
+          "copy/form.js":
+            'import "@/domain/fields.js"; import "@/data/monsters.js"; import "@/shared/rules/fields.js";',
           "hooks/use-form.js": 'import "@/shared/browser/focus.js";',
           "actions/save.js":
             '"use server"; import "@/actions/shared/session.js"; import "@/server/writes/save.js"; export async function save() {}',
-          "actions/shared/session.js": 'import "@/shared/domain/fields.js";',
+          "actions/shared/session.js": 'import "@/domain/fields.js";',
           "server/reads/user.js": "export const user = 0;",
           "server/writes/save.js": 'import "../shared/cookie.js";',
           "server/shared/cookie.js": 'import "next/headers";',
           "shared/browser/focus.js": "export const focus = 0;",
-          "shared/domain/fields.js": 'export const fields = ["name"];',
-          "shared/format/label.js": 'import "@/copy/form.js";',
+          "data/monsters.js":
+            'import "@/domain/fields.js"; import "@/shared/constants/limits.js";',
+          "domain/fields.js":
+            'import "zod"; import "@/shared/constants/limits.js"; import "@/shared/text/tidy.js";',
+          "shared/constants/limits.js":
+            'import type { Field } from "@/domain/fields.js";',
+          "shared/rules/fields.js":
+            'import "@/data/monsters.js"; import "@/domain/fields.js"; import "@/shared/text/tidy.js";',
+          "shared/text/tidy.js": 'import "@/shared/constants/limits.js";',
+          "shared/format/label.js":
+            'import "@/copy/form.js"; import "@/domain/fields.js";',
           "shared/paths/form-path.ts": 'import type { Route } from "next";',
         },
         signal,
@@ -73,11 +83,16 @@ describe("web module boundaries", () => {
         "shared/browser/focus.js": "export const focus = 0;",
         "shared/themes/focus.js": 'import "../browser/focus.js";',
         "shared/format/react.js": 'import "react";',
-        "shared/domain/model.js": 'export * from "../format/label.js";',
+        "data/monsters.js": 'import "@/shared/rules/check.js";',
+        "domain/model.js": 'export * from "../data/monsters.js";',
+        "domain/view.js": 'import "react";',
+        "shared/constants/limits.js": 'import "@/data/monsters.js";',
+        "shared/rules/check.js": 'import "@/copy/words.js";',
+        "shared/text/parse.js": 'import "../format/label.js";',
+        "copy/words.js": "export const words = 0;",
         "shared/format/label.js":
           'export const text = () => import("@/server/writes/save.js");',
-        "shared/domain/fields.js":
-          "export const fields = (path) => import(path);",
+        "domain/fields.js": "export const fields = (path) => import(path);",
         "server/infrastructure/db/client.js": "export const adapter = 0;",
         "server/reads/route.js": 'import "../../app/page.js";',
         "legacy/stray.js": "export const stray = 0;",
@@ -102,8 +117,8 @@ describe("web module boundaries", () => {
       "components/ui/client-barrel.js": [
         expect.stringContaining("through a Server Action"),
       ],
-      "copy/form.js": [expect.stringContaining("Copy can import only")],
-      "hooks/type-import.ts": [expect.stringContaining("shared/domain")],
+      "copy/form.js": [expect.stringContaining("in copy/ can import only")],
+      "hooks/type-import.ts": [expect.stringContaining("types in domain/")],
       "legacy/stray.js": [expect.stringContaining("Move this module into")],
       "server/reads/read.js": [
         expect.stringContaining("cannot import server writes"),
@@ -120,12 +135,25 @@ describe("web module boundaries", () => {
       "server/writes/save.js": [
         expect.stringContaining("cannot import Server Actions"),
       ],
-      "shared/domain/fields.js": [expect.stringContaining("literal module")],
-      "shared/domain/model.js": [
-        expect.stringContaining("only from shared/domain/"),
+      "data/monsters.js": [
+        expect.stringContaining("in data/ can import only from data/, domain/"),
+      ],
+      "domain/fields.js": [expect.stringContaining("literal module")],
+      "domain/model.js": [
+        expect.stringContaining("in domain/ can import only from domain/"),
+      ],
+      "domain/view.js": [expect.stringContaining("Keep React")],
+      "shared/constants/limits.js": [
+        expect.stringContaining("in shared/constants/ can import only"),
+      ],
+      "shared/rules/check.js": [
+        expect.stringContaining("in shared/rules/ can import only"),
+      ],
+      "shared/text/parse.js": [
+        expect.stringContaining("in shared/text/ can import only"),
       ],
       "shared/format/label.js": [
-        expect.stringContaining("only from shared/ and copy/"),
+        expect.stringContaining("only from copy/, data/, domain/, and shared/"),
       ],
       "shared/format/react.js": [expect.stringContaining("Keep React")],
       "shared/themes/focus.js": [

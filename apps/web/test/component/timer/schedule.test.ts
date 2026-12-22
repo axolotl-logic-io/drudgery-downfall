@@ -2,16 +2,16 @@
 // boundaries and after long gaps, the countdown's format, and which link
 // values name a schedule.
 import { describe, expect, test } from "vitest";
-import {
-  formatRemaining,
-  LONGEST_MINUTES,
-  msUntilNextSecond,
-  parseTimerSchedule,
-  sprintStartMs,
-  type TimerSchedule,
-  timerPhaseAt,
-} from "@/shared/domain/timer/schedule.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import { LONGEST_MINUTES } from "@/shared/constants/timer.ts";
+import { formatRemaining } from "@/shared/format/countdown.ts";
 import { timerPath } from "@/shared/paths/timer-path.ts";
+import {
+  msUntilNextSecond,
+  sprintStartMs,
+  timerPhaseAt,
+} from "@/shared/rules/timer/schedule.ts";
+import { parseTimerSchedule } from "@/shared/text/timer/schedule.ts";
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;

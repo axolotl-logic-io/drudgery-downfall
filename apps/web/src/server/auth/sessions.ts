@@ -10,6 +10,7 @@ import { isAPIError } from "better-auth/api";
 import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { and, eq, like, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
+import type { UserId } from "@/domain/ids.ts";
 import { auth, SIGN_IN_LINK_PREFIX } from "@/server/auth/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
@@ -19,7 +20,7 @@ import {
 } from "@/server/infrastructure/db/tables/sessions.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { toAppError } from "@/server/infrastructure/errors/to-app-error.ts";
-import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
+import { parseUserId } from "@/shared/text/ids.ts";
 
 // A cookie as Next's `cookies().set` takes it.
 interface SessionCookie {

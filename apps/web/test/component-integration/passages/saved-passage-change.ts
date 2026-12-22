@@ -1,6 +1,6 @@
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { PassageHistoryRequest } from "@/shared/domain/passages/task.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { PassageHistoryRequest } from "@/domain/passages/task.ts";
 
 function savedWithHistory(
   questId: GrimoireId,

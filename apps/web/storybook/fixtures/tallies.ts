@@ -1,7 +1,7 @@
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import type { Tally } from "@/shared/domain/tallies/tally.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
+import type { LocalDate } from "@/domain/streaks/streaks.ts";
+import type { Tally } from "@/domain/tallies/tally.ts";
 
 // Shared tally data for the stories of a tally's parts: its card and its
 // preview and amount form.

@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
-import { parseAmount } from "@/shared/domain/tallies/tally.ts";
+import { parseAmount } from "@/shared/text/tallies/amount.ts";
 
 function focusField(input: HTMLInputElement | null): void {
   input?.focus();

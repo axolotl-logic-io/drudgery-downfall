@@ -5,7 +5,7 @@ import { SettingChoice } from "@/components/ui/setting-choice.tsx";
 import { SOUNDS_COPY } from "@/copy/sounds.ts";
 import { useSoundChoices } from "@/hooks/use-sound-choices.ts";
 import { chooseSound } from "@/shared/browser/sound-effects.ts";
-import { SOUND_KINDS } from "@/shared/domain/sounds/sound-kinds.ts";
+import { SOUND_KINDS } from "@/shared/constants/sounds.ts";
 
 function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseSound(event.currentTarget.name, event.currentTarget.checked);

@@ -14,15 +14,15 @@ import {
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
 import { HOME_COPY } from "@/copy/home.ts";
+import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readActivityNow } from "@/server/reads/health/health-store.ts";
 import { readHomePins } from "@/server/reads/home/home-pin-reads.ts";
 import { readTodaySchedules } from "@/server/reads/schedules/schedule-reads.ts";
 import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
-import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
 // One cadence's Home widget: its streak table and when its streaks start.
 function streaks(

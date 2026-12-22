@@ -6,14 +6,11 @@ import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { ReorderableList } from "@/components/ui/placement.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useHydrated } from "@/hooks/use-hydrated.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type {
   EssayOutline,
   OutlineResult,
-} from "@/shared/domain/essays/essay-outline.ts";
+} from "@/domain/essays/essay-outline.ts";
 import {
   type Destination,
   NODE_ID,
@@ -21,9 +18,12 @@ import {
   OUTLINE_CHANGE,
   type OutlineChange,
   type OutlineNode,
-} from "@/shared/domain/essays/outline.ts";
-import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
+} from "@/domain/essays/outline.ts";
+import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
+import { useHydrated } from "@/hooks/use-hydrated.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import { EssayNode } from "./essay-node.tsx";
 import { OutlineDock, OutlineTotals } from "./outline-controls.tsx";
 import { OutlineDialog } from "./outline-dialog.tsx";

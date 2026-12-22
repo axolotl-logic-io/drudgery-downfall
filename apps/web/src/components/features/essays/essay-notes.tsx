@@ -15,13 +15,11 @@ import { LocalTime } from "@/components/ui/local-time.tsx";
 import { NoteEditor } from "@/components/ui/note-editor.tsx";
 import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayNote } from "@/domain/essays/essay-note.ts";
+import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
-import {
-  NOTE_MAX,
-  type NoteSaveResult,
-} from "@/shared/domain/notes/plain-note.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
 

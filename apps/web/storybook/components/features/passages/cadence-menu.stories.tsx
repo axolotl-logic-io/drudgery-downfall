@@ -1,6 +1,6 @@
 import { createRef, type JSX } from "react";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { StoryState } from "../../../fixtures/story-state.tsx";
 

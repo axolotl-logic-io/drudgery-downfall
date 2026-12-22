@@ -7,7 +7,7 @@ import { NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { parseGrimoireId } from "@/shared/domain/ids.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

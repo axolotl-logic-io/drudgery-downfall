@@ -3,9 +3,9 @@ import { fn } from "storybook/test";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000591");

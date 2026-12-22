@@ -6,14 +6,12 @@ import { ExperienceFeedback } from "@/components/features/experience/experience-
 import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import {
-  type Experience,
-  experienceOf,
-} from "@/shared/domain/experience/experience.ts";
+import type { Experience } from "@/domain/experience/experience.ts";
 import type {
   MonsterDamage,
   MonsterSlayings,
-} from "@/shared/domain/experience/feedback-totals.ts";
+} from "@/domain/experience/feedback-totals.ts";
+import { experienceOf } from "@/shared/rules/experience/experience.ts";
 import { GLUTTON } from "../../../support/fights-test-kit.ts";
 import {
   boxOfNow,

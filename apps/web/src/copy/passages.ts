@@ -1,4 +1,4 @@
-import type { TaskChange } from "@/shared/domain/passages/task.ts";
+import type { TaskChange } from "@/domain/passages/task.ts";
 import { formatCount } from "./count.ts";
 import type { SplitCopy } from "./split.ts";
 

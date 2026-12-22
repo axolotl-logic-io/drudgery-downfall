@@ -9,6 +9,10 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
+import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
 import { readParagraphEditor } from "@/server/reads/essays/essay-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
@@ -33,16 +37,9 @@ import {
   importZoteroCollection,
   syncZoteroPassage,
 } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
-import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

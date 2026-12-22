@@ -12,10 +12,10 @@ import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { MovePassage } from "@/domain/passages/move-choices.ts";
+import type { Task } from "@/domain/passages/task.ts";
 import type { ItemMoveDialogProps } from "@/hooks/use-item-move.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { MovePassage } from "@/shared/domain/passages/move-choices.ts";
-import type { Task } from "@/shared/domain/passages/task.ts";
 
 function taskHint(
   item: Task,

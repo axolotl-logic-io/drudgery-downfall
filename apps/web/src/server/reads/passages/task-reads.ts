@@ -1,6 +1,9 @@
 // The reads of a list's items. The writes of items read them the same way,
 // and lock them as they change them.
 import { and, eq } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import { TASK_ID, type Task, type TaskId } from "@/domain/passages/task.ts";
 import { getDb, type Transaction } from "@/server/infrastructure/db/client.ts";
 import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
 import { keepGrimoireReadToday } from "@/server/infrastructure/db/grimoire-read-cache.ts";
@@ -11,13 +14,6 @@ import {
 import { taskOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import {
-  TASK_ID,
-  type Task,
-  type TaskId,
-} from "@/shared/domain/passages/task.ts";
 
 type Row = typeof tasks.$inferSelect;
 

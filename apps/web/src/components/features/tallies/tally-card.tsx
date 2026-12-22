@@ -4,16 +4,12 @@ import { type JSX, useCallback, useState } from "react";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import {
-  formatAmount,
-  plainAmount,
-  TALLY_DAYS,
-  type Tally,
-  type TallyChanges,
-  tallyDays,
-} from "@/shared/domain/tallies/tally.ts";
+import type { LocalDate } from "@/domain/streaks/streaks.ts";
+import type { Tally, TallyChanges } from "@/domain/tallies/tally.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { dayOfMonth, weekdayOf } from "@/shared/format/calendar-days.ts";
+import { tallyDays } from "@/shared/rules/tallies/tally.ts";
+import { formatAmount, plainAmount } from "@/shared/text/tallies/amount.ts";
 
 // How many heights a day's bar can have, past none.
 const BAR_LEVELS = 8;

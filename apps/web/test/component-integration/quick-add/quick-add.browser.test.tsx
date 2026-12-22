@@ -14,7 +14,7 @@ import {
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import { SITE_COPY } from "@/copy/site.ts";
-import type { QuickAddGrimoire } from "@/shared/domain/passages/quick-add.ts";
+import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   panelButton,

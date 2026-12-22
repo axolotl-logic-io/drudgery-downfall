@@ -2,16 +2,16 @@
 
 import { z } from "zod";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
+import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
+import { TALLY_AMOUNT } from "@/domain/tallies/tally.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   incrementTally,
   setTallyDay,
   type TallyResult,
 } from "@/server/writes/tallies/tally-store.ts";
-import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
-import { TALLY_AMOUNT } from "@/shared/domain/tallies/tally.ts";
 
 const INCREMENT_REQUEST = z.object({
   questId: GRIMOIRE_ID,

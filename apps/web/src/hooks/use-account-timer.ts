@@ -1,7 +1,7 @@
 import { createContext, use } from "react";
-import type { UserId } from "@/shared/domain/ids.ts";
-import type { CurrentTimer } from "@/shared/domain/timer/current-timer.ts";
-import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
+import type { UserId } from "@/domain/ids.ts";
+import type { CurrentTimer } from "@/domain/timer/current-timer.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 
 interface AccountTimer {
   readonly account: UserId;

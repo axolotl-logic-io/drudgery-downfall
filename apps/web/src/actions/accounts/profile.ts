@@ -3,17 +3,15 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { saveUserName } from "@/server/writes/accounts/users-store.ts";
 import type {
   SetNameResult,
   SetNameState,
-} from "@/shared/domain/accounts/set-name-state.ts";
-import {
-  checkUserName,
-  USER_NAME_MAX_LENGTH,
-  type UserNameProblem,
-} from "@/shared/domain/accounts/user-name.ts";
+} from "@/domain/accounts/set-name-state.ts";
+import type { UserNameProblem } from "@/domain/accounts/user-name.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { saveUserName } from "@/server/writes/accounts/users-store.ts";
+import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
+import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 
 const SET_NAME_FORM = z.object({ name: z.string() });
 

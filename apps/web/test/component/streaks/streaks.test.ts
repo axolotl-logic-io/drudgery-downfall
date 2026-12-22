@@ -3,19 +3,21 @@
 // streak, the missed periods that end them, and Home's table.
 
 import { describe, expect, test } from "vitest";
+import type {
+  Cadence,
+  TaskHistory,
+  TrackedTask,
+} from "@/domain/streaks/streaks.ts";
 import {
   addPeriods,
-  type Cadence,
   localDate,
   markRows,
   periodOf,
   sharedDates,
   sharedPeriods,
   streakLengths,
-  type TaskHistory,
-  type TrackedTask,
   withMark,
-} from "@/shared/domain/streaks/streaks.ts";
+} from "@/shared/rules/streaks/streaks.ts";
 
 const TODAY = "2026-11-20";
 const STRETCH = 1;

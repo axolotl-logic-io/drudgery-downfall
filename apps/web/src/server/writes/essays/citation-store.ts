@@ -1,4 +1,7 @@
 import { and, eq, inArray, or } from "drizzle-orm";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import {
   essayCitations,
@@ -9,9 +12,6 @@ import {
   zoteroReferences,
 } from "@/server/infrastructure/db/tables/zotero.ts";
 import { workKey } from "@/server/reads/essays/citation-reads.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 
 type CitationSource = typeof zoteroReferences.$inferSelect & {
   readonly workKey: string;

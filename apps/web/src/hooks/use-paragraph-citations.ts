@@ -3,13 +3,15 @@ import {
   focusParagraph,
   paragraphCaret,
 } from "@/components/features/essays/paragraph-dom.ts";
+import type {
+  Citation,
+  CitationChange,
+  CitationReference,
+} from "@/domain/essays/citation.ts";
 import {
-  type Citation,
-  type CitationChange,
-  type CitationReference,
+  CITATION_MARKER,
   citationMarker,
-} from "@/shared/domain/essays/citation.ts";
-import { CITATION_MARKER } from "@/shared/domain/essays/outline.ts";
+} from "@/shared/text/essays/citation-marker.ts";
 
 type CitationSheetMode =
   | { readonly kind: "picker"; readonly marker?: string }

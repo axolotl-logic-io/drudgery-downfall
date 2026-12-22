@@ -3,6 +3,11 @@
 // connected through the OAuth flow the site uses, and a quest with a list
 // imported from one of its collections, made through the site's stores.
 
+import type { User } from "@/domain/accounts/user.ts";
+import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
 import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
 import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
 import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
@@ -12,14 +17,6 @@ import {
   finishZoteroConnection,
 } from "@/server/writes/zotero/zotero-connection.ts";
 import { importZoteroCollection } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import {
   addZoteroCollection,
   addZoteroItem,

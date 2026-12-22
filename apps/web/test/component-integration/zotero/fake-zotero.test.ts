@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { REPOSITORY_TEST_BUDGET } from "../../support/test-timeouts.mts";
 import { startFakeZotero } from "../../support/zotero/fake-zotero.ts";
 

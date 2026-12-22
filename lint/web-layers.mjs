@@ -20,6 +20,23 @@ const BROWSER_HELPERS = "shared/browser";
 const COMPONENT_FILE = /\.[jt]sx$/u;
 // Paths and themes name Next.js routes and load Next.js fonts.
 const FRAMEWORK_SHARED = ["shared/paths", "shared/themes"];
+// What each of the lower layers can import from. Any other shared module
+// follows the general rule for shared/.
+const RULE_SOURCES = [
+  "data",
+  "domain",
+  "shared/constants",
+  "shared/rules",
+  "shared/text",
+];
+const LAYER_SOURCES = [
+  ["copy", ["copy", ...RULE_SOURCES, "shared/format"]],
+  ["data", ["data", "domain", "shared/constants"]],
+  ["domain", ["domain", "shared/constants", "shared/text"]],
+  ["shared/constants", ["domain", "shared/constants"]],
+  ["shared/rules", RULE_SOURCES],
+  ["shared/text", RULE_SOURCES],
+];
 const DEFAULT_SOURCE_ROOT = resolve(import.meta.dirname, "../apps/web/src");
 const BROWSER_SETUP = "vitest.browser-setup.ts";
 const POSTGRES_DRIVER = /^(?:pg|drizzle-orm\/node-postgres)(?:\/|$)/u;
@@ -53,6 +70,8 @@ function layer(path) {
     case "client":
     case "components":
     case "copy":
+    case "data":
+    case "domain":
     case "hooks":
     case "server":
     case "shared":
@@ -364,7 +383,7 @@ function moduleProblems(module) {
   const problems = [];
   if (module.layer === "outside") {
     problems.push(
-      "Move this module into app/, actions/, components/, copy/, hooks/, server/, or shared/.",
+      "Move this module into app/, actions/, components/, copy/, data/, domain/, hooks/, server/, or shared/.",
     );
   }
   if (module.layer === "app" && !APP_ENTRY.test(basename(module.path))) {
@@ -397,7 +416,9 @@ function moduleProblems(module) {
   }
   if (
     module.client &&
-    ["actions", "copy", "server", "shared"].includes(module.layer)
+    ["actions", "copy", "data", "domain", "server", "shared"].includes(
+      module.layer,
+    )
   ) {
     problems.push("Move the client entry point to components/ or hooks/.");
   }
@@ -421,26 +442,23 @@ function reachesFeature(module, visited = new Set()) {
 
 function sharedProblem(from, edge) {
   const { path, specifier } = edge;
-  if (from.layer === "copy") {
-    if (
-      path !== undefined &&
-      !inside(path, "copy") &&
-      !inside(path, "shared/domain")
-    ) {
-      return "Copy can import only from copy/ and shared/domain/.";
-    }
-  } else if (inside(from.path, "shared/domain")) {
-    if (path !== undefined && !inside(path, "shared/domain")) {
-      return "Domain modules can import only from shared/domain/.";
+  const limited = LAYER_SOURCES.find(([directory]) =>
+    inside(from.path, directory),
+  );
+  if (limited !== undefined) {
+    const [directory, sources] = limited;
+    if (path !== undefined && !sources.some((source) => inside(path, source))) {
+      return `Modules in ${directory}/ can import only from ${sources.map((source) => `${source}/`).join(", ")}.`;
     }
   } else if (from.layer === "shared") {
     if (
       path !== undefined &&
-      !inside(path, "shared") &&
-      !inside(path, "copy") &&
+      !["copy", "data", "domain", "shared"].some((source) =>
+        inside(path, source),
+      ) &&
       !inside(from.path, "shared/presentation")
     ) {
-      return "Global shared modules can import only from shared/ and copy/.";
+      return "Global shared modules can import only from copy/, data/, domain/, and shared/.";
     }
     if (
       path !== undefined &&
@@ -453,16 +471,16 @@ function sharedProblem(from, edge) {
     return;
   }
   if (
-    from.layer === "shared" &&
+    ["data", "domain", "shared"].includes(from.layer) &&
     UI_PACKAGE.test(specifier) &&
     ![...FRAMEWORK_SHARED, "shared/presentation"].some((directory) =>
       inside(from.path, directory),
     )
   ) {
-    return "Keep React and Next.js out of this shared module.";
+    return "Keep React and Next.js out of this module.";
   }
   if (serverPackage(specifier)) {
-    return "Global shared modules must be safe in the browser and on the server.";
+    return "This module must be safe in the browser and on the server.";
   }
 }
 
@@ -527,7 +545,7 @@ function edgeProblem(from, edge, browser, reading) {
   }
   if (browser) {
     if (to?.layer === "actions" && (!actionEntry(to) || edge.hasType)) {
-      return "Client code can import callable Server Actions only. Put shared types in shared/domain/.";
+      return "Client code can import callable Server Actions only. Put shared types in domain/.";
     }
     if (
       to?.layer === "server" ||

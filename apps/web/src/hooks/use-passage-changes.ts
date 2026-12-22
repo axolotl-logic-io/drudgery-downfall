@@ -3,18 +3,18 @@
 import { useCallback } from "react";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type {
+  PassageChangeRequest,
+  TaskChange,
+} from "@/domain/passages/task.ts";
 import {
   type Feedback,
   type Outcome,
   useGrimoireAction,
 } from "@/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import type {
-  PassageChangeRequest,
-  TaskChange,
-} from "@/shared/domain/passages/task.ts";
 
 // The list a change is in.
 type ListOf = Pick<Passage, "id" | "type">;

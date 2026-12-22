@@ -6,10 +6,7 @@ import { FightCard } from "@/components/features/fights/fight-card.tsx";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import {
-  FIGHT_ID,
-  type FightInProgress,
-} from "@/shared/domain/fights/fight.ts";
+import { FIGHT_ID, type FightInProgress } from "@/domain/fights/fight.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 

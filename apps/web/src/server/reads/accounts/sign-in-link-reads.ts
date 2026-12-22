@@ -10,7 +10,7 @@ import { getDb } from "@/server/infrastructure/db/client.ts";
 import { verifications } from "@/server/infrastructure/db/tables/sessions.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
+import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 
 // An unused, unexpired sign-in link: whether continuing from it needs a
 // name, as it does when its address has no account, which continuing

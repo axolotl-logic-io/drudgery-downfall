@@ -1,6 +1,6 @@
-import { entryHolds } from "@/shared/domain/zotero/works-cited.ts";
-import type { ReferenceChange } from "@/shared/domain/zotero/zotero.ts";
-import type { ZoteroReference } from "@/shared/domain/zotero/zotero-passage.ts";
+import type { ReferenceChange } from "@/domain/zotero/zotero.ts";
+import type { ZoteroReference } from "@/domain/zotero/zotero-passage.ts";
+import { entryHolds } from "@/shared/text/zotero/works-cited.ts";
 
 // What one person's view of a Zotero List passage leaves out. The
 // filters are that page's own: other people in the quest and Zotero never

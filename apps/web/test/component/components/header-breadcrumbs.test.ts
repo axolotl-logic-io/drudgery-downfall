@@ -2,14 +2,15 @@
 // return the same values an acting user would see.
 
 import { describe, expect, test, vi } from "vitest";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/server/views/site/header-breadcrumbs.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
+import { parseUserId } from "@/shared/text/ids.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const MORNINGS_ID = grimoireIdFixture("006b3300-e390-4fc8-b13c-5ff46ebf9400");

@@ -12,10 +12,12 @@ import {
   type NodeId,
   type OutlineChange,
   type OutlineNode,
+} from "@/domain/essays/outline.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+import {
   outlineBranch,
   outlineChildren,
-} from "@/shared/domain/essays/outline.ts";
-import { PASSAGE_WORD_MAX } from "@/shared/domain/passages/passage.ts";
+} from "@/shared/rules/essays/outline.ts";
 
 import type { OutlineDialogMode } from "./outline-view.ts";
 

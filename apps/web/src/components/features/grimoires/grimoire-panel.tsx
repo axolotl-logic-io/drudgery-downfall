@@ -4,10 +4,10 @@ import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoirePanelTimeLeft } from "@/components/features/grimoires/grimoire-panel-time-left.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
-import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { EssayNote } from "@/domain/essays/essay-note.ts";
+import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
 
 // The panel beside a quest. It shows a shortcut to the running Timer and
 // the Timer, with Essay tools and the essay's notes in their own tabs beside

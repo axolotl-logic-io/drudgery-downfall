@@ -1,4 +1,9 @@
 import { describe, expect, test } from "vitest";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { readActivity } from "@/server/reads/health/health-store.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
@@ -7,11 +12,6 @@ import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import {
   addInvitee,

@@ -9,9 +9,9 @@ import { incrementTallyAction } from "@/actions/tallies/tally-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import type { Task } from "@/shared/domain/passages/task.ts";
-import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 import {

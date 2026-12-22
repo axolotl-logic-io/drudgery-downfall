@@ -8,12 +8,12 @@ import {
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
 import {
   addDays,
   localDate,
   startOfDate,
-} from "@/shared/domain/streaks/streaks.ts";
+} from "@/shared/rules/streaks/streaks.ts";
+import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

@@ -4,11 +4,11 @@
 import { describe, expect, test } from "vitest";
 import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-name.ts";
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";

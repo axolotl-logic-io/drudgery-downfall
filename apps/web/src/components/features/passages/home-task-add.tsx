@@ -9,9 +9,9 @@ import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { SelectControl } from "@/components/ui/field.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
+import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import type { PassageChangeAction } from "@/hooks/use-passage-changes.ts";
-import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
-import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
 import { TaskComposer } from "./task-composer.tsx";
 

@@ -5,7 +5,7 @@ import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import {
   MAX_ESSAY_WORD_GOAL,
   WORDS_PER_PARAGRAPH,
-} from "@/shared/domain/essays/essay-goal.ts";
+} from "@/shared/constants/essays.ts";
 
 const PARAGRAPH = "+ Paragraph";
 const SECTION = "+ Section";

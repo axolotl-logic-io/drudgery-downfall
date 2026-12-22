@@ -1,4 +1,4 @@
-import type { PassageKind } from "@/shared/domain/passages/passage.ts";
+import type { PassageKind } from "@/domain/passages/passage.ts";
 import { PASSAGES_COPY } from "./passages.ts";
 
 const ADD = "Add";

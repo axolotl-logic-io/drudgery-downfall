@@ -3,6 +3,10 @@
 // keep every digit, and only the quest's people can read or change them.
 
 import { describe, expect, test } from "vitest";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { Tally } from "@/domain/tallies/tally.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
@@ -11,11 +15,8 @@ import {
   incrementTally,
   setTallyDay,
 } from "@/server/writes/tallies/tally-store.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
-import { addDays } from "@/shared/domain/streaks/streaks.ts";
-import { TALLY_DAYS, type Tally } from "@/shared/domain/tallies/tally.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { addDays } from "@/shared/rules/streaks/streaks.ts";
 import {
   addInvitee,
   addMember,

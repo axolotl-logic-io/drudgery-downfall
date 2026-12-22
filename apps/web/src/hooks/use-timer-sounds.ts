@@ -1,9 +1,6 @@
 import { useEffect, useRef } from "react";
+import type { TimerPhase, TimerSchedule } from "@/domain/timer/schedule.ts";
 import { playSound } from "@/shared/browser/sound-effects.ts";
-import type {
-  TimerPhase,
-  TimerSchedule,
-} from "@/shared/domain/timer/schedule.ts";
 import { timerPath } from "@/shared/paths/timer-path.ts";
 
 // How late the timer may notice a period's start and still play its sound.

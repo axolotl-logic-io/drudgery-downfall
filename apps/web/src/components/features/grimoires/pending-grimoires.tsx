@@ -6,12 +6,12 @@ import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import { PENDING_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,
-} from "@/shared/domain/grimoires/membership.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+} from "@/domain/grimoires/membership.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 // One invitation as a notice: who invited the user to which quest, with

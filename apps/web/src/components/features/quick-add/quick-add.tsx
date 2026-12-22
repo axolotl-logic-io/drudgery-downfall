@@ -25,17 +25,17 @@ import { SelectField } from "@/components/ui/field.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import type {
+  QuickAddGrimoire,
+  QuickAddRequest,
+} from "@/domain/passages/quick-add.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/hooks/use-grimoire-action.ts";
 import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
-import {
-  checkQuickAddText,
-  type QuickAddGrimoire,
-  type QuickAddRequest,
-} from "@/shared/domain/passages/quick-add.ts";
-import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { checkQuickAddText } from "@/shared/rules/passages/quick-add.ts";
 
 type SaveQuickAdd = (
   request: QuickAddRequest,

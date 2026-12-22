@@ -10,22 +10,20 @@ import {
 import { z } from "zod";
 import { startCurrentTimerAction } from "@/actions/timer/current-timer-actions.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import { USER_ID, type UserId } from "@/domain/ids.ts";
+import {
+  CURRENT_TIMER,
+  type CurrentTimer,
+} from "@/domain/timer/current-timer.ts";
+import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { useTimerNow } from "@/hooks/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
 import { useTimerSync } from "@/hooks/use-timer-sync.ts";
-import { systemNowMs } from "@/shared/domain/clock.ts";
-import { USER_ID, type UserId } from "@/shared/domain/ids.ts";
-import {
-  CURRENT_TIMER,
-  type CurrentTimer,
-} from "@/shared/domain/timer/current-timer.ts";
-import {
-  GLOBAL_START_MS,
-  type TimerSchedule,
-} from "@/shared/domain/timer/schedule.ts";
-import { activeTimer } from "@/shared/domain/timer/sprints.ts";
+import { systemNowMs } from "@/shared/clock.ts";
+import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
+import { activeTimer } from "@/shared/rules/timer/sprints.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 

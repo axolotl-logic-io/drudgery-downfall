@@ -5,6 +5,12 @@
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
+import type { User } from "@/domain/accounts/user.ts";
+import type { ZoteroNoteId } from "@/domain/zotero/zotero.ts";
+import type {
+  ZoteroPassage,
+  ZoteroReference,
+} from "@/domain/zotero/zotero-passage.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { saveUserName } from "@/server/writes/accounts/users-store.ts";
@@ -15,13 +21,7 @@ import {
   saveZoteroNote,
 } from "@/server/writes/zotero/zotero-passage-store.ts";
 import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/domain/accounts/user.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { ZoteroNoteId } from "@/shared/domain/zotero/zotero.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReference,
-} from "@/shared/domain/zotero/zotero-passage.ts";
+import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import {
   addInvitee,
   addMember,

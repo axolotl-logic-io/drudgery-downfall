@@ -11,7 +11,7 @@ import {
   type EmailMessage,
   emailSender,
 } from "@/server/infrastructure/email/email-message.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 // Resend refuses a request without a User-Agent.

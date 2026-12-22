@@ -41,20 +41,20 @@ import {
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { Passage, PassageId } from "@/domain/passages/passage.ts";
 import type {
   ReferenceChange,
   WorksCitedEntry,
   ZoteroReferenceId,
-} from "@/shared/domain/zotero/zotero.ts";
+} from "@/domain/zotero/zotero.ts";
 import type {
   ZoteroReference,
   ZoteroReferenceSummary,
-} from "@/shared/domain/zotero/zotero-passage.ts";
+} from "@/domain/zotero/zotero-passage.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import { romanNumeral } from "@/shared/format/roman-numeral.ts";
+import { plainText } from "@/shared/text/zotero/works-cited.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;

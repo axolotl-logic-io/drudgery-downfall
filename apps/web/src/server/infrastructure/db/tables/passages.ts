@@ -30,7 +30,7 @@ const passages = pgTable(
       .references(() => quests.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
-    // The passage's kind (src/shared/domain/passages/passage.ts). A Zotero
+    // The passage's kind (src/domain/passages/passage.ts). A Zotero
     // List passage is stored as "zotero-collection".
     type: text("type").notNull(),
     essayWordGoal: integer("essay_word_goal"),
@@ -104,7 +104,7 @@ const tasks = pgTable(
 
 // When a passage takes place: every week on its days, from its start minute
 // up to its end minute, in its owner's time zone
-// (src/shared/domain/schedules/schedule-hours.ts). While it does, the
+// (src/shared/rules/schedules/schedule-hours.ts). While it does, the
 // header shows the passage's name in the schedule's color.
 const passageSchedules = pgTable(
   "passage_schedules",

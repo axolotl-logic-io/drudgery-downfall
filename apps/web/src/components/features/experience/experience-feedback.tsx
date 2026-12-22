@@ -14,14 +14,14 @@ import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
-import { circleAt, titleOf } from "@/shared/domain/experience/experience.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/shared/domain/experience/feedback-totals.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
+} from "@/domain/experience/feedback-totals.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
+import { circleAt, titleOf } from "@/shared/rules/experience/experience.ts";
 
 interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;

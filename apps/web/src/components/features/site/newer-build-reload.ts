@@ -6,7 +6,7 @@
 // case after it shows the unknown message instead of reloading again. Only
 // the browser imports this module.
 
-import { systemNowMs } from "@/shared/domain/clock.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 
 type ReloadStampStorage = Pick<Storage, "getItem" | "setItem">;
 
