@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
-import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { StoryState } from "../../../fixtures/story-state.tsx";
 

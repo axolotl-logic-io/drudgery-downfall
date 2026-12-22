@@ -1,7 +1,7 @@
 import {
   ReconnectForm,
   ZoteroPassagePage,
-} from "@/client/features/zotero/zotero-passage-page.tsx";
+} from "@/components/features/zotero/zotero-passage-page.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   POPULATED_ZOTERO,

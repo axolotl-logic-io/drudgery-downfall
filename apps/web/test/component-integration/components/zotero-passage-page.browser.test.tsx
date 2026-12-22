@@ -14,7 +14,7 @@ import {
   saveZoteroPassageSettingsAction,
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
+import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";

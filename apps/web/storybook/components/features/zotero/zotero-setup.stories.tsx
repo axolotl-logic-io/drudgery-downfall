@@ -1,4 +1,4 @@
-import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
+import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import type { CollectionNode } from "@/shared/domain/zotero/zotero-setup.ts";
 import preview from "../../../../.storybook/preview.tsx";

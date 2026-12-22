@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { DialogActions } from "@/components/ui/dialog-actions.tsx";
@@ -26,7 +27,6 @@ import {
   type CitationReference,
   matchingReferences,
 } from "@/shared/domain/essays/citation.ts";
-import { WorksCitedText } from "@/shared/presentation/zotero/works-cited-text.tsx";
 
 function ReferenceChoice({
   reference,

@@ -3,7 +3,7 @@ import {
   NO_FILTERS,
   referencesInView,
   withReferenceChange,
-} from "@/shared/presentation/zotero/reference-view.ts";
+} from "@/components/features/zotero/reference-view.ts";
 import { note, reference } from "../../support/zotero/reference-test-kit.ts";
 
 describe("Zotero List passage filters", () => {

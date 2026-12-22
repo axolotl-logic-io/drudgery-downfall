@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { ZoteroFilterMenu } from "@/client/features/zotero/zotero-filters.tsx";
-import type { ReferenceFilters } from "@/shared/presentation/zotero/reference-view.ts";
+import type { ReferenceFilters } from "@/components/features/zotero/reference-view.ts";
+import { ZoteroFilterMenu } from "@/components/features/zotero/zotero-filters.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { StoryState } from "../../../fixtures/story-state.tsx";
 import { NO_FILTERS } from "../../../fixtures/zotero.ts";

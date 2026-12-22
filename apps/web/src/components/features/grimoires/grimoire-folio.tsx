@@ -5,7 +5,6 @@ import {
   pinPassageAction,
   placePinnedPassageAction,
 } from "@/actions/passages/passage-pin-actions.ts";
-import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
 import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { AllPassagesTable } from "@/components/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
@@ -15,6 +14,7 @@ import type {
   PassageSummary,
   PinChanger,
 } from "@/components/features/passages/passage-summary.ts";
+import { PinnedZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
 import { PinnedSection } from "@/components/ui/pinned-section.tsx";
 import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";

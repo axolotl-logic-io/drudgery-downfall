@@ -1,4 +1,4 @@
-import { WorksCitedText } from "@/shared/presentation/zotero/works-cited-text.tsx";
+import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

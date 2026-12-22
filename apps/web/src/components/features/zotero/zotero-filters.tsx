@@ -2,6 +2,11 @@
 
 import { type JSX, type ReactNode, useCallback } from "react";
 import {
+  filtersOn,
+  NO_FILTERS,
+  type ReferenceFilters,
+} from "@/components/features/zotero/reference-view.ts";
+import {
   ActionsMenu,
   MenuAction,
   MenuCheck,
@@ -11,11 +16,6 @@ import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import {
-  filtersOn,
-  NO_FILTERS,
-  type ReferenceFilters,
-} from "@/shared/presentation/zotero/reference-view.ts";
 
 const COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 

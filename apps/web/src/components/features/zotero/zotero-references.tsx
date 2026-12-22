@@ -21,6 +21,14 @@ import {
 } from "@/components/features/passages/passage-heading.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
+import {
+  filtersOn,
+  type ReferenceFilters,
+  referencesInView,
+  shownCheck,
+  splitReferences,
+} from "@/components/features/zotero/reference-view.ts";
+import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
 import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
@@ -47,14 +55,6 @@ import type {
   ZoteroReferenceSummary,
 } from "@/shared/domain/zotero/zotero-passage.ts";
 import { romanNumeral } from "@/shared/format/roman-numeral.ts";
-import {
-  filtersOn,
-  type ReferenceFilters,
-  referencesInView,
-  shownCheck,
-  splitReferences,
-} from "@/shared/presentation/zotero/reference-view.ts";
-import { WorksCitedText } from "@/shared/presentation/zotero/works-cited-text.tsx";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;

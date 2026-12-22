@@ -17,9 +17,9 @@ import {
   removeZoteroPassageAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import { PassageSchedules } from "@/components/features/schedules/passage-schedules.tsx";
+import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import {

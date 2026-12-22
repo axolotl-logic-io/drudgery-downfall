@@ -12,7 +12,7 @@ import {
   createZoteroPassageAction,
   disconnectZoteroAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";

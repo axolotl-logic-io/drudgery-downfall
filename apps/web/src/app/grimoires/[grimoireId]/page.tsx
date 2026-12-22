@@ -1,8 +1,6 @@
 import type { Viewport } from "next";
 import type { JSX } from "react";
 import { z } from "zod";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
-import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
@@ -13,6 +11,8 @@ import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
+import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
+import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
