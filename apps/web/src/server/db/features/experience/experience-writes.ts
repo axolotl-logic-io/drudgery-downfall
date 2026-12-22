@@ -1,17 +1,12 @@
 // Each user's event counts, one row per point (src/server/db/tables/events.ts).
 // The writes that save what a user does add and take back counts in the same
-// transaction, so a point is there exactly while what gave it stands.
-import { and, desc, eq, inArray, ne, type SQL } from "drizzle-orm";
-import type {
-  Event,
-  RecordedEventKind,
-} from "@/domain/experience/experience.ts";
+// transaction, so a point is there exactly while what gave it stands. A
+// check-off is given in src/server/db/features/experience/check-off-parts.ts.
+import { and, desc, eq, inArray } from "drizzle-orm";
+import type { RecordedEventKind } from "@/domain/experience/experience.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
-import type { Database, Transaction } from "@/server/db/shared/client.ts";
-import { events, sharedHealing } from "@/server/db/tables/events.ts";
-import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
+import { events } from "@/server/db/tables/events.ts";
 
 // Who gains counts, and the quest they did it in.
 interface PointGainer {
@@ -43,79 +38,28 @@ async function recordEvents(
   );
 }
 
-// The author keeps their experience and hit. For a recurring check-off,
-// snapshot the other people who share its healing in the same transaction.
-async function recordCheckOff(
+// Takes back the newest check-off of each task, by its number, whoever gained
+// it.
+async function takeBackCheckOffs(
   tx: Transaction,
-  { user, questId }: PointGainer,
-  {
-    source,
-    cadence,
-  }: { readonly source: string; readonly cadence: Cadence | undefined },
-  times?: {
-    readonly gainedAt: SQL;
-    readonly recordedAt: Date;
-  },
-): Promise<void> {
-  const [event] = await tx
-    .insert(events)
-    .values({
-      userId: user,
-      questId,
-      source,
-      event: "checking-off",
-      checkOffCadence: cadence,
-      ...times,
-    })
-    .returning({ id: events.id });
-  if (event === undefined || cadence === undefined) {
-    return;
-  }
-  const recipients = await tx
-    .select({ userId: quests.userId })
-    .from(quests)
-    .where(and(eq(quests.id, questId), ne(quests.userId, user)))
-    .unionAll(
-      tx
-        .select({ userId: grimoireMembers.userId })
-        .from(grimoireMembers)
-        .where(
-          and(
-            eq(grimoireMembers.questId, questId),
-            ne(grimoireMembers.userId, user),
-          ),
-        ),
-    );
-  if (recipients.length > 0) {
-    await tx
-      .insert(sharedHealing)
-      .values(recipients.map(({ userId }) => ({ userId, eventId: event.id })));
-  }
-}
-
-// Takes back the newest point the event gained from each source, whoever
-// gained it.
-async function takeBackEvents(
-  database: Database,
-  event: Event,
   questId: GrimoireId,
   sources: readonly string[],
 ): Promise<void> {
   if (sources.length === 0) {
     return;
   }
-  const newest = database
+  const newest = tx
     .selectDistinctOn([events.source], { id: events.id })
     .from(events)
     .where(
       and(
         eq(events.questId, questId),
-        eq(events.event, event),
+        eq(events.event, "checking-off"),
         inArray(events.source, [...sources]),
       ),
     )
     .orderBy(events.source, desc(events.gainedAt), desc(events.id));
-  await database.delete(events).where(inArray(events.id, newest));
+  await tx.delete(events).where(inArray(events.id, newest));
 }
 
-export { recordCheckOff, recordEvents, takeBackEvents };
+export { recordEvents, takeBackCheckOffs };

@@ -1,0 +1,193 @@
+// A quest with a recurring task, its check-off history, and the instants the
+// streak tests read it at.
+import { eq } from "drizzle-orm";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
+import type {
+  Cadence,
+  TaskHistory,
+  TrackedTask,
+} from "@/domain/streaks/streaks.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { tasks } from "@/server/db/tables/passages.ts";
+import { testData } from "../../support/test-database/data-test-kit.ts";
+import { testUser } from "../../support/test-database/user-test-kit.ts";
+
+interface Morning {
+  readonly owner: User;
+  readonly quest: Grimoire;
+  readonly tasksPassage: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly stretch: Task;
+  readonly water: Task;
+}
+
+// The owner's quest with two tasks: Stretch, recurring with the cadence,
+// daily unless given, and Water, a one-off.
+async function morningTasks(cadence: Cadence = "daily"): Promise<Morning> {
+  const owner = await testUser();
+  const quest = await testData(owner).quest("Morning");
+  const [tasksPassage] = await readPassages(owner.id, quest.id);
+  if (tasksPassage === undefined) {
+    throw new Error("The starting lists were not saved");
+  }
+  // Added one after the other, so Stretch takes the first task number.
+  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
+    kind: "add",
+    text: "Stretch",
+    cadence,
+  });
+  await writePassageContents(owner.id, quest.id, tasksPassage.id, {
+    kind: "add",
+    text: "Water the plants",
+  });
+  const [stretch, water] = await readTasksNow(
+    owner.id,
+    quest.id,
+    tasksPassage.id,
+  );
+  if (stretch === undefined || water === undefined) {
+    throw new Error("The tasks were not saved");
+  }
+  return { owner, quest, tasksPassage, stretch, water };
+}
+
+// The owner's quest with two tasks checked off today: Stretch, recurring
+// with the cadence, daily unless given, and Water, a one-off.
+async function morning(cadence: Cadence = "daily"): Promise<Morning> {
+  const found = await morningTasks(cadence);
+  const { owner, quest, tasksPassage, stretch, water } = found;
+  await Promise.all(
+    [stretch, water].map(({ id }) =>
+      writePassageContents(owner.id, quest.id, tasksPassage.id, {
+        kind: "check",
+        id,
+        checkedOff: true,
+      }),
+    ),
+  );
+  return found;
+}
+
+// The quest's tasks, in the owner's time zone, as though added at the
+// moment.
+async function addedAt(quest: Grimoire, moment: Date): Promise<void> {
+  await getDb()
+    .update(tasks)
+    .set({ createdAt: moment })
+    .where(eq(tasks.questId, quest.id));
+}
+
+// The quest as Home's table of streaks shows it to user at the instant now,
+// or undefined when it has no recurring task or isn't open to them.
+async function streakGrimoireOf(
+  user: User,
+  quest: Grimoire,
+  now: Date,
+): Promise<StreakGrimoire | undefined> {
+  const read = await readStreakGrimoires(user.id, now);
+  return read.find((each) => each.quest.id === quest.id);
+}
+
+// The quest's check-off history as user reads it at the instant now.
+async function historyOf(
+  user: User,
+  quest: Grimoire,
+  now: Date,
+): Promise<TaskHistory | undefined> {
+  return (await streakGrimoireOf(user, quest, now))?.history;
+}
+
+// The quest's recurring tasks as Home shows them to user at the instant now.
+async function recurringTasksOf(
+  user: User,
+  quest: Grimoire,
+  now: Date,
+): Promise<readonly TrackedTask[]> {
+  return (await streakGrimoireOf(user, quest, now))?.tasks ?? [];
+}
+
+// Stretch's check-off dates and today in the owner's time zone, and
+// whether it is done, read at the instant now.
+async function streakAt(
+  owner: User,
+  quest: Grimoire,
+  now: Date,
+): Promise<{
+  readonly today: string | undefined;
+  readonly dates: readonly string[] | undefined;
+  readonly done: boolean | undefined;
+}> {
+  const read = await streakGrimoireOf(owner, quest, now);
+  const [stretch] = read?.tasks ?? [];
+  return {
+    today: read?.history.today,
+    dates: read?.history.checkOffs.find(
+      ({ number }) => number === stretch?.number,
+    )?.dates,
+    done: stretch?.done,
+  };
+}
+
+const DAY_MS = 86_400_000;
+// When the tasks of the streaks below were added, well before any instant
+// they are read at.
+const ADDED = new Date("2025-12-01T00:00:00Z");
+// The instant most streaks below are read at: noon UTC on Tuesday 10 March
+// 2026.
+const NOW = new Date("2026-03-10T12:00:00Z");
+// Tokyo keeps UTC+9 all year, so the midnight that starts its 11 March is
+// 15:00 UTC on the 10th.
+const TOKYO = "Asia/Tokyo";
+// Kiritimati is 14 hours ahead of UTC, so the midnight that starts its 11
+// March is 10:00 UTC on the 10th.
+const KIRITIMATI = "Pacific/Kiritimati";
+const KIRITIMATI_MIDNIGHT = new Date("2026-03-10T10:00:00Z");
+const TOKYO_MIDNIGHT = new Date("2026-03-10T15:00:00Z");
+// New York moves its clocks from 02:00 EST to 03:00 EDT on Sunday 8 March
+// 2026, so that day lasts 23 hours, and the midnight that ends it is 04:00
+// UTC on the 9th, not 05:00 as the midnight that started it was.
+const NEW_YORK = "America/New_York";
+const NEW_YORK_MONDAY = new Date("2026-03-09T04:00:00Z");
+// Days after a week's Sunday.
+const THURSDAY = 4;
+const SATURDAY = 6;
+
+// The dates of a task's check-offs in the quest's history, read at the
+// instant now, NOW unless given.
+async function checkOffDates(
+  owner: User,
+  quest: Grimoire,
+  number: number,
+  now: Date = NOW,
+): Promise<readonly string[] | undefined> {
+  const history = await historyOf(owner, quest, now);
+  return history?.checkOffs.find((each) => each.number === number)?.dates;
+}
+
+export type { Morning };
+export {
+  ADDED,
+  addedAt,
+  checkOffDates,
+  DAY_MS,
+  historyOf,
+  KIRITIMATI,
+  KIRITIMATI_MIDNIGHT,
+  morning,
+  morningTasks,
+  NEW_YORK,
+  NEW_YORK_MONDAY,
+  NOW,
+  recurringTasksOf,
+  SATURDAY,
+  streakAt,
+  THURSDAY,
+  TOKYO,
+  TOKYO_MIDNIGHT,
+};

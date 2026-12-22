@@ -7,6 +7,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
+  doesWriteExpireRead,
   tagsExpiredBy,
   tagsKeptBy,
 } from "../test-database/read-cache-test-kit.ts";
@@ -63,6 +64,21 @@ describe("essay notes", () => {
       ok: false,
       message: ESSAY_COPY.notes.unavailable,
     });
+
+    // The owner's page may still show the note, so its reads expire.
+    await expect(
+      doesWriteExpireRead(
+        () => readEssayNotes(owner.id, address),
+        async () => {
+          await expect(
+            saveEssayNoteAction({ ...address, id: newest?.id, text: "" }),
+          ).resolves.toStrictEqual({
+            ok: false,
+            message: ESSAY_COPY.notes.unavailable,
+          });
+        },
+      ),
+    ).resolves.toBe(true);
   });
 
   test("outsiders can't read or change an essay's notes, and empty or long notes are refused", async () => {
@@ -100,8 +116,12 @@ describe("essay notes", () => {
       message: ESSAY_COPY.notes.unavailable,
     });
 
-    await saveEssayNoteAction({ ...address, id: note?.id, text: "" });
-
+    await expect(
+      saveEssayNoteAction({ ...address, id: note?.id, text: "" }),
+    ).resolves.toStrictEqual({
+      ok: false,
+      message: ESSAY_COPY.notes.unavailable,
+    });
     await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
       { text: "Measure the stool" },
     ]);

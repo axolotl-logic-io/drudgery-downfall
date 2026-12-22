@@ -3,6 +3,8 @@ import type { EssayExport } from "@/domain/essays/essay-export.ts";
 import type { EntryRun } from "@/domain/zotero/zotero.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 
+type ExportFormat = "rich" | "plain" | "markdown" | "word";
+
 interface ExportBlock {
   readonly key: string;
   readonly kind: "title" | "section" | "paragraph" | "works-cited" | "entry";
@@ -164,7 +166,7 @@ function exportHtml(blocks: readonly ExportBlock[]): string {
   return `<div style="${RICH_SHEET}">${body}</div>`;
 }
 
-export type { ExportBlock };
+export type { ExportBlock, ExportFormat };
 export {
   exportBlocks,
   exportFilename,

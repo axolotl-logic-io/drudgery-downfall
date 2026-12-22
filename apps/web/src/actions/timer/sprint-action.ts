@@ -22,7 +22,7 @@ async function readSprintWordsAction(
     return undefined;
   }
   const { history } = await readCurrentTimer(user.id);
-  return readSprintWords(user.id, input.questId, history, systemNow());
+  return readSprintWords(user, input.questId, history, systemNow());
 }
 
 export { readSprintWordsAction };

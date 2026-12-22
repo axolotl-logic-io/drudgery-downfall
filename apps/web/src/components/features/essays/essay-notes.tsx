@@ -7,7 +7,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useTransition,
 } from "react";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
@@ -22,10 +21,14 @@ import { ESSAY_COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/essays/essay-note.ts";
 import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useRequest } from "@/hooks/use-request.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
+
+// Add a note's place among the notes' ids.
+const ADD = "add";
 
 // The Notes tab of an essay's grimoire panel: the essay's notes, newest
 // first, with Add a note, Edit and Delete.
@@ -39,25 +42,31 @@ function EssayNotes({
   const [editor, setEditor] = useState<EssayNote | "new" | undefined>(
     undefined,
   );
-  const [deleting, startDeleting] = useTransition();
-  const show = useNotification();
-  const addRef = useRef<HTMLButtonElement>(null);
-  const refocusRef = useRef(false);
+  const { busy: deleting, request } = useRequest(COPY.failed);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Whose button takes the focus lost with an editor or a note: a note's
+  // Edit, by the note's id, or Add a note.
+  const refocusRef = useRef<string | undefined>(undefined);
   const busy = editor !== undefined || deleting;
   const add = useCallback((): void => {
     setEditor("new");
   }, []);
   const stop = useCallback((): void => {
-    refocusRef.current = true;
+    refocusRef.current = ADD;
     setEditor(undefined);
   }, []);
-  // When the editor closes, focus moves back to Add a note.
   useLayoutEffect(() => {
-    if (editor === undefined && refocusRef.current) {
-      refocusRef.current = false;
-      addRef.current?.focus();
+    const target = refocusRef.current;
+    if (busy || target === undefined) {
+      return;
     }
-  }, [editor]);
+    refocusRef.current = undefined;
+    if (document.activeElement === document.body) {
+      rootRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-note="${target}"]`)
+        ?.focus();
+    }
+  }, [busy]);
   const save = useCallback(
     (text: string): Promise<NoteSaveResult> => {
       let id: string | undefined;
@@ -78,19 +87,23 @@ function EssayNotes({
   const remove = useCallback(
     (event: MouseEvent<HTMLButtonElement>): void => {
       const { note: id } = event.currentTarget.dataset;
-      startDeleting(async () => {
-        let result: NoteSaveResult = { ok: false };
-        try {
-          result = await saveEssayNoteAction({ ...address, id, text: "" });
-        } catch {
-          // The notification below reports the failure.
-        }
-        if (!result.ok) {
-          show(result.message ?? COPY.failed, { error: true });
-        }
-      });
+      const at = notes.findIndex((note) => note.id === id);
+      refocusRef.current = id;
+      reportAsyncEventFailure(
+        request(async () => {
+          const result = await saveEssayNoteAction({
+            ...address,
+            id,
+            text: "",
+          });
+          if (result.ok) {
+            refocusRef.current = (notes[at + 1] ?? notes[at - 1])?.id ?? ADD;
+          }
+          return result;
+        }),
+      );
     },
-    [address, show],
+    [address, notes, request],
   );
   function form(initial: string): JSX.Element {
     return (
@@ -146,7 +159,7 @@ function EssayNotes({
       variant="secondary"
       icon="plus"
       className="justify-center"
-      ref={addRef}
+      data-note={ADD}
       disabled={busy}
       onClick={add}
     >
@@ -161,7 +174,7 @@ function EssayNotes({
     list = <NoteList aria-label={COPY.heading}>{notes.map(row)}</NoteList>;
   }
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="grid min-w-0 gap-4" ref={rootRef}>
       {top}
       {list}
     </div>

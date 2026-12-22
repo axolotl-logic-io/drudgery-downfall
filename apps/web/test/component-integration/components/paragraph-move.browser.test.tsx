@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -15,15 +16,17 @@ import { refresh } from "./router-test-kit.ts";
 
 vi.mock(import("next/navigation"), () => import("./router-test-kit.ts"));
 
+type Section = Extract<OutlineNode, { readonly kind: "section" }>;
+
 const GRIMOIRE = grimoireIdFixture();
 const ESSAY = PASSAGE_ID.parse(crypto.randomUUID());
-const FLOODS: OutlineNode = {
+const FLOODS: Section = {
   id: NODE_ID.parse(crypto.randomUUID()),
   kind: "section",
   parentId: null,
   name: "Floods",
 };
-const AFTERMATH: OutlineNode = {
+const AFTERMATH: Section = {
   id: NODE_ID.parse(crypto.randomUUID()),
   kind: "section",
   parentId: null,
@@ -37,26 +40,32 @@ const current: ParagraphView = {
   citations: [],
 };
 
+// The editor as the page renders it while the paragraph is in section.
+function editor(section: Section): JSX.Element {
+  const placed = { ...current, section: section.name };
+  return (
+    <ParagraphEditor
+      address={{ questId: GRIMOIRE, essayId: ESSAY }}
+      title="Rivers Remembered"
+      target={{ id: current.id }}
+      view={{
+        paragraphs: [placed],
+        current: placed,
+        index: 0,
+        section: section.name,
+        sectionId: section.id,
+        sections: [FLOODS, AFTERMATH],
+        canJoin: false,
+        collections: [],
+      }}
+    />
+  );
+}
+
 describe("paragraph editor", () => {
   test("moves the open paragraph to another section", async () => {
     const move = holdAction(vi.mocked(changeOutlineAction));
-    await render(
-      <ParagraphEditor
-        address={{ questId: GRIMOIRE, essayId: ESSAY }}
-        title="Rivers Remembered"
-        target={{ id: current.id }}
-        view={{
-          paragraphs: [current],
-          current,
-          index: 0,
-          section: current.section,
-          sectionId: FLOODS.id,
-          sections: [FLOODS, AFTERMATH],
-          canJoin: false,
-          collections: [],
-        }}
-      />,
-    );
+    const { rerender } = await render(editor(FLOODS));
     const open = page.getByRole(...named("button", COPY.moveTo));
     await open.click();
     const destination = page.getByRole(...named("combobox", COPY.destination));
@@ -83,6 +92,14 @@ describe("paragraph editor", () => {
 
     await expect.element(page.getByText(COPY.moved)).toBeInTheDocument();
     await expect.element(open).toHaveFocus();
-    expect(refresh).toHaveBeenCalledExactlyOnceWith();
+
+    // The action's answer carries the page again, so nothing asks for it.
+    expect(refresh).not.toHaveBeenCalled();
+
+    await rerender(editor(AFTERMATH));
+
+    await expect
+      .element(page.getByRole(...named("heading", AFTERMATH.name)))
+      .toBeVisible();
   });
 });

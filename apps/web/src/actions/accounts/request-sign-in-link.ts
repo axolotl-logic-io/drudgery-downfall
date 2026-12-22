@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { LOGIN_COPY } from "@/copy/login.ts";
 import { EMAIL_FIELD } from "@/domain/accounts/email.ts";
 import type { LinkRequestState } from "@/domain/accounts/link-request-state.ts";
@@ -10,7 +11,6 @@ import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
 } from "@/shared/constants/routes.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
 
 // Keep the address as typed so the form can show it again.
@@ -65,19 +65,21 @@ async function requestSignInLinkAction(
   }
   const requestHeaders = await headers();
   const destination = signInDestination(requestHeaders);
-  try {
-    await requestSignInLink({
-      email: email.data,
-      requestHeaders,
-      destination,
-    });
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { kind: "error", message: error.message, email: email.data };
-    }
-    throw error;
-  }
-  return { kind: "sent", message: LOGIN_COPY.checkEmail, email: email.data };
+  return await refuseAppError(
+    async (): Promise<LinkRequestState> => {
+      await requestSignInLink({
+        email: email.data,
+        requestHeaders,
+        destination,
+      });
+      return {
+        kind: "sent",
+        message: LOGIN_COPY.checkEmail,
+        email: email.data,
+      };
+    },
+    (message) => ({ kind: "error", message, email: email.data }),
+  );
 }
 
 export { requestSignInLinkAction };

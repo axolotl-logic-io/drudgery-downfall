@@ -42,19 +42,3 @@ export const Margin = meta.story({
     </NoteList>
   ),
 });
-
-export const Item = meta.story({
-  render: () => (
-    <NoteList variant="item">
-      {NOTES.map((note) => (
-        <NoteEntry key={note.text}>
-          <NoteBody
-            item={true}
-            metadata={<span>{note.when}</span>}
-            text={note.text}
-          />
-        </NoteEntry>
-      ))}
-    </NoteList>
-  ),
-});

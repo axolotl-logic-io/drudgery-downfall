@@ -1,23 +1,33 @@
 // Users of a server test or an e2e test, in the test database. Each is new,
 // under an address no other test uses, so tests running beside it never see
 // its data. The server tests' setup file (vitest.server-setup.ts) and the
-// e2e fixtures (test/system/fixtures.ts) delete them, with everything they own and
-// their rate-limit rows, after each test.
+// e2e fixtures (test/support/playwright/fixtures.ts) delete them, with
+// everything they own and their rate-limit rows, after each test.
 //
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
-import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
+import { toUser } from "@/server/db/features/accounts/user-rows.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { normalizeEmail } from "@/shared/text/accounts/email.ts";
+import { endRateLimitWindowsFor } from "./rate-limit-test-kit.ts";
 
 // The users this test has made and not yet deleted.
 const madeUsers: User[] = [];
 // Addresses this test handed out for the site to make accounts for, such as
 // by a quest invitation.
 const madeAddresses: string[] = [];
+
+// The account for the address, in any case and with spaces around, or
+// undefined if it has none.
+async function findUserByEmail(email: string): Promise<User | undefined> {
+  const [row] = await getDb()
+    .select()
+    .from(users)
+    .where(eq(users.email, normalizeEmail(email)));
+  return toUser(row);
+}
 
 // Fixtures may create accounts directly; runtime account creation requires
 // confirming an emailed verification link and has no public create-by-address export.
@@ -80,4 +90,4 @@ async function deleteTestUsers(): Promise<void> {
   );
 }
 
-export { deleteTestUsers, testAddress, testUser };
+export { deleteTestUsers, findUserByEmail, testAddress, testUser };

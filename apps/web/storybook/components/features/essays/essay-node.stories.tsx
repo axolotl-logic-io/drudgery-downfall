@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { EssayNode } from "@/components/features/essays/essay-node.tsx";
-import { ReorderableList } from "@/components/ui/placement.tsx";
+import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   ADDRESS,

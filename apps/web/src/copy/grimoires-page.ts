@@ -1,6 +1,7 @@
 import { formatCount } from "./count.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "./grimoire-overview.ts";
 import { NEW_GRIMOIRE_COPY } from "./grimoires.ts";
+import { PASSAGES_COPY } from "./passages.ts";
 import { pageTitle } from "./site.ts";
 
 const NAME = "Grimoires";
@@ -33,12 +34,7 @@ const GRIMOIRES_PAGE_COPY = {
   results: "Search results",
   grimoires: "Grimoires",
   passageMatches: "Passages and tasks",
-  matchCount: (count: number): string => {
-    if (count === 1) {
-      return "1 task";
-    }
-    return `${formatCount(count)} tasks`;
-  },
+  matchCount: PASSAGES_COPY.itemCount,
   pinned: "Pinned grimoires",
   pinCount: (count: number): string => {
     if (count === 1) {

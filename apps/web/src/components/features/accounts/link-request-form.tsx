@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  type JSX,
-  useActionState,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, useCallback, useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
+import { LOGIN_COPY } from "@/copy/login.ts";
 import type { LinkRequestState } from "@/domain/accounts/link-request-state.ts";
+import { useFormAction } from "@/hooks/use-form-action.ts";
 import { IDLE } from "@/shared/constants/link-request.ts";
 
 interface LinkRequestFormWords {
@@ -29,12 +24,20 @@ function fieldError(state: LinkRequestState): string | undefined {
   return undefined;
 }
 
-// The address to show again: React clears the form once the action ends.
+// The address to show again, on a page the action answered before hydration.
 function emailToShow(state: LinkRequestState): string {
   if (state.kind === "idle") {
     return "";
   }
   return state.email;
+}
+
+function sendFailed(previous: LinkRequestState): LinkRequestState {
+  return {
+    kind: "error",
+    message: LOGIN_COPY.sendFailed,
+    email: emailToShow(previous),
+  };
 }
 
 // What the status line says: that the request is on its way, then, once
@@ -57,17 +60,14 @@ function statusOf(
 export function LinkRequestForm({
   action,
   words,
-  clearOnSent,
 }: {
   readonly action: (
     state: LinkRequestState,
     formData: FormData,
   ) => Promise<LinkRequestState>;
   readonly words: LinkRequestFormWords;
-  readonly clearOnSent?: boolean;
 }): JSX.Element {
-  const [state, submit, pending] = useActionState(action, IDLE);
-  const formRef = useRef<HTMLFormElement>(null);
+  const { state, form, pending } = useFormAction(action, IDLE, sendFailed);
   const [edited, setEdited] = useState<boolean>(false);
   const edit = useCallback((): void => {
     setEdited(true);
@@ -75,30 +75,17 @@ export function LinkRequestForm({
   const beginSubmission = useCallback((): void => {
     setEdited(false);
   }, []);
-  useEffect(() => {
-    if (clearOnSent === true && state.kind === "sent" && !pending) {
-      const field = formRef.current?.elements.namedItem("email");
-      if (field instanceof HTMLElement) {
-        field.focus();
-      }
-    }
-  }, [clearOnSent, state, pending]);
-  let email = emailToShow(state);
-  if (clearOnSent === true && state.kind === "sent") {
-    email = "";
-  }
   return (
     <Stack
       as="form"
-      ref={formRef}
-      action={submit}
+      {...form}
       onInput={edit}
-      onSubmit={beginSubmission}
+      onSubmitCapture={beginSubmission}
       gap={4}
     >
       <TextField
         autoComplete="email"
-        defaultValue={email}
+        defaultValue={emailToShow(state)}
         error={fieldError(state)}
         label={words.emailLabel}
         name="email"

@@ -11,7 +11,6 @@ import { like } from "drizzle-orm";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   countSignInLinkRequest,
-  endRateLimitWindowsFor,
   type LimitAnswer,
 } from "@/server/db/features/accounts/rate-limits.ts";
 import { getDb } from "@/server/db/shared/client.ts";
@@ -212,74 +211,6 @@ describe("rate limits", () => {
 
       await expect(countSignInLinkRequest(address, client, now)).resolves.toBe(
         "allowed",
-      );
-    });
-  });
-
-  describe(endRateLimitWindowsFor, () => {
-    test("with an address, ends the address's windows from every client, and no other address's", async () => {
-      const now = new Date();
-      const [hers, other] = [newAddress(), newAddress()];
-      const client = newClient();
-
-      await expect(fillPair(hers, client, now)).resolves.toStrictEqual(FILLED);
-      await expect(fillPair(other, client, now)).resolves.toStrictEqual(FILLED);
-
-      await endRateLimitWindowsFor({ address: hers });
-
-      await expect(countSignInLinkRequest(hers, client, now)).resolves.toBe(
-        "allowed",
-      );
-      await expect(countSignInLinkRequest(other, client, now)).resolves.toBe(
-        "limited",
-      );
-    });
-
-    test("with a client, ends the client's windows for every address, and no other client's", async () => {
-      const now = new Date();
-      const address = newAddress();
-      const [hers, other] = [newClient(), newClient()];
-
-      await expect(fillPair(address, hers, now)).resolves.toStrictEqual(FILLED);
-      await expect(fillPair(address, other, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-
-      await endRateLimitWindowsFor({ clientKey: hers });
-
-      await expect(countSignInLinkRequest(address, hers, now)).resolves.toBe(
-        "allowed",
-      );
-      await expect(countSignInLinkRequest(address, other, now)).resolves.toBe(
-        "limited",
-      );
-    });
-
-    test("with both, ends only that address and client's window", async () => {
-      const now = new Date();
-      const [hers, other] = [newAddress(), newAddress()];
-      const [herClient, otherClient] = [newClient(), newClient()];
-
-      await expect(fillPair(hers, herClient, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-      await expect(fillPair(hers, otherClient, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-      await expect(fillPair(other, herClient, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-
-      await endRateLimitWindowsFor({ address: hers, clientKey: herClient });
-
-      await expect(countSignInLinkRequest(hers, herClient, now)).resolves.toBe(
-        "allowed",
-      );
-      await expect(
-        countSignInLinkRequest(hers, otherClient, now),
-      ).resolves.toBe("limited");
-      await expect(countSignInLinkRequest(other, herClient, now)).resolves.toBe(
-        "limited",
       );
     });
   });

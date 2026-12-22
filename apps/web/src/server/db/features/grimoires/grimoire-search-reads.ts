@@ -1,8 +1,7 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, not, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type {
   GrimoireSearchGrimoire,
-  GrimoireSearchListPassage,
   GrimoireSearchPassage,
 } from "@/domain/grimoires/grimoire-search.ts";
 import type { UserId } from "@/domain/ids.ts";
@@ -11,36 +10,22 @@ import {
   type ListPassageKind,
   PASSAGE_ID,
   PASSAGE_KIND,
+  type PassageId,
 } from "@/domain/passages/passage.ts";
 import { TASK_ID, type TaskId } from "@/domain/passages/task.ts";
-import type { LocalDate } from "@/domain/streaks/streaks.ts";
-import { readEssaySummary } from "@/server/db/features/essays/essay-reads.ts";
+import { readEssaySummaries } from "@/server/db/features/essays/essay-summary-reads.ts";
 import { containsText } from "@/server/db/features/grimoires/contains-text.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,
   sharingOf,
 } from "@/server/db/features/grimoires/grimoire-sharing.ts";
-import {
-  type Repeats,
-  taskSearchColumns,
-  withTaskRepeats,
-} from "@/server/db/features/tasks/task-search-details.ts";
 import { getDb } from "@/server/db/shared/client.ts";
-import {
-  databaseInstant,
-  databaseNow,
-} from "@/server/db/shared/database-clock.ts";
 import { keepGrimoiresReadToday } from "@/server/db/shared/grimoire-read-cache.ts";
-import {
-  checkedOffOnDate,
-  dateInTimeZone,
-} from "@/server/db/shared/grimoire-today.ts";
+import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
 import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { tallyDays } from "@/server/db/tables/tallies.ts";
-import { users } from "@/server/db/tables/users.ts";
 import { zoteroReferences } from "@/server/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
@@ -62,26 +47,14 @@ const GRIMOIRE_ORDER: readonly PgColumn[] = [
   passages.position,
 ];
 
-interface TaskMatch<Type extends ListPassageKind> {
-  readonly type: Type;
+// A task or tally whose text matches, and where it is. Its passage shows it
+// with the contents that the passage's own read gives.
+interface GrimoireSearchTask {
   readonly id: TaskId;
-  readonly text: string;
-  readonly list: GrimoireSearchListPassage<Type>;
+  readonly listId: PassageId;
+  readonly type: ListPassageKind;
   readonly quest: GrimoireSearchGrimoire;
 }
-
-type GrimoireSearchTask =
-  | (TaskMatch<"task"> & {
-      readonly done: boolean;
-      readonly earlier: boolean;
-      readonly number: number | null;
-      readonly repeats: Repeats | undefined;
-    })
-  | (TaskMatch<"tally"> & {
-      readonly today: LocalDate;
-      readonly dayTotal: string;
-      readonly total: string;
-    });
 
 interface GrimoireSearch {
   readonly passages: readonly GrimoireSearchPassage[];
@@ -111,9 +84,7 @@ function grimoireOf(
 async function findPassages(
   user: UserId,
   query: string,
-  now: Date,
 ): Promise<GrimoireSearchPassage[]> {
-  const today = dateInTimeZone(databaseInstant(now), sql`${users.timeZone}`);
   const rows = await getDb()
     .select({
       ...GRIMOIRE_COLUMNS,
@@ -126,12 +97,11 @@ async function findPassages(
       ) else (
         select count(*) from ${tasks}
         where ${tasks.listId} = ${passages.id}
-          and (${passages.type} <> 'task' or not ${checkedOffOnDate(today)})
+          and (${passages.type} <> 'task' or ${not(CHECKED_OFF_NOW)})
       ) end`.mapWith(Number),
     })
     .from(passages)
     .innerJoin(quests, eq(quests.id, passages.questId))
-    .innerJoin(users, eq(users.id, quests.userId))
     .where(and(passageOpenTo(user), containsText(passages.name, query)))
     .orderBy(...GRIMOIRE_ORDER)
     .limit(MAX_MATCHES);
@@ -151,56 +121,45 @@ async function findPassages(
       },
     ];
   });
-  return Promise.all(
-    matches.map(async (passage): Promise<GrimoireSearchPassage> => {
-      if (passage.type !== "essay") {
-        return passage;
+  const essayGrimoires = new Set(
+    matches.flatMap(({ type, quest }) => {
+      if (type !== "essay") {
+        return [];
       }
-      const { words } = await readEssaySummary(
-        user,
-        passage.quest.id,
-        passage.id,
-      );
-      return { ...passage, size: words };
+      return [quest.id];
     }),
   );
+  const summaries = new Map(
+    await Promise.all(
+      Array.from(
+        essayGrimoires,
+        async (id) => [id, await readEssaySummaries(user, id)] as const,
+      ),
+    ),
+  );
+  return matches.map((passage) => {
+    if (passage.type !== "essay") {
+      return passage;
+    }
+    const summary = summaries.get(passage.quest.id)?.get(passage.id);
+    return { ...passage, size: summary?.words ?? 0 };
+  });
 }
 
 async function findTasks(
   user: UserId,
   query: string,
-  now: Date,
 ): Promise<GrimoireSearchTask[]> {
-  const grimoireDay = dateInTimeZone(
-    databaseInstant(now),
-    sql`${users.timeZone}`,
-  );
   const rows = await getDb()
     .select({
       ...GRIMOIRE_COLUMNS,
       id: tasks.id,
-      text: tasks.text,
       listId: passages.id,
-      passageName: passages.name,
       type: passages.type,
-      today: sql<string>`${grimoireDay}::text`,
-      ...taskSearchColumns(grimoireDay),
-      dayTotal: sql<string>`case when ${passages.type} = 'tally' then coalesce((
-        select ${tallyDays.total} from ${tallyDays}
-        where ${tallyDays.listItemId} = ${tasks.id}
-          and ${tallyDays.questId} = ${tasks.questId}
-          and ${tallyDays.localDate} = ${grimoireDay}
-      ), 0)::text else '0' end`,
-      total: sql<string>`case when ${passages.type} = 'tally' then coalesce((
-        select sum(${tallyDays.total}) from ${tallyDays}
-        where ${tallyDays.listItemId} = ${tasks.id}
-          and ${tallyDays.questId} = ${tasks.questId}
-      ), 0)::text else '0' end`,
     })
     .from(tasks)
     .innerJoin(passages, eq(passages.id, tasks.listId))
     .innerJoin(quests, eq(quests.id, tasks.questId))
-    .innerJoin(users, eq(users.id, quests.userId))
     .where(
       and(
         passageOpenTo(user),
@@ -210,49 +169,19 @@ async function findTasks(
     )
     .orderBy(...GRIMOIRE_ORDER, tasks.position, tasks.id)
     .limit(MAX_MATCHES);
-
-  const found = await withTaskRepeats(
-    user,
-    now,
-    rows.flatMap((row) => {
-      const quest = grimoireOf(user, row);
-      if (quest === undefined) {
-        return [];
-      }
-      return [
-        { ...row, quest, recurring: row.type === "task" && row.recurring },
-      ];
-    }),
-  );
-
-  return found.map((row): GrimoireSearchTask => {
-    const { today, done, earlier, number, repeats, total, dayTotal } = row;
-    const task = {
-      id: TASK_ID.parse(row.id),
-      text: row.text,
-      quest: row.quest,
-    };
-    const list = { id: PASSAGE_ID.parse(row.listId), name: row.passageName };
-    const type = LIST_PASSAGE_KIND.parse(row.type);
-    if (type === "tally") {
-      return {
-        ...task,
-        type,
-        list: { ...list, type },
-        today,
-        dayTotal,
-        total,
-      };
+  return rows.flatMap((row): GrimoireSearchTask[] => {
+    const quest = grimoireOf(user, row);
+    if (quest === undefined) {
+      return [];
     }
-    return {
-      ...task,
-      type,
-      list: { ...list, type },
-      done,
-      earlier,
-      number,
-      repeats,
-    };
+    return [
+      {
+        id: TASK_ID.parse(row.id),
+        listId: PASSAGE_ID.parse(row.listId),
+        type: LIST_PASSAGE_KIND.parse(row.type),
+        quest,
+      },
+    ];
   });
 }
 
@@ -269,10 +198,9 @@ async function searchGrimoires(
   }
   await keepGrimoiresReadToday(user);
   return withAppErrors("searchGrimoires", async () => {
-    const now = await databaseNow();
     const [matchingPassages, matchingTasks] = await Promise.all([
-      findPassages(user, search, now),
-      findTasks(user, search, now),
+      findPassages(user, search),
+      findTasks(user, search),
     ]);
     return { passages: matchingPassages, tasks: matchingTasks };
   });

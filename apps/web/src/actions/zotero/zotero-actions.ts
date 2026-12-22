@@ -2,89 +2,36 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
 import { NOTE_TEXT } from "@/domain/notes/plain-note.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import {
-  PASSAGE_ID,
-  PASSAGE_WORD,
-  type PassageId,
-  type PassageNameConflict,
-} from "@/domain/passages/passage.ts";
-import {
-  CHECKMARK_TAG,
   REFERENCE_CHANGE,
   type ReferenceChange,
-  SYNC_PROBLEM,
-  type SyncProblem,
-  ZOTERO_KEY,
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
 } from "@/domain/zotero/zotero.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { linkOrigin } from "@/server/auth/emailed-link.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
 import {
-  buryZoteroReference,
   discardZoteroChanges,
-  markZoteroReference,
-  moveZoteroReference,
   removeZoteroPassage,
-  saveZoteroNote,
-  saveZoteroPassageSettings,
 } from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import {
-  beginZoteroConnection,
-  disconnectZotero,
-} from "@/server/zotero/zotero-connection.ts";
-import {
-  importZoteroCollection,
-  syncZoteroPassage,
-} from "@/server/zotero/zotero-sync.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
+  buryZoteroReference,
+  markZoteroReference,
+  moveZoteroReference,
+} from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-
-// What a Zotero form shows once it was sent: the values it was sent with,
-// when they stay for another try, and what happened.
-interface ZoteroFormState {
-  readonly draft?: Partial<Record<string, string>>;
-  readonly error?: string;
-  readonly saved?: string;
-}
 
 // What a Zotero button shows once it was pressed.
 interface ZoteroResult {
   readonly ok: boolean;
   readonly message?: string;
 }
-
-const CHECKBOX = z
-  .literal("on")
-  .optional()
-  .transform((value) => value === "on");
-
-const CONNECT_FORM = z.object({
-  questId: GRIMOIRE_ID,
-  // The section of the quest's page to come back to: setup or a list.
-  section: z.union([z.literal("zotero"), PASSAGE_ID]),
-  write: CHECKBOX,
-});
-
-const CREATE_FORM = z.object({
-  questId: GRIMOIRE_ID,
-  collectionKey: ZOTERO_KEY,
-  checkable: CHECKBOX,
-  tag: z.string().optional(),
-});
-
-const SETTINGS_FORM = z.object({
-  questId: GRIMOIRE_ID,
-  listId: PASSAGE_ID,
-  name: PASSAGE_WORD,
-  checkable: CHECKBOX,
-  tag: z.string().optional(),
-});
 
 const PASSAGE_ARGUMENTS = z.object({
   questId: GRIMOIRE_ID,
@@ -98,128 +45,11 @@ const REFERENCE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
 const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
   change: REFERENCE_CHANGE,
 });
+
 const NOTE_ARGUMENTS = REFERENCE_ARGUMENTS.extend({
   noteId: ZOTERO_NOTE_ID.optional(),
   text: NOTE_TEXT,
 });
-
-function draftOf(form: FormData): Record<string, string> {
-  const draft: Record<string, string> = {};
-  for (const [key, value] of form) {
-    if (typeof value === "string") {
-      draft[key] = value;
-    }
-  }
-  return draft;
-}
-
-// Whether the user owns the quest: only its owner sets up its lists.
-async function isGrimoireOwner(
-  user: UserId,
-  questId: GrimoireId,
-): Promise<boolean> {
-  const quest = await getGrimoire(user, questId);
-  return quest !== undefined && quest.sharing.kind !== "joined";
-}
-
-// The tag a checkable form names, undefined when it isn't checkable, or
-// null when it names none.
-function tagOf(
-  isCheckable: boolean,
-  tag: string | undefined,
-): string | undefined | null {
-  if (!isCheckable) {
-    return undefined;
-  }
-  return CHECKMARK_TAG.safeParse(tag).data ?? null;
-}
-
-async function withAppErrorMessage<T>(
-  draft: Record<string, string>,
-  run: () => Promise<T>,
-): Promise<T | ZoteroFormState> {
-  try {
-    return await run();
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { draft, error: error.message };
-    }
-    throw error;
-  }
-}
-
-// Sends the quest's owner to Zotero to approve access to their personal
-// library, asking for permission to change it when write is on. Zotero
-// sends them back to the section they came from.
-async function connectZoteroAction(
-  _previous: ZoteroFormState,
-  form: FormData,
-): Promise<ZoteroFormState> {
-  const user = await requireUser();
-  const input = CONNECT_FORM.safeParse(draftOf(form));
-  if (
-    !(input.success && (await isGrimoireOwner(user.id, input.data.questId)))
-  ) {
-    return { error: ZOTERO_COPY.settings.unavailable };
-  }
-  const { questId, section, write } = input.data;
-  const started = await beginZoteroConnection(user.id, {
-    origin: linkOrigin(),
-    returnTo: grimoirePath(questId, section),
-    write,
-  });
-  if (started.kind !== "authorize") {
-    return { error: ZOTERO_COPY.problems[started.kind] };
-  }
-  return redirect(started.url);
-}
-
-// Imports the chosen collection as a new list at the end of the owner's
-// quest, then opens it. A failed import keeps the choices for another try.
-async function createZoteroPassageAction(
-  _previous: ZoteroFormState,
-  form: FormData,
-): Promise<ZoteroFormState> {
-  const user = await requireUser();
-  const draft = draftOf(form);
-  const input = CREATE_FORM.safeParse(draft);
-  if (!input.success) {
-    return { draft, error: ZOTERO_COPY.setup.chooseCollection };
-  }
-  const { questId, collectionKey, checkable } = input.data;
-  const checkmarkTag = tagOf(checkable, input.data.tag);
-  if (checkmarkTag === null) {
-    return { draft, error: ZOTERO_COPY.setup.tagProblem };
-  }
-  const outcome = await withAppErrorMessage(
-    draft,
-    async (): Promise<
-      PassageId | PassageNameConflict | "missing" | SyncProblem
-    > => {
-      if (!(await isGrimoireOwner(user.id, questId))) {
-        return "missing";
-      }
-      return importZoteroCollection(user.id, questId, {
-        collectionKey,
-        checkmarkTag,
-      });
-    },
-  );
-  if (typeof outcome !== "string") {
-    if ("kind" in outcome) {
-      return { draft, error: PASSAGES_COPY.nameTaken(outcome) };
-    }
-    return outcome;
-  }
-  if (outcome === "missing") {
-    return { draft, error: ZOTERO_COPY.settings.unavailable };
-  }
-  const problem = SYNC_PROBLEM.safeParse(outcome).data;
-  if (problem !== undefined) {
-    return { draft, error: ZOTERO_COPY.problems[problem] };
-  }
-  return redirect(grimoirePath(questId, outcome));
-}
 
 // Validates the button's input and translates each write's outcome into
 // feedback. An undefined message means the action succeeded.
@@ -239,18 +69,16 @@ async function zoteroResult<Input, Outcome extends string>(
       message: messages.invalid ?? ZOTERO_COPY.settings.unavailable,
     };
   }
-  try {
-    const message = messages[await run(user, input.data)];
-    if (message !== undefined) {
-      return { ok: false, message };
-    }
-    return { ok: true };
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { ok: false, message: error.message };
-    }
-    throw error;
-  }
+  return await refuseAppError(
+    async (): Promise<ZoteroResult> => {
+      const message = messages[await run(user, input.data)];
+      if (message !== undefined) {
+        return { ok: false, message };
+      }
+      return { ok: true };
+    },
+    (message) => ({ ok: false, message }),
+  );
 }
 
 // Syncs the owner's Zotero List passage with its collection.
@@ -335,63 +163,19 @@ async function saveZoteroNoteAction(
   );
 }
 
-// Saves the owner's list name and checkmark tag.
-async function saveZoteroPassageSettingsAction(
-  _previous: ZoteroFormState,
-  form: FormData,
-): Promise<ZoteroFormState> {
-  const user = await requireUser();
-  const draft = draftOf(form);
-  const input = SETTINGS_FORM.safeParse(draft);
-  if (!input.success) {
-    return { draft, error: ZOTERO_COPY.setup.tagProblem };
-  }
-  const { questId, listId, name, checkable } = input.data;
-  const checkmarkTag = tagOf(checkable, input.data.tag);
-  if (checkmarkTag === null) {
-    return { draft, error: ZOTERO_COPY.setup.tagProblem };
-  }
-  const outcome = await withAppErrorMessage(draft, () =>
-    saveZoteroPassageSettings(
-      user.id,
-      { questId, listId },
-      { name, checkmarkTag },
-    ),
-  );
-  if (typeof outcome !== "string") {
-    if ("kind" in outcome) {
-      return { draft, error: PASSAGES_COPY.nameTaken(outcome) };
-    }
-    return outcome;
-  }
-  if (outcome === "missing") {
-    return { draft, error: ZOTERO_COPY.settings.unavailable };
-  }
-  if (outcome === "pending") {
-    return { draft, error: ZOTERO_COPY.settings.pending };
-  }
-  if (outcome === "needs-write") {
-    return { draft, error: ZOTERO_COPY.setup.needsWrite };
-  }
-  return { saved: PASSAGES_COPY.saved };
-}
-
 // Drops the waiting checkmark changes in the owner's list.
 async function discardZoteroChangesAction(
   questId: string,
   listId: string,
 ): Promise<ZoteroResult> {
-  const user = await requireUser();
-  const input = PASSAGE_ARGUMENTS.safeParse({ questId, listId });
-  if (
-    !input.success ||
-    (await discardZoteroChanges(
-      user.id,
-      input.data.questId,
-      input.data.listId,
-    )) === "missing"
-  ) {
-    return { ok: false, message: ZOTERO_COPY.settings.unavailable };
+  const result = await zoteroResult(
+    PASSAGE_ARGUMENTS,
+    { questId, listId },
+    (user, where) => discardZoteroChanges(user, where.questId, where.listId),
+    { discarded: undefined, missing: ZOTERO_COPY.settings.unavailable },
+  );
+  if (!result.ok) {
+    return result;
   }
   return { ok: true, message: ZOTERO_COPY.settings.discarded };
 }
@@ -401,36 +185,22 @@ async function removeZoteroPassageAction(
   questId: string,
   listId: string,
 ): Promise<ZoteroResult> {
-  const user = await requireUser();
-  const input = PASSAGE_ARGUMENTS.safeParse({ questId, listId });
-  if (
-    !input.success ||
-    (await removeZoteroPassage(
-      user.id,
-      input.data.questId,
-      input.data.listId,
-    )) === "missing"
-  ) {
-    return { ok: false, message: ZOTERO_COPY.settings.unavailable };
+  const result = await zoteroResult(
+    PASSAGE_ARGUMENTS,
+    { questId, listId },
+    (user, where) => removeZoteroPassage(user, where.questId, where.listId),
+    { removed: undefined, missing: ZOTERO_COPY.settings.unavailable },
+  );
+  if (!result.ok) {
+    return result;
   }
-  return redirect(grimoirePath(input.data.questId));
-}
-
-// Ends the user's Zotero connection and revokes its key.
-async function disconnectZoteroAction(): Promise<ZoteroResult> {
-  const user = await requireUser();
-  await disconnectZotero(user.id);
-  return { ok: true };
+  return redirect(grimoirePath(GRIMOIRE_ID.parse(questId)));
 }
 
 export {
   changeZoteroReferenceAction,
-  connectZoteroAction,
-  createZoteroPassageAction,
   discardZoteroChangesAction,
-  disconnectZoteroAction,
   removeZoteroPassageAction,
   saveZoteroNoteAction,
-  saveZoteroPassageSettingsAction,
   syncZoteroPassageAction,
 };

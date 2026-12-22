@@ -1,7 +1,21 @@
-import { and, asc, desc, eq, gt, gte, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { TASK_ID, type TaskId } from "@/domain/passages/task.ts";
+import type { TaskId } from "@/domain/passages/task.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
+import { TASK_COLUMNS } from "@/server/db/shared/grimoire-today.ts";
+import type { PassageAddress } from "@/server/db/shared/grimoire-write-lock.ts";
+import { integersById } from "@/server/db/shared/integers-by-id.ts";
 import { taskOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
@@ -17,18 +31,34 @@ function passageScope(user: UserId, listId: string): ReturnType<typeof and> {
   return and(eq(tasks.listId, listId), taskOpenTo(user));
 }
 
-async function nextItem(
+// Locks the list's items, or only the one, and answers them in order. The
+// caller holds the quest's lock.
+async function lockItems(
   tx: Transaction,
   user: UserId,
-  { listId, position }: PassagePosition,
-): Promise<TaskId | undefined> {
-  const [next] = await tx
+  { questId, listId }: PassageAddress,
+  id?: TaskId,
+): Promise<Row[]> {
+  let item: SQL | undefined;
+  if (id !== undefined) {
+    item = eq(tasks.id, id);
+  }
+  return await tx
+    .select(TASK_COLUMNS)
+    .from(tasks)
+    .where(and(passageScope(user, listId), eq(tasks.questId, questId), item))
+    .orderBy(asc(tasks.position), asc(tasks.id))
+    .for("update");
+}
+
+// The id of the item after the position in its list, or null, as a subquery.
+function nextItem(user: UserId, { listId, position }: PassagePosition): SQL {
+  return sql`${new QueryBuilder()
     .select({ id: tasks.id })
     .from(tasks)
     .where(and(passageScope(user, listId), gt(tasks.position, position)))
     .orderBy(asc(tasks.position), asc(tasks.id))
-    .limit(1);
-  return TASK_ID.safeParse(next?.id).data;
+    .limit(1)}`;
 }
 
 // Inserts before the saved neighbour if it is still in the list, or at
@@ -101,28 +131,48 @@ async function reserveTaskNumbers(
   return quest.next - count;
 }
 
-type MovingItem = Pick<typeof tasks.$inferSelect, "id" | "taskNumber">;
+interface MovingItem {
+  readonly id: string;
+  // Its number in the destination, or null when it has none there.
+  readonly taskNumber: number | null;
+}
 
-// Check-offs keep their owner and times. Their calendar dates serve the
-// moved task's streak, while fight replay uses where they were earned.
+// Moves the items' tallies and check-offs to the destination, under their
+// numbers there. Call it before the items move, while they still have the
+// numbers their check-offs were saved under. Check-offs keep their owner and
+// times. Their calendar dates serve the moved task's streak, while fight
+// replay uses where they were earned.
 async function moveItemHistory(
   tx: Transaction,
   {
     source,
     destination,
   }: { readonly source: GrimoireId; readonly destination: GrimoireId },
-  item: MovingItem,
-  taskNumber: number | null,
+  items: readonly MovingItem[],
 ): Promise<void> {
+  if (items.length === 0) {
+    return;
+  }
   await tx
     .update(tallyDays)
     .set({ questId: destination })
     .where(
-      and(eq(tallyDays.questId, source), eq(tallyDays.listItemId, item.id)),
+      and(
+        eq(tallyDays.questId, source),
+        inArray(
+          tallyDays.listItemId,
+          items.map(({ id }) => id),
+        ),
+      ),
     );
-  if (item.taskNumber === null || taskNumber === null) {
+  const numbered = items.filter(({ taskNumber }) => taskNumber !== null);
+  if (numbered.length === 0) {
     return;
   }
+  const numbers = integersById(
+    tasks.id,
+    numbered.map(({ id, taskNumber }) => [id, taskNumber]),
+  );
   const zone = tx
     .select({ zone: users.timeZone })
     .from(quests)
@@ -132,24 +182,67 @@ async function moveItemHistory(
     .update(events)
     .set({
       questId: destination,
-      source: String(taskNumber),
+      source: sql`(${numbers})::text`,
       earnedQuestId: sql`case when ${events.earnedSource} is null then ${events.questId} else ${events.earnedQuestId} end`,
       earnedSource: sql`coalesce(${events.earnedSource}, ${events.source})`,
       checkOffDay: sql`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone (${zone}))::date)`,
     })
+    .from(tasks)
     .where(
       and(
+        eq(tasks.questId, source),
+        inArray(
+          tasks.id,
+          numbered.map(({ id }) => id),
+        ),
         eq(events.questId, source),
         eq(events.event, "checking-off"),
-        eq(events.source, String(item.taskNumber)),
+        eq(events.source, sql`${tasks.taskNumber}::text`),
       ),
     );
+}
+
+// Moves a list's items, in order, to the destination with their history.
+// Numbered ones take the destination's next task numbers.
+async function moveItems(
+  tx: Transaction,
+  user: UserId,
+  move: { readonly source: GrimoireId; readonly destination: GrimoireId },
+  {
+    ids,
+    areNumbered,
+  }: { readonly ids: readonly string[]; readonly areNumbered: boolean },
+): Promise<void> {
+  if (ids.length === 0) {
+    return;
+  }
+  const { destination } = move;
+  let items = ids.map((id): { id: string; taskNumber: number | null } => ({
+    id,
+    taskNumber: null,
+  }));
+  let numbers: SQL | null = null;
+  if (areNumbered) {
+    const first = await reserveTaskNumbers(tx, destination, ids.length);
+    items = ids.map((id, index) => ({ id, taskNumber: first + index }));
+    numbers = integersById(
+      tasks.id,
+      items.map(({ id, taskNumber }) => [id, taskNumber]),
+    );
+  }
+  await moveItemHistory(tx, move, items);
+  await tx
+    .update(tasks)
+    .set({ questId: destination, taskNumber: numbers, movedAt: sql`now()` })
+    .where(and(inArray(tasks.id, [...ids]), taskOpenTo(user)));
 }
 
 export {
   insertionPosition,
   insertSplitParts,
+  lockItems,
   moveItemHistory,
+  moveItems,
   nextItem,
   reserveTaskNumbers,
 };

@@ -2,20 +2,20 @@
 // of streaks across quests. The check-off that writes them is in
 // src/server/db/features/streaks/streak-writes.ts.
 
-import { and, asc, eq, exists, gte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
 import type { TaskHistory, TrackedTask } from "@/domain/streaks/streaks.ts";
 import { getDb } from "@/server/db/shared/client.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import {
-  databaseInstant,
-  databaseNow,
-} from "@/server/db/shared/database-clock.ts";
-import {
-  keepGrimoireReadToday,
-  keepGrimoiresReadToday,
+  keepReadToday,
+  secondsToMidnight,
 } from "@/server/db/shared/grimoire-read-cache.ts";
-import { checkedOffAt } from "@/server/db/shared/grimoire-today.ts";
+import {
+  checkedOffOnDate,
+  dateInTimeZone,
+} from "@/server/db/shared/grimoire-today.ts";
 import {
   checkOffInGrimoireOpenTo,
   grimoireOpenTo,
@@ -30,151 +30,133 @@ import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
-// The quest's check-off history at the instant now, in its owner's time
-// zone, or undefined when the quest isn't open to user. It is read inside a
-// cached read, which it keeps until the quest's next midnight.
-async function readTaskHistory(
+// The dates each task of the quests was checked off on, by quest and in its
+// owner's time zone, over the history's days up to the instant now.
+async function readCheckOffs(
   user: UserId,
-  questId: GrimoireId,
+  questIds: readonly GrimoireId[],
   now: Date,
-): Promise<TaskHistory | undefined> {
-  await keepGrimoireReadToday(user, questId);
-  return await withAppErrors(
-    "readTaskHistory",
-    async (): Promise<TaskHistory | undefined> => {
-      const db = getDb();
-      const [quest] = await db
-        .select({
-          timeZone: users.timeZone,
-          today: sql<string>`(${databaseInstant(now)} at time zone ${users.timeZone})::date::text`,
-        })
-        .from(quests)
-        .innerJoin(users, eq(users.id, quests.userId))
-        .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
-      if (quest === undefined) {
-        return undefined;
-      }
-      const rows = await db
-        .selectDistinct({
-          source: events.source,
-          date: sql<string>`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone ${quest.timeZone})::date)::text`,
-        })
-        .from(events)
-        .where(
-          and(
-            eq(events.questId, questId),
-            checkOffInGrimoireOpenTo(user),
-            gte(
-              events.gainedAt,
-              sql`${databaseInstant(now)} - make_interval(days => ${HISTORY_DAYS + 1})`,
-            ),
-          ),
-        );
-      const dates = new Map<number, string[]>();
-      for (const { source, date } of rows) {
-        const number = Number(source);
-        if (Number.isInteger(number)) {
-          dates.set(number, [...(dates.get(number) ?? []), date]);
-        }
-      }
-      return {
-        today: quest.today,
-        timeZone: quest.timeZone,
-        checkOffs: [...dates].map(([number, each]) => ({
-          number,
-          dates: each.toSorted(),
-        })),
-      };
-    },
+): Promise<ReadonlyMap<string, TaskHistory["checkOffs"]>> {
+  const rows = await getDb()
+    .selectDistinct({
+      questId: quests.id,
+      source: events.source,
+      date: sql<string>`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone ${users.timeZone})::date)::text`,
+    })
+    .from(events)
+    .innerJoin(quests, eq(quests.id, events.questId))
+    .innerJoin(users, eq(users.id, quests.userId))
+    .where(
+      and(
+        inArray(events.questId, [...questIds]),
+        checkOffInGrimoireOpenTo(user),
+        gte(
+          events.gainedAt,
+          sql`${databaseInstant(now)} - make_interval(days => ${HISTORY_DAYS + 1})`,
+        ),
+      ),
+    );
+  const found = new Map<string, Map<number, string[]>>();
+  for (const { questId, source, date } of rows) {
+    const number = Number(source);
+    if (!Number.isInteger(number)) {
+      continue;
+    }
+    const dates = found.get(questId) ?? new Map<number, string[]>();
+    dates.set(number, [...(dates.get(number) ?? []), date]);
+    found.set(questId, dates);
+  }
+  return new Map(
+    [...found].map(([questId, dates]) => [
+      questId,
+      [...dates].map(([number, each]) => ({ number, dates: each.toSorted() })),
+    ]),
   );
 }
 
-// The quest's recurring tasks, in list order, across its task lists, each
-// done or not at the instant now. It is read inside a cached read, which it
-// keeps until the quest's next midnight.
-async function readRecurringTasks(
-  user: UserId,
-  questId: GrimoireId,
-  now: Date,
-): Promise<TrackedTask[]> {
-  await keepGrimoireReadToday(user, questId);
-  return await withAppErrors("readRecurringTasks", async () => {
-    const rows = await getDb()
-      .select({
-        number: tasks.taskNumber,
-        text: tasks.text,
-        cadence: tasks.cadence,
-        done: checkedOffAt(now).mapWith(Boolean),
-        createdAt: tasks.createdAt,
-      })
-      .from(tasks)
-      .innerJoin(passages, eq(passages.id, tasks.listId))
-      .where(
-        and(
-          eq(tasks.questId, questId),
-          taskOpenTo(user),
-          passageOpenTo(user),
-          eq(tasks.recurring, true),
-        ),
-      )
-      .orderBy(passages.position, tasks.position, tasks.id);
-    return rows.flatMap(({ number, ...task }) => {
-      if (number === null) {
-        return [];
-      }
-      return [{ number, ...task }];
-    });
-  });
-}
-
 // Every Active quest open to the user that has a recurring task, oldest
-// first, with its recurring tasks and check-off history now, by the
-// database's clock.
+// first, with its recurring tasks, in list order across its task lists and
+// each done or not, and its check-off history now, by the database's clock.
+// The same query gives every quest open to the user, which the read is kept
+// by, so the first recurring task in any of them expires it.
 async function readStreakGrimoires(
   user: UserId,
   at?: Date,
 ): Promise<readonly StreakGrimoire[]> {
   "use cache";
-  await keepGrimoiresReadToday(user);
-  return await withAppErrors("readStreakQuests", async () => {
-    const db = getDb();
-    const rows = await db
-      .select({ id: quests.id, name: quests.name })
+  return await withAppErrors("readStreakGrimoires", async () => {
+    const instant = databaseInstant(at);
+    const today = dateInTimeZone(instant, sql`${users.timeZone}`);
+    // One row for each recurring task in an Active quest, and one for each
+    // other quest, without a task.
+    const rows = await getDb()
+      .select({
+        id: quests.id,
+        name: quests.name,
+        timeZone: users.timeZone,
+        today: sql<string>`${today}::text`,
+        now: sql`${instant}`.mapWith(quests.createdAt),
+        secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
+        done: checkedOffOnDate(today).mapWith(Boolean),
+        task: {
+          number: tasks.taskNumber,
+          text: tasks.text,
+          cadence: tasks.cadence,
+          createdAt: tasks.createdAt,
+        },
+      })
       .from(quests)
-      .where(
+      .innerJoin(users, eq(users.id, quests.userId))
+      .leftJoin(
+        tasks,
         and(
-          grimoireOpenTo(user),
+          eq(tasks.questId, quests.id),
           eq(quests.status, "active"),
-          exists(
-            db
-              .select({ id: tasks.id })
-              .from(tasks)
-              .where(
-                and(eq(tasks.questId, quests.id), eq(tasks.recurring, true)),
-              ),
-          ),
+          eq(tasks.recurring, true),
+          taskOpenTo(user),
         ),
       )
-      .orderBy(asc(quests.createdAt), asc(quests.id));
-    const now = at ?? (await databaseNow());
-    const found = await Promise.all(
-      rows.map(async ({ id, name }) => {
-        const questId = parseGrimoireId(id);
-        if (questId === undefined) {
-          return [];
-        }
-        const [history, recurring] = await Promise.all([
-          readTaskHistory(user, questId, now),
-          readRecurringTasks(user, questId, now),
-        ]);
-        if (history === undefined) {
-          return [];
-        }
-        return [{ quest: { id: questId, name }, history, tasks: recurring }];
+      .leftJoin(
+        passages,
+        and(eq(passages.id, tasks.listId), passageOpenTo(user)),
+      )
+      .where(grimoireOpenTo(user))
+      .orderBy(
+        quests.createdAt,
+        quests.id,
+        passages.position,
+        tasks.position,
+        tasks.id,
+      );
+    keepReadToday(user, rows);
+    const found = new Map<
+      GrimoireId,
+      Omit<(typeof rows)[number], "task"> & { readonly tasks: TrackedTask[] }
+    >();
+    for (const { task, ...row } of rows) {
+      const questId = parseGrimoireId(row.id);
+      if (questId === undefined || task === null || task.number === null) {
+        continue;
+      }
+      const { number, ...tracked } = task;
+      const quest = found.get(questId) ?? { ...row, tasks: [] };
+      quest.tasks.push({ ...tracked, number, done: row.done });
+      found.set(questId, quest);
+    }
+    const [first] = found.values();
+    if (first === undefined) {
+      return [];
+    }
+    const checkOffs = await readCheckOffs(user, [...found.keys()], first.now);
+    return Array.from(
+      found,
+      ([id, { name, timeZone, today: date, tasks: recurring }]) => ({
+        quest: { id, name },
+        history: { today: date, timeZone, checkOffs: checkOffs.get(id) ?? [] },
+        tasks: recurring,
       }),
     );
-    return found.flat();
   });
 }
 
-export { readRecurringTasks, readStreakGrimoires, readTaskHistory };
+export { readStreakGrimoires };

@@ -1,9 +1,6 @@
-import { eq, sql } from "drizzle-orm";
-import { describe, expect, test, vi } from "vitest";
-import type { UserId } from "@/domain/ids.ts";
-import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { eq } from "drizzle-orm";
+import { describe, expect, test } from "vitest";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { getDb, inTransaction } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -11,51 +8,12 @@ import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  lockAccount,
+  writeWhileHeld,
+} from "../../support/test-database/lock-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-
-const LOCK_DEADLINE_MS = 10_000;
-
-// Observe PostgreSQL's wait graph before letting the deletion continue.
-// Each query checks the lock directly. The timeout only fails the test.
-async function waitForWriter(blocker: number): Promise<void> {
-  await vi.waitFor(
-    async () => {
-      const { rows } = await getDb().execute(sql`
-        select pid from pg_stat_activity
-        where datname = current_database() and wait_event_type = 'Lock'
-          and ${blocker} = any(pg_blocking_pids(pid))
-      `);
-      if (rows.length === 0) {
-        throw new Error("The write never waited for the account lock");
-      }
-    },
-    { timeout: LOCK_DEADLINE_MS },
-  );
-}
-
-function deleteWhileWriting<Result>(
-  user: UserId,
-  write: () => Promise<Result>,
-): Promise<[PromiseSettledResult<void>, PromiseSettledResult<Result>]> {
-  const locked = Promise.withResolvers<void>();
-  const deletion = inTransaction(async (tx) => {
-    await tx.execute(sql`set local statement_timeout = '10s'`);
-    const {
-      rows: [account],
-    } = await tx.execute<{ pid: number }>(sql`
-      select pg_backend_pid() as pid from users
-      where id = ${user} for update
-    `);
-    if (account === undefined) {
-      throw new Error("Missing account to delete");
-    }
-    locked.resolve();
-    await waitForWriter(account.pid);
-    await tx.delete(users).where(eq(users.id, user));
-  });
-  const writing = Promise.race([locked.promise, deletion]).then(write);
-  return Promise.allSettled([deletion, writing]);
-}
 
 describe("account deletion", () => {
   test.each([
@@ -103,15 +61,20 @@ describe("account deletion", () => {
       const version = unchecked.list?.version;
       requireTestCondition(version !== undefined, "Missing version to undo");
 
-      const [deletion, undo] = await deleteWhileWriting(earner.id, () =>
-        writeAndReadPassage(undoer.id, quest.id, list.id, {
-          kind: "undo",
-          version,
-        }),
-      );
-
-      expect(deletion).toStrictEqual({ status: "fulfilled", value: undefined });
-      expect(undo).toMatchObject({ status: "fulfilled", value: expected });
+      await expect(
+        writeWhileHeld(
+          async (tx, startWrites) => {
+            await lockAccount(tx, earner.id);
+            await startWrites();
+            await tx.delete(users).where(eq(users.id, earner.id));
+          },
+          () =>
+            writeAndReadPassage(undoer.id, quest.id, list.id, {
+              kind: "undo",
+              version,
+            }),
+        ),
+      ).resolves.toMatchObject([{ status: "fulfilled", value: expected }]);
       expect((await readExperience(earner.id)).experience).toBe(0);
       expect((await readExperience(undoer.id)).counts["checking-off"]).toBe(0);
     },

@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import {
   type JSX,
   type ReactNode,
@@ -23,6 +24,7 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
 import type { RenameState } from "@/domain/grimoires/rename-state.ts";
@@ -58,13 +60,19 @@ function GrimoireStatusButton({
   const [problem, changeStatus, pending] = useActionState(
     async (): Promise<string | undefined> => {
       notify(undefined);
-      const error = await changeGrimoireStatusAction({ questId, status });
-      if (error === undefined) {
+      let answer: string | undefined;
+      try {
+        answer = await changeGrimoireStatusAction({ questId, status });
+      } catch (error) {
+        unstable_rethrow(error);
+        answer = GRIMOIRE_STATUS_COPY.failed;
+      }
+      if (answer === undefined) {
         onSaved();
       } else if (status === "active") {
-        notify(error, { error: true });
+        notify(answer, { error: true });
       } else {
-        return error;
+        return answer;
       }
       return undefined;
     },
@@ -96,13 +104,13 @@ function GrimoireSettings({
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
   const notify = useNotification();
-  const [error, setError] = useState<string>();
+  const [problem, setProblem] = useState<string | undefined>();
   const [pending, startSaving] = useTransition();
   const changeOpen = useCallback(
     (shouldOpen: boolean): void => {
       if (shouldOpen) {
         notify(undefined);
-        setError(undefined);
+        setProblem(undefined);
       }
       setEditing(shouldOpen);
     },
@@ -116,27 +124,28 @@ function GrimoireSettings({
       }
       const form = new FormData(event.currentTarget);
       startSaving(async (): Promise<void> => {
-        const result = await renameGrimoireAction(IDLE, form);
+        let result: RenameState;
+        try {
+          result = await renameGrimoireAction(IDLE, form);
+        } catch (error) {
+          unstable_rethrow(error);
+          result = { kind: "invalid", message: PASSAGES_COPY.saveFailed };
+        }
         if (result.kind === "saved") {
           notify(GRIMOIRE_COPY.titleSaved);
           setEditing(false);
         } else if (result.kind === "invalid") {
-          setError(result.message);
+          setProblem(result.message);
         }
       });
     },
     [notify, pending],
   );
   const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
-    if (popup instanceof HTMLElement) {
-      const field = popup.querySelector<HTMLInputElement>("[name=name]");
-      if (field !== null) {
-        field.focus();
-        field.select();
-        return false;
-      }
-    }
-    return true;
+    const field = popup.querySelector<HTMLInputElement>("[name=name]");
+    field?.focus();
+    field?.select();
+    return field === null;
   }, []);
   const close = useCallback((): void => {
     setEditing(false);
@@ -177,7 +186,7 @@ function GrimoireSettings({
             name="name"
             defaultValue={name}
             maxLength={GRIMOIRE_NAME_MAX_LENGTH}
-            error={error}
+            error={problem}
             readOnly={pending}
           />
           <DialogActions>

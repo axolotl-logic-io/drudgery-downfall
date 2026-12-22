@@ -1,45 +1,187 @@
-import { and, asc, inArray } from "drizzle-orm";
+// The locks a write takes before it reads or changes what a quest holds:
+// the acting account, the quests in id order, and then the one passage or
+// task it changes. Deleting an account takes its lock before its quests',
+// so in this order the two never wait for each other. Each lock here is one
+// statement.
+//
+// Only the locked rows are sure to be current: when another write made the
+// statement wait, it sees the rest as it was before the wait. So a write
+// reads anything else in a later statement, membership included, through a
+// predicate from src/server/db/shared/owner-scope.ts. Removing a member
+// takes the quest's lock, so what that statement finds holds until tx ends.
+//
+// The quest locks wait for each other, but not for the key shares that
+// paragraph saves and foreign-key checks take. A tally's first total of a
+// day takes one while it holds the tally, which a change here may be waiting
+// for.
+import { and, asc, eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import type { WithSubqueryWithSelection } from "drizzle-orm/pg-core";
+import type { z } from "zod";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { TaskId } from "@/domain/passages/task.ts";
+import { TASK_RECORD } from "@/domain/passages/task-record.ts";
+import type { AccountLock } from "@/server/db/shared/account-write-lock.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
+import {
+  dateInTimeZone,
+  TASK_COLUMNS,
+} from "@/server/db/shared/grimoire-today.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
+import { passages, tasks } from "@/server/db/tables/passages.ts";
+import { users } from "@/server/db/tables/users.ts";
 
-type GrimoireRow = Pick<typeof quests.$inferSelect, "id" | "status">;
+interface AccountsToLock {
+  // The acting account's row alone, unless given.
+  readonly accounts?: SQL | undefined;
+  readonly strength?: AccountLock | undefined;
+}
 
-// Locks the quests open to the acting user in id order before reading or
-// changing their contents, re-checking membership once the locks are held.
-async function lockPassageGrimoires(
+// The part of a lock that takes the accounts' rows and then the quests',
+// and holds the quests that are open to user. Postgres runs it on its own,
+// so whatever joins it is locked after it.
+function lockedGrimoires(
   tx: Transaction,
   user: UserId,
   ids: readonly GrimoireId[],
-): Promise<GrimoireRow[]> {
-  const locked = await tx
-    .select({
-      id: quests.id,
-      status: quests.status,
-    })
-    .from(quests)
-    .where(and(inArray(quests.id, [...ids]), grimoireOpenTo(user)))
-    .orderBy(asc(quests.id))
-    .for("update");
-  // Membership may have changed while a removal held a quest lock.
-  if (locked.length === 0) {
-    return [];
-  }
-  const open = await tx
-    .select({ id: quests.id })
-    .from(quests)
-    .where(
-      and(
-        inArray(
-          quests.id,
-          locked.map(({ id }) => id),
+  {
+    accounts = eq(users.id, user),
+    strength = "key share",
+  }: AccountsToLock = {},
+): WithSubqueryWithSelection<typeof quests._.columns, "quest"> {
+  // An array reads, and so locks, every account before the first quest.
+  const locked = tx
+    .select({ id: users.id })
+    .from(users)
+    .where(accounts)
+    .orderBy(asc(users.id))
+    .for(strength);
+  return tx.$with("quest").as(
+    tx
+      .select()
+      .from(quests)
+      .where(
+        and(
+          inArray(quests.id, [...ids]),
+          grimoireOpenTo(user),
+          sql`${user}::uuid = any(array(${locked}))`,
         ),
-        grimoireOpenTo(user),
-      ),
-    );
-  const allowed = new Set(open.map(({ id }) => id));
-  return locked.filter(({ id }) => allowed.has(id));
+      )
+      .orderBy(asc(quests.id))
+      .for("no key update"),
+  );
 }
 
-export { lockPassageGrimoires };
+// Locks the acting account and the quests. "missing" when one is gone or
+// not open to user, or when one of active isn't Active.
+async function lockGrimoires(
+  tx: Transaction,
+  user: UserId,
+  ids: readonly GrimoireId[],
+  {
+    active = [],
+    strength,
+  }: {
+    readonly active?: readonly GrimoireId[];
+    readonly strength?: AccountLock;
+  } = {},
+): Promise<"locked" | "missing"> {
+  const quest = lockedGrimoires(tx, user, ids, { strength });
+  const locked = await tx
+    .with(quest)
+    .select({ id: quest.id, status: quest.status })
+    .from(quest);
+  const statuses = new Map(locked.map(({ id, status }) => [id, status]));
+  if (
+    ids.every((id) => statuses.has(id)) &&
+    active.every((id) => statuses.get(id) === "active")
+  ) {
+    return "locked";
+  }
+  return "missing";
+}
+
+interface PassageAddress {
+  readonly questId: GrimoireId;
+  readonly listId: PassageId;
+}
+
+// Locks the acting account, the quest and the passage. Undefined when one
+// is gone or the quest isn't open to user.
+async function lockPassage(
+  tx: Transaction,
+  user: UserId,
+  { questId, listId }: PassageAddress,
+): Promise<{ readonly type: string; readonly status: string } | undefined> {
+  const quest = lockedGrimoires(tx, user, [questId]);
+  const [row] = await tx
+    .with(quest)
+    .select({ type: passages.type, status: quest.status })
+    .from(quest)
+    .innerJoin(passages, eq(passages.questId, quest.id))
+    .where(eq(passages.id, listId))
+    .for("no key update", { of: passages });
+  return row;
+}
+
+// A task of a quest, by its row in one passage or by its number.
+type TaskAddress =
+  | (PassageAddress & { readonly id: TaskId })
+  | { readonly questId: GrimoireId; readonly number: number };
+
+interface LockedTask {
+  // The task as it counts now.
+  readonly task: z.infer<typeof TASK_RECORD>;
+  readonly status: string;
+  // The quest owner's, and the date there.
+  readonly timeZone: string;
+  readonly today: string;
+}
+
+function isAt(address: TaskAddress): SQL | undefined {
+  if ("number" in address) {
+    return eq(tasks.taskNumber, address.number);
+  }
+  return and(eq(tasks.id, address.id), eq(tasks.listId, address.listId));
+}
+
+// Locks the acting account and the quest owner's, who may share a check-off's
+// healing, the quest and the task. Undefined when one of them is gone or the
+// quest isn't open to user.
+async function lockTask(
+  tx: Transaction,
+  user: UserId,
+  address: TaskAddress,
+  now?: Date,
+): Promise<LockedTask | undefined> {
+  const owner = tx
+    .select({ id: quests.userId })
+    .from(quests)
+    .where(eq(quests.id, address.questId));
+  const quest = lockedGrimoires(tx, user, [address.questId], {
+    accounts: or(eq(users.id, user), inArray(users.id, owner)),
+  });
+  const today = dateInTimeZone(databaseInstant(now), sql`${users.timeZone}`);
+  const [row] = await tx
+    .with(quest)
+    .select({
+      task: TASK_COLUMNS,
+      status: quest.status,
+      timeZone: users.timeZone,
+      today: sql<string>`${today}::text`,
+    })
+    .from(quest)
+    .innerJoin(tasks, eq(tasks.questId, quest.id))
+    .innerJoin(users, eq(users.id, quest.userId))
+    .where(isAt(address))
+    .for("update", { of: tasks });
+  if (row === undefined) {
+    return undefined;
+  }
+  return { ...row, task: TASK_RECORD.parse(row.task) };
+}
+
+export type { LockedTask, PassageAddress };
+export { lockGrimoires, lockPassage, lockTask };

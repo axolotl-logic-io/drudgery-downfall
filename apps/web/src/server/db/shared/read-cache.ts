@@ -8,10 +8,15 @@
 //   the account tag  everything of one user's own, and which quests and
 //                    invitations are open to them. Every cached read has
 //                    its reader's.
+//   an own-read tag  one of the user's reads that a single write changes
+//                    and no other read depends on: their timer or their
+//                    Home pins. That write expires this tag alone, so it
+//                    leaves the user's other reads kept. The read has the
+//                    account tag too, so expiring the account expires it.
 //   a quest tag      everything reached through one quest, for everyone it
 //                    is open to.
 //   the wide tag     reads across too many quests to tag individually.
-// Reads and writes build both through grimoire-read-cache.ts and the
+// Reads and writes build them through grimoire-read-cache.ts and the
 // functions here; nothing else names a tag.
 //
 // The browser's router can keep a prefetched page for READ_STALE_SECONDS. A Server Action that expires a tag
@@ -40,6 +45,20 @@ function grimoireTag(quest: GrimoireId): string {
   return `quest:${quest}`;
 }
 
+// The user's reads that have a tag of their own.
+type OwnRead = "timer" | "home-pins";
+
+function ownReadTag(user: UserId, read: OwnRead): string {
+  return `${read}:${user}`;
+}
+
+function keepUntilChanged(): void {
+  cacheLife({
+    stale: READ_STALE_SECONDS,
+    revalidate: READ_REVALIDATE_SECONDS,
+  });
+}
+
 // Tags the read in progress with its reader's account, the quests it reads
 // through and any other accounts it depends on. Keeps it until secondsLeft, when it depends on the
 // date, such as which tasks are checked off today. Called from inside a
@@ -65,10 +84,7 @@ function keepRead(
     cacheTag(...tags);
   }
   if (secondsLeft === undefined) {
-    cacheLife({
-      stale: READ_STALE_SECONDS,
-      revalidate: READ_REVALIDATE_SECONDS,
-    });
+    keepUntilChanged();
     return;
   }
   cacheLife({
@@ -76,6 +92,16 @@ function keepRead(
     revalidate: secondsLeft,
     expire: secondsLeft,
   });
+}
+
+// Keeps the read in progress, one of user's own reads, until its own write
+// changes it or their account's reads expire. Called as keepRead is.
+function keepOwnRead(user: UserId, read: OwnRead): void {
+  if (!isNextServer()) {
+    return;
+  }
+  cacheTag(accountTag(user), ownReadTag(user, read));
+  keepUntilChanged();
 }
 
 // What a write changed: the accounts and quests whose reads it expires.
@@ -105,4 +131,12 @@ function expireReads({ accounts = [], quests = [] }: Changed): void {
   }
 }
 
-export { expireReads, keepRead };
+// Expires one of user's own reads and nothing else, as expireReads does.
+function expireOwnRead(user: UserId, read: OwnRead): void {
+  if (!isNextServer()) {
+    return;
+  }
+  revalidateTag(ownReadTag(user, read), { expire: 0 });
+}
+
+export { expireOwnRead, expireReads, keepOwnRead, keepRead };

@@ -29,11 +29,6 @@ const meta = preview.meta({
   tags: ["autodocs"],
   args: {
     action: fn(sendLink),
-  },
-});
-
-export const SignIn = meta.story({
-  args: {
     words: {
       emailLabel: LOGIN_COPY.emailLabel,
       send: LOGIN_COPY.send,
@@ -42,13 +37,4 @@ export const SignIn = meta.story({
   },
 });
 
-export const SignUp = meta.story({
-  args: {
-    clearOnSent: true,
-    words: {
-      emailLabel: LOGIN_COPY.emailLabel,
-      send: LOGIN_COPY.send,
-      sending: LOGIN_COPY.sending,
-    },
-  },
-});
+export const Default = meta.story({});

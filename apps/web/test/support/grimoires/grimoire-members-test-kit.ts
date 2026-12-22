@@ -2,14 +2,16 @@
 // and in invitations on Quests, for the server, system and acceptance tests.
 
 import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
+import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
 import {
-  answerInvitation,
   type InviteResult,
   inviteToGrimoire,
-  removeFromGrimoire,
-} from "@/server/db/features/grimoires/membership-writes.ts";
+} from "@/server/db/features/grimoires/invitation-writes.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
+import { testData } from "../test-database/data-test-kit.ts";
+import { findUserByEmail, testUser } from "../test-database/user-test-kit.ts";
 
 const SITE = "http://localhost:3494";
 
@@ -80,4 +82,23 @@ async function addRemovedMember(
   }
 }
 
-export { accountOf, addInvitee, addMember, addRemovedMember, invite };
+// A user who owns two quests.
+async function ownerWithTwoGrimoires(): Promise<{
+  readonly owner: User;
+  readonly first: Grimoire;
+  readonly second: Grimoire;
+}> {
+  const owner = await testUser();
+  const data = testData(owner);
+  const [first, second] = await Promise.all([data.quest(), data.quest()]);
+  return { owner, first, second };
+}
+
+export {
+  accountOf,
+  addInvitee,
+  addMember,
+  addRemovedMember,
+  invite,
+  ownerWithTwoGrimoires,
+};

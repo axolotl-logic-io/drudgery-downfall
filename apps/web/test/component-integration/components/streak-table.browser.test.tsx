@@ -1,11 +1,16 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { StreakTable } from "@/components/features/home/streak-table.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
+import { periodName } from "@/shared/format/calendar-days.ts";
 import { named } from "../../support/stable/named.ts";
 import {
+  SKETCH,
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,
 } from "../streaks/streak-grimoire-fixtures.ts";
@@ -56,5 +61,71 @@ describe("use_case_home_add_recurring_task", () => {
     await addDaily().click();
 
     await expect.element(taskField()).toHaveValue("");
+  });
+});
+
+describe("use_case_home_check_off_streak", () => {
+  function square(date: string): ReturnType<typeof page.getByRole> {
+    return page.getByRole(
+      ...named("button", HOME_COPY.square(SKETCH, periodName("daily", date))),
+    );
+  }
+
+  function undo(): ReturnType<typeof page.getByRole> {
+    return page.getByRole(...named("button", PASSAGES_COPY.undo));
+  }
+
+  test("checking today's square says so and offers Undo", {
+    tags: ["feedback-recovery"],
+  }, async () => {
+    const { quest, history } = STREAK_GRIMOIRE;
+    const historyRequest = {
+      questId: quest.id,
+      listId: STREAK_PASSAGE_ID,
+      change: { kind: "undo", version: 3 },
+    } as const;
+    vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({
+      kind: "saved",
+      historyRequest,
+    });
+    vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
+    await render(
+      <StreakTable
+        cadence="daily"
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={TASK_PASSAGES}
+      />,
+    );
+    await square(history.today).click();
+
+    await expect
+      .element(page.getByText(PASSAGES_COPY.checkedOff))
+      .toBeVisible();
+
+    await undo().click();
+
+    await expect
+      .element(page.getByText(PASSAGES_COPY.undoneChange))
+      .toBeVisible();
+    expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(historyRequest);
+  });
+
+  test("checking an earlier square says so, without Undo", {
+    tags: ["feedback-recovery"],
+  }, async () => {
+    vi.mocked(markTaskPeriodAction).mockResolvedValueOnce({ kind: "saved" });
+    await render(
+      <StreakTable
+        cadence="daily"
+        quests={[STREAK_GRIMOIRE]}
+        taskPassages={TASK_PASSAGES}
+      />,
+    );
+    await square("2026-11-23").click();
+
+    await expect
+      .element(page.getByText(PASSAGES_COPY.checkedOff))
+      .toBeVisible();
+    await expect.element(undo()).not.toBeInTheDocument();
   });
 });

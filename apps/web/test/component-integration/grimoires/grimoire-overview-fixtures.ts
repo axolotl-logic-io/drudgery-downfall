@@ -5,10 +5,11 @@
 import { vi } from "vitest";
 import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";
-import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
-import { readRecurringTasks } from "@/server/db/features/streaks/streak-reads.ts";
+import {
+  type PinnablePassage,
+  readPassages,
+} from "@/server/db/features/passages/passage-reads.ts";
+import { readGrimoireTasks } from "@/server/db/features/passages/task-reads.ts";
 import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,
@@ -99,22 +100,33 @@ const PHRASE = task(
   "¿Me pones un café con leche?",
 );
 
+const PINNED_TASKS: PinnablePassage = {
+  ...TASKS,
+  pin: { position: 0, row: null },
+};
+const PINNED_PHRASES: PinnablePassage = {
+  ...PHRASES,
+  pin: { position: 1, row: null },
+};
+const OVERVIEW_TASKS: readonly (readonly [Passage["id"], Task[]])[] = [
+  [TASKS.id, [...TASK_ITEMS]],
+  [PHRASES.id, [PHRASE]],
+];
+
+// Has the quest's Overview hold Tasks and Phrases, both pinned.
 function mockGrimoireOverview(): void {
-  vi.mocked(readPassages).mockResolvedValue([TASKS, PHRASES]);
-  vi.mocked(readPassagePins).mockResolvedValue([
-    { id: TASKS.id, row: null },
-    { id: PHRASES.id, row: null },
-  ]);
-  vi.mocked(readTasksNow).mockImplementation((_user, _grimoire, listId) => {
-    if (listId === TASKS.id) {
-      return Promise.resolve([...TASK_ITEMS]);
-    }
-    if (listId === PHRASES.id) {
-      return Promise.resolve([PHRASE]);
-    }
-    return Promise.resolve([]);
-  });
-  vi.mocked(readRecurringTasks).mockResolvedValue([...STREAK_GRIMOIRE.tasks]);
+  vi.mocked(readPassages).mockResolvedValue([PINNED_TASKS, PINNED_PHRASES]);
+  vi.mocked(readGrimoireTasks).mockResolvedValue(new Map(OVERVIEW_TASKS));
 }
 
-export { DONE_TASK, FIRST_TASK, mockGrimoireOverview, PHRASE, PHRASES, TASKS };
+export {
+  DONE_TASK,
+  FIRST_TASK,
+  mockGrimoireOverview,
+  OVERVIEW_TASKS,
+  PHRASE,
+  PHRASES,
+  PINNED_PHRASES,
+  PINNED_TASKS,
+  TASKS,
+};

@@ -2,27 +2,29 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { EssayExport } from "@/domain/essays/essay-export.ts";
 import type { EssayOutline } from "@/domain/essays/essay-outline.ts";
-import {
-  CONTENT,
-  NODE_ID,
-  type NodeId,
-  type OutlineNode,
-} from "@/domain/essays/outline.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
 import type {
   ParagraphEditorView,
   ParagraphTarget,
-  ParagraphView,
 } from "@/domain/essays/paragraph.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { UserId } from "@/domain/ids.ts";
 import {
   citationCollections,
   type StoredCitation,
   toCitation,
 } from "@/server/db/features/essays/citation-reads.ts";
+import {
+  activeOutline,
+  insertion,
+  paragraphView,
+  previousInSection,
+  type StoredNode,
+  sectionName,
+  toNode,
+} from "@/server/db/features/essays/essay-nodes.ts";
+import { essayScope } from "@/server/db/features/essays/essay-scope.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { keepGrimoireRead } from "@/server/db/shared/grimoire-read-cache.ts";
-import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
 import {
   essayCitations,
   essayWordChanges,
@@ -30,108 +32,21 @@ import {
 } from "@/server/db/tables/essays.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import {
-  outlineBranch,
-  outlineChildren,
-  outlineSummary,
-} from "@/shared/rules/essays/outline.ts";
-import {
-  CITATION_MARKER,
-  citationMarker,
-} from "@/shared/text/essays/citation-marker.ts";
+import { CITATION_MARKER } from "@/shared/text/essays/citation-marker.ts";
 import { flattenEssay } from "@/shared/text/essays/essay-export.ts";
 import { paragraphText } from "@/shared/text/essays/paragraph.ts";
 import { prosePreview } from "@/shared/text/essays/prose.ts";
 
-// The essay at address, when it is open to user.
-function essayScope(
-  user: UserId,
-  { questId, essayId }: EssayAddress,
-): ReturnType<typeof and> {
-  return and(
-    eq(passages.questId, questId),
-    eq(passages.id, essayId),
-    eq(passages.type, "essay"),
-    passageOpenTo(user),
-  );
-}
-
-type Row = typeof outlineNodes.$inferSelect;
-type StoredNode = OutlineNode &
-  Pick<Row, "position" | "removal" | "version" | "savedBy" | "updatedAt">;
-type StoredParagraph = Extract<StoredNode, { kind: "paragraph" }>;
-
-function outlineNode(
-  row: Pick<Row, "id" | "parentId" | "kind" | "name" | "content">,
-): OutlineNode {
-  const { kind: storedKind } = row;
-  // Existing rows store sections under the original kind.
-  let kind: OutlineNode["kind"] = "section";
-  if (storedKind !== "topic") {
-    kind = storedKind;
-  }
-  return {
-    ...CONTENT.parse({ ...row, kind }),
-    id: NODE_ID.parse(row.id),
-    parentId: NODE_ID.nullable().parse(row.parentId),
-  };
-}
-
-function toNode(row: Row): StoredNode {
-  return {
-    ...outlineNode(row),
-    position: row.position,
-    removal: row.removal,
-    version: row.version,
-    savedBy: row.savedBy,
-    updatedAt: row.updatedAt,
-  };
-}
-
-async function readEssaySummary(
-  user: UserId,
-  questId: GrimoireId,
-  essayId: PassageId,
-): Promise<ReturnType<typeof outlineSummary>> {
-  "use cache";
-  keepGrimoireRead(user, questId);
-  return await withAppErrors("readEssaySummary", async () => {
-    const rows = await getDb()
-      .select({
-        id: outlineNodes.id,
-        parentId: outlineNodes.parentId,
-        kind: outlineNodes.kind,
-        name: outlineNodes.name,
-        content: outlineNodes.content,
-      })
-      .from(outlineNodes)
-      .innerJoin(passages, eq(passages.id, outlineNodes.essayId))
-      .where(
-        and(
-          essayScope(user, { questId, essayId }),
-          isNull(outlineNodes.removal),
-        ),
-      )
-      .orderBy(outlineNodes.position);
-    return outlineSummary(
-      outlineBranch(outlineChildren(rows.map(outlineNode)), null),
-    );
-  });
-}
-
 async function readEssayOutline(
   user: UserId,
-  questId: GrimoireId,
-  essayId: PassageId,
+  address: EssayAddress,
 ): Promise<EssayOutline> {
   "use cache";
-  keepGrimoireRead(user, questId);
+  keepGrimoireRead(user, address.questId);
   return await withAppErrors("readEssayOutline", async () => {
-    const db = getDb();
-    const scope = essayScope(user, { questId, essayId });
     const [snapshot, edits] = await Promise.all([
-      readEssaySnapshot(user, { questId, essayId }),
-      db
+      readEssaySnapshot(user, address),
+      getDb()
         .selectDistinctOn([essayWordChanges.nodeId], {
           nodeId: essayWordChanges.nodeId,
           order: essayWordChanges.id,
@@ -140,7 +55,7 @@ async function readEssayOutline(
         .innerJoin(passages, eq(passages.id, essayWordChanges.essayId))
         .where(
           and(
-            scope,
+            essayScope(user, address),
             eq(essayWordChanges.userId, user),
             eq(essayWordChanges.kind, "save"),
           ),
@@ -184,75 +99,6 @@ async function readEssayOutline(
       previews,
     };
   });
-}
-
-function activeOutline(rows: readonly StoredNode[]): StoredNode[] {
-  return outlineBranch(
-    outlineChildren(rows.filter(({ removal }) => removal === null)),
-    null,
-  );
-}
-
-function paragraphView(
-  node: StoredParagraph,
-  section: string | null,
-  citations: readonly StoredCitation[],
-): ParagraphView {
-  return {
-    id: node.id,
-    section,
-    text: node.content,
-    version: node.version,
-    citations: citations
-      .filter(({ id }) => node.content.includes(citationMarker(id)))
-      .map(toCitation),
-  };
-}
-
-// Where a new paragraph goes in essay order: after a node and its branch, at
-// the end of a section, or at the end of the essay.
-function insertion(
-  visible: readonly StoredNode[],
-  {
-    after,
-    inside,
-  }: {
-    readonly after?: NodeId | undefined;
-    readonly inside?: NodeId | undefined;
-  },
-): { readonly parentId: NodeId | null; readonly index: number } | undefined {
-  const target = after ?? inside;
-  if (target === undefined) {
-    return { parentId: null, index: visible.length };
-  }
-  const anchor = visible.find(({ id }) => id === target);
-  if (
-    anchor === undefined ||
-    (inside !== undefined && (after !== undefined || anchor.kind !== "section"))
-  ) {
-    return undefined;
-  }
-  const descendants = outlineBranch(outlineChildren(visible), anchor.id);
-  let { parentId } = anchor;
-  if (inside !== undefined) {
-    parentId = anchor.id;
-  }
-  return {
-    parentId,
-    index: visible.indexOf(anchor) + descendants.length + 1,
-  };
-}
-
-function previousInSection(
-  nodes: readonly StoredNode[],
-  current: StoredParagraph,
-): StoredParagraph | undefined {
-  return nodes
-    .slice(0, nodes.indexOf(current))
-    .findLast(
-      (node): node is StoredParagraph =>
-        node.kind === "paragraph" && node.parentId === current.parentId,
-    );
 }
 
 async function readEssaySnapshot(
@@ -406,30 +252,4 @@ async function readParagraphEditor(
   );
 }
 
-function sectionName(
-  nodes: ReadonlyMap<string, StoredNode>,
-  parentId: NodeId | null,
-): string | null {
-  if (parentId !== null) {
-    const parent = nodes.get(parentId);
-    if (parent?.kind === "section") {
-      return parent.name;
-    }
-  }
-  return null;
-}
-
-export type { Row, StoredNode, StoredParagraph };
-export {
-  activeOutline,
-  essayScope,
-  insertion,
-  paragraphView,
-  previousInSection,
-  readEssayExport,
-  readEssayOutline,
-  readEssaySummary,
-  readParagraphEditor,
-  sectionName,
-  toNode,
-};
+export { readEssayExport, readEssayOutline, readParagraphEditor };

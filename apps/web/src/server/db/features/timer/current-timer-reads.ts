@@ -6,7 +6,7 @@ import {
 } from "@/domain/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { type Database, getDb } from "@/server/db/shared/client.ts";
-import { keepRead } from "@/server/db/shared/read-cache.ts";
+import { keepOwnRead } from "@/server/db/shared/read-cache.ts";
 import { accountTimers } from "@/server/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
@@ -30,7 +30,7 @@ async function readTimer(
 
 async function readCurrentTimer(user: UserId): Promise<CurrentTimer> {
   "use cache";
-  keepRead(user, []);
+  keepOwnRead(user, "timer");
   return await readTimer(getDb(), user);
 }
 

@@ -31,7 +31,7 @@ function grimoireDateAt(instant: SQL): SQL<string> {
 )`;
 }
 
-// Today's date by the database's clock, as questDateAt gives it.
+// Today's date by the database's clock, as grimoireDateAt gives it.
 const GRIMOIRE_TODAY: SQL<string> = grimoireDateAt(databaseInstant());
 
 // The Sunday of the week containing a local calendar date.
@@ -63,7 +63,7 @@ function checkedOffAt(now: Date): SQL<boolean> {
   return checkedOffOnDate(grimoireDateAt(databaseInstant(now)));
 }
 
-// Every list_items column, with checkedOff as it counts at some instant.
+// Every list_items column, with checkedOff as it counts on some date.
 type TaskColumns = Omit<
   ReturnType<typeof getTableColumns<typeof tasks>>,
   "checkedOff"
@@ -72,22 +72,13 @@ type TaskColumns = Omit<
 };
 
 // Every list_items column, with checkedOff as it counts now, by the
-// database's clock. Every write of list items selects these, so a recurring
-// task checked off on an earlier day is changed as unchecked.
+// database's clock. Every read and write of list items selects these, so a
+// recurring task checked off on an earlier day is read and changed as
+// unchecked.
 const TASK_COLUMNS: TaskColumns = {
   ...getTableColumns(tasks),
   checkedOff: CHECKED_OFF_NOW.mapWith(Boolean),
 };
-
-// Every list_items column, with checkedOff as it counts at the instant now,
-// for a read of list items, so a recurring task checked off on an earlier
-// day reads as unchecked.
-function taskColumnsAt(now: Date): TaskColumns {
-  return {
-    ...getTableColumns(tasks),
-    checkedOff: checkedOffAt(now).mapWith(Boolean),
-  };
-}
 
 // The date a check-off change saves: today for a check-off, and none for
 // an uncheck.
@@ -102,7 +93,6 @@ function checkedOffOn({
   return null;
 }
 
-export type { TaskColumns };
 export {
   CHECKED_OFF_NOW,
   checkedOffAt,
@@ -111,5 +101,4 @@ export {
   dateInTimeZone,
   GRIMOIRE_TODAY,
   TASK_COLUMNS,
-  taskColumnsAt,
 };

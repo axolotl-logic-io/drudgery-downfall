@@ -6,6 +6,7 @@
 // name in the Members tab, and the owner's day in every member's counts.
 // Reads that count today are kept no later than the next midnight.
 
+import { sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
@@ -15,12 +16,9 @@ import {
   saveTimeZone,
   saveUserName,
 } from "@/server/db/features/accounts/users-writes.ts";
-import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
 import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
-import {
-  getGrimoire,
-  listGrimoires,
-} from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { renameGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import {
   listGrimoirePeople,
@@ -31,12 +29,19 @@ import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
+import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
+import { secondsToMidnight } from "@/server/db/shared/grimoire-read-cache.ts";
+import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
   addMember,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { testEssay } from "../essays/essay-test-kit.ts";
 import {
   type CacheLifeProfile,
   doesWriteExpireRead,
@@ -253,19 +258,45 @@ describe("a shared quest's kept reads", () => {
     expect((await readExperience(member.id)).counts["checking-off"]).toBe(0);
   });
 
+  test.for([
+    // The clocks go forward, so the day is 23 hours long.
+    ["2027-03-14T05:30:00Z", "22:30:00"],
+    // The clocks go back, so the day is 25 hours long.
+    ["2027-11-07T04:30:00Z", "24:30:00"],
+    ["2027-06-01T04:30:00Z", "23:30:00"],
+  ] as const)(
+    "from %s, midnight in New York is %s away",
+    async ([now, left]) => {
+      const timeZone = sql`'America/New_York'`;
+      const seconds = secondsToMidnight(
+        databaseInstant(new Date(now)),
+        timeZone,
+      );
+      const result = await getDb().execute(
+        sql`select make_interval(secs => ${seconds})::text as "left"`,
+      );
+
+      expect(result.rows).toStrictEqual([{ left }]);
+    },
+  );
+
   test("reads that count today are kept no later than the next midnight", async () => {
     const [owner, member] = [await testUser(), await testUser()];
     const quest = await testData(owner).quest("Fox den");
     await addMember(owner, quest.id, member);
+    const essay = await testEssay(owner.id, quest.id, "Tracks");
 
+    const reads = [
+      (): Promise<unknown> => readGrimoireEntries(member.id),
+      (): Promise<unknown> => readStreakGrimoires(member.id),
+      (): Promise<unknown> => readGrimoireTallies(member.id, quest.id),
+      (): Promise<unknown> => readEssayTools(member.id, essay),
+    ];
     const lifetimes = await lifetimesOf(() =>
-      Promise.all([
-        readGrimoireEntries(member.id),
-        readStreakGrimoires(member.id),
-      ]),
+      Promise.all(reads.map((read) => read())),
     );
 
-    expect(lifetimes).toHaveLength(2);
+    expect(lifetimes).toHaveLength(reads.length);
     expect(lifetimes.every(doesEndWithinDay)).toBe(true);
   });
 });

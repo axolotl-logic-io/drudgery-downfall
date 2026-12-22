@@ -11,16 +11,16 @@ import {
   useState,
 } from "react";
 import {
-  type ExportBlock,
+  type ExportFormat,
   exportBlocks,
   exportFilename,
   exportHtml,
   exportMarkdown,
   exportPlain,
 } from "@/components/features/essays/export-formats.ts";
+import { ExportPreview } from "@/components/features/essays/export-preview.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
 import { Tab, TabList } from "@/components/ui/tabs.tsx";
@@ -29,8 +29,9 @@ import type { EssayExport } from "@/domain/essays/essay-export.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
-type Format = "rich" | "plain" | "markdown" | "word";
-const FORMATS: readonly Format[] = ["rich", "plain", "markdown", "word"];
+const FORMATS: readonly ExportFormat[] = ["rich", "plain", "markdown", "word"];
+const DOWNLOAD_URL_LIFETIME_MS = 1000;
+
 function saveDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -54,101 +55,8 @@ function selectPreview(preview: HTMLElement | null): void {
   selection.addRange(range);
 }
 
-const DOWNLOAD_URL_LIFETIME_MS = 1000;
-const SECTION_INDENT = [
-  "",
-  "",
-  "ps-[min(0.25in,25%)]",
-  "ps-[min(0.5in,25%)]",
-  "ps-[min(0.75in,25%)]",
-  "ps-[min(1.0in,25%)]",
-  "ps-[min(1.25in,25%)]",
-];
-const RICH_INDENT = ["", "", "ps-3", "ps-6", "ps-9", "ps-12", "ps-15"];
-const PREVIEW_SURFACE =
-  "rounded-control border border-line bg-field text-foreground";
-const WORD_SHEET = `${PREVIEW_SURFACE} whitespace-pre-wrap p-export-paper font-export-serif text-export-word not-first:mt-3`;
-
-function previewAppearance(format: Format): string {
-  if (format === "word") {
-    return "";
-  }
-  return `${PREVIEW_SURFACE} px-4 py-3`;
-}
-
-// The rich preview sets every block alike, except that it indents a section
-// inside another.
-function richLayout({ kind, depth }: ExportBlock): string | undefined {
-  if (kind !== "section" || depth < 2) {
-    return undefined;
-  }
-  return RICH_INDENT[Math.min(depth, RICH_INDENT.length - 1)];
-}
-
-// The Word preview follows the paper's own layout, block by block.
-function wordLayout({ kind, depth }: ExportBlock): string {
-  if (kind === "section") {
-    return `italic ${SECTION_INDENT[Math.min(depth, SECTION_INDENT.length - 1)] ?? ""}`;
-  }
-  if (kind === "title" || kind === "works-cited") {
-    return "text-center";
-  }
-  if (kind === "paragraph") {
-    return "indent-export-hanging";
-  }
-  return "ps-export-hanging -indent-export-hanging";
-}
-
-function previewBlock(
-  { key, kind, runs }: ExportBlock,
-  layout: string | undefined,
-): JSX.Element {
-  let offset = 0;
-  return (
-    <p key={key} data-kind={kind} className={layout}>
-      {runs.map(({ text, italic }) => {
-        const from = offset;
-        offset += text.length;
-        if (italic) {
-          return <i key={from}>{text}</i>;
-        }
-        return <span key={from}>{text}</span>;
-      })}
-    </p>
-  );
-}
-
-function WordPreview({
-  blocks,
-}: {
-  readonly blocks: readonly ExportBlock[];
-}): JSX.Element {
-  const works = blocks.findIndex(({ kind }) => kind === "works-cited");
-  if (works === -1) {
-    return (
-      <div className={WORD_SHEET}>
-        {blocks.map((block) => previewBlock(block, wordLayout(block)))}
-      </div>
-    );
-  }
-  return (
-    <>
-      <div className={WORD_SHEET}>
-        {blocks
-          .slice(0, works)
-          .map((block) => previewBlock(block, wordLayout(block)))}
-      </div>
-      <div className={WORD_SHEET}>
-        {blocks
-          .slice(works)
-          .map((block) => previewBlock(block, wordLayout(block)))}
-      </div>
-    </>
-  );
-}
-
 function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
-  const [format, setFormat] = useState<Format>("rich");
+  const [format, setFormat] = useState<ExportFormat>("rich");
   const [headings, setHeadings] = useState(false);
   const switchId = useId();
   const [preparing, setPreparing] = useState(false);
@@ -232,7 +140,10 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
           const { exportWord } = await import(
             "@/components/features/essays/export-word.ts"
           );
-          saveDownload(await exportWord(blocks), filename);
+          const paper = await exportWord(blocks);
+          if (requestRef.current === attempt) {
+            saveDownload(paper, filename);
+          }
           return;
         }
       }
@@ -290,34 +201,11 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
             className="max-h-export-preview min-w-0 overflow-auto wrap-anywhere focus-visible:-outline-offset-2"
           >
             {format === name && (
-              <div
-                ref={previewRef}
-                tabIndex={-1}
-                className={mergeClasses(
-                  "min-w-0 wrap-anywhere",
-                  previewAppearance(name),
-                )}
-                data-format={name}
-              >
-                {name === "rich" && (
-                  <div data-rich-export-preview="">
-                    {blocks.map((block) =>
-                      previewBlock(block, richLayout(block)),
-                    )}
-                  </div>
-                )}
-                {name === "plain" && (
-                  <pre className="m-0 whitespace-pre-wrap font-inherit">
-                    {exportPlain(blocks)}
-                  </pre>
-                )}
-                {name === "markdown" && (
-                  <pre className="m-0 font-export-mono text-sm leading-export-code whitespace-pre-wrap">
-                    {exportMarkdown(blocks)}
-                  </pre>
-                )}
-                {name === "word" && <WordPreview blocks={blocks} />}
-              </div>
+              <ExportPreview
+                blocks={blocks}
+                format={name}
+                previewRef={previewRef}
+              />
             )}
           </Tabs.Panel>
         ))}

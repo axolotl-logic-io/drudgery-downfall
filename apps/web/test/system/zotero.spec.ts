@@ -9,18 +9,18 @@ import { logIn } from "../support/playwright/log-in.ts";
 // Connecting Zotero and importing a collection, through the built site and
 // the run's fake Zotero (test/support/zotero/fake-zotero.ts), whose origin
 // playwright.config.ts copies into ZOTERO_API_ORIGIN. The server tests
-// (test/component-integration/zotero/zotero-lists.server.test.ts) cover
+// (test/component-integration/zotero/zotero-connect.server.test.ts) cover
 // each case's rules; this test covers the OAuth round trip through the
 // browser and the pages it lands on.
 import { named } from "../support/stable/named.ts";
 import { check, click, fill, open } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
-import { ZOTERO_CONSENT } from "../support/zotero/fake-zotero.ts";
 import {
   addZoteroCollection,
   addZoteroItem,
   addZoteroUser,
 } from "../support/zotero/fake-zotero-kit.ts";
+import { ZOTERO_CONSENT } from "../support/zotero/fake-zotero-oauth.ts";
 
 // Where the fake Zotero listens (test/support/zotero/fake-zotero.ts).
 const FAKE_ZOTERO_HOST = "http://127.0.0.1:";

@@ -13,19 +13,14 @@
 import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import type { User } from "@/domain/accounts/user.ts";
-import { sessionUserId } from "@/server/auth/sessions.ts";
-import { readSessionUser } from "@/server/db/features/accounts/session-user-reads.ts";
+import { sessionUser } from "@/server/auth/sessions.ts";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 // The signed-in user, or undefined when the request has no valid session.
 async function currentUser(): Promise<User | undefined> {
   "use cache: private";
   cacheLife("default");
-  const userId = await sessionUserId();
-  if (userId === undefined) {
-    return undefined;
-  }
-  return await readSessionUser(userId);
+  return await sessionUser();
 }
 
 // The signed-in user. A signed-out request is redirected to the sign-in

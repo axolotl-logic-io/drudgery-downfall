@@ -2,6 +2,7 @@
 
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { STARTING_CONTEXT } from "@/domain/grimoires/grimoire-starting-context.ts";
@@ -17,7 +18,6 @@ import {
   GRIMOIRE_NAME_MAX_LENGTH,
   STARTING_CONTEXT_MAX_LENGTH,
 } from "@/shared/constants/grimoires.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 
@@ -77,17 +77,15 @@ async function changeGrimoireStatusAction(
     return GRIMOIRE_STATUS_COPY.failed;
   }
   const { questId, status } = input.data;
-  try {
-    if ((await changeGrimoireStatus(user.id, questId, status)) === "saved") {
-      return undefined;
-    }
-    return GRIMOIRE_STATUS_COPY.failed;
-  } catch (error) {
-    if (error instanceof AppError) {
-      return error.message;
-    }
-    throw error;
-  }
+  return await refuseAppError(
+    async (): Promise<string | undefined> => {
+      if ((await changeGrimoireStatus(user.id, questId, status)) === "saved") {
+        return undefined;
+      }
+      return GRIMOIRE_STATUS_COPY.failed;
+    },
+    (message) => message,
+  );
 }
 
 export { changeGrimoireStatusAction, startGrimoireAction };

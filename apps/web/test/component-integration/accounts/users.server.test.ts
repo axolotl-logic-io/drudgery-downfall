@@ -6,9 +6,11 @@ import type { User } from "@/domain/accounts/user.ts";
 import { auth } from "@/server/auth/better-auth.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
+import {
+  findUserByEmail,
+  testUser,
+} from "../../support/test-database/user-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
 
 // Starts a session for user, and gives a way to read whose it is later.

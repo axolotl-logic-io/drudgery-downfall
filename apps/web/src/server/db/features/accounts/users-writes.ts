@@ -11,12 +11,9 @@
 import { and, eq, exists, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";
 import { endSessionsAndLinksIn } from "@/server/auth/sessions.ts";
-import {
-  type Database,
-  getDb,
-  inTransaction,
-} from "@/server/db/shared/client.ts";
+import { type Database, getDb } from "@/server/db/shared/client.ts";
 import { expireAccountReads } from "@/server/db/shared/grimoire-read-cache.ts";
+import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { grimoireInvitations } from "@/server/db/tables/grimoire-members.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
@@ -47,17 +44,15 @@ function signUpTimeZone(timeZone: string): SQL<string> {
 // Signs the user out everywhere: ends every session of theirs and the
 // sign-in links sent to them, together.
 async function endEverySession(id: UserId): Promise<void> {
-  await withAppErrors("endEverySession", () =>
-    inTransaction(async (tx) => {
-      await endSessionsAndLinksIn(tx, id);
-      // Their pending quest invitations stay pending, at the top of Quests, but their
-      // emailed acceptance links, which sign in, stop working.
-      await tx
-        .update(grimoireInvitations)
-        .set({ tokenHash: null, linkExpiresAt: null })
-        .where(eq(grimoireInvitations.inviteeId, id));
-    }),
-  );
+  await writeTransaction("endEverySession", async (tx) => {
+    await endSessionsAndLinksIn(tx, id);
+    // Their pending quest invitations stay pending, at the top of Quests, but their
+    // emailed acceptance links, which sign in, stop working.
+    await tx
+      .update(grimoireInvitations)
+      .set({ tokenHash: null, linkExpiresAt: null })
+      .where(eq(grimoireInvitations.inviteeId, id));
+  });
 }
 
 // Saves name as the owner's name, or clears it when name is undefined. The

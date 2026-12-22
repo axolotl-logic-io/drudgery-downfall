@@ -6,7 +6,6 @@ import { and, eq, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { TaskId } from "@/domain/passages/task.ts";
 import type { LocalDate } from "@/domain/streaks/streaks.ts";
-import { inTransaction } from "@/server/db/shared/client.ts";
 import { GRIMOIRE_TODAY } from "@/server/db/shared/grimoire-today.ts";
 import {
   passageOpenTo,
@@ -14,9 +13,9 @@ import {
   taskOpenTo,
 } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
+import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { tallyDays } from "@/server/db/tables/tallies.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { addDays } from "@/shared/rules/streaks/streaks.ts";
 
@@ -39,8 +38,9 @@ async function writeTallyDay(
     readonly add: boolean;
   },
 ): Promise<TallyResult> {
-  const result = await withAppErrors("writeTallyDay", () =>
-    inTransaction(async (tx) => {
+  const result = await writeTransaction(
+    "writeTallyDay",
+    async (tx): Promise<TallyResult> => {
       const [tally] = await tx
         .select({ today: sql<string>`${GRIMOIRE_TODAY}::text` })
         .from(tasks)
@@ -84,9 +84,11 @@ async function writeTallyDay(
         return "too-large";
       }
       return "saved";
-    }),
+    },
   );
-  expireReads({ accounts: [user], quests: [questId] });
+  if (result === "saved") {
+    expireReads({ accounts: [user], quests: [questId] });
+  }
   return result;
 }
 

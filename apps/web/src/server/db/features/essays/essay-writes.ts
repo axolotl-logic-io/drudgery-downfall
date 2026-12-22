@@ -1,244 +1,150 @@
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import type { CitationChange } from "@/domain/essays/citation.ts";
+import { eq, inArray } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { OutlineResult } from "@/domain/essays/essay-outline.ts";
-import {
-  NODE_ID,
-  type NodeContent,
-  type NodeId,
-  type OutlineChange,
-  type OutlineNode,
-  PARAGRAPH_TEXT,
-} from "@/domain/essays/outline.ts";
-import type {
-  ParagraphResult,
-  ParagraphView,
-  ParagraphWrite,
-} from "@/domain/essays/paragraph.ts";
+import type { OutlineChange } from "@/domain/essays/outline.ts";
 import type { UserId } from "@/domain/ids.ts";
-import type { StoredCitation } from "@/server/db/features/essays/citation-reads.ts";
-import { lockCitationSources } from "@/server/db/features/essays/citation-writes.ts";
+import {
+  newNodeId,
+  nodeWrites,
+  revised,
+  saveTogether,
+  writeOutline,
+} from "@/server/db/features/essays/essay-node-writes.ts";
 import {
   activeOutline,
-  essayScope,
   insertion,
-  paragraphView,
-  previousInSection,
-  type Row,
   type StoredNode,
-  type StoredParagraph,
-  sectionName,
-  toNode,
-} from "@/server/db/features/essays/essay-reads.ts";
+} from "@/server/db/features/essays/essay-nodes.ts";
 import {
-  type ChangeKind,
-  recordWords,
-  type WordChange,
-} from "@/server/db/features/essays/essay-word-writes.ts";
-import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
-import {
-  getDb,
-  inTransaction,
-  type Transaction,
-} from "@/server/db/shared/client.ts";
-import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
+  type EssayWrite,
+  essayScope,
+} from "@/server/db/features/essays/essay-scope.ts";
+import { wordWrites } from "@/server/db/features/essays/essay-word-writes.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { integersById } from "@/server/db/shared/integers-by-id.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
-import { essayCitations, outlineNodes } from "@/server/db/tables/essays.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
+import { outlineNodes } from "@/server/db/tables/essays.ts";
 import { passages } from "@/server/db/tables/passages.ts";
-import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import {
   moveOutline,
   outlineBranch,
   outlineChildren,
 } from "@/shared/rules/essays/outline.ts";
-import {
-  CITATION_MARKER,
-  citationMarker,
-} from "@/shared/text/essays/citation-marker.ts";
-import { splitParagraphs } from "@/shared/text/essays/paragraph.ts";
 import { wordCount } from "@/shared/text/essays/prose.ts";
 
-// Outline changes and paragraph saves share this lock before reading or
-// changing nodes and awarding Writing events. "missing" when the account is
-// gone, or the essay is gone or not open to the user.
-async function lockEssay(
-  tx: Transaction,
-  user: UserId,
-  address: EssayAddress,
-): Promise<"locked" | "missing"> {
-  if ((await lockAccountForWrite(tx, user)) === "missing") {
-    return "missing";
-  }
-  // A Writing event references its quest. Lock it before its essay so a
-  // concurrent quest deletion can cascade without a lock cycle.
-  const [quest] = await tx
-    .select({ id: quests.id })
-    .from(quests)
-    .where(and(eq(quests.id, address.questId), grimoireOpenTo(user)))
-    .for("key share");
-  if (quest === undefined) {
-    return "missing";
-  }
-  const [essay] = await tx
-    .select({ id: passages.id })
-    .from(passages)
-    .where(essayScope(user, address))
-    .for("update");
-  if (essay === undefined) {
-    return "missing";
-  }
-  return "locked";
-}
+type Change<Kind extends OutlineChange["kind"]> = Extract<
+  OutlineChange,
+  { kind: Kind }
+>;
 
-async function lockOutline(
-  tx: Transaction,
-  user: UserId,
-  address: EssayAddress,
-): Promise<StoredNode[] | undefined> {
-  if ((await lockEssay(tx, user, address)) === "missing") {
-    return undefined;
+async function moveNode(
+  { tx }: EssayWrite,
+  rows: readonly StoredNode[],
+  { id, to }: Change<"move">,
+): Promise<OutlineResult> {
+  const moved = moveOutline(rows, id, to);
+  if (typeof moved === "string") {
+    return { kind: moved };
   }
-  const rows = await tx
-    .select()
-    .from(outlineNodes)
-    .where(eq(outlineNodes.essayId, address.essayId))
-    .orderBy(outlineNodes.position);
-  return rows.map(toNode);
-}
-
-interface OutlineWrite {
-  readonly tx: Transaction;
-  readonly address: EssayAddress;
-  readonly user: UserId;
-  readonly at: Date;
-}
-
-// The words each paragraph among nodes gains when it is saved or restored,
-// or loses when it is removed.
-function outlineWordChanges(
-  kind: ChangeKind,
-  nodes: readonly OutlineNode[],
-): WordChange[] {
-  return nodes.flatMap((node) => {
-    if (node.kind !== "paragraph") {
-      return [];
-    }
-    const words = wordCount(node.content);
-    if (kind === "remove") {
-      return [{ nodeId: node.id, wordsBefore: words, wordsAfter: 0 }];
-    }
-    return [{ nodeId: node.id, wordsBefore: 0, wordsAfter: words }];
-  });
-}
-
-async function markRemoval(
-  { tx, user, at }: OutlineWrite,
-  node: StoredNode,
-  removal: string | null,
-): Promise<void> {
+  const ids = moved
+    .filter(({ parentId }) => parentId === to.parentId)
+    .map((node) => node.id);
   await tx
     .update(outlineNodes)
-    .set({ removal, version: node.version + 1, savedBy: user, updatedAt: at })
-    .where(eq(outlineNodes.id, node.id));
+    .set({
+      parentId: to.parentId,
+      position: integersById(
+        outlineNodes.id,
+        ids.map((each, position) => [each, position]),
+      ),
+    })
+    .where(inArray(outlineNodes.id, ids));
+  return { kind: "saved" };
+}
+
+// Removing a node hides its branch, and Undo brings the branch back.
+async function removeOrRestore(
+  write: EssayWrite,
+  rows: readonly StoredNode[],
+  change: Change<"remove" | "undo">,
+): Promise<OutlineResult> {
+  let expected: string | null = null;
+  let removal: string | null = null;
+  if (change.kind === "undo") {
+    expected = change.removal;
+  } else {
+    removal = crypto.randomUUID();
+  }
+  const children = outlineChildren(
+    rows.filter((each) => each.removal === null),
+  );
+  const node = rows.find(({ id }) => id === change.id);
+  if (
+    node?.removal !== expected ||
+    (node.parentId !== null &&
+      !outlineBranch(children, null).some(({ id }) => id === node.parentId))
+  ) {
+    return { kind: "unavailable" };
+  }
+  let kind: "remove" | "restore" = "remove";
+  if (removal === null) {
+    kind = "restore";
+  }
+  const words = [node, ...outlineBranch(children, node.id)].flatMap((each) => {
+    if (each.kind !== "paragraph") {
+      return [];
+    }
+    const count = wordCount(each.content);
+    if (kind === "remove") {
+      return [{ nodeId: each.id, wordsBefore: count, wordsAfter: 0 }];
+    }
+    return [{ nodeId: each.id, wordsBefore: 0, wordsAfter: count }];
+  });
+  const { queries } = nodeWrites(write, rows, {
+    changed: [revised(write, node, { removal })],
+  });
+  await saveTogether(write.tx, [...queries, ...wordWrites(write, kind, words)]);
+  if (removal === null) {
+    return { kind: "saved" };
+  }
+  return { kind: "saved", undo: { id: node.id, removal } };
 }
 
 async function changeWithin(
-  write: OutlineWrite,
+  write: EssayWrite,
+  rows: readonly StoredNode[],
   change: OutlineChange,
 ): Promise<OutlineResult> {
-  const { tx, user, address, at } = write;
-  const rows = await lockOutline(tx, user, address);
-  if (rows === undefined) {
-    return { kind: "unavailable" };
-  }
   if (change.kind === "move") {
-    const { parentId } = change.to;
-    const move = moveOutline(rows, change.id, change.to);
-    if (typeof move === "string") {
-      return { kind: move };
-    }
-    const ids = move
-      .filter((each) => each.parentId === parentId)
-      .map(({ id }) => id);
-    const order = sql.join(
-      ids.map((id) => sql`${id}`),
-      sql`, `,
-    );
-    await tx
-      .update(outlineNodes)
-      .set({
-        parentId,
-        position: sql`array_position(array[${order}]::uuid[], ${outlineNodes.id}) - 1`,
-      })
-      .where(inArray(outlineNodes.id, ids));
-    return { kind: "saved" };
+    return moveNode(write, rows, change);
   }
-  const visibleChildren = outlineChildren(
-    rows.filter(({ removal }) => removal === null),
-  );
-  const visible = outlineBranch(visibleChildren, null);
-
+  if (change.kind === "undo" || change.kind === "remove") {
+    return removeOrRestore(write, rows, change);
+  }
+  const visible = activeOutline(rows);
   if (change.kind === "add") {
     const place = insertion(visible, change);
     if (place === undefined) {
       return { kind: "destination" };
     }
-    const { parentId } = place;
-    const siblings = rows.filter((each) => each.parentId === parentId);
-    const index = insertionIndex(siblings, change.after);
-    const [inserted] = await insertNodes(write, parentId, { siblings, index }, [
-      change.node,
-    ]);
-    const id = NODE_ID.parse(inserted?.id);
-    await recordWords(
-      write,
-      "save",
-      outlineWordChanges("save", [{ ...change.node, id, parentId }]),
-    );
-    return { kind: "saved" };
-  }
-
-  if (change.kind === "undo" || change.kind === "remove") {
-    const node = rows.find(({ id }) => id === change.id);
-    let expected: string | null = null;
-    let removal: string | null = null;
-    let kind: "remove" | "restore" = "restore";
-    if (change.kind === "undo") {
-      expected = change.removal;
-    } else {
-      removal = crypto.randomUUID();
-      kind = "remove";
-    }
-    if (
-      node?.removal !== expected ||
-      (node.parentId !== null &&
-        !visible.some(({ id }) => id === node.parentId))
-    ) {
-      return { kind: "unavailable" };
-    }
-    await markRemoval(write, node, removal);
-    await recordWords(
-      write,
-      kind,
-      outlineWordChanges(kind, [
-        node,
-        ...outlineBranch(visibleChildren, node.id),
-      ]),
-    );
-    if (removal !== null) {
-      return { kind: "saved", undo: { id: node.id, removal } };
-    }
+    const { queries } = nodeWrites(write, rows, {
+      added: {
+        parentId: place.parentId,
+        after: change.after,
+        nodes: [{ ...change.node, id: newNodeId() }],
+      },
+    });
+    await saveTogether(write.tx, queries);
     return { kind: "saved" };
   }
   const node = visible.find(({ id }) => id === change.id);
   if (node?.kind !== "section") {
     return { kind: "unavailable" };
   }
-  await tx
+  await write.tx
     .update(outlineNodes)
-    .set({ name: change.name, updatedAt: at })
+    .set({ name: change.name, updatedAt: write.at })
     .where(eq(outlineNodes.id, node.id));
   return { kind: "saved" };
 }
@@ -249,11 +155,15 @@ async function changeOutline(
   change: OutlineChange,
   at = new Date(),
 ): Promise<OutlineResult> {
-  const result = await withAppErrors("changeOutline", () =>
-    inTransaction((tx) => changeWithin({ tx, user, address, at }, change)),
+  const result = await writeOutline(
+    "changeOutline",
+    { user, address, at },
+    (write, rows) => changeWithin(write, rows, change),
   );
-  if (result.kind === "saved") {
-    expireReads({ accounts: [user], quests: [address.questId] });
+  if (result.kind !== "saved") {
+    // The page the change came from is out of date, so the user's own reads
+    // expire to show the outline as it is now.
+    expireReads({ accounts: [user] });
   }
   return result;
 }
@@ -275,478 +185,4 @@ async function removeEssay(
   return "removed";
 }
 
-function insertionIndex(
-  siblings: readonly StoredNode[],
-  after: NodeId | undefined,
-): number {
-  if (after === undefined) {
-    return siblings.length;
-  }
-  return siblings.findIndex(({ id }) => id === after) + 1;
-}
-
-async function paragraphCitations(
-  tx: Transaction,
-  ids: readonly NodeId[],
-): Promise<StoredCitation[]> {
-  if (ids.length === 0) {
-    return [];
-  }
-  return await tx
-    .select()
-    .from(essayCitations)
-    .where(inArray(essayCitations.nodeId, ids));
-}
-
-async function paragraphConflict(
-  tx: Transaction,
-  node: StoredParagraph,
-  section: string | null,
-): Promise<ParagraphResult> {
-  let savedBy: string | null = null;
-  if (node.savedBy !== null) {
-    const [author] = await tx
-      .select({ name: users.name })
-      .from(users)
-      .where(eq(users.id, node.savedBy));
-    savedBy = author?.name ?? null;
-  }
-  let latest: ParagraphView | undefined;
-  if (node.removal === null) {
-    latest = paragraphView(
-      node,
-      section,
-      await paragraphCitations(tx, [node.id]),
-    );
-  }
-  return {
-    kind: "conflict",
-    latest,
-    version: node.version,
-    savedBy,
-    savedAt: node.updatedAt,
-  };
-}
-
-function storedParagraph(row: Row | undefined): StoredParagraph {
-  if (row === undefined) {
-    throw new Error("The paragraph write did not return a row");
-  }
-  const node = toNode(row);
-  if (node.kind !== "paragraph") {
-    throw new Error("The paragraph write returned a section");
-  }
-  return node;
-}
-
-async function reviseProse(
-  { tx, user, at }: OutlineWrite,
-  node: StoredParagraph,
-  content: string,
-): Promise<StoredParagraph> {
-  const [row] = await tx
-    .update(outlineNodes)
-    .set({
-      content,
-      removal: null,
-      version: node.version + 1,
-      savedBy: user,
-      updatedAt: at,
-    })
-    .where(eq(outlineNodes.id, node.id))
-    .returning();
-  return storedParagraph(row);
-}
-
-async function insertNodes(
-  { tx, user, at, address: { essayId } }: OutlineWrite,
-  parentId: NodeId | null,
-  {
-    siblings,
-    index,
-  }: { readonly siblings: readonly StoredNode[]; readonly index: number },
-  nodes: readonly NodeContent[],
-): Promise<Row[]> {
-  if (nodes.length === 0) {
-    return [];
-  }
-  const sibling = siblings[index];
-  const position = sibling?.position ?? (siblings.at(-1)?.position ?? -1) + 1;
-  if (sibling !== undefined) {
-    await tx
-      .update(outlineNodes)
-      .set({ position: sql`${outlineNodes.position} + ${nodes.length}` })
-      .where(
-        and(
-          eq(outlineNodes.essayId, essayId),
-          sql`${outlineNodes.parentId} is not distinct from ${parentId}`,
-          gte(outlineNodes.position, position),
-        ),
-      );
-  }
-  const inserted = await tx
-    .insert(outlineNodes)
-    .values(
-      nodes.map((node, offset): typeof outlineNodes.$inferInsert => {
-        let savedBy: UserId | null = null;
-        let kind: Row["kind"] = "topic";
-        if (node.kind === "paragraph") {
-          savedBy = user;
-          kind = "paragraph";
-        }
-        return {
-          ...node,
-          kind,
-          essayId,
-          parentId,
-          position: position + offset,
-          savedBy,
-          createdAt: at,
-          updatedAt: at,
-        };
-      }),
-    )
-    .returning();
-  return inserted.sort((left, right) => left.position - right.position);
-}
-
-async function arrangeCitations(
-  { tx, address: { essayId } }: OutlineWrite,
-  paragraphs: readonly StoredParagraph[],
-  sources: ReadonlySet<string>,
-  {
-    ids,
-    changes,
-    references,
-  }: {
-    readonly ids: readonly string[];
-    readonly changes: ReadonlyMap<string, CitationChange>;
-    readonly references: Awaited<ReturnType<typeof lockCitationSources>>;
-  },
-): Promise<{
-  readonly paragraphs: StoredParagraph[];
-  readonly citations: StoredCitation[];
-}> {
-  if (ids.length === 0) {
-    return { paragraphs: [...paragraphs], citations: [] };
-  }
-  const snapshots = await tx
-    .select({ citation: essayCitations })
-    .from(essayCitations)
-    .innerJoin(outlineNodes, eq(outlineNodes.id, essayCitations.nodeId))
-    .where(
-      and(eq(outlineNodes.essayId, essayId), inArray(essayCitations.id, ids)),
-    );
-  const byId = new Map(
-    snapshots.map(({ citation }) => [citation.id, citation]),
-  );
-  const used = new Set<string>();
-  const revised: StoredCitation[] = [];
-  const copies: (typeof essayCitations.$inferSelect)[] = [];
-  const citations: StoredCitation[] = [];
-
-  const updated = paragraphs.map((node) => {
-    const content = node.content.replace(
-      CITATION_MARKER,
-      (marker: string): string => {
-        const key = marker.slice(1, -1).toLowerCase();
-        const change = changes.get(key);
-        const reference = references.get(change?.referenceId ?? "");
-        if (reference !== undefined && reference.defaultCitationText !== null) {
-          const id = crypto.randomUUID();
-          const copy = {
-            id,
-            nodeId: node.id,
-            referenceId: reference.id,
-            referenceHref: reference.href,
-            workKey: reference.workKey,
-            worksCited: reference.entry,
-            defaultText: reference.defaultCitationText,
-            ownText: change?.ownText ?? null,
-          };
-          copies.push(copy);
-          citations.push(copy);
-          return citationMarker(id);
-        }
-        const citation = byId.get(key);
-        if (citation === undefined) {
-          return marker;
-        }
-        let { ownText } = citation;
-        if (change !== undefined) {
-          ({ ownText } = change);
-        }
-        if (sources.has(citation.nodeId) && !used.has(citation.id)) {
-          used.add(citation.id);
-          const next = { ...citation, nodeId: node.id, ownText };
-          if (
-            citation.nodeId !== next.nodeId ||
-            citation.ownText !== next.ownText
-          ) {
-            revised.push(next);
-          }
-          citations.push(next);
-          return marker;
-        }
-        // A stale draft can still carry a citation split into another paragraph
-        // by the winning save. Keep that paragraph's citation in place.
-        const id = crypto.randomUUID();
-        const copy = { ...citation, id, nodeId: node.id, ownText };
-        copies.push(copy);
-        citations.push(copy);
-        return citationMarker(id);
-      },
-    );
-    if (content === node.content) {
-      return node;
-    }
-    return { ...node, content };
-  });
-
-  await Promise.all([
-    ...revised.map(({ id, nodeId, ownText }) =>
-      tx
-        .update(essayCitations)
-        .set({ nodeId, ownText })
-        .where(eq(essayCitations.id, id)),
-    ),
-    ...updated
-      .filter((node, index) => node !== paragraphs.at(index))
-      .map(({ id, content }) =>
-        tx.update(outlineNodes).set({ content }).where(eq(outlineNodes.id, id)),
-      ),
-  ]);
-  if (copies.length > 0) {
-    await tx.insert(essayCitations).values(copies);
-  }
-  return { paragraphs: updated, citations };
-}
-
-function editorPosition(
-  visible: readonly StoredNode[],
-  index: number,
-  current: ParagraphView | undefined,
-): ParagraphResult {
-  const previous = visible
-    .slice(0, index)
-    .findLast(({ kind }) => kind === "paragraph");
-  let nextIndex = index;
-  if (current !== undefined) {
-    nextIndex += 1;
-  }
-  const next = visible
-    .slice(nextIndex)
-    .find(({ kind }) => kind === "paragraph");
-  return { kind: "saved", current, previous: previous?.id, next: next?.id };
-}
-
-async function saveWithin(
-  write: OutlineWrite,
-  change: ParagraphWrite,
-  parts: readonly string[],
-): Promise<ParagraphResult> {
-  const { tx, user, address } = write;
-  const rows = await lockOutline(tx, user, address);
-  if (rows === undefined) {
-    return { kind: "unavailable" };
-  }
-  const visible = activeOutline(rows);
-  const byId = new Map(visible.map((node) => [node.id, node]));
-  let existing: StoredParagraph | undefined;
-  let index: number;
-  let parentId: NodeId | null;
-  if (change.id === undefined) {
-    const place = insertion(visible, change);
-    if (place === undefined) {
-      return { kind: "unavailable" };
-    }
-    ({ parentId, index } = place);
-  } else {
-    const node: StoredNode | undefined = rows.find(
-      ({ id }) => id === change.id,
-    );
-    if (
-      node?.kind !== "paragraph" ||
-      (node.parentId !== null && !byId.has(node.parentId))
-    ) {
-      return { kind: "unavailable" };
-    }
-    ({ parentId } = node);
-    if (node.version !== change.version) {
-      return paragraphConflict(tx, node, sectionName(byId, parentId));
-    }
-    existing = node;
-    index = visible.findIndex(({ id }) => id === node.id);
-    if (index < 0) {
-      index = visible.length;
-    }
-  }
-
-  let first = existing;
-  let [text, ...rest] = parts;
-  let removed: StoredParagraph | undefined;
-  if (existing !== undefined && change.join === true) {
-    first = previousInSection(visible, existing);
-    if (first === undefined || existing.removal !== null) {
-      return { kind: "unavailable" };
-    }
-    const joined = PARAGRAPH_TEXT.safeParse(
-      [first.content, ...parts.slice(0, 1)].join(" "),
-    ).data;
-    if (joined === undefined) {
-      return { kind: "invalid" };
-    }
-    text = joined;
-    removed = existing;
-  } else if (parts.length === 0) {
-    removed = existing;
-  }
-
-  const markerIds = new Set(
-    [text ?? "", ...rest].flatMap((part) =>
-      Array.from(part.matchAll(CITATION_MARKER), ([marker]) =>
-        marker.slice(1, -1).toLowerCase(),
-      ),
-    ),
-  );
-  const citationIds = [...markerIds];
-  const citationChanges = new Map(
-    (change.citations ?? [])
-      .filter(({ id }) => markerIds.has(id))
-      .map((citation) => [citation.id, citation]),
-  );
-  const referenceIds = [...citationChanges.values()].flatMap(
-    ({ referenceId }) => referenceId ?? [],
-  );
-  const references = await lockCitationSources(tx, address, {
-    citationIds,
-    referenceIds,
-  });
-  if (
-    referenceIds.some(
-      (id) => (references.get(id)?.defaultCitationText ?? null) === null,
-    )
-  ) {
-    return { kind: "reference-unavailable" };
-  }
-
-  const changes: WordChange[] = [];
-  if (removed !== undefined && removed.removal === null) {
-    await markRemoval(write, removed, crypto.randomUUID());
-    changes.push({
-      nodeId: removed.id,
-      wordsBefore: wordCount(removed.content),
-      wordsAfter: 0,
-    });
-  }
-
-  if (text === undefined) {
-    await recordWords(write, "save", changes);
-    return editorPosition(
-      visible.filter(({ id }) => id !== removed?.id),
-      index,
-      undefined,
-    );
-  }
-
-  const siblings = rows.filter((node) => node.parentId === parentId);
-  const insertIndex = insertionIndex(siblings, first?.id ?? change.after);
-  const written: StoredParagraph[] = [];
-  if (first === undefined) {
-    rest = [text, ...rest];
-  } else {
-    written.push(await reviseProse(write, first, text));
-  }
-  const inserted = (
-    await insertNodes(
-      write,
-      parentId,
-      { siblings, index: insertIndex },
-      rest.map((content): NodeContent => ({ kind: "paragraph", content })),
-    )
-  ).map(storedParagraph);
-  written.push(...inserted);
-  const [primary, ...other] = written;
-  if (primary === undefined) {
-    throw new Error("The saved paragraph was not found");
-  }
-  changes.push(
-    ...other.map((node) => ({
-      nodeId: node.id,
-      wordsBefore: 0,
-      wordsAfter: wordCount(node.content),
-    })),
-  );
-
-  const sources = new Set<string>([primary.id]);
-  if (removed !== undefined) {
-    sources.add(removed.id);
-  }
-  const saved = await arrangeCitations(write, written, sources, {
-    ids: citationIds,
-    changes: citationChanges,
-    references,
-  });
-  const current = saved.paragraphs.at(0) ?? primary;
-  let wordsBefore = 0;
-  if (first?.removal === null) {
-    wordsBefore = wordCount(first.content);
-  }
-  // A split or join is one save. Its rows share the receipt time, and the
-  // edited paragraph comes last so Write can resume there.
-  changes.push({
-    nodeId: current.id,
-    wordsBefore,
-    wordsAfter: wordCount(text),
-  });
-  await recordWords(write, "save", changes);
-
-  siblings.splice(insertIndex, 0, ...inserted);
-  const removedId = removed?.id;
-  const ordered = outlineChildren(
-    rows.filter((node) => node.parentId !== parentId && node.removal === null),
-  );
-  ordered.set(
-    parentId,
-    siblings.flatMap((node) => {
-      if (node.id === current.id) {
-        return [current];
-      }
-      if (node.id === removedId || node.removal !== null) {
-        return [];
-      }
-      return [node];
-    }),
-  );
-  const active = outlineBranch(ordered, null);
-  return editorPosition(
-    active,
-    active.findIndex(({ id }) => id === current.id),
-    paragraphView(
-      current,
-      sectionName(byId, parentId),
-      saved.citations.filter(({ nodeId }) => nodeId === current.id),
-    ),
-  );
-}
-
-async function saveParagraph(
-  user: UserId,
-  address: EssayAddress,
-  change: ParagraphWrite,
-  at = new Date(),
-): Promise<ParagraphResult> {
-  const parts = splitParagraphs(change.text);
-  if (parts === undefined) {
-    return { kind: "invalid" };
-  }
-  const result = await withAppErrors("saveParagraph", () =>
-    inTransaction((tx) => saveWithin({ tx, user, address, at }, change, parts)),
-  );
-  if (result.kind === "saved") {
-    expireReads({ accounts: [user], quests: [address.questId] });
-  }
-  return result;
-}
-
-export { changeOutline, removeEssay, saveParagraph };
+export { changeOutline, removeEssay };

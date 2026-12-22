@@ -17,7 +17,7 @@ import { users } from "./users.ts";
 // for a check-off, a moment in the period it checks the task off for.
 // recorded_at is when the user did it, later than gained_at for a
 // check-off made from Home's recurring task grids for an earlier period
-// (src/shared/rules/health/health.ts).
+// (src/shared/rules/health/replay-timeline.ts).
 export const events = pgTable(
   "events",
   {

@@ -2,42 +2,41 @@ import type {
   Experience,
   RecordedEventKind,
 } from "@/domain/experience/experience.ts";
+import type { FeedbackTotals } from "@/domain/experience/feedback-totals.ts";
 import type { Bestiary } from "@/domain/fights/bestiary.ts";
 import type {
   Fight,
-  FighterId,
   FightId,
   FightInProgress,
   FightOutcome,
   GrimoireRef,
 } from "@/domain/fights/fight.ts";
 import type { DamageKinds, Monster } from "@/domain/fights/monsters.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
+import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
 
 // One of the user's events since their health began. gainedAt is when it
 // counts, recordedAt when they did it. A check-off of a recurring task
 // carries the cadence it had at the time. timeZone is the quest owner's,
-// whose midnights end its periods.
+// whose midnights end its periods. open is whether the quest it was earned
+// in is still open to the user.
 interface RecordedEvent {
   readonly id: string;
   readonly event: RecordedEventKind;
   readonly taskKey: string;
-  readonly checkOffQuestId?: GrimoireId | undefined;
-  readonly source?: string;
-  readonly questId?: GrimoireId | undefined;
+  readonly source: string;
   readonly cadence: Cadence | undefined;
   readonly gainedAt: Date;
   readonly recordedAt: Date;
   readonly timeZone: string;
-  readonly quest: GrimoireRef | undefined;
+  readonly open: boolean;
 }
 
 // A task in a quest open to the user, in one of the quest's task lists.
-// Only recurring tasks have a cadence and can cost health. watchedFrom marks when health began or the user
-// joined the quest. done describes the current period for recurring tasks.
-// checkOffs holds when each check-off counts.
+// Only recurring tasks have a cadence and can cost health. watchedFrom marks
+// when health began, or when the user joined the quest or the task moved, if
+// later. done describes the current period for recurring tasks. active is
+// whether its quest is. checkOffDays holds the day each check-off counts for.
 interface WatchedTask {
   readonly key: string;
   readonly quest: GrimoireRef;
@@ -49,39 +48,31 @@ interface WatchedTask {
   readonly timeZone: string;
   readonly watchedFrom: Date;
   readonly done: boolean;
-  readonly active?: boolean;
-  readonly checkOffs: readonly Date[];
-  readonly movedCheckOffDays?: readonly string[] | undefined;
+  readonly active: boolean;
+  readonly checkOffDays: readonly LocalDate[];
 }
 
+// One save of an essay and the words it gained. active is whether the
+// essay's quest is.
 interface EssayWords {
   readonly essay: PassageId;
-  readonly quest: GrimoireRef;
   readonly at: Date;
   readonly words: number;
   readonly active: boolean;
 }
 
-interface FightEssay {
-  readonly quest: GrimoireRef;
-  readonly active: boolean;
-}
-
+// receivedHealing holds when others' shared check-offs healed the user, and
+// activeEssays how many essays are in the active quests open to them.
 interface ActivityFacts {
   readonly now: Date;
   readonly since: Date;
   readonly timeZone: string;
   readonly events: readonly RecordedEvent[];
-  readonly receivedHealing?: readonly ReceivedHealing[];
+  readonly receivedHealing: readonly Date[];
   readonly tasks: readonly WatchedTask[];
-  readonly words?: readonly EssayWords[];
-  readonly essays?: readonly FightEssay[];
+  readonly words: readonly EssayWords[];
+  readonly activeEssays: number;
   readonly fights: readonly Fight[];
-}
-
-interface ReceivedHealing {
-  readonly recordedAt: Date;
-  readonly checkOffQuestId: GrimoireId | undefined;
 }
 
 // What an entry did: health and experience it gave, or took when negative.
@@ -99,7 +90,7 @@ type ActivityEntry = EntryChange &
       }
     | { readonly kind: "healing" }
     | NightlyAttack
-    | { readonly kind: "missing"; readonly fightId: FightId }
+    | MissedDamage
     | {
         readonly kind: "fight-started" | FightOutcome;
         readonly fightId: FightId;
@@ -128,6 +119,12 @@ interface MissedStake {
   readonly tasks: readonly AtStakeTask[];
   readonly health: number;
 }
+
+// The health a night's missed periods took.
+type MissedDamage = EntryChange & {
+  readonly kind: "missing";
+  readonly fightId: FightId;
+};
 
 type NightlyAttack = EntryChange & {
   readonly fightId: FightId;
@@ -159,7 +156,7 @@ interface Activity {
   readonly fightResult: FightResult | undefined;
   readonly badlandsFightWork: DamageKinds;
   readonly health: number;
-  readonly entries: readonly ActivityEntry[];
+  readonly feedback: FeedbackTotals;
   readonly atStake: readonly AtStake[];
 }
 
@@ -168,9 +165,10 @@ interface ReplayedResult {
   readonly endedAt: Date;
 }
 
+// The activity shown, every entry it came from, and how each fight ended.
 interface ActivityReplay {
-  readonly defeats: ReadonlyMap<FighterId, Date>;
   readonly activity: Activity;
+  readonly entries: readonly ActivityEntry[];
   readonly results: ReadonlyMap<FightId, ReplayedResult>;
 }
 
@@ -182,12 +180,11 @@ export type {
   AtStake,
   AtStakeTask,
   EssayWords,
-  FightEssay,
   FightResult,
   Hit,
+  MissedDamage,
   MissedStake,
   NightlyAttack,
-  ReceivedHealing,
   RecordedEvent,
   ReplayedResult,
   WatchedTask,

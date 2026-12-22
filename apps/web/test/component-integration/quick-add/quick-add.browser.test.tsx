@@ -6,14 +6,17 @@ import type { ComponentProps, JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
   AccountLinks,
   PageHeader,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import { SITE_COPY } from "@/copy/site.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
@@ -29,8 +32,9 @@ import { containing, named } from "../../support/stable/named.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
+const PLANS_ID = "6b778253-0b8a-4c2f-9072-3768bccb3e56";
 const PASSAGES: QuickAddGrimoire["passages"] = [
-  { id: "6b778253-0b8a-4c2f-9072-3768bccb3e56", name: "Plans", type: "task" },
+  { id: PLANS_ID, name: "Plans", type: "task" },
   {
     id: "ddd24b82-23a2-4b82-80c5-886b70093227",
     name: "Sketches",
@@ -148,6 +152,36 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(dialog).not.toBeInTheDocument();
       await expect.element(panelButton()).toHaveFocus();
+    });
+
+    test("a saved task can be undone in the dialog", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      const historyRequest = {
+        questId: FOX_GRIMOIRE.id,
+        listId: PASSAGE_ID.parse(PLANS_ID),
+        change: { kind: "undo", version: 3 },
+      } as const;
+      vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
+      await openQuickAdd({
+        saveAction: async () => ({ kind: "saved", historyRequest }),
+      });
+      const dialog = quickAdd.dialog();
+      await quickAdd.text().fill("Glaze the blue bowl");
+      await quickAdd.submitButton().click();
+
+      await expect
+        .element(dialog.getByRole("status"))
+        .toHaveTextContent(
+          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
+        );
+
+      await dialog.getByRole(...named("button", PASSAGES_COPY.undo)).click();
+
+      await expect
+        .element(dialog.getByRole("status"))
+        .toHaveTextContent(PASSAGES_COPY.undoneChange);
+      expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(historyRequest);
     });
 
     test("a refusal restores the draft and leaves focus ready for a keyboard retry", {

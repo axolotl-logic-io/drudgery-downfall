@@ -3,7 +3,6 @@
 import {
   type ChangeEvent,
   type JSX,
-  useActionState,
   useCallback,
   useEffect,
   useRef,
@@ -14,11 +13,17 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { SetNameState } from "@/domain/accounts/set-name-state.ts";
+import { useFormAction } from "@/hooks/use-form-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 
 const IDLE: SetNameState = { kind: "idle" };
+
+function saveFailed(): SetNameState {
+  return { kind: "invalid", message: PASSAGES_COPY.saveFailed };
+}
 
 // The form that changes the user's name. The user's text stays in the field
 // whatever the action answers, so a refused name can be fixed; a saved name
@@ -37,8 +42,8 @@ function NameEditor({
 }): JSX.Element {
   const [draft, setDraft] = useState(name ?? "");
   const save = useCallback(
-    async (previous: SetNameState, form: FormData): Promise<SetNameState> => {
-      const result = await setNameAction(previous, form);
+    async (previous: SetNameState, sent: FormData): Promise<SetNameState> => {
+      const result = await setNameAction(previous, sent);
       if (result.kind === "saved") {
         onSaved();
       }
@@ -46,7 +51,7 @@ function NameEditor({
     },
     [onSaved],
   );
-  const [state, formAction, pending] = useActionState(save, IDLE);
+  const { state, form, pending } = useFormAction(save, IDLE, saveFailed);
   const updateDraft = useCallback(
     (event: ChangeEvent<HTMLInputElement>): void => {
       setDraft(event.target.value);
@@ -66,7 +71,7 @@ function NameEditor({
     error = state.message;
   }
   return (
-    <form action={formAction} className="flex w-full flex-col gap-3 text-start">
+    <form {...form} className="flex w-full flex-col gap-3 text-start">
       <TextField
         error={error}
         hint={ACCOUNT_COPY.nameHint}

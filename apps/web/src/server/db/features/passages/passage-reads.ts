@@ -14,6 +14,13 @@ import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { passages } from "@/server/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 
+// A list, with its place among its quest's pinned lists while it is pinned.
+interface PinnablePassage extends Passage {
+  readonly pin?:
+    | { readonly position: number; readonly row: number | null }
+    | undefined;
+}
+
 function toPassage(row: typeof passages.$inferSelect): Passage {
   return {
     name: row.name,
@@ -24,19 +31,30 @@ function toPassage(row: typeof passages.$inferSelect): Passage {
   };
 }
 
+function toPinnablePassage(row: typeof passages.$inferSelect): PinnablePassage {
+  const passage = toPassage(row);
+  if (row.pinnedPosition === null) {
+    return passage;
+  }
+  return {
+    ...passage,
+    pin: { position: row.pinnedPosition, row: row.pinnedRow },
+  };
+}
+
 async function readPassages(
   user: UserId,
   questId: GrimoireId,
-): Promise<Passage[]> {
+): Promise<PinnablePassage[]> {
   "use cache";
   keepGrimoireRead(user, questId);
-  return await withAppErrors("readLists", async () => {
+  return await withAppErrors("readPassages", async () => {
     const rows = await getDb()
       .select()
       .from(passages)
       .where(and(eq(passages.questId, questId), passageOpenTo(user)))
       .orderBy(passages.position);
-    return rows.map(toPassage);
+    return rows.map(toPinnablePassage);
   });
 }
 
@@ -76,4 +94,5 @@ async function readPassage(
   return toPassage(row);
 }
 
+export type { PinnablePassage };
 export { readGrimoirePassage, readPassage, readPassages, toPassage };

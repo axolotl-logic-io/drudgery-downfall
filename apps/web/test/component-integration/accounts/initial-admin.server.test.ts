@@ -3,12 +3,12 @@ import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
-import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { sessions } from "@/server/db/tables/sessions.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
+import { findUserByEmail } from "../../support/test-database/user-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 

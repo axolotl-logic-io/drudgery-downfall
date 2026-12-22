@@ -156,9 +156,7 @@ function Notes(subject: MarginNotes): JSX.Element | null {
       className="flex basis-full flex-col gap-2 ps-zotero-notes pt-1 @works/works:w-64 @works/works:flex-none @works/works:ps-4 @works/works:pt-0"
     >
       {visible.length > 0 && (
-        <NoteList aria-label={COPY.heading} variant="margin">
-          {visible.map(row)}
-        </NoteList>
+        <NoteList aria-label={COPY.heading}>{visible.map(row)}</NoteList>
       )}
       {editor === "new" && form("")}
       {open && editor !== "new" && (

@@ -52,8 +52,6 @@ function addTask(cadence: Cadence): string {
 
 const ALL_WIDGETS = "All widgets";
 
-const SCHEDULE_HEADING = "Today\u2019s schedule";
-
 const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
   vitals: {
     name: HEALTH_COPY.heading,
@@ -66,7 +64,7 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetCopy>> = {
     shows: "Your Badlands fight, or how the last one ended",
   },
   activities: {
-    name: SCHEDULE_HEADING,
+    name: "Today\u2019s schedule",
     type: "Schedule",
     shows: "The passages scheduled for today, with their tasks",
   },
@@ -83,7 +81,6 @@ const HOME_COPY = {
   taskColumn: "Recurring task",
   streakColumn: "Streak",
   today: "Today",
-  scheduleHeading: SCHEDULE_HEADING,
   noSchedules: `To list a passage here, open it, select ${PASSAGES_COPY.settings}, then select ${SCHEDULES_COPY.add}.`,
   scheduleDate: (weekday: string, month: string, day: string): string =>
     `${weekday}, ${month} ${day}`,

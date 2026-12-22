@@ -15,6 +15,7 @@ const PREBUNDLED_DEPS: string[] = [
   "@base-ui/react/tabs",
   "@vercel/functions",
   "culori",
+  "docx",
   "drizzle-orm",
   "drizzle-orm/node-postgres",
   "pg",

@@ -1,283 +1,47 @@
 "use client";
 
 import {
-  type ChangeEvent,
   type JSX,
   type ReactNode,
   type RefObject,
   useCallback,
   useRef,
   useState,
-  useTransition,
 } from "react";
-import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import {
-  discardZoteroChangesAction,
-  removeZoteroPassageAction,
-  saveZoteroPassageSettingsAction,
-} from "@/actions/zotero/zotero-actions.ts";
-import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
+import { saveZoteroPassageSettingsAction } from "@/actions/zotero/zotero-setup-actions.ts";
+import { EssayWordGoalField } from "@/components/features/passages/essay-word-goal-field.tsx";
+import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
+import type { Settings } from "@/components/features/passages/passage-settings-contract.ts";
+import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
 import { PassageSchedules } from "@/components/features/schedules/passage-schedules.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import {
   DialogActions,
   DialogCancel,
 } from "@/components/ui/dialog-actions.tsx";
-import {
-  NativeSelectField,
-  SelectField,
-  TextField,
-} from "@/components/ui/field.tsx";
+import { NativeSelectField, TextField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import { ESSAY_WORD_GOAL } from "@/domain/essays/essay-goal.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
 import { LIST_PASSAGE_KIND, type Passage } from "@/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
 import { useFormAction } from "@/hooks/use-form-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
-import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
-
-interface ZoteroSettings {
-  readonly questId: GrimoireId;
-  readonly zotero: ZoteroPassage;
-}
-
-type Settings =
-  | ListPassageSettings
-  | {
-      readonly essay: EssayAddress;
-      readonly title: string;
-      readonly wordGoal: number | null;
-    }
-  | ZoteroSettings;
 
 interface FormState {
   readonly draft?: Partial<Record<string, string>>;
   readonly error?: string;
   readonly saved?: boolean | string;
 }
-interface ListPassageSettings {
-  readonly questId: GrimoireId;
-  readonly list: Passage;
-  // The quests the list can move to, its own among them.
-  readonly quests: readonly MoveGrimoire[];
-  // How many items the list holds, for the move's notice.
-  readonly count: number;
-}
-
-function PassageMoveSettings({
-  questId,
-  list,
-  quests,
-  count,
-}: ListPassageSettings): JSX.Element | null {
-  const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
-    undefined,
-  );
-  const destination = chosenGrimoire ?? questId;
-  const source = quests.find(({ id }) => id === questId);
-  if (source === undefined) {
-    return null;
-  }
-  const target = quests.find(({ id }) => id === destination);
-  return (
-    <>
-      <SelectField
-        label={PASSAGES_COPY.fields.quest}
-        name="destination"
-        value={destination}
-        onValueChange={setChosenGrimoire}
-        options={quests.map((quest) =>
-          grimoireOption(quest, !quest.active && quest.id !== questId),
-        )}
-      />
-      {target !== undefined && target.id !== source.id && (
-        <Notice>
-          {PASSAGES_COPY.passageLeaves(
-            list.name,
-            source.name,
-            target.name,
-            count,
-          )}
-        </Notice>
-      )}
-    </>
-  );
-}
-
-function SettingsConfirmation({
-  label,
-  copy,
-  confirm,
-  busy,
-  danger = false,
-}: {
-  readonly label: string;
-  readonly copy: {
-    readonly title: string;
-    readonly description: string;
-    readonly confirm: string;
-    readonly cancel: string;
-  };
-  readonly confirm: () => void;
-  readonly busy: boolean;
-  readonly danger?: boolean;
-}): JSX.Element {
-  let tone: "danger" | undefined;
-  if (danger === true) {
-    tone = "danger";
-  }
-  return (
-    <ConfirmDialog
-      trigger={
-        <Button className="justify-self-start" variant="link" disabled={busy}>
-          {label}
-        </Button>
-      }
-      title={copy.title}
-      description={copy.description}
-      confirmLabel={copy.confirm}
-      cancelLabel={copy.cancel}
-      tone={tone}
-      onConfirm={confirm}
-    />
-  );
-}
-
-function RemoveSettings({
-  settings,
-}: {
-  readonly settings: Settings;
-}): JSX.Element | null {
-  const [working, startWork] = useTransition();
-  const notify = useNotification();
-  const change = useCallback(
-    (kind: "remove" | "discard"): void => {
-      notify(undefined);
-      startWork(async () => {
-        if ("essay" in settings) {
-          notify(await removeEssayAction(settings.essay), { error: true });
-          return;
-        }
-        if ("zotero" in settings) {
-          const {
-            questId,
-            zotero: { list },
-          } = settings;
-          let action = removeZoteroPassageAction;
-          if (kind === "discard") {
-            action = discardZoteroChangesAction;
-          }
-          const result = await action(questId, list.id);
-          notify(result.message, { error: !result.ok });
-        }
-      });
-    },
-    [notify, settings],
-  );
-  const discard = useCallback((): void => {
-    change("discard");
-  }, [change]);
-  const remove = useCallback((): void => {
-    change("remove");
-  }, [change]);
-
-  let destructive: ReactNode;
-  if ("essay" in settings) {
-    destructive = (
-      <SettingsConfirmation
-        label={ESSAY_COPY.removeEssay}
-        copy={{
-          title: ESSAY_COPY.removeEssay,
-          description: ESSAY_COPY.removeConfirm,
-          confirm: ESSAY_COPY.removeEssay,
-          cancel: ESSAY_COPY.cancel,
-        }}
-        confirm={remove}
-        busy={working}
-        danger={true}
-      />
-    );
-  } else if ("zotero" in settings) {
-    const { zotero } = settings;
-    destructive = (
-      <>
-        {zotero.pending > 0 && (
-          <SettingsConfirmation
-            label={ZOTERO.discard}
-            copy={ZOTERO.discardConfirm}
-            confirm={discard}
-            busy={working}
-          />
-        )}
-        <SettingsConfirmation
-          label={ZOTERO.remove}
-          copy={ZOTERO.removeConfirm}
-          confirm={remove}
-          busy={working}
-          danger={true}
-        />
-      </>
-    );
-  } else {
-    return null;
-  }
-  return <div className="flex flex-wrap items-center gap-3">{destructive}</div>;
-}
-
-function EssayWordGoalField({
-  goalRef,
-  initialValue,
-}: {
-  readonly goalRef: RefObject<HTMLInputElement | null>;
-  readonly initialValue: string;
-}): JSX.Element {
-  const [value, setValue] = useState(initialValue);
-  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
-    setValue(event.currentTarget.value);
-  }, []);
-  const { data: wordGoal } = ESSAY_WORD_GOAL.safeParse(value);
-  let preview = "";
-  if (wordGoal !== undefined && wordGoal !== null) {
-    preview = ESSAY_COPY.paragraphGoalPreview(paragraphGoal(wordGoal));
-  }
-  return (
-    <div className="grid gap-1">
-      <TextField
-        ref={goalRef}
-        label={ESSAY_COPY.wordGoal}
-        hint={ESSAY_COPY.wordGoalHint}
-        name="wordGoal"
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={MAX_ESSAY_WORD_GOAL}
-        step={1}
-        value={value}
-        onChange={change}
-      />
-      <FieldHint className="min-h-5" aria-live="polite">
-        {preview}
-      </FieldHint>
-    </div>
-  );
-}
-
 function SettingsForm({
   settings,
   goalRef,
@@ -296,8 +60,8 @@ function SettingsForm({
     action = saveZoteroPassageSettingsAction;
   }
   const save = useCallback(
-    async (_previous: FormState, form: FormData): Promise<FormState> => {
-      const result = await action({}, form);
+    async (_previous: FormState, sent: FormData): Promise<FormState> => {
+      const result: FormState = await action({}, sent);
       if (result.saved === true || typeof result.saved === "string") {
         onSaved();
       }
@@ -305,7 +69,10 @@ function SettingsForm({
     },
     [action, onSaved],
   );
-  const { state, nativeAction, submit, pending } = useFormAction(save, {});
+  const { state, form, pending } = useFormAction(save, {}, (previous) => ({
+    ...previous,
+    error: PASSAGES_COPY.saveFailed,
+  }));
   const {
     name: draftName,
     type: draftType,
@@ -372,16 +139,14 @@ function SettingsForm({
             label: PASSAGES_COPY.kinds[type],
           }))}
         />
-        <PassageMoveSettings {...settings} />
+        <PassageMoveField {...settings} />
       </>
     );
   }
-  const { error } = state;
   return (
     <Stack gap={3}>
       <form
-        action={nativeAction}
-        onSubmit={submit}
+        {...form}
         className="grid gap-3"
         aria-label={PASSAGES_COPY.settings}
       >
@@ -396,7 +161,7 @@ function SettingsForm({
           maxLength={nameLimit}
         />
         {fields}
-        {error !== undefined && <Alert>{error}</Alert>}
+        {state.error !== undefined && <Alert>{state.error}</Alert>}
         <DialogActions>
           {isEssay === true && (
             <DialogCancel disabled={pending}>{ESSAY_COPY.cancel}</DialogCancel>
@@ -407,7 +172,7 @@ function SettingsForm({
         </DialogActions>
       </form>
       <PassageSchedules questId={questId} listId={listId} />
-      <RemoveSettings settings={settings} />
+      <PassageSettingsRemove settings={settings} />
     </Stack>
   );
 }

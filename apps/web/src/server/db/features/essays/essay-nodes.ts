@@ -1,0 +1,144 @@
+// The rows of an essay's outline as nodes, and where paragraphs sit among
+// them.
+import {
+  CONTENT,
+  NODE_ID,
+  type NodeId,
+  type OutlineNode,
+} from "@/domain/essays/outline.ts";
+import type { ParagraphView } from "@/domain/essays/paragraph.ts";
+import {
+  type StoredCitation,
+  toCitation,
+} from "@/server/db/features/essays/citation-reads.ts";
+import type { outlineNodes } from "@/server/db/tables/essays.ts";
+import {
+  outlineBranch,
+  outlineChildren,
+} from "@/shared/rules/essays/outline.ts";
+import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+
+type Row = typeof outlineNodes.$inferSelect;
+type StoredNode = OutlineNode &
+  Pick<Row, "position" | "removal" | "version" | "savedBy" | "updatedAt">;
+type StoredParagraph = Extract<StoredNode, { kind: "paragraph" }>;
+
+type ContentRow = Pick<Row, "id" | "parentId" | "kind" | "name" | "content">;
+
+function outlineNode(row: ContentRow): OutlineNode {
+  const { kind: storedKind } = row;
+  // Existing rows store sections under the original kind.
+  let kind: OutlineNode["kind"] = "section";
+  if (storedKind !== "topic") {
+    kind = storedKind;
+  }
+  return {
+    ...CONTENT.parse({ ...row, kind }),
+    id: NODE_ID.parse(row.id),
+    parentId: NODE_ID.nullable().parse(row.parentId),
+  };
+}
+
+function toNode(row: Row): StoredNode {
+  return {
+    ...outlineNode(row),
+    position: row.position,
+    removal: row.removal,
+    version: row.version,
+    savedBy: row.savedBy,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function activeOutline(rows: readonly StoredNode[]): StoredNode[] {
+  return outlineBranch(
+    outlineChildren(rows.filter(({ removal }) => removal === null)),
+    null,
+  );
+}
+
+function paragraphView(
+  node: StoredParagraph,
+  section: string | null,
+  citations: readonly StoredCitation[],
+): ParagraphView {
+  return {
+    id: node.id,
+    section,
+    text: node.content,
+    version: node.version,
+    citations: citations
+      .filter(({ id }) => node.content.includes(citationMarker(id)))
+      .map(toCitation),
+  };
+}
+
+// Where a new paragraph goes in essay order: after a node and its branch, at
+// the end of a section, or at the end of the essay.
+function insertion(
+  visible: readonly StoredNode[],
+  {
+    after,
+    inside,
+  }: {
+    readonly after?: NodeId | undefined;
+    readonly inside?: NodeId | undefined;
+  },
+): { readonly parentId: NodeId | null; readonly index: number } | undefined {
+  const target = after ?? inside;
+  if (target === undefined) {
+    return { parentId: null, index: visible.length };
+  }
+  const anchor = visible.find(({ id }) => id === target);
+  if (
+    anchor === undefined ||
+    (inside !== undefined && (after !== undefined || anchor.kind !== "section"))
+  ) {
+    return undefined;
+  }
+  const descendants = outlineBranch(outlineChildren(visible), anchor.id);
+  let { parentId } = anchor;
+  if (inside !== undefined) {
+    parentId = anchor.id;
+  }
+  return {
+    parentId,
+    index: visible.indexOf(anchor) + descendants.length + 1,
+  };
+}
+
+function previousInSection(
+  nodes: readonly StoredNode[],
+  current: StoredParagraph,
+): StoredParagraph | undefined {
+  return nodes
+    .slice(0, nodes.indexOf(current))
+    .findLast(
+      (node): node is StoredParagraph =>
+        node.kind === "paragraph" && node.parentId === current.parentId,
+    );
+}
+
+function sectionName(
+  nodes: ReadonlyMap<string, StoredNode>,
+  parentId: NodeId | null,
+): string | null {
+  if (parentId !== null) {
+    const parent = nodes.get(parentId);
+    if (parent?.kind === "section") {
+      return parent.name;
+    }
+  }
+  return null;
+}
+
+export type { Row, StoredNode, StoredParagraph };
+export {
+  activeOutline,
+  insertion,
+  outlineNode,
+  paragraphView,
+  previousInSection,
+  sectionName,
+  toNode,
+};

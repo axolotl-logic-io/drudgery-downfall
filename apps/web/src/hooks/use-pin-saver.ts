@@ -1,18 +1,12 @@
 "use client";
 
-import {
-  startTransition,
-  useCallback,
-  useLayoutEffect,
-  useOptimistic,
-  useRef,
-} from "react";
+import { useCallback, useLayoutEffect, useOptimistic, useRef } from "react";
 import type {
   PinChange,
   PinEdge,
 } from "@/domain/passages/passage-pin-layout.ts";
 import type { PinActionResult } from "@/domain/pins.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useRequest } from "@/hooks/use-request.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface PinSaver<Id extends string, Pin, Change> {
@@ -55,7 +49,7 @@ function usePinSaver<
   readonly failed: string;
 }): PinSaver<Id, Pin, Change> {
   const [pins, changePins] = useOptimistic(saved, reduce);
-  const notify = useNotification();
+  const { request } = useRequest(failed);
   const unpinnedRef = useRef<Id | undefined>(undefined);
   useLayoutEffect(() => {
     const id = unpinnedRef.current;
@@ -76,23 +70,10 @@ function usePinSaver<
       change: Change | PinChange<Id>,
       send: () => Promise<PinActionResult>,
     ): Promise<boolean> =>
-      new Promise<boolean>((resolve) => {
-        notify(undefined);
-        startTransition(async () => {
-          changePins(change);
-          try {
-            const result = await send();
-            if (!result.ok) {
-              notify(result.message ?? failed, { error: true });
-            }
-            resolve(result.ok);
-          } catch {
-            notify(failed, { error: true });
-            resolve(false);
-          }
-        });
+      request(send, () => {
+        changePins(change);
       }),
-    [changePins, failed, notify],
+    [changePins, request],
   );
   const pin = useCallback(
     (id: Id, isPinned: boolean): void => {

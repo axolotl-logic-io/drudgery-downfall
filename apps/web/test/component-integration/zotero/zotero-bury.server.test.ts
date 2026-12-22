@@ -5,20 +5,12 @@
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/accounts/user.ts";
 import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReferenceSummary,
-} from "@/domain/zotero/zotero-passage.ts";
+import type { ZoteroReferenceSummary } from "@/domain/zotero/zotero-passage.ts";
 import {
+  readGrimoireZoteroReferences,
   readZoteroPassage,
-  readZoteroReferences,
 } from "@/server/db/features/zotero/zotero-passage-reads.ts";
-import {
-  buryZoteroReference,
-  moveZoteroReference,
-} from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   zoteroNoteWrites,
@@ -33,6 +25,7 @@ import {
 } from "../../support/zotero/zotero-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { sharedZoteroGrimoire } from "./zotero-access-test-kit.ts";
+import { authorsOf, move, referenceBy, sync } from "./zotero-sync-test-kit.ts";
 
 // Austen, Brontë, Carroll and Dickens, in that Works Cited order.
 const FOUR_BOOKS = [
@@ -41,11 +34,6 @@ const FOUR_BOOKS = [
   { bib: bookBib("Austen, Jane", "Emma") },
   { bib: bookBib("Brontë, Charlotte", "Jane Eyre") },
 ];
-
-function authorOf(entry: ZoteroPassage["references"][number]["entry"]): string {
-  const text = plainText(entry);
-  return text.slice(0, text.indexOf(","));
-}
 
 // Each reference's author, in the list's order, the open ones and the
 // buried ones apart.
@@ -56,23 +44,9 @@ function sections(zotero: {
   readonly buried: string[];
 } {
   return {
-    open: zotero.references
-      .filter(({ buried }) => !buried)
-      .map(({ entry }) => authorOf(entry)),
-    buried: zotero.references
-      .filter(({ buried }) => buried)
-      .map(({ entry }) => authorOf(entry)),
+    open: authorsOf(zotero.references.filter(({ buried }) => !buried)),
+    buried: authorsOf(zotero.references.filter(({ buried }) => buried)),
   };
-}
-
-function idOf(zotero: ZoteroPassage, author: string): ZoteroReferenceId {
-  const reference = zotero.references.find(({ entry }) =>
-    plainText(entry).startsWith(author),
-  );
-  if (reference === undefined) {
-    throw new Error(`No reference by ${author}`);
-  }
-  return reference.id;
 }
 
 function bury(
@@ -97,10 +71,10 @@ describe("use_case_bury_zotero_reference", () => {
     });
     const { owner } = quest;
     const imported = await zoteroPassageOf(owner, quest);
-    const bronte = idOf(imported, "Brontë");
-    const carroll = idOf(imported, "Carroll");
-    function overview(): ReturnType<typeof readZoteroReferences> {
-      return readZoteroReferences(member.id, quest.questId, quest.listId);
+    const bronte = referenceBy(imported, "Brontë").id;
+    const carroll = referenceBy(imported, "Carroll").id;
+    function overview(): ReturnType<typeof readGrimoireZoteroReferences> {
+      return readGrimoireZoteroReferences(member.id, quest.questId);
     }
 
     // The owner's burial, which the member sees.
@@ -113,7 +87,8 @@ describe("use_case_bury_zotero_reference", () => {
       open: ["Austen", "Carroll", "Dickens"],
       buried: ["Brontë"],
     });
-    expect(sections({ references: await overview() })).toStrictEqual(
+    const references = (await overview()).get(quest.listId) ?? [];
+    expect(sections({ references })).toStrictEqual(
       sections(await zoteroPassageOf(member, quest)),
     );
     await expect(bury(member, quest, bronte, true)).resolves.toBe("unchanged");
@@ -142,10 +117,9 @@ describe("use_case_bury_zotero_reference", () => {
             quest.questId,
             quest.listId,
           ),
-          references: await readZoteroReferences(
+          references: await readGrimoireZoteroReferences(
             outsider.id,
             quest.questId,
-            quest.listId,
           ),
           bury: await bury(outsider, quest, carroll, true),
         })),
@@ -153,7 +127,7 @@ describe("use_case_bury_zotero_reference", () => {
     ).resolves.toStrictEqual(
       outsiders.map(() => ({
         list: undefined,
-        references: [],
+        references: new Map(),
         bury: "missing",
       })),
     );
@@ -169,7 +143,7 @@ describe("use_case_bury_zotero_reference", () => {
     const theirs = await zoteroPassageOf(owner, other);
 
     await expect(
-      bury(owner, quest, idOf(theirs, "Austen"), true),
+      bury(owner, quest, referenceBy(theirs, "Austen").id, true),
     ).resolves.toBe("missing");
     expect(sections(await zoteroPassageOf(owner, other)).buried).toStrictEqual(
       [],
@@ -180,18 +154,11 @@ describe("use_case_bury_zotero_reference", () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
     const imported = await zoteroPassageOf(owner, quest);
-    const austen = idOf(imported, "Austen");
-    const bronte = idOf(imported, "Brontë");
+    const austen = referenceBy(imported, "Austen").id;
+    const bronte = referenceBy(imported, "Brontë").id;
     await bury(owner, quest, bronte, true);
-    const where = { questId: quest.questId, listId: quest.listId };
 
-    await expect(
-      moveZoteroReference(
-        owner.id,
-        { ...where, referenceId: austen },
-        undefined,
-      ),
-    ).resolves.toBe("saved");
+    await expect(move(owner, quest, austen, undefined)).resolves.toBe("saved");
 
     await expect(bury(owner, quest, bronte, false)).resolves.toBe("saved");
 
@@ -209,11 +176,9 @@ describe("use_case_sync_zotero_list_passage: burials", () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
     const imported = await zoteroPassageOf(owner, quest);
-    await bury(owner, quest, idOf(imported, "Dickens"), true);
+    await bury(owner, quest, referenceBy(imported, "Dickens").id, true);
 
-    await expect(
-      syncZoteroPassage(owner.id, quest.questId, quest.listId),
-    ).resolves.toBe("synced");
+    await expect(sync(quest)).resolves.toBe("synced");
 
     expect(sections(await zoteroPassageOf(owner, quest))).toStrictEqual({
       open: ["Austen", "Brontë", "Carroll"],

@@ -3,7 +3,6 @@
 import {
   type ChangeEvent,
   type JSX,
-  useActionState,
   useCallback,
   useEffect,
   useRef,
@@ -13,10 +12,12 @@ import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
+import { useFormAction } from "@/hooks/use-form-action.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/constants/routes.ts";
 
@@ -26,6 +27,9 @@ function continueSignIn(
   form: FormData,
 ): Promise<ContinueSignInState> {
   return continueSignInAction(form);
+}
+function continueFailed(): ContinueSignInState {
+  return { kind: "error", message: LINK_PAGE_COPY.continueFailed };
 }
 function ContinueForm({
   token,
@@ -46,7 +50,11 @@ function ContinueForm({
     },
     [],
   );
-  const [state, submit, pending] = useActionState(continueSignIn, IDLE);
+  const { state, form, pending } = useFormAction(
+    continueSignIn,
+    IDLE,
+    continueFailed,
+  );
   const nameRef = useRef<HTMLInputElement>(null);
   // Continue is disabled while it runs, which drops its focus; a refused
   // name takes focus, so its error, which describes the field, is read.
@@ -60,7 +68,7 @@ function ContinueForm({
     error = state.message;
   }
   return (
-    <Stack as="form" action={submit} gap={4}>
+    <Stack as="form" {...form} gap={4}>
       <input name="token" type="hidden" value={token} />
       {destination !== undefined && (
         <input
@@ -83,6 +91,7 @@ function ContinueForm({
         />
       )}
       {signup === true && <TimeZoneField choices={timeZones} />}
+      {state.kind === "error" && <Alert>{state.message}</Alert>}
       <Button type="submit" busy={pending} disabled={pending}>
         {LINK_PAGE_COPY.continue}
       </Button>

@@ -7,6 +7,7 @@ import type { GrimoireId } from "@/domain/ids.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
 import type {
   PassageChangeRequest,
+  SavedPassageChange,
   TaskChange,
 } from "@/domain/passages/task.ts";
 import {
@@ -46,55 +47,51 @@ interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
     request: PassageChangeRequest,
     outcome?: Outcome,
   ) => Promise<boolean>;
+  // Shows what an action saved, with Undo or Redo when it can be reversed.
+  readonly report: (feedback: Feedback<SavedPassageChange>) => void;
 }
 
-type SavedPassageChange = Extract<
-  Awaited<ReturnType<typeof changeTaskAction>>,
-  { readonly kind: "saved" }
->;
-
+// A task change's action, with its report, which any other action that
+// saves a task change can use too.
 function usePassageChangeAction(): PassageChangeAction {
   const show = useNotification();
   const { run: save, busy } = useGrimoireAction(changeTaskAction);
-  const run = useCallback(
-    function runWithNotification(
-      request: PassageChangeRequest,
-      outcome?: Outcome,
-    ): Promise<boolean> {
-      return save(request, {
-        ...outcome,
-        report: ({
-          status,
-          problem,
-          saved,
-        }: Feedback<SavedPassageChange>): void => {
-          const history = saved?.historyRequest;
-          if (history === undefined) {
-            show(problem ?? status, { error: problem !== undefined });
-            return;
-          }
-          const { kind } = history.change;
-          let savedStatus: string = PASSAGES_COPY.undoneChange;
-          if (kind === "redo") {
-            savedStatus = PASSAGES_COPY.redoneChange;
-          }
-          show(status ?? PASSAGES_COPY.savedChange, {
-            action: {
-              label: PASSAGES_COPY[kind],
-              run: (): Promise<boolean> =>
-                runWithNotification(history, { savedStatus }),
-            },
-          });
+  const report = useCallback(
+    function reportChange({
+      status,
+      problem,
+      saved,
+    }: Feedback<SavedPassageChange>): void {
+      const history = saved?.historyRequest;
+      if (history === undefined) {
+        show(problem ?? status, { error: problem !== undefined });
+        return;
+      }
+      const { kind } = history.change;
+      let savedStatus: string = PASSAGES_COPY.undoneChange;
+      if (kind === "redo") {
+        savedStatus = PASSAGES_COPY.redoneChange;
+      }
+      show(status ?? PASSAGES_COPY.savedChange, {
+        action: {
+          label: PASSAGES_COPY[kind],
+          run: (): Promise<boolean> =>
+            save(history, { savedStatus, report: reportChange }),
         },
       });
     },
     [save, show],
   );
-  return { run, busy };
+  const run = useCallback(
+    (request: PassageChangeRequest, outcome?: Outcome): Promise<boolean> =>
+      save(request, { ...outcome, report }),
+    [report, save],
+  );
+  return { run, busy, report };
 }
 
 function usePassageChanges(questId: GrimoireId): PassageChanges {
-  const { run, ...feedback } = usePassageChangeAction();
+  const { run, busy } = usePassageChangeAction();
   const runOn = useCallback(
     (
       list: ListOf,
@@ -111,7 +108,7 @@ function usePassageChanges(questId: GrimoireId): PassageChanges {
       ),
     [questId, run],
   );
-  return { ...feedback, runOn };
+  return { busy, runOn };
 }
 
 export type { PassageChangeAction, PassageChanges };

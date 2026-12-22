@@ -5,6 +5,7 @@ import { type JSX, useCallback, useId, useOptimistic } from "react";
 import { Stack } from "@/components/ui/stack.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import { TASK_ID } from "@/domain/passages/task.ts";
@@ -21,6 +22,7 @@ import {
 } from "@/shared/format/calendar-days.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { withCheck } from "@/shared/rules/passages/with-check.ts";
 
 // The task of a scheduled passage, with the passage it sits in.
 interface PlacedTask {
@@ -29,18 +31,13 @@ interface PlacedTask {
   readonly listId: string;
 }
 
-function withCheck(
+function withPassageCheck(
   passages: readonly TodayPassage[],
-  change: { readonly id: string; readonly checkedOff: boolean },
+  change: Parameters<typeof withCheck>[1],
 ): readonly TodayPassage[] {
   return passages.map((passage) => ({
     ...passage,
-    tasks: passage.tasks.map((task) => {
-      if (task.id !== change.id) {
-        return task;
-      }
-      return { ...task, checkedOff: change.checkedOff };
-    }),
+    tasks: withCheck(passage.tasks, change),
   }));
 }
 
@@ -143,7 +140,7 @@ function HomeSchedules({
   readonly passages: readonly TodayPassage[];
   readonly date: string;
 }): JSX.Element {
-  const [shown, showCheck] = useOptimistic(passages, withCheck);
+  const [shown, showCheck] = useOptimistic(passages, withPassageCheck);
   const { run, busy } = usePassageChangeAction();
   const tasks = shown.flatMap((passage) => passage.tasks);
   const checked = tasks.filter(({ checkedOff }) => checkedOff).length;
@@ -154,16 +151,18 @@ function HomeSchedules({
       if (id === undefined || listId === undefined) {
         return;
       }
+      const change = {
+        kind: "check",
+        id,
+        checkedOff: !task.checkedOff,
+      } as const;
       reportAsyncEventFailure(
         run(
+          { questId, listId, change },
           {
-            questId,
-            listId,
-            change: { kind: "check", id, checkedOff: !task.checkedOff },
-          },
-          {
+            savedStatus: PASSAGES_COPY.changed(change),
             show: (): void => {
-              showCheck({ id: task.id, checkedOff: !task.checkedOff });
+              showCheck(change);
             },
           },
         ),

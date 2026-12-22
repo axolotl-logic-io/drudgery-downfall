@@ -22,6 +22,7 @@ export const ACCOUNT_COPY = {
   timeZoneSaved: "Time zone saved",
   timeZoneUnknown: "Choose a time zone from the list.",
   signOut: "Sign out",
+  signOutFailed: "You couldn't be signed out. Try again.",
   signOutEverywhere: "Sign out everywhere",
   signOutEverywhereTitle: "Sign out everywhere?",
   signOutEverywhereDescription:

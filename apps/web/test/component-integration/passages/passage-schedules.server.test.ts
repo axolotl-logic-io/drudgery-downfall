@@ -8,11 +8,12 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
 import {
-  readPassageSchedules,
   readScheduleHeader,
   readTodaySchedules,
 } from "@/server/db/features/schedules/schedule-reads.ts";
@@ -29,13 +30,18 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
+import {
+  doesWriteExpireRead,
+  lifetimesOf,
+} from "../test-database/read-cache-test-kit.ts";
 
 const MORNING = { startMinute: 480, endMinute: 720 } as const;
 const WORK = { startMinute: 720, endMinute: 1200 } as const;
 const EVENING = { startMinute: 1200, endMinute: LAST_CLOCK_MINUTE } as const;
 const ALL_DAY = { startMinute: 0, endMinute: LAST_CLOCK_MINUTE } as const;
 const UTC = "UTC";
+const SECOND_MS = 1000;
+const HOUR_MS = 3_600_000;
 // A guid no schedule has.
 const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
 
@@ -273,6 +279,42 @@ describe("a passage's schedules", () => {
           },
         ),
       ).resolves.toBe(true);
+    },
+  );
+
+  test.for([
+    ["UTC", "Asia/Tokyo", "2026-12-21T15:00:00Z"],
+    ["Asia/Tokyo", "UTC", "2026-12-21T15:00:00Z"],
+    // Santiago's clocks go forward at midnight, so its day ends at 01:00.
+    ["America/Los_Angeles", "America/Santiago", "2027-09-05T04:00:00Z"],
+  ] as const)(
+    "scheduled tasks on Home for a member in %s and an owner in %s are kept until the first of their days ends, at %s",
+    async ([timeZone, ownerTimeZone, end], { onTestFinished }) => {
+      const hours = 3;
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(Date.parse(end) - hours * HOUR_MS));
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const chores = await setup();
+      const { owner, quest } = chores;
+      const member = await testUser();
+      await addMember(owner, quest.id, member);
+      await saveTimeZone(owner.id, ownerTimeZone);
+      await savePassageSchedule(owner.id, address(chores), plan(ALL_DAY));
+
+      const lifetimes = await lifetimesOf(() =>
+        readTodaySchedules(member.id, timeZone),
+      );
+
+      const ends = lifetimes.flatMap((lifetime) => {
+        if (typeof lifetime === "string") {
+          return [];
+        }
+        return lifetime.expire ?? [];
+      });
+
+      expect(ends).toStrictEqual([(hours * HOUR_MS) / SECOND_MS]);
     },
   );
 });

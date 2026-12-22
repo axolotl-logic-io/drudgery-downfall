@@ -9,13 +9,9 @@ const meta = preview.meta({
     name: "sounds",
     label: "Play sounds",
     hint: "Play a sound when a timer ends.",
-    checked: true,
-    kind: "checkbox",
+    checked: false,
+    onChange: fn(),
   },
 });
 
-export const Checkbox = meta.story({});
-
-export const SwitchChoice = meta.story({
-  args: { kind: "switch", checked: false, onChange: fn() },
-});
+export const SwitchChoice = meta.story({});

@@ -1,12 +1,10 @@
-import { eq } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";
 import type { CurrentTimer } from "@/domain/timer/current-timer.ts";
 import type { TimerDurations } from "@/domain/timer/schedule.ts";
 import { readTimer } from "@/server/db/features/timer/current-timer-reads.ts";
-import { inTransaction } from "@/server/db/shared/client.ts";
-import { expireReads } from "@/server/db/shared/read-cache.ts";
+import { expireOwnRead } from "@/server/db/shared/read-cache.ts";
+import { accountWrite } from "@/server/db/shared/write-transaction.ts";
 import { accountTimers } from "@/server/db/tables/account-timers.ts";
-import { users } from "@/server/db/tables/users.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
 import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
@@ -17,16 +15,10 @@ async function startCurrentTimer(
   isGlobal: boolean,
   clock: () => number = systemNowMs,
 ): Promise<CurrentTimer | undefined> {
-  const saved = await inTransaction(
-    async (tx): Promise<CurrentTimer | undefined> => {
-      const [user] = await tx
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.id, account))
-        .for("update");
-      if (user === undefined) {
-        return undefined;
-      }
+  const saved = await accountWrite(
+    "startCurrentTimer",
+    account,
+    async (tx): Promise<CurrentTimer> => {
       const previous = await readTimer(tx, account);
       const now = clock();
       let startMs = now;
@@ -48,10 +40,12 @@ async function startCurrentTimer(
         .onConflictDoUpdate({ target: accountTimers.userId, set: next });
       return next;
     },
+    "update",
   );
-  if (saved !== undefined) {
-    expireReads({ accounts: [account] });
+  if (saved === "missing") {
+    return undefined;
   }
+  expireOwnRead(account, "timer");
   return saved;
 }
 

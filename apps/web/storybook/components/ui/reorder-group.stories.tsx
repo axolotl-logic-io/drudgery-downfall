@@ -1,10 +1,8 @@
 import { createRef, type JSX } from "react";
-import {
-  ReorderableItem,
-  ReorderableList,
-  ReorderHandle,
-} from "@/components/ui/placement.tsx";
 import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
+import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
+import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
+import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import preview from "../../../.storybook/preview.tsx";
 import {
   type Lists,

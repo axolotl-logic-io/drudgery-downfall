@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SavedGrimoireAction } from "@/domain/grimoires/grimoire-action.ts";
 import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
@@ -80,9 +81,16 @@ type PassageHistoryRequest = Pick<
   readonly change: Extract<TaskChange, { kind: "undo" | "redo" }>;
 };
 
+// A saved action, with the request for changeTaskAction that reverses what
+// it saved, when that can be reversed.
+interface SavedPassageChange extends SavedGrimoireAction {
+  readonly historyRequest?: PassageHistoryRequest;
+}
+
 export type {
   PassageChangeRequest,
   PassageHistoryRequest,
+  SavedPassageChange,
   Task,
   TaskChange,
   TaskId,

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import type { OutlineResult } from "@/domain/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/essays/outline.ts";
@@ -17,8 +18,8 @@ import { saveEssayNote } from "@/server/db/features/essays/essay-note-writes.ts"
 import {
   changeOutline,
   removeEssay,
-  saveParagraph,
 } from "@/server/db/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { tidyNote } from "@/shared/text/notes/plain-note.ts";
@@ -44,13 +45,18 @@ async function changeOutlineAction(
 async function removeEssayAction(request: unknown): Promise<string> {
   const user = await requireUser();
   const address = ADDRESS.safeParse(request).data;
-  if (
-    address === undefined ||
-    (await removeEssay(user.id, address)) === "missing"
-  ) {
+  if (address === undefined) {
     return ESSAY_COPY.unavailable;
   }
-  return redirect(grimoirePath(address.questId));
+  return await refuseAppError(
+    async (): Promise<string> => {
+      if ((await removeEssay(user.id, address)) === "missing") {
+        return ESSAY_COPY.unavailable;
+      }
+      return redirect(grimoirePath(address.questId));
+    },
+    (message) => message,
+  );
 }
 
 async function saveParagraphAction(request: unknown): Promise<ParagraphResult> {

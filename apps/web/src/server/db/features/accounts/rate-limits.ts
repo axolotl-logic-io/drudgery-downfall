@@ -14,20 +14,17 @@ import { inArray, lte, type SQL, sql } from "drizzle-orm";
 import type { PgInsertValue } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/ids.ts";
 import {
-  type Database,
-  getDb,
-  inTransaction,
-} from "@/server/db/shared/client.ts";
+  addressAndClientKey,
+  addressHmac,
+  addressKey,
+  clientKeyOf,
+} from "@/server/db/features/accounts/rate-limit-keys.ts";
+import type { Database } from "@/server/db/shared/client.ts";
+import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { rateLimits } from "@/server/db/tables/rate-limits.ts";
-import { hmacSha256 } from "@/server/infrastructure/crypto/hmac.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
-import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 
 const MS_PER_MINUTE = 60_000;
-const HEXADECIMAL = 16;
-const BYTE_HEX_DIGITS = 2;
 
 interface RateLimit {
   // Requests allowed within one window.
@@ -59,51 +56,8 @@ const LONGEST_WINDOW_MINUTES: number = Math.max(
 // The most rows one count deletes.
 const EXPIRED_ROWS_PER_COUNT = 100;
 
-// Sets the address HMAC apart from every other use of SESSION_SECRET.
-const ADDRESS_KEY_LABEL = "drudgery-downfall rate-limit address\n";
-// The length of an address's HMAC in a key: SHA-256 in hexadecimal.
-const ADDRESS_HMAC_LENGTH = 64;
-
-// Each limit's keys start with its own prefix.
-const ADDRESS_PREFIX = "address:";
-const ADDRESS_AND_CLIENT_PREFIX = "address-client:";
-const CLIENT_PREFIX = "client:";
+// An inviter's keys start with this.
 const INVITER_PREFIX = "quest-invitation:";
-
-// The address's HMAC, in hexadecimal, as the keys name it.
-async function addressHmac(address: string): Promise<string> {
-  const digest = await hmacSha256(
-    readSessionSecret(),
-    `${ADDRESS_KEY_LABEL}${normalizeEmail(address)}`,
-  );
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(HEXADECIMAL).padStart(BYTE_HEX_DIGITS, "0"),
-  ).join("");
-}
-
-function addressKey(hmac: string): string {
-  return `${ADDRESS_PREFIX}${hmac}`;
-}
-
-// What the address's key with every client starts with.
-function addressAndClientStart(hmac: string): string {
-  return `${ADDRESS_AND_CLIENT_PREFIX}${hmac}:`;
-}
-
-// The client follows the address's HMAC, whose length is fixed, so the
-// client is everything after ADDRESS_AND_CLIENT_CLIENT_START.
-function addressAndClientKey(hmac: string, clientKey: string): string {
-  return `${addressAndClientStart(hmac)}${clientKey}`;
-}
-
-// Where the client starts in an address-and-client key, counting from 1 as
-// Postgres's substr does.
-const ADDRESS_AND_CLIENT_CLIENT_START: number =
-  ADDRESS_AND_CLIENT_PREFIX.length + ADDRESS_HMAC_LENGTH + ":".length + 1;
-
-function clientKeyOf(clientKey: string): string {
-  return `${CLIENT_PREFIX}${clientKey}`;
-}
 
 function windowStartCutoff(limit: RateLimit, now: Date): Date {
   return new Date(now.getTime() - limit.windowMinutes * MS_PER_MINUTE);
@@ -180,8 +134,9 @@ async function countSignInLinkRequest(
     now,
     increment: withinOthers,
   });
-  const counts = await withAppErrors("countSignInLinkRequest", () =>
-    inTransaction(async (tx) => {
+  const counts = await writeTransaction(
+    "countSignInLinkRequest",
+    async (tx) => {
       const [forPair] = await tx
         .insert(rateLimits)
         .values(byPair.values)
@@ -200,7 +155,7 @@ async function countSignInLinkRequest(
         .returning({ count: rateLimits.count });
       await tx.delete(rateLimits).where(expiredRows(tx, now));
       return { forPair, forClient, forAddress };
-    }),
+    },
   );
   if (
     (counts.forPair?.count ?? 0) <= ADDRESS_AND_CLIENT_LIMIT.requests &&
@@ -234,42 +189,5 @@ async function countGrimoireInvitation(
   return "limited";
 }
 
-// For the tests only: every window of the address's or the client's limits
-// passes, as after the wait, by deleting their rows. With an address, the
-// address's own and its address-and-client rows; with a client, its own,
-// its address-and-client rows; with both, only
-// the rows of that address and client together.
-async function endRateLimitWindowsFor({
-  address,
-  clientKey,
-}: {
-  readonly address?: string;
-  readonly clientKey?: string;
-}): Promise<void> {
-  let hmac: string | undefined;
-  if (address !== undefined) {
-    hmac = await addressHmac(address);
-  }
-  await getDb().delete(rateLimits).where(rowsOf(hmac, clientKey));
-}
-
-// The rows endRateLimitWindowsFor deletes.
-function rowsOf(hmac: string | undefined, clientKey: string | undefined): SQL {
-  if (hmac !== undefined && clientKey !== undefined) {
-    return sql`${rateLimits.key} = ${addressAndClientKey(hmac, clientKey)}`;
-  }
-  if (hmac !== undefined) {
-    return sql`(${rateLimits.key} = ${addressKey(hmac)} or starts_with(${rateLimits.key}, ${addressAndClientStart(hmac)}))`;
-  }
-  if (clientKey !== undefined) {
-    return sql`(${rateLimits.key} = ${clientKeyOf(clientKey)} or (starts_with(${rateLimits.key}, ${ADDRESS_AND_CLIENT_PREFIX}) and substr(${rateLimits.key}, ${ADDRESS_AND_CLIENT_CLIENT_START}::int) = ${clientKey}))`;
-  }
-  return sql`false`;
-}
-
 export type { LimitAnswer };
-export {
-  countGrimoireInvitation,
-  countSignInLinkRequest,
-  endRateLimitWindowsFor,
-};
+export { countGrimoireInvitation, countSignInLinkRequest };

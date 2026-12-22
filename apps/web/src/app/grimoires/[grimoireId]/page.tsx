@@ -34,13 +34,13 @@ import { readGrimoireSection } from "@/server/db/features/grimoires/grimoire-sec
 import { listGrimoirePeople } from "@/server/db/features/grimoires/membership-reads.ts";
 import { readPassageSummaries } from "@/server/db/features/grimoires/passage-summary-reads.ts";
 import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
-import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import { readZoteroPassage } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import { readZoteroSetup } from "@/server/zotero/zotero-connection-reads.ts";
 import { userMessage } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { readWhen } from "@/shared/read-when.ts";
 import { parseParagraphTarget } from "@/shared/text/essays/paragraph.ts";
 
 // What Zotero answered when it sent the owner back to setup or a list.
@@ -52,16 +52,6 @@ function newParagraphKey(essayId: PassageId, target: ParagraphTarget): string {
     return `new:${essayId}:`;
   }
   return `new:${essayId}:${target.after ?? ""}:${target.inside ?? ""}`;
-}
-
-function readWhen<T>(
-  isNeeded: boolean,
-  read: () => Promise<T>,
-): Promise<T> | undefined {
-  if (isNeeded) {
-    return read();
-  }
-  return undefined;
 }
 
 async function newPassageSetup(
@@ -98,9 +88,8 @@ async function overviewOf(
   outcome: unknown,
 ): Promise<JSX.Element> {
   const questId = quest.id;
-  const [folio, pins, moveGrimoires, newPassageZotero] = await Promise.all([
+  const [folio, moveGrimoires, newPassageZotero] = await Promise.all([
     readPassageSummaries(user, questId),
-    readPassagePins(user, questId),
     readMoveGrimoires(user, questId),
     newPassageSetup(user, quest, isSettingUpZotero, outcome),
   ]);
@@ -114,7 +103,7 @@ async function overviewOf(
       <GrimoireOverview
         moveGrimoires={moveGrimoires}
         questId={quest.id}
-        pins={pins}
+        pins={folio.pins}
         passages={folio.passages.sort(
           (left, right) =>
             Number(left.list.type === "essay") -
@@ -164,7 +153,7 @@ async function essayPage(
       key={address.essayId}
       address={address}
       viewer={user}
-      outline={await readEssayOutline(user, address.questId, address.essayId)}
+      outline={await readEssayOutline(user, address)}
     />
   );
 }

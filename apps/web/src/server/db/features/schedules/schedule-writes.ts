@@ -7,17 +7,17 @@ import type {
   PassageSchedule,
   ScheduleRequest,
 } from "@/domain/schedules/passage-schedule.ts";
+import { readPassage } from "@/server/db/features/passages/passage-reads.ts";
+import { schedulesOf } from "@/server/db/features/schedules/passage-schedule-reads.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
 import {
+  lockGrimoires,
   type PassageAddress,
-  schedulesOf,
-} from "@/server/db/features/schedules/schedule-reads.ts";
-import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
-import { inTransaction, type Transaction } from "@/server/db/shared/client.ts";
-import { lockPassageGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
+} from "@/server/db/shared/grimoire-write-lock.ts";
 import { passageScheduleOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
+import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { passageSchedules } from "@/server/db/tables/passages.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 
 // Runs change once the passage's quest is locked, then answers with the
 // passage's schedules, or undefined when the passage or the schedule
@@ -28,28 +28,22 @@ async function changeSchedules(
   passage: PassageAddress,
   change: (tx: Transaction) => Promise<"saved" | "missing">,
 ): Promise<readonly PassageSchedule[] | undefined> {
-  const schedules = await withAppErrors(name, () =>
-    inTransaction(
-      async (tx): Promise<readonly PassageSchedule[] | undefined> => {
-        if ((await lockAccountForWrite(tx, user)) === "missing") {
-          return undefined;
-        }
-        const locked = await lockPassageGrimoires(tx, user, [passage.questId]);
-        if (locked.length === 0) {
-          return undefined;
-        }
-        if ((await schedulesOf(tx, user, passage)) === undefined) {
-          return undefined;
-        }
-        if ((await change(tx)) === "missing") {
-          return undefined;
-        }
-        return await schedulesOf(tx, user, passage);
-      },
-    ),
+  const { questId, listId } = passage;
+  const schedules = await writeTransaction(
+    name,
+    async (tx): Promise<readonly PassageSchedule[] | undefined> => {
+      if (
+        (await lockGrimoires(tx, user, [questId])) === "missing" ||
+        (await readPassage(tx, user, questId, listId)) === undefined ||
+        (await change(tx)) === "missing"
+      ) {
+        return undefined;
+      }
+      return await schedulesOf(tx, user, passage);
+    },
   );
   if (schedules !== undefined) {
-    expireReads({ quests: [passage.questId] });
+    expireReads({ quests: [questId] });
   }
   return schedules;
 }

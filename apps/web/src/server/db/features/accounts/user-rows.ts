@@ -1,11 +1,15 @@
-// The user a stored row holds. Reads and writes both build users from the
-// users table this way.
+// The user a stored row holds. Reads, writes and Better Auth's sessions all
+// build users from the users table this way.
 
 import type { AccountState, User } from "@/domain/accounts/user.ts";
 import type { users } from "@/server/db/tables/users.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 
-type UserRow = typeof users.$inferSelect;
+// The columns a user is made from.
+type UserRow = Pick<
+  typeof users.$inferSelect,
+  "id" | "email" | "role" | "name" | "accountState" | "timeZone"
+>;
 
 function userRole(role: string): "user" | "admin" {
   if (role === "admin") {

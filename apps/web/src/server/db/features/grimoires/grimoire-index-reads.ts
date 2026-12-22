@@ -8,8 +8,14 @@ import {
 } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/db/features/grimoires/grimoire-sharing.ts";
 import { getDb } from "@/server/db/shared/client.ts";
-import { databaseNow } from "@/server/db/shared/database-clock.ts";
-import { keepGrimoiresReadToday } from "@/server/db/shared/grimoire-read-cache.ts";
+import {
+  databaseInstant,
+  databaseNow,
+} from "@/server/db/shared/database-clock.ts";
+import {
+  keepReadToday,
+  secondsToMidnight,
+} from "@/server/db/shared/grimoire-read-cache.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
 import {
   eventOwnedBy,
@@ -21,6 +27,7 @@ import { keepRead } from "@/server/db/shared/read-cache.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 
 // The outer quest of a correlated subquery, written in full so the
@@ -35,8 +42,7 @@ async function readGrimoireEntries(
   user: UserId,
 ): Promise<readonly GrimoireEntry[]> {
   "use cache";
-  await keepGrimoiresReadToday(user);
-  return await withAppErrors("readQuestEntries", async () => {
+  return await withAppErrors("readGrimoireEntries", async () => {
     const db = getDb();
     const taskAdded = db
       .select({ time: sql`max(${tasks.createdAt})` })
@@ -75,10 +81,13 @@ async function readGrimoireEntries(
         lastActive: lastActive.mapWith(quests.createdAt),
         openTasks: sql`(${open})`.mapWith(Number),
         passageCount: sql`(${passageCount})`.mapWith(Number),
+        secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
       })
       .from(quests)
+      .innerJoin(users, eq(users.id, quests.userId))
       .where(grimoireOpenTo(user))
       .orderBy(desc(lastActive), desc(quests.id));
+    keepReadToday(user, rows);
     const read = toGrimoires(user, rows);
     return rows.flatMap((row) => {
       const quest = read.find(({ id }) => id === row.id);

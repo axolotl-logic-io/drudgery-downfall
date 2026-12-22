@@ -1,7 +1,7 @@
 // The Zotero List passages a quest's pages show, as the viewer sees them:
 // each list, its references with their checkmarks and notes, and the notes
-// waiting for the next sync. The writes that change them are in
-// src/server/db/features/zotero/zotero-passage-writes.ts.
+// waiting for the next sync. zotero-passage-writes.ts names the files with
+// the writes that change them.
 
 import { and, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -66,30 +66,36 @@ function referenceSummary({
   };
 }
 
-async function readZoteroReferences(
+// The references of every Zotero List passage of the quest that has any, by
+// list.
+async function readGrimoireZoteroReferences(
   user: UserId,
   questId: GrimoireId,
-  listId: PassageId,
-): Promise<ZoteroReferenceSummary[]> {
+): Promise<ReadonlyMap<PassageId, ZoteroReferenceSummary[]>> {
   "use cache";
   keepRead(user, [questId]);
-  return await withAppErrors("readZoteroReferences", async () => {
+  return await withAppErrors("readGrimoireZoteroReferences", async () => {
     const rows = await getDb()
       .select({
         id: zoteroReferences.id,
+        listId: zoteroReferences.listId,
         entry: zoteroReferences.entry,
         buried: zoteroReferences.buried,
       })
       .from(zoteroReferences)
       .where(
-        and(
-          eq(zoteroReferences.questId, questId),
-          eq(zoteroReferences.listId, listId),
-          zoteroReferenceOpenTo(user),
-        ),
+        and(eq(zoteroReferences.questId, questId), zoteroReferenceOpenTo(user)),
       )
       .orderBy(zoteroReferences.position, zoteroReferences.id);
-    return rows.map(referenceSummary);
+    return new Map(
+      Array.from(
+        Map.groupBy(rows, ({ listId }) => listId),
+        ([listId, references]) => [
+          PASSAGE_ID.parse(listId),
+          references.map(referenceSummary),
+        ],
+      ),
+    );
   });
 }
 
@@ -202,10 +208,10 @@ async function readZoteroPassage(
 ): Promise<ZoteroPassage | undefined> {
   "use cache";
   keepRead(user, [questId]);
-  return await withAppErrors("readZoteroList", () =>
+  return await withAppErrors("readZoteroPassage", () =>
     readOne(getDb(), user, questId, listId),
   );
 }
 
 export type { ReferenceRow };
-export { readZoteroPassage, readZoteroReferences };
+export { readGrimoireZoteroReferences, readZoteroPassage };

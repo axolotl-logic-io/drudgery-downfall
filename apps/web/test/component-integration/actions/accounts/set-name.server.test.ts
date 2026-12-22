@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { setNameAction } from "@/actions/accounts/profile.ts";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
-import { testUser } from "../../../support/test-database/user-test-kit.ts";
+import {
+  findUserByEmail,
+  testUser,
+} from "../../../support/test-database/user-test-kit.ts";
 
 import { signIn } from "../../test-database/session-test-kit.ts";
 

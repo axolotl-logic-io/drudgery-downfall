@@ -8,11 +8,9 @@ import type { MembershipResult } from "@/domain/grimoires/membership.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
-import {
-  answerInvitation,
-  inviteToGrimoire,
-  removeFromGrimoire,
-} from "@/server/db/features/grimoires/membership-writes.ts";
+import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
+import { inviteToGrimoire } from "@/server/db/features/grimoires/invitation-writes.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import { systemNow } from "@/shared/clock.ts";
 
 const ANSWER_REQUEST = z.object({ questId: GRIMOIRE_ID, accept: z.boolean() });

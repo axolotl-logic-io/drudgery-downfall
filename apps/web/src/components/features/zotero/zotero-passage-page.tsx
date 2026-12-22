@@ -1,17 +1,7 @@
 "use client";
 
-import {
-  type JSX,
-  useActionState,
-  useCallback,
-  useOptimistic,
-  useState,
-  useTransition,
-} from "react";
-import {
-  connectZoteroAction,
-  syncZoteroPassageAction,
-} from "@/actions/zotero/zotero-actions.ts";
+import { type JSX, useCallback, useOptimistic, useState } from "react";
+import { syncZoteroPassageAction } from "@/actions/zotero/zotero-actions.ts";
 import {
   PassageEmpty,
   PassageHeader,
@@ -25,47 +15,20 @@ import {
 } from "@/components/features/zotero/reference-view.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { Notice } from "@/components/ui/form-message.tsx";
 import { LocalTime } from "@/components/ui/local-time.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useRequest } from "@/hooks/use-request.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
+import { ReconnectForm } from "./reconnect-form.tsx";
 import { ZoteroFilterMenu } from "./zotero-filters.tsx";
 import { ZoteroReferences } from "./zotero-references.tsx";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
-
-// The owner's button that sends them to Zotero to connect again, then back
-// to this list, asking for permission to change the library when write is
-// true.
-function ReconnectForm({
-  questId,
-  section,
-  write,
-  label,
-}: {
-  readonly questId: GrimoireId;
-  readonly section: string;
-  readonly write: boolean;
-  readonly label: string;
-}): JSX.Element {
-  const [state, submit, pending] = useActionState(connectZoteroAction, {});
-  const problem = state.error;
-  return (
-    <form action={submit}>
-      <input name="questId" type="hidden" value={questId} />
-      <input name="section" type="hidden" value={section} />
-      {write === true && <input name="write" type="hidden" value="on" />}
-      <Button type="submit" disabled={pending}>
-        {label}
-      </Button>
-      {problem !== undefined && <Alert>{problem}</Alert>}
-    </form>
-  );
-}
 
 // What the last sync sent or left waiting, and each work it skipped because
 // the work left the collection.
@@ -121,18 +84,15 @@ function SyncBar({
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
-  const [syncing, startSync] = useTransition();
-  const notify = useNotification();
+  const { busy: syncing, request } = useRequest(
+    ZOTERO_COPY.problems["zotero-unavailable"],
+  );
   const { list } = zotero;
   const sync = useCallback((): void => {
-    notify(undefined);
-    startSync(async () => {
-      const result = await syncZoteroPassageAction(questId, list.id);
-      if (!result.ok) {
-        notify(result.message, { error: true });
-      }
-    });
-  }, [list.id, notify, questId]);
+    reportAsyncEventFailure(
+      request(() => syncZoteroPassageAction(questId, list.id)),
+    );
+  }, [list.id, questId, request]);
   let label: string = COPY.sync;
   if (syncing) {
     label = COPY.syncing;
@@ -286,4 +246,4 @@ function ZoteroPassagePage({
   );
 }
 
-export { ReconnectForm, ZoteroPassagePage };
+export { ZoteroPassagePage };

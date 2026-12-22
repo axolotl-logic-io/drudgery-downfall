@@ -1,8 +1,6 @@
 import { fn } from "storybook/test";
-import {
-  PinnedZoteroReferences,
-  ZoteroReferences,
-} from "@/components/features/zotero/zotero-references.tsx";
+import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
+import { ZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {

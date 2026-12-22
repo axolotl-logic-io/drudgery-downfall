@@ -12,11 +12,10 @@ function TextInput({
 }
 
 // How the text in a TextArea looks. A note is set in the hand its reader sees
-// it in, and larger where the note is the whole page's subject.
+// it in.
 const WRITING = {
   plain: "",
   note: "font-heading text-sm italic",
-  "large-note": "font-heading text-base italic",
 };
 
 function TextArea({

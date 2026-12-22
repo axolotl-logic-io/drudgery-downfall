@@ -172,7 +172,9 @@ test.describe("schedules", () => {
     );
 
     await logIn(page, account);
-    const today = page.getByRole(...named("region", HOME_COPY.scheduleHeading));
+    const today = page.getByRole(
+      ...named("region", HOME_COPY.widgets.activities.name),
+    );
     const evening = today.getByRole("listitem").filter({ hasText: READING });
     await expect(evening.getByText(EVENING)).toBeVisible();
     const scheduledTasks = 2;

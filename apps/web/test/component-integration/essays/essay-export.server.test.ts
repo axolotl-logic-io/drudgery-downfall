@@ -5,10 +5,8 @@ import {
   readEssayOutline,
   readParagraphEditor,
 } from "@/server/db/features/essays/essay-reads.ts";
-import {
-  changeOutline,
-  saveParagraph,
-} from "@/server/db/features/essays/essay-writes.ts";
+import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { essayCitations } from "@/server/db/tables/essays.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
@@ -40,11 +38,7 @@ describe("essay export", () => {
       kind: "add",
       node: { kind: "section", name: "Counterarguments" },
     });
-    const { nodes } = await readEssayOutline(
-      owner.id,
-      quest.id,
-      address.essayId,
-    );
+    const { nodes } = await readEssayOutline(owner.id, address);
     const section = nodes.find(
       (node) => node.kind === "section" && node.name === "Floods",
     );

@@ -28,7 +28,6 @@ function NoteEditor({
   initial,
   label,
   onDone,
-  item,
 }: {
   readonly onSave: (text: string) => Promise<NoteSaveResult>;
   readonly copy: {
@@ -42,7 +41,6 @@ function NoteEditor({
   readonly initial: string;
   readonly label: string;
   readonly onDone: () => void;
-  readonly item?: boolean;
 }): JSX.Element {
   const hintId = useId();
   const problemId = useId();
@@ -95,18 +93,11 @@ function NoteEditor({
   if (saving) {
     saveLabel = copy.saving;
   }
-  let writing: "note" | "large-note" = "note";
-  let height = "min-h-20";
-  if (item === true) {
-    writing = "large-note";
-    height =
-      "min-h-24 max-h-[50vh] supports-[field-sizing:content]:field-sizing-content";
-  }
   return (
     <Stack gap={2}>
       <TextArea
-        className={height}
-        writing={writing}
+        className="min-h-20"
+        writing="note"
         data-note-field=""
         aria-label={label}
         aria-describedby={description}

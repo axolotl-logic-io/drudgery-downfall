@@ -7,8 +7,6 @@ import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
 import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
 import {
   readGrimoireEntries,
   readGrimoiresTime,
@@ -20,14 +18,12 @@ import {
 } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
 import { listPendingGrimoires } from "@/server/db/features/grimoires/membership-reads.ts";
 import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
-import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";
-import { readGrimoirePassage } from "@/server/db/features/passages/passage-reads.ts";
+import { readGrimoireTasks } from "@/server/db/features/passages/task-reads.ts";
 import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
-import {
-  readPassageSummaries,
-  readPassageSummary,
-} from "./passage-summary-reads.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { readWhen } from "@/shared/read-when.ts";
+import { readPassageSummaries } from "./passage-summary-reads.ts";
 
 const DAY_MS = 86_400_000;
 const RESTING_DAYS = 30;
@@ -52,22 +48,8 @@ function grimoireListEntry(entry: GrimoireEntry, now: Date): GrimoireListEntry {
   };
 }
 
-// Read only when the page needs it; otherwise there is nothing to read.
-function readWhen<T>(
-  isNeeded: boolean,
-  read: () => Promise<T>,
-): Promise<T> | undefined {
-  if (!isNeeded) {
-    return undefined;
-  }
-  return read();
-}
-
 async function readFolio(user: UserId, id: GrimoireId): Promise<GrimoireFolio> {
-  const [{ passages, tallies }, pins] = await Promise.all([
-    readPassageSummaries(user, id),
-    readPassagePins(user, id),
-  ]);
+  const { passages, pins, tallies } = await readPassageSummaries(user, id);
   return {
     id,
     passages,
@@ -76,75 +58,83 @@ async function readFolio(user: UserId, id: GrimoireId): Promise<GrimoireFolio> {
   };
 }
 
-function readMatches(
+// What the passages of a quest with matching tasks are shown with. The
+// quests that a task can move to include the quest and its passages.
+async function readMatchContents(
+  user: UserId,
+  id: GrimoireId,
+  tasks: GrimoireSearch["tasks"],
+): Promise<{
+  readonly contents: Awaited<ReturnType<typeof readGrimoireTasks>>;
+  readonly tallies: GrimoireSearchMatch["tallies"];
+  readonly moveGrimoires: GrimoireSearchMatch["moveGrimoires"];
+}> {
+  const [contents, tallies, moveGrimoires] = await Promise.all([
+    readGrimoireTasks(user, id),
+    readWhen(
+      tasks.some(({ type }) => type === "tally"),
+      () => readGrimoireTallies(user, id),
+    ),
+    readMoveGrimoires(user, id),
+  ]);
+  return { contents, tallies, moveGrimoires };
+}
+
+// The passages whose names match, then the others with a matching task.
+async function readMatches(
   user: UserId,
   { passages, tasks }: GrimoireSearch,
 ): Promise<GrimoireSearchMatch[]> {
-  const groups = new Map<
-    PassageId,
-    {
-      readonly quest: GrimoireSearchMatch["quest"];
-      readonly passage: GrimoireSearchMatch["passage"];
-      readonly ids: GrimoireSearchMatch["matches"][number][];
-      readonly type: GrimoireSearch["tasks"][number]["type"] | undefined;
-    }
-  >();
-  for (const passage of passages) {
-    groups.set(passage.id, {
-      quest: passage.quest,
-      passage,
-      ids: [],
-      type: undefined,
-    });
-  }
-  for (const task of tasks) {
-    const previous = groups.get(task.list.id);
-    if (previous === undefined) {
-      groups.set(task.list.id, {
-        quest: task.quest,
-        passage: undefined,
-        ids: [task.id],
-        type: task.type,
-      });
-    } else {
-      previous.ids.push(task.id);
-      groups.set(task.list.id, { ...previous, type: task.type });
-    }
-  }
-  const destinations = new Map<GrimoireId, Promise<MoveGrimoire[]>>();
-  return Promise.all(
-    Array.from(
-      groups,
-      async ([
-        listId,
-        { quest, passage, ids, type },
-      ]): Promise<GrimoireSearchMatch> => {
-        let choices = destinations.get(quest.id);
-        if (ids.length > 0 && choices === undefined) {
-          choices = readMoveGrimoires(user, quest.id);
-          destinations.set(quest.id, choices);
-        }
-        const [list, tallies, moveGrimoires] = await Promise.all([
-          ids.length > 0 && readGrimoirePassage(user, quest.id, listId),
-          readWhen(type === "tally", () => readGrimoireTallies(user, quest.id)),
-          choices,
-        ]);
-        let folio: GrimoireSearchMatch["folio"];
-        if (list) {
-          folio = await readPassageSummary(user, quest.id, list);
-        }
-        return {
-          quest,
-          listId,
-          passage,
-          folio,
-          matches: ids,
-          tallies,
-          moveGrimoires: moveGrimoires ?? NO_MOVE_GRIMOIRES,
-        };
-      },
+  const contentsByGrimoire = new Map(
+    await Promise.all(
+      Array.from(
+        Map.groupBy(tasks, ({ quest }) => quest.id),
+        async ([id, found]) =>
+          [id, await readMatchContents(user, id, found)] as const,
+      ),
     ),
   );
+  const named = new Map(passages.map((passage) => [passage.id, passage]));
+  const tasksByPassage = Map.groupBy(tasks, ({ listId }) => listId);
+  const grimoires = new Map([
+    ...passages.map(({ id, quest }) => [id, quest] as const),
+    ...tasks.map(({ listId, quest }) => [listId, quest] as const),
+  ]);
+  return Array.from(grimoires, ([listId, quest]): GrimoireSearchMatch => {
+    const found = tasksByPassage.get(listId) ?? [];
+    const match = {
+      quest,
+      listId,
+      passage: named.get(listId),
+      matches: found.map(({ id }) => id),
+    };
+    const read = contentsByGrimoire.get(quest.id);
+    const list = read?.moveGrimoires
+      .find(({ id }) => id === quest.id)
+      ?.passages.find(({ id }) => id === listId);
+    if (found.length === 0 || read === undefined || list === undefined) {
+      return {
+        ...match,
+        folio: undefined,
+        tallies: undefined,
+        moveGrimoires: NO_MOVE_GRIMOIRES,
+      };
+    }
+    let tallies: GrimoireSearchMatch["tallies"];
+    if (list.type === "tally") {
+      ({ tallies } = read);
+    }
+    return {
+      ...match,
+      folio: {
+        list,
+        href: grimoirePath(quest.id, listId),
+        contents: read.contents.get(listId) ?? [],
+      },
+      tallies,
+      moveGrimoires: read.moveGrimoires,
+    };
+  });
 }
 
 async function readGrimoiresPage(

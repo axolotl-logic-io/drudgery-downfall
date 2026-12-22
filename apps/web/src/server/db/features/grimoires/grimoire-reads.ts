@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
@@ -84,7 +84,7 @@ async function readGrimoire(
 ): Promise<Grimoire | undefined> {
   "use cache";
   keepRead(user, [questId]);
-  const [quest] = await withAppErrors("getQuest", async () =>
+  const [quest] = await withAppErrors("readGrimoire", async () =>
     toGrimoires(
       user,
       await getDb()
@@ -96,25 +96,4 @@ async function readGrimoire(
   return quest;
 }
 
-// The quests open to the user, their own and those they are a member of,
-// newest first.
-async function listGrimoires(user: UserId): Promise<Grimoire[]> {
-  "use cache";
-  const found = await withAppErrors("listQuests", async () =>
-    toGrimoires(
-      user,
-      await getDb()
-        .select({ ...GRIMOIRE_COLUMNS, ...SHARING_COLUMNS })
-        .from(quests)
-        .where(grimoireOpenTo(user))
-        .orderBy(desc(quests.createdAt)),
-    ),
-  );
-  keepRead(
-    user,
-    found.map(({ id }) => id),
-  );
-  return found;
-}
-
-export { GRIMOIRE_COLUMNS, getGrimoire, listGrimoires, toGrimoires };
+export { GRIMOIRE_COLUMNS, getGrimoire, toGrimoires };

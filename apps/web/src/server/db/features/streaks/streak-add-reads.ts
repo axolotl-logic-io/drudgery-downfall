@@ -29,7 +29,7 @@ async function readStreakTaskPassages(
 ): Promise<StreakTaskPassages> {
   "use cache";
   await keepGrimoiresRead(user);
-  return await withAppErrors("readStreakTaskLists", async () => {
+  return await withAppErrors("readStreakTaskPassages", async () => {
     const db = getDb();
     const rows = await db
       .select({

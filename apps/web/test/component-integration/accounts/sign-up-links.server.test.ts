@@ -5,22 +5,24 @@ import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { UserId } from "@/domain/ids.ts";
 import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
-import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import {
   endEverySession,
   findOrInviteAccount,
   type SignUpDetails,
 } from "@/server/db/features/accounts/users-writes.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { LIFE_NAME } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
+import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
+import {
+  findUserByEmail,
+  testUser,
+} from "../../support/test-database/user-test-kit.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import {

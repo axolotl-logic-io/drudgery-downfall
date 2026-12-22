@@ -14,12 +14,6 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import type { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import type {
-  getGrimoire,
-  listGrimoires,
-} from "@/server/db/features/grimoires/grimoire-reads.ts";
-import type { readSharedTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { DEFAULT_THEME, type Theme } from "@/shared/themes/themes.ts";
 import {
   boxOfNow,
@@ -29,8 +23,6 @@ import {
   setViewport,
   type ViewportSize,
 } from "../../support/stable/browser.ts";
-import { named } from "../../support/stable/named.ts";
-
 import {
   installThemeFonts,
   loadFonts,
@@ -42,7 +34,8 @@ import {
   pagePassageWidth,
   smallTargets,
 } from "../touch-targets-test-kit.ts";
-import { PHONE_PAGES, type PhonePage } from "./phone-pages-test-kit.tsx";
+import type { PhonePage } from "./phone-page-test-kit.tsx";
+import { PHONE_PAGES } from "./phone-pages-test-kit.tsx";
 import { inSiteFrame } from "./site-frame-test-kit.tsx";
 import { siteHeaderAt } from "./site-header-test-kit.tsx";
 
@@ -58,20 +51,19 @@ vi.mock(
 
 // The reads the pages use, whose answers each PHONE_PAGES entry sets.
 vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
-  getGrimoire: vi.fn<typeof getGrimoire>(),
-  listGrimoires: vi.fn<typeof listGrimoires>(),
+  getGrimoire: vi.fn(),
 }));
 
 vi.mock(import("@/server/db/features/accounts/sign-in-link-reads.ts"), () => ({
-  readSignInLink: vi.fn<typeof readSignInLink>(),
+  readSignInLink: vi.fn(),
 }));
 
 vi.mock(import("@/server/db/features/timer/current-timer-reads.ts"), () => ({
-  readSharedTimer: vi.fn<typeof readSharedTimer>(),
+  readSharedTimer: vi.fn(),
 }));
 
-// A sign-in link's page waits for the request; ChatView refreshes the page
-// through the App Router.
+// A sign-in link's page waits for the request; Quests and a quest's page
+// use the App Router's router.
 vi.mock(import("next/server"), () => ({
   connection: (): Promise<void> => Promise.resolve(),
 }));
@@ -82,30 +74,18 @@ vi.mock(
 
 // The pages' forms post to Server Actions, which these tests never run.
 vi.mock(import("@/actions/accounts/request-sign-in-link.ts"), () => ({
-  requestSignInLinkAction:
-    vi.fn<
-      typeof import("@/actions/accounts/request-sign-in-link.ts").requestSignInLinkAction
-    >(),
+  requestSignInLinkAction: vi.fn(),
 }));
 vi.mock(import("@/actions/accounts/continue-sign-in.ts"), () => ({
-  continueSignInAction:
-    vi.fn<
-      typeof import("@/actions/accounts/continue-sign-in.ts").continueSignInAction
-    >(),
+  continueSignInAction: vi.fn(),
 }));
 vi.mock(import("@/actions/accounts/profile.ts"), () => ({
-  setNameAction:
-    vi.fn<typeof import("@/actions/accounts/profile.ts").setNameAction>(),
+  setNameAction: vi.fn(),
 }));
 vi.mock(import("@/actions/accounts/settings.ts"), () => ({
-  setTimeZoneAction:
-    vi.fn<typeof import("@/actions/accounts/settings.ts").setTimeZoneAction>(),
-  signOutAction:
-    vi.fn<typeof import("@/actions/accounts/settings.ts").signOutAction>(),
-  signOutEverywhereAction:
-    vi.fn<
-      typeof import("@/actions/accounts/settings.ts").signOutEverywhereAction
-    >(),
+  setTimeZoneAction: vi.fn(),
+  signOutAction: vi.fn(),
+  signOutEverywhereAction: vi.fn(),
 }));
 
 // A touch screen's pointer, which the ui-integration-touch project's pages have.
@@ -124,10 +104,6 @@ interface PhoneMeasures {
   readonly pageHeadings: number;
 }
 
-// The rows of tabs a page may have, besides its tab lists: the Workshop's
-// kinds.
-const TAB_ROW_NAVIGATIONS: readonly string[] = [];
-
 // The tab lists that aren't one row by design: the quest sidebar's six
 // tabs, which wrap so that every one shows in its narrow width.
 const WRAPPING_TAB_PASSAGES: ReadonlySet<string> = new Set([
@@ -135,20 +111,15 @@ const WRAPPING_TAB_PASSAGES: ReadonlySet<string> = new Set([
 ]);
 
 function tabRows(): ReturnType<typeof page.getByRole>[] {
-  return [
-    ...page
-      .getByRole("tablist")
-      .all()
-      .filter(
-        (row) =>
-          !WRAPPING_TAB_PASSAGES.has(
-            row.element().getAttribute("aria-label") ?? "",
-          ),
-      ),
-    ...TAB_ROW_NAVIGATIONS.flatMap((name) =>
-      page.getByRole(...named("navigation", name)).all(),
-    ),
-  ];
+  return page
+    .getByRole("tablist")
+    .all()
+    .filter(
+      (row) =>
+        !WRAPPING_TAB_PASSAGES.has(
+          row.element().getAttribute("aria-label") ?? "",
+        ),
+    );
 }
 
 // How many lines boxes sit on: a box starts a new line when its top is at
@@ -186,18 +157,6 @@ function measureWrappedTabRows(): string[] {
   });
 }
 
-// Waits until the page shows its heading and each button laid out only
-// once on screen.
-async function waitForContent(phonePage: PhonePage): Promise<void> {
-  await page.getByRole("heading", { level: 1 }).findElement();
-  await Promise.all(
-    (phonePage.laidOutWhenShown ?? []).map((name) =>
-      page.getByRole(...named("button", name)).findElement(),
-    ),
-  );
-  await settled();
-}
-
 // The names of the open dialogs whose content is wider than they are.
 function measureWideDialogs(): string[] {
   return page
@@ -222,7 +181,8 @@ async function measureOnPhone(
     header = await siteHeaderAt(phonePage.path, phonePage.section);
   }
   await render(await inSiteFrame(content, header));
-  await waitForContent(phonePage);
+  await page.getByRole("heading", { level: 1 }).findElement();
+  await settled();
   // Counted before a dialog opens and hides the page behind it.
   const pageHeadings = page
     .getByRole("heading", { level: 1 })
@@ -259,7 +219,6 @@ describe("phone pages", () => {
     const phonePages = PHONE_PAGES.map((phonePage) => ({
       phonePage,
       name: phonePage.name,
-      expectedWrappedRows: phonePage.wrappedTabRowsAt320 ?? [],
     }));
 
     test.for(phonePages)(
@@ -267,7 +226,7 @@ describe("phone pages", () => {
       {
         tags: ["visual-pointer"],
       },
-      async ({ phonePage, expectedWrappedRows }) => {
+      async ({ phonePage }) => {
         const {
           scrollWidth,
           wideDialogs,
@@ -285,22 +244,12 @@ describe("phone pages", () => {
         expect(
           wrappedTabRows,
           "tabs follow the approved row layout",
-        ).toStrictEqual(expectedWrappedRows);
+        ).toStrictEqual([]);
         expect(pageHeadings, "one page heading").toBe(1);
         expect(
           smallTargets(targets),
           `every control at least ${MINIMUM_TARGET_PX}×${MINIMUM_TARGET_PX} px`,
         ).toStrictEqual([]);
-        expect(
-          targets.map(({ control }) => control),
-          "the controls laid out only on screen were measured",
-        ).toStrictEqual(
-          expect.arrayContaining(
-            (phonePage.laidOutWhenShown ?? []).map(
-              (name) => `button "${name}"`,
-            ),
-          ),
-        );
       },
     );
   });

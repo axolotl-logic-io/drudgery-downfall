@@ -9,6 +9,7 @@ import {
   INVITATIONS_PER_HOUR,
 } from "@/shared/constants/grimoires.ts";
 import { formatCount } from "./count.ts";
+import { LINK_PAGE_COPY } from "./login.ts";
 
 const EMAIL_LABEL = "Invite by email";
 const INVITE = "Invite";
@@ -119,7 +120,7 @@ export const INVITATION_LINK_COPY = {
     }
     return `${invitedBy} invited you to join the grimoire "${grimoireName}". Continue to join it in this browser.`;
   },
-  needsName: "Enter your name to finish creating your account.",
+  needsName: LINK_PAGE_COPY.signupIntro,
   otherAccount: (email: string): string =>
     `This invitation is for ${email}. Continuing signs this browser in to that account.`,
 } as const;

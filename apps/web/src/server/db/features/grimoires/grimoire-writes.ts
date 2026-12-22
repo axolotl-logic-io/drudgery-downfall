@@ -6,7 +6,6 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import {
-  DEFAULT_GRIMOIRE_PASSAGES,
   GRIMOIRE_TEMPLATES,
   LIFE_STARTING_PASSAGES,
 } from "@/data/grimoire-templates.ts";
@@ -15,82 +14,23 @@ import type { GrimoireName } from "@/domain/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
 import type { GrimoireTemplateId } from "@/domain/grimoires/grimoire-template.ts";
 import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
-import type { StartingPassage } from "@/domain/passages/passage.ts";
 import {
   GRIMOIRE_COLUMNS,
   toGrimoires,
 } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { seedPassages } from "@/server/db/features/passages/passage-writes.ts";
-import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
-import { getDb, inTransaction } from "@/server/db/shared/client.ts";
+import { seedPassages } from "@/server/db/features/passages/seed-passages.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
+import {
+  accountWrite,
+  writeTransaction,
+} from "@/server/db/shared/write-transaction.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
+import { hexSha256 } from "@/server/infrastructure/crypto/hexadecimal.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
-interface GrimoireStartOptions {
-  readonly startingContext?: string;
-}
-
-// A new quest with its starting lists, under id when one is given. A
-// quest that already has that id is left alone, and none is made.
-async function insertGrimoire(
-  owner: UserId,
-  name: GrimoireName,
-  starting: readonly StartingPassage[],
-  options: GrimoireStartOptions & { readonly id?: GrimoireId },
-): Promise<Grimoire | undefined> {
-  const created = await withAppErrors("createQuest", () =>
-    inTransaction(async (tx) => {
-      const inserted = await tx
-        .insert(quests)
-        .values({ ...options, userId: owner, name })
-        .onConflictDoNothing({ target: quests.id })
-        .returning(GRIMOIRE_COLUMNS);
-      // A new quest is its owner's own, with no members yet.
-      const [quest] = toGrimoires(
-        owner,
-        inserted.map((row) => ({
-          ...row,
-          ownerId: owner,
-          ownerName: null,
-          hasMembers: false,
-        })),
-      );
-      if (quest !== undefined) {
-        await seedPassages(tx, quest.id, starting);
-      }
-      return quest;
-    }),
-  );
-  if (created !== undefined) {
-    expireReads({ accounts: [owner] });
-  }
-  return created;
-}
-
-// A new quest with its starting lists.
-async function createGrimoire(
-  owner: UserId,
-  name: GrimoireName,
-  options: GrimoireStartOptions = {},
-): Promise<Grimoire> {
-  const quest = await insertGrimoire(
-    owner,
-    name,
-    DEFAULT_GRIMOIRE_PASSAGES,
-    options,
-  );
-  if (quest === undefined) {
-    throw new Error("Inserting a quest returned no quest");
-  }
-  return quest;
-}
-
-const ENCODER = new TextEncoder();
-const HEXADECIMAL = 16;
-const BYTE_HEX_DIGITS = 2;
 const UUID_HASH =
   /^(?<first>[\da-f]{8})(?<second>[\da-f]{4}).(?<version>[\da-f]{3}).(?<variant>[\da-f]{3})(?<last>[\da-f]{12}).*$/u;
 
@@ -100,13 +40,9 @@ async function submittedGrimoireId(
   owner: UserId,
   submissionId: string,
 ): Promise<GrimoireId> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    ENCODER.encode(`start-quest:${owner}:${submissionId.toLowerCase()}`),
+  const hex = await hexSha256(
+    `start-quest:${owner}:${submissionId.toLowerCase()}`,
   );
-  const hex = Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(HEXADECIMAL).padStart(BYTE_HEX_DIGITS, "0"),
-  ).join("");
   return GRIMOIRE_ID.parse(
     hex.replace(
       UUID_HASH,
@@ -115,27 +51,51 @@ async function submittedGrimoireId(
   );
 }
 
-// Starts a quest from a template, once per submission.
+// Starts a quest from a template, once per submission. A quest that already
+// has the submission's id is left alone, and none is made.
 async function startGrimoire(
   owner: UserId,
   name: GrimoireName,
   {
     submissionId,
     templateId,
-    ...options
-  }: GrimoireStartOptions & {
+    startingContext,
+  }: {
     readonly submissionId: string;
     readonly templateId: GrimoireTemplateId;
+    readonly startingContext?: string;
   },
 ): Promise<Grimoire | undefined> {
   const template = GRIMOIRE_TEMPLATES.find((each) => each.id === templateId);
   if (template === undefined) {
     return undefined;
   }
-  return insertGrimoire(owner, name, template.passages, {
-    ...options,
-    id: await submittedGrimoireId(owner, submissionId),
+  const id = await submittedGrimoireId(owner, submissionId);
+  const created = await writeTransaction("startGrimoire", async (tx) => {
+    const inserted = await tx
+      .insert(quests)
+      .values({ id, startingContext, userId: owner, name })
+      .onConflictDoNothing({ target: quests.id })
+      .returning(GRIMOIRE_COLUMNS);
+    // A new quest is its owner's own, with no members yet.
+    const [quest] = toGrimoires(
+      owner,
+      inserted.map((row) => ({
+        ...row,
+        ownerId: owner,
+        ownerName: null,
+        hasMembers: false,
+      })),
+    );
+    if (quest !== undefined) {
+      await seedPassages(tx, quest.id, template.passages);
+    }
+    return quest;
   });
+  if (created !== undefined) {
+    expireReads({ accounts: [owner] });
+  }
+  return created;
 }
 
 // The name a new Life starts with.
@@ -144,23 +104,21 @@ const LIFE_NAME = "Life";
 // Makes the owner's Life with its starting lists unless they have one.
 // Inserting Life also creates its personal pin in this transaction.
 async function ensureLife(owner: UserId): Promise<void> {
-  const made = await withAppErrors("ensureLife", () =>
-    inTransaction(async (tx) => {
-      const [life] = await tx
-        .insert(quests)
-        .values({ userId: owner, name: LIFE_NAME, life: true })
-        .onConflictDoNothing({
-          target: quests.userId,
-          where: sql`${quests.life}`,
-        })
-        .returning({ id: quests.id });
-      const id = parseGrimoireId(life?.id ?? "");
-      if (id !== undefined) {
-        await seedPassages(tx, id, LIFE_STARTING_PASSAGES);
-      }
-      return id;
-    }),
-  );
+  const made = await writeTransaction("ensureLife", async (tx) => {
+    const [life] = await tx
+      .insert(quests)
+      .values({ userId: owner, name: LIFE_NAME, life: true })
+      .onConflictDoNothing({
+        target: quests.userId,
+        where: sql`${quests.life}`,
+      })
+      .returning({ id: quests.id });
+    const id = parseGrimoireId(life?.id ?? "");
+    if (id !== undefined) {
+      await seedPassages(tx, id, LIFE_STARTING_PASSAGES);
+    }
+    return id;
+  });
   if (made !== undefined) {
     expireReads({ accounts: [owner], quests: [made] });
   }
@@ -173,7 +131,7 @@ async function renameGrimoire(
   id: GrimoireId,
   name: GrimoireName,
 ): Promise<"saved" | "missing"> {
-  const renamed = await withAppErrors("renameQuest", () =>
+  const renamed = await withAppErrors("renameGrimoire", () =>
     getDb()
       .update(quests)
       .set({ name })
@@ -195,11 +153,10 @@ async function changeGrimoireStatus(
   id: GrimoireId,
   status: GrimoireStatus,
 ): Promise<"saved" | "missing"> {
-  const outcome = await withAppErrors("change quest status", () =>
-    inTransaction(async (tx): Promise<"saved" | "missing"> => {
-      if ((await lockAccountForWrite(tx, user)) === "missing") {
-        return "missing";
-      }
+  const outcome = await accountWrite(
+    "changeGrimoireStatus",
+    user,
+    async (tx): Promise<"saved" | "missing"> => {
       const available = and(
         eq(quests.id, id),
         eq(quests.life, false),
@@ -223,7 +180,7 @@ async function changeGrimoireStatus(
         return "missing";
       }
       return "saved";
-    }),
+    },
   );
   if (outcome === "saved") {
     expireReads({ accounts: [user], quests: [id] });
@@ -233,7 +190,6 @@ async function changeGrimoireStatus(
 
 export {
   changeGrimoireStatus,
-  createGrimoire,
   ensureLife,
   LIFE_NAME,
   renameGrimoire,

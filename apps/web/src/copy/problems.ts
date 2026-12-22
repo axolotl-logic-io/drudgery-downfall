@@ -1,5 +1,5 @@
 // The text of the error and not-found pages. Specific error messages live
-// in src/errors/app-error.ts.
+// in src/shared/errors/app-error.ts.
 export const PROBLEMS_COPY = {
   errorHeading: "Something went wrong",
   // The error page's message for a failure it doesn't recognise, under the

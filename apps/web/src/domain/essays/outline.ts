@@ -12,8 +12,9 @@ const PARAGRAPH_TEXT = z
     (text) =>
       text.length <= PARAGRAPH_MAX || Array.from(text).length <= PARAGRAPH_MAX,
   );
+const SECTION = z.object({ kind: z.literal("section"), name: PASSAGE_WORD });
 const CONTENT = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("section"), name: PASSAGE_WORD }),
+  SECTION,
   z.object({ kind: z.literal("paragraph"), content: PARAGRAPH_TEXT }),
 ]);
 type NodeContent = z.infer<typeof CONTENT>;
@@ -32,8 +33,8 @@ type Destination = z.infer<typeof DESTINATION>;
 const OUTLINE_CHANGE = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("add"),
-    node: CONTENT,
-    // A new node goes after a node, at the end of a section, or at the end
+    node: SECTION,
+    // A new section goes after a node, at the end of a section, or at the end
     // of the essay when neither is given.
     after: NODE_ID.optional(),
     inside: NODE_ID.optional(),

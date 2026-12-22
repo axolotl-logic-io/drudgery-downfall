@@ -1,12 +1,8 @@
 // Importing a Zotero collection as a list, and syncing the list with it.
 // A sync holds the list in the database, talks to Zotero outside any
-// transaction, then saves what it found and did
-// (src/zotero/zotero-list-store.ts). It sends each pending checkmark change
-// as a change to the item's tags, keeping its other tags and fields, and
-// reads the item again when someone changed it in Zotero meanwhile. It
-// sends each waiting note as a child note of its item: a note someone
-// changed in Zotero meanwhile takes the text sent, and a note deleted there
-// is added again.
+// transaction (zotero-sync-send.ts sends the changes that wait), then saves
+// what it found and did
+// (src/server/db/features/zotero/zotero-sync-writes.ts).
 
 import type { Clock } from "@/domain/clock.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
@@ -20,70 +16,29 @@ import {
   readZoteroKey,
   type ZoteroConnectionKey,
 } from "@/server/db/features/zotero/zotero-key-reads.ts";
+import { insertZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import {
   beginZoteroSync,
   finishZoteroSync,
-  insertZoteroPassage,
-  type SentNote,
-  type StartNote,
-  type SyncedReference,
-  type SyncStart,
-} from "@/server/db/features/zotero/zotero-passage-writes.ts";
+} from "@/server/db/features/zotero/zotero-sync-writes.ts";
+import type { SyncedReference } from "@/server/db/features/zotero/zotero-synced-values.ts";
 import {
-  createNote,
   readCollectionItems,
   readCollectionName,
-  readCollectionNotes,
-  readItem,
-  readNote,
-  writeNote,
-  writeTags,
-  ZoteroError,
   type ZoteroItem,
-  type ZoteroKey,
+} from "@/server/infrastructure/zotero/zotero-library.ts";
+import {
+  readCollectionNotes,
   type ZoteroNote,
-  type ZoteroTag,
-} from "@/server/infrastructure/zotero/zotero-api.ts";
+} from "@/server/infrastructure/zotero/zotero-library-notes.ts";
+import {
+  ZoteroError,
+  type ZoteroKey,
+} from "@/server/infrastructure/zotero/zotero-request.ts";
+import { SyncStoppedError } from "@/server/zotero/zotero-sending.ts";
+import { nothingSent, sendChanges } from "@/server/zotero/zotero-sync-send.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { noteHtml } from "@/shared/text/zotero/note-text.ts";
 import { inWorksCitedOrder } from "@/shared/text/zotero/works-cited.ts";
-
-// How many times a sync reads an item again and resends its change when
-// someone keeps changing the item in Zotero.
-const SEND_ATTEMPTS = 3;
-
-// A problem that stops a sync.
-class SyncStoppedError extends Error {
-  readonly problem: SyncProblem;
-
-  constructor(problem: SyncProblem, options?: ErrorOptions) {
-    super(`Zotero sync stopped: ${problem}`, options);
-    this.name = "SyncStoppedError";
-    this.problem = problem;
-  }
-}
-
-// What the sync does with one pending checkmark change.
-interface Change {
-  readonly itemKey: string;
-  readonly checked: boolean;
-}
-
-// What a sync has sent so far: kept outside the Zotero calls so that a
-// failure partway still records it.
-interface Sent {
-  // Each item whose checkmark Zotero now has as asked.
-  readonly confirmed: Map<string, boolean>;
-  readonly skipped: Set<string>;
-  // Each note Zotero now has as it waited, by its row's id.
-  readonly notesSent: Map<string, SentNote>;
-}
-
-interface Sending extends Sent {
-  readonly key: ZoteroKey;
-  readonly collectionKey: string;
-  readonly tag: string;
-}
 
 // The connection the owner's list syncs through: SyncStoppedError when
 // there is none, or it is to another Zotero account than the list's
@@ -127,118 +82,6 @@ async function problemOf(
   return "zotero-unavailable";
 }
 
-function withCheckmark(
-  tags: readonly ZoteroTag[],
-  tag: string,
-  isChecked: boolean,
-): ZoteroTag[] {
-  const others = tags.filter((each) => each.tag !== tag);
-  if (isChecked) {
-    return [...others, { tag }];
-  }
-  return others;
-}
-
-// Sends one change, reading the item again each time someone changed it
-// first. Records the item as skipped when it left the collection.
-async function sendChange(
-  sending: Sending,
-  change: Change,
-  item: ZoteroItem | undefined,
-  attempt: number,
-): Promise<void> {
-  if (item === undefined || !item.collections.includes(sending.collectionKey)) {
-    sending.skipped.add(change.itemKey);
-    return;
-  }
-  const hasTag = item.tags.some(({ tag }) => tag === sending.tag);
-  if (hasTag === change.checked) {
-    sending.confirmed.set(change.itemKey, change.checked);
-    return;
-  }
-  const tags = withCheckmark(item.tags, sending.tag, change.checked);
-  if ((await writeTags(sending.key, item, tags)) === "saved") {
-    sending.confirmed.set(change.itemKey, change.checked);
-    return;
-  }
-  if (attempt >= SEND_ATTEMPTS) {
-    throw new ZoteroError("unavailable", { operation: "sendChange" });
-  }
-  await sendChange(
-    sending,
-    change,
-    await readItem(sending.key, change.itemKey),
-    attempt + 1,
-  );
-}
-
-// A note's text as Zotero now has it, unless Zotero refused it for lack of
-// permission: then SyncStoppedError, without ending the connection, which
-// still reads the library.
-async function noteWrite<T>(write: () => Promise<T>): Promise<T> {
-  try {
-    return await write();
-  } catch (error) {
-    if (error instanceof ZoteroError && error.kind === "access-ended") {
-      throw new SyncStoppedError("no-write-access", { cause: error });
-    }
-    throw error;
-  }
-}
-
-// Sends one waiting note: adds it to its item when Zotero has no note for
-// it, else gives the note its text, reading the note again each time
-// someone changed it first. Records the note's item as skipped when the
-// item left the collection.
-async function sendNote(
-  sending: Sending,
-  items: ReadonlyMap<string, ZoteroItem>,
-  note: StartNote & { readonly pending: string },
-  attempt: number,
-): Promise<void> {
-  if (!items.has(note.itemKey)) {
-    sending.skipped.add(note.itemKey);
-    return;
-  }
-  const html = noteHtml(note.pending);
-  if (note.noteKey === undefined || note.version === undefined) {
-    const created = await noteWrite(() =>
-      createNote(sending.key, note.itemKey, html),
-    );
-    sending.notesSent.set(note.id, {
-      noteKey: created.key,
-      version: created.version,
-      text: note.pending,
-    });
-    return;
-  }
-  const { noteKey, version } = note;
-  const written = await noteWrite(() =>
-    writeNote(sending.key, { key: noteKey, version }, html),
-  );
-  if (typeof written === "number") {
-    sending.notesSent.set(note.id, {
-      noteKey,
-      version: written,
-      text: note.pending,
-    });
-    return;
-  }
-  if (attempt >= SEND_ATTEMPTS) {
-    throw new ZoteroError("unavailable", { operation: "sendNote" });
-  }
-  let now: ZoteroNote | undefined;
-  if (written === "changed") {
-    now = await readNote(sending.key, noteKey);
-  }
-  await sendNote(
-    sending,
-    items,
-    { ...note, noteKey: now?.key, version: now?.version },
-    attempt + 1,
-  );
-}
-
 // The collection's notes, or undefined when Zotero won't show notes to the
 // key, which still reads the library.
 async function readNotesIfAllowed(
@@ -277,18 +120,6 @@ function syncedReferences(
   });
 }
 
-function waitingNotes(
-  start: SyncStart,
-): (StartNote & { readonly pending: string })[] {
-  return start.notes.flatMap((note) => {
-    const { pending } = note;
-    if (pending === undefined) {
-      return [];
-    }
-    return [{ ...note, pending }];
-  });
-}
-
 async function readCollection(
   key: ZoteroKey,
   collectionKey: string,
@@ -304,54 +135,11 @@ async function readCollection(
   };
 }
 
-// Records each confirmed or skipped change before the next write can fail.
-async function sendChanges(
-  start: SyncStart,
-  key: ZoteroConnectionKey,
-  items: readonly ZoteroItem[],
-  sent: Sent,
-): Promise<void> {
-  const tag = start.checkmarkTag;
-  let changes: Change[] = [];
-  if (tag !== undefined) {
-    changes = start.references.flatMap(({ itemKey, pending }) => {
-      if (pending === undefined) {
-        return [];
-      }
-      return [{ itemKey, checked: pending }];
-    });
-  }
-  const waiting = waitingNotes(start);
-  if (changes.length === 0 && waiting.length === 0) {
-    return;
-  }
-  if (!key.writeAccess) {
-    throw new SyncStoppedError("no-write-access");
-  }
-  const sending = {
-    ...sent,
-    key,
-    collectionKey: start.collectionKey,
-    tag: tag ?? "",
-  };
-  const byKey = new Map(items.map((item) => [item.key, item]));
-  const marked = changes.reduce(
-    (ready, change) =>
-      ready.then(() =>
-        sendChange(sending, change, byKey.get(change.itemKey), 1),
-      ),
-    Promise.resolve(),
-  );
-  await waiting.reduce(
-    (ready, note) => ready.then(() => sendNote(sending, byKey, note, 1)),
-    marked,
-  );
-}
-
 // Syncs the owner's Zotero List passage with its collection: reads its
 // name and items, sends each pending checkmark change, and saves the
-// result. "synced", or the problem that stopped it; "missing" when the list
-// isn't the owner's.
+// result. "synced", or the problem that stopped it; "already-syncing" when
+// another sync holds the list or took it over from this one, and "missing"
+// when the list isn't the owner's.
 async function syncZoteroPassage(
   owner: UserId,
   questId: GrimoireId,
@@ -362,27 +150,32 @@ async function syncZoteroPassage(
   if (start === "missing" || start === "already-syncing") {
     return start;
   }
-  const sent: Sent = {
-    confirmed: new Map(),
-    skipped: new Set(),
-    notesSent: new Map(),
-  };
+  const sent = nothingSent(start);
   let key: ZoteroConnectionKey | undefined;
+  let hasReached = false;
   try {
     key = await connectionFor(owner, start.zoteroUserId);
     const { collectionName, items, notes } = await readCollection(
       key,
       start.collectionKey,
     );
+    hasReached = true;
     await sendChanges(start, key, items, sent);
-    await finishZoteroSync(owner, start, {
+    const outcome = await finishZoteroSync(owner, start, {
       kind: "synced",
       syncedAt: now(),
       collectionName,
-      items: syncedReferences(items, start.checkmarkTag, sent.confirmed),
+      items: syncedReferences(
+        items.filter((item) => !sent.skipped.has(item.key)),
+        start.checkmarkTag,
+        sent.confirmed,
+      ),
       notes,
       ...sent,
     });
+    if (outcome === "overtaken") {
+      return "already-syncing";
+    }
     return "synced";
   } catch (error) {
     let problem: SyncProblem = "zotero-unavailable";
@@ -393,6 +186,7 @@ async function syncZoteroPassage(
         kind: "failed",
         clock: now,
         problem,
+        reached: hasReached,
         ...sent,
       });
     }
@@ -402,8 +196,8 @@ async function syncZoteroPassage(
 
 // Imports the collection from the owner's connected Zotero library, with
 // its items' notes, as a new list at the end of their quest, checkable
-// through the tag if one is given. The list's id, or the problem that stopped the import; "missing"
-// when the quest isn't the owner's.
+// through the tag if one is given. The list's id, or the problem that
+// stopped the import; "missing" when the quest isn't the owner's.
 async function importZoteroCollection(
   owner: UserId,
   questId: GrimoireId,

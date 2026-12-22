@@ -1,7 +1,9 @@
 // A shared timer link grants no access to the owner’s quest.
 import { describe, expect, test } from "vitest";
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";
 import { timerPath } from "@/shared/paths/timer-path.ts";
@@ -54,5 +56,24 @@ describe("an account's current timer", () => {
       revision: 0,
       history: [],
     });
+  });
+
+  test("a new schedule leaves the user's other reads kept, and a change to the account expires the timer", async () => {
+    const user = await testUser();
+    const durations = { workMinutes: 25, breakMinutes: 5 };
+
+    await expect(
+      doesWriteExpireRead(
+        () => readActivityNow(user.id),
+        () => startCurrentTimer(user.id, durations, false),
+      ),
+    ).resolves.toBe(false);
+    await expect(
+      doesWriteExpireRead(
+        () => readCurrentTimer(user.id),
+        () => saveTimeZone(user.id, "Asia/Tokyo"),
+      ),
+    ).resolves.toBe(true);
+    expect((await readCurrentTimer(user.id)).history).toHaveLength(1);
   });
 });

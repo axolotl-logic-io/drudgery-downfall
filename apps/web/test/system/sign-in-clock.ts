@@ -2,7 +2,7 @@
 // passed: a link's 30 minutes. Each changes only the
 // rows of the user or client it is given, so tests beside it see no change.
 // The rate limits' windows end through endRateLimitWindowsFor in
-// src/server/db/features/accounts/rate-limits.ts, which these use too.
+// test/support/test-database/rate-limit-test-kit.ts.
 
 import { and, eq, like, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";

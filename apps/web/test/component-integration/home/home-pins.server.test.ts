@@ -1,9 +1,12 @@
 // Home's pins, on the server: which Home
 // sections the user pinned, in what order and rows. Nothing starts pinned.
-// A change belongs to the user alone and expires what they read.
+// A change belongs to the user alone and expires the read of their pins, not
+// their other reads.
 
 import { describe, expect, test } from "vitest";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { readHomePins } from "@/server/db/features/home/home-pin-reads.ts";
 import { changeHomePins } from "@/server/db/features/home/home-pin-writes.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
@@ -51,6 +54,25 @@ describe("use_case_home_pins", () => {
 
     expect(pinRows(await read())).toStrictEqual([["daily"], ["activities"]]);
     await expect(readHomePins(other.id)).resolves.toStrictEqual([]);
+  });
+
+  test("a change leaves the user's other reads kept, and a change to the account expires the pins", async () => {
+    const { her } = await twoUsers();
+
+    await expect(
+      doesWriteExpireRead(
+        () => readActivityNow(her.id),
+        () =>
+          changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
+      ),
+    ).resolves.toBe(false);
+    await expect(
+      doesWriteExpireRead(
+        () => readHomePins(her.id),
+        () => saveTimeZone(her.id, "Asia/Tokyo"),
+      ),
+    ).resolves.toBe(true);
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"]]);
   });
 
   test("refuses a section Home doesn't have, and an edge with no target", async () => {

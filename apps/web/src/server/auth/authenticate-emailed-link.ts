@@ -6,7 +6,7 @@ import {
   type SignUpDetails,
 } from "@/server/db/features/accounts/users-writes.ts";
 import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { acceptInvitationLink } from "@/server/db/features/grimoires/membership-writes.ts";
+import { acceptInvitationLink } from "@/server/db/features/grimoires/invitation-answers.ts";
 import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 
 type LinkAuthentication =
@@ -49,7 +49,7 @@ async function authenticateLink(
   const userId = await signInWithLink(token);
   if (
     userId === undefined ||
-    (await completeSignUp(userId, details)) !== "signed-up"
+    (link.needsName && (await completeSignUp(userId, details)) !== "signed-up")
   ) {
     return { kind: "invalid" };
   }

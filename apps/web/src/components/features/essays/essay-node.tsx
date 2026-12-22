@@ -9,7 +9,8 @@ import {
 } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { ReorderableItem, ReorderHandle } from "@/components/ui/placement.tsx";
+import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
+import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/essays/outline.ts";

@@ -68,11 +68,16 @@ function zoneOffset(moment: number, timeZone: string): number {
   return clock - (moment - (moment % SECOND_MS));
 }
 
-// The moment a date starts: its midnight in a time zone.
+// The moment a date starts: its midnight in a time zone, or the first moment
+// after it where the clocks go forward at midnight.
 function startOfDate(date: LocalDate, timeZone: string): Date {
   const clock = Date.parse(`${date}T00:00:00Z`);
   const guess = clock - zoneOffset(clock, timeZone);
-  return new Date(clock - zoneOffset(guess, timeZone));
+  const start = new Date(clock - zoneOffset(guess, timeZone));
+  if (localDate(start, timeZone) === date) {
+    return start;
+  }
+  return new Date(guess);
 }
 
 // The first date of the period that holds date: the date itself, the
@@ -229,14 +234,6 @@ function sharedPeriods(
   return periodsUpTo(newest, cadence, count);
 }
 
-// The dates several quests' rows share, as sharedPeriods for days.
-function sharedDates(
-  todays: readonly LocalDate[],
-  count: number,
-): readonly LocalDate[] {
-  return sharedPeriods(todays, "daily", count);
-}
-
 // A quest's history and recurring tasks after a change of one task's mark
 // in one period: in the current period it is the task's own check, and in
 // an earlier one it is whether someone checked it off in it.
@@ -286,7 +283,6 @@ export {
   localDate,
   markRows,
   periodOf,
-  sharedDates,
   sharedPeriods,
   startOfDate,
   streakLengths,

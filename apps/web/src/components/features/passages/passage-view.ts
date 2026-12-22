@@ -1,0 +1,48 @@
+import type { Route } from "next";
+import type { ReactNode } from "react";
+import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import type { Passage } from "@/domain/passages/passage.ts";
+import type { Task, TaskId } from "@/domain/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+
+interface PassageData {
+  readonly questId: GrimoireId;
+  readonly list: Passage;
+  readonly contents: readonly Task[];
+  readonly moveGrimoires: readonly MoveGrimoire[];
+  readonly tallies?: TallyGrimoire | undefined;
+}
+
+// Where a passage's tasks show, and what each place adds to them.
+type PassageView =
+  | { readonly view: "page" }
+  | {
+      readonly view: "grimoires";
+      // The section's name, which tells it from another quest's list of the
+      // same name on the Grimoires page.
+      readonly label: string;
+      readonly heading?: boolean;
+      readonly className?: string;
+      readonly footer?: ReactNode;
+    }
+  | {
+      readonly view: "matches";
+      readonly query: string;
+      readonly matches: readonly TaskId[];
+    }
+  | {
+      readonly view: "pinned";
+      readonly href: Route;
+      readonly onPin: PinChanger;
+    };
+
+type PassageProps = PassageData & PassageView;
+
+// The views that show a passage as a card, with an add button in place of
+// the page's add box.
+type PassageCard = PassageData &
+  Extract<PassageView, { view: "pinned" | "grimoires" }>;
+
+export type { PassageCard, PassageProps };

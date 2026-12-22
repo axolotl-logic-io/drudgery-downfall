@@ -5,9 +5,12 @@
 import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
   continueSignIn,
   emailedLoginToken,
@@ -43,5 +46,19 @@ describe("sign in links", () => {
     const form = new FormData();
     form.set("token", token);
     await expectRedirect(() => continueSignInAction(form), SIGN_IN_LINK_PATH);
+  });
+
+  test("signing in to an account with a Life keeps what its grimoires' readers have read", async () => {
+    const user = await testUser();
+    const { id } = await testData(user).quest("Fox den");
+    await continueSignIn(await emailedLoginToken(user));
+    const token = await emailedLoginToken(user);
+
+    await expect(
+      doesWriteExpireRead(
+        () => getGrimoire(user.id, id),
+        () => continueSignIn(token),
+      ),
+    ).resolves.toBe(false);
   });
 });

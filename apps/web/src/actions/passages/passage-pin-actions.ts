@@ -3,8 +3,8 @@
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
 import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { PIN_EDGE } from "@/domain/passages/passage-pin-layout.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import { pinChange } from "@/domain/passages/passage-pin-layout.ts";
 import type { PinActionResult } from "@/domain/pins.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
@@ -12,57 +12,28 @@ import {
   placePinnedPassage,
 } from "@/server/db/features/passages/passage-pin-writes.ts";
 
-const PIN_ARGUMENTS = z.object({
+const REQUEST = z.object({
   questId: GRIMOIRE_ID,
-  listId: PASSAGE_ID,
-  pinned: z.boolean(),
+  change: pinChange<PassageId>(PASSAGE_ID),
 });
 
-const PLACE_ARGUMENTS = z
-  .object({
-    questId: GRIMOIRE_ID,
-    listId: PASSAGE_ID,
-    target: PASSAGE_ID.optional(),
-    edge: PIN_EDGE.optional(),
-  })
-  .refine(({ target, edge }) => edge === undefined || target !== undefined);
-
-// Pins the list after the quest's other pinned lists, or unpins it, for
-// everyone in the quest.
-async function pinPassageAction(
-  questId: string,
-  listId: string,
-  shouldBePinned: boolean,
+// Pins, unpins or moves one of the quest's lists, for everyone in the quest.
+async function changePassagePinAction(
+  request: unknown,
 ): Promise<PinActionResult> {
   const user = await requireUser();
-  const input = PIN_ARGUMENTS.safeParse({
-    questId,
-    listId,
-    pinned: shouldBePinned,
+  const input = REQUEST.safeParse(request);
+  if (!input.success) {
+    return { ok: false };
+  }
+  const { questId, change } = input.data;
+  return await pinAction(() => {
+    if (change.kind === "pin") {
+      return pinPassage(user.id, questId, change.id, change.pinned);
+    }
+    const { id: listId, target, edge } = change;
+    return placePinnedPassage(user.id, questId, { listId, target, edge });
   });
-  if (!input.success) {
-    return { ok: false };
-  }
-  const { data } = input;
-  return await pinAction(() =>
-    pinPassage(user.id, data.questId, data.listId, data.pinned),
-  );
 }
 
-// Saves a pinned list’s placement for everyone in the quest.
-async function placePinnedPassageAction(
-  questId: string,
-  listId: string,
-  target: string | undefined,
-  edge?: string,
-): Promise<PinActionResult> {
-  const user = await requireUser();
-  const input = PLACE_ARGUMENTS.safeParse({ questId, listId, target, edge });
-  if (!input.success) {
-    return { ok: false };
-  }
-  const { data } = input;
-  return await pinAction(() => placePinnedPassage(user.id, data.questId, data));
-}
-
-export { pinPassageAction, placePinnedPassageAction };
+export { changePassagePinAction };

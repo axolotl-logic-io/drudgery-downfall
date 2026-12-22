@@ -13,6 +13,7 @@ import type { NodeId } from "@/domain/essays/outline.ts";
 import type {
   ParagraphConflict,
   ParagraphEditorView,
+  ParagraphResult,
   ParagraphTarget,
   ParagraphWrite,
 } from "@/domain/essays/paragraph.ts";
@@ -37,24 +38,16 @@ interface SaveIntent {
   readonly destination?: Destination | undefined;
 }
 
-interface ParagraphDraft
-  extends Pick<
-    ParagraphCitations,
-    | "fieldRef"
-    | "citations"
-    | "activeMarker"
-    | "openPicker"
-    | "openCitation"
-    | "rememberCaret"
-    | "citationSheet"
-    | "activeCitation"
-    | "closeCitation"
-    | "restoreCitationFocus"
-    | "selectReference"
-    | "editCitation"
-    | "removeCitation"
-    | "replaceCitation"
-  > {
+// What the page says when the server refuses to save the paragraph.
+const SAVE_PROBLEMS: Readonly<
+  Record<Exclude<ParagraphResult["kind"], "saved" | "conflict">, string>
+> = {
+  unavailable: COPY.unavailable,
+  invalid: COPY.paragraphLength,
+  "reference-unavailable": COPY.referenceUnavailable,
+};
+
+interface ParagraphDraft {
   readonly back: ReturnType<typeof essayPath>;
   readonly draft: string;
   readonly dirty: boolean;
@@ -74,6 +67,7 @@ interface ParagraphDraft
   readonly restoreLeaveFocus: () => boolean;
   readonly saveAndLeave: () => void;
   readonly discardAndLeave: () => void;
+  readonly citationEditor: ParagraphCitations;
 }
 
 function useParagraphDraft(
@@ -100,28 +94,12 @@ function useParagraphDraft(
     bypassRef.current = false;
     setDraft(text);
   }, []);
-  const {
-    fieldRef,
-    citationChanges,
-    citations,
-    activeMarker,
-    openPicker,
-    openCitation,
-    rememberCaret,
-    clearCitations,
-    citationSheet,
-    activeCitation,
-    closeCitation,
-    restoreCitationFocus,
-    selectReference,
-    editCitation,
-    removeCitation,
-    replaceCitation,
-  } = useParagraphCitations({
+  const citationEditor = useParagraphCitations({
     draft,
     edit,
     originals: saved?.citations ?? [],
   });
+  const { fieldRef, citationChanges, clearCitations } = citationEditor;
   const hasUnsavedChanges =
     draft !== (saved?.text ?? "") || citationChanges.length > 0;
   useParagraphViewport();
@@ -191,13 +169,7 @@ function useParagraphDraft(
           return;
         }
         if (result.kind !== "saved") {
-          let message: string = COPY.unavailable;
-          if (result.kind === "invalid") {
-            message = COPY.paragraphLength;
-          } else if (result.kind === "reference-unavailable") {
-            message = COPY.referenceUnavailable;
-          }
-          setProblem(message);
+          setProblem(SAVE_PROBLEMS[result.kind]);
           return;
         }
 
@@ -314,20 +286,7 @@ function useParagraphDraft(
     restoreLeaveFocus,
     saveAndLeave,
     discardAndLeave,
-    fieldRef,
-    citations,
-    activeMarker,
-    openPicker,
-    openCitation,
-    rememberCaret,
-    citationSheet,
-    activeCitation,
-    closeCitation,
-    restoreCitationFocus,
-    selectReference,
-    editCitation,
-    removeCitation,
-    replaceCitation,
+    citationEditor,
   };
 }
 

@@ -85,7 +85,7 @@ export function logEmailFailure(
 
 // Logs a Zotero request that failed as `[zotero-error] <problem> in
 // <operation>` followed by error's details as JSON. Callers pass errors
-// that hold no API key or token (src/server/infrastructure/zotero/zotero-api.ts).
+// that hold no API key or token (src/server/infrastructure/zotero/zotero-request.ts).
 export function logZoteroFailure(
   problem: string,
   operation: string,

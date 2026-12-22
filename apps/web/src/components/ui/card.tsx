@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef, JSX } from "react";
 import { mergeClasses } from "./merge-classes.ts";
 
 // A card takes the primary border while the user places its tile (see
-// placement.tsx).
+// tile-placement.tsx).
 const CARD_STYLE =
   "rounded-box border border-line/50 bg-card-paper shadow-control in-data-[tile-selected=true]:border-primary";
 

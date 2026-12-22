@@ -10,6 +10,8 @@ interface FakeTag {
 }
 
 interface FakeItemSeed {
+  // The item's key: one Zotero chooses unless a test needs a certain one.
+  readonly key?: string;
   readonly collections: readonly string[];
   // The item's MLA entry as Zotero's bib HTML gives it, inside the
   // csl-entry div.
@@ -18,6 +20,22 @@ interface FakeItemSeed {
   readonly title?: string;
   readonly itemType?: string;
   readonly tags?: readonly FakeTag[];
+  // A child note's item and HTML.
+  readonly parentItem?: string;
+  readonly note?: string;
+}
+
+// What someone in Zotero changes about an item or a note.
+interface FakeItemEdit {
+  readonly bib?: string;
+  readonly citation?: string;
+  readonly tags?: readonly FakeTag[];
+  readonly collections?: readonly string[];
+  readonly note?: string;
+  // Moves a note to another item.
+  readonly parentItem?: string;
+  // Moves it to the trash, or out of it.
+  readonly trashed?: boolean;
 }
 
 const ITEM_KEY = z.object({ key: z.string() });
@@ -124,20 +142,24 @@ async function addZoteroItem(
   return key;
 }
 
-// Changes the item as someone editing it in Zotero would, raising its
-// version.
+// Changes the item or note as someone editing it in Zotero would, raising
+// its version.
 async function editZoteroItem(
   origin: string,
   userId: string,
   itemKey: string,
-  edit: {
-    readonly bib?: string;
-    readonly citation?: string;
-    readonly tags?: readonly FakeTag[];
-    readonly collections?: readonly string[];
-  },
+  edit: FakeItemEdit,
 ): Promise<void> {
   await control(origin, "item", { userId, itemKey, ...edit });
+}
+
+// Deletes the item or note for good, as emptying Zotero's trash does.
+async function deleteZoteroItem(
+  origin: string,
+  userId: string,
+  itemKey: string,
+): Promise<void> {
+  await control(origin, "delete-item", { userId, itemKey });
 }
 
 // The item as the fake holds it now, or null when it is gone.
@@ -150,33 +172,19 @@ function zoteroItemNow(
 }
 
 // A child note on the item, as someone adding it in Zotero would: its key.
-async function addZoteroNote(
+function addZoteroNote(
   origin: string,
   userId: string,
   parentItem: string,
   note: string,
 ): Promise<string> {
-  const { key } = await readControl(
-    origin,
-    "notes",
-    {
-      userId,
-      parentItem,
-      note,
-    },
-    ITEM_KEY,
-  );
-  return key;
-}
-
-// Gives the note this HTML, or deletes it, as someone in Zotero would.
-async function editZoteroNote(
-  origin: string,
-  userId: string,
-  noteKey: string,
-  edit: { readonly note: string } | { readonly remove: true },
-): Promise<void> {
-  await control(origin, "note", { userId, noteKey, ...edit });
+  return addZoteroItem(origin, userId, {
+    collections: [],
+    bib: "",
+    itemType: "note",
+    parentItem,
+    note,
+  });
 }
 
 // Every note write the fake accepted for the user, in order: the note,
@@ -192,17 +200,6 @@ function zoteroNoteWrites(
   }[]
 > {
   return readControl(origin, "note-writes", { userId }, NOTE_WRITES);
-}
-
-// Gives the note this HTML, as an edit in Zotero would, just before each
-// of its next times writes, so each meets a newer version.
-async function interfereWithZoteroNote(
-  origin: string,
-  userId: string,
-  noteKey: string,
-  { note, times = 1 }: { readonly note: string; readonly times?: number },
-): Promise<void> {
-  await control(origin, "interfere-note", { userId, noteKey, note, times });
 }
 
 // Renames the collection.
@@ -232,18 +229,15 @@ function zoteroTagWrites(
   return readControl(origin, "patches", { userId }, TAG_WRITES);
 }
 
-// Gives the item these tags, as an edit in Zotero would, just before each
-// of its next times tag writes, so each meets a newer version.
+// Makes the edit in Zotero just before each of the next times writes of the
+// item or note, so each meets a newer version.
 async function interfereWithZoteroItem(
   origin: string,
   userId: string,
   itemKey: string,
-  {
-    tags,
-    times = 1,
-  }: { readonly tags: readonly FakeTag[]; readonly times?: number },
+  { times = 1, ...edit }: FakeItemEdit & { readonly times?: number },
 ): Promise<void> {
-  await control(origin, "interfere", { userId, itemKey, tags, times });
+  await control(origin, "interfere", { userId, itemKey, edit, times });
 }
 
 // Makes every request for the user fail with status once afterWrites more
@@ -338,12 +332,11 @@ export {
   addZoteroUser,
   answerZoteroAuthorization,
   deleteZoteroCollection,
+  deleteZoteroItem,
   editZoteroItem,
-  editZoteroNote,
   failZoteroAfter,
   holdZoteroItems,
   interfereWithZoteroItem,
-  interfereWithZoteroNote,
   isZoteroKeyLive,
   recoverZotero,
   releaseZoteroItems,

@@ -45,7 +45,6 @@ import {
 } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
-import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
 import { type Database, getDb } from "@/server/db/shared/client.ts";
 import { verifications } from "@/server/db/tables/sessions.ts";
 import { users } from "@/server/db/tables/users.ts";
@@ -59,6 +58,7 @@ import {
   type TestData as AccountData,
   testData,
 } from "../test-database/data-test-kit.ts";
+import { endRateLimitWindowsFor } from "../test-database/rate-limit-test-kit.ts";
 import { deleteTestUsers, testUser } from "../test-database/user-test-kit.ts";
 
 // Quests of one account that a test needs before it starts, and

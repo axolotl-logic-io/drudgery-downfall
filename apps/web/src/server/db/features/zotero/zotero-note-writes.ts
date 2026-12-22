@@ -1,0 +1,104 @@
+// The notes that everyone in a quest may write on the references of its
+// Zotero List passages. Each waits for the list's next sync
+// (zotero-sync-writes.ts), which sends it to Zotero.
+
+import { and, eq, sql } from "drizzle-orm";
+import { formatCount } from "@/copy/count.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { NOTE_TEXT } from "@/domain/notes/plain-note.ts";
+import type { ZoteroNoteId } from "@/domain/zotero/zotero.ts";
+import {
+  editReference,
+  type LockedReference,
+  type ReferenceAddress,
+} from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
+import { zoteroNoteOpenTo } from "@/server/db/shared/owner-scope.ts";
+import { zoteroNotes } from "@/server/db/tables/zotero.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
+
+// Saves user's text as a note on the reference, waiting for the owner's
+// next sync: a new note, or the note given. A note back to the text Zotero
+// has leaves nothing waiting. "closed" when the list's collection can't be
+// reached; "formatted" when the note has formatting, to edit in Zotero.
+async function saveZoteroNote(
+  user: UserId,
+  address: ReferenceAddress & { readonly noteId?: ZoteroNoteId | undefined },
+  draft: string,
+): Promise<"saved" | "missing" | "closed" | "formatted"> {
+  const text = NOTE_TEXT.safeParse(draft).data;
+  if (text === undefined) {
+    throw new RangeError(
+      `A note holds 1 to ${formatCount(NOTE_MAX)} characters`,
+    );
+  }
+  const { questId, listId, noteId } = address;
+  return await editReference(
+    "saveZoteroNote",
+    user,
+    address,
+    async (
+      tx: Transaction,
+      { reference, zotero }: LockedReference,
+    ): Promise<"saved" | "missing" | "closed" | "formatted"> => {
+      if (zotero.unavailable !== null) {
+        return "closed";
+      }
+      const { itemKey } = reference;
+      if (noteId === undefined) {
+        const place = tx
+          .select({
+            next: sql`coalesce(max(${zoteroNotes.position}), -1) + 1`,
+          })
+          .from(zoteroNotes)
+          .where(
+            and(
+              eq(zoteroNotes.listId, listId),
+              eq(zoteroNotes.itemKey, itemKey),
+              zoteroNoteOpenTo(user),
+            ),
+          );
+        await tx.insert(zoteroNotes).values({
+          questId,
+          listId,
+          itemKey,
+          position: sql`(${place})`,
+          text: "",
+          plain: true,
+          pending: text,
+          revision: 1,
+          writtenBy: user,
+        });
+        return "saved";
+      }
+      const its = and(
+        eq(zoteroNotes.id, noteId),
+        eq(zoteroNotes.listId, listId),
+        eq(zoteroNotes.itemKey, itemKey),
+        zoteroNoteOpenTo(user),
+      );
+      const saved = await tx
+        .update(zoteroNotes)
+        .set({
+          pending: sql`case when ${zoteroNotes.noteKey} is null or ${zoteroNotes.text} <> ${text} then ${text} end`,
+          revision: sql`${zoteroNotes.revision} + 1`,
+          writtenBy: user,
+        })
+        .where(and(its, zoteroNotes.plain))
+        .returning({ id: zoteroNotes.id });
+      if (saved.length > 0) {
+        return "saved";
+      }
+      const [formatted] = await tx
+        .select({ id: zoteroNotes.id })
+        .from(zoteroNotes)
+        .where(its);
+      if (formatted === undefined) {
+        return "missing";
+      }
+      return "formatted";
+    },
+  );
+}
+
+export { saveZoteroNote };

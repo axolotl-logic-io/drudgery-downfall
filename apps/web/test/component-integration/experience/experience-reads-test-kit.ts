@@ -7,6 +7,7 @@
 
 import { vi } from "vitest";
 import type { Experience } from "@/domain/experience/experience.ts";
+import type { UserId } from "@/domain/ids.ts";
 import type * as reads from "@/server/db/features/experience/experience-reads.ts";
 import { experienceOf } from "@/shared/rules/experience/experience.ts";
 
@@ -17,7 +18,7 @@ const MABEL_EXPERIENCE: Experience = experienceOf({
   slaying: 0,
 });
 
-const readExperience = vi.fn<typeof reads.readExperience>(() =>
+const readExperience = vi.fn<(user: UserId) => Promise<Experience>>(() =>
   Promise.resolve(MABEL_EXPERIENCE),
 );
 

@@ -1,156 +1,30 @@
 "use client";
 
-import {
-  type ChangeEvent,
-  type ClipboardEvent,
-  type JSX,
-  type SubmitEvent,
-  useCallback,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type SubmitEvent, useCallback, useState } from "react";
 import type {
   EditorOptions,
   SplitOptions,
 } from "@/components/features/passages/editable-list-contract.ts";
 import { OriginalText } from "@/components/features/passages/original-text.tsx";
+import { SplitPart } from "@/components/features/passages/split-part.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
 } from "@/components/ui/dialog-actions.tsx";
-import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { formatCount } from "@/copy/count.ts";
+import { FEWEST_PARTS, useSplitParts } from "@/hooks/use-split-parts.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-
-const LINE_BREAK = /\r?\n/u;
-
-// The fewest parts a split makes: fewer would only be an edit.
-const FEWEST_PARTS = 2;
-
-interface Part {
-  readonly key: number;
-  readonly text: string;
-  readonly problem?: string | undefined;
-}
 
 // What the open dialog needs to know about the list item and its list.
 interface SplitSubject {
   readonly text: string;
   readonly editor: EditorOptions;
   readonly split: SplitOptions;
-}
-
-// One part's number, field, problem and, beyond the first two, its remove
-// button.
-function SplitPart({
-  part,
-  number,
-  editor,
-  copy,
-  removable,
-  disabled,
-  onChange,
-  onPaste,
-  onRemove,
-}: {
-  readonly part: Part;
-  readonly number: number;
-  readonly editor: EditorOptions;
-  readonly copy: SplitOptions["copy"];
-  readonly removable: boolean;
-  readonly disabled: boolean;
-  readonly onChange: (key: number, text: string) => void;
-  readonly onPaste: (key: number, lines: readonly string[]) => void;
-  readonly onRemove: (key: number) => void;
-}): JSX.Element {
-  const inputId = useId();
-  const problemId = useId();
-  const { key } = part;
-  const change = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      onChange(key, event.currentTarget.value);
-    },
-    [key, onChange],
-  );
-  const paste = useCallback(
-    (event: ClipboardEvent<HTMLInputElement>): void => {
-      const lines = event.clipboardData
-        .getData("text/plain")
-        .split(LINE_BREAK)
-        .map((line) => line.trim())
-        .filter((line) => line !== "");
-      if (lines.length < 2) {
-        return;
-      }
-      event.preventDefault();
-      onPaste(key, lines);
-    },
-    [key, onPaste],
-  );
-  const remove = useCallback((): void => {
-    onRemove(key);
-  }, [key, onRemove]);
-  let describedBy: string | undefined;
-  if (part.problem !== undefined) {
-    describedBy = problemId;
-  }
-  return (
-    <li className="relative grid grid-cols-split-part items-start gap-x-2 gap-y-1">
-      <span
-        className="col-start-1 flex h-target items-center justify-center"
-        aria-hidden="true"
-      >
-        <span className="grid size-7 place-items-center rounded-full border border-line bg-surface font-heading text-sm leading-none font-semibold text-accent">
-          {formatCount(number)}
-        </span>
-      </span>
-      <label className="sr-only" htmlFor={inputId}>
-        {copy.part(number)}
-      </label>
-      <input
-        id={inputId}
-        data-part={key}
-        className={mergeClasses("col-start-2 min-h-target", FIELD_CONTROL)}
-        value={part.text}
-        onChange={change}
-        onPaste={paste}
-        aria-invalid={part.problem !== undefined}
-        aria-describedby={describedBy}
-        maxLength={editor.maxLength * 2}
-        autoComplete="off"
-        disabled={disabled}
-      />
-      {removable === true && (
-        <Button
-          variant="icon"
-          tone="danger"
-          className="col-start-3"
-          label={copy.removePart(number)}
-          icon="close"
-          onClick={remove}
-          disabled={disabled}
-        />
-      )}
-      {part.problem !== undefined && (
-        <Alert
-          className="col-start-2 -col-end-1"
-          id={problemId}
-          variant="inline"
-        >
-          {part.problem}
-        </Alert>
-      )}
-    </li>
-  );
 }
 
 // Replaces a list item with parts. The caller mounts a new dialog for each
@@ -169,107 +43,23 @@ function SplitDialog({
 }): JSX.Element {
   const [saving, setSaving] = useState(false);
   const { copy, maxParts, onSplit } = split;
-  const nextKeyRef = useRef(FEWEST_PARTS);
-  const focusRef = useRef<number | undefined>(undefined);
-  const [parts, setParts] = useState<readonly Part[]>(() =>
-    Array.from({ length: FEWEST_PARTS }, (_, key) => ({ key, text: "" })),
-  );
-  const formRef = useRef<HTMLFormElement>(null);
   const [failed, setFailed] = useState(false);
-  // A part added, removed, pasted into or found wrong takes focus.
-  useLayoutEffect(() => {
-    const key = focusRef.current;
-    if (parts.length === 0 || key === undefined) {
-      return;
-    }
-    focusRef.current = undefined;
-    formRef.current
-      ?.querySelector<HTMLElement>(`[data-part="${key}"]`)
-      ?.focus();
-  }, [parts]);
-  const fresh = useCallback((partText: string): Part => {
-    const key = nextKeyRef.current;
-    nextKeyRef.current += 1;
-    return { key, text: partText };
-  }, []);
-  const change = useCallback((key: number, partText: string): void => {
+  const clearFailed = useCallback((): void => {
     setFailed(false);
-    setParts((current) =>
-      current.map((part) => {
-        if (part.key !== key) {
-          return part;
-        }
-        return { key, text: partText };
-      }),
-    );
   }, []);
-  // The first line goes in the part pasted into; each other line becomes a
-  // part after it, in place of the empty parts that followed it.
-  const paste = useCallback(
-    (key: number, lines: readonly string[]): void => {
-      const index = parts.findIndex((part) => part.key === key);
-      const [first = "", ...rest] = lines;
-      const added = rest.map(fresh);
-      const next = [
-        ...parts.slice(0, index),
-        { key, text: first },
-        ...added,
-        ...parts.slice(index + 1).filter((part) => part.text !== ""),
-      ];
-      while (next.length < FEWEST_PARTS) {
-        next.push(fresh(""));
-      }
-      const kept = next.slice(0, maxParts);
-      // The last pasted line takes focus, or the last part if it was cut.
-      focusRef.current =
-        kept[Math.min(index + added.length, kept.length - 1)]?.key;
-      setFailed(false);
-      setParts(kept);
-    },
-    [fresh, maxParts, parts],
-  );
-  const add = useCallback((): void => {
-    const part = fresh("");
-    focusRef.current = part.key;
-    setParts((current) => [...current, part].slice(0, maxParts));
-  }, [fresh, maxParts]);
-  const remove = useCallback(
-    (key: number): void => {
-      const index = parts.findIndex((part) => part.key === key);
-      focusRef.current = parts[Math.max(index - 1, 0)]?.key;
-      setParts(parts.filter((part) => part.key !== key));
-    },
-    [parts],
-  );
+  const { formRef, parts, change, paste, add, remove, check } = useSplitParts({
+    maxParts,
+    validate: editor.validate,
+    onWrite: clearFailed,
+  });
   const submit = useCallback(
     async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
       event.preventDefault();
       if (saving === true) {
         return;
       }
-      const checked = parts.map((part) => ({
-        part,
-        checked: editor.validate(part.text),
-      }));
-      const texts = checked.flatMap(({ checked: result }) => {
-        if ("problem" in result) {
-          return [];
-        }
-        return [result.text];
-      });
-      if (texts.length < parts.length) {
-        setParts(
-          checked.map(({ part, checked: result }) => {
-            if ("problem" in result) {
-              return { ...part, problem: result.problem };
-            }
-            return part;
-          }),
-        );
-        const invalid = checked.find(
-          ({ checked: result }) => "problem" in result,
-        );
-        focusRef.current = invalid?.part.key;
+      const texts = check();
+      if (texts === undefined) {
         return;
       }
       setSaving(true);
@@ -287,9 +77,8 @@ function SplitDialog({
       }
       setFailed(true);
     },
-    [editor, onOpenChange, onSplit, parts, saving],
+    [check, onOpenChange, onSplit, saving],
   );
-  const hint = <FieldHint>{copy.pasteHint}</FieldHint>;
   const submitSplit = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       reportAsyncEventFailure(submit(event));
@@ -298,11 +87,8 @@ function SplitDialog({
   );
   // The first part takes focus, ready to write in.
   const focusFirstPart = useCallback((popup: HTMLDivElement): boolean => {
-    if (popup instanceof HTMLElement) {
-      popup.querySelector<HTMLElement>("[data-part]")?.focus();
-      return false;
-    }
-    return true;
+    popup.querySelector<HTMLElement>("[data-part]")?.focus();
+    return false;
   }, []);
   return (
     <FormDialog
@@ -326,7 +112,7 @@ function SplitDialog({
       >
         <Stack as="fieldset" gap={2}>
           <SectionLabel as="legend">{copy.parts}</SectionLabel>
-          {hint}
+          <FieldHint>{copy.pasteHint}</FieldHint>
           <ol className="relative flex flex-col gap-2 before:pointer-events-none before:absolute before:inset-y-half-target before:start-half-target before:border-s before:border-dashed before:border-line">
             {parts.map((part, index) => (
               <SplitPart

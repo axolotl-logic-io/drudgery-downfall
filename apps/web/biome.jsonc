@@ -154,7 +154,7 @@
     },
     {
       "includes": [
-        "src/server/zotero/zotero-sync.ts",
+        "src/server/zotero/zotero-sync-send.ts",
         "test/acceptance/move-between-grimoires.spec.ts",
         "test/component-integration/app/dev-server.server.test.ts"
       ],
@@ -172,7 +172,7 @@
     // Each page of a Zotero reply starts where the last one ended, so the
     // pages are read one after another.
     {
-      "includes": ["src/server/infrastructure/zotero/zotero-api.ts"],
+      "includes": ["src/server/infrastructure/zotero/zotero-request.ts"],
       "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
     },
     // dependency-cruiser loads its rules from this default export, and
@@ -329,7 +329,6 @@
         "src/components/features/experience/progress-ring.tsx",
         "src/components/ui/progress-arc.tsx",
         "src/components/features/appearance/appearance-choices.tsx",
-        "src/components/features/quick-add/quick-add.tsx",
         "src/components/ui/button.tsx",
         "src/components/ui/field.tsx",
         "src/components/ui/form-message.tsx",
@@ -495,6 +494,8 @@
       "includes": [
         "test/support/zotero/fake-zotero.ts",
         "test/support/zotero/fake-zotero-global-setup.ts",
+        "test/support/zotero/fake-zotero-http.ts",
+        "test/support/zotero/fake-zotero-oauth.ts",
         "test/support/zotero/fake-zotero-state.ts",
         "test/support/zotero/serve-fake-zotero.ts"
       ],

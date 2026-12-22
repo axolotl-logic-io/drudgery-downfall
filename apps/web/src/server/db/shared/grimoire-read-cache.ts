@@ -5,9 +5,10 @@
 // the first row the read would find, expires it. A read that depends on today
 // is kept until the next midnight of the quests it reads
 // (src/server/db/shared/grimoire-today.ts).
-import { eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import { eq, inArray, or, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { getDb } from "@/server/db/shared/client.ts";
+import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import {
   grimoireOpenTo,
   grimoirePendingFor,
@@ -19,76 +20,63 @@ import { zoteroNotes } from "@/server/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
-// Seconds from now to the next midnight in the time zone of the quest's
-// owner, at least one.
-const SECONDS_TO_MIDNIGHT: SQL<number> = sql<number>`greatest(1, ceil(extract(epoch from (date_trunc('day', now() at time zone ${users.timeZone}) + interval '1 day') - (now() at time zone ${users.timeZone}))))::int`;
-
-interface OpenGrimoire {
-  readonly id: GrimoireId;
-  readonly secondsToMidnight: number;
+// Seconds from an instant to the next midnight in a time zone, at least one.
+// Midnight becomes an instant before the subtraction, because a day when the
+// clocks change is 23 or 25 hours long.
+function secondsToMidnight(instant: SQL, timeZone: SQLWrapper): SQL<number> {
+  return sql<number>`greatest(1, ceil(extract(epoch from ((date_trunc('day', ${instant} at time zone ${timeZone}) + interval '1 day') at time zone ${timeZone}) - ${instant})))::int`;
 }
 
+interface OpenGrimoire {
+  readonly id: string;
+  readonly secondsLeft: number;
+}
+
+// The quests open to user.
 function openGrimoires(user: UserId): Promise<readonly OpenGrimoire[]> {
-  return withAppErrors("openQuests", async () => {
-    const rows = await getDb()
-      .select({ id: quests.id, secondsToMidnight: SECONDS_TO_MIDNIGHT })
+  return withAppErrors("openGrimoires", () =>
+    getDb()
+      .select({
+        id: quests.id,
+        secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
+      })
       .from(quests)
       .innerJoin(users, eq(users.id, quests.userId))
-      .where(grimoireOpenTo(user));
-    return rows.flatMap(({ id, secondsToMidnight }) => {
-      const questId = parseGrimoireId(id);
-      if (questId === undefined) {
-        return [];
-      }
-      return [{ id: questId, secondsToMidnight }];
-    });
-  });
+      .where(grimoireOpenTo(user)),
+  );
+}
+
+function grimoireIds(rows: readonly { readonly id: string }[]): GrimoireId[] {
+  return rows.flatMap(({ id }) => parseGrimoireId(id) ?? []);
 }
 
 function soonestMidnight(open: readonly OpenGrimoire[]): number | undefined {
   if (open.length === 0) {
     return undefined;
   }
-  return Math.min(...open.map(({ secondsToMidnight }) => secondsToMidnight));
+  return Math.min(...open.map(({ secondsLeft }) => secondsLeft));
 }
 
 // Keeps a read across every quest open to user that does not depend on the
 // date, such as their quests' names.
 async function keepGrimoiresRead(user: UserId): Promise<void> {
-  const open = await openGrimoires(user);
-  keepRead(
-    user,
-    open.map(({ id }) => id),
-  );
+  keepRead(user, grimoireIds(await openGrimoires(user)));
+}
+
+// Keeps a read that depends on today, whose own rows give every quest it
+// reads through and the seconds to that quest's next midnight.
+function keepReadToday(user: UserId, rows: readonly OpenGrimoire[]): void {
+  keepRead(user, grimoireIds(rows), soonestMidnight(rows));
 }
 
 // Keeps a read across every quest open to user that depends on today.
 async function keepGrimoiresReadToday(user: UserId): Promise<void> {
-  const open = await openGrimoires(user);
-  keepRead(
-    user,
-    open.map(({ id }) => id),
-    soonestMidnight(open),
-  );
+  keepReadToday(user, await openGrimoires(user));
 }
 
 // Keeps a read through one quest that does not depend on the date.
 function keepGrimoireRead(user: UserId, quest: GrimoireId): void {
   keepRead(user, [quest]);
-}
-
-// Keeps a read through one quest that depends on today. A quest not open to
-// user is kept until their account changes, as any read is.
-async function keepGrimoireReadToday(
-  user: UserId,
-  quest: GrimoireId,
-): Promise<void> {
-  const open = await openGrimoires(user);
-  keepRead(
-    user,
-    [quest],
-    soonestMidnight(open.filter(({ id }) => id === quest)),
-  );
 }
 
 // Expires reads that show the user's name or their quests' day. A reference
@@ -115,14 +103,15 @@ async function expireAccountReads(user: UserId): Promise<void> {
   });
   expireReads({
     accounts: [user],
-    quests: rows.flatMap(({ id }) => parseGrimoireId(id) ?? []),
+    quests: grimoireIds(rows),
   });
 }
 
 export {
   expireAccountReads,
   keepGrimoireRead,
-  keepGrimoireReadToday,
   keepGrimoiresRead,
   keepGrimoiresReadToday,
+  keepReadToday,
+  secondsToMidnight,
 };

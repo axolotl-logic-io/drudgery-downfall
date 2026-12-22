@@ -27,16 +27,21 @@ let appPool: Pool | undefined;
 // requests and lets Node exit when its connections are idle. On Vercel,
 // attachDatabasePool keeps a suspended instance alive just long enough to
 // close its idle connections; elsewhere it does nothing.
-function getDb(): Database {
-  if (database === undefined) {
+function getPool(): Pool {
+  if (appPool === undefined) {
     appPool = new Pool({
       connectionString: readDatabaseUrl(),
       allowExitOnIdle: true,
     });
     appPool.on("error", logIdleConnectionError);
     attachDatabasePool(appPool);
-    database = drizzle({ client: appPool });
   }
+  return appPool;
+}
+
+// The app's database, on its pool.
+function getDb(): Database {
+  database ??= drizzle({ client: getPool() });
   return database;
 }
 
@@ -66,4 +71,4 @@ function inTransaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
 }
 
 export type { Database, Transaction };
-export { closeDb, getDb, inTransaction, openPool };
+export { closeDb, getDb, getPool, inTransaction, openPool };

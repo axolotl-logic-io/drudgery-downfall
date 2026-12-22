@@ -5,7 +5,7 @@ import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { SITE_COPY } from "@/copy/site.ts";
 import { readEssayOutline } from "@/server/db/features/essays/essay-reads.ts";
 import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
-import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { essayPath } from "@/shared/paths/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
@@ -22,6 +22,7 @@ import {
   revisit,
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
+import { readExperience } from "../support/test-database/experience-test-kit.ts";
 
 const NEW_PASSAGE: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;
@@ -133,19 +134,18 @@ test.describe("essays", () => {
       kind: "add",
       node: { kind: "section", name: "Downstream" },
     });
-    const [section] = (await readEssayOutline(account.id, quest.id, essay.id))
-      .nodes;
+    const [section] = (await readEssayOutline(account.id, address)).nodes;
     requireTestCondition(section !== undefined, "Section not created");
-    await changeOutline(account.id, address, {
-      kind: "add",
-      node: { kind: "paragraph", content: "The levees held." },
+    const downstream = await saveParagraph(account.id, address, {
+      text: "The levees held.",
     });
-    const downstream = (await readEssayOutline(account.id, quest.id, essay.id))
-      .lastEdited;
-    requireTestCondition(downstream !== undefined, "Paragraph not created");
+    requireTestCondition(
+      downstream.kind === "saved" && downstream.current !== undefined,
+      "Paragraph not created",
+    );
     await changeOutline(account.id, address, {
       kind: "move",
-      id: downstream,
+      id: downstream.current.id,
       to: { parentId: section.id },
     });
 
@@ -153,25 +153,25 @@ test.describe("essays", () => {
       kind: "add",
       node: { kind: "section", name: "Upstream" },
     });
-    const upstream = (
-      await readEssayOutline(account.id, quest.id, essay.id)
-    ).nodes.find((node) => node.kind === "section" && node.name === "Upstream");
+    const upstream = (await readEssayOutline(account.id, address)).nodes.find(
+      (node) => node.kind === "section" && node.name === "Upstream",
+    );
     requireTestCondition(upstream !== undefined, "Section not created");
     await changeOutline(account.id, address, {
       kind: "move",
       id: upstream.id,
       to: { parentId: null, before: section.id },
     });
-    await changeOutline(account.id, address, {
-      kind: "add",
-      node: { kind: "paragraph", content: "Upstream, the rain fell." },
+    const first = await saveParagraph(account.id, address, {
+      text: "Upstream, the rain fell.",
     });
-    const first = (await readEssayOutline(account.id, quest.id, essay.id))
-      .lastEdited;
-    requireTestCondition(first !== undefined, "Paragraph not created");
+    requireTestCondition(
+      first.kind === "saved" && first.current !== undefined,
+      "Paragraph not created",
+    );
     await changeOutline(account.id, address, {
       kind: "move",
-      id: first,
+      id: first.current.id,
       to: { parentId: upstream.id },
     });
 
@@ -263,6 +263,20 @@ test.describe("essays", () => {
     await expect(field).toHaveText(
       "Flood marks remained. The river turned west.",
     );
+
+    await click(page.getByRole(...named("button", ESSAY_COPY.moveTo)));
+    const move = page.getByRole(...named("dialog", ESSAY_COPY.moveTo));
+    const destination = move.getByRole(
+      ...named("combobox", ESSAY_COPY.destination),
+    );
+    await fill(destination, "Upstream");
+    await click(page.getByRole(...named("option", "Upstream")));
+    await click(move.getByRole(...named("button", ESSAY_COPY.save)));
+    await expect(page.getByRole(...named("heading", "Upstream"))).toBeVisible();
+    await expect(page.getByRole(...named("heading", "Downstream"))).toHaveCount(
+      0,
+    );
+
     await click(outline);
     await click(page.getByRole(...named("link", ESSAY_COPY.paragraph)));
     await expect(

@@ -1,0 +1,55 @@
+// The locks that the owner's writes to a Zotero List passage take: the quest
+// first, then the list, and then its references and notes.
+
+import { and, eq } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
+import {
+  grimoireOwnedBy,
+  zoteroPassageOwnedBy,
+} from "@/server/db/shared/owner-scope.ts";
+import { quests } from "@/server/db/tables/grimoires.ts";
+import { zoteroPassages } from "@/server/db/tables/zotero.ts";
+
+// Locks the owner's quest until tx finishes. "missing" when it isn't theirs.
+async function lockOwnedGrimoire(
+  tx: Transaction,
+  owner: UserId,
+  questId: GrimoireId,
+): Promise<"locked" | "missing"> {
+  const [quest] = await tx
+    .select({ id: quests.id })
+    .from(quests)
+    .where(and(eq(quests.id, questId), grimoireOwnedBy(owner)))
+    .for("update");
+  if (quest === undefined) {
+    return "missing";
+  }
+  return "locked";
+}
+
+// Locks the owner's list until tx finishes: its row, or undefined when it
+// isn't theirs. Members' edits still get in: they take a key share of the
+// list before a reference that this write may be waiting for.
+async function lockOwnedZoteroPassage(
+  tx: Transaction,
+  owner: UserId,
+  questId: GrimoireId,
+  listId: PassageId,
+): Promise<typeof zoteroPassages.$inferSelect | undefined> {
+  const [row] = await tx
+    .select()
+    .from(zoteroPassages)
+    .where(
+      and(
+        eq(zoteroPassages.listId, listId),
+        eq(zoteroPassages.questId, questId),
+        zoteroPassageOwnedBy(owner),
+      ),
+    )
+    .for("no key update");
+  return row;
+}
+
+export { lockOwnedGrimoire, lockOwnedZoteroPassage };

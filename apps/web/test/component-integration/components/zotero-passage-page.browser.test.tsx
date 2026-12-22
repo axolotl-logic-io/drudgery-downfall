@@ -2,7 +2,7 @@
 // and the Filter menu,
 // shared checkmarks that wait for the owner's Sync, an order of the quest's
 // own, buried references, and why the collection can't be reached. What each mark and sync saves is the server tests'
-// (test/component-integration/zotero/zotero-lists.server.test.ts).
+// (test/component-integration/zotero/zotero-marks.server.test.ts).
 
 import type { JSX } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -11,9 +11,9 @@ import { render } from "vitest-browser-react";
 import {
   changeZoteroReferenceAction,
   saveZoteroNoteAction,
-  saveZoteroPassageSettingsAction,
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
+import { saveZoteroPassageSettingsAction } from "@/actions/zotero/zotero-setup-actions.ts";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";
@@ -28,7 +28,11 @@ import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { LAPTOP_VIEWPORT, setViewport } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";
-import { note, reference } from "../../support/zotero/reference-test-kit.ts";
+import {
+  note,
+  reference,
+  zoteroPassage,
+} from "../../support/zotero/reference-test-kit.ts";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const GRIMOIRE_ID = grimoireIdFixture();
@@ -36,7 +40,7 @@ const PASSAGE = PASSAGE_ID.parse(crypto.randomUUID());
 const AUSTEN_SECOND = /Brontë.*Austen.*Carroll/su;
 // The bury tests' list with Brontë buried.
 const AUSTEN_THEN_CARROLL = /Austen.*Carroll/su;
-const BRONTE = /Brontë/u;
+const BRONTE_TEXT = /Brontë/u;
 // The filter tests' unchecked references, in order.
 const UNCHECKED = /Carroll.*Dickens/su;
 
@@ -46,33 +50,30 @@ const BALDWIN = reference("Baldwin, James", "Giovanni's Room", {
   pending: true,
 });
 
-function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
-  return {
-    list: {
-      id: PASSAGE,
-      name: "Reading",
-      type: "zotero-collection",
-      position: 2,
-      version: 1,
-    },
-    collectionName: "Reading",
-    checkmarkTag: "read",
-    markable: true,
-    checkmarksShown: true,
-    syncedAt: new Date("2026-11-20T09:00:00Z"),
-    unavailable: undefined,
-    lastSync: {
-      kind: "synced",
-      at: "2026-11-20T09:00:00Z",
-      sent: 0,
-      notesSent: 0,
-      skipped: [],
-      waiting: 0,
-    },
+// The reorder and bury tests' references, none of them checked.
+const UNCHECKED_AUSTEN = reference("Austen, Jane", "Emma");
+const BRONTE = reference("Brontë, Charlotte", "Jane Eyre");
+const CARROLL = reference("Carroll, Lewis", "Alice's Adventures in Wonderland");
+
+const references = page.getByRole(...named("list", "Reading"));
+
+function reading(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
+  const passage = zoteroPassage({
     references: [AUSTEN, BALDWIN],
     pending: 1,
     ...more,
-  };
+  });
+  return { ...passage, list: { ...passage.list, id: PASSAGE } };
+}
+
+function listed(order: readonly ZoteroReference[]): JSX.Element {
+  return (
+    <ZoteroPassagePage
+      questId={GRIMOIRE_ID}
+      zotero={reading({ references: order, pending: 0 })}
+      owner={false}
+    />
+  );
 }
 
 async function renderPage(
@@ -112,8 +113,7 @@ describe("the page of a Zotero List passage", () => {
       vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValue({
         saved: PASSAGES_COPY.saved,
       });
-      await renderPage(zoteroPassage(), true);
-      const references = page.getByRole(...named("list", "Reading"));
+      await renderPage(reading(), true);
 
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
       await expect.element(page.getByText(COPY.count(2))).toBeVisible();
@@ -147,7 +147,7 @@ describe("the page of a Zotero List passage", () => {
         ok: false,
         message: ZOTERO_COPY.problems["zotero-unavailable"],
       });
-      await renderPage(zoteroPassage(), true);
+      await renderPage(reading(), true);
 
       await expect
         .element(page.getByText(COPY.pending({ marks: 1, notes: 0 })))
@@ -174,7 +174,7 @@ describe("the page of a Zotero List passage", () => {
       expect.hasAssertions();
 
       vi.mocked(saveZoteroNoteAction).mockResolvedValue({ ok: true });
-      await renderPage(zoteroPassage({ references: NOTED }), false);
+      await renderPage(reading({ references: NOTED }), false);
       await page.getByRole(...named("button", Notes.addFor(austen))).click();
       const field = page.getByRole(...named("textbox", Notes.field(austen)));
 
@@ -200,25 +200,6 @@ describe("the page of a Zotero List passage", () => {
   });
 
   describe("use_case_reorder_zotero_references: the list's own order", () => {
-    const austen = reference("Austen, Jane", "Emma");
-    const bronte = reference("Brontë, Charlotte", "Jane Eyre");
-    const carroll = reference(
-      "Carroll, Lewis",
-      "Alice's Adventures in Wonderland",
-    );
-    const worksCited = [austen, bronte, carroll];
-    const references = page.getByRole(...named("list", "Reading"));
-
-    function shown(order: readonly ZoteroReference[]): JSX.Element {
-      return (
-        <ZoteroPassagePage
-          questId={GRIMOIRE_ID}
-          zotero={zoteroPassage({ references: order, pending: 0 })}
-          owner={false}
-        />
-      );
-    }
-
     function handleOf(of: ZoteroReference): ReturnType<typeof page.getByRole> {
       return page.getByRole(
         ...named("button", REORDER_COPY.reorder(plainText(of.entry))),
@@ -229,48 +210,31 @@ describe("the page of a Zotero List passage", () => {
       tags: ["keyboard-focus"],
     }, async () => {
       const move = holdAction(vi.mocked(changeZoteroReferenceAction));
-      const view = await render(shown(worksCited));
-      handleOf(austen).element().focus();
+      const view = await render(listed([UNCHECKED_AUSTEN, BRONTE, CARROLL]));
+      handleOf(UNCHECKED_AUSTEN).element().focus();
       await userEvent.keyboard("{ArrowDown}");
 
       await expect(move.called).resolves.toStrictEqual([
         GRIMOIRE_ID,
         PASSAGE,
-        { kind: "move", id: austen.id, before: carroll.id },
+        { kind: "move", id: UNCHECKED_AUSTEN.id, before: CARROLL.id },
       ]);
       await expect.element(references).toMatchTextContent(AUSTEN_SECOND);
-      await expect.element(handleOf(austen)).toHaveFocus();
+      await expect.element(handleOf(UNCHECKED_AUSTEN)).toHaveFocus();
 
-      await view.rerender(shown([bronte, austen, carroll]));
+      await view.rerender(listed([BRONTE, UNCHECKED_AUSTEN, CARROLL]));
       move.answer({ ok: true });
 
       await expect
         .element(page.getByText(REORDER_COPY.reordered))
         .toBeInTheDocument();
       await expect.element(references).toMatchTextContent(AUSTEN_SECOND);
-      await expect.element(handleOf(austen)).toHaveFocus();
+      await expect.element(handleOf(UNCHECKED_AUSTEN)).toHaveFocus();
     });
   });
 
   describe("use_case_bury_zotero_reference", () => {
-    const austen = reference("Austen, Jane", "Emma");
-    const bronte = reference("Brontë, Charlotte", "Jane Eyre");
-    const carroll = reference(
-      "Carroll, Lewis",
-      "Alice's Adventures in Wonderland",
-    );
-    const references = page.getByRole(...named("list", "Reading"));
     const buried = page.getByRole(...named("list", COPY.buried));
-
-    function shown(order: readonly ZoteroReference[]): JSX.Element {
-      return (
-        <ZoteroPassagePage
-          questId={GRIMOIRE_ID}
-          zotero={zoteroPassage({ references: order, pending: 0 })}
-          owner={false}
-        />
-      );
-    }
 
     function actionsOf(of: ZoteroReference): ReturnType<typeof page.getByRole> {
       return page.getByRole(
@@ -285,35 +249,42 @@ describe("the page of a Zotero List passage", () => {
       const later = Array.from({ length: 24 }, (_, index) =>
         reference("Dickens, Charles", `Volume ${index + 1}`),
       );
-      const view = await render(shown([austen, bronte, carroll, ...later]));
-      await userEvent.click(actionsOf(bronte));
+      const view = await render(
+        listed([UNCHECKED_AUSTEN, BRONTE, CARROLL, ...later]),
+      );
+      await userEvent.click(actionsOf(BRONTE));
       const passageBefore = window.scrollY;
       await userEvent.click(page.getByRole(...named("menuitem", COPY.bury)));
 
       await expect(bury.called).resolves.toStrictEqual([
         GRIMOIRE_ID,
         PASSAGE,
-        { kind: "bury", id: bronte.id, buried: true },
+        { kind: "bury", id: BRONTE.id, buried: true },
       ]);
       await expect
         .element(page.getByText(COPY.count(2 + later.length), { exact: true }))
         .toBeVisible();
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
-      await expect.element(references).not.toMatchTextContent(BRONTE);
+      await expect.element(references).not.toMatchTextContent(BRONTE_TEXT);
       await expect
         .element(page.getByRole(...named("heading", `${COPY.buried} 1`)))
         .toBeVisible();
-      await expect.element(buried).toMatchTextContent(BRONTE);
-      await expect.element(actionsOf(carroll)).toHaveFocus();
+      await expect.element(buried).toMatchTextContent(BRONTE_TEXT);
+      await expect.element(actionsOf(CARROLL)).toHaveFocus();
       expect(window.scrollY).toBe(passageBefore);
 
       await view.rerender(
-        shown([austen, { ...bronte, buried: true }, carroll, ...later]),
+        listed([
+          UNCHECKED_AUSTEN,
+          { ...BRONTE, buried: true },
+          CARROLL,
+          ...later,
+        ]),
       );
       bury.answer({ ok: true });
 
-      await expect.element(buried).toMatchTextContent(BRONTE);
-      await expect.element(actionsOf(carroll)).toHaveFocus();
+      await expect.element(buried).toMatchTextContent(BRONTE_TEXT);
+      await expect.element(actionsOf(CARROLL)).toHaveFocus();
       expect(window.scrollY).toBe(passageBefore);
     });
   });
@@ -333,7 +304,6 @@ describe("the page of a Zotero List passage", () => {
       dickens,
     ];
     const total = filtered.length;
-    const references = page.getByRole(...named("list", "Reading"));
     const filterButton = page.getByRole(...named("button", Filters.open));
     // Each reference in view has one checkmark; its notes are list items too.
     const inView = references.getByRole("checkbox");
@@ -345,7 +315,7 @@ describe("the page of a Zotero List passage", () => {
     test("the keyboard opens the menu, turns on a filter, and closes it back to the button", {
       tags: ["keyboard-focus"],
     }, async () => {
-      await renderPage(zoteroPassage({ references: filtered }), false);
+      await renderPage(reading({ references: filtered }), false);
       filterButton.element().focus();
       await userEvent.keyboard("{Enter}");
       const hideChecked = page.getByRole(

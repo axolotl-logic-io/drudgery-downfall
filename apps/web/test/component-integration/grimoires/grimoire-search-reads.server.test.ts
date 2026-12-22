@@ -4,21 +4,18 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { ListPassageKind, Passage } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/essay-writes.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
 } from "@/server/db/features/grimoires/grimoire-writes.ts";
+import { readGrimoiresPage } from "@/server/db/features/grimoires/grimoires-page-reads.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import {
-  incrementTally,
-  setTallyDay,
-} from "@/server/db/features/tallies/tally-writes.ts";
-import { readZoteroReferences } from "@/server/db/features/zotero/zotero-passage-reads.ts";
-import { buryZoteroReference } from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { addDays, localDate } from "@/shared/rules/streaks/streaks.ts";
+import { readGrimoireZoteroReferences } from "@/server/db/features/zotero/zotero-passage-reads.ts";
+import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
   addMember,
@@ -76,13 +73,12 @@ async function addTask(
 }
 
 describe("search across a user's quests", () => {
-  test("returns each task with its passage and its state in grimoire day and passage order", async () => {
+  test("returns each task with its passage, in passage order, and counts a passage's open tasks", async () => {
     const owner = await testUser();
     const now = await testDatabaseTime();
     const yesterday = await testDatabaseTime(-1);
     const timeZone = noonZone(now);
     await saveTimeZone(owner.id, timeZone);
-    const today = localDate(now, timeZone);
     const quest = await testData(owner).quest("Garden");
     const daily = await testData(owner).task(quest, "RaIn check", "daily");
     const earlier = await testData(owner).task(quest, "Rain barrel");
@@ -104,53 +100,23 @@ describe("search across a user's quests", () => {
       text: "Rain drops",
     });
 
-    await expect(
-      incrementTally(owner.id, quest.id, { id: tally.id, amount: "2.25" }),
-    ).resolves.toBe("saved");
-    await expect(
-      setTallyDay(owner.id, quest.id, {
-        id: tally.id,
-        date: addDays(today, -1),
-        total: "3",
-      }),
-    ).resolves.toBe("saved");
-
     const result = await searchGrimoires(owner.id, "rain");
 
-    expect(result.tasks).toMatchObject([
-      {
-        id: daily.id,
-        type: "task",
-        done: true,
-        earlier: false,
-        number: daily.taskNumber,
-        repeats: { cadence: "daily", streak: 1 },
-      },
-      {
-        id: earlier.id,
-        type: "task",
-        done: true,
-        earlier: true,
-        number: earlier.taskNumber,
-        repeats: undefined,
-      },
-      {
-        id: first.id,
-        type: "task",
-        text: first.text,
-        list: { id: plans.id, name: plans.name, type: "task" },
-        quest: { id: quest.id, name: "Garden", shared: false, life: false },
-        done: false,
-        number: first.taskNumber,
-      },
-      { id: second.id, type: "task", done: false },
-      {
-        id: tally.id,
-        type: "tally",
-        today,
-        dayTotal: "2.250000",
-        total: "5.250000",
-      },
+    const grimoire = {
+      id: quest.id,
+      name: "Garden",
+      shared: false,
+      life: false,
+    };
+    const [starting] = await readPassages(owner.id, quest.id);
+    const at = { type: "task", quest: grimoire };
+
+    expect(result.tasks).toStrictEqual([
+      { ...at, id: daily.id, listId: starting?.id },
+      { ...at, id: earlier.id, listId: starting?.id },
+      { ...at, id: first.id, listId: plans.id },
+      { ...at, id: second.id, listId: plans.id },
+      { ...at, id: tally.id, listId: tallyPassage.id, type: "tally" },
     ]);
     expect(result.passages).toMatchObject([
       {
@@ -176,7 +142,8 @@ describe("search across a user's quests", () => {
         { bib: bookBib("Baldwin, James", "Another Orchard") },
       ],
     });
-    const [buried] = await readZoteroReferences(owner.id, questId, listId);
+    const references = await readGrimoireZoteroReferences(owner.id, questId);
+    const [buried] = references.get(listId) ?? [];
     requireTestCondition(buried !== undefined, "Reference was not imported");
 
     await expect(
@@ -285,5 +252,49 @@ describe("search across a user's quests", () => {
         () => addTask(owner, shared, joined, { text: "Never seen flowers" }),
       ),
     ).resolves.toBe(true);
+  });
+
+  test("shows the matches of two passages with their contents, one in a deleted grimoire", async () => {
+    const owner = await testUser();
+    const garden = await testData(owner).quest("Garden");
+    const plans = await passage(owner, garden, "Plans", "task");
+    const plant = await addTask(owner, garden, plans, { text: "Plant ferns" });
+    const water = await addTask(owner, garden, plans, { text: "Water" });
+    const old = await testData(owner).quest(
+      "Old garden",
+      await testDatabaseTime(1),
+    );
+    const counts = await passage(owner, old, "Ferns", "tally");
+    const seen = await addTask(owner, old, counts, { text: "Ferns seen" });
+    await changeGrimoireStatus(owner.id, old.id, "deleted");
+
+    const { matches } = await readGrimoiresPage(owner.id, "ferns");
+
+    // The passage whose own name matches comes first.
+    expect(matches).toMatchObject([
+      {
+        quest: { id: old.id },
+        listId: counts.id,
+        passage: { id: counts.id, name: "Ferns", size: 1 },
+        matches: [seen.id],
+        folio: { list: { id: counts.id }, contents: [{ id: seen.id }] },
+        tallies: { quest: { id: old.id }, tallies: [{ id: seen.id }] },
+      },
+      {
+        quest: { id: garden.id },
+        listId: plans.id,
+        passage: undefined,
+        matches: [plant.id],
+        folio: {
+          list: { id: plans.id },
+          contents: [{ id: plant.id }, { id: water.id }],
+        },
+        tallies: undefined,
+      },
+    ]);
+    // A task can move within its own grimoire and to the Active ones.
+    expect(
+      matches.map(({ moveGrimoires }) => moveGrimoires.map(({ id }) => id)),
+    ).toStrictEqual([[old.id, garden.id], [garden.id]]);
   });
 });

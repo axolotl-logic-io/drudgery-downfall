@@ -8,9 +8,9 @@
 import { expect, type Page } from "@playwright/test";
 import { HEALTH_COPY } from "@/copy/health.ts";
 import { LOGIN_COPY } from "@/copy/login.ts";
-import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
 import { test, testClientHeaders } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
+import { endRateLimitWindowsFor } from "../support/test-database/rate-limit-test-kit.ts";
 import {
   signInLinkIn,
   waitForEmailsTo,

@@ -25,7 +25,6 @@ function SoundChoices(): JSX.Element {
           checked={choices[kind]}
           hint={SOUNDS_COPY.hints[kind]}
           key={kind}
-          kind="switch"
           label={SOUNDS_COPY.kinds[kind]}
           name={kind}
           onChange={chooseSoundOf}

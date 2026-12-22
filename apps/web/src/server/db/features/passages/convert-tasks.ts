@@ -1,8 +1,9 @@
-import { and, inArray, sql } from "drizzle-orm";
+import { and, inArray, type SQL } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { ListPassageKind } from "@/domain/passages/passage.ts";
-import { takeBackEvents } from "@/server/db/features/experience/experience-writes.ts";
+import { takeBackCheckOffs } from "@/server/db/features/experience/experience-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
+import { integersById } from "@/server/db/shared/integers-by-id.ts";
 import { taskOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { reserveTaskNumbers } from "./passage-moves.ts";
@@ -36,37 +37,25 @@ async function convertTasks(
     }
     return [];
   });
-  await takeBackEvents(tx, "checking-off", questId, checkedOff);
+  await takeBackCheckOffs(tx, questId, checkedOff);
   const ids = rows.map(({ id }) => id);
-  const target = and(inArray(tasks.id, ids), taskOpenTo(user));
-  if (to !== "task") {
-    await tx
-      .update(tasks)
-      .set({
-        taskNumber: null,
-        checkedOff: false,
-        checkedOffOn: null,
-        recurring: false,
-      })
-      .where(target);
-    return;
+  let numbers: SQL | null = null;
+  if (to === "task") {
+    const first = await reserveTaskNumbers(tx, questId, rows.length);
+    numbers = integersById(
+      tasks.id,
+      ids.map((id, index) => [id, first + index]),
+    );
   }
-  const first = await reserveTaskNumbers(tx, questId, rows.length);
-  const numbers = sql.join(
-    ids.map(
-      (id, index) => sql`when ${id}::uuid then ${first + index}::integer`,
-    ),
-    sql` `,
-  );
   await tx
     .update(tasks)
     .set({
-      taskNumber: sql`case ${tasks.id} ${numbers} end`,
+      taskNumber: numbers,
       checkedOff: false,
       checkedOffOn: null,
       recurring: false,
     })
-    .where(target);
+    .where(and(inArray(tasks.id, ids), taskOpenTo(user)));
 }
 
 export { convertTasks };

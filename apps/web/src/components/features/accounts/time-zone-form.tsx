@@ -1,15 +1,21 @@
 "use client";
 
-import { type JSX, useActionState, useEffect, useRef } from "react";
+import { type JSX, useEffect, useRef } from "react";
 import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { SetTimeZoneState } from "@/domain/accounts/set-time-zone-state.ts";
+import { useFormAction } from "@/hooks/use-form-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 
 const IDLE: SetTimeZoneState = { kind: "idle" };
+
+function saveFailed(): SetTimeZoneState {
+  return { kind: "invalid", message: PASSAGES_COPY.saveFailed };
+}
 
 // The form that changes the time zone whose midnight starts the user's
 // quest days. It opens at the saved time zone, and says when it saved.
@@ -20,7 +26,11 @@ export function TimeZoneForm({
   readonly saved: string;
   readonly choices: readonly string[];
 }): JSX.Element {
-  const [state, submit, pending] = useActionState(setTimeZoneAction, IDLE);
+  const { state, form, pending } = useFormAction(
+    setTimeZoneAction,
+    IDLE,
+    saveFailed,
+  );
   let error: string | undefined;
   if (state.kind === "invalid") {
     error = state.message;
@@ -37,7 +47,7 @@ export function TimeZoneForm({
     }
   }, [notify, pending, state]);
   return (
-    <Stack as="form" action={submit} gap={3}>
+    <Stack as="form" {...form} gap={3}>
       <TimeZoneField choices={choices} saved={saved} error={error} />
       <div className="flex flex-wrap items-center gap-3">
         <Button busy={pending} disabled={pending} type="submit">

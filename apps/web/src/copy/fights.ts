@@ -92,7 +92,6 @@ const FIGHTS_COPY = {
   fight: "Fight",
   fightMonster: (monster: string): string => `Fight ${monster}`,
   hitBy,
-  hitBySentence: (monster: Monster): string => `${hitBy(monster)}.`,
   attackRules,
   attackLabel: "Attack",
   requiredWork,

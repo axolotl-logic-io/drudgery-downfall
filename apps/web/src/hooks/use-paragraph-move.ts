@@ -1,4 +1,3 @@
-import { useRouter } from "next/navigation";
 import {
   type RefObject,
   useCallback,
@@ -29,7 +28,6 @@ function useParagraphMove(
   show: ReturnType<typeof useNotification>,
   { busy, startSave }: Pick<ParagraphDraft, "busy" | "startSave">,
 ): ParagraphMove {
-  const router = useRouter();
   const [moving, setMoving] = useState(false);
   const [moveProblem, setMoveProblem] = useState("");
   const moveRef = useRef<HTMLButtonElement>(null);
@@ -52,8 +50,8 @@ function useParagraphMove(
     moveRef.current?.focus();
     return false;
   }, []);
-  // Moving keeps the draft: the refreshed view brings the new section and
-  // place, and any unsaved text stays in the field.
+  // Moving keeps the draft: the action's answer brings the page with the new
+  // section and place, and any unsaved text stays in the field.
   const submitMove = useCallback(
     (change: OutlineChange): void => {
       if (busy) {
@@ -76,10 +74,9 @@ function useParagraphMove(
         refocusMoveRef.current = true;
         setMoving(false);
         show(COPY.moved);
-        router.refresh();
       });
     },
-    [address, busy, router, show, startSave],
+    [address, busy, show, startSave],
   );
 
   return {

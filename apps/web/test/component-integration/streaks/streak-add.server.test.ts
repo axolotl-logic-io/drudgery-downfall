@@ -3,8 +3,6 @@ import { LEGACY_LIFE_TASKS_NAME } from "@/data/grimoire-templates.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
-import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
@@ -13,6 +11,7 @@ import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { readStreakTaskPassages } from "@/server/db/features/streaks/streak-add-reads.ts";
 import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
+import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -20,6 +19,7 @@ import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 

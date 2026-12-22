@@ -24,7 +24,7 @@ function HomeTaskAdd({
 }: {
   readonly passages: StreakTaskPassages;
   readonly cadence: Cadence;
-  readonly action: PassageChangeAction;
+  readonly action: Omit<PassageChangeAction, "report">;
 }): JSX.Element | null {
   const [picked, setPicked] = useState<string | undefined>();
   const title = HOME_COPY.addTask(cadence);
@@ -58,19 +58,17 @@ function HomeTaskAdd({
       dialog={{
         cancelLabel: HOME_COPY.cancel,
         submitLabel: HOME_COPY.add,
-        modal: {
-          title,
-          closeLabel: HOME_COPY.close,
-          onCloseAutoFocus: (): true => {
-            setPicked(undefined);
-            return true;
-          },
-          trigger: (
-            <Button className="self-start" variant="link" icon="plus">
-              {title}
-            </Button>
-          ),
+        title,
+        closeLabel: HOME_COPY.close,
+        onCloseAutoFocus: (): true => {
+          setPicked(undefined);
+          return true;
         },
+        trigger: (
+          <Button className="self-start" variant="link" icon="plus">
+            {title}
+          </Button>
+        ),
       }}
       after={
         <SelectControl

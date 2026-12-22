@@ -1,11 +1,8 @@
-import { eq, type SQL, sql } from "drizzle-orm";
+import { eq, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import { WORDS_PER_EXPERIENCE } from "@/data/experience.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { NodeId } from "@/domain/essays/outline.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { EssayWrite } from "@/server/db/features/essays/essay-scope.ts";
 import { DELTA } from "@/server/db/features/essays/essay-word-reads.ts";
-import { recordEvents } from "@/server/db/features/experience/experience-writes.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";
 import { essayWordChanges } from "@/server/db/tables/essays.ts";
@@ -16,13 +13,6 @@ interface WordChange {
   readonly nodeId: NodeId;
   readonly wordsBefore: number;
   readonly wordsAfter: number;
-}
-
-interface WordWrite {
-  readonly tx: Transaction;
-  readonly address: EssayAddress;
-  readonly user: UserId;
-  readonly at: Date;
 }
 
 type ChangeKind = (typeof essayWordChanges.$inferInsert)["kind"];
@@ -44,61 +34,68 @@ function dayProgress(essay: SQL, day: SQL): SQL {
   `;
 }
 
-function hundreds(words: number): number {
-  return Math.floor(words / WORDS_PER_EXPERIENCE);
+// Gives user a Writing event for each hundred words that takes the essay
+// past its high point of the day.
+function writingEvents(
+  { address: { essayId, questId }, user, at }: EssayWrite,
+  delta: number,
+): SQL {
+  const instant = databaseInstant(at);
+  const day = dateInTimeZone(instant, sql`${users.timeZone}`);
+  const progress = dayProgress(sql`${essayId}::uuid`, day);
+  return sql`(
+    insert into events (
+      user_id, event, quest_id, source, gained_at, recorded_at
+    )
+    select
+      ${user}::uuid, 'writing', ${quests.id},
+      concat_ws(':', ${essayId}::text, ${day}::text, hundred),
+      ${instant}, ${instant}
+    from ${quests}
+    inner join ${users} on ${eq(users.id, quests.userId)}
+    cross join lateral (${progress}) as progress
+    cross join lateral generate_series(
+      progress.high / ${WORDS_PER_EXPERIENCE}::int + 1,
+      (progress.total + ${delta}::int) / ${WORDS_PER_EXPERIENCE}::int
+    ) as hundred
+    where ${eq(quests.id, questId)}
+  )`;
 }
 
-// Called under the essay lock. A split, join or restored branch has many
-// rows but only one effect on the day's high point. Restoring prose changes
-// the count without earning an event.
-async function recordWords(
-  { tx, address: { essayId, questId }, user, at }: WordWrite,
+// The queries that record the changes, for saveTogether under the essay
+// lock. A split, join or restored branch has many rows but only one effect
+// on the day's high point. Restoring prose changes the count without earning
+// an event.
+function wordWrites(
+  write: EssayWrite,
   kind: ChangeKind,
   changes: readonly WordChange[],
-): Promise<void> {
+): SQLWrapper[] {
   if (changes.length === 0) {
-    return;
+    return [];
   }
+  const { tx, address, user, at } = write;
+  const queries: SQLWrapper[] = [
+    tx.insert(essayWordChanges).values(
+      changes.map((change, index) => ({
+        ...change,
+        essayId: address.essayId,
+        userId: user,
+        at,
+        kind,
+        endsChange: index === changes.length - 1,
+      })),
+    ),
+  ];
   const delta = changes.reduce(
     (sum, { wordsBefore, wordsAfter }) => sum + wordsAfter - wordsBefore,
     0,
   );
   if (kind === "save" && delta > 0) {
-    const day = dateInTimeZone(databaseInstant(at), sql`${users.timeZone}`);
-    const progress = dayProgress(sql`${essayId}::uuid`, day);
-    const [before] = await tx
-      .select({
-        day: sql<string>`${day}::text`,
-        total: sql<number>`progress.total`,
-        high: sql<number>`progress.high`,
-      })
-      .from(quests)
-      .innerJoin(users, eq(users.id, quests.userId))
-      .innerJoin(sql`lateral (${progress}) as progress`, sql`true`)
-      .where(eq(quests.id, questId));
-    if (before !== undefined) {
-      const earned = hundreds(before.total + delta) - hundreds(before.high);
-      if (earned > 0) {
-        const sources = Array.from(
-          { length: earned },
-          (_, index) =>
-            `${essayId}:${before.day}:${hundreds(before.high) + index + 1}`,
-        );
-        await recordEvents(tx, { user, questId, at }, "writing", sources);
-      }
-    }
+    queries.push(writingEvents(write, delta));
   }
-  await tx.insert(essayWordChanges).values(
-    changes.map((change, index) => ({
-      ...change,
-      essayId,
-      userId: user,
-      at,
-      kind,
-      endsChange: index === changes.length - 1,
-    })),
-  );
+  return queries;
 }
 
 export type { ChangeKind, WordChange };
-export { recordWords };
+export { wordWrites };

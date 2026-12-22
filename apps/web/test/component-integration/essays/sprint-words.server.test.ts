@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/essay-writes.ts";
-import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { readSprintWords } from "@/server/db/features/timer/sprint-word-reads.ts";
 import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";
@@ -67,14 +67,14 @@ describe("sprint words", () => {
     );
     const global = changeFollowedTimer([], GLOBAL, MIDNIGHT);
     function readGrimoire(): ReturnType<typeof readSprintWords> {
-      return readSprintWords(writer.id, quest.id, grimoireTimers, at(WORK_END));
+      return readSprintWords(writer, quest.id, grimoireTimers, at(WORK_END));
     }
 
     await expect(
-      readSprintWords(outsider.id, quest.id, grimoireTimers, at(WORK_END)),
+      readSprintWords(outsider, quest.id, grimoireTimers, at(WORK_END)),
     ).resolves.toBeUndefined();
     await expect(
-      readSprintWords(outsider.id, undefined, global, at(WORK_END)),
+      readSprintWords(outsider, undefined, global, at(WORK_END)),
     ).resolves.toBeUndefined();
     expect((await readGrimoire())?.sprints).toMatchObject([
       { startMs: BEFORE_MIDNIGHT.startMs, words: 6, writtenToday: false },
@@ -114,7 +114,7 @@ describe("sprint words", () => {
       ],
     });
     await expect(
-      readSprintWords(writer.id, undefined, global, at(WORK_END)),
+      readSprintWords(writer, undefined, global, at(WORK_END)),
     ).resolves.toMatchObject({
       timeZone: "UTC",
       sprints: [{ startMs: MIDNIGHT, words: -1, writtenToday: true }],

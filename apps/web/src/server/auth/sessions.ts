@@ -10,9 +10,11 @@ import { isAPIError } from "better-auth/api";
 import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { and, eq, like, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
+import type { User } from "@/domain/accounts/user.ts";
 import type { UserId } from "@/domain/ids.ts";
 import { auth, SIGN_IN_LINK_PREFIX } from "@/server/auth/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
+import { toUser } from "@/server/db/features/accounts/user-rows.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { sessions, verifications } from "@/server/db/tables/sessions.ts";
 import { users } from "@/server/db/tables/users.ts";
@@ -138,17 +140,17 @@ async function signInAs(userId: UserId): Promise<void> {
 
 // Whom this browser's session signs in, or undefined without an unexpired
 // session.
-async function sessionUserId(): Promise<UserId | undefined> {
+async function sessionUser(): Promise<User | undefined> {
   try {
     const session = await (await auth()).api.getSession({
       headers: await requestHeaders(),
     });
-    return parseUserId(session?.user.id ?? "");
+    return toUser(session?.user);
   } catch (error) {
     // Better Auth wraps a failed read, such as of an unreachable database,
     // in its own error; the error it wraps says what went wrong.
     if (isAPIError(error) && error.cause !== undefined) {
-      throw toAppError(error.cause, "sessionUserId");
+      throw toAppError(error.cause, "sessionUser");
     }
     throw error;
   }
@@ -197,7 +199,7 @@ export {
   emailSignInLink,
   endSessionsAndLinksIn,
   newSessionCookie,
-  sessionUserId,
+  sessionUser,
   signInAs,
   signInWithLink,
   signOutHere,

@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 import { pinAction } from "@/actions/shared/pin-action.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/domain/ids.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { PIN_EDGE } from "@/domain/passages/passage-pin-layout.ts";
+import { pinChange } from "@/domain/passages/passage-pin-layout.ts";
 import type { PinActionResult } from "@/domain/pins.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
@@ -16,47 +16,29 @@ import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
 
 const MAX_PINNED_PASSAGES = 200;
 
-const PIN_ARGUMENTS = z.object({ questId: GRIMOIRE_ID, pinned: z.boolean() });
-const PLACE_ARGUMENTS = z
-  .object({
-    questId: GRIMOIRE_ID,
-    target: GRIMOIRE_ID.optional(),
-    edge: PIN_EDGE.optional(),
-  })
-  .refine(({ target, edge }) => edge === undefined || target !== undefined);
+const CHANGE = pinChange<GrimoireId>(GRIMOIRE_ID);
 const SHOW_ARGUMENTS = z.object({
   questId: GRIMOIRE_ID,
   listIds: PASSAGE_ID.array().max(MAX_PINNED_PASSAGES).nullable(),
 });
 
-async function pinGrimoireAction(
-  questId: string,
-  shouldBePinned: boolean,
+// Pins, unpins or moves a grimoire on the user's Grimoires page.
+async function changeGrimoirePinAction(
+  change: unknown,
 ): Promise<PinActionResult> {
   const user = await requireUser();
-  const input = PIN_ARGUMENTS.safeParse({
-    questId,
-    pinned: shouldBePinned,
+  const input = CHANGE.safeParse(change);
+  if (!input.success) {
+    return { ok: false };
+  }
+  const { data } = input;
+  return await pinAction(() => {
+    if (data.kind === "pin") {
+      return pinGrimoire(user.id, data.id, data.pinned);
+    }
+    const { id: questId, target, edge } = data;
+    return placeGrimoirePin(user.id, { questId, target, edge });
   });
-  if (!input.success) {
-    return { ok: false };
-  }
-  return await pinAction(() =>
-    pinGrimoire(user.id, input.data.questId, input.data.pinned),
-  );
-}
-
-async function placeGrimoirePinAction(
-  questId: string,
-  target?: string,
-  edge?: string,
-): Promise<PinActionResult> {
-  const user = await requireUser();
-  const input = PLACE_ARGUMENTS.safeParse({ questId, target, edge });
-  if (!input.success) {
-    return { ok: false };
-  }
-  return await pinAction(() => placeGrimoirePin(user.id, input.data));
 }
 
 async function setGrimoirePinPassagesAction(
@@ -79,8 +61,7 @@ async function prepareGrimoiresLifeAction(): Promise<void> {
 }
 
 export {
-  pinGrimoireAction,
-  placeGrimoirePinAction,
+  changeGrimoirePinAction,
   prepareGrimoiresLifeAction,
   setGrimoirePinPassagesAction,
 };

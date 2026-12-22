@@ -27,10 +27,6 @@ export const Empty = meta.story({
   args: { initial: "" },
 });
 
-export const Item = meta.story({
-  args: { item: true },
-});
-
 export const SaveFails = meta.story({
   args: {
     onSave: fn(async () => ({ ok: false, message: "The note is too long." })),

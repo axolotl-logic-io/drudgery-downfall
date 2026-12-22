@@ -8,20 +8,13 @@ interface GrimoireSearchGrimoire {
   readonly life: boolean;
 }
 
-interface GrimoireSearchListPassage<Type extends PassageKind = PassageKind> {
+interface GrimoireSearchPassage {
   readonly id: PassageId;
   readonly name: string;
-  readonly type: Type;
-}
-
-interface GrimoireSearchPassage extends GrimoireSearchListPassage {
+  readonly type: PassageKind;
   readonly quest: GrimoireSearchGrimoire;
   // Open tasks, unburied references, essay words, or all tallies.
   readonly size: number;
 }
 
-export type {
-  GrimoireSearchGrimoire,
-  GrimoireSearchListPassage,
-  GrimoireSearchPassage,
-};
+export type { GrimoireSearchGrimoire, GrimoireSearchPassage };

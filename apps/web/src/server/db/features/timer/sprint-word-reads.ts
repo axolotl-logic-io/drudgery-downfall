@@ -1,4 +1,5 @@
 import { and, eq, gte, lt, ne, type SQL, sql } from "drizzle-orm";
+import type { User } from "@/domain/accounts/user.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type {
   FollowedTimer,
@@ -28,22 +29,14 @@ import {
 import { sprintStartMs, timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
 import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
 
-async function sprintTimeZone(
+// The time zone of the owner of a quest open to user.
+async function ownerTimeZone(
   user: UserId,
-  questId: GrimoireId | undefined,
+  questId: GrimoireId,
 ): Promise<string | undefined> {
   "use cache";
-  const db = getDb();
-  if (questId === undefined) {
-    await keepGrimoiresRead(user);
-    const [account] = await db
-      .select({ timeZone: users.timeZone })
-      .from(users)
-      .where(eq(users.id, user));
-    return account?.timeZone;
-  }
   keepGrimoireRead(user, questId);
-  const [owner] = await db
+  const [owner] = await getDb()
     .select({ timeZone: users.timeZone })
     .from(quests)
     .innerJoin(users, eq(users.id, quests.userId))
@@ -179,9 +172,10 @@ function countSprints(
 }
 
 // A window bounds when its schedule was followed. Each receipt belongs to
-// its window's half-open work period. The same ledger serves both scopes.
+// its window's half-open work period. The same ledger serves both scopes: a
+// quest's day is its owner's, and the day across quests is the user's own.
 function readSprintWords(
-  user: UserId,
+  user: Pick<User, "id" | "timeZone">,
   questId: GrimoireId | undefined,
   timers: readonly FollowedTimer[],
   now: Date,
@@ -189,7 +183,10 @@ function readSprintWords(
   return withAppErrors(
     "readSprintWords",
     async (): Promise<SprintWords | undefined> => {
-      const timeZone = await sprintTimeZone(user, questId);
+      let timeZone: string | undefined = user.timeZone;
+      if (questId !== undefined) {
+        timeZone = await ownerTimeZone(user.id, questId);
+      }
       if (timeZone === undefined) {
         return undefined;
       }
@@ -206,7 +203,7 @@ function readSprintWords(
         }
         return earliest;
       }, dayStart);
-      const changes = await sprintChanges(user, questId, since, nextDayMs);
+      const changes = await sprintChanges(user.id, questId, since, nextDayMs);
       if (changes === undefined) {
         return undefined;
       }

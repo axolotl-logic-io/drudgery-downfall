@@ -2,13 +2,13 @@ import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import type { Clock } from "@/domain/clock.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
-import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
 import {
   emailsTo,
   type OutboxEmail,
 } from "../../support/email/outbox-files.ts";
+import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
 import { testClientAddress } from "./client-address.ts";
 import { expectRedirect } from "./navigation-test-kit.ts";

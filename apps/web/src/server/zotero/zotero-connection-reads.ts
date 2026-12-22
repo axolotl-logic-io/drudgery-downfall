@@ -16,10 +16,9 @@ import {
 import {
   readCollections,
   type ZoteroCollection,
-  ZoteroError,
-} from "@/server/infrastructure/zotero/zotero-api.ts";
+} from "@/server/infrastructure/zotero/zotero-library.ts";
+import { ZoteroError } from "@/server/infrastructure/zotero/zotero-request.ts";
 
-// Where the callback sends a user it cannot send back to where they were.
 // Collections can change in Zotero without a Drudgery's Downfall write. Refresh
 // them after a minute.
 const COLLECTIONS_CACHE_LIFE = { revalidate: 60, expire: 300 };

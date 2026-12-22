@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { draftOf } from "@/actions/shared/form-draft.ts";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { GRIMOIRE_ID } from "@/domain/ids.ts";
@@ -11,7 +13,6 @@ import {
 } from "@/domain/passages/passage.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 interface PassageFormState {
@@ -32,12 +33,7 @@ async function savePassageAction(
   form: FormData,
 ): Promise<PassageFormState> {
   const user = await requireUser();
-  const draft: Record<string, string> = {};
-  for (const [key, value] of form) {
-    if (typeof value === "string") {
-      draft[key] = value;
-    }
-  }
+  const draft = draftOf(form);
   const input = PASSAGE_FORM.safeParse(draft);
   if (!input.success) {
     const [issue] = input.error.issues;
@@ -49,31 +45,29 @@ async function savePassageAction(
     }
     return { draft, error: `${issue.path.join(".")} — ${issue.message}` };
   }
-  try {
-    const { questId, listId, destination, ...settings } = input.data;
-    const list = await savePassage(user.id, questId, settings, {
-      listId,
-      destination,
-    });
-    if (list === undefined) {
-      return { draft, error: PASSAGES_COPY.unavailable };
-    }
-    if ("kind" in list) {
-      return { draft, error: PASSAGES_COPY.nameTaken(list) };
-    }
-    if (destination !== undefined && destination !== questId) {
-      redirect(grimoirePath(destination, list.id));
-    }
-    if (list.type === "essay" && listId === undefined) {
-      return { saved: true, listId: list.id };
-    }
-    return { saved: true };
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { draft, error: error.message };
-    }
-    throw error;
-  }
+  return await refuseAppError(
+    async (): Promise<PassageFormState> => {
+      const { questId, listId, destination, ...settings } = input.data;
+      const list = await savePassage(user.id, questId, settings, {
+        listId,
+        destination,
+      });
+      if (list === undefined) {
+        return { draft, error: PASSAGES_COPY.unavailable };
+      }
+      if ("kind" in list) {
+        return { draft, error: PASSAGES_COPY.nameTaken(list) };
+      }
+      if (destination !== undefined && destination !== questId) {
+        redirect(grimoirePath(destination, list.id));
+      }
+      if (list.type === "essay" && listId === undefined) {
+        return { saved: true, listId: list.id };
+      }
+      return { saved: true };
+    },
+    (error) => ({ draft, error }),
+  );
 }
 
 export { savePassageAction };

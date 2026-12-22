@@ -1,11 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
-import {
-  changeOutline,
-  saveParagraph,
-} from "@/server/db/features/essays/essay-writes.ts";
-import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { essayCitations } from "@/server/db/tables/essays.ts";
 import {
@@ -17,6 +14,7 @@ import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";

@@ -18,13 +18,14 @@ import {
   finishAuthorization,
   readAccess,
   startAuthorization,
-  ZoteroError,
-} from "@/server/infrastructure/zotero/zotero-api.ts";
+} from "@/server/infrastructure/zotero/zotero-oauth.ts";
+import { ZoteroError } from "@/server/infrastructure/zotero/zotero-request.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
 
 // The path Zotero sends the user back to.
 const CALLBACK_PATH = "/api/zotero/callback";
+
 // A page and its section query, as setup and list pages give it: a local
 // path, then optionally "?section=" and a section's name or id.
 function returnPathOf(value: string): string {

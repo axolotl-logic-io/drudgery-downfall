@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/essays/essay-note.ts";
 import type { UserId } from "@/domain/ids.ts";
-import { essayScope } from "@/server/db/features/essays/essay-reads.ts";
+import { essayScope } from "@/server/db/features/essays/essay-scope.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { keepGrimoireRead } from "@/server/db/shared/grimoire-read-cache.ts";
 import { essayNotes } from "@/server/db/tables/essays.ts";

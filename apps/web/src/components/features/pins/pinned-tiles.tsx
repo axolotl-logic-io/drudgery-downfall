@@ -1,11 +1,9 @@
 "use client";
 
 import type { JSX, ReactNode } from "react";
-import {
-  ReorderableItem,
-  ReorderableList,
-} from "@/components/ui/placement.tsx";
-import type { ReorderTile } from "@/components/ui/placement-types.ts";
+import type { ReorderTile } from "@/components/ui/reorder-context.ts";
+import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
+import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import type { PinEdge } from "@/domain/passages/passage-pin-layout.ts";
 
 const PINNED_TILE =

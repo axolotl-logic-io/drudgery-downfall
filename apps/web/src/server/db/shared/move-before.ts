@@ -1,6 +1,7 @@
 // Moving one row of an ordered set, such as a list's items or a Zotero
 // Collection list's references, to a new place among the others.
-import { type AnyColumn, type SQL, sql } from "drizzle-orm";
+import type { AnyColumn, SQL } from "drizzle-orm";
+import { integersById } from "@/server/db/shared/integers-by-id.ts";
 
 // The position each of ids takes once id moves to just before the id
 // before, or to the end when before is undefined, as an SQL expression of
@@ -29,13 +30,10 @@ function moveBefore(
     return "unchanged";
   }
   rest.splice(to, 0, id);
-  const positions = sql.join(
-    rest.map(
-      (each, position) => sql`when ${each}::uuid then ${position}::integer`,
-    ),
-    sql` `,
+  return integersById(
+    idColumn,
+    rest.map((each, position) => [each, position]),
   );
-  return sql`case ${idColumn} ${positions} end`;
 }
 
 export { moveBefore };

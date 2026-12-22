@@ -1,65 +1,54 @@
 "use server";
 
+import { savedPassageChange } from "@/actions/passages/saved-passage-change.ts";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type {
-  GrimoireActionResult,
-  SavedGrimoireAction,
-} from "@/domain/grimoires/grimoire-action.ts";
+import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
   type PassageHistoryRequest,
+  type SavedPassageChange,
 } from "@/domain/passages/task.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
-
-interface SavedPassageChangeAction extends SavedGrimoireAction {
-  readonly historyRequest?: PassageHistoryRequest;
-}
 
 async function changeTaskAction(
   request: unknown,
-): Promise<GrimoireActionResult<SavedPassageChangeAction>> {
+): Promise<GrimoireActionResult<SavedPassageChange>> {
   const user = await requireUser();
   const input = PASSAGE_CHANGE_REQUEST.safeParse(request);
   if (!input.success) {
     return { kind: "problem", text: PASSAGES_COPY.invalidChange };
   }
-  try {
-    const { questId, listId, change } = input.data;
-    const written = await writePassageContents(
-      user.id,
-      questId,
-      listId,
-      change,
-    );
-    if (change.kind === "place" && written.result === "unchanged") {
-      return { kind: "saved" };
-    }
-    if (written.result !== "saved") {
-      return {
-        kind: "problem",
-        text: PASSAGES_COPY.changeProblems[written.result],
-      };
-    }
-    if (change.kind === "move" || change.kind === "place") {
-      return { kind: "saved" };
-    }
-    const { version } = written;
-    let kind: PassageHistoryRequest["change"]["kind"] = "undo";
-    if (change.kind === "undo") {
-      kind = "redo";
-    }
-    return {
-      kind: "saved",
-      historyRequest: { questId, listId, change: { kind, version } },
-    };
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { kind: "problem", text: error.message };
-    }
-    throw error;
-  }
+  return await refuseAppError(
+    async (): Promise<GrimoireActionResult<SavedPassageChange>> => {
+      const { questId, listId, change } = input.data;
+      const written = await writePassageContents(
+        user.id,
+        questId,
+        listId,
+        change,
+      );
+      if (change.kind === "place" && written.result === "unchanged") {
+        return { kind: "saved" };
+      }
+      if (written.result !== "saved") {
+        return {
+          kind: "problem",
+          text: PASSAGES_COPY.changeProblems[written.result],
+        };
+      }
+      if (change.kind === "move" || change.kind === "place") {
+        return { kind: "saved" };
+      }
+      let kind: PassageHistoryRequest["change"]["kind"] = "undo";
+      if (change.kind === "undo") {
+        kind = "redo";
+      }
+      return savedPassageChange({ questId, listId }, written.version, kind);
+    },
+    (text) => ({ kind: "problem", text }),
+  );
 }
 
 export { changeTaskAction };

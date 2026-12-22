@@ -6,7 +6,10 @@ import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
-import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
+import {
+  TASK_EDITOR,
+  validateNewText,
+} from "@/components/features/passages/task-editor.ts";
 import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
@@ -14,7 +17,6 @@ import type { Passage } from "@/domain/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
 import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
-import { hasSameText } from "@/shared/rules/passages/task-text.ts";
 
 import { TaskComposer } from "./task-composer.tsx";
 
@@ -62,16 +64,8 @@ function TaskDialog({
   }
 
   const validate = useCallback(
-    (text: string): ReturnType<EditorOptions["validate"]> => {
-      const checked = TASK_EDITOR.validate(text);
-      if ("text" in checked && !hasSameText({ text: initial }, checked.text)) {
-        const same = contents.find((item) => hasSameText(item, checked.text));
-        if (same !== undefined) {
-          return { problem: ADD_COPY.already(same.text, same.checkedOff) };
-        }
-      }
-      return checked;
-    },
+    (text: string): ReturnType<EditorOptions["validate"]> =>
+      validateNewText(contents, text, initial),
     [contents, initial],
   );
   const save = useCallback(
@@ -121,13 +115,11 @@ function TaskDialog({
         cancelLabel: PASSAGES_COPY.cancel,
         submitLabel,
         pending,
-        modal: {
-          title,
-          closeLabel: PASSAGES_COPY.close,
-          trigger: null,
-          initiallyOpen: true,
-          onCloseAutoFocus: closed,
-        },
+        title,
+        closeLabel: PASSAGES_COPY.close,
+        trigger: null,
+        initiallyOpen: true,
+        onCloseAutoFocus: closed,
       }}
     />
   );

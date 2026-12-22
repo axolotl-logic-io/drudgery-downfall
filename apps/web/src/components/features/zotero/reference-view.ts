@@ -1,5 +1,9 @@
-import type { ReferenceChange } from "@/domain/zotero/zotero.ts";
+import type {
+  ReferenceChange,
+  ZoteroReferenceId,
+} from "@/domain/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/zotero/zotero-passage.ts";
+import { romanNumeral } from "@/shared/format/roman-numeral.ts";
 import { doesEntryMatch } from "@/shared/text/zotero/works-cited.ts";
 
 // What one person's view of a Zotero List passage leaves out. The
@@ -93,6 +97,24 @@ function splitReferences<Reference extends { readonly buried: boolean }>(
   return { open, buried };
 }
 
+// The rubric numeral of each reference's notes, counted down the list in
+// view: the first reference's notes are i and ii, the next one's iii.
+function noteNumerals(
+  references: readonly ZoteroReference[],
+): ReadonlyMap<ZoteroReferenceId, readonly string[]> {
+  const numerals = new Map<ZoteroReferenceId, readonly string[]>();
+  let count = 0;
+  for (const reference of references) {
+    const first = count + 1;
+    numerals.set(
+      reference.id,
+      reference.notes.map((_note, index) => romanNumeral(first + index)),
+    );
+    count += reference.notes.length;
+  }
+  return numerals;
+}
+
 function withMove(
   references: readonly ZoteroReference[],
   { id, before }: Extract<ReferenceChange, { kind: "move" }>,
@@ -137,6 +159,7 @@ export {
   filtersOn,
   isShownChecked,
   NO_FILTERS,
+  noteNumerals,
   referencesInView,
   splitReferences,
   withReferenceChange,

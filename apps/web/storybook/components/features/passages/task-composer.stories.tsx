@@ -20,13 +20,11 @@ const meta = preview.meta({
     validate,
     save,
     dialog: {
-      modal: {
-        title: "Add a task",
-        closeLabel: "Close",
-        trigger: TRIGGER,
-        onCloseAutoFocus: keepFocus,
-        initiallyOpen: true,
-      },
+      title: "Add a task",
+      closeLabel: "Close",
+      trigger: TRIGGER,
+      onCloseAutoFocus: keepFocus,
+      initiallyOpen: true,
       cancelLabel: "Cancel",
       submitLabel: "Add",
       pending: "Adding…",
@@ -50,6 +48,5 @@ export const Repeating = meta.story({
   args: {
     dialog: undefined,
     repeat: { save: "Save", saving: "Saving…" },
-    multiline: true,
   },
 });

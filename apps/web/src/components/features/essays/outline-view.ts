@@ -122,5 +122,29 @@ function movePreview(
   return nodes;
 }
 
+// The folds with a section and every section around it open.
+function foldsShowing(
+  folded: ReadonlySet<string>,
+  nodes: readonly OutlineNode[],
+  parentId: NodeId | null,
+): ReadonlySet<string> {
+  const next = new Set(folded);
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  for (
+    let parent = parentId;
+    parent !== null;
+    parent = byId.get(parent)?.parentId ?? null
+  ) {
+    next.delete(parent);
+  }
+  return next;
+}
+
 export type { OutlineDialogMode, OutlineRow };
-export { movePreview, OUTLINE_PROBLEMS, outlineView, siblingMove };
+export {
+  foldsShowing,
+  movePreview,
+  OUTLINE_PROBLEMS,
+  outlineView,
+  siblingMove,
+};

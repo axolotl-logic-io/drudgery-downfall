@@ -1,3 +1,4 @@
+import { relations } from "drizzle-orm";
 import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./users.ts";
 
@@ -25,6 +26,12 @@ export const sessions = pgTable(
   },
   (table) => [index("sessions_user_id_idx").on(table.userId)],
 );
+
+// Lets Better Auth read a session and its user in one query. It looks the
+// relation up by the name user.
+export const sessionRelations = relations(sessions, ({ one }) => ({
+  user: one(users, { fields: [sessions.userId], references: [users.id] }),
+}));
 
 // Better Auth's accounts: a user's ways of signing in besides emailed links,
 // such as a password or another site's. The site offers none, so the table

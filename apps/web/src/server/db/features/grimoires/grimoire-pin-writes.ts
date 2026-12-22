@@ -1,17 +1,17 @@
-import { and, asc, eq, inArray, max, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { PinEdge } from "@/domain/passages/passage-pin-layout.ts";
 import type { PinResult } from "@/domain/pins.ts";
-import { inTransaction, type Transaction } from "@/server/db/shared/client.ts";
-import { lockPassageGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
+import { lockGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
+import { integersById } from "@/server/db/shared/integers-by-id.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
+import { writeTransaction } from "@/server/db/shared/write-transaction.ts";
 import { grimoirePins } from "@/server/db/tables/grimoire-pins.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages } from "@/server/db/tables/passages.ts";
-import { users } from "@/server/db/tables/users.ts";
-import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { withPinChange } from "@/shared/rules/passages/passage-pin-layout.ts";
 
 interface GrimoirePinPlacement {
@@ -22,21 +22,23 @@ interface GrimoirePinPlacement {
 
 type PinWrite = "missing" | "unchanged" | readonly GrimoireId[];
 
-// Appends a pin under the same account lock used by Life creation.
-async function appendGrimoirePin(
+function pinOf(user: UserId, questId: GrimoireId): SQL | undefined {
+  return and(eq(grimoirePins.userId, user), eq(grimoirePins.questId, questId));
+}
+
+// The user's pin of the quest, or null without one. Undefined when the quest
+// isn't open to user. Call it once the quest is locked.
+async function readPin(
   tx: Transaction,
   user: UserId,
   questId: GrimoireId,
-): Promise<void> {
-  const [last] = await tx
-    .select({ position: max(grimoirePins.position) })
-    .from(grimoirePins)
-    .where(eq(grimoirePins.userId, user));
-  await tx.insert(grimoirePins).values({
-    userId: user,
-    questId,
-    position: (last?.position ?? -1) + 1,
-  });
+): Promise<typeof grimoirePins.$inferSelect | null | undefined> {
+  const [quest] = await tx
+    .select({ pin: grimoirePins })
+    .from(quests)
+    .leftJoin(grimoirePins, pinOf(user, questId))
+    .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
+  return quest?.pin;
 }
 
 async function movePin(
@@ -109,21 +111,17 @@ async function movePin(
     return "unchanged";
   }
   const ids = changes.map(({ id }) => id);
-  const positions = sql.join(
-    changes.map(
-      ({ id, position }) => sql`when ${id}::uuid then ${position}::integer`,
-    ),
-    sql` `,
-  );
-  const rows = sql.join(
-    changes.map(({ id, row }) => sql`when ${id}::uuid then ${row}::integer`),
-    sql` `,
-  );
   await tx
     .update(grimoirePins)
     .set({
-      position: sql`case ${grimoirePins.questId} ${positions} end`,
-      row: sql`case ${grimoirePins.questId} ${rows} end`,
+      position: integersById(
+        grimoirePins.questId,
+        changes.map(({ id, position }) => [id, position]),
+      ),
+      row: integersById(
+        grimoirePins.questId,
+        changes.map(({ id, row }) => [id, row]),
+      ),
     })
     .where(
       and(eq(grimoirePins.userId, user), inArray(grimoirePins.questId, ids)),
@@ -138,25 +136,18 @@ async function changeGrimoirePin(
   ids: readonly GrimoireId[],
   write: (tx: Transaction) => Promise<PinWrite>,
 ): Promise<PinResult> {
-  const outcome = await withAppErrors("changeGrimoirePin", () =>
-    inTransaction(async (tx): Promise<PinWrite> => {
-      const [account] = await tx
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.id, user))
-        .for("no key update");
-      if (account === undefined) {
-        return "missing";
-      }
-      const locked = await lockPassageGrimoires(tx, user, ids);
-      if (
-        locked.length !== ids.length ||
-        locked.some(({ status }) => status !== "active")
-      ) {
+  const outcome = await writeTransaction(
+    "changeGrimoirePin",
+    async (tx): Promise<PinWrite> => {
+      const locked = await lockGrimoires(tx, user, ids, {
+        active: ids,
+        strength: "no key update",
+      });
+      if (locked === "missing") {
         return "missing";
       }
       return await write(tx);
-    }),
+    },
   );
   if (typeof outcome === "string") {
     return outcome;
@@ -171,22 +162,25 @@ function pinGrimoire(
   shouldBePinned: boolean,
 ): Promise<PinResult> {
   return changeGrimoirePin(user, [questId], async (tx) => {
-    const here = and(
-      eq(grimoirePins.userId, user),
-      eq(grimoirePins.questId, questId),
-    );
-    const [pin] = await tx
-      .select({ id: grimoirePins.questId })
-      .from(grimoirePins)
-      .where(here);
-    const isPinned = pin !== undefined;
+    const pin = await readPin(tx, user, questId);
+    if (pin === undefined) {
+      return "missing";
+    }
+    const isPinned = pin !== null;
     if (isPinned === shouldBePinned) {
       return "unchanged";
     }
     if (shouldBePinned) {
-      await appendGrimoirePin(tx, user, questId);
+      // The account's lock keeps another pin from taking this place.
+      const next = tx
+        .select({ position: sql`coalesce(max(position), -1) + 1` })
+        .from(grimoirePins)
+        .where(eq(grimoirePins.userId, user));
+      await tx
+        .insert(grimoirePins)
+        .values({ userId: user, questId, position: sql`${next}` });
     } else {
-      await tx.delete(grimoirePins).where(here);
+      await tx.delete(grimoirePins).where(pinOf(user, questId));
     }
     return [questId];
   });
@@ -216,15 +210,8 @@ function setGrimoirePinPassages(
   listIds: readonly PassageId[] | null,
 ): Promise<PinResult> {
   return changeGrimoirePin(user, [questId], async (tx) => {
-    const here = and(
-      eq(grimoirePins.userId, user),
-      eq(grimoirePins.questId, questId),
-    );
-    const [pin] = await tx
-      .select({ shownPassageIds: grimoirePins.shownPassageIds })
-      .from(grimoirePins)
-      .where(here);
-    if (pin === undefined) {
+    const pin = await readPin(tx, user, questId);
+    if (pin === undefined || pin === null) {
       return "missing";
     }
     let checked: PassageId[] | null = null;
@@ -248,7 +235,10 @@ function setGrimoirePinPassages(
     } else if (pin.shownPassageIds === null) {
       return "unchanged";
     }
-    await tx.update(grimoirePins).set({ shownPassageIds: checked }).where(here);
+    await tx
+      .update(grimoirePins)
+      .set({ shownPassageIds: checked })
+      .where(pinOf(user, questId));
     return [questId];
   });
 }

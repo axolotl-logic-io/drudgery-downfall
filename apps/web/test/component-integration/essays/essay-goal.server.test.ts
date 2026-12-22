@@ -31,7 +31,7 @@ describe("essay word goal", () => {
       name: "Night trains",
     };
     const outlineTags = await tagsKeptBy(() =>
-      readEssayOutline(owner.id, questId, address.essayId),
+      readEssayOutline(owner.id, address),
     );
     const toolsTags = await tagsKeptBy(() => readEssayTools(owner.id, address));
 
@@ -49,9 +49,9 @@ describe("essay word goal", () => {
 
     expect([...outlineTags].some((tag) => expired.has(tag))).toBe(true);
     expect([...toolsTags].some((tag) => expired.has(tag))).toBe(true);
-    await expect(
-      readEssayOutline(owner.id, questId, address.essayId),
-    ).resolves.toMatchObject({ wordGoal: 2000 });
+    await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
+      wordGoal: 2000,
+    });
     await expect(readEssayTools(owner.id, address)).resolves.toMatchObject({
       wordGoal: 2000,
     });
@@ -69,9 +69,9 @@ describe("essay word goal", () => {
     await expect(
       savePassageAction({}, formOf({ ...renamed, wordGoal: "" })),
     ).resolves.toStrictEqual({ saved: true });
-    await expect(
-      readEssayOutline(member.id, questId, address.essayId),
-    ).resolves.toMatchObject({ wordGoal: null });
+    await expect(readEssayOutline(member.id, address)).resolves.toMatchObject({
+      wordGoal: null,
+    });
     await expect(readEssayTools(member.id, address)).resolves.toMatchObject({
       wordGoal: null,
     });

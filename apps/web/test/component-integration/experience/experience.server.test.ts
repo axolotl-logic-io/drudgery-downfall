@@ -1,10 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { saveQuickAdd } from "@/actions/passages/quick-add-actions.ts";
-import {
-  removeEssay,
-  saveParagraph,
-} from "@/server/db/features/essays/essay-writes.ts";
-import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { removeEssay } from "@/server/db/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
@@ -15,6 +12,7 @@ import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 
@@ -155,7 +153,7 @@ describe("experience", () => {
         listId: tasks.id,
         text: "Order cones",
       }),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    ).resolves.toMatchObject({ kind: "saved" });
     expect((await readExperience(owner.id)).counts.adding).toBe(1);
   });
 });

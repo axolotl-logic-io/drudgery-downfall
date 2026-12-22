@@ -1,9 +1,11 @@
 "use server";
 
 import { z } from "zod";
+import { savedPassageChange } from "@/actions/passages/saved-passage-change.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
 import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import type { SavedPassageChange } from "@/domain/passages/task.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 
@@ -16,16 +18,22 @@ const MARK_REQUEST = z.object({
 
 async function markTaskPeriodAction(
   request: unknown,
-): Promise<GrimoireActionResult> {
+): Promise<GrimoireActionResult<SavedPassageChange>> {
   const user = await requireUser();
-  const change = MARK_REQUEST.safeParse(request).data;
-  if (
-    change === undefined ||
-    (await markTaskPeriod(user.id, change.questId, change)) === "unavailable"
-  ) {
+  const mark = MARK_REQUEST.safeParse(request).data;
+  if (mark === undefined) {
     return { kind: "problem", text: HOME_COPY.markUnavailable };
   }
-  return { kind: "saved" };
+  const { questId } = mark;
+  const marked = await markTaskPeriod(user.id, questId, mark);
+  if (marked.result === "unavailable") {
+    return { kind: "problem", text: HOME_COPY.markUnavailable };
+  }
+  if (marked.change === undefined) {
+    return { kind: "saved" };
+  }
+  const { listId, version } = marked.change;
+  return savedPassageChange({ questId, listId }, version);
 }
 
 export { markTaskPeriodAction };

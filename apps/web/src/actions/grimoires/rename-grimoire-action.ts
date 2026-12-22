@@ -2,13 +2,13 @@
 
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { GRIMOIRES_COPY } from "@/copy/grimoires.ts";
 import type { RenameState } from "@/domain/grimoires/rename-state.ts";
 import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { renameGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
-import { AppError } from "@/shared/errors/app-error.ts";
 import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 
 const RENAME_FORM = z.object({ questId: GRIMOIRE_ID, name: z.string() });
@@ -32,18 +32,18 @@ async function renameGrimoireAction(
       ),
     };
   }
-  try {
-    const { questId } = input.data;
-    if ((await renameGrimoire(user.id, questId, checked.name)) === "missing") {
-      notFound();
-    }
-    return { kind: "saved", name: checked.name };
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { kind: "invalid", message: error.message };
-    }
-    throw error;
-  }
+  return await refuseAppError(
+    async (): Promise<RenameState> => {
+      const { questId } = input.data;
+      if (
+        (await renameGrimoire(user.id, questId, checked.name)) === "missing"
+      ) {
+        notFound();
+      }
+      return { kind: "saved", name: checked.name };
+    },
+    (message) => ({ kind: "invalid", message }),
+  );
 }
 
 export { renameGrimoireAction };

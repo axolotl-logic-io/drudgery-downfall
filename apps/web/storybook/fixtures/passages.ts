@@ -1,11 +1,8 @@
-import { createRef } from "react";
-import { fn } from "storybook/test";
 import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
 import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
-import type { useEntry } from "@/hooks/use-entry.ts";
 
 // Shared passage data for the stories of a passage's parts: its rows, its
 // search, and its dialogs.
@@ -108,24 +105,8 @@ const STREAK_PASSAGES: StreakTaskPassages = {
   defaults: { daily: TASKS.id },
 };
 
-// An add field's state, as useEntry gives it, holding text.
-function entryWith(
-  text: string,
-  problem?: string,
-): ReturnType<typeof useEntry> {
-  return {
-    text,
-    problem,
-    inputRef: createRef<HTMLInputElement>(),
-    change: fn(),
-    submit: fn((): Promise<void> => Promise.resolve()),
-    clear: fn(),
-  };
-}
-
 export {
   DONE_TASK,
-  entryWith,
   MOVE_GRIMOIRES,
   OPEN_TASK,
   RECURRING_TASK,

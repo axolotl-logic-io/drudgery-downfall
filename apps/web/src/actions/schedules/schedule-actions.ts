@@ -9,7 +9,7 @@ import {
   SCHEDULE_REQUEST,
 } from "@/domain/schedules/passage-schedule.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { readPassageSchedules } from "@/server/db/features/schedules/schedule-reads.ts";
+import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
 import {
   removePassageSchedule,
   savePassageSchedule,

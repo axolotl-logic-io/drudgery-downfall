@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  pinGrimoireAction,
-  placeGrimoirePinAction,
+  changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/grimoires/grimoire-pin-actions.ts";
 import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
@@ -31,9 +30,13 @@ describe("personal grimoire pins", () => {
     }
 
     await expect(
-      doesWriteExpireRead(read, () => pinGrimoireAction(first.id, true)),
+      doesWriteExpireRead(read, () =>
+        changeGrimoirePinAction({ kind: "pin", id: first.id, pinned: true }),
+      ),
     ).resolves.toBe(true);
-    await expect(pinGrimoireAction(second.id, true)).resolves.toStrictEqual({
+    await expect(
+      changeGrimoirePinAction({ kind: "pin", id: second.id, pinned: true }),
+    ).resolves.toStrictEqual({
       ok: true,
     });
     await expect(pinGrimoire(her.id, first.id, true)).resolves.toBe(
@@ -44,7 +47,9 @@ describe("personal grimoire pins", () => {
       second.id,
     ]);
     await expect(
-      doesWriteExpireRead(read, () => pinGrimoireAction(first.id, false)),
+      doesWriteExpireRead(read, () =>
+        changeGrimoirePinAction({ kind: "pin", id: first.id, pinned: false }),
+      ),
     ).resolves.toBe(true);
     expect((await read()).map(({ id }) => id)).toStrictEqual([second.id]);
     expect(
@@ -66,7 +71,12 @@ describe("personal grimoire pins", () => {
 
     await expect(
       doesWriteExpireRead(read, () =>
-        placeGrimoirePinAction(third.id, second.id, "right"),
+        changeGrimoirePinAction({
+          kind: "move",
+          id: third.id,
+          target: second.id,
+          edge: "right",
+        }),
       ),
     ).resolves.toBe(true);
     expect(pinRows(await read())).toStrictEqual([
@@ -152,7 +162,9 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toBe(true);
     await expect(read()).resolves.toStrictEqual([]);
-    await expect(pinGrimoireAction(quest.id, false)).resolves.toStrictEqual({
+    await expect(
+      changeGrimoirePinAction({ kind: "pin", id: quest.id, pinned: false }),
+    ).resolves.toStrictEqual({
       ok: false,
     });
     await expect(
@@ -170,10 +182,14 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toBe(true);
     await expect(read()).resolves.toStrictEqual([]);
-    await expect(pinGrimoireAction(quest.id, true)).resolves.toStrictEqual({
+    await expect(
+      changeGrimoirePinAction({ kind: "pin", id: quest.id, pinned: true }),
+    ).resolves.toStrictEqual({
       ok: false,
     });
-    await expect(placeGrimoirePinAction(quest.id)).resolves.toStrictEqual({
+    await expect(
+      changeGrimoirePinAction({ kind: "move", id: quest.id }),
+    ).resolves.toStrictEqual({
       ok: false,
     });
     await expect(
@@ -219,20 +235,31 @@ describe("personal grimoire pins", () => {
     const quest = await herData.quest();
     const unknown = crypto.randomUUID();
 
-    await expect(pinGrimoireAction("bad-id", true)).resolves.toStrictEqual({
+    await expect(
+      changeGrimoirePinAction({ kind: "pin", id: "bad-id", pinned: true }),
+    ).resolves.toStrictEqual({
       ok: false,
     });
-    await expect(pinGrimoireAction(unknown, true)).resolves.toStrictEqual({
+    await expect(
+      changeGrimoirePinAction({ kind: "pin", id: unknown, pinned: true }),
+    ).resolves.toStrictEqual({
       ok: false,
     });
-    await expect(pinGrimoireAction(quest.id, true)).resolves.toStrictEqual({
+    await expect(
+      changeGrimoirePinAction({ kind: "pin", id: quest.id, pinned: true }),
+    ).resolves.toStrictEqual({
       ok: true,
     });
     await expect(
-      placeGrimoirePinAction(quest.id, unknown, "right"),
+      changeGrimoirePinAction({
+        kind: "move",
+        id: quest.id,
+        target: unknown,
+        edge: "right",
+      }),
     ).resolves.toStrictEqual({ ok: false });
     await expect(
-      placeGrimoirePinAction(quest.id, undefined, "right"),
+      changeGrimoirePinAction({ kind: "move", id: quest.id, edge: "right" }),
     ).resolves.toStrictEqual({ ok: false });
     await expect(
       setGrimoirePinPassagesAction(quest.id, ["bad-id"]),

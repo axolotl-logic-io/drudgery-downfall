@@ -20,5 +20,22 @@ type PinChange<Id extends string> =
       readonly edge?: PinEdge | undefined;
     };
 
+// A pin or a move of what id names, as withPinChange applies it.
+function pinChange<Id extends string>(
+  id: z.core.$ZodType<Id>,
+): z.ZodType<PinChange<Id>> {
+  return z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("pin"), id, pinned: z.boolean() }),
+    z
+      .object({
+        kind: z.literal("move"),
+        id,
+        target: z.optional(id),
+        edge: PIN_EDGE.optional(),
+      })
+      .refine(({ target, edge }) => edge === undefined || target !== undefined),
+  ]);
+}
+
 export type { PassagePin, PinChange, PinEdge };
-export { PIN_EDGE };
+export { pinChange };

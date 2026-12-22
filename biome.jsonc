@@ -3,9 +3,9 @@
 // off for frameworks this app does not use, each under a comment naming the
 // framework, and in the scoped overrides at the end, each of which names its
 // files and the framework or platform practice that needs it. The policy
-// exceptions are the size and complexity metrics (#187) and the nursery rules
-// that contradict this codebase's conventions, each listed by name below;
-// every other rule of their groups stays on.
+// exceptions are the function size and complexity metrics (#187) and the
+// nursery rules that contradict this codebase's conventions, each listed by
+// name below; every other rule of their groups stays on.
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "plugins": [
@@ -133,11 +133,11 @@
       "includes": ["**"],
       "linter": {
         "rules": {
-          // File length, function length and cognitive complexity are design
-          // signals for an explicit Safe Refactor task (#187), not default
-          // gate failures. Only these metric rules are off; the rest of the
-          // complexity and style groups, and every other group, stay on.
-          // Biome has no separate cyclomatic complexity rule.
+          // Function length and cognitive complexity are design signals for an
+          // explicit Safe Refactor task (#187), not default gate failures.
+          // Only these metric rules are off; the rest of the complexity group,
+          // and every other group, stay on. File length has its own limit
+          // under "style". Biome has no separate cyclomatic complexity rule.
           "complexity": {
             "noExcessiveCognitiveComplexity": "off",
             "noExcessiveLinesPerFunction": "off"
@@ -199,8 +199,11 @@
             "noReactNativeDeepImports": "off"
           },
           "style": {
-            // A size metric (#187), as for complexity above.
-            "noExcessiveLinesPerFile": "off",
+            // Split a file, or find what it repeats, before it gets longer.
+            "noExcessiveLinesPerFile": {
+              "level": "error",
+              "options": { "maxLines": 300, "skipBlankLines": true }
+            },
             // The opposite of useEarlyContinue below: loops skip an item
             // first, with `continue`, so the work stays at the top level.
             "noContinue": "off",

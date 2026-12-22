@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect } from "react";
+import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
@@ -9,14 +9,13 @@ import { useNotification } from "@/hooks/use-notification.ts";
 interface Flee {
   readonly busy: boolean;
   readonly flee: () => void;
+  readonly headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
 // Flees the fight in progress and offers Undo in the notification. Flee's
-// button goes away with the fight, so the caller says where focus moves.
-function useFlee(
-  fight: FightInProgress | undefined,
-  moveFocus: () => void,
-): Flee {
+// button goes away with the fight, so focus moves to the card's heading.
+function useFlee(fight: FightInProgress | undefined): Flee {
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const show = useNotification();
   useLayoutEffect(
     () => (): void => {
@@ -33,7 +32,7 @@ function useFlee(
       return;
     }
     const { id, monster } = fight;
-    moveFocus();
+    headingRef.current?.focus({ preventScroll: true });
     show(undefined);
     function formProblem(message: string): void {
       show(message, { error: true });
@@ -61,8 +60,8 @@ function useFlee(
         formProblem,
       },
     );
-  }, [fight, moveFocus, run, show, start]);
-  return { busy, flee };
+  }, [fight, run, show, start]);
+  return { busy, flee, headingRef };
 }
 
 export { useFlee };

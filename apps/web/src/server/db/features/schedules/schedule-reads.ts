@@ -1,26 +1,20 @@
 // The schedules of the passages in the user's Active grimoires: the one
 // that colors the header now, and today's passages on Home with their
-// tasks. Also one passage's schedules, which its settings list.
+// tasks.
 
 import { and, asc, eq, inArray } from "drizzle-orm";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { PASSAGE_KIND } from "@/domain/passages/passage.ts";
 import {
-  type PassageSchedule,
   SCHEDULE_REQUEST,
   type ScheduleColor,
   type ScheduleTask,
   type TodayPassage,
 } from "@/domain/schedules/passage-schedule.ts";
-import { getDb, type Transaction } from "@/server/db/shared/client.ts";
-import {
-  keepGrimoiresRead,
-  keepGrimoiresReadToday,
-} from "@/server/db/shared/grimoire-read-cache.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
 import {
+  grimoireOpenTo,
   passageOpenTo,
   passageScheduleOpenTo,
   taskOpenTo,
@@ -32,6 +26,7 @@ import {
   passages,
   tasks,
 } from "@/server/db/tables/passages.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
 import {
@@ -40,100 +35,119 @@ import {
   isOnWeekday,
   weekTimeIn,
 } from "@/shared/rules/schedules/schedule-hours.ts";
+import {
+  addDays,
+  localDate,
+  startOfDate,
+} from "@/shared/rules/streaks/streaks.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 const SECOND_MS = 1000;
-const MIDNIGHT_SEARCH_MS = 108_000_000;
 
 type ScheduledPassage = Omit<TodayPassage, "hours" | "tasks"> & {
   readonly id: string;
   readonly days: readonly number[];
   readonly startMinute: number;
   readonly endMinute: number;
+  // A task's check-off lasts by the day of its grimoire's owner.
+  readonly ownerTimeZone: string;
 };
 
-function scheduleDay(timeZone: string): {
-  readonly today: string;
-  readonly seconds: number;
-} {
-  const formatter = new Intl.DateTimeFormat("sv-SE", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  const now = systemNow().getTime();
-  const today = formatter.format(now);
-  let low = now;
-  let high = now + MIDNIGHT_SEARCH_MS;
-  while (high - low > SECOND_MS) {
-    const middle = Math.floor((low + high) / 2);
-    if (formatter.format(middle) === today) {
-      low = middle;
-    } else {
-      high = middle;
-    }
-  }
-  return { today, seconds: Math.max(1, Math.ceil((high - now) / SECOND_MS)) };
+// Seconds from now to the end of the day in a time zone, at least one.
+function secondsLeftInDay(now: Date, timeZone: string): number {
+  const tomorrow = addDays(localDate(now, timeZone), 1);
+  const milliseconds =
+    startOfDate(tomorrow, timeZone).getTime() - now.getTime();
+  return Math.max(1, Math.ceil(milliseconds / SECOND_MS));
 }
 
 // The schedules of the passages in the user's Active grimoires, in the
 // order of their day. Schedules with the same hours keep the order of their
-// grimoires and passages.
+// grimoires and passages. The same query gives every grimoire open to the
+// user, whose tags the read keeps, so the first schedule in any of them
+// expires it.
 async function readScheduledPassages(
   user: UserId,
 ): Promise<readonly ScheduledPassage[]> {
   "use cache";
-  keepRead(user, []);
   return await withAppErrors("readScheduledPassages", async () => {
-    const rows = await getDb()
+    const db = getDb();
+    const scheduled = db
       .select({
         id: passageSchedules.id,
         days: passageSchedules.days,
         startMinute: passageSchedules.startMinute,
         endMinute: passageSchedules.endMinute,
         color: passageSchedules.color,
+        createdAt: passageSchedules.createdAt,
+        listId: passageSchedules.listId,
         questId: passages.questId,
-        listId: passages.id,
         name: passages.name,
         type: passages.type,
-        grimoire: quests.name,
+        position: passages.position,
       })
       .from(passageSchedules)
       .innerJoin(passages, eq(passages.id, passageSchedules.listId))
-      .innerJoin(quests, eq(quests.id, passages.questId))
-      .where(
-        and(
-          passageScheduleOpenTo(user),
-          passageOpenTo(user),
-          eq(quests.status, "active"),
-        ),
+      .where(and(passageScheduleOpenTo(user), passageOpenTo(user)))
+      .as("scheduled");
+    // One row for each schedule in an Active grimoire, and one for each
+    // other grimoire, without a schedule.
+    const rows = await db
+      .select({
+        questId: quests.id,
+        grimoire: quests.name,
+        ownerTimeZone: users.timeZone,
+        id: scheduled.id,
+        days: scheduled.days,
+        startMinute: scheduled.startMinute,
+        endMinute: scheduled.endMinute,
+        color: scheduled.color,
+        listId: scheduled.listId,
+        name: scheduled.name,
+        type: scheduled.type,
+      })
+      .from(quests)
+      .innerJoin(users, eq(users.id, quests.userId))
+      .leftJoin(
+        scheduled,
+        and(eq(scheduled.questId, quests.id), eq(quests.status, "active")),
       )
+      .where(grimoireOpenTo(user))
       .orderBy(
         asc(quests.createdAt),
-        asc(passages.position),
-        asc(passageSchedules.createdAt),
-        asc(passageSchedules.id),
+        asc(scheduled.position),
+        asc(scheduled.createdAt),
+        asc(scheduled.id),
       );
-    await keepGrimoiresRead(user);
+    keepRead(
+      user,
+      rows.flatMap(({ questId }) => parseGrimoireId(questId) ?? []),
+    );
     return byStartTime(
-      rows.flatMap(({ days, startMinute, endMinute, color, ...passage }) => {
-        const schedule = SCHEDULE_REQUEST.safeParse({
-          days,
-          startMinute,
-          endMinute,
-          color,
-        }).data;
-        const questId = GRIMOIRE_ID.safeParse(passage.questId).data;
-        const type = PASSAGE_KIND.safeParse(passage.type).data;
-        if (
-          schedule === undefined ||
-          questId === undefined ||
-          type === undefined
-        ) {
-          return [];
-        }
-        return [{ ...passage, ...schedule, questId, type }];
-      }),
+      rows.flatMap(
+        ({ id, days, startMinute, endMinute, color, ...passage }) => {
+          const schedule = SCHEDULE_REQUEST.safeParse({
+            days,
+            startMinute,
+            endMinute,
+            color,
+          }).data;
+          const questId = parseGrimoireId(passage.questId);
+          const type = PASSAGE_KIND.safeParse(passage.type).data;
+          const { listId, name } = passage;
+          if (
+            id === null ||
+            listId === null ||
+            name === null ||
+            schedule === undefined ||
+            questId === undefined ||
+            type === undefined
+          ) {
+            return [];
+          }
+          return [{ ...passage, ...schedule, id, listId, name, questId, type }];
+        },
+      ),
     );
   });
 }
@@ -187,120 +201,60 @@ async function readTodaySchedules(
   readonly passages: readonly TodayPassage[];
 }> {
   "use cache";
-  const { today, seconds } = scheduleDay(timeZone);
-  keepRead(user, [], seconds);
+  const now = systemNow();
+  const today = localDate(now, timeZone);
   const weekday = new Date(`${today}T00:00:00.000Z`).getUTCDay();
   const todays = (await readScheduledPassages(user)).filter((schedule) =>
     isOnWeekday(schedule, weekday),
   );
+  const withTasks = todays.filter(({ type }) => type === "task");
+  // Kept until the user's day ends, or sooner the day of an owner whose tasks
+  // it shows. readScheduledPassages adds the tags of every open grimoire.
+  const timeZones = new Set([
+    timeZone,
+    ...withTasks.map(({ ownerTimeZone }) => ownerTimeZone),
+  ]);
+  keepRead(
+    user,
+    [],
+    Math.min(...[...timeZones].map((zone) => secondsLeftInDay(now, zone))),
+  );
+  let rows: Awaited<ReturnType<typeof tasksOf>> = [];
+  if (withTasks.length > 0) {
+    rows = await tasksOf(
+      [...new Set(withTasks.map(({ listId }) => listId))],
+      user,
+    );
+  }
   // Today's schedules come in start order, so each passage's first one is
   // its earliest, and the passages follow their earliest start.
-  const byPassage = new Map<string, Omit<TodayPassage, "tasks">>();
-  for (const schedule of todays) {
-    const { id, startMinute, endMinute, questId, listId, name, type } =
-      schedule;
-    const hours = { id, startMinute, endMinute };
-    const found = byPassage.get(listId);
-    if (found === undefined) {
-      byPassage.set(listId, {
+  const byPassage = Map.groupBy(todays, ({ listId }) => listId);
+  const scheduled = [...byPassage.values()].flatMap((schedules) => {
+    const [first] = schedules;
+    if (first === undefined) {
+      return [];
+    }
+    const { questId, listId, name, type, grimoire, color } = first;
+    return [
+      {
         questId,
         listId,
         name,
         type,
-        grimoire: schedule.grimoire,
-        color: schedule.color,
-        hours: [hours],
-      });
-    } else {
-      byPassage.set(listId, {
-        ...found,
-        hours: [...found.hours, hours],
-      });
-    }
-  }
-  const taskPassages = [...byPassage.values()]
-    .filter(({ type }) => type === "task")
-    .map(({ listId }) => listId);
-  let rows: Awaited<ReturnType<typeof tasksOf>> = [];
-  if (taskPassages.length > 0) {
-    rows = await tasksOf(taskPassages, user);
-  }
-  await keepGrimoiresReadToday(user);
-  const scheduled = [...byPassage.values()].map((passage) => ({
-    ...passage,
-    tasks: rows
-      .filter(({ listId }) => listId === passage.listId)
-      .map(({ id, text, checkedOff }) => ({ id, text, checkedOff })),
-  }));
+        grimoire,
+        color,
+        hours: schedules.map(({ id, startMinute, endMinute }) => ({
+          id,
+          startMinute,
+          endMinute,
+        })),
+        tasks: rows
+          .filter((task) => task.listId === listId)
+          .map(({ id, text, checkedOff }) => ({ id, text, checkedOff })),
+      },
+    ];
+  });
   return { today, passages: scheduled };
 }
 
-interface PassageAddress {
-  readonly questId: GrimoireId;
-  readonly listId: PassageId;
-}
-
-type Db = Transaction | ReturnType<typeof getDb>;
-
-// The passage's schedules in start-time order, or undefined when the
-// passage isn't open to user.
-async function schedulesOf(
-  db: Db,
-  user: UserId,
-  { questId, listId }: PassageAddress,
-): Promise<readonly PassageSchedule[] | undefined> {
-  const [passage] = await db
-    .select({ id: passages.id })
-    .from(passages)
-    .where(
-      and(
-        eq(passages.questId, questId),
-        eq(passages.id, listId),
-        passageOpenTo(user),
-      ),
-    );
-  if (passage === undefined) {
-    return undefined;
-  }
-  const rows = await db
-    .select({
-      id: passageSchedules.id,
-      days: passageSchedules.days,
-      startMinute: passageSchedules.startMinute,
-      endMinute: passageSchedules.endMinute,
-      color: passageSchedules.color,
-    })
-    .from(passageSchedules)
-    .where(
-      and(eq(passageSchedules.listId, listId), passageScheduleOpenTo(user)),
-    )
-    .orderBy(
-      asc(passageSchedules.startMinute),
-      asc(passageSchedules.createdAt),
-      asc(passageSchedules.id),
-    );
-  return rows.flatMap(({ id, ...fields }) => {
-    const schedule = SCHEDULE_REQUEST.safeParse(fields).data;
-    if (schedule === undefined) {
-      return [];
-    }
-    return [{ id, ...schedule }];
-  });
-}
-
-function readPassageSchedules(
-  user: UserId,
-  passage: PassageAddress,
-): Promise<readonly PassageSchedule[] | undefined> {
-  return withAppErrors("readPassageSchedules", () =>
-    schedulesOf(getDb(), user, passage),
-  );
-}
-
-export {
-  type PassageAddress,
-  readPassageSchedules,
-  readScheduleHeader,
-  readTodaySchedules,
-  schedulesOf,
-};
+export { readScheduleHeader, readTodaySchedules };

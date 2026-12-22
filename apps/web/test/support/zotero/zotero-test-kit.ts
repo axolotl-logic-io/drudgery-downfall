@@ -8,7 +8,6 @@ import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { createGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { readZoteroPassage } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
@@ -17,6 +16,7 @@ import {
   finishZoteroConnection,
 } from "@/server/zotero/zotero-connection.ts";
 import { importZoteroCollection } from "@/server/zotero/zotero-sync.ts";
+import { createGrimoire } from "../grimoires/create-grimoire.ts";
 import {
   addZoteroCollection,
   addZoteroItem,

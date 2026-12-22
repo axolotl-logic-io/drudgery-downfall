@@ -15,6 +15,7 @@ import { createAuthEndpoint } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import {
   deriveKey,
@@ -23,9 +24,10 @@ import {
   newToken,
 } from "@/server/auth/emailed-link.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { getPool } from "@/server/db/shared/client.ts";
 import {
   accounts,
+  sessionRelations,
   sessions,
   verifications,
 } from "@/server/db/tables/sessions.ts";
@@ -105,9 +107,6 @@ async function sendSignInLink({
   );
 }
 
-// The options read their settings and the database when Better Auth is made,
-// on first use, never at import, so builds need neither. makeAuth adds the
-// secret and the site's origin.
 // The plugins, typed exactly, since the endpoints Better Auth offers follow
 // from them.
 type SitePlugins = [
@@ -117,22 +116,37 @@ type SitePlugins = [
     readonly endpoints: { readonly startSession: typeof startSession };
   },
 ];
-type AuthOptions = BetterAuthOptions & {
+// The site's own columns of users, typed exactly, so a session's user has
+// them. No request can set them (input: false), and the database fills in
+// those that a new account is made without.
+type UserFields = Record<
+  "role" | "accountState" | "timeZone",
+  { readonly type: "string"; readonly input: false }
+>;
+type AuthOptions = Omit<BetterAuthOptions, "user"> & {
   readonly secret: string;
+  user: { additionalFields: UserFields };
   plugins: SitePlugins;
 };
 
+// The options read their settings and the database when Better Auth is made,
+// on first use, never at import, so builds need neither. makeAuth adds the
+// secret and the site's origin.
 const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   get database(): ReturnType<typeof drizzleAdapter> {
-    return drizzleAdapter(getDb(), {
-      provider: "pg",
-      schema: {
-        user: users,
-        session: sessions,
-        account: accounts,
-        verification: verifications,
-      },
-    });
+    // The tables, by Better Auth's names for them, and the relation it joins a
+    // session to its user by.
+    const schema = {
+      user: users,
+      session: sessions,
+      account: accounts,
+      verification: verifications,
+      sessionRelations,
+    };
+    // Its own Drizzle client, on the app's pool: only one made with the
+    // relation can join.
+    const db = drizzle({ client: getPool(), schema });
+    return drizzleAdapter(db, { provider: "pg", schema });
   },
   telemetry: { enabled: false },
   // The site's own limits (src/server/db/features/accounts/rate-limits.ts)
@@ -140,7 +154,9 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
   rateLimit: { enabled: false },
   user: {
     additionalFields: {
-      accountState: { type: "string", required: false, input: false },
+      role: { type: "string", input: false },
+      accountState: { type: "string", input: false },
+      timeZone: { type: "string", input: false },
     },
   },
   session: {
@@ -162,7 +178,7 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     },
   },
   advanced: {
-    database: { generateId: "uuid" },
+    database: { generateId: "uuid", joins: true },
     useSecureCookies: false,
     cookies: {
       session_token: {

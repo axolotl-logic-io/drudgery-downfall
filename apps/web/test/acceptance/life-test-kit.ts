@@ -3,7 +3,7 @@
 
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/ids.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { listGrimoires } from "../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 
 // The user's own Life, which signing in or ensureLife has made: not one

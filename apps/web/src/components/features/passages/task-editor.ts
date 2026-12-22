@@ -1,7 +1,10 @@
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { TASK_TEXT } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { hasSameText } from "@/shared/rules/passages/task-text.ts";
 
 // How a task's text is edited and checked, in every passage kind.
 const TASK_EDITOR: EditorOptions = {
@@ -17,4 +20,26 @@ const TASK_EDITOR: EditorOptions = {
   },
 };
 
-export { TASK_EDITOR };
+// Checks a task's text as TASK_EDITOR does, and refuses one that the passage
+// already has, saying why. A task can keep its own text, current.
+function validateNewText(
+  contents: readonly Task[],
+  value: string,
+  current = "",
+): ReturnType<EditorOptions["validate"]> {
+  const checked = TASK_EDITOR.validate(value);
+  if ("text" in checked && !hasSameText({ text: current }, checked.text)) {
+    const same = contents.find((item) => hasSameText(item, checked.text));
+    if (same !== undefined) {
+      return {
+        problem: GRIMOIRE_OVERVIEW_COPY.adder.already(
+          same.text,
+          same.checkedOff,
+        ),
+      };
+    }
+  }
+  return checked;
+}
+
+export { TASK_EDITOR, validateNewText };

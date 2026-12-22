@@ -9,7 +9,7 @@ import {
 
 const PARAGRAPH = "+ Paragraph";
 const SECTION = "+ Section";
-const ADD_NOTE = "Add a note";
+const NOTES: typeof ZOTERO_COPY.notes = ZOTERO_COPY.notes;
 const ZOTERO_LIST: string = PASSAGES_COPY.kinds["zotero-collection"];
 
 function wordCount(count: number): string {
@@ -176,16 +176,16 @@ const ESSAY_COPY = Object.freeze({
   // The Notes tab of the grimoire panel on an essay's pages.
   notes: {
     heading: "Essay notes",
-    add: ADD_NOTE,
+    add: NOTES.add,
     field: "Note",
     edit: "Edit",
     delete: "Delete",
-    save: "Save note",
+    save: NOTES.save,
     saving: "Saving…",
     cancel: "Cancel",
     hint: "Everyone who can edit the essay sees its notes.",
-    empty: `To add a note, select ${ADD_NOTE} above.`,
-    problem: "Write the note in 1 to 4000 characters.",
+    empty: `To add a note, select ${NOTES.add} above.`,
+    problem: NOTES.problem,
     unavailable: "The essay or note is no longer available.",
     failed: "The note wasn’t saved. Try again.",
   },

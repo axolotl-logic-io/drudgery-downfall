@@ -46,7 +46,7 @@ async function isEqualInConstantTime(
 }
 
 // The HMAC-SHA1 of the message, keyed by the secret, as OAuth 1.0a signs
-// a request (src/server/infrastructure/zotero/zotero-api.ts).
+// a request (src/server/infrastructure/zotero/zotero-oauth.ts).
 async function hmacSha1(secret: string, message: string): Promise<ArrayBuffer> {
   const params: HmacImportParams = { name: "HMAC", hash: "SHA-1" };
   const key = await crypto.subtle.importKey(

@@ -1,0 +1,37 @@
+// Which essays a query may reach, and what a write to one essay carries.
+import { and, eq } from "drizzle-orm";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
+import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
+import { passages } from "@/server/db/tables/passages.ts";
+
+interface EssayWrite {
+  readonly tx: Transaction;
+  readonly address: EssayAddress;
+  readonly user: UserId;
+  readonly at: Date;
+}
+
+// The quest's essays, when it is open to user.
+function grimoireEssayScope(
+  user: UserId,
+  questId: GrimoireId,
+): ReturnType<typeof and> {
+  return and(
+    eq(passages.questId, questId),
+    eq(passages.type, "essay"),
+    passageOpenTo(user),
+  );
+}
+
+// The essay at address, when it is open to user.
+function essayScope(
+  user: UserId,
+  { questId, essayId }: EssayAddress,
+): ReturnType<typeof and> {
+  return and(eq(passages.id, essayId), grimoireEssayScope(user, questId));
+}
+
+export type { EssayWrite };
+export { essayScope, grimoireEssayScope };
