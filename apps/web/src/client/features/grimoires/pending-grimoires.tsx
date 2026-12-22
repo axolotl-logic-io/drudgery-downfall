@@ -1,7 +1,9 @@
 "use client";
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { SectionLabel } from "@/components/ui/section-label.tsx";
+import { TextLink } from "@/components/ui/typography.tsx";
 import { PENDING_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
@@ -11,8 +13,6 @@ import type {
 } from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import { SectionLabel } from "@/shared/presentation/ui/section-label.tsx";
-import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 // One invitation as a notice: who invited the user to which quest, with
 // Accept and Decline.

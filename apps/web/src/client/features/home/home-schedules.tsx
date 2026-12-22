@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
+import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
 import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
@@ -19,7 +20,6 @@ import {
 } from "@/shared/format/calendar-days.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 
 // The task of a scheduled passage, with the passage it sits in.
 interface PlacedTask {

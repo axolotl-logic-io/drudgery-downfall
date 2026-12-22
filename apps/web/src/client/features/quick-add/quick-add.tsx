@@ -14,11 +14,13 @@ import {
 } from "react";
 import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { closePanelAround } from "@/client/shared/close-panel-around.ts";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { grimoireOption } from "@/client/shared/grimoire-option.ts";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { SelectField } from "@/client/shared/ui/field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { SelectField } from "@/components/ui/field.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import {
   useGrimoireAction,
@@ -31,8 +33,6 @@ import {
   type QuickAddRequest,
 } from "@/shared/domain/passages/quick-add.ts";
 import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
-import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 
 type SaveQuickAdd = (
   request: QuickAddRequest,

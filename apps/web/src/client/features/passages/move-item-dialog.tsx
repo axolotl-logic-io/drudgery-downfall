@@ -1,21 +1,21 @@
 "use client";
 
 import type { JSX } from "react";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { grimoireOption } from "@/client/shared/grimoire-option.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/client/shared/ui/dialog-actions.tsx";
-import { SelectField } from "@/client/shared/ui/field.tsx";
+} from "@/components/ui/dialog-actions.tsx";
+import { SelectField } from "@/components/ui/field.tsx";
+import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { ItemMoveDialogProps } from "@/hooks/use-item-move.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { MovePassage } from "@/shared/domain/passages/move-choices.ts";
 import type { Task } from "@/shared/domain/passages/task.ts";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 
 function taskHint(
   item: Task,

@@ -3,8 +3,17 @@
 import Link from "next/link";
 import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
 import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { buttonAppearance } from "@/components/ui/button-appearance.ts";
+import { HealthChange } from "@/components/ui/health-change.tsx";
+import { HealthMeter } from "@/components/ui/health-meter.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
+import {
+  VitalLabel,
+  VitalRows,
+  VitalValue,
+} from "@/components/ui/vital-rows.tsx";
 import { formatAmount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { useFlee } from "@/hooks/use-flee.ts";
@@ -22,15 +31,6 @@ import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/shared/presentation/fights/monster-art-classes.ts";
 import { MonsterAttackStat } from "@/shared/presentation/fights/monster-details.tsx";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
-import { HealthChange } from "@/shared/presentation/ui/health-change.tsx";
-import { HealthMeter } from "@/shared/presentation/ui/health-meter.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import {
-  VitalLabel,
-  VitalRows,
-  VitalValue,
-} from "@/shared/presentation/ui/vital-rows.tsx";
 
 const FIGHT_LINE = "area-fight-line font-heading text-muted text-sm italic";
 

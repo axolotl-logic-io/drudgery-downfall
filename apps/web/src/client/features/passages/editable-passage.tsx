@@ -17,9 +17,13 @@ import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-car
 import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
 import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
 import { keepFocus } from "@/client/shared/keep-focus.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
-import { ReorderableList } from "@/client/shared/ui/placement.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { FolioDivider } from "@/components/ui/folio-divider.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { ReorderableList } from "@/components/ui/placement.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
@@ -49,10 +53,6 @@ import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
 import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
-import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
-import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 
 import { PassageAdd, PassageTaskGroups } from "./passage-add.tsx";
 import { TaskRow } from "./task-row.tsx";

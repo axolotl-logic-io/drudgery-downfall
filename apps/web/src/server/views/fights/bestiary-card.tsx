@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PROFILE_COPY } from "@/copy/profile.ts";
@@ -12,7 +13,6 @@ import {
   MonsterDetails,
   UnlockCircle,
 } from "@/shared/presentation/fights/monster-details.tsx";
-import { Heading, TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 const SLAYING_DATE = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",

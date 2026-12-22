@@ -10,6 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { FormStatus } from "@/components/ui/form-message.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
 import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
 import { circleAt, titleOf } from "@/shared/domain/experience/experience.ts";
@@ -20,8 +22,6 @@ import type {
 } from "@/shared/domain/experience/feedback-totals.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;

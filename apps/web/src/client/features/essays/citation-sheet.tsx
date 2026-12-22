@@ -11,10 +11,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { SearchField } from "@/client/shared/ui/search-field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { buttonAppearance } from "@/components/ui/button-appearance.ts";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
+import { TextInput } from "@/components/ui/field-control.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { SearchField } from "@/components/ui/search-field.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import {
   CITATION_TEXT,
@@ -23,9 +26,6 @@ import {
   type CitationReference,
   matchingReferences,
 } from "@/shared/domain/essays/citation.ts";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
-import { TextInput } from "@/shared/presentation/ui/field-control.tsx";
-import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import { WorksCitedText } from "@/shared/presentation/zotero/works-cited-text.tsx";
 
 function ReferenceChoice({

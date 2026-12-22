@@ -13,9 +13,12 @@ import {
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
-import { LocalTime } from "@/client/shared/local-time.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { SearchField } from "@/client/shared/ui/search-field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { LocalTime } from "@/components/ui/local-time.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { SearchField } from "@/components/ui/search-field.tsx";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
@@ -24,9 +27,6 @@ import {
   PassageEmpty,
   PassageHeader,
 } from "@/shared/presentation/passages/passage-heading.tsx";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import {
   NO_FILTERS,
   type ReferenceFilters,

@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 
 // A field that adds list items one after another: Enter or its button adds
 // the text, then empties the field and keeps focus in it, so the next item

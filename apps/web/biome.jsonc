@@ -279,12 +279,12 @@
         "src/client/shared/close-panel-around.ts",
         "src/client/features/experience/experience-feedback.tsx",
         "src/server/views/experience/progress-ring.tsx",
-        "src/shared/presentation/ui/progress-arc.tsx",
+        "src/components/ui/progress-arc.tsx",
         "src/client/features/appearance/appearance-choices.tsx",
         "src/client/features/quick-add/quick-add.tsx",
-        "src/client/shared/ui/button.tsx",
-        "src/client/shared/ui/field.tsx",
-        "src/shared/presentation/ui/form-message.tsx"
+        "src/components/ui/button.tsx",
+        "src/components/ui/field.tsx",
+        "src/components/ui/form-message.tsx"
       ],
       "linter": {
         "rules": {

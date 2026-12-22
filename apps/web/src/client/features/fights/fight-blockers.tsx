@@ -1,6 +1,6 @@
 import type { JSX } from "react";
+import { TextLink } from "@/components/ui/typography.tsx";
 import type { FightBlocker } from "@/shared/presentation/fights/fight-view.ts";
-import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 // What stops a fight starting and where the user can clear it.
 function FightBlockers({

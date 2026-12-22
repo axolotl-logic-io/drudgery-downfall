@@ -11,15 +11,17 @@ import {
   useTransition,
 } from "react";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { DialogCancel } from "@/client/shared/ui/dialog-actions.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
-} from "@/client/shared/ui/dialog-steps.tsx";
-import { TextField } from "@/client/shared/ui/field.tsx";
+} from "@/components/ui/dialog-steps.tsx";
+import { TextField } from "@/components/ui/field.tsx";
+import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
@@ -29,8 +31,6 @@ import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
-import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;

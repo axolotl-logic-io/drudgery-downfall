@@ -2,14 +2,14 @@
 
 import { Tabs } from "@base-ui/react/tabs";
 import type { JSX, ReactNode } from "react";
-import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { Tab, TabList } from "@/components/ui/tabs.tsx";
 import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
 import {
   type GrimoirePanelTab,
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
 } from "@/hooks/use-grimoire-panel-tab.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const TAB_ICONS = {
   essay: "list-essay",

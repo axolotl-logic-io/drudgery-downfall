@@ -3,6 +3,7 @@
 import { type JSX, type RefObject, useCallback } from "react";
 import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
+import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
@@ -10,7 +11,6 @@ import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
 import { type Passage, sameText } from "@/shared/domain/passages/passage.ts";
 import type { Task, TaskChange } from "@/shared/domain/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 
 import { TaskComposer } from "./task-composer.tsx";
 

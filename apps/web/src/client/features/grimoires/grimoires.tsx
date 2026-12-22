@@ -23,10 +23,17 @@ import { takeLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
 import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
 import { PinnedGrimoireCard } from "@/client/features/grimoires/pinned-grimoire-card.tsx";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { PinTable } from "@/client/shared/ui/pin-table.tsx";
-import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
-import { SearchField } from "@/client/shared/ui/search-field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Card } from "@/components/ui/card.tsx";
+import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
+import { FolioSection } from "@/components/ui/folio-section.tsx";
+import { FormStatus, Notice } from "@/components/ui/form-message.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { PinTable } from "@/components/ui/pin-table.tsx";
+import { PinnedSection } from "@/components/ui/pinned-section.tsx";
+import { SearchField } from "@/components/ui/search-field.tsx";
+import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
+import { SectionHead } from "@/components/ui/section-head.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
@@ -50,16 +57,6 @@ import {
   type GrimoiresProps,
   shownFolios,
 } from "@/shared/presentation/grimoires/grimoire-folios.ts";
-import { Card } from "@/shared/presentation/ui/card.tsx";
-import {
-  FinderLink,
-  FinderRow,
-} from "@/shared/presentation/ui/finder-results.tsx";
-import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
-import { FormStatus, Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
-import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 
 const SEARCH_DELAY_MS = 250;
 

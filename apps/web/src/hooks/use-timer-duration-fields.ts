@@ -1,5 +1,5 @@
 import { type ComponentProps, useCallback, useState } from "react";
-import type { NativeSelectField } from "@/client/shared/ui/field.tsx";
+import type { NativeSelectField } from "@/components/ui/field.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { useRememberedDurations } from "@/hooks/use-remembered-durations.ts";
 import {

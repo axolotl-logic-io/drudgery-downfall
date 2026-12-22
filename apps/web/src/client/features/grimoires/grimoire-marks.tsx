@@ -1,10 +1,10 @@
 import type { JSX } from "react";
+import { FinderTag } from "@/components/ui/finder-results.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { GRIMOIRE_SHARING_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
-import { FinderTag } from "@/shared/presentation/ui/finder-results.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 // A grimoire's marks beside its name: who it's shared with, whether it
 // rests, and whether it was deleted.

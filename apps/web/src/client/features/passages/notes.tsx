@@ -9,19 +9,15 @@ import {
   useState,
 } from "react";
 import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { NoteEditor } from "@/client/shared/ui/note-editor.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { NoteEditor } from "@/components/ui/note-editor.tsx";
+import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { NOTE_MAX } from "@/shared/domain/notes/plain-note.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import type { ZoteroReferenceNote } from "@/shared/domain/zotero/zotero-passage.ts";
-import {
-  NoteBody,
-  NoteEntry,
-  NoteList,
-} from "@/shared/presentation/ui/note-list.tsx";
 
 const COPY: typeof ZOTERO_COPY.notes = ZOTERO_COPY.notes;
 

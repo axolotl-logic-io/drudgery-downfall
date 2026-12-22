@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { fn } from "storybook/test";
 import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const validate: typeof TASK_EDITOR.validate = TASK_EDITOR.validate;

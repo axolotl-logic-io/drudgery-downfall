@@ -4,7 +4,7 @@ import {
   ContextParagraph,
   ContextSheet,
 } from "@/client/features/essays/paragraph-context.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { Seal } from "@/shared/presentation/ui/seal.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { Seal } from "@/components/ui/seal.tsx";
 
 // A grimoire's seal: a sun for Life, otherwise its name's initial. A
 // resting grimoire's seal fades, as its row does.

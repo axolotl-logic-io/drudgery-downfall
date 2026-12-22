@@ -12,13 +12,13 @@ import {
   useState,
 } from "react";
 import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
-import { slideFromNow } from "@/client/shared/panel-slide.ts";
-import { SidePanel } from "@/client/shared/side-panel.tsx";
+import { PanelRule } from "@/components/ui/panel-section.tsx";
+import { slideFromNow } from "@/components/ui/panel-slide.ts";
+import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { CREDITS_COPY } from "@/copy/credits.ts";
 import { SITE_PANEL_COPY } from "@/copy/site.ts";
 import { usePanelLocation } from "@/hooks/use-panel-location.ts";
 import { useWideScreen } from "@/hooks/use-wide-screen.ts";
-import { PanelRule } from "@/shared/presentation/ui/panel-section.tsx";
 
 // Whether a plain click follows a panel link in this tab, which closes the
 // panel at once. A click that opens the link elsewhere leaves it open.

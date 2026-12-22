@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 import { requestSignInLinkAction } from "@/actions/accounts/request-sign-in-link.ts";
 import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
+import { TextLink } from "@/components/ui/typography.tsx";
 import { LOGIN_COPY } from "@/copy/login.ts";
 import { SIGNUP_COPY } from "@/copy/signup.ts";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
-import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 export const metadata: Metadata = {
   title: SIGNUP_COPY.title,

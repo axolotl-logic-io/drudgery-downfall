@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
+import { FormStatus } from "@/components/ui/form-message.tsx";
+import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 
 const FORM_LINES: readonly string[] = [
   "Amount",

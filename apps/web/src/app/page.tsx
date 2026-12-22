@@ -4,6 +4,10 @@ import { FightCard } from "@/client/features/fights/fight-card.tsx";
 import { HomePins } from "@/client/features/home/home-pins.tsx";
 import { HomeSchedules } from "@/client/features/home/home-schedules.tsx";
 import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import {
+  PageWorkspace,
+  WorkspaceContent,
+} from "@/components/ui/page-workspace.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
 import { HOME_COPY } from "@/copy/home.ts";
@@ -19,10 +23,6 @@ import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-pas
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { fightView } from "@/shared/presentation/fights/fight-view.ts";
 import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
-import {
-  PageWorkspace,
-  WorkspaceContent,
-} from "@/shared/presentation/ui/page-workspace.tsx";
 
 // One cadence's Home widget: its streak table and when its streaks start.
 function streaks(

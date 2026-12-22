@@ -8,13 +8,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { TextField } from "@/client/shared/ui/field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { TextField } from "@/components/ui/field.tsx";
+import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import {
   IDLE,
   type LinkRequestState,
 } from "@/shared/domain/accounts/link-request-state.ts";
-import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface LinkRequestFormWords {
   readonly emailLabel: string;

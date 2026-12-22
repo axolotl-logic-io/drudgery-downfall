@@ -5,6 +5,7 @@ import { HeaderPanelControl } from "@/client/features/site/header-panel-control.
 import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
+import { PanelLabel, PanelRule } from "@/components/ui/panel-section.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { HOME_COPY } from "@/copy/home.ts";
@@ -15,10 +16,6 @@ import { SIGNUP_COPY } from "@/copy/signup.ts";
 import { SITE_PANEL_COPY } from "@/copy/site.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
-import {
-  PanelLabel,
-  PanelRule,
-} from "@/shared/presentation/ui/panel-section.tsx";
 
 // The ids of the site panel's two groups' names. The header is on every
 // page once, so they are unique.

@@ -10,11 +10,12 @@ import {
   useTransition,
 } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "@/components/ui/button.tsx";
+import { FormStatus } from "@/components/ui/form-message.tsx";
 import {
   type Mount,
   MountContext,
-} from "@/client/shared/notification-mount.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
+} from "@/components/ui/notification-mount.ts";
 import { SITE_COPY } from "@/copy/site.ts";
 import {
   NotificationContext,
@@ -22,7 +23,6 @@ import {
   type Publish,
 } from "@/hooks/use-notification.ts";
 import { usePanelLocation } from "@/hooks/use-panel-location.ts";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface Entry extends NotificationOptions {
   readonly owner: string;

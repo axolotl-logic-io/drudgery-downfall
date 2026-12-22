@@ -1,7 +1,11 @@
 "use client";
 
 import { type JSX, type ReactNode, useId } from "react";
-import { PinTable } from "@/client/shared/ui/pin-table.tsx";
+import { FolioSection } from "@/components/ui/folio-section.tsx";
+import { Notice } from "@/components/ui/form-message.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { PinTable } from "@/components/ui/pin-table.tsx";
+import { SectionHead } from "@/components/ui/section-head.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
@@ -9,10 +13,6 @@ import type {
   PassageSummary,
   PinChanger,
 } from "@/shared/presentation/passages/passage-summary.ts";
-import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
-import { Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;

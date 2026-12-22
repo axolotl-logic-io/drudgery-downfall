@@ -16,13 +16,16 @@ import {
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import { Notes } from "@/client/features/passages/notes.tsx";
 import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
-import { ActionsMenu, MenuAction } from "@/client/shared/ui/actions-menu.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { FormStatus } from "@/components/ui/form-message.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import {
   ReorderableItem,
   ReorderableList,
   ReorderHandle,
-} from "@/client/shared/ui/placement.tsx";
+} from "@/components/ui/placement.tsx";
+import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
@@ -44,9 +47,6 @@ import {
   PassageSection,
 } from "@/shared/presentation/passages/passage-heading.tsx";
 import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 import {
   filtersOn,
   type ReferenceFilters,

@@ -1,7 +1,7 @@
+import { Panel } from "@/components/ui/panel.tsx";
+import { SectionRule } from "@/components/ui/section-rule.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 import { PageFrame } from "@/shared/presentation/page-frame.tsx";
-import { SectionRule } from "@/shared/presentation/section-rule.tsx";
-import { Panel } from "@/shared/presentation/ui/panel.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

@@ -2,7 +2,13 @@
 
 import { type JSX, type SubmitEvent, useCallback, useId } from "react";
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import {
+  AddBox,
+  AddBoxField,
+  AddBoxHint,
+  AddBoxRow,
+} from "@/components/ui/add-box.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { useEntry } from "@/hooks/use-entry.ts";
@@ -14,12 +20,6 @@ import {
   PassageEmpty,
   PassageSection,
 } from "@/shared/presentation/passages/passage-heading.tsx";
-import {
-  AddBox,
-  AddBoxField,
-  AddBoxHint,
-  AddBoxRow,
-} from "@/shared/presentation/ui/add-box.tsx";
 
 type TaskGroup = (
   items: readonly Task[],

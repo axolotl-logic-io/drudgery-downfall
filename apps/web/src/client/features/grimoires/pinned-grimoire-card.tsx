@@ -9,9 +9,10 @@ import {
   ActionsMenu,
   MenuCheck,
   MenuSeparator,
-} from "@/client/shared/ui/actions-menu.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
+} from "@/components/ui/actions-menu.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { PinnedCard } from "@/components/ui/pinned-card.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import {
   type GrimoireListEntry,
@@ -25,7 +26,6 @@ import {
   type PassageSummary,
   passageSize,
 } from "@/shared/presentation/passages/passage-summary.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function PassageChoice({
   id,

@@ -6,12 +6,10 @@ import {
   ActionsMenu,
   MenuAction,
   MenuLink,
-} from "@/client/shared/ui/actions-menu.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import {
-  ReorderableItem,
-  ReorderHandle,
-} from "@/client/shared/ui/placement.tsx";
+} from "@/components/ui/actions-menu.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { ReorderableItem, ReorderHandle } from "@/components/ui/placement.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
@@ -20,7 +18,6 @@ import {
   nodeLabel,
 } from "@/shared/domain/essays/outline.ts";
 import { paragraphPath } from "@/shared/paths/essay-path.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import type { OutlineDialogMode, OutlineRow } from "./outline-view.ts";
 
 function EssayNode({

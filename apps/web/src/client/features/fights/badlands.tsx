@@ -7,7 +7,12 @@ import {
   FightHitPoints,
   FightPortrait,
 } from "@/client/features/fights/fight-card.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Card } from "@/components/ui/card.tsx";
+import { Notice } from "@/components/ui/form-message.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
+import { TextLink } from "@/components/ui/typography.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { useFlee } from "@/hooks/use-flee.ts";
@@ -33,11 +38,6 @@ import {
   MonsterAttackStat,
   MonsterMedallion,
 } from "@/shared/presentation/fights/monster-details.tsx";
-import { Card } from "@/shared/presentation/ui/card.tsx";
-import { Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { WorkspaceContent } from "@/shared/presentation/ui/page-workspace.tsx";
-import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 // Starts a fight with a monster.
 type Choose = (monster: MonsterId) => void;

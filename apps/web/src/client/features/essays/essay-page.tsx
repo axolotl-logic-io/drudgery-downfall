@@ -2,7 +2,8 @@
 
 import { type JSX, useCallback, useOptimistic, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { ReorderableList } from "@/client/shared/ui/placement.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { ReorderableList } from "@/components/ui/placement.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
 import { useHydrated } from "@/hooks/use-hydrated.ts";
@@ -23,7 +24,6 @@ import {
 import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { PassageEmpty } from "@/shared/presentation/passages/passage-heading.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { EssayNode } from "./essay-node.tsx";
 import { OutlineDock, OutlineTotals } from "./outline-controls.tsx";
 import { OutlineDialog } from "./outline-dialog.tsx";

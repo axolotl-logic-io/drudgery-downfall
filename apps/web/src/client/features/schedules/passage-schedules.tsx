@@ -13,8 +13,10 @@ import {
   removePassageScheduleAction,
   savePassageScheduleAction,
 } from "@/actions/schedules/schedule-actions.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { TextField } from "@/client/shared/ui/field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { TextField } from "@/components/ui/field.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
+import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { SCHEDULES_COPY as COPY } from "@/copy/schedules.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
@@ -30,8 +32,6 @@ import {
   clockTime,
 } from "@/shared/domain/schedules/schedule-hours.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { SectionLabel } from "@/shared/presentation/ui/section-label.tsx";
 
 // A new schedule's hours until the user chooses others: 9:00 to 10:00 AM.
 const NEW_START = "09:00";

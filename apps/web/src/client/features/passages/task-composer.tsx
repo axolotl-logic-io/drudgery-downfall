@@ -11,18 +11,18 @@ import {
   useState,
 } from "react";
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/client/shared/ui/dialog-actions.tsx";
-import { TextField } from "@/client/shared/ui/field.tsx";
+} from "@/components/ui/dialog-actions.tsx";
+import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import { TextField } from "@/components/ui/field.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
-import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface ComposerDialog {
   readonly modal?: Pick<

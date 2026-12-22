@@ -1,16 +1,16 @@
 import type { JSX } from "react";
+import { HealthMeter } from "@/components/ui/health-meter.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import {
+  VitalLabel,
+  VitalRows,
+  VitalValue,
+} from "@/components/ui/vital-rows.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
 import { CircleProgress } from "@/server/views/experience/experience-card.tsx";
 import type { Experience } from "@/shared/domain/experience/experience.ts";
 import { MAX_HEALTH } from "@/shared/domain/health/health.ts";
-import { HealthMeter } from "@/shared/presentation/ui/health-meter.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import {
-  VitalLabel,
-  VitalRows,
-  VitalValue,
-} from "@/shared/presentation/ui/vital-rows.tsx";
 
 // The user's health and experience as two bars with labels and values.
 function Vitals({

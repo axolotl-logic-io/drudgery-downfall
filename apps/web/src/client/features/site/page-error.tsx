@@ -3,7 +3,8 @@
 import { type JSX, useEffect, useSyncExternalStore } from "react";
 import { SavedChoices } from "@/client/features/appearance/saved-choices.tsx";
 import { reloadForNewerBuild } from "@/client/shared/newer-build-reload.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
 import { PROBLEMS_COPY } from "@/copy/problems.ts";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import {
@@ -11,7 +12,6 @@ import {
   readAppErrorCase,
   userMessage,
 } from "@/shared/domain/app-error.ts";
-import { ProblemPanel } from "@/shared/presentation/ui/problem-panel.tsx";
 
 // The trail band's heading names the page wherever there is a band, and it
 // stays in the header when the page fails. Nothing changes it while the

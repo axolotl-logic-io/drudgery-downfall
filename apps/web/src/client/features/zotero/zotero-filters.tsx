@@ -6,11 +6,11 @@ import {
   MenuAction,
   MenuCheck,
   MenuSeparator,
-} from "@/client/shared/ui/actions-menu.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+} from "@/components/ui/actions-menu.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import {
   filtersOn,
   NO_FILTERS,

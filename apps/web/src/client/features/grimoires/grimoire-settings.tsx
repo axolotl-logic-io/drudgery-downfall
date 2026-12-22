@@ -12,13 +12,14 @@ import {
 } from "react";
 import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/client/shared/ui/dialog-actions.tsx";
-import { TextField } from "@/client/shared/ui/field.tsx";
+} from "@/components/ui/dialog-actions.tsx";
+import { TextField } from "@/components/ui/field.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
@@ -27,7 +28,6 @@ import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-nam
 import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
 import type { RenameState } from "@/shared/domain/grimoires/rename-state.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 
 const IDLE: RenameState = { kind: "idle" };
 const STATUS_CONTROL = {

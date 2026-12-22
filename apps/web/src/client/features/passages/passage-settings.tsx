@@ -18,20 +18,22 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { PassageSchedules } from "@/client/features/schedules/passage-schedules.tsx";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { grimoireOption } from "@/client/shared/grimoire-option.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
+import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/client/shared/ui/dialog-actions.tsx";
+} from "@/components/ui/dialog-actions.tsx";
 import {
   NativeSelectField,
   SelectField,
   TextField,
-} from "@/client/shared/ui/field.tsx";
-import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+} from "@/components/ui/field.tsx";
+import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
@@ -51,8 +53,6 @@ import {
   type Passage,
 } from "@/shared/domain/passages/passage.ts";
 import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
 

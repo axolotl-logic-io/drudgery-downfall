@@ -2,7 +2,7 @@ import { fn } from "storybook/test";
 import type {
   EditorOptions,
   SplitOptions,
-} from "@/shared/presentation/ui/editable-list-contract.ts";
+} from "@/components/ui/editable-list-contract.ts";
 
 // The editor and Split action of a task list, for stories of list rows.
 

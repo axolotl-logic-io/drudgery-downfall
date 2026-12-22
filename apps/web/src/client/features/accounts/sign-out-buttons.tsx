@@ -5,10 +5,10 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/accounts/settings.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
+import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 
 // Sign out of this browser, or confirm ending every session.
 export function SignOutButtons(): JSX.Element {

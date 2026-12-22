@@ -9,7 +9,10 @@ import {
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
 import { HomeTaskAdd } from "@/client/features/passages/home-task-add.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { CheckSquare } from "@/components/ui/check-square.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { TextLink } from "@/components/ui/typography.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { formatCount } from "@/copy/count.ts";
 import { HOME_COPY } from "@/copy/home.ts";
@@ -37,9 +40,6 @@ import {
 } from "@/shared/domain/streaks/streaks.ts";
 import { periodName } from "@/shared/format/calendar-days.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import { CheckSquare } from "@/shared/presentation/ui/check-square.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 
 // The marks a square can be checked or unchecked on: every period up to the
 // quest's current one, before the task was added too.

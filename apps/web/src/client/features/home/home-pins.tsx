@@ -2,9 +2,12 @@
 
 import { type JSX, useId } from "react";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
-import { PinTable } from "@/client/shared/ui/pin-table.tsx";
-import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
-import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
+import { FolioSection } from "@/components/ui/folio-section.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
+import { PinTable } from "@/components/ui/pin-table.tsx";
+import { PinnedCard } from "@/components/ui/pinned-card.tsx";
+import { PinnedSection } from "@/components/ui/pinned-section.tsx";
+import { SectionHead } from "@/components/ui/section-head.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
 import { usePinSaver } from "@/hooks/use-pin-saver.ts";
 import {
@@ -18,9 +21,6 @@ import {
 } from "@/shared/domain/passages/passage-pin-layout.ts";
 import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
-import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 
 const PLACE = "home-table";
 

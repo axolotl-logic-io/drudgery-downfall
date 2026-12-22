@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { HeaderPanelContext } from "@/client/shared/header-panel-context.ts";
-import { SidePanel } from "@/client/shared/side-panel.tsx";
+import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import { usePanelLayout } from "@/hooks/use-panel-layout.ts";
 import { usePanelLocation } from "@/hooks/use-panel-location.ts";

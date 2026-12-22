@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { SelectField } from "@/client/shared/ui/field.tsx";
+import type { SelectField } from "@/components/ui/field.tsx";
 import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";

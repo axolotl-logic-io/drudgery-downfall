@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { JSX } from "react";
+import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
@@ -9,7 +10,6 @@ import {
 import { longWeekdayOf } from "@/shared/format/calendar-days.ts";
 import { essayExportPath } from "@/shared/paths/essay-path.ts";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 
 const DAY_CELL = "border-line/50 border-b px-2 py-1.5";
 

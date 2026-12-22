@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { useCopyUrl } from "@/hooks/use-copy-url.ts";
 import { useHydrated } from "@/hooks/use-hydrated.ts";

@@ -1,10 +1,11 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback, useRef } from "react";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { SelectField, TextField } from "@/client/shared/ui/field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
+import { SelectField, TextField } from "@/components/ui/field.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import {
   NODE_ID,
@@ -15,7 +16,6 @@ import {
   outlineChildren,
 } from "@/shared/domain/essays/outline.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/domain/passages/passage.ts";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 
 import type { OutlineDialogMode } from "./outline-view.ts";
 

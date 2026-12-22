@@ -12,10 +12,12 @@ import {
   createZoteroPassageAction,
   disconnectZoteroAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
-import { DialogStepFoot } from "@/client/shared/ui/dialog-steps.tsx";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
+import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";
+import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
@@ -25,8 +27,6 @@ import type {
   ZoteroSetup,
 } from "@/shared/domain/zotero/zotero-setup.ts";
 import { romanNumeral } from "@/shared/format/roman-numeral.ts";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { ReconnectForm } from "./zotero-passage-page.tsx";
 
 const COPY: typeof ZOTERO_COPY.setup = ZOTERO_COPY.setup;

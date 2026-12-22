@@ -13,15 +13,17 @@ import {
   useTransition,
 } from "react";
 import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { DialogCancel } from "@/client/shared/ui/dialog-actions.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
-} from "@/client/shared/ui/dialog-steps.tsx";
-import { TextAreaField, TextField } from "@/client/shared/ui/field.tsx";
+} from "@/components/ui/dialog-steps.tsx";
+import { TextAreaField, TextField } from "@/components/ui/field.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import {
   checkGrimoireName,
@@ -33,8 +35,6 @@ import {
   GRIMOIRE_TEMPLATES,
   type GrimoireTemplateId,
 } from "@/shared/domain/grimoires/grimoire-template.ts";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 // What the user entered in the dialog.
 interface Entered {

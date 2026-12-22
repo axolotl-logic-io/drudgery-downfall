@@ -18,15 +18,15 @@ import {
   exportMarkdown,
   exportPlain,
 } from "@/client/features/essays/export-formats.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Notice } from "@/components/ui/form-message.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { Switch } from "@/components/ui/switch.tsx";
+import { Tab, TabList } from "@/components/ui/tabs.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
-import { Notice } from "@/shared/presentation/ui/form-message.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
-import { Switch } from "@/shared/presentation/ui/switch.tsx";
 
 type Format = "rich" | "plain" | "markdown" | "word";
 const FORMATS: readonly Format[] = ["rich", "plain", "markdown", "word"];

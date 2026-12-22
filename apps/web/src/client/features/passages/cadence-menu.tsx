@@ -5,12 +5,12 @@ import {
   ActionsMenu,
   MenuAction,
   MenuSeparator,
-} from "@/client/shared/ui/actions-menu.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+} from "@/components/ui/actions-menu.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { useWideScreen } from "@/hooks/use-wide-screen.ts";
 import { CADENCES, type Cadence } from "@/shared/domain/streaks/streaks.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const ONE_OFF = "one-off";
 

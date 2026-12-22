@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { PASSAGES, PINS } from "../../../fixtures/grimoires.ts";
 

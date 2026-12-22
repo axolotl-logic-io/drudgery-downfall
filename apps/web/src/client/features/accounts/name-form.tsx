@@ -10,8 +10,8 @@ import {
   useState,
 } from "react";
 import { setNameAction } from "@/actions/accounts/profile.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { TextField } from "@/client/shared/ui/field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { TextField } from "@/components/ui/field.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import type { SetNameState } from "@/shared/domain/accounts/set-name-state.ts";

@@ -11,9 +11,13 @@ import {
   CompactTally,
   TallyCard,
 } from "@/client/features/tallies/tally-card.tsx";
-import { MenuAction } from "@/client/shared/ui/actions-menu.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { EditableListRow } from "@/client/shared/ui/editable-list.tsx";
+import { MenuAction } from "@/components/ui/actions-menu.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { EditableListRow } from "@/components/ui/editable-list.tsx";
+import type { SplitOptions } from "@/components/ui/editable-list-contract.ts";
+import { Icon } from "@/components/ui/icon.tsx";
+import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
+import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
@@ -26,10 +30,6 @@ import {
   type Task,
   type TaskChange,
 } from "@/shared/domain/passages/task.ts";
-import type { SplitOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
-import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
-import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 
 type RunChange = (change: TaskChange) => Promise<boolean>;
 

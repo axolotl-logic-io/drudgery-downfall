@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { SavedChoices } from "@/client/features/appearance/saved-choices.tsx";
+import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
 import { PROBLEMS_COPY } from "@/copy/problems.ts";
-import { ProblemPanel } from "@/shared/presentation/ui/problem-panel.tsx";
 
 // What a page that isn't found shows: the message saying what can't be
 // found. A page that isn't found while rendering arrives without the

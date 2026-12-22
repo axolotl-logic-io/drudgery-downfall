@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 

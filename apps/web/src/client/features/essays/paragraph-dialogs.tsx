@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { CitationSheetMode } from "@/hooks/use-paragraph-citations.ts";
 import type { ContextMode } from "@/hooks/use-paragraph-context.ts";

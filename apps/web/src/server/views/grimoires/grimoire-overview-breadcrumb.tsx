@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
+import { buttonAppearance } from "@/components/ui/button-appearance.ts";
+import { Icon } from "@/components/ui/icon.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { GrimoireSharingMark } from "@/shared/presentation/grimoires/grimoire-sharing-mark.tsx";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
   const deleted = grimoire.status === "deleted";

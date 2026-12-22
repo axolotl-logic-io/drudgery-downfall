@@ -8,8 +8,8 @@ import {
   useCallback,
   useState,
 } from "react";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { TextField } from "@/client/shared/ui/field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { TextField } from "@/components/ui/field.tsx";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
 import { parseAmount } from "@/shared/domain/tallies/tally.ts";
 

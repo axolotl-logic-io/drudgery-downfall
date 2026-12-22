@@ -1,8 +1,9 @@
 "use client";
 
 import { type JSX, type ReactElement, useCallback } from "react";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import {
   CONTEXT_MODE,
@@ -12,7 +13,6 @@ import {
   type ParagraphView,
   paragraphText,
 } from "@/shared/domain/essays/paragraph.ts";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function ContextChoice({
   choice,

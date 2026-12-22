@@ -3,6 +3,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { JSX } from "react";
 import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
+import { buttonAppearance } from "@/components/ui/button-appearance.ts";
+import { Notice } from "@/components/ui/form-message.tsx";
 import { INVITATION_LINK_COPY } from "@/copy/grimoire-members.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
@@ -16,8 +18,6 @@ import {
   localPath,
   SIGN_IN_PATH,
 } from "@/shared/domain/routes.ts";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
-import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.

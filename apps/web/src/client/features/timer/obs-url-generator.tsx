@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { type JSX, useCallback, useLayoutEffect, useState } from "react";
 import { TimerFace } from "@/client/features/timer/timer-display.tsx";
-import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { NativeSelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { buttonAppearance } from "@/components/ui/button-appearance.ts";
+import { DialogActions } from "@/components/ui/dialog-actions.tsx";
+import { NativeSelectField, TextAreaField } from "@/components/ui/field.tsx";
+import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { THEME_COPY } from "@/copy/theme.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { useCopyUrl } from "@/hooks/use-copy-url.ts";
@@ -19,9 +22,6 @@ import {
 } from "@/shared/domain/timer/schedule.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
-import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
-import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
-import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

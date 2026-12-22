@@ -7,8 +7,19 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
 import { noteLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
+import {
+  AddBox,
+  AddBoxField,
+  AddBoxHint,
+  AddBoxRow,
+} from "@/components/ui/add-box.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
+import { FolioDivider } from "@/components/ui/folio-divider.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { Seal } from "@/components/ui/seal.tsx";
+import { SectionHead } from "@/components/ui/section-head.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
@@ -20,17 +31,6 @@ import type {
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
-import {
-  AddBox,
-  AddBoxField,
-  AddBoxHint,
-  AddBoxRow,
-} from "@/shared/presentation/ui/add-box.tsx";
-import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
-import { Seal } from "@/shared/presentation/ui/seal.tsx";
-import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 
 type Role = "owner" | "member" | "invited";
 

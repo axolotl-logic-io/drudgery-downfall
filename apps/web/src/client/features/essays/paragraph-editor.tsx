@@ -1,7 +1,11 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { BackLink } from "@/components/ui/back-link.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { useParagraphContext } from "@/hooks/use-paragraph-context.ts";
@@ -16,10 +20,6 @@ import {
   paragraphText,
 } from "@/shared/domain/essays/paragraph.ts";
 import { paragraphPath } from "@/shared/paths/essay-path.ts";
-import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
-import { Alert } from "@/shared/presentation/ui/form-message.tsx";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
-import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { ContextParagraph } from "./paragraph-context.tsx";
