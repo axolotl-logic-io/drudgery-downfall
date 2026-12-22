@@ -11,12 +11,12 @@ import {
 import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoteEditor } from "@/client/shared/ui/note-editor.tsx";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { NOTE_MAX } from "@/shared/domain/notes/plain-note.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
 import type { ZoteroReferenceNote } from "@/shared/domain/zotero/zotero-passage.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import {
   NoteBody,
   NoteEntry,

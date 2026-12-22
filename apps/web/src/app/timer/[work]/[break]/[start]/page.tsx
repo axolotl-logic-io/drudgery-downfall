@@ -6,12 +6,12 @@ import {
   TimerDisplay,
 } from "@/client/features/timer/timer-display.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import {
   isTimerFocus,
   parseGlobalTimerSchedule,
   TIMER_MODE_PARAM,
 } from "@/shared/domain/timer/schedule.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

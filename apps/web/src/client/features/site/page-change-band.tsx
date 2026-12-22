@@ -10,8 +10,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useSettling } from "@/client/hooks/use-hydrated.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { subscribeToPageChanges } from "@/instrumentation-client.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 
 // Controls mark themselves aria-busy while they work.
 const BUSY_ELSEWHERE = '[aria-busy="true"]:not([data-trail-band])';

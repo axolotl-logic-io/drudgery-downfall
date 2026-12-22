@@ -1,5 +1,5 @@
 import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

@@ -1,7 +1,7 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
 import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const TRAIL: JSX.Element = (

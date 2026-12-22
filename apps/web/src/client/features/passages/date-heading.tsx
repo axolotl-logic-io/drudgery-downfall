@@ -1,12 +1,12 @@
 "use client";
 
 import type { JSX } from "react";
+import { HOME_COPY } from "@/copy/home.ts";
 import {
   type Cadence,
   type LocalDate,
   periodOf,
 } from "@/shared/domain/streaks/streaks.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import {
   dayOfMonth,
   monthOf,

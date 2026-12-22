@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type { GrimoireChoice } from "@/client/shared/grimoire-option.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 interface PassageChoice {
   readonly id: string;

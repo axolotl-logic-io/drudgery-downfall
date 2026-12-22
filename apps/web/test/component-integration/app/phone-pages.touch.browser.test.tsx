@@ -13,11 +13,11 @@ import type { JSX } from "react";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import type { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import type { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   DEFAULT_THEME,
   type Theme,

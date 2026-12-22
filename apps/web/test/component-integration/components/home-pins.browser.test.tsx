@@ -6,14 +6,14 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
 import { HomePins } from "@/client/features/home/home-pins.tsx";
+import { CADENCE_COPY } from "@/copy/cadence.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { HOME_COPY } from "@/copy/home.ts";
 import {
   HOME_WIDGET,
   type HomePin,
   type HomeWidget,
 } from "@/shared/domain/home/home-pins.ts";
-import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import {

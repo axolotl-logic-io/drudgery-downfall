@@ -3,6 +3,7 @@
 import { type JSX, useCallback, useState } from "react";
 import { TallyAmountForm } from "@/client/features/tallies/tally-amount-form.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
 import {
   formatAmount,
@@ -12,7 +13,6 @@ import {
   type TallyChanges,
   tallyDays,
 } from "@/shared/domain/tallies/tally.ts";
-import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 import {
   dayOfMonth,
   weekdayOf,

@@ -3,10 +3,10 @@ import { fn } from "storybook/test";
 import { GrimoirePanelTabs } from "@/client/features/grimoires/grimoire-panel-tabs.tsx";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { TimerContext } from "@/client/hooks/use-account-timer.ts";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000593");

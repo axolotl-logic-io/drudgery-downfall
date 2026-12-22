@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { TALLIES_COPY } from "@/copy/tallies.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   incrementTally,
@@ -11,7 +12,6 @@ import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-ac
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { TALLY_AMOUNT } from "@/shared/domain/tallies/tally.ts";
-import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
   questId: GRIMOIRE_ID,

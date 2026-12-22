@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
+import { HOME_COPY } from "@/copy/home.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
@@ -15,7 +16,6 @@ import {
   localDate,
   startOfDate,
 } from "@/shared/domain/streaks/streaks.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { GLUTTON } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";

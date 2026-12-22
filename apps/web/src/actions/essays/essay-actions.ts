@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { ESSAY_COPY } from "@/copy/essay.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { saveEssayNote } from "@/server/writes/essays/essay-note-store.ts";
 import {
@@ -22,7 +23,6 @@ import {
   tidyNote,
 } from "@/shared/domain/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });

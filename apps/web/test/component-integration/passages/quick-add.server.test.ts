@@ -3,6 +3,7 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
+import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import {
   readGrimoirePassage,
   readPassages,
@@ -15,7 +16,6 @@ import { NO_EVENTS } from "@/shared/domain/experience/experience.ts";
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { QUICK_ADD_MAX_LENGTH } from "@/shared/domain/passages/quick-add.ts";
-import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

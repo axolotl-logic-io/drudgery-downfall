@@ -9,6 +9,7 @@ import {
 } from "@/client/hooks/use-sprint-words.ts";
 import { useTimerNow } from "@/client/hooks/use-timer-now.ts";
 import { useTimerSounds } from "@/client/hooks/use-timer-sounds.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
@@ -20,7 +21,6 @@ import {
   type SprintWords,
   sameSchedule,
 } from "@/shared/domain/timer/sprints.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   readAppliedTheme,
   subscribeToThemeChoice,

@@ -1,4 +1,4 @@
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 // The pinned page header and its site panel.
 
 import type { JSX } from "react";
@@ -23,9 +23,9 @@ import {
   PageHeader,
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { SITE_COPY } from "@/copy/site.ts";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import {
   closeButton,
   closePanel,

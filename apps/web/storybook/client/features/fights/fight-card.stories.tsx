@@ -1,11 +1,11 @@
 import { FightCard } from "@/client/features/fights/fight-card.tsx";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { FIGHT_ID } from "@/shared/domain/fights/fight.ts";
 import {
   type Monster,
   type MonsterId,
   monsterById,
 } from "@/shared/domain/fights/monsters.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

@@ -1,4 +1,4 @@
-import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
+import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import {
   PassageEmpty,
   PassageHeader,

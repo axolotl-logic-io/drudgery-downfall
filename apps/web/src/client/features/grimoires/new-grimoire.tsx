@@ -22,6 +22,7 @@ import {
   StepDialog,
 } from "@/client/shared/ui/dialog-steps.tsx";
 import { TextAreaField, TextField } from "@/client/shared/ui/field.tsx";
+import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import {
   checkGrimoireName,
   GRIMOIRE_NAME_MAX_LENGTH,
@@ -32,10 +33,6 @@ import {
   GRIMOIRE_TEMPLATES,
   type GrimoireTemplateId,
 } from "@/shared/domain/grimoires/grimoire-template.ts";
-import {
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/shared/presentation/copy/grimoires.ts";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 

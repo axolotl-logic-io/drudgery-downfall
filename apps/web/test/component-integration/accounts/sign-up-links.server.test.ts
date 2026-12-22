@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
@@ -16,7 +17,6 @@ import {
 import { LIFE_NAME, listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

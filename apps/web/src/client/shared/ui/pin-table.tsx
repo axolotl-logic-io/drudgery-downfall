@@ -4,7 +4,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 import { FolioPin } from "@/client/shared/ui/pinned-card.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;

@@ -14,7 +14,7 @@ import {
   type FieldWords,
   useFieldIds,
 } from "@/client/hooks/use-field-ids.ts";
-import { COMBOBOX_COPY } from "@/shared/presentation/copy/combobox.ts";
+import { COMBOBOX_COPY } from "@/copy/combobox.ts";
 import {
   NativeSelect,
   TextArea,

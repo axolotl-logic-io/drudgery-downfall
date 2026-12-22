@@ -2,11 +2,11 @@
 // App Router keeps a page the user left mounted but hidden.
 
 import { expect } from "@playwright/test";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { readTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { activeTimer } from "@/shared/domain/timer/sprints.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

@@ -3,7 +3,7 @@
 import type { JSX } from "react";
 import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
 import { usePanelSchedule } from "@/client/hooks/use-panel-schedule.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 

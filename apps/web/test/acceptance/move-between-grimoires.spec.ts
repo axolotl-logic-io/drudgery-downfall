@@ -1,13 +1,13 @@
 // The scenarios in issue #1529, through the built site.
 import { expect } from "@playwright/test";
+import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/domain/accounts/user.ts";
 import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
-import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

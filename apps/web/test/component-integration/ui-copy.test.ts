@@ -1,21 +1,21 @@
 import ts from "typescript";
 import { describe, expect, test } from "vitest";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
-import { SCHEDULES_COPY } from "@/shared/presentation/copy/schedules.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { HOME_COPY } from "@/copy/home.ts";
+import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { SCHEDULES_COPY } from "@/copy/schedules.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
 
 const COPY_MODULES = import.meta.glob<Record<string, unknown>>(
-  "/src/shared/presentation/copy/*.ts",
+  "/src/copy/*.ts",
   { eager: true },
 );
 const SPECS = import.meta.glob<string>(

@@ -9,7 +9,7 @@ import {
   ReorderHandle,
 } from "@/client/shared/ui/placement.tsx";
 import { SplitDialog } from "@/client/shared/ui/split-dialog.tsx";
-import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
+import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
 import type {
   EditorOptions,
   SplitOptions,

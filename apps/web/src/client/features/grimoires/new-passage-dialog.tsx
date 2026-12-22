@@ -22,11 +22,11 @@ import {
   StepDialog,
 } from "@/client/shared/ui/dialog-steps.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";

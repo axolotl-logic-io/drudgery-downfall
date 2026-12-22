@@ -6,11 +6,11 @@ import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
 import { useFlee } from "@/client/hooks/use-flee.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
+import { formatAmount } from "@/copy/count.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
 import type { Monster } from "@/shared/domain/fights/monsters.ts";
 import type { FightResult } from "@/shared/domain/health/health.ts";
-import { formatAmount } from "@/shared/presentation/copy/count.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import {
   FIGHT_HEADING_CLASSES,
   FIGHT_LABEL_CLASSES,

@@ -5,16 +5,16 @@ import { HeaderPanelControl } from "@/client/features/site/header-panel-control.
 import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
 import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { HOME_COPY } from "@/copy/home.ts";
+import { LOGIN_COPY } from "@/copy/login.ts";
+import { PROFILE_COPY } from "@/copy/profile.ts";
+import { SETTINGS_COPY } from "@/copy/settings.ts";
+import { SIGNUP_COPY } from "@/copy/signup.ts";
+import { SITE_PANEL_COPY } from "@/copy/site.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
-import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
-import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
-import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
-import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   PanelLabel,
   PanelRule,

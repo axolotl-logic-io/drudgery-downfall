@@ -13,6 +13,8 @@ import {
   useGrimoireActionNotification,
 } from "@/client/hooks/use-grimoire-action.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { formatCount } from "@/copy/count.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { BestiaryRow } from "@/shared/domain/fights/bestiary.ts";
 import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
 import {
@@ -20,8 +22,6 @@ import {
   type Monster,
   type MonsterId,
 } from "@/shared/domain/fights/monsters.ts";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 import type { BadlandsView } from "@/shared/presentation/fights/badlands-view.ts";
 import {
   FIGHT_HEADING_CLASSES,

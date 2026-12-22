@@ -2,9 +2,9 @@ import { useCallback, useLayoutEffect } from "react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { useGrimoireAction } from "@/client/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/client/hooks/use-notification.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 interface Flee {
   readonly busy: boolean;

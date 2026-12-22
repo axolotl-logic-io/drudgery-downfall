@@ -6,6 +6,7 @@
 // means for the caller; the key and tokens never appear in one.
 
 import { z } from "zod";
+import { SITE_COPY } from "@/copy/site.ts";
 import { hmacSha1 } from "@/server/infrastructure/crypto/hmac.ts";
 import {
   readZoteroClientIfSet,
@@ -15,7 +16,6 @@ import { logZoteroFailure } from "@/server/infrastructure/errors/error-log.ts";
 import { type Clock, systemNow } from "@/shared/domain/clock.ts";
 import { entryFromBib, plainText } from "@/shared/domain/zotero/works-cited.ts";
 import type { WorksCitedEntry } from "@/shared/domain/zotero/zotero.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 
 // How long one Zotero request may take before it counts as Zotero not
 // answering. It only fails a request; nothing waits on it.

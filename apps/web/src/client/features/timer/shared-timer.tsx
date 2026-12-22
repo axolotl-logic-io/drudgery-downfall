@@ -6,12 +6,12 @@ import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
 import { useAccountTimer } from "@/client/hooks/use-account-timer.ts";
 import { useTimerSync } from "@/client/hooks/use-timer-sync.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import {
   SCHEDULE,
   type TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import type { Theme } from "@/shared/presentation/themes/themes.ts";
 import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";

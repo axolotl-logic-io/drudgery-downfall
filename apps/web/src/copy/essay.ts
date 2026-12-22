@@ -1,11 +1,11 @@
+import { formatCount } from "@/copy/count.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import {
   MAX_ESSAY_WORD_GOAL,
   WORDS_PER_PARAGRAPH,
 } from "@/shared/domain/essays/essay-goal.ts";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 
 const PARAGRAPH = "+ Paragraph";
 const SECTION = "+ Section";

@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { REORDER_COPY } from "@/copy/reorder.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

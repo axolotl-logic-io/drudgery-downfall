@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
 import {
@@ -13,7 +14,6 @@ import { systemNow } from "@/shared/domain/clock.ts";
 import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type { MembershipResult } from "@/shared/domain/grimoires/membership.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 
 const ANSWER_REQUEST = z.object({ questId: GRIMOIRE_ID, accept: z.boolean() });
 

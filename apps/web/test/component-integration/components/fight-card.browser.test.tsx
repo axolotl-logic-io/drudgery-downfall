@@ -3,12 +3,12 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
 import { FightCard } from "@/client/features/fights/fight-card.tsx";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import {
   FIGHT_ID,
   type FightInProgress,
 } from "@/shared/domain/fights/fight.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import { named } from "../../support/stable/named.ts";

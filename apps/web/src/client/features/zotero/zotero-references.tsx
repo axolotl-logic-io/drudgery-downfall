@@ -24,6 +24,8 @@ import {
   ReorderableList,
   ReorderHandle,
 } from "@/client/shared/ui/placement.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
 import { plainText } from "@/shared/domain/zotero/works-cited.ts";
@@ -36,8 +38,6 @@ import type {
   ZoteroReference,
   ZoteroReferenceSummary,
 } from "@/shared/domain/zotero/zotero-passage.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import {
   PassageEmpty,
   PassageSection,

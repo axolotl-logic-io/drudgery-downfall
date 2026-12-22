@@ -18,7 +18,7 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
+import { formatCount } from "@/copy/count.ts";
 import type {
   EditorOptions,
   SplitOptions,

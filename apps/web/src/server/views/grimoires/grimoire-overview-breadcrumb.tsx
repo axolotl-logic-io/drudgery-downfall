@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { GrimoireSharingMark } from "@/shared/presentation/grimoires/grimoire-sharing-mark.tsx";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";

@@ -2,6 +2,8 @@
 
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
+import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   changeGrimoireStatus,
@@ -19,11 +21,6 @@ import {
 import { GRIMOIRE_STATUS } from "@/shared/domain/grimoires/grimoire-status.ts";
 import { GRIMOIRE_TEMPLATE_ID } from "@/shared/domain/grimoires/grimoire-template.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
-import {
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/shared/presentation/copy/grimoires.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 const START_REQUEST = z.object({

@@ -3,7 +3,7 @@
 import { useCallback, useRef } from "react";
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 
 // Copies url to the clipboard, then says in a notice whether it worked.
 // failed is the notice for a clipboard that refuses. A later copy, or

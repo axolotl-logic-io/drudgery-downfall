@@ -12,13 +12,13 @@ import {
   ReorderableItem,
   ReorderHandle,
 } from "@/client/shared/ui/placement.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   type Destination,
   type NodeId,
   nodeLabel,
 } from "@/shared/domain/essays/outline.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import { paragraphPath } from "@/shared/presentation/essays/essay-path.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import type { OutlineDialogMode, OutlineRow } from "./outline-view.ts";

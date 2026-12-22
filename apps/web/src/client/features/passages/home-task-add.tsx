@@ -6,9 +6,9 @@ import type { PassageChangeAction } from "@/client/hooks/use-passage-changes.ts"
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { SelectControl } from "@/client/shared/ui/field.tsx";
+import { HOME_COPY } from "@/copy/home.ts";
 import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 
 import { TaskComposer } from "./task-composer.tsx";
 

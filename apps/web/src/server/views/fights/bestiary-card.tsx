@@ -1,13 +1,13 @@
 import type { JSX } from "react";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { HOME_COPY } from "@/copy/home.ts";
+import { PROFILE_COPY } from "@/copy/profile.ts";
 import {
   type Bestiary,
   type BestiaryRecord,
   type BestiaryRow,
   MASTERY_SLAYINGS,
 } from "@/shared/domain/fights/bestiary.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
 import {
   MonsterDetails,
   UnlockCircle,

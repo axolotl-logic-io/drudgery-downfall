@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
+import { LOGIN_COPY } from "@/copy/login.ts";
 import type { LinkRequestState } from "@/shared/domain/accounts/link-request-state.ts";
-import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 function sendLink(

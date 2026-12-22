@@ -10,13 +10,13 @@ import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { NativeSelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
+import { THEME_COPY } from "@/copy/theme.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import {
   type TimerSchedule,
   timerPhaseAt,
 } from "@/shared/domain/timer/schedule.ts";
-import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

@@ -17,6 +17,9 @@ import {
 import { useSettling } from "@/client/hooks/use-hydrated.ts";
 import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { CADENCE_COPY } from "@/copy/cadence.ts";
+import { formatCount } from "@/copy/count.ts";
+import { HOME_COPY } from "@/copy/home.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
@@ -32,9 +35,6 @@ import {
   streakLengths,
   withMark,
 } from "@/shared/domain/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { CheckSquare } from "@/shared/presentation/ui/check-square.tsx";

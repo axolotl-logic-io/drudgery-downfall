@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { parseUserId } from "@/shared/domain/ids.ts";
 import {
   isTimerFocus,
   TIMER_MODE_PARAM,
 } from "@/shared/domain/timer/schedule.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

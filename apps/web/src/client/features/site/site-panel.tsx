@@ -16,8 +16,8 @@ import { usePanelLocation } from "@/client/hooks/use-panel-location.ts";
 import { useWideScreen } from "@/client/hooks/use-wide-screen.ts";
 import { slideFromNow } from "@/client/shared/panel-slide.ts";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
-import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
-import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { CREDITS_COPY } from "@/copy/credits.ts";
+import { SITE_PANEL_COPY } from "@/copy/site.ts";
 import { PanelRule } from "@/shared/presentation/ui/panel-section.tsx";
 
 // Whether a plain click follows a panel link in this tab, which closes the

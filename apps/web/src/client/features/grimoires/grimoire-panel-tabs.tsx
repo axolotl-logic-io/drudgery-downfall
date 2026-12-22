@@ -8,7 +8,7 @@ import {
   useGrimoirePanelTab,
 } from "@/client/hooks/use-grimoire-panel-tab.ts";
 import { Tab, TabList } from "@/client/shared/ui/tabs.tsx";
-import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 const TAB_ICONS = {

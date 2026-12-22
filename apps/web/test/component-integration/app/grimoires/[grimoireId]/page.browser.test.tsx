@@ -6,6 +6,12 @@ import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import { pinPassageAction } from "@/actions/passages/passage-pin-actions.ts";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { REORDER_COPY } from "@/copy/reorder.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
 import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
 import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
@@ -21,12 +27,6 @@ import {
   type PassageKind,
 } from "@/shared/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { essayExportPath } from "@/shared/presentation/essays/essay-path.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";

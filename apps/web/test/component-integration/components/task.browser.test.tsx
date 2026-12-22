@@ -3,9 +3,9 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
 import type { Task } from "@/shared/domain/passages/task.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 

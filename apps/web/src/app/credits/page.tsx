@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
+import { CREDITS_COPY } from "@/copy/credits.ts";
 import { Panel } from "@/shared/presentation/ui/panel.tsx";
 import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 

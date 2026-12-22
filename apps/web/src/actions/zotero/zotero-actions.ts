@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
@@ -45,8 +47,6 @@ import {
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
 } from "@/shared/domain/zotero/zotero.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,

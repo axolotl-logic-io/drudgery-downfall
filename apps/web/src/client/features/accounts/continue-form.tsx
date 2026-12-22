@@ -13,11 +13,11 @@ import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { TimeZoneField } from "@/client/shared/time-zone-field.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
+import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { ContinueSignInState } from "@/shared/domain/accounts/continue-sign-in-state.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/domain/accounts/user-name.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/domain/routes.ts";
-import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
-import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 
 const IDLE: ContinueSignInState = { kind: "idle" };
 function continueSignIn(

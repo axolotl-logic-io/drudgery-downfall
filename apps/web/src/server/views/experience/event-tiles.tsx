@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { formatCount } from "@/copy/count.ts";
+import { EXPERIENCE_COPY } from "@/copy/experience.ts";
 import {
   EVENT_KIND_WEIGHTS,
   type Event,
@@ -6,8 +8,6 @@ import {
   type Experience,
   eventsByExperience,
 } from "@/shared/domain/experience/experience.ts";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
-import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
 

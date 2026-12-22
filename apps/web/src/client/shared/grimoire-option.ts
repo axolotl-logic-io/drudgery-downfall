@@ -1,5 +1,5 @@
+import { GRIMOIRE_SHARING_COPY } from "@/copy/grimoire-members.ts";
 import type { GrimoireSharing } from "@/shared/domain/grimoires/membership.ts";
-import { GRIMOIRE_SHARING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 
 interface GrimoireChoice {
   readonly id: string;

@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { AppError } from "@/shared/domain/app-error.ts";
@@ -10,8 +12,6 @@ import {
   PASSAGE_ID,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 interface PassageFormState {

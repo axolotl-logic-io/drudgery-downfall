@@ -1,5 +1,5 @@
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { TASK_LINE_MAX, TASK_TEXT } from "@/shared/domain/passages/passage.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 
 // How a task's text is edited and checked, in every passage kind.

@@ -8,13 +8,13 @@ import {
   useGrimoireAction,
 } from "@/client/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/client/hooks/use-notification.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type {
   PassageChangeRequest,
   TaskChange,
 } from "@/shared/domain/passages/task.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 // The list a change is in.
 type ListOf = Pick<Passage, "id" | "type">;

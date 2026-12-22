@@ -6,6 +6,7 @@ import { usePinSaver } from "@/client/hooks/use-pin-saver.ts";
 import { PinTable } from "@/client/shared/ui/pin-table.tsx";
 import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
 import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
+import { HOME_COPY } from "@/copy/home.ts";
 import {
   HOME_WIDGET,
   type HomePin,
@@ -15,7 +16,6 @@ import {
   pinRows,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/shared/presentation/home/streaks-id.ts";
 import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";

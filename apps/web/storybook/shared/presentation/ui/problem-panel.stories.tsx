@@ -1,5 +1,5 @@
 import { Button } from "@/client/shared/ui/button.tsx";
-import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
+import { PROBLEMS_COPY } from "@/copy/problems.ts";
 import { ProblemPanel } from "@/shared/presentation/ui/problem-panel.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 

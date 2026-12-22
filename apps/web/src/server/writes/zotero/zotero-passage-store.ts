@@ -15,6 +15,7 @@ import {
   notInArray,
   sql,
 } from "drizzle-orm";
+import { formatCount } from "@/copy/count.ts";
 import {
   getDb,
   inTransaction,
@@ -69,7 +70,6 @@ import {
   type ZoteroNoteId,
   type ZoteroReferenceId,
 } from "@/shared/domain/zotero/zotero.ts";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
 
 // How long a sync may hold its list before another may start: longer than
 // any sync takes, so only a sync that never finished is overtaken.

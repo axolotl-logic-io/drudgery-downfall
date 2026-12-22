@@ -3,11 +3,11 @@
 import { type JSX, useCallback, useState } from "react";
 import { useHydrated, useSettling } from "@/client/hooks/use-hydrated.ts";
 import { SelectField } from "@/client/shared/ui/field.tsx";
+import { ACCOUNT_COPY } from "@/copy/account.ts";
 import {
   DEFAULT_TIME_ZONE,
   localTimeZone,
 } from "@/shared/domain/accounts/time-zone.ts";
-import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 
 // The time zone field, named timeZone in its form. With no saved time zone,
 // it starts at the browser's own once hydrated, and at UTC before then or

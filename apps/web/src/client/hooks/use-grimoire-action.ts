@@ -8,11 +8,11 @@ import {
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { usePanelLocation } from "@/client/hooks/use-panel-location.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type {
   GrimoireActionResult,
   SavedGrimoireAction,
 } from "@/shared/domain/grimoires/grimoire-action.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 interface Outcome<Saved extends SavedGrimoireAction = SavedGrimoireAction> {
   readonly show?: (() => void) | undefined;

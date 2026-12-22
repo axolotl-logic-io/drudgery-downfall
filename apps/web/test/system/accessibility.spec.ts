@@ -1,8 +1,8 @@
 import { expect, type Page } from "@playwright/test";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
-import { pageTitle } from "@/shared/presentation/copy/site.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { HOME_COPY } from "@/copy/home.ts";
+import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { pageTitle } from "@/copy/site.ts";
 import { THEMES } from "@/shared/presentation/themes/themes.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";

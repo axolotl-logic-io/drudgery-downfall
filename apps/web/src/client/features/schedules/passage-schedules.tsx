@@ -16,6 +16,7 @@ import {
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
+import { SCHEDULES_COPY as COPY } from "@/copy/schedules.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
   type PassageSchedule,
@@ -28,7 +29,6 @@ import {
   clockMinutes,
   clockTime,
 } from "@/shared/domain/schedules/schedule-hours.ts";
-import { SCHEDULES_COPY as COPY } from "@/shared/presentation/copy/schedules.ts";
 import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { SectionLabel } from "@/shared/presentation/ui/section-label.tsx";

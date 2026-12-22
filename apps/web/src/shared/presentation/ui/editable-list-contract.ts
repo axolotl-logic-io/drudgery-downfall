@@ -1,4 +1,4 @@
-import type { SplitCopy } from "@/shared/presentation/copy/split.ts";
+import type { SplitCopy } from "@/copy/split.ts";
 
 interface EditorOptions {
   readonly label: string;

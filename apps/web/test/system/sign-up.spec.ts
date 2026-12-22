@@ -1,12 +1,9 @@
 import { expect } from "@playwright/test";
+import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/login.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
-import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
-import {
-  LINK_PAGE_COPY,
-  LOGIN_COPY,
-} from "@/shared/presentation/copy/login.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open } from "../support/stable/playwright.ts";

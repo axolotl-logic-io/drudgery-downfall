@@ -9,6 +9,7 @@ import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/client/hooks/use-grimoire-action.ts";
+import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { Task, TaskId } from "@/shared/domain/passages/task.ts";
@@ -19,7 +20,6 @@ import {
   type TallyGrimoire,
   withTallyChange,
 } from "@/shared/domain/tallies/tally.ts";
-import { TALLIES_COPY } from "@/shared/presentation/copy/tallies.ts";
 
 // A tally list's counter card for a list item, with its quest's today and
 // the changes it runs.

@@ -12,9 +12,9 @@ import {
   PageHeader,
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import type { QuickAddGrimoire } from "@/shared/domain/passages/quick-add.ts";
-import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   panelButton,

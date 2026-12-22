@@ -1,20 +1,20 @@
+import { CADENCE_COPY } from "@/copy/cadence.ts";
+import { formatCount } from "@/copy/count.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { HEALTH_COPY } from "@/copy/health.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { SCHEDULES_COPY } from "@/copy/schedules.ts";
+import { pageTitle } from "@/copy/site.ts";
 import type { HomeWidget } from "@/shared/domain/home/home-pins.ts";
 import type { Cadence, DayMark } from "@/shared/domain/streaks/streaks.ts";
-import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { SCHEDULES_COPY } from "@/shared/presentation/copy/schedules.ts";
-import { pageTitle } from "@/shared/presentation/copy/site.ts";
 
 // Home, the signed-in landing page: the widgets the user pins, which are
-// their health and experience (src/shared/presentation/copy/health.ts),
-// their Fight card (src/shared/presentation/copy/fights.ts), the passages
+// their health and experience (src/copy/health.ts),
+// their Fight card (src/copy/fights.ts), the passages
 // scheduled today, the streaks of every recurring task across their grimoires in a
-// grid for each cadence (src/shared/presentation/copy/cadence.ts). Then the
+// grid for each cadence (src/copy/cadence.ts). Then the
 // site panel's link to it.
 const MARK_TEXT: Readonly<Record<DayMark, string>> = {
   done: "done",

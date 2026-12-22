@@ -10,6 +10,7 @@ import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-pan
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
 import {
@@ -39,7 +40,6 @@ import {
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";

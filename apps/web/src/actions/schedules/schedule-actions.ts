@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { SCHEDULES_COPY } from "@/copy/schedules.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   readPassageSchedules,
@@ -13,7 +14,6 @@ import {
   type PassageSchedule,
   SCHEDULE_REQUEST,
 } from "@/shared/domain/schedules/passage-schedule.ts";
-import { SCHEDULES_COPY } from "@/shared/presentation/copy/schedules.ts";
 
 // The passage's schedules after the action, or why it couldn't run.
 type ScheduleResult =

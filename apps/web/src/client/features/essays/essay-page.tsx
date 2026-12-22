@@ -6,6 +6,7 @@ import { useGrimoireAction } from "@/client/hooks/use-grimoire-action.ts";
 import { useHydrated } from "@/client/hooks/use-hydrated.ts";
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { ReorderableList } from "@/client/shared/ui/placement.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type {
   EssayOutline,
@@ -21,7 +22,6 @@ import {
 } from "@/shared/domain/essays/outline.ts";
 import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import { PassageEmpty } from "@/shared/presentation/passages/passage-heading.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { EssayNode } from "./essay-node.tsx";

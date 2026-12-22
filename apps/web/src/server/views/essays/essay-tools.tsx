@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { JSX } from "react";
+import { ESSAY_COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   type EssayToolsView,
   signedWords,
 } from "@/shared/domain/essays/essay-words.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { longWeekdayOf } from "@/shared/presentation/dates/calendar-days.ts";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
 import { essayExportPath } from "@/shared/presentation/essays/essay-path.ts";

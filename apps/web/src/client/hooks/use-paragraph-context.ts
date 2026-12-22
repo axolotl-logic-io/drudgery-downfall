@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
 import { z } from "zod";
 import { createBrowserPreferences } from "@/client/shared/browser-preferences.ts";
+import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type {
   ParagraphEditorView,
   ParagraphView,
 } from "@/shared/domain/essays/paragraph.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 
 const CONTEXT_MODE = z.enum(["none", "before", "after", "both", "all"]);
 type ContextMode = z.infer<typeof CONTEXT_MODE>;

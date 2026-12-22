@@ -13,10 +13,10 @@ import { useTimerDurationFields } from "@/client/hooks/use-timer-duration-fields
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NativeSelectField } from "@/client/shared/ui/field.tsx";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import {
   PanelLabel,
   PanelRows,

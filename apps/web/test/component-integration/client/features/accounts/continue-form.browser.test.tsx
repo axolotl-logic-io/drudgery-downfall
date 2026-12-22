@@ -3,13 +3,13 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
+import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import {
   DEFAULT_TIME_ZONE,
   localTimeZone,
   timeZoneChoices,
 } from "@/shared/domain/accounts/time-zone.ts";
-import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
-import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";

@@ -1,4 +1,4 @@
-import { pageTitle } from "@/shared/presentation/copy/site.ts";
+import { pageTitle } from "@/copy/site.ts";
 import { formatCount } from "./count.ts";
 
 // The Profile page, and the site panel's link to it.

@@ -1,5 +1,6 @@
 "use server";
 
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { AppError } from "@/shared/domain/app-error.ts";
@@ -11,7 +12,6 @@ import {
   PASSAGE_CHANGE_REQUEST,
   type PassageHistoryRequest,
 } from "@/shared/domain/passages/task.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 interface SavedPassageChangeAction extends SavedGrimoireAction {
   readonly historyRequest?: PassageHistoryRequest;

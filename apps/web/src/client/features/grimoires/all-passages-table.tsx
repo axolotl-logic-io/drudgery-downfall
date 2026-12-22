@@ -2,9 +2,9 @@
 
 import { type JSX, type ReactNode, useId } from "react";
 import { PinTable } from "@/client/shared/ui/pin-table.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import type {
   PassageSummary,
   PinChanger,

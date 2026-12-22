@@ -1,3 +1,4 @@
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import {
   readGrimoireEntries,
   readGrimoiresTime,
@@ -20,7 +21,6 @@ import {
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import type {
   GrimoireFolio,
   GrimoireSearchMatch,

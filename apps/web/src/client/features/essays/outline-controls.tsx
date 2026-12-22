@@ -3,9 +3,9 @@
 import Link from "next/link";
 import type { JSX, RefObject } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/shared/domain/essays/outline.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
 import { paragraphPath } from "@/shared/presentation/essays/essay-path.ts";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";

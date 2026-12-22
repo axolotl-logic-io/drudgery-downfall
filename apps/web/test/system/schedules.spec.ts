@@ -1,4 +1,8 @@
 import { expect } from "@playwright/test";
+import { HOME_COPY } from "@/copy/home.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { SCHEDULES_COPY } from "@/copy/schedules.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
@@ -13,10 +17,6 @@ import {
   MONDAY,
   TUESDAY,
 } from "@/shared/domain/schedules/schedule-hours.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { SCHEDULES_COPY } from "@/shared/presentation/copy/schedules.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { test } from "../support/playwright/fixtures.ts";

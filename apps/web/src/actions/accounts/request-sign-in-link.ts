@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { LOGIN_COPY } from "@/copy/login.ts";
 import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
 import { EMAIL_FIELD } from "@/shared/domain/accounts/email.ts";
 import type { LinkRequestState } from "@/shared/domain/accounts/link-request-state.ts";
@@ -11,7 +12,6 @@ import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_PATH,
 } from "@/shared/domain/routes.ts";
-import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
 
 // Keep the address as typed so the form can show it again.
 function typedEmail(formData: FormData): string {

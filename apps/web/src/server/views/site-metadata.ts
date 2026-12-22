@@ -1,6 +1,6 @@
 // The metadata and viewport every root layout exports.
 import type { Metadata, Viewport } from "next";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { APP_COLORS, APP_ICONS } from "@/shared/presentation/web-app.ts";
 
 // Next links the web app manifest (manifest.ts) itself. Safari on an

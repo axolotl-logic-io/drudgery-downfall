@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { experienceSound, playSound } from "@/client/shared/sound-effects.ts";
+import { EXPERIENCE_COPY } from "@/copy/experience.ts";
 import { circleAt, titleOf } from "@/shared/domain/experience/experience.ts";
 import type {
   FeedbackTotals,
@@ -18,7 +19,6 @@ import type {
   MonsterSlayings,
 } from "@/shared/domain/experience/feedback-totals.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
 import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";

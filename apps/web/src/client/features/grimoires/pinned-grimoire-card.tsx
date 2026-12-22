@@ -12,13 +12,13 @@ import {
 } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import {
   type GrimoireListEntry,
   NO_MOVE_GRIMOIRES,
 } from "@/shared/domain/grimoires/grimoire-list.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import type { GrimoireFolio } from "@/shared/presentation/grimoires/grimoire-folios.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import {

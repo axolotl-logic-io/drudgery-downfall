@@ -15,6 +15,7 @@ import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import {
   CITATION_TEXT,
   type Citation,
@@ -22,7 +23,6 @@ import {
   type CitationReference,
   matchingReferences,
 } from "@/shared/domain/essays/citation.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { TextInput } from "@/shared/presentation/ui/field-control.tsx";
 import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";

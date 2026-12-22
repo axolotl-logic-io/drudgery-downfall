@@ -13,6 +13,8 @@ import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-referenc
 import { usePinSaver } from "@/client/hooks/use-pin-saver.ts";
 import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
 import { ReorderGroup } from "@/client/shared/ui/reorder-group.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
@@ -24,8 +26,6 @@ import {
 } from "@/shared/domain/passages/passage-pin-layout.ts";
 import type { PinActionResult } from "@/shared/domain/pins.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 import type {
   PassageSummary,

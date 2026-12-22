@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import { HOME_COPY } from "@/copy/home.ts";
 import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import { named } from "../../support/stable/named.ts";
 import {
   STREAK_GRIMOIRE,

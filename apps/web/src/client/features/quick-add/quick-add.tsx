@@ -24,13 +24,13 @@ import { grimoireOption } from "@/client/shared/grimoire-option.ts";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { SelectField } from "@/client/shared/ui/field.tsx";
+import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import {
   checkQuickAddText,
   type QuickAddGrimoire,
   type QuickAddRequest,
 } from "@/shared/domain/passages/quick-add.ts";
 import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
-import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
 import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 

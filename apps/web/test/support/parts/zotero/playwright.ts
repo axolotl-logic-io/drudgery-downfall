@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { named } from "../../stable/named.ts";
 import { click } from "../../stable/playwright.ts";
 

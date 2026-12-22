@@ -3,13 +3,13 @@
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { PENDING_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,
 } from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { PENDING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { SectionLabel } from "@/shared/presentation/ui/section-label.tsx";
 import { TextLink } from "@/shared/presentation/ui/typography.tsx";

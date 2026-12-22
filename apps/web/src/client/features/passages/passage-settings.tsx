@@ -34,6 +34,9 @@ import {
   TextField,
 } from "@/client/shared/ui/field.tsx";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   ESSAY_WORD_GOAL,
@@ -48,9 +51,6 @@ import {
   type Passage,
 } from "@/shared/domain/passages/passage.ts";
 import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 

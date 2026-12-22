@@ -1,12 +1,12 @@
 import { expect } from "@playwright/test";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
 import { changeOutline } from "@/server/writes/essays/essay-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { essayPath } from "@/shared/presentation/essays/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";

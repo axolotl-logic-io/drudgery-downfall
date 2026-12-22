@@ -1,6 +1,7 @@
 // An email the site sends, as every transport takes it (send-email.ts).
+
+import { EMAIL_SENDER_COPY } from "@/copy/site.ts";
 import { readEmailFromAddress } from "@/server/infrastructure/env.ts";
-import { EMAIL_SENDER_COPY } from "@/shared/presentation/copy/site.ts";
 
 // The sender of every email: EMAIL_FROM_ADDRESS, a bare address, under
 // Vellum's name. It is read on each send, never at import.

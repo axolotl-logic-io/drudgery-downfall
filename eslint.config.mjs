@@ -156,7 +156,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["apps/web/src/shared/presentation/copy/**/*.ts"],
+    files: ["apps/web/src/copy/**/*.ts"],
     rules: {
       // Copy uses the shared Intl formatter for counts.
       "@typescript-eslint/restrict-template-expressions": [

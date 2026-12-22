@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { Ornament } from "@/shared/presentation/ui/ornament.tsx";
 import { Panel } from "@/shared/presentation/ui/panel.tsx";

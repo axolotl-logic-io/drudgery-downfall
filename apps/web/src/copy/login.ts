@@ -1,12 +1,8 @@
 // The text of the sign-in page, of the page a sign-in link opens, and of
 // the email that holds the link.
 
+import { EMAIL_SENDER_COPY, pageTitle, SITE_COPY } from "@/copy/site.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/domain/grimoires/membership.ts";
-import {
-  EMAIL_SENDER_COPY,
-  pageTitle,
-  SITE_COPY,
-} from "@/shared/presentation/copy/site.ts";
 import { formatCount } from "./count.ts";
 
 export const LOGIN_COPY = {

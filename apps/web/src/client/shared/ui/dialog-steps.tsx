@@ -14,7 +14,7 @@ import {
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
-import { formatCount } from "@/shared/presentation/copy/count.ts";
+import { formatCount } from "@/copy/count.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 

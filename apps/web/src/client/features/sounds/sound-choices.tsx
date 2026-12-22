@@ -3,8 +3,8 @@
 import type { ChangeEvent, JSX } from "react";
 import { useSoundChoices } from "@/client/hooks/use-sound-choices.ts";
 import { chooseSound } from "@/client/shared/sound-effects.ts";
+import { SOUNDS_COPY } from "@/copy/sounds.ts";
 import { SOUND_KINDS } from "@/shared/domain/sounds/sound-kinds.ts";
-import { SOUNDS_COPY } from "@/shared/presentation/copy/sounds.ts";
 import { SettingChoice } from "@/shared/presentation/ui/setting-choice.tsx";
 
 function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
 import type { ContinueSignInState } from "@/shared/domain/accounts/continue-sign-in-state.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
@@ -11,7 +12,6 @@ import {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
 } from "@/shared/domain/routes.ts";
-import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 // A missing or non-text token reads as an empty one, which no link holds.

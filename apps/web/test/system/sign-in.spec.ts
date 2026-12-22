@@ -3,10 +3,10 @@
 // device is a browser from newDevice, which shares nothing with the test's.
 
 import { expect } from "@playwright/test";
+import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { emailSender } from "@/server/infrastructure/email/email-message.ts";
 import { HOME_PATH, SIGN_IN_PATH } from "@/shared/domain/routes.ts";
-import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";

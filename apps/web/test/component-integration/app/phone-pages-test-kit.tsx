@@ -22,6 +22,8 @@ import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
 import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
+import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import {
   readSignInLink,
   type SignInLink,
@@ -46,11 +48,6 @@ import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
 import type { GrimoirePeople } from "@/shared/domain/grimoires/membership.ts";
 import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
-import {
-  GRIMOIRE_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/shared/presentation/copy/grimoires.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import { named } from "../../support/stable/named.ts";

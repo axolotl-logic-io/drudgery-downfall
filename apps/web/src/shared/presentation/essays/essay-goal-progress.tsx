@@ -1,6 +1,6 @@
 import type { JSX } from "react";
+import { ESSAY_COPY } from "@/copy/essay.ts";
 import { paragraphGoal } from "@/shared/domain/essays/essay-goal.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { ProgressBar } from "@/shared/presentation/ui/progress-bar.tsx";
 
 interface GoalProgressProps {

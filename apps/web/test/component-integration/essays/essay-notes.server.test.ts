@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
+import { ESSAY_COPY } from "@/copy/essay.ts";
 import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
 import { NOTE_MAX } from "@/shared/domain/notes/plain-note.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

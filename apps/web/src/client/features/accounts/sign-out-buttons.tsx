@@ -7,7 +7,7 @@ import {
 } from "@/actions/accounts/settings.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
-import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
+import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 
 // Sign out of this browser, or confirm ending every session.

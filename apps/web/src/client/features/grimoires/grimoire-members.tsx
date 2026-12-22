@@ -11,6 +11,7 @@ import { useGrimoireAction } from "@/client/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type {
   GrimoirePeople,
@@ -18,7 +19,6 @@ import type {
 } from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
 import {
   AddBox,

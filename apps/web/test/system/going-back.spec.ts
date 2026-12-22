@@ -1,5 +1,5 @@
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { named } from "../support/stable/named.ts";
 // The browser's Back and Forward buttons across the signed-in site, which
 // only the built site's App Router can show: its router cache, its
@@ -8,14 +8,11 @@ import { named } from "../support/stable/named.ts";
 // through.
 
 import { expect, type Page } from "@playwright/test";
+import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import { HOME_COPY } from "@/copy/home.ts";
+import { PROBLEMS_COPY } from "@/copy/problems.ts";
+import { SEARCH_COPY } from "@/copy/search.ts";
 import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import {
-  GRIMOIRE_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/shared/presentation/copy/grimoires.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
-import { SEARCH_COPY } from "@/shared/presentation/copy/search.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import {

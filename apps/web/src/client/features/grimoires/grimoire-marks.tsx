@@ -1,8 +1,8 @@
 import type { JSX } from "react";
+import { GRIMOIRE_SHARING_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
-import { GRIMOIRE_SHARING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { FinderTag } from "@/shared/presentation/ui/finder-results.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 

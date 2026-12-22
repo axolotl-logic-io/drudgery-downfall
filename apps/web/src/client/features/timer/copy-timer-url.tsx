@@ -4,8 +4,8 @@ import type { JSX } from "react";
 import { useCopyUrl } from "@/client/hooks/use-copy-url.ts";
 import { useHydrated } from "@/client/hooks/use-hydrated.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
 
 // Copies the link to the account's own timer page, so others can open it

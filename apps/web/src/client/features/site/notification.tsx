@@ -21,7 +21,7 @@ import {
   MountContext,
 } from "@/client/shared/notification-mount.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface Entry extends NotificationOptions {

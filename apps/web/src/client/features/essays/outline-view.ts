@@ -1,3 +1,4 @@
+import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import {
   type Destination,
   moveOutline,
@@ -7,7 +8,6 @@ import {
   outlineChildren,
   wordCount,
 } from "@/shared/domain/essays/outline.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 
 // What the page says when the server refuses an outline change.
 const OUTLINE_PROBLEMS: Readonly<

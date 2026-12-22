@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 
 export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
