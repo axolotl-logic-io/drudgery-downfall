@@ -7,7 +7,7 @@ if [[ "$1" == "" ]]; then
 	exit
 fi
 
-BRANCH_NAME="worktree/$1"
+BRANCH_NAME="worktree/$(scripts/random-id.sh)"
 WORKTREE_PATH=~/workspace/.worktrees/$BRANCH_NAME
 
 git fetch origin
@@ -20,6 +20,6 @@ cd "$WORKTREE_PATH"
 git pull origin main
 
 mise trust
-npm ci
+mise setup
 
 claude
