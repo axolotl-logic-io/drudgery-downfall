@@ -2,13 +2,19 @@
 
 set -e
 
-if [[ "$1" == "" ]]; then
-	echo "Please pass the branch name with file name conventions"
-	exit
-fi
+function random_word() {
+    word_count=$(wc -l "$DICT_PATH" | awk '{print $1}')
+    word_idx=$(shuf -i 1-"$word_count" -n 1)
 
-BRANCH_NAME="worktree/$(scripts/random-identifier.sh)"
-WORKTREE_PATH=~/workspace/.worktrees/$BRANCH_NAME
+    head -n "$word_idx" "$DICT_PATH" | tail -1
+}
+
+function random_id() {
+	echo "$(random_word)-$(random_word)-$(random_word)"
+}
+
+BRANCH_NAME="worktree/$(random_id)"
+WORKTREE_PATH="$HOME/workspace/.worktrees/$BRANCH_NAME"
 
 git fetch origin
 
