@@ -28,11 +28,11 @@ vi.mock(
   () => import("../../auth/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/writes/experience/experience-store.ts"),
+  import("@/server/db/features/experience/experience-store.ts"),
   () => import("../../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/reads/experience/experience-reads.ts"),
+  import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));

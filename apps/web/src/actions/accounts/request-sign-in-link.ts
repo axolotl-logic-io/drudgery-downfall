@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { LOGIN_COPY } from "@/copy/login.ts";
 import { EMAIL_FIELD } from "@/domain/accounts/email.ts";
 import type { LinkRequestState } from "@/domain/accounts/link-request-state.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import {
   PAGE_ADDRESS_HEADER,
   SIGN_IN_DESTINATION_PARAMETER,

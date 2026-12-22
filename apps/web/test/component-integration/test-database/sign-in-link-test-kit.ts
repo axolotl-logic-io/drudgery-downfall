@@ -1,8 +1,8 @@
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import type { Clock } from "@/domain/clock.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
+import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
 import {

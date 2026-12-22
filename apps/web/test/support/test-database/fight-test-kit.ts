@@ -2,15 +2,12 @@ import { and, eq, sql } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
 import { FIGHT_ID, type FightId } from "@/domain/fights/fight.ts";
 import type { MonsterId } from "@/domain/fights/monsters.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { events } from "@/server/infrastructure/db/tables/events.ts";
-import {
-  fighters,
-  fightRecords,
-} from "@/server/infrastructure/db/tables/fights.ts";
-import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { ensureLife } from "@/server/writes/grimoires/store.ts";
+import { ensureLife } from "@/server/db/features/grimoires/store.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { events } from "@/server/db/tables/events.ts";
+import { fighters, fightRecords } from "@/server/db/tables/fights.ts";
+import { quests } from "@/server/db/tables/grimoires.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { monsterById } from "@/shared/rules/fights/monsters.ts";
 
 async function seedFight(

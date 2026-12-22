@@ -4,7 +4,7 @@
 
 import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";

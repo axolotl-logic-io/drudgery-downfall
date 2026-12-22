@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { openPool } from "@/server/infrastructure/db/client.ts";
+import { openPool } from "@/server/db/shared/client.ts";
 import { scratchDatabase } from "../../../../scripts/db/database-names.ts";
 import {
   dropDatabase,

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/server/auth/current-user.ts";
-import { finishZoteroConnection } from "@/server/writes/zotero/zotero-connection.ts";
+import { finishZoteroConnection } from "@/server/zotero/zotero-connection.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 

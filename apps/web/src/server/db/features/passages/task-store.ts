@@ -1,0 +1,604 @@
+import { and, eq, sql } from "drizzle-orm";
+import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type ListPassageKind,
+  type PassageId,
+  TASK_TEXT,
+} from "@/domain/passages/passage.ts";
+import {
+  TASK_ID,
+  type TaskChange,
+  type TaskId,
+} from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
+import {
+  latestCheckOff,
+  recordCheckOff,
+  recordEvents,
+  takeBackEvents,
+} from "@/server/db/features/experience/experience-store.ts";
+import { readPassage } from "@/server/db/features/passages/passage-reads.ts";
+import { passageRows } from "@/server/db/features/passages/task-reads.ts";
+import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
+import { inTransaction, type Transaction } from "@/server/db/shared/client.ts";
+import { databaseNow } from "@/server/db/shared/database-clock.ts";
+import {
+  checkedOffOn,
+  TASK_COLUMNS,
+} from "@/server/db/shared/grimoire-today.ts";
+import { lockPassageGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
+import { moveBefore } from "@/server/db/shared/move-before.ts";
+import { passageOpenTo, taskOpenTo } from "@/server/db/shared/owner-scope.ts";
+import { expireReads } from "@/server/db/shared/read-cache.ts";
+import { passages, tasks } from "@/server/db/tables/passages.ts";
+import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { hasSameText } from "@/shared/rules/passages/task-text.ts";
+import { convertTasks } from "./convert-tasks.ts";
+import {
+  insertionPosition,
+  insertSplitParts,
+  moveItemHistory,
+  reserveTaskNumbers,
+} from "./passage-moves.ts";
+import {
+  CHECK_OFF,
+  type Inverse,
+  PASSAGE_INVERSE,
+  type PreparedReversal,
+  preparePassageReversal,
+  reversePassageChange,
+  savePassageInverse,
+} from "./passage-undo.ts";
+
+type Row = typeof tasks.$inferSelect;
+type WriteRow = Row & { readonly savedCheckedOff: boolean };
+
+type RefusedChange = "missing" | "invalid-text" | "unchanged";
+type ForwardChange = Exclude<TaskChange, { kind: "undo" | "redo" }>;
+type StoredChange =
+  RefusedChange | { readonly after?: Row | undefined; readonly added?: Row[] };
+
+interface PassageWrite {
+  readonly tx: Transaction;
+  readonly user: UserId;
+  readonly questId: GrimoireId;
+  readonly listId: PassageId;
+  readonly atTop: boolean;
+  readonly type: ListPassageKind;
+}
+
+async function addItem(
+  write: PassageWrite,
+  rows: readonly Row[],
+  { text: draft, cadence }: Extract<ForwardChange, { kind: "add" }>,
+): Promise<StoredChange> {
+  const { tx, user, questId, listId, type } = write;
+  const text = TASK_TEXT.safeParse(draft).data;
+  if (text === undefined) {
+    return "invalid-text";
+  }
+  if (cadence !== undefined && rows.some((item) => hasSameText(item, text))) {
+    return "unchanged";
+  }
+  let taskNumber: number | null = null;
+  if (type === "task") {
+    taskNumber = await reserveTaskNumbers(tx, questId, 1);
+  }
+  let position = Math.max(-1, ...rows.map((each) => each.position)) + 1;
+  if (write.atTop) {
+    position = (rows[0]?.position ?? 1) - 1;
+  }
+  let recurringSince: ReturnType<typeof sql> | null = null;
+  if (cadence !== undefined) {
+    recurringSince = sql`now()`;
+  }
+  const [after] = await tx
+    .insert(tasks)
+    .values({
+      questId,
+      listId,
+      text,
+      taskNumber,
+      position,
+      cadence,
+      recurring: cadence !== undefined,
+      recurringSince,
+    })
+    .returning();
+  if (after === undefined) {
+    throw new Error("Inserting a list item returned no list item");
+  }
+  await recordEvents(tx, { user, questId }, "adding", [after.id]);
+  return { after };
+}
+
+// The row's text becomes the first of texts, and the rest become new list
+// items right after it. A new task takes the next task numbers and repeats
+// as the row does, unchecked.
+async function split(
+  write: PassageWrite,
+  row: Row,
+  texts: readonly string[],
+): Promise<StoredChange> {
+  const { tx, user, questId, listId, type } = write;
+  const parts = TASK_TEXT.array().safeParse(texts).data;
+  const [first, ...rest] = parts ?? [];
+  if (first === undefined) {
+    return "invalid-text";
+  }
+  await tx
+    .update(tasks)
+    .set({ text: first })
+    .where(and(eq(tasks.id, row.id), taskOpenTo(user)));
+  let firstNumber: number | undefined;
+  if (type === "task") {
+    firstNumber = await reserveTaskNumbers(tx, questId, rest.length);
+  }
+  const added = await insertSplitParts(
+    tx,
+    user,
+    row,
+    rest.map((text, offset) => {
+      let taskNumber: number | null = null;
+      if (firstNumber !== undefined) {
+        taskNumber = firstNumber + offset;
+      }
+      return {
+        questId,
+        listId,
+        text,
+        taskNumber,
+        recurring: row.recurring,
+        cadence: row.cadence,
+      };
+    }),
+  );
+  await recordEvents(
+    tx,
+    { user, questId },
+    "adding",
+    added.map(({ id }) => id),
+  );
+  return {
+    after: { ...row, text: first },
+    added,
+  };
+}
+
+function checkOffCadence(row: Row): Cadence | undefined {
+  if (row.recurring) {
+    return row.cadence;
+  }
+  return undefined;
+}
+
+// What to save so the row repeats as requested: null stops it repeating.
+// Undefined when nothing was requested or the row already does.
+function cadenceUpdate(
+  row: Row,
+  requested: Cadence | null | undefined,
+): PgUpdateSetSource<typeof tasks> | undefined {
+  if (requested === undefined) {
+    return undefined;
+  }
+  const isRecurring = requested !== null;
+  const cadence = requested ?? row.cadence;
+  if (row.recurring === isRecurring && row.cadence === cadence) {
+    return undefined;
+  }
+  let recurringSince: ReturnType<typeof sql> | null = null;
+  if (isRecurring) {
+    recurringSince = sql`now()`;
+  }
+  return { recurring: isRecurring, cadence, recurringSince };
+}
+
+async function applyExisting(
+  write: PassageWrite,
+  { rows, row }: { readonly rows: readonly Row[]; readonly row: Row },
+  change: Exclude<ForwardChange, { kind: "add" }>,
+): Promise<StoredChange> {
+  const { tx, user, questId, listId } = write;
+  const target = and(eq(tasks.id, row.id), taskOpenTo(user));
+  let update: PgUpdateSetSource<typeof tasks>;
+  switch (change.kind) {
+    case "edit": {
+      const text = TASK_TEXT.safeParse(change.text).data;
+      if (text === undefined) {
+        return "invalid-text";
+      }
+      const recurrence = cadenceUpdate(row, change.cadence);
+      if (text === row.text && recurrence === undefined) {
+        return "unchanged";
+      }
+      update = { text, ...recurrence };
+      break;
+    }
+    case "split":
+      return split(write, row, change.texts);
+    case "check": {
+      if (write.type !== "task" || change.checkedOff === row.checkedOff) {
+        return "unchanged";
+      }
+      if (change.checkedOff) {
+        await recordCheckOff(
+          tx,
+          { user, questId },
+          { source: String(row.taskNumber), cadence: checkOffCadence(row) },
+        );
+      } else {
+        await takeBackEvents(tx, "checking-off", questId, [
+          String(row.taskNumber),
+        ]);
+      }
+      update = {
+        checkedOff: change.checkedOff,
+        checkedOffOn: checkedOffOn(change),
+      };
+      break;
+    }
+    case "remove":
+      await tx.delete(tasks).where(target);
+      return {};
+    case "move":
+      return moveItem(write, row, change);
+    case "place": {
+      const position = moveBefore(
+        tasks.id,
+        rows.map(({ id }) => id),
+        row.id,
+        change.before,
+      );
+      if (typeof position === "string") {
+        return position;
+      }
+      const placed = await tx
+        .update(tasks)
+        .set({ position })
+        .where(and(eq(tasks.listId, listId), taskOpenTo(user)))
+        .returning({ id: tasks.id, position: tasks.position });
+      const after = placed.find(({ id }) => id === row.id);
+      return { after: { ...row, ...after } };
+    }
+    default: {
+      const exhaustive: never = change;
+      return exhaustive;
+    }
+  }
+  const [after] = await tx
+    .update(tasks)
+    .set(update)
+    .where(target)
+    .returning(TASK_COLUMNS);
+  return { after };
+}
+
+async function moveItem(
+  write: PassageWrite,
+  row: Row,
+  change: Extract<ForwardChange, { kind: "move" }>,
+): Promise<StoredChange> {
+  const { tx, user, questId, listId, type: from } = write;
+  const destinationGrimoire = change.destinationGrimoire ?? questId;
+  if (change.destination === listId) {
+    return "unchanged";
+  }
+  const destination = await readPassage(
+    tx,
+    user,
+    destinationGrimoire,
+    change.destination,
+  );
+  const to = LIST_PASSAGE_KIND.safeParse(destination?.type).data;
+  if (to === undefined) {
+    return "missing";
+  }
+  const isChangingGrimoire = destinationGrimoire !== questId;
+  // Convert out of Tasks before changing scope, and into Tasks afterward,
+  // so the check-off and the next number belong to their respective quests.
+  if (to !== "task" || !isChangingGrimoire) {
+    await convertTasks(tx, { user, questId }, [row], { from, to });
+  }
+  const relocated: Partial<typeof tasks.$inferInsert> = {};
+  if (isChangingGrimoire) {
+    let number: number | null = null;
+    if (from === "task" && to === "task") {
+      number = await reserveTaskNumbers(tx, destinationGrimoire, 1);
+    }
+    relocated.taskNumber = number;
+    relocated.movedAt = await databaseNow(tx);
+    await moveItemHistory(
+      tx,
+      { source: questId, destination: destinationGrimoire },
+      row,
+      number,
+    );
+  }
+  const target = and(eq(tasks.id, row.id), taskOpenTo(user));
+  let [after] = await tx
+    .update(tasks)
+    .set({
+      ...relocated,
+      questId: destinationGrimoire,
+      listId: change.destination,
+      position: await insertionPosition(
+        tx,
+        user,
+        change.destination,
+        change.before,
+      ),
+    })
+    .where(target)
+    .returning();
+  if (isChangingGrimoire && to === "task" && from !== "task") {
+    await convertTasks(tx, { user, questId: destinationGrimoire }, [row], {
+      from,
+      to,
+    });
+    [after] = await tx.select().from(tasks).where(target);
+  }
+  return { after };
+}
+
+async function captureCheckOff(
+  tx: Transaction,
+  row: Row | undefined,
+  change: ForwardChange,
+): Promise<Inverse["checkOff"]> {
+  if (
+    (change.kind === "check" || change.kind === "move") &&
+    row !== undefined &&
+    row.taskNumber !== null
+  ) {
+    const event = await latestCheckOff(
+      tx,
+      GRIMOIRE_ID.parse(row.questId),
+      row.taskNumber,
+    );
+    if (event !== undefined) {
+      return CHECK_OFF.parse(event);
+    }
+  }
+  return undefined;
+}
+
+type AppliedChange =
+  | RefusedChange
+  | { readonly inverse: Inverse; readonly after: Row | undefined };
+
+async function applyWithInverse(
+  write: PassageWrite,
+  rows: readonly WriteRow[],
+  change: ForwardChange,
+): Promise<AppliedChange> {
+  const { tx } = write;
+  let stored: StoredChange;
+  let before: Row | undefined;
+  let neighbour: string | undefined;
+  let checkOff: Inverse["checkOff"];
+  if (change.kind === "add") {
+    stored = await addItem(write, rows, change);
+  } else {
+    const index = rows.findIndex(({ id }) => id === change.id);
+    const row = rows[index];
+    if (row === undefined) {
+      return "missing";
+    }
+    before = row;
+    neighbour = rows[index + 1]?.id;
+    checkOff = await captureCheckOff(tx, row, change);
+    if (change.kind === "move") {
+      before = { ...row, checkedOff: row.savedCheckedOff };
+    }
+    stored = await applyExisting(write, { rows, row }, change);
+  }
+  if (typeof stored === "string") {
+    return stored;
+  }
+  const { after, added } = stored;
+  return {
+    after,
+    inverse: PASSAGE_INVERSE.parse({
+      kind: change.kind,
+      before,
+      after,
+      added,
+      neighbour,
+      checkOff,
+      checkOffAfter: await captureCheckOff(tx, after, change),
+    }),
+  };
+}
+
+interface QuickAddWrite {
+  readonly kind: "quick-add";
+  readonly text: string;
+  readonly checkedOff?: boolean | undefined;
+}
+
+// The caller holds the acting account's key-share lock before taking any
+// quest lock. Account deletion locks the account before cascading to quests.
+async function changeWithin(
+  tx: Transaction,
+  user: UserId,
+  {
+    questId,
+    listId,
+    affected,
+    affectedAccounts,
+  }: {
+    readonly questId: GrimoireId;
+    readonly listId: PassageId;
+    readonly affected?: Set<GrimoireId>;
+    readonly affectedAccounts?: Set<UserId>;
+  },
+  operation: TaskChange | QuickAddWrite,
+): Promise<number | RefusedChange> {
+  const isQuickAdd = operation.kind === "quick-add";
+  let change: TaskChange;
+  if (isQuickAdd) {
+    change = { kind: "add", text: operation.text };
+  } else {
+    change = operation;
+  }
+  let reversal: PreparedReversal | undefined;
+  if (change.kind === "undo" || change.kind === "redo") {
+    reversal = await preparePassageReversal(
+      tx,
+      user,
+      { questId, listId },
+      change,
+    );
+  }
+  const scope = [questId, ...(reversal?.quests ?? [])];
+  let activeGrimoire = reversal?.activeGrimoire;
+  if (change.kind === "move") {
+    activeGrimoire = change.destinationGrimoire ?? questId;
+    scope.push(activeGrimoire);
+  }
+  const locked = await lockPassageGrimoires(tx, user, scope);
+  const quest = locked.find(({ id }) => id === questId);
+  if (locked.length !== new Set(scope).size) {
+    return "missing";
+  }
+  if (
+    activeGrimoire !== undefined &&
+    !locked.some(
+      ({ id, status }) => id === activeGrimoire && status === "active",
+    )
+  ) {
+    return "missing";
+  }
+  const willSetCadence =
+    (change.kind === "add" || change.kind === "edit") &&
+    change.cadence !== undefined;
+  if (
+    quest === undefined ||
+    ((isQuickAdd || willSetCadence) && quest.status !== "active")
+  ) {
+    return "missing";
+  }
+  const [list] = await tx
+    .select({ type: passages.type })
+    .from(passages)
+    .where(
+      and(
+        eq(passages.questId, questId),
+        eq(passages.id, listId),
+        passageOpenTo(user),
+      ),
+    );
+  // A Zotero List passage's references are read-only.
+  const type = LIST_PASSAGE_KIND.safeParse(list?.type).data;
+  if (type === undefined || (willSetCadence && type !== "task")) {
+    return "missing";
+  }
+  for (const id of scope) {
+    affected?.add(id);
+  }
+  if (change.kind === "undo" || change.kind === "redo") {
+    const result = await reversePassageChange(
+      tx,
+      user,
+      { questId, listId },
+      reversal,
+    );
+    if (typeof result === "number") {
+      const healedAccounts = reversal?.healingRecipients ?? [];
+      for (const recipient of healedAccounts) {
+        affectedAccounts?.add(recipient);
+      }
+    }
+    return result;
+  }
+  let itemId: TaskId | undefined;
+  if (
+    change.kind !== "add" &&
+    change.kind !== "place" &&
+    change.kind !== "remove" &&
+    change.kind !== "move"
+  ) {
+    itemId = change.id;
+  }
+  const rows = await passageRows(
+    tx,
+    user,
+    { questId, listId, lock: true, itemId },
+    TASK_COLUMNS,
+  );
+  const write: PassageWrite = {
+    tx,
+    user,
+    questId,
+    listId,
+    atTop: isQuickAdd,
+    type,
+  };
+  const applied = await applyWithInverse(write, rows, change);
+  if (typeof applied === "string") {
+    return applied;
+  }
+  const version = await savePassageInverse(tx, user, listId, applied.inverse);
+  const added = applied.after;
+  if (
+    isQuickAdd &&
+    operation.checkedOff === true &&
+    type === "task" &&
+    added !== undefined
+  ) {
+    // Undo reverses the check-off first, as it does for a manual check.
+    const checked = await applyWithInverse(
+      write,
+      [{ ...added, savedCheckedOff: added.checkedOff }],
+      {
+        kind: "check",
+        id: TASK_ID.parse(added.id),
+        checkedOff: true,
+      },
+    );
+    if (typeof checked !== "string") {
+      return savePassageInverse(tx, user, listId, checked.inverse);
+    }
+  }
+  return version;
+}
+
+type PassageWriteResult =
+  | { readonly result: RefusedChange }
+  | {
+      readonly result: "saved";
+      readonly version: number;
+    };
+
+async function writePassageContents(
+  user: UserId,
+  questId: GrimoireId,
+  listId: PassageId,
+  change: TaskChange | QuickAddWrite,
+): Promise<PassageWriteResult> {
+  const affected = new Set([questId]);
+  const affectedAccounts = new Set([user]);
+  const written = await withAppErrors("writeListContents", () =>
+    inTransaction(async (tx): Promise<PassageWriteResult> => {
+      if ((await lockAccountForWrite(tx, user)) === "missing") {
+        return { result: "missing" };
+      }
+      const version = await changeWithin(
+        tx,
+        user,
+        { questId, listId, affected, affectedAccounts },
+        change,
+      );
+      if (typeof version !== "number") {
+        return { result: version };
+      }
+      return { result: "saved", version };
+    }),
+  );
+  expireReads({ accounts: [...affectedAccounts], quests: [...affected] });
+  return written;
+}
+
+export { changeWithin, writePassageContents };

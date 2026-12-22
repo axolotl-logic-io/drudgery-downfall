@@ -1,4 +1,4 @@
-import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
+import { readSharedTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 

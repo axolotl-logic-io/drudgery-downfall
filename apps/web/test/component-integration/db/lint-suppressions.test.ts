@@ -3,11 +3,11 @@ import { describe, expect, test } from "vitest";
 
 // Every source file in src/ and test/ but this one, which names what it
 // looks for, and the Playwright specs in test/system/: by path, relative to
-// src/server/infrastructure/db/ and test/component-integration/db/; each test level mirrors src/'s
-// folders, so no two paths clash.
+// src/server/db/shared/ and test/component-integration/db/; each test level
+// mirrors src/'s folders, so no two paths clash.
 const SOURCES: Readonly<Record<string, string>> = {
   ...import.meta.glob<string>("../../../**/*.{ts,tsx}", {
-    base: "/src/server/infrastructure/db",
+    base: "/src/server/db/shared",
     query: "?raw",
     import: "default",
     eager: true,

@@ -1,12 +1,13 @@
 // For browser tests of pages that show experience: a stand-in for
-// src/server/writes/experience/experience-store.ts, which a test file mounts with
-//   vi.mock("@/server/writes/experience/experience-store.ts", () => import("../experience/experience-store-test-kit.ts"));
+// src/server/db/features/experience/experience-store.ts, which a test file
+// mounts with
+//   vi.mock("@/server/db/features/experience/experience-store.ts", () => import("../experience/experience-store-test-kit.ts"));
 // Every user stands at MABEL_EXPERIENCE: counts in each event, partway
 // through a circle.
 
 import { vi } from "vitest";
 import type { Experience } from "@/domain/experience/experience.ts";
-import type * as store from "@/server/writes/experience/experience-store.ts";
+import type * as store from "@/server/db/features/experience/experience-store.ts";
 import { experienceOf } from "@/shared/rules/experience/experience.ts";
 
 const MABEL_EXPERIENCE: Experience = experienceOf({

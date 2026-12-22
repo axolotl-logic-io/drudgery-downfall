@@ -6,7 +6,7 @@ import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoi
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { readGrimoiresPage } from "@/server/views/grimoires/grimoires-page-reads.ts";
+import { readGrimoiresPage } from "@/server/db/features/grimoires/grimoires-page-reads.ts";
 
 export const metadata: Metadata = { title: GRIMOIRES_PAGE_COPY.title };
 

@@ -13,7 +13,7 @@ import {
   readPassageSchedules,
   removePassageSchedule,
   savePassageSchedule,
-} from "@/server/writes/schedules/schedule-store.ts";
+} from "@/server/db/features/schedules/schedule-store.ts";
 
 // The passage's schedules after the action, or why it couldn't run.
 type ScheduleResult =

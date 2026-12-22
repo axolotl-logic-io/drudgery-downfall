@@ -9,7 +9,7 @@ loadEnvConfig(".");
 export default defineConfig({
   dialect: "postgresql",
   // Every file in this folder defines tables, so keep tests elsewhere.
-  schema: "./src/server/infrastructure/db/tables",
+  schema: "./src/server/db/tables",
   out: "./drizzle",
   dbCredentials: {
     url: readDatabaseUrlForTooling(),

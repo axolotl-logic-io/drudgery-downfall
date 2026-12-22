@@ -12,8 +12,8 @@ import {
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
-import { readFeedbackTotals } from "@/server/reads/experience/experience-reads.ts";
-import { readScheduleHeader } from "@/server/reads/schedules/schedule-reads.ts";
+import { readFeedbackTotals } from "@/server/db/features/experience/experience-reads.ts";
+import { readScheduleHeader } from "@/server/db/features/schedules/schedule-reads.ts";
 
 interface HeaderAccount {
   readonly links: JSX.Element;

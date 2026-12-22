@@ -6,14 +6,14 @@ import {
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
 import {
   readGrimoirePassage,
   readPassages,
-} from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+} from "@/server/db/features/passages/passage-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { QUICK_ADD_MAX_LENGTH } from "@/shared/constants/passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";

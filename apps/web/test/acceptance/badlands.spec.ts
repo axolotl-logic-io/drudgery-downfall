@@ -2,8 +2,8 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { User } from "@/domain/accounts/user.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { recordEvents } from "@/server/writes/experience/experience-store.ts";
+import { recordEvents } from "@/server/db/features/experience/experience-store.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import { GNOME } from "../support/fights-test-kit.ts";
 import {
   monsterCard,

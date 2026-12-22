@@ -3,12 +3,12 @@
 // src/server/auth/sessions.ts is the interface the rest of the site uses.
 //
 // Better Auth keeps users in users, sessions in sessions and unused sign-in
-// links in verifications (src/server/infrastructure/db/tables/). Its
-// accounts table stays empty: the site offers no other way to sign in. No route
-// handler serves its HTTP API, so its endpoints run only when the site's
-// server code calls them, after the site's own checks, such as the sign-in
-// rate limits. A session lasts 30 days from sign-in and is never extended.
-// A sign-in link works once, for 30 minutes.
+// links in verifications (src/server/db/tables/). Its accounts table stays
+// empty: the site offers no other way to sign in. No route handler serves its
+// HTTP API, so its endpoints run only when the site's server code calls them,
+// after the site's own checks, such as the sign-in rate limits. A session
+// lasts 30 days from sign-in and is never extended. A sign-in link works once,
+// for 30 minutes.
 
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthEndpoint } from "better-auth/api";
@@ -23,15 +23,15 @@ import {
   newToken,
 } from "@/server/auth/emailed-link.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import {
   accounts,
   sessions,
   verifications,
-} from "@/server/infrastructure/db/tables/sessions.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { sendEmail } from "@/server/infrastructure/email/send-email.ts";
-import { signInLinkEmail } from "@/server/infrastructure/email/sign-in-link-email.ts";
+} from "@/server/db/tables/sessions.ts";
+import { users } from "@/server/db/tables/users.ts";
+import { signInLinkEmail } from "@/server/email/features/accounts/sign-in-link-email.ts";
+import { sendEmail } from "@/server/email/shared/send-email.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import {
   SIGN_IN_DESTINATION_PARAMETER,
@@ -135,8 +135,8 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     });
   },
   telemetry: { enabled: false },
-  // The site's own limits (src/server/writes/accounts/rate-limits.ts) count
-  // requests before any endpoint runs.
+  // The site's own limits (src/server/db/features/accounts/rate-limits.ts)
+  // count requests before any endpoint runs.
   rateLimit: { enabled: false },
   user: {
     additionalFields: {

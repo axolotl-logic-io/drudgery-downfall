@@ -9,7 +9,7 @@ import type {
 } from "@/domain/accounts/set-name-state.ts";
 import type { UserNameProblem } from "@/domain/accounts/user-name.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { saveUserName } from "@/server/writes/accounts/users-store.ts";
+import { saveUserName } from "@/server/db/features/accounts/users-store.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 

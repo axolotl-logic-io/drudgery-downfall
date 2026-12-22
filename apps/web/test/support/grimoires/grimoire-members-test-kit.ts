@@ -3,13 +3,13 @@
 
 import type { User } from "@/domain/accounts/user.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-store.ts";
 import {
   answerInvitation,
   type InviteResult,
   inviteToGrimoire,
   removeFromGrimoire,
-} from "@/server/writes/grimoires/membership-store.ts";
+} from "@/server/db/features/grimoires/membership-store.ts";
 
 const SITE = "http://localhost:3494";
 

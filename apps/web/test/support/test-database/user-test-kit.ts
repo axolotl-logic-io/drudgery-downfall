@@ -6,11 +6,11 @@
 //
 import { inArray } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-store.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { quests } from "@/server/db/tables/grimoires.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 
 // The users this test has made and not yet deleted.

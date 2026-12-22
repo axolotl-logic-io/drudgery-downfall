@@ -2,7 +2,7 @@
 // stores return it: what each page shows beyond page-fixtures.ts's
 // quests.
 
-import type { SignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import type { SignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
 
 // A sign-in link that works, for a signed-up account, so continuing needs
 // no name.

@@ -12,7 +12,7 @@ import { requireUser } from "@/server/auth/current-user.ts";
 import {
   changeGrimoireStatus,
   startGrimoire,
-} from "@/server/writes/grimoires/store.ts";
+} from "@/server/db/features/grimoires/store.ts";
 import {
   GRIMOIRE_NAME_MAX_LENGTH,
   STARTING_CONTEXT_MAX_LENGTH,

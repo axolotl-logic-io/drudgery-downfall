@@ -12,12 +12,12 @@ import type {
 import {
   readZoteroPassage,
   readZoteroReferences,
-} from "@/server/reads/zotero/zotero-passage-reads.ts";
+} from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import {
   buryZoteroReference,
   moveZoteroReference,
-} from "@/server/writes/zotero/zotero-passage-store.ts";
-import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
+} from "@/server/db/features/zotero/zotero-passage-store.ts";
+import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {

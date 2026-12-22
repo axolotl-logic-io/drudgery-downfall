@@ -1,8 +1,8 @@
-import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 // Health and Badlands fight replay through the real stores.
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { readBadlands } from "@/components/features/fights/badlands-reads.ts";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/experience.ts";
 import { HEALING, MAX_HEALTH } from "@/data/health.ts";
@@ -11,22 +11,22 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
-import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { saveParagraph } from "@/server/db/features/essays/essay-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { changeFight } from "@/server/db/features/fights/fight-store.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
 import {
-  changeFight,
   readActivity,
   readActivityNow,
-} from "@/server/reads/health/health-store.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readBadlands } from "@/server/views/fights/badlands.ts";
-import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
+} from "@/server/db/features/health/health-reads.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { markTaskPeriod } from "@/server/db/features/streaks/streak-store.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
+import { tasks } from "@/server/db/tables/passages.ts";
+import { users } from "@/server/db/tables/users.ts";
 import {
   addDays,
   localDate,

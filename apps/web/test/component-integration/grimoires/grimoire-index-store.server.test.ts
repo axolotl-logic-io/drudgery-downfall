@@ -3,18 +3,18 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
-import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
-import { readGrimoirePins } from "@/server/reads/grimoires/grimoire-pin-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { pinGrimoire } from "@/server/writes/grimoires/grimoire-pin-writes.ts";
+import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-store.ts";
+import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
+import { pinGrimoire } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   LIFE_NAME,
   listGrimoires,
-} from "@/server/writes/grimoires/store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+} from "@/server/db/features/grimoires/store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

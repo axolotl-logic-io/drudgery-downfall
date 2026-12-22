@@ -1,8 +1,8 @@
 // The streaks of a quest's recurring tasks. A recurring task repeats daily,
 // weekly or monthly: its cadence. Its period is the day, the week from
-// Sunday or the month that holds a date, each starting at midnight in the
-// quest owner's time zone (src/server/infrastructure/db/grimoire-today.ts). A task was done in a
-// period when someone checked it off on a date in it. A streak is a
+// Sunday or the month that holds a date, each starting at midnight in the quest
+// owner's time zone (src/server/db/shared/grimoire-today.ts). A task was done
+// in a period when someone checked it off on a date in it. A streak is a
 // recurring task's run of consecutive periods with it done, and its chain
 // shows its recent periods. It imports nothing from the server, because the
 // browser shows the streaks of the tasks as they change.

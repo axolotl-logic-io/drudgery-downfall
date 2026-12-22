@@ -10,7 +10,7 @@ import {
   type PassageId,
 } from "@/domain/passages/passage.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
 import { AppError } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 

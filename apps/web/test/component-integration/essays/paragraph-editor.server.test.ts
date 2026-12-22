@@ -1,19 +1,16 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import {
-  essayCitations,
-  essayWordChanges,
-} from "@/server/infrastructure/db/tables/essays.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
 import {
   readEssayOutline,
   readParagraphEditor,
-} from "@/server/reads/essays/essay-reads.ts";
+} from "@/server/db/features/essays/essay-reads.ts";
 import {
   changeOutline,
   saveParagraph,
-} from "@/server/writes/essays/essay-store.ts";
+} from "@/server/db/features/essays/essay-store.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { essayCitations, essayWordChanges } from "@/server/db/tables/essays.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { outlineSummary } from "@/shared/rules/essays/outline.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

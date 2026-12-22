@@ -1,17 +1,17 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import {
-  zoteroAuthorizations,
-  zoteroConnections,
-} from "@/server/infrastructure/db/tables/zotero.ts";
-import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
 import {
   endZoteroConnection,
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,
-} from "@/server/writes/zotero/zotero-connection-store.ts";
+} from "@/server/db/features/zotero/zotero-connection-store.ts";
+import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import {
+  zoteroAuthorizations,
+  zoteroConnections,
+} from "@/server/db/tables/zotero.ts";
 import { AppError } from "@/shared/errors/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

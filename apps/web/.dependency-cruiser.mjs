@@ -157,19 +157,19 @@ export default {
       to: { path: "^src/actions/shared/" },
     },
     {
-      name: "server-shared-is-private",
-      comment: "server/shared/ is private to its layer.",
+      name: "layer-helpers-below-features",
+      comment: "actions/shared/ cannot import the actions that use it.",
       severity: "error",
-      from: { pathNot: "^src/server/" },
-      to: { path: "^src/server/shared/" },
+      from: { path: "^src/actions/shared/" },
+      to: { path: "^src/actions/", pathNot: "^src/actions/shared/" },
     },
     {
-      name: "layer-helpers-below-features",
+      name: "server-shared-below-features",
       comment:
-        "Layer shared helpers cannot import the feature modules that use them.",
+        "Tables and shared server helpers cannot import the feature modules that use them.",
       severity: "error",
-      from: { path: "^src/(actions|server)/shared/" },
-      to: { path: "^src/$1/", pathNot: "^src/$1/shared/" },
+      from: { path: "^src/server/(db|email)/(tables|shared)/" },
+      to: { path: "^src/server/$1/features/" },
     },
     {
       name: "actions-define-their-functions",
@@ -237,57 +237,75 @@ export default {
       comment:
         "Server operations cannot import Server Actions. Call the feature operation directly.",
       severity: "error",
-      from: { path: "^src/server/", pathNot: "^src/server/views/" },
+      from: { path: "^src/server/" },
       to: { path: "^src/actions/" },
     },
     {
       name: "server-without-browser-code",
-      comment: "Server operations cannot depend on components or browser code.",
+      comment:
+        "Actions and server operations cannot depend on hooks or browser helpers.",
+      severity: "error",
+      from: { path: "^src/(actions|server)/" },
+      to: { path: BROWSER_CODE },
+    },
+    {
+      name: "server-without-components",
+      comment:
+        "Actions and server operations cannot depend on components. Only server/db/features/ can import their types.",
       severity: "error",
       from: {
         path: "^src/(actions|server)/",
-        pathNot: "^src/server/views/",
+        pathNot: "^src/server/db/features/",
       },
-      to: { path: ["^src/components/", BROWSER_CODE] },
+      to: { path: "^src/components/" },
+    },
+    {
+      name: "db-features-without-components",
+      comment:
+        "Modules in server/db/features/ can import types from components/, not values.",
+      severity: "error",
+      from: { path: "^src/server/db/features/" },
+      to: { path: "^src/components/", dependencyTypesNot: ["type-only"] },
     },
     {
       name: "rendering-without-browser-code",
       comment:
         'Render a "use client" component rather than importing a hook or browser helper.',
       severity: "error",
-      from: {
-        path: "^src/(app|server/views)/",
-        pathNot: ERROR_ENTRY,
-      },
+      from: { path: "^src/app/", pathNot: ERROR_ENTRY },
       to: { path: BROWSER_CODE },
     },
     {
       name: "storage-behind-features",
       comment:
-        "Routes, components, views, and actions use feature operations. Keep storage adapters behind the feature interface.",
+        "Routes, components, and actions use feature operations. Keep tables, database helpers, email, and storage adapters behind them.",
       severity: "error",
-      from: { path: "^src/(actions|app|components|server/views)/" },
-      to: { path: ["^src/server/infrastructure/", STORAGE] },
+      from: { path: "^src/(actions|app|components)/" },
+      to: {
+        path: [
+          "^src/server/(infrastructure|email)/",
+          "^src/server/db/(tables|shared)/",
+          STORAGE,
+        ],
+      },
     },
     {
       // Zotero completes its OAuth handshake with a browser redirect.
       name: "rendering-without-writes",
       comment:
-        "Rendering cannot import server writes. Submit through an action. Name a route handler that writes in this rule.",
+        "Rendering cannot import server writes. A database or Zotero module that rendering may import is named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
       severity: "error",
       from: {
-        path: "^src/(app|components|server/views)/",
+        path: "^src/(app|components)/",
         pathNot: "^src/app/api/zotero/callback/route[.]ts$",
       },
-      to: { path: "^src/server/writes/" },
-    },
-    {
-      name: "reads-without-writes",
-      comment:
-        "Reads cannot import server writes, directly or through another module.",
-      severity: "error",
-      from: { path: "^src/server/(reads|shared)/" },
-      to: { path: "^src/server/writes/", reachable: true },
+      to: {
+        path: [
+          "^src/server/(db/features|zotero)/",
+          "^src/server/auth/(sign-in-links|authenticate-emailed-link)[.]ts$",
+        ],
+        pathNot: "-reads[.]ts$",
+      },
     },
   ],
   options: {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { JSX, ReactNode } from "react";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
@@ -9,16 +9,23 @@ import { PageFrame } from "@/components/features/site/page-frame.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
-import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import { readSavedTheme } from "@/server/views/appearance/saved-theme-choice.ts";
-import { SITE_METADATA, SITE_VIEWPORT } from "@/server/views/site-metadata.ts";
+import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { PAGE_ADDRESS_HEADER } from "@/shared/constants/routes.ts";
+import { SITE_METADATA, SITE_VIEWPORT } from "@/shared/themes/site-metadata.ts";
 import {
+  parseThemeCookie,
+  THEME_COOKIE_NAME,
   themeAttributes,
   timerThemeOverride,
 } from "@/shared/themes/theme-choice.ts";
 import { THEME_FONT_VARIABLES } from "@/shared/themes/theme-fonts.ts";
+import type { Theme } from "@/shared/themes/themes.ts";
 import "./globals.css";
+
+// The theme to render in this browser's page.
+async function readSavedTheme(): Promise<Theme> {
+  return parseThemeCookie((await cookies()).get(THEME_COOKIE_NAME)?.value);
+}
 
 export const metadata: Metadata = SITE_METADATA;
 export const viewport: Viewport = SITE_VIEWPORT;

@@ -151,7 +151,7 @@ description = "Empty one of the local databases and migrate it: dev (the default
 run = "node scripts/db/reset.ts"
 
 [tasks."db:generate"]
-description = "Generate a migration from the changed tables in src/server/infrastructure/db/tables/"
+description = "Generate a migration from the changed tables in src/server/db/tables/"
 run = "drizzle-kit generate"
 
 [tasks."db:check"]

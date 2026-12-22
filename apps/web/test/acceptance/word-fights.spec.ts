@@ -1,8 +1,8 @@
 import { expect } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { saveParagraph } from "@/server/db/features/essays/essay-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
 import { fixtureMonster } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

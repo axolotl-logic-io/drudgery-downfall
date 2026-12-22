@@ -22,23 +22,23 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { Passage, PassageId } from "@/domain/passages/passage.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
+import { readEssayNotes } from "@/server/db/features/essays/essay-note-reads.ts";
 import {
   readEssayExport,
   readEssayOutline,
   readParagraphEditor,
-} from "@/server/reads/essays/essay-reads.ts";
-import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
-import { readMoveGrimoires } from "@/server/reads/passages/passage-move-choices.ts";
-import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
-import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
-import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
-import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
-import { readPassageSummaries } from "@/server/views/grimoires/passage-summary.ts";
+} from "@/server/db/features/essays/essay-reads.ts";
+import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { readGrimoireSection } from "@/server/db/features/grimoires/grimoire-section-reads.ts";
+import { listGrimoirePeople } from "@/server/db/features/grimoires/membership-reads.ts";
+import { readPassageSummaries } from "@/server/db/features/grimoires/passage-summary-reads.ts";
+import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
+import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
+import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
+import { readZoteroPassage } from "@/server/db/features/zotero/zotero-passage-reads.ts";
+import { readZoteroSetup } from "@/server/zotero/zotero-connection-reads.ts";
 import { userMessage } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { parseParagraphTarget } from "@/shared/text/essays/paragraph.ts";

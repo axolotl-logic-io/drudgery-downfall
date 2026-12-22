@@ -3,19 +3,22 @@ import { afterEach, describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { UserId } from "@/domain/ids.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
+import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
+import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
+import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
 import {
   endEverySession,
   findOrInviteAccount,
   findUserByEmail,
   type SignUpDetails,
-} from "@/server/writes/accounts/users-store.ts";
-import { LIFE_NAME, listGrimoires } from "@/server/writes/grimoires/store.ts";
+} from "@/server/db/features/accounts/users-store.ts";
+import {
+  LIFE_NAME,
+  listGrimoires,
+} from "@/server/db/features/grimoires/store.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

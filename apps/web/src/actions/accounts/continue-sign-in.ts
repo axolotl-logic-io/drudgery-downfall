@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
-import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
+import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
 import { systemNow } from "@/shared/clock.ts";
 import {
   HOME_PATH,

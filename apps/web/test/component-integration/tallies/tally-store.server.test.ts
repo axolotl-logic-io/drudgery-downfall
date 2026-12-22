@@ -7,14 +7,14 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
 import type { Tally } from "@/domain/tallies/tally.ts";
-import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import {
   incrementTally,
   setTallyDay,
-} from "@/server/writes/tallies/tally-store.ts";
+} from "@/server/db/features/tallies/tally-store.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { addDays } from "@/shared/rules/streaks/streaks.ts";
 import {

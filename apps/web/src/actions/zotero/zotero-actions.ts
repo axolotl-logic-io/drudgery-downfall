@@ -24,11 +24,7 @@ import {
 } from "@/domain/zotero/zotero.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import {
-  beginZoteroConnection,
-  disconnectZotero,
-} from "@/server/writes/zotero/zotero-connection.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import {
   buryZoteroReference,
   discardZoteroChanges,
@@ -37,11 +33,15 @@ import {
   removeZoteroPassage,
   saveZoteroNote,
   saveZoteroPassageSettings,
-} from "@/server/writes/zotero/zotero-passage-store.ts";
+} from "@/server/db/features/zotero/zotero-passage-store.ts";
+import {
+  beginZoteroConnection,
+  disconnectZotero,
+} from "@/server/zotero/zotero-connection.ts";
 import {
   importZoteroCollection,
   syncZoteroPassage,
-} from "@/server/writes/zotero/zotero-sync.ts";
+} from "@/server/zotero/zotero-sync.ts";
 import { AppError } from "@/shared/errors/app-error.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 

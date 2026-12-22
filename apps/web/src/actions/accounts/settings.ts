@@ -9,7 +9,7 @@ import { signOutHere } from "@/server/auth/sessions.ts";
 import {
   endEverySession,
   saveTimeZone,
-} from "@/server/writes/accounts/users-store.ts";
+} from "@/server/db/features/accounts/users-store.ts";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const SAVED: SetTimeZoneState = { kind: "saved" };

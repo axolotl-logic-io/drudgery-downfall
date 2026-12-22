@@ -6,11 +6,11 @@ import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/accounts/user.ts";
 import { auth } from "@/server/auth/better-auth.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
-import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
+import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
 import {
   endEverySession,
   findUserByEmail,
-} from "@/server/writes/accounts/users-store.ts";
+} from "@/server/db/features/accounts/users-store.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
 

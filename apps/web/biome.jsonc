@@ -154,7 +154,7 @@
     },
     {
       "includes": [
-        "src/server/writes/zotero/zotero-sync.ts",
+        "src/server/zotero/zotero-sync.ts",
         "test/acceptance/move-between-grimoires.spec.ts",
         "test/component-integration/app/dev-server.server.test.ts"
       ],
@@ -562,14 +562,14 @@
     },
 
     // The tests' email transport writes each email to a file, and the tests
-    // read and watch them: src/server/infrastructure/email/outbox.ts and
+    // read and watch them: src/server/email/shared/outbox.ts and
     // test/support/email/outbox-files.ts, the smallest platform boundary for
     // that file access, use Node's file system, and the reader's test makes
-    // a real outbox folder. Only src/server/infrastructure/email/send-email.ts and
-    // src/server/infrastructure/email/withheld-email.ts write through the first.
+    // a real outbox folder. Only src/server/email/shared/send-email.ts and
+    // src/server/email/shared/withheld-email.ts write through the first.
     {
       "includes": [
-        "src/server/infrastructure/email/outbox.ts",
+        "src/server/email/shared/outbox.ts",
         "test/support/email/outbox-files.ts",
         "test/component-integration/support/email/outbox-files.test.ts"
       ],

@@ -1,5 +1,5 @@
-import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
-import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
+import { type Database, getDb } from "@/server/db/shared/client.ts";
+import { databaseNow } from "@/server/db/shared/database-clock.ts";
 
 const MS_PER_DAY = 86_400_000;
 

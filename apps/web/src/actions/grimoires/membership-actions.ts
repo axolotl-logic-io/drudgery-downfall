@@ -12,7 +12,7 @@ import {
   answerInvitation,
   inviteToGrimoire,
   removeFromGrimoire,
-} from "@/server/writes/grimoires/membership-store.ts";
+} from "@/server/db/features/grimoires/membership-store.ts";
 import { systemNow } from "@/shared/clock.ts";
 
 const ANSWER_REQUEST = z.object({ questId: GRIMOIRE_ID, accept: z.boolean() });

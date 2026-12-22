@@ -3,15 +3,15 @@ import { z } from "zod";
 import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
-import { HomePlaces } from "@/components/features/site/home-places.tsx";
-import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
-import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { currentUser } from "@/server/auth/current-user.ts";
 import {
   type HeaderBreadcrumb,
   headerBreadcrumbs,
   publicBreadcrumbs,
-} from "@/server/views/site/header-breadcrumbs.ts";
+} from "@/components/features/site/header-breadcrumbs.ts";
+import { HomePlaces } from "@/components/features/site/home-places.tsx";
+import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
+import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { currentUser } from "@/server/auth/current-user.ts";
 import { GRIMOIRES_SEGMENT } from "@/shared/constants/routes.ts";
 
 const SECTION = z.string();

@@ -2,7 +2,6 @@
 // failure on the error stream. The only module that writes to the console.
 
 import type { AppErrorCase } from "@/domain/app-error.ts";
-import type { EmailProblem } from "@/server/infrastructure/email/email-failure.ts";
 import { databaseErrorDetails, describeDatabaseQuery } from "./neon-errors.ts";
 
 type ErrorDetails = Readonly<Record<string, unknown>>;
@@ -74,7 +73,7 @@ export function logAppError(
 // so this line is the only sign of it. Callers pass errors that hold no
 // address or link (EmailError, AppError).
 export function logEmailFailure(
-  problem: EmailProblem,
+  problem: string,
   operation: string,
   error: unknown,
 ): void {

@@ -9,14 +9,14 @@
 
 import { like } from "drizzle-orm";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { rateLimits } from "@/server/infrastructure/db/tables/rate-limits.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import {
   countSignInLinkRequest,
   endRateLimitWindowsFor,
   type LimitAnswer,
-} from "@/server/writes/accounts/rate-limits.ts";
+} from "@/server/db/features/accounts/rate-limits.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { rateLimits } from "@/server/db/tables/rate-limits.ts";
+import { readSessionSecret } from "@/server/infrastructure/env.ts";
 
 vi.mock(import("next/headers"), async () => {
   const { sessionCookies } = await import(

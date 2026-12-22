@@ -2,8 +2,8 @@
 // database. On the pages, another user's quest page is not found, exactly
 // as an unknown id's is, and Quests lists each user only the quests open to
 // them. Below the pages, one shared quest is tried by each of the five
-// roles: its owner, an accepted member, a pending invitee, a removed member
-// and a stranger. The access predicates of src/server/infrastructure/db/owner-scope.ts open
+// roles: its owner, an accepted member, a pending invitee, a removed member and
+// a stranger. The access predicates of src/server/db/shared/owner-scope.ts open
 // its rows to the owner and the member alone, and the stores and Server
 // Actions built on them let the owner and the member read and change it,
 // while the other three read nothing and change nothing.
@@ -32,7 +32,19 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/ids.ts";
 import type { TaskChange } from "@/domain/passages/task.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-store.ts";
+import { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+import {
+  readGrimoirePassage,
+  readPassages,
+} from "@/server/db/features/passages/passage-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
+import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import {
   checkOffInGrimoireOpenTo,
   eventOwnedBy,
@@ -46,28 +58,16 @@ import {
   passageOpenTo,
   tallyDayOpenTo,
   taskOpenTo,
-} from "@/server/infrastructure/db/owner-scope.ts";
-import { events } from "@/server/infrastructure/db/tables/events.ts";
+} from "@/server/db/shared/owner-scope.ts";
+import { events } from "@/server/db/tables/events.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
-} from "@/server/infrastructure/db/tables/grimoire-members.ts";
-import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
-import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import {
-  readGrimoirePassage,
-  readPassages,
-} from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
-import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
-import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+} from "@/server/db/tables/grimoire-members.ts";
+import { quests } from "@/server/db/tables/grimoires.ts";
+import { passageChanges } from "@/server/db/tables/passage-changes.ts";
+import { passages, tasks } from "@/server/db/tables/passages.ts";
+import { tallyDays } from "@/server/db/tables/tallies.ts";
 import { localDate } from "@/shared/rules/streaks/streaks.ts";
 import {
   addInvitee,

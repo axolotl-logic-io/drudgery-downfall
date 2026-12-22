@@ -1,8 +1,8 @@
 // The emails the site under test sent, and the ones it chose not to send:
-// with EMAIL_TRANSPORT "outbox" (scripts/test-env/suite-environment.ts),
-// each is a JSON file in EMAIL_OUTBOX_DIR, which src/server/infrastructure/email/outbox.ts writes.
-// For the system tests: test/system/outbox.ts waits on it, and some specs
-// read it at once. One of the files that may use Node's file system
+// with EMAIL_TRANSPORT "outbox" (scripts/test-env/suite-environment.ts), each
+// is a JSON file in EMAIL_OUTBOX_DIR, which src/server/email/shared/outbox.ts
+// writes. For the system tests: test/system/outbox.ts waits on it, and some
+// specs read it at once. One of the files that may use Node's file system
 // (biome.jsonc).
 
 import { on } from "node:events";
@@ -11,7 +11,7 @@ import { appendFile, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { z } from "zod";
-import { ENTRIES_LOG } from "@/server/infrastructure/email/outbox.ts";
+import { ENTRIES_LOG } from "@/server/email/shared/outbox.ts";
 import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";
 
 // Each entry's sequence is greater than every earlier entry's from the same
@@ -30,7 +30,8 @@ const OUTBOX_EMAIL = z.object({
   sentAt: z.iso.datetime(),
 });
 
-// An email the site was asked for and didn't send (src/server/infrastructure/email/withheld-email.ts).
+// An email the site was asked for and didn't send
+// (src/server/email/shared/withheld-email.ts).
 const WITHHELD_EMAIL = z.object({
   kind: z.literal("withheld"),
   sequence: SEQUENCE,
@@ -46,8 +47,8 @@ const OUTBOX_ENTRY = z.discriminatedUnion("kind", [
 type OutboxEmail = z.infer<typeof OUTBOX_EMAIL>;
 type OutboxEntry = z.infer<typeof OUTBOX_ENTRY>;
 
-// An entry's file. src/server/infrastructure/email/outbox.ts writes each under another name first,
-// and keeps the entries log beside them.
+// An entry's file. src/server/email/shared/outbox.ts writes each under another
+// name first, and keeps the entries log beside them.
 
 // What one read of the outbox found.
 interface OutboxRead {
@@ -106,9 +107,9 @@ function jsonIn(text: string): unknown {
   }
 }
 
-// The entry in the file, or undefined if the file isn't whole: gone, or
-// still being written. src/server/infrastructure/email/outbox.ts renames each entry into place
-// whole, so the site never leaves one half-written, but a reader doesn't
+// The entry in the file, or undefined if the file isn't whole: gone, or still
+// being written. src/server/email/shared/outbox.ts renames each entry into
+// place whole, so the site never leaves one half-written, but a reader doesn't
 // rely on it. An entry that is whole JSON but not an entry fails the test.
 async function entryIn(path: string): Promise<OutboxEntry | undefined> {
   const text = await textOf(path);
@@ -174,9 +175,9 @@ async function emailsTo(
   return emailsAmong((await readOutbox(directory)).entries, address);
 }
 
-// Watches directory's entries log, which src/server/infrastructure/email/outbox.ts adds a line to
-// after it puts each entry in place. This makes the folder and the log if
-// the site hasn't yet.
+// Watches directory's entries log, which src/server/email/shared/outbox.ts adds
+// a line to after it puts each entry in place. This makes the folder and the
+// log if the site hasn't yet.
 //
 // It watches the log, a file, and not the folder: macOS watches a folder
 // through FSEvents, which starts on a thread of its own a moment after

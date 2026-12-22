@@ -1,5 +1,5 @@
 // Waiting on a real outbox folder for the entries the site's email transport
-// writes into it (src/server/infrastructure/email/outbox.ts).
+// writes into it (src/server/email/shared/outbox.ts).
 import { appendFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -12,7 +12,7 @@ import {
 import {
   ENTRIES_LOG,
   writeWithheldToOutbox,
-} from "@/server/infrastructure/email/outbox.ts";
+} from "@/server/email/shared/outbox.ts";
 import {
   entriesTo,
   type OutboxEntry,

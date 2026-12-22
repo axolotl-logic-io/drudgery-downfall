@@ -13,13 +13,13 @@ import {
 import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
-import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";
 import {
   pinPassage,
   placePinnedPassage,
-} from "@/server/writes/passages/passage-pin-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+} from "@/server/db/features/passages/passage-pin-store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

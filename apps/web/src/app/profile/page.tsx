@@ -7,7 +7,7 @@ import { BestiaryCard } from "@/components/features/fights/bestiary-card.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { PROFILE_COPY } from "@/copy/profile.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { readActivityNow } from "@/server/reads/health/health-store.ts";
+import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 
 export const metadata: Metadata = { title: PROFILE_COPY.title };
 

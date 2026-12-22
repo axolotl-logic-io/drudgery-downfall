@@ -1,7 +1,7 @@
 // Kept reads of a shared quest against the test database
-// (src/server/infrastructure/db/read-cache.ts). A change one person makes expires what every
-// other person it is open to has kept of it, so each sees it on their next
-// render: a member's task in the owner's lists, the owner's rename in the
+// (src/server/db/shared/read-cache.ts). A change one person makes expires what
+// every other person it is open to has kept of it, so each sees it on their
+// next render: a member's task in the owner's lists, the owner's rename in the
 // member's Quests, a removal or invitation in the reader's own Quests, a
 // name in the Members tab, and the owner's day in every member's counts.
 // Reads that count today are kept no later than the next midnight.
@@ -11,26 +11,26 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
 import type { UserId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
-import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import {
-  listGrimoirePeople,
-  listPendingGrimoires,
-} from "@/server/reads/grimoires/membership-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import {
   saveTimeZone,
   saveUserName,
-} from "@/server/writes/accounts/users-store.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
+} from "@/server/db/features/accounts/users-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-store.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import {
+  listGrimoirePeople,
+  listPendingGrimoires,
+} from "@/server/db/features/grimoires/membership-reads.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-store.ts";
 import {
   listGrimoires,
   renameGrimoire,
-} from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+} from "@/server/db/features/grimoires/store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
 import {
   addInvitee,
   addMember,

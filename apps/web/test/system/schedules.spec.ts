@@ -7,10 +7,10 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
-import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import { savePassageSchedule } from "@/server/writes/schedules/schedule-store.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { savePassageSchedule } from "@/server/db/features/schedules/schedule-store.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,

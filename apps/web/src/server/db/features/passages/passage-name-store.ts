@@ -1,0 +1,39 @@
+import { and, eq, ne } from "drizzle-orm";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type {
+  PassageId,
+  PassageNameConflict,
+} from "@/domain/passages/passage.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
+import { quests } from "@/server/db/tables/grimoires.ts";
+import { passageNameKey, passages } from "@/server/db/tables/passages.ts";
+
+// Call after checking access and locking the quest for the name change.
+async function findPassageNameConflict(
+  tx: Transaction,
+  questId: GrimoireId,
+  name: string,
+  except?: PassageId,
+): Promise<PassageNameConflict | undefined> {
+  let otherPassage: ReturnType<typeof ne> | undefined;
+  if (except !== undefined) {
+    otherPassage = ne(passages.id, except);
+  }
+  const [conflict] = await tx
+    .select({ grimoireName: quests.name, passageName: passages.name })
+    .from(passages)
+    .innerJoin(quests, eq(quests.id, passages.questId))
+    .where(
+      and(
+        eq(passages.questId, questId),
+        eq(passageNameKey(passages.name), passageNameKey(name)),
+        otherPassage,
+      ),
+    );
+  if (conflict !== undefined) {
+    return { kind: "name-taken", ...conflict };
+  }
+  return undefined;
+}
+
+export { findPassageNameConflict };

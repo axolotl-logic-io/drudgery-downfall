@@ -19,14 +19,14 @@ import {
   type PassageKind,
 } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
-import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
-import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { listGrimoirePeople } from "@/server/reads/grimoires/membership-reads.ts";
-import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
+import { readEssayNotes } from "@/server/db/features/essays/essay-note-reads.ts";
+import { readEssayOutline } from "@/server/db/features/essays/essay-reads.ts";
+import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { listGrimoirePeople } from "@/server/db/features/grimoires/membership-reads.ts";
+import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { essayExportPath } from "@/shared/paths/essay-path.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
@@ -67,17 +67,17 @@ vi.mock(
   () => import("../../../auth/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/writes/experience/experience-store.ts"),
+  import("@/server/db/features/experience/experience-store.ts"),
   () => import("../../../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/reads/experience/experience-reads.ts"),
+  import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../../../experience/experience-reads-test-kit.ts"),
 );
-vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
+vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
   getGrimoire:
     vi.fn<
-      typeof import("@/server/reads/grimoires/grimoire-reads.ts").getGrimoire
+      typeof import("@/server/db/features/grimoires/grimoire-reads.ts").getGrimoire
     >(),
 }));
 vi.mock(

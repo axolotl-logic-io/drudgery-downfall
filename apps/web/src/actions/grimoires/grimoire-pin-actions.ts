@@ -11,8 +11,8 @@ import {
   pinGrimoire,
   placeGrimoirePin,
   setGrimoirePinPassages,
-} from "@/server/writes/grimoires/grimoire-pin-writes.ts";
-import { ensureLife } from "@/server/writes/grimoires/store.ts";
+} from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
+import { ensureLife } from "@/server/db/features/grimoires/store.ts";
 
 const MAX_PINNED_PASSAGES = 200;
 

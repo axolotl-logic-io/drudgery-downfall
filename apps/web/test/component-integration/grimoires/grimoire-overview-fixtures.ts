@@ -5,10 +5,10 @@
 import { vi } from "vitest";
 import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readRecurringTasks } from "@/server/reads/streaks/streak-reads.ts";
+import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
+import { readRecurringTasks } from "@/server/db/features/streaks/streak-reads.ts";
 import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,

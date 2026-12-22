@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
+import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
+import { getDb } from "@/server/db/shared/client.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";

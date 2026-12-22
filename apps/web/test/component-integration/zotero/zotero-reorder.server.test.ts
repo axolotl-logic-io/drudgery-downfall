@@ -5,8 +5,8 @@ import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/accounts/user.ts";
 import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { moveZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
-import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
+import { moveZoteroReference } from "@/server/db/features/zotero/zotero-passage-store.ts";
+import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {

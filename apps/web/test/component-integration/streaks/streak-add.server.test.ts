@@ -3,16 +3,16 @@ import { LEGACY_LIFE_TASKS_NAME } from "@/data/grimoire-templates.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
-import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   listGrimoires,
-} from "@/server/writes/grimoires/store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+} from "@/server/db/features/grimoires/store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { readStreakTaskPassages } from "@/server/db/features/streaks/streak-add-reads.ts";
+import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

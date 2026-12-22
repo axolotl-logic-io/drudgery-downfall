@@ -3,9 +3,9 @@
 // the item back.
 
 import { describe, expect, test } from "vitest";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import {
   addInvitee,
   addMember,

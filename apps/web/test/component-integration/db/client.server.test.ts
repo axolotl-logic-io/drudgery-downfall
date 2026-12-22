@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
-import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
+import { getDb, inTransaction } from "@/server/db/shared/client.ts";
+import { sessions } from "@/server/db/tables/sessions.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { databaseErrorCase } from "@/server/infrastructure/errors/neon-errors.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

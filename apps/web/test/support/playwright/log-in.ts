@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { sessions } from "@/server/db/tables/sessions.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
 import { type OpenOptions, open } from "../stable/playwright.ts";
 

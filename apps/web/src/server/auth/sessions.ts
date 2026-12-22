@@ -13,12 +13,9 @@ import { cookies } from "next/headers";
 import type { UserId } from "@/domain/ids.ts";
 import { auth, SIGN_IN_LINK_PREFIX } from "@/server/auth/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import type { Transaction } from "@/server/infrastructure/db/client.ts";
-import {
-  sessions,
-  verifications,
-} from "@/server/infrastructure/db/tables/sessions.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
+import type { Transaction } from "@/server/db/shared/client.ts";
+import { sessions, verifications } from "@/server/db/tables/sessions.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { toAppError } from "@/server/infrastructure/errors/to-app-error.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 

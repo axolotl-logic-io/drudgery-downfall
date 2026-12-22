@@ -5,13 +5,13 @@ import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
 import type { UserId } from "@/domain/ids.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { grimoireOwnedBy } from "@/server/infrastructure/db/owner-scope.ts";
-import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { createGrimoire } from "@/server/writes/grimoires/store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+import { createGrimoire } from "@/server/db/features/grimoires/store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { getDb } from "@/server/db/shared/client.ts";
+import { grimoireOwnedBy } from "@/server/db/shared/owner-scope.ts";
+import { quests } from "@/server/db/tables/grimoires.ts";
 
 interface TestData {
   readonly quest: (name?: string, createdAt?: Date) => Promise<Grimoire>;

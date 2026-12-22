@@ -14,10 +14,10 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { TIMER_COPY } from "@/copy/timer.ts";
-import type { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import type { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import type { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
+import type { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import type { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+import type { readSharedTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { DEFAULT_THEME, type Theme } from "@/shared/themes/themes.ts";
 import {
   boxOfNow,
@@ -45,11 +45,11 @@ import { inSiteFrame } from "./site-frame-test-kit.tsx";
 import { siteHeaderAt } from "./site-header-test-kit.tsx";
 
 vi.mock(
-  import("@/server/writes/experience/experience-store.ts"),
+  import("@/server/db/features/experience/experience-store.ts"),
   () => import("../experience/experience-store-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/reads/experience/experience-reads.ts"),
+  import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../experience/experience-reads-test-kit.ts"),
 );
 
@@ -59,18 +59,18 @@ vi.mock(
 );
 
 // The stores the pages read, whose answers each PHONE_PAGES entry sets.
-vi.mock(import("@/server/reads/grimoires/grimoire-reads.ts"), () => ({
+vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
   getGrimoire: vi.fn<typeof getGrimoire>(),
 }));
-vi.mock(import("@/server/writes/grimoires/store.ts"), () => ({
+vi.mock(import("@/server/db/features/grimoires/store.ts"), () => ({
   listGrimoires: vi.fn<typeof listGrimoires>(),
 }));
 
-vi.mock(import("@/server/reads/accounts/sign-in-link-reads.ts"), () => ({
+vi.mock(import("@/server/db/features/accounts/sign-in-link-reads.ts"), () => ({
   readSignInLink: vi.fn<typeof readSignInLink>(),
 }));
 
-vi.mock(import("@/server/reads/timer/current-timer-reads.ts"), () => ({
+vi.mock(import("@/server/db/features/timer/current-timer-reads.ts"), () => ({
   readSharedTimer: vi.fn<typeof readSharedTimer>(),
 }));
 

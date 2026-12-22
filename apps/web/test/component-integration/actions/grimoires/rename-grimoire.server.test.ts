@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
 import { expectNotFound } from "../../test-database/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "../../test-database/read-cache-test-kit.ts";

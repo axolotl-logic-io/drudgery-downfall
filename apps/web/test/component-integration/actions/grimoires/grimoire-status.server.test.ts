@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
+import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
 import {
   addInvitee,
   addMember,

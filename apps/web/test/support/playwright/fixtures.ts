@@ -45,10 +45,10 @@ import {
 } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
-import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
-import { verifications } from "@/server/infrastructure/db/tables/sessions.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
+import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
+import { type Database, getDb } from "@/server/db/shared/client.ts";
+import { verifications } from "@/server/db/tables/sessions.ts";
+import { users } from "@/server/db/tables/users.ts";
 import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 import { chromiumCertificateArgument } from "../../../scripts/test-env/chromium-certificate.ts";
 import { playwrightRunId } from "../../../scripts/test-env/suite-environment.ts";

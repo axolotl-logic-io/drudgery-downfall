@@ -13,30 +13,30 @@ import type { User } from "@/domain/accounts/user.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { readParagraphEditor } from "@/server/reads/essays/essay-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
-import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
-import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
-import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import {
-  beginZoteroConnection,
-  disconnectZotero,
-} from "@/server/writes/zotero/zotero-connection.ts";
-import { readZoteroConnection } from "@/server/writes/zotero/zotero-connection-store.ts";
+import { readParagraphEditor } from "@/server/db/features/essays/essay-reads.ts";
+import { saveParagraph } from "@/server/db/features/essays/essay-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { readZoteroConnection } from "@/server/db/features/zotero/zotero-connection-store.ts";
+import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
+import { readZoteroPassage } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import {
   discardZoteroChanges,
   markZoteroReference,
   removeZoteroPassage,
   saveZoteroPassageSettings,
-} from "@/server/writes/zotero/zotero-passage-store.ts";
+} from "@/server/db/features/zotero/zotero-passage-store.ts";
+import {
+  beginZoteroConnection,
+  disconnectZotero,
+} from "@/server/zotero/zotero-connection.ts";
+import { readZoteroSetup } from "@/server/zotero/zotero-connection-reads.ts";
 import {
   importZoteroCollection,
   syncZoteroPassage,
-} from "@/server/writes/zotero/zotero-sync.ts";
+} from "@/server/zotero/zotero-sync.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";

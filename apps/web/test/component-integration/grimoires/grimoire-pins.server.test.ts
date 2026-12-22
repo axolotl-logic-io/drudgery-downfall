@@ -4,15 +4,15 @@ import {
   placeGrimoirePinAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/grimoires/grimoire-pin-actions.ts";
-import { readGrimoirePins } from "@/server/reads/grimoires/grimoire-pin-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
 import {
   pinGrimoire,
   placeGrimoirePin,
-} from "@/server/writes/grimoires/grimoire-pin-writes.ts";
-import { removeFromGrimoire } from "@/server/writes/grimoires/membership-store.ts";
-import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+} from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-store.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
+import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-store.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

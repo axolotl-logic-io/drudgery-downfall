@@ -5,7 +5,7 @@
 import { expect } from "@playwright/test";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { emailSender } from "@/server/infrastructure/email/email-message.ts";
+import { emailSender } from "@/server/email/shared/email-message.ts";
 import { HOME_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { emailsTo } from "../support/email/outbox-files.ts";
 import { test } from "../support/playwright/fixtures.ts";
