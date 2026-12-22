@@ -1,4 +1,4 @@
-import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
+import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const TIME_ZONES: readonly string[] = [

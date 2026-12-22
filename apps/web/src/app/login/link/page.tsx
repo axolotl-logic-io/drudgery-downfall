@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { JSX } from "react";
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
+import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
+import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { INVITATION_LINK_COPY } from "@/copy/grimoire-members.ts";
@@ -10,7 +11,6 @@ import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/reads/grimoires/membership-reads.ts";
-import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
 import { timeZoneChoices } from "@/shared/domain/accounts/time-zone.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
 import {

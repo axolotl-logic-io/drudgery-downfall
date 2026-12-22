@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { SettingsSection } from "@/server/views/accounts/settings-section.tsx";
+import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const SECTION_ID = "display-name";

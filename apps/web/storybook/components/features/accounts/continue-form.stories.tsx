@@ -1,4 +1,4 @@
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
+import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const TIME_ZONES: readonly string[] = [

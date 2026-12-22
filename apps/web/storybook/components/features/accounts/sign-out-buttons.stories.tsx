@@ -1,4 +1,4 @@
-import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
+import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

@@ -1,4 +1,4 @@
-import { NameForm } from "@/client/features/accounts/name-form.tsx";
+import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { NameForm } from "@/client/features/accounts/name-form.tsx";
+import { NameForm } from "@/components/features/accounts/name-form.tsx";
 import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
 import { PROFILE_COPY } from "@/copy/profile.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
