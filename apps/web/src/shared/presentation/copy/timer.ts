@@ -66,10 +66,10 @@ export const TIMER_COPY = {
   thisSprint: (words: number): string => `${sprintWords(words)} this sprint`,
   // What a screen reader hears once, as each phase begins.
   phaseStarted: (kind: keyof typeof PHASES): string => `${PHASES[kind]} time.`,
-  // The Timer panel group that holds Copy OBS URL and Copy URL.
+  // The Timer panel group that holds Copy OBS URL and Copy Timer URL.
   share: "Share",
   // Copies the link to the user's own timer page for others to follow.
-  copyTimerUrl: "Copy URL",
+  copyTimerUrl: "Copy Timer URL",
   copyTimerUrlFailed: (url: string): string =>
     `The URL couldn't be copied. Copy it from here: ${url}`,
   copyObsUrl: "Copy OBS URL",

@@ -39,25 +39,22 @@ const GRIMOIRES_PAGE_COPY = {
     }
     return `${formatCount(count)} tasks`;
   },
-  pinned: "Pinned Grimoires",
+  pinned: "Pinned grimoires",
   pinCount: (count: number): string => {
     if (count === 1) {
       return "1 grimoire";
     }
     return `${formatCount(count)} grimoires`;
   },
-  drag: "drag to arrange",
   emptyPins: `To show a grimoire here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL}.`,
   all: ALL,
   // In place of the table while there is no grimoire.
   none: `To add a grimoire, select ${NEW_GRIMOIRE_COPY.open} below.`,
-  sorted: "sorted by recent activity",
   passageCount,
   taskCount,
   // What a grimoire's row in All grimoires shows under its name.
-  contents: (passages: number, tasks: number): string =>
-    `${passageCount(passages)} · ${taskCount(tasks)}`,
-  lastActive: "Last active",
+  contents: (passages: number, tasks: number, activity: string): string =>
+    `${passageCount(passages)} · ${taskCount(tasks)} · ${activity}`,
   resting: "Resting",
   showDeleted: "Show deleted grimoires",
   hideDeleted: "Hide deleted grimoires",

@@ -5,17 +5,14 @@ import { PinTable } from "@/client/shared/ui/pin-table.tsx";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { PassageCount } from "@/shared/presentation/passages/passage-heading.tsx";
-import {
-  type PassageSummary,
-  type PinChanger,
-  passageSize,
+import type {
+  PassageSummary,
+  PinChanger,
 } from "@/shared/presentation/passages/passage-summary.ts";
-import {
-  FolioSection,
-  FolioSectionHeading,
-} from "@/shared/presentation/ui/folio-section.tsx";
+import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
+import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
   GRIMOIRE_OVERVIEW_COPY.allPassages;
@@ -36,16 +33,9 @@ function AllPassagesTable({
 }): JSX.Element {
   const headingId = useId();
   return (
-    <FolioSection aria-labelledby={headingId} container={true}>
-      <FolioSectionHeading id={headingId}>
-        {COPY.title}{" "}
-        <PassageCount className="text-sm">
-          {COPY.count(passages.length)}
-        </PassageCount>
-      </FolioSectionHeading>
-      {passages.length === 0 && (
-        <p className="text-muted text-sm">{COPY.none}</p>
-      )}
+    <FolioSection aria-labelledby={headingId}>
+      <SectionHead id={headingId} title={COPY.title} />
+      {passages.length === 0 && <Notice>{COPY.none}</Notice>}
       {passages.length > 0 && (
         <PinTable
           labelledBy={headingId}
@@ -58,7 +48,6 @@ function AllPassagesTable({
             glyph: <Icon name={`list-${folio.list.type}`} />,
             type: PASSAGES_COPY.kinds[folio.list.type],
             href: folio.href,
-            size: passageSize(folio),
           }))}
         />
       )}

@@ -188,7 +188,6 @@ function PinnedGrimoireCard({
       }
       place="grimoire-card"
       onPin={onPin}
-      className="h-full"
     >
       <div className="grid min-w-0 flex-1 @folio:grid-cols-2 grid-cols-1 content-start">
         {shown.map((passage, index) => {

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-// One Home widget's rendered body and size label, shown inside its pinned card
-// or listed in All widgets.
+// One Home widget's rendered body and the detail beside its name, both
+// shown in its pinned card.
 interface HomeWidgetView {
   readonly body: ReactNode;
-  readonly size: string;
+  readonly detail: string;
 }
 
 export type { HomeWidgetView };

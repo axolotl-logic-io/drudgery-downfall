@@ -163,15 +163,6 @@ const TIME_LEFT = new RegExp(
   `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), String.raw`\d+:\d{2}`)}$`,
   "u",
 );
-// The Pinned and All lists sections, named and then counted.
-const PINNED_SECTION = new RegExp(
-  `^${GRIMOIRE_OVERVIEW_COPY.pinned.title} `,
-  "u",
-);
-const ALL_PASSAGES_SECTION = new RegExp(
-  `^${GRIMOIRE_OVERVIEW_COPY.allPassages.title} `,
-  "u",
-);
 
 // The New list dialog's title on either step.
 const NEW_PASSAGE_TITLE = /^New /u;
@@ -388,11 +379,15 @@ describe("quest Overview", () => {
 
   describe("use_case_pin_passages", () => {
     function pinned(): ReturnType<typeof page.getByRole> {
-      return page.getByRole(...named("region", PINNED_SECTION));
+      return page.getByRole(
+        ...named("region", GRIMOIRE_OVERVIEW_COPY.pinned.title),
+      );
     }
 
     function allPassages(): ReturnType<typeof page.getByRole> {
-      return page.getByRole(...named("region", ALL_PASSAGES_SECTION));
+      return page.getByRole(
+        ...named("region", GRIMOIRE_OVERVIEW_COPY.allPassages.title),
+      );
     }
 
     beforeEach(() => {
@@ -436,6 +431,32 @@ describe("quest Overview", () => {
         .toBeVisible();
 
       pin.answer({ ok: true });
+    });
+
+    test("unpinning from a card focuses the passage's pin in the table, and a refusal pins it again", async () => {
+      const pin = holdAction(vi.mocked(pinPassageAction));
+      await open(FOX_GRIMOIRE);
+      await pinned()
+        .getByRole(
+          ...named("button", GRIMOIRE_OVERVIEW_COPY.unpin(PHRASES.name)),
+        )
+        .click();
+
+      await expect.poll(pinnedNames).toStrictEqual([TASKS.name]);
+      await expect
+        .element(
+          allPassages().getByRole(
+            ...named("button", GRIMOIRE_OVERVIEW_COPY.pin(PHRASES.name)),
+          ),
+        )
+        .toHaveFocus();
+
+      pin.answer({ ok: false });
+
+      await expect
+        .element(page.getByText(PASSAGES_COPY.unavailable))
+        .toBeVisible();
+      await expect.poll(pinnedNames).toStrictEqual([TASKS.name, PHRASES.name]);
     });
   });
 

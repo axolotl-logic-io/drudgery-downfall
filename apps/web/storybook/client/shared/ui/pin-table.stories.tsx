@@ -16,7 +16,7 @@ const meta = preview.meta({
 
 export const Table = meta.story({
   render: () => (
-    <div className="@container">
+    <div>
       <h2 id={TABLE_HEADING}>Everything</h2>
       <PinTable<string>
         labelledBy={TABLE_HEADING}

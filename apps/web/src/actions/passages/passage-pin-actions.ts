@@ -1,22 +1,16 @@
 "use server";
 
 import { z } from "zod";
+import { pinAction } from "@/actions/shared/pin-action.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import {
   pinPassage,
   placePinnedPassage,
 } from "@/server/writes/passages/passage-pin-store.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
+import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-
-// What a pin button or a pinned list's move shows once it was sent.
-interface PinResult {
-  readonly ok: boolean;
-  readonly message?: string;
-}
 
 const PIN_ARGUMENTS = z.object({
   questId: GRIMOIRE_ID,
@@ -33,39 +27,22 @@ const PLACE_ARGUMENTS = z
   })
   .refine(({ target, edge }) => edge === undefined || target !== undefined);
 
-function refused(error: unknown): PinResult {
-  if (error instanceof AppError) {
-    return { ok: false, message: error.message };
-  }
-  throw error;
-}
-
 // Pins the list after the quest's other pinned lists, or unpins it, for
 // everyone in the quest.
 async function pinPassageAction(
   questId: string,
   listId: string,
   pinned: boolean,
-): Promise<PinResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = PIN_ARGUMENTS.safeParse({ questId, listId, pinned });
   if (!input.success) {
-    return { ok: false, message: PASSAGES_COPY.unavailable };
+    return { ok: false };
   }
-  try {
-    const outcome = await pinPassage(
-      user.id,
-      input.data.questId,
-      input.data.listId,
-      input.data.pinned,
-    );
-    if (outcome === "missing") {
-      return { ok: false, message: PASSAGES_COPY.unavailable };
-    }
-    return { ok: true };
-  } catch (error) {
-    return refused(error);
-  }
+  const { data } = input;
+  return await pinAction(() =>
+    pinPassage(user.id, data.questId, data.listId, data.pinned),
+  );
 }
 
 // Saves a pinned list’s placement for everyone in the quest.
@@ -74,25 +51,14 @@ async function placePinnedPassageAction(
   listId: string,
   target: string | undefined,
   edge?: string,
-): Promise<PinResult> {
+): Promise<PinActionResult> {
   const user = await requireUser();
   const input = PLACE_ARGUMENTS.safeParse({ questId, listId, target, edge });
   if (!input.success) {
-    return { ok: false, message: PASSAGES_COPY.unavailable };
+    return { ok: false };
   }
-  try {
-    const outcome = await placePinnedPassage(
-      user.id,
-      input.data.questId,
-      input.data,
-    );
-    if (outcome === "missing") {
-      return { ok: false, message: PASSAGES_COPY.unavailable };
-    }
-    return { ok: true };
-  } catch (error) {
-    return refused(error);
-  }
+  const { data } = input;
+  return await pinAction(() => placePinnedPassage(user.id, data.questId, data));
 }
 
 export { pinPassageAction, placePinnedPassageAction };

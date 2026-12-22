@@ -11,14 +11,12 @@ const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
     type: "Tasks",
     href: "/grimoires",
     shows: "Open tasks",
-    size: "4 tasks",
   },
   {
     id: "tallies",
     name: "Exercise",
     glyph: createElement(Icon, { name: "list-tally" }),
     type: "Tallies",
-    size: "3 tasks",
   },
   {
     id: "reading",
@@ -26,7 +24,6 @@ const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
     glyph: createElement(Icon, { name: "list-zotero-collection" }),
     type: "Zotero List",
     href: "/grimoires",
-    size: "2 references",
   },
 ];
 

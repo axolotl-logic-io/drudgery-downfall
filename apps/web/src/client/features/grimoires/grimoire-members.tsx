@@ -30,6 +30,7 @@ import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 import { Seal } from "@/shared/presentation/ui/seal.tsx";
+import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 
 type Role = "owner" | "member" | "invited";
 
@@ -318,24 +319,15 @@ function GrimoireMembers({
       <FolioDivider />
       <section
         aria-labelledby={peopleId}
-        className="flex min-w-0 list-section flex-col"
+        className="flex min-w-0 flex-col gap-2"
       >
-        <div className="-me-2 mb-1 flex items-center gap-x-3">
-          <h3
-            ref={headingRef}
-            tabIndex={-1}
-            className="flex min-w-0 flex-1 items-center gap-2 font-heading font-semibold text-muted text-sm uppercase tracking-wider sm:flex-initial sm:shrink"
-            id={peopleId}
-          >
-            <span className="flex min-h-target items-center text-foreground">
-              {GRIMOIRE_MEMBERS_COPY.people}
-            </span>
-          </h3>
-          <span
-            aria-hidden={true}
-            className="border-t-(length:--rule-width) hidden min-w-4 flex-1 border-line/45 sm:block"
-          />
-        </div>
+        <SectionHead
+          heading="h3"
+          id={peopleId}
+          ref={headingRef}
+          tabIndex={-1}
+          title={GRIMOIRE_MEMBERS_COPY.people}
+        />
         <ul
           aria-label={GRIMOIRE_MEMBERS_COPY.passageLabel}
           className="flex min-w-0 flex-col"
@@ -352,9 +344,7 @@ function GrimoireMembers({
           ))}
         </ul>
         {rows.length === 1 && (
-          <p className="mt-2 text-muted text-sm">
-            {GRIMOIRE_MEMBERS_COPY.alone}
-          </p>
+          <p className="text-muted text-sm">{GRIMOIRE_MEMBERS_COPY.alone}</p>
         )}
       </section>
     </PageWorkspace>

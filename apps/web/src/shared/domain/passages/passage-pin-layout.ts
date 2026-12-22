@@ -76,14 +76,6 @@ function tilePin<Id extends string>(
 function withPinChange<Id extends string>(
   pins: readonly PassagePin<Id>[],
   change: PinChange<Id>,
-): readonly PassagePin<Id>[];
-function withPinChange(
-  pins: readonly PassagePin[],
-  change: PinChange<PassageId>,
-): readonly PassagePin[];
-function withPinChange<Id extends string>(
-  pins: readonly PassagePin<Id>[],
-  change: PinChange<Id>,
 ): readonly PassagePin<Id>[] {
   const from = pins.findIndex(({ id }) => id === change.id);
   if (change.kind === "pin") {
@@ -116,5 +108,5 @@ function withPinChange<Id extends string>(
   return order.map((id, index) => ({ id, row: pins[index]?.row ?? null }));
 }
 
-export type { PassagePin, PinEdge };
+export type { PassagePin, PinChange, PinEdge };
 export { PIN_EDGE, pinRows, withPinChange };

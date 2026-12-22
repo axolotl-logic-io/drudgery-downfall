@@ -87,7 +87,7 @@ function PinnedCard<Id extends string>({
   return (
     <Card
       aria-labelledby={headingId}
-      className={`flex min-w-0 flex-col p-0 group-data-[tile-selected=true]/pinned-tile:border-primary ${className}`}
+      className={`flex h-full min-w-0 flex-col p-0 group-data-[tile-selected=true]/pinned-tile:border-primary ${className}`}
       ref={ref}
     >
       <div className="pinned-head flex items-center gap-x-1 border-line/50 border-b px-1.5 py-1">

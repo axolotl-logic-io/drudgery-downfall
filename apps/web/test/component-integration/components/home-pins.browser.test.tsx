@@ -32,7 +32,7 @@ const MONTHLY: string = HOME_COPY.widgets.monthly.name;
 
 // Each widget's card body names it, and it holds two of whatever it shows.
 function widget(id: HomeWidget): HomeWidgetView {
-  return { body: <p>{`${id} body`}</p>, size: "2 things" };
+  return { body: <p>{`${id} body`}</p>, detail: "2 things" };
 }
 
 const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
@@ -41,7 +41,10 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   activities: widget("activities"),
   daily: widget("daily"),
   weekly: widget("weekly"),
-  monthly: widget("monthly"),
+  monthly: {
+    ...widget("monthly"),
+    detail: CADENCE_COPY.words("monthly").starts,
+  },
 };
 // A row for each widget, under the header row.
 const TABLE_ROWS: number = HOME_WIDGET.options.length + 1;
@@ -85,9 +88,6 @@ describe("use_case_home_pins", () => {
     await renderPins([]);
 
     await expect.element(pinned().getByText(HOME_COPY.noPins)).toBeVisible();
-    await expect
-      .element(pinned().getByText(HOME_COPY.widgetCount(0)))
-      .toBeVisible();
     await expect
       .element(allWidgets().getByRole("row"))
       .toHaveLength(TABLE_ROWS);
