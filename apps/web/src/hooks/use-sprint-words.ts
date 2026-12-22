@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
-import { useSavedWords } from "@/client/hooks/use-saved-words.ts";
+import { useSavedWords } from "@/hooks/use-saved-words.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {
   sprintStartMs,

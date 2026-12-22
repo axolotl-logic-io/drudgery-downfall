@@ -12,7 +12,6 @@ import {
 } from "react";
 import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import {
@@ -22,6 +21,7 @@ import {
 import { TextField } from "@/client/shared/ui/field.tsx";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";

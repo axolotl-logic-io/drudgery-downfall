@@ -1,12 +1,12 @@
 "use client";
 
 import type { JSX } from "react";
-import type { CitationSheetMode } from "@/client/hooks/use-paragraph-citations.ts";
-import type { ContextMode } from "@/client/hooks/use-paragraph-context.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import type { CitationSheetMode } from "@/hooks/use-paragraph-citations.ts";
+import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
 import type {
   Citation,
   CitationReference,

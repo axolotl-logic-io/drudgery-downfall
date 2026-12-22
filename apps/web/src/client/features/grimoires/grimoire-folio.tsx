@@ -10,11 +10,11 @@ import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table
 import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
-import { usePinSaver } from "@/client/hooks/use-pin-saver.ts";
 import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
 import { ReorderGroup } from "@/client/shared/ui/reorder-group.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { usePinSaver } from "@/hooks/use-pin-saver.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";

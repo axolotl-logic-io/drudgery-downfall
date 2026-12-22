@@ -13,10 +13,10 @@ import {
   useRef,
 } from "react";
 import { createPortal } from "react-dom";
-import { useSettling } from "@/client/hooks/use-hydrated.ts";
 import { NotificationTarget } from "@/client/shared/notification-target.tsx";
 import { slideFromNow } from "@/client/shared/panel-slide.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { useSettling } from "@/hooks/use-hydrated.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 

@@ -9,17 +9,17 @@ import {
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
 import { HomeTaskAdd } from "@/client/features/passages/home-task-add.tsx";
-import { useBrowserToday } from "@/client/hooks/use-browser-today.ts";
-import {
-  useGrimoireAction,
-  useGrimoireActionNotification,
-} from "@/client/hooks/use-grimoire-action.ts";
-import { useSettling } from "@/client/hooks/use-hydrated.ts";
-import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { formatCount } from "@/copy/count.ts";
 import { HOME_COPY } from "@/copy/home.ts";
+import { useBrowserToday } from "@/hooks/use-browser-today.ts";
+import {
+  useGrimoireAction,
+  useGrimoireActionNotification,
+} from "@/hooks/use-grimoire-action.ts";
+import { useSettling } from "@/hooks/use-hydrated.ts";
+import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";

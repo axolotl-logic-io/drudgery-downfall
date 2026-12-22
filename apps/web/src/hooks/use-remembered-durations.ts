@@ -4,7 +4,7 @@
 // when the browser blocks it, nothing is kept and the panel offers the
 // defaults. Only the browser imports this module.
 
-import { useBrowserPreference } from "@/client/hooks/use-browser-preference.ts";
+import { useBrowserPreference } from "@/hooks/use-browser-preference.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,

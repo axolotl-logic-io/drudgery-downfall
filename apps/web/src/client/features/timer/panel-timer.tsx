@@ -4,15 +4,15 @@ import { type JSX, useCallback } from "react";
 import { CopyTimerUrl } from "@/client/features/timer/copy-timer-url.tsx";
 import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
 import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
-import { useAccountTimer } from "@/client/hooks/use-account-timer.ts";
-import {
-  startBrowserTimer,
-  usePanelSchedule,
-} from "@/client/hooks/use-panel-schedule.ts";
-import { useTimerDurationFields } from "@/client/hooks/use-timer-duration-fields.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NativeSelectField } from "@/client/shared/ui/field.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import { useAccountTimer } from "@/hooks/use-account-timer.ts";
+import {
+  startBrowserTimer,
+  usePanelSchedule,
+} from "@/hooks/use-panel-schedule.ts";
+import { useTimerDurationFields } from "@/hooks/use-timer-duration-fields.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";

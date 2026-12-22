@@ -8,10 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { useDialogPortal } from "@/client/hooks/use-dialog-portal.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { DialogSurface } from "@/client/shared/ui/dialog-surface.tsx";
+import { useDialogPortal } from "@/hooks/use-dialog-portal.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 // Asks the user to confirm an action that replaces or removes something

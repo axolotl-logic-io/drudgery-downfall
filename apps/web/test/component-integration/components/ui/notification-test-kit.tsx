@@ -1,7 +1,7 @@
 import { type JSX, useCallback } from "react";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
+import { useNotification } from "@/hooks/use-notification.ts";
 
 function NotificationExample({
   saveLabel,

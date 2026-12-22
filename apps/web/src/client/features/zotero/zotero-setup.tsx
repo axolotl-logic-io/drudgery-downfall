@@ -12,13 +12,13 @@ import {
   createZoteroPassageAction,
   disconnectZoteroAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/client/shared/ui/dialog-steps.tsx";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type {
   CollectionNode,

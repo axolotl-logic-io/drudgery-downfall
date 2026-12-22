@@ -1,12 +1,12 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { useNotification } from "@/client/hooks/use-notification.ts";
-import { useParagraphContext } from "@/client/hooks/use-paragraph-context.ts";
-import { useParagraphDraft } from "@/client/hooks/use-paragraph-draft.ts";
-import { useParagraphMove } from "@/client/hooks/use-paragraph-move.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
+import { useParagraphContext } from "@/hooks/use-paragraph-context.ts";
+import { useParagraphDraft } from "@/hooks/use-paragraph-draft.ts";
+import { useParagraphMove } from "@/hooks/use-paragraph-move.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   type ParagraphConflict,

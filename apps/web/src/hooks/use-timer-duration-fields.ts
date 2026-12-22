@@ -1,7 +1,7 @@
 import { type ComponentProps, useCallback, useState } from "react";
-import { useRememberedDurations } from "@/client/hooks/use-remembered-durations.ts";
 import type { NativeSelectField } from "@/client/shared/ui/field.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import { useRememberedDurations } from "@/hooks/use-remembered-durations.ts";
 import {
   menuMinutes,
   type TimerDurations,

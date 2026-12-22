@@ -9,8 +9,8 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { useSettling } from "@/client/hooks/use-hydrated.ts";
 import { SITE_COPY } from "@/copy/site.ts";
+import { useSettling } from "@/hooks/use-hydrated.ts";
 import { subscribeToPageChanges } from "@/instrumentation-client.ts";
 
 // Controls mark themselves aria-busy while they work.

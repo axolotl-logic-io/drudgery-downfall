@@ -2,10 +2,10 @@
 
 import { type JSX, useCallback, useRef, useState } from "react";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import { usePanelLayout } from "@/client/hooks/use-panel-layout.ts";
-import { useWideScreen } from "@/client/hooks/use-wide-screen.ts";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import { usePanelLayout } from "@/hooks/use-panel-layout.ts";
+import { useWideScreen } from "@/hooks/use-wide-screen.ts";
 
 // The Timer panel at the header's right, with the timer's controls.
 function TimerSidePanel(): JSX.Element {

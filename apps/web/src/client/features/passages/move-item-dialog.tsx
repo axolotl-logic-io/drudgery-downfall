@@ -1,7 +1,6 @@
 "use client";
 
 import type { JSX } from "react";
-import type { ItemMoveDialogProps } from "@/client/hooks/use-item-move.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { grimoireOption } from "@/client/shared/grimoire-option.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
@@ -11,6 +10,7 @@ import {
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { SelectField } from "@/client/shared/ui/field.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { ItemMoveDialogProps } from "@/hooks/use-item-move.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { MovePassage } from "@/shared/domain/passages/move-choices.ts";
 import type { Task } from "@/shared/domain/passages/task.ts";

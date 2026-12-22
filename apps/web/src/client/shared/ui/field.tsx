@@ -9,12 +9,12 @@ import {
   useCallback,
   useState,
 } from "react";
+import { COMBOBOX_COPY } from "@/copy/combobox.ts";
 import {
   type ControlWiring,
   type FieldWords,
   useFieldIds,
-} from "@/client/hooks/use-field-ids.ts";
-import { COMBOBOX_COPY } from "@/copy/combobox.ts";
+} from "@/hooks/use-field-ids.ts";
 import {
   NativeSelect,
   TextArea,

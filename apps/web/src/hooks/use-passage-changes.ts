@@ -2,13 +2,13 @@
 
 import { useCallback } from "react";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import {
   type Feedback,
   type Outcome,
   useGrimoireAction,
-} from "@/client/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/client/hooks/use-notification.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
+} from "@/hooks/use-grimoire-action.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type {

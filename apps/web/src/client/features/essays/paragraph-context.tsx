@@ -1,13 +1,13 @@
 "use client";
 
 import { type JSX, type ReactElement, useCallback } from "react";
-import {
-  CONTEXT_MODE,
-  type ContextMode,
-} from "@/client/hooks/use-paragraph-context.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import {
+  CONTEXT_MODE,
+  type ContextMode,
+} from "@/hooks/use-paragraph-context.ts";
 import {
   type ParagraphView,
   paragraphText,

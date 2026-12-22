@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import { GrimoirePanelTabs } from "@/client/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import { TimerContext } from "@/client/hooks/use-account-timer.ts";
+import { TimerContext } from "@/hooks/use-account-timer.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";

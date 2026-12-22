@@ -1,15 +1,15 @@
 "use client";
 
 import { type JSX, useEffect, useId, useSyncExternalStore } from "react";
-import { useAccountTimer } from "@/client/hooks/use-account-timer.ts";
-import { rememberDurations } from "@/client/hooks/use-remembered-durations.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
+import { useAccountTimer } from "@/hooks/use-account-timer.ts";
+import { rememberDurations } from "@/hooks/use-remembered-durations.ts";
 import {
   currentSprintWords,
   useSprintWords,
-} from "@/client/hooks/use-sprint-words.ts";
-import { useTimerNow } from "@/client/hooks/use-timer-now.ts";
-import { useTimerSounds } from "@/client/hooks/use-timer-sounds.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
+} from "@/hooks/use-sprint-words.ts";
+import { useTimerNow } from "@/hooks/use-timer-now.ts";
+import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {

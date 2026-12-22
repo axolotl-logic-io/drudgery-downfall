@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 // Copies url to the clipboard, then says in a notice whether it worked.

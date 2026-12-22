@@ -7,19 +7,19 @@ import {
   useTransition,
 } from "react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
+import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import {
   type LeaveTarget,
   useDraftNavigation,
-} from "@/client/hooks/use-draft-navigation.ts";
-import { useHydrated } from "@/client/hooks/use-hydrated.ts";
-import type { useNotification } from "@/client/hooks/use-notification.ts";
+} from "@/hooks/use-draft-navigation.ts";
+import { useHydrated } from "@/hooks/use-hydrated.ts";
+import type { useNotification } from "@/hooks/use-notification.ts";
 import {
   type ParagraphCitations,
   useParagraphCitations,
-} from "@/client/hooks/use-paragraph-citations.ts";
-import { useParagraphViewport } from "@/client/hooks/use-paragraph-viewport.ts";
-import { noteSavedWords } from "@/client/hooks/use-saved-words.ts";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+} from "@/hooks/use-paragraph-citations.ts";
+import { useParagraphViewport } from "@/hooks/use-paragraph-viewport.ts";
+import { noteSavedWords } from "@/hooks/use-saved-words.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { NodeId } from "@/shared/domain/essays/outline.ts";
 import type {

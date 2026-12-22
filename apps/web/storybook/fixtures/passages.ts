@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { fn } from "storybook/test";
-import type { useEntry } from "@/client/hooks/use-entry.ts";
+import type { useEntry } from "@/hooks/use-entry.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";

@@ -1,4 +1,4 @@
-import { useBrowserPreference } from "@/client/hooks/use-browser-preference.ts";
+import { useBrowserPreference } from "@/hooks/use-browser-preference.ts";
 import {
   SOUND_PREFERENCES,
   SOUND_PREFERENCES_KEY,

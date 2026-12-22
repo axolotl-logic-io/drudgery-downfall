@@ -7,11 +7,11 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
 import { noteLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
-import { useGrimoireAction } from "@/client/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
+import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import type { SavedGrimoireAction } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type {
   GrimoirePeople,

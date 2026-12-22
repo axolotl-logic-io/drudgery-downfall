@@ -7,7 +7,7 @@ import {
   useOptimistic,
   useRef,
 } from "react";
-import { useNotification } from "@/client/hooks/use-notification.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type {
   PinChange,

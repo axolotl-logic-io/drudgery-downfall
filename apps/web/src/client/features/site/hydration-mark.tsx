@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { HYDRATED_ATTRIBUTE } from "@/client/hooks/use-hydrated.ts";
+import { HYDRATED_ATTRIBUTE } from "@/hooks/use-hydrated.ts";
 
 // Marks the document when the site layout hydrates. It stays marked until
 // the next full page load.

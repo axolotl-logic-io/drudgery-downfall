@@ -9,12 +9,12 @@ import {
 } from "react";
 import { z } from "zod";
 import { startCurrentTimerAction } from "@/actions/timer/current-timer-actions.ts";
-import { TimerContext } from "@/client/hooks/use-account-timer.ts";
-import { useNotification } from "@/client/hooks/use-notification.ts";
-import { useTimerNow } from "@/client/hooks/use-timer-now.ts";
-import { useTimerSounds } from "@/client/hooks/use-timer-sounds.ts";
-import { useTimerSync } from "@/client/hooks/use-timer-sync.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import { TimerContext } from "@/hooks/use-account-timer.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
+import { useTimerNow } from "@/hooks/use-timer-now.ts";
+import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
+import { useTimerSync } from "@/hooks/use-timer-sync.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import { USER_ID, type UserId } from "@/shared/domain/ids.ts";
 import {

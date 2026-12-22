@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
 import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
-import { useFlee } from "@/client/hooks/use-flee.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
 import { formatAmount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { useFlee } from "@/hooks/use-flee.ts";
 import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
 import type { Monster } from "@/shared/domain/fights/monsters.ts";
 import type { FightResult } from "@/shared/domain/health/health.ts";

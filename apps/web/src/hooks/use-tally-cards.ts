@@ -5,11 +5,11 @@ import {
   incrementTallyAction,
   setTallyDayAction,
 } from "@/actions/tallies/tally-actions.ts";
+import { TALLIES_COPY } from "@/copy/tallies.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
-} from "@/client/hooks/use-grimoire-action.ts";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
+} from "@/hooks/use-grimoire-action.ts";
 import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { Task, TaskId } from "@/shared/domain/passages/task.ts";

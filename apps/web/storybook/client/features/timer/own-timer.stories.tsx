@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { OwnTimer } from "@/client/features/timer/own-timer.tsx";
-import { TimerContext } from "@/client/hooks/use-account-timer.ts";
+import { TimerContext } from "@/hooks/use-account-timer.ts";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";

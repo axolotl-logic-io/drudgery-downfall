@@ -16,14 +16,6 @@ import { PassageSettings } from "@/client/features/passages/passage-settings.tsx
 import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
 import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
 import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
-import { useEntry } from "@/client/hooks/use-entry.ts";
-import { useItemMove } from "@/client/hooks/use-item-move.ts";
-import { usePassageChanges } from "@/client/hooks/use-passage-changes.ts";
-import {
-  type ReorderZone,
-  useCrossingInto,
-} from "@/client/hooks/use-reorder-group.ts";
-import { useTallyCards } from "@/client/hooks/use-tally-cards.ts";
 import { keepFocus } from "@/client/shared/keep-focus.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
@@ -32,6 +24,14 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { useEntry } from "@/hooks/use-entry.ts";
+import { useItemMove } from "@/hooks/use-item-move.ts";
+import { usePassageChanges } from "@/hooks/use-passage-changes.ts";
+import {
+  type ReorderZone,
+  useCrossingInto,
+} from "@/hooks/use-reorder-group.ts";
+import { useTallyCards } from "@/hooks/use-tally-cards.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import { type Passage, sameText } from "@/shared/domain/passages/passage.ts";

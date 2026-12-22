@@ -16,7 +16,6 @@ import {
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import { Notes } from "@/client/features/passages/notes.tsx";
 import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { ActionsMenu, MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import {
@@ -26,6 +25,7 @@ import {
 } from "@/client/shared/ui/placement.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
 import { plainText } from "@/shared/domain/zotero/works-cited.ts";

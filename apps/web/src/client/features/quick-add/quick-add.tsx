@@ -13,11 +13,6 @@ import {
   useState,
 } from "react";
 import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
-import {
-  useGrimoireAction,
-  useGrimoireActionNotification,
-} from "@/client/hooks/use-grimoire-action.ts";
-import { usePassageDestination } from "@/client/hooks/use-passage-destination.ts";
 import { closePanelAround } from "@/client/shared/close-panel-around.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { grimoireOption } from "@/client/shared/grimoire-option.ts";
@@ -25,6 +20,11 @@ import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { SelectField } from "@/client/shared/ui/field.tsx";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import {
+  useGrimoireAction,
+  useGrimoireActionNotification,
+} from "@/hooks/use-grimoire-action.ts";
+import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
 import {
   checkQuickAddText,
   type QuickAddGrimoire,

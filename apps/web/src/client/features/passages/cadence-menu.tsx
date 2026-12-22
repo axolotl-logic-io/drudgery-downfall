@@ -1,7 +1,6 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback, useRef } from "react";
-import { useWideScreen } from "@/client/hooks/use-wide-screen.ts";
 import {
   ActionsMenu,
   MenuAction,
@@ -9,6 +8,7 @@ import {
 } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
+import { useWideScreen } from "@/hooks/use-wide-screen.ts";
 import { CADENCES, type Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 

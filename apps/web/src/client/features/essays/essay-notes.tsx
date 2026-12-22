@@ -10,11 +10,11 @@ import {
   useTransition,
 } from "react";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { LocalTime } from "@/client/shared/local-time.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoteEditor } from "@/client/shared/ui/note-editor.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
 import {

@@ -1,10 +1,10 @@
 "use client";
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
-import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { PENDING_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
+import { useNotification } from "@/hooks/use-notification.ts";
 import type {
   AnswerInvitation,
   PendingGrimoire,

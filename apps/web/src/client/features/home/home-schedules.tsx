@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
-import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
 import { HOME_COPY } from "@/copy/home.ts";
+import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";

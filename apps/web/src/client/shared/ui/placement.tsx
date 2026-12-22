@@ -17,13 +17,13 @@ import {
   useRef,
   useState,
 } from "react";
+import { Button } from "@/client/shared/ui/button.tsx";
+import { REORDER_COPY } from "@/copy/reorder.ts";
 import {
   type Crossing,
   type ReorderZone,
   useReorderGroup,
-} from "@/client/hooks/use-reorder-group.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { REORDER_COPY } from "@/copy/reorder.ts";
+} from "@/hooks/use-reorder-group.ts";
 import { NativeSelect } from "@/shared/presentation/ui/field-control.tsx";
 import type { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
