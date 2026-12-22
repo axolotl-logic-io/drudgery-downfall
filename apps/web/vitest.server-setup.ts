@@ -1,4 +1,4 @@
-// Runs before every server test file (vitest.server.config.mts). It refuses
+// Runs before every server test file (vitest.config.mts). It refuses
 // to run any test without the server suite's settings
 // (scripts/test-env/suite-environment.ts); serves the test's session cookies
 // as next/headers' `cookies()`; records next/cache's tags and lifetimes

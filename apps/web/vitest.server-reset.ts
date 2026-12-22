@@ -1,4 +1,4 @@
-// The server tests' global setup (vitest.server.config.mts): empties the
+// The server tests' global setup (vitest.config.mts): empties the
 // server test database and gives it the checkout's migrations,
 // once, before any test file runs.
 import { localDatabase } from "./scripts/db/database-names.ts";

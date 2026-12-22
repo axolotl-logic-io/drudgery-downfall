@@ -50,7 +50,7 @@ vi.mock(import("vitest-browser-react"), async (importOriginal) => {
 // out of browser component tests. Every action's default throws, naming
 // it, so a test that reaches an action supplies its own answer, in the test
 // or its beforeEach, rather than passing on a silent default. Each test
-// starts from these defaults again (vitest.mock-isolation.mts).
+// starts from these defaults again (vitest.config.mts).
 function unmocked(name: string): () => never {
   return (): never => {
     throw new Error(`Mock ${name} in this test`);

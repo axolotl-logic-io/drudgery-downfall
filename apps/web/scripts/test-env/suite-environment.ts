@@ -1,5 +1,5 @@
 // The settings the server and system test suites run with. Their configs
-// (vitest.server.config.mts, playwright.config.ts) apply them over the
+// (vitest.config.mts, playwright.config.ts) apply them over the
 // inherited environment, so no settings file is needed and a shell's
 // DATABASE_URL or a real email setting never reaches a test.
 //
