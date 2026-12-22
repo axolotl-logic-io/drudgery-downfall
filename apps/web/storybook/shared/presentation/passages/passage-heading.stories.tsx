@@ -1,7 +1,5 @@
 import { PASSAGE_PAGE_COPY } from "@/shared/presentation/copy/passage-page.ts";
 import {
-  PassageCount,
-  PassageCountSeparator,
   PassageEmpty,
   PassageHeader,
   PassageSection,
@@ -30,12 +28,6 @@ export const CountOnly = meta.story({
 export const Parts = meta.story({
   render: () => (
     <div className="flex flex-col gap-4">
-      <p>
-        Due Friday <PassageCountSeparator /> in 3 days
-      </p>
-      <p>
-        Field Notes<PassageCount>8 notes</PassageCount>
-      </p>
       <PassageEmpty>{PASSAGE_PAGE_COPY.empty("task")}</PassageEmpty>
       <PassageSection count={3} title="Done">
         <ul className="px-2.5">

@@ -27,12 +27,9 @@ const NEW_PASSAGE = "New passage";
 
 const GRIMOIRE_OVERVIEW_COPY = {
   // The grimoire's pinned passages under its name, each shown in full, in the
-  // order everyone in the grimoire gave them. Its heading counts them,
-  // and its hint sits around the drag handle's grip.
+  // order everyone in the grimoire gave them.
   pinned: {
-    title: "Pinned",
-    count: (count: number): string => formatCount(count),
-    dragHint: { before: "Drag", after: "to stack or pair passages" },
+    title: "Pinned passages",
     // In place of the pinned passages while none is pinned.
     none: `To show a passage here in full, select ${PIN} next to it in ${ALL_PASSAGES}.`,
     // A pinned Zotero List passage's fold of its buried references.
@@ -47,11 +44,9 @@ const GRIMOIRE_OVERVIEW_COPY = {
   // The table of every passage in the grimoire, under the pinned passages.
   allPassages: {
     title: ALL_PASSAGES,
-    count: (count: number): string => formatCount(count),
     pinned: "Pinned",
     kind: PASSAGES_COPY.fields.kind,
     name: "Name",
-    size: "Size",
     // Under the table: the button that opens the New passage dialog, and what
     // it says once a passage is made.
     newPassage: NEW_PASSAGE,

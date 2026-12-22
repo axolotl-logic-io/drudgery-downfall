@@ -8,3 +8,5 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
+
+export const TitleOnly = meta.story({ args: { detail: undefined } });

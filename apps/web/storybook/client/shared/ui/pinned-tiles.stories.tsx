@@ -33,7 +33,7 @@ function tiles(
               onPin={onPin}
               place="story"
             >
-              <p className="px-3 pb-2">{row.size}</p>
+              <p className="px-3 pb-2">{row.type}</p>
             </PinnedCard>
           ),
         }))}

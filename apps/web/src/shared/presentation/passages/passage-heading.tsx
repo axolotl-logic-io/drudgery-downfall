@@ -4,26 +4,6 @@ import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 
 const COUNT_SEPARATOR = "·";
 
-function PassageCountSeparator(): JSX.Element {
-  return <span aria-hidden={true}>{COUNT_SEPARATOR}</span>;
-}
-
-function PassageCount({
-  children,
-  className = "",
-}: {
-  readonly children: ReactNode;
-  readonly className?: string;
-}): JSX.Element {
-  return (
-    <span
-      className={`shrink-0 font-body font-normal text-muted normal-case tracking-normal ${className}`}
-    >
-      <PassageCountSeparator /> <span>{children}</span>
-    </span>
-  );
-}
-
 // The bar above a passage's contents: how much it holds and its tools. The
 // passage's name is the page's title, in the header.
 function PassageHeader({
@@ -69,7 +49,10 @@ function PassageSection({
           className="flex items-baseline gap-2 px-2.5 pb-1 font-heading font-semibold text-lg"
         >
           {title}
-          <PassageCount>{formatCount(count)}</PassageCount>
+          <span className="shrink-0 font-body font-normal text-muted">
+            <span aria-hidden={true}>{COUNT_SEPARATOR}</span>{" "}
+            <span>{formatCount(count)}</span>
+          </span>
         </h3>
         {children}
       </section>
@@ -77,10 +60,4 @@ function PassageSection({
   );
 }
 
-export {
-  PassageCount,
-  PassageCountSeparator,
-  PassageEmpty,
-  PassageHeader,
-  PassageSection,
-};
+export { PassageEmpty, PassageHeader, PassageSection };

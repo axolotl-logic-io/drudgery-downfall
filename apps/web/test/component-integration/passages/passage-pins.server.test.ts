@@ -21,7 +21,6 @@ import type { User } from "@/shared/contracts/accounts/user.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import { pinRows } from "@/shared/domain/passages/passage-pin-layout.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -278,10 +277,10 @@ describe("use_case_pin_passages", () => {
     );
     await expect(
       pinPassageAction(foreign.id, ideas.id, true),
-    ).resolves.toStrictEqual({ ok: false, message: PASSAGES_COPY.unavailable });
+    ).resolves.toStrictEqual({ ok: false });
     await expect(
       placePinnedPassageAction(foreign.id, tasks.id, undefined),
-    ).resolves.toStrictEqual({ ok: false, message: PASSAGES_COPY.unavailable });
+    ).resolves.toStrictEqual({ ok: false });
     await expect(readPassagePins(other.id, foreign.id)).resolves.toStrictEqual([
       { id: tasks.id, row: null },
     ]);
@@ -293,9 +292,9 @@ describe("use_case_pin_passages", () => {
 
     await expect(
       pinPassageAction(quest.id, "not-a-list", true),
-    ).resolves.toStrictEqual({ ok: false, message: PASSAGES_COPY.unavailable });
+    ).resolves.toStrictEqual({ ok: false });
     await expect(
       placePinnedPassageAction("not-a-quest", "not-a-list", undefined),
-    ).resolves.toStrictEqual({ ok: false, message: PASSAGES_COPY.unavailable });
+    ).resolves.toStrictEqual({ ok: false });
   });
 });

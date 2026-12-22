@@ -6,7 +6,6 @@ import {
   ReorderableList,
 } from "@/client/shared/ui/placement.tsx";
 import type { PinEdge } from "@/shared/domain/passages/passage-pin-layout.ts";
-import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 import type { ReorderTile } from "@/shared/presentation/ui/placement-types.ts";
 
 const PINNED_TILE =
@@ -21,7 +20,6 @@ function PinnedTiles({
   label,
   onMove,
   tiles,
-  className = "",
 }: {
   readonly label: string;
   readonly onMove: (
@@ -30,7 +28,6 @@ function PinnedTiles({
     edge?: PinEdge,
   ) => Promise<boolean>;
   readonly tiles: readonly PinnedTile[];
-  readonly className?: string;
 }): JSX.Element {
   return (
     <div className="@container">
@@ -39,10 +36,7 @@ function PinnedTiles({
         layout="tiles"
         tiles={tiles}
         onMove={onMove}
-        className={mergeClasses(
-          "@folio:tile-columns-two grid grid-cols-folio-tiles items-start gap-3",
-          className,
-        )}
+        className="@folio:tile-columns-two grid grid-cols-folio-tiles gap-3"
       >
         {tiles.map(({ id, paired, card }) => (
           <ReorderableItem

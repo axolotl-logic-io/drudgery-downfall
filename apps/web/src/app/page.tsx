@@ -14,9 +14,9 @@ import { Vitals } from "@/server/views/health/vitals.tsx";
 import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { HEALTH_COPY } from "@/shared/presentation/copy/health.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { fightView } from "@/shared/presentation/fights/fight-view.ts";
 import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 import {
@@ -24,16 +24,12 @@ import {
   WorkspaceContent,
 } from "@/shared/presentation/ui/page-workspace.tsx";
 
-// One cadence's Home widget: its streak table and how many recurring
-// tasks it has.
+// One cadence's Home widget: its streak table and when its streaks start.
 function streaks(
   cadence: Cadence,
   quests: readonly StreakGrimoire[],
   taskPassages: StreakTaskPassages,
 ): HomeWidgetView {
-  const count = quests.flatMap(({ tasks }) =>
-    tasks.filter((task) => task.cadence === cadence),
-  ).length;
   return {
     body: (
       <StreakTable
@@ -42,7 +38,7 @@ function streaks(
         taskPassages={taskPassages}
       />
     ),
-    size: PASSAGES_COPY.itemCount(count),
+    detail: CADENCE_COPY.words(cadence).starts,
   };
 }
 
@@ -75,17 +71,17 @@ export default async function HomePage(): Promise<JSX.Element> {
                   health={activity.health}
                 />
               ),
-              size: HEALTH_COPY.circle(activity.experience.circle),
+              detail: HEALTH_COPY.circle(activity.experience.circle),
             },
             fight: {
               body: <FightCard view={fight} />,
-              size: fight.fight?.monster.name ?? HOME_COPY.noFight,
+              detail: fight.fight?.monster.name ?? HOME_COPY.noFight,
             },
             activities: {
               body: (
                 <HomeSchedules passages={today.passages} date={today.today} />
               ),
-              size: HOME_COPY.scheduleCount(today.passages.length),
+              detail: HOME_COPY.scheduleCount(today.passages.length),
             },
             daily: streaks("daily", quests, taskPassages),
             weekly: streaks("weekly", quests, taskPassages),

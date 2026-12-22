@@ -26,16 +26,17 @@ import { EditablePassage } from "@/client/features/passages/editable-passage.tsx
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { PinTable } from "@/client/shared/ui/pin-table.tsx";
-import { PinnedTiles } from "@/client/shared/ui/pinned-tiles.tsx";
+import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
 import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { usePinSaver } from "@/client/shared/use-pin-saver.ts";
 import type { GrimoirePin } from "@/shared/contracts/grimoires/grimoire-pin.ts";
+import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/shared/domain/ids.ts";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
-  type PinEdge,
+  type PinChange,
   pinRows,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
@@ -54,7 +55,6 @@ import {
   FinderLink,
   FinderRow,
 } from "@/shared/presentation/ui/finder-results.tsx";
-import { FolioDivider } from "@/shared/presentation/ui/folio-divider.tsx";
 import { FolioSection } from "@/shared/presentation/ui/folio-section.tsx";
 import { FormStatus, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
@@ -62,18 +62,16 @@ import { SearchHighlight } from "@/shared/presentation/ui/search-highlight.tsx";
 import { SectionHead } from "@/shared/presentation/ui/section-head.tsx";
 
 const SEARCH_DELAY_MS = 250;
-type Arrangement = Parameters<typeof withPinChange<GrimoireId>>[1];
-type GrimoiresChange =
-  | Arrangement
-  | {
-      readonly kind: "shows";
-      readonly id: GrimoireId;
-      readonly passages: readonly PassageId[] | null;
-    };
+
+interface ShowsChange {
+  readonly kind: "shows";
+  readonly id: GrimoireId;
+  readonly passages: readonly PassageId[] | null;
+}
 
 function withGrimoiresChange(
   pins: readonly GrimoirePin[],
-  change: GrimoiresChange,
+  change: ShowsChange | PinChange<GrimoireId>,
 ): readonly GrimoirePin[] {
   if (change.kind === "shows") {
     return pins.map((pin) => {
@@ -90,6 +88,15 @@ function withGrimoiresChange(
   }));
 }
 
+function writeGrimoirePin(
+  change: PinChange<GrimoireId>,
+): Promise<PinActionResult> {
+  if (change.kind === "pin") {
+    return pinGrimoireAction(change.id, change.pinned);
+  }
+  return placeGrimoirePinAction(change.id, change.target, change.edge);
+}
+
 function GrimoiresBrowse({
   entries,
   savedPins,
@@ -101,30 +108,19 @@ function GrimoiresBrowse({
   readonly folios: readonly GrimoireFolio[];
   readonly preparingLife: boolean;
 }): JSX.Element {
-  const { pins, save, refocus } = usePinSaver(
-    savedPins,
-    withGrimoiresChange,
-    "grimoires-table",
-    GRIMOIRES_PAGE_COPY.failed,
-  );
+  const { pins, save, pin, move } = usePinSaver<
+    GrimoireId,
+    GrimoirePin,
+    ShowsChange
+  >({
+    saved: savedPins,
+    reduce: withGrimoiresChange,
+    write: writeGrimoirePin,
+    place: "grimoires-table",
+    failed: GRIMOIRES_PAGE_COPY.failed,
+  });
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
-  const pinnedHeadingId = useId();
   const tableHeadingId = useId();
-  const pin = useCallback(
-    (id: GrimoireId, pinned: boolean): void => {
-      reportAsyncEventFailure(
-        save({ kind: "pin", id, pinned }, () => pinGrimoireAction(id, pinned)),
-      );
-    },
-    [save],
-  );
-  const pinFromCard = useCallback(
-    (id: GrimoireId, pinned: boolean): void => {
-      refocus(id);
-      pin(id, pinned);
-    },
-    [pin, refocus],
-  );
   const choosePassages = useCallback(
     (id: GrimoireId, passages: readonly PassageId[] | null): void => {
       reportAsyncEventFailure(
@@ -138,24 +134,6 @@ function GrimoiresBrowse({
   const toggleDeleted = useCallback((): void => {
     setShowDeleted((shown) => !shown);
   }, []);
-  const move = useCallback(
-    (
-      id: string,
-      target: string | undefined,
-      edge?: PinEdge,
-    ): Promise<boolean> => {
-      const source = GRIMOIRE_ID.safeParse(id).data;
-      const destination = GRIMOIRE_ID.optional().safeParse(target);
-      if (source === undefined || !destination.success) {
-        return Promise.resolve(false);
-      }
-      return save(
-        { kind: "move", id: source, target: destination.data, edge },
-        () => placeGrimoirePinAction(source, destination.data, edge),
-      );
-    },
-    [save],
-  );
   const byId = new Map(entries.map((entry) => [entry.quest.id, entry]));
   const folioById = new Map(folios.map((folio) => [folio.id, folio]));
   const pinById = new Map(pins.map((each) => [each.id, each]));
@@ -168,96 +146,59 @@ function GrimoiresBrowse({
   const listed = entries.filter(
     ({ quest }) => showDeleted || quest.status !== "deleted",
   );
+  let emptyText: string | undefined;
+  if (listed.some(({ quest }) => quest.status === "active")) {
+    emptyText = GRIMOIRES_PAGE_COPY.emptyPins;
+  }
   let deletedLabel: string = GRIMOIRES_PAGE_COPY.showDeleted;
   if (showDeleted) {
     deletedLabel = GRIMOIRES_PAGE_COPY.hideDeleted;
   }
   return (
     <>
-      <FolioSection aria-labelledby={pinnedHeadingId} className="gap-2">
-        <SectionHead
-          id={pinnedHeadingId}
-          title={GRIMOIRES_PAGE_COPY.pinned}
-          detail={
-            <>
-              {GRIMOIRES_PAGE_COPY.pinCount(pins.length)}
-              {pins.length > 1 && (
-                <>
-                  {GRIMOIRES_PAGE_COPY.separator}
-                  {GRIMOIRES_PAGE_COPY.drag}
-                </>
-              )}
-            </>
-          }
-        />
-        {pins.length === 0 &&
-          listed.some(({ quest }) => quest.status === "active") && (
-            <Notice>{GRIMOIRES_PAGE_COPY.emptyPins}</Notice>
-          )}
-        {pins.length > 0 && (
-          <PinnedTiles
-            label={GRIMOIRES_PAGE_COPY.pinned}
-            onMove={move}
-            className="items-stretch"
-            tiles={pinRows(pins).flatMap((row) =>
-              row.flatMap((id) => {
-                const entry = byId.get(id);
-                if (entry === undefined) {
-                  return [];
-                }
-                const folio = folioById.get(id);
-                const selected = pinById.get(id)?.shownPassageIds ?? null;
-                const shown = shownById.get(id) ?? [];
-                return [
-                  {
-                    id,
-                    label: entry.quest.name,
-                    paired:
-                      row.length === 2 &&
-                      row.every(
-                        (each) => (shownById.get(each)?.length ?? 0) < 2,
-                      ),
-                    card: (
-                      <PinnedGrimoireCard
-                        entry={entry}
-                        folio={folio}
-                        selected={selected}
-                        shown={shown}
-                        onPin={pinFromCard}
-                        onShow={choosePassages}
-                      />
-                    ),
-                  },
-                ];
-              }),
-            )}
-          />
+      <PinnedSection
+        title={GRIMOIRES_PAGE_COPY.pinned}
+        empty={emptyText}
+        onMove={move}
+        tiles={pinRows(pins).flatMap((row) =>
+          row.flatMap((id) => {
+            const entry = byId.get(id);
+            if (entry === undefined) {
+              return [];
+            }
+            const folio = folioById.get(id);
+            const selected = pinById.get(id)?.shownPassageIds ?? null;
+            const shown = shownById.get(id) ?? [];
+            return [
+              {
+                id,
+                label: entry.quest.name,
+                paired:
+                  row.length === 2 &&
+                  row.every((each) => (shownById.get(each)?.length ?? 0) < 2),
+                card: (
+                  <PinnedGrimoireCard
+                    entry={entry}
+                    folio={folio}
+                    selected={selected}
+                    shown={shown}
+                    onPin={pin}
+                    onShow={choosePassages}
+                  />
+                ),
+              },
+            ];
+          }),
         )}
-      </FolioSection>
-      <FolioDivider />
-      <FolioSection
-        aria-labelledby={tableHeadingId}
-        className="gap-2"
-        container={true}
-      >
-        <SectionHead
-          id={tableHeadingId}
-          title={GRIMOIRES_PAGE_COPY.all}
-          detail={
-            <>
-              {GRIMOIRES_PAGE_COPY.pinCount(listed.length)}
-              {GRIMOIRES_PAGE_COPY.separator}
-              {GRIMOIRES_PAGE_COPY.sorted}
-            </>
-          }
-        />
+      />
+      <FolioSection aria-labelledby={tableHeadingId}>
+        <SectionHead id={tableHeadingId} title={GRIMOIRES_PAGE_COPY.all} />
         {listed.length === 0 && <Notice>{GRIMOIRES_PAGE_COPY.none}</Notice>}
         <PinTable
           labelledBy={tableHeadingId}
           place="grimoires-table"
           pinned={new Set(pinById.keys())}
           onPin={pin}
-          sizeLabel={GRIMOIRES_PAGE_COPY.lastActive}
           rows={listed.map((entry) => {
             const { quest, resting, passageCount, openTasks, activity } = entry;
             return {
@@ -266,8 +207,11 @@ function GrimoiresBrowse({
               glyph: <GrimoireSeal quest={quest} resting={resting} />,
               href: grimoirePath(quest.id),
               marks: <GrimoireMarks entry={entry} />,
-              shows: GRIMOIRES_PAGE_COPY.contents(passageCount, openTasks),
-              size: activity,
+              shows: GRIMOIRES_PAGE_COPY.contents(
+                passageCount,
+                openTasks,
+                activity,
+              ),
               pinnable: quest.status === "active",
             };
           })}
@@ -497,7 +441,7 @@ function Grimoires({
     };
   }, [query, router, search]);
   return (
-    <div className="flex min-w-0 flex-col gap-5" data-settling={settling}>
+    <div className="flex min-w-0 flex-col gap-6" data-settling={settling}>
       <SearchField
         frame="grimoires"
         label={GRIMOIRES_PAGE_COPY.search}

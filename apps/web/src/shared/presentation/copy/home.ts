@@ -130,15 +130,7 @@ const HOME_COPY = {
   taskAdded: (text: string, quest: string, list: string): string =>
     `Added \u201c${text}\u201d to ${passageName(quest, list)}.`,
   // The pinned widgets, and the table of every widget under them.
-  pinned: "Pinned Widgets",
-  widgetCount: (count: number): string => {
-    if (count === 1) {
-      return "1 widget";
-    }
-    return `${formatCount(count)} widgets`;
-  },
-  separator: " \u00b7 ",
-  drag: "drag to arrange",
+  pinned: "Pinned widgets",
   noPins: `To show a widget here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL_WIDGETS}.`,
   all: ALL_WIDGETS,
   widgets: WIDGETS,

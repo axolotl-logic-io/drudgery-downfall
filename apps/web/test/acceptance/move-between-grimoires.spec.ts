@@ -1,5 +1,5 @@
 // The scenarios in issue #1529, through the built site.
-import { expect, type Locator } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
@@ -16,10 +16,6 @@ import { requireTestCondition } from "../support/test-condition.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
 
 const PHRASEBOOK = "Buy a Portuguese phrasebook";
-const ALL_PASSAGES = new RegExp(
-  `^${GRIMOIRE_OVERVIEW_COPY.allPassages.title}\\b`,
-  "u",
-);
 
 interface Pages {
   readonly notebook: string;
@@ -82,13 +78,6 @@ const test = base.extend<{ readonly pages: Pages }>({
   },
 });
 
-// The row of the list named name in a quest Overview's All lists table.
-function passageRow(allPassages: Locator, name: string): Locator {
-  return allPassages
-    .getByRole("row")
-    .filter({ has: allPassages.page().getByRole(...named("link", name)) });
-}
-
 test.describe("use_case_move_passage", () => {
   test("moving a list to another quest", async ({ account, page, pages }) => {
     await logIn(page, account, pages.ideas);
@@ -142,20 +131,23 @@ test.describe("use_case_move_passage", () => {
         ),
       ),
     ).toBeVisible();
+    await expect(page.getByText("1 open", { exact: true })).toBeVisible();
     await open(page, pages.portuguese);
     // Every list of the quest, pinned or not, is in its All lists table.
-    const allPassages = page.getByRole(...named("region", ALL_PASSAGES));
+    const allPassages = page.getByRole(
+      ...named("region", GRIMOIRE_OVERVIEW_COPY.allPassages.title),
+    );
     const passageNames = allPassages.getByRole("rowheader").getByRole("link");
     await expect(passageNames).toHaveText([
       STARTING_TASKS_NAME,
       "Ideas",
       "Poetry",
     ]);
-    await expect(passageRow(allPassages, STARTING_TASKS_NAME)).toContainText(
-      "3 open",
-    );
-    await expect(passageRow(allPassages, "Ideas")).toContainText("0 open");
-    await expect(passageRow(allPassages, "Poetry")).toContainText("1 open");
+    await expect(
+      page.getByRole(...named("region", STARTING_TASKS_NAME)),
+    ).toContainText("3 open");
+    await click(passageNames.filter({ hasText: "Ideas" }));
+    await expect(page.getByText("0 open", { exact: true })).toBeVisible();
     await open(page, pages.notebook);
     await expect(passageNames.filter({ hasText: "Ideas" })).toHaveCount(0);
   });
