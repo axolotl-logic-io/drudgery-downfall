@@ -133,26 +133,27 @@ async function undoCheckOff(
   }
 }
 
-// Whether a row's check-off state is as a record saved it.
-function sameTaskState(a: Row, b: SavedRow): boolean {
+// Whether a task's number, check-off and recurrence are as a record saved
+// them.
+function isTaskStateAsSaved(current: Row, saved: SavedRow): boolean {
   return (
-    a.taskNumber === b.taskNumber &&
-    a.checkedOff === b.checkedOff &&
-    a.recurring === b.recurring &&
-    a.cadence === b.cadence
+    current.taskNumber === saved.taskNumber &&
+    current.checkedOff === saved.checkedOff &&
+    current.recurring === saved.recurring &&
+    current.cadence === saved.cadence
   );
 }
 
 // Whether a task still has the content and task state saved for reversal.
-function sameTask(current: Row, saved: SavedRow): boolean {
+function isTaskAsSaved(current: Row, saved: SavedRow): boolean {
   return (
     current.text === saved.text &&
     current.listId === saved.listId &&
-    sameTaskState(current, saved)
+    isTaskStateAsSaved(current, saved)
   );
 }
 
-function sameCadence(
+function isSameCadence(
   a: Pick<SavedRow, "recurring" | "cadence" | "recurringSince">,
   b: Pick<SavedRow, "recurring" | "cadence" | "recurringSince">,
 ): boolean {
@@ -170,7 +171,10 @@ function editBefore({ current, before, after }: ExistingRows): SavedRow {
   if (current.text !== after.text) {
     saved.text = after.text;
   }
-  if (current.taskNumber !== after.taskNumber || !sameCadence(current, after)) {
+  if (
+    current.taskNumber !== after.taskNumber ||
+    !isSameCadence(current, after)
+  ) {
     saved.recurring = after.recurring;
     saved.cadence = after.cadence;
     saved.recurringSince = after.recurringSince;
@@ -179,24 +183,27 @@ function editBefore({ current, before, after }: ExistingRows): SavedRow {
 }
 
 // Gives a split list item its text back and removes the parts the split
-// added, unless the item or any part has changed since.
+// added. "changed", removing nothing, when any part has changed since.
 async function unsplit(
   { tx, user }: Scope,
   added: readonly SavedRow[],
-): Promise<boolean> {
+): Promise<"saved" | "changed"> {
   const ids = added.map(({ id }) => id);
   const parts = and(inArray(tasks.id, ids), taskOpenTo(user));
   const present = await tx.select(TASK_COLUMNS).from(tasks).where(parts);
-  const unchanged = added.every((part) =>
-    present.some((row) => row.id === part.id && sameTask(row, part)),
+  const arePartsAsSaved = added.every((part) =>
+    present.some((row) => row.id === part.id && isTaskAsSaved(row, part)),
   );
-  if (!unchanged) {
-    return false;
+  if (!arePartsAsSaved) {
+    return "changed";
   }
   await tx.delete(tasks).where(parts);
-  return true;
+  return "saved";
 }
 
+// Puts an existing item back as it was before the change, and answers its
+// position. Undefined when nothing was reversed: what the change saved has
+// changed since, or the change left nothing to put back.
 async function reverseExisting(
   scope: Scope,
   inverse: Inverse,
@@ -208,34 +215,34 @@ async function reverseExisting(
   let update: Partial<typeof tasks.$inferInsert>;
   switch (inverse.kind) {
     case "edit": {
-      const changesText = before.text !== after.text;
-      const changesCadence = !sameCadence(before, after);
+      const willChangeText = before.text !== after.text;
+      const willChangeCadence = !isSameCadence(before, after);
       update = {};
-      if (changesText) {
+      if (willChangeText) {
         update.text = before.text;
       }
-      if (changesCadence) {
+      if (willChangeCadence) {
         update.recurring = before.recurring;
         update.cadence = before.cadence;
         update.recurringSince = before.recurringSince ?? null;
       }
-      if (!(changesText || changesCadence)) {
-        return;
+      if (!(willChangeText || willChangeCadence)) {
+        return undefined;
       }
       break;
     }
     case "split": {
       if (current.text !== after.text || current.listId !== after.listId) {
-        return;
+        return undefined;
       }
       const added = inverse.added ?? [];
       if (inverse.redo === true) {
         if (added.length === 0) {
-          return;
+          return undefined;
         }
         await insertSplitParts(tx, user, current, added);
-      } else if (!(await unsplit(scope, added))) {
-        return;
+      } else if ((await unsplit(scope, added)) === "changed") {
+        return undefined;
       }
       update = { text: before.text };
       break;
@@ -246,7 +253,7 @@ async function reverseExisting(
         current.checkedOff !== after.checkedOff ||
         (inverse.redo === true && current.checkedOffOn !== after.checkedOffOn)
       ) {
-        return;
+        return undefined;
       }
       update = {
         checkedOff: before.checkedOff,
@@ -259,7 +266,7 @@ async function reverseExisting(
         current.recurring !== after.recurring ||
         current.cadence !== after.cadence
       ) {
-        return;
+        return undefined;
       }
       update = {
         recurring: before.recurring,
@@ -273,9 +280,9 @@ async function reverseExisting(
         current.listId !== after.listId ||
         (before.questId !== after.questId && current.text !== after.text) ||
         current.position !== after.position ||
-        !sameTask(current, after)
+        !isTaskAsSaved(current, after)
       ) {
-        return;
+        return undefined;
       }
       const position = await insertionPosition(
         tx,
@@ -306,7 +313,7 @@ async function reverseExisting(
       break;
     }
     default:
-      return;
+      return undefined;
   }
   await tx.update(tasks).set(update).where(target);
   if (
@@ -335,6 +342,8 @@ function flipped(inverse: Inverse): Inverse {
   };
 }
 
+// Reverses the change, and answers the inverse that reverses it again.
+// Undefined when it can't be reversed any more.
 async function reverse(
   scope: Scope,
   inverse: Inverse,
@@ -343,7 +352,7 @@ async function reverse(
   const { before, after } = inverse;
   const recorded = after ?? before;
   if (recorded === undefined) {
-    return;
+    return undefined;
   }
   const target = and(
     eq(tasks.id, recorded.id),
@@ -378,7 +387,7 @@ async function reverse(
     };
   }
   if (after === undefined || current === undefined) {
-    return;
+    return undefined;
   }
   if (before !== undefined) {
     const [source] = await tx
@@ -392,11 +401,12 @@ async function reverse(
         ),
       );
     if (source === undefined) {
-      return;
+      return undefined;
     }
-    const changesPosition = inverse.kind === "place" || inverse.kind === "move";
+    const willChangePosition =
+      inverse.kind === "place" || inverse.kind === "move";
     let neighbour: TaskId | undefined;
-    if (changesPosition) {
+    if (willChangePosition) {
       neighbour = await nextItem(tx, user, current);
     }
     let saved = before;
@@ -409,15 +419,15 @@ async function reverse(
       current,
     });
     if (position === undefined) {
-      return;
+      return undefined;
     }
-    if (changesPosition) {
+    if (willChangePosition) {
       saved = { ...before, position };
     }
     return { ...flipped(inverse), after: saved, neighbour };
   }
-  if (!sameTask(current, after)) {
-    return;
+  if (!isTaskAsSaved(current, after)) {
+    return undefined;
   }
   const neighbour = await nextItem(tx, user, current);
   await tx.delete(tasks).where(target);
@@ -473,7 +483,7 @@ async function preparePassageReversal(
 ): Promise<PreparedReversal | undefined> {
   const row = await readPassageChange(tx, user, target, version);
   if (row === undefined) {
-    return;
+    return undefined;
   }
   const inverse = PASSAGE_INVERSE.safeParse(row.inverse).data;
   let checkOffAccount: UserId | undefined;
@@ -481,7 +491,8 @@ async function preparePassageReversal(
   const restore = checkOffToRestore(inverse);
   if (
     restore !== undefined &&
-    (restore.userId === user || (await lockAccountForWrite(tx, restore.userId)))
+    (restore.userId === user ||
+      (await lockAccountForWrite(tx, restore.userId)) === "locked")
   ) {
     checkOffAccount = restore.userId;
     recipients = restore.recipients ?? [];
@@ -507,7 +518,7 @@ async function preparePassageReversal(
       (inverse?.kind === "edit" &&
         inverse.before !== undefined &&
         inverse.after !== undefined &&
-        !sameCadence(inverse.before, inverse.after)))
+        !isSameCadence(inverse.before, inverse.after)))
   ) {
     activeGrimoire = inverse.before?.questId;
   }

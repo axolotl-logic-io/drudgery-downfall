@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   isVercelDeployment,
-  trustsForwardedFor,
+  shouldTrustForwardedFor,
 } from "@/server/infrastructure/env.ts";
 
 const IP_ADDRESS = z.union([z.ipv4(), z.ipv6()]);
@@ -10,7 +10,7 @@ function trustedAddress(headers: Headers): string | undefined {
   if (isVercelDeployment()) {
     return headers.get("x-vercel-forwarded-for")?.trim();
   }
-  if (trustsForwardedFor()) {
+  if (shouldTrustForwardedFor()) {
     return headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   }
   return undefined;

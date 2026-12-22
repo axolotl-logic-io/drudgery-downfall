@@ -44,10 +44,13 @@ async function changeOutlineAction(
 async function removeEssayAction(request: unknown): Promise<string> {
   const user = await requireUser();
   const address = ADDRESS.safeParse(request).data;
-  if (address === undefined || !(await removeEssay(user.id, address))) {
+  if (
+    address === undefined ||
+    (await removeEssay(user.id, address)) === "missing"
+  ) {
     return ESSAY_COPY.unavailable;
   }
-  redirect(grimoirePath(address.questId));
+  return redirect(grimoirePath(address.questId));
 }
 
 async function saveParagraphAction(request: unknown): Promise<ParagraphResult> {
@@ -69,7 +72,8 @@ async function saveEssayNoteAction(request: unknown): Promise<NoteSaveResult> {
   if (input === undefined || (input.id === undefined && input.text === "")) {
     return { ok: false, message: ESSAY_COPY.notes.problem };
   }
-  if (!(await saveEssayNote(user.id, input, input.id, input.text))) {
+  const outcome = await saveEssayNote(user.id, input, input.id, input.text);
+  if (outcome === "missing") {
     return { ok: false, message: ESSAY_COPY.notes.unavailable };
   }
   return { ok: true };

@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { useHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/use-hydrated.ts";
 import { formatTime, type TimeDetail } from "@/shared/format/time-format.ts";
 
 // The zone of the time the server renders, the same on every server.
@@ -26,7 +26,7 @@ function LocalTime({
   readonly dateTime: Date;
   readonly detail: TimeDetail;
 }): JSX.Element {
-  const isHydrated = useHydrated();
+  const isHydrated = useIsHydrated();
   if (!isHydrated) {
     return (
       <time

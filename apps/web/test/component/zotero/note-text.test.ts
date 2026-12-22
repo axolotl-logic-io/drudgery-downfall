@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { tidyNote } from "@/shared/text/notes/plain-note.ts";
 import { noteFromHtml, noteHtml } from "@/shared/text/zotero/note-text.ts";
 
-describe("tidyNote", () => {
+describe(tidyNote, () => {
   test("trims, ends lines the same way and keeps at most one blank line", () => {
     expect(tidyNote("  First  \r\nsecond \n\n\n\nthird  ")).toBe(
       "First\nsecond\n\nthird",

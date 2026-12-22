@@ -37,8 +37,8 @@ function PassageChoice({
   readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
   const toggle = useCallback(
-    (checked: boolean): void => {
-      if (checked) {
+    (shouldShow: boolean): void => {
+      if (shouldShow) {
         save([...ids, id]);
       } else {
         save(ids.filter((each) => each !== id));
@@ -65,8 +65,8 @@ function ShowsMenu({
   readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
   const follow = useCallback(
-    (checked: boolean): void => {
-      if (checked) {
+    (shouldFollowPins: boolean): void => {
+      if (shouldFollowPins) {
         save(null);
       } else {
         save([]);
@@ -144,7 +144,8 @@ function PinnedGrimoireCard({
     [id, onShow],
   );
   const [first] = shown;
-  const add =
+  // An editable passage carries the card's summary and link in its own footer.
+  const isFirstEditable =
     first !== undefined &&
     first.essay === undefined &&
     first.zotero === undefined;
@@ -209,7 +210,7 @@ function PinnedGrimoireCard({
             );
           }
           let footer: JSX.Element | undefined;
-          if (index === 0 && add) {
+          if (index === 0 && isFirstEditable) {
             footer = (
               <>
                 {shown.length === 1 && (
@@ -240,7 +241,7 @@ function PinnedGrimoireCard({
             {emptyText}
           </p>
         )}
-        {!add && (
+        {!isFirstEditable && (
           <div className="col-span-full flex items-center justify-between gap-2 border-t border-line/35 px-3 text-xs text-muted">
             {summary}
             {open}

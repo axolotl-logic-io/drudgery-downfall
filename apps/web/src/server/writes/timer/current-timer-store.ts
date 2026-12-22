@@ -14,39 +14,41 @@ import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
 async function startCurrentTimer(
   account: UserId,
   durations: TimerDurations,
-  global: boolean,
+  isGlobal: boolean,
   clock: () => number = systemNowMs,
 ): Promise<CurrentTimer | undefined> {
-  const saved = await inTransaction(async (tx) => {
-    const [user] = await tx
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.id, account))
-      .for("update");
-    if (user === undefined) {
-      return;
-    }
-    const previous = await readTimer(tx, account);
-    const now = clock();
-    let startMs = now;
-    if (global) {
-      startMs = GLOBAL_START_MS;
-    }
-    const history = changeFollowedTimer(
-      previous.history,
-      { ...durations, startMs },
-      now,
-    );
-    if (history === previous.history) {
-      return previous;
-    }
-    const next = { revision: previous.revision + 1, history };
-    await tx
-      .insert(accountTimers)
-      .values({ userId: account, ...next })
-      .onConflictDoUpdate({ target: accountTimers.userId, set: next });
-    return next;
-  });
+  const saved = await inTransaction(
+    async (tx): Promise<CurrentTimer | undefined> => {
+      const [user] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, account))
+        .for("update");
+      if (user === undefined) {
+        return undefined;
+      }
+      const previous = await readTimer(tx, account);
+      const now = clock();
+      let startMs = now;
+      if (isGlobal) {
+        startMs = GLOBAL_START_MS;
+      }
+      const history = changeFollowedTimer(
+        previous.history,
+        { ...durations, startMs },
+        now,
+      );
+      if (history === previous.history) {
+        return previous;
+      }
+      const next = { revision: previous.revision + 1, history };
+      await tx
+        .insert(accountTimers)
+        .values({ userId: account, ...next })
+        .onConflictDoUpdate({ target: accountTimers.userId, set: next });
+      return next;
+    },
+  );
   if (saved !== undefined) {
     expireReads({ accounts: [account] });
   }

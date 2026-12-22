@@ -5,7 +5,7 @@ import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import type { FollowedTimer, SprintWords } from "@/domain/timer/sprints.ts";
 import { useSavedWords } from "@/hooks/use-saved-words.ts";
 import { sprintStartMs } from "@/shared/rules/timer/schedule.ts";
-import { sameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
 
 interface SprintRead {
   readonly account: UserId;
@@ -25,17 +25,17 @@ function useSprintWords(
   const [read, setRead] = useState<SprintRead | undefined>(undefined);
   const [day, setDay] = useState(0);
   let words: SprintWords | undefined;
-  const matches =
+  const doesReadMatch =
     read !== undefined &&
     read.account === account &&
     read.questId === questId &&
     read.history === history;
-  if (matches) {
+  if (doesReadMatch) {
     ({ words } = read);
   }
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (words === undefined) {
-      return;
+      return undefined;
     }
     const timeout = setTimeout(() => {
       setDay((previous) => previous + 1);
@@ -44,15 +44,15 @@ function useSprintWords(
       clearTimeout(timeout);
     };
   }, [words]);
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (
       account === undefined ||
       history === undefined ||
-      (matches && read.saved === saved && read.day === day)
+      (doesReadMatch && read.saved === saved && read.day === day)
     ) {
-      return;
+      return undefined;
     }
-    let active = true;
+    let isCurrent = true;
     async function refresh(
       user: UserId,
       timers: readonly FollowedTimer[],
@@ -62,7 +62,7 @@ function useSprintWords(
           account: user,
           questId,
         });
-        if (active) {
+        if (isCurrent) {
           setRead({
             account: user,
             questId,
@@ -78,9 +78,9 @@ function useSprintWords(
     }
     refresh(account, history).catch(() => undefined);
     return (): void => {
-      active = false;
+      isCurrent = false;
     };
-  }, [account, questId, history, saved, day, matches, read]);
+  }, [account, questId, history, saved, day, doesReadMatch, read]);
   return words;
 }
 
@@ -96,7 +96,7 @@ function currentSprintWords(
   return (
     words.sprints.find(
       ({ startMs, schedule: followed }) =>
-        startMs === start && sameSchedule(followed, schedule),
+        startMs === start && isSameSchedule(followed, schedule),
     )?.words ?? 0
   );
 }

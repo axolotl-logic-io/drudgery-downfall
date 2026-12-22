@@ -64,7 +64,7 @@ async function startGrimoireAction(request: unknown): Promise<string> {
   if (quest === undefined) {
     return NEW_GRIMOIRE_COPY.failed;
   }
-  redirect(grimoirePath(quest.id), RedirectType.push);
+  return redirect(grimoirePath(quest.id), RedirectType.push);
 }
 
 // Returns the reason a change was refused, or undefined when it saved.
@@ -78,7 +78,7 @@ async function changeGrimoireStatusAction(
   }
   const { questId, status } = input.data;
   try {
-    if (await changeGrimoireStatus(user.id, questId, status)) {
+    if ((await changeGrimoireStatus(user.id, questId, status)) === "saved") {
       return undefined;
     }
     return GRIMOIRE_STATUS_COPY.failed;

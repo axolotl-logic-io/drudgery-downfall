@@ -9,12 +9,12 @@ interface GrimoireChoice {
 
 function grimoireOption(
   { id, name, sharing }: GrimoireChoice,
-  disabled = false,
+  isDisabled = false,
 ): { value: string; label: string; disabled: boolean } {
   return {
     value: id,
     label: GRIMOIRE_SHARING_COPY.option(name, sharing),
-    disabled,
+    disabled: isDisabled,
   };
 }
 

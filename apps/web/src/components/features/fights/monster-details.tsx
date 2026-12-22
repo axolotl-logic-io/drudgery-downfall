@@ -79,7 +79,7 @@ function MonsterStats({
   readonly children?: ReactNode;
 }): JSX.Element {
   let pointsIcon: "heart" | "feather" = "heart";
-  if (FIGHTS_COPY.countsWords(monster)) {
+  if (FIGHTS_COPY.isWeakToWords(monster)) {
     pointsIcon = "feather";
   }
   return (

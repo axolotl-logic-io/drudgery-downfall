@@ -77,10 +77,10 @@ function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
 
 async function renderPage(
   zotero: ZoteroPassage,
-  owner: boolean,
+  isOwner: boolean,
 ): Promise<void> {
   await render(
-    <ZoteroPassagePage questId={GRIMOIRE_ID} zotero={zotero} owner={owner} />,
+    <ZoteroPassagePage questId={GRIMOIRE_ID} zotero={zotero} owner={isOwner} />,
   );
 }
 
@@ -97,7 +97,7 @@ const NOTED: readonly ZoteroReference[] = [
   },
 ];
 
-describe("Zotero List passage page", () => {
+describe("the page of a Zotero List passage", () => {
   afterEach(() => {
     vi.mocked(changeZoteroReferenceAction).mockReset();
     vi.mocked(saveZoteroPassageSettingsAction).mockReset();
@@ -105,7 +105,7 @@ describe("Zotero List passage page", () => {
     vi.mocked(syncZoteroPassageAction).mockReset();
   });
 
-  describe("Zotero List passage page", () => {
+  describe("search, settings and Sync", () => {
     test("shows Works Cited entries and offers search and settings", {
       tags: ["discoverability"],
     }, async () => {

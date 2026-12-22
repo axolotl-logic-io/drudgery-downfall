@@ -10,7 +10,10 @@ interface ExportBlock {
   readonly runs: readonly EntryRun[];
 }
 
-function exportBlocks(essay: EssayExport, headings: boolean): ExportBlock[] {
+function exportBlocks(
+  essay: EssayExport,
+  shouldIncludeHeadings: boolean,
+): ExportBlock[] {
   const blocks: ExportBlock[] = [];
   function add(
     key: string,
@@ -24,7 +27,7 @@ function exportBlocks(essay: EssayExport, headings: boolean): ExportBlock[] {
   for (const block of essay.body) {
     if (block.kind === "paragraph") {
       add(block.id, block.kind, block.text);
-    } else if (headings) {
+    } else if (shouldIncludeHeadings) {
       add(block.id, block.kind, block.text, block.depth);
     }
   }

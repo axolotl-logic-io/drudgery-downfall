@@ -286,7 +286,10 @@ async function revokeZoteroKey(origin: string, apiKey: string): Promise<void> {
 }
 
 // Whether the fake still honors the API key.
-async function zoteroKeyLive(origin: string, apiKey: string): Promise<boolean> {
+async function isZoteroKeyLive(
+  origin: string,
+  apiKey: string,
+): Promise<boolean> {
   const key = await readControl(
     origin,
     "key",
@@ -341,13 +344,13 @@ export {
   holdZoteroItems,
   interfereWithZoteroItem,
   interfereWithZoteroNote,
+  isZoteroKeyLive,
   recoverZotero,
   releaseZoteroItems,
   renameZoteroCollection,
   revokeZoteroKey,
   zoteroItemNow,
   zoteroItemsHeld,
-  zoteroKeyLive,
   zoteroNoteWrites,
   zoteroTagWrites,
 };

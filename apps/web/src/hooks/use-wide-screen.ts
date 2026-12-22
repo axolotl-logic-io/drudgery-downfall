@@ -20,13 +20,13 @@ function isWide(): boolean {
 }
 
 // The server doesn't know the screen, so its HTML is the narrow layout's.
-function serverWidth(): boolean {
+function isWideOnServer(): boolean {
   return false;
 }
 
 // Whether the screen is wide enough for docked side panels.
-function useWideScreen(): boolean {
-  return useSyncExternalStore(subscribeWidth, isWide, serverWidth);
+function useIsWideScreen(): boolean {
+  return useSyncExternalStore(subscribeWidth, isWide, isWideOnServer);
 }
 
-export { useWideScreen };
+export { useIsWideScreen };

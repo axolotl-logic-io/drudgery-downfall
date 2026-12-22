@@ -63,8 +63,9 @@ function prepareEnvironment(
   overrides: NodeJS.ProcessEnv,
 ): void {
   const settings = localSettings(webRoot, overrides);
+  const defaultSettings = defaults(webRoot);
   const additions: string[] = [];
-  for (const [name, value] of Object.entries(defaults(webRoot))) {
+  for (const [name, value] of Object.entries(defaultSettings)) {
     if (!settings[name] && value !== undefined) {
       additions.push(`${name}=${value}`);
     }

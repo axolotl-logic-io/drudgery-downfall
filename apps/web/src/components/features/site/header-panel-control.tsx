@@ -40,7 +40,7 @@ function HeaderPanelControl({
   const register = useCallback(
     (host: HTMLDivElement | null): (() => void) | undefined => {
       if (host === null || setHost === undefined) {
-        return;
+        return undefined;
       }
       setHost(host);
       return (): void => {

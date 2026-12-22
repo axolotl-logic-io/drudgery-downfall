@@ -21,18 +21,20 @@ export const UnknownError = meta.story({
 
 export const DatabaseUnreachable = meta.story({
   args: {
-    error: new AppError("database-unreachable", "connection refused"),
+    error: new AppError("database-unreachable", {
+      cause: "connection refused",
+    }),
   },
 });
 
 export const SignedOut = meta.story({
   args: {
-    error: new AppError("signed-out", "expired session"),
+    error: new AppError("signed-out", { cause: "expired session" }),
   },
 });
 
 export const NotFound = meta.story({
   args: {
-    error: new AppError("not-found", "missing grimoire"),
+    error: new AppError("not-found", { cause: "missing grimoire" }),
   },
 });

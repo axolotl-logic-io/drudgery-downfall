@@ -31,7 +31,7 @@ import {
   zoteroGrimoire,
   zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { sharedZoteroGrimoire } from "./zotero-access-test-kit.ts";
 
 // Austen, Brontë, Carroll and Dickens, in that Works Cited order.
@@ -79,12 +79,12 @@ function bury(
   user: User,
   quest: ZoteroGrimoire,
   referenceId: ZoteroReferenceId,
-  buried: boolean,
+  isBuried: boolean,
 ): ReturnType<typeof buryZoteroReference> {
   return buryZoteroReference(
     user.id,
     { questId: quest.questId, listId: quest.listId, referenceId },
-    buried,
+    isBuried,
   );
 }
 
@@ -105,7 +105,7 @@ describe("use_case_bury_zotero_reference", () => {
 
     // The owner's burial, which the member sees.
     await expect(
-      writeExpiresRead(overview, async () => {
+      doesWriteExpireRead(overview, async () => {
         await expect(bury(owner, quest, bronte, true)).resolves.toBe("saved");
       }),
     ).resolves.toBe(true);
@@ -120,7 +120,7 @@ describe("use_case_bury_zotero_reference", () => {
 
     // A member's unburial, which the owner sees.
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => zoteroPassageOf(owner, quest),
         async () => {
           await expect(bury(member, quest, bronte, false)).resolves.toBe(

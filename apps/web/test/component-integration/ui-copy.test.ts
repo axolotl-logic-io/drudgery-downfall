@@ -129,7 +129,7 @@ function literals(expression: ts.Expression): readonly ts.StringLiteralLike[] {
   return [];
 }
 
-describe("UI copy", () => {
+describe("copy in browser tests", () => {
   test("test lookups and assertions reference product copy by name", () => {
     const names = copyNames();
     const diagnostics: string[] = [];
@@ -144,14 +144,15 @@ describe("UI copy", () => {
         if (ts.isCallExpression(node)) {
           for (const literal of copyArguments(node).flatMap(literals)) {
             const matches = names.get(literal.text);
-            if (matches !== undefined) {
-              const { line } = ast.getLineAndCharacterOfPosition(
-                literal.getStart(ast),
-              );
-              diagnostics.push(
-                `${file}:${line + 1}: replace ${JSON.stringify(literal.text)} with ${matches.join(" or ")}`,
-              );
+            if (matches === undefined) {
+              continue;
             }
+            const { line } = ast.getLineAndCharacterOfPosition(
+              literal.getStart(ast),
+            );
+            diagnostics.push(
+              `${file}:${line + 1}: replace ${JSON.stringify(literal.text)} with ${matches.join(" or ")}`,
+            );
           }
         }
         ts.forEachChild(node, visit);
@@ -294,7 +295,7 @@ const NAMED: readonly (readonly [string, string, string])[] = TUTORIALS.flatMap(
 const GOAL_FIRST = /^To /u;
 const POINTER_WORDS = /\b(?:click|tap)/iu;
 
-describe("Empty-state tutorials", () => {
+describe("tutorials in empty states", () => {
   test.each(TUTORIALS)("%s puts the goal first", (_, text) => {
     expect(text).toMatch(GOAL_FIRST);
     expect(text).not.toMatch(POINTER_WORDS);

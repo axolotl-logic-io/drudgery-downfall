@@ -25,7 +25,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
 // A new quest of the owner's, its Tasks and Ideas, and two lists made
@@ -162,7 +162,7 @@ describe("use_case_pin_passages", () => {
     await pinPassage(owner.id, quest.id, quotes.id, true);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readPassagePins(owner.id, quest.id),
         () =>
           placePinnedPassage(member.id, quest.id, {
@@ -240,7 +240,7 @@ describe("use_case_pin_passages", () => {
     await addMember(owner, quest.id, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readPassagePins(owner.id, quest.id),
         () => pinPassage(member.id, quest.id, ideas.id, true),
       ),
@@ -249,7 +249,7 @@ describe("use_case_pin_passages", () => {
       pinnedNames(owner, quest, [tasks, ideas, quotes, counts]),
     ).resolves.toStrictEqual([tasks.name, ideas.name]);
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readPassagePins(member.id, quest.id),
         () =>
           placePinnedPassage(owner.id, quest.id, {

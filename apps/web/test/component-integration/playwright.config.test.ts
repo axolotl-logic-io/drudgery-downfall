@@ -16,7 +16,7 @@ function project(
 
 const TIMING_REPORT = /^playwright-runs\/[^/]+\/timings\.json$/u;
 
-describe("Playwright configuration", () => {
+describe("the Playwright configuration", () => {
   test("the system tests' Chromium launches as it did", () => {
     expect(project("chromium")?.use).toStrictEqual(devices["Desktop Chrome"]);
   });

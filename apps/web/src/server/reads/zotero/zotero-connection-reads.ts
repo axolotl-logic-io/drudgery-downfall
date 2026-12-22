@@ -15,7 +15,7 @@ import {
 import {
   readCollections,
   type ZoteroCollection,
-  ZoteroProblem,
+  ZoteroError,
 } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
 
@@ -83,7 +83,7 @@ async function readZoteroSetup(owner: UserId): Promise<ZoteroSetup> {
     const collections = collectionTree(await readCollections(key));
     return { kind: "connected", connection, collections };
   } catch (error) {
-    if (!(error instanceof ZoteroProblem)) {
+    if (!(error instanceof ZoteroError)) {
       throw error;
     }
     if (error.kind === "access-ended") {

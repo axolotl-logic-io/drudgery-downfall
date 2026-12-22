@@ -26,7 +26,7 @@ function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
 }
 
 // An expanded combobox, a populated search, or an open note handles Escape.
-function fieldHandlesEscape(target: EventTarget | null): boolean {
+function willFieldHandleEscape(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
     (target.hasAttribute("data-note-field") ||
@@ -75,18 +75,18 @@ export function FormDialog({
 }): JSX.Element {
   const { triggerRef, container, changeOpen } = useDialogPortal(onOpenChange);
   const handleOpenChange = useCallback(
-    (next: boolean, details: Dialog.Root.ChangeEventDetails): void => {
+    (shouldOpen: boolean, details: Dialog.Root.ChangeEventDetails): void => {
       if (
-        !next &&
+        !shouldOpen &&
         ((details.reason === "outside-press" && closeDisabled === true) ||
           (details.reason === "escape-key" &&
             (closeDisabled === true ||
-              fieldHandlesEscape(details.event.target))))
+              willFieldHandleEscape(details.event.target))))
       ) {
         details.cancel();
         return;
       }
-      changeOpen(next);
+      changeOpen(shouldOpen);
     },
     [changeOpen, closeDisabled],
   );

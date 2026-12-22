@@ -97,11 +97,11 @@ function diagnosticMismatches(
       }
       const reported = matches.map((diagnostic) => diagnostic.message);
       const [actual] = reported;
-      const unexpected = message === undefined && reported.length > 0;
-      const missing =
+      const isReportUnexpected = message === undefined && reported.length > 0;
+      const isReportWrong =
         message !== undefined &&
         (reported.length !== 1 || actual?.includes(message) !== true);
-      if (unexpected || missing) {
+      if (isReportUnexpected || isReportWrong) {
         mismatches.push(
           `${file}:${firstLine} expected ${message ?? "no diagnostic"}, received ${JSON.stringify(reported)}`,
         );

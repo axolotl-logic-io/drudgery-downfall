@@ -44,7 +44,10 @@ async function authenticateLink(
     return { kind: "needs-name" };
   }
   const userId = await signInWithLink(token);
-  if (userId === undefined || !(await completeSignUp(userId, details))) {
+  if (
+    userId === undefined ||
+    (await completeSignUp(userId, details)) !== "signed-up"
+  ) {
     return { kind: "invalid" };
   }
   return { kind: "authenticated", userId };

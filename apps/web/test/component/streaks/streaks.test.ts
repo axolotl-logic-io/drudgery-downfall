@@ -45,7 +45,7 @@ function history(
 
 function tracked(
   number: number,
-  done: boolean,
+  isDone: boolean,
   createdAt = new Date("2026-01-01T00:00:00Z"),
   cadence: Cadence = "daily",
 ): TrackedTask {
@@ -53,7 +53,7 @@ function tracked(
     number,
     text: `Task ${number}`,
     cadence,
-    done,
+    done: isDone,
     createdAt,
   };
 }
@@ -68,7 +68,7 @@ function daysBefore(count: number): string[] {
   });
 }
 
-describe("localDate", () => {
+describe(localDate, () => {
   test("gives the date in the time zone, not in UTC", () => {
     const moment = new Date("2026-11-20T03:30:00Z");
 
@@ -81,7 +81,7 @@ describe("localDate", () => {
   });
 });
 
-describe("streakLengths", () => {
+describe(streakLengths, () => {
   test("counts the days up to yesterday until today's check-off, then today too", () => {
     const checkOffs = history({
       [STRETCH]: ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19"],
@@ -174,7 +174,7 @@ describe("periods", () => {
   });
 });
 
-describe("Home's table", () => {
+describe("the table of streaks on Home", () => {
   test("several quests share the dates up to the newest of their todays", () => {
     expect(sharedDates([], WEEK)).toStrictEqual([]);
     expect(sharedDates(["2026-11-19", TODAY], WEEK)).toStrictEqual([

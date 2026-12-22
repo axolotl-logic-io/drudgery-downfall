@@ -66,68 +66,74 @@ async function listGrimoirePeople(
 ): Promise<GrimoirePeople | undefined> {
   "use cache";
   keepGrimoireRead(user, questId);
-  return await withAppErrors("list quest people", async () => {
-    const db = getDb();
-    const [[owner], members, invited] = await Promise.all([
-      db
-        .select({ id: users.id, name: users.name, email: users.email })
-        .from(quests)
-        .innerJoin(users, eq(users.id, quests.userId))
-        .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
-      db
-        .select({
-          id: users.id,
-          name: users.name,
-          email: users.email,
-          joinedAt: grimoireMembers.joinedAt,
-        })
-        .from(grimoireMembers)
-        .innerJoin(users, eq(users.id, grimoireMembers.userId))
-        .where(
-          and(eq(grimoireMembers.questId, questId), grimoireMemberOpenTo(user)),
-        )
-        .orderBy(asc(grimoireMembers.joinedAt), asc(users.email)),
-      db
-        .select({
-          id: users.id,
-          email: users.email,
-          invitedAt: grimoireInvitations.createdAt,
-        })
-        .from(grimoireInvitations)
-        .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
-        .where(
-          and(
-            eq(grimoireInvitations.questId, questId),
-            grimoireInvitationOpenTo(user),
-          ),
-        )
-        .orderBy(asc(grimoireInvitations.createdAt), asc(users.email)),
-    ]);
-    if (owner === undefined) {
-      return;
-    }
-    const ownerPerson = person(owner);
-    if (ownerPerson === undefined) {
-      return;
-    }
-    return {
-      owner: ownerPerson,
-      members: members.flatMap((row) => {
-        const found = person(row);
-        if (found === undefined) {
-          return [];
-        }
-        return [{ ...found, joinedAt: row.joinedAt }];
-      }),
-      invited: invited.flatMap((row) => {
-        const id = parseUserId(row.id);
-        if (id === undefined) {
-          return [];
-        }
-        return [{ id, displayName: row.email, invitedAt: row.invitedAt }];
-      }),
-    };
-  });
+  return await withAppErrors(
+    "list quest people",
+    async (): Promise<GrimoirePeople | undefined> => {
+      const db = getDb();
+      const [[owner], members, invited] = await Promise.all([
+        db
+          .select({ id: users.id, name: users.name, email: users.email })
+          .from(quests)
+          .innerJoin(users, eq(users.id, quests.userId))
+          .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
+        db
+          .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+            joinedAt: grimoireMembers.joinedAt,
+          })
+          .from(grimoireMembers)
+          .innerJoin(users, eq(users.id, grimoireMembers.userId))
+          .where(
+            and(
+              eq(grimoireMembers.questId, questId),
+              grimoireMemberOpenTo(user),
+            ),
+          )
+          .orderBy(asc(grimoireMembers.joinedAt), asc(users.email)),
+        db
+          .select({
+            id: users.id,
+            email: users.email,
+            invitedAt: grimoireInvitations.createdAt,
+          })
+          .from(grimoireInvitations)
+          .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
+          .where(
+            and(
+              eq(grimoireInvitations.questId, questId),
+              grimoireInvitationOpenTo(user),
+            ),
+          )
+          .orderBy(asc(grimoireInvitations.createdAt), asc(users.email)),
+      ]);
+      if (owner === undefined) {
+        return undefined;
+      }
+      const ownerPerson = person(owner);
+      if (ownerPerson === undefined) {
+        return undefined;
+      }
+      return {
+        owner: ownerPerson,
+        members: members.flatMap((row) => {
+          const found = person(row);
+          if (found === undefined) {
+            return [];
+          }
+          return [{ ...found, joinedAt: row.joinedAt }];
+        }),
+        invited: invited.flatMap((row) => {
+          const id = parseUserId(row.id);
+          if (id === undefined) {
+            return [];
+          }
+          return [{ id, displayName: row.email, invitedAt: row.invitedAt }];
+        }),
+      };
+    },
+  );
 }
 
 // The quests the user is invited to and hasn't accepted, newest invitation

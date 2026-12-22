@@ -68,13 +68,13 @@ function MasteryMeter({
   readonly value: number;
   readonly monster: string;
 }): JSX.Element {
-  const mastered = value === MASTERY_SLAYINGS;
+  const isMastered = value === MASTERY_SLAYINGS;
   let label: string = PROFILE_COPY.mastery;
-  if (mastered) {
+  if (isMastered) {
     label = PROFILE_COPY.mastered;
   }
   return (
-    <div className="group/mastery mt-2" data-mastered={mastered}>
+    <div className="group/mastery mt-2" data-mastered={isMastered}>
       <div className="mb-1 flex flex-wrap justify-between gap-x-2 text-xs text-muted tabular-nums group-data-[mastered=true]/mastery:font-bold group-data-[mastered=true]/mastery:text-primary">
         <span>{label}</span>
         <span>{PROFILE_COPY.masteryProgress(value, MASTERY_SLAYINGS)}</span>

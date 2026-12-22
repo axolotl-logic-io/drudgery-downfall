@@ -51,7 +51,8 @@ function periodStart(date: SQL): SQL<string> {
 // one-off task once checked off, and a recurring task only in its check-off
 // period.
 function checkedOffOnDate(date: SQL<string>): SQL<boolean> {
-  return sql<boolean>`(${tasks.checkedOff} and (not ${tasks.recurring} or ${periodStart(sql`${tasks.checkedOffOn}`)} = ${periodStart(date)}))`;
+  const checkOffPeriod = periodStart(sql`${tasks.checkedOffOn}`);
+  return sql<boolean>`(${tasks.checkedOff} and (not ${tasks.recurring} or ${checkOffPeriod} = ${periodStart(date)}))`;
 }
 
 // Whether a list item counts as checked off now, by the database's clock.

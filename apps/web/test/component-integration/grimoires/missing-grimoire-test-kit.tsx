@@ -8,7 +8,7 @@ import { userMessage } from "@/shared/errors/app-error.ts";
 
 // Opens the page of questId as the signed-in user, and reports whether it
 // is the missing quest's page.
-async function grimoireShowsNotFound(questId: string): Promise<boolean> {
+async function isGrimoirePageNotFound(questId: string): Promise<boolean> {
   const page = await GrimoirePage({
     params: Promise.resolve({ grimoireId: questId }),
     searchParams: Promise.resolve({}),
@@ -20,4 +20,4 @@ async function grimoireShowsNotFound(questId: string): Promise<boolean> {
   return html === missing;
 }
 
-export { grimoireShowsNotFound };
+export { isGrimoirePageNotFound };

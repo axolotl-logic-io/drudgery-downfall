@@ -225,10 +225,8 @@ function insertion(
   if (target === undefined) {
     return { parentId: null, index: visible.length };
   }
-  const index = visible.findIndex(({ id }) => id === target);
-  const anchor = visible.at(index);
+  const anchor = visible.find(({ id }) => id === target);
   if (
-    index < 0 ||
     anchor === undefined ||
     (inside !== undefined && (after !== undefined || anchor.kind !== "section"))
   ) {
@@ -239,7 +237,10 @@ function insertion(
   if (inside !== undefined) {
     parentId = anchor.id;
   }
-  return { parentId, index: index + descendants.length + 1 };
+  return {
+    parentId,
+    index: visible.indexOf(anchor) + descendants.length + 1,
+  };
 }
 
 function previousInSection(
@@ -283,7 +284,7 @@ async function readEssaySnapshot(
     .orderBy(outlineNodes.position);
   const [first] = rows;
   if (first === undefined) {
-    return;
+    return undefined;
   }
   const byId = new Map<string, StoredNode>();
   const citations: StoredCitation[] = [];
@@ -309,25 +310,28 @@ async function readEssayExport(
 ): Promise<EssayExport | undefined> {
   "use cache";
   keepGrimoireRead(user, address.questId);
-  return await withAppErrors("readEssayExport", async () => {
-    const snapshot = await readEssaySnapshot(user, address);
-    if (snapshot === undefined) {
-      return;
-    }
-    const citations = Map.groupBy(
-      snapshot.citations.map((row) => ({
-        ...toCitation(row),
-        workKey: row.workKey,
-        nodeId: row.nodeId,
-      })),
-      ({ nodeId }) => nodeId,
-    );
-    return flattenEssay(
-      snapshot.title,
-      [...snapshot.nodes.values()],
-      citations,
-    );
-  });
+  return await withAppErrors(
+    "readEssayExport",
+    async (): Promise<EssayExport | undefined> => {
+      const snapshot = await readEssaySnapshot(user, address);
+      if (snapshot === undefined) {
+        return undefined;
+      }
+      const citations = Map.groupBy(
+        snapshot.citations.map((row) => ({
+          ...toCitation(row),
+          workKey: row.workKey,
+          nodeId: row.nodeId,
+        })),
+        ({ nodeId }) => nodeId,
+      );
+      return flattenEssay(
+        snapshot.title,
+        [...snapshot.nodes.values()],
+        citations,
+      );
+    },
+  );
 }
 
 async function readParagraphEditor(
@@ -337,66 +341,69 @@ async function readParagraphEditor(
 ): Promise<ParagraphEditorView | undefined> {
   "use cache";
   keepGrimoireRead(user, address.questId);
-  return await withAppErrors("readParagraphEditor", async () => {
-    const snapshot = await readEssaySnapshot(user, address);
-    if (snapshot === undefined) {
-      return;
-    }
-    const { nodes: byId, citations } = snapshot;
-    const visible = activeOutline([...byId.values()]);
-    const byParagraph = Map.groupBy(citations, ({ nodeId }) => nodeId);
-    const paragraphs = visible.flatMap((node) => {
-      if (node.kind !== "paragraph") {
-        return [];
+  return await withAppErrors(
+    "readParagraphEditor",
+    async (): Promise<ParagraphEditorView | undefined> => {
+      const snapshot = await readEssaySnapshot(user, address);
+      if (snapshot === undefined) {
+        return undefined;
       }
-      return [
-        paragraphView(
-          node,
-          sectionName(byId, node.parentId),
-          byParagraph.get(node.id) ?? [],
-        ),
-      ];
-    });
-    const sections = visible.flatMap((node): OutlineNode[] => {
-      if (node.kind !== "section") {
-        return [];
+      const { nodes: byId, citations } = snapshot;
+      const visible = activeOutline([...byId.values()]);
+      const byParagraph = Map.groupBy(citations, ({ nodeId }) => nodeId);
+      const paragraphs = visible.flatMap((node) => {
+        if (node.kind !== "paragraph") {
+          return [];
+        }
+        return [
+          paragraphView(
+            node,
+            sectionName(byId, node.parentId),
+            byParagraph.get(node.id) ?? [],
+          ),
+        ];
+      });
+      const sections = visible.flatMap((node): OutlineNode[] => {
+        if (node.kind !== "section") {
+          return [];
+        }
+        const { id, kind, parentId, name } = node;
+        return [{ id, kind, parentId, name }];
+      });
+      const collections = await citationCollections(user, address.questId);
+      const common = { paragraphs, collections, sections };
+      if ("id" in target) {
+        const node = byId.get(target.id);
+        const index = paragraphs.findIndex(({ id }) => id === target.id);
+        const current = paragraphs[index];
+        if (node?.kind !== "paragraph" || current === undefined) {
+          return undefined;
+        }
+        return {
+          ...common,
+          index,
+          current,
+          section: current.section,
+          sectionId: node.parentId,
+          canJoin: previousInSection(visible, node) !== undefined,
+        };
       }
-      const { id, kind, parentId, name } = node;
-      return [{ id, kind, parentId, name }];
-    });
-    const collections = await citationCollections(user, address.questId);
-    const common = { paragraphs, collections, sections };
-    if ("id" in target) {
-      const node = byId.get(target.id);
-      const index = paragraphs.findIndex(({ id }) => id === target.id);
-      const current = paragraphs[index];
-      if (node?.kind !== "paragraph" || current === undefined) {
-        return;
+      const place = insertion(visible, target);
+      if (place === undefined) {
+        return undefined;
       }
       return {
         ...common,
-        index,
-        current,
-        section: current.section,
-        sectionId: node.parentId,
-        canJoin: previousInSection(visible, node) !== undefined,
+        current: undefined,
+        canJoin: false,
+        index: visible
+          .slice(0, place.index)
+          .filter(({ kind }) => kind === "paragraph").length,
+        section: sectionName(byId, place.parentId),
+        sectionId: place.parentId,
       };
-    }
-    const place = insertion(visible, target);
-    if (place === undefined) {
-      return;
-    }
-    return {
-      ...common,
-      current: undefined,
-      canJoin: false,
-      index: visible
-        .slice(0, place.index)
-        .filter(({ kind }) => kind === "paragraph").length,
-      section: sectionName(byId, place.parentId),
-      sectionId: place.parentId,
-    };
-  });
+    },
+  );
 }
 
 function sectionName(

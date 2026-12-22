@@ -58,9 +58,9 @@ function NotificationProvider({
   const { id } = visit;
   const [target, setTarget] = useState<HTMLDivElement>();
   const targetsRef = useRef<readonly HTMLDivElement[]>([]);
-  const mount = useCallback<Mount>((element) => {
+  const mount = useCallback<Mount>((element): (() => void) | undefined => {
     if (element === null) {
-      return;
+      return undefined;
     }
     targetsRef.current = [...targetsRef.current, element];
     setTarget(element);

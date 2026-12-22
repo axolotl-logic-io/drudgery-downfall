@@ -5,7 +5,7 @@ import {
   sealZoteroSecret,
 } from "@/server/infrastructure/zotero/zotero-secret.ts";
 
-describe("Zotero credential encryption", () => {
+describe("encryption of Zotero credentials", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });

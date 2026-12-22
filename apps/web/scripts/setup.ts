@@ -14,26 +14,27 @@ import {
   prepareEnvironment,
 } from "./development/environment.ts";
 import {
-  command,
   prerequisites,
   ROOT,
   reportFailure,
+  runCommand,
+  type StepOutcome,
   WEB_ROOT,
 } from "./development/steps.ts";
 
 // The first browser install downloads Chromium.
 const BROWSER_INSTALL_TIMEOUT_MS = 600_000;
 
-function requireStep(ok: boolean, message: string): void {
-  if (!ok) {
+function requireStep(outcome: StepOutcome, message: string): void {
+  if (outcome === "failed") {
     throw new Error(message);
   }
   console.log(`OK: ${message}`);
 }
 
 async function setup(): Promise<void> {
-  for (const [ok, message] of prerequisites()) {
-    requireStep(ok, message);
+  for (const [outcome, message] of prerequisites()) {
+    requireStep(outcome, message);
   }
   prepareEnvironment(WEB_ROOT, inheritedEnvironment());
   const problems = configurationProblems(
@@ -45,22 +46,22 @@ async function setup(): Promise<void> {
   await stopDevelopmentServer(WEB_ROOT);
   console.log("Installing workspace dependencies (npm ci)...");
   requireStep(
-    command("npm", ["ci"], { cwd: ROOT }),
+    runCommand("npm", ["ci"], { cwd: ROOT }),
     "Dependency install: npm ci.",
   );
   requireStep(
-    command("mise", ["run", "//apps/web:db:up"], { show: true }),
+    runCommand("mise", ["run", "//apps/web:db:up"], { show: true }),
     "Database servers: the development and test servers are up; when they aren't, mise run //apps/web:db:up says why above.",
   );
   requireStep(
-    command("mise", ["run", "//apps/web:db:migrate"], { show: true }),
+    runCommand("mise", ["run", "//apps/web:db:migrate"], { show: true }),
     "Development database: migrated to this checkout's migrations.",
   );
   console.log(
     "Installing test browsers (mise run //apps/web:browsers:install)...",
   );
   requireStep(
-    command("mise", ["run", "//apps/web:browsers:install"], {
+    runCommand("mise", ["run", "//apps/web:browsers:install"], {
       timeout: BROWSER_INSTALL_TIMEOUT_MS,
     }),
     "Test browsers: Playwright's Chromium is installed.",

@@ -107,7 +107,7 @@ function byteOrder(first: string, second: string): -1 | 0 | 1 {
 
 // Whether the request carries a valid HMAC-SHA1 signature from the client
 // with the token secret, computed as RFC 5849 section 3.4 says.
-function signedRight(
+function hasValidSignature(
   endpoint: string,
   params: ReadonlyMap<string, string>,
   tokenSecret: string,
@@ -261,9 +261,9 @@ function sendPage(
   });
 }
 
-function approvalPage(token: string, write: boolean): string {
+function approvalPage(token: string, canWrite: boolean): string {
   let asks = "read your library";
-  if (write) {
+  if (canWrite) {
     asks = "read and change your library";
   }
   return `<!doctype html>
@@ -292,7 +292,7 @@ function requestToken({
   const callback = params.get("oauth_callback");
   if (
     callback === undefined ||
-    !signedRight(`${origin}${url.pathname}`, params, "")
+    !hasValidSignature(`${origin}${url.pathname}`, params, "")
   ) {
     sendText(response, UNAUTHORIZED, "Invalid signature");
     return;
@@ -367,7 +367,7 @@ function accessToken({
   if (
     pending?.approved === undefined ||
     params.get("oauth_verifier") !== pending.approved.verifier ||
-    !signedRight(`${origin}${url.pathname}`, params, pending.secret)
+    !hasValidSignature(`${origin}${url.pathname}`, params, pending.secret)
   ) {
     sendText(response, UNAUTHORIZED, "Invalid request");
     return;

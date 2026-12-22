@@ -119,8 +119,8 @@ async function fillEditable(target: Locator, text: string): Promise<void> {
   await expect(target).toHaveText(text, { useInnerText: true });
 }
 
-async function check(target: Locator, checked = true): Promise<void> {
-  await act(target, () => target.setChecked(checked));
+async function check(target: Locator): Promise<void> {
+  await act(target, () => target.setChecked(true));
 }
 
 async function select(
@@ -198,15 +198,15 @@ async function measureVisibility(
     .toBe(true);
 }
 
-// The condition runs in Node. Use page.evaluate inside it for observations
+// isMet runs in Node. Use page.evaluate inside it for observations
 // that need the page. Sample again after the browser renders.
 async function waitForCondition(
   page: Page,
   name: string,
-  condition: () => boolean | Promise<boolean>,
+  isMet: () => boolean | Promise<boolean>,
   limit: number,
 ): Promise<void> {
-  await pollCondition(name, condition, limit, () =>
+  await pollCondition(name, isMet, limit, () =>
     page.evaluate(nextRenderingUpdate),
   );
 }

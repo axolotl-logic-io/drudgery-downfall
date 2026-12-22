@@ -63,11 +63,11 @@ const ReorderGroupContext = createContext<ReorderGroupState | undefined>(
 );
 ReorderGroupContext.displayName = "ReorderGroup";
 
-function inside(box: DOMRect, { x, y }: Point): boolean {
+function isInside(box: DOMRect, { x, y }: Point): boolean {
   return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
 }
 
-function sameCrossing(
+function isSameCrossing(
   a: Crossing | undefined,
   b: Crossing | undefined,
 ): boolean {
@@ -88,7 +88,7 @@ function crossingAt(
 ): Crossing | undefined {
   for (const [key, zone] of zones) {
     const area = zone.area();
-    if (area !== null && inside(area.getBoundingClientRect(), point)) {
+    if (area !== null && isInside(area.getBoundingClientRect(), point)) {
       if (key === from) {
         return undefined;
       }
@@ -127,7 +127,7 @@ function useReorderGroupState(): ReorderGroupState {
     (from: string, dragged: string, point: Point): Crossing | undefined => {
       const found = crossingAt(zonesRef.current, from, dragged, point);
       setOver((previous) => {
-        if (sameCrossing(previous, found)) {
+        if (isSameCrossing(previous, found)) {
           return previous;
         }
         return found;
@@ -164,14 +164,14 @@ function useReorderGroup(): ReorderGroupState | undefined {
 }
 
 // Whether a row from another list of the group is dragged over zone.
-function useCrossingInto(zone: string): boolean {
+function useHasCrossingInto(zone: string): boolean {
   return use(ReorderGroupContext)?.over?.zone === zone;
 }
 
 export type { Crossing, ReorderZone };
 export {
   ReorderGroupContext,
-  useCrossingInto,
+  useHasCrossingInto,
   useReorderGroup,
   useReorderGroupState,
 };

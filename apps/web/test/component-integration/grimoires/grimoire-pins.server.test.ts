@@ -16,7 +16,7 @@ import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
 describe("personal grimoire pins", () => {
@@ -31,7 +31,7 @@ describe("personal grimoire pins", () => {
     }
 
     await expect(
-      writeExpiresRead(read, () => pinGrimoireAction(first.id, true)),
+      doesWriteExpireRead(read, () => pinGrimoireAction(first.id, true)),
     ).resolves.toBe(true);
     await expect(pinGrimoireAction(second.id, true)).resolves.toStrictEqual({
       ok: true,
@@ -44,7 +44,7 @@ describe("personal grimoire pins", () => {
       second.id,
     ]);
     await expect(
-      writeExpiresRead(read, () => pinGrimoireAction(first.id, false)),
+      doesWriteExpireRead(read, () => pinGrimoireAction(first.id, false)),
     ).resolves.toBe(true);
     expect((await read()).map(({ id }) => id)).toStrictEqual([second.id]);
     expect(
@@ -65,7 +65,7 @@ describe("personal grimoire pins", () => {
     }
 
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         placeGrimoirePinAction(third.id, second.id, "right"),
       ),
     ).resolves.toBe(true);
@@ -98,7 +98,7 @@ describe("personal grimoire pins", () => {
     }
 
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         setGrimoirePinPassagesAction(source.id, [ideas.id, tasks.id]),
       ),
     ).resolves.toBe(true);
@@ -109,7 +109,7 @@ describe("personal grimoire pins", () => {
       { id: source.id, row: null, shownPassageIds: [ideas.id, tasks.id] },
     ]);
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         savePassage(
           her.id,
           source.id,
@@ -128,7 +128,7 @@ describe("personal grimoire pins", () => {
       { id: source.id, row: null, shownPassageIds: [] },
     ]);
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         setGrimoirePinPassagesAction(source.id, null),
       ),
     ).resolves.toBe(true);
@@ -147,7 +147,7 @@ describe("personal grimoire pins", () => {
     }
 
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         changeGrimoireStatus(other.id, quest.id, "deleted"),
       ),
     ).resolves.toBe(true);
@@ -156,7 +156,7 @@ describe("personal grimoire pins", () => {
       ok: false,
     });
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         changeGrimoireStatus(other.id, quest.id, "active"),
       ),
     ).resolves.toBe(true);
@@ -165,7 +165,7 @@ describe("personal grimoire pins", () => {
     ]);
 
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         removeFromGrimoire(other.id, { questId: quest.id, person: her.id }),
       ),
     ).resolves.toBe(true);

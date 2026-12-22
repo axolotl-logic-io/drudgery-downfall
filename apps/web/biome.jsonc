@@ -169,6 +169,12 @@
         "rules": { "suspicious": { "noUnnecessaryConditions": "off" } }
       }
     },
+    // Each page of a Zotero reply starts where the last one ended, so the
+    // pages are read one after another.
+    {
+      "includes": ["src/server/infrastructure/zotero/zotero-api.ts"],
+      "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
+    },
     // dependency-cruiser loads its rules from this default export, and
     // noSecrets takes their path patterns for secrets.
     {
@@ -276,7 +282,7 @@
 
     // Next's Metadata API and route segment config: layouts and pages
     // export `metadata`, `generateMetadata`, `viewport` or `instant` next to
-    // their component.
+    // their component. Next.js reads `instant`, a boolean, by that name.
     {
       "includes": [
         "src/app/**/layout.tsx",
@@ -285,6 +291,12 @@
       ],
       "linter": {
         "rules": {
+          "nursery": {
+            "useConsistentBooleanName": {
+              "level": "error",
+              "options": { "ignore": ["instant"] }
+            }
+          },
           "style": {
             "useComponentExportOnlyModules": {
               "level": "error",
@@ -313,7 +325,6 @@
         "src/components/features/site/page-frame.tsx",
         "src/components/features/site/page-header.tsx",
         "src/components/features/site/site-panel.tsx",
-        "src/components/features/quick-add/close-panel-around.ts",
         "src/components/features/experience/experience-feedback.tsx",
         "src/components/features/experience/progress-ring.tsx",
         "src/components/ui/progress-arc.tsx",

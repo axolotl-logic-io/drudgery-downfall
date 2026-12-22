@@ -17,11 +17,15 @@ function outlineBranch<T extends { readonly id: NodeId }>(
   children: ReadonlyMap<NodeId | null, readonly T[]>,
   parentId: NodeId | null,
 ): T[] {
+  // pop takes the last node, so siblings wait from last to first.
+  function childrenLastFirst(id: NodeId | null): T[] {
+    return (children.get(id) ?? []).toReversed();
+  }
   const branch: T[] = [];
-  const pending = (children.get(parentId) ?? []).toReversed();
+  const pending = childrenLastFirst(parentId);
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
     branch.push(node);
-    for (const child of (children.get(node.id) ?? []).toReversed()) {
+    for (const child of childrenLastFirst(node.id)) {
       pending.push(child);
     }
   }
@@ -67,7 +71,7 @@ function moveOutline<
   }
   const ordered = nodes.filter((each) => each.id !== id);
   const anchor = ordered.findIndex((each) => each.id === before);
-  if (anchor < 0) {
+  if (anchor === -1) {
     ordered.push({ ...node, parentId });
   } else {
     ordered.splice(anchor, 0, { ...node, parentId });

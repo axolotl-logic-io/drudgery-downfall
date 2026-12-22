@@ -18,15 +18,15 @@ function useCopyUrl(
     const attempt = attemptRef.current + 1;
     attemptRef.current = attempt;
     let message: string = TIMER_COPY.copied;
-    let error = false;
+    let hasFailed = false;
     try {
       await navigator.clipboard.writeText(url);
     } catch {
       message = failed;
-      error = true;
+      hasFailed = true;
     }
     if (attemptRef.current === attempt) {
-      show(message, { error });
+      show(message, { error: hasFailed });
     }
   }, [failed, show, url]);
   const copy = useCallback((): void => {

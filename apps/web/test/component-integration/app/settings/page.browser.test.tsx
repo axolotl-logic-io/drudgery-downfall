@@ -27,7 +27,7 @@ vi.mock(
   () => import("../../auth/current-user-test-kit.ts"),
 );
 
-describe("Settings", () => {
+describe("the Settings page", () => {
   beforeEach(() => {
     signInAs(SIGNED_IN_USER);
   });

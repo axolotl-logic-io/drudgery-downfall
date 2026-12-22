@@ -22,7 +22,7 @@ import {
 import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
 import type { UserId } from "@/domain/ids.ts";
 import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/use-hydrated.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { EssayNode } from "./essay-node.tsx";
 import { OutlineDock, OutlineTotals } from "./outline-controls.tsx";
@@ -49,8 +49,8 @@ async function editOutline(
 
 const NO_FOLDS: ReadonlySet<string> = new Set<string>();
 
-function readFolds(key: string, hydrated: boolean): ReadonlySet<string> {
-  if (!hydrated) {
+function readFolds(key: string, isHydrated: boolean): ReadonlySet<string> {
+  if (!isHydrated) {
     return NO_FOLDS;
   }
   try {
@@ -91,7 +91,7 @@ function EssayPage({
   const [folds, setFolds] = useState<ReadonlySet<string> | undefined>(
     undefined,
   );
-  const hydrated = useHydrated();
+  const isHydrated = useIsHydrated();
   const foldedKey = `essay-folds:${viewer}:${address.essayId}`;
   const sectionRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -99,19 +99,19 @@ function EssayPage({
     { visit: typeof visit; id: NodeId } | undefined
   >(undefined);
 
-  const savedFolds = folds ?? readFolds(foldedKey, hydrated);
+  const savedFolds = folds ?? readFolds(foldedKey, isHydrated);
   const [movePreviewState, preview] = useOptimistic<
     { visit: typeof visit; id: NodeId; to: Destination } | undefined
   >(undefined);
   let { nodes } = outline;
   let folded = savedFolds;
-  const moving = movePreviewState?.visit === visit;
-  if (moving) {
+  const isPreviewingMove = movePreviewState?.visit === visit;
+  if (isPreviewingMove) {
     const { id, to } = movePreviewState;
     folded = foldsShowing(folded, nodes, to.parentId);
     nodes = movePreview(nodes, id, to);
   }
-  const busy = pending || moving;
+  const busy = pending || isPreviewingMove;
 
   const toggle = useCallback(
     (id: NodeId): void => {

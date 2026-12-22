@@ -26,7 +26,10 @@ async function setTimeZoneAction(
 ): Promise<SetTimeZoneState> {
   const user = await requireUser();
   const timeZone = TIME_ZONE.safeParse(formData.get("timeZone"));
-  if (!(timeZone.success && (await saveTimeZone(user.id, timeZone.data)))) {
+  if (
+    !timeZone.success ||
+    (await saveTimeZone(user.id, timeZone.data)) === "missing"
+  ) {
     return UNKNOWN;
   }
   return SAVED;

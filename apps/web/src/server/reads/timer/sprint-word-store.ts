@@ -26,7 +26,7 @@ import {
   startOfDate,
 } from "@/shared/rules/streaks/streaks.ts";
 import { sprintStartMs, timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
-import { sameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
 
 async function sprintTimeZone(
   user: UserId,
@@ -125,10 +125,32 @@ function readFrom(
     sprintStartMs(schedule, Math.max(dayStart, fromMs)) ?? schedule.startMs;
   const first = timers.find(
     (timer) =>
-      sameSchedule(timer.schedule, schedule) &&
+      isSameSchedule(timer.schedule, schedule) &&
       (timer.untilMs ?? Number.POSITIVE_INFINITY) > sprintStart,
   );
   return Math.max(sprintStart, first?.fromMs ?? fromMs);
+}
+
+// The work period under way at an instant, on the schedule followed then.
+function sprintAt(
+  timers: readonly FollowedTimer[],
+  at: number,
+): Pick<Sprint, "schedule" | "startMs"> | undefined {
+  const timer = timers.find(
+    ({ untilMs }) => untilMs === undefined || untilMs > at,
+  );
+  if (
+    timer === undefined ||
+    at < Math.max(timer.fromMs, timer.schedule.startMs)
+  ) {
+    return undefined;
+  }
+  const { schedule } = timer;
+  const phase = timerPhaseAt(schedule, at);
+  if (phase.kind !== "work") {
+    return undefined;
+  }
+  return { schedule, startMs: phase.startMs };
 }
 
 function countSprints(
@@ -138,34 +160,20 @@ function countSprints(
   nowMs: number,
 ): readonly Sprint[] {
   const sprints = new Map<string, Sprint>();
-  let index = 0;
-  let timer = timers.at(index);
   for (const { at, words } of changes) {
-    if (at > nowMs || timer === undefined) {
-      break;
+    const sprint = sprintAt(timers, at);
+    if (at > nowMs || sprint === undefined) {
+      continue;
     }
-    while (timer?.untilMs !== undefined && timer.untilMs <= at) {
-      index += 1;
-      timer = timers.at(index);
-    }
-    if (
-      timer !== undefined &&
-      at >= Math.max(timer.fromMs, timer.schedule.startMs)
-    ) {
-      const { schedule } = timer;
-      const phase = timerPhaseAt(schedule, at);
-      if (phase.kind === "work") {
-        const { startMs } = phase;
-        const key = `${timerPath(schedule)}/${startMs}`;
-        const previous = sprints.get(key);
-        sprints.set(key, {
-          schedule,
-          startMs,
-          words: (previous?.words ?? 0) + words,
-          writtenToday: previous?.writtenToday === true || at >= dayStart,
-        });
-      }
-    }
+    const { schedule, startMs } = sprint;
+    const key = `${timerPath(schedule)}/${startMs}`;
+    const previous = sprints.get(key);
+    sprints.set(key, {
+      schedule,
+      startMs,
+      words: (previous?.words ?? 0) + words,
+      writtenToday: previous?.writtenToday === true || at >= dayStart,
+    });
   }
   return [...sprints.values()].sort((a, b) => a.startMs - b.startMs);
 }
@@ -178,34 +186,37 @@ function readSprintWords(
   timers: readonly FollowedTimer[],
   now: Date,
 ): Promise<SprintWords | undefined> {
-  return withAppErrors("readSprintWords", async () => {
-    const timeZone = await sprintTimeZone(user, questId);
-    if (timeZone === undefined) {
-      return;
-    }
-    const day = localDate(now, timeZone);
-    const dayStart = startOfDate(day, timeZone).getTime();
-    const nextDayMs = startOfDate(addDays(day, 1), timeZone).getTime();
-    const nowMs = now.getTime();
-    const since = timers.reduce((earliest, followed) => {
-      if (
-        followed.fromMs <= nowMs &&
-        (followed.untilMs ?? Number.POSITIVE_INFINITY) > dayStart
-      ) {
-        return Math.min(earliest, readFrom(timers, followed, dayStart));
+  return withAppErrors(
+    "readSprintWords",
+    async (): Promise<SprintWords | undefined> => {
+      const timeZone = await sprintTimeZone(user, questId);
+      if (timeZone === undefined) {
+        return undefined;
       }
-      return earliest;
-    }, dayStart);
-    const changes = await sprintChanges(user, questId, since, nextDayMs);
-    if (changes === undefined) {
-      return;
-    }
-    return {
-      msUntilNextDay: nextDayMs - nowMs,
-      timeZone,
-      sprints: countSprints(timers, changes, dayStart, nowMs),
-    };
-  });
+      const day = localDate(now, timeZone);
+      const dayStart = startOfDate(day, timeZone).getTime();
+      const nextDayMs = startOfDate(addDays(day, 1), timeZone).getTime();
+      const nowMs = now.getTime();
+      const since = timers.reduce((earliest, followed) => {
+        if (
+          followed.fromMs <= nowMs &&
+          (followed.untilMs ?? Number.POSITIVE_INFINITY) > dayStart
+        ) {
+          return Math.min(earliest, readFrom(timers, followed, dayStart));
+        }
+        return earliest;
+      }, dayStart);
+      const changes = await sprintChanges(user, questId, since, nextDayMs);
+      if (changes === undefined) {
+        return undefined;
+      }
+      return {
+        msUntilNextDay: nextDayMs - nowMs,
+        timeZone,
+        sprints: countSprints(timers, changes, dayStart, nowMs),
+      };
+    },
+  );
 }
 
 export { readSprintWords };

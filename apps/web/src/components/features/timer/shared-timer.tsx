@@ -34,9 +34,9 @@ function SharedTimer({
     }
   }, []);
   const current = useAccountTimer();
-  const ownTimer = current?.account === account;
+  const isOwnTimer = current?.account === account;
   let endpoint: string | undefined;
-  if (!ownTimer) {
+  if (!isOwnTimer) {
     endpoint = `/api/timer/${account}`;
   }
   useTimerSync(endpoint, accept);
@@ -45,7 +45,7 @@ function SharedTimer({
   if (received !== undefined) {
     schedule = received;
   }
-  if (ownTimer) {
+  if (isOwnTimer) {
     schedule = current.schedule ?? null;
   }
   return (
@@ -56,7 +56,7 @@ function SharedTimer({
         {schedule !== null && (
           <TimerDisplay
             schedule={schedule}
-            shared={!ownTimer}
+            shared={!isOwnTimer}
             showNextDuration={true}
           />
         )}

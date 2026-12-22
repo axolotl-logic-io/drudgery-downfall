@@ -39,15 +39,15 @@ function paintChips(
     const { marker } = chip.dataset;
     const citation = citations.get(marker ?? "");
     const text = citation?.text ?? "…";
-    const missing = citation === undefined || citation.referenceId === null;
+    const isMissing = citation === undefined || citation.referenceId === null;
     let label = COPY.citationName(text);
     let shown = `[${text}]`;
-    if (missing) {
+    if (isMissing) {
       label = COPY.missingCitationName(label);
       shown = `${shown} · ${COPY.noLongerInZotero}`;
     }
     chip.setAttribute("aria-label", label);
-    chip.setAttribute("data-missing", String(missing));
+    chip.setAttribute("data-missing", String(isMissing));
     chip.setAttribute("data-selected", String(marker === selectedMarker));
     chip.disabled = citation === undefined || busy;
     if (chip.textContent !== shown) {
@@ -127,7 +127,7 @@ function ParagraphField({
       return;
     }
     if (readProse(field) !== draft) {
-      const focus = document.activeElement === field;
+      const wasFocused = document.activeElement === field;
       const offset = paragraphCaret(field);
       const content = document.createDocumentFragment();
       for (const { text, marker } of citationParts(draft, citations)) {
@@ -146,7 +146,7 @@ function ParagraphField({
         content.append(document.createElement("br"));
       }
       field.replaceChildren(content);
-      if (focus) {
+      if (wasFocused) {
         setCaret(field, offset);
       }
     }
@@ -231,10 +231,10 @@ function ParagraphField({
       }
     }
   });
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     const field = fieldRef.current;
     if (field === null) {
-      return;
+      return undefined;
     }
     function activate(event: MouseEvent): void {
       activateCitation(event);

@@ -37,7 +37,7 @@ function checkOff(taskKey: string, when: string, period = when): RecordedEvent {
   };
 }
 
-function daily(text: string, done = false): WatchedTask {
+function daily(text: string, isDone = false): WatchedTask {
   return {
     key: text,
     quest: LIFE,
@@ -48,7 +48,7 @@ function daily(text: string, done = false): WatchedTask {
     createdAt: new Date("2026-11-01T09:00:00Z"),
     timeZone: "UTC",
     watchedFrom: SINCE,
-    done,
+    done: isDone,
     checkOffs: [],
   };
 }

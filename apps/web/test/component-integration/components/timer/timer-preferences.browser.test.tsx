@@ -44,7 +44,7 @@ async function selectSiteAppearance(name: string): Promise<void> {
   await userEvent.click(label);
 }
 
-describe("Timer preferences", () => {
+describe("the Timer's appearance", () => {
   beforeAll(() => commands.serveAppearancePreference());
 
   beforeEach(() => {

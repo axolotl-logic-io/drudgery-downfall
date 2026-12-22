@@ -23,9 +23,10 @@ const SERVER_PACKAGE =
 
 // Modules in folder can import from the source folders only.
 function onlyFrom(folder, sources) {
+  const sourceFolders = sources.map((source) => `${source}/`).join(", ");
   return {
     name: `${folder.replaceAll("/", "-")}-sources`,
-    comment: `Modules in ${folder}/ can import only from ${sources.map((source) => `${source}/`).join(", ")}.`,
+    comment: `Modules in ${folder}/ can import only from ${sourceFolders}.`,
     severity: "error",
     from: { path: `^src/${folder}/` },
     to: { path: "^src/", pathNot: `^src/(${sources.join("|")})/` },

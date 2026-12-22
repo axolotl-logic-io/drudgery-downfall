@@ -40,7 +40,7 @@ test.describe("account sessions", () => {
     await logIn(page, account, SECURITY_PATH);
     const other = await anotherBrowser(newDevice, account, "/grimoires");
 
-    await test.step("Sign out shows the sign-in page", async () => {
+    await test.step("signing out shows the sign-in page", async () => {
       await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)));
 
       // A native form redirect inherits the current section anchor.

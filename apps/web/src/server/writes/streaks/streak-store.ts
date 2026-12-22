@@ -31,20 +31,23 @@ import {
 
 // Mark the selected period by the quest owner's clock. The current period
 // uses the ordinary check-off and its Undo. Earlier periods edit history.
+// "unavailable" when the task can't be marked for the period: the task or its
+// quest is gone or not open to user, the quest isn't active, or the period is
+// outside the table Home shows.
 async function markTaskPeriod(
   user: UserId,
   questId: GrimoireId,
   change: MarkChange,
   now?: Date,
-): Promise<boolean> {
-  const marked = await withAppErrors("markTaskPeriod", () =>
-    inTransaction(async (tx) => {
-      if (!(await lockAccountForWrite(tx, user))) {
-        return false;
+): Promise<"saved" | "unavailable"> {
+  const outcome = await withAppErrors("markTaskPeriod", () =>
+    inTransaction(async (tx): Promise<"saved" | "unavailable"> => {
+      if ((await lockAccountForWrite(tx, user)) === "missing") {
+        return "unavailable";
       }
       const [quest] = await lockPassageGrimoires(tx, user, [questId]);
       if (quest?.status !== "active") {
-        return false;
+        return "unavailable";
       }
       const [task] = await tx
         .select({
@@ -68,7 +71,7 @@ async function markTaskPeriod(
         )
         .for("update", { of: tasks });
       if (task === undefined) {
-        return false;
+        return "unavailable";
       }
       const { cadence, timeZone, today } = task;
       const period = periodOf(change.date, cadence);
@@ -84,13 +87,16 @@ async function markTaskPeriod(
             checkedOff: change.done,
           },
         );
-        return typeof version === "number";
+        if (typeof version !== "number") {
+          return "unavailable";
+        }
+        return "saved";
       }
       if (
         period > current ||
         period < addPeriods(today, cadence, 1 - STREAK_TABLE_PERIODS)
       ) {
-        return false;
+        return "unavailable";
       }
       const ownerDate = sql`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone ${timeZone})::date)`;
       const inPeriod = and(
@@ -102,7 +108,7 @@ async function markTaskPeriod(
       );
       if (!change.done) {
         await tx.delete(events).where(inPeriod);
-        return true;
+        return "saved";
       }
       const [already] = await tx
         .select({ id: events.id })
@@ -128,11 +134,11 @@ async function markTaskPeriod(
           },
         );
       }
-      return true;
+      return "saved";
     }),
   );
   expireReads({ accounts: [user], quests: [questId] });
-  return marked;
+  return outcome;
 }
 
 export { markTaskPeriod };

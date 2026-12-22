@@ -40,7 +40,7 @@ import {
   recordEvents,
   takeBackEvents,
 } from "@/server/writes/experience/experience-store.ts";
-import { sameText } from "@/shared/rules/passages/task-text.ts";
+import { hasSameText } from "@/shared/rules/passages/task-text.ts";
 import { convertTasks } from "./convert-tasks.ts";
 import {
   insertionPosition,
@@ -85,7 +85,7 @@ async function addItem(
   if (text === undefined) {
     return "invalid-text";
   }
-  if (cadence !== undefined && rows.some((item) => sameText(item, text))) {
+  if (cadence !== undefined && rows.some((item) => hasSameText(item, text))) {
     return "unchanged";
   }
   let taskNumber: number | null = null;
@@ -180,23 +180,25 @@ function checkOffCadence(row: Row): Cadence | undefined {
   return undefined;
 }
 
+// What to save so the row repeats as requested: null stops it repeating.
+// Undefined when nothing was requested or the row already does.
 function cadenceUpdate(
   row: Row,
   requested: Cadence | null | undefined,
 ): PgUpdateSetSource<typeof tasks> | undefined {
   if (requested === undefined) {
-    return;
+    return undefined;
   }
-  const recurring = requested !== null;
+  const isRecurring = requested !== null;
   const cadence = requested ?? row.cadence;
-  if (row.recurring === recurring && row.cadence === cadence) {
-    return;
+  if (row.recurring === isRecurring && row.cadence === cadence) {
+    return undefined;
   }
   let recurringSince: ReturnType<typeof sql> | null = null;
-  if (recurring) {
+  if (isRecurring) {
     recurringSince = sql`now()`;
   }
-  return { recurring, cadence, recurringSince };
+  return { recurring: isRecurring, cadence, recurringSince };
 }
 
 async function applyExisting(
@@ -299,14 +301,14 @@ async function moveItem(
   if (to === undefined) {
     return "missing";
   }
-  const across = destinationGrimoire !== questId;
+  const isChangingGrimoire = destinationGrimoire !== questId;
   // Convert out of Tasks before changing scope, and into Tasks afterward,
   // so the check-off and the next number belong to their respective quests.
-  if (to !== "task" || !across) {
+  if (to !== "task" || !isChangingGrimoire) {
     await convertTasks(tx, { user, questId }, [row], { from, to });
   }
   const relocated: Partial<typeof tasks.$inferInsert> = {};
-  if (across) {
+  if (isChangingGrimoire) {
     let number: number | null = null;
     if (from === "task" && to === "task") {
       number = await reserveTaskNumbers(tx, destinationGrimoire, 1);
@@ -336,7 +338,7 @@ async function moveItem(
     })
     .where(target)
     .returning();
-  if (across && to === "task" && from !== "task") {
+  if (isChangingGrimoire && to === "task" && from !== "task") {
     await convertTasks(tx, { user, questId: destinationGrimoire }, [row], {
       from,
       to,
@@ -440,9 +442,9 @@ async function changeWithin(
   },
   operation: TaskChange | QuickAddWrite,
 ): Promise<number | RefusedChange> {
-  const quickAdd = operation.kind === "quick-add";
+  const isQuickAdd = operation.kind === "quick-add";
   let change: TaskChange;
-  if (quickAdd) {
+  if (isQuickAdd) {
     change = { kind: "add", text: operation.text };
   } else {
     change = operation;
@@ -475,12 +477,12 @@ async function changeWithin(
   ) {
     return "missing";
   }
-  const taskCadence =
+  const willSetCadence =
     (change.kind === "add" || change.kind === "edit") &&
     change.cadence !== undefined;
   if (
     quest === undefined ||
-    ((quickAdd || taskCadence) && quest.status !== "active")
+    ((isQuickAdd || willSetCadence) && quest.status !== "active")
   ) {
     return "missing";
   }
@@ -496,7 +498,7 @@ async function changeWithin(
     );
   // A Zotero List passage's references are read-only.
   const type = LIST_PASSAGE_KIND.safeParse(list?.type).data;
-  if (type === undefined || (taskCadence && type !== "task")) {
+  if (type === undefined || (willSetCadence && type !== "task")) {
     return "missing";
   }
   for (const id of scope) {
@@ -510,7 +512,8 @@ async function changeWithin(
       reversal,
     );
     if (typeof result === "number") {
-      for (const recipient of reversal?.healingRecipients ?? []) {
+      const healedAccounts = reversal?.healingRecipients ?? [];
+      for (const recipient of healedAccounts) {
         affectedAccounts?.add(recipient);
       }
     }
@@ -536,7 +539,7 @@ async function changeWithin(
     user,
     questId,
     listId,
-    atTop: quickAdd,
+    atTop: isQuickAdd,
     type,
   };
   const applied = await applyWithInverse(write, rows, change);
@@ -546,7 +549,7 @@ async function changeWithin(
   const version = await savePassageInverse(tx, user, listId, applied.inverse);
   const added = applied.after;
   if (
-    quickAdd &&
+    isQuickAdd &&
     operation.checkedOff === true &&
     type === "task" &&
     added !== undefined
@@ -585,7 +588,7 @@ async function writePassageContents(
   const affectedAccounts = new Set([user]);
   const written = await withAppErrors("writeListContents", () =>
     inTransaction(async (tx): Promise<PassageWriteResult> => {
-      if (!(await lockAccountForWrite(tx, user))) {
+      if ((await lockAccountForWrite(tx, user)) === "missing") {
         return { result: "missing" };
       }
       const version = await changeWithin(

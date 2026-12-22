@@ -44,7 +44,7 @@ import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts"
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { seedFight } from "../../support/test-database/fight-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 const DAILY: Cadence = "daily";
 const TASK_AGE_DAYS = 20;
@@ -98,10 +98,7 @@ const ADDED = new Date("2026-02-18T00:00:00Z");
 const CHECK_OFF_DAMAGE = 2;
 
 // Moves the owner's health and tasks to the fixed instants above.
-async function atFixedInstants(
-  { owner, quest }: Morning,
-  home = true,
-): Promise<void> {
+async function atFixedInstants({ owner, quest }: Morning): Promise<void> {
   const db = getDb();
   await db
     .update(users)
@@ -111,21 +108,24 @@ async function atFixedInstants(
     .update(tasks)
     .set({ createdAt: ADDED, recurringSince: ADDED })
     .where(eq(tasks.questId, quest.id));
-  if (home) {
-    await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
-  }
+}
+
+// The same, with the owner fighting the Glutton since their health began.
+async function fightingAtFixedInstants(setup: Morning): Promise<void> {
+  await atFixedInstants(setup);
+  await seedFight(setup.owner, GLUTTON.id, HEALTH_SINCE);
 }
 
 function check(
   { owner, quest, tasksPassage }: Morning,
   task: Task,
-  checkedOff: boolean,
+  isCheckedOff: boolean,
   by: User = owner,
 ): Promise<unknown> {
   return writePassageContents(by.id, quest.id, tasksPassage, {
     kind: "check",
     id: task.id,
-    checkedOff,
+    checkedOff: isCheckedOff,
   });
 }
 
@@ -134,16 +134,16 @@ function check(
 async function markFloss(
   { owner, quest, floss }: Morning,
   day: string,
-  done: boolean,
+  isDone: boolean,
   by: User = owner,
 ): Promise<void> {
   const marked = await markTaskPeriod(
     by.id,
     quest.id,
-    { date: day, number: floss.taskNumber ?? 0, done },
+    { date: day, number: floss.taskNumber ?? 0, done: isDone },
     NOW,
   );
-  if (!marked) {
+  if (marked !== "saved") {
     throw new Error(`Floss was not marked for ${day}`);
   }
 }
@@ -152,7 +152,7 @@ describe("use_case_health", () => {
   test("each midnight a recurring task passed unchecked does damage on the day it ended", async () => {
     const morningGrimoire = await morning();
     const { owner, tasksPassage } = morningGrimoire;
-    await atFixedInstants(morningGrimoire);
+    await fightingAtFixedInstants(morningGrimoire);
     const activity = await readActivity(owner.id, NOW);
 
     expect(activity.health).toBe(MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring);
@@ -170,7 +170,7 @@ describe("use_case_health", () => {
   test("on-time and late recurring check-offs hit during a fight", async () => {
     const morningGrimoire = await morning();
     const { owner, quest, stretch } = morningGrimoire;
-    await atFixedInstants(morningGrimoire);
+    await fightingAtFixedInstants(morningGrimoire);
     await checkOffAt(
       owner,
       quest,
@@ -199,7 +199,7 @@ describe("use_case_health", () => {
   test("a check-off for yesterday counts as made yesterday: it undoes the damage, hits at its end and earns", async () => {
     const morningGrimoire = await morning();
     const { owner } = morningGrimoire;
-    await atFixedInstants(morningGrimoire);
+    await fightingAtFixedInstants(morningGrimoire);
     const today = "2026-03-10";
     const before = await readActivity(owner.id, NOW);
     const { experience } = await readExperience(owner.id);
@@ -221,7 +221,7 @@ describe("use_case_health", () => {
   test("a check-off for an earlier day takes back that day's damage, until it is unchecked", async () => {
     const morningGrimoire = await morning();
     const { owner } = morningGrimoire;
-    await atFixedInstants(morningGrimoire);
+    await fightingAtFixedInstants(morningGrimoire);
     const today = "2026-03-10";
     const damaged = MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring;
     const { experience } = await readExperience(owner.id);
@@ -251,7 +251,7 @@ describe("use_case_health", () => {
   test("a late recurring check-off takes back the damage and heals everyone", async () => {
     const morningGrimoire = await morning();
     const { owner, quest } = morningGrimoire;
-    await atFixedInstants(morningGrimoire);
+    await fightingAtFixedInstants(morningGrimoire);
     const member = await testUser();
     await addMember(owner, quest.id, member);
     // The member's health, like the owner's, began on the 8th, when they
@@ -298,7 +298,7 @@ describe("use_case_health", () => {
   test("unchecking takes back healing outside a fight", async () => {
     const setup = await morning();
     const { owner, quest } = setup;
-    await atFixedInstants(setup, false);
+    await atFixedInstants(setup);
     const startedAt = new Date("2026-01-01T00:00:00Z");
     await getDb()
       .update(tasks)
@@ -325,10 +325,10 @@ describe("use_case_health", () => {
 
     await expect(
       changeFight(owner.id, { kind: "start", monster: GLUTTON.id }),
-    ).resolves.toBe(false);
+    ).resolves.toBe("unavailable");
 
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         changeFight(owner.id, { kind: "start", monster: GNOME.id }),
       ),
     ).resolves.toBe(true);
@@ -337,12 +337,12 @@ describe("use_case_health", () => {
     requireTestCondition(fight !== undefined, "The fight did not start");
 
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         changeFight(owner.id, { kind: "flee", fight: fight.id }),
       ),
     ).resolves.toBe(true);
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         changeFight(owner.id, { kind: "undo-flee", fight: fight.id }),
       ),
     ).resolves.toBe(true);
@@ -353,18 +353,18 @@ describe("use_case_health", () => {
 
     await expect(
       changeFight(owner.id, { kind: "start", monster: GNOME.id }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
 
     const fled = (await readActivityNow(owner.id)).fight;
     requireTestCondition(fled !== undefined, "The first fight did not start");
 
     await expect(
       changeFight(owner.id, { kind: "flee", fight: fled.id }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
 
     await expect(
       changeFight(owner.id, { kind: "start", monster: GNOME.id }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
 
     const started = (await readActivityNow(owner.id)).fight;
 
@@ -384,7 +384,7 @@ describe("use_case_health", () => {
     const wounded = MAX_HEALTH - GNOME.bite;
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readActivityNow(owner.id),
         () => check(morningGrimoire, stretch, true, member),
       ),
@@ -393,7 +393,7 @@ describe("use_case_health", () => {
     expect((await readActivityNow(member.id)).health).toBe(wounded + HEALING);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readActivityNow(member.id),
         () => check(morningGrimoire, stretch, false),
       ),
@@ -432,14 +432,14 @@ describe("use_case_health", () => {
       changeFight(owner.id, { kind: "start", monster: GNOME.id }),
     ]);
 
-    expect(started.filter((each) => each)).toHaveLength(1);
+    expect(new Set(started)).toStrictEqual(new Set(["saved", "unavailable"]));
     expect((await readActivityNow(owner.id)).fight).toBeDefined();
   });
 
   test("an uncheck removes an earlier slaying without reopening its slot", async () => {
     const morningGrimoire = await morning();
     const { owner, quest, floss } = morningGrimoire;
-    await atFixedInstants(morningGrimoire);
+    await fightingAtFixedInstants(morningGrimoire);
     const moments = Array.from(
       { length: Math.ceil(GLUTTON.hitPoints / 2) },
       (_, index) => ({
@@ -463,7 +463,7 @@ describe("use_case_health", () => {
         kind: "start",
         monster: GNOME.id,
       }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
 
     await markFloss(morningGrimoire, "2026-03-08", false);
     const { fight, experience, health } = await readActivityNow(owner.id);
@@ -483,7 +483,7 @@ describe("use_case_health", () => {
 
     await expect(
       changeFight(owner.id, { kind: "start", monster: GNOME.id }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
 
     await changeGrimoireStatus(owner.id, quest.id, "deleted");
     const activity = await readActivityNow(owner.id);
@@ -495,7 +495,7 @@ describe("use_case_health", () => {
   });
 });
 
-describe("Badlands quest access", () => {
+describe("word damage in the Badlands", () => {
   test("counts only words that raise the quest day's high", async () => {
     const { owner, quest } = await morning();
     const monster = fixtureMonster("troglodyte");

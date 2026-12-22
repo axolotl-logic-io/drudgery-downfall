@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { UserId } from "@/domain/ids.ts";
 import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
@@ -16,22 +16,21 @@ import { testUser } from "../../support/test-database/user-test-kit.ts";
 const LOCK_DEADLINE_MS = 10_000;
 
 // Observe PostgreSQL's wait graph before letting the deletion continue.
-// Each query checks the lock directly. The deadline only fails the test.
-async function waitForWriter(
-  blocker: number,
-  deadline: AbortSignal,
-): Promise<void> {
-  if (deadline.aborted) {
-    throw new Error("The write never waited for the account lock");
-  }
-  const { rows } = await getDb().execute(sql`
-    select pid from pg_stat_activity
-    where datname = current_database() and wait_event_type = 'Lock'
-      and ${blocker} = any(pg_blocking_pids(pid))
-  `);
-  if (rows.length === 0) {
-    return waitForWriter(blocker, deadline);
-  }
+// Each query checks the lock directly. The timeout only fails the test.
+async function waitForWriter(blocker: number): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      const { rows } = await getDb().execute(sql`
+        select pid from pg_stat_activity
+        where datname = current_database() and wait_event_type = 'Lock'
+          and ${blocker} = any(pg_blocking_pids(pid))
+      `);
+      if (rows.length === 0) {
+        throw new Error("The write never waited for the account lock");
+      }
+    },
+    { timeout: LOCK_DEADLINE_MS },
+  );
 }
 
 function deleteWhileWriting<Result>(
@@ -51,7 +50,7 @@ function deleteWhileWriting<Result>(
       throw new Error("Missing account to delete");
     }
     locked.resolve();
-    await waitForWriter(account.pid, AbortSignal.timeout(LOCK_DEADLINE_MS));
+    await waitForWriter(account.pid);
     await tx.delete(users).where(eq(users.id, user));
   });
   const writing = Promise.race([locked.promise, deletion]).then(write);

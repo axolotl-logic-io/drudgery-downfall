@@ -42,7 +42,7 @@ import {
   zoteroGrimoire,
 } from "../../support/zotero/zotero-test-kit.ts";
 import { savedParagraph, testEssay } from "../essays/essay-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 async function passage(
   owner: User,
@@ -75,7 +75,7 @@ async function addTask(
   return task;
 }
 
-describe("Grimoire search", () => {
+describe("search across a user's quests", () => {
   test("returns each task with its passage and its state in grimoire day and passage order", async () => {
     const owner = await testUser();
     const now = await testDatabaseTime();
@@ -280,7 +280,7 @@ describe("Grimoire search", () => {
     ]);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => searchGrimoires(viewer.id, "never seen"),
         () => addTask(owner, shared, joined, { text: "Never seen flowers" }),
       ),

@@ -11,7 +11,7 @@ import {
   finishAuthorization,
   readAccess,
   startAuthorization,
-  ZoteroProblem,
+  ZoteroError,
 } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
@@ -73,7 +73,7 @@ async function beginZoteroConnection(
     });
     return { kind: "authorize", url: authorizeUrl };
   } catch (error) {
-    if (error instanceof ZoteroProblem) {
+    if (error instanceof ZoteroError) {
       return { kind: "zotero-unavailable" };
     }
     throw error;
@@ -114,7 +114,7 @@ async function finishZoteroConnection(
     }
     return withOutcome(request.returnTo, "connected");
   } catch (error) {
-    if (error instanceof ZoteroProblem) {
+    if (error instanceof ZoteroError) {
       return withOutcome(request.returnTo, "failed");
     }
     throw error;

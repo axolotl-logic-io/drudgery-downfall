@@ -31,13 +31,13 @@ function historyIndex(): number | undefined {
 }
 
 function useDraftNavigation(
-  dirty: boolean,
+  hasUnsavedChanges: boolean,
   bypassRef: RefObject<boolean>,
   ask: (target: LeaveTarget) => void,
 ): void {
-  useEffect(() => {
-    if (!dirty) {
-      return;
+  useEffect((): (() => void) | undefined => {
+    if (!hasUnsavedChanges) {
+      return undefined;
     }
     const original = globalThis.location.href;
     const originalIndex = historyIndex();
@@ -114,7 +114,7 @@ function useDraftNavigation(
       document.removeEventListener("click", follow, true);
       globalThis.removeEventListener("popstate", traverse, true);
     };
-  }, [ask, bypassRef, dirty]);
+  }, [ask, bypassRef, hasUnsavedChanges]);
 }
 
 export type { LeaveTarget };

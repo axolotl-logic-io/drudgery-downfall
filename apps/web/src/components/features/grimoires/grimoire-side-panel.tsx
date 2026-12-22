@@ -13,7 +13,7 @@ import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import { usePanelLayout } from "@/hooks/use-panel-layout.ts";
 import { usePanelLocation } from "@/hooks/use-panel-location.ts";
-import { useWideScreen } from "@/hooks/use-wide-screen.ts";
+import { useIsWideScreen } from "@/hooks/use-wide-screen.ts";
 
 function GrimoireSidePanel({
   children,
@@ -30,7 +30,7 @@ function GrimoireSidePanel({
 }): JSX.Element {
   const triggerHost = use(HeaderPanelContext)?.host ?? null;
   const settling = useSettling();
-  const wide = useWideScreen();
+  const isWide = useIsWideScreen();
   // A drawer's manual choice belongs to the location where it was made.
   // A docked panel keeps its choice across navigation.
   const location = usePanelLocation();
@@ -42,15 +42,15 @@ function GrimoireSidePanel({
     | undefined
   >(undefined);
   let open = false;
-  if (choice !== undefined && (wide || choice.location === location)) {
+  if (choice !== undefined && (isWide || choice.location === location)) {
     open = choice.expanded;
   }
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [slides, setSlides] = useState(false);
   usePanelLayout("quest", open, slides);
   const changeOpen = useCallback(
-    (next: boolean): void => {
-      setChoice({ location, expanded: next });
+    (shouldOpen: boolean): void => {
+      setChoice({ location, expanded: shouldOpen });
       setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
     },
     [location],
@@ -77,7 +77,7 @@ function GrimoireSidePanel({
           collapse: labels.collapse,
         }}
         open={open}
-        wide={wide}
+        wide={isWide}
         onOpenChange={changeOpen}
       >
         {panel}

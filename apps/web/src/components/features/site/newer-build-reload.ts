@@ -27,7 +27,7 @@ function sessionStorageOrNull(): ReloadStampStorage | null {
 }
 
 // Whether a reload was stamped within the window before time.
-function reloadedRecently(stamp: string | null, time: number): boolean {
+function hasReloadedRecently(stamp: string | null, time: number): boolean {
   if (stamp === null) {
     return false;
   }
@@ -36,29 +36,28 @@ function reloadedRecently(stamp: string | null, time: number): boolean {
 }
 
 // Reloads the page unless it was reloaded for a newer build within the last
-// minute, and says whether it did. Without storage to stamp, as when the
-// browser blocks it, it doesn't reload, since nothing would stop a loop.
+// minute. Without storage to stamp, as when the browser blocks it, it
+// doesn't reload, since nothing would stop a loop.
 function reloadForNewerBuild(
   storage: ReloadStampStorage | null = sessionStorageOrNull(),
   reload: () => void = () => {
     location.reload();
   },
   now: () => number = systemNowMs,
-): boolean {
+): void {
   if (storage === null) {
-    return false;
+    return;
   }
   const time = now();
   try {
-    if (reloadedRecently(storage.getItem(RELOAD_STAMP_KEY), time)) {
-      return false;
+    if (hasReloadedRecently(storage.getItem(RELOAD_STAMP_KEY), time)) {
+      return;
     }
     storage.setItem(RELOAD_STAMP_KEY, String(time));
   } catch {
-    return false;
+    return;
   }
   reload();
-  return true;
 }
 
 export { reloadForNewerBuild };

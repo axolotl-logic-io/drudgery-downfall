@@ -48,20 +48,21 @@ async function readMoveGrimoires(
   for (const row of rows) {
     const { id, list, active, name, nextTaskNumber } = row;
     const questId = parseGrimoireId(id);
-    if (questId !== undefined) {
-      const choice = grouped.get(questId) ?? {
-        active,
-        name,
-        nextTaskNumber,
-        sharing: sharingOf(user, row),
-        id: questId,
-        passages: [],
-      };
-      if (list !== null) {
-        choice.passages.push(toPassage(list));
-      }
-      grouped.set(questId, choice);
+    if (questId === undefined) {
+      continue;
     }
+    const choice = grouped.get(questId) ?? {
+      active,
+      name,
+      nextTaskNumber,
+      sharing: sharingOf(user, row),
+      id: questId,
+      passages: [],
+    };
+    if (list !== null) {
+      choice.passages.push(toPassage(list));
+    }
+    grouped.set(questId, choice);
   }
   return [...grouped.values()];
 }

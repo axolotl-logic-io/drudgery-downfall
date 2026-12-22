@@ -14,6 +14,8 @@ import type { GrimoireId } from "@/domain/ids.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
+type InvitationReply = "accept" | "decline";
+
 // One invitation as a notice: who invited the user to which quest, with
 // Accept and Decline.
 function PendingRow({
@@ -23,13 +25,13 @@ function PendingRow({
 }: {
   readonly quest: PendingGrimoire;
   readonly busy: boolean;
-  readonly onAnswer: (quest: PendingGrimoire, accept: boolean) => void;
+  readonly onAnswer: (quest: PendingGrimoire, reply: InvitationReply) => void;
 }): JSX.Element {
   const accept = useCallback((): void => {
-    onAnswer(quest, true);
+    onAnswer(quest, "accept");
   }, [onAnswer, quest]);
   const decline = useCallback((): void => {
-    onAnswer(quest, false);
+    onAnswer(quest, "decline");
   }, [onAnswer, quest]);
   let invited: ReactNode = PENDING_COPY.invited;
   if (quest.invitedBy !== undefined) {
@@ -85,17 +87,17 @@ function PendingGrimoires({
   const notify = useNotification();
   const headingRef = useRef<HTMLParagraphElement>(null);
   const onAnswer = useCallback(
-    (quest: PendingGrimoire, accept: boolean): void => {
+    (quest: PendingGrimoire, reply: InvitationReply): void => {
       setBusy(true);
       notify(undefined);
-      answer({ questId: quest.questId, accept })
+      answer({ questId: quest.questId, accept: reply === "accept" })
         .then((result) => {
           setSettled((before) => new Set(before).add(quest.questId));
           if (result.kind === "failed") {
             notify(PENDING_COPY.failed, { error: true });
             return;
           }
-          if (accept) {
+          if (reply === "accept") {
             notify(
               <>
                 {PENDING_COPY.accepted(

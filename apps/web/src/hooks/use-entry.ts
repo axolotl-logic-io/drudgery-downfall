@@ -11,6 +11,8 @@ import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 // A field that adds list items one after another: Enter or its button adds
 // the text, then empties the field and keeps focus in it, so the next item
 // can follow at once. A refused text stays, with the reason.
+type AddOutcome = "added" | "refused";
+
 interface Entry {
   readonly text: string;
   readonly problem: string | undefined;
@@ -23,7 +25,7 @@ interface Entry {
 
 function useEntry(
   validate: EditorOptions["validate"],
-  add: (text: string) => Promise<boolean>,
+  add: (text: string) => Promise<AddOutcome>,
 ): Entry {
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | undefined>();
@@ -41,7 +43,7 @@ function useEntry(
         inputRef.current?.focus();
         return;
       }
-      if (await add(checked.text)) {
+      if ((await add(checked.text)) === "added") {
         setText("");
       }
       inputRef.current?.focus();
@@ -55,4 +57,5 @@ function useEntry(
   return { text, problem, inputRef, change, submit, clear };
 }
 
+export type { AddOutcome };
 export { useEntry };

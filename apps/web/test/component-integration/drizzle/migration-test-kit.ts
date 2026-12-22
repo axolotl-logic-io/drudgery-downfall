@@ -28,12 +28,12 @@ interface OldDatabase {
   readonly query: (sql: string) => Promise<unknown[]>;
 }
 
-// Writes into folder the site's migrations before migration, or through
-// it when through is true.
-async function migrationsBefore(
-  migration: string,
+// Writes the site's migrations into folder, up to migration: those before
+// it, or those through it, which includes migration itself.
+async function writeMigrations(
   folder: string,
-  through = false,
+  upTo: "before" | "through",
+  migration: string,
 ): Promise<void> {
   const journal = JOURNAL.parse(
     JSON.parse(
@@ -41,11 +41,11 @@ async function migrationsBefore(
     ),
   );
   const index = journal.entries.findIndex(({ tag }) => tag === migration);
-  if (index < 0) {
+  if (index === -1) {
     throw new Error(`The journal has no ${migration}`);
   }
   let end = index;
-  if (through) {
+  if (upTo === "through") {
     end += 1;
   }
   const entries = journal.entries.slice(0, end);
@@ -90,13 +90,13 @@ async function migrated(
       (await pool.query<Record<string, unknown>>(sql)).rows,
   };
   try {
-    await migrationsBefore(migration, folder);
+    await writeMigrations(folder, "before", migration);
     await resetDatabase(database, folder);
     await seed(old);
     if (until === undefined) {
       await applyMigrations(database.url);
     } else {
-      await migrationsBefore(until, folder, true);
+      await writeMigrations(folder, "through", until);
       await applyMigrations(database.url, folder);
     }
     await check(old);

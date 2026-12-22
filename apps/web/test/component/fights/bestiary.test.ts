@@ -22,7 +22,7 @@ function slayings(
   }));
 }
 
-describe("Bestiary mastery", () => {
+describe("mastery of a monster in the Bestiary", () => {
   const cases: readonly {
     readonly monster: Monster;
     readonly count: number;
@@ -72,7 +72,7 @@ describe("Bestiary mastery", () => {
   );
 });
 
-describe("Bestiary roster", () => {
+describe("the Bestiary's roster", () => {
   test.each([
     { circle: 1, unlocked: ["gnome"] },
     { circle: 5, unlocked: ["gnome"] },

@@ -8,16 +8,20 @@ function subscribeToNothing(): () => void {
   };
 }
 
-function hydrated(): boolean {
+function isHydratedInBrowser(): boolean {
   return true;
 }
 
-function notHydrated(): boolean {
+function isHydratedOnServer(): boolean {
   return false;
 }
 
-function useHydrated(): boolean {
-  return useSyncExternalStore(subscribeToNothing, hydrated, notHydrated);
+function useIsHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    isHydratedInBrowser,
+    isHydratedOnServer,
+  );
 }
 
 // The value of data-settling for an element that changes once it has
@@ -27,7 +31,7 @@ function useHydrated(): boolean {
 // effects before it returns. So by the time the attribute has gone, the
 // element shows what it will keep showing, and a panel it restores is open.
 function useSettling(): "" | undefined {
-  const isHydrated = useHydrated();
+  const isHydrated = useIsHydrated();
   if (isHydrated) {
     return undefined;
   }
@@ -39,4 +43,4 @@ function useSettling(): "" | undefined {
 // works only with its handlers.
 const HYDRATED_ATTRIBUTE = "data-hydrated";
 
-export { HYDRATED_ATTRIBUTE, useHydrated, useSettling };
+export { HYDRATED_ATTRIBUTE, useIsHydrated, useSettling };

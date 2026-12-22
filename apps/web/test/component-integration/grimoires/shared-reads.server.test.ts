@@ -39,8 +39,8 @@ import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   type CacheLifeProfile,
+  doesWriteExpireRead,
   lifetimesOf,
-  writeExpiresRead,
 } from "../test-database/read-cache-test-kit.ts";
 
 const SECONDS_IN_A_DAY = 86_400;
@@ -59,7 +59,7 @@ async function tasksPassageOf(
 }
 
 // Whether the lifetime ends within a day, as one kept to midnight does.
-function endsByTomorrow(profile: CacheLifeProfile): boolean {
+function doesEndWithinDay(profile: CacheLifeProfile): boolean {
   if (typeof profile !== "object") {
     return false;
   }
@@ -74,7 +74,7 @@ describe("a shared quest's kept reads", () => {
     const listId = await tasksPassageOf(member.id, quest);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () =>
           Promise.all([
             readTasksNow(owner.id, quest.id, listId),
@@ -98,7 +98,7 @@ describe("a shared quest's kept reads", () => {
     await addMember(owner, quest.id, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () =>
           Promise.all([
             getGrimoire(member.id, quest.id),
@@ -118,7 +118,7 @@ describe("a shared quest's kept reads", () => {
     const listId = await tasksPassageOf(member.id, quest);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () =>
           Promise.all([
             getGrimoire(member.id, quest.id),
@@ -152,14 +152,14 @@ describe("a shared quest's kept reads", () => {
     );
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => listGrimoires(member.id),
         () =>
           renameGrimoire(owner.id, quest.id, GRIMOIRE_NAME.parse("Owl roost")),
       ),
     ).resolves.toBe(true);
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => listGrimoires(member.id),
         () =>
           removeFromGrimoire(owner.id, {
@@ -178,7 +178,7 @@ describe("a shared quest's kept reads", () => {
     const quest = await testData(owner).quest("Fox den");
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => listPendingGrimoires(invitee.id),
         () => addInvitee(owner, quest.id, invitee),
       ),
@@ -198,7 +198,7 @@ describe("a shared quest's kept reads", () => {
     await addMember(owner, quest.id, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => listGrimoirePeople(owner.id, quest.id),
         () => saveUserName(member.id, "Wren"),
       ),
@@ -216,7 +216,7 @@ describe("a shared quest's kept reads", () => {
     await addMember(owner, quest.id, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () =>
           Promise.all([
             readGrimoireEntries(member.id),
@@ -240,7 +240,7 @@ describe("a shared quest's kept reads", () => {
     });
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readExperience(member.id),
         () =>
           writePassageContents(owner.id, quest.id, listId, {
@@ -266,6 +266,6 @@ describe("a shared quest's kept reads", () => {
     );
 
     expect(lifetimes).toHaveLength(2);
-    expect(lifetimes.every(endsByTomorrow)).toBe(true);
+    expect(lifetimes.every(doesEndWithinDay)).toBe(true);
   });
 });

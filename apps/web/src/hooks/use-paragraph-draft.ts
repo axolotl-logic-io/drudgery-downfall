@@ -20,7 +20,7 @@ import {
   type LeaveTarget,
   useDraftNavigation,
 } from "@/hooks/use-draft-navigation.ts";
-import { useHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/use-hydrated.ts";
 import type { useNotification } from "@/hooks/use-notification.ts";
 import {
   type ParagraphCitations,
@@ -70,7 +70,7 @@ interface ParagraphDraft
   readonly overwrite: () => void;
   readonly acceptSaved: () => void;
   readonly leaving: LeaveTarget | undefined;
-  readonly dismissLeave: (shown: boolean) => void;
+  readonly dismissLeave: (isOpen: boolean) => void;
   readonly restoreLeaveFocus: () => boolean;
   readonly saveAndLeave: () => void;
   readonly discardAndLeave: () => void;
@@ -95,7 +95,7 @@ function useParagraphDraft(
   const clickedRef = useRef<HTMLElement | null>(null);
   const bypassRef = useRef(false);
   const intentRef = useRef<SaveIntent>({});
-  const hydrated = useHydrated();
+  const hydrated = useIsHydrated();
   const edit = useCallback((text: string): void => {
     bypassRef.current = false;
     setDraft(text);
@@ -122,7 +122,8 @@ function useParagraphDraft(
     edit,
     originals: saved?.citations ?? [],
   });
-  const dirty = draft !== (saved?.text ?? "") || citationChanges.length > 0;
+  const hasUnsavedChanges =
+    draft !== (saved?.text ?? "") || citationChanges.length > 0;
   useParagraphViewport();
 
   const askToLeave = useCallback((destination: LeaveTarget): void => {
@@ -132,7 +133,7 @@ function useParagraphDraft(
     }
     setLeaving(destination);
   }, []);
-  useDraftNavigation(dirty, bypassRef, askToLeave);
+  useDraftNavigation(hasUnsavedChanges, bypassRef, askToLeave);
 
   const go = useCallback(
     (destination: LeaveTarget): void => {
@@ -274,8 +275,8 @@ function useParagraphDraft(
       save(intentRef.current, conflict.version);
     }
   }, [conflict, save]);
-  const dismissLeave = useCallback((shown: boolean): void => {
-    if (!shown) {
+  const dismissLeave = useCallback((isOpen: boolean): void => {
+    if (!isOpen) {
       setLeaving(undefined);
     }
   }, []);
@@ -296,7 +297,7 @@ function useParagraphDraft(
   return {
     back,
     draft,
-    dirty,
+    dirty: hasUnsavedChanges,
     saved,
     busy,
     startSave,

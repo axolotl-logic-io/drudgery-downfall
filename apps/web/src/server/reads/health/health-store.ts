@@ -162,42 +162,43 @@ async function recordedEvents(
   const receivedHealing: ReceivedHealing[] = [];
   for (const row of rows) {
     const event = EVENT_KIND.safeParse(row.event).data;
-    if (event !== undefined && event !== "slaying") {
-      let scope = row.questId;
-      if (row.earnedSource !== null) {
-        scope = row.earnedQuestId;
-      }
-      const source = row.earnedSource ?? row.source;
-      const questId = parseGrimoireId(scope ?? "");
-      let quest: OpenGrimoire | undefined;
-      if (questId !== undefined) {
-        quest = open.get(questId);
-      }
-      let named: GrimoireRef | undefined;
-      if (quest !== undefined) {
-        named = { id: quest.id, name: quest.name };
-      }
-      const checkOffQuestId = parseGrimoireId(row.questId ?? "");
-      if (row.received) {
-        receivedHealing.push({
-          recordedAt: row.recordedAt,
-          checkOffQuestId,
-        });
-      } else {
-        own.push({
-          id: row.id,
-          event,
-          source,
-          questId,
-          taskKey: `${scope ?? "null"} ${source}`,
-          checkOffQuestId,
-          gainedAt: row.gainedAt,
-          recordedAt: row.recordedAt,
-          timeZone: quest?.timeZone ?? timeZone,
-          quest: named,
-          cadence: row.cadence ?? undefined,
-        });
-      }
+    if (event === undefined || event === "slaying") {
+      continue;
+    }
+    let scope = row.questId;
+    if (row.earnedSource !== null) {
+      scope = row.earnedQuestId;
+    }
+    const source = row.earnedSource ?? row.source;
+    const questId = parseGrimoireId(scope ?? "");
+    let quest: OpenGrimoire | undefined;
+    if (questId !== undefined) {
+      quest = open.get(questId);
+    }
+    let named: GrimoireRef | undefined;
+    if (quest !== undefined) {
+      named = { id: quest.id, name: quest.name };
+    }
+    const checkOffQuestId = parseGrimoireId(row.questId ?? "");
+    if (row.received) {
+      receivedHealing.push({
+        recordedAt: row.recordedAt,
+        checkOffQuestId,
+      });
+    } else {
+      own.push({
+        id: row.id,
+        event,
+        source,
+        questId,
+        taskKey: `${scope ?? "null"} ${source}`,
+        checkOffQuestId,
+        gainedAt: row.gainedAt,
+        recordedAt: row.recordedAt,
+        timeZone: quest?.timeZone ?? timeZone,
+        quest: named,
+        cadence: row.cadence ?? undefined,
+      });
     }
   }
   return { events: own, receivedHealing };
@@ -641,34 +642,35 @@ async function closeFightSlot(
 }
 
 // A fight that has ended, by a slaying or a flee, keeps its slot until
-// closed, so close it here. Undoing a flee passes the fight it reopens.
+// closed, so close it here. Undoing a flee passes the fight it reopens. The
+// slot stays taken while the user is still in a fight that hasn't ended.
 async function releaseFightSlot(
   tx: Transaction,
   replay: ReplayRead,
   reopening?: FightId,
-): Promise<boolean> {
+): Promise<"free" | "taken"> {
   const fight = replay.latest.find((each) => each.id !== reopening);
   if (fight === undefined) {
-    return true;
+    return "free";
   }
   const result = replay.results.get(fight.id);
   if (result !== undefined) {
     await closeFightSlot(tx, fight.id, result.endedAt);
-    return true;
+    return "free";
   }
   const fighter = fight.fighters.find(({ leftAt }) => leftAt === null);
   if (fighter === undefined) {
-    return true;
+    return "free";
   }
   const defeat = replay.defeats.get(fighter.id);
   if (defeat === undefined) {
-    return false;
+    return "taken";
   }
   await tx
     .update(fighters)
     .set({ leftAt: defeat, reason: "release" })
     .where(eq(fighters.id, fighter.id));
-  return true;
+  return "free";
 }
 
 interface FightWrite {
@@ -692,10 +694,10 @@ async function startFight(
     !canHit(monster, activity.badlandsFightWork) ||
     monster.circle > activity.experience.circle
   ) {
-    return;
+    return undefined;
   }
-  if (!(await releaseFightSlot(tx, replay))) {
-    return;
+  if ((await releaseFightSlot(tx, replay)) === "taken") {
+    return undefined;
   }
   const values = {
     startedBy: user,
@@ -717,17 +719,17 @@ async function undoFlee(
   tx: Transaction,
   { user, replay }: FightWrite,
   fight: Fight,
-): Promise<boolean> {
+): Promise<"resumed" | "unavailable"> {
   if (
     fight.fledAt !== null ||
     replay.activity.fight !== undefined ||
     replay.activity.health === 0
   ) {
-    return false;
+    return "unavailable";
   }
   const result = replay.results.get(fight.id);
   if (result?.outcome === "slaying") {
-    return false;
+    return "unavailable";
   }
   const [latest] = await tx
     .select()
@@ -740,16 +742,16 @@ async function undoFlee(
     latest.reason !== "fled" ||
     latest.leftAt === null
   ) {
-    return false;
+    return "unavailable";
   }
-  if (!(await releaseFightSlot(tx, replay, fight.id))) {
-    return false;
+  if ((await releaseFightSlot(tx, replay, fight.id)) === "taken") {
+    return "unavailable";
   }
   await tx
     .update(fighters)
     .set({ leftAt: null, reason: null })
     .where(eq(fighters.id, latest.id));
-  return true;
+  return "resumed";
 }
 
 async function changeWithin(
@@ -763,7 +765,7 @@ async function changeWithin(
     .where(eq(users.id, user))
     .for("update");
   if (me === undefined) {
-    return;
+    return undefined;
   }
   const now = await databaseNow(tx, sql`statement_timestamp()`);
   const replay = await replayFrom(tx, user, now);
@@ -773,16 +775,17 @@ async function changeWithin(
   }
   const fight = replay.latest.find(({ id }) => id === change.fight);
   if (fight === undefined) {
-    return;
+    return undefined;
   }
   if (change.kind === "undo-flee") {
-    if (await undoFlee(tx, { user, now, replay }, fight)) {
+    const undone = await undoFlee(tx, { user, now, replay }, fight);
+    if (undone === "resumed") {
       return fight.id;
     }
-    return;
+    return undefined;
   }
   if (activity.fight?.id !== fight.id) {
-    return;
+    return undefined;
   }
   const [departing] = await tx
     .update(fighters)
@@ -807,11 +810,20 @@ const WRITE_CONFLICT = z.object({
   constraint: z.string().optional(),
 });
 
-function canRetryFightWrite(error: unknown): boolean {
-  if (error instanceof DrizzleQueryError) {
-    return canRetryFightWrite(error.cause);
+// The database's own error, under the query errors Drizzle wraps it in.
+// Stops at an error it has already passed, in case the causes form a loop.
+function databaseError(error: unknown): unknown {
+  const passed = new Set<unknown>();
+  let innermost = error;
+  while (innermost instanceof DrizzleQueryError && !passed.has(innermost)) {
+    passed.add(innermost);
+    innermost = innermost.cause;
   }
-  const conflict = WRITE_CONFLICT.safeParse(error).data;
+  return innermost;
+}
+
+function canRetryFightWrite(error: unknown): boolean {
+  const conflict = WRITE_CONFLICT.safeParse(databaseError(error)).data;
   // Concurrent starts can also surface as a uniqueness conflict when both
   // transactions took their snapshots before either acquired the account lock.
   return (
@@ -842,17 +854,17 @@ async function saveFightChange(
 async function changeFight(
   user: UserId,
   change: FightChange,
-): Promise<boolean> {
+): Promise<"saved" | "unavailable"> {
   const saved = await withAppErrors("change fight", () =>
     saveFightChange(user, change, FIGHT_WRITE_RETRIES),
   );
   if (saved === undefined) {
-    return false;
+    return "unavailable";
   }
   expireReads({
     accounts: [user],
   });
-  return true;
+  return "saved";
 }
 
 export { changeFight, readActivity, readActivityNow };

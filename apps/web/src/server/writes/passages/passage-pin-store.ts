@@ -48,7 +48,7 @@ async function changePins(
 ): Promise<"saved" | "unchanged" | "missing"> {
   const outcome = await withAppErrors(name, () =>
     inTransaction(async (tx) => {
-      if (!(await lockAccountForWrite(tx, user))) {
+      if ((await lockAccountForWrite(tx, user)) === "missing") {
         return "missing";
       }
       const locked = await lockPassageGrimoires(tx, user, [questId]);
@@ -84,7 +84,7 @@ function pinPassage(
   user: UserId,
   questId: GrimoireId,
   listId: PassageId,
-  pinned: boolean,
+  shouldPin: boolean,
 ): Promise<"saved" | "unchanged" | "missing"> {
   return changePins("pinList", user, questId, async (tx, pins) => {
     const here = and(eq(passages.questId, questId), eq(passages.id, listId));
@@ -95,11 +95,11 @@ function pinPassage(
     if (list === undefined) {
       return "missing";
     }
-    if (pins.some(({ id }) => id === listId) === pinned) {
+    if (pins.some(({ id }) => id === listId) === shouldPin) {
       return "unchanged";
     }
     let pinnedPosition: number | null = null;
-    if (pinned) {
+    if (shouldPin) {
       const [last] = await tx
         .select({ place: max(passages.pinnedPosition) })
         .from(passages)

@@ -58,7 +58,7 @@ const FOLDER_TAB = "Chronicle";
 
 describe("buttons on touch", () => {
   afterEach(async () => {
-    await reduceMotion(false);
+    await reduceMotion("no-preference");
   });
 
   test("hovering button, row, item, link, and tab controls does not apply sticky hover styles", {

@@ -90,11 +90,11 @@ function slainSince(
 // Healing and damage count only after the user's own check-off or word save,
 // so a replay that moves them for another reason stays quiet.
 function gainBetween(before: FeedbackTotals, after: FeedbackTotals): Gain {
-  const acted =
+  const hasActed =
     after.checkOffs > before.checkOffs || after.wordSaves > before.wordSaves;
   let healing = 0;
   let damage: readonly MonsterDamage[] = [];
-  if (acted) {
+  if (hasActed) {
     healing = Math.max(0, after.healing - before.healing);
     damage = damageSince(before.damage, after.damage);
   }
@@ -146,9 +146,9 @@ function ExperienceFeedback({
     [],
   );
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (gain === undefined) {
-      return;
+      return undefined;
     }
     const timeout = setTimeout(() => {
       setGain(undefined);

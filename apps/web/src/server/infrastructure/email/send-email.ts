@@ -10,7 +10,7 @@ import {
 } from "@/server/infrastructure/env.ts";
 
 // Sends the message, once per idempotency key. fetchFn is the fetch that
-// reaches Resend, which unit tests replace. Throws an EmailFailure, with
+// reaches Resend, which unit tests replace. Throws an EmailError, with
 // its problem, when Resend doesn't take the email.
 export async function sendEmail(
   message: EmailMessage,

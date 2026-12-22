@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import {
-  EmailFailure,
+  EmailError,
   type EmailProblem,
 } from "@/server/infrastructure/email/email-failure.ts";
 import {
@@ -72,19 +72,16 @@ function resendProblem(status: number, name: string): EmailProblem {
 async function refusal(
   response: Response,
   message: EmailMessage,
-): Promise<EmailFailure> {
+): Promise<EmailError> {
   const body = REFUSED.safeParse(await response.json().catch(() => null));
   const name = body.data?.name ?? "unreadable";
   const said = (body.data?.message ?? "").replaceAll(message.to, "<to>");
-  return new EmailFailure(
-    `Resend answered ${response.status} ${name}: ${said}`,
-    {
-      problem: resendProblem(response.status, name),
-    },
-  );
+  return new EmailError(`Resend answered ${response.status} ${name}: ${said}`, {
+    problem: resendProblem(response.status, name),
+  });
 }
 
-// Sends the message from emailSender(), with apiKey. Throws an EmailFailure
+// Sends the message from emailSender(), with apiKey. Throws an EmailError
 // when Resend can't be reached, refuses the email, or answers with
 // something other than the email's id. A missing EMAIL_FROM_ADDRESS throws
 // its own "is not set" error before Resend is called.
@@ -113,7 +110,7 @@ export async function sendWithResend(
       }),
     });
   } catch (error) {
-    throw new EmailFailure("Resend could not be reached", {
+    throw new EmailError("Resend could not be reached", {
       problem: "retryable",
       cause: error,
     });
@@ -122,7 +119,7 @@ export async function sendWithResend(
     throw await refusal(response, message);
   }
   if (!SENT.safeParse(await response.json().catch(() => null)).success) {
-    throw new EmailFailure(
+    throw new EmailError(
       `Resend answered ${response.status} without the email's id`,
       { problem: "our-bug" },
     );

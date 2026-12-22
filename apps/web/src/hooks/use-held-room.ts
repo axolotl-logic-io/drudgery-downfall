@@ -45,11 +45,11 @@ function useHeldRoom(fresh: string): {
   const mostRef = useRef(0);
   const resetRef = useRef<() => void>(() => undefined);
 
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     const slot = slotRef.current;
     const content = contentRef.current;
     if (slot === null || content === null) {
-      return;
+      return undefined;
     }
     widthRef.current = -1;
     mostRef.current = 0;

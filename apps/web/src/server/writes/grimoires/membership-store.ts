@@ -39,7 +39,7 @@ import {
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import {
-  EmailFailure,
+  EmailError,
   type EmailProblem,
 } from "@/server/infrastructure/email/email-failure.ts";
 import { grimoireInvitationEmail } from "@/server/infrastructure/email/grimoire-invitation-email.ts";
@@ -218,7 +218,7 @@ async function savePendingInvitation(
 
 // What to log an unsent invitation email as.
 function emailProblem(error: unknown): EmailProblem {
-  if (error instanceof EmailFailure) {
+  if (error instanceof EmailError) {
     const { problem } = error;
     return problem;
   }
@@ -255,7 +255,7 @@ async function inviteToGrimoire(
         return { kind: "in-quest" };
       }
       // Only an invitation that would go out counts against the limit.
-      if (!(await countGrimoireInvitation(tx, inviter, now))) {
+      if ((await countGrimoireInvitation(tx, inviter, now)) === "limited") {
         return { kind: "limited" };
       }
       const inviteeId = await findOrInviteAccount(tx, email);
@@ -310,21 +310,21 @@ async function inviteToGrimoire(
 }
 
 // Removes someone from the quest, as user: a member, user included, or a
-// pending invitee, whose invitation is withdrawn. Answers whether anyone
-// was removed. The owner, a stranger to the quest, or a quest not open to
-// user removes no one. What a removed member wrote stays in the quest; a
-// reply their message is waiting for stops, so anyone left can ask for it
-// again.
+// pending invitee, whose invitation is withdrawn. Answers "missing" when
+// there is no one to remove: person is the owner or a stranger to the quest,
+// or the quest isn't open to user. What a removed member wrote stays in the
+// quest; a reply their message is waiting for stops, so anyone left can ask
+// for it again.
 async function removeFromGrimoire(
   user: UserId,
   request: { readonly questId: GrimoireId; readonly person: UserId },
-): Promise<boolean> {
-  const removed = await withAppErrors("remove from quest", () =>
-    inTransaction(async (tx) => {
+): Promise<"removed" | "missing"> {
+  const outcome = await withAppErrors("remove from quest", () =>
+    inTransaction(async (tx): Promise<"removed" | "missing"> => {
       if (
         (await lockedSharableGrimoire(tx, user, request.questId)) === undefined
       ) {
-        return false;
+        return "missing";
       }
       const member = and(
         eq(grimoireMembers.questId, request.questId),
@@ -345,23 +345,26 @@ async function removeFromGrimoire(
           ),
         )
         .returning({ id: grimoireInvitations.id });
-      return members.length + invitations.length > 0;
+      if (members.length + invitations.length === 0) {
+        return "missing";
+      }
+      return "removed";
     }),
   );
-  if (removed) {
+  if (outcome === "removed") {
     expireReads({ accounts: [request.person], quests: [request.questId] });
   }
-  return removed;
+  return outcome;
 }
 
 // Accepts invitee's pending invitation to the quest inside tx, making them
-// a member; answers whether there was one to accept. Their other
+// a member; "missing" when there was none to accept. Their other
 // invitations stay pending.
 async function acceptInTransaction(
   tx: Transaction,
   invitee: UserId,
   questId: GrimoireId,
-): Promise<boolean> {
+): Promise<"accepted" | "missing"> {
   const accepted = await tx
     .delete(grimoireInvitations)
     .where(
@@ -372,7 +375,7 @@ async function acceptInTransaction(
     )
     .returning({ id: grimoireInvitations.id });
   if (accepted.length === 0) {
-    return false;
+    return "missing";
   }
   await tx
     .insert(grimoireMembers)
@@ -387,20 +390,20 @@ async function acceptInTransaction(
         .where(and(eq(quests.id, questId), ne(quests.userId, invitee))),
     )
     .onConflictDoNothing();
-  return true;
+  return "accepted";
 }
 
 // Answers the user's pending invitation to the quest: accepting makes them
 // a member, declining deletes it. Either way their other invitations stay
-// pending. Answers whether there was an invitation to answer.
+// pending. "missing" when there was no invitation to answer.
 async function answerInvitation(
   user: UserId,
   questId: GrimoireId,
-  accept: boolean,
-): Promise<boolean> {
-  const answered = await withAppErrors("answer quest invitation", () =>
-    inTransaction(async (tx) => {
-      if (accept) {
+  answer: "accept" | "decline",
+): Promise<"accepted" | "declined" | "missing"> {
+  const outcome = await withAppErrors("answer quest invitation", () =>
+    inTransaction(async (tx): Promise<"accepted" | "declined" | "missing"> => {
+      if (answer === "accept") {
         return acceptInTransaction(tx, user, questId);
       }
       const declined = await tx
@@ -412,13 +415,16 @@ async function answerInvitation(
           ),
         )
         .returning({ id: grimoireInvitations.id });
-      return declined.length > 0;
+      if (declined.length === 0) {
+        return "missing";
+      }
+      return "declined";
     }),
   );
   // Either way the user's Pending is out of date when this is called:
   // expiring it also drops an invitation withdrawn or answered elsewhere.
   expireReads({ accounts: [user], quests: [questId] });
-  return answered;
+  return outcome;
 }
 
 // Continues from the acceptance link holding the token: completes an
@@ -454,7 +460,7 @@ async function acceptInvitationLink(
       if (questId === undefined || inviteeId === undefined) {
         return { kind: "gone" };
       }
-      if (!(await completeSignUpIn(tx, inviteeId, details))) {
+      if ((await completeSignUpIn(tx, inviteeId, details)) !== "signed-up") {
         return { kind: "needs-name" };
       }
       await acceptInTransaction(tx, inviteeId, questId);

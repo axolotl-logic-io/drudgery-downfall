@@ -8,7 +8,7 @@ import {
 } from "@/components/features/essays/paragraph-dialogs.tsx";
 import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { keepFocus } from "../../../fixtures/callbacks.ts";
+import { shouldReturnFocus } from "../../../fixtures/callbacks.ts";
 import {
   CITATION,
   CITATION_MARKER,
@@ -55,7 +55,7 @@ function moveDialog(problem: string): JSX.Element {
       problem={problem}
       submit={ACTIONS.submit}
       close={ACTIONS.close}
-      restoreFocus={keepFocus}
+      restoreFocus={shouldReturnFocus}
     />
   );
 }
@@ -68,7 +68,7 @@ const meta = preview.meta({
     citation: undefined,
     collections: COLLECTIONS,
     close: fn(),
-    restoreFocus: keepFocus,
+    restoreFocus: shouldReturnFocus,
     choose: fn(),
     done: fn(),
     remove: fn(),
@@ -90,7 +90,7 @@ export const Leave = meta.story({
     <ParagraphLeaveDialog
       busy={false}
       dismiss={ACTIONS.dismiss}
-      restoreFocus={keepFocus}
+      restoreFocus={shouldReturnFocus}
       discard={ACTIONS.discard}
       saveAndLeave={ACTIONS.saveAndLeave}
     />

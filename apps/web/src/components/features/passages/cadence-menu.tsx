@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { useWideScreen } from "@/hooks/use-wide-screen.ts";
+import { useIsWideScreen } from "@/hooks/use-wide-screen.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
 
 const ONE_OFF = "one-off";
@@ -70,7 +70,7 @@ function CadenceMenu({
     return true;
   }, [inputRef]);
   const label = CADENCE_COPY.choice(cadence);
-  const wide = useWideScreen();
+  const wide = useIsWideScreen();
   let align: "start" | "end" = "start";
   if (wide && startAligned !== true) {
     align = "end";

@@ -8,40 +8,42 @@
 import process from "node:process";
 import { type LocalDatabase, localDatabase } from "./database-names.ts";
 import {
-  databaseExists,
+  doesDatabaseExist,
   migrateDatabase,
   resetDatabase,
   WrongServerError,
 } from "./local-databases.ts";
 import { migrationState } from "./migrations.ts";
 
-// Brings the database to the checkout's migrations, and says whether that
-// took a reset.
-async function prepareDatabase(database: LocalDatabase): Promise<boolean> {
-  if (!(await databaseExists(database))) {
+// Brings the database to the checkout's migrations. "reset" means that this
+// dropped a database with a different history, and its data with it.
+async function prepareDatabase(
+  database: LocalDatabase,
+): Promise<"ready" | "reset"> {
+  if (!(await doesDatabaseExist(database))) {
     await resetDatabase(database);
-    return false;
+    return "ready";
   }
   const state = await migrationState(database.url);
   if (state === "current") {
-    return false;
+    return "ready";
   }
   if (state === "diverged") {
     await resetDatabase(database);
-    return true;
+    return "reset";
   }
   await migrateDatabase(database);
   if ((await migrationState(database.url)) !== "current") {
     await resetDatabase(database);
-    return true;
+    return "reset";
   }
-  return false;
+  return "ready";
 }
 
 if (import.meta.main) {
   try {
     const database = localDatabase("dev");
-    if (await prepareDatabase(database)) {
+    if ((await prepareDatabase(database)) === "reset") {
       console.log(
         `Reset ${database.name}: its migrations differed from this checkout's, so its data is gone.`,
       );

@@ -1,6 +1,6 @@
 import type { ReferenceChange } from "@/domain/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/zotero/zotero-passage.ts";
-import { entryHolds } from "@/shared/text/zotero/works-cited.ts";
+import { doesEntryMatch } from "@/shared/text/zotero/works-cited.ts";
 
 // What one person's view of a Zotero List passage leaves out. The
 // filters are that page's own: other people in the quest and Zotero never
@@ -31,23 +31,23 @@ function filtersOn({
 
 // The reference's checkmark as the page shows it: a change waiting for the
 // next sync, else the checkmark Zotero had at the last sync.
-function shownCheck(reference: ZoteroReference): boolean {
+function isShownChecked(reference: ZoteroReference): boolean {
   return reference.pending ?? reference.checked ?? false;
 }
 
-function passesFilters(
+function isKeptInView(
   reference: ZoteroReference,
   { hideChecked, withNotes, uncheckedOrNotes }: ReferenceFilters,
 ): boolean {
-  const checked = shownCheck(reference);
-  const noted = reference.notes.length > 0;
-  if (hideChecked && checked) {
+  const isChecked = isShownChecked(reference);
+  const hasNotes = reference.notes.length > 0;
+  if (hideChecked && isChecked) {
     return false;
   }
-  if (noted) {
+  if (hasNotes) {
     return true;
   }
-  return !(withNotes || (uncheckedOrNotes && checked));
+  return !(withNotes || (uncheckedOrNotes && isChecked));
 }
 
 // The references a search leaves, and of those, the ones the filters leave
@@ -64,12 +64,12 @@ function referencesInView(
   let searched = references;
   if (search.trim() !== "") {
     searched = references.filter((reference) =>
-      entryHolds(reference.entry, search),
+      doesEntryMatch(reference.entry, search),
     );
   }
   let inView = searched;
   if (filtersOn(filters) > 0) {
-    inView = searched.filter((reference) => passesFilters(reference, filters));
+    inView = searched.filter((reference) => isKeptInView(reference, filters));
   }
   return { searched, inView };
 }
@@ -124,20 +124,20 @@ function withReferenceChange(
     if (change.kind === "bury") {
       return { ...reference, buried: change.buried };
     }
-    let pending: boolean | undefined = change.checked;
+    // Back to the checkmark Zotero has, nothing waits for the next sync.
     if (change.checked === reference.checked) {
-      pending = undefined;
+      return { ...reference, pending: undefined };
     }
-    return { ...reference, pending };
+    return { ...reference, pending: change.checked };
   });
 }
 
 export type { ReferenceFilters };
 export {
   filtersOn,
+  isShownChecked,
   NO_FILTERS,
   referencesInView,
-  shownCheck,
   splitReferences,
   withReferenceChange,
 };

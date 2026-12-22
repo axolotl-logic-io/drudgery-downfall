@@ -51,62 +51,60 @@ describe("visual Timer", () => {
     sessionStorage.clear();
   });
 
-  describe("Feature: Visual work and break timer", () => {
-    describe("use_case_timer_follow_cycle", () => {
-      test("repeats at exact boundaries", {
-        tags: ["feedback-recovery"],
-      }, async () => {
-        const { returnToTabAt } = await renderTimer(FIFTY_TEN);
+  describe("use_case_timer_follow_cycle", () => {
+    test("repeats at exact boundaries", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
-        await expect.element(phaseHeading("Break")).toBeVisible();
-        await expect.element(countdown()).toHaveTextContent("10:00");
+      await expect.element(phaseHeading("Break")).toBeVisible();
+      await expect.element(countdown()).toHaveTextContent("10:00");
 
-        const status = page
-          .getByRole(...named("region", TIMER_COPY.displayLabel))
-          .getByRole("status");
+      const status = page
+        .getByRole(...named("region", TIMER_COPY.displayLabel))
+        .getByRole("status");
 
-        await expect.element(status).toHaveTextContent("Break time.");
-        expect(progressShown()).toBe(0);
+      await expect.element(status).toHaveTextContent("Break time.");
+      expect(progressShown()).toBe(0);
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
 
-        await expect.element(countdown()).toHaveTextContent("09:59");
-        await expect.element(status).toHaveTextContent("Break time.");
+      await expect.element(countdown()).toHaveTextContent("09:59");
+      await expect.element(status).toHaveTextContent("Break time.");
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE));
+      returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE));
 
-        await expect.element(phaseHeading("Work")).toBeVisible();
-        await expect.element(countdown()).toHaveTextContent("50:00");
-        await expect.element(status).toHaveTextContent("Work time.");
-        expect(progressShown()).toBe(0);
-      });
+      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect.element(countdown()).toHaveTextContent("50:00");
+      await expect.element(status).toHaveTextContent("Work time.");
+      expect(progressShown()).toBe(0);
+    });
 
-      test("plays a sound as each period begins", async () => {
-        const played = listenForSounds();
-        const { returnToTabAt } = await renderTimer(FIFTY_TEN);
+    test("plays a sound as each period begins", async () => {
+      const played = listenForSounds();
+      const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
-        await expect.element(phaseHeading("Work")).toBeVisible();
-        expect(played()).toStrictEqual([]);
+      await expect.element(phaseHeading("Work")).toBeVisible();
+      expect(played()).toStrictEqual([]);
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
-        await expect.element(phaseHeading("Break")).toBeVisible();
-        await expect.poll(played).toStrictEqual(effects("break-begins"));
+      await expect.element(phaseHeading("Break")).toBeVisible();
+      await expect.poll(played).toStrictEqual(effects("break-begins"));
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
 
-        await expect.element(countdown()).toHaveTextContent("09:59");
+      await expect.element(countdown()).toHaveTextContent("09:59");
 
-        // A background tab that reads its clock a little late still hears it.
-        returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
+      // A background tab that reads its clock a little late still hears it.
+      returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
 
-        await expect.element(phaseHeading("Work")).toBeVisible();
-        await expect
-          .poll(played)
-          .toStrictEqual(effects("break-begins", "work-begins"));
-      });
+      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect
+        .poll(played)
+        .toStrictEqual(effects("break-begins", "work-begins"));
     });
   });
 });

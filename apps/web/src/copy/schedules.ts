@@ -48,8 +48,8 @@ const SCHEDULES_COPY = {
       .map(([, short]) => short)
       .join(", ");
   },
-  clock: (hour: number, minute: string, morning: boolean): string => {
-    if (morning) {
+  clock: (hour: number, minute: string, isBeforeNoon: boolean): string => {
+    if (isBeforeNoon) {
       return `${String(hour)}:${minute} AM`;
     }
     return `${String(hour)}:${minute} PM`;

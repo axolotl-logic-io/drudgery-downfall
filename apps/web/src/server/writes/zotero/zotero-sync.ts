@@ -24,10 +24,10 @@ import {
   readNote,
   writeNote,
   writeTags,
+  ZoteroError,
   type ZoteroItem,
   type ZoteroKey,
   type ZoteroNote,
-  ZoteroProblem,
   type ZoteroTag,
 } from "@/server/infrastructure/zotero/zotero-api.ts";
 import {
@@ -53,12 +53,12 @@ import {
 const SEND_ATTEMPTS = 3;
 
 // A problem that stops a sync.
-class SyncStop extends Error {
+class SyncStoppedError extends Error {
   readonly problem: SyncProblem;
 
   constructor(problem: SyncProblem, options?: ErrorOptions) {
     super(`Zotero sync stopped: ${problem}`, options);
-    this.name = "SyncStop";
+    this.name = "SyncStoppedError";
     this.problem = problem;
   }
 }
@@ -85,18 +85,19 @@ interface Sending extends Sent {
   readonly tag: string;
 }
 
-// The connection the owner's list syncs through: SyncStop when there is
-// none, or it is to another Zotero account than the list's collection.
+// The connection the owner's list syncs through: SyncStoppedError when
+// there is none, or it is to another Zotero account than the list's
+// collection.
 async function connectionFor(
   owner: UserId,
   zoteroUserId: string | undefined,
 ): Promise<ZoteroConnectionKey> {
   const key = await readZoteroKey(owner);
   if (key === undefined) {
-    throw new SyncStop("access-ended");
+    throw new SyncStoppedError("access-ended");
   }
   if (zoteroUserId !== undefined && key.zoteroUserId !== zoteroUserId) {
-    throw new SyncStop("other-account");
+    throw new SyncStoppedError("other-account");
   }
   return key;
 }
@@ -108,10 +109,10 @@ async function problemOf(
   key: ZoteroConnectionKey | undefined,
   error: unknown,
 ): Promise<SyncProblem> {
-  if (error instanceof SyncStop) {
+  if (error instanceof SyncStoppedError) {
     return error.problem;
   }
-  if (!(error instanceof ZoteroProblem)) {
+  if (!(error instanceof ZoteroError)) {
     throw error;
   }
   if (error.kind === "access-ended") {
@@ -129,10 +130,10 @@ async function problemOf(
 function withCheckmark(
   tags: readonly ZoteroTag[],
   tag: string,
-  checked: boolean,
+  isChecked: boolean,
 ): ZoteroTag[] {
   const others = tags.filter((each) => each.tag !== tag);
-  if (checked) {
+  if (isChecked) {
     return [...others, { tag }];
   }
   return others;
@@ -150,8 +151,8 @@ async function sendChange(
     sending.skipped.add(change.itemKey);
     return;
   }
-  const has = item.tags.some(({ tag }) => tag === sending.tag);
-  if (has === change.checked) {
+  const hasTag = item.tags.some(({ tag }) => tag === sending.tag);
+  if (hasTag === change.checked) {
     sending.confirmed.set(change.itemKey, change.checked);
     return;
   }
@@ -161,7 +162,7 @@ async function sendChange(
     return;
   }
   if (attempt >= SEND_ATTEMPTS) {
-    throw new ZoteroProblem("unavailable", { operation: "sendChange" });
+    throw new ZoteroError("unavailable", { operation: "sendChange" });
   }
   await sendChange(
     sending,
@@ -172,14 +173,14 @@ async function sendChange(
 }
 
 // A note's text as Zotero now has it, unless Zotero refused it for lack of
-// permission: then SyncStop, without ending the connection, which still
-// reads the library.
+// permission: then SyncStoppedError, without ending the connection, which
+// still reads the library.
 async function noteWrite<T>(write: () => Promise<T>): Promise<T> {
   try {
     return await write();
   } catch (error) {
-    if (error instanceof ZoteroProblem && error.kind === "access-ended") {
-      throw new SyncStop("no-write-access", { cause: error });
+    if (error instanceof ZoteroError && error.kind === "access-ended") {
+      throw new SyncStoppedError("no-write-access", { cause: error });
     }
     throw error;
   }
@@ -224,7 +225,7 @@ async function sendNote(
     return;
   }
   if (attempt >= SEND_ATTEMPTS) {
-    throw new ZoteroProblem("unavailable", { operation: "sendNote" });
+    throw new ZoteroError("unavailable", { operation: "sendNote" });
   }
   let now: ZoteroNote | undefined;
   if (written === "changed") {
@@ -247,8 +248,8 @@ async function readNotesIfAllowed(
   try {
     return await readCollectionNotes(key, collectionKey);
   } catch (error) {
-    if (error instanceof ZoteroProblem && error.kind === "access-ended") {
-      return;
+    if (error instanceof ZoteroError && error.kind === "access-ended") {
+      return undefined;
     }
     throw error;
   }
@@ -260,9 +261,9 @@ function syncedReferences(
   confirmed: ReadonlyMap<string, boolean> = new Map(),
 ): SyncedReference[] {
   return inWorksCitedOrder(items).map((item) => {
-    let checked: boolean | null = null;
+    let isChecked: boolean | null = null;
     if (checkmarkTag !== undefined) {
-      checked =
+      isChecked =
         confirmed.get(item.key) ??
         item.tags.some(({ tag }) => tag === checkmarkTag);
     }
@@ -271,7 +272,7 @@ function syncedReferences(
       entry: item.entry,
       defaultCitationText: item.defaultCitationText,
       href: item.href,
-      checked,
+      checked: isChecked,
     };
   });
 }
@@ -325,7 +326,7 @@ async function sendChanges(
     return;
   }
   if (!key.writeAccess) {
-    throw new SyncStop("no-write-access");
+    throw new SyncStoppedError("no-write-access");
   }
   const sending = {
     ...sent,

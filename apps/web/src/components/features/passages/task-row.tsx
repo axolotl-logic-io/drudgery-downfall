@@ -86,11 +86,7 @@ function TaskRow({
       </span>
     );
   }
-  let checked: boolean | undefined;
   let toggleLabel: string = PASSAGES_COPY.checkOff;
-  if (list.type === "task") {
-    checked = checkedOff;
-  }
   if (checkedOff) {
     ({ uncheck: toggleLabel } = PASSAGES_COPY);
   }
@@ -117,10 +113,10 @@ function TaskRow({
   if (compact) {
     return (
       <li className="flex min-w-0 items-center gap-1.5 border-line/35 not-last:border-b">
-        {checked !== undefined && (
+        {list.type === "task" && (
           <TaskCheck
             compact={true}
-            checked={checked}
+            checked={checkedOff}
             busy={busy}
             label={`${toggleLabel} ${item.text}`}
             onChange={toggleCompact}

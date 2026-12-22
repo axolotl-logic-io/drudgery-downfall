@@ -75,26 +75,33 @@ function previewAppearance(format: Format): string {
   return `${PREVIEW_SURFACE} px-4 py-3`;
 }
 
-function previewBlock(
-  { key, kind, depth, runs }: ExportBlock,
-  word: boolean,
-): JSX.Element {
-  let layout: string | undefined;
-  if (!word) {
-    if (kind !== "section" || depth < 2) {
-      layout = undefined;
-    } else {
-      layout = RICH_INDENT[Math.min(depth, RICH_INDENT.length - 1)];
-    }
-  } else if (kind === "section") {
-    layout = `italic ${SECTION_INDENT[Math.min(depth, SECTION_INDENT.length - 1)] ?? ""}`;
-  } else if (kind === "title" || kind === "works-cited") {
-    layout = "text-center";
-  } else if (kind === "paragraph") {
-    layout = "indent-export-hanging";
-  } else {
-    layout = "ps-export-hanging -indent-export-hanging";
+// The rich preview sets every block alike, except that it indents a section
+// inside another.
+function richLayout({ kind, depth }: ExportBlock): string | undefined {
+  if (kind !== "section" || depth < 2) {
+    return undefined;
   }
+  return RICH_INDENT[Math.min(depth, RICH_INDENT.length - 1)];
+}
+
+// The Word preview follows the paper's own layout, block by block.
+function wordLayout({ kind, depth }: ExportBlock): string {
+  if (kind === "section") {
+    return `italic ${SECTION_INDENT[Math.min(depth, SECTION_INDENT.length - 1)] ?? ""}`;
+  }
+  if (kind === "title" || kind === "works-cited") {
+    return "text-center";
+  }
+  if (kind === "paragraph") {
+    return "indent-export-hanging";
+  }
+  return "ps-export-hanging -indent-export-hanging";
+}
+
+function previewBlock(
+  { key, kind, runs }: ExportBlock,
+  layout: string | undefined,
+): JSX.Element {
   let offset = 0;
   return (
     <p key={key} data-kind={kind} className={layout}>
@@ -119,17 +126,21 @@ function WordPreview({
   if (works === -1) {
     return (
       <div className={WORD_SHEET}>
-        {blocks.map((block) => previewBlock(block, true))}
+        {blocks.map((block) => previewBlock(block, wordLayout(block)))}
       </div>
     );
   }
   return (
     <>
       <div className={WORD_SHEET}>
-        {blocks.slice(0, works).map((block) => previewBlock(block, true))}
+        {blocks
+          .slice(0, works)
+          .map((block) => previewBlock(block, wordLayout(block)))}
       </div>
       <div className={WORD_SHEET}>
-        {blocks.slice(works).map((block) => previewBlock(block, true))}
+        {blocks
+          .slice(works)
+          .map((block) => previewBlock(block, wordLayout(block)))}
       </div>
     </>
   );
@@ -296,7 +307,9 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
               >
                 {name === "rich" && (
                   <div data-rich-export-preview="">
-                    {blocks.map((block) => previewBlock(block, false))}
+                    {blocks.map((block) =>
+                      previewBlock(block, richLayout(block)),
+                    )}
                   </div>
                 )}
                 {name === "plain" && (

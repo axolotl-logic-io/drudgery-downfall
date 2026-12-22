@@ -50,8 +50,8 @@ export class AppError extends Error {
   readonly errorCase: AppErrorCase;
   readonly digest: AppErrorCase;
 
-  constructor(errorCase: AppErrorCase, cause: unknown) {
-    super(USER_MESSAGES[errorCase], { cause });
+  constructor(errorCase: AppErrorCase, options: { readonly cause: unknown }) {
+    super(USER_MESSAGES[errorCase], options);
     this.name = "AppError";
     this.errorCase = errorCase;
     this.digest = errorCase;

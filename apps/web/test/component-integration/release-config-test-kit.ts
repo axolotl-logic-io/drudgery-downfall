@@ -71,7 +71,7 @@ function blockScalar(
   { lines, raw }: Document,
   index: number,
   indent: number,
-  folded: boolean,
+  isFolded: boolean,
 ): [string, number] {
   let end = index + 1;
   while (
@@ -87,7 +87,7 @@ function blockScalar(
   const texts = raw
     .slice(index + 1, end)
     .map((line) => line.slice(bodyIndent).trimEnd());
-  if (folded) {
+  if (isFolded) {
     return [texts.filter((text) => text !== "").join(" "), end];
   }
   return [texts.join("\n").trimEnd(), end];

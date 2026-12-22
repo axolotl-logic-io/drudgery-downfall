@@ -21,7 +21,7 @@ import { useTimerNow } from "@/hooks/use-timer-now.ts";
 import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { formatRemaining } from "@/shared/format/countdown.ts";
-import { sameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
 import {
   readAppliedTheme,
   subscribeToThemeChoice,
@@ -245,7 +245,7 @@ function TimerDisplay({
   if (
     shared === false &&
     current?.schedule !== undefined &&
-    sameSchedule(current.schedule, schedule)
+    isSameSchedule(current.schedule, schedule)
   ) {
     accountTimer = current;
   }

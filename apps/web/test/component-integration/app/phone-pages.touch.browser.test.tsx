@@ -163,9 +163,9 @@ function countLines(boxes: readonly DOMRect[]): number {
   const lineStarts = [...boxes]
     .sort((a, b) => a.top - b.top)
     .filter((box) => {
-      const startsLine = Math.round(box.top) >= Math.round(bottom);
+      const isFirstOnLine = Math.round(box.top) >= Math.round(bottom);
       bottom = Math.max(bottom, box.bottom);
-      return startsLine;
+      return isFirstOnLine;
     });
   return lineStarts.length;
 }

@@ -43,7 +43,8 @@ afterEach(() => {
 });
 
 function applyTheme(theme: Theme = DEFAULT_THEME): void {
-  for (const [name, value] of Object.entries(themeAttributes(theme))) {
+  const attributes = themeAttributes(theme);
+  for (const [name, value] of Object.entries(attributes)) {
     document.documentElement.setAttribute(name, value);
   }
 }

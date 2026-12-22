@@ -60,7 +60,7 @@ function PeriodHeading({
   if (cadence === "daily") {
     return <DateHeading date={start} today={today} />;
   }
-  const current = today !== "" && periodOf(today, cadence) === start;
+  const isCurrentPeriod = today !== "" && periodOf(today, cadence) === start;
   let name = <span>{monthOf(start)}</span>;
   if (cadence === "weekly") {
     name = (
@@ -74,7 +74,7 @@ function PeriodHeading({
     );
   }
   return (
-    <th className={DATE_HEADING} data-today={current} scope="col">
+    <th className={DATE_HEADING} data-today={isCurrentPeriod} scope="col">
       {name}
     </th>
   );

@@ -13,20 +13,20 @@ const meta = preview.meta({
 // on the docs page has a panel of its own.
 function panel(
   side: "left" | "right",
-  wide: boolean,
-): (open: boolean, change: (next: boolean) => void) => JSX.Element {
+  layout: "docked" | "drawer",
+): (isOpen: boolean, change: (next: boolean) => void) => JSX.Element {
   const dialogRef = createRef<HTMLDialogElement>();
-  return (open: boolean, change: (next: boolean) => void): JSX.Element => (
+  return (isOpen: boolean, change: (next: boolean) => void): JSX.Element => (
     <div className="relative min-h-96">
       <SidePanel
         className="side-panel-sidebar"
         dialogRef={dialogRef}
         labels={LABELS}
         onOpenChange={change}
-        open={open}
+        open={isOpen}
         side={side}
         trigger={TRIGGER}
-        wide={wide}
+        wide={layout === "docked"}
       >
         <p>Notes and the timer for this grimoire.</p>
       </SidePanel>
@@ -40,9 +40,9 @@ const LABELS = {
   collapse: "Close the panel",
 };
 const TRIGGER = { className: "end-0" };
-const DOCKED = panel("right", true);
-const DRAWER = panel("right", false);
-const LEFT_DRAWER = panel("left", false);
+const DOCKED = panel("right", "docked");
+const DRAWER = panel("right", "drawer");
+const LEFT_DRAWER = panel("left", "drawer");
 
 export const Docked = meta.story({
   render: () => <StoryState initial={true} view={DOCKED} />,

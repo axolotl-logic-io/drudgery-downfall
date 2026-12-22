@@ -41,19 +41,19 @@ import {
 } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
-import { useEntry } from "@/hooks/use-entry.ts";
+import { type AddOutcome, useEntry } from "@/hooks/use-entry.ts";
 import { useItemMove } from "@/hooks/use-item-move.ts";
 import { usePassageChanges } from "@/hooks/use-passage-changes.ts";
 import {
   type ReorderZone,
-  useCrossingInto,
+  useHasCrossingInto,
 } from "@/hooks/use-reorder-group.ts";
 import { useTallyCards } from "@/hooks/use-tally-cards.ts";
 import {
   shownCount,
   shownItems,
 } from "@/shared/rules/passages/passage-filters.ts";
-import { sameText } from "@/shared/rules/passages/task-text.ts";
+import { hasSameText } from "@/shared/rules/passages/task-text.ts";
 
 import { PassageAdd, PassageTaskGroups } from "./passage-add.tsx";
 import { TaskRow } from "./task-row.tsx";
@@ -121,7 +121,7 @@ function PassageCardTasks({
   readonly children: ReactNode;
 }): JSX.Element {
   const { list } = card;
-  const crossing = useCrossingInto(list.id);
+  const crossing = useHasCrossingInto(list.id);
   const size = GRIMOIRE_OVERVIEW_COPY.passageSize(list.type, count);
   let addLabel = GRIMOIRES_PAGE_COPY.addTo(list.name);
   let accessibleLabel: string | undefined;
@@ -196,9 +196,9 @@ function PassageCardTasks({
 function PassageTasks(props: PassageProps): JSX.Element {
   const { questId, list, contents, moveGrimoires, tallies, view } = props;
   const { type } = list;
-  const onGrimoires = view === "grimoires";
-  const showNumber = !(onGrimoires && props.heading === true);
-  const pinned = view === "pinned" || onGrimoires;
+  const isOnGrimoires = view === "grimoires";
+  const shouldShowNumber = !(isOnGrimoires && props.heading === true);
+  const isCard = view === "pinned" || isOnGrimoires;
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [cadence, setCadence] = useState<Cadence>();
@@ -217,7 +217,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
     (value: string): ReturnType<EditorOptions["validate"]> => {
       const checked = TASK_EDITOR.validate(value);
       if ("text" in checked) {
-        const same = contents.find((item) => sameText(item, checked.text));
+        const same = contents.find((item) => hasSameText(item, checked.text));
         if (same !== undefined) {
           return {
             problem: GRIMOIRE_OVERVIEW_COPY.adder.already(
@@ -231,8 +231,8 @@ function PassageTasks(props: PassageProps): JSX.Element {
     },
     [contents],
   );
-  function add(draft: string): Promise<boolean> {
-    return runOn(
+  async function add(draft: string): Promise<AddOutcome> {
+    const isAdded = await runOn(
       list,
       {
         kind: "add",
@@ -243,11 +243,15 @@ function PassageTasks(props: PassageProps): JSX.Element {
         status: PASSAGE_PAGE_COPY.added(draft, list.name),
       },
     );
+    if (isAdded) {
+      return "added";
+    }
+    return "refused";
   }
   const entry = useEntry(validate, add);
   const { inputRef } = entry;
   let fallback: RefObject<HTMLElement | null> = inputRef;
-  if (pinned) {
+  if (isCard) {
     fallback = addRef;
   }
   const { show: showMove, dialog: moveDialog } = useItemMove({
@@ -259,7 +263,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
   });
   const run = useCallback(
     (change: TaskChange): Promise<boolean> => {
-      if (!pinned || change.kind !== "check") {
+      if (!isCard || change.kind !== "check") {
         return runOn(list, change);
       }
       // A one-off task leaves the pinned passage when checked off, and a
@@ -274,7 +278,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
         },
       });
     },
-    [items, list, pinned, runOn, showCheck],
+    [items, list, isCard, runOn, showCheck],
   );
   const place = useCallback(
     (id: string, before: string | undefined): Promise<boolean> => {
@@ -335,8 +339,8 @@ function PassageTasks(props: PassageProps): JSX.Element {
         layout={layout}
         card={tallyCardOf(item)}
         match={match}
-        compact={onGrimoires}
-        showNumber={showNumber}
+        compact={isOnGrimoires}
+        showNumber={shouldShowNumber}
         showMove={showMove}
         onEdit={editItem}
       />
@@ -348,9 +352,9 @@ function PassageTasks(props: PassageProps): JSX.Element {
       list,
       run,
       match,
-      onGrimoires,
+      isOnGrimoires,
       showMove,
-      showNumber,
+      shouldShowNumber,
       tallyCardOf,
     ],
   );
@@ -358,11 +362,11 @@ function PassageTasks(props: PassageProps): JSX.Element {
     (
       rows: readonly Task[],
       label: string,
-      reorder = false,
+      order: "reorderable" | "fixed" = "fixed",
     ): JSX.Element | null => {
       let onMove: typeof place | undefined;
       let zone: ReorderZone | undefined;
-      if (reorder) {
+      if (order === "reorderable") {
         onMove = place;
         // A pinned passage's tasks move to and from the other pinned
         // passages, even while it has none.
@@ -398,7 +402,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
     const shown = shownItems(list, items);
     let tasks: ReactNode;
     if (props.view === "pinned") {
-      tasks = <NoticeSlot>{group(shown, list.name, true)}</NoticeSlot>;
+      tasks = <NoticeSlot>{group(shown, list.name, "reorderable")}</NoticeSlot>;
     } else {
       tasks = shown.map(row);
     }

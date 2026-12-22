@@ -39,7 +39,7 @@ import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 
 interface Morning {
@@ -209,7 +209,7 @@ describe("use_case_recurring_tasks", () => {
   test("midnight comes in the owner's time zone", async () => {
     const { owner, quest, tasksPassage, stretch } = await morningTasks();
 
-    await expect(saveTimeZone(owner.id, KIRITIMATI)).resolves.toBe(true);
+    await expect(saveTimeZone(owner.id, KIRITIMATI)).resolves.toBe("saved");
 
     // 22:00 on the 10th in Kiritimati, and 08:00 on the 10th in UTC.
     await checkOffAt(
@@ -218,16 +218,16 @@ describe("use_case_recurring_tasks", () => {
       { id: stretch.id, number: stretch.taskNumber ?? 0 },
       { at: new Date("2026-03-10T08:00:00Z"), timeZone: KIRITIMATI },
     );
-    async function checkedOffAt(now: Date): Promise<boolean | undefined> {
+    async function isCheckedOffAt(now: Date): Promise<boolean | undefined> {
       const [read] = await readTasks(owner.id, quest.id, tasksPassage.id, now);
       return read?.checkedOff;
     }
 
     // Both instants fall on the 10th in UTC.
     await expect(
-      checkedOffAt(new Date(KIRITIMATI_MIDNIGHT.getTime() - 1)),
+      isCheckedOffAt(new Date(KIRITIMATI_MIDNIGHT.getTime() - 1)),
     ).resolves.toBe(true);
-    await expect(checkedOffAt(KIRITIMATI_MIDNIGHT)).resolves.toBe(false);
+    await expect(isCheckedOffAt(KIRITIMATI_MIDNIGHT)).resolves.toBe(false);
   });
 
   test.for(["weekly", "monthly"] as const)(
@@ -236,7 +236,9 @@ describe("use_case_recurring_tasks", () => {
       const { owner, quest, tasksPassage } = await morning(cadence);
       // The Sunday or the 1st this period started on.
       const start = periodOf(localDate(NOW, "UTC"), cadence);
-      async function checkedOn(date: string): Promise<boolean | undefined> {
+      async function isStillCheckedOffFrom(
+        date: string,
+      ): Promise<boolean | undefined> {
         await getDb()
           .update(tasks)
           .set({ checkedOffOn: date })
@@ -250,8 +252,10 @@ describe("use_case_recurring_tasks", () => {
         return stretch?.checkedOff;
       }
 
-      await expect(checkedOn(start)).resolves.toBe(true);
-      await expect(checkedOn(addDays(start, -1))).resolves.toBe(false);
+      await expect(isStillCheckedOffFrom(start)).resolves.toBe(true);
+      await expect(isStillCheckedOffFrom(addDays(start, -1))).resolves.toBe(
+        false,
+      );
     },
   );
 
@@ -305,7 +309,7 @@ describe("use_case_recurring_tasks", () => {
     let historyRequest: PassageHistoryRequest | undefined;
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readStreakGrimoires(owner.id),
         async () => {
           const saved = await changeTaskAction({ ...target, change: edit });
@@ -405,7 +409,7 @@ describe("use_case_daily_streaks", () => {
   test("a task done today reads not done from the owner's midnight, not UTC's", async () => {
     const { owner, quest, stretch } = await morningTasks();
 
-    await expect(saveTimeZone(owner.id, TOKYO)).resolves.toBe(true);
+    await expect(saveTimeZone(owner.id, TOKYO)).resolves.toBe("saved");
 
     await addedAt(quest, ADDED);
     const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
@@ -448,7 +452,7 @@ describe("use_case_daily_streaks", () => {
   test("the day the clocks change ends at the owner's midnight", async () => {
     const { owner, quest, stretch } = await morningTasks();
 
-    await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe(true);
+    await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe("saved");
 
     await addedAt(quest, ADDED);
     const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
@@ -491,7 +495,7 @@ describe("use_case_daily_streaks", () => {
   test("a weekly task resets at the owner's Sunday midnight", async () => {
     const { owner, quest, stretch } = await morningTasks("weekly");
 
-    await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe(true);
+    await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe("saved");
 
     await addedAt(quest, ADDED);
 
@@ -604,7 +608,7 @@ describe("use_case_home_streaks", () => {
         { date: earlier, number, done: true },
         NOW,
       ),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
     await expect(checkOffDates(owner, quest, number)).resolves.toStrictEqual([
       earlier,
       yesterday,
@@ -620,7 +624,7 @@ describe("use_case_home_streaks", () => {
         { date: yesterday, number, done: false },
         NOW,
       ),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
     await expect(checkOffDates(owner, quest, number)).resolves.toStrictEqual([
       earlier,
     ]);
@@ -647,7 +651,7 @@ describe("use_case_home_streaks", () => {
         },
         TOKYO_MIDNIGHT,
       ),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
     await expect(streakAt(owner, quest, TOKYO_MIDNIGHT)).resolves.toMatchObject(
       {
         today: addDays(rendered.today, 1),
@@ -669,7 +673,7 @@ describe("use_case_home_streaks", () => {
         number: stretch.taskNumber,
         done: true,
       }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
     await expect(
       readTasksNow(owner.id, quest.id, tasksPassage.id),
     ).resolves.toContainEqual(
@@ -708,7 +712,7 @@ describe("use_case_home_streaks", () => {
         { date: earlier, number, done: true },
         NOW,
       ),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
     await expect(checkOffDates(owner, quest, number)).resolves.toStrictEqual([
       earlier,
     ]);
@@ -751,12 +755,17 @@ describe("use_case_home_streaks", () => {
         ),
         markTaskPeriod(stranger.id, quest.id, mark, NOW),
       ]),
-    ).resolves.toStrictEqual([false, false, false, false]);
+    ).resolves.toStrictEqual([
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+    ]);
 
     await changeGrimoireStatus(owner.id, quest.id, "deleted");
 
     await expect(markTaskPeriod(owner.id, quest.id, mark, NOW)).resolves.toBe(
-      false,
+      "unavailable",
     );
     await expect(checkOffDates(owner, quest, number)).resolves.toStrictEqual([
       today,
@@ -788,7 +797,7 @@ describe("use_case_home_streaks with weeks", () => {
         { date: addDays(lastWeek, THURSDAY), number, done: true },
         now,
       ),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
     await expect(
       checkOffDates(owner, quest, number, now),
     ).resolves.toStrictEqual([lastWeek, today]);
@@ -812,7 +821,7 @@ describe("use_case_home_streaks with weeks", () => {
           now,
         ),
       ]),
-    ).resolves.toStrictEqual([false, false]);
+    ).resolves.toStrictEqual(["unavailable", "unavailable"]);
 
     await expect(
       markTaskPeriod(
@@ -821,7 +830,7 @@ describe("use_case_home_streaks with weeks", () => {
         { date: addDays(lastWeek, SATURDAY), number, done: false },
         now,
       ),
-    ).resolves.toBe(true);
+    ).resolves.toBe("saved");
     await expect(
       checkOffDates(owner, quest, number, now),
     ).resolves.toStrictEqual([today]);

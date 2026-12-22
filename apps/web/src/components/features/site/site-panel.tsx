@@ -18,11 +18,11 @@ import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { CREDITS_COPY } from "@/copy/credits.ts";
 import { SITE_PANEL_COPY } from "@/copy/site.ts";
 import { usePanelLocation } from "@/hooks/use-panel-location.ts";
-import { useWideScreen } from "@/hooks/use-wide-screen.ts";
+import { useIsWideScreen } from "@/hooks/use-wide-screen.ts";
 
 // Whether a plain click follows a panel link in this tab, which closes the
 // panel at once. A click that opens the link elsewhere leaves it open.
-function followsHere(event: MouseEvent<HTMLAnchorElement>): boolean {
+function willOpenHere(event: MouseEvent<HTMLAnchorElement>): boolean {
   return !(
     event.defaultPrevented ||
     event.button !== 0 ||
@@ -46,7 +46,7 @@ function keepRoomFor(link: HTMLAnchorElement, dialog: HTMLDialogElement): void {
 // Closes the panel when followed, even to the page already shown.
 function closeOnFollow(event: MouseEvent<HTMLAnchorElement>): void {
   const dialog = event.currentTarget.closest("dialog");
-  if (dialog === null || !followsHere(event)) {
+  if (dialog === null || !willOpenHere(event)) {
     return;
   }
   keepRoomFor(event.currentTarget, dialog);
@@ -82,12 +82,12 @@ function SitePanelShell({
   readonly location?: string;
 }): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const wide = useWideScreen();
+  const wide = useIsWideScreen();
   const [openedAt, setOpenedAt] = useState<
     { readonly location: string | undefined } | undefined
   >(undefined);
-  const open = openedAt !== undefined && openedAt.location === location;
-  if (openedAt !== undefined && !open) {
+  const isOpen = openedAt !== undefined && openedAt.location === location;
+  if (openedAt !== undefined && !isOpen) {
     setOpenedAt(undefined);
   }
   useLayoutEffect(() => {
@@ -97,8 +97,8 @@ function SitePanelShell({
   }, [location]);
 
   const changeOpen = useCallback(
-    (next: boolean): void => {
-      if (next) {
+    (shouldOpen: boolean): void => {
+      if (shouldOpen) {
         dialogRef.current?.removeAttribute("data-leaving");
         setOpenedAt({ location });
       } else {
@@ -110,9 +110,9 @@ function SitePanelShell({
 
   // A click beside the docked site panel closes it unless a dialog is in
   // front. A link keeps the breadcrumbs' room until its page shows.
-  useEffect(() => {
-    if (!(open && wide)) {
-      return;
+  useEffect((): (() => void) | undefined => {
+    if (!(isOpen && wide)) {
+      return undefined;
     }
     function closeFromBeside(event: PointerEvent): void {
       const { target } = event;
@@ -143,7 +143,7 @@ function SitePanelShell({
     return (): void => {
       document.removeEventListener("pointerdown", closeFromBeside, true);
     };
-  }, [open, wide]);
+  }, [isOpen, wide]);
 
   return (
     <SidePanel
@@ -151,7 +151,7 @@ function SitePanelShell({
       dialogRef={dialogRef}
       trigger={{ className: "start-0 bg-navigation-surface" }}
       side="left"
-      open={open}
+      open={isOpen}
       wide={wide}
       onOpenChange={changeOpen}
       labels={{

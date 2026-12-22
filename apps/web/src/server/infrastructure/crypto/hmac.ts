@@ -24,7 +24,7 @@ async function hmacSha256(
 // Whether two strings are equal, taking the same time however much of them
 // matches and whatever their lengths. Both are signed with a fresh random
 // key, and Web Crypto compares the signatures in constant time.
-async function constantTimeEqual(
+async function isEqualInConstantTime(
   actual: string,
   expected: string,
 ): Promise<boolean> {
@@ -59,4 +59,4 @@ async function hmacSha1(secret: string, message: string): Promise<ArrayBuffer> {
   return crypto.subtle.sign(params.name, key, ENCODER.encode(message));
 }
 
-export { constantTimeEqual, hmacSha1, hmacSha256 };
+export { hmacSha1, hmacSha256, isEqualInConstantTime };

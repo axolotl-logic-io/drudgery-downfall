@@ -87,8 +87,10 @@ function checkSuiteEnvironment(): void {
   const databaseUrl = processSetting("databaseUrl");
   const emailTransport = processSetting("emailTransport");
   const suites: readonly Suite[] = ["server", "system"];
-  const ours = suites.some((suite) => localDatabase(suite).url === databaseUrl);
-  if (!ours || emailTransport !== "outbox") {
+  const isSuiteDatabase = suites.some(
+    (suite) => localDatabase(suite).url === databaseUrl,
+  );
+  if (!isSuiteDatabase || emailTransport !== "outbox") {
     throw new Error(
       "These tests run only with their suite's settings: run them through mise run //apps/web:test:server or the relevant built-site test task.",
     );

@@ -54,10 +54,10 @@ function decoded(text: string): string {
 }
 
 // Whether text inside the tag is italic, given whether text around it is.
-function italicInside(
+function isItalicInside(
   name: string,
   attributes: string,
-  around: boolean,
+  isItalicAround: boolean,
 ): boolean {
   if (ITALIC_TAGS.has(name)) {
     return true;
@@ -68,7 +68,7 @@ function italicInside(
   if (NORMAL_STYLE.test(attributes)) {
     return false;
   }
-  return around;
+  return isItalicAround;
 }
 
 // Runs with each stretch of white space made one space, with none at either
@@ -124,7 +124,7 @@ function entryFromBib(html: string): WorksCitedEntry {
     if (!empty && closing === "/" && italics.length > 1) {
       italics.pop();
     } else if (!empty && closing === "") {
-      italics.push(italicInside(name, attributes, italics.at(-1) === true));
+      italics.push(isItalicInside(name, attributes, italics.at(-1) === true));
     }
   }
   runs.push({ text: decoded(html.slice(at)), italic: italics.at(-1) === true });
@@ -172,10 +172,10 @@ function inWorksCitedOrder<
 
 // Whether the entry's text holds the search, ignoring case and the
 // search's surrounding spaces.
-function entryHolds(entry: WorksCitedEntry, search: string): boolean {
+function doesEntryMatch(entry: WorksCitedEntry, search: string): boolean {
   return plainText(entry)
     .toLocaleLowerCase()
     .includes(search.trim().toLocaleLowerCase());
 }
 
-export { decoded, entryFromBib, entryHolds, inWorksCitedOrder, plainText };
+export { decoded, doesEntryMatch, entryFromBib, inWorksCitedOrder, plainText };

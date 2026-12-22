@@ -1,8 +1,5 @@
-function requireTestCondition(
-  condition: boolean,
-  message: string,
-): asserts condition {
-  if (!condition) {
+function requireTestCondition(isMet: boolean, message: string): asserts isMet {
+  if (!isMet) {
     throw new Error(message);
   }
 }

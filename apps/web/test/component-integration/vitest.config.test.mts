@@ -33,7 +33,7 @@ function browserProjects(): BrowserProject[] {
   });
 }
 
-describe("Vitest configuration", () => {
+describe("the Vitest configuration", () => {
   test("every browser project runs in Chromium only", () => {
     const projects = browserProjects();
 

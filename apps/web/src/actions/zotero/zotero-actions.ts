@@ -114,7 +114,10 @@ function draftOf(form: FormData): Record<string, string> {
 }
 
 // Whether the user owns the quest: only its owner sets up its lists.
-async function owns(user: UserId, questId: GrimoireId): Promise<boolean> {
+async function isGrimoireOwner(
+  user: UserId,
+  questId: GrimoireId,
+): Promise<boolean> {
   const quest = await getGrimoire(user, questId);
   return quest !== undefined && quest.sharing.kind !== "joined";
 }
@@ -122,10 +125,10 @@ async function owns(user: UserId, questId: GrimoireId): Promise<boolean> {
 // The tag a checkable form names, undefined when it isn't checkable, or
 // null when it names none.
 function tagOf(
-  checkable: boolean,
+  isCheckable: boolean,
   tag: string | undefined,
 ): string | undefined | null {
-  if (!checkable) {
+  if (!isCheckable) {
     return undefined;
   }
   return CHECKMARK_TAG.safeParse(tag).data ?? null;
@@ -154,7 +157,9 @@ async function connectZoteroAction(
 ): Promise<ZoteroFormState> {
   const user = await requireUser();
   const input = CONNECT_FORM.safeParse(draftOf(form));
-  if (!(input.success && (await owns(user.id, input.data.questId)))) {
+  if (
+    !(input.success && (await isGrimoireOwner(user.id, input.data.questId)))
+  ) {
     return { error: ZOTERO_COPY.settings.unavailable };
   }
   const { questId, section, write } = input.data;
@@ -166,7 +171,7 @@ async function connectZoteroAction(
   if (started.kind !== "authorize") {
     return { error: ZOTERO_COPY.problems[started.kind] };
   }
-  redirect(started.url);
+  return redirect(started.url);
 }
 
 // Imports the chosen collection as a new list at the end of the owner's
@@ -191,7 +196,7 @@ async function createZoteroPassageAction(
     async (): Promise<
       PassageId | PassageNameConflict | "missing" | SyncProblem
     > => {
-      if (!(await owns(user.id, questId))) {
+      if (!(await isGrimoireOwner(user.id, questId))) {
         return "missing";
       }
       return importZoteroCollection(user.id, questId, {
@@ -213,7 +218,7 @@ async function createZoteroPassageAction(
   if (problem !== undefined) {
     return { draft, error: ZOTERO_COPY.problems[problem] };
   }
-  redirect(grimoirePath(questId, outcome));
+  return redirect(grimoirePath(questId, outcome));
 }
 
 // Validates the button's input and translates each store outcome into
@@ -379,14 +384,12 @@ async function discardZoteroChangesAction(
   const user = await requireUser();
   const input = PASSAGE_ARGUMENTS.safeParse({ questId, listId });
   if (
-    !(
-      input.success &&
-      (await discardZoteroChanges(
-        user.id,
-        input.data.questId,
-        input.data.listId,
-      ))
-    )
+    !input.success ||
+    (await discardZoteroChanges(
+      user.id,
+      input.data.questId,
+      input.data.listId,
+    )) === "missing"
   ) {
     return { ok: false, message: ZOTERO_COPY.settings.unavailable };
   }
@@ -401,18 +404,16 @@ async function removeZoteroPassageAction(
   const user = await requireUser();
   const input = PASSAGE_ARGUMENTS.safeParse({ questId, listId });
   if (
-    !(
-      input.success &&
-      (await removeZoteroPassage(
-        user.id,
-        input.data.questId,
-        input.data.listId,
-      ))
-    )
+    !input.success ||
+    (await removeZoteroPassage(
+      user.id,
+      input.data.questId,
+      input.data.listId,
+    )) === "missing"
   ) {
     return { ok: false, message: ZOTERO_COPY.settings.unavailable };
   }
-  redirect(grimoirePath(input.data.questId));
+  return redirect(grimoirePath(input.data.questId));
 }
 
 // Ends the user's Zotero connection and revokes its key.

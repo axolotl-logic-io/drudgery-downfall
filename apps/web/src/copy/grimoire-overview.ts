@@ -63,8 +63,8 @@ const GRIMOIRE_OVERVIEW_COPY = {
     add: "Add",
     adding: "Adding…",
     // Why the text is refused: the passage has a task with that text.
-    already: (text: string, done: boolean): string => {
-      if (done) {
+    already: (text: string, isCheckedOff: boolean): string => {
+      if (isCheckedOff) {
         return `“${text}” is already done.`;
       }
       return `“${text}” is already in this passage.`;

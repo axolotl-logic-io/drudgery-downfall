@@ -69,9 +69,11 @@ function EditableListRow({
   // The dialog takes focus from the closing menu, and gives it back to the
   // menu's button.
   const keepFocusForSplit = useCallback((): boolean => {
-    const restore = !(splitting === true || focusTakenRef.current === true);
+    const shouldRestoreFocus = !(
+      splitting === true || focusTakenRef.current === true
+    );
     focusTakenRef.current = false;
-    return restore;
+    return shouldRestoreFocus;
   }, [splitting]);
   const returnFocus = useCallback((): boolean => {
     moreRef.current?.focus();
@@ -95,16 +97,16 @@ function EditableListRow({
   const toggleItem = useCallback((): void => {
     reportAsyncEventFailure(check?.toggle());
   }, [check]);
-  const withControl = check !== undefined;
-  const card = layout === "cards";
+  const hasCheckbox = check !== undefined;
+  const isCard = layout === "cards";
   let columns = "grid-cols-row-actions max-item-actions:grid-cols-1";
-  if (withControl) {
+  if (hasCheckbox) {
     columns = "grid-cols-control-row max-item-actions:grid-cols-row-leading";
   }
   const rowStyle = mergeClasses(
     "relative grid min-w-0 items-start rounded-control hover:bg-field/60 focus-within:bg-field/60",
     columns,
-    card &&
+    isCard &&
       "border border-line/60 bg-surface px-3 pb-3 hover:bg-surface focus-within:bg-surface",
   );
   return (
@@ -128,8 +130,8 @@ function EditableListRow({
         data-completed={check?.checked}
         className={mergeClasses(
           "min-w-0 whitespace-pre-wrap",
-          withControl && "max-item-actions:font-semibold",
-          card && "font-semibold",
+          hasCheckbox && "max-item-actions:font-semibold",
+          isCard && "font-semibold",
         )}
         aria-label={EDITABLE_LIST_COPY.edit(editLabel, text)}
         onClick={editText}
@@ -179,7 +181,7 @@ function EditableListRow({
         <span
           className={mergeClasses(
             "col-start-1 -col-end-1 min-w-0 max-item-actions:-col-end-1",
-            !card && "-mt-1.5 pb-2.5",
+            !isCard && "-mt-1.5 pb-2.5",
           )}
         >
           {detail}

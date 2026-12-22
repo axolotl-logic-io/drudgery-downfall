@@ -31,10 +31,13 @@ const SHOW_ARGUMENTS = z.object({
 
 async function pinGrimoireAction(
   questId: string,
-  pinned: boolean,
+  shouldBePinned: boolean,
 ): Promise<PinActionResult> {
   const user = await requireUser();
-  const input = PIN_ARGUMENTS.safeParse({ questId, pinned });
+  const input = PIN_ARGUMENTS.safeParse({
+    questId,
+    pinned: shouldBePinned,
+  });
   if (!input.success) {
     return { ok: false };
   }

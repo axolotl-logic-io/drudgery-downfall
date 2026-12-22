@@ -100,5 +100,5 @@ async function recordWords(
   );
 }
 
-export type { WordChange };
+export type { ChangeKind, WordChange };
 export { recordWords };

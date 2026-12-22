@@ -57,10 +57,10 @@ async function taskPeriodName(): Promise<string> {
   return HOME_COPY.square(TASK, periodName("daily", yesterday));
 }
 
-function markTask(page: Page, name: string, pressed: boolean): Action {
+function markTask(page: Page, name: string, isPressed: boolean): Action {
   return visible(
     page.getByRole(...named("button", name)),
-    page.getByRole(...named("button", name, { pressed })),
+    page.getByRole(...named("button", name, { pressed: isPressed })),
   );
 }
 

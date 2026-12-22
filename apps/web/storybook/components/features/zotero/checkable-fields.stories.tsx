@@ -5,13 +5,13 @@ import preview from "../../../../.storybook/preview.tsx";
 import { StoryState } from "../../../fixtures/story-state.tsx";
 
 function fields(
-  checkable: boolean,
+  isCheckable: boolean,
   onCheckable: (next: boolean) => void,
 ): JSX.Element {
   return (
     <form>
       <CheckableFields
-        checkable={checkable}
+        checkable={isCheckable}
         onCheckable={onCheckable}
         tag="read"
       />

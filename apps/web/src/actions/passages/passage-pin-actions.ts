@@ -32,10 +32,14 @@ const PLACE_ARGUMENTS = z
 async function pinPassageAction(
   questId: string,
   listId: string,
-  pinned: boolean,
+  shouldBePinned: boolean,
 ): Promise<PinActionResult> {
   const user = await requireUser();
-  const input = PIN_ARGUMENTS.safeParse({ questId, listId, pinned });
+  const input = PIN_ARGUMENTS.safeParse({
+    questId,
+    listId,
+    pinned: shouldBePinned,
+  });
   if (!input.success) {
     return { ok: false };
   }

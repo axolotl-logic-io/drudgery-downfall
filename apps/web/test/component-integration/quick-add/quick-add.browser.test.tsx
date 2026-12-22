@@ -81,7 +81,7 @@ async function openQuickAdd(
   await quickAdd.open(options);
 }
 
-describe("Quick Add", () => {
+describe("the Quick Add dialog", () => {
   beforeEach(() => {
     applyTheme();
   });

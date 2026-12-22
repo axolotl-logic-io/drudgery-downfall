@@ -111,11 +111,12 @@ function applyThemeOverride(theme: Theme | undefined): void {
   }
 }
 
-// The Set-Cookie header that saves a theme for a year.
-function themeCookieHeader(theme: Theme, secure: boolean): string {
+// The Set-Cookie header that saves a theme for a year. Over HTTPS, the
+// browser sends the cookie back only over HTTPS.
+function themeCookieHeader(theme: Theme, isHttps: boolean): string {
   const maxAge = DAYS_PER_YEAR * SECONDS_PER_DAY;
   const cookie = `${COOKIE_NAME}=${theme}; Path=/; SameSite=Lax; Max-Age=${maxAge}`;
-  if (secure) {
+  if (isHttps) {
     return `${cookie}; Secure`;
   }
   return cookie;

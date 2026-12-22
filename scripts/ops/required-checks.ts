@@ -114,7 +114,7 @@ function listed(names: readonly string[]): string {
 // keeping its `strict` setting, on one line for bash or zsh.
 function patchCommand(
   branch: string,
-  strict: boolean,
+  isStrict: boolean,
   names: readonly string[],
 ): string {
   // The API's snake_case names, written out as JSON.
@@ -122,7 +122,7 @@ function patchCommand(
     (context) =>
       `{"context":${JSON.stringify(context)},"app_id":${GITHUB_ACTIONS}}`,
   );
-  const body = `{"strict":${JSON.stringify(strict)},"checks":[${checks.join(",")}]}`;
+  const body = `{"strict":${JSON.stringify(isStrict)},"checks":[${checks.join(",")}]}`;
   return `  gh api --method PATCH ${REPOSITORY}/branches/${branch}/protection/required_status_checks --input - <<< '${body}'`;
 }
 

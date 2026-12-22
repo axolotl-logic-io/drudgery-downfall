@@ -16,7 +16,7 @@ import { TIMER_COPY } from "@/copy/timer.ts";
 import type { UserId } from "@/domain/ids.ts";
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { useCopyUrl } from "@/hooks/use-copy-url.ts";
-import { useHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/use-hydrated.ts";
 import { useThemeChoice } from "@/hooks/use-theme-choice.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
@@ -61,7 +61,7 @@ function ObsUrlGenerator({
   readonly account: UserId;
   readonly schedule: TimerSchedule | undefined;
 }): JSX.Element {
-  const hydrated = useHydrated();
+  const hydrated = useIsHydrated();
   const preference = useThemeChoice();
   const [opened, setOpened] = useState(false);
   const [selected, setSelected] = useState<Theme | undefined>(undefined);
@@ -76,9 +76,9 @@ function ObsUrlGenerator({
     ).href;
   }
   const { copy, forget } = useCopyUrl(url, TIMER_COPY.obsCopyFailed);
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     if (opened === false || url === "") {
-      return;
+      return undefined;
     }
     return forget;
   }, [opened, forget, url]);

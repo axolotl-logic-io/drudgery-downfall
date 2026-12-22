@@ -41,7 +41,7 @@ function withChange(
   { id, change }: ShownChange,
 ): TallyGrimoire | undefined {
   if (tallies === undefined) {
-    return;
+    return undefined;
   }
   return withTallyChange(tallies, id, change);
 }
@@ -49,7 +49,7 @@ function withChange(
 function useTallyCards(
   questId: GrimoireId,
   tallies: TallyGrimoire | undefined,
-  passageBusy: boolean,
+  isPassageBusy: boolean,
 ): (item: Task) => TallyOf | undefined {
   const report = useGrimoireActionNotification();
   const { start, busy } = useGrimoireAction(
@@ -69,7 +69,7 @@ function useTallyCards(
   return function cardOf(item: Task): TallyOf | undefined {
     const tally = shown?.tallies.find((each) => each.id === item.id);
     if (shown === undefined || tally === undefined) {
-      return;
+      return undefined;
     }
     const { today } = shown;
     function run(change: TallyChange, refused: () => void): void {
@@ -87,7 +87,7 @@ function useTallyCards(
     return {
       tally,
       today,
-      busy: busy || passageBusy,
+      busy: busy || isPassageBusy,
       changes: {
         increment: (amount: string, refused: () => void): void => {
           run({ kind: "increment", amount }, refused);

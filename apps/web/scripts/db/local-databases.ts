@@ -25,7 +25,9 @@ function urlOn(database: LocalDatabase, name: string): string {
 
 // A local server that isn't the pinned image of the Compose server on its
 // port. Its message holds no credentials, so callers may print it.
-class WrongServerError extends Error {}
+class WrongServerError extends Error {
+  override name = "WrongServerError";
+}
 
 // Runs work on the maintenance database of database's server, refusing a
 // server that isn't the Compose image's version. The check rides on the
@@ -57,7 +59,7 @@ async function onServer<T>(
   }
 }
 
-async function databaseExists(database: LocalDatabase): Promise<boolean> {
+async function doesDatabaseExist(database: LocalDatabase): Promise<boolean> {
   return await onServer(database, async (client) => {
     const { rowCount } = await client.query(
       "SELECT 1 FROM pg_database WHERE datname = $1",
@@ -97,7 +99,7 @@ async function resetDatabase(
 }
 
 export {
-  databaseExists,
+  doesDatabaseExist,
   dropDatabase,
   migrateDatabase,
   resetDatabase,

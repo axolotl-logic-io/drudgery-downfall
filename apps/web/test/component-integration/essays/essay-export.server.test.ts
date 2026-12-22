@@ -17,7 +17,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";
 
 describe("essay export", () => {
@@ -74,7 +74,7 @@ describe("essay export", () => {
     const text = `The river rose. ${citationMarker(citation)}`;
 
     await expect(
-      writeExpiresRead(read, async () => {
+      doesWriteExpireRead(read, async () => {
         expect(
           (await saveParagraph(owner.id, address, { id, version, text })).kind,
         ).toBe("saved");

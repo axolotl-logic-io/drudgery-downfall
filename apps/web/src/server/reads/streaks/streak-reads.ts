@@ -39,51 +39,54 @@ async function readTaskHistory(
   now: Date,
 ): Promise<TaskHistory | undefined> {
   await keepGrimoireReadToday(user, questId);
-  return await withAppErrors("readTaskHistory", async () => {
-    const db = getDb();
-    const [quest] = await db
-      .select({
-        timeZone: users.timeZone,
-        today: sql<string>`(${databaseInstant(now)} at time zone ${users.timeZone})::date::text`,
-      })
-      .from(quests)
-      .innerJoin(users, eq(users.id, quests.userId))
-      .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
-    if (quest === undefined) {
-      return;
-    }
-    const rows = await db
-      .selectDistinct({
-        source: events.source,
-        date: sql<string>`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone ${quest.timeZone})::date)::text`,
-      })
-      .from(events)
-      .where(
-        and(
-          eq(events.questId, questId),
-          checkOffInGrimoireOpenTo(user),
-          gte(
-            events.gainedAt,
-            sql`${databaseInstant(now)} - make_interval(days => ${HISTORY_DAYS + 1})`,
-          ),
-        ),
-      );
-    const dates = new Map<number, string[]>();
-    for (const { source, date } of rows) {
-      const number = Number(source);
-      if (Number.isInteger(number)) {
-        dates.set(number, [...(dates.get(number) ?? []), date]);
+  return await withAppErrors(
+    "readTaskHistory",
+    async (): Promise<TaskHistory | undefined> => {
+      const db = getDb();
+      const [quest] = await db
+        .select({
+          timeZone: users.timeZone,
+          today: sql<string>`(${databaseInstant(now)} at time zone ${users.timeZone})::date::text`,
+        })
+        .from(quests)
+        .innerJoin(users, eq(users.id, quests.userId))
+        .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
+      if (quest === undefined) {
+        return undefined;
       }
-    }
-    return {
-      today: quest.today,
-      timeZone: quest.timeZone,
-      checkOffs: [...dates].map(([number, each]) => ({
-        number,
-        dates: each.toSorted(),
-      })),
-    };
-  });
+      const rows = await db
+        .selectDistinct({
+          source: events.source,
+          date: sql<string>`coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone ${quest.timeZone})::date)::text`,
+        })
+        .from(events)
+        .where(
+          and(
+            eq(events.questId, questId),
+            checkOffInGrimoireOpenTo(user),
+            gte(
+              events.gainedAt,
+              sql`${databaseInstant(now)} - make_interval(days => ${HISTORY_DAYS + 1})`,
+            ),
+          ),
+        );
+      const dates = new Map<number, string[]>();
+      for (const { source, date } of rows) {
+        const number = Number(source);
+        if (Number.isInteger(number)) {
+          dates.set(number, [...(dates.get(number) ?? []), date]);
+        }
+      }
+      return {
+        today: quest.today,
+        timeZone: quest.timeZone,
+        checkOffs: [...dates].map(([number, each]) => ({
+          number,
+          dates: each.toSorted(),
+        })),
+      };
+    },
+  );
 }
 
 // The quest's recurring tasks, in list order, across its task lists, each

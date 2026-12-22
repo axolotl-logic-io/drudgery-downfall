@@ -26,7 +26,7 @@ function hasTrailHeading(): boolean {
   return document.querySelector("[data-trail-heading]") !== null;
 }
 
-function noTrailHeadingOnServer(): boolean {
+function hasTrailHeadingOnServer(): boolean {
   return false;
 }
 
@@ -61,7 +61,7 @@ function PageError({
   const banded = useSyncExternalStore(
     subscribeToNothing,
     hasTrailHeading,
-    noTrailHeadingOnServer,
+    hasTrailHeadingOnServer,
   );
   let headingLevel: "h1" | "h2" = "h1";
   if (banded) {

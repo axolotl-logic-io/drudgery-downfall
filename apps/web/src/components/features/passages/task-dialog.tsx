@@ -14,7 +14,7 @@ import type { Passage } from "@/domain/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
 import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
-import { sameText } from "@/shared/rules/passages/task-text.ts";
+import { hasSameText } from "@/shared/rules/passages/task-text.ts";
 
 import { TaskComposer } from "./task-composer.tsx";
 
@@ -64,8 +64,8 @@ function TaskDialog({
   const validate = useCallback(
     (text: string): ReturnType<EditorOptions["validate"]> => {
       const checked = TASK_EDITOR.validate(text);
-      if ("text" in checked && !sameText({ text: initial }, checked.text)) {
-        const same = contents.find((item) => sameText(item, checked.text));
+      if ("text" in checked && !hasSameText({ text: initial }, checked.text)) {
+        const same = contents.find((item) => hasSameText(item, checked.text));
         if (same !== undefined) {
           return { problem: ADD_COPY.already(same.text, same.checkedOff) };
         }
@@ -78,15 +78,15 @@ function TaskDialog({
     ({ text, cadence }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       let change: TaskChange;
       if (choice.kind === "edit") {
-        const cadenceChanged = type === "task" && cadence !== initialCadence;
-        if (text === choice.item.text && !cadenceChanged) {
+        const hasCadenceChanged = type === "task" && cadence !== initialCadence;
+        if (text === choice.item.text && !hasCadenceChanged) {
           return Promise.resolve(true);
         }
         change = {
           kind: "edit",
           id: choice.item.id,
           text,
-          ...(cadenceChanged && { cadence: cadence ?? null }),
+          ...(hasCadenceChanged && { cadence: cadence ?? null }),
         };
       } else {
         change = {

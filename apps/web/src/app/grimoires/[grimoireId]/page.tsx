@@ -54,10 +54,10 @@ function newParagraphKey(essayId: PassageId, target: ParagraphTarget): string {
 }
 
 function readWhen<T>(
-  needed: boolean,
+  isNeeded: boolean,
   read: () => Promise<T>,
 ): Promise<T> | undefined {
-  if (needed) {
+  if (isNeeded) {
     return read();
   }
   return undefined;
@@ -66,14 +66,14 @@ function readWhen<T>(
 async function newPassageSetup(
   user: UserId,
   quest: Grimoire,
-  showZoteroSetup: boolean,
+  isSettingUpZotero: boolean,
   outcome: unknown,
 ): Promise<NewPassageZotero | undefined> {
   if (quest.sharing.kind === "joined") {
-    return;
+    return undefined;
   }
   let setup: JSX.Element | undefined;
-  if (showZoteroSetup) {
+  if (isSettingUpZotero) {
     setup = (
       <ZoteroSetupPanel
         questId={quest.id}
@@ -93,7 +93,7 @@ async function newPassageSetup(
 async function overviewOf(
   user: UserId,
   quest: Grimoire,
-  showZoteroSetup: boolean,
+  isSettingUpZotero: boolean,
   outcome: unknown,
 ): Promise<JSX.Element> {
   const questId = quest.id;
@@ -101,7 +101,7 @@ async function overviewOf(
     readPassageSummaries(user, questId),
     readPassagePins(user, questId),
     readMoveGrimoires(user, questId),
-    newPassageSetup(user, quest, showZoteroSetup, outcome),
+    newPassageSetup(user, quest, isSettingUpZotero, outcome),
   ]);
   return (
     <PageWorkspace inset="quest">
@@ -213,7 +213,7 @@ async function renderPassage(
         />
       );
     }
-    return;
+    return undefined;
   }
   const [contents, moveGrimoires, tallies] = await Promise.all([
     readTasksNow(user, questId, list.id),

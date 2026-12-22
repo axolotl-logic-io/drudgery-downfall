@@ -157,9 +157,10 @@ async function open(
   await render(inPageFrame(content));
 }
 
+const MINUTES_AND_SECONDS: string = String.raw`\d+:\d{2}`;
 // The pinned time left while the quest's Timer runs its first work.
 const TIME_LEFT = new RegExp(
-  `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), String.raw`\d+:\d{2}`)}$`,
+  `^${GRIMOIRE_PANEL_COPY.timeLeft(TIMER_COPY.phase("work"), MINUTES_AND_SECONDS)}$`,
   "u",
 );
 
@@ -699,7 +700,7 @@ describe("quest Overview", () => {
     });
 
     afterEach(async () => {
-      await reduceMotion(false);
+      await reduceMotion("no-preference");
     });
 
     const panel = grimoirePanel.dialog();

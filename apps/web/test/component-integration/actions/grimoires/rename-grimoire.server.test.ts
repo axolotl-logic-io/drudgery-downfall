@@ -3,7 +3,7 @@ import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
 import { expectNotFound } from "../../test-database/navigation-test-kit.ts";
-import { writeExpiresRead } from "../../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../../test-database/read-cache-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 import { twoUsers } from "../../test-database/two-users-test-kit.ts";
 
@@ -25,7 +25,7 @@ describe("use_case_rename_grimoire", () => {
     const quest = await herData.quest();
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => getGrimoire(her.id, quest.id),
         async () => {
           await expect(

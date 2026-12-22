@@ -84,18 +84,11 @@ async function life(account: User, data: TestData, hour = NOON): Promise<Life> {
   return setup;
 }
 
-async function seedHits(
-  setup: Life,
-  hits: number,
-  includesToday = false,
-): Promise<void> {
+// Completes Stretch on each of the hits days before today.
+async function seedHits(setup: Life, hits: number): Promise<void> {
   const { account, quest, stretch, timeZone } = setup;
-  let firstDay = hits;
-  if (includesToday) {
-    firstDay -= 1;
-  }
   const moments = Array.from({ length: hits }, (_, index) => ({
-    at: daysAgo(setup, firstDay - index, PAST_HIT_HOUR),
+    at: daysAgo(setup, hits - index, PAST_HIT_HOUR),
     timeZone,
     cadence: RECURRING_CADENCE,
   }));

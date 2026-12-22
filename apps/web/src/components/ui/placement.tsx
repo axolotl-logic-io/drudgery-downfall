@@ -136,9 +136,9 @@ function ReorderableList({
   const zoneKey = zone?.key;
   const zoneArea = zone?.area;
   const join = group?.join;
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (join === undefined || zoneKey === undefined || zoneArea === undefined) {
-      return;
+      return undefined;
     }
     return join(zoneKey, {
       area: () => zoneArea.current,
@@ -289,15 +289,15 @@ function ReorderableList({
     const index = ids.indexOf(id);
     if (direction === "up" && index > 0) {
       place(id, { target: ids[index - 1] });
-    } else if (direction === "down" && index >= 0 && index < ids.length - 1) {
+    } else if (direction === "down" && index !== -1 && index < ids.length - 1) {
       place(id, { target: ids[index + 2] });
     }
   }
   function selectTile(id: string): void {
     if (tiles.length > 1) {
-      setSelected((previous) => {
+      setSelected((previous): string | undefined => {
         if (previous === id) {
-          return;
+          return undefined;
         }
         return id;
       });
@@ -375,7 +375,7 @@ function ReorderableItem({
   readonly container?: boolean;
 }): JSX.Element {
   const reorder = use(ReorderContext);
-  const dragging = reorder?.drag?.id === id;
+  const isDragging = reorder?.drag?.id === id;
   const destination = reorder?.drag?.destination;
   const row = destination?.row;
   let tile: TileEdge | undefined;
@@ -396,7 +396,7 @@ function ReorderableItem({
       data-reorder-depth={depth}
       data-reorder-parent={parentId}
       data-reorder-container={container}
-      data-dragging={dragging}
+      data-dragging={isDragging}
       data-drop-edge={tile}
       data-tile-selected={reorder?.selected === id}
     >
@@ -600,10 +600,10 @@ function ReorderHandle({
     return null;
   }
   let hint: string = REORDER_COPY.dragHint;
-  let pressed: boolean | undefined;
+  let isSelected: boolean | undefined;
   if (reorder.select !== undefined) {
     hint = REORDER_COPY.tileHint;
-    pressed = reorder.selected === id;
+    isSelected = reorder.selected === id;
   }
   return (
     <Button
@@ -613,7 +613,7 @@ function ReorderHandle({
       data-reorder-handle={true}
       label={REORDER_COPY.reorder(text)}
       title={hint}
-      pressed={pressed}
+      pressed={isSelected}
       onClick={select}
       disabled={disabled}
       onPointerDown={pointerDown}

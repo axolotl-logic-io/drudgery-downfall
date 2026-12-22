@@ -36,12 +36,12 @@ function bestiaryOf(
           date: localDate(at, timeZone),
         };
       }
-      const locked = monster.circle > circle;
+      const isLocked = monster.circle > circle;
       let mastery: number | undefined;
-      if (!locked || slain !== undefined) {
+      if (!isLocked || slain !== undefined) {
         mastery = Math.min(MASTERY_SLAYINGS, slain?.count ?? 0);
       }
-      return { monster, locked, slayings: slain, mastery };
+      return { monster, locked: isLocked, slayings: slain, mastery };
     }),
   };
 }

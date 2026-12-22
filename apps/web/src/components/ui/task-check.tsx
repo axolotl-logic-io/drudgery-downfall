@@ -38,17 +38,15 @@ function TaskCheck({
   }
   let change = onChange;
   let click: typeof refuse | undefined;
-  let marked: true | undefined;
   if (busy === true) {
     change = undefined;
     click = refuse;
-    marked = true;
   }
   return (
     <span className="task-check group/task relative grid size-target shrink-0 place-items-center has-disabled:opacity-60 has-aria-disabled:opacity-60 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-(--focus-offset) has-[:focus-visible]:outline-focus">
       <input
         aria-label={label}
-        aria-disabled={marked}
+        aria-disabled={busy || undefined}
         checked={checked}
         disabled={disabled}
         id={id}

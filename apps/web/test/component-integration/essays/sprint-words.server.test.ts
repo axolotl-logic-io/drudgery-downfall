@@ -8,7 +8,7 @@ import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";
 
 const MIDNIGHT = Date.parse("2026-11-15T08:00:00Z");
@@ -81,7 +81,7 @@ describe("sprint words", () => {
     ]);
 
     await expect(
-      writeExpiresRead(readGrimoire, () =>
+      doesWriteExpireRead(readGrimoire, () =>
         saveParagraph(
           writer.id,
           address,

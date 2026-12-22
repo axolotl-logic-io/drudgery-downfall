@@ -168,7 +168,7 @@ async function readOne(
     .filter(({ waiting }) => waiting).length;
   const { zotero } = row;
   const checkmarkTag = orUndefined(zotero.checkmarkTag);
-  const checkmarksShown =
+  const areCheckmarksShown =
     checkmarkTag !== undefined && zotero.tagRead === checkmarkTag;
   const unavailable = UNAVAILABLE.safeParse(zotero.unavailable).data;
   return {
@@ -181,8 +181,8 @@ async function readOne(
     },
     collectionName: zotero.collectionName,
     checkmarkTag,
-    checkmarksShown,
-    markable: checkmarksShown && unavailable === undefined,
+    checkmarksShown: areCheckmarksShown,
+    markable: areCheckmarksShown && unavailable === undefined,
     syncedAt: zotero.syncedAt,
     unavailable,
     lastSync: SYNC_RESULT.parse(zotero.lastSync),

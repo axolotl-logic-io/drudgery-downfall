@@ -6,7 +6,7 @@ import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 
-describe("currentUser", () => {
+describe("the signed-in user", () => {
   test("is the user the session names, until they sign out everywhere", async () => {
     const user = await testUser();
     await signIn(user);

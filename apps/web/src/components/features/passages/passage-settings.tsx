@@ -166,7 +166,7 @@ function RemoveSettings({
   const [working, startWork] = useTransition();
   const notify = useNotification();
   const change = useCallback(
-    (discardWaiting: boolean): void => {
+    (kind: "remove" | "discard"): void => {
       notify(undefined);
       startWork(async () => {
         if ("essay" in settings) {
@@ -179,7 +179,7 @@ function RemoveSettings({
             zotero: { list },
           } = settings;
           let action = removeZoteroPassageAction;
-          if (discardWaiting) {
+          if (kind === "discard") {
             action = discardZoteroChangesAction;
           }
           const result = await action(questId, list.id);
@@ -190,10 +190,10 @@ function RemoveSettings({
     [notify, settings],
   );
   const discard = useCallback((): void => {
-    change(true);
+    change("discard");
   }, [change]);
   const remove = useCallback((): void => {
-    change(false);
+    change("remove");
   }, [change]);
 
   let destructive: ReactNode;

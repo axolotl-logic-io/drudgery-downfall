@@ -19,9 +19,9 @@ function GoalProgress({
   progress,
 }: GoalProgressProps): JSX.Element {
   const remaining = goal - count;
-  const reached = remaining <= 0;
+  const isReached = remaining <= 0;
   let status: string = ESSAY_COPY.goalReached;
-  if (remaining > 0) {
+  if (!isReached) {
     status = ESSAY_COPY.goalRemaining(amount(remaining));
   }
   return (
@@ -35,13 +35,13 @@ function GoalProgress({
       </p>
       <ProgressBar
         className="h-1.5 [&[data-reached=true]::-moz-progress-bar]:bg-heal [&[data-reached=true]::-webkit-progress-value]:bg-heal"
-        data-reached={reached}
+        data-reached={isReached}
         value={Math.min(count, goal)}
         max={goal}
         aria-label={label}
         aria-valuetext={progress(count, goal)}
       />
-      <p className="data-[reached=true]:text-heal" data-reached={reached}>
+      <p className="data-[reached=true]:text-heal" data-reached={isReached}>
         {status}
       </p>
     </div>

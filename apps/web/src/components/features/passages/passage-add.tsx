@@ -24,7 +24,7 @@ import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 type TaskGroup = (
   items: readonly Task[],
   label: string,
-  reorder?: boolean,
+  order?: "reorderable" | "fixed",
 ) => JSX.Element | null;
 
 function PassageAdd({
@@ -108,7 +108,7 @@ function PassageTaskGroups({
       {contents.length === 0 && (
         <PassageEmpty>{PASSAGE_PAGE_COPY.empty(type)}</PassageEmpty>
       )}
-      {group(open, name, true)}
+      {group(open, name, "reorderable")}
       {done.length > 0 && (
         <PassageSection title={PASSAGES_COPY.done} count={done.length}>
           {group(done, PASSAGES_COPY.done)}

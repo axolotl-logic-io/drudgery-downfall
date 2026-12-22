@@ -94,7 +94,8 @@ function KindStep({
   );
 }
 
-// Name the passage.
+// Name the passage. A new essay opens, and any other passage stays on this
+// page, where a notification says that it was made.
 function NamedPassageForm({
   grimoireId,
   kind,
@@ -102,10 +103,10 @@ function NamedPassageForm({
 }: {
   readonly grimoireId: GrimoireId;
   readonly kind: PassageKind;
-  // Called with the new passage's name; an essay opens instead.
-  readonly onMade: (name: string, essay: boolean) => void;
+  readonly onMade: () => void;
 }): JSX.Element {
   const router = useRouter();
+  const notify = useNotification();
   const [making, setMaking] = useState<boolean>(false);
   const [refused, setRefused] = useState<string | undefined>();
   const make = useCallback(
@@ -128,14 +129,14 @@ function NamedPassageForm({
         setRefused(result.error);
         return;
       }
+      onMade();
       if (kind === "essay" && result.listId !== undefined) {
-        onMade(name, true);
         router.push(grimoirePath(grimoireId, result.listId));
         return;
       }
-      onMade(name, false);
+      notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
     },
-    [onMade, grimoireId, router, kind],
+    [onMade, grimoireId, router, kind, notify],
   );
   let label: string = PASSAGES_COPY.fields.name;
   if (kind === "essay") {
@@ -182,26 +183,25 @@ function NewPassageDialog({
   readonly zotero: NewPassageZotero | undefined;
 }): JSX.Element {
   const router = useRouter();
-  const notify = useNotification();
-  const setupShown = zotero?.setup !== undefined;
-  const [open, setOpen] = useState(setupShown);
+  const hasZoteroSetup = zotero?.setup !== undefined;
+  const [open, setOpen] = useState(hasZoteroSetup);
   const [kind, setKind] = useState<PassageKind>(() => {
-    if (setupShown) {
+    if (hasZoteroSetup) {
       return "zotero-collection";
     }
     return "task";
   });
   const [step, setStep] = useState<Step>(() => {
-    if (setupShown) {
+    if (hasZoteroSetup) {
       return "details";
     }
     return "kind";
   });
   const [loading, startLoading] = useTransition();
   const changeOpen = useCallback(
-    (next: boolean): void => {
-      setOpen(next);
-      if (next) {
+    (shouldOpen: boolean): void => {
+      setOpen(shouldOpen);
+      if (shouldOpen) {
         return;
       }
       setKind("task");
@@ -227,17 +227,11 @@ function NewPassageDialog({
   const toKind = useCallback((): void => {
     setStep("kind");
   }, []);
-  const made = useCallback(
-    (name: string, essay: boolean): void => {
-      setOpen(false);
-      setKind("task");
-      setStep("kind");
-      if (!essay) {
-        notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
-      }
-    },
-    [notify],
-  );
+  const closeWhenMade = useCallback((): void => {
+    setOpen(false);
+    setKind("task");
+    setStep("kind");
+  }, []);
   const kinds = KINDS.filter(
     (option) => option !== "zotero-collection" || zotero !== undefined,
   );
@@ -257,7 +251,7 @@ function NewPassageDialog({
         key={kind}
         grimoireId={grimoireId}
         kind={kind}
-        onMade={made}
+        onMade={closeWhenMade}
       />
     );
   } else if (zotero?.setup !== undefined && !loading) {

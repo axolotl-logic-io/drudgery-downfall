@@ -79,7 +79,7 @@ import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { inSiteFrame } from "../app/site-frame-test-kit.tsx";
 import { siteHeaderAt } from "../app/site-header-test-kit.tsx";
-import { grimoireShowsNotFound } from "../grimoires/missing-grimoire-test-kit.tsx";
+import { isGrimoirePageNotFound } from "../grimoires/missing-grimoire-test-kit.tsx";
 import { formOf } from "../test-database/form-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
@@ -129,10 +129,10 @@ describe("use_case_private_data", () => {
     const hers = await herData.quest("Her den");
     await signIn(other);
 
-    await expect(grimoireShowsNotFound(grimoireIdFixture())).resolves.toBe(
+    await expect(isGrimoirePageNotFound(grimoireIdFixture())).resolves.toBe(
       true,
     );
-    await expect(grimoireShowsNotFound(hers.id)).resolves.toBe(true);
+    await expect(isGrimoirePageNotFound(hers.id)).resolves.toBe(true);
     await expect(grimoirePageHtml(hers.id)).resolves.not.toContain(hers.name);
 
     await signIn(her);
@@ -243,10 +243,10 @@ async function sharedGrimoire(): Promise<{
     throw new Error("The member's task was not saved");
   }
   if (
-    !(await removeFromGrimoire(owner.id, {
+    (await removeFromGrimoire(owner.id, {
       questId: quest.id,
       person: removed.id,
-    }))
+    })) !== "removed"
   ) {
     throw new Error("The member was not removed");
   }
@@ -288,7 +288,7 @@ async function sharedGrimoire(): Promise<{
 type Shared = Awaited<ReturnType<typeof sharedGrimoire>>;
 
 // Whether the query finds any row.
-async function finds(rows: Promise<readonly unknown[]>): Promise<boolean> {
+async function hasRows(rows: Promise<readonly unknown[]>): Promise<boolean> {
   return (await rows).length > 0;
 }
 
@@ -299,11 +299,11 @@ function predicateProbes(
 ): Readonly<Record<string, (user: UserId) => Promise<boolean>>> {
   const db = getDb();
   const { quest, otherGrimoire, tasksPassage, first, users } = shared;
-  function grimoireRow(
+  function doesGrimoireMatch(
     id: Grimoire["id"],
     where: SQL | undefined,
   ): Promise<boolean> {
-    return finds(
+    return hasRows(
       db
         .select({ id: quests.id })
         .from(quests)
@@ -312,29 +312,29 @@ function predicateProbes(
   }
   return {
     grimoireOwnedBy: (user: UserId): Promise<boolean> =>
-      grimoireRow(quest.id, grimoireOwnedBy(user)),
+      doesGrimoireMatch(quest.id, grimoireOwnedBy(user)),
     grimoireOpenTo: (user: UserId): Promise<boolean> =>
-      grimoireRow(quest.id, grimoireOpenTo(user)),
+      doesGrimoireMatch(quest.id, grimoireOpenTo(user)),
     "questOpenTo, the owner's other quest": (user: UserId): Promise<boolean> =>
-      grimoireRow(otherGrimoire.id, grimoireOpenTo(user)),
+      doesGrimoireMatch(otherGrimoire.id, grimoireOpenTo(user)),
     grimoirePendingFor: (user: UserId): Promise<boolean> =>
-      grimoireRow(quest.id, grimoirePendingFor(user)),
+      doesGrimoireMatch(quest.id, grimoirePendingFor(user)),
     passageOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: passages.id })
           .from(passages)
           .where(and(eq(passages.questId, quest.id), passageOpenTo(user))),
       ),
     taskOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: tasks.id })
           .from(tasks)
           .where(and(eq(tasks.questId, quest.id), taskOpenTo(user))),
       ),
     passageChangeOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: passageChanges.id })
           .from(passageChanges)
@@ -346,7 +346,7 @@ function predicateProbes(
           ),
       ),
     grimoireMemberOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: grimoireMembers.userId })
           .from(grimoireMembers)
@@ -358,7 +358,7 @@ function predicateProbes(
           ),
       ),
     grimoireInvitationOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: grimoireInvitations.id })
           .from(grimoireInvitations)
@@ -370,7 +370,7 @@ function predicateProbes(
           ),
       ),
     grimoireInvitationTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: grimoireInvitations.id })
           .from(grimoireInvitations)
@@ -383,7 +383,7 @@ function predicateProbes(
       ),
     // The member's check-off, which streaks read for everyone in the quest.
     checkOffInGrimoireOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: events.id })
           .from(events)
@@ -392,7 +392,7 @@ function predicateProbes(
           ),
       ),
     tallyDayOpenTo: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: tallyDays.listItemId })
           .from(tallyDays)
@@ -400,7 +400,7 @@ function predicateProbes(
       ),
     // The owner's event for adding the first task.
     eventOwnedBy: (user: UserId): Promise<boolean> =>
-      finds(
+      hasRows(
         db
           .select({ id: events.id })
           .from(events)

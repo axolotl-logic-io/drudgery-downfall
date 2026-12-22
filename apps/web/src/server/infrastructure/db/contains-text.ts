@@ -5,7 +5,8 @@ import type { PgColumn } from "drizzle-orm/pg-core";
 const LIKE_SPECIAL = /[\\%_]/gu;
 
 function containsText(column: PgColumn, text: string): SQL {
-  return sql`${column} ilike ${`%${text.replaceAll(LIKE_SPECIAL, "\\$&")}%`}`;
+  const pattern = `%${text.replaceAll(LIKE_SPECIAL, "\\$&")}%`;
+  return sql`${column} ilike ${pattern}`;
 }
 
 export { containsText };

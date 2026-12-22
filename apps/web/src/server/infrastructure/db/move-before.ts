@@ -14,14 +14,14 @@ function moveBefore(
   before: string | undefined,
 ): SQL | "missing" | "unchanged" {
   const from = ids.indexOf(id);
-  if (from < 0) {
+  if (from === -1) {
     return "missing";
   }
   const rest = ids.filter((other) => other !== id);
   let to = rest.length;
   if (before !== undefined) {
     to = rest.indexOf(before);
-    if (to < 0) {
+    if (to === -1) {
       return "missing";
     }
   }

@@ -91,9 +91,12 @@ async function saveUserName(
   await expireAccountReads(owner);
 }
 
-// Saves the owner's time zone. Answers false, saving nothing, when Postgres
-// doesn't know the name or the owner no longer exists.
-async function saveTimeZone(owner: UserId, timeZone: string): Promise<boolean> {
+// Saves the owner's time zone. Answers "missing", saving nothing, when
+// Postgres has no zone of that name or the owner no longer exists.
+async function saveTimeZone(
+  owner: UserId,
+  timeZone: string,
+): Promise<"saved" | "missing"> {
   const saved = await withAppErrors("saveTimeZone", () =>
     getDb()
       .update(users)
@@ -102,10 +105,10 @@ async function saveTimeZone(owner: UserId, timeZone: string): Promise<boolean> {
       .returning({ id: users.id }),
   );
   if (saved.length === 0) {
-    return false;
+    return "missing";
   }
   await expireAccountReads(owner);
-  return true;
+  return "saved";
 }
 
 // The id of the address's account, in tx, creating an invited account for
@@ -131,27 +134,32 @@ async function findOrInviteAccount(
   return id;
 }
 
-// Completes sign-up for an invited account, in tx, and answers whether the
-// account is now signed up. An invalid name leaves the invited account
-// untouched. A signed-up account keeps its name and time zone.
+// What came of completing sign-up:
+// - signed-up: the account is signed up, now or already.
+// - needs-name: the name isn't valid, so the invited account is untouched.
+// - missing: the account no longer exists.
+type SignUpOutcome = "signed-up" | "needs-name" | "missing";
+
+// Completes sign-up for an invited account, in tx. A signed-up account keeps
+// its name and time zone.
 async function completeSignUpIn(
   tx: Database,
   id: UserId,
   { name, timeZone }: SignUpDetails,
-): Promise<boolean> {
+): Promise<SignUpOutcome> {
   const [row] = await tx
     .select({ accountState: users.accountState })
     .from(users)
     .where(eq(users.id, id));
   if (row === undefined) {
-    return false;
+    return "missing";
   }
   if (row.accountState !== "invited") {
-    return true;
+    return "signed-up";
   }
   const checked = checkUserName(name);
   if (checked.kind !== "valid") {
-    return false;
+    return "needs-name";
   }
   await tx
     .update(users)
@@ -163,20 +171,20 @@ async function completeSignUpIn(
     .where(and(eq(users.id, id), eq(users.accountState, "invited")));
   // Another request may have completed sign-up since the read; either way,
   // the account is signed up now.
-  return true;
+  return "signed-up";
 }
 
 async function completeSignUp(
   id: UserId,
   details: SignUpDetails,
-): Promise<boolean> {
-  const completed = await withAppErrors("complete sign-up", () =>
+): Promise<SignUpOutcome> {
+  const outcome = await withAppErrors("complete sign-up", () =>
     completeSignUpIn(getDb(), id, details),
   );
-  if (completed) {
+  if (outcome === "signed-up") {
     await expireAccountReads(id);
   }
-  return completed;
+  return outcome;
 }
 
 export type { SignUpDetails };

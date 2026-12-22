@@ -34,29 +34,31 @@ function tileAt(
   let nearestDistance = Number.POSITIVE_INFINITY;
   for (const item of list.children) {
     const target = item.getAttribute("data-reorder-item");
-    if (target !== null) {
-      const box = item.getBoundingClientRect();
-      const distance = Math.hypot(
-        Math.max(box.left - x, x - box.right, 0),
-        Math.max(box.top - y, y - box.bottom, 0),
-      );
-      if (target === dragged && distance === 0) {
-        return undefined;
-      }
-      if (target !== dragged && distance < nearestDistance) {
-        closest = { target, box };
-        nearestDistance = distance;
-      }
+    if (target === null) {
+      continue;
     }
+    const box = item.getBoundingClientRect();
+    const distance = Math.hypot(
+      Math.max(box.left - x, x - box.right, 0),
+      Math.max(box.top - y, y - box.bottom, 0),
+    );
+    if (target === dragged && distance === 0) {
+      return undefined;
+    }
+    if (target === dragged || distance >= nearestDistance) {
+      continue;
+    }
+    closest = { target, box };
+    nearestDistance = distance;
   }
   if (closest === undefined) {
     return undefined;
   }
   const { target, box } = closest;
-  const wide =
+  const hasTwoColumns =
     getComputedStyle(list).getPropertyValue("--tile-columns").trim() === "2";
   let outer = MIDPOINT;
-  if (wide) {
+  if (hasTwoColumns) {
     outer = OUTER_DROP_FRACTION;
     if (y >= box.top && y <= box.bottom) {
       if (x < box.left) {

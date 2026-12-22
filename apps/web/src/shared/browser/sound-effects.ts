@@ -122,7 +122,7 @@ const SOUND_PREFERENCES = createBrowserPreferences(
 
 // Switches kind on or off for this browser. An unknown kind, or a browser
 // that refuses to keep the choice, changes nothing.
-function chooseSound(kind: string, on: boolean): void {
+function chooseSound(kind: string, isOn: boolean): void {
   if (!SOUND_KIND.safeParse(kind).success) {
     return;
   }
@@ -132,7 +132,7 @@ function chooseSound(kind: string, on: boolean): void {
       ...SOUND_PREFERENCES.decode(
         SOUND_PREFERENCES.snapshot(SOUND_PREFERENCES_KEY),
       ),
-      [kind]: on,
+      [kind]: isOn,
     }),
   );
 }

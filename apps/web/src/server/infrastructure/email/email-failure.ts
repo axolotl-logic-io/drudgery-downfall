@@ -9,21 +9,18 @@ type EmailProblem = "retryable" | "quota" | "configuration" | "our-bug";
 
 // A failure to send an email, with its problem. The message holds the
 // status and error name Resend answered with, and never an address.
-class EmailFailure extends Error {
+class EmailError extends Error {
   readonly problem: EmailProblem;
 
   constructor(
     message: string,
-    {
-      problem,
-      cause,
-    }: { readonly problem: EmailProblem; readonly cause?: unknown },
+    options: ErrorOptions & { readonly problem: EmailProblem },
   ) {
-    super(message, { cause });
-    this.name = "EmailFailure";
-    this.problem = problem;
+    super(message, options);
+    this.name = "EmailError";
+    this.problem = options.problem;
   }
 }
 
 export type { EmailProblem };
-export { EmailFailure };
+export { EmailError };

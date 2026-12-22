@@ -85,10 +85,15 @@ function addressKey(hmac: string): string {
   return `${ADDRESS_PREFIX}${hmac}`;
 }
 
+// What the address's key with every client starts with.
+function addressAndClientStart(hmac: string): string {
+  return `${ADDRESS_AND_CLIENT_PREFIX}${hmac}:`;
+}
+
 // The client follows the address's HMAC, whose length is fixed, so the
 // client is everything after ADDRESS_AND_CLIENT_CLIENT_START.
 function addressAndClientKey(hmac: string, clientKey: string): string {
-  return `${ADDRESS_AND_CLIENT_PREFIX}${hmac}:${clientKey}`;
+  return `${addressAndClientStart(hmac)}${clientKey}`;
 }
 
 // Where the client starts in an address-and-client key, counting from 1 as
@@ -146,6 +151,9 @@ function expiredRows(db: Database, now: Date): SQL {
   );
 }
 
+// Whether a request that has just been counted may go ahead.
+type LimitAnswer = "allowed" | "limited";
+
 // Whether the count under the key, as this transaction sees it, is within
 // the limit.
 function isWithin(key: string, limit: RateLimit): SQL {
@@ -153,15 +161,15 @@ function isWithin(key: string, limit: RateLimit): SQL {
 }
 
 // Counts a request for a sign-in link to the address from the client, and
-// answers whether it is within every limit. Every request counts against
-// the address-and-client and the client limits; it counts against the
+// answers "allowed" when it is within every limit. Every request counts
+// against the address-and-client and the client limits; it counts against the
 // address's only when it is within those two. The same queries run whatever
 // the answer, so the time taken reveals nothing.
 async function countSignInLinkRequest(
   address: string,
   clientKey: string,
   now: Date,
-): Promise<boolean> {
+): Promise<LimitAnswer> {
   const hmac = await addressHmac(address);
   const pairKey = addressAndClientKey(hmac, clientKey);
   const clientRowKey = clientKeyOf(clientKey);
@@ -194,20 +202,23 @@ async function countSignInLinkRequest(
       return { forPair, forClient, forAddress };
     }),
   );
-  return (
+  if (
     (counts.forPair?.count ?? 0) <= ADDRESS_AND_CLIENT_LIMIT.requests &&
     (counts.forClient?.count ?? 0) <= CLIENT_LIMIT.requests &&
     (counts.forAddress?.count ?? 0) <= ADDRESS_LIMIT.requests
-  );
+  ) {
+    return "allowed";
+  }
+  return "limited";
 }
 
 // Counts a quest invitation the inviter sends, inside tx, the transaction
-// that saves it, and answers whether it is within the inviter's limit.
+// that saves it, and answers "allowed" when it is within the inviter's limit.
 async function countGrimoireInvitation(
   tx: Database,
   inviter: UserId,
   now: Date,
-): Promise<boolean> {
+): Promise<LimitAnswer> {
   const byInviter = counting(`${INVITER_PREFIX}${inviter}`, INVITATION_LIMIT, {
     now,
   });
@@ -217,7 +228,10 @@ async function countGrimoireInvitation(
     .onConflictDoUpdate({ target: rateLimits.key, set: byInviter.set })
     .returning({ count: rateLimits.count });
   await tx.delete(rateLimits).where(expiredRows(tx, now));
-  return (counted?.count ?? 0) <= INVITATION_LIMIT.requests;
+  if ((counted?.count ?? 0) <= INVITATION_LIMIT.requests) {
+    return "allowed";
+  }
+  return "limited";
 }
 
 // For the tests only: every window of the address's or the client's limits
@@ -245,7 +259,7 @@ function rowsOf(hmac: string | undefined, clientKey: string | undefined): SQL {
     return sql`${rateLimits.key} = ${addressAndClientKey(hmac, clientKey)}`;
   }
   if (hmac !== undefined) {
-    return sql`(${rateLimits.key} = ${addressKey(hmac)} or starts_with(${rateLimits.key}, ${`${ADDRESS_AND_CLIENT_PREFIX}${hmac}:`}))`;
+    return sql`(${rateLimits.key} = ${addressKey(hmac)} or starts_with(${rateLimits.key}, ${addressAndClientStart(hmac)}))`;
   }
   if (clientKey !== undefined) {
     return sql`(${rateLimits.key} = ${clientKeyOf(clientKey)} or (starts_with(${rateLimits.key}, ${ADDRESS_AND_CLIENT_PREFIX}) and substr(${rateLimits.key}, ${ADDRESS_AND_CLIENT_CLIENT_START}::int) = ${clientKey}))`;
@@ -253,6 +267,7 @@ function rowsOf(hmac: string | undefined, clientKey: string | undefined): SQL {
   return sql`false`;
 }
 
+export type { LimitAnswer };
 export {
   countGrimoireInvitation,
   countSignInLinkRequest,

@@ -14,8 +14,9 @@ declare module "vitest/browser" {
     tap: (selector: string) => Promise<void>;
     // Native upward wheel input over the rendered list.
     wheelUp: () => Promise<void>;
-    // Emulates the system preference for reduced motion.
-    reduceMotion: (enabled?: boolean) => Promise<void>;
+    // Switches the system's motion preference, as prefers-reduced-motion
+    // reports it.
+    reduceMotion: (reducedMotion: "reduce" | "no-preference") => Promise<void>;
     // Switches the system color scheme the page sees, as
     // prefers-color-scheme reports it.
     emulateColorScheme: (colorScheme: "light" | "dark") => Promise<void>;

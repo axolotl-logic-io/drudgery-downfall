@@ -13,13 +13,13 @@ const meta = preview.meta({
 });
 
 function bareSwitch(
-  checked: boolean,
+  isChecked: boolean,
   change: (next: boolean) => void,
 ): JSX.Element {
   return (
     <Switch
       aria-label="Show seconds"
-      checked={checked}
+      checked={isChecked}
       onChange={checkedBy(change)}
     />
   );

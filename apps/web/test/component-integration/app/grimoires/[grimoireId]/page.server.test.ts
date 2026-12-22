@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
 import { createGrimoire } from "@/server/writes/grimoires/store.ts";
-import { grimoireShowsNotFound } from "../../../grimoires/missing-grimoire-test-kit.tsx";
+import { isGrimoirePageNotFound } from "../../../grimoires/missing-grimoire-test-kit.tsx";
 import { twoUsers } from "../../../test-database/two-users-test-kit.ts";
 
 // The page renders here outside Next's App Router, which New list's dialog
@@ -46,6 +46,6 @@ describe("use_case_open_grimoire", () => {
     const { otherData } = await twoUsers();
     const foreign = await otherData.quest("Private den");
 
-    await expect(grimoireShowsNotFound(foreign.id)).resolves.toBe(true);
+    await expect(isGrimoirePageNotFound(foreign.id)).resolves.toBe(true);
   });
 });

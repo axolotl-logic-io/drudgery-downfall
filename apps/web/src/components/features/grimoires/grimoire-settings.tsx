@@ -101,12 +101,12 @@ function GrimoireSettings({
   const [error, setError] = useState<string>();
   const [pending, startSaving] = useTransition();
   const changeOpen = useCallback(
-    (open: boolean): void => {
-      if (open) {
+    (shouldOpen: boolean): void => {
+      if (shouldOpen) {
         notify(undefined);
         setError(undefined);
       }
-      setEditing(open);
+      setEditing(shouldOpen);
     },
     [notify],
   );

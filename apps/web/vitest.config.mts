@@ -72,12 +72,8 @@ async function emulateForcedColors(
 
 async function reduceMotion(
   context: BrowserCommandContext,
-  enabled = true,
+  reducedMotion: "reduce" | "no-preference",
 ): Promise<void> {
-  let reducedMotion: "reduce" | "no-preference" = "reduce";
-  if (!enabled) {
-    reducedMotion = "no-preference";
-  }
   await context.page.emulateMedia({ reducedMotion });
 }
 

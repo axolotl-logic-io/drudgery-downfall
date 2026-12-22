@@ -49,12 +49,12 @@ function grimoireListEntry(entry: GrimoireEntry, now: Date): GrimoireListEntry {
   };
 }
 
-// Read only when the condition holds; otherwise there is nothing to read.
+// Read only when the page needs it; otherwise there is nothing to read.
 function readWhen<T>(
-  condition: boolean,
+  isNeeded: boolean,
   read: () => Promise<T>,
 ): Promise<T> | undefined {
-  if (!condition) {
+  if (!isNeeded) {
     return undefined;
   }
   return read();

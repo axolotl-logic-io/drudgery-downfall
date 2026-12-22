@@ -51,7 +51,7 @@ import {
   zoteroGrimoire,
   zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 const TWO_BOOKS = [
   { bib: bookBib("Austen, Jane", "Emma") },
@@ -653,7 +653,7 @@ describe("use_case_note_zotero_reference", () => {
 
     await expect(
       discardZoteroChanges(owner.id, quest.questId, quest.listId),
-    ).resolves.toBe(true);
+    ).resolves.toBe("discarded");
 
     const after = await zoteroPassageOf(owner, quest);
 
@@ -704,7 +704,7 @@ describe("use_case_note_zotero_reference", () => {
   });
 });
 
-describe("Zotero reference notes", () => {
+describe("author names on Zotero reference notes", () => {
   test("renaming a former member expires the name on their reference note", async () => {
     const [owner, member] = await Promise.all([testUser(), testUser()]);
     const quest = await zoteroGrimoire(owner, { items: TWO_BOOKS });
@@ -718,10 +718,10 @@ describe("Zotero reference notes", () => {
         questId: quest.questId,
         person: member.id,
       }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("removed");
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => notesOn(quest, "Zola"),
         () => saveUserName(member.id, "Rowan"),
       ),

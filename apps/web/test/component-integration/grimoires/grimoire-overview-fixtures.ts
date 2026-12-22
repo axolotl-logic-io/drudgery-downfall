@@ -34,21 +34,21 @@ const ADDED = new Date("2026-11-20T09:00:00Z");
 // The one-off tasks' numbers count on from the recurring tasks'.
 let lastTaskNumber: number = STREAK_GRIMOIRE.tasks.length;
 
-function item(id: string, text: string, checkedOff = false): Task {
+function item(id: string, text: string, isCheckedOff = false): Task {
   return {
     id: TASK_ID.parse(id),
     text,
     taskNumber: null,
-    checkedOff,
+    checkedOff: isCheckedOff,
     recurring: false,
     cadence: "daily",
     createdAt: ADDED,
   };
 }
 
-function task(id: string, text: string, checkedOff = false): Task {
+function task(id: string, text: string, isCheckedOff = false): Task {
   lastTaskNumber += 1;
-  return { ...item(id, text, checkedOff), taskNumber: lastTaskNumber };
+  return { ...item(id, text, isCheckedOff), taskNumber: lastTaskNumber };
 }
 
 const FIRST_TASK = task(

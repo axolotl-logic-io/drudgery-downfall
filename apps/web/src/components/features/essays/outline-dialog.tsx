@@ -71,8 +71,8 @@ function OutlineDialog({
     [mode, submit],
   );
   const onOpenChange = useCallback(
-    (open: boolean): void => {
-      if (!open) {
+    (shouldOpen: boolean): void => {
+      if (!shouldOpen) {
         close();
       }
     },
@@ -92,8 +92,9 @@ function OutlineDialog({
   const excluded = new Set<NodeId>();
   if (kind === "move") {
     excluded.add(mode.node.id);
-    for (const node of outlineBranch(outlineChildren(nodes), mode.node.id)) {
-      excluded.add(node.id);
+    const descendants = outlineBranch(outlineChildren(nodes), mode.node.id);
+    for (const { id } of descendants) {
+      excluded.add(id);
     }
   }
   const path = new Map<NodeId | null, string>();

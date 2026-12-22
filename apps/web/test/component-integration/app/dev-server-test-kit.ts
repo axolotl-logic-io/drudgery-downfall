@@ -82,10 +82,12 @@ async function withDevelopmentServer<T>(
       },
     );
     const output = createInterface({ input: site.stdout });
-    function waitForLogLine(matches: (line: string) => boolean): Promise<void> {
+    function waitForLogLine(
+      isAwaited: (line: string) => boolean,
+    ): Promise<void> {
       return new Promise((resolve) => {
         function observe(line: string): void {
-          if (matches(line)) {
+          if (isAwaited(line)) {
             output.off("line", observe);
             resolve();
           }

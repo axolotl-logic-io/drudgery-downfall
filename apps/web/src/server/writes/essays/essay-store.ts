@@ -47,6 +47,7 @@ import {
 } from "@/server/reads/essays/essay-reads.ts";
 import { lockCitationSources } from "@/server/writes/essays/citation-store.ts";
 import {
+  type ChangeKind,
   recordWords,
   type WordChange,
 } from "@/server/writes/essays/essay-word-store.ts";
@@ -63,14 +64,15 @@ import { splitParagraphs } from "@/shared/text/essays/paragraph.ts";
 import { wordCount } from "@/shared/text/essays/prose.ts";
 
 // Outline changes and paragraph saves share this lock before reading or
-// changing nodes and awarding Writing events.
+// changing nodes and awarding Writing events. "missing" when the account is
+// gone, or the essay is gone or not open to the user.
 async function lockEssay(
   tx: Transaction,
   user: UserId,
   address: EssayAddress,
-): Promise<boolean> {
-  if (!(await lockAccountForWrite(tx, user))) {
-    return false;
+): Promise<"locked" | "missing"> {
+  if ((await lockAccountForWrite(tx, user)) === "missing") {
+    return "missing";
   }
   // A Writing event references its quest. Lock it before its essay so a
   // concurrent quest deletion can cascade without a lock cycle.
@@ -80,14 +82,17 @@ async function lockEssay(
     .where(and(eq(quests.id, address.questId), grimoireOpenTo(user)))
     .for("key share");
   if (quest === undefined) {
-    return false;
+    return "missing";
   }
   const [essay] = await tx
     .select({ id: passages.id })
     .from(passages)
     .where(essayScope(user, address))
     .for("update");
-  return essay !== undefined;
+  if (essay === undefined) {
+    return "missing";
+  }
+  return "locked";
 }
 
 async function lockOutline(
@@ -95,8 +100,8 @@ async function lockOutline(
   user: UserId,
   address: EssayAddress,
 ): Promise<StoredNode[] | undefined> {
-  if (!(await lockEssay(tx, user, address))) {
-    return;
+  if ((await lockEssay(tx, user, address)) === "missing") {
+    return undefined;
   }
   const rows = await tx
     .select()
@@ -113,16 +118,18 @@ interface OutlineWrite {
   readonly at: Date;
 }
 
+// The words each paragraph among nodes gains when it is saved or restored,
+// or loses when it is removed.
 function outlineWordChanges(
+  kind: ChangeKind,
   nodes: readonly OutlineNode[],
-  removing = false,
 ): WordChange[] {
   return nodes.flatMap((node) => {
     if (node.kind !== "paragraph") {
       return [];
     }
     const words = wordCount(node.content);
-    if (removing) {
+    if (kind === "remove") {
       return [{ nodeId: node.id, wordsBefore: words, wordsAfter: 0 }];
     }
     return [{ nodeId: node.id, wordsBefore: 0, wordsAfter: words }];
@@ -191,7 +198,7 @@ async function changeWithin(
     await recordWords(
       write,
       "save",
-      outlineWordChanges([{ ...change.node, id, parentId }]),
+      outlineWordChanges("save", [{ ...change.node, id, parentId }]),
     );
     return { kind: "saved" };
   }
@@ -218,10 +225,10 @@ async function changeWithin(
     await recordWords(
       write,
       kind,
-      outlineWordChanges(
-        [node, ...outlineBranch(visibleChildren, node.id)],
-        kind === "remove",
-      ),
+      outlineWordChanges(kind, [
+        node,
+        ...outlineBranch(visibleChildren, node.id),
+      ]),
     );
     if (removal !== null) {
       return { kind: "saved", undo: { id: node.id, removal } };
@@ -257,17 +264,18 @@ async function changeOutline(
 async function removeEssay(
   user: UserId,
   address: EssayAddress,
-): Promise<boolean> {
+): Promise<"removed" | "missing"> {
   const removed = await withAppErrors("removeEssay", () =>
     getDb()
       .delete(passages)
       .where(essayScope(user, address))
       .returning({ id: passages.id }),
   );
-  if (removed.length > 0) {
-    expireReads({ quests: [address.questId] });
+  if (removed.length === 0) {
+    return "missing";
   }
-  return removed.length > 0;
+  expireReads({ quests: [address.questId] });
+  return "removed";
 }
 
 function insertionIndex(

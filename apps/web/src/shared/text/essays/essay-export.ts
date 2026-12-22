@@ -48,10 +48,12 @@ function exportParagraph(
     }
     prose += between;
     const citation = byId.get(marker.slice(1, -1).toLowerCase());
-    if (citation !== undefined) {
-      group.push((citation.ownText ?? citation.defaultText).trim());
-      cite(citation);
+    // A marker whose citation is gone leaves nothing in the text.
+    if (citation === undefined) {
+      continue;
     }
+    group.push((citation.ownText ?? citation.defaultText).trim());
+    cite(citation);
   }
   if (group.length === 0) {
     chunks.push(prose);

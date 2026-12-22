@@ -65,13 +65,17 @@ async function isCheckoutServer(
   return result?.status === 0 && result.stdout.split("\n").includes(`n${cwd}`);
 }
 
-function signalServer(pid: number, signal: NodeJS.Signals | 0): boolean {
+// Signal 0 only checks that the server is still there.
+function signalServer(
+  pid: number,
+  signal: NodeJS.Signals | 0,
+): "signalled" | "gone" {
   try {
     process.kill(pid, signal);
-    return true;
+    return "signalled";
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ESRCH") {
-      return false;
+      return "gone";
     }
     throw error;
   }
@@ -83,13 +87,13 @@ async function stopDevelopmentServer(webRoot: string): Promise<void> {
   if (pid === undefined || !(await isCheckoutServer(pid, webRoot))) {
     return;
   }
-  if (!signalServer(pid, "SIGTERM")) {
+  if (signalServer(pid, "SIGTERM") === "gone") {
     return;
   }
   console.log("Stopping this checkout's development server before npm ci...");
   const deadline = Date.now() + SHUTDOWN_TIMEOUT_MS;
   for await (const _ of setInterval(EXIT_CHECK_INTERVAL_MS)) {
-    if (!signalServer(pid, 0)) {
+    if (signalServer(pid, 0) === "gone") {
       break;
     }
     if (Date.now() >= deadline) {

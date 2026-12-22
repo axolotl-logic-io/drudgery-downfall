@@ -12,7 +12,7 @@ import { StoryState } from "../../../fixtures/story-state.tsx";
 const ACTIONS = { onCaret: fn(), onCitation: fn() };
 
 function field(
-  busy: boolean,
+  state: "idle" | "busy",
 ): (draft: string, onText: (text: string) => void) => JSX.Element {
   const fieldRef = createRef<HTMLDivElement>();
   return function paragraphField(
@@ -24,7 +24,7 @@ function field(
         draft={draft}
         citations={[CITATION]}
         selectedMarker={undefined}
-        busy={busy}
+        busy={state === "busy"}
         fieldRef={fieldRef}
         onCaret={ACTIONS.onCaret}
         onText={onText}
@@ -34,9 +34,9 @@ function field(
   };
 }
 
-const WITH_CITATION = field(false);
-const EMPTY = field(false);
-const BUSY = field(true);
+const WITH_CITATION = field("idle");
+const EMPTY = field("idle");
+const BUSY = field("busy");
 
 const meta = preview.meta({
   component: ParagraphField,

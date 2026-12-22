@@ -25,12 +25,12 @@ function list(id: PassageId, name: string, type: Passage["type"]): Passage {
   return { id, position: 0, name, type, version: 0 };
 }
 
-function item(id: string, text: string, checkedOff = false): Task {
+function item(id: string, text: string, isCheckedOff = false): Task {
   return {
     id: TASK_ID.parse(id),
     text,
     taskNumber: null,
-    checkedOff,
+    checkedOff: isCheckedOff,
     recurring: false,
     cadence: "daily",
     createdAt: new Date("2026-11-20T09:00:00Z"),

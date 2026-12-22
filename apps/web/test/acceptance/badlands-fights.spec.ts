@@ -47,16 +47,16 @@ function tasksPath({ quest, tasksId }: Life): string {
   return `/grimoires/${quest.id}?section=${tasksId}`;
 }
 
-function bankCheckbox(page: Page, checked: boolean): Locator {
+function uncheckedBank(page: Page): Locator {
   return page
     .getByRole("listitem")
     .filter({ has: page.getByText(BANK, { exact: true }) })
-    .getByRole("checkbox", { checked });
+    .getByRole("checkbox", { checked: false });
 }
 
 async function checkOffBank(page: Page, setup: Life): Promise<void> {
   await open(page, tasksPath(setup));
-  await click(bankCheckbox(page, false));
+  await click(uncheckedBank(page));
   await expect(
     page.getByRole(...named("button", PASSAGES_COPY.undo)),
   ).toBeEnabled();

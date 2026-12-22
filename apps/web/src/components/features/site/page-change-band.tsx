@@ -28,11 +28,11 @@ function subscribeToBusy(notify: () => void): () => void {
   };
 }
 
-function busyElsewhere(): boolean {
+function isBusyElsewhere(): boolean {
   return document.querySelector(BUSY_ELSEWHERE) !== null;
 }
 
-function busyOnServer(): boolean {
+function isBusyOnServer(): boolean {
   return false;
 }
 
@@ -49,10 +49,10 @@ function PageChangeBand({
 
   // Message jumps clear the pinned header, and the panel controls match
   // the breadcrumb row even when the page title wraps.
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     const band = bandRef.current;
     if (band === null) {
-      return;
+      return undefined;
     }
     const element = band;
     const root = document.documentElement.style;
@@ -81,24 +81,20 @@ function PageChangeBand({
 
   const loadingElsewhere = useSyncExternalStore(
     subscribeToBusy,
-    busyElsewhere,
-    busyOnServer,
+    isBusyElsewhere,
+    isBusyOnServer,
   );
-  let busy: true | undefined;
-  if (changingPage) {
-    busy = true;
-  }
   // The animation runs for both; only a page change marks the band busy
   // and says so, since what else is loading says so itself.
   let animating: "" | undefined;
-  if (busy === true || loadingElsewhere) {
+  if (changingPage || loadingElsewhere) {
     animating = "";
   }
 
   return (
     <>
       <section
-        aria-busy={busy}
+        aria-busy={changingPage || undefined}
         aria-label={SITE_COPY.breadcrumbs}
         className="peer/band relative flex min-h-(--trail-band-min-height) min-w-0 items-center border-b border-line bg-(image:--trail-decoration) bg-trail-surface py-(--trail-band-padding) text-foreground trail-end has-[:is(button[data-side=right],.timer-panel)]:trail-end-tab lg:has-[.timer-panel[open]]:trail-end-timer-dock lg:has-[:is(button[data-side=right][aria-expanded=true])]:trail-end-dock"
         data-trail-band=""
@@ -113,7 +109,9 @@ function PageChangeBand({
         className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-(--hud-gold) motion-safe:peer-data-loading/band:after:animate-trail-loading"
         role="status"
       >
-        <span className="sr-only">{busy === true && SITE_COPY.loading}</span>
+        <span className="sr-only">
+          {changingPage === true && SITE_COPY.loading}
+        </span>
       </div>
     </>
   );

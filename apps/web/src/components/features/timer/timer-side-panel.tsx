@@ -5,17 +5,17 @@ import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { usePanelLayout } from "@/hooks/use-panel-layout.ts";
-import { useWideScreen } from "@/hooks/use-wide-screen.ts";
+import { useIsWideScreen } from "@/hooks/use-wide-screen.ts";
 
 // The Timer panel at the header's right, with the timer's controls.
 function TimerSidePanel(): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const wide = useWideScreen();
+  const wide = useIsWideScreen();
   const [open, setOpen] = useState<boolean>(false);
   const [slides, setSlides] = useState(false);
   usePanelLayout("site-timer", open, slides);
-  const changeOpen = useCallback((next: boolean): void => {
-    setOpen(next);
+  const changeOpen = useCallback((shouldOpen: boolean): void => {
+    setOpen(shouldOpen);
     setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
   }, []);
 

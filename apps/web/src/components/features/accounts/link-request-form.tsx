@@ -40,10 +40,10 @@ function emailToShow(state: LinkRequestState): string {
 // taken, to check her email.
 function statusOf(
   state: LinkRequestState,
-  pending: boolean,
+  isPending: boolean,
   sending: string,
 ): string {
-  if (pending) {
+  if (isPending) {
     return sending;
   }
   if (state.kind === "sent") {

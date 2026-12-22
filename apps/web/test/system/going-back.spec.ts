@@ -82,7 +82,7 @@ test.describe("use_case_open_grimoire", () => {
       await expect(settings).toHaveCount(0);
     });
 
-    await test.step("Back walks the trail band back", async () => {
+    await test.step("going back walks the trail band back", async () => {
       await revisit(page, "back");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
@@ -94,7 +94,7 @@ test.describe("use_case_open_grimoire", () => {
       await expect(settings).toHaveCount(0);
     });
 
-    await test.step("Forward walks it forward again", async () => {
+    await test.step("going forward walks it forward again", async () => {
       await revisit(page, "forward");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,

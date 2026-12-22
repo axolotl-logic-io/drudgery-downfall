@@ -3,8 +3,8 @@ import { WORDS_PER_EXPERIENCE } from "@/data/experience.ts";
 import { SHORTFALL_WORDS_PER_DAMAGE } from "@/data/monsters.ts";
 import type { Monster, Weakness } from "@/domain/fights/monsters.ts";
 import {
-  countsWords,
   damageMultipliers,
+  isWeakToWords,
 } from "@/shared/rules/fights/monsters.ts";
 import { formatAmount, formatCount } from "./count.ts";
 
@@ -53,7 +53,7 @@ function requiredWork(monster: Monster): string {
 }
 
 function capacity(monster: Monster): string {
-  if (countsWords(monster)) {
+  if (isWeakToWords(monster)) {
     const words =
       (monster.hitPoints * WORDS_PER_EXPERIENCE) /
       damageMultipliers(monster).words;
@@ -96,7 +96,7 @@ const FIGHTS_COPY = {
   attackRules,
   attackLabel: "Attack",
   requiredWork,
-  countsWords,
+  isWeakToWords,
   capacity,
   outOf: (total: number): string => `/ ${formatAmount(total)}`,
   hitPointsLabel: "Hit points",

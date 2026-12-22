@@ -23,7 +23,7 @@ async function currentUser(): Promise<User | undefined> {
   cacheLife("default");
   const userId = await sessionUserId();
   if (userId === undefined) {
-    return;
+    return undefined;
   }
   return await readSessionUser(userId);
 }

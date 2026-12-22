@@ -191,37 +191,39 @@ async function ensureLife(owner: UserId): Promise<void> {
   }
 }
 
-// The owner or a member can rename a quest. Unknown or inaccessible ids
-// change nothing.
+// The owner or a member can rename a quest. An unknown or inaccessible id
+// is "missing" and changes nothing.
 async function renameGrimoire(
   owner: UserId,
   id: GrimoireId,
   name: GrimoireName,
-): Promise<boolean> {
-  const changed = await withAppErrors("renameQuest", async () => {
-    const renamed = await getDb()
+): Promise<"saved" | "missing"> {
+  const renamed = await withAppErrors("renameQuest", () =>
+    getDb()
       .update(quests)
       .set({ name })
       .where(and(eq(quests.id, id), grimoireOpenTo(owner)))
-      .returning({ id: quests.id });
-    return renamed.length > 0;
-  });
-  if (changed) {
-    expireReads({ accounts: [owner], quests: [id] });
+      .returning({ id: quests.id }),
+  );
+  if (renamed.length === 0) {
+    return "missing";
   }
-  return changed;
+  expireReads({ accounts: [owner], quests: [id] });
+  return "saved";
 }
 
 // Deletes or restores an open quest, keeping its contents and membership.
+// Life can't be deleted, so it is "missing" here, as a quest not open to the
+// user is.
 async function changeGrimoireStatus(
   user: UserId,
   id: GrimoireId,
   status: GrimoireStatus,
-): Promise<boolean> {
-  const changed = await withAppErrors("change quest status", () =>
-    inTransaction(async (tx) => {
-      if (!(await lockAccountForWrite(tx, user))) {
-        return false;
+): Promise<"saved" | "missing"> {
+  const outcome = await withAppErrors("change quest status", () =>
+    inTransaction(async (tx): Promise<"saved" | "missing"> => {
+      if ((await lockAccountForWrite(tx, user)) === "missing") {
+        return "missing";
       }
       const available = and(
         eq(quests.id, id),
@@ -234,7 +236,7 @@ async function changeGrimoireStatus(
         .where(available)
         .for("no key update");
       if (quest === undefined) {
-        return false;
+        return "missing";
       }
       // Recheck membership after obtaining the lock used by member removal.
       const updated = await tx
@@ -242,13 +244,16 @@ async function changeGrimoireStatus(
         .set({ status })
         .where(available)
         .returning({ id: quests.id });
-      return updated.length > 0;
+      if (updated.length === 0) {
+        return "missing";
+      }
+      return "saved";
     }),
   );
-  if (changed) {
+  if (outcome === "saved") {
     expireReads({ accounts: [user], quests: [id] });
   }
-  return changed;
+  return outcome;
 }
 
 export {

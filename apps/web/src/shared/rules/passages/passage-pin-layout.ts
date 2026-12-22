@@ -62,8 +62,9 @@ function withPinChange<Id extends string>(
   change: PinChange<Id>,
 ): readonly PassagePin<Id>[] {
   const from = pins.findIndex(({ id }) => id === change.id);
+  const isPinned = from !== -1;
   if (change.kind === "pin") {
-    if (from >= 0 === change.pinned) {
+    if (isPinned === change.pinned) {
       return pins;
     }
     if (change.pinned) {
@@ -71,7 +72,7 @@ function withPinChange<Id extends string>(
     }
     return pins.filter(({ id }) => id !== change.id);
   }
-  if (from < 0 || change.id === change.target) {
+  if (!isPinned || change.id === change.target) {
     return pins;
   }
   if (change.edge !== undefined && change.target !== undefined) {
@@ -81,7 +82,7 @@ function withPinChange<Id extends string>(
   let to = order.length;
   if (change.target !== undefined) {
     to = order.indexOf(change.target);
-    if (to < 0) {
+    if (to === -1) {
       return pins;
     }
   }

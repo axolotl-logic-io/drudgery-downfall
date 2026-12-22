@@ -18,7 +18,6 @@ import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
-import { closePanelAround } from "@/components/features/quick-add/close-panel-around.ts";
 import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
@@ -224,12 +223,12 @@ function QuickAdd({
   const [state, setState] = useState<
     "closed" | "loading" | (QuickAddReply & { readonly open: boolean })
   >("closed");
-  const loading = state === "loading";
+  const isLoading = state === "loading";
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const openDialog = useCallback(
     (event: MouseEvent<HTMLButtonElement>): void => {
-      if (loading) {
+      if (isLoading) {
         return;
       }
       const item = event.currentTarget;
@@ -240,12 +239,13 @@ function QuickAdd({
           setState("closed");
           return;
         }
-        // Closing the site panel's drawer gives focus back to its button,
-        // where closing this dialog returns it. A docked panel stays open,
-        // and focus returns to Quick Add, which a click doesn't focus in
-        // Safari.
+        // The site panel (site-panel.tsx) is modal as a drawer over the page.
+        // Closing the drawer gives focus back to its button, where closing
+        // this dialog returns it. A docked panel stays open, and focus
+        // returns to Quick Add, which a click doesn't focus in Safari.
         returnFocusRef.current = item;
-        if (drawer !== null && closePanelAround(item)) {
+        if (drawer?.matches(":modal") === true) {
+          drawer.close();
           returnFocusRef.current = document.querySelector(
             `button[aria-controls="${CSS.escape(drawer.id)}"][data-opened]`,
           );
@@ -268,7 +268,7 @@ function QuickAdd({
           });
         });
     },
-    [loadAction, loading, pathname],
+    [loadAction, isLoading, pathname],
   );
   const restoreFocus = useCallback(
     (): HTMLElement | true => returnFocusRef.current ?? true,
@@ -295,7 +295,7 @@ function QuickAdd({
   return (
     <>
       <Button
-        busy={loading}
+        busy={isLoading}
         className="w-full justify-start"
         onClick={openDialog}
         icon="plus"

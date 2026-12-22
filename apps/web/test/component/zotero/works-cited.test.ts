@@ -2,8 +2,8 @@
 // the order it lists them in, and how a search matches them.
 import { describe, expect, test } from "vitest";
 import {
+  doesEntryMatch,
   entryFromBib,
-  entryHolds,
   inWorksCitedOrder,
   plainText,
 } from "@/shared/text/zotero/works-cited.ts";
@@ -15,7 +15,7 @@ function bib(entry: string): string {
 </div>`;
 }
 
-describe("entryFromBib", () => {
+describe(entryFromBib, () => {
   test("keeps the text and italics of Zotero's entry", () => {
     expect(
       entryFromBib(
@@ -83,7 +83,7 @@ function reference(
   return { key, entry: [{ text, italic: false }] };
 }
 
-describe("inWorksCitedOrder", () => {
+describe(inWorksCitedOrder, () => {
   test("orders by opening words, skipping quotation marks and articles", () => {
     const ordered = inWorksCitedOrder([
       reference("K1", "Zola, Émile. Germinal."),
@@ -118,11 +118,11 @@ describe("inWorksCitedOrder", () => {
   });
 });
 
-describe("entryHolds", () => {
+describe(doesEntryMatch, () => {
   test("matches the entry's text, ignoring case and the search's spaces", () => {
     const entry = entryFromBib(bib("Austen, Jane. <i>Emma</i>. Penguin."));
 
-    expect(entryHolds(entry, "  jane. EMMA ")).toBe(true);
-    expect(entryHolds(entry, "Beloved")).toBe(false);
+    expect(doesEntryMatch(entry, "  jane. EMMA ")).toBe(true);
+    expect(doesEntryMatch(entry, "Beloved")).toBe(false);
   });
 });

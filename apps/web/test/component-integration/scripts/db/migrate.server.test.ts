@@ -27,7 +27,7 @@ describe("database migrate", () => {
       }
 
       await expect(migrationState(database.url)).resolves.toBe("diverged");
-      await expect(prepareDatabase(database)).resolves.toBe(true);
+      await expect(prepareDatabase(database)).resolves.toBe("reset");
       await expect(migrationState(database.url)).resolves.toBe("current");
     } finally {
       await dropDatabase(database);

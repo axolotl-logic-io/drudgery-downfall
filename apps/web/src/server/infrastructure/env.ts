@@ -109,7 +109,7 @@ function isVercelDeployment(): boolean {
 }
 
 // The final proxy must append its verified client address to X-Forwarded-For.
-function trustsForwardedFor(): boolean {
+function shouldTrustForwardedFor(): boolean {
   return readIfSet("TRUST_FORWARDED_FOR") === "1";
 }
 
@@ -214,5 +214,5 @@ export {
   readVercelBypassSecretIfSet,
   readZoteroClientIfSet,
   readZoteroOrigins,
-  trustsForwardedFor,
+  shouldTrustForwardedFor,
 };

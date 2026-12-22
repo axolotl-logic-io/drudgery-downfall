@@ -2,7 +2,7 @@
 // account (https://www.zotero.org/support/dev/web_api/v3/oauth) and the Web
 // API v3 calls that read a personal library's collections, references and
 // their notes, change an item's tags, and write notes. This module alone knows Zotero's URLs, headers,
-// signatures and JSON. A failure is a ZoteroProblem that names what it
+// signatures and JSON. A failure is a ZoteroError that names what it
 // means for the caller; the key and tokens never appear in one.
 
 import { z } from "zod";
@@ -51,18 +51,15 @@ const NOT_WORKS: ReadonlySet<string> = new Set([
 // ("unavailable").
 type ZoteroProblemKind = "access-ended" | "missing" | "changed" | "unavailable";
 
-class ZoteroProblem extends Error {
+class ZoteroError extends Error {
   readonly kind: ZoteroProblemKind;
 
   constructor(
     kind: ZoteroProblemKind,
-    {
-      operation,
-      cause,
-    }: { readonly operation: string; readonly cause?: unknown },
+    options: ErrorOptions & { readonly operation: string },
   ) {
-    super(`Zotero ${kind} in ${operation}`, { cause });
-    this.name = "ZoteroProblem";
+    super(`Zotero ${kind} in ${options.operation}`, options);
+    this.name = "ZoteroError";
     this.kind = kind;
   }
 }
@@ -194,7 +191,7 @@ function client(operation: string): {
 } {
   const registered = readZoteroClientIfSet();
   if (registered === undefined) {
-    throw new ZoteroProblem("unavailable", { operation });
+    throw new ZoteroError("unavailable", { operation });
   }
   return registered;
 }
@@ -263,7 +260,7 @@ async function signedHeader(
   return `OAuth ${fields.join(", ")}`;
 }
 
-// The response, or a ZoteroProblem when the request failed or Zotero
+// The response, or a ZoteroError when the request failed or Zotero
 // answered with a status that means one.
 async function send(
   operation: string,
@@ -280,7 +277,7 @@ async function send(
     });
   } catch (error) {
     logZoteroFailure("unavailable", operation, error);
-    throw new ZoteroProblem("unavailable", { operation, cause: error });
+    throw new ZoteroError("unavailable", { operation, cause: error });
   }
   if (response.ok) {
     return response;
@@ -294,7 +291,7 @@ async function send(
   } else if (status === STATUS.preconditionFailed) {
     kind = "changed";
   }
-  const failure = new ZoteroProblem(kind, {
+  const failure = new ZoteroError(kind, {
     operation: `${operation}, HTTP ${status}`,
   });
   if (kind === "unavailable") {
@@ -328,7 +325,7 @@ function tokensOf(
     oauthTokenSecret: body.get("oauth_token_secret"),
   });
   if (!tokens.success) {
-    throw new ZoteroProblem("unavailable", { operation, cause: tokens.error });
+    throw new ZoteroError("unavailable", { operation, cause: tokens.error });
   }
   return tokens.data;
 }
@@ -430,7 +427,7 @@ async function apiJson(
   try {
     body = await response.json();
   } catch (error) {
-    throw new ZoteroProblem("unavailable", { operation, cause: error });
+    throw new ZoteroError("unavailable", { operation, cause: error });
   }
   const total = z.coerce
     .number()
@@ -442,14 +439,14 @@ async function apiJson(
 function parsed<T>(operation: string, schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success) {
-    throw new ZoteroProblem("unavailable", { operation, cause: result.error });
+    throw new ZoteroError("unavailable", { operation, cause: result.error });
   }
   return result.data;
 }
 
-// Every page of a multi-object request, in order, after the objects
-// already read. Each page waits for the one before it, since Zotero asks
-// clients to keep few requests in flight.
+// The objects on every page of a multi-object request, in order. Each page
+// waits for the one before it, since Zotero asks clients to keep few
+// requests in flight.
 async function allPages(
   operation: string,
   apiKey: string,
@@ -460,22 +457,20 @@ async function allPages(
     readonly path: string;
     readonly query: Readonly<Record<string, string>>;
   },
-  read: readonly unknown[] = [],
 ): Promise<unknown[]> {
-  const { body, total } = await apiJson(operation, apiKey, path, {
-    ...query,
-    limit: String(PAGE_SIZE),
-    start: String(read.length),
-  });
-  const objects = [...read, ...parsed(operation, z.array(z.unknown()), body)];
-  if (
-    objects.length === read.length ||
-    total === undefined ||
-    objects.length >= total
-  ) {
-    return objects;
+  const objects: unknown[] = [];
+  let hasMore = true;
+  while (hasMore) {
+    const { body, total } = await apiJson(operation, apiKey, path, {
+      ...query,
+      limit: String(PAGE_SIZE),
+      start: String(objects.length),
+    });
+    const page = parsed(operation, z.array(z.unknown()), body);
+    objects.push(...page);
+    hasMore = page.length > 0 && total !== undefined && objects.length < total;
   }
-  return allPages(operation, apiKey, { path, query }, objects);
+  return objects;
 }
 
 // Whom the key belongs to and whether it may change their library.
@@ -500,7 +495,7 @@ async function deleteKey(apiKey: string): Promise<void> {
       headers: apiHeaders(apiKey),
     });
   } catch (error) {
-    if (!(error instanceof ZoteroProblem)) {
+    if (!(error instanceof ZoteroError)) {
       throw error;
     }
   }
@@ -605,7 +600,7 @@ async function readItem(
     );
     return toItem(operation, body);
   } catch (error) {
-    if (error instanceof ZoteroProblem && error.kind === "missing") {
+    if (error instanceof ZoteroError && error.kind === "missing") {
       return undefined;
     }
     throw error;
@@ -632,7 +627,7 @@ async function writeTags(
     );
     return "saved";
   } catch (error) {
-    if (error instanceof ZoteroProblem && error.kind === "changed") {
+    if (error instanceof ZoteroError && error.kind === "changed") {
       return "changed";
     }
     throw error;
@@ -681,7 +676,7 @@ async function readNote(
     );
     return toNote(operation, body);
   } catch (error) {
-    if (error instanceof ZoteroProblem && error.kind === "missing") {
+    if (error instanceof ZoteroError && error.kind === "missing") {
       return undefined;
     }
     throw error;
@@ -724,11 +719,11 @@ async function createNote(
   try {
     body = await response.json();
   } catch (error) {
-    throw new ZoteroProblem("unavailable", { operation, cause: error });
+    throw new ZoteroError("unavailable", { operation, cause: error });
   }
   const created = parsed(operation, CREATED_RESPONSE, body).successful["0"];
   if (created === undefined) {
-    throw new ZoteroProblem("unavailable", { operation });
+    throw new ZoteroError("unavailable", { operation });
   }
   return created;
 }
@@ -755,12 +750,12 @@ async function writeNote(
       .int()
       .safeParse(response.headers.get("Last-Modified-Version") ?? undefined);
     if (!version.success) {
-      throw new ZoteroProblem("unavailable", { operation });
+      throw new ZoteroError("unavailable", { operation, cause: version.error });
     }
     return version.data;
   } catch (error) {
     if (
-      error instanceof ZoteroProblem &&
+      error instanceof ZoteroError &&
       (error.kind === "changed" || error.kind === "missing")
     ) {
       return error.kind;
@@ -791,5 +786,5 @@ export {
   startAuthorization,
   writeNote,
   writeTags,
-  ZoteroProblem,
+  ZoteroError,
 };

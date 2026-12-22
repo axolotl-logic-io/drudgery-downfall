@@ -2,7 +2,7 @@ import type {
   CitationCollection,
   CitationReference,
 } from "@/domain/essays/citation.ts";
-import { entryHolds } from "@/shared/text/zotero/works-cited.ts";
+import { doesEntryMatch } from "@/shared/text/zotero/works-cited.ts";
 
 function matchingReferences(
   collections: readonly CitationCollection[],
@@ -17,7 +17,10 @@ function matchingReferences(
   const groups = collections.map((collection) => ({
     ...collection,
     references: collection.references.filter((reference) => {
-      if (seen.has(reference.work) || !entryHolds(reference.entry, search)) {
+      if (
+        seen.has(reference.work) ||
+        !doesEntryMatch(reference.entry, search)
+      ) {
         return false;
       }
       if (reference.buried) {

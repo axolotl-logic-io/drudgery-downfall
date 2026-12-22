@@ -109,7 +109,7 @@ test.describe("use_case_create_zotero_list_passage", () => {
       ).toBeVisible();
     });
 
-    await test.step("Create and sync opens the new list with its entries", async () => {
+    await test.step("creating and syncing opens the new list with its entries", async () => {
       await page.setViewportSize({ width: 320, height: 640 });
       await check(setup.getByRole(...named("radio", READING)));
       await check(

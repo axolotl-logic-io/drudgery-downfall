@@ -35,18 +35,18 @@ function touchTargets(controls: Element[]): Element[] {
   }
 
   function blockAncestor(element: Element): Element | null {
-    const parent = element.parentElement;
-    if (parent === null || !isInline(parent)) {
-      return parent;
+    let ancestor = element.parentElement;
+    while (ancestor !== null && isInline(ancestor)) {
+      ancestor = ancestor.parentElement;
     }
-    return blockAncestor(parent);
+    return ancestor;
   }
 
   function isLink(control: Element): boolean {
     return control.tagName === "A";
   }
 
-  function inSentence(control: Element): boolean {
+  function isInSentence(control: Element): boolean {
     const block = blockAncestor(control);
     return (
       isLink(control) &&
@@ -67,7 +67,7 @@ function touchTargets(controls: Element[]): Element[] {
         control.getAttribute("aria-hidden") === "true" &&
         control.getAttribute("tabindex") === "-1"
       ) &&
-      !inSentence(control)
+      !isInSentence(control)
     );
   }
 

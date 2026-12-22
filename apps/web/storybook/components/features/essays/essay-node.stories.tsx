@@ -3,7 +3,6 @@ import { fn } from "storybook/test";
 import { EssayNode } from "@/components/features/essays/essay-node.tsx";
 import { ReorderableList } from "@/components/ui/placement.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { acceptMove } from "../../../fixtures/callbacks.ts";
 import {
   ADDRESS,
   INTRO_NODE,
@@ -13,6 +12,14 @@ import {
   SUBSECTION_NODE,
 } from "../../../fixtures/essays.ts";
 
+// The outline's own reordering, as the essay page gives it to its list.
+const OUTLINE_TREE = {
+  place: fn(),
+  step: fn(),
+  busy: false,
+  restoreFocus: (): undefined => undefined,
+};
+
 const meta = preview.meta({
   component: EssayNode,
   tags: ["autodocs"],
@@ -21,7 +28,7 @@ const meta = preview.meta({
       <ReorderableList
         className="flex flex-col"
         label="Outline"
-        onMove={acceptMove}
+        tree={OUTLINE_TREE}
       >
         <Story />
       </ReorderableList>

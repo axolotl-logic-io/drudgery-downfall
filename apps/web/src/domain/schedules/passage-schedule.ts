@@ -12,7 +12,7 @@ import {
 type ScheduleColor = (typeof SCHEDULE_COLORS)[number];
 const CLOCK_MINUTE = z.number().int().min(0).max(LAST_CLOCK_MINUTE);
 
-function unique(values: readonly unknown[]): boolean {
+function areUnique(values: readonly unknown[]): boolean {
   return new Set(values).size === values.length;
 }
 
@@ -23,7 +23,7 @@ const SCHEDULE_REQUEST = z
       .array(z.number().int().min(SUNDAY).max(SATURDAY))
       .min(1)
       .max(EVERY_DAY.length)
-      .refine(unique),
+      .refine(areUnique),
     startMinute: CLOCK_MINUTE,
     endMinute: CLOCK_MINUTE,
     color: z.literal(SCHEDULE_COLORS),

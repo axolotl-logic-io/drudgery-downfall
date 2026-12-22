@@ -83,11 +83,11 @@ function isAppFile(importer: string, root: string): boolean {
 
 // Whether the resolved lists pre-bundle source, or leave it out on purpose.
 function isListed(source: string, { include, exclude }: DepPassages): boolean {
-  const included = (include ?? []).some(
+  const isIncluded = (include ?? []).some(
     (entry) => entry.split(NESTED_DEP_SEPARATOR).at(-1)?.trim() === source,
   );
   return (
-    included ||
+    isIncluded ||
     (exclude ?? []).some(
       (entry) => source === entry || source.startsWith(`${entry}/`),
     )

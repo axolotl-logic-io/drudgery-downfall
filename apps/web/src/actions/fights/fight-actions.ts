@@ -24,7 +24,10 @@ async function changeFightAction(
 ): Promise<GrimoireActionResult> {
   const change = CHANGE.safeParse(request).data;
   const user = await requireUser();
-  if (change === undefined || !(await changeFight(user.id, change))) {
+  if (
+    change === undefined ||
+    (await changeFight(user.id, change)) === "unavailable"
+  ) {
     return { kind: "problem", text: FIGHTS_COPY.unavailable };
   }
   return { kind: "saved" };

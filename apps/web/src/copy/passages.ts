@@ -59,9 +59,10 @@ const PASSAGES_COPY = {
   addTask: "Add task",
   editTask: "Edit task",
   removeTask: "Remove task",
+  // What to say once a change is saved. A move says nothing.
   changed: (change: TaskChange): string | undefined => {
     if (change.kind === "move" || change.kind === "place") {
-      return;
+      return undefined;
     }
     if (change.kind === "check") {
       if (change.checkedOff) {

@@ -75,7 +75,7 @@ async function tagsExpiredBy(
 
 // Whether the write expires the read, as Next would: they share a tag. The
 // read runs first, before the write changes what it finds.
-async function writeExpiresRead(
+async function doesWriteExpireRead(
   read: () => Promise<unknown>,
   write: () => Promise<unknown>,
 ): Promise<boolean> {
@@ -99,10 +99,10 @@ export {
   beginReadCacheTest,
   cacheLife,
   cacheTag,
+  doesWriteExpireRead,
   endReadCacheTest,
   lifetimesOf,
   revalidateTag,
   tagsExpiredBy,
   tagsKeptBy,
-  writeExpiresRead,
 };

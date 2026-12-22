@@ -3,7 +3,7 @@
 import { type JSX, useCallback, useState } from "react";
 import { SelectField } from "@/components/ui/field.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { useHydrated, useSettling } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated, useSettling } from "@/hooks/use-hydrated.ts";
 import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import { localTimeZone } from "@/shared/rules/accounts/time-zone.ts";
 
@@ -20,7 +20,7 @@ function TimeZoneField({
   readonly error?: string | undefined;
 }): JSX.Element {
   const [chosen, setChosen] = useState<string | undefined>(undefined);
-  const isHydrated = useHydrated();
+  const isHydrated = useIsHydrated();
   const settling = useSettling();
   const choose = useCallback((timeZone: string): void => {
     setChosen(timeZone);

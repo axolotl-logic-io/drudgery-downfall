@@ -33,7 +33,8 @@ async function renameGrimoireAction(
     };
   }
   try {
-    if (!(await renameGrimoire(user.id, input.data.questId, checked.name))) {
+    const { questId } = input.data;
+    if ((await renameGrimoire(user.id, questId, checked.name)) === "missing") {
       notFound();
     }
     return { kind: "saved", name: checked.name };

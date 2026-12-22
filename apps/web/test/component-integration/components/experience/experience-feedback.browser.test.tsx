@@ -90,7 +90,7 @@ describe("experience feedback", () => {
   test("use_case_experience_feedback", {
     tags: ["discoverability"],
   }, async () => {
-    await reduceMotion(false);
+    await reduceMotion("no-preference");
     signInAs(SIGNED_IN_USER);
     await setViewport(NARROWEST_VIEWPORT);
     const screen = await render(await frame(BEFORE));

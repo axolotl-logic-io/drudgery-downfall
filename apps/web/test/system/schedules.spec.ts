@@ -119,7 +119,7 @@ test.describe("schedules", () => {
       Math.floor(new Date().getUTCHours() / hoursPerHalfDay) * hoursPerHalfDay;
     const timeZone = `Etc/GMT+${String(offset)}`;
     requireTestCondition(
-      await saveTimeZone(account.id, timeZone),
+      (await saveTimeZone(account.id, timeZone)) === "saved",
       "The account time zone was saved",
     );
     const desk = await testData.quest("Writing desk");

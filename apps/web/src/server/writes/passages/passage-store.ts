@@ -111,185 +111,193 @@ async function savePassage(
   { listId, destination = questId }: PassageEdit = {},
 ): Promise<Passage | PassageNameConflict | undefined> {
   const saved = await withAppErrors("saveList", () =>
-    inTransaction(async (tx) => {
-      if (!(await lockAccountForWrite(tx, user))) {
-        return;
-      }
-      const across = destination !== questId;
-      const locked = await lockPassageGrimoires(tx, user, [
-        questId,
-        destination,
-      ]);
-      if (across) {
-        if (
-          listId === undefined ||
-          settings.type === "essay" ||
-          locked.length !== 2 ||
-          !locked.some(
-            ({ id, status }) => id === destination && status === "active",
-          )
-        ) {
-          return;
+    inTransaction(
+      async (tx): Promise<Passage | PassageNameConflict | undefined> => {
+        if ((await lockAccountForWrite(tx, user)) === "missing") {
+          return undefined;
         }
-      } else if (locked.length === 0) {
-        return;
-      }
-      let current: Passage | undefined;
-      if (listId !== undefined) {
-        current = await readPassage(tx, user, questId, listId);
-        if (current === undefined) {
-          return;
-        }
-      }
-      // A list moving to another quest takes its name there.
-      const conflict = await findPassageNameConflict(
-        tx,
-        destination,
-        settings.name,
-        listId,
-      );
-      if (conflict !== undefined) {
-        return conflict;
-      }
-      if (current !== undefined) {
-        const { id } = current;
-        if (settings.type === "essay") {
-          if (current.type !== "essay") {
-            return;
+        const isChangingGrimoire = destination !== questId;
+        const locked = await lockPassageGrimoires(tx, user, [
+          questId,
+          destination,
+        ]);
+        if (isChangingGrimoire) {
+          if (
+            listId === undefined ||
+            settings.type === "essay" ||
+            locked.length !== 2 ||
+            !locked.some(
+              ({ id, status }) => id === destination && status === "active",
+            )
+          ) {
+            return undefined;
           }
-          const [renamed] = await tx
-            .update(passages)
-            .set({ name: settings.name, essayWordGoal: wordGoal })
-            .where(eq(passages.id, id))
-            .returning();
-          if (renamed !== undefined) {
+        } else if (locked.length === 0) {
+          return undefined;
+        }
+        let current: Passage | undefined;
+        if (listId !== undefined) {
+          current = await readPassage(tx, user, questId, listId);
+          if (current === undefined) {
+            return undefined;
+          }
+        }
+        // A list moving to another quest takes its name there.
+        const conflict = await findPassageNameConflict(
+          tx,
+          destination,
+          settings.name,
+          listId,
+        );
+        if (conflict !== undefined) {
+          return conflict;
+        }
+        if (current !== undefined) {
+          const { id } = current;
+          if (settings.type === "essay") {
+            if (current.type !== "essay") {
+              return undefined;
+            }
+            const [renamed] = await tx
+              .update(passages)
+              .set({ name: settings.name, essayWordGoal: wordGoal })
+              .where(eq(passages.id, id))
+              .returning();
+            if (renamed === undefined) {
+              return undefined;
+            }
             return toPassage(renamed);
           }
-          return;
-        }
-        // Only passages that contain tasks can change kind.
-        const from = LIST_PASSAGE_KIND.safeParse(current.type).data;
-        if (from === undefined) {
-          return;
-        }
-        const items = await tx
-          .select(TASK_COLUMNS)
-          .from(tasks)
-          .where(and(eq(tasks.listId, id), taskOpenTo(user)))
-          .orderBy(asc(tasks.position), asc(tasks.id))
-          .for("update");
-        const becomesTask =
-          across && from !== "task" && settings.type === "task";
-        if (!becomesTask) {
-          await convertTasks(tx, { user, questId }, items, {
-            from,
-            to: settings.type,
-          });
-        }
-        if (across) {
-          // The parent and all its items change quests in this transaction.
-          await tx.execute(
-            sql`set constraints list_items_quest_id_list_id_lists_quest_id_id_fk deferred`,
-          );
-          let first: number | undefined;
-          if (settings.type === "task" && !becomesTask && items.length > 0) {
-            first = await reserveTaskNumbers(tx, destination, items.length);
+          // Only passages that contain tasks can change kind.
+          const from = LIST_PASSAGE_KIND.safeParse(current.type).data;
+          if (from === undefined) {
+            return undefined;
           }
-          await Promise.all(
-            items.map(async (item, index) => {
-              let taskNumber: number | null = null;
-              if (first !== undefined) {
-                taskNumber = first + index;
-              }
-              await moveItemHistory(
-                tx,
-                { source: questId, destination },
-                item,
-                taskNumber,
-              );
-              await tx
-                .update(tasks)
-                .set({
-                  questId: destination,
-                  taskNumber,
-                  movedAt: sql`now()`,
-                })
-                .where(and(eq(tasks.id, item.id), taskOpenTo(user)));
-            }),
-          );
-          if (becomesTask) {
-            await convertTasks(tx, { user, questId: destination }, items, {
+          const items = await tx
+            .select(TASK_COLUMNS)
+            .from(tasks)
+            .where(and(eq(tasks.listId, id), taskOpenTo(user)))
+            .orderBy(asc(tasks.position), asc(tasks.id))
+            .for("update");
+          // Items that become tasks in another quest convert once they're
+          // there, so they take that quest's task numbers.
+          const shouldConvertAfterMove =
+            isChangingGrimoire && from !== "task" && settings.type === "task";
+          if (!shouldConvertAfterMove) {
+            await convertTasks(tx, { user, questId }, items, {
               from,
-              to: "task",
+              to: settings.type,
             });
           }
-        }
-        if (current.type !== settings.type || across) {
-          // Undoing an earlier change would bring back items of the old
-          // type.
-          await tx
-            .update(passageChanges)
-            .set({ inverse: null })
-            .where(
-              and(eq(passageChanges.listId, id), passageChangeOpenTo(user)),
+          if (isChangingGrimoire) {
+            // The parent and all its items change quests in this transaction.
+            await tx.execute(
+              sql`set constraints list_items_quest_id_list_id_lists_quest_id_id_fk deferred`,
             );
-        }
-        let { position } = current;
-        // A list keeps its pin in its quest, and arrives in another as a
-        // new list does.
-        let pinnedPosition: number | null | undefined;
-        let pinnedRow: null | undefined;
-        if (across) {
-          pinnedRow = null;
-          ({ position, pinnedPosition } = await arrivingPassagePlacement(
-            tx,
-            destination,
-          ));
-        }
-        const [updated] = await tx
-          .update(passages)
-          .set({
-            ...settings,
-            questId: destination,
-            position,
-            pinnedPosition,
-            pinnedRow,
-          })
-          .where(
-            and(
-              eq(passages.questId, questId),
-              eq(passages.id, id),
-              passageOpenTo(user),
-            ),
-          )
-          .returning();
-        if (updated !== undefined) {
+            let first: number | undefined;
+            if (
+              settings.type === "task" &&
+              !shouldConvertAfterMove &&
+              items.length > 0
+            ) {
+              first = await reserveTaskNumbers(tx, destination, items.length);
+            }
+            await Promise.all(
+              items.map(async (item, index) => {
+                let taskNumber: number | null = null;
+                if (first !== undefined) {
+                  taskNumber = first + index;
+                }
+                await moveItemHistory(
+                  tx,
+                  { source: questId, destination },
+                  item,
+                  taskNumber,
+                );
+                await tx
+                  .update(tasks)
+                  .set({
+                    questId: destination,
+                    taskNumber,
+                    movedAt: sql`now()`,
+                  })
+                  .where(and(eq(tasks.id, item.id), taskOpenTo(user)));
+              }),
+            );
+            if (shouldConvertAfterMove) {
+              await convertTasks(tx, { user, questId: destination }, items, {
+                from,
+                to: "task",
+              });
+            }
+          }
+          if (current.type !== settings.type || isChangingGrimoire) {
+            // Undoing an earlier change would bring back items of the old
+            // type.
+            await tx
+              .update(passageChanges)
+              .set({ inverse: null })
+              .where(
+                and(eq(passageChanges.listId, id), passageChangeOpenTo(user)),
+              );
+          }
+          let { position } = current;
+          // A list keeps its pin in its quest, and arrives in another as a
+          // new list does.
+          let pinnedPosition: number | null | undefined;
+          let pinnedRow: null | undefined;
+          if (isChangingGrimoire) {
+            pinnedRow = null;
+            ({ position, pinnedPosition } = await arrivingPassagePlacement(
+              tx,
+              destination,
+            ));
+          }
+          const [updated] = await tx
+            .update(passages)
+            .set({
+              ...settings,
+              questId: destination,
+              position,
+              pinnedPosition,
+              pinnedRow,
+            })
+            .where(
+              and(
+                eq(passages.questId, questId),
+                eq(passages.id, id),
+                passageOpenTo(user),
+              ),
+            )
+            .returning();
+          if (updated === undefined) {
+            return undefined;
+          }
           return toPassage(updated);
         }
-        return;
-      }
-      const { position, pinnedPosition } = await arrivingPassagePlacement(
-        tx,
-        questId,
-      );
-      const [added] = await tx
-        .insert(passages)
-        .values({
-          ...settings,
+        const { position, pinnedPosition } = await arrivingPassagePlacement(
+          tx,
           questId,
-          position,
-          pinnedPosition,
-          ...(settings.type === "essay" && { essayWordGoal: wordGoal }),
-        })
-        .returning();
-      if (added === undefined) {
-        throw new Error("Inserting a list returned no list");
-      }
-      if (settings.type === "essay") {
-        await recordEvents(tx, { user, questId }, "adding", [added.id]);
-      }
-      return toPassage(added);
-    }),
+        );
+        const [added] = await tx
+          .insert(passages)
+          .values({
+            ...settings,
+            questId,
+            position,
+            pinnedPosition,
+            ...(settings.type === "essay" && { essayWordGoal: wordGoal }),
+          })
+          .returning();
+        if (added === undefined) {
+          throw new Error("Inserting a list returned no list");
+        }
+        if (settings.type === "essay") {
+          await recordEvents(tx, { user, questId }, "adding", [added.id]);
+        }
+        return toPassage(added);
+      },
+    ),
   );
   if (typeof saved === "object" && "id" in saved) {
     expireReads({ accounts: [user], quests: [questId, destination] });

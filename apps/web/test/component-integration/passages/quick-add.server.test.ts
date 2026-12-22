@@ -24,7 +24,7 @@ import {
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 
 // A new user, signed in, with one quest of the name and its first list.
@@ -41,14 +41,14 @@ async function ownerWithGrimoire(name: string): Promise<{
   return { owner, quest, listId: list.id };
 }
 
-describe("Quick Add", () => {
+describe("what Quick Add offers and saves", () => {
   test("a saved item expires the cached list for quest members", async () => {
     const { owner, quest, listId } = await ownerWithGrimoire("Pottery");
     const member = await testUser();
     await addMember(owner, quest.id, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readTasksNow(member.id, quest.id, listId),
         () =>
           saveQuickAdd({ questId: quest.id, listId, text: "Wedge the clay" }),

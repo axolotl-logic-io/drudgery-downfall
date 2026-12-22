@@ -82,7 +82,7 @@ function optionValue(option: SelectOption): string {
   return String(option.value);
 }
 
-function sameOption(left: SelectOption, right: SelectOption): boolean {
+function isSameOption(left: SelectOption, right: SelectOption): boolean {
   return left.value === right.value;
 }
 
@@ -219,7 +219,7 @@ export function SelectControl({
       disabled={disabled}
       onInputValueChange={edit}
       itemToStringValue={optionValue}
-      isItemEqualToValue={sameOption}
+      isItemEqualToValue={isSameOption}
       onValueChange={choose}
     >
       <Combobox.Input

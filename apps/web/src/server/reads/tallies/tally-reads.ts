@@ -81,61 +81,68 @@ async function readGrimoireTallies(
 ): Promise<TallyGrimoire | undefined> {
   "use cache";
   await keepGrimoireReadToday(user, questId);
-  return await withAppErrors("readQuestTallies", async () => {
-    const db = getDb();
-    const [quest] = await db
-      .select({
-        name: quests.name,
-        today: sql<string>`${dateInTimeZone(databaseInstant(now), sql`${users.timeZone}`)}::text`,
-      })
-      .from(quests)
-      .innerJoin(users, eq(users.id, quests.userId))
-      .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
-    if (quest === undefined) {
-      return;
-    }
-    const rows = await db
-      .select({
-        id: tasks.id,
-        listId: tasks.listId,
-        text: tasks.text,
-      })
-      .from(tasks)
-      .innerJoin(passages, eq(passages.id, tasks.listId))
-      .where(
-        and(
-          eq(tasks.questId, questId),
-          taskOpenTo(user),
-          passageOpenTo(user),
-          eq(passages.type, "tally"),
-        ),
-      )
-      .orderBy(passages.position, tasks.position, tasks.id);
-    const ids = rows.map(({ id }) => id);
-    let days: ReadonlyMap<string, TallyDay[]> = new Map();
-    let sums: ReadonlyMap<string, string> = new Map();
-    if (ids.length > 0) {
-      [days, sums] = await Promise.all([
-        readDays(user, ids, {
-          first: addDays(quest.today, 1 - TALLY_DAYS),
-          last: quest.today,
-        }),
-        readSums(user, ids),
-      ]);
-    }
-    const tallies: Tally[] = rows.map(({ id, listId, text }) => ({
-      id: TASK_ID.parse(id),
-      listId: PASSAGE_ID.parse(listId),
-      text,
-      days: days.get(id) ?? [],
-      sum: sums.get(id) ?? "0",
-    }));
-    return {
-      quest: { id: questId, name: quest.name },
-      today: quest.today,
-      tallies,
-    };
-  });
+  return await withAppErrors(
+    "readQuestTallies",
+    async (): Promise<TallyGrimoire | undefined> => {
+      const db = getDb();
+      const today = dateInTimeZone(
+        databaseInstant(now),
+        sql`${users.timeZone}`,
+      );
+      const [quest] = await db
+        .select({
+          name: quests.name,
+          today: sql<string>`${today}::text`,
+        })
+        .from(quests)
+        .innerJoin(users, eq(users.id, quests.userId))
+        .where(and(eq(quests.id, questId), grimoireOpenTo(user)));
+      if (quest === undefined) {
+        return undefined;
+      }
+      const rows = await db
+        .select({
+          id: tasks.id,
+          listId: tasks.listId,
+          text: tasks.text,
+        })
+        .from(tasks)
+        .innerJoin(passages, eq(passages.id, tasks.listId))
+        .where(
+          and(
+            eq(tasks.questId, questId),
+            taskOpenTo(user),
+            passageOpenTo(user),
+            eq(passages.type, "tally"),
+          ),
+        )
+        .orderBy(passages.position, tasks.position, tasks.id);
+      const ids = rows.map(({ id }) => id);
+      let days: ReadonlyMap<string, TallyDay[]> = new Map();
+      let sums: ReadonlyMap<string, string> = new Map();
+      if (ids.length > 0) {
+        [days, sums] = await Promise.all([
+          readDays(user, ids, {
+            first: addDays(quest.today, 1 - TALLY_DAYS),
+            last: quest.today,
+          }),
+          readSums(user, ids),
+        ]);
+      }
+      const tallies: Tally[] = rows.map(({ id, listId, text }) => ({
+        id: TASK_ID.parse(id),
+        listId: PASSAGE_ID.parse(listId),
+        text,
+        days: days.get(id) ?? [],
+        sum: sums.get(id) ?? "0",
+      }));
+      return {
+        quest: { id: questId, name: quest.name },
+        today: quest.today,
+        tallies,
+      };
+    },
+  );
 }
 
 export { readGrimoireTallies };

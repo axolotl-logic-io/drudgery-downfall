@@ -72,7 +72,7 @@ interface ParagraphContext {
 
 function useParagraphContext(
   { current, paragraphs, index }: ParagraphEditorView,
-  hydrated: boolean,
+  isHydrated: boolean,
 ): ParagraphContext {
   const [context, setContext] = useState<ContextMode | undefined>(undefined);
   const [sheet, setSheet] = useState(false);
@@ -86,7 +86,7 @@ function useParagraphContext(
   }
   const next = paragraphs.at(afterIndex);
   let mode = context ?? "none";
-  if (context === undefined && hydrated) {
+  if (context === undefined && isHydrated) {
     mode = readContext();
   }
 

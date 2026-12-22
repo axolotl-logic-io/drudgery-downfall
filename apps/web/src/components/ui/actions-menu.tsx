@@ -80,10 +80,10 @@ function ActionsMenu({
   );
   const host = useCallback(
     (
-      open: boolean,
+      isOpen: boolean,
       { trigger: anchor }: Menu.Root.ChangeEventDetails,
     ): void => {
-      if (open) {
+      if (isOpen) {
         const dialog = anchor?.closest<HTMLElement>("[role=dialog]");
         let dialogPortal: HTMLElement | null | undefined;
         if (dialog?.getAttribute("data-surface") === "dialog") {

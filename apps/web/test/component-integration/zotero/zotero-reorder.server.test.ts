@@ -22,7 +22,7 @@ import {
   zoteroGrimoire,
   zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { sharedZoteroGrimoire } from "./zotero-access-test-kit.ts";
 
 // Austen, Brontë and Carroll, in that Works Cited order.
@@ -99,7 +99,7 @@ describe("use_case_reorder_zotero_references", () => {
 
     // The owner's move, which the member sees.
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => zoteroPassageOf(member, quest),
         async () => {
           await expect(move(owner, quest, carroll, austen)).resolves.toBe(
@@ -116,7 +116,7 @@ describe("use_case_reorder_zotero_references", () => {
 
     // A member's move to the end, which the owner sees.
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => zoteroPassageOf(owner, quest),
         async () => {
           await expect(move(member, quest, carroll, undefined)).resolves.toBe(

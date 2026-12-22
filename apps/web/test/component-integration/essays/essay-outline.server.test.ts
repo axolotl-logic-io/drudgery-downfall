@@ -16,7 +16,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { testEssay } from "./essay-test-kit.ts";
 
 describe("essay outline", () => {
@@ -84,7 +84,7 @@ describe("essay outline", () => {
     ).resolves.toStrictEqual(outlineSummary([]));
 
     await expect(
-      writeExpiresRead(read, async () => {
+      doesWriteExpireRead(read, async () => {
         await expect(
           changeOutline(writer.id, address, {
             kind: "move",
@@ -138,7 +138,7 @@ describe("essay outline", () => {
       paragraphCount: 0,
     });
     await expect(
-      writeExpiresRead(summary, async () => {
+      doesWriteExpireRead(summary, async () => {
         await expect(
           changeOutline(owner.id, address, { kind: "undo", ...undo }),
         ).resolves.toStrictEqual({ kind: "saved" });

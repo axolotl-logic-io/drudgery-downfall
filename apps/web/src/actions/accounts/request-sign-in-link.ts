@@ -29,17 +29,17 @@ function signInDestination(
 ): string | undefined {
   const address = requestHeaders.get(PAGE_ADDRESS_HEADER);
   if (address === null) {
-    return;
+    return undefined;
   }
   const url = URL.parse(address, "https://site.invalid");
   if (url?.pathname !== SIGN_IN_PATH) {
-    return;
+    return undefined;
   }
   const [destination, duplicate] = url.searchParams.getAll(
     SIGN_IN_DESTINATION_PARAMETER,
   );
   if (duplicate !== undefined) {
-    return;
+    return undefined;
   }
   return localPath(destination);
 }

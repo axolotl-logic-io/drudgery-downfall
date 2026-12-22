@@ -52,13 +52,13 @@ import {
   failZoteroAfter,
   holdZoteroItems,
   interfereWithZoteroItem,
+  isZoteroKeyLive,
   recoverZotero,
   releaseZoteroItems,
   renameZoteroCollection,
   revokeZoteroKey,
   zoteroItemNow,
   zoteroItemsHeld,
-  zoteroKeyLive,
   zoteroTagWrites,
 } from "../../support/zotero/fake-zotero-kit.ts";
 import {
@@ -70,7 +70,7 @@ import {
   zoteroGrimoire,
   zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
   requestWithSession,
   signIn,
@@ -136,12 +136,12 @@ function mark(
   user: User,
   quest: ZoteroGrimoire,
   referenceId: ZoteroReferenceId,
-  checked: boolean,
+  isChecked: boolean,
 ): Promise<"saved" | "missing" | "closed"> {
   return markZoteroReference(
     user.id,
     { questId: quest.questId, listId: quest.listId, referenceId },
-    checked,
+    isChecked,
   );
 }
 
@@ -171,7 +171,7 @@ const THREE_BOOKS = [
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
 
-describe("Zotero List passage access", () => {
+describe("access to a Zotero List passage", () => {
   test("the quest's members share marks; only the owner configures and syncs", async () => {
     expect.hasAssertions();
 
@@ -184,7 +184,7 @@ describe("Zotero List passage access", () => {
     const emma = referenceBy(await zoteroPassageOf(owner, quest), "Austen");
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => zoteroPassageOf(owner, quest),
         async () => {
           await expect(mark(member, quest, emma.id, true)).resolves.toBe(
@@ -247,8 +247,8 @@ describe("Zotero List passage access", () => {
       others.map(() => ({
         sync: "missing",
         settings: "missing",
-        discard: false,
-        remove: false,
+        discard: "missing",
+        remove: "missing",
         // None of them connected Zotero.
         import: "access-ended",
       })),
@@ -356,7 +356,7 @@ describe("use_case_sync_zotero_list_passage", () => {
     );
 
     await expect(
-      writeExpiresRead(readEssay, async () => {
+      doesWriteExpireRead(readEssay, async () => {
         await expect(sync(quest, () => syncedAt)).resolves.toBe("synced");
       }),
     ).resolves.toBe(true);
@@ -784,7 +784,7 @@ function passageIdOf(imported: unknown): PassageId {
   return data;
 }
 
-describe("Zotero List passage names", () => {
+describe("a Zotero List passage's name", () => {
   test("an import refuses a name that is already in use", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: [] });
@@ -873,7 +873,7 @@ describe("use_case_change_zotero_checkmark_tag", () => {
     ).resolves.toBe("pending");
     await expect(
       discardZoteroChanges(owner.id, quest.questId, quest.listId),
-    ).resolves.toBe(true);
+    ).resolves.toBe("discarded");
     expect((await zoteroPassageOf(owner, quest)).pending).toBe(0);
     await expect(
       saveZoteroPassageSettings(owner.id, where, {
@@ -994,7 +994,7 @@ describe("use_case_recover_zotero_list_passage", () => {
     await addMember(owner, quest.questId, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => zoteroPassageOf(member, quest),
         () => disconnectZotero(owner.id),
       ),
@@ -1032,10 +1032,10 @@ describe("use_case_recover_zotero_list_passage", () => {
 
     // Removing the list drops its pending change and leaves Zotero alone.
     await expect(
-      writeExpiresRead(readEssay, async () => {
+      doesWriteExpireRead(readEssay, async () => {
         await expect(
           removeZoteroPassage(owner.id, quest.questId, quest.listId),
-        ).resolves.toBe(true);
+        ).resolves.toBe("removed");
       }),
     ).resolves.toBe(true);
 
@@ -1057,7 +1057,7 @@ describe("use_case_recover_zotero_list_passage", () => {
   });
 });
 
-describe("Zotero List passages", () => {
+describe("connecting Zotero and adding a List passage", () => {
   test("use_case_connect_zotero", async () => {
     const owner = await testUser();
     const account = await zoteroAccount();
@@ -1124,7 +1124,7 @@ describe("Zotero List passages", () => {
     // Connecting again for write access revokes the earlier key at Zotero.
     const second = await connectZotero(owner, account, true);
 
-    await expect(zoteroKeyLive(origin, first)).resolves.toBe(false);
+    await expect(isZoteroKeyLive(origin, first)).resolves.toBe(false);
     await expect(readZoteroConnection(owner.id)).resolves.toMatchObject({
       writeAccess: true,
     });
@@ -1132,7 +1132,7 @@ describe("Zotero List passages", () => {
     // Disconnecting revokes the key too.
     await disconnectZotero(owner.id);
 
-    await expect(zoteroKeyLive(origin, second)).resolves.toBe(false);
+    await expect(isZoteroKeyLive(origin, second)).resolves.toBe(false);
     await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
       kind: "not-connected",
     });

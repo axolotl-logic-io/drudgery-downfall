@@ -39,13 +39,13 @@ function Notes(subject: MarginNotes): JSX.Element | null {
   const [editor, setEditor] = useState<ZoteroReferenceNote | "new" | undefined>(
     undefined,
   );
-  const busy = editor !== undefined;
+  const isEditing = editor !== undefined;
   const { notes, open } = subject;
   const attach = useCallback((node: HTMLElement | null): void => {
     rootRef.current = node;
   }, []);
   useLayoutEffect(() => {
-    if (busy || focusRef.current === undefined) {
+    if (isEditing || focusRef.current === undefined) {
       return;
     }
     const root = rootRef.current;
@@ -132,7 +132,7 @@ function Notes(subject: MarginNotes): JSX.Element | null {
                   onClick={edit}
                   aria-label={COPY.editFor(numeral)}
                   data-note-focus={note.id}
-                  disabled={busy}
+                  disabled={isEditing}
                 >
                   {COPY.edit}
                 </Button>
@@ -165,7 +165,7 @@ function Notes(subject: MarginNotes): JSX.Element | null {
           className="self-start"
           aria-label={COPY.addFor(subject.entry)}
           data-note-focus="add"
-          disabled={busy}
+          disabled={isEditing}
           onClick={add}
         >
           {COPY.add}

@@ -3,7 +3,7 @@ import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { REPOSITORY_TEST_BUDGET } from "../../support/test-timeouts.mts";
 import { startFakeZotero } from "../../support/zotero/fake-zotero.ts";
 
-describe("Zotero service fake", () => {
+describe("the fake Zotero service", () => {
   test("the Zotero fake rejects requests outside its run's URL prefix", async () => {
     const { origin, server } = await startFakeZotero();
     try {

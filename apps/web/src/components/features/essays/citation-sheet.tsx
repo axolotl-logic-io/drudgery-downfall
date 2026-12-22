@@ -117,7 +117,9 @@ function CitationPicker({
     collections,
     search,
   );
-  const visible = groups.some(({ references }) => references.length > 0);
+  const hasVisibleReferences = groups.some(
+    ({ references }) => references.length > 0,
+  );
   let showLabel: string = COPY.showBuried;
   if (showBuried === true) {
     showLabel = COPY.hideBuried;
@@ -131,7 +133,7 @@ function CitationPicker({
         onValueChange={change}
       />
       <CitationGroups groups={groups} choose={choose} />
-      {!visible && buriedCount === 0 && (
+      {!hasVisibleReferences && buriedCount === 0 && (
         <FormStatus icon="search">
           {search.trim() !== "" && COPY.noMatchingReferences}
           {search.trim() === "" && COPY.noReferences}

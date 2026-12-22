@@ -7,7 +7,7 @@ import type { Clock } from "@/domain/clock.ts";
 import { clientKeyFromHeaders } from "@/server/auth/client-key.ts";
 import { emailSignInLink } from "@/server/auth/sessions.ts";
 import {
-  EmailFailure,
+  EmailError,
   type EmailProblem,
 } from "@/server/infrastructure/email/email-failure.ts";
 import { withholdEmail } from "@/server/infrastructure/email/withheld-email.ts";
@@ -29,7 +29,7 @@ interface SignInLinkRequest {
 // the link failed before it, retryable if the database was unreachable.
 // Logs the saving failure itself as an app error.
 function unsentProblem(error: unknown): EmailProblem {
-  if (error instanceof EmailFailure) {
+  if (error instanceof EmailError) {
     return error.problem;
   }
   if (
@@ -63,12 +63,12 @@ async function requestSignInLink(
   clock: Clock = systemNow,
 ): Promise<void> {
   const address = normalizeEmail(request.email);
-  const withinLimits = await countSignInLinkRequest(
+  const answer = await countSignInLinkRequest(
     address,
     clientKeyFromHeaders(request.requestHeaders),
     clock(),
   );
-  if (!withinLimits) {
+  if (answer === "limited") {
     after(() => withholdEmail(address));
     return;
   }

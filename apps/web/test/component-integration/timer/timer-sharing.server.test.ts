@@ -7,9 +7,9 @@ import { startCurrentTimer } from "@/server/writes/timer/current-timer-store.ts"
 import { timerPath } from "@/shared/paths/timer-path.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
-describe("Timer schedule sharing", () => {
+describe("sharing a timer's schedule", () => {
   test("keeps timer sharing separate from quest access", async () => {
     const [owner, guest] = await Promise.all([testUser(), testUser()]);
     const quest = await testData(owner).quest("Thesis chapter 3");
@@ -28,7 +28,7 @@ describe("Timer schedule sharing", () => {
   });
 });
 
-describe("Current timer", () => {
+describe("an account's current timer", () => {
   test("a new schedule expires the account timer read and keeps the previous sprint interval", async () => {
     const [user, guest] = await Promise.all([testUser(), testUser()]);
     const first = { workMinutes: 25, breakMinutes: 5 };
@@ -38,7 +38,7 @@ describe("Current timer", () => {
     await startCurrentTimer(user.id, first, false, () => startMs);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readCurrentTimer(user.id),
         () => startCurrentTimer(user.id, second, true, () => nextMs),
       ),

@@ -45,11 +45,10 @@ async function essayCounts(
   essayId: PassageId,
   now?: Date,
 ): Promise<readonly EssayToolsView[]> {
-  const grimoireToday = dateInTimeZone(
-    databaseInstant(now),
-    sql`${users.timeZone}`,
-  );
-  const summaryDate = sql`greatest(${dateInTimeZone(sql`${essayWordChanges.at}`, sql`${users.timeZone}`)}, ${grimoireToday} - ${TALLY_DAYS}::int)`;
+  const timeZone = sql`${users.timeZone}`;
+  const grimoireToday = dateInTimeZone(databaseInstant(now), timeZone);
+  const changeDate = dateInTimeZone(sql`${essayWordChanges.at}`, timeZone);
+  const summaryDate = sql`greatest(${changeDate}, ${grimoireToday} - ${TALLY_DAYS}::int)`;
   const rows = await getDb()
     .select({
       id: passages.id,

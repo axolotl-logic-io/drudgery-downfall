@@ -106,7 +106,7 @@ describe("experience", () => {
     });
 
     expect(saved.kind).toBe("saved");
-    await expect(removeEssay(owner.id, address)).resolves.toBe(true);
+    await expect(removeEssay(owner.id, address)).resolves.toBe("removed");
     await expect(readExperience(owner.id)).resolves.toMatchObject({
       counts: { writing: 1 },
       experience: before.experience + 1,

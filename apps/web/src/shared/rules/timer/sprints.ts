@@ -1,7 +1,7 @@
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import type { FollowedTimer } from "@/domain/timer/sprints.ts";
 
-function sameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
+function isSameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
   return (
     a.startMs === b.startMs &&
     a.workMinutes === b.workMinutes &&
@@ -27,7 +27,7 @@ function changeFollowedTimer(
     (active === undefined && schedule === undefined) ||
     (active !== undefined &&
       schedule !== undefined &&
-      sameSchedule(active, schedule))
+      isSameSchedule(active, schedule))
   ) {
     return timers;
   }
@@ -57,4 +57,4 @@ function activeTimer(
   return undefined;
 }
 
-export { activeTimer, changeFollowedTimer, sameSchedule };
+export { activeTimer, changeFollowedTimer, isSameSchedule };

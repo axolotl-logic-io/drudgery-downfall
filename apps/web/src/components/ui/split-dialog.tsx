@@ -273,14 +273,14 @@ function SplitDialog({
       }
       setSaving(true);
       setFailed(false);
-      let saved: boolean;
+      let wasSaved: boolean;
       try {
-        saved = await onSplit(texts);
+        wasSaved = await onSplit(texts);
       } catch {
-        saved = false;
+        wasSaved = false;
       }
       setSaving(false);
-      if (saved) {
+      if (wasSaved) {
         onOpenChange(false);
         return;
       }

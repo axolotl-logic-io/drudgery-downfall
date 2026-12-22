@@ -102,10 +102,10 @@ function Square({
   readonly current: boolean;
   readonly onMark: (change: Mark) => void;
 }): JSX.Element {
-  const done = mark === "done";
+  const isDone = mark === "done";
   const toggle = useCallback((): void => {
-    onMark({ questId, number, date, done: !done });
-  }, [onMark, questId, number, date, done]);
+    onMark({ questId, number, date, done: !isDone });
+  }, [onMark, questId, number, date, isDone]);
   const period = periodName(cadence, date);
   let square = (
     <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
@@ -117,12 +117,12 @@ function Square({
       <Button
         aria-label={HOME_COPY.square(text, period)}
         variant="cell"
-        pressed={done}
+        pressed={isDone}
         className="focus-visible:-outline-offset-(--focus-offset)"
         onClick={toggle}
       >
         <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
-          {done && <Icon name="check" />}
+          {isDone && <Icon name="check" />}
         </CheckSquare>
       </Button>
     );

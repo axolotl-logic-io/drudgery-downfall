@@ -58,17 +58,17 @@ async function zoteroAccount(): Promise<ZoteroAccount> {
 
 // Connects the user's Drudgery's Downfall account to the Zotero account through
 // OAuth, as Connect Zotero and accepting on Zotero's page do, with
-// permission to change the library when write is true. The API key the
+// permission to change the library when canWrite is true. The API key the
 // site saved.
 async function connectZotero(
   user: User,
   account: ZoteroAccount,
-  write: boolean,
+  canWrite: boolean,
 ): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     origin: SITE,
     returnTo: "/library",
-    write,
+    write: canWrite,
   });
   if (started.kind !== "authorize") {
     throw new Error(`Connecting Zotero answered ${started.kind}`);

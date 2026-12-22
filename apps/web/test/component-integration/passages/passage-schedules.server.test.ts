@@ -29,7 +29,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 const MORNING = { startMinute: 480, endMinute: 720 } as const;
 const WORK = { startMinute: 720, endMinute: 1200 } as const;
@@ -82,7 +82,7 @@ function weekdayToday(): number {
   return new Date().getUTCDay();
 }
 
-describe("Passage schedules", () => {
+describe("a passage's schedules", () => {
   test("use_case_schedule_passage: a passage keeps its schedules in start order, and they change and go", async () => {
     const chores = await setup();
     const { owner } = chores;
@@ -264,7 +264,7 @@ describe("Passage schedules", () => {
       await addMember(owner, quest.id, member);
 
       await expect(
-        writeExpiresRead(
+        doesWriteExpireRead(
           () => read(member.id, UTC),
           async () => {
             await expect(

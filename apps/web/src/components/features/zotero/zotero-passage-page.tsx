@@ -238,11 +238,11 @@ function ZoteroPassagePage({
     empty = ownerEmpty;
   }
   // The filters that read checkmarks wait while the list shows none.
-  const checkable = checkmarks !== "hidden";
+  const hasCheckmarks = checkmarks !== "hidden";
   const inEffect: ReferenceFilters = {
     ...filters,
-    hideChecked: filters.hideChecked && checkable,
-    uncheckedOrNotes: filters.uncheckedOrNotes && checkable,
+    hideChecked: filters.hideChecked && hasCheckmarks,
+    uncheckedOrNotes: filters.uncheckedOrNotes && hasCheckmarks,
   };
   return (
     <PageWorkspace
@@ -269,7 +269,7 @@ function ZoteroPassagePage({
         />
         <ZoteroFilterMenu
           filters={inEffect}
-          checkable={checkable}
+          checkable={hasCheckmarks}
           onChange={setFilters}
         />
       </div>

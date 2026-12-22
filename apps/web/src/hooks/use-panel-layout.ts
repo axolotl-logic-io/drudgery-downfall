@@ -4,21 +4,21 @@ import { HeaderPanelContext } from "@/components/features/site/header-panel-cont
 // A panel publishes its layout state where the header and page content meet.
 function usePanelLayout(
   panel: "site-timer" | "quest",
-  open: boolean,
-  slides: boolean,
+  isOpen: boolean,
+  canSlide: boolean,
 ): void {
   const shell = use(HeaderPanelContext)?.shell;
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     if (shell === undefined || shell === null) {
-      return;
+      return undefined;
     }
-    shell.toggleAttribute(`data-${panel}-open`, open);
-    shell.toggleAttribute(`data-${panel}-slides`, slides);
+    shell.toggleAttribute(`data-${panel}-open`, isOpen);
+    shell.toggleAttribute(`data-${panel}-slides`, canSlide);
     return (): void => {
       shell.removeAttribute(`data-${panel}-open`);
       shell.removeAttribute(`data-${panel}-slides`);
     };
-  }, [panel, open, shell, slides]);
+  }, [panel, isOpen, shell, canSlide]);
 }
 
 export { usePanelLayout };

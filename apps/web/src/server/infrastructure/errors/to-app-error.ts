@@ -70,7 +70,7 @@ function toAppError(error: unknown, operation: string): AppError {
   if (error instanceof AppError) {
     return error;
   }
-  const appError = new AppError(classifyError(error), error);
+  const appError = new AppError(classifyError(error), { cause: error });
   logOnce(appError.errorCase, operation, error);
   return appError;
 }

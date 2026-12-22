@@ -115,7 +115,8 @@ function itemOf(user: FakeUser, itemKey: string): FakeItem {
 }
 
 function wake(waiters: Map<string, (() => void)[]>, userId: string): void {
-  for (const resolve of waiters.get(userId) ?? []) {
+  const waiting = waiters.get(userId) ?? [];
+  for (const resolve of waiting) {
     resolve();
   }
   waiters.delete(userId);

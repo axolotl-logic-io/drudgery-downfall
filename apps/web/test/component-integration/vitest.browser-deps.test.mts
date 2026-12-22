@@ -43,7 +43,7 @@ async function serverWith(
   return server;
 }
 
-describe("Vitest Browser dependencies", () => {
+describe("the list of pre-bundled browser test dependencies", () => {
   afterEach(async () => {
     await Promise.all(servers.splice(0).map((server) => server.close()));
   });

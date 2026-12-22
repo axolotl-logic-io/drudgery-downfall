@@ -420,9 +420,9 @@ function Grimoires({
       document.removeEventListener("keydown", focusSearch);
     };
   }, []);
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (search === query) {
-      return;
+      return undefined;
     }
     const timer = setTimeout(() => {
       let href: string = GRIMOIRES_PATH;

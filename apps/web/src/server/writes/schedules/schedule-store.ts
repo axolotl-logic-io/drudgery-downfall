@@ -96,25 +96,27 @@ async function changeSchedules(
   name: string,
   user: UserId,
   passage: PassageAddress,
-  change: (tx: Transaction) => Promise<boolean>,
+  change: (tx: Transaction) => Promise<"saved" | "missing">,
 ): Promise<readonly PassageSchedule[] | undefined> {
   const schedules = await withAppErrors(name, () =>
-    inTransaction(async (tx) => {
-      if (!(await lockAccountForWrite(tx, user))) {
-        return;
-      }
-      const locked = await lockPassageGrimoires(tx, user, [passage.questId]);
-      if (locked.length === 0) {
-        return;
-      }
-      if ((await schedulesOf(tx, user, passage)) === undefined) {
-        return;
-      }
-      if (!(await change(tx))) {
-        return;
-      }
-      return await schedulesOf(tx, user, passage);
-    }),
+    inTransaction(
+      async (tx): Promise<readonly PassageSchedule[] | undefined> => {
+        if ((await lockAccountForWrite(tx, user)) === "missing") {
+          return undefined;
+        }
+        const locked = await lockPassageGrimoires(tx, user, [passage.questId]);
+        if (locked.length === 0) {
+          return undefined;
+        }
+        if ((await schedulesOf(tx, user, passage)) === undefined) {
+          return undefined;
+        }
+        if ((await change(tx)) === "missing") {
+          return undefined;
+        }
+        return await schedulesOf(tx, user, passage);
+      },
+    ),
   );
   if (schedules !== undefined) {
     expireReads({ quests: [passage.questId] });
@@ -141,7 +143,7 @@ function savePassageSchedule(
       await tx
         .insert(passageSchedules)
         .values({ listId: passage.listId, ...fields });
-      return true;
+      return "saved";
     }
     const updated = await tx
       .update(passageSchedules)
@@ -154,7 +156,10 @@ function savePassageSchedule(
         ),
       )
       .returning({ id: passageSchedules.id });
-    return updated.length > 0;
+    if (updated.length === 0) {
+      return "missing";
+    }
+    return "saved";
   });
 }
 
@@ -174,7 +179,10 @@ function removePassageSchedule(
         ),
       )
       .returning({ id: passageSchedules.id });
-    return removed.length > 0;
+    if (removed.length === 0) {
+      return "missing";
+    }
+    return "saved";
   });
 }
 

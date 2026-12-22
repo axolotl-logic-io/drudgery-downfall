@@ -153,7 +153,7 @@ function FormStatus({
     iconSize = "banner";
   }
   const hasActions = hasContent(actions);
-  const empty = !(hasContent(children) || hasActions);
+  const isEmpty = !(hasContent(children) || hasActions);
   return (
     <div
       className={mergeClasses(
@@ -161,14 +161,14 @@ function FormStatus({
         appearance.box,
         hasActions && layout !== "banner" && "flex-wrap",
       )}
-      data-empty={empty}
+      data-empty={isEmpty}
       data-error={error}
     >
       <span
         className={mergeClasses(
           "shrink-0 place-items-center rounded-full text-primary",
           appearance.emblem,
-          empty && "invisible",
+          isEmpty && "invisible",
         )}
         aria-hidden={true}
       >

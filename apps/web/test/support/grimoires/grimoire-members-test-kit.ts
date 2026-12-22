@@ -46,7 +46,7 @@ async function addMember(
   if (invited.kind !== "invited") {
     throw new Error(`Inviting a member answered ${invited.kind}`);
   }
-  if (!(await answerInvitation(user.id, questId, true))) {
+  if ((await answerInvitation(user.id, questId, "accept")) !== "accepted") {
     throw new Error("The member's invitation wasn't accepted");
   }
 }
@@ -71,7 +71,11 @@ async function addRemovedMember(
   user: User,
 ): Promise<void> {
   await addMember(owner, questId, user);
-  if (!(await removeFromGrimoire(owner.id, { questId, person: user.id }))) {
+  const outcome = await removeFromGrimoire(owner.id, {
+    questId,
+    person: user.id,
+  });
+  if (outcome !== "removed") {
     throw new Error("The member wasn't removed");
   }
 }

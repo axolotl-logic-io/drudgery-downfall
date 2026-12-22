@@ -5,24 +5,24 @@ const SYNC_INTERVAL_MS = 5000;
 const IDLE_SYNC_INTERVAL_MS = 60_000;
 
 // Keep an open timer in sync with the account that started it. Poll
-// quickly only while `fast`, and never from a hidden tab.
+// quickly only while shouldPollQuickly, and never from a hidden tab.
 function useTimerSync(
   path: string | undefined,
   receive: (data: unknown) => void,
-  fast = true,
+  shouldPollQuickly = true,
 ): void {
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (path === undefined) {
-      return;
+      return undefined;
     }
     const url = new URL(path, globalThis.location.href);
     const request = new AbortController();
-    let pending = false;
+    let isRefreshing = false;
     async function refresh(): Promise<void> {
-      if (pending) {
+      if (isRefreshing) {
         return;
       }
-      pending = true;
+      isRefreshing = true;
       try {
         const response = await fetch(url, { signal: request.signal });
         if (response.ok) {
@@ -34,7 +34,7 @@ function useTimerSync(
       } catch {
         // Keep showing the last schedule while the device reconnects.
       } finally {
-        pending = false;
+        isRefreshing = false;
       }
     }
     function sync(): void {
@@ -43,7 +43,7 @@ function useTimerSync(
       }
     }
     let intervalMs = IDLE_SYNC_INTERVAL_MS;
-    if (fast) {
+    if (shouldPollQuickly) {
       intervalMs = SYNC_INTERVAL_MS;
     }
     const interval = setInterval(sync, intervalMs);
@@ -55,7 +55,7 @@ function useTimerSync(
       document.removeEventListener("visibilitychange", sync);
       globalThis.removeEventListener("focus", sync);
     };
-  }, [path, receive, fast]);
+  }, [path, receive, shouldPollQuickly]);
 }
 
 export { useTimerSync };

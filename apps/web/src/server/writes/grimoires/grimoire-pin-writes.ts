@@ -171,7 +171,7 @@ async function changeGrimoirePin(
 function pinGrimoire(
   user: UserId,
   questId: GrimoireId,
-  pinned: boolean,
+  shouldBePinned: boolean,
 ): Promise<PinResult> {
   return changeGrimoirePin(user, [questId], async (tx) => {
     const here = and(
@@ -183,10 +183,10 @@ function pinGrimoire(
       .from(grimoirePins)
       .where(here);
     const isPinned = pin !== undefined;
-    if (isPinned === pinned) {
+    if (isPinned === shouldBePinned) {
       return "unchanged";
     }
-    if (pinned) {
+    if (shouldBePinned) {
       await appendGrimoirePin(tx, user, questId);
     } else {
       await tx.delete(grimoirePins).where(here);

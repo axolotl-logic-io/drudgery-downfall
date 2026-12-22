@@ -201,6 +201,9 @@
           "style": {
             // A size metric (#187), as for complexity above.
             "noExcessiveLinesPerFile": "off",
+            // The opposite of useEarlyContinue below: loops skip an item
+            // first, with `continue`, so the work stays at the top level.
+            "noContinue": "off",
             // Vue only:
             "noVueOptionsApi": "off",
             "useVueConsistentVBindStyle": "off",
@@ -231,19 +234,18 @@
             // noTailwindRawColors, noUnsafeTypeAssertion and
             // useTailwindSortedClasses.
 
-            // Size metrics (#187), as for complexity above.
-            "noExcessiveNestedBlocks": "off",
+            // A size metric (#187), as for complexity above.
             "noExcessiveStatementsPerFunction": "off",
 
-            // Test conventions. Tests share setup through hooks, describe
-            // titles are names and phrases such as "Quick Add", and Node test
+            // Test conventions. Tests share setup through hooks, and Node test
             // helpers and commands make synchronous calls. useTopLevelDescribe
-            // also takes Next.js's `after` for a test hook.
+            // also takes Next.js's `after` for a test hook. useValidTestTitle
+            // only accepts strings, and useDescribeFunctionTitle asks for the
+            // function itself, so its title follows a rename.
             "noSyncMethods": "off",
             "noTestHooks": "off",
-            "useDescribeFunctionTitle": "off",
-            "useLowercaseTestTitle": "off",
             "useTopLevelDescribe": "off",
+            "useValidTestTitle": "off",
 
             // Conventions this codebase doesn't follow. React and PostgreSQL
             // use null, components take layout classes from their callers, and
@@ -251,25 +253,17 @@
             "noArrayReduce": "off",
             "noDisabledAttribute": "off",
             "noMapSpread": "off",
-            "noMixedReturns": "off",
             "noNegatedArrayPredicate": "off",
-            "noNestedTemplateLiterals": "off",
             "noNull": "off",
             "noTailwindRestyledComponents": "off",
-            "noUnreadableForOfExpression": "off",
             "useAwaitInsteadOfThen": "off",
-            "useConsistentBooleanName": "off",
-            "useConsistentExistenceIndexCheck": "off",
-            "useCustomErrorDefinition": "off",
-            "useEarlyContinue": "off",
             "useTailwindStaticClassStrings": "off",
 
             // Rules that report correct code here. calc() needs the unit in
             // the custom properties set to 0px, a Server Component can call
-            // another as a function, and the recursion and shared state
-            // reported are deliberate.
+            // another as a function, and the shared state reported is
+            // deliberate.
             "noMisleadingReturnType": "off",
-            "noUselessRecursion": "off",
             "noZeroLengthUnit": "off",
             "useAtomicUpdates": "off",
             "useCapitalizedConstructors": "off",

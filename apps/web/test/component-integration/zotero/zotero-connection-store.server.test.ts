@@ -47,9 +47,11 @@ describe("stored Zotero credentials", () => {
     await expect(
       saveZoteroConnection(owner, apiKey, access),
     ).resolves.toBeUndefined();
-    await expect(endZoteroConnection(owner, earlierKey)).resolves.toBe(false);
+    await expect(endZoteroConnection(owner, earlierKey)).resolves.toBe(
+      "missing",
+    );
     await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
-    await expect(endZoteroConnection(owner, apiKey)).resolves.toBe(true);
+    await expect(endZoteroConnection(owner, apiKey)).resolves.toBe("ended");
     await expect(readZoteroKey(owner)).resolves.toBeUndefined();
   });
 

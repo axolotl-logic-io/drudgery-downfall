@@ -3,11 +3,11 @@ interface Header {
   readonly value: string;
 }
 
-function securityHeaders(development: boolean): Header[] {
+function securityHeaders(isDevelopment: boolean): Header[] {
   // Next streams inline bootstrap scripts with the HTML.
   let scripts = "script-src 'self' 'unsafe-inline'";
   let connections = "connect-src 'self'";
-  if (development) {
+  if (isDevelopment) {
     scripts += " 'unsafe-eval'";
     connections += " ws: wss:";
   }

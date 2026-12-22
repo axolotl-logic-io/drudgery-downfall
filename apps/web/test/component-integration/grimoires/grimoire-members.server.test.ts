@@ -57,14 +57,14 @@ import {
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";
 import { formOf } from "../test-database/form-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn, signOut } from "../test-database/session-test-kit.ts";
 import {
   emailedLoginToken,
   emailSentTo,
 } from "../test-database/sign-in-link-test-kit.ts";
 import { emailedInvitationToken } from "./grimoire-members-test-kit.ts";
-import { grimoireShowsNotFound } from "./missing-grimoire-test-kit.tsx";
+import { isGrimoirePageNotFound } from "./missing-grimoire-test-kit.tsx";
 
 vi.mock(import("next/headers"), async () => {
   const { sessionCookies } = await import(
@@ -222,8 +222,8 @@ describe("use_case_invite_to_grimoire", () => {
     ]);
     expect(JSON.stringify(people)).not.toContain("Pat Pending");
 
-    await expect(answerInvitation(named.id, first.id, true)).resolves.toBe(
-      true,
+    await expect(answerInvitation(named.id, first.id, "accept")).resolves.toBe(
+      "accepted",
     );
     expect(
       (await listGrimoirePeople(owner.id, first.id))?.members,
@@ -537,12 +537,12 @@ describe("use_case_accept_pending_grimoire", () => {
 
     await expect(
       removeFromGrimoire(owner.id, { questId: first.id, person: user.id }),
-    ).resolves.toBe(true);
+    ).resolves.toBe("removed");
 
     await signIn(user);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => listPendingGrimoires(user.id),
         async () => {
           await expect(
@@ -593,7 +593,7 @@ describe("use_case_remove_grimoire_member", () => {
 
     await expect(getGrimoire(member.id, first.id)).resolves.toBeUndefined();
 
-    await expect(grimoireShowsNotFound(first.id)).resolves.toBe(true);
+    await expect(isGrimoirePageNotFound(first.id)).resolves.toBe(true);
   });
 });
 

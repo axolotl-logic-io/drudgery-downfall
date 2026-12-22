@@ -15,7 +15,7 @@ import type {
   GrimoireRef,
   MissedPeriods,
 } from "@/domain/fights/fight.ts";
-import type { DamageKinds } from "@/domain/fights/monsters.ts";
+import type { DamageKinds, Monster } from "@/domain/fights/monsters.ts";
 import type {
   Activity,
   ActivityEntry,
@@ -153,7 +153,8 @@ interface Player {
   readonly facts: ActivityFacts;
   readonly watched: ReadonlyMap<string, WatchedTask>;
   readonly entries: ActivityEntry[];
-  readonly engaged: Set<Battle>;
+  // The battles the player is fighting in now, each with their part in it.
+  readonly engaged: Map<Battle, Participation>;
   readonly wordsByDay: ReadonlyMap<LocalDate, readonly EssayWords[]>;
   health: number;
 }
@@ -252,6 +253,10 @@ function priority(
   return JOINING;
 }
 
+function isToday({ facts }: Player, at: Date): boolean {
+  return localDate(at, facts.timeZone) === localDate(facts.now, facts.timeZone);
+}
+
 function place(player: Player, entry: ActivityEntry): void {
   const health = clampHealth(player.health + entry.health);
   if (entry.kind === "healing" && health === player.health) {
@@ -262,14 +267,10 @@ function place(player: Player, entry: ActivityEntry): void {
     if (
       gained > 0 &&
       (entry.kind === "checking-off" || entry.kind === "healing") &&
-      localDate(entry.at, player.facts.timeZone) ===
-        localDate(player.facts.now, player.facts.timeZone)
+      isToday(player, entry.at)
     ) {
-      for (const battle of player.engaged) {
-        const participant = battle.active.get(player);
-        if (participant !== undefined) {
-          participant.healing += gained;
-        }
+      for (const participant of player.engaged.values()) {
+        participant.healing += gained;
       }
     }
     player.entries.push({ ...entry, health: gained });
@@ -325,12 +326,9 @@ function defeat(player: Player, at: Date): void {
   if (player.health > 0) {
     return;
   }
-  for (const battle of player.engaged) {
-    const participant = battle.active.get(player);
-    if (participant !== undefined) {
-      leaveBattle(battle, participant, { outcome: "defeated", at });
-      finishIfEmpty(battle, at);
-    }
+  for (const [battle, participant] of player.engaged) {
+    leaveBattle(battle, participant, { outcome: "defeated", at });
+    finishIfEmpty(battle, at);
   }
 }
 
@@ -342,16 +340,19 @@ function hitBattle(
   fight: Fight,
   damage: number,
   hits: Hit[],
-): boolean {
+): "slain" | "standing" {
   battle.damage += damage;
   hits.push({
     monster: fight.monster,
     damage: damage / DAMAGE_PER_POINT,
   });
-  return battle.damage >= fight.monster.hitPoints * DAMAGE_PER_POINT;
+  if (battle.damage >= fight.monster.hitPoints * DAMAGE_PER_POINT) {
+    return "slain";
+  }
+  return "standing";
 }
 
-function checkOffCanHit(
+function canCheckOffHit(
   { fighter }: Participation,
   event: RecordedEvent,
   counted: Date,
@@ -373,6 +374,28 @@ function checkOffCanHit(
   return event.quest !== undefined;
 }
 
+function checkOffDamage(
+  monster: Monster,
+  cadence: Cadence | undefined,
+): number {
+  const { recurring, oneOff } = damageMultipliers(monster);
+  if (cadence === undefined) {
+    return oneOff * DAMAGE_PER_POINT;
+  }
+  return recurring * DAMAGE_PER_POINT;
+}
+
+// Only words saved after the fighter joined, in an active grimoire, hit.
+function wordDamage(
+  { fight, fighter }: Participation,
+  change: EssayWords,
+): number {
+  if (change.at <= fighter.joinedAt || !change.active) {
+    return 0;
+  }
+  return change.words * 2 * damageMultipliers(fight.monster).words;
+}
+
 function replayEvent({
   at,
   counted,
@@ -382,33 +405,17 @@ function replayEvent({
   const hits: Hit[] = [];
   const slaying: Battle[] = [];
   const task = player.watched.get(event.taskKey);
-  for (const battle of player.engaged) {
-    const participant = battle.active.get(player);
-    if (
-      participant !== undefined &&
-      checkOffCanHit(participant, event, counted, task)
-    ) {
-      const {
-        fight,
-        fight: { monster },
-      } = participant;
-      const { recurring, oneOff } = damageMultipliers(monster);
-      let multiplier = recurring;
-      if (event.cadence === undefined) {
-        multiplier = oneOff;
-      }
-      if (
-        localDate(at, player.facts.timeZone) ===
-        localDate(player.facts.now, player.facts.timeZone)
-      ) {
-        participant.checkOffs += 1;
-      }
-      if (
-        multiplier > 0 &&
-        hitBattle(battle, fight, multiplier * DAMAGE_PER_POINT, hits)
-      ) {
-        slaying.push(battle);
-      }
+  for (const [battle, participant] of player.engaged) {
+    if (!canCheckOffHit(participant, event, counted, task)) {
+      continue;
+    }
+    if (isToday(player, at)) {
+      participant.checkOffs += 1;
+    }
+    const { fight } = participant;
+    const damage = checkOffDamage(fight.monster, event.cadence);
+    if (damage > 0 && hitBattle(battle, fight, damage, hits) === "slain") {
+      slaying.push(battle);
     }
   }
   let health = 0;
@@ -435,18 +442,13 @@ function replayWords({
 }: Extract<PendingEntry, { kind: "words" }>): void {
   const hits: Hit[] = [];
   const slaying: Battle[] = [];
-  for (const battle of player.engaged) {
-    const participant = battle.active.get(player);
-    if (participant !== undefined && at > participant.fighter.joinedAt) {
-      const { fight } = participant;
-      const damage = change.words * 2 * damageMultipliers(fight.monster).words;
-      if (
-        damage > 0 &&
-        change.active &&
-        hitBattle(battle, fight, damage, hits)
-      ) {
-        slaying.push(battle);
-      }
+  for (const [battle, participant] of player.engaged) {
+    const damage = wordDamage(participant, change);
+    if (
+      damage > 0 &&
+      hitBattle(battle, participant.fight, damage, hits) === "slain"
+    ) {
+      slaying.push(battle);
     }
   }
   if (experience > 0 || hits.length > 0) {
@@ -473,7 +475,7 @@ function wordsOn(player: Player, day: LocalDate): number {
 }
 
 function nightlyAttacks(
-  fight: Fight,
+  fight: Pick<Fight, "id" | "monster">,
   at: Date,
   words: number,
 ): readonly NightlyAttack[] {
@@ -507,13 +509,115 @@ function nightlyAttacks(
   return attacks;
 }
 
+interface Night {
+  readonly day: LocalDate;
+  readonly midnight: Date;
+}
+
+// The nights from one moment to another: each day that ended between them,
+// and the midnight that ended it.
+function nightsBetween(
+  from: Date,
+  until: Date,
+  timeZone: string,
+): readonly Night[] {
+  const nights: Night[] = [];
+  const last = localDate(until, timeZone);
+  let day = localDate(from, timeZone);
+  while (day < last) {
+    const next = addDays(day, 1);
+    nights.push({ day, midnight: startOfDate(next, timeZone) });
+    day = next;
+  }
+  return nights;
+}
+
+function activeTasks({ tasks }: ActivityFacts): readonly WatchedTask[] {
+  return tasks.filter((task) => task.active !== false);
+}
+
+// When a fighter's part in a fight stopped, or now while it goes on.
+function foughtUntil(fight: Fight, { leftAt }: Fighter, now: Date): Date {
+  return new Date(
+    Math.min(
+      now.getTime(),
+      fight.fledAt?.getTime() ?? Number.POSITIVE_INFINITY,
+      fight.closedAt?.getTime() ?? Number.POSITIVE_INFINITY,
+      leftAt?.getTime() ?? Number.POSITIVE_INFINITY,
+    ),
+  );
+}
+
+function addMissedPeriods(
+  pending: PendingEntry[],
+  battle: Battle,
+  { player, fight, fighter }: Participation,
+): void {
+  if (fight.monster.missedRecurring <= 0) {
+    return;
+  }
+  const { facts } = player;
+  const periods = missedPeriods(
+    activeTasks(facts),
+    fighter.joinedAt,
+    foughtUntil(fight, fighter, facts.now),
+  );
+  for (const missed of periods) {
+    pending.push({ kind: "missed", at: missed.at, player, battle, missed });
+  }
+}
+
+function addNightlyAttacks(
+  pending: PendingEntry[],
+  battle: Battle,
+  { player, fight, fighter }: Participation,
+): void {
+  const { bite, wordShortfall } = fight.monster;
+  if (bite <= 0 && wordShortfall === undefined) {
+    return;
+  }
+  const { now, timeZone } = player.facts;
+  const nights = nightsBetween(
+    fighter.joinedAt,
+    foughtUntil(fight, fighter, now),
+    timeZone,
+  );
+  for (const { day, midnight } of nights) {
+    const attacks = nightlyAttacks(fight, midnight, wordsOn(player, day));
+    for (const entry of attacks) {
+      pending.push({ kind: "nightly", at: midnight, player, battle, entry });
+    }
+  }
+}
+
+// Whether a fighter joined by now, and before the fight was fled.
+function hasJoined(fight: Fight, { joinedAt }: Fighter, now: Date): boolean {
+  return joinedAt <= now && (fight.fledAt === null || joinedAt < fight.fledAt);
+}
+
+function addParticipant(
+  pending: PendingEntry[],
+  battle: Battle,
+  participant: Participation,
+): void {
+  const { player, fighter } = participant;
+  const { joinedAt, reason, leftAt } = fighter;
+  battle.participants.push(participant);
+  pending.push({ kind: "join", at: joinedAt, participant, battle });
+  if (leftAt !== null && leftAt <= player.facts.now && reason !== "closed") {
+    pending.push({ kind: "leave", at: leftAt, participant, battle });
+  }
+  addMissedPeriods(pending, battle, participant);
+  addNightlyAttacks(pending, battle, participant);
+}
+
 function addFight(
   pending: PendingEntry[],
   battles: Map<FightId, Battle>,
   player: Player,
   fight: Fight,
 ): void {
-  const { now, tasks, timeZone } = player.facts;
+  const { now } = player.facts;
   let battle = battles.get(fight.id);
   if (battle === undefined) {
     battle = { participants: [], active: new Map(), damage: 0 };
@@ -528,55 +632,14 @@ function addFight(
     }
   }
   for (const fighter of fight.fighters) {
-    const { joinedAt, reason, leftAt } = fighter;
-    if (joinedAt <= now && (fight.fledAt === null || joinedAt < fight.fledAt)) {
-      const participant = {
+    if (hasJoined(fight, fighter, now)) {
+      addParticipant(pending, battle, {
         player,
         fight,
         fighter,
         checkOffs: 0,
         healing: 0,
-      };
-      battle.participants.push(participant);
-      pending.push({ kind: "join", at: joinedAt, participant, battle });
-      if (leftAt !== null && leftAt <= now && reason !== "closed") {
-        pending.push({ kind: "leave", at: leftAt, participant, battle });
-      }
-      const until = new Date(
-        Math.min(
-          now.getTime(),
-          fight.fledAt?.getTime() ?? Number.POSITIVE_INFINITY,
-          fight.closedAt?.getTime() ?? Number.POSITIVE_INFINITY,
-          leftAt?.getTime() ?? Number.POSITIVE_INFINITY,
-        ),
-      );
-      if (fight.monster.missedRecurring > 0) {
-        for (const missed of missedPeriods(
-          tasks.filter((task) => task.active !== false),
-          joinedAt,
-          until,
-        )) {
-          pending.push({
-            kind: "missed",
-            at: missed.at,
-            player,
-            battle,
-            missed,
-          });
-        }
-      }
-      if (fight.monster.bite > 0 || fight.monster.wordShortfall !== undefined) {
-        let day = localDate(joinedAt, timeZone);
-        const last = localDate(until, timeZone);
-        while (day < last) {
-          const next = addDays(day, 1);
-          const at = startOfDate(next, timeZone);
-          for (const entry of nightlyAttacks(fight, at, wordsOn(player, day))) {
-            pending.push({ kind: "nightly", at, player, battle, entry });
-          }
-          day = next;
-        }
-      }
+      });
     }
   }
 }
@@ -615,6 +678,25 @@ function byTime(a: PendingEntry, b: PendingEntry): number {
   return order;
 }
 
+// Whether nothing after item happens at the same moment in the same phase
+// or an earlier one. A phase is a priority.
+function isPhaseOver(
+  item: PendingEntry,
+  next: PendingEntry | undefined,
+  phase: number,
+): boolean {
+  return next?.at.getTime() !== item.at.getTime() || priority(next) > phase;
+}
+
+// Everyone without health left loses their fights, once all that happened
+// to them at that moment has counted.
+function defeatWorn(players: Set<Player>, at: Date): void {
+  for (const player of players) {
+    defeat(player, at);
+  }
+  players.clear();
+}
+
 function replayTimeline(pending: PendingEntry[]): void {
   const ordered = pending.sort(byTime);
   const hitAtMidnight = new Set<Player>();
@@ -631,7 +713,7 @@ function replayTimeline(pending: PendingEntry[]): void {
       const { player } = participant;
       if (battle.outcome === undefined) {
         battle.active.set(player, participant);
-        player.engaged.add(battle);
+        player.engaged.set(battle, participant);
         joining.add(player);
         place(player, fightEntry("fight-started", item.at, participant.fight));
       }
@@ -660,17 +742,11 @@ function replayTimeline(pending: PendingEntry[]): void {
       }
     }
     const next = ordered[index + 1];
-    if (next?.at.getTime() !== item.at.getTime() || priority(next) > MIDNIGHT) {
-      for (const player of hitAtMidnight) {
-        defeat(player, item.at);
-      }
-      hitAtMidnight.clear();
+    if (isPhaseOver(item, next, MIDNIGHT)) {
+      defeatWorn(hitAtMidnight, item.at);
     }
-    if (next?.at.getTime() !== item.at.getTime() || priority(next) > JOINING) {
-      for (const player of joining) {
-        defeat(player, item.at);
-      }
-      joining.clear();
+    if (isPhaseOver(item, next, JOINING)) {
+      defeatWorn(joining, item.at);
     }
   }
 }
@@ -703,53 +779,64 @@ function addHealing(pending: PendingEntry[], player: Player, at: Date): void {
   pending.push({ kind: "fixed", player, at: entry.at, entry });
 }
 
+// A check-off, and its healing apart when it was made after its period ended.
+function addCheckOff(
+  pending: PendingEntry[],
+  player: Player,
+  event: RecordedEvent,
+): void {
+  const counted = countedAt(event);
+  let at = counted;
+  if (counted < player.facts.since) {
+    at = event.recordedAt;
+  }
+  pending.push({ kind: "event", player, event, at, counted });
+  if (event.cadence !== undefined && at < event.recordedAt) {
+    addHealing(pending, player, event.recordedAt);
+  }
+}
+
+// A save of an essay's words, with the experience of the writing it earned.
+// Saves of one essay at one moment share it, so the first takes it.
+function addWordSave(
+  pending: PendingEntry[],
+  player: Player,
+  change: EssayWords,
+  writing: Map<string, number>,
+): void {
+  const key = writingKey(change.essay, change.at);
+  const experience = writing.get(key) ?? 0;
+  writing.delete(key);
+  pending.push({ kind: "words", at: change.at, player, change, experience });
+}
+
 function addEvents(pending: PendingEntry[], player: Player): void {
-  const { facts: own } = player;
-  for (const event of own.receivedHealing ?? []) {
-    if (event.recordedAt >= own.since && event.recordedAt <= own.now) {
-      addHealing(pending, player, event.recordedAt);
+  const { since, now, events, receivedHealing = [], words = [] } = player.facts;
+  function isSinceHealthBegan(moment: Date): boolean {
+    return moment >= since && moment <= now;
+  }
+  for (const { recordedAt } of receivedHealing) {
+    if (isSinceHealthBegan(recordedAt)) {
+      addHealing(pending, player, recordedAt);
     }
   }
   const writing = new Map<string, number>();
-  for (const change of own.words ?? []) {
+  for (const change of words) {
     writing.set(writingKey(change.essay, change.at), 0);
   }
-  for (const event of own.events) {
-    if (
-      event.event === "writing" &&
-      event.recordedAt >= own.since &&
-      event.recordedAt <= own.now
-    ) {
-      addWritingExperience(event, writing);
+  for (const event of events) {
+    if (!isSinceHealthBegan(event.recordedAt)) {
+      continue;
     }
-    if (
-      event.recordedAt >= own.since &&
-      event.recordedAt <= own.now &&
-      event.event === "checking-off"
-    ) {
-      const counted = countedAt(event);
-      let at = counted;
-      if (counted < own.since) {
-        at = event.recordedAt;
-      }
-      pending.push({ kind: "event", player, event, at, counted });
-      if (event.cadence !== undefined && at < event.recordedAt) {
-        addHealing(pending, player, event.recordedAt);
-      }
+    if (event.event === "writing") {
+      addWritingExperience(event, writing);
+    } else if (event.event === "checking-off") {
+      addCheckOff(pending, player, event);
     }
   }
-  for (const change of own.words ?? []) {
-    if (change.at >= own.since && change.at <= own.now) {
-      const key = writingKey(change.essay, change.at);
-      const experience = writing.get(key) ?? 0;
-      writing.delete(key);
-      pending.push({
-        kind: "words",
-        at: change.at,
-        player,
-        change,
-        experience,
-      });
+  for (const change of words) {
+    if (isSinceHealthBegan(change.at)) {
+      addWordSave(pending, player, change, writing);
     }
   }
 }
@@ -767,7 +854,7 @@ function replayActivity(
     wordsByDay: Map.groupBy(facts.words ?? [], ({ at }) =>
       localDate(at, facts.timeZone),
     ),
-    engaged: new Set(),
+    engaged: new Map(),
     health: MAX_HEALTH,
   };
   addEvents(pending, player);
@@ -795,14 +882,23 @@ function replayActivity(
   };
 }
 
-// The damage due at the coming midnight, by quest: each watched task not
-// checked off whose current period ends at its quest's next midnight.
+// Whether a task is not checked off and its current period ends at its
+// quest's next midnight.
+function isDueTonight(task: WatchedTask, now: Date): boolean {
+  if (task.cadence === undefined || task.done) {
+    return false;
+  }
+  const today = localDate(now, task.timeZone);
+  return addPeriods(today, task.cadence, 1) === addDays(today, 1);
+}
+
+// The damage due at the coming midnight, by quest.
 function atStakeTonight(
   tasks: readonly WatchedTask[],
   now: Date,
-  fight: FightInProgress | undefined,
+  fight: FightInProgress,
 ): readonly MissedStake[] {
-  if (fight === undefined || fight.monster.missedRecurring === 0) {
+  if (fight.monster.missedRecurring === 0) {
     return [];
   }
   const { monster } = fight;
@@ -810,20 +906,14 @@ function atStakeTonight(
     GrimoireId,
     { quest: GrimoireRef; tasks: AtStakeTask[] }
   >();
-  for (const task of tasks) {
-    const today = localDate(now, task.timeZone);
-    if (
-      task.cadence !== undefined &&
-      !task.done &&
-      addPeriods(today, task.cadence, 1) === addDays(today, 1)
-    ) {
-      const group = grouped.get(task.quest.id) ?? {
-        quest: task.quest,
-        tasks: [],
-      };
-      group.tasks.push({ text: task.text, list: task.list });
-      grouped.set(task.quest.id, group);
-    }
+  const dueTonight = tasks.filter((task) => isDueTonight(task, now));
+  for (const task of dueTonight) {
+    const group = grouped.get(task.quest.id) ?? {
+      quest: task.quest,
+      tasks: [],
+    };
+    group.tasks.push({ text: task.text, list: task.list });
+    grouped.set(task.quest.id, group);
   }
   return [...grouped.values()].map(({ quest, tasks: due }) => ({
     quest,
@@ -841,7 +931,8 @@ interface FightEffects {
   health: number;
 }
 
-// Project the latest result from the reader's ordered fight entries.
+// Project the latest result from the reader's ordered fight entries, or
+// undefined while that fight has no outcome for them, or without any fight.
 function fightResultsOf(
   entries: readonly ActivityEntry[],
   fights: readonly Fight[],
@@ -875,12 +966,12 @@ function fightResultsOf(
   }
 
   if (latestFightId === undefined) {
-    return;
+    return undefined;
   }
   const fight = fights.find(({ id }) => id === latestFightId);
   const summary = effects.get(latestFightId);
   if (fight === undefined || summary?.outcome === undefined) {
-    return;
+    return undefined;
   }
   return {
     fightId: fight.id,
@@ -891,6 +982,45 @@ function fightResultsOf(
   };
 }
 
+// The fights the player is still in. Nobody is active in a battle that ended.
+function fightsInProgress(
+  player: Player,
+  battles: ReadonlyMap<FightId, Battle>,
+  wordsToday: number,
+): readonly FightInProgress[] {
+  return player.facts.fights.flatMap(({ id, monster }) => {
+    const battle = battles.get(id);
+    const participant = battle?.active.get(player);
+    if (battle === undefined || participant === undefined) {
+      return [];
+    }
+    return [
+      {
+        id,
+        monster,
+        hitPointsLeft:
+          (monster.hitPoints * DAMAGE_PER_POINT - battle.damage) /
+          DAMAGE_PER_POINT,
+        wordsToday,
+        checkOffsToday: participant.checkOffs,
+        healingToday: participant.healing,
+      },
+    ];
+  });
+}
+
+// The user's work that can hit a monster in the Badlands.
+function badlandsFightWorkOf(facts: ActivityFacts): DamageKinds {
+  const { essays = [] } = facts;
+  const tasks = activeTasks(facts);
+  return {
+    recurring: tasks.filter(({ cadence }) => cadence !== undefined).length,
+    oneOff: tasks.filter(({ cadence, done }) => cadence === undefined && !done)
+      .length,
+    words: essays.filter(({ active }) => active).length,
+  };
+}
+
 function activityOf(
   player: Player,
   battles: ReadonlyMap<FightId, Battle>,
@@ -898,58 +1028,14 @@ function activityOf(
 ): Activity {
   const { facts, entries } = player;
   const { now, timeZone } = facts;
-  let fight: FightInProgress | undefined;
-  const badlandsFightWork = { recurring: 0, oneOff: 0, words: 0 };
-  function countWork(active: boolean, kind: keyof DamageKinds): void {
-    if (active) {
-      badlandsFightWork[kind] += 1;
-    }
-  }
-  for (const task of facts.tasks) {
-    if (task.cadence !== undefined) {
-      countWork(task.active !== false, "recurring");
-    } else if (!task.done) {
-      countWork(task.active !== false, "oneOff");
-    }
-  }
-  for (const essay of facts.essays ?? []) {
-    countWork(essay.active, "words");
-  }
-  const atStake: AtStake[] = [];
-  for (const record of facts.fights) {
-    const battle = battles.get(record.id);
-    if (battle !== undefined) {
-      const { id, monster } = record;
-      if (battle.outcome === undefined) {
-        const participating = battle.active.has(player);
-        const current = {
-          id,
-          monster,
-          hitPointsLeft:
-            (monster.hitPoints * DAMAGE_PER_POINT - battle.damage) /
-            DAMAGE_PER_POINT,
-          wordsToday: wordsOn(player, localDate(now, timeZone)),
-          checkOffsToday: battle.active.get(player)?.checkOffs ?? 0,
-          healingToday: battle.active.get(player)?.healing ?? 0,
-        };
-        if (participating) {
-          fight = current;
-          atStake.push(
-            ...atStakeTonight(
-              facts.tasks.filter((task) => task.active !== false),
-              now,
-              fight,
-            ),
-          );
-          const midnight = startOfDate(
-            addDays(localDate(now, timeZone), 1),
-            timeZone,
-          );
-          atStake.push(...nightlyAttacks(record, midnight, current.wordsToday));
-        }
-      }
-    }
-  }
+  const today = localDate(now, timeZone);
+  const midnight = startOfDate(addDays(today, 1), timeZone);
+  const tasks = activeTasks(facts);
+  const inProgress = fightsInProgress(player, battles, wordsOn(player, today));
+  const atStake = inProgress.flatMap((fight): readonly AtStake[] => [
+    ...atStakeTonight(tasks, now, fight),
+    ...nightlyAttacks(fight, midnight, fight.wordsToday),
+  ]);
   const slayings = entries.flatMap((entry) => {
     if (entry.kind === "slaying") {
       return [entry];
@@ -966,9 +1052,9 @@ function activityOf(
     atStake,
     experience: experienceNow,
     bestiary: bestiaryOf(slayings, experienceNow.circle, timeZone),
-    fight,
+    fight: inProgress.at(-1),
     fightResult: fightResultsOf(entries, facts.fights),
-    badlandsFightWork,
+    badlandsFightWork: badlandsFightWorkOf(facts),
   };
 }
 

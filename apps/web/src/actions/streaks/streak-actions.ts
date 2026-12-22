@@ -21,7 +21,7 @@ async function markTaskPeriodAction(
   const change = MARK_REQUEST.safeParse(request).data;
   if (
     change === undefined ||
-    !(await markTaskPeriod(user.id, change.questId, change))
+    (await markTaskPeriod(user.id, change.questId, change)) === "unavailable"
   ) {
     return { kind: "problem", text: HOME_COPY.markUnavailable };
   }

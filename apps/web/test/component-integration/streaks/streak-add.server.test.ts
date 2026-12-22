@@ -21,7 +21,7 @@ import {
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 interface Destination {
   readonly questId: GrimoireId;
@@ -57,7 +57,7 @@ describe("use_case_home_add_recurring_task", () => {
     await addMember(owner, tasks.questId, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readStreakGrimoires(owner.id),
         () => addMonthly(member, tasks, "Prune the roses"),
       ),

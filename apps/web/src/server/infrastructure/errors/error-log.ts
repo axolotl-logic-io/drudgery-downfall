@@ -72,7 +72,7 @@ export function logAppError(
 // Logs an email the site couldn't send as `[email-error] <problem> in
 // <operation>` followed by error's details as JSON. The user is never told,
 // so this line is the only sign of it. Callers pass errors that hold no
-// address or link (EmailFailure, AppError).
+// address or link (EmailError, AppError).
 export function logEmailFailure(
   problem: EmailProblem,
   operation: string,

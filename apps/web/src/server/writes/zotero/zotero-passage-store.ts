@@ -203,26 +203,31 @@ function positionNotes(
   const counts = new Map<string, number>();
   const positioned: (ObservedNote & { readonly position: number })[] = [];
   for (const note of notes) {
-    if (items.has(note.itemKey)) {
-      const position = counts.get(note.itemKey) ?? 0;
-      counts.set(note.itemKey, position + 1);
-      positioned.push({ ...note, position });
+    if (!items.has(note.itemKey)) {
+      continue;
     }
+    const position = counts.get(note.itemKey) ?? 0;
+    counts.set(note.itemKey, position + 1);
+    positioned.push({ ...note, position });
   }
   return positioned;
 }
 
+// Locks the owner's quest until tx finishes. "missing" when it isn't theirs.
 async function lockOwnedGrimoire(
   tx: Transaction,
   owner: UserId,
   questId: GrimoireId,
-): Promise<boolean> {
+): Promise<"locked" | "missing"> {
   const [quest] = await tx
     .select({ id: quests.id })
     .from(quests)
     .where(and(eq(quests.id, questId), grimoireOwnedBy(owner)))
     .for("update");
-  return quest !== undefined;
+  if (quest === undefined) {
+    return "missing";
+  }
+  return "locked";
 }
 
 // Adds a Zotero List passage at the end of the owner's quest, holding
@@ -248,65 +253,67 @@ async function insertZoteroPassage(
   },
 ): Promise<PassageId | PassageNameConflict | undefined> {
   const created = await withAppErrors("insertZoteroList", () =>
-    inTransaction(async (tx) => {
-      if (!(await lockOwnedGrimoire(tx, owner, questId))) {
-        return;
-      }
-      const name = passageNameOf(source.collectionName);
-      const conflict = await findPassageNameConflict(tx, questId, name);
-      if (conflict !== undefined) {
-        return conflict;
-      }
-      const { position, pinnedPosition } = await arrivingPassagePlacement(
-        tx,
-        questId,
-      );
-      const [added] = await tx
-        .insert(passages)
-        .values({
+    inTransaction(
+      async (tx): Promise<PassageId | PassageNameConflict | undefined> => {
+        if ((await lockOwnedGrimoire(tx, owner, questId)) === "missing") {
+          return undefined;
+        }
+        const name = passageNameOf(source.collectionName);
+        const conflict = await findPassageNameConflict(tx, questId, name);
+        if (conflict !== undefined) {
+          return conflict;
+        }
+        const { position, pinnedPosition } = await arrivingPassagePlacement(
+          tx,
           questId,
-          name,
-          type: "zotero-collection",
-          position,
-          pinnedPosition,
-        })
-        .returning({ id: passages.id });
-      if (added === undefined) {
-        throw new Error("Inserting a list returned no list");
-      }
-      const listId = PASSAGE_ID.parse(added.id);
-      const result: SyncResult = {
-        kind: "synced",
-        at: syncedAt.toISOString(),
-        sent: 0,
-        notesSent: 0,
-        skipped: [],
-        waiting: 0,
-      };
-      await tx.insert(zoteroPassages).values({
-        listId,
-        questId,
-        zoteroUserId: source.zoteroUserId,
-        collectionKey: source.collectionKey,
-        collectionName: source.collectionName,
-        checkmarkTag: source.checkmarkTag ?? null,
-        tagRead: source.checkmarkTag ?? null,
-        syncedAt,
-        lastSync: result,
-      });
-      const values = referenceValues({ questId, listId }, items);
-      if (values.length > 0) {
-        await tx.insert(zoteroReferences).values(values);
-      }
-      const noteRows = positionNotes(
-        notes.map(readNoteValues),
-        new Set(items.map(({ key }) => key)),
-      ).map((note) => ({ ...note, questId, listId }));
-      if (noteRows.length > 0) {
-        await tx.insert(zoteroNotes).values(noteRows);
-      }
-      return listId;
-    }),
+        );
+        const [added] = await tx
+          .insert(passages)
+          .values({
+            questId,
+            name,
+            type: "zotero-collection",
+            position,
+            pinnedPosition,
+          })
+          .returning({ id: passages.id });
+        if (added === undefined) {
+          throw new Error("Inserting a list returned no list");
+        }
+        const listId = PASSAGE_ID.parse(added.id);
+        const result: SyncResult = {
+          kind: "synced",
+          at: syncedAt.toISOString(),
+          sent: 0,
+          notesSent: 0,
+          skipped: [],
+          waiting: 0,
+        };
+        await tx.insert(zoteroPassages).values({
+          listId,
+          questId,
+          zoteroUserId: source.zoteroUserId,
+          collectionKey: source.collectionKey,
+          collectionName: source.collectionName,
+          checkmarkTag: source.checkmarkTag ?? null,
+          tagRead: source.checkmarkTag ?? null,
+          syncedAt,
+          lastSync: result,
+        });
+        const values = referenceValues({ questId, listId }, items);
+        if (values.length > 0) {
+          await tx.insert(zoteroReferences).values(values);
+        }
+        const noteRows = positionNotes(
+          notes.map(readNoteValues),
+          new Set(items.map(({ key }) => key)),
+        ).map((note) => ({ ...note, questId, listId }));
+        if (noteRows.length > 0) {
+          await tx.insert(zoteroNotes).values(noteRows);
+        }
+        return listId;
+      },
+    ),
   );
   if (typeof created === "string") {
     expireReads({ quests: [questId] });
@@ -388,7 +395,7 @@ async function editReference<Result extends string>(
 function markZoteroReference(
   user: UserId,
   address: ReferenceAddress,
-  checked: boolean,
+  isChecked: boolean,
 ): Promise<"saved" | "missing" | "closed"> {
   return editReference(
     "markZoteroReference",
@@ -406,14 +413,15 @@ function markZoteroReference(
       ) {
         return "closed";
       }
-      let pending: boolean | null = checked;
-      if (checked === reference.checked) {
-        pending = null;
+      // Null when the next sync has nothing to change.
+      let willBeChecked: boolean | null = isChecked;
+      if (isChecked === reference.checked) {
+        willBeChecked = null;
       }
       await tx
         .update(zoteroReferences)
         .set({
-          pending,
+          pending: willBeChecked,
           markRevision: sql`${zoteroReferences.markRevision} + 1`,
         })
         .where(
@@ -499,7 +507,7 @@ async function moveZoteroReference(
 function buryZoteroReference(
   user: UserId,
   address: ReferenceAddress,
-  buried: boolean,
+  shouldBury: boolean,
 ): Promise<"saved" | "unchanged" | "missing"> {
   return editReference(
     "buryZoteroReference",
@@ -509,12 +517,12 @@ function buryZoteroReference(
       tx: Transaction,
       { reference }: LockedReference,
     ): Promise<"saved" | "unchanged"> => {
-      if (reference.buried === buried) {
+      if (reference.buried === shouldBury) {
         return "unchanged";
       }
       await tx
         .update(zoteroReferences)
-        .set({ buried })
+        .set({ buried: shouldBury })
         .where(
           and(
             eq(zoteroReferences.id, reference.id),
@@ -634,17 +642,17 @@ async function lockOwned(
 }
 
 // Drops every pending checkmark change and waiting note in the owner's
-// list: a note no sync added yet goes. False when the list isn't the
+// list: a note no sync added yet goes. "missing" when the list isn't the
 // owner's.
 async function discardZoteroChanges(
   owner: UserId,
   questId: GrimoireId,
   listId: PassageId,
-): Promise<boolean> {
-  const discarded = await withAppErrors("discardZoteroChanges", () =>
+): Promise<"discarded" | "missing"> {
+  const outcome = await withAppErrors("discardZoteroChanges", () =>
     inTransaction(async (tx) => {
       if ((await lockOwned(tx, owner, questId, listId)) === undefined) {
-        return false;
+        return "missing";
       }
       await tx
         .update(zoteroReferences)
@@ -681,13 +689,13 @@ async function discardZoteroChanges(
             zoteroNoteOwnedBy(owner),
           ),
         );
-      return true;
+      return "discarded";
     }),
   );
-  if (discarded) {
+  if (outcome === "discarded") {
     expireReads({ quests: [questId] });
   }
-  return discarded;
+  return outcome;
 }
 
 // Saves the owner's list name and checkmark tag (undefined when it isn't
@@ -711,7 +719,7 @@ async function saveZoteroPassageSettings(
 > {
   const outcome = await withAppErrors("saveZoteroListSettings", () =>
     inTransaction(async (tx) => {
-      if (!(await lockOwnedGrimoire(tx, owner, questId))) {
+      if ((await lockOwnedGrimoire(tx, owner, questId)) === "missing") {
         return "missing";
       }
       const zotero = await lockOwned(tx, owner, questId, listId);
@@ -776,12 +784,12 @@ async function saveZoteroPassageSettings(
 }
 
 // Removes the owner's Zotero List passage with its references and
-// pending changes, leaving Zotero as it is. False when there was none.
+// pending changes, leaving Zotero as it is. "missing" when there was none.
 async function removeZoteroPassage(
   owner: UserId,
   questId: GrimoireId,
   listId: PassageId,
-): Promise<boolean> {
+): Promise<"removed" | "missing"> {
   const removed = await withAppErrors("removeZoteroList", () =>
     getDb()
       .delete(passages)
@@ -796,10 +804,10 @@ async function removeZoteroPassage(
       .returning({ id: passages.id }),
   );
   if (removed.length === 0) {
-    return false;
+    return "missing";
   }
   expireReads({ quests: [questId] });
-  return true;
+  return "removed";
 }
 
 // Capture both sets of revisions in one statement while the sync holds its list.
@@ -1028,12 +1036,12 @@ async function applyNotes(
   }
 
   for (const row of rowById.values()) {
-    const unedited = row.revision === started.get(row.id)?.revision;
+    const hasNewRevision = row.revision !== started.get(row.id)?.revision;
     if (membership !== undefined) {
-      const editedSince = !unedited && row.pending !== null;
+      const hasNewEdit = hasNewRevision && row.pending !== null;
       if (
         !membership.has(row.itemKey) ||
-        (row.noteKey !== null && !editedSince)
+        (row.noteKey !== null && !hasNewEdit)
       ) {
         dropped.push(row.id);
       } else {
@@ -1048,7 +1056,7 @@ async function applyNotes(
         }
         waiting += Number(row.pending !== null);
       }
-    } else if (end.skipped.has(row.itemKey) && unedited) {
+    } else if (end.skipped.has(row.itemKey) && !hasNewRevision) {
       if (row.noteKey === null) {
         dropped.push(row.id);
       } else {
@@ -1132,10 +1140,10 @@ async function applySynced(
   const places = syncedPlaces(end.items, kept);
   const rows = values.map((value) => {
     const row = byKey.get(value.itemKey);
-    let pending: boolean | null = null;
+    let willBeChecked: boolean | null = null;
     if (row !== undefined) {
       const startedReference = started.get(row.id);
-      pending = editAfterSync(
+      willBeChecked = editAfterSync(
         row.pending ?? row.checked,
         row.markRevision,
         startedReference?.markRevision,
@@ -1145,7 +1153,7 @@ async function applySynced(
     return {
       ...value,
       position: places.get(value.itemKey) ?? value.position,
-      pending,
+      pending: willBeChecked,
     };
   });
   if (rows.length > 0) {
@@ -1210,7 +1218,7 @@ async function applyFailed(
   );
   const updated = rows.map((row) => {
     const confirmed = end.confirmed.get(row.itemKey);
-    const unmarked = row.markRevision === started.get(row.id)?.markRevision;
+    const hasNewMark = row.markRevision !== started.get(row.id)?.markRevision;
     if (confirmed !== undefined) {
       return {
         row,
@@ -1223,7 +1231,7 @@ async function applyFailed(
         ),
       };
     }
-    if (end.skipped.has(row.itemKey) && unmarked) {
+    if (end.skipped.has(row.itemKey) && !hasNewMark) {
       return { row, checked: row.checked, pending: null };
     }
     return { row, checked: row.checked, pending: row.pending };
@@ -1263,7 +1271,7 @@ async function finishZoteroSync(
     inTransaction(async (tx) => {
       if (
         end.kind === "synced" &&
-        !(await lockOwnedGrimoire(tx, owner, questId))
+        (await lockOwnedGrimoire(tx, owner, questId)) === "missing"
       ) {
         return;
       }

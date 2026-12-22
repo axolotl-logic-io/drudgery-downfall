@@ -44,7 +44,7 @@ function statusProblem(
   expected: number,
 ): string | undefined {
   if (response.status === expected) {
-    return;
+    return undefined;
   }
   return `answered ${response.status}, expected ${expected}`;
 }
@@ -87,7 +87,7 @@ async function checkSignUpPage(
       LOGIN_HREF.test(attributes ?? "") &&
       label?.trim() === htmlText(signIn)
     ) {
-      return;
+      return undefined;
     }
   }
   return `the page does not offer a "${signIn}" link to /login`;

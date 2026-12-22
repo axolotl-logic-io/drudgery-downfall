@@ -50,9 +50,11 @@ export function ConfirmDialog({
   }, [onConfirm]);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useCallback((): boolean => {
-    const restore = !(confirmedRef.current && focusHandledOnConfirm === true);
+    const shouldRestoreFocus = !(
+      confirmedRef.current && focusHandledOnConfirm === true
+    );
     confirmedRef.current = false;
-    return restore;
+    return shouldRestoreFocus;
   }, [focusHandledOnConfirm]);
   return (
     <AlertDialog.Root open={open} onOpenChange={changeOpen}>

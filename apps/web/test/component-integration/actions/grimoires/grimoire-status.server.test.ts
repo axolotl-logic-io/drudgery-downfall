@@ -10,7 +10,7 @@ import {
 } from "../../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../../test-database/read-cache-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 
 describe("quest status changes", () => {
@@ -25,7 +25,7 @@ describe("quest status changes", () => {
       await signIn(member);
 
       await expect(
-        writeExpiresRead(
+        doesWriteExpireRead(
           () => getGrimoire(owner.id, quest.id),
           async (): Promise<void> => {
             await expect(

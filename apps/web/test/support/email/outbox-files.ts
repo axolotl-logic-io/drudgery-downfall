@@ -5,6 +5,7 @@
 // read it at once. One of the files that may use Node's file system
 // (biome.jsonc).
 
+import { on } from "node:events";
 import { watch as watchFile } from "node:fs";
 import { appendFile, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -71,11 +72,9 @@ interface OutboxWait<Entry> {
 
 // A watch on the outbox's entries log.
 interface LogWatch {
-  // Resolves with "change" the next time the log changes, or when the watch
-  // fails or closes.
-  readonly next: () => Promise<"change">;
-  // Why the watch stopped, if it has.
-  readonly failure: () => Error | undefined;
+  // Each change to the log since the watch began. It throws if the watch
+  // fails, and ends once the watch is closed.
+  readonly changes: AsyncIterable<unknown>;
   readonly close: () => void;
 }
 
@@ -194,27 +193,14 @@ async function watchEntriesLog(directory: string): Promise<LogWatch> {
   const { ensureScratchDirectory } = await import("../scratch-directory.mts");
   ensureScratchDirectory(directory);
   await appendFile(log, "");
-  let change = Promise.withResolvers<"change">();
-  let failure: Error | undefined;
-  function changed(): void {
-    const woken = change;
-    change = Promise.withResolvers();
-    woken.resolve("change");
-  }
-  const watcher = watchFile(log, { persistent: false }, changed);
-  watcher.on("error", (error) => {
-    failure = error;
-    changed();
-  });
+  const watcher = watchFile(log, { persistent: false });
+  const changes = on(watcher, "change", { close: ["close"] });
   await setImmediate();
   await setImmediate();
   return {
-    next: () => change.promise,
-    failure: () => failure,
+    changes,
     close: (): void => {
       watcher.close();
-      failure ??= new Error(`The watch on ${log} was closed`);
-      changed();
     },
   };
 }
@@ -226,28 +212,39 @@ function deadlineError(wait: OutboxWait<unknown>, last: OutboxRead): Error {
   );
 }
 
-// Reads the outbox until it holds the wait's entries, and again after each
-// change to it, which it listens for before it reads, so none is missed.
-async function settle<Entry>(
+// The wait's entries, once the outbox holds them all and is whole.
+function awaitedEntries<Entry>(
   wait: OutboxWait<Entry>,
-  directory: string,
-  log: LogWatch,
-  deadline: Promise<"deadline">,
-): Promise<Entry[]> {
-  const failure = log.failure();
-  if (failure !== undefined) {
-    throw failure;
-  }
-  const next = log.next();
-  const read = await readOutbox(directory);
+  read: OutboxRead,
+): Entry[] | undefined {
   const selected = wait.select(read.entries);
   if (read.unfinished === 0 && selected.length === wait.count) {
     return selected;
   }
-  if ((await Promise.race([next, deadline])) === "deadline") {
-    throw deadlineError(wait, read);
+  return undefined;
+}
+
+// Reads the outbox until it holds the wait's entries, and again after each
+// change to it. The log is watched before the first read, so no change is
+// missed. The deadline closes the watch, which ends its changes.
+async function settle<Entry>(
+  wait: OutboxWait<Entry>,
+  directory: string,
+  { changes }: LogWatch,
+): Promise<Entry[]> {
+  let read = await readOutbox(directory);
+  let entries = awaitedEntries(wait, read);
+  if (entries !== undefined) {
+    return entries;
   }
-  return settle(wait, directory, log, deadline);
+  for await (const _ of changes) {
+    read = await readOutbox(directory);
+    entries = awaitedEntries(wait, read);
+    if (entries !== undefined) {
+      return entries;
+    }
+  }
+  throw deadlineError(wait, read);
 }
 
 // Waits until the outbox holds count of the wait's entries, and every entry
@@ -260,10 +257,9 @@ async function waitForOutbox<Entry>(
   directory: string = readEmailOutboxDir(),
 ): Promise<Entry[]> {
   const log = await watchEntriesLog(directory);
-  const deadline = Promise.withResolvers<"deadline">();
-  const timer = setTimeout(deadline.resolve, wait.deadlineMs, "deadline");
+  const timer = setTimeout(log.close, wait.deadlineMs);
   try {
-    return await settle(wait, directory, log, deadline.promise);
+    return await settle(wait, directory, log);
   } finally {
     clearTimeout(timer);
     log.close();

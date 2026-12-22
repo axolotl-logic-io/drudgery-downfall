@@ -24,7 +24,7 @@ function breakSelect(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("combobox", TIMER_COPY.breakLabel));
 }
 
-describe("Timer", () => {
+describe("the Timer page", () => {
   beforeEach(() => {
     sessionStorage.clear();
   });

@@ -3,10 +3,10 @@
 import { useLayoutEffect } from "react";
 
 function useParagraphViewport(): void {
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     const viewport = globalThis.visualViewport;
     if (viewport === null) {
-      return;
+      return undefined;
     }
     const root = document.documentElement;
     const property = "--keyboard-inset";

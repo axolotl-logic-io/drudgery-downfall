@@ -18,7 +18,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";
 
 const FIRST_SAVE = 240;
@@ -109,7 +109,7 @@ describe("essay words", () => {
     ).resolves.toBeUndefined();
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readExperience(member.id),
         async () => {
           const second = savedParagraph(
@@ -160,7 +160,7 @@ describe("essay words", () => {
     ).resolves.toBe(true);
 
     await expect(
-      writeExpiresRead(readTools, async () => {
+      doesWriteExpireRead(readTools, async () => {
         const results = await Promise.all([
           saveParagraph(
             owner.id,
@@ -186,7 +186,7 @@ describe("essay words", () => {
     // Splitting leaves a transient extra hundred in the ledger before the
     // original paragraph's row, but its saved word count stays at 470.
     await expect(
-      writeExpiresRead(readTools, async () => {
+      doesWriteExpireRead(readTools, async () => {
         savedParagraph(
           await saveParagraph(
             owner.id,

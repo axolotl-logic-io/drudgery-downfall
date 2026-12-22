@@ -200,11 +200,11 @@ function TaskComposer({
     setInvalid(undefined);
     setProblem(undefined);
   }, []);
-  const changeOpen = useCallback((next: boolean): void => {
+  const changeOpen = useCallback((shouldOpen: boolean): void => {
     if (savingRef.current) {
       return;
     }
-    setOpen(next);
+    setOpen(shouldOpen);
   }, []);
   const closeFocus = dialog?.modal?.onCloseAutoFocus;
   const reset = useCallback((): boolean | HTMLElement => {
@@ -221,8 +221,8 @@ function TaskComposer({
     }
     return false;
   }, [focusText, initial]);
-  const ownsDialog = dialog?.modal !== undefined;
-  const repeats = dialog === undefined;
+  const isModal = dialog?.modal !== undefined;
+  const isRepeatForm = dialog === undefined;
   const send = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       event.preventDefault();
@@ -240,16 +240,16 @@ function TaskComposer({
 
       savingRef.current = true;
       setSaving(true);
-      if (repeats) {
+      if (isRepeatForm) {
         focusText();
         setText("");
       }
-      function finish(saved: boolean): void {
-        if (saved) {
-          if (ownsDialog) {
+      function finish(wasSaved: boolean): void {
+        if (wasSaved) {
+          if (isModal) {
             setOpen(false);
           }
-        } else if (repeats) {
+        } else if (isRepeatForm) {
           setText((newer) => newer || text);
         } else {
           focusText();
@@ -267,7 +267,7 @@ function TaskComposer({
           .finally(settle),
       );
     },
-    [busy, cadence, focusText, ownsDialog, repeats, save, text, validate],
+    [busy, cadence, focusText, isModal, isRepeatForm, save, text, validate],
   );
 
   const body = (

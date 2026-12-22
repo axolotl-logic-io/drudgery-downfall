@@ -416,7 +416,7 @@ function ScheduleList({
 function PassageSchedules({ questId, listId }: PassageAddress): JSX.Element {
   const [loaded, setLoaded] = useState<ScheduleResult>();
   useEffect(() => {
-    let active = true;
+    let isCurrent = true;
     async function load(): Promise<void> {
       let result: ScheduleResult;
       try {
@@ -424,13 +424,13 @@ function PassageSchedules({ questId, listId }: PassageAddress): JSX.Element {
       } catch {
         result = { ok: false, message: COPY.loadProblem };
       }
-      if (active) {
+      if (isCurrent) {
         setLoaded(result);
       }
     }
     load().catch(() => undefined);
     return (): void => {
-      active = false;
+      isCurrent = false;
     };
   }, [questId, listId]);
   return (

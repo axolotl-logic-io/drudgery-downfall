@@ -34,8 +34,8 @@ function FilterItem({
   readonly children: ReactNode;
 }): JSX.Element {
   const change = useCallback(
-    (checked: boolean): void => {
-      onChange({ ...filters, [name]: checked });
+    (isOn: boolean): void => {
+      onChange({ ...filters, [name]: isOn });
     },
     [filters, name, onChange],
   );

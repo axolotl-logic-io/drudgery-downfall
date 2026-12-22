@@ -25,22 +25,34 @@ interface CompletedSubprocessResult extends SubprocessResult {
   readonly status: number;
 }
 
-class SubprocessFailure extends Error {
+// Why a command failed, with the error behind it when there is one.
+interface SubprocessProblem extends ErrorOptions {
+  readonly reason: string;
+}
+
+interface SubprocessErrorOptions extends SubprocessProblem {
+  // Whether this runner killed the command, rather than it ending by itself.
+  readonly killed: boolean;
+}
+
+class SubprocessError extends Error {
   readonly code: number | null;
   readonly stdout: string;
   readonly stderr: string;
 
   constructor(
     file: string,
-    reason: string,
-    killed: boolean,
     result: SubprocessResult,
+    options: SubprocessErrorOptions,
   ) {
     const { status, signal, stdout, stderr } = result;
+    const { reason, killed } = options;
     super(
       `${file}: ${reason} (killed=${JSON.stringify(killed)}, signal=${signal ?? "null"}, exit code=${status ?? "null"})\n` +
         `stdout (last lines):\n${outputTail(stdout)}\nstderr (last lines):\n${outputTail(stderr)}`,
+      options,
     );
+    this.name = "SubprocessError";
     this.code = status;
     this.stdout = stdout;
     this.stderr = stderr;
@@ -53,22 +65,28 @@ function outputTail(output: string): string {
   );
 }
 
-// Shells and tools such as mise can leave descendants holding pipes or locks.
-function killGroup(child: ChildProcess, signal: NodeJS.Signals): boolean {
+// Kills the command and its descendants: shells and tools such as mise can
+// leave some holding pipes or locks. The group is "gone" if the command never
+// started or everything in it has exited.
+function killGroup(child: ChildProcess): "killed" | "gone" {
   const { pid } = child;
   if (pid === undefined) {
-    return false;
+    return "gone";
   }
   try {
-    return process.kill(-pid, signal);
+    process.kill(-pid, "SIGKILL");
+    return "killed";
   } catch (error) {
     if (error instanceof Error && "code" in error) {
       if (error.code === "ESRCH") {
-        return false;
+        return "gone";
       }
       // macOS can report EPERM for a group whose last member just exited.
       if (error.code === "EPERM") {
-        return child.kill(signal);
+        if (child.kill("SIGKILL")) {
+          return "killed";
+        }
+        return "gone";
       }
     }
     throw error;
@@ -82,7 +100,6 @@ interface RunningSubprocess {
     work: Promise<T>,
     description: string,
   ) => Promise<T>;
-  readonly stop: (signal?: NodeJS.Signals) => boolean;
   readonly close: () => Promise<void>;
 }
 
@@ -113,7 +130,7 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
     file: string,
     args: readonly string[],
     options: SubprocessOptions,
-    keepStdinOpen: boolean,
+    stdin: "open" | "closed",
   ): RunningSubprocess {
     const { cwd, env, signal, forwardOutput } = options;
     const cancellation = new AbortController();
@@ -124,14 +141,14 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
       signal: cancellation.signal,
       killSignal: "SIGKILL",
     });
-    if (!keepStdinOpen) {
+    if (stdin === "closed") {
       child.stdin.end();
     }
-    let closed = false;
+    let hasClosed = false;
     let stdout = "";
     let stderr = "";
-    let killed = false;
-    let failure: string | undefined;
+    let wasKilled = false;
+    let failure: SubprocessProblem | undefined;
     child.stdout.setEncoding("utf8").on("data", (chunk: string): void => {
       stdout = (stdout + chunk).slice(-MAX_BUFFER_BYTES);
       if (forwardOutput === true) {
@@ -145,31 +162,34 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
       }
     });
 
-    function stop(exitSignal: NodeJS.Signals = "SIGKILL"): boolean {
-      const sent = !closed && killGroup(child, exitSignal);
-      killed ||= sent;
-      return sent;
+    function kill(): void {
+      if (!hasClosed && killGroup(child) === "killed") {
+        wasKilled = true;
+      }
     }
 
-    function cancel(reason: string): void {
-      failure ??= reason;
-      stop();
+    function cancel(problem: SubprocessProblem): void {
+      failure ??= problem;
+      kill();
       cancellation.abort();
     }
 
     function abort(): void {
-      cancel(`subprocess cancelled under the ${budget}`);
+      cancel({
+        reason: `subprocess cancelled under the ${budget}`,
+        cause: signal?.reason,
+      });
     }
 
     const deadline = setTimeout(() => {
-      cancel(`subprocess reached the ${budget} deadline`);
+      cancel({ reason: `subprocess reached the ${budget} deadline` });
     }, timeout);
     const exit = new Promise<SubprocessResult>((resolve) => {
       child.on("error", (error): void => {
-        failure ??= error.message;
+        failure ??= { reason: error.message, cause: error };
       });
       child.once("close", (status, exitSignal): void => {
-        closed = true;
+        hasClosed = true;
         clearTimeout(deadline);
         signal?.removeEventListener("abort", abort);
         resolve({ status, signal: exitSignal, stdout, stderr });
@@ -181,7 +201,10 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
     }
     const finished = exit.then((result) => {
       if (failure !== undefined) {
-        throw new SubprocessFailure(file, failure, killed, result);
+        throw new SubprocessError(file, result, {
+          ...failure,
+          killed: wasKilled,
+        });
       }
       return result;
     });
@@ -197,32 +220,17 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
         await Promise.race([
           work,
           finished.then((result) => {
-            throw new SubprocessFailure(
-              file,
-              `exited while waiting for ${description}`,
-              killed,
-              result,
-            );
+            throw new SubprocessError(file, result, {
+              reason: `exited while waiting for ${description}`,
+              killed: wasKilled,
+            });
           }),
         ]),
-      stop,
       close: async (): Promise<void> => {
-        stop();
+        kill();
         await exit;
       },
     };
-  }
-
-  function check(
-    file: string,
-    result: SubprocessResult,
-    allowFailure: boolean | undefined,
-  ): CompletedSubprocessResult {
-    const { status } = result;
-    if (status === null || (status !== 0 && allowFailure !== true)) {
-      throw new SubprocessFailure(file, "subprocess failed", false, result);
-    }
-    return { ...result, status };
   }
 
   return {
@@ -230,14 +238,22 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
       file: string,
       args: readonly string[],
       options: SubprocessOptions = {},
-    ): RunningSubprocess => launch(file, args, options, true),
+    ): RunningSubprocess => launch(file, args, options, "open"),
     run: async (
       file: string,
       args: readonly string[],
       options: SubprocessOptions = {},
     ): Promise<CompletedSubprocessResult> => {
-      const child = launch(file, args, options, false);
-      return check(file, await child.finished, options.allowFailure);
+      const child = launch(file, args, options, "closed");
+      const result = await child.finished;
+      const { status } = result;
+      if (status === null || (status !== 0 && options.allowFailure !== true)) {
+        throw new SubprocessError(file, result, {
+          reason: "subprocess failed",
+          killed: false,
+        });
+      }
+      return { ...result, status };
     },
   };
 }

@@ -6,7 +6,7 @@
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";
 import type { ZoteroConnection } from "@/domain/zotero/zotero-setup.ts";
-import { constantTimeEqual } from "@/server/infrastructure/crypto/hmac.ts";
+import { isEqualInConstantTime } from "@/server/infrastructure/crypto/hmac.ts";
 import {
   getDb,
   inTransaction,
@@ -35,6 +35,12 @@ import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // How long a user has to approve access on Zotero's site.
 const AUTHORIZATION_LIFETIME: SQL = sql`interval '1 hour'`;
+
+// What finishing an approved OAuth request needs.
+interface ZoteroAuthorization {
+  readonly secret: string;
+  readonly returnTo: string;
+}
 
 // Serialize replacements for the same user even before a Zotero row exists.
 async function lockZoteroOwner(tx: Transaction, owner: UserId): Promise<void> {
@@ -102,9 +108,9 @@ function takeZoteroAuthorization(
   owner: UserId,
   token: string,
   now?: Date,
-): Promise<{ readonly secret: string; readonly returnTo: string } | undefined> {
+): Promise<ZoteroAuthorization | undefined> {
   return withAppErrors("takeZoteroAuthorization", () =>
-    inTransaction(async (tx) => {
+    inTransaction(async (tx): Promise<ZoteroAuthorization | undefined> => {
       const [row] = await tx
         .delete(zoteroAuthorizations)
         .where(
@@ -119,7 +125,7 @@ function takeZoteroAuthorization(
           fresh: sql<boolean>`${zoteroAuthorizations.createdAt} > ${databaseInstant(now)} - ${AUTHORIZATION_LIFETIME}`,
         });
       if (row === undefined || !row.fresh) {
-        return;
+        return undefined;
       }
       // If the deployment cannot open the secret, keep the request retryable.
       const secret = await openZoteroSecret(row.secret, {
@@ -133,7 +139,8 @@ function takeZoteroAuthorization(
 }
 
 // Saves the user's connection with its key, in place of any earlier one,
-// and answers the earlier key, which no longer serves.
+// and answers the earlier key, which no longer serves. Undefined when there
+// was none, or it is the same key.
 async function saveZoteroConnection(
   owner: UserId,
   apiKey: string,
@@ -144,7 +151,7 @@ async function saveZoteroConnection(
       kind: "connection",
       owner,
     });
-    return inTransaction(async (tx) => {
+    return inTransaction(async (tx): Promise<string | undefined> => {
       await lockZoteroOwner(tx, owner);
       const [earlier] = await tx
         .select({ apiKey: zoteroConnections.apiKey })
@@ -173,9 +180,9 @@ async function saveZoteroConnection(
         });
       if (
         previousApiKey === undefined ||
-        (await constantTimeEqual(previousApiKey, apiKey))
+        (await isEqualInConstantTime(previousApiKey, apiKey))
       ) {
-        return;
+        return undefined;
       }
       return previousApiKey;
     });
@@ -186,52 +193,56 @@ async function saveZoteroConnection(
 
 // Ends the user's connection, if it still has the key, and marks the
 // collections of the lists in quests they own unavailable until a sync
-// reaches them again. Answers whether it ended one.
+// reaches them again. "missing" when they have no connection with the key.
 async function endZoteroConnection(
   owner: UserId,
   apiKey: string,
-): Promise<boolean> {
+): Promise<"ended" | "missing"> {
   const changed = await withAppErrors("endZoteroConnection", () =>
-    inTransaction(async (tx) => {
-      const [stored] = await tx
-        .select({
-          zoteroUserId: zoteroConnections.zoteroUserId,
-          apiKey: zoteroConnections.apiKey,
-        })
-        .from(zoteroConnections)
-        .where(zoteroConnectionOwnedBy(owner))
-        .for("update");
-      if (stored === undefined) {
-        return;
-      }
-      const storedApiKey = await openZoteroSecret(stored.apiKey, {
-        kind: "connection",
-        owner,
-      });
-      if (!(await constantTimeEqual(storedApiKey, apiKey))) {
-        return;
-      }
-      await tx.delete(zoteroConnections).where(zoteroConnectionOwnedBy(owner));
-      return tx
-        .update(zoteroPassages)
-        .set({ unavailable: "access-ended" })
-        .where(
-          and(
-            zoteroPassageOwnedBy(owner),
-            eq(zoteroPassages.zoteroUserId, stored.zoteroUserId),
-          ),
-        )
-        .returning({ questId: zoteroPassages.questId });
-    }),
+    inTransaction(
+      async (tx): Promise<{ readonly questId: string }[] | undefined> => {
+        const [stored] = await tx
+          .select({
+            zoteroUserId: zoteroConnections.zoteroUserId,
+            apiKey: zoteroConnections.apiKey,
+          })
+          .from(zoteroConnections)
+          .where(zoteroConnectionOwnedBy(owner))
+          .for("update");
+        if (stored === undefined) {
+          return undefined;
+        }
+        const storedApiKey = await openZoteroSecret(stored.apiKey, {
+          kind: "connection",
+          owner,
+        });
+        if (!(await isEqualInConstantTime(storedApiKey, apiKey))) {
+          return undefined;
+        }
+        await tx
+          .delete(zoteroConnections)
+          .where(zoteroConnectionOwnedBy(owner));
+        return tx
+          .update(zoteroPassages)
+          .set({ unavailable: "access-ended" })
+          .where(
+            and(
+              zoteroPassageOwnedBy(owner),
+              eq(zoteroPassages.zoteroUserId, stored.zoteroUserId),
+            ),
+          )
+          .returning({ questId: zoteroPassages.questId });
+      },
+    ),
   );
   if (changed === undefined) {
-    return false;
+    return "missing";
   }
   expireReads({
     accounts: [owner],
     quests: changed.flatMap(({ questId }) => parseGrimoireId(questId) ?? []),
   });
-  return true;
+  return "ended";
 }
 
 export {

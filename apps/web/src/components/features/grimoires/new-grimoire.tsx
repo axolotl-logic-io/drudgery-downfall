@@ -105,7 +105,7 @@ function TemplateStep({
 
 // Whether the action's error is Next's own answer, such as the redirect
 // that opens the started quest, which the router has already followed.
-function answeredByNext(error: unknown): boolean {
+function isAnsweredByNext(error: unknown): boolean {
   try {
     unstable_rethrow(error);
   } catch {
@@ -197,8 +197,8 @@ function NewGrimoire({
   const [problem, setProblem] = useState<string | undefined>();
   const submissionRef = useRef<string | undefined>(undefined);
   const changeOpen = useCallback(
-    (next: boolean): void => {
-      if (next && starting) {
+    (shouldOpen: boolean): void => {
+      if (shouldOpen && starting) {
         return;
       }
       submissionRef.current = undefined;
@@ -206,7 +206,7 @@ function NewGrimoire({
       setDetailsShown(false);
       setEntered(NOTHING_ENTERED);
       setProblem(undefined);
-      setOpen(next);
+      setOpen(shouldOpen);
     },
     [starting],
   );
@@ -239,7 +239,7 @@ function NewGrimoire({
             templateId,
           });
         } catch (error) {
-          if (answeredByNext(error)) {
+          if (isAnsweredByNext(error)) {
             refusal = undefined;
           }
         }

@@ -33,7 +33,7 @@ interface ParagraphCitations {
   readonly clearCitations: () => void;
   readonly citationSheet: CitationSheetMode | undefined;
   readonly activeCitation: Citation | undefined;
-  readonly closeCitation: (shown: boolean) => void;
+  readonly closeCitation: (isOpen: boolean) => void;
   readonly restoreCitationFocus: () => boolean;
   readonly selectReference: (reference: CitationReference) => void;
   readonly editCitation: (ownText: string | null) => void;
@@ -97,8 +97,8 @@ function useParagraphCitations({
     },
     [],
   );
-  const closeCitation = useCallback((shown: boolean): void => {
-    if (!shown) {
+  const closeCitation = useCallback((isOpen: boolean): void => {
+    if (!isOpen) {
       setCitationSheet(undefined);
     }
   }, []);

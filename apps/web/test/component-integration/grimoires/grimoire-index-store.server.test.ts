@@ -19,7 +19,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 // The user's Life, made if they have none.
 async function lifeOf(user: User): Promise<Grimoire> {
@@ -83,7 +83,7 @@ describe("use_case_life", () => {
     }
 
     await expect(
-      writeExpiresRead(read, () => ensureLife(user.id)),
+      doesWriteExpireRead(read, () => ensureLife(user.id)),
     ).resolves.toBe(true);
 
     const life = await lifeOf(user);
@@ -104,7 +104,7 @@ describe("use_case_life", () => {
 
     await expect(
       changeGrimoireStatus(user.id, life.id, "deleted"),
-    ).resolves.toBe(false);
+    ).resolves.toBe("missing");
     expect((await lifeOf(user)).status).toBe("active");
   });
 });
@@ -136,7 +136,7 @@ describe("use_case_view_grimoires", () => {
       },
     ]);
     await expect(
-      writeExpiresRead(read, () =>
+      doesWriteExpireRead(read, () =>
         savePassage(owner.id, shared.id, { name: "Planting", type: "task" }),
       ),
     ).resolves.toBe(true);

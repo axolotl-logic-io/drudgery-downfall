@@ -6,14 +6,14 @@ import { toggleBy } from "../../fixtures/callbacks.ts";
 import { StoryState } from "../../fixtures/story-state.tsx";
 
 function taskCheck(
-  checked: boolean,
+  isChecked: boolean,
   change: (next: boolean) => void,
 ): JSX.Element {
   return (
     <TaskCheck
-      checked={checked}
+      checked={isChecked}
       label="Water the seedlings"
-      onChange={toggleBy(checked, change)}
+      onChange={toggleBy(isChecked, change)}
     />
   );
 }

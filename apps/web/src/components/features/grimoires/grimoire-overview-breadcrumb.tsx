@@ -10,13 +10,13 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
-  const deleted = grimoire.status === "deleted";
+  const isDeleted = grimoire.status === "deleted";
   // Keep the controls mounted when restoring a grimoire removes its last mark.
   let details: Breadcrumb["details"] = null;
-  if (deleted || grimoire.sharing.kind !== "private") {
+  if (isDeleted || grimoire.sharing.kind !== "private") {
     details = (
       <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted">
-        {deleted && (
+        {isDeleted && (
           <span className="inline-flex items-center gap-2 rounded-action border border-line/60 bg-secondary-surface px-2 py-0.5 text-foreground before:size-1 before:rotate-45 before:bg-primary">
             {GRIMOIRE_STATUS_COPY.labels.deleted}
           </span>

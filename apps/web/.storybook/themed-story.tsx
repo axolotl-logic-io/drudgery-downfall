@@ -20,7 +20,8 @@ function ThemedStory({
     const previousTheme = root.getAttribute("data-theme");
     const previousTimerFace = root.getAttribute("data-timer-face");
     const previousPreferredTheme = root.getAttribute("data-preferred-theme");
-    for (const [name, value] of Object.entries(themeAttributes(theme))) {
+    const attributes = themeAttributes(theme);
+    for (const [name, value] of Object.entries(attributes)) {
       root.setAttribute(name, value);
     }
     root.classList.add(...FONT_CLASSES);

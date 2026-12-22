@@ -23,9 +23,9 @@ import type { PinChanger } from "@/components/features/passages/passage-summary.
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
 import {
   filtersOn,
+  isShownChecked,
   type ReferenceFilters,
   referencesInView,
-  shownCheck,
   splitReferences,
 } from "@/components/features/zotero/reference-view.ts";
 import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
@@ -238,7 +238,7 @@ function ReferenceRow({
   readonly onEdit: (change: ReferenceChange) => void;
 }): JSX.Element {
   const text = plainText(reference.entry);
-  const checked = shownCheck(reference);
+  const checked = isShownChecked(reference);
   const toggle = useCallback((): void => {
     onEdit({ kind: "mark", id: reference.id, checked: !checked });
   }, [checked, onEdit, reference.id]);

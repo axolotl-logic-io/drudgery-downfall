@@ -23,7 +23,7 @@ interface PinSaver<Id extends string, Pin, Change> {
     change: Change | PinChange<Id>,
     write: () => Promise<PinActionResult>,
   ) => Promise<boolean>;
-  readonly pin: (id: Id, pinned: boolean) => void;
+  readonly pin: (id: Id, isPinned: boolean) => void;
   readonly move: (
     id: string,
     target: string | undefined,
@@ -95,11 +95,11 @@ function usePinSaver<
     [changePins, failed, notify],
   );
   const pin = useCallback(
-    (id: Id, pinned: boolean): void => {
-      if (!pinned) {
+    (id: Id, isPinned: boolean): void => {
+      if (!isPinned) {
         unpinnedRef.current = id;
       }
-      const change = { kind: "pin", id, pinned } as const;
+      const change = { kind: "pin", id, pinned: isPinned } as const;
       reportAsyncEventFailure(save(change, () => write(change)));
     },
     [save, write],
