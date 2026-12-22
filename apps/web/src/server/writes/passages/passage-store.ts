@@ -21,15 +21,13 @@ import {
   toPassage,
 } from "@/server/reads/passages/passage-reads.ts";
 import { recordEvents } from "@/server/writes/experience/experience-store.ts";
-import type {
-  Passage,
-  PassageNameConflict,
-} from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {
   LIST_PASSAGE_KIND,
   type NamedPassageSettings,
+  type Passage,
   type PassageId,
+  type PassageNameConflict,
   type StartingPassage,
 } from "@/shared/domain/passages/passage.ts";
 import { convertTasks } from "./convert-tasks.ts";

@@ -30,9 +30,8 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import { PinTable } from "@/client/shared/ui/pin-table.tsx";
 import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
-import type { GrimoirePin } from "@/shared/contracts/grimoires/grimoire-pin.ts";
-import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
+import type { GrimoirePin } from "@/shared/domain/grimoires/grimoire-pin.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
@@ -40,6 +39,7 @@ import {
   pinRows,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/shared/domain/pins.ts";
 import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";

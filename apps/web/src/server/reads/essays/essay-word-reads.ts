@@ -12,7 +12,7 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {

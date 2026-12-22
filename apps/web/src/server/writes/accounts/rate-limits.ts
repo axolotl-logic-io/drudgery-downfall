@@ -21,8 +21,8 @@ import {
 import { rateLimits } from "@/server/infrastructure/db/tables/rate-limits.ts";
 import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import { INVITATIONS_PER_HOUR } from "@/shared/contracts/grimoires/membership.ts";
 import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/domain/grimoires/membership.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
 const MS_PER_MINUTE = 60_000;

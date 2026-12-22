@@ -1,4 +1,4 @@
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 
 // A grimoire on the Grimoires page, with its activity and counts.
 interface GrimoireEntry {

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
+import { AppError } from "@/shared/domain/app-error.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
   NAMED_PASSAGE_SETTINGS,

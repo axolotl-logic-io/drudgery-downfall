@@ -1,12 +1,12 @@
 import type { Route } from "next";
 import { z } from "zod";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import {
   CITATION_CHANGE,
   type Citation,
   type CitationCollection,
   type CitationText,
 } from "@/shared/domain/essays/citation.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   CITATION_MARKER,
   NODE_ID,

@@ -14,8 +14,8 @@ import { useNotification } from "@/client/hooks/use-notification.ts";
 import { LocalTime } from "@/client/shared/local-time.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoteEditor } from "@/client/shared/ui/note-editor.tsx";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type { EssayNote } from "@/shared/contracts/essays/essay-note.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
+import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
 import {
   NOTE_MAX,
   type NoteSaveResult,

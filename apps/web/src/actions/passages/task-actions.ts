@@ -2,11 +2,11 @@
 
 import { requireUser } from "@/server/auth/current-user.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
+import { AppError } from "@/shared/domain/app-error.ts";
 import type {
   GrimoireActionResult,
   SavedGrimoireAction,
-} from "@/shared/contracts/grimoire-action.ts";
+} from "@/shared/domain/grimoires/grimoire-action.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
   type PassageHistoryRequest,

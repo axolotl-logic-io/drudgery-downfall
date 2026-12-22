@@ -4,7 +4,7 @@ import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { type OpenOptions, open } from "../stable/playwright.ts";
 

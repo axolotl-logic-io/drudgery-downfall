@@ -1,5 +1,5 @@
 import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
-import type { GrimoirePeople } from "@/shared/contracts/grimoires/membership.ts";
+import type { GrimoirePeople } from "@/shared/domain/grimoires/membership.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

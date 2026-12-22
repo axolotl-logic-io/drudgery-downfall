@@ -1,5 +1,5 @@
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
+import type { Task } from "@/shared/domain/passages/task.ts";
 
 // Pinned passages show open tasks and recurring tasks checked off in their
 // current period, and all tasks in other passage kinds.

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
-import type { ContinueSignInState } from "@/shared/contracts/accounts/continue-sign-in-state.ts";
+import type { ContinueSignInState } from "@/shared/domain/accounts/continue-sign-in-state.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
 import {
   HOME_PATH,

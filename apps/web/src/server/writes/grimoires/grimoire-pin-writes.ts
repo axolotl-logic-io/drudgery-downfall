@@ -11,7 +11,6 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { PinResult } from "@/shared/contracts/pins.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -22,6 +21,7 @@ import {
   type PinEdge,
   withPinChange,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
+import type { PinResult } from "@/shared/domain/pins.ts";
 
 interface GrimoirePinPlacement {
   readonly questId: GrimoireId;

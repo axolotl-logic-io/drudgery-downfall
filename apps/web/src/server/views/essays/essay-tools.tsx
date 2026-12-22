@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { JSX } from "react";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   type EssayToolsView,
   signedWords,

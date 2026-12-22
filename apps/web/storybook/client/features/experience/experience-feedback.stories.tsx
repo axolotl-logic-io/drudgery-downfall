@@ -5,7 +5,7 @@ import {
   ReportExperienceTotal,
 } from "@/client/features/experience/experience-feedback.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import type { MonsterDamage } from "@/shared/contracts/experience/feedback-totals.ts";
+import type { MonsterDamage } from "@/shared/domain/experience/feedback-totals.ts";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { setBy } from "../../../fixtures/callbacks.ts";

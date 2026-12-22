@@ -7,7 +7,7 @@ import { type SQL, sql } from "drizzle-orm";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
+import type { GrimoireSharing } from "@/shared/domain/grimoires/membership.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
 interface SharingRow {

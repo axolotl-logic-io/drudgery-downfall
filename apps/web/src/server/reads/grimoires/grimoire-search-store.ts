@@ -33,7 +33,7 @@ import type {
   GrimoireSearchGrimoire,
   GrimoireSearchListPassage,
   GrimoireSearchPassage,
-} from "@/shared/contracts/grimoires/grimoire-search.ts";
+} from "@/shared/domain/grimoires/grimoire-search.ts";
 import { parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
 import {
   LIST_PASSAGE_KIND,

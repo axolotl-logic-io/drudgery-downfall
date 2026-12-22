@@ -16,9 +16,9 @@ import {
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
-import type { PassageSchedule } from "@/shared/contracts/schedules.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
+  type PassageSchedule,
   SCHEDULE_COLORS,
   type ScheduleColor,
   scheduleColor,

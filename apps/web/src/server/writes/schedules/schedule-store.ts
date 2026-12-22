@@ -19,10 +19,10 @@ import {
   passages,
 } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { PassageSchedule } from "@/shared/contracts/schedules.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
+  type PassageSchedule,
   SCHEDULE_REQUEST,
   type ScheduleRequest,
 } from "@/shared/domain/schedules/passage-schedule.ts";

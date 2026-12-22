@@ -12,7 +12,7 @@ import {
   saveZoteroConnection,
   takeZoteroAuthorization,
 } from "@/server/writes/zotero/zotero-connection-store.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
+import { AppError } from "@/shared/domain/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 

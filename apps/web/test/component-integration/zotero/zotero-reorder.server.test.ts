@@ -4,10 +4,10 @@
 import { describe, expect, test } from "vitest";
 import { moveZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
 import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { plainText } from "@/shared/domain/zotero/works-cited.ts";
 import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
+import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   addZoteroItem,

@@ -14,7 +14,7 @@ import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import { sessionUserId } from "@/server/auth/sessions.ts";
 import { readSessionUser } from "@/server/reads/accounts/session-user-reads.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 
 // The signed-in user, or undefined when the request has no valid session.

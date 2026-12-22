@@ -12,13 +12,13 @@ import type { PassageChanges } from "@/client/hooks/use-passage-changes.ts";
 import { usePassageDestination } from "@/client/hooks/use-passage-destination.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import type { SelectField } from "@/client/shared/ui/field.tsx";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type {
   MoveGrimoire,
   MovePassage,
-} from "@/shared/contracts/passages/move-choices.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+} from "@/shared/domain/passages/move-choices.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
+import type { Task } from "@/shared/domain/passages/task.ts";
 
 interface ItemMove {
   readonly show: (item: Task, opener: HTMLElement | null) => void;

@@ -7,10 +7,9 @@ import {
   headerBreadcrumbs,
   publicBreadcrumbs,
 } from "@/server/views/site/header-breadcrumbs.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const MORNINGS_ID = grimoireIdFixture("006b3300-e390-4fc8-b13c-5ff46ebf9400");

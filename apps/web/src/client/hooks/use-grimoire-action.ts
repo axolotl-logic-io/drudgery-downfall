@@ -11,7 +11,7 @@ import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import type {
   GrimoireActionResult,
   SavedGrimoireAction,
-} from "@/shared/contracts/grimoire-action.ts";
+} from "@/shared/domain/grimoires/grimoire-action.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 
 interface Outcome<Saved extends SavedGrimoireAction = SavedGrimoireAction> {

@@ -7,7 +7,7 @@ import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/shared/contracts/experience/feedback-totals.ts";
+} from "@/shared/domain/experience/feedback-totals.ts";
 import type { MonsterId } from "@/shared/domain/fights/monsters.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 

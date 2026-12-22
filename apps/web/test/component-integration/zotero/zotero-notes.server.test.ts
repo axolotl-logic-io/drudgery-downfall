@@ -15,13 +15,13 @@ import {
   saveZoteroNote,
 } from "@/server/writes/zotero/zotero-passage-store.ts";
 import { syncZoteroPassage } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import { plainText } from "@/shared/domain/zotero/works-cited.ts";
+import type { ZoteroNoteId } from "@/shared/domain/zotero/zotero.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
-} from "@/shared/contracts/zotero/zotero-passage.ts";
-import { plainText } from "@/shared/domain/zotero/works-cited.ts";
-import type { ZoteroNoteId } from "@/shared/domain/zotero/zotero.ts";
+} from "@/shared/domain/zotero/zotero-passage.ts";
 import {
   addInvitee,
   addMember,

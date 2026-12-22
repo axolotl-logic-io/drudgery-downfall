@@ -10,7 +10,7 @@ import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 
 type CookieStore = Awaited<ReturnType<typeof nextCookies>>;
 type RequestCookie = NonNullable<ReturnType<CookieStore["get"]>>;

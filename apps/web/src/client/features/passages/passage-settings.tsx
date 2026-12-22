@@ -34,20 +34,20 @@ import {
   TextField,
 } from "@/client/shared/ui/field.tsx";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   ESSAY_WORD_GOAL,
   MAX_ESSAY_WORD_GOAL,
   paragraphGoal,
 } from "@/shared/domain/essays/essay-goal.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import {
   LIST_PASSAGE_KIND,
   PASSAGE_WORD_MAX,
+  type Passage,
 } from "@/shared/domain/passages/passage.ts";
+import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";

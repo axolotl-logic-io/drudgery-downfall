@@ -22,12 +22,12 @@ import {
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { displayName } from "@/shared/domain/accounts/display-name.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
   PendingGrimoire,
-} from "@/shared/contracts/grimoires/membership.ts";
-import { displayName } from "@/shared/domain/accounts/display-name.ts";
+} from "@/shared/domain/grimoires/membership.ts";
 import {
   type GrimoireId,
   parseGrimoireId,

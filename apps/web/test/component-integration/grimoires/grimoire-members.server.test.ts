@@ -35,8 +35,8 @@ import {
 } from "@/server/writes/grimoires/membership-store.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import { INVITATIONS_PER_HOUR } from "@/shared/contracts/grimoires/membership.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/domain/grimoires/membership.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";

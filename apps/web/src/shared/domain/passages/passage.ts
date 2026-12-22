@@ -27,6 +27,21 @@ const PASSAGE_KIND = z.enum([
 ]);
 type PassageKind = z.infer<typeof PASSAGE_KIND>;
 
+// One of a quest's lists, as the pages, views and stores share it.
+interface Passage {
+  readonly id: PassageId;
+  readonly name: string;
+  readonly type: PassageKind;
+  readonly position: number;
+  readonly version: number;
+}
+
+interface PassageNameConflict {
+  readonly kind: "name-taken";
+  readonly grimoireName: string;
+  readonly passageName: string;
+}
+
 // The settings for a passage that contains tasks.
 const PASSAGE_SETTINGS = z.object({
   name: PASSAGE_WORD,
@@ -70,8 +85,10 @@ function sameText({ text }: { readonly text: string }, entry: string): boolean {
 export type {
   ListPassageKind,
   NamedPassageSettings,
+  Passage,
   PassageId,
   PassageKind,
+  PassageNameConflict,
   StartingPassage,
 };
 export {

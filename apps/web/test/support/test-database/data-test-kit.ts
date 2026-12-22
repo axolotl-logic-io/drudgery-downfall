@@ -6,11 +6,11 @@ import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { createGrimoire } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
+import type { Task } from "@/shared/domain/passages/task.ts";
 
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 

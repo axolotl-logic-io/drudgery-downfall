@@ -9,7 +9,7 @@ import {
   type SharingRow,
   sharingOf,
 } from "@/server/reads/grimoires/grimoire-sharing.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
 import {
   type GrimoireId,

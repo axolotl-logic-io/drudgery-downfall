@@ -14,13 +14,13 @@ import {
   type StoredCitation,
   toCitation,
 } from "@/server/reads/essays/citation-reads.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type { EssayOutline } from "@/shared/contracts/essays/essay-outline.ts";
 import { citationMarker } from "@/shared/domain/essays/citation.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   type EssayExport,
   flattenEssay,
 } from "@/shared/domain/essays/essay-export.ts";
+import type { EssayOutline } from "@/shared/domain/essays/essay-outline.ts";
 import {
   CITATION_MARKER,
   CONTENT,

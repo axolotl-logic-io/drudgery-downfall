@@ -1,6 +1,11 @@
 import { z } from "zod";
-import type { FollowedTimer } from "@/shared/contracts/timer.ts";
 import { INSTANT_MS, SCHEDULE, type TimerSchedule } from "./schedule.ts";
+
+interface FollowedTimer {
+  readonly schedule: TimerSchedule;
+  readonly fromMs: number;
+  readonly untilMs?: number | undefined;
+}
 
 const FOLLOWED_TIMER: z.ZodType<FollowedTimer> = z.object({
   schedule: SCHEDULE,
@@ -90,7 +95,7 @@ function activeTimer(
   return undefined;
 }
 
-export type { FollowedTimer } from "@/shared/contracts/timer.ts";
+export type { FollowedTimer };
 export {
   activeTimer,
   changeFollowedTimer,

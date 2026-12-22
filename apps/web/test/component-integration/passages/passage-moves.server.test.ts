@@ -7,11 +7,10 @@ import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import {

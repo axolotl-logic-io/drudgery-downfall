@@ -14,11 +14,13 @@ import {
   setTallyDay,
 } from "@/server/writes/tallies/tally-store.ts";
 import { buryZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import type { ListPassageKind } from "@/shared/domain/passages/passage.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
+import type {
+  ListPassageKind,
+  Passage,
+} from "@/shared/domain/passages/passage.ts";
+import type { Task } from "@/shared/domain/passages/task.ts";
 import { addDays, localDate } from "@/shared/domain/streaks/streaks.ts";
 import {
   addInvitee,

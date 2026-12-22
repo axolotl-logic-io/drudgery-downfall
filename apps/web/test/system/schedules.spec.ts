@@ -3,9 +3,9 @@ import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { savePassageSchedule } from "@/server/writes/schedules/schedule-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type { ScheduleRequest } from "@/shared/domain/schedules/passage-schedule.ts";
 import {
   EVERY_DAY,

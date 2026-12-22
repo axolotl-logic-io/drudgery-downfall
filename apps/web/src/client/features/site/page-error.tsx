@@ -9,7 +9,7 @@ import {
   isUnrecognisedCaseName,
   readAppErrorCase,
   userMessage,
-} from "@/shared/contracts/app-error.ts";
+} from "@/shared/domain/app-error.ts";
 import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
 import { ProblemPanel } from "@/shared/presentation/ui/problem-panel.tsx";
 

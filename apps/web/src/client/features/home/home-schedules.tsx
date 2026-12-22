@@ -4,13 +4,13 @@ import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
 import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import type {
-  ScheduleTask,
-  TodayPassage,
-} from "@/shared/contracts/schedules.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import type {
+  ScheduleTask,
+  TodayPassage,
+} from "@/shared/domain/schedules/passage-schedule.ts";
 import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
 import {
   dayOfMonth,

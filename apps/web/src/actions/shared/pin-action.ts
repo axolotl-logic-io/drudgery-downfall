@@ -1,5 +1,5 @@
-import { AppError } from "@/shared/contracts/app-error.ts";
-import type { PinActionResult, PinResult } from "@/shared/contracts/pins.ts";
+import { AppError } from "@/shared/domain/app-error.ts";
+import type { PinActionResult, PinResult } from "@/shared/domain/pins.ts";
 
 // Runs a pin write for a Server Action: ok unless its pin is missing, with
 // the message of an AppError it throws.

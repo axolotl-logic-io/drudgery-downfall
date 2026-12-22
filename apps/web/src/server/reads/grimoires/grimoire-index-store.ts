@@ -20,7 +20,7 @@ import {
   toGrimoires,
 } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/reads/grimoires/grimoire-sharing.ts";
-import type { GrimoireEntry } from "@/shared/contracts/grimoires/grimoire-entry.ts";
+import type { GrimoireEntry } from "@/shared/domain/grimoires/grimoire-entry.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
 // The outer quest of a correlated subquery, written in full so the

@@ -14,11 +14,16 @@ import { useNotification } from "@/client/hooks/use-notification.ts";
 import { useTimerNow } from "@/client/hooks/use-timer-now.ts";
 import { useTimerSounds } from "@/client/hooks/use-timer-sounds.ts";
 import { useTimerSync } from "@/client/hooks/use-timer-sync.ts";
-import type { CurrentTimer, TimerSchedule } from "@/shared/contracts/timer.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import { USER_ID, type UserId } from "@/shared/domain/ids.ts";
-import { CURRENT_TIMER } from "@/shared/domain/timer/current-timer.ts";
-import { GLOBAL_START_MS } from "@/shared/domain/timer/schedule.ts";
+import {
+  CURRENT_TIMER,
+  type CurrentTimer,
+} from "@/shared/domain/timer/current-timer.ts";
+import {
+  GLOBAL_START_MS,
+  type TimerSchedule,
+} from "@/shared/domain/timer/schedule.ts";
 import { activeTimer } from "@/shared/domain/timer/sprints.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 

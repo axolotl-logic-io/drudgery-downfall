@@ -4,7 +4,7 @@ import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";

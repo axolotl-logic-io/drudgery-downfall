@@ -17,11 +17,11 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/client/shared/ui/dialog-steps.tsx";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type {
   CollectionNode,
   ZoteroSetup,
-} from "@/shared/contracts/zotero/zotero-setup.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
+} from "@/shared/domain/zotero/zotero-setup.ts";
 import { formatCount } from "@/shared/presentation/copy/count.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import { romanNumeral } from "@/shared/presentation/roman-numeral.ts";

@@ -2,11 +2,11 @@
 // invitation notices, the page an invitation's acceptance link opens, and the
 // invitation email.
 
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
 import {
+  type GrimoireSharing,
   INVITATION_LINK_LIFETIME_DAYS,
   INVITATIONS_PER_HOUR,
-} from "@/shared/contracts/grimoires/membership.ts";
+} from "@/shared/domain/grimoires/membership.ts";
 import {
   EMAIL_SENDER_COPY,
   SITE_COPY,

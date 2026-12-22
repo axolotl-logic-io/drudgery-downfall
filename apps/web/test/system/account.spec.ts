@@ -4,7 +4,7 @@
 // test/component-integration/app/settings/.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/shared/presentation/copy/login.ts";

@@ -1,5 +1,5 @@
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
 import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
+import type { GrimoireSharing } from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 
 // A quest as its stores and pages read it.

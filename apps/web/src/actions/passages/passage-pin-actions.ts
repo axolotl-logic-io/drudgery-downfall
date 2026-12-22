@@ -7,10 +7,10 @@ import {
   pinPassage,
   placePinnedPassage,
 } from "@/server/writes/passages/passage-pin-store.ts";
-import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/shared/domain/pins.ts";
 
 const PIN_ARGUMENTS = z.object({
   questId: GRIMOIRE_ID,

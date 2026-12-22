@@ -1,7 +1,7 @@
 // The text of the sign-in page, of the page a sign-in link opens, and of
 // the email that holds the link.
 
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/contracts/grimoires/membership.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/domain/grimoires/membership.ts";
 import {
   EMAIL_SENDER_COPY,
   pageTitle,

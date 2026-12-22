@@ -5,7 +5,7 @@ import { essayNotes } from "@/server/infrastructure/db/tables/essays.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { essayScope } from "@/server/reads/essays/essay-reads.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
 // Adds a note when id is undefined, or replaces note id's text. Empty text

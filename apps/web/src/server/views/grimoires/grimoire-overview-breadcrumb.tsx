@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";

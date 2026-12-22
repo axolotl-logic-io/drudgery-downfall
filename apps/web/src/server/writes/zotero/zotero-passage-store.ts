@@ -49,7 +49,6 @@ import { findPassageNameConflict } from "@/server/reads/passages/passage-name-st
 import type { ReferenceRow } from "@/server/reads/zotero/zotero-passage-reads.ts";
 import { orUndefined } from "@/server/shared/zotero/zotero-values.ts";
 import { arrivingPassagePlacement } from "@/server/writes/passages/passage-pin-store.ts";
-import type { PassageNameConflict } from "@/shared/contracts/passages/passage.ts";
 import type { Clock } from "@/shared/domain/clock.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { NOTE_MAX, NOTE_TEXT } from "@/shared/domain/notes/plain-note.ts";
@@ -57,6 +56,7 @@ import {
   PASSAGE_ID,
   PASSAGE_WORD,
   type PassageId,
+  type PassageNameConflict,
 } from "@/shared/domain/passages/passage.ts";
 import { noteFromHtml } from "@/shared/domain/zotero/note-text.ts";
 import { plainText } from "@/shared/domain/zotero/works-cited.ts";

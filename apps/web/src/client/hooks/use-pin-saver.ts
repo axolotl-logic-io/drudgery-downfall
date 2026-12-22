@@ -9,11 +9,11 @@ import {
 } from "react";
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import type {
   PinChange,
   PinEdge,
 } from "@/shared/domain/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/shared/domain/pins.ts";
 
 interface PinSaver<Id extends string, Pin, Change> {
   readonly pins: readonly Pin[];

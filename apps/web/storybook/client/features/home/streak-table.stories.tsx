@@ -1,8 +1,8 @@
 import { StreakTable } from "@/client/features/home/streak-table.tsx";
-import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000601");

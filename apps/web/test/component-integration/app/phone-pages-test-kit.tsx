@@ -43,10 +43,9 @@ import {
 import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import type { GrimoirePeople } from "@/shared/contracts/grimoires/membership.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import type { GrimoirePeople } from "@/shared/domain/grimoires/membership.ts";
+import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
 import {
   GRIMOIRE_COPY,
   NEW_GRIMOIRE_COPY,

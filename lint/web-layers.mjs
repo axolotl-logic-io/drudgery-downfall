@@ -407,7 +407,7 @@ function sharedProblem(from, to, edge) {
       ((to !== undefined && inside(to.path, "shared/presentation")) ||
         UI_PACKAGE.test(edge.specifier))
     ) {
-      return "Keep React, Next.js, and presentation dependencies out of shared domain and contracts.";
+      return "Keep React, Next.js, and presentation dependencies out of shared domain modules.";
     }
     if (serverPackage(edge.specifier)) {
       return "Global shared modules must be safe in the browser and on the server.";
@@ -450,7 +450,7 @@ function edgeProblem(from, edge, browser, reading) {
   }
   if (browser) {
     if (to?.layer === "actions" && (!actionEntry(to) || edge.hasType)) {
-      return "Client code can import callable Server Actions only. Put shared types in shared/contracts/.";
+      return "Client code can import callable Server Actions only. Put shared types in shared/domain/.";
     }
     if (
       to?.layer === "server" ||

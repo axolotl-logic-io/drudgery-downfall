@@ -5,7 +5,12 @@
 // ticks, so a refresh, a late join or a sleeping device shows the current
 // phase without replaying the ones it missed.
 import { z } from "zod";
-import type { TimerSchedule } from "@/shared/contracts/timer.ts";
+
+interface TimerSchedule {
+  readonly workMinutes: number;
+  readonly breakMinutes: number;
+  readonly startMs: number;
+}
 
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
@@ -239,7 +244,7 @@ function formatRemaining(remainingMs: number): string {
 // The mode query value that asks for the Focus Timer.
 const TIMER_ONLY_VALUE = "focus";
 
-export type { TimerSchedule } from "@/shared/contracts/timer.ts";
+export type { TimerSchedule };
 export {
   DEFAULT_DURATIONS,
   formatRemaining,

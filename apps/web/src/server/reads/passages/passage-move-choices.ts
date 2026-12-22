@@ -9,14 +9,16 @@ import {
   sharingOf,
 } from "@/server/reads/grimoires/grimoire-sharing.ts";
 import { toPassage } from "@/server/reads/passages/passage-reads.ts";
-import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import {
   type GrimoireId,
   parseGrimoireId,
   type UserId,
 } from "@/shared/domain/ids.ts";
-import { LIST_PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
+import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type Passage,
+} from "@/shared/domain/passages/passage.ts";
 
 async function readMoveGrimoires(
   user: UserId,

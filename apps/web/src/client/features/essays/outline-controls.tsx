@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { JSX, RefObject } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";

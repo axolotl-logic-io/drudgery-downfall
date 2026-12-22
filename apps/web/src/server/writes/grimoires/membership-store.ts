@@ -51,9 +51,9 @@ import {
   findOrInviteAccount,
   type SignUpDetails,
 } from "@/server/writes/accounts/users-store.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/contracts/grimoires/membership.ts";
 import { displayName } from "@/shared/domain/accounts/display-name.ts";
 import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/domain/grimoires/membership.ts";
 import {
   type GrimoireId,
   parseGrimoireId,

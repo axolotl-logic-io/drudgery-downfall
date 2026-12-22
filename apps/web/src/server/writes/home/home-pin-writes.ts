@@ -3,13 +3,13 @@ import { inTransaction } from "@/server/infrastructure/db/client.ts";
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { PinResult } from "@/shared/contracts/pins.ts";
 import {
   type HomePinChange,
   homePins,
 } from "@/shared/domain/home/home-pins.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { withPinChange } from "@/shared/domain/passages/passage-pin-layout.ts";
+import type { PinResult } from "@/shared/domain/pins.ts";
 
 // Pins, unpins or moves a Home widget. The account's row lock keeps two
 // changes from saving over each other.

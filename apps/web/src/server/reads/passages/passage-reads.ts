@@ -6,11 +6,11 @@ import { keepGrimoireRead } from "@/server/infrastructure/db/grimoire-read-cache
 import { passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
   PASSAGE_KIND,
+  type Passage,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
 

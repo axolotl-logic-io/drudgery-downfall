@@ -2,7 +2,7 @@
 // start in it.
 
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 

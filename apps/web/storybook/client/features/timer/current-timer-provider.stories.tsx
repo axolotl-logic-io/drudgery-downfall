@@ -1,6 +1,6 @@
 import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import type { CurrentTimer } from "@/shared/contracts/timer.ts";
+import type { CurrentTimer } from "@/shared/domain/timer/current-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   SHARED_TIMER_ACCOUNT,

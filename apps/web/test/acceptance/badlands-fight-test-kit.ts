@@ -4,10 +4,10 @@ import { getDb } from "@/server/infrastructure/db/client.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type { Task } from "@/shared/domain/passages/task.ts";
 import {
   addDays,
   type Cadence,

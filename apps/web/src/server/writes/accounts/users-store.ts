@@ -20,9 +20,9 @@ import { grimoireInvitations } from "@/server/infrastructure/db/tables/grimoire-
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { toUser } from "@/server/reads/accounts/user-rows.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
 import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
 import { DEFAULT_TIME_ZONE } from "@/shared/domain/accounts/time-zone.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
 import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
 

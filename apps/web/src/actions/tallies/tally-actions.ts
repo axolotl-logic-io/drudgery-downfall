@@ -7,7 +7,7 @@ import {
   setTallyDay,
   type TallyResult,
 } from "@/server/writes/tallies/tally-store.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
+import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { TASK_ID } from "@/shared/domain/passages/task.ts";
 import { TALLY_AMOUNT } from "@/shared/domain/tallies/tally.ts";

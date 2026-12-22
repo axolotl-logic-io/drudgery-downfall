@@ -1,5 +1,5 @@
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type {
   ParagraphResult,

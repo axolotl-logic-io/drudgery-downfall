@@ -7,7 +7,7 @@ import {
   changeGrimoireStatus,
   startGrimoire,
 } from "@/server/writes/grimoires/store.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
+import { AppError } from "@/shared/domain/app-error.ts";
 import {
   checkGrimoireName,
   GRIMOIRE_NAME_MAX_LENGTH,

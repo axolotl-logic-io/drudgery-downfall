@@ -12,7 +12,7 @@ import type {
   GrimoirePeople,
   MembershipResult,
   PendingGrimoire,
-} from "@/shared/contracts/grimoires/membership.ts";
+} from "@/shared/domain/grimoires/membership.ts";
 import {
   GRIMOIRE_MEMBERS_COPY,
   PENDING_COPY,

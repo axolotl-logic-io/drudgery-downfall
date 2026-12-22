@@ -33,12 +33,12 @@ import {
   recordWords,
   type WordChange,
 } from "@/server/writes/essays/essay-word-store.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type { OutlineResult } from "@/shared/contracts/essays/essay-outline.ts";
 import {
   type CitationChange,
   citationMarker,
 } from "@/shared/domain/essays/citation.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
+import type { OutlineResult } from "@/shared/domain/essays/essay-outline.ts";
 import {
   CITATION_MARKER,
   moveOutline,

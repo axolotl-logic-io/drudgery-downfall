@@ -9,7 +9,7 @@ import {
   removeEssay,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
-import type { OutlineResult } from "@/shared/contracts/essays/essay-outline.ts";
+import type { OutlineResult } from "@/shared/domain/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/shared/domain/essays/outline.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {

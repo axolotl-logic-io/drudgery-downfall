@@ -27,7 +27,7 @@ import {
   renameGrimoire,
 } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";

@@ -1,10 +1,10 @@
-import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import {
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
 } from "@/shared/domain/zotero/zotero.ts";
+import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import type { ReferenceFilters } from "@/shared/presentation/zotero/reference-view.ts";
 
 // A synced Zotero List passage with notes, a reference waiting to send,

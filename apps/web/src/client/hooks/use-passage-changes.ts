@@ -8,8 +8,8 @@ import {
   useGrimoireAction,
 } from "@/client/hooks/use-grimoire-action.ts";
 import { useNotification } from "@/client/hooks/use-notification.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type {
   PassageChangeRequest,
   TaskChange,

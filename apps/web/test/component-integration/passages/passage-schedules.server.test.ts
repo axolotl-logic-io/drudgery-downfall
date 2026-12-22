@@ -16,9 +16,9 @@ import {
   removePassageSchedule,
   savePassageSchedule,
 } from "@/server/writes/schedules/schedule-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type { ScheduleRequest } from "@/shared/domain/schedules/passage-schedule.ts";
 import {
   EVERY_DAY,

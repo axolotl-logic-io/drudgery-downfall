@@ -1,9 +1,7 @@
 import { Grimoires } from "@/client/features/grimoires/grimoires.tsx";
-import type { GrimoirePin } from "@/shared/contracts/grimoires/grimoire-pin.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import type { GrimoirePin } from "@/shared/domain/grimoires/grimoire-pin.ts";
+import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
 import type {
   GrimoireFolio,
   GrimoireSearchMatch,

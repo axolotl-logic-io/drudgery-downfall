@@ -6,7 +6,7 @@ import { useParagraphContext } from "@/client/hooks/use-paragraph-context.ts";
 import { useParagraphDraft } from "@/client/hooks/use-paragraph-draft.ts";
 import { useParagraphMove } from "@/client/hooks/use-paragraph-move.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {
   type ParagraphConflict,

@@ -2,9 +2,9 @@
 // show them. The browser imports this module, so it imports nothing
 // server-only.
 
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { GrimoireSharing } from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 
 // A quest a move can name, with its lists that hold items.
 interface MoveGrimoire {

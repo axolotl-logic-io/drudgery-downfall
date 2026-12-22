@@ -8,10 +8,10 @@ import {
   inviteToGrimoire,
   removeFromGrimoire,
 } from "@/server/writes/grimoires/membership-store.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
-import type { MembershipResult } from "@/shared/contracts/grimoires/membership.ts";
 import { EMAIL_FIELD } from "@/shared/domain/accounts/email.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
+import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
+import type { MembershipResult } from "@/shared/domain/grimoires/membership.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 

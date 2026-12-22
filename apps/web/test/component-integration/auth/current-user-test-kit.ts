@@ -7,7 +7,7 @@
 
 import { vi } from "vitest";
 import type * as currentUserModule from "@/server/auth/current-user.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { userIdFixture } from "../../support/id-fixtures.ts";
 
 // The signed-in user for browser fixtures.

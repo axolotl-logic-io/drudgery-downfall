@@ -3,7 +3,7 @@
 // those tests make. The setup file (vitest.server-setup.ts) deletes
 // both users, and what they own, after the test.
 
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import {
   type TestData,
   testData,

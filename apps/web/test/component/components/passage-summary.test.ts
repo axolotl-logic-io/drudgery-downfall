@@ -1,14 +1,13 @@
 // Each scroll's size in the quest Overview's All scrolls table.
 
 import { describe, expect, test } from "vitest";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
+  type Passage,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";

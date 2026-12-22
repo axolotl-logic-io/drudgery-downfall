@@ -1,7 +1,7 @@
 // What Quick Add is: a task the user adds to a passage in one of their quests
 // without opening it. It imports nothing from the server, so forms and tests
 // can use it.
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
+import type { GrimoireSharing } from "@/shared/domain/grimoires/membership.ts";
 import { type ListPassageKind, TASK_LINE_MAX } from "./passage.ts";
 
 // The longest Quick Add text, in characters, once trimmed: a task's limit.

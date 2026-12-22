@@ -13,7 +13,7 @@ import { TextField } from "@/client/shared/ui/field.tsx";
 import {
   IDLE,
   type LinkRequestState,
-} from "@/shared/contracts/accounts/link-request-state.ts";
+} from "@/shared/domain/accounts/link-request-state.ts";
 import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 
 interface LinkRequestFormWords {

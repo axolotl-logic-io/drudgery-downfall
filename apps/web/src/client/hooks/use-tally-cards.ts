@@ -9,10 +9,9 @@ import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/client/hooks/use-grimoire-action.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
+import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { TaskId } from "@/shared/domain/passages/task.ts";
+import type { Task, TaskId } from "@/shared/domain/passages/task.ts";
 import {
   type Tally,
   type TallyChange,

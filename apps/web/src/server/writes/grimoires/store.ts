@@ -20,7 +20,7 @@ import {
 } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/reads/grimoires/grimoire-sharing.ts";
 import { seedPassages } from "@/server/writes/passages/passage-store.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { GrimoireName } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
 import {

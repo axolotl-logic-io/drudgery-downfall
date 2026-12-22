@@ -28,17 +28,16 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
 import { PinnedPassageCard } from "@/client/shared/ui/pinned-card.tsx";
 import { ReorderableList } from "@/client/shared/ui/placement.tsx";
-import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { sameText } from "@/shared/domain/passages/passage.ts";
+import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
+import { type Passage, sameText } from "@/shared/domain/passages/passage.ts";
 import {
   shownCount,
   shownItems,
 } from "@/shared/domain/passages/passage-filters.ts";
 import {
   TASK_CHANGE,
+  type Task,
   type TaskChange,
   type TaskId,
 } from "@/shared/domain/passages/task.ts";

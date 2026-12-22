@@ -7,7 +7,7 @@ import { saveUserName } from "@/server/writes/accounts/users-store.ts";
 import type {
   SetNameResult,
   SetNameState,
-} from "@/shared/contracts/accounts/set-name-state.ts";
+} from "@/shared/domain/accounts/set-name-state.ts";
 import {
   checkUserName,
   USER_NAME_MAX_LENGTH,

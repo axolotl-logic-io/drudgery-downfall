@@ -1,11 +1,9 @@
 import { fn } from "storybook/test";
 import { PinnedGrimoireCard } from "@/client/features/grimoires/pinned-grimoire-card.tsx";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
 import type { GrimoireFolio } from "@/shared/presentation/grimoires/grimoire-folios.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";

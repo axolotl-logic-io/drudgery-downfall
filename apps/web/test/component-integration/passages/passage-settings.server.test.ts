@@ -4,7 +4,7 @@ import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

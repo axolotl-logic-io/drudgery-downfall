@@ -21,16 +21,14 @@ import {
   tasks,
 } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type {
-  ScheduleTask,
-  TodayPassage,
-} from "@/shared/contracts/schedules.ts";
 import { systemNow } from "@/shared/domain/clock.ts";
 import { GRIMOIRE_ID, type UserId } from "@/shared/domain/ids.ts";
 import { PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
 import {
   SCHEDULE_REQUEST,
   type ScheduleColor,
+  type ScheduleTask,
+  type TodayPassage,
 } from "@/shared/domain/schedules/passage-schedule.ts";
 import {
   byStartTime,

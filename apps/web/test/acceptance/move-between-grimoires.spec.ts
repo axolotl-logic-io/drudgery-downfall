@@ -2,7 +2,7 @@
 import { expect } from "@playwright/test";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { STARTING_TASKS_NAME } from "@/shared/domain/passages/passage.ts";
 import { EDITABLE_LIST_COPY } from "@/shared/presentation/copy/editable-list.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";

@@ -11,9 +11,9 @@ import {
   incrementTally,
   setTallyDay,
 } from "@/server/writes/tallies/tally-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 import { addDays } from "@/shared/domain/streaks/streaks.ts";
 import { TALLY_DAYS, type Tally } from "@/shared/domain/tallies/tally.ts";
 import {

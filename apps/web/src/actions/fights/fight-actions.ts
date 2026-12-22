@@ -3,9 +3,9 @@
 import { z } from "zod";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { changeFight } from "@/server/reads/health/health-store.ts";
-import type { GrimoireActionResult } from "@/shared/contracts/grimoire-action.ts";
 import { FIGHT_ID } from "@/shared/domain/fights/fight.ts";
 import { MONSTER_ID } from "@/shared/domain/fights/monsters.ts";
+import type { GrimoireActionResult } from "@/shared/domain/grimoires/grimoire-action.ts";
 import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
 
 const CHANGE = z.discriminatedUnion("kind", [

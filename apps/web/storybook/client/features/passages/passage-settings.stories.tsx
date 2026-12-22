@@ -2,16 +2,15 @@ import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
 import { readPassageSchedulesAction } from "@/actions/schedules/schedule-actions.ts";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
-import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
+import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
 import {
   EVERY_DAY,
   FRIDAY,
   MONDAY,
 } from "@/shared/domain/schedules/schedule-hours.ts";
+import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

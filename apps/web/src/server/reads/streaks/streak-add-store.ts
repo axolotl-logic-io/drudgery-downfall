@@ -12,7 +12,6 @@ import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID, type UserId } from "@/shared/domain/ids.ts";
 import {
   LEGACY_LIFE_TASKS_NAME,
@@ -20,6 +19,7 @@ import {
   type PassageId,
   STARTING_TASKS_NAME,
 } from "@/shared/domain/passages/passage.ts";
+import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 
 // All task lists in Active quests open to the user and each cadence's

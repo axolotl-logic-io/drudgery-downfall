@@ -24,19 +24,18 @@ import {
   ReorderableList,
   ReorderHandle,
 } from "@/client/shared/ui/placement.tsx";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type {
-  ZoteroReference,
-  ZoteroReferenceSummary,
-} from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
 import { plainText } from "@/shared/domain/zotero/works-cited.ts";
 import type {
   ReferenceChange,
   WorksCitedEntry,
   ZoteroReferenceId,
 } from "@/shared/domain/zotero/zotero.ts";
+import type {
+  ZoteroReference,
+  ZoteroReferenceSummary,
+} from "@/shared/domain/zotero/zotero-passage.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
 import {

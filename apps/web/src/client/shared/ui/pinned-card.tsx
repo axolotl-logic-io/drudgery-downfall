@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type JSX, type ReactNode, type Ref, useCallback, useId } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ReorderHandle, TilePlacement } from "@/client/shared/ui/placement.tsx";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import { Card } from "@/shared/presentation/ui/card.tsx";

@@ -5,14 +5,14 @@ import { render } from "vitest-browser-react";
 import { ExperienceFeedback } from "@/client/features/experience/experience-feedback.tsx";
 import { SignedInHeader } from "@/server/views/site/signed-in-header.tsx";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
-import type {
-  MonsterDamage,
-  MonsterSlayings,
-} from "@/shared/contracts/experience/feedback-totals.ts";
 import {
   type Experience,
   experienceOf,
 } from "@/shared/domain/experience/experience.ts";
+import type {
+  MonsterDamage,
+  MonsterSlayings,
+} from "@/shared/domain/experience/feedback-totals.ts";
 import { EXPERIENCE_COPY } from "@/shared/presentation/copy/experience.ts";
 import { GLUTTON } from "../../../support/fights-test-kit.ts";
 import {

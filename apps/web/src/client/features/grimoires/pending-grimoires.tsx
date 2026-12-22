@@ -6,7 +6,7 @@ import { Button } from "@/client/shared/ui/button.tsx";
 import type {
   AnswerInvitation,
   PendingGrimoire,
-} from "@/shared/contracts/grimoires/membership.ts";
+} from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { PENDING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";

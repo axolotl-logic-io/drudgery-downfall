@@ -16,13 +16,13 @@ describe("web module boundaries", () => {
             'import "@/server/writes/save.js"; export async function PUT() {}',
           "client/features/form.js":
             '"use client"; import "@/client/shared/form.js"; import { save } from "@/actions/save.js";',
-          "client/shared/form.js": 'import "@/shared/contracts/fields.js";',
+          "client/shared/form.js": 'import "@/shared/domain/fields.js";',
           "actions/save.js":
             '"use server"; import "@/actions/shared/session.js"; import "@/server/writes/save.js"; export async function save() {}',
-          "actions/shared/session.js": 'import "@/shared/contracts/fields.js";',
+          "actions/shared/session.js": 'import "@/shared/domain/fields.js";',
           "server/writes/save.js": 'import "../shared/cookie.js";',
           "server/shared/cookie.js": 'import "next/headers";',
-          "shared/contracts/fields.js": 'export const fields = ["name"];',
+          "shared/domain/fields.js": 'export const fields = ["name"];',
         },
         signal,
       ),
@@ -58,7 +58,7 @@ describe("web module boundaries", () => {
         "shared/domain/model.js": 'export * from "../presentation/label.js";',
         "shared/presentation/label.js":
           'export const text = () => import("@/server/writes/save.js");',
-        "shared/contracts/fields.js":
+        "shared/domain/fields.js":
           "export const fields = (path) => import(path);",
         "server/infrastructure/db/client.js": "export const adapter = 0;",
         "server/reads/route.js": 'import "../../app/page.js";',
@@ -77,7 +77,7 @@ describe("web module boundaries", () => {
       "app/page.js": [expect.stringContaining("storage adapters")],
       "client/features/form.js": [expect.stringContaining("private")],
       "client/features/type-import.ts": [
-        expect.stringContaining("shared/contracts"),
+        expect.stringContaining("shared/domain"),
       ],
       "client/shared/client-barrel.js": [
         expect.stringContaining("through a Server Action"),
@@ -93,7 +93,7 @@ describe("web module boundaries", () => {
       "server/writes/save.js": [
         expect.stringContaining("cannot import Server Actions"),
       ],
-      "shared/contracts/fields.js": [expect.stringContaining("literal module")],
+      "shared/domain/fields.js": [expect.stringContaining("literal module")],
       "shared/domain/model.js": [
         expect.stringContaining("out of shared domain"),
       ],

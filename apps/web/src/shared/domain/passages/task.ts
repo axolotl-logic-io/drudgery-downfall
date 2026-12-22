@@ -1,10 +1,22 @@
 import { z } from "zod";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCES, type Cadence } from "@/shared/domain/streaks/streaks.ts";
 import { PASSAGE_ID } from "./passage.ts";
 
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;
+
+// One of a list's items, as the pages, views and stores share it, with
+// checkedOff as it counts when it was read.
+interface Task {
+  id: TaskId;
+  text: string;
+  taskNumber: number | null;
+  checkedOff: boolean;
+  recurring: boolean;
+  cadence: Cadence;
+  createdAt: Date;
+}
 
 // How many list items a split can make from one.
 const SPLIT_PARTS = { min: 2, max: 20 } as const;
@@ -69,5 +81,11 @@ type PassageHistoryRequest = Pick<
   readonly change: Extract<TaskChange, { kind: "undo" | "redo" }>;
 };
 
-export type { PassageChangeRequest, PassageHistoryRequest, TaskChange, TaskId };
+export type {
+  PassageChangeRequest,
+  PassageHistoryRequest,
+  Task,
+  TaskChange,
+  TaskId,
+};
 export { PASSAGE_CHANGE_REQUEST, SPLIT_PARTS, TASK_CHANGE, TASK_ID };

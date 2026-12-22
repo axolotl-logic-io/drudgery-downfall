@@ -24,12 +24,12 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
 import {
   type GrimoireId,
   parseGrimoireId,
   type UserId,
 } from "@/shared/domain/ids.ts";
+import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
 import {
   HISTORY_DAYS,
   type TaskHistory,

@@ -33,8 +33,7 @@ import {
   importZoteroCollection,
   syncZoteroPassage,
 } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { citationMarker } from "@/shared/domain/essays/citation.ts";
 import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
 import {
@@ -43,6 +42,7 @@ import {
 } from "@/shared/domain/passages/passage.ts";
 import { plainText } from "@/shared/domain/zotero/works-cited.ts";
 import type { ZoteroReferenceId } from "@/shared/domain/zotero/zotero.ts";
+import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

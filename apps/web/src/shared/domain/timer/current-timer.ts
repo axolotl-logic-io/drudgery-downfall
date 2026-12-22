@@ -1,6 +1,10 @@
 import { z } from "zod";
-import type { CurrentTimer } from "@/shared/contracts/timer.ts";
-import { FOLLOWED_TIMERS } from "./sprints.ts";
+import { FOLLOWED_TIMERS, type FollowedTimer } from "./sprints.ts";
+
+interface CurrentTimer {
+  readonly revision: number;
+  readonly history: readonly FollowedTimer[];
+}
 
 const CURRENT_TIMER: z.ZodType<CurrentTimer> = z.object({
   revision: z.number().int().nonnegative(),
@@ -9,4 +13,5 @@ const CURRENT_TIMER: z.ZodType<CurrentTimer> = z.object({
 
 const EMPTY_TIMER: CurrentTimer = { revision: 0, history: [] };
 
+export type { CurrentTimer };
 export { CURRENT_TIMER, EMPTY_TIMER };

@@ -7,7 +7,7 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { DELTA } from "@/server/reads/essays/essay-word-reads.ts";
 import { recordEvents } from "@/server/writes/experience/experience-store.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import { WORDS_PER_EXPERIENCE } from "@/shared/domain/essays/essay-words.ts";
 import type { NodeId } from "@/shared/domain/essays/outline.ts";
 import type { UserId } from "@/shared/domain/ids.ts";

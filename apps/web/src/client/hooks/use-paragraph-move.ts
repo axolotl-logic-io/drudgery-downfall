@@ -10,7 +10,7 @@ import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
 import { OUTLINE_PROBLEMS } from "@/client/features/essays/outline-view.ts";
 import type { useNotification } from "@/client/hooks/use-notification.ts";
 import type { ParagraphDraft } from "@/client/hooks/use-paragraph-draft.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { OutlineChange } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 

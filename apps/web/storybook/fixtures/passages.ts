@@ -1,13 +1,11 @@
 import { createRef } from "react";
 import { fn } from "storybook/test";
 import type { useEntry } from "@/client/hooks/use-entry.ts";
-import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
+import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
+import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
+import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
 
 // Shared passage data for the stories of a passage's parts: its rows, its
 // search, and its dialogs.

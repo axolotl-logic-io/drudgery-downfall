@@ -9,10 +9,10 @@ import {
   setGrimoirePinPassages,
 } from "@/server/writes/grimoires/grimoire-pin-writes.ts";
 import { ensureLife } from "@/server/writes/grimoires/store.ts";
-import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { PIN_EDGE } from "@/shared/domain/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/shared/domain/pins.ts";
 
 const MAX_PINNED_PASSAGES = 200;
 

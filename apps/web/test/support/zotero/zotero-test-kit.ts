@@ -12,14 +12,14 @@ import {
   finishZoteroConnection,
 } from "@/server/writes/zotero/zotero-connection.ts";
 import { importZoteroCollection } from "@/server/writes/zotero/zotero-sync.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
+import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
 import {
   addZoteroCollection,
   addZoteroItem,

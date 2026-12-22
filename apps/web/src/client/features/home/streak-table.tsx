@@ -17,9 +17,9 @@ import {
 import { useSettling } from "@/client/hooks/use-hydrated.ts";
 import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
+import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
 import {
   type Cadence,
   type DayMark,

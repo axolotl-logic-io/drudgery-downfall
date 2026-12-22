@@ -11,10 +11,13 @@ import {
 import { taskOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID, type TaskId } from "@/shared/domain/passages/task.ts";
+import {
+  TASK_ID,
+  type Task,
+  type TaskId,
+} from "@/shared/domain/passages/task.ts";
 
 type Row = typeof tasks.$inferSelect;
 

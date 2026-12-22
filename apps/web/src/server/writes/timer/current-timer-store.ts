@@ -4,9 +4,9 @@ import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { accountTimers } from "@/server/infrastructure/db/tables/account-timers.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { readTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import type { CurrentTimer } from "@/shared/contracts/timer.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
+import type { CurrentTimer } from "@/shared/domain/timer/current-timer.ts";
 import {
   GLOBAL_START_MS,
   type TimerDurations,

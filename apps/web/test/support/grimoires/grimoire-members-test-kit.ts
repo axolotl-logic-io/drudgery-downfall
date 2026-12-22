@@ -7,7 +7,7 @@ import {
   inviteToGrimoire,
   removeFromGrimoire,
 } from "@/server/writes/grimoires/membership-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 
 const SITE = "http://localhost:3494";

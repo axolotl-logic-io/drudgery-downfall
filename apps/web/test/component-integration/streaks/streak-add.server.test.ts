@@ -9,7 +9,7 @@ import {
   listGrimoires,
 } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {
   LEGACY_LIFE_TASKS_NAME,

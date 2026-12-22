@@ -7,7 +7,7 @@ import {
   endEverySession,
   saveTimeZone,
 } from "@/server/writes/accounts/users-store.ts";
-import type { SetTimeZoneState } from "@/shared/contracts/accounts/set-time-zone-state.ts";
+import type { SetTimeZoneState } from "@/shared/domain/accounts/set-time-zone-state.ts";
 import { TIME_ZONE } from "@/shared/domain/accounts/time-zone.ts";
 import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";

@@ -2,9 +2,9 @@
 
 import { headers } from "next/headers";
 import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
-import type { LinkRequestState } from "@/shared/contracts/accounts/link-request-state.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
 import { EMAIL_FIELD } from "@/shared/domain/accounts/email.ts";
+import type { LinkRequestState } from "@/shared/domain/accounts/link-request-state.ts";
+import { AppError } from "@/shared/domain/app-error.ts";
 import {
   localPath,
   PAGE_ADDRESS_HEADER,

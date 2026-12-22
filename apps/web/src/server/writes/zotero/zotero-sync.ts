@@ -27,10 +27,12 @@ import {
   readZoteroKey,
   type ZoteroConnectionKey,
 } from "@/server/reads/zotero/zotero-key-reads.ts";
-import type { PassageNameConflict } from "@/shared/contracts/passages/passage.ts";
 import { type Clock, systemNow } from "@/shared/domain/clock.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import type {
+  PassageId,
+  PassageNameConflict,
+} from "@/shared/domain/passages/passage.ts";
 import { noteHtml } from "@/shared/domain/zotero/note-text.ts";
 import { inWorksCitedOrder } from "@/shared/domain/zotero/works-cited.ts";
 import type { SyncProblem } from "@/shared/domain/zotero/zotero.ts";

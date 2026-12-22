@@ -12,7 +12,7 @@ import {
   ReorderableItem,
   ReorderHandle,
 } from "@/client/shared/ui/placement.tsx";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   type Destination,
   type NodeId,

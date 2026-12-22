@@ -5,8 +5,8 @@ import { describe, expect, test } from "vitest";
 import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
+import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-name.ts";
 import {
   GRIMOIRES_COPY,

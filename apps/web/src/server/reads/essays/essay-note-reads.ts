@@ -5,8 +5,8 @@ import { essayNotes } from "@/server/infrastructure/db/tables/essays.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { essayScope } from "@/server/reads/essays/essay-reads.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type { EssayNote } from "@/shared/contracts/essays/essay-note.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
+import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 
 // The essay's notes, newest first, or none when the essay isn't open to user.

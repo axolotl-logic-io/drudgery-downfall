@@ -22,8 +22,7 @@ import {
   importZoteroCollection,
   syncZoteroPassage,
 } from "@/server/writes/zotero/zotero-sync.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
-import type { PassageNameConflict } from "@/shared/contracts/passages/passage.ts";
+import { AppError } from "@/shared/domain/app-error.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -34,6 +33,7 @@ import {
   PASSAGE_ID,
   PASSAGE_WORD,
   type PassageId,
+  type PassageNameConflict,
 } from "@/shared/domain/passages/passage.ts";
 import {
   CHECKMARK_TAG,

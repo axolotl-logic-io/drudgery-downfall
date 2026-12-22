@@ -1,8 +1,8 @@
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type {
   Citation,
   CitationCollection,
 } from "@/shared/domain/essays/citation.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";

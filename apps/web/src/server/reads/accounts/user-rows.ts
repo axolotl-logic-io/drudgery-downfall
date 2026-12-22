@@ -2,7 +2,7 @@
 // build users from the users table this way.
 
 import type { users } from "@/server/infrastructure/db/tables/users.ts";
-import type { AccountState, User } from "@/shared/contracts/accounts/user.ts";
+import type { AccountState, User } from "@/shared/domain/accounts/user.ts";
 import { parseUserId } from "@/shared/domain/ids.ts";
 
 type UserRow = typeof users.$inferSelect;

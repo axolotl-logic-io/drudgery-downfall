@@ -3,7 +3,7 @@ import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.
 import type {
   AnswerInvitation,
   PendingGrimoire,
-} from "@/shared/contracts/grimoires/membership.ts";
+} from "@/shared/domain/grimoires/membership.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

@@ -10,7 +10,7 @@ import {
   endEverySession,
   findUserByEmail,
 } from "@/server/writes/accounts/users-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
+import type { User } from "@/shared/domain/accounts/user.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
 

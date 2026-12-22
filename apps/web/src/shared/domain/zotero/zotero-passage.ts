@@ -3,7 +3,7 @@
 // notes waiting for the next sync. The browser imports this module, so it
 // imports nothing server-only.
 
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type {
   SyncResult,
   Unavailable,

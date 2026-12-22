@@ -23,12 +23,6 @@ import {
 } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { orUndefined } from "@/server/shared/zotero/zotero-values.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReference,
-  ZoteroReferenceNote,
-  ZoteroReferenceSummary,
-} from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import {
   PASSAGE_ID,
@@ -41,6 +35,12 @@ import {
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
 } from "@/shared/domain/zotero/zotero.ts";
+import type {
+  ZoteroPassage,
+  ZoteroReference,
+  ZoteroReferenceNote,
+  ZoteroReferenceSummary,
+} from "@/shared/domain/zotero/zotero-passage.ts";
 
 type ReferenceRow = typeof zoteroReferences.$inferSelect;
 

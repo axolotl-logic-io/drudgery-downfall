@@ -19,7 +19,7 @@ import {
 } from "@/client/hooks/use-paragraph-citations.ts";
 import { useParagraphViewport } from "@/client/hooks/use-paragraph-viewport.ts";
 import { noteSavedWords } from "@/client/hooks/use-saved-words.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
+import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { NodeId } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {

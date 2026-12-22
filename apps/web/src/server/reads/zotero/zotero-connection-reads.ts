@@ -12,12 +12,12 @@ import {
   ZoteroProblem,
 } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
 import type {
   CollectionNode,
   ZoteroConnection,
   ZoteroSetup,
-} from "@/shared/contracts/zotero/zotero-setup.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
+} from "@/shared/domain/zotero/zotero-setup.ts";
 
 // Where the callback sends a user it cannot send back to where they were.
 // Collections can change in Zotero without a Drudgery's Downfall write. Refresh

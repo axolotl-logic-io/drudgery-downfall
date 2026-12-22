@@ -17,9 +17,12 @@ import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { EditableListRow } from "@/client/shared/ui/editable-list.tsx";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import { SPLIT_PARTS, type TaskChange } from "@/shared/domain/passages/task.ts";
+import type { Passage } from "@/shared/domain/passages/passage.ts";
+import {
+  SPLIT_PARTS,
+  type Task,
+  type TaskChange,
+} from "@/shared/domain/passages/task.ts";
 import { CADENCE_COPY } from "@/shared/presentation/copy/cadence.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
