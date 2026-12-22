@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
 import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
+import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { SETTINGS_COPY } from "@/copy/settings.ts";
 import { SOUNDS_COPY } from "@/copy/sounds.ts";

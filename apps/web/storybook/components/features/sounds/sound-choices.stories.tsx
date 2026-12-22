@@ -1,4 +1,4 @@
-import { SoundChoices } from "@/client/features/sounds/sound-choices.tsx";
+import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
