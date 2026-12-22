@@ -106,5 +106,5 @@ function useParagraphContext(
   };
 }
 
-export type { ContextMode };
+export type { ContextMode, ParagraphContext };
 export { CONTEXT_MODE, useParagraphContext };

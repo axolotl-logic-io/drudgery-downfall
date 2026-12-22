@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback } from "react";
+import { type JSX, type RefObject, useCallback } from "react";
 import { BackLink } from "@/components/ui/back-link.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
@@ -12,13 +12,18 @@ import type {
   ParagraphConflict,
   ParagraphEditorView,
   ParagraphTarget,
-  ParagraphView,
 } from "@/domain/essays/paragraph.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
-import { useParagraphContext } from "@/hooks/use-paragraph-context.ts";
-import { useParagraphDraft } from "@/hooks/use-paragraph-draft.ts";
+import {
+  type ParagraphContext,
+  useParagraphContext,
+} from "@/hooks/use-paragraph-context.ts";
+import {
+  type ParagraphDraft,
+  useParagraphDraft,
+} from "@/hooks/use-paragraph-draft.ts";
 import { useParagraphMove } from "@/hooks/use-paragraph-move.ts";
-import { paragraphPath } from "@/shared/paths/essay-path.ts";
+import { useParagraphNavigation } from "@/hooks/use-paragraph-navigation.ts";
 import { paragraphText } from "@/shared/text/essays/paragraph.ts";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
@@ -66,6 +71,98 @@ function ConflictPanel({
         </Button>
       </div>
     </aside>
+  );
+}
+
+function SectionHeading({
+  view: { section, current },
+  busy,
+  moveRef,
+  openMove,
+}: {
+  readonly view: ParagraphEditorView;
+  readonly busy: boolean;
+  readonly moveRef: RefObject<HTMLButtonElement | null>;
+  readonly openMove: () => void;
+}): JSX.Element {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <Heading className="wrap-anywhere">{section ?? COPY.root}</Heading>
+      {current !== undefined && (
+        <Button
+          ref={moveRef}
+          className="shrink-0 whitespace-nowrap"
+          variant="link"
+          disabled={busy}
+          onClick={openMove}
+          icon="section"
+        >
+          {COPY.moveTo}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function ParagraphDock({
+  busy,
+  context: {
+    previous,
+    next,
+    contextMode,
+    contextOpen,
+    setContextOpen,
+    selectContext,
+  },
+  movePrevious,
+  moveNext,
+  openPicker,
+}: {
+  readonly busy: boolean;
+  readonly context: ParagraphContext;
+  readonly movePrevious: () => void;
+  readonly moveNext: () => void;
+  readonly openPicker: ParagraphDraft["openPicker"];
+}): JSX.Element {
+  return (
+    <EssayDock label={COPY.paragraphDock} paragraph={true}>
+      <Button
+        className={DOCK_ACTION}
+        size="sm"
+        variant="secondary"
+        disabled={busy || previous === undefined}
+        onClick={movePrevious}
+        icon="chevron-left"
+      >
+        {COPY.previous}
+      </Button>
+      <ParagraphContextSheet
+        busy={busy}
+        mode={contextMode}
+        open={contextOpen}
+        onOpenChange={setContextOpen}
+        select={selectContext}
+      />
+      <Button
+        className={DOCK_ACTION}
+        size="sm"
+        disabled={busy}
+        onClick={openPicker}
+        icon="sparkle"
+      >
+        {COPY.cite}
+      </Button>
+      <Button
+        className={DOCK_ACTION}
+        size="sm"
+        variant="secondary"
+        disabled={busy || next === undefined}
+        onClick={moveNext}
+        icon="chevron-right"
+      >
+        {COPY.next}
+      </Button>
+    </EssayDock>
   );
 }
 
@@ -126,49 +223,12 @@ function ParagraphEditor({
     submitMove,
   } = useParagraphMove(address, show, { busy, startSave });
   const { paragraphs, index, current } = view;
-  const {
-    previous,
-    next,
-    before,
-    after,
-    beforeLabel,
-    afterLabel,
-    contextMode,
-    contextOpen,
-    setContextOpen,
-    selectContext,
-  } = useParagraphContext(view, hydrated);
-  const saveBeforeNavigation = dirty || conflict !== undefined;
-  const move = useCallback(
-    (
-      direction: "previous" | "next",
-      paragraph: ParagraphView | undefined,
-    ): void => {
-      if (paragraph !== undefined) {
-        if (saveBeforeNavigation) {
-          save({ destination: { kind: direction } });
-        } else {
-          open(paragraph.id);
-        }
-      }
-    },
-    [open, save, saveBeforeNavigation],
-  );
-
-  const openContext = useCallback(
-    (paragraph: ParagraphView): void => {
-      if (saveBeforeNavigation) {
-        save({
-          destination: {
-            kind: "route",
-            href: paragraphPath(address, { id: paragraph.id }),
-          },
-        });
-      } else {
-        open(paragraph.id);
-      }
-    },
-    [address, open, save, saveBeforeNavigation],
+  const context = useParagraphContext(view, hydrated);
+  const { before, after, beforeLabel, afterLabel } = context;
+  const { openContext, movePrevious, moveNext } = useParagraphNavigation(
+    address,
+    { dirty, conflict, open, save },
+    context,
   );
 
   const saveHere = useCallback((): void => {
@@ -177,12 +237,6 @@ function ParagraphEditor({
   const join = useCallback((): void => {
     save({ join: true });
   }, [save]);
-  const movePrevious = useCallback((): void => {
-    move("previous", previous);
-  }, [move, previous]);
-  const moveNext = useCallback((): void => {
-    move("next", next);
-  }, [move, next]);
   const canSave =
     !busy && (dirty || saved === undefined) && conflict === undefined;
   const total = paragraphs.length + Number(current === undefined);
@@ -207,21 +261,12 @@ function ParagraphEditor({
           </Button>
         </div>
       </header>
-      <div className="flex items-center justify-between gap-2">
-        <Heading className="wrap-anywhere">{view.section ?? COPY.root}</Heading>
-        {current !== undefined && (
-          <Button
-            ref={moveRef}
-            className="shrink-0 whitespace-nowrap"
-            variant="link"
-            disabled={busy}
-            onClick={openMove}
-            icon="section"
-          >
-            {COPY.moveTo}
-          </Button>
-        )}
-      </div>
+      <SectionHeading
+        view={view}
+        busy={busy}
+        moveRef={moveRef}
+        openMove={openMove}
+      />
       {before.map((paragraph) => (
         <ContextParagraph
           key={paragraph.id}
@@ -264,44 +309,13 @@ function ParagraphEditor({
         />
       ))}
       {problem !== "" && <Alert>{problem}</Alert>}
-      <EssayDock label={COPY.paragraphDock} paragraph={true}>
-        <Button
-          className={DOCK_ACTION}
-          size="sm"
-          variant="secondary"
-          disabled={busy || previous === undefined}
-          onClick={movePrevious}
-          icon="chevron-left"
-        >
-          {COPY.previous}
-        </Button>
-        <ParagraphContextSheet
-          busy={busy}
-          mode={contextMode}
-          open={contextOpen}
-          onOpenChange={setContextOpen}
-          select={selectContext}
-        />
-        <Button
-          className={DOCK_ACTION}
-          size="sm"
-          disabled={busy}
-          onClick={openPicker}
-          icon="sparkle"
-        >
-          {COPY.cite}
-        </Button>
-        <Button
-          className={DOCK_ACTION}
-          size="sm"
-          variant="secondary"
-          disabled={busy || next === undefined}
-          onClick={moveNext}
-          icon="chevron-right"
-        >
-          {COPY.next}
-        </Button>
-      </EssayDock>
+      <ParagraphDock
+        busy={busy}
+        context={context}
+        movePrevious={movePrevious}
+        moveNext={moveNext}
+        openPicker={openPicker}
+      />
       {view.canJoin === true && (
         <Button
           className="justify-self-start px-0 text-start"
