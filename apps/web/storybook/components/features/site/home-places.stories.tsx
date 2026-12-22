@@ -1,5 +1,5 @@
 import type { ComponentType, JSX } from "react";
-import { HomePlaces } from "@/server/views/site/home-places.tsx";
+import { HomePlaces } from "@/components/features/site/home-places.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 // A header's frame, so the band takes the header's full width.

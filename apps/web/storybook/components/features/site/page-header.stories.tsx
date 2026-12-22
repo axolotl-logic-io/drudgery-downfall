@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { JSX } from "react";
+import { HomePlaces } from "@/components/features/site/home-places.tsx";
 import {
   AccountLinks,
   PageHeader,
   VisitorLinks,
-} from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
+} from "@/components/features/site/page-header.tsx";
+import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { SITE_COPY } from "@/copy/site.ts";
-import { HomePlaces } from "@/server/views/site/home-places.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 function renderTrail(

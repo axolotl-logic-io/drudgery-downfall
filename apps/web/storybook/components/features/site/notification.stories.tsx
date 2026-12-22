@@ -1,6 +1,6 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
-import { NotificationProvider } from "@/client/features/site/notification.tsx";
+import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { NoticeButton } from "../../../fixtures/site-notice.tsx";
 

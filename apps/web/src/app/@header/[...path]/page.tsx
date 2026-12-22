@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { HeaderLinksAt } from "@/server/views/site/header-links.tsx";
+import { HeaderLinksAt } from "@/components/features/site/header-links.tsx";
 import { parseParagraphTarget } from "@/shared/domain/essays/paragraph.ts";
 import {
   isTimerFocus,

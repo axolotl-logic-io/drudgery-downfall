@@ -1,8 +1,8 @@
+import { PageFrame } from "@/components/features/site/page-frame.tsx";
 import { Panel } from "@/components/ui/panel.tsx";
 import { SectionRule } from "@/components/ui/section-rule.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
-import { PageFrame } from "@/shared/presentation/page-frame.tsx";
-import preview from "../../../.storybook/preview.tsx";
+import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: PageFrame,

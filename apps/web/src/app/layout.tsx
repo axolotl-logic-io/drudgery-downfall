@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { JSX, ReactNode } from "react";
-import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
-import { HydrationMark } from "@/client/features/site/hydration-mark.tsx";
-import { NotificationProvider } from "@/client/features/site/notification.tsx";
 import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
+import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
+import { HydrationMark } from "@/components/features/site/hydration-mark.tsx";
+import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { PageFrame } from "@/components/features/site/page-frame.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { readSavedTheme } from "@/server/views/appearance/saved-theme-choice.ts";
 import { SITE_METADATA, SITE_VIEWPORT } from "@/server/views/site-metadata.ts";
 import { PAGE_ADDRESS_HEADER } from "@/shared/domain/routes.ts";
-import { PageFrame } from "@/shared/presentation/page-frame.tsx";
 import {
   themeAttributes,
   timerThemeOverride,

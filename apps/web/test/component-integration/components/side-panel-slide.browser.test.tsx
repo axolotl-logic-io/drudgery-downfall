@@ -2,11 +2,11 @@ import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
-import { PageHeader } from "@/client/features/site/page-header.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
-import { TrailBand } from "@/server/views/site/trail-band.tsx";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
+import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
+import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
+import { PageHeader } from "@/components/features/site/page-header.tsx";
+import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
   boxOfNow,

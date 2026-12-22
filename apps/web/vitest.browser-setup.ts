@@ -21,7 +21,7 @@ import "./src/app/globals.css";
 vi.mock(import("vitest-browser-react"), async (importOriginal) => {
   const [browser, { NotificationProvider }] = await Promise.all([
     importOriginal(),
-    import("@/client/features/site/notification.tsx"),
+    import("@/components/features/site/notification.tsx"),
   ]);
   return {
     ...browser,

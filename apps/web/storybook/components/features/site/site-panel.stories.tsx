@@ -1,5 +1,8 @@
 import type { JSX } from "react";
-import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
+import {
+  PanelLink,
+  SitePanel,
+} from "@/components/features/site/site-panel.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 interface LinkItem {

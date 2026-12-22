@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { HeaderPanelContext } from "@/client/shared/header-panel-context.ts";
+import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import { usePanelLayout } from "@/hooks/use-panel-layout.ts";

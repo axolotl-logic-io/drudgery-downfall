@@ -12,6 +12,7 @@ import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.ts
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
@@ -32,7 +33,6 @@ import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.t
 import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
 import { readPassageSummaries } from "@/server/views/grimoires/passage-summary.ts";
-import { PageNotFound } from "@/server/views/site/page-not-found.tsx";
 import { userMessage } from "@/shared/domain/app-error.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {

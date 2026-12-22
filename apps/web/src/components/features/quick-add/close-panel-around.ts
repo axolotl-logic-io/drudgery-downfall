@@ -1,5 +1,5 @@
 // Closes the site panel that holds the control when it is a drawer over the
-// page (src/client/features/site/site-panel.tsx), which gives focus back to the
+// page (src/components/features/site/site-panel.tsx), which gives focus back to the
 // panel's button, and says whether it did. A panel docked beside the page
 // stays open.
 function closePanelAround(control: Element): boolean {

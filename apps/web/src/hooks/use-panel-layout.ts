@@ -1,5 +1,5 @@
 import { use, useLayoutEffect } from "react";
-import { HeaderPanelContext } from "@/client/shared/header-panel-context.ts";
+import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 
 // A panel publishes its layout state where the header and page content meet.
 function usePanelLayout(

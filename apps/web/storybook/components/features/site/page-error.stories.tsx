@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import { PageError } from "@/client/features/site/page-error.tsx";
+import { PageError } from "@/components/features/site/page-error.tsx";
 import { AppError } from "@/shared/domain/app-error.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

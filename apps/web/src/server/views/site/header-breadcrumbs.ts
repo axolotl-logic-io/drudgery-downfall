@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { CREDITS_COPY } from "@/copy/credits.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
@@ -16,7 +17,6 @@ import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;

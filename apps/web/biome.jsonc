@@ -273,9 +273,9 @@
     {
       "includes": [
         "src/app/layout.tsx",
-        "src/shared/presentation/page-frame.tsx",
-        "src/client/features/site/page-header.tsx",
-        "src/client/features/site/site-panel.tsx",
+        "src/components/features/site/page-frame.tsx",
+        "src/components/features/site/page-header.tsx",
+        "src/components/features/site/site-panel.tsx",
         "src/components/features/quick-add/close-panel-around.ts",
         "src/components/features/experience/experience-feedback.tsx",
         "src/components/features/experience/progress-ring.tsx",

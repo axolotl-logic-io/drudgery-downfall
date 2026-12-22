@@ -1,6 +1,6 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
-import { PageChangeBand } from "@/client/features/site/page-change-band.tsx";
+import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
 import { SITE_COPY } from "@/copy/site.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
