@@ -1,8 +1,8 @@
 "use client";
 
 import { type JSX, useEffect, useSyncExternalStore } from "react";
-import { SavedChoices } from "@/client/features/appearance/saved-choices.tsx";
 import { reloadForNewerBuild } from "@/client/shared/newer-build-reload.ts";
+import { SavedChoices } from "@/components/features/appearance/saved-choices.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
 import { PROBLEMS_COPY } from "@/copy/problems.ts";

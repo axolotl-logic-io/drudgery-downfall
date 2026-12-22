@@ -280,7 +280,7 @@
         "src/client/features/experience/experience-feedback.tsx",
         "src/server/views/experience/progress-ring.tsx",
         "src/components/ui/progress-arc.tsx",
-        "src/client/features/appearance/appearance-choices.tsx",
+        "src/components/features/appearance/appearance-choices.tsx",
         "src/client/features/quick-add/quick-add.tsx",
         "src/components/ui/button.tsx",
         "src/components/ui/field.tsx",

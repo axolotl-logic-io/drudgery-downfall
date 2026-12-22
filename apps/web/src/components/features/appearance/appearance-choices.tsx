@@ -7,7 +7,7 @@ import {
   useEffect,
   useId,
 } from "react";
-import { chooseTheme } from "@/client/features/appearance/choose-theme.ts";
+import { chooseTheme } from "@/components/features/appearance/choose-theme.ts";
 import { ORNAMENT_MASK } from "@/components/ui/ornament-classes.ts";
 import { PanelLabel } from "@/components/ui/panel-section.tsx";
 import { THEME_COPY } from "@/copy/theme.ts";

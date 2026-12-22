@@ -1,4 +1,4 @@
-import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
+import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

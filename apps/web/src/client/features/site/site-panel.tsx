@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
+import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import { PanelRule } from "@/components/ui/panel-section.tsx";
 import { slideFromNow } from "@/components/ui/panel-slide.ts";
 import { SidePanel } from "@/components/ui/side-panel.tsx";

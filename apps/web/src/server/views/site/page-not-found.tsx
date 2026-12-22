@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { SavedChoices } from "@/client/features/appearance/saved-choices.tsx";
+import { SavedChoices } from "@/components/features/appearance/saved-choices.tsx";
 import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
 import { PROBLEMS_COPY } from "@/copy/problems.ts";
 
