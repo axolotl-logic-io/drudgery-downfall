@@ -10,7 +10,7 @@
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../components/ui/buttons.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Schedule colors declare their own base layer. */
-@import "../client/features/schedules/schedule-colors.css";
+@import "../components/features/schedules/schedule-colors.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../client/features/site/site-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
