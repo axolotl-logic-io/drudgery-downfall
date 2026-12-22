@@ -1,4 +1,4 @@
-import { Vitals } from "@/server/views/health/vitals.tsx";
+import { Vitals } from "@/components/features/health/vitals.tsx";
 import {
   experienceOf,
   NO_EVENTS,

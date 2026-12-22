@@ -5,6 +5,7 @@ import { HomeSchedules } from "@/client/features/home/home-schedules.tsx";
 import { StreakTable } from "@/client/features/home/streak-table.tsx";
 import { FightCard } from "@/components/features/fights/fight-card.tsx";
 import { fightView } from "@/components/features/fights/fight-view.ts";
+import { Vitals } from "@/components/features/health/vitals.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,
@@ -18,7 +19,6 @@ import { readHomePins } from "@/server/reads/home/home-pin-reads.ts";
 import { readTodaySchedules } from "@/server/reads/schedules/schedule-reads.ts";
 import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
 import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
-import { Vitals } from "@/server/views/health/vitals.tsx";
 import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
