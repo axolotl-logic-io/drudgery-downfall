@@ -24,4 +24,4 @@ function hoursLabel(startMinute: number, endMinute: number): string {
   return SCHEDULES_COPY.hours(clockLabel(startMinute), clockLabel(endMinute));
 }
 
-export { clockLabel, hoursLabel };
+export { hoursLabel };

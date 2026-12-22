@@ -27,11 +27,6 @@ function HealthChange({
   );
 }
 
-export type ChangeKind =
-  | "damage"
-  | "healing"
-  | "experience"
-  | "at-stake"
-  | "none";
+type ChangeKind = "damage" | "healing" | "experience" | "at-stake" | "none";
 
 export { HealthChange };

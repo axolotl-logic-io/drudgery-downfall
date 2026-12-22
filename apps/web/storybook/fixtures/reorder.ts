@@ -61,4 +61,4 @@ function reorderWithin(
 }
 
 export type { Lists };
-export { moveBefore, reorderBy, reorderWithin, transferBy };
+export { reorderBy, reorderWithin, transferBy };

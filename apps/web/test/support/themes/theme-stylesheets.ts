@@ -60,13 +60,6 @@ function themeImports(): ReadonlyMap<string, string> {
   );
 }
 
-// The tokens the shared stylesheet reads and leaves to the themes.
-function themeSetTokens(): readonly string[] {
-  const shared = themeStylesheet("themes");
-  const set = customProperties(shared);
-  return [...customPropertyReads(shared)].filter((token) => !set.has(token));
-}
-
 // The shared colour utilities, such as "color-surface", to the value
 // each one shows, such as "var(--surface)".
 function colorUtilities(): ReadonlyMap<string, string> {
@@ -120,10 +113,4 @@ function themeReads(theme: string): ReadonlySet<string> {
   );
 }
 
-export {
-  colorTokens,
-  THEME_STYLESHEET_NAMES,
-  themeImports,
-  themeReads,
-  themeSetTokens,
-};
+export { colorTokens, THEME_STYLESHEET_NAMES, themeImports, themeReads };

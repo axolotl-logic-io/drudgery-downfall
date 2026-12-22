@@ -187,5 +187,4 @@ export {
   findUserByEmail,
   saveTimeZone,
   saveUserName,
-  signUpTimeZone,
 };

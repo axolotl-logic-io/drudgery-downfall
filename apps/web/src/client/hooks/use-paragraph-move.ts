@@ -93,5 +93,4 @@ function useParagraphMove(
   };
 }
 
-export type { ParagraphMove };
 export { useParagraphMove };

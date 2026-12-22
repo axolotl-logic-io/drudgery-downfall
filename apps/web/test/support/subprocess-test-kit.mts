@@ -16,8 +16,5 @@ function subprocesses(): Subprocesses {
   return createSubprocesses(task);
 }
 
-export type {
-  SubprocessOptions,
-  SubprocessResult,
-} from "../../scripts/subprocesses.mts";
+export type { SubprocessResult } from "../../scripts/subprocesses.mts";
 export { subprocesses };

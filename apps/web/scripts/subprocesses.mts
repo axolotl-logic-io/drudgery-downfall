@@ -242,9 +242,4 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
   };
 }
 
-export {
-  createSubprocesses,
-  type Subprocesses,
-  type SubprocessOptions,
-  type SubprocessResult,
-};
+export { createSubprocesses, type Subprocesses, type SubprocessResult };

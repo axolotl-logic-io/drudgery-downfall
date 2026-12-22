@@ -18,4 +18,4 @@ interface StreakTaskPassages {
   readonly defaults: Readonly<Partial<Record<Cadence, PassageId>>>;
 }
 
-export type { StreakTaskPassage, StreakTaskPassages };
+export type { StreakTaskPassages };

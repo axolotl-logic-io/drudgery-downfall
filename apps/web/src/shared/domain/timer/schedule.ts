@@ -236,6 +236,9 @@ function formatRemaining(remainingMs: number): string {
   return `${twoDigits(minutes)}:${twoDigits(seconds)}`;
 }
 
+// The mode query value that asks for the Focus Timer.
+const TIMER_ONLY_VALUE = "focus";
+
 export type { TimerSchedule } from "@/shared/contracts/timer.ts";
 export {
   DEFAULT_DURATIONS,
@@ -259,7 +262,6 @@ export {
 
 // The query that chooses the view for a timer schedule.
 export const TIMER_MODE_PARAM = "mode";
-export const TIMER_ONLY_VALUE = "focus";
 
 // Whether a mode query asks for the Focus Timer, which hides the site header
 // and trail. The timer pages and the header read it from the same query.

@@ -9,8 +9,6 @@ import { vi } from "vitest";
 import { authSecret } from "@/server/auth/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
 import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import { userIdFixture } from "../../support/id-fixtures.ts";
 
 // An unavailable local database port, shared by the storage outage tests.
 const DEAD_DATABASE_PORT = 1;
@@ -28,19 +26,6 @@ function stubStorageDown(): void {
 function restoreStorage(): void {
   vi.unstubAllEnvs();
   vi.resetModules();
-}
-
-// A user who was never stored, since nothing can be stored while the
-// storage is down.
-function unstoredUser(): User {
-  return {
-    id: userIdFixture(),
-    email: `storage-down-${crypto.randomUUID()}@example.test`,
-    role: "user",
-    name: undefined,
-    accountState: "signed_up",
-    timeZone: "UTC",
-  };
 }
 
 const HMAC = { name: "HMAC", hash: "SHA-256" } as const;
@@ -65,4 +50,4 @@ async function heldSessionCookie(): Promise<{ name: string; value: string }> {
   return { name: SESSION_COOKIE_NAME, value: encodeURIComponent(signed) };
 }
 
-export { heldSessionCookie, restoreStorage, stubStorageDown, unstoredUser };
+export { heldSessionCookie, restoreStorage, stubStorageDown };

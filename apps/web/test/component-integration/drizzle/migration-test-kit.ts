@@ -112,5 +112,4 @@ async function migrated(
   }
 }
 
-export type { OldDatabase };
 export { migrated };

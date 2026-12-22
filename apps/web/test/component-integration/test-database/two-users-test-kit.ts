@@ -3,9 +3,6 @@
 // those tests make. The setup file (vitest.server-setup.ts) deletes
 // both users, and what they own, after the test.
 
-import { eq } from "drizzle-orm";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
 import type { User } from "@/shared/contracts/accounts/user.ts";
 import {
   type TestData,
@@ -30,11 +27,4 @@ async function twoUsers(): Promise<TwoUsers> {
   return { her, herData: testData(her), other, otherData: testData(other) };
 }
 
-// Deletes the user's account and everything of theirs: quests and what
-// they hold go with the row. The stores have no delete, so this
-// names the table, as the user kit does.
-async function deleteAccount(user: User): Promise<void> {
-  await getDb().delete(users).where(eq(users.id, user.id));
-}
-
-export { deleteAccount, twoUsers };
+export { twoUsers };

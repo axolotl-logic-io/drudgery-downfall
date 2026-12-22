@@ -74,5 +74,4 @@ async function requestSignInLink(
   after(() => emailLink(address, request.destination));
 }
 
-export type { SignInLinkRequest };
 export { requestSignInLink };

@@ -36,14 +36,8 @@
         "**",
         // The touch target audit enumerates controls across all roles.
         "!**/apps/web/test/component-integration/touch-targets-test-kit.ts",
-        // The date mark is a visual wrapper without a role.
-        "!**/apps/web/test/support/parts/date-list/browser.ts",
-        // The frame observer reads the DOM synchronously during navigation.
-        "!**/apps/web/test/support/parts/page-change/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
         "!**/apps/web/test/support/parts/grimoire-panel/browser.ts",
-        // The motion test measures the closed dialog before it has a role.
-        "!**/apps/web/test/support/parts/site-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
         "!**/apps/web/test/support/parts/side-panel/{browser,playwright}.ts",
         // The progress arc is identified by the dashed stroke it draws.
@@ -343,16 +337,6 @@
               }
             }
           }
-        }
-      }
-    },
-
-    // Swap measurements use rendered text and exclude hidden DOM content.
-    {
-      "includes": ["test/support/parts/page-change/playwright.ts"],
-      "linter": {
-        "rules": {
-          "nursery": { "useDomNodeTextContent": "off" }
         }
       }
     },

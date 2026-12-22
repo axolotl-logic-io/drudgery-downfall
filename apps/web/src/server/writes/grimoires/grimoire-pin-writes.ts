@@ -261,5 +261,4 @@ function setGrimoirePinPassages(
   });
 }
 
-export type { GrimoirePinPlacement };
 export { pinGrimoire, placeGrimoirePin, setGrimoirePinPassages };

@@ -41,7 +41,7 @@ function TrailBand({
   }
   return (
     <div
-      className="trail-content group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-1.5 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start"
+      className="group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-1.5 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start"
       data-has-details={hasDetails}
     >
       {parents.length > 0 && (

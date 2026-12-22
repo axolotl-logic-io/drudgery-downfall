@@ -221,11 +221,9 @@ function signInLinkAddress(value: string): string | undefined {
   }
 }
 
-export type { Auth };
 export {
   auth,
   authSecret,
-  SIGN_IN_LINK_MINUTES,
   SIGN_IN_LINK_PREFIX,
   signInLinkAddress,
   signInLinkIdentifier,

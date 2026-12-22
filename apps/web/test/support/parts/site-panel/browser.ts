@@ -31,16 +31,6 @@ function closeButton(): Locator {
   return page.getByRole(...named("button", SITE_PANEL_COPY.close));
 }
 
-// The open site panel.
-// The motion test observes the closed panel before it has an accessible role.
-function sitePanelFrame(): HTMLDialogElement {
-  const frame = document.querySelector("dialog.site-panel");
-  if (!(frame instanceof HTMLDialogElement)) {
-    throw new Error("The site panel is not in the page");
-  }
-  return frame;
-}
-
 function sitePanel(): Locator {
   return page.getByRole(...named("dialog", SITE_PANEL_COPY.title));
 }
@@ -93,5 +83,4 @@ export {
   openPanel,
   panelButton,
   sitePanel,
-  sitePanelFrame,
 };

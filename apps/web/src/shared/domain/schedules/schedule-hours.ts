@@ -90,7 +90,7 @@ function clockTime(minutes: number): string {
   return `${String(hour).padStart(HOUR_DIGITS, "0")}:${String(minute).padStart(HOUR_DIGITS, "0")}`;
 }
 
-export type { ScheduleHours, WeekTime };
+export type { ScheduleHours };
 export {
   byStartTime,
   CLOCK_TIME,

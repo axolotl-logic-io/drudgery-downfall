@@ -36,4 +36,4 @@ interface TodayPassage {
   readonly tasks: readonly ScheduleTask[];
 }
 
-export type { PassageSchedule, ScheduleTask, TodayHours, TodayPassage };
+export type { PassageSchedule, ScheduleTask, TodayPassage };

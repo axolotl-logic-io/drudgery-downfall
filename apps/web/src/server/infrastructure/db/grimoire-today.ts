@@ -109,7 +109,6 @@ export {
   checkedOffOnDate,
   dateInTimeZone,
   GRIMOIRE_TODAY,
-  sundayOf,
   TASK_COLUMNS,
   taskColumnsAt,
 };

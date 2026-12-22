@@ -54,11 +54,6 @@ function longMonthOf(date: LocalDate): string {
   return LONG_MONTH.format(moment(date));
 }
 
-// A month by its name and year: "December 2026".
-function monthName(date: LocalDate): string {
-  return MONTH_AND_YEAR.format(moment(date));
-}
-
 // The day, week or month whose first date is start, by name: "Wed 25 Nov",
 // "week of Sun 22 Nov" or "November 2026".
 function periodName(cadence: Cadence, start: LocalDate): string {
@@ -76,7 +71,6 @@ export {
   dayOfMonth,
   longMonthOf,
   longWeekdayOf,
-  monthName,
   monthOf,
   periodName,
   weekdayOf,

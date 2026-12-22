@@ -8,7 +8,6 @@ function FrameCorners(): JSX.Element {
     <span
       aria-hidden="true"
       className="pointer-events-none absolute inset-frame-corner hidden supports-[mask:none]:block"
-      data-frame-corners=""
     >
       <CornerOrnament corner="top-left" />
       <CornerOrnament corner="top-right" />

@@ -14,11 +14,7 @@ import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import {
-  drawsArc,
-  filledFraction,
-  progressArc,
-} from "../progress-arc-test-kit.ts";
+import { drawsArc, filledFraction } from "../progress-arc-test-kit.ts";
 import { boxOfNow } from "../stable/browser.ts";
 import { named } from "../stable/named.ts";
 
@@ -149,17 +145,6 @@ function shownSand(stage: Element = timerStage()): Sand | undefined {
   return { top, bottom };
 }
 
-// The hourglass's sand; throws if the appearance shows none.
-function sand(): Sand {
-  const shown = shownSand();
-  if (shown === undefined) {
-    throw new Error(
-      "The timer shows no hourglass sand (the shapes marked data-sand-top and data-sand-bottom)",
-    );
-  }
-  return shown;
-}
-
 // How tall a bowl's sand is drawn, in the hourglass's units.
 function sandHeight(bowl: SVGGraphicsElement): number {
   return bowl.getBBox().height;
@@ -176,38 +161,15 @@ function referenced(value: string): Element | null {
   return document.querySelector(`#${CSS.escape(id)}`);
 }
 
-// How tall the top bowl is: the shape its sand is clipped to. Firefox gives
-// a shape inside a clipPath, which it never draws, an empty box, so this
-// measures a hidden copy of the shape beside the sand, in the sand's units.
+// How tall the top bowl is: the shape its sand is clipped to.
 function bowlHeight(top: SVGGraphicsElement): number {
   const shape = referenced(getComputedStyle(top).clipPath)?.firstElementChild;
-  const copy = shape?.cloneNode();
-  if (!(copy instanceof SVGGraphicsElement)) {
+  if (!(shape instanceof SVGGraphicsElement)) {
     throw new Error(
       "The hourglass's top sand isn't clipped to its bowl's shape; update how timer-test-kit.tsx measures a full bowl",
     );
   }
-  copy.setAttribute("visibility", "hidden");
-  top.after(copy);
-  try {
-    return copy.getBBox().height;
-  } finally {
-    copy.remove();
-  }
-}
-
-// The illustration the appearance shows: the hourglass, or the dial with
-// its dashed progress arc.
-function timerIllustration(stage: Element = timerStage()): SVGSVGElement {
-  const shown = shownSand(stage)?.top.ownerSVGElement;
-  if (shown !== undefined && shown !== null) {
-    return shown;
-  }
-  const dial = progressArc(stage, "The timer's dial").ownerSVGElement;
-  if (dial === null) {
-    throw new Error("The timer's progress arc is outside an illustration");
-  }
-  return dial;
+  return shape.getBBox().height;
 }
 
 // The fraction of the period the illustration shows as passed: how much of
@@ -226,43 +188,13 @@ function progressShown(): number {
   );
 }
 
-// The colour the illustration paints its progress with: the sand's, or the
-// arc's stroke. A pattern's paint is the colour of the first shape it draws.
-function progressColor(): string {
-  const shown = shownSand();
-  let paint = "";
-  if (shown === undefined) {
-    paint = getComputedStyle(
-      progressArc(timerStage(), "The timer's dial"),
-    ).stroke;
-  } else {
-    paint = getComputedStyle(shown.top).fill;
-  }
-  const pattern = referenced(paint);
-  if (pattern === null) {
-    return paint;
-  }
-  const shape = [...pattern.children].find(
-    (child) => child instanceof SVGGeometryElement,
-  );
-  if (shape === undefined) {
-    throw new Error(`The timer's progress paint (${paint}) draws no shape`);
-  }
-  return getComputedStyle(shape).fill;
-}
-
 export {
   countdown,
   minutesAfter,
   PANEL_ACCOUNT,
   phaseHeading,
-  progressColor,
   progressShown,
   renderPanelTimer,
   renderTimer,
-  sand,
-  sandHeight,
   T,
-  timerIllustration,
-  timerStage,
 };

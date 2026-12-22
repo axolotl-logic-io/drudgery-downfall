@@ -80,4 +80,4 @@ async function deleteTestUsers(): Promise<void> {
   );
 }
 
-export { createTestAccount, deleteTestUsers, testAddress, testUser };
+export { deleteTestUsers, testAddress, testUser };

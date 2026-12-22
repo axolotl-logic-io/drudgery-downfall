@@ -195,7 +195,6 @@ async function endSessionsAndLinksIn(
     );
 }
 
-export type { SessionCookie };
 export {
   emailSignInLink,
   endSessionsAndLinksIn,

@@ -36,7 +36,6 @@ function CornerOrnament({ corner }: { readonly corner: Corner }): JSX.Element {
   return (
     <span
       className={`absolute size-(--frame-corner) before:inset-0 after:inset-0 ${ORNAMENT_MASK} ${ORNAMENT_MASKS[corner]}`}
-      data-corner={corner}
     />
   );
 }

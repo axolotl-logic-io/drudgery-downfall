@@ -120,4 +120,4 @@ function stretchSquare(page: Page, setup: Life, days = 0): Locator {
 }
 
 export type { Life };
-export { BANK, daysAgo, life, STRETCH, seedHits, seedWounds, stretchSquare };
+export { BANK, daysAgo, life, seedHits, seedWounds, stretchSquare };

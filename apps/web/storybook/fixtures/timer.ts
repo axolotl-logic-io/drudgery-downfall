@@ -17,9 +17,7 @@ const SHARED_TIMER_SCHEDULE: TimerSchedule = {
 };
 
 const TRAIL_ACCOUNT = USER_ID.parse("00000000-0000-4000-8000-000000000921");
-const TRAIL_OTHER_ACCOUNT = USER_ID.parse(
-  "00000000-0000-4000-8000-000000000922",
-);
+
 const TRAIL_SCHEDULE: TimerSchedule = {
   workMinutes: 25,
   breakMinutes: 5,
@@ -34,6 +32,5 @@ export {
   SHARED_TIMER_SCHEDULE,
   startTimer,
   TRAIL_ACCOUNT,
-  TRAIL_OTHER_ACCOUNT,
   TRAIL_SCHEDULE,
 };

@@ -277,5 +277,5 @@ async function searchGrimoires(
   });
 }
 
-export type { GrimoireSearch, GrimoireSearchTask };
+export type { GrimoireSearch };
 export { searchGrimoires };

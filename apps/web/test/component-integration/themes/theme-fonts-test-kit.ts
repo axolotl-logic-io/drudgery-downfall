@@ -77,4 +77,4 @@ async function loadFonts(): Promise<void> {
   await settled();
 }
 
-export { ALL_FONTS_LOADED, fontsLoaded, installThemeFonts, loadFonts };
+export { installThemeFonts, loadFonts };

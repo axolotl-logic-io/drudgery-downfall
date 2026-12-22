@@ -107,4 +107,4 @@ function useParagraphContext(
 }
 
 export type { ContextMode };
-export { CONTEXT_MODE, readContext, rememberContext, useParagraphContext };
+export { CONTEXT_MODE, useParagraphContext };

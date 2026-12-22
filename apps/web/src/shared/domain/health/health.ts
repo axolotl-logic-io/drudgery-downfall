@@ -1126,14 +1126,12 @@ function activityOf(
 export type { GrimoireRef } from "@/shared/domain/fights/fight.ts";
 export type {
   Activity,
-  ActivityEntry,
   ActivityFacts,
   ActivityReplay,
   AtStake,
   EssayWords,
   FightEssay,
   FightResult,
-  NightlyAttack,
   ReceivedHealing,
   RecordedEvent,
   WatchedTask,

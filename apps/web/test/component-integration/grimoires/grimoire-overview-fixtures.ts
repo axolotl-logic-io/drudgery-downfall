@@ -119,12 +119,4 @@ function mockGrimoireOverview(): void {
   vi.mocked(readRecurringTasks).mockResolvedValue([...STREAK_GRIMOIRE.tasks]);
 }
 
-export {
-  DONE_TASK,
-  FIRST_TASK,
-  FOURTH_TASK,
-  mockGrimoireOverview,
-  PHRASE,
-  PHRASES,
-  TASKS,
-};
+export { DONE_TASK, FIRST_TASK, mockGrimoireOverview, PHRASE, PHRASES, TASKS };

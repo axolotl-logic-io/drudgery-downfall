@@ -27,7 +27,7 @@ const PLACES: readonly {
 // In a narrow band the links shrink, then drop their icons.
 function HomePlaces(): JSX.Element {
   return (
-    <div className="trail-content ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center motion-safe:trail-shell-slide:transition-trail-panels max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start">
+    <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center motion-safe:trail-shell-slide:transition-trail-panels max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start">
       <h1 className="sr-only" data-trail-heading="">
         {HOME_COPY.heading}
       </h1>

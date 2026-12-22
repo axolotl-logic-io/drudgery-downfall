@@ -1,9 +1,5 @@
 import { commands, type Locator, page, userEvent } from "vitest/browser";
-import {
-  waitForCondition as pollForCondition,
-  nextRenderingUpdate as renderFrame,
-  settle,
-} from "./in-page.ts";
+import { nextRenderingUpdate as renderFrame, settle } from "./in-page.ts";
 
 // A screen's size, in CSS px.
 interface ViewportSize {
@@ -16,10 +12,6 @@ const LAPTOP_VIEWPORT: ViewportSize = { width: 1280, height: 720 };
 
 // A phone's screen.
 const PHONE_VIEWPORT: ViewportSize = { width: 390, height: 844 };
-
-// An iPhone 15's screen, the phone the compact header ruling
-// (`header-links-slot`) is set on.
-const IPHONE_15_VIEWPORT: ViewportSize = { width: 393, height: 852 };
 
 // The narrowest screen the site supports: WCAG 1.4.10 (Reflow) asks a page
 // to fit 320 CSS px without scrolling sideways.
@@ -62,14 +54,6 @@ async function tabForward(): Promise<void> {
 
 async function nextRenderingUpdate(): Promise<void> {
   await renderFrame();
-}
-
-async function waitForCondition(
-  name: string,
-  condition: () => boolean | Promise<boolean>,
-  limit: number,
-): Promise<void> {
-  await pollForCondition(name, condition, limit);
 }
 
 async function reduceMotion(enabled = true): Promise<void> {
@@ -168,7 +152,6 @@ export {
   checked,
   click,
   gone,
-  IPHONE_15_VIEWPORT,
   LAPTOP_VIEWPORT,
   MINIMUM_TARGET_PX,
   NARROWEST_VIEWPORT,
@@ -181,5 +164,4 @@ export {
   setViewport,
   shown,
   tabForward,
-  waitForCondition,
 };
