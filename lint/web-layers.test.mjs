@@ -89,7 +89,7 @@ test("browser tests cannot import PostgreSQL through routes and fixtures", () =>
   }
 });
 
-test("source modules live in the five layers or are Next.js root entries", () => {
+test("source modules live in a known layer or are Next.js root entries", () => {
   using directory = mkdtempDisposableSync(join(tmpdir(), "layer-lint-"));
   const root = directory.path;
   const sources = {
@@ -97,7 +97,7 @@ test("source modules live in the five layers or are Next.js root entries", () =>
     "instrumentation-client.ts": "export {};",
     "db/client.ts": "export const db = 1;",
     "server/reads/thing.ts": "export const thing = 1;",
-    "client/features/page.tsx": '"use client";\nimport "../../proxy.ts";',
+    "components/features/page.tsx": '"use client";\nimport "../../proxy.ts";',
   };
   for (const [path, source] of Object.entries(sources)) {
     const filename = join(root, path);
@@ -126,25 +126,31 @@ test("source modules live in the five layers or are Next.js root entries", () =>
     assert.deepEqual(check(path), [], path);
   }
   assert.deepEqual(check("db/client.ts"), [
-    "Move this module into app/, actions/, client/, server/, or shared/.",
+    "Move this module into app/, actions/, components/, copy/, hooks/, server/, or shared/.",
   ]);
-  assert.deepEqual(check("client/features/page.tsx"), [
+  assert.deepEqual(check("components/features/page.tsx"), [
     "Client code must reach server-only operations through a Server Action.",
   ]);
 });
 
-test("shared client helpers can use only hooks that don't reach a feature", () => {
+test("reusable components can use only hooks that don't reach a feature", () => {
   using directory = mkdtempDisposableSync(join(tmpdir(), "hook-lint-"));
   const root = directory.path;
   const sources = {
-    "client/features/page.ts": "export const page = 1;",
-    "client/hooks/use-plain.ts": "export function usePlain() {}",
-    "client/hooks/use-page.ts":
-      'import { page } from "../features/page.ts";\nexport function usePage() { return page; }',
-    "client/hooks/use-nested.ts": 'export { usePage } from "./use-page.ts";',
-    "client/shared/plain.ts": 'import "../hooks/use-plain.ts";',
-    "client/shared/page.ts": 'import "../hooks/use-page.ts";',
-    "client/shared/nested.ts": 'import "../hooks/use-nested.ts";',
+    "components/features/page.ts": "export const page = 1;",
+    "components/features/view.tsx": "export function View() {}",
+    "hooks/use-plain.ts": "export function usePlain() {}",
+    "hooks/use-page.ts":
+      'import { page } from "../components/features/page.ts";\nexport function usePage() { return page; }',
+    "hooks/use-nested.ts": 'export { usePage } from "./use-page.ts";',
+    "hooks/use-view.ts":
+      'import { View } from "../components/features/view.tsx";',
+    "hooks/use-view-type.ts":
+      'import type { View } from "../components/features/view.tsx";',
+    "components/ui/plain.ts": 'import "../../hooks/use-plain.ts";',
+    "components/ui/direct.ts": 'import "../features/page.ts";',
+    "components/ui/page.ts": 'import "../../hooks/use-page.ts";',
+    "components/ui/nested.ts": 'import "../../hooks/use-nested.ts";',
   };
   for (const [path, source] of Object.entries(sources)) {
     const filename = join(root, path);
@@ -165,14 +171,27 @@ test("shared client helpers can use only hooks that don't reach a feature", () =
       .map((message) => message.message);
   }
 
-  for (const path of ["client/hooks/use-page.ts", "client/shared/plain.ts"]) {
+  for (const path of [
+    "hooks/use-page.ts",
+    "hooks/use-view-type.ts",
+    "components/ui/plain.ts",
+  ]) {
     assert.deepEqual(check(path), [], path);
   }
-  for (const path of ["client/shared/page.ts", "client/shared/nested.ts"]) {
+  for (const path of [
+    "components/ui/direct.ts",
+    "components/ui/page.ts",
+    "components/ui/nested.ts",
+  ]) {
     assert.deepEqual(
       check(path),
-      ["Layer shared helpers cannot import the feature modules that use them."],
+      [
+        "Reusable components cannot import from components/features/, directly or through a hook.",
+      ],
       path,
     );
   }
+  assert.deepEqual(check("hooks/use-view.ts"), [
+    "Hooks can import types and plain helpers from components/, not components.",
+  ]);
 });
