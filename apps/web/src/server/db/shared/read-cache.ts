@@ -1,6 +1,6 @@
-// Store reads keep their results in Next's cache ("use cache"), keyed by
-// their arguments, the acting user first, and tagged by what they read. A store write
-// expires the tags of everything it changed, for every user who reads it, in
+// Cached reads keep their results in Next's cache ("use cache"), keyed by
+// their arguments, the acting user first, and tagged by what they read.
+// A write expires the tags of everything it changed, for every user who reads it, in
 // the same request: a Server Action's own page re-renders with the change
 // and every other reader gets it on their next render.
 //
@@ -11,8 +11,8 @@
 //   a quest tag      everything reached through one quest, for everyone it
 //                    is open to.
 //   the wide tag     reads across too many quests to tag individually.
-// The store modules build both through grimoire-read-cache.ts and the functions
-// here; nothing else names a tag.
+// Reads and writes build both through grimoire-read-cache.ts and the
+// functions here; nothing else names a tag.
 //
 // The browser's router can keep a prefetched page for READ_STALE_SECONDS. A Server Action that expires a tag
 // clears the acting browser's router cache at once. Another member's browser

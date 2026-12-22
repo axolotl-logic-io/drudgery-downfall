@@ -10,7 +10,7 @@ import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
 import type * as EssayNoteReads from "@/server/db/features/essays/essay-note-reads.ts";
 import type * as EssayReads from "@/server/db/features/essays/essay-reads.ts";
 import type * as EssayWordReads from "@/server/db/features/essays/essay-word-reads.ts";
-import type * as GrimoireIndexStore from "@/server/db/features/grimoires/grimoire-index-store.ts";
+import type * as GrimoireIndexStore from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import type * as MembershipReads from "@/server/db/features/grimoires/membership-reads.ts";
 import type * as TaskReads from "@/server/db/features/passages/task-reads.ts";
 import type * as ScheduleReads from "@/server/db/features/schedules/schedule-reads.ts";
@@ -305,7 +305,7 @@ vi.mock(import("@/server/db/features/tallies/tally-reads.ts"), () => ({
 // default the user has no quests and no task matches, and
 // the page counts its words to the test's own time.
 vi.mock(
-  import("@/server/db/features/grimoires/grimoire-index-store.ts"),
+  import("@/server/db/features/grimoires/grimoire-index-reads.ts"),
   () => ({
     readGrimoireEntries: vi.fn<typeof GrimoireIndexStore.readGrimoireEntries>(
       () => Promise.resolve([]),
@@ -321,10 +321,10 @@ vi.mock(import("@/actions/grimoires/grimoire-pin-actions.ts"), () => ({
   >(() => Promise.resolve()),
 }));
 vi.mock(
-  import("@/server/db/features/grimoires/grimoire-search-store.ts"),
+  import("@/server/db/features/grimoires/grimoire-search-reads.ts"),
   () => ({
     searchGrimoires: vi.fn<
-      typeof import("@/server/db/features/grimoires/grimoire-search-store.ts").searchGrimoires
+      typeof import("@/server/db/features/grimoires/grimoire-search-reads.ts").searchGrimoires
     >(() => Promise.resolve({ passages: [], tasks: [] })),
   }),
 );

@@ -14,22 +14,22 @@ import type { PassageId } from "@/domain/passages/passage.ts";
 import {
   saveTimeZone,
   saveUserName,
-} from "@/server/db/features/accounts/users-store.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
-import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-store.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+} from "@/server/db/features/accounts/users-writes.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
+import {
+  getGrimoire,
+  listGrimoires,
+} from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { renameGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import {
   listGrimoirePeople,
   listPendingGrimoires,
 } from "@/server/db/features/grimoires/membership-reads.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-store.ts";
-import {
-  listGrimoires,
-  renameGrimoire,
-} from "@/server/db/features/grimoires/store.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
 import {
   addInvitee,

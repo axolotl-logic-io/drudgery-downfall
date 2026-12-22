@@ -33,7 +33,7 @@ import {
   removeZoteroPassage,
   saveZoteroNote,
   saveZoteroPassageSettings,
-} from "@/server/db/features/zotero/zotero-passage-store.ts";
+} from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import {
   beginZoteroConnection,
   disconnectZotero,
@@ -221,7 +221,7 @@ async function createZoteroPassageAction(
   return redirect(grimoirePath(questId, outcome));
 }
 
-// Validates the button's input and translates each store outcome into
+// Validates the button's input and translates each write's outcome into
 // feedback. An undefined message means the action succeeded.
 async function zoteroResult<Input, Outcome extends string>(
   schema: z.ZodType<Input>,

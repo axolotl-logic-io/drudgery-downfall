@@ -5,7 +5,7 @@ import type {
   RecordedEvent,
   WatchedTask,
 } from "@/domain/health/health.ts";
-import type * as store from "@/server/db/features/health/health-reads.ts";
+import type * as reads from "@/server/db/features/health/health-reads.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import {
   fixtureActivity,
@@ -71,7 +71,7 @@ const MABEL_ACTIVITY: Activity = fixtureActivity({
   tasks: [daily("Floss"), daily("Take vitamins"), daily("Stretch")],
 });
 
-const readActivityNow = vi.fn<typeof store.readActivityNow>(() =>
+const readActivityNow = vi.fn<typeof reads.readActivityNow>(() =>
   Promise.resolve(MABEL_ACTIVITY),
 );
 

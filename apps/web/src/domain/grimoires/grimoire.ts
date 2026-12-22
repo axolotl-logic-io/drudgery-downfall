@@ -2,7 +2,7 @@ import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
 import type { GrimoireSharing } from "@/domain/grimoires/membership.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 
-// A quest as its stores and pages read it.
+// A quest as the server and its pages read it.
 interface Grimoire {
   id: GrimoireId;
   name: string;

@@ -6,7 +6,7 @@ import { FIGHT_ID } from "@/domain/fights/fight.ts";
 import { MONSTER_ID } from "@/domain/fights/monsters.ts";
 import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { changeFight } from "@/server/db/features/fights/fight-store.ts";
+import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
 
 const CHANGE = z.discriminatedUnion("kind", [
   z.strictObject({

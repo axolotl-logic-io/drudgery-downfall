@@ -1,4 +1,4 @@
-// Health and Badlands fight replay through the real stores.
+// Health and Badlands fight replay through the real reads and writes.
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
@@ -11,18 +11,18 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { saveParagraph } from "@/server/db/features/essays/essay-store.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
-import { changeFight } from "@/server/db/features/fights/fight-store.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
+import { saveParagraph } from "@/server/db/features/essays/essay-writes.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import {
   readActivity,
   readActivityNow,
 } from "@/server/db/features/health/health-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
-import { markTaskPeriod } from "@/server/db/features/streaks/streak-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
 import { tasks } from "@/server/db/tables/passages.ts";

@@ -1,14 +1,14 @@
 // Zotero List passages for a server, system or acceptance test: a Zotero
 // account of the test's own in the run's fake Zotero (fake-zotero.ts),
 // connected through the OAuth flow the site uses, and a quest with a list
-// imported from one of its collections, made through the site's stores.
+// imported from one of its collections, made through the site's writes.
 
 import type { User } from "@/domain/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { createGrimoire } from "@/server/db/features/grimoires/store.ts";
+import { createGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { readZoteroPassage } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import { readZoteroOrigins } from "@/server/infrastructure/env.ts";

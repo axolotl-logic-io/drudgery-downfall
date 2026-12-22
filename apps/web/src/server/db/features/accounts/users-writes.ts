@@ -9,10 +9,8 @@
 // nothing about which quest invitations the user has accepted.
 
 import { and, eq, exists, type SQL, sql } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
 import type { UserId } from "@/domain/ids.ts";
 import { endSessionsAndLinksIn } from "@/server/auth/sessions.ts";
-import { toUser } from "@/server/db/features/accounts/user-rows.ts";
 import {
   type Database,
   getDb,
@@ -44,19 +42,6 @@ function postgresKnows(timeZone: string): SQL {
 // or else UTC.
 function signUpTimeZone(timeZone: string): SQL<string> {
   return sql<string>`coalesce((select name from pg_timezone_names where name = ${timeZone} limit 1), ${DEFAULT_TIME_ZONE})`;
-}
-
-// The account for the address, or undefined if it has none.
-async function findUserByEmail(email: string): Promise<User | undefined> {
-  // The operation's name has spaces, since Biome's noSecrets takes the
-  // function's name in a string for a secret.
-  const [row] = await withAppErrors("find user by email", () =>
-    getDb()
-      .select()
-      .from(users)
-      .where(eq(users.email, normalizeEmail(email))),
-  );
-  return toUser(row);
 }
 
 // Signs the user out everywhere: ends every session of theirs and the
@@ -193,7 +178,6 @@ export {
   completeSignUpIn,
   endEverySession,
   findOrInviteAccount,
-  findUserByEmail,
   saveTimeZone,
   saveUserName,
 };

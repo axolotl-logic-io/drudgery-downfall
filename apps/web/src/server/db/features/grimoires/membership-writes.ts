@@ -7,7 +7,7 @@
 // decline it, one quest at a time.
 //
 // Inviting an address with no account creates an invited account for it at once
-// (src/server/db/features/accounts/users-store.ts), and every later invitation
+// (src/server/db/features/accounts/users-writes.ts), and every later invitation
 // to the address uses that account. Each invitation is emailed with an
 // acceptance link of its own, which works for INVITATION_LINK_LIFETIME_DAYS and
 // only once: following it signs the browser in as the invitee, completes an
@@ -26,7 +26,7 @@ import {
   completeSignUpIn,
   findOrInviteAccount,
   type SignUpDetails,
-} from "@/server/db/features/accounts/users-store.ts";
+} from "@/server/db/features/accounts/users-writes.ts";
 import { inTransaction, type Transaction } from "@/server/db/shared/client.ts";
 import {
   grimoireInvitationOpenTo,

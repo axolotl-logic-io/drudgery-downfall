@@ -7,7 +7,7 @@ import { SITE_COPY } from "@/copy/site.ts";
 import { STARTING_TASKS_NAME } from "@/data/grimoire-templates.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

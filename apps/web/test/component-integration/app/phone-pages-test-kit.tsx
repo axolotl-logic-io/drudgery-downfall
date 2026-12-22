@@ -2,9 +2,9 @@ import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-re
 // Every page of the site, as the phone checks render it
 // (phone-pages.touch.browser.test.tsx): each page's components, from fixed
 // data, in the site's frame. A new page gets an entry in
-// PHONE_PAGES. The test file mocks the stores and actions these pages read,
+// PHONE_PAGES. The test file mocks the reads and actions these pages read,
 // and current-user.ts with current-user-test-kit.ts, so each entry sets the
-// stores' answers through vi.mocked and signs in or out.
+// reads' answers through vi.mocked and signs in or out.
 
 import type { JSX } from "react";
 import { vi } from "vitest";
@@ -36,10 +36,12 @@ import {
   readEssayOutline,
   readParagraphEditor,
 } from "@/server/db/features/essays/essay-reads.ts";
-import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-store.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
+import {
+  getGrimoire,
+  listGrimoires,
+} from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { listGrimoirePeople } from "@/server/db/features/grimoires/membership-reads.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/store.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import {
@@ -140,7 +142,7 @@ function signedInPage(
   };
 }
 
-// Leaves the stores as they are.
+// Leaves the reads as they are.
 function noData(): void {
   // Nothing to set up.
 }

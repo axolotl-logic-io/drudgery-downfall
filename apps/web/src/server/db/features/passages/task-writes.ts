@@ -13,12 +13,12 @@ import {
   type TaskId,
 } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
+import { latestCheckOff } from "@/server/db/features/experience/experience-reads.ts";
 import {
-  latestCheckOff,
   recordCheckOff,
   recordEvents,
   takeBackEvents,
-} from "@/server/db/features/experience/experience-store.ts";
+} from "@/server/db/features/experience/experience-writes.ts";
 import { readPassage } from "@/server/db/features/passages/passage-reads.ts";
 import { passageRows } from "@/server/db/features/passages/task-reads.ts";
 import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";

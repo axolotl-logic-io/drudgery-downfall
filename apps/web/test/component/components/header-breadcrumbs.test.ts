@@ -1,4 +1,4 @@
-// Tests for public Timer and signed-in trails. The quest and scroll stores
+// Tests for public Timer and signed-in trails. The quest and scroll reads
 // return the same values an acting user would see.
 
 import { describe, expect, test, vi } from "vitest";
@@ -38,7 +38,7 @@ const READING: Passage = {
   version: 1,
 };
 
-const stores = vi.hoisted(() => ({
+const reads = vi.hoisted(() => ({
   getGrimoire:
     vi.fn<
       typeof import("@/server/db/features/grimoires/grimoire-reads.ts").getGrimoire
@@ -49,10 +49,10 @@ const stores = vi.hoisted(() => ({
     >(),
 }));
 vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
-  getGrimoire: stores.getGrimoire,
+  getGrimoire: reads.getGrimoire,
 }));
 vi.mock(import("@/server/db/features/passages/passage-reads.ts"), () => ({
-  readGrimoirePassage: stores.readGrimoirePassage,
+  readGrimoirePassage: reads.readGrimoirePassage,
 }));
 const USER = parseUserId("00000000-0000-4000-8000-000000000001");
 
@@ -122,14 +122,14 @@ describe("header breadcrumbs", () => {
         publicBreadcrumbs(path),
       ),
     ).toStrictEqual([[], [], [], []]);
-    expect(stores.getGrimoire).not.toHaveBeenCalled();
+    expect(reads.getGrimoire).not.toHaveBeenCalled();
   });
 
   test.each(quests.status.enumValues)(
     "a %s grimoire's Overview crumb carries its details",
     async (status) => {
       const grimoire = { ...MORNINGS, status };
-      stores.getGrimoire.mockResolvedValue(grimoire);
+      reads.getGrimoire.mockResolvedValue(grimoire);
 
       await expect(
         headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID]),
@@ -138,15 +138,15 @@ describe("header breadcrumbs", () => {
         GRIMOIRES,
         { label: "Mornings", overview: grimoire },
       ]);
-      expect(stores.getGrimoire).toHaveBeenCalledWith(USER, MORNINGS_ID);
+      expect(reads.getGrimoire).toHaveBeenCalledWith(USER, MORNINGS_ID);
     },
   );
 
   test.each([CHORES, READING])(
     "a passage's breadcrumb names it under its grimoire",
     async (passage) => {
-      stores.getGrimoire.mockResolvedValue(MORNINGS);
-      stores.readGrimoirePassage.mockResolvedValue(passage);
+      reads.getGrimoire.mockResolvedValue(MORNINGS);
+      reads.readGrimoirePassage.mockResolvedValue(passage);
 
       await expect(
         headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
@@ -158,7 +158,7 @@ describe("header breadcrumbs", () => {
         { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
         { label: passage.name },
       ]);
-      expect(stores.readGrimoirePassage).toHaveBeenCalledWith(
+      expect(reads.readGrimoirePassage).toHaveBeenCalledWith(
         USER,
         MORNINGS_ID,
         passage.id,
@@ -167,7 +167,7 @@ describe("header breadcrumbs", () => {
   );
 
   test("the Members page sits under its grimoire", async () => {
-    stores.getGrimoire.mockResolvedValue(MORNINGS);
+    reads.getGrimoire.mockResolvedValue(MORNINGS);
 
     await expect(
       headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
@@ -183,8 +183,8 @@ describe("header breadcrumbs", () => {
 
   test("an essay's Export sits under the essay", async () => {
     const essay: Passage = { ...CHORES, name: "Rivers", type: "essay" };
-    stores.getGrimoire.mockResolvedValue(MORNINGS);
-    stores.readGrimoirePassage.mockResolvedValue(essay);
+    reads.getGrimoire.mockResolvedValue(MORNINGS);
+    reads.readGrimoirePassage.mockResolvedValue(essay);
 
     await expect(
       headerBreadcrumbs(MEMBER, ["grimoires", MORNINGS_ID], {
@@ -210,7 +210,7 @@ describe("header breadcrumbs", () => {
   });
 
   test("exposes no private name or parent for foreign or unknown ids", async () => {
-    stores.getGrimoire.mockResolvedValue(undefined);
+    reads.getGrimoire.mockResolvedValue(undefined);
     const trails = await Promise.all(
       ["grimoires", "profile", "settings", "missing"].map((section) =>
         headerBreadcrumbs(MEMBER, [section, "foreign"]),
@@ -218,7 +218,7 @@ describe("header breadcrumbs", () => {
     );
 
     expect(trails).toStrictEqual(trails.map(() => []));
-    expect(stores.getGrimoire).toHaveBeenCalledWith(USER, "foreign");
+    expect(reads.getGrimoire).toHaveBeenCalledWith(USER, "foreign");
     await expect(headerBreadcrumbs(MEMBER, ["missing"])).resolves.toStrictEqual(
       [],
     );
@@ -228,6 +228,6 @@ describe("header breadcrumbs", () => {
     await expect(
       headerBreadcrumbs(MEMBER, ["grimoires", "grimoire", "notes"]),
     ).resolves.toStrictEqual([]);
-    expect(stores.getGrimoire).not.toHaveBeenCalled();
+    expect(reads.getGrimoire).not.toHaveBeenCalled();
   });
 });

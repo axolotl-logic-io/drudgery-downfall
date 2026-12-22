@@ -1,15 +1,13 @@
 // Each user's event counts, one row per point (src/server/db/tables/events.ts).
-// The stores that save what a user does gain and lose counts in the same
+// The writes that save what a user does add and take back counts in the same
 // transaction, so a point is there exactly while what gave it stands.
 import { and, desc, eq, inArray, ne, type SQL } from "drizzle-orm";
 import type {
   Event,
-  Experience,
   RecordedEventKind,
 } from "@/domain/experience/experience.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import type { Database, Transaction } from "@/server/db/shared/client.ts";
 import { events, sharedHealing } from "@/server/db/tables/events.ts";
 import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
@@ -120,50 +118,4 @@ async function takeBackEvents(
   await database.delete(events).where(inArray(events.id, newest));
 }
 
-async function latestCheckOff(
-  db: Database,
-  questId: GrimoireId,
-  taskNumber: number,
-): Promise<
-  | (typeof events.$inferSelect & { readonly recipients: readonly string[] })
-  | undefined
-> {
-  const [row] = await db
-    .select()
-    .from(events)
-    .where(
-      and(
-        eq(events.questId, questId),
-        eq(events.event, "checking-off"),
-        eq(events.source, String(taskNumber)),
-      ),
-    )
-    .orderBy(desc(events.gainedAt), desc(events.id))
-    .limit(1);
-  if (row === undefined) {
-    return undefined;
-  }
-  if (row.checkOffCadence === null) {
-    return { ...row, recipients: [] };
-  }
-  const recipients = await db
-    .select({ userId: sharedHealing.userId })
-    .from(sharedHealing)
-    .where(eq(sharedHealing.eventId, row.id))
-    .orderBy(sharedHealing.userId);
-  return { ...row, recipients: recipients.map(({ userId }) => userId) };
-}
-
-// Experience includes slayings from the same cached replay Home reads.
-async function readExperience(user: UserId): Promise<Experience> {
-  const { experience } = await readActivityNow(user);
-  return experience;
-}
-
-export {
-  latestCheckOff,
-  readExperience,
-  recordCheckOff,
-  recordEvents,
-  takeBackEvents,
-};
+export { recordCheckOff, recordEvents, takeBackEvents };

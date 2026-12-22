@@ -8,8 +8,8 @@ import {
   type PassageNameConflict,
   type StartingPassage,
 } from "@/domain/passages/passage.ts";
-import { recordEvents } from "@/server/db/features/experience/experience-store.ts";
-import { findPassageNameConflict } from "@/server/db/features/passages/passage-name-store.ts";
+import { recordEvents } from "@/server/db/features/experience/experience-writes.ts";
+import { findPassageNameConflict } from "@/server/db/features/passages/passage-name-reads.ts";
 import {
   readPassage,
   toPassage,
@@ -29,7 +29,7 @@ import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { convertTasks } from "./convert-tasks.ts";
 import { moveItemHistory, reserveTaskNumbers } from "./passage-moves.ts";
-import { arrivingPassagePlacement } from "./passage-pin-store.ts";
+import { arrivingPassagePlacement } from "./passage-pin-writes.ts";
 
 // Gives a new quest its starting lists and items in order, with consecutive
 // task numbers. The first list starts pinned. Starting items earn no

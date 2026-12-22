@@ -6,7 +6,7 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
 import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-store.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { tasks } from "@/server/db/tables/passages.ts";

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

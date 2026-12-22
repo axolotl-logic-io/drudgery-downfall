@@ -12,12 +12,12 @@ import type { PassageId } from "@/domain/passages/passage.ts";
 import {
   readGrimoireEntries,
   readGrimoiresTime,
-} from "@/server/db/features/grimoires/grimoire-index-store.ts";
+} from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
 import {
   type GrimoireSearch,
   searchGrimoires,
-} from "@/server/db/features/grimoires/grimoire-search-store.ts";
+} from "@/server/db/features/grimoires/grimoire-search-reads.ts";
 import { listPendingGrimoires } from "@/server/db/features/grimoires/membership-reads.ts";
 import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
 import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads.ts";

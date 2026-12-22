@@ -7,16 +7,14 @@ import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import {
   endEverySession,
   findOrInviteAccount,
-  findUserByEmail,
   type SignUpDetails,
-} from "@/server/db/features/accounts/users-store.ts";
-import {
-  LIFE_NAME,
-  listGrimoires,
-} from "@/server/db/features/grimoires/store.ts";
+} from "@/server/db/features/accounts/users-writes.ts";
+import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { LIFE_NAME } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";

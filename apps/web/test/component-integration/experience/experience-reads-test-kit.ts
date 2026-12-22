@@ -2,11 +2,24 @@
 // src/server/db/features/experience/experience-reads.ts. A test file mounts it
 // with
 //   vi.mock("@/server/db/features/experience/experience-reads.ts", () => import("../experience/experience-reads-test-kit.ts"));
-// It answers from the same experience as experience-store-test-kit.ts.
+// Every user stands at MABEL_EXPERIENCE: counts in each event, partway
+// through a circle.
 
 import { vi } from "vitest";
+import type { Experience } from "@/domain/experience/experience.ts";
 import type * as reads from "@/server/db/features/experience/experience-reads.ts";
-import { readExperience } from "./experience-store-test-kit.ts";
+import { experienceOf } from "@/shared/rules/experience/experience.ts";
+
+const MABEL_EXPERIENCE: Experience = experienceOf({
+  adding: 17,
+  "checking-off": 7,
+  writing: 2,
+  slaying: 0,
+});
+
+const readExperience = vi.fn<typeof reads.readExperience>(() =>
+  Promise.resolve(MABEL_EXPERIENCE),
+);
 
 const readFeedbackTotals = vi.fn<typeof reads.readFeedbackTotals>(
   async (user) => {
@@ -22,4 +35,4 @@ const readFeedbackTotals = vi.fn<typeof reads.readFeedbackTotals>(
   },
 );
 
-export { readFeedbackTotals };
+export { MABEL_EXPERIENCE, readExperience, readFeedbackTotals };

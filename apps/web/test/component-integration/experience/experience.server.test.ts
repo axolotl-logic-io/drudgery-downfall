@@ -3,11 +3,11 @@ import { saveQuickAdd } from "@/actions/passages/quick-add-actions.ts";
 import {
   removeEssay,
   saveParagraph,
-} from "@/server/db/features/essays/essay-store.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
+} from "@/server/db/features/essays/essay-writes.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

@@ -9,10 +9,10 @@ import {
   pinGrimoire,
   placeGrimoirePin,
 } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-store.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

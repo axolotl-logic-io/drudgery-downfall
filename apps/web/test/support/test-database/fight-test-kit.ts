@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
 import { FIGHT_ID, type FightId } from "@/domain/fights/fight.ts";
 import type { MonsterId } from "@/domain/fights/monsters.ts";
-import { ensureLife } from "@/server/db/features/grimoires/store.ts";
+import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { fighters, fightRecords } from "@/server/db/tables/fights.ts";

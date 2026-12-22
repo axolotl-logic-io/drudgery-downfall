@@ -10,7 +10,7 @@ import { requireUser } from "@/server/auth/current-user.ts";
 import {
   pinPassage,
   placePinnedPassage,
-} from "@/server/db/features/passages/passage-pin-store.ts";
+} from "@/server/db/features/passages/passage-pin-writes.ts";
 
 const PIN_ARGUMENTS = z.object({
   questId: GRIMOIRE_ID,

@@ -7,7 +7,7 @@
 import { inArray } from "drizzle-orm";
 import type { User } from "@/domain/accounts/user.ts";
 import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-store.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { users } from "@/server/db/tables/users.ts";
@@ -52,7 +52,7 @@ function testAddress(): string {
 }
 
 // Deletes every user the test made, with everything they own and their
-// address's rate-limit rows. The stores have no delete, so this names the
+// address's rate-limit rows. The app has no such delete, so this names the
 // tables. One statement deletes them all: deleting a team quest's owner
 // and its member apart, at once, would deadlock on the membership row that
 // both cascade to. Their quests go first, so a write the site is still

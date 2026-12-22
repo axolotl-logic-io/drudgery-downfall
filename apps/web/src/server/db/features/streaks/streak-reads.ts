@@ -1,6 +1,6 @@
 // Each Active quest's check-off history and recurring tasks, for Home's table
 // of streaks across quests. The check-off that writes them is in
-// src/server/db/features/streaks/streak-store.ts.
+// src/server/db/features/streaks/streak-writes.ts.
 
 import { and, asc, eq, exists, gte, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";

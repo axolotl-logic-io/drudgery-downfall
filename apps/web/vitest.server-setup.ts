@@ -70,7 +70,7 @@ vi.mock(import("next/cache"), async (importOriginal) => {
   };
 });
 
-// The stores expire kept reads only on the Next server, which sets
+// Writes expire kept reads only on the Next server, which sets
 // NEXT_RUNTIME; the server tests stand in for its Node runtime.
 vi.stubEnv("NEXT_RUNTIME", "nodejs");
 

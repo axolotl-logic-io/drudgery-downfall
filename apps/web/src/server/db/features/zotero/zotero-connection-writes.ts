@@ -1,16 +1,12 @@
 // Users' Zotero connections and the OAuth requests that become them, in
 // Postgres. Each belongs to its user alone
-// (src/server/db/shared/owner-scope.ts). The API key stays in this module and
-// src/zotero/: what pages read is a ZoteroConnection, which holds no key.
+// (src/server/db/shared/owner-scope.ts). The API key stays in this module,
+// zotero-key-reads.ts and src/server/zotero/: what pages read is a
+// ZoteroConnection, which holds no key.
 
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/ids.ts";
-import type { ZoteroConnection } from "@/domain/zotero/zotero-setup.ts";
-import {
-  getDb,
-  inTransaction,
-  type Transaction,
-} from "@/server/db/shared/client.ts";
+import { inTransaction, type Transaction } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import {
   zoteroAuthorizationOwnedBy,
@@ -49,21 +45,6 @@ async function lockZoteroOwner(tx: Transaction, owner: UserId): Promise<void> {
     .from(users)
     .where(eq(users.id, owner))
     .for("no key update");
-}
-
-function readZoteroConnection(
-  owner: UserId,
-): Promise<ZoteroConnection | undefined> {
-  return withAppErrors("readZoteroConnection", async () => {
-    const [row] = await getDb()
-      .select({
-        username: zoteroConnections.username,
-        writeAccess: zoteroConnections.writeAccess,
-      })
-      .from(zoteroConnections)
-      .where(zoteroConnectionOwnedBy(owner));
-    return row;
-  });
 }
 
 // Keeps an OAuth request while the user approves it on Zotero's site, in
@@ -247,7 +228,6 @@ async function endZoteroConnection(
 
 export {
   endZoteroConnection,
-  readZoteroConnection,
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,

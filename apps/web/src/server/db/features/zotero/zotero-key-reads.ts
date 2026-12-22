@@ -1,5 +1,5 @@
-// A user's Zotero connection with its API key, read for the Zotero sync and
-// the connection's own actions.
+// A user's Zotero connection: with its API key, for the Zotero sync and the
+// connection's own actions, or without it.
 
 import type { UserId } from "@/domain/ids.ts";
 import type { ZoteroConnection } from "@/domain/zotero/zotero-setup.ts";
@@ -41,5 +41,21 @@ function readZoteroKey(
   );
 }
 
+// The connection without its key.
+function readZoteroConnection(
+  owner: UserId,
+): Promise<ZoteroConnection | undefined> {
+  return withAppErrors("readZoteroConnection", async () => {
+    const [row] = await getDb()
+      .select({
+        username: zoteroConnections.username,
+        writeAccess: zoteroConnections.writeAccess,
+      })
+      .from(zoteroConnections)
+      .where(zoteroConnectionOwnedBy(owner));
+    return row;
+  });
+}
+
 export type { ZoteroConnectionKey };
-export { readZoteroKey };
+export { readZoteroConnection, readZoteroKey };

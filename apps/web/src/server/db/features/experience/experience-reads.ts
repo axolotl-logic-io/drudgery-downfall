@@ -1,15 +1,19 @@
 // The running totals a feedback notice compares before and after an action.
 // The events that give and take them are in
-// src/server/db/features/experience/experience-store.ts.
+// src/server/db/features/experience/experience-writes.ts.
 
+import { and, desc, eq } from "drizzle-orm";
+import type { Experience } from "@/domain/experience/experience.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
 } from "@/domain/experience/feedback-totals.ts";
 import type { MonsterId } from "@/domain/fights/monsters.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
+import type { Database } from "@/server/db/shared/client.ts";
+import { events, sharedHealing } from "@/server/db/tables/events.ts";
 
 // Use the same replay as Home. Healing is the amount actually
 // restored after the cap, and a hit can deal fractional damage.
@@ -48,4 +52,44 @@ async function readFeedbackTotals(user: UserId): Promise<FeedbackTotals> {
   };
 }
 
-export { readFeedbackTotals };
+async function latestCheckOff(
+  db: Database,
+  questId: GrimoireId,
+  taskNumber: number,
+): Promise<
+  | (typeof events.$inferSelect & { readonly recipients: readonly string[] })
+  | undefined
+> {
+  const [row] = await db
+    .select()
+    .from(events)
+    .where(
+      and(
+        eq(events.questId, questId),
+        eq(events.event, "checking-off"),
+        eq(events.source, String(taskNumber)),
+      ),
+    )
+    .orderBy(desc(events.gainedAt), desc(events.id))
+    .limit(1);
+  if (row === undefined) {
+    return undefined;
+  }
+  if (row.checkOffCadence === null) {
+    return { ...row, recipients: [] };
+  }
+  const recipients = await db
+    .select({ userId: sharedHealing.userId })
+    .from(sharedHealing)
+    .where(eq(sharedHealing.eventId, row.id))
+    .orderBy(sharedHealing.userId);
+  return { ...row, recipients: recipients.map(({ userId }) => userId) };
+}
+
+// Experience includes slayings from the same cached replay Home reads.
+async function readExperience(user: UserId): Promise<Experience> {
+  const { experience } = await readActivityNow(user);
+  return experience;
+}
+
+export { latestCheckOff, readExperience, readFeedbackTotals };

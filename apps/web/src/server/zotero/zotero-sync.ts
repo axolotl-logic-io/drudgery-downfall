@@ -15,7 +15,7 @@ import type {
   PassageNameConflict,
 } from "@/domain/passages/passage.ts";
 import type { SyncProblem } from "@/domain/zotero/zotero.ts";
-import { endZoteroConnection } from "@/server/db/features/zotero/zotero-connection-store.ts";
+import { endZoteroConnection } from "@/server/db/features/zotero/zotero-connection-writes.ts";
 import {
   readZoteroKey,
   type ZoteroConnectionKey,
@@ -28,7 +28,7 @@ import {
   type StartNote,
   type SyncedReference,
   type SyncStart,
-} from "@/server/db/features/zotero/zotero-passage-store.ts";
+} from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import {
   createNote,
   readCollectionItems,

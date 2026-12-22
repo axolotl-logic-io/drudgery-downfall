@@ -6,8 +6,8 @@ import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import { TASK_ID } from "@/domain/passages/task.ts";
 import type { MarkChange } from "@/domain/streaks/streaks.ts";
-import { recordCheckOff } from "@/server/db/features/experience/experience-store.ts";
-import { changeWithin } from "@/server/db/features/passages/task-store.ts";
+import { recordCheckOff } from "@/server/db/features/experience/experience-writes.ts";
+import { changeWithin } from "@/server/db/features/passages/task-writes.ts";
 import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
 import { inTransaction } from "@/server/db/shared/client.ts";
 import {

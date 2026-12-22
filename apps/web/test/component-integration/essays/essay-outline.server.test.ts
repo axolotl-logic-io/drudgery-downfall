@@ -4,12 +4,12 @@ import {
   readEssaySummary,
   readParagraphEditor,
 } from "@/server/db/features/essays/essay-reads.ts";
+import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
 import {
   changeOutline,
   saveParagraph,
-} from "@/server/db/features/essays/essay-store.ts";
-import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+} from "@/server/db/features/essays/essay-writes.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { outlineSummary } from "@/shared/rules/essays/outline.ts";
 import { nodeLabel } from "@/shared/text/essays/prose.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";

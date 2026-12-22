@@ -17,7 +17,7 @@ import type {
 } from "@/domain/essays/paragraph.ts";
 import type { UserId } from "@/domain/ids.ts";
 import type { StoredCitation } from "@/server/db/features/essays/citation-reads.ts";
-import { lockCitationSources } from "@/server/db/features/essays/citation-store.ts";
+import { lockCitationSources } from "@/server/db/features/essays/citation-writes.ts";
 import {
   activeOutline,
   essayScope,
@@ -34,7 +34,7 @@ import {
   type ChangeKind,
   recordWords,
   type WordChange,
-} from "@/server/db/features/essays/essay-word-store.ts";
+} from "@/server/db/features/essays/essay-word-writes.ts";
 import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
 import {
   getDb,

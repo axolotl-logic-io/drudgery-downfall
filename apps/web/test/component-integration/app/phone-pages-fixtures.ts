@@ -1,5 +1,5 @@
 // Stored data for the phone checks (phone-pages-test-kit.tsx), shaped as the
-// stores return it: what each page shows beyond page-fixtures.ts's
+// reads return it: what each page shows beyond page-fixtures.ts's
 // quests.
 
 import type { SignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";

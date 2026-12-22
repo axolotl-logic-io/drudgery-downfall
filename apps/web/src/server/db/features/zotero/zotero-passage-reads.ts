@@ -1,7 +1,7 @@
 // The Zotero List passages a quest's pages show, as the viewer sees them:
 // each list, its references with their checkmarks and notes, and the notes
 // waiting for the next sync. The writes that change them are in
-// src/server/db/features/zotero/zotero-passage-store.ts.
+// src/server/db/features/zotero/zotero-passage-writes.ts.
 
 import { and, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";

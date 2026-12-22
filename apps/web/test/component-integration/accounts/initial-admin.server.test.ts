@@ -4,7 +4,7 @@ import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { endRateLimitWindowsFor } from "@/server/db/features/accounts/rate-limits.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-store.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { sessions } from "@/server/db/tables/sessions.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";

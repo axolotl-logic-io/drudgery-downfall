@@ -16,7 +16,7 @@ import {
 import {
   buryZoteroReference,
   moveZoteroReference,
-} from "@/server/db/features/zotero/zotero-passage-store.ts";
+} from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

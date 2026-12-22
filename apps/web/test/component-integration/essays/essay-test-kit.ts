@@ -4,7 +4,7 @@ import type {
   ParagraphView,
 } from "@/domain/essays/paragraph.ts";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 
 async function testEssay(

@@ -1,5 +1,5 @@
 // Reads the facts for health, experience and fights, and replays them into
-// a user's activity. src/server/db/features/fights/fight-store.ts saves fights.
+// a user's activity. src/server/db/features/fights/fight-writes.ts saves fights.
 import {
   and,
   asc,

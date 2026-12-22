@@ -13,12 +13,12 @@ import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { saveEssayNote } from "@/server/db/features/essays/essay-note-store.ts";
+import { saveEssayNote } from "@/server/db/features/essays/essay-note-writes.ts";
 import {
   changeOutline,
   removeEssay,
   saveParagraph,
-} from "@/server/db/features/essays/essay-store.ts";
+} from "@/server/db/features/essays/essay-writes.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { tidyNote } from "@/shared/text/notes/plain-note.ts";

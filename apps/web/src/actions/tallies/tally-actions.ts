@@ -11,7 +11,7 @@ import {
   incrementTally,
   setTallyDay,
   type TallyResult,
-} from "@/server/db/features/tallies/tally-store.ts";
+} from "@/server/db/features/tallies/tally-writes.ts";
 
 const INCREMENT_REQUEST = z.object({
   questId: GRIMOIRE_ID,

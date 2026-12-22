@@ -4,7 +4,7 @@ import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { NodeId } from "@/domain/essays/outline.ts";
 import type { UserId } from "@/domain/ids.ts";
 import { DELTA } from "@/server/db/features/essays/essay-word-reads.ts";
-import { recordEvents } from "@/server/db/features/experience/experience-store.ts";
+import { recordEvents } from "@/server/db/features/experience/experience-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { databaseInstant } from "@/server/db/shared/database-clock.ts";
 import { dateInTimeZone } from "@/server/db/shared/grimoire-today.ts";

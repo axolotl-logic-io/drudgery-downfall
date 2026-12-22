@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone } from "@/server/db/features/accounts/users-store.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
 import {
   changeOutline,
   saveParagraph,
-} from "@/server/db/features/essays/essay-store.ts";
-import { readEssayTools } from "@/server/db/features/essays/essay-word-reads.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+} from "@/server/db/features/essays/essay-writes.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { essayCitations } from "@/server/db/tables/essays.ts";
 import {

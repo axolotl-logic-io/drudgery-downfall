@@ -1,16 +1,20 @@
 // The schedules of the passages in the user's Active grimoires: the one
 // that colors the header now, and today's passages on Home with their
-// tasks.
+// tasks. Also one passage's schedules, which its settings list.
+
 import { and, asc, eq, inArray } from "drizzle-orm";
+import type { GrimoireId } from "@/domain/ids.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
 import { PASSAGE_KIND } from "@/domain/passages/passage.ts";
 import {
+  type PassageSchedule,
   SCHEDULE_REQUEST,
   type ScheduleColor,
   type ScheduleTask,
   type TodayPassage,
 } from "@/domain/schedules/passage-schedule.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { getDb, type Transaction } from "@/server/db/shared/client.ts";
 import {
   keepGrimoiresRead,
   keepGrimoiresReadToday,
@@ -231,4 +235,72 @@ async function readTodaySchedules(
   return { today, passages: scheduled };
 }
 
-export { readScheduleHeader, readTodaySchedules };
+interface PassageAddress {
+  readonly questId: GrimoireId;
+  readonly listId: PassageId;
+}
+
+type Db = Transaction | ReturnType<typeof getDb>;
+
+// The passage's schedules in start-time order, or undefined when the
+// passage isn't open to user.
+async function schedulesOf(
+  db: Db,
+  user: UserId,
+  { questId, listId }: PassageAddress,
+): Promise<readonly PassageSchedule[] | undefined> {
+  const [passage] = await db
+    .select({ id: passages.id })
+    .from(passages)
+    .where(
+      and(
+        eq(passages.questId, questId),
+        eq(passages.id, listId),
+        passageOpenTo(user),
+      ),
+    );
+  if (passage === undefined) {
+    return undefined;
+  }
+  const rows = await db
+    .select({
+      id: passageSchedules.id,
+      days: passageSchedules.days,
+      startMinute: passageSchedules.startMinute,
+      endMinute: passageSchedules.endMinute,
+      color: passageSchedules.color,
+    })
+    .from(passageSchedules)
+    .where(
+      and(eq(passageSchedules.listId, listId), passageScheduleOpenTo(user)),
+    )
+    .orderBy(
+      asc(passageSchedules.startMinute),
+      asc(passageSchedules.createdAt),
+      asc(passageSchedules.id),
+    );
+  return rows.flatMap(({ id, ...fields }) => {
+    const schedule = SCHEDULE_REQUEST.safeParse(fields).data;
+    if (schedule === undefined) {
+      return [];
+    }
+    return [{ id, ...schedule }];
+  });
+}
+
+function readPassageSchedules(
+  user: UserId,
+  passage: PassageAddress,
+): Promise<readonly PassageSchedule[] | undefined> {
+  return withAppErrors("readPassageSchedules", () =>
+    schedulesOf(getDb(), user, passage),
+  );
+}
+
+export {
+  type PassageAddress,
+  readPassageSchedules,
+  readScheduleHeader,
+  readTodaySchedules,
+  schedulesOf,
+};

@@ -35,8 +35,8 @@ import {
   type ZoteroNoteId,
   type ZoteroReferenceId,
 } from "@/domain/zotero/zotero.ts";
-import { findPassageNameConflict } from "@/server/db/features/passages/passage-name-store.ts";
-import { arrivingPassagePlacement } from "@/server/db/features/passages/passage-pin-store.ts";
+import { findPassageNameConflict } from "@/server/db/features/passages/passage-name-reads.ts";
+import { arrivingPassagePlacement } from "@/server/db/features/passages/passage-pin-writes.ts";
 import type { ReferenceRow } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import { orUndefined } from "@/server/db/features/zotero/zotero-values.ts";
 import {

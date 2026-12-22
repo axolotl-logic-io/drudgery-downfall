@@ -1,90 +1,23 @@
-// A passage's schedules: the reads its settings list, and the writes that
-// add, change and remove one. Everyone a passage is open to may change its
-// schedules.
-import { and, asc, eq } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import {
-  type PassageSchedule,
-  SCHEDULE_REQUEST,
-  type ScheduleRequest,
+// Adds, changes and removes a passage's schedules. Everyone a passage is
+// open to may change its schedules.
+
+import { and, eq } from "drizzle-orm";
+import type { UserId } from "@/domain/ids.ts";
+import type {
+  PassageSchedule,
+  ScheduleRequest,
 } from "@/domain/schedules/passage-schedule.ts";
+import {
+  type PassageAddress,
+  schedulesOf,
+} from "@/server/db/features/schedules/schedule-reads.ts";
 import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
-import {
-  getDb,
-  inTransaction,
-  type Transaction,
-} from "@/server/db/shared/client.ts";
+import { inTransaction, type Transaction } from "@/server/db/shared/client.ts";
 import { lockPassageGrimoires } from "@/server/db/shared/grimoire-write-lock.ts";
-import {
-  passageOpenTo,
-  passageScheduleOpenTo,
-} from "@/server/db/shared/owner-scope.ts";
+import { passageScheduleOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
-import { passageSchedules, passages } from "@/server/db/tables/passages.ts";
+import { passageSchedules } from "@/server/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-
-interface PassageAddress {
-  readonly questId: GrimoireId;
-  readonly listId: PassageId;
-}
-
-type Db = Transaction | ReturnType<typeof getDb>;
-
-// The passage's schedules in start-time order, or undefined when the
-// passage isn't open to user.
-async function schedulesOf(
-  db: Db,
-  user: UserId,
-  { questId, listId }: PassageAddress,
-): Promise<readonly PassageSchedule[] | undefined> {
-  const [passage] = await db
-    .select({ id: passages.id })
-    .from(passages)
-    .where(
-      and(
-        eq(passages.questId, questId),
-        eq(passages.id, listId),
-        passageOpenTo(user),
-      ),
-    );
-  if (passage === undefined) {
-    return undefined;
-  }
-  const rows = await db
-    .select({
-      id: passageSchedules.id,
-      days: passageSchedules.days,
-      startMinute: passageSchedules.startMinute,
-      endMinute: passageSchedules.endMinute,
-      color: passageSchedules.color,
-    })
-    .from(passageSchedules)
-    .where(
-      and(eq(passageSchedules.listId, listId), passageScheduleOpenTo(user)),
-    )
-    .orderBy(
-      asc(passageSchedules.startMinute),
-      asc(passageSchedules.createdAt),
-      asc(passageSchedules.id),
-    );
-  return rows.flatMap(({ id, ...fields }) => {
-    const schedule = SCHEDULE_REQUEST.safeParse(fields).data;
-    if (schedule === undefined) {
-      return [];
-    }
-    return [{ id, ...schedule }];
-  });
-}
-
-function readPassageSchedules(
-  user: UserId,
-  passage: PassageAddress,
-): Promise<readonly PassageSchedule[] | undefined> {
-  return withAppErrors("readPassageSchedules", () =>
-    schedulesOf(getDb(), user, passage),
-  );
-}
 
 // Runs change once the passage's quest is locked, then answers with the
 // passage's schedules, or undefined when the passage or the schedule
@@ -183,4 +116,4 @@ function removePassageSchedule(
   });
 }
 
-export { readPassageSchedules, removePassageSchedule, savePassageSchedule };
+export { removePassageSchedule, savePassageSchedule };

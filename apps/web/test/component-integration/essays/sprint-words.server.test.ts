@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-store.ts";
-import { saveParagraph } from "@/server/db/features/essays/essay-store.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
-import { readSprintWords } from "@/server/db/features/timer/sprint-word-store.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { saveParagraph } from "@/server/db/features/essays/essay-writes.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import { readSprintWords } from "@/server/db/features/timer/sprint-word-reads.ts";
 import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

@@ -1,7 +1,7 @@
 import { and, inArray, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { ListPassageKind } from "@/domain/passages/passage.ts";
-import { takeBackEvents } from "@/server/db/features/experience/experience-store.ts";
+import { takeBackEvents } from "@/server/db/features/experience/experience-writes.ts";
 import type { Transaction } from "@/server/db/shared/client.ts";
 import { taskOpenTo } from "@/server/db/shared/owner-scope.ts";
 import { tasks } from "@/server/db/tables/passages.ts";

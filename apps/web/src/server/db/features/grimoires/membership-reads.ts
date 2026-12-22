@@ -1,6 +1,7 @@
 // Quest membership as its pages and link pages read it: who a quest is open
 // to, the invitations waiting for a user, and what an acceptance link
-// invites to. Reads only; the membership store changes them.
+// invites to. The writes that change them are in
+// src/server/db/features/grimoires/membership-writes.ts.
 
 import { and, asc, desc, eq, gt } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";

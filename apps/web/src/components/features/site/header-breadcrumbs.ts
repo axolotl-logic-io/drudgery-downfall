@@ -73,7 +73,7 @@ function publicBreadcrumbs(
 
 // Grimoires, each grimoire, Timer and Badlands start their trail at Home.
 // Profile and Settings stand alone.
-// Resolve names only through the same acting-user stores as the page. Unknown
+// Resolve names only through the same acting-user reads as the page. Unknown
 // or inaccessible destinations, such as Invitations for anyone but an admin,
 // expose no trail. The last item is the page's heading, so it is worded as
 // the page names itself. The header slot calls this on

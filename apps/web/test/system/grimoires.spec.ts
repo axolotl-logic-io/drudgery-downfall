@@ -3,7 +3,7 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

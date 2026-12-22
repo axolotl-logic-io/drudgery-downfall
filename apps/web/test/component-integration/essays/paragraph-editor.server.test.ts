@@ -7,7 +7,7 @@ import {
 import {
   changeOutline,
   saveParagraph,
-} from "@/server/db/features/essays/essay-store.ts";
+} from "@/server/db/features/essays/essay-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { essayCitations, essayWordChanges } from "@/server/db/tables/essays.ts";
 import { users } from "@/server/db/tables/users.ts";

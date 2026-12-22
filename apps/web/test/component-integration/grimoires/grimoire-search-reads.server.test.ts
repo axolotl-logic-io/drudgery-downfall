@@ -3,21 +3,21 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { ListPassageKind, Passage } from "@/domain/passages/passage.ts";
 import type { Task } from "@/domain/passages/task.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-store.ts";
-import { saveParagraph } from "@/server/db/features/essays/essay-store.ts";
-import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-store.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { saveParagraph } from "@/server/db/features/essays/essay-writes.ts";
+import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
-  listGrimoires,
-} from "@/server/db/features/grimoires/store.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+} from "@/server/db/features/grimoires/grimoire-writes.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import {
   incrementTally,
   setTallyDay,
-} from "@/server/db/features/tallies/tally-store.ts";
+} from "@/server/db/features/tallies/tally-writes.ts";
 import { readZoteroReferences } from "@/server/db/features/zotero/zotero-passage-reads.ts";
-import { buryZoteroReference } from "@/server/db/features/zotero/zotero-passage-store.ts";
+import { buryZoteroReference } from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import { addDays, localDate } from "@/shared/rules/streaks/streaks.ts";
 import {
   addInvitee,

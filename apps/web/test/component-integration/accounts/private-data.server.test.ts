@@ -4,8 +4,8 @@
 // them. Below the pages, one shared quest is tried by each of the five
 // roles: its owner, an accepted member, a pending invitee, a removed member and
 // a stranger. The access predicates of src/server/db/shared/owner-scope.ts open
-// its rows to the owner and the member alone, and the stores and Server
-// Actions built on them let the owner and the member read and change it,
+// its rows to the owner and the member alone, and the reads, writes and
+// Server Actions built on them let the owner and the member read and change it,
 // while the other three read nothing and change nothing.
 
 import { and, eq, type SQL } from "drizzle-orm";
@@ -32,16 +32,18 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/ids.ts";
 import type { TaskChange } from "@/domain/passages/task.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-store.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
+import {
+  getGrimoire,
+  listGrimoires,
+} from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import {
   readGrimoirePassage,
   readPassages,
 } from "@/server/db/features/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { readStreakGrimoires } from "@/server/db/features/streaks/streak-reads.ts";
 import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";

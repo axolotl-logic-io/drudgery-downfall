@@ -6,9 +6,9 @@ import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import { LIST_PASSAGE_KIND, PASSAGE_ID } from "@/domain/passages/passage.ts";
 import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { checkQuickAddText } from "@/shared/rules/passages/quick-add.ts";
 
 type QuickAddResult =

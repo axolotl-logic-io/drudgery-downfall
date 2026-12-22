@@ -29,7 +29,7 @@ const PASSAGE_KIND = z.enum([
 ]);
 type PassageKind = z.infer<typeof PASSAGE_KIND>;
 
-// One of a quest's lists, as the pages, views and stores share it.
+// One of a quest's lists, as the pages, reads and writes share it.
 interface Passage {
   readonly id: PassageId;
   readonly name: string;

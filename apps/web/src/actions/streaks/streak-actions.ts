@@ -5,7 +5,7 @@ import { HOME_COPY } from "@/copy/home.ts";
 import type { GrimoireActionResult } from "@/domain/grimoires/grimoire-action.ts";
 import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { markTaskPeriod } from "@/server/db/features/streaks/streak-store.ts";
+import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 
 const MARK_REQUEST = z.object({
   questId: GRIMOIRE_ID,

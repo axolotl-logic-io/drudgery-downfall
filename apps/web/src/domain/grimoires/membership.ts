@@ -1,4 +1,4 @@
-// What the membership store, its Server Actions, the copy and the browser
+// What the membership writes, their Server Actions, the copy and the browser
 // share about quest membership and invitations. The browser imports this
 // module, so it imports nothing server-only.
 

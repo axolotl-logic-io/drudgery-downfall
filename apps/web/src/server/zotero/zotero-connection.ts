@@ -10,7 +10,7 @@ import {
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,
-} from "@/server/db/features/zotero/zotero-connection-store.ts";
+} from "@/server/db/features/zotero/zotero-connection-writes.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { readZoteroClientIfSet } from "@/server/infrastructure/env.ts";
 import {

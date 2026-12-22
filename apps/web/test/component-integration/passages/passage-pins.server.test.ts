@@ -17,9 +17,9 @@ import { readPassagePins } from "@/server/db/features/passages/passage-pin-reads
 import {
   pinPassage,
   placePinnedPassage,
-} from "@/server/db/features/passages/passage-pin-store.ts";
+} from "@/server/db/features/passages/passage-pin-writes.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

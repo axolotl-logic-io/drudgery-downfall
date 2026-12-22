@@ -9,11 +9,11 @@ import {
   SCHEDULE_REQUEST,
 } from "@/domain/schedules/passage-schedule.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
+import { readPassageSchedules } from "@/server/db/features/schedules/schedule-reads.ts";
 import {
-  readPassageSchedules,
   removePassageSchedule,
   savePassageSchedule,
-} from "@/server/db/features/schedules/schedule-store.ts";
+} from "@/server/db/features/schedules/schedule-writes.ts";
 
 // The passage's schedules after the action, or why it couldn't run.
 type ScheduleResult =

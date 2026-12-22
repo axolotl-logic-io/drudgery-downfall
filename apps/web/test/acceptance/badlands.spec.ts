@@ -2,7 +2,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { User } from "@/domain/accounts/user.ts";
-import { recordEvents } from "@/server/db/features/experience/experience-store.ts";
+import { recordEvents } from "@/server/db/features/experience/experience-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { GNOME } from "../support/fights-test-kit.ts";
 import {

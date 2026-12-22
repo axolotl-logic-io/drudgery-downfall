@@ -15,8 +15,10 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import type { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import type { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import type { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+import type {
+  getGrimoire,
+  listGrimoires,
+} from "@/server/db/features/grimoires/grimoire-reads.ts";
 import type { readSharedTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { DEFAULT_THEME, type Theme } from "@/shared/themes/themes.ts";
 import {
@@ -45,10 +47,6 @@ import { inSiteFrame } from "./site-frame-test-kit.tsx";
 import { siteHeaderAt } from "./site-header-test-kit.tsx";
 
 vi.mock(
-  import("@/server/db/features/experience/experience-store.ts"),
-  () => import("../experience/experience-store-test-kit.ts"),
-);
-vi.mock(
   import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../experience/experience-reads-test-kit.ts"),
 );
@@ -58,11 +56,9 @@ vi.mock(
   () => import("../auth/current-user-test-kit.ts"),
 );
 
-// The stores the pages read, whose answers each PHONE_PAGES entry sets.
+// The reads the pages use, whose answers each PHONE_PAGES entry sets.
 vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
   getGrimoire: vi.fn<typeof getGrimoire>(),
-}));
-vi.mock(import("@/server/db/features/grimoires/store.ts"), () => ({
   listGrimoires: vi.fn<typeof listGrimoires>(),
 }));
 

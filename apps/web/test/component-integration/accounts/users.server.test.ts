@@ -1,16 +1,13 @@
-// The user store against the test database: which rows its reads find, and
-// what ending every session leaves. users-store.test.ts reads rows as
-// users.
+// Users against the test database: which rows the reads find, and
+// what ending every session leaves.
 
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/accounts/user.ts";
 import { auth } from "@/server/auth/better-auth.ts";
 import { newSessionCookie } from "@/server/auth/sessions.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import {
-  endEverySession,
-  findUserByEmail,
-} from "@/server/db/features/accounts/users-store.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
+import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
 
@@ -25,7 +22,7 @@ async function startSession(user: User): Promise<() => Promise<string>> {
     (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
 }
 
-describe("users store", () => {
+describe("users", () => {
   test("an account is found by its address in any case, with spaces around", async () => {
     const user = await testUser();
 

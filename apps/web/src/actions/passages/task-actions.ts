@@ -10,7 +10,7 @@ import {
   type PassageHistoryRequest,
 } from "@/domain/passages/task.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { AppError } from "@/shared/errors/app-error.ts";
 
 interface SavedPassageChangeAction extends SavedGrimoireAction {

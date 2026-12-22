@@ -4,13 +4,13 @@ import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-store.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readActivity } from "@/server/db/features/health/health-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { readTaskHistory } from "@/server/db/features/streaks/streak-reads.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import {

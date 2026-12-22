@@ -1,4 +1,4 @@
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
 // Recurring tasks and daily streaks, against the test database: a recurring task checked
 // off before its period ends in its quest owner's time zone (midnight, or
 // Sunday for a weekly one) reads unchecked after it, and the quest's
@@ -11,20 +11,20 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { PassageHistoryRequest, Task } from "@/domain/passages/task.ts";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-store.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import {
   readTasks,
   readTasksNow,
 } from "@/server/db/features/passages/task-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import {
   readRecurringTasks,
   readStreakGrimoires,
   readTaskHistory,
 } from "@/server/db/features/streaks/streak-reads.ts";
-import { markTaskPeriod } from "@/server/db/features/streaks/streak-store.ts";
+import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
 import { tasks } from "@/server/db/tables/passages.ts";

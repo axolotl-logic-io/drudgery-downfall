@@ -16,7 +16,7 @@ function areUnique(values: readonly unknown[]): boolean {
   return new Set(values).size === values.length;
 }
 
-// A schedule as its form asks for it, and as the store saves it.
+// A schedule as its form asks for it, and as the database saves it.
 const SCHEDULE_REQUEST = z
   .object({
     days: z

@@ -18,13 +18,16 @@ import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/grimoire-members.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import {
   endEverySession,
-  findUserByEmail,
   saveUserName,
-} from "@/server/db/features/accounts/users-store.ts";
-import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-store.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+} from "@/server/db/features/accounts/users-writes.ts";
+import { readGrimoireEntries } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
+import {
+  getGrimoire,
+  listGrimoires,
+} from "@/server/db/features/grimoires/grimoire-reads.ts";
 import {
   listGrimoirePeople,
   listPendingGrimoires,
@@ -33,10 +36,9 @@ import {
 import {
   answerInvitation,
   removeFromGrimoire,
-} from "@/server/db/features/grimoires/membership-store.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+} from "@/server/db/features/grimoires/membership-writes.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";
 import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";

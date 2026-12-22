@@ -8,7 +8,7 @@ import { CADENCES } from "@/shared/constants/streaks.ts";
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;
 
-// One of a list's items, as the pages, views and stores share it, with
+// One of a list's items, as the pages, reads and writes share it, with
 // checkedOff as it counts when it was read.
 interface Task {
   id: TaskId;

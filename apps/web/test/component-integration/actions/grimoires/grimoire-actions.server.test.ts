@@ -1,12 +1,12 @@
 // Starting quests, in the test database: what New quest makes from a name
-// and an optional Why, as the stores give it to the pages.
+// and an optional Why, as the reads give it to the pages.
 
 import { describe, expect, test } from "vitest";
 import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";

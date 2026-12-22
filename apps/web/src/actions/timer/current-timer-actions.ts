@@ -4,7 +4,7 @@ import { z } from "zod";
 import { USER_ID } from "@/domain/ids.ts";
 import type { CurrentTimer } from "@/domain/timer/current-timer.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
-import { startCurrentTimer } from "@/server/db/features/timer/current-timer-store.ts";
+import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";
 import { parseTimerDurations } from "@/shared/text/timer/schedule.ts";
 
 const START = z.object({

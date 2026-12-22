@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { saveZoteroConnection } from "@/server/db/features/zotero/zotero-connection-store.ts";
+import { saveZoteroConnection } from "@/server/db/features/zotero/zotero-connection-writes.ts";
 import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
 import { readAccess } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { processSetting } from "../../../../scripts/node-environment.ts";

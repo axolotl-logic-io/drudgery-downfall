@@ -1,5 +1,5 @@
-// The user a stored row holds, as the stores read users. Reads and writes both
-// build users from the users table this way.
+// The user a stored row holds. Reads and writes both build users from the
+// users table this way.
 
 import type { AccountState, User } from "@/domain/accounts/user.ts";
 import type { users } from "@/server/db/tables/users.ts";

@@ -49,10 +49,6 @@ import { usePathname, useSearchParams } from "./router-test-kit.ts";
 
 // SignedInHeader reads the session and reports experience gains.
 vi.mock(
-  import("@/server/db/features/experience/experience-store.ts"),
-  () => import("../experience/experience-store-test-kit.ts"),
-);
-vi.mock(
   import("@/server/db/features/experience/experience-reads.ts"),
   () => import("../experience/experience-reads-test-kit.ts"),
 );

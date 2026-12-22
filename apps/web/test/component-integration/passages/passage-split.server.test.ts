@@ -3,7 +3,7 @@
 // the item back.
 
 import { describe, expect, test } from "vitest";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import {

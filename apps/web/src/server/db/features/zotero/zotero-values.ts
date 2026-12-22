@@ -1,5 +1,4 @@
-// Values the Zotero List passage stores share, whether they read or write
-// them.
+// Values that the reads and writes of Zotero List passages share.
 
 function orUndefined<T>(value: T | null): T | undefined {
   if (value === null) {

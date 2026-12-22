@@ -12,7 +12,7 @@ import {
   placeGrimoirePin,
   setGrimoirePinPassages,
 } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
-import { ensureLife } from "@/server/db/features/grimoires/store.ts";
+import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
 
 const MAX_PINNED_PASSAGES = 200;
 

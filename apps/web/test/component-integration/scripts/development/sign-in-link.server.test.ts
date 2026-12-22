@@ -4,8 +4,8 @@
 // state.
 import { describe, expect, test } from "vitest";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-store.ts";
-import { listGrimoires } from "@/server/db/features/grimoires/store.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
+import { listGrimoires } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
 import { createSignInLink } from "../../../../scripts/development/sign-in-link.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";

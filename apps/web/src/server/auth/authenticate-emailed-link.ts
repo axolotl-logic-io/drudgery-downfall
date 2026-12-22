@@ -4,9 +4,9 @@ import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads
 import {
   completeSignUp,
   type SignUpDetails,
-} from "@/server/db/features/accounts/users-store.ts";
-import { acceptInvitationLink } from "@/server/db/features/grimoires/membership-store.ts";
-import { ensureLife } from "@/server/db/features/grimoires/store.ts";
+} from "@/server/db/features/accounts/users-writes.ts";
+import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
+import { acceptInvitationLink } from "@/server/db/features/grimoires/membership-writes.ts";
 import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 
 type LinkAuthentication =

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
-import { startCurrentTimer } from "@/server/db/features/timer/current-timer-store.ts";
+import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";
 import { timerPath } from "@/shared/paths/timer-path.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

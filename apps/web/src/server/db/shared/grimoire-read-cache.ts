@@ -1,4 +1,4 @@
-// How the stores keep their reads of quests
+// How cached reads of quests are kept
 // (src/server/db/shared/read-cache.ts). A read through one quest is tagged with
 // that quest. A read across the user's quests, such as Home's, is tagged with
 // every quest open to them, so a change in any of them, including one that adds

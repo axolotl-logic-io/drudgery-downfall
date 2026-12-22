@@ -5,7 +5,7 @@ import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
 import type { SprintWords } from "@/domain/timer/sprints.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
-import { readSprintWords } from "@/server/db/features/timer/sprint-word-store.ts";
+import { readSprintWords } from "@/server/db/features/timer/sprint-word-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
 
 const REQUEST = z.object({

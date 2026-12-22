@@ -19,7 +19,7 @@
 // those changes to Zotero with the owner's own Zotero connection. A Zotero
 // connection, and an OAuth request that may become one, belong to their
 // user alone, and no page or response shows their keys
-// (src/server/db/features/zotero/zotero-connection-store.ts).
+// (src/server/db/features/zotero/zotero-connection-writes.ts).
 //
 // A pending quest invitation is not membership: it opens nothing of the
 // quest to its invitee but the quest's name, the inviter's name and the

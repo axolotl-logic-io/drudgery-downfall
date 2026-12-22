@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 // Next keys a "use cache" function's result by its arguments
-// (src/server/db/shared/read-cache.ts), so a cached store read that took no
+// (src/server/db/shared/read-cache.ts), so a cached read that took no
 // reader could serve one user another's rows. Every one takes the acting user
 // first; the session check, kept per browser ("use cache: private"), takes
 // none.
@@ -38,7 +38,7 @@ function sharedCachedFunctions(): { name: string; parameters: string }[] {
 }
 
 describe("read cache keys", () => {
-  test("every cached store read takes its reader first", () => {
+  test("every cached read takes its reader first", () => {
     const cached = sharedCachedFunctions();
 
     expect(cached.map(({ name }) => name)).toContain("readGrimoireEntries");

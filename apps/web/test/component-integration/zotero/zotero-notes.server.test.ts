@@ -11,13 +11,13 @@ import type {
   ZoteroPassage,
   ZoteroReference,
 } from "@/domain/zotero/zotero-passage.ts";
-import { saveUserName } from "@/server/db/features/accounts/users-store.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-store.ts";
+import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
+import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import {
   discardZoteroChanges,
   markZoteroReference,
   saveZoteroNote,
-} from "@/server/db/features/zotero/zotero-passage-store.ts";
+} from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";

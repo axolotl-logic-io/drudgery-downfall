@@ -1,15 +1,15 @@
-// Multi-user quests made through the membership store, as on the Members tab
+// Multi-user quests made through the membership writes, as on the Members tab
 // and in invitations on Quests, for the server, system and acceptance tests.
 
 import type { User } from "@/domain/accounts/user.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
-import { findUserByEmail } from "@/server/db/features/accounts/users-store.ts";
+import { findUserByEmail } from "@/server/db/features/accounts/users-reads.ts";
 import {
   answerInvitation,
   type InviteResult,
   inviteToGrimoire,
   removeFromGrimoire,
-} from "@/server/db/features/grimoires/membership-store.ts";
+} from "@/server/db/features/grimoires/membership-writes.ts";
 
 const SITE = "http://localhost:3494";
 

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/db/features/passages/task-reads.ts";
 import { getDb } from "@/server/db/shared/client.ts";

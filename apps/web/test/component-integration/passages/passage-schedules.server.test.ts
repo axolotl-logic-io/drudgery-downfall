@@ -8,18 +8,18 @@ import type { User } from "@/domain/accounts/user.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/store.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
+import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
 import {
+  readPassageSchedules,
   readScheduleHeader,
   readTodaySchedules,
 } from "@/server/db/features/schedules/schedule-reads.ts";
 import {
-  readPassageSchedules,
   removePassageSchedule,
   savePassageSchedule,
-} from "@/server/db/features/schedules/schedule-store.ts";
+} from "@/server/db/features/schedules/schedule-writes.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,

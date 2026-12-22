@@ -22,7 +22,7 @@
 //   up through the site. The account the site makes for it is deleted when
 //   the test ends.
 // - `testData` makes the account's quests through the app's
-//   stores, and adds manual sections through the manual index, in the test
+//   writes, and adds manual sections through the manual index, in the test
 //   database (testData in data-test-kit.ts). The sections are removed when
 //   the test ends.
 // - Every test fails if a page of its browser logs an error to the console

@@ -1,10 +1,10 @@
 // Quests, stored in Postgres. A quest is open to its owner and its accepted
 // members (src/server/db/shared/owner-scope.ts): every function takes the
-// acting user first and reads only quests open to them. An id from outside the code, such as a
-// route parameter, is looked up as a string; anything malformed, unknown or
-// another user's is not found.
+// acting user first and changes only quests open to them. An id from outside
+// the code, such as a route parameter, is looked up as a string; anything
+// malformed, unknown or another user's is not found.
 
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   DEFAULT_GRIMOIRE_PASSAGES,
   GRIMOIRE_TEMPLATES,
@@ -20,36 +20,14 @@ import {
   GRIMOIRE_COLUMNS,
   toGrimoires,
 } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { SHARING_COLUMNS } from "@/server/db/features/grimoires/grimoire-sharing.ts";
-import { seedPassages } from "@/server/db/features/passages/passage-store.ts";
+import { seedPassages } from "@/server/db/features/passages/passage-writes.ts";
 import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
 import { getDb, inTransaction } from "@/server/db/shared/client.ts";
 import { grimoireOpenTo } from "@/server/db/shared/owner-scope.ts";
-import { expireReads, keepRead } from "@/server/db/shared/read-cache.ts";
+import { expireReads } from "@/server/db/shared/read-cache.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
-
-// The quests open to the user, their own and those they are a member of,
-// newest first.
-async function listGrimoires(user: UserId): Promise<Grimoire[]> {
-  "use cache";
-  const found = await withAppErrors("listQuests", async () =>
-    toGrimoires(
-      user,
-      await getDb()
-        .select({ ...GRIMOIRE_COLUMNS, ...SHARING_COLUMNS })
-        .from(quests)
-        .where(grimoireOpenTo(user))
-        .orderBy(desc(quests.createdAt)),
-    ),
-  );
-  keepRead(
-    user,
-    found.map(({ id }) => id),
-  );
-  return found;
-}
 
 interface GrimoireStartOptions {
   readonly startingContext?: string;
@@ -258,7 +236,6 @@ export {
   createGrimoire,
   ensureLife,
   LIFE_NAME,
-  listGrimoires,
   renameGrimoire,
   startGrimoire,
 };

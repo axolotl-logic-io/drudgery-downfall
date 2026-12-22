@@ -14,20 +14,22 @@ import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/domain/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
 import { readParagraphEditor } from "@/server/db/features/essays/essay-reads.ts";
-import { saveParagraph } from "@/server/db/features/essays/essay-store.ts";
-import { readExperience } from "@/server/db/features/experience/experience-store.ts";
+import { saveParagraph } from "@/server/db/features/essays/essay-writes.ts";
+import { readExperience } from "@/server/db/features/experience/experience-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-store.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-store.ts";
-import { readZoteroConnection } from "@/server/db/features/zotero/zotero-connection-store.ts";
-import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
+import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import {
+  readZoteroConnection,
+  readZoteroKey,
+} from "@/server/db/features/zotero/zotero-key-reads.ts";
 import { readZoteroPassage } from "@/server/db/features/zotero/zotero-passage-reads.ts";
 import {
   discardZoteroChanges,
   markZoteroReference,
   removeZoteroPassage,
   saveZoteroPassageSettings,
-} from "@/server/db/features/zotero/zotero-passage-store.ts";
+} from "@/server/db/features/zotero/zotero-passage-writes.ts";
 import {
   beginZoteroConnection,
   disconnectZotero,

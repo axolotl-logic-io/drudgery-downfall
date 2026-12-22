@@ -1,6 +1,6 @@
 // The tallies of a quest's tally lists, with their totals on the last
 // TALLY_DAYS dates up to the quest's today (src/shared/constants/tallies.ts).
-// The changes to them are in src/server/db/features/tallies/tally-store.ts.
+// The changes to them are in src/server/db/features/tallies/tally-writes.ts.
 
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
