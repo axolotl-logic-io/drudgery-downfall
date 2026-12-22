@@ -1,4 +1,4 @@
-import { TimerDial } from "@/shared/presentation/timer/timer-dial.tsx";
+import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 // The timer's dial: its rings, seal, inscriptions, and markers.

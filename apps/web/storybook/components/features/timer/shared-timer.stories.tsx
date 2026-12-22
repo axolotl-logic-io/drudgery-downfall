@@ -1,4 +1,4 @@
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
+import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   SHARED_TIMER_ACCOUNT,

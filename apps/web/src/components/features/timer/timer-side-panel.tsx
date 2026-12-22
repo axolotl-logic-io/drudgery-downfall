@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useCallback, useRef, useState } from "react";
-import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
+import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { usePanelLayout } from "@/hooks/use-panel-layout.ts";

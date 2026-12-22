@@ -1,5 +1,5 @@
-import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
-import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
+import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
+import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import type { CurrentTimer } from "@/shared/domain/timer/current-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {

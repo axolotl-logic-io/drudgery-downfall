@@ -21,7 +21,7 @@ import SettingsPage from "@/app/settings/page.tsx";
 import SignUpPage from "@/app/signup/page.tsx";
 import FixedTimerPage from "@/app/timer/[work]/[break]/[start]/page.tsx";
 import TimerPage from "@/app/timer/page.tsx";
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
+import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import {

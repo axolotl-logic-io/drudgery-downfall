@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
-import { InvalidTimer } from "@/client/features/timer/timer-display.tsx";
+import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
+import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
+import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { parseUserId } from "@/shared/domain/ids.ts";
@@ -9,7 +10,6 @@ import {
   isTimerFocus,
   TIMER_MODE_PARAM,
 } from "@/shared/domain/timer/schedule.ts";
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

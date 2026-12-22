@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { type JSX, useCallback, useLayoutEffect, useState } from "react";
-import { TimerFace } from "@/client/features/timer/timer-display.tsx";
+import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
+import { TimerFace } from "@/components/features/timer/timer-display.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { DialogActions } from "@/components/ui/dialog-actions.tsx";
@@ -21,7 +22,6 @@ import {
   timerPhaseAt,
 } from "@/shared/domain/timer/schedule.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
-import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,

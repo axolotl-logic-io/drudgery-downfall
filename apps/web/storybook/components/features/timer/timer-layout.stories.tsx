@@ -1,4 +1,4 @@
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
+import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 // The timer page's frame: a reading column, or a full viewport while running.

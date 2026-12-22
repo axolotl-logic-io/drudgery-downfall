@@ -74,7 +74,7 @@ const FEATURE_STYLES = Object.values(
   import.meta.glob<string>(
     [
       "/src/components/features/fights/fight-layout.css",
-      "/src/shared/presentation/timer/timer-layout.css",
+      "/src/components/features/timer/timer-layout.css",
     ],
     { query: "?raw", import: "default", eager: true },
   ),

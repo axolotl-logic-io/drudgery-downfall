@@ -1,9 +1,10 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
-import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
-import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
 import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
+import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
+import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
+import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { useAccountTimer } from "@/hooks/use-account-timer.ts";
@@ -13,7 +14,6 @@ import {
   SCHEDULE,
   type TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import type { Theme } from "@/shared/themes/themes.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();

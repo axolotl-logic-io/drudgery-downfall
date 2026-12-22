@@ -1,9 +1,9 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { CopyTimerUrl } from "@/client/features/timer/copy-timer-url.tsx";
-import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
-import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
+import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
+import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
+import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { NativeSelectField } from "@/components/ui/field.tsx";
 import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";

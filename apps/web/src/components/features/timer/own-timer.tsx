@@ -1,11 +1,11 @@
 "use client";
 
 import type { JSX } from "react";
-import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
+import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
+import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { usePanelSchedule } from "@/hooks/use-panel-schedule.ts";
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 
 // The Timer page: the timer the Timer panel runs, or where to start one.
 function OwnTimer(): JSX.Element {

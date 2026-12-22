@@ -1,7 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
-import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
+import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";

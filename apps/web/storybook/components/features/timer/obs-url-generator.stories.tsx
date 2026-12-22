@@ -1,4 +1,4 @@
-import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
+import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { USER_ID } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";

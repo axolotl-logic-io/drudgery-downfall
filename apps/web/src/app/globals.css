@@ -14,7 +14,7 @@
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../components/features/site/site-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "../shared/presentation/timer/timer-layout.css";
+@import "../components/features/timer/timer-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../components/features/fights/fight-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Essay styles declare their own components layer. */

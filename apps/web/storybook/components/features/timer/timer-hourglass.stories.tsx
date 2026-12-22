@@ -1,4 +1,4 @@
-import { TimerHourglass } from "@/shared/presentation/timer/timer-hourglass.tsx";
+import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

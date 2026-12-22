@@ -1,6 +1,9 @@
 "use client";
 
 import { type JSX, useEffect, useId, useSyncExternalStore } from "react";
+import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
+import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
+import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { ProgressArc } from "@/components/ui/progress-arc.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
@@ -24,9 +27,6 @@ import {
   type SprintWords,
   sameSchedule,
 } from "@/shared/domain/timer/sprints.ts";
-import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
-import { TimerDial } from "@/shared/presentation/timer/timer-dial.tsx";
-import { TimerHourglass } from "@/shared/presentation/timer/timer-hourglass.tsx";
 import {
   readAppliedTheme,
   subscribeToThemeChoice,

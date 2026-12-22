@@ -1,13 +1,13 @@
 "use client";
 
 import type { JSX, ReactNode } from "react";
-import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
 import { HeaderPanelControl } from "@/components/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
 import {
   PanelLink,
   SitePanel,
 } from "@/components/features/site/site-panel.tsx";
+import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
 import { PanelLabel, PanelRule } from "@/components/ui/panel-section.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";

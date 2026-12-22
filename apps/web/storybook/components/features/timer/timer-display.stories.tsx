@@ -2,7 +2,7 @@ import {
   InvalidTimer,
   TimerDisplay,
   TimerFace,
-} from "@/client/features/timer/timer-display.tsx";
+} from "@/components/features/timer/timer-display.tsx";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

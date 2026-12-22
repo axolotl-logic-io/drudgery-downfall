@@ -6,10 +6,10 @@
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
 import { PageHeader } from "@/components/features/site/page-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
+import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
 import { USER_ID } from "@/shared/domain/ids.ts";
