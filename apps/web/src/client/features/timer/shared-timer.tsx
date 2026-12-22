@@ -2,10 +2,10 @@
 
 import { type JSX, useCallback, useState } from "react";
 import { TimerLinkTheme } from "@/client/features/appearance/timer-link-theme.tsx";
-import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
 import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
-import { useTimerSync } from "@/client/features/timer/use-timer-sync.ts";
+import { useAccountTimer } from "@/client/hooks/use-account-timer.ts";
+import { useTimerSync } from "@/client/hooks/use-timer-sync.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import {
   SCHEDULE,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
-import { usePassageChangeAction } from "@/client/features/passages/passage-changes.ts";
+import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import type {
   ScheduleTask,

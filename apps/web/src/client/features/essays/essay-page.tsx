@@ -2,10 +2,10 @@
 
 import { type JSX, useCallback, useOptimistic, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
+import { useGrimoireAction } from "@/client/hooks/use-grimoire-action.ts";
+import { useHydrated } from "@/client/hooks/use-hydrated.ts";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { ReorderableList } from "@/client/shared/ui/placement.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import { useGrimoireAction } from "@/client/shared/use-grimoire-action.ts";
-import { useHydrated } from "@/client/shared/use-hydrated.ts";
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type {
   EssayOutline,

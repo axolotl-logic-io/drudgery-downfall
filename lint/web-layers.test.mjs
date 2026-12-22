@@ -132,3 +132,47 @@ test("source modules live in the five layers or are Next.js root entries", () =>
     "Client code must reach server-only operations through a Server Action.",
   ]);
 });
+
+test("shared client helpers can use only hooks that don't reach a feature", () => {
+  using directory = mkdtempDisposableSync(join(tmpdir(), "hook-lint-"));
+  const root = directory.path;
+  const sources = {
+    "client/features/page.ts": "export const page = 1;",
+    "client/hooks/use-plain.ts": "export function usePlain() {}",
+    "client/hooks/use-page.ts":
+      'import { page } from "../features/page.ts";\nexport function usePage() { return page; }',
+    "client/hooks/use-nested.ts": 'export { usePage } from "./use-page.ts";',
+    "client/shared/plain.ts": 'import "../hooks/use-plain.ts";',
+    "client/shared/page.ts": 'import "../hooks/use-page.ts";',
+    "client/shared/nested.ts": 'import "../hooks/use-nested.ts";',
+  };
+  for (const [path, source] of Object.entries(sources)) {
+    const filename = join(root, path);
+    mkdirSync(dirname(filename), { recursive: true });
+    writeFileSync(filename, source);
+  }
+
+  const linter = new Linter({ cwd: root });
+  const config = {
+    files: ["**/*.ts"],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { web: { rules: { layers: webLayerRule(root) } } },
+    rules: { "web/layers": "error" },
+  };
+  function check(path) {
+    return linter
+      .verify(sources[path], config, { filename: join(root, path) })
+      .map((message) => message.message);
+  }
+
+  for (const path of ["client/hooks/use-page.ts", "client/shared/plain.ts"]) {
+    assert.deepEqual(check(path), [], path);
+  }
+  for (const path of ["client/shared/page.ts", "client/shared/nested.ts"]) {
+    assert.deepEqual(
+      check(path),
+      ["Layer shared helpers cannot import the feature modules that use them."],
+      path,
+    );
+  }
+});

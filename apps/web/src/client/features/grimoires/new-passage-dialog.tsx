@@ -11,6 +11,7 @@ import {
   useTransition,
 } from "react";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogCancel } from "@/client/shared/ui/dialog-actions.tsx";
@@ -21,7 +22,6 @@ import {
   StepDialog,
 } from "@/client/shared/ui/dialog-steps.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";

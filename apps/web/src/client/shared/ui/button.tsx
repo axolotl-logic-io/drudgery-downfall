@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps, JSX } from "react";
-import { useHydrated } from "@/client/shared/use-hydrated.ts";
+import { useHydrated } from "@/client/hooks/use-hydrated.ts";
 import {
   buttonAppearance,
   type TextVariant,

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { type JSX, useCallback, useLayoutEffect, useState } from "react";
 import { TimerFace } from "@/client/features/timer/timer-display.tsx";
-import { useCopyUrl } from "@/client/features/timer/use-copy-url.ts";
+import { useCopyUrl } from "@/client/hooks/use-copy-url.ts";
+import { useHydrated } from "@/client/hooks/use-hydrated.ts";
+import { useThemeChoice } from "@/client/hooks/use-theme-choice.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
 import { NativeSelectField, TextAreaField } from "@/client/shared/ui/field.tsx";
-import { useHydrated } from "@/client/shared/use-hydrated.ts";
-import { useThemeChoice } from "@/client/shared/use-theme-choice.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import {
   type TimerSchedule,

@@ -7,9 +7,18 @@ import {
   useTransition,
 } from "react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
-import { noteSavedWords } from "@/client/shared/saved-words.ts";
-import type { useNotification } from "@/client/shared/ui/use-notification.ts";
-import { useHydrated } from "@/client/shared/use-hydrated.ts";
+import {
+  type LeaveTarget,
+  useDraftNavigation,
+} from "@/client/hooks/use-draft-navigation.ts";
+import { useHydrated } from "@/client/hooks/use-hydrated.ts";
+import type { useNotification } from "@/client/hooks/use-notification.ts";
+import {
+  type ParagraphCitations,
+  useParagraphCitations,
+} from "@/client/hooks/use-paragraph-citations.ts";
+import { useParagraphViewport } from "@/client/hooks/use-paragraph-viewport.ts";
+import { noteSavedWords } from "@/client/hooks/use-saved-words.ts";
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type { NodeId } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
@@ -21,15 +30,6 @@ import {
   type ParagraphWrite,
   paragraphPath,
 } from "@/shared/presentation/essays/paragraph.ts";
-import {
-  type ParagraphCitations,
-  useParagraphCitations,
-} from "./paragraph-citations.ts";
-import {
-  type LeaveTarget,
-  useDraftNavigation,
-  useParagraphViewport,
-} from "./paragraph-navigation.ts";
 
 type Destination = LeaveTarget | { readonly kind: "previous" | "next" };
 

@@ -12,10 +12,10 @@ import {
   useState,
 } from "react";
 import { AppearanceChoices } from "@/client/features/appearance/appearance-choices.tsx";
+import { usePanelLocation } from "@/client/hooks/use-panel-location.ts";
+import { useWideScreen } from "@/client/hooks/use-wide-screen.ts";
 import { slideFromNow } from "@/client/shared/panel-slide.ts";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
-import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
-import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
 import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
 import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
 import { PanelRule } from "@/shared/presentation/ui/panel-section.tsx";

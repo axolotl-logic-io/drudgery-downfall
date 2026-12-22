@@ -2,9 +2,9 @@
 
 import { type JSX, useEffect, useSyncExternalStore } from "react";
 import { SavedChoices } from "@/client/features/appearance/saved-choices.tsx";
+import { useSettling } from "@/client/hooks/use-hydrated.ts";
 import { reloadForNewerBuild } from "@/client/shared/newer-build-reload.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { useSettling } from "@/client/shared/use-hydrated.ts";
 import {
   isUnrecognisedCaseName,
   readAppErrorCase,

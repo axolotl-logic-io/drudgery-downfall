@@ -7,12 +7,12 @@ import {
   FightHitPoints,
   FightPortrait,
 } from "@/client/features/fights/fight-card.tsx";
-import { useFlee } from "@/client/features/fights/use-flee.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
+import { useFlee } from "@/client/hooks/use-flee.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
-} from "@/client/shared/use-grimoire-action.ts";
+} from "@/client/hooks/use-grimoire-action.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
 import type { BestiaryRow } from "@/shared/domain/fights/bestiary.ts";
 import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
 import {

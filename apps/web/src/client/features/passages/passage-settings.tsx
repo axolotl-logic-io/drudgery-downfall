@@ -18,8 +18,10 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { PassageSchedules } from "@/client/features/schedules/passage-schedules.tsx";
+import { useFormAction } from "@/client/hooks/use-form-action.ts";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
-import { grimoireOption } from "@/client/shared/passage-destination.ts";
+import { grimoireOption } from "@/client/shared/grimoire-option.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import {
@@ -31,8 +33,6 @@ import {
   SelectField,
   TextField,
 } from "@/client/shared/ui/field.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import { useFormAction } from "@/client/shared/use-form-action.ts";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";

@@ -1,9 +1,9 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { selectGrimoirePanelTab } from "@/client/features/grimoires/grimoire-panel-tab.ts";
-import { usePanelSchedule } from "@/client/features/timer/panel-schedule.ts";
-import { useTimerNow } from "@/client/features/timer/use-timer-now.ts";
+import { selectGrimoirePanelTab } from "@/client/hooks/use-grimoire-panel-tab.ts";
+import { usePanelSchedule } from "@/client/hooks/use-panel-schedule.ts";
+import { useTimerNow } from "@/client/hooks/use-timer-now.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import {

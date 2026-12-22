@@ -2,10 +2,10 @@
 
 import { type JSX, useId } from "react";
 import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
+import { usePinSaver } from "@/client/hooks/use-pin-saver.ts";
 import { PinTable } from "@/client/shared/ui/pin-table.tsx";
 import { PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
 import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
-import { usePinSaver } from "@/client/shared/use-pin-saver.ts";
 import {
   HOME_WIDGET,
   type HomePin,

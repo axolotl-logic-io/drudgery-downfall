@@ -12,10 +12,10 @@ import {
   createZoteroPassageAction,
   disconnectZoteroAction,
 } from "@/actions/zotero/zotero-actions.ts";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ConfirmDialog } from "@/client/shared/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/client/shared/ui/dialog-steps.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
 import type {
   CollectionNode,

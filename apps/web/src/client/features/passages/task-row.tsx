@@ -6,15 +6,13 @@ import {
   type MouseEvent,
   useCallback,
 } from "react";
-import type { ItemMove } from "@/client/features/passages/item-move-state.ts";
-import {
-  TASK_EDITOR,
-  type TallyOf,
-} from "@/client/features/passages/passage-changes.ts";
+import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
 import {
   CompactTally,
   TallyCard,
 } from "@/client/features/tallies/tally-card.tsx";
+import type { ItemMove } from "@/client/hooks/use-item-move.ts";
+import type { TallyOf } from "@/client/hooks/use-tally-cards.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";

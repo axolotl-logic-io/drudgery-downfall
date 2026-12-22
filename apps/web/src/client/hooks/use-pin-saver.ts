@@ -7,8 +7,8 @@ import {
   useOptimistic,
   useRef,
 } from "react";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { PinActionResult } from "@/shared/contracts/pins.ts";
 import type {
   PinChange,

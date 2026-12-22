@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
-import { TimerContext } from "@/client/features/timer/account-timer-context.ts";
 import { TimerSidePanel } from "@/client/features/timer/timer-side-panel.tsx";
+import { TimerContext } from "@/client/hooks/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   startTimer,

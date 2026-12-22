@@ -1,5 +1,3 @@
-import { useMemo, useSyncExternalStore } from "react";
-
 type StorageScope = "localStorage" | "sessionStorage";
 type ChangePolicy = "silent" | "stored" | "failed-write" | "latest";
 
@@ -76,19 +74,5 @@ function createBrowserPreferences<Value>(
   return { subscribe, snapshot, missing, decode, write };
 }
 
-function useBrowserPreference<Value>(
-  preference: BrowserPreferences<Value>,
-  key: string,
-  area?: StorageScope,
-): Value {
-  const { subscribe, snapshot, missing, decode } = preference;
-  const stored = useSyncExternalStore(
-    subscribe,
-    () => snapshot(key, area),
-    () => missing,
-  );
-  return useMemo(() => decode(stored), [decode, stored]);
-}
-
-export type { StorageScope };
-export { createBrowserPreferences, parsePreferenceJson, useBrowserPreference };
+export type { BrowserPreferences, StorageScope };
+export { createBrowserPreferences, parsePreferenceJson };

@@ -9,7 +9,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { type Drop, type Point, rowAt } from "./placement-target.ts";
+import {
+  type Drop,
+  type Point,
+  rowAt,
+} from "@/client/shared/ui/placement-target.ts";
 
 // A list's place in its ReorderGroup (reorder-group.tsx): key names the
 // list, area is the element a drag over it targets, such as its card, and

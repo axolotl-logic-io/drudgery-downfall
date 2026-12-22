@@ -8,9 +8,9 @@ import {
   type ReactNode,
   useCallback,
 } from "react";
+import { useDialogPortal } from "@/client/hooks/use-dialog-portal.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogSurface } from "@/client/shared/ui/dialog-surface.tsx";
-import { useDialogPortal } from "@/client/shared/ui/use-dialog-portal.ts";
 
 // The dialog wraps focus with preventScroll. Reveal controls inside this panel
 // without moving focus or changing the browser's selection in a field.

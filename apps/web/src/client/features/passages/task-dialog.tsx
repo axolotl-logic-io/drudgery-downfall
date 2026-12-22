@@ -1,10 +1,8 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback } from "react";
-import {
-  type PassageChanges,
-  TASK_EDITOR,
-} from "@/client/features/passages/passage-changes.ts";
+import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
+import type { PassageChanges } from "@/client/hooks/use-passage-changes.ts";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";

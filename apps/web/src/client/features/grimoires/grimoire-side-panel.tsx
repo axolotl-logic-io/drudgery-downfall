@@ -8,14 +8,12 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  HeaderPanelContext,
-  usePanelLayout,
-} from "@/client/shared/header-panel-context.ts";
+import { useSettling } from "@/client/hooks/use-hydrated.ts";
+import { usePanelLayout } from "@/client/hooks/use-panel-layout.ts";
+import { usePanelLocation } from "@/client/hooks/use-panel-location.ts";
+import { useWideScreen } from "@/client/hooks/use-wide-screen.ts";
+import { HeaderPanelContext } from "@/client/shared/header-panel-context.ts";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
-import { useSettling } from "@/client/shared/use-hydrated.ts";
-import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
-import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
 
 function GrimoireSidePanel({
   children,

@@ -15,6 +15,7 @@ import {
 } from "react";
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
 import { Notes } from "@/client/features/passages/notes.tsx";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { ActionsMenu, MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { PinnedPassageCard } from "@/client/shared/ui/pinned-card.tsx";
@@ -23,7 +24,6 @@ import {
   ReorderableList,
   ReorderHandle,
 } from "@/client/shared/ui/placement.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type {
   ZoteroReference,

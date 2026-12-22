@@ -13,9 +13,9 @@ import {
   removePassageScheduleAction,
   savePassageScheduleAction,
 } from "@/actions/schedules/schedule-actions.ts";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { PassageSchedule } from "@/shared/contracts/schedules.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import {

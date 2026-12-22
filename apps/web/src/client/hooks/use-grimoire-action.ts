@@ -5,9 +5,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { useNotification } from "@/client/hooks/use-notification.ts";
+import { usePanelLocation } from "@/client/hooks/use-panel-location.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
-import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
 import type {
   GrimoireActionResult,
   SavedGrimoireAction,

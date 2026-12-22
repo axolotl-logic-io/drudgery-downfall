@@ -2,9 +2,9 @@
 
 import { type JSX, useActionState, useEffect, useRef } from "react";
 import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { TimeZoneField } from "@/client/shared/time-zone-field.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { SetTimeZoneState } from "@/shared/contracts/accounts/set-time-zone-state.ts";
 import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 

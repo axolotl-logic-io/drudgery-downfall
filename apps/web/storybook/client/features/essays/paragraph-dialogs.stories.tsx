@@ -1,12 +1,12 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
-import type { ContextMode } from "@/client/features/essays/paragraph-context-state.ts";
 import {
   ParagraphCitationDialog,
   ParagraphContextSheet,
   ParagraphLeaveDialog,
   ParagraphMoveDialog,
 } from "@/client/features/essays/paragraph-dialogs.tsx";
+import type { ContextMode } from "@/client/hooks/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { keepFocus } from "../../../fixtures/callbacks.ts";
 import {

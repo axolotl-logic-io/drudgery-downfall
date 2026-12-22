@@ -8,9 +8,9 @@ import {
   useRef,
   useState,
 } from "react";
-import type { PassageChanges } from "@/client/features/passages/passage-changes.ts";
+import type { PassageChanges } from "@/client/hooks/use-passage-changes.ts";
+import { usePassageDestination } from "@/client/hooks/use-passage-destination.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
-import { usePassageDestination } from "@/client/shared/passage-destination.ts";
 import type { SelectField } from "@/client/shared/ui/field.tsx";
 import type {
   MoveGrimoire,

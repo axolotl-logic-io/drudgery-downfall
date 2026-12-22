@@ -11,25 +11,23 @@ import {
   useRef,
   useState,
 } from "react";
-import { useItemMove } from "@/client/features/passages/item-move-state.ts";
 import { ItemMoveDialog } from "@/client/features/passages/move-item-dialog.tsx";
-import {
-  TASK_EDITOR,
-  usePassageChanges,
-  useTallyCards,
-} from "@/client/features/passages/passage-changes.ts";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
+import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
+import { useEntry } from "@/client/hooks/use-entry.ts";
+import { useItemMove } from "@/client/hooks/use-item-move.ts";
+import { usePassageChanges } from "@/client/hooks/use-passage-changes.ts";
+import {
+  type ReorderZone,
+  useCrossingInto,
+} from "@/client/hooks/use-reorder-group.ts";
+import { useTallyCards } from "@/client/hooks/use-tally-cards.ts";
 import { keepFocus } from "@/client/shared/keep-focus.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
 import { PinnedPassageCard } from "@/client/shared/ui/pinned-card.tsx";
 import { ReorderableList } from "@/client/shared/ui/placement.tsx";
-import {
-  type ReorderZone,
-  useCrossingInto,
-} from "@/client/shared/ui/use-reorder-group.ts";
-import { useEntry } from "@/client/shared/use-entry.ts";
 import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";

@@ -1,14 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
+import type { GrimoireChoice } from "@/client/shared/grimoire-option.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRE_SHARING_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-
-interface GrimoireChoice {
-  readonly id: string;
-  readonly name: string;
-  readonly sharing: GrimoireSharing;
-}
 
 interface PassageChoice {
   readonly id: string;
@@ -29,17 +22,6 @@ interface Destination<Grimoire, Scroll> {
       label: string;
       description?: string;
     }[];
-  };
-}
-
-function grimoireOption(
-  { id, name, sharing }: GrimoireChoice,
-  disabled = false,
-): { value: string; label: string; disabled: boolean } {
-  return {
-    value: id,
-    label: GRIMOIRE_SHARING_COPY.option(name, sharing),
-    disabled,
   };
 }
 
@@ -90,4 +72,4 @@ function usePassageDestination<
   };
 }
 
-export { grimoireOption, usePassageDestination };
+export { usePassageDestination };

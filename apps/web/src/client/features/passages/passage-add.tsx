@@ -2,9 +2,9 @@
 
 import { type JSX, type SubmitEvent, useCallback, useId } from "react";
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
+import type { useEntry } from "@/client/hooks/use-entry.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import type { useEntry } from "@/client/shared/use-entry.ts";
 import type { Passage } from "@/shared/contracts/passages/passage.ts";
 import type { Task } from "@/shared/contracts/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";

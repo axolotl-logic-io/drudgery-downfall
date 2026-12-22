@@ -1,15 +1,15 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { useAccountTimer } from "@/client/features/timer/account-timer-context.ts";
 import { CopyTimerUrl } from "@/client/features/timer/copy-timer-url.tsx";
 import { ObsUrlGenerator } from "@/client/features/timer/obs-url-generator.tsx";
+import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
+import { useAccountTimer } from "@/client/hooks/use-account-timer.ts";
 import {
   startBrowserTimer,
   usePanelSchedule,
-} from "@/client/features/timer/panel-schedule.ts";
-import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
-import { useTimerDurationFields } from "@/client/features/timer/use-timer-duration-fields.ts";
+} from "@/client/hooks/use-panel-schedule.ts";
+import { useTimerDurationFields } from "@/client/hooks/use-timer-duration-fields.ts";
 import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NativeSelectField } from "@/client/shared/ui/field.tsx";

@@ -1,12 +1,15 @@
 import { type RefObject, useCallback, useRef, useState } from "react";
 import {
+  focusParagraph,
+  paragraphCaret,
+} from "@/client/features/essays/paragraph-dom.ts";
+import {
   type Citation,
   type CitationChange,
   type CitationReference,
   citationMarker,
 } from "@/shared/domain/essays/citation.ts";
 import { CITATION_MARKER } from "@/shared/domain/essays/outline.ts";
-import { focusParagraph, paragraphCaret } from "./paragraph-dom.ts";
 
 type CitationSheetMode =
   | { readonly kind: "picker"; readonly marker?: string }

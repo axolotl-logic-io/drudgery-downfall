@@ -12,6 +12,7 @@ import {
 } from "react";
 import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import {
@@ -19,7 +20,6 @@ import {
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
 import type { RenameState } from "@/shared/contracts/grimoires/rename-state.ts";
 import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-name.ts";

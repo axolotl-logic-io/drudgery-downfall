@@ -1,6 +1,8 @@
 "use client";
 
 import type { JSX } from "react";
+import type { CitationSheetMode } from "@/client/hooks/use-paragraph-citations.ts";
+import type { ContextMode } from "@/client/hooks/use-paragraph-context.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogActions } from "@/client/shared/ui/dialog-actions.tsx";
@@ -21,9 +23,7 @@ import {
 } from "./citation-sheet.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { OutlineDialog } from "./outline-dialog.tsx";
-import type { CitationSheetMode } from "./paragraph-citations.ts";
 import { ContextSheet } from "./paragraph-context.tsx";
-import type { ContextMode } from "./paragraph-context-state.ts";
 
 function ParagraphCitationDialog({
   sheet,

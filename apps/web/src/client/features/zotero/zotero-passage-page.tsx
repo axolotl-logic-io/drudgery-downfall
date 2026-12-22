@@ -13,10 +13,10 @@ import {
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { LocalTime } from "@/client/shared/local-time.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { ZoteroPassage } from "@/shared/contracts/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";

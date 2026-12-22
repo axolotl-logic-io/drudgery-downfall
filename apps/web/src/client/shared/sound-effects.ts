@@ -7,7 +7,6 @@ import { z } from "zod";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
-  useBrowserPreference,
 } from "@/client/shared/browser-preferences.ts";
 import {
   circleAt,
@@ -85,7 +84,7 @@ type SoundChoices = Readonly<Record<SoundKind, boolean>>;
 
 const DEFAULT_SOUND_CHOICES: SoundChoices = { timer: true, experience: true };
 
-const STORAGE_KEY = "sounds";
+const SOUND_PREFERENCES_KEY = "sounds";
 
 const SOUND_KIND = z.enum(SOUND_KINDS);
 
@@ -118,16 +117,12 @@ function experienceSound(
   return "large-gain";
 }
 
-const preferences = createBrowserPreferences(
+const SOUND_PREFERENCES = createBrowserPreferences(
   (stored): SoundChoices =>
     STORED_CHOICES.safeParse(parsePreferenceJson(stored)).data ??
     DEFAULT_SOUND_CHOICES,
   "stored",
 );
-
-function useSoundChoices(): SoundChoices {
-  return useBrowserPreference(preferences, STORAGE_KEY);
-}
 
 // Switches kind on or off for this browser. An unknown kind, or a browser
 // that refuses to keep the choice, changes nothing.
@@ -135,10 +130,12 @@ function chooseSound(kind: string, on: boolean): void {
   if (!SOUND_KIND.safeParse(kind).success) {
     return;
   }
-  preferences.write(
-    STORAGE_KEY,
+  SOUND_PREFERENCES.write(
+    SOUND_PREFERENCES_KEY,
     JSON.stringify({
-      ...preferences.decode(preferences.snapshot(STORAGE_KEY)),
+      ...SOUND_PREFERENCES.decode(
+        SOUND_PREFERENCES.snapshot(SOUND_PREFERENCES_KEY),
+      ),
       [kind]: on,
     }),
   );
@@ -155,7 +152,11 @@ function playSound(effect: SoundEffect | undefined): void {
     return;
   }
   const { file, kind, volume } = SOUNDS[effect];
-  if (!preferences.decode(preferences.snapshot(STORAGE_KEY))[kind]) {
+  if (
+    !SOUND_PREFERENCES.decode(
+      SOUND_PREFERENCES.snapshot(SOUND_PREFERENCES_KEY),
+    )[kind]
+  ) {
     return;
   }
   try {
@@ -171,7 +172,9 @@ export {
   chooseSound,
   experienceSound,
   playSound,
+  SOUND_PREFERENCES,
+  SOUND_PREFERENCES_KEY,
   SOUNDS,
+  type SoundChoices,
   type SoundEffect,
-  useSoundChoices,
 };

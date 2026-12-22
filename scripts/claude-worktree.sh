@@ -17,6 +17,8 @@ mkdir -p "$WORKTREE_PATH"
 git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH"
 cd "$WORKTREE_PATH"
 
+git pull origin main
+
 mise trust
 npm ci
 

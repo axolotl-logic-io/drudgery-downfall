@@ -11,16 +11,16 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
+  NotificationContext,
+  type NotificationOptions,
+  type Publish,
+} from "@/client/hooks/use-notification.ts";
+import { usePanelLocation } from "@/client/hooks/use-panel-location.ts";
+import {
   type Mount,
   MountContext,
 } from "@/client/shared/notification-mount.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import {
-  NotificationContext,
-  type NotificationOptions,
-  type Publish,
-} from "@/client/shared/ui/use-notification.ts";
-import { usePanelLocation } from "@/client/shared/use-panel-location.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
 import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 

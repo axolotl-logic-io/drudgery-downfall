@@ -1,8 +1,8 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
+import { useHydrated, useSettling } from "@/client/hooks/use-hydrated.ts";
 import { SelectField } from "@/client/shared/ui/field.tsx";
-import { useHydrated, useSettling } from "@/client/shared/use-hydrated.ts";
 import {
   DEFAULT_TIME_ZONE,
   localTimeZone,

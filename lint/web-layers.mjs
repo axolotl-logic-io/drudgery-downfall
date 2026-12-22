@@ -14,6 +14,7 @@ const EXTENSIONS = [
 ];
 const APP_ENTRY =
   /^(?:page|layout|template|default|loading|error|global-error|not-found|global-not-found|route|manifest|robots|sitemap|icon|apple-icon|opengraph-image|twitter-image)\.[cm]?[jt]sx?$/u;
+const CLIENT_HOOKS = "client/hooks";
 const DEFAULT_SOURCE_ROOT = resolve(import.meta.dirname, "../apps/web/src");
 const BROWSER_SETUP = "vitest.browser-setup.ts";
 const POSTGRES_DRIVER = /^(?:pg|drizzle-orm\/node-postgres)(?:\/|$)/u;
@@ -382,6 +383,20 @@ function moduleProblems(module) {
   return problems;
 }
 
+// Shared client helpers can use a hook unless it leads to a feature module.
+function reachesClientFeature(module, visited = new Set()) {
+  if (visited.has(module)) {
+    return false;
+  }
+  visited.add(module);
+  return module.edges.some(
+    ({ target }) =>
+      target?.layer === "client" &&
+      (inside(target.path, "client/features") ||
+        reachesClientFeature(target, visited)),
+  );
+}
+
 function sharedProblem(from, to, edge) {
   if (from.layer === "shared") {
     if (edge.path !== undefined && !inside(edge.path, "shared")) {
@@ -407,7 +422,8 @@ function sharedProblem(from, to, edge) {
   if (
     inside(from.path, `${from.layer}/shared`) &&
     from.layer === to.layer &&
-    !inside(to.path, `${from.layer}/shared`)
+    !inside(to.path, `${from.layer}/shared`) &&
+    (!inside(to.path, CLIENT_HOOKS) || reachesClientFeature(to))
   ) {
     return "Layer shared helpers cannot import the feature modules that use them.";
   }

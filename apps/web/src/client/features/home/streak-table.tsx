@@ -9,14 +9,14 @@ import {
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
 import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
 import { HomeTaskAdd } from "@/client/features/passages/home-task-add.tsx";
-import { usePassageChangeAction } from "@/client/features/passages/passage-changes.ts";
-import { Button } from "@/client/shared/ui/button.tsx";
-import { useBrowserToday } from "@/client/shared/use-browser-today.ts";
+import { useBrowserToday } from "@/client/hooks/use-browser-today.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
-} from "@/client/shared/use-grimoire-action.ts";
-import { useSettling } from "@/client/shared/use-hydrated.ts";
+} from "@/client/hooks/use-grimoire-action.ts";
+import { useSettling } from "@/client/hooks/use-hydrated.ts";
+import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
+import { Button } from "@/client/shared/ui/button.tsx";
 import type { StreakGrimoire } from "@/shared/contracts/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/shared/contracts/streaks/streak-task-passages.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";

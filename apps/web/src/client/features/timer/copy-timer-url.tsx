@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
-import { useCopyUrl } from "@/client/features/timer/use-copy-url.ts";
+import { useCopyUrl } from "@/client/hooks/use-copy-url.ts";
+import { useHydrated } from "@/client/hooks/use-hydrated.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { useHydrated } from "@/client/shared/use-hydrated.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";

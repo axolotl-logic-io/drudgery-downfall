@@ -1,8 +1,11 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
+import { useNotification } from "@/client/hooks/use-notification.ts";
+import { useParagraphContext } from "@/client/hooks/use-paragraph-context.ts";
+import { useParagraphDraft } from "@/client/hooks/use-paragraph-draft.ts";
+import { useParagraphMove } from "@/client/hooks/use-paragraph-move.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {
@@ -20,16 +23,13 @@ import { Heading } from "@/shared/presentation/ui/typography.tsx";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { ContextParagraph } from "./paragraph-context.tsx";
-import { useParagraphContext } from "./paragraph-context-state.ts";
 import {
   ParagraphCitationDialog,
   ParagraphContextSheet,
   ParagraphLeaveDialog,
   ParagraphMoveDialog,
 } from "./paragraph-dialogs.tsx";
-import { useParagraphDraft } from "./paragraph-draft.ts";
 import { ParagraphField } from "./paragraph-field.tsx";
-import { useParagraphMove } from "./paragraph-move.ts";
 
 function ConflictPanel({
   conflict,

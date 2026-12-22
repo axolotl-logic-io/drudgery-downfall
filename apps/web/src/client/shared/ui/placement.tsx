@@ -17,13 +17,17 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  type Crossing,
+  type ReorderZone,
+  useReorderGroup,
+} from "@/client/hooks/use-reorder-group.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { NativeSelect } from "@/shared/presentation/ui/field-control.tsx";
 import type { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
 import type { ReorderTile } from "@/shared/presentation/ui/placement-types.ts";
-
 import {
   type Drop,
   MAX_ROW_INDENT_DEPTH,
@@ -32,11 +36,6 @@ import {
   type TileEdge,
   tileAt,
 } from "./placement-target.ts";
-import {
-  type Crossing,
-  type ReorderZone,
-  useReorderGroup,
-} from "./use-reorder-group.ts";
 
 const DRAG_THRESHOLD = 4;
 const NO_TILES: readonly ReorderTile[] = [];

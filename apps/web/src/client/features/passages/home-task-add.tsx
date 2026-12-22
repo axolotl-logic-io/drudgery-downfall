@@ -1,10 +1,8 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
-import {
-  type PassageChangeAction,
-  TASK_EDITOR,
-} from "@/client/features/passages/passage-changes.ts";
+import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
+import type { PassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { SelectControl } from "@/client/shared/ui/field.tsx";

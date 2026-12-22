@@ -2,9 +2,9 @@
 
 import { type JSX, useCallback, useRef, useState } from "react";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import { usePanelLayout } from "@/client/shared/header-panel-context.ts";
+import { usePanelLayout } from "@/client/hooks/use-panel-layout.ts";
+import { useWideScreen } from "@/client/hooks/use-wide-screen.ts";
 import { SidePanel } from "@/client/shared/side-panel.tsx";
-import { useWideScreen } from "@/client/shared/use-wide-screen.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
 
 // The Timer panel at the header's right, with the timer's controls.

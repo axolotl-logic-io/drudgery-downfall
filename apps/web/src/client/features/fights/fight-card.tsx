@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
 import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
-import { useFlee } from "@/client/features/fights/use-flee.ts";
+import { useFlee } from "@/client/hooks/use-flee.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
 import type { FightInProgress } from "@/shared/domain/fights/fight.ts";

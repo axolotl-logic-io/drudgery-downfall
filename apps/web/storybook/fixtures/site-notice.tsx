@@ -1,6 +1,6 @@
 import { type JSX, useCallback } from "react";
+import { useNotification } from "@/client/hooks/use-notification.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { useNotification } from "@/client/shared/ui/use-notification.ts";
 
 // A button that shows its message in the notification bar when clicked.
 function NoticeButton({
