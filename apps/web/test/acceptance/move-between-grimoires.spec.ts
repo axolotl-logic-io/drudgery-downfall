@@ -131,7 +131,10 @@ test.describe("use_case_move_passage", () => {
         ),
       ),
     ).toBeVisible();
-    await expect(page.getByText("1 open", { exact: true })).toBeVisible();
+    // The page before a navigation stays in the document, hidden.
+    await expect(
+      page.getByText("1 open", { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
     await open(page, pages.portuguese);
     // Every list of the quest, pinned or not, is in its All lists table.
     const allPassages = page.getByRole(
@@ -147,7 +150,9 @@ test.describe("use_case_move_passage", () => {
       page.getByRole(...named("region", STARTING_TASKS_NAME)),
     ).toContainText("3 open");
     await click(passageNames.filter({ hasText: "Ideas" }));
-    await expect(page.getByText("0 open", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("0 open", { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
     await open(page, pages.notebook);
     await expect(passageNames.filter({ hasText: "Ideas" })).toHaveCount(0);
   });
