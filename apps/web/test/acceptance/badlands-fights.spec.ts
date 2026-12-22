@@ -8,7 +8,7 @@ import { HEALTH_COPY } from "@/copy/health.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { Monster } from "@/domain/fights/monsters.ts";
 import { getDb } from "@/server/db/shared/client.ts";
-import { fighters } from "@/server/db/tables/fights.ts";
+import { fightRecords } from "@/server/db/tables/fights.ts";
 import { tasks } from "@/server/db/tables/passages.ts";
 import { GLUTTON, GNOME } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -137,9 +137,9 @@ test.describe("use_case_flee", () => {
     // Place the saved Flee and the task before yesterday's midnight, then
     // refresh the page's reads without checking off the missed period.
     await getDb()
-      .update(fighters)
-      .set({ leftAt: daysAgo(setup, 1, 2) })
-      .where(eq(fighters.fightId, fight));
+      .update(fightRecords)
+      .set({ fledAt: daysAgo(setup, 1, 2) })
+      .where(eq(fightRecords.id, fight));
     await getDb()
       .update(tasks)
       .set({ createdAt: daysAgo(setup, 1) })

@@ -43,9 +43,9 @@ interface Player {
   readonly timeZone: string;
   readonly today: LocalDate;
   readonly entries: ActivityEntry[];
-  // The battles the player is fighting in now, in the order they joined.
+  // The battles the player is fighting in now, in the order they started.
   readonly engaged: Set<Battle>;
-  // The battle the player joined last.
+  // The battle the player started last.
   latest?: Battle;
   health: number;
 }
@@ -95,7 +95,7 @@ function heal(player: Player, at: Date): void {
   place(player, { kind: "healing", at, health: HEALING, experience: 0 });
 }
 
-function joinBattle(player: Player, battle: Battle, at: Date): void {
+function startBattle(player: Player, battle: Battle, at: Date): void {
   if (battle.ended !== undefined) {
     return;
   }
@@ -130,17 +130,6 @@ function endBattle(
   const ending = { fightId, monster, experience };
   place(player, { ...ending, kind: outcome, at, health: 0 });
   battle.result = { ...ending, outcome, health: battle.health };
-}
-
-// Only a flee has a result to show. A player who was removed just stops.
-function leaveBattle(player: Player, battle: Battle, at: Date): void {
-  if (!player.engaged.has(battle)) {
-    return;
-  }
-  if (battle.fight.reason !== "fled") {
-    player.engaged.delete(battle);
-  }
-  endBattle(player, battle, "fled", at);
 }
 
 function takeDamage(
@@ -185,12 +174,12 @@ function replayWork(
 }
 
 function canCheckOffHit(
-  { joinedAt }: Fight,
+  { startedAt }: Fight,
   event: RecordedEvent,
   counted: Date,
   task: WatchedTask | undefined,
 ): boolean {
-  if (counted <= joinedAt) {
+  if (counted <= startedAt) {
     return false;
   }
   if (task === undefined) {
@@ -250,7 +239,7 @@ function replayCheckOff(
   );
 }
 
-// Only words saved after the player joined, in an active grimoire, hit.
+// Only words saved after the fight started, in an active grimoire, hit.
 function replayWords(
   player: Player,
   { at, words, active }: EssayWords,
@@ -259,7 +248,7 @@ function replayWords(
   replayWork(
     player,
     { kind: "word-save", at, health: 0, experience },
-    [...player.engaged].filter(({ fight }) => active && at > fight.joinedAt),
+    [...player.engaged].filter(({ fight }) => active && at > fight.startedAt),
     (monster) => words * 2 * damageMultipliers(monster).words,
   );
 }
@@ -282,10 +271,9 @@ export {
   endBattle,
   fightInProgress,
   heal,
-  joinBattle,
-  leaveBattle,
   newBattle,
   replayCheckOff,
   replayWords,
+  startBattle,
   takeDamage,
 };

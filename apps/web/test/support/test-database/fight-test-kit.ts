@@ -5,7 +5,7 @@ import type { MonsterId } from "@/domain/fights/monsters.ts";
 import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { events } from "@/server/db/tables/events.ts";
-import { fighters, fightRecords } from "@/server/db/tables/fights.ts";
+import { fightRecords } from "@/server/db/tables/fights.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { monsterById } from "@/shared/rules/fights/monsters.ts";
@@ -49,13 +49,6 @@ async function seedFight(
       })
       .returning({ id: fightRecords.id });
     const id = FIGHT_ID.parse(record?.id);
-    await tx.insert(fighters).values({
-      fightId: id,
-      userId: user.id,
-      joinedAt: startedAt,
-      leftAt: closedAt,
-      reason: closedAt && "closed",
-    });
     if (slainAt !== undefined) {
       const [life] = await tx
         .select({ id: quests.id })

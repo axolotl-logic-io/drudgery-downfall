@@ -1,9 +1,9 @@
 // Starts, flees and resumes a user's fights. Each change checks the user's
 // replayed activity (src/server/db/features/health/health-reads.ts) in the
 // transaction that saves it.
-import { and, DrizzleQueryError, eq, isNull, sql } from "drizzle-orm";
+import { DrizzleQueryError, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { FIGHT_ID, type FightId } from "@/domain/fights/fight.ts";
+import type { FightId } from "@/domain/fights/fight.ts";
 import type { MonsterId } from "@/domain/fights/monsters.ts";
 import type { UserId } from "@/domain/ids.ts";
 import {
@@ -14,7 +14,7 @@ import { lockAccountForWrite } from "@/server/db/shared/account-write-lock.ts";
 import { getDb, type Transaction } from "@/server/db/shared/client.ts";
 import { databaseNow } from "@/server/db/shared/database-clock.ts";
 import { expireReads } from "@/server/db/shared/read-cache.ts";
-import { fighters, fightRecords } from "@/server/db/tables/fights.ts";
+import { fightRecords } from "@/server/db/tables/fights.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { canHit, monsterById } from "@/shared/rules/fights/monsters.ts";
 
@@ -54,13 +54,6 @@ async function closeOpenFight(
     .update(fightRecords)
     .set({ closedAt })
     .where(eq(fightRecords.id, openFight.id));
-  await tx
-    .update(fighters)
-    .set({
-      leftAt: sql`greatest(${fighters.joinedAt}, ${closedAt.toISOString()}::timestamptz)`,
-      reason: "closed",
-    })
-    .where(and(eq(fighters.fightId, openFight.id), isNull(fighters.leftAt)));
   return "free";
 }
 
@@ -81,19 +74,11 @@ async function startFight(
   ) {
     return "unavailable";
   }
-  const [fight] = await tx
-    .insert(fightRecords)
-    .values({
-      userId: user,
-      startedBy: user,
-      monster: monster.id,
-      startedAt: now,
-    })
-    .returning({ id: fightRecords.id });
-  await tx.insert(fighters).values({
-    fightId: FIGHT_ID.parse(fight?.id),
+  await tx.insert(fightRecords).values({
     userId: user,
-    joinedAt: now,
+    startedBy: user,
+    monster: monster.id,
+    startedAt: now,
   });
   return "saved";
 }
@@ -107,27 +92,23 @@ async function changeOpenFight(
   if (openFight?.id !== change.fight) {
     return "unavailable";
   }
-  const fighter = eq(fighters.fightId, change.fight);
+  const fight = eq(fightRecords.id, change.fight);
   if (change.kind === "flee") {
     if (activity.fight?.id !== change.fight) {
       return "unavailable";
     }
-    await tx
-      .update(fighters)
-      .set({ leftAt: now, reason: "fled" })
-      .where(fighter);
+    await tx.update(fightRecords).set({ fledAt: now }).where(fight);
     return "saved";
   }
   if (
-    openFight.fledAt !== null ||
-    openFight.reason !== "fled" ||
+    openFight.fledAt === null ||
     activity.fight !== undefined ||
     activity.health === 0 ||
     results.get(change.fight)?.outcome === "slaying"
   ) {
     return "unavailable";
   }
-  await tx.update(fighters).set({ leftAt: null, reason: null }).where(fighter);
+  await tx.update(fightRecords).set({ fledAt: null }).where(fight);
   return "saved";
 }
 
@@ -172,8 +153,7 @@ function canRetryFightWrite(error: unknown): boolean {
   return (
     conflict?.code === "40001" ||
     (conflict?.code === "23505" &&
-      (conflict.constraint === "fights_one_open_home_idx" ||
-        conflict.constraint === "fighters_one_active_idx"))
+      conflict.constraint === "fights_one_open_home_idx")
   );
 }
 

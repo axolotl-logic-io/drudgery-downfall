@@ -137,24 +137,22 @@ function nightlyAttacks(
   return attacks;
 }
 
-// All the damage a fight can do from when the user joined it until they
-// left, it ended, or now. A fight already over by a midnight does none then.
+// All the damage a fight can do from its start until it ended or now. A
+// fight already over by a midnight does none then.
 function midnightDamage(
   fight: Fight,
   { now, timeZone, tasks }: ActivityFacts,
   words: ReadonlyMap<LocalDate, number>,
 ): readonly (MissedDamage | NightlyAttack)[] {
-  const { joinedAt, leftAt, fledAt, closedAt } = fight;
+  const { startedAt, fledAt, closedAt } = fight;
   const until = new Date(
-    Math.min(
-      ...[now, leftAt, fledAt, closedAt].flatMap((end) => end?.getTime() ?? []),
-    ),
+    Math.min(...[now, fledAt, closedAt].flatMap((end) => end?.getTime() ?? [])),
   );
   const damage: (MissedDamage | NightlyAttack)[] = [
-    ...missedDamage(fight, tasks, joinedAt, until),
+    ...missedDamage(fight, tasks, startedAt, until),
   ];
   const last = localDate(until, timeZone);
-  let day = localDate(joinedAt, timeZone);
+  let day = localDate(startedAt, timeZone);
   while (day < last) {
     const next = addDays(day, 1);
     const midnight = startOfDate(next, timeZone);

@@ -6,7 +6,12 @@ describe("new monster roster migration", () => {
     expect.hasAssertions();
 
     await migrated(
-      { migration: "0138_new_monster_roster", scratch: "new_monster_roster" },
+      {
+        migration: "0138_new_monster_roster",
+        scratch: "new_monster_roster",
+        // These fights have no fighter, which 0140 refuses.
+        until: "0138_new_monster_roster",
+      },
       async (database) => {
         await database.query(`
           WITH owner AS (

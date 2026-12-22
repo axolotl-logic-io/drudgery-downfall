@@ -50,38 +50,4 @@ const fightRecords = pgTable(
   ],
 );
 
-const fighters = pgTable(
-  "fighters",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    fightId: uuid("fight_id")
-      .notNull()
-      .references(() => fightRecords.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull(),
-    leftAt: timestamp("left_at", { withTimezone: true }),
-    reason: text("reason", {
-      enum: ["fled", "closed", "removed", "release"],
-    }),
-  },
-  (table) => [
-    check(
-      "fighters_valid_departure",
-      sql`(${table.leftAt} is null and ${table.reason} is null) or
-          (${table.leftAt} is not null and ${table.leftAt} >= ${table.joinedAt} and ${table.reason} is not null)`,
-    ),
-    check(
-      "fighters_valid_reason",
-      sql`${table.reason} in ('fled', 'closed', 'removed', 'release')`,
-    ),
-    index("fighters_fight_idx").on(table.fightId),
-    index("fighters_user_joined_idx").on(table.userId, table.joinedAt),
-    uniqueIndex("fighters_one_active_idx")
-      .on(table.userId)
-      .where(sql`${table.leftAt} is null`),
-  ],
-);
-
-export { fighters, fightRecords };
+export { fightRecords };

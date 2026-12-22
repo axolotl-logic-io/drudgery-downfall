@@ -93,15 +93,13 @@ function savedWords(words: number, at: string): EssayWords {
   return { essay: HABITS, active: true, at: new Date(at), words };
 }
 
-function fixtureFight(joinedAt: Date): Fight {
+function fixtureFight(startedAt: Date): Fight {
   return {
     id: EXAMPLE_FIGHT_ID,
     monster: GLUTTON,
+    startedAt,
     fledAt: null,
     closedAt: null,
-    joinedAt,
-    leftAt: null,
-    reason: null,
   };
 }
 

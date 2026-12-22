@@ -7,11 +7,10 @@ import {
   type Battle,
   endBattle,
   heal,
-  joinBattle,
-  leaveBattle,
   type Player,
   replayCheckOff,
   replayWords,
+  startBattle,
   takeDamage,
 } from "@/shared/rules/health/battle.ts";
 import { midnightDamage } from "@/shared/rules/health/midnight-damage.ts";
@@ -23,10 +22,10 @@ import {
 } from "@/shared/rules/streaks/streaks.ts";
 
 // What happens at one moment happens in this order: midnight's damage,
-// fights ending, fights being joined and left, then the user's work.
+// fights ending, fights starting, then the user's work.
 const MIDNIGHT = 0;
 const ENDING = 1;
-const JOINING = 2;
+const STARTING = 2;
 const WORKING = 3;
 
 interface Happening {
@@ -34,16 +33,12 @@ interface Happening {
   readonly phase:
     | typeof MIDNIGHT
     | typeof ENDING
-    | typeof JOINING
+    | typeof STARTING
     | typeof WORKING;
   // Orders two happenings of one phase at one moment, when both have it.
   readonly tie?: string;
   readonly replay: () => void;
 }
-
-// A player joins a fight before leaving one at the same moment.
-const JOIN_TIE = "1";
-const LEAVE_TIE = "2";
 
 function byTime(a: Happening, b: Happening): number {
   const order = a.at.getTime() - b.at.getTime() || a.phase - b.phase;
@@ -159,7 +154,7 @@ function fightHappenings(
   words: ReadonlyMap<LocalDate, number>,
 ): readonly Happening[] {
   const { fight } = battle;
-  const { joinedAt, leftAt, reason } = fight;
+  const { startedAt } = fight;
   const happenings: Happening[] = [];
   const endedAt = fight.fledAt ?? fight.closedAt;
   if (endedAt !== null) {
@@ -174,23 +169,12 @@ function fightHappenings(
     });
   }
   happenings.push({
-    at: joinedAt,
-    phase: JOINING,
-    tie: JOIN_TIE,
+    at: startedAt,
+    phase: STARTING,
     replay: () => {
-      joinBattle(player, battle, joinedAt);
+      startBattle(player, battle, startedAt);
     },
   });
-  if (leftAt !== null && reason !== "closed") {
-    happenings.push({
-      at: leftAt,
-      phase: JOINING,
-      tie: LEAVE_TIE,
-      replay: () => {
-        leaveBattle(player, battle, leftAt);
-      },
-    });
-  }
   for (const entry of midnightDamage(fight, facts, words)) {
     happenings.push({
       at: entry.at,
