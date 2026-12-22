@@ -37,7 +37,13 @@ async function runQuery(sql: string): Promise<Run> {
   }
   const run = await subprocesses().run(
     process.execPath,
-    [QUERY, "production", sql],
+    // The site's package has no "type", so Node warns when it loads its scripts.
+    [
+      "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+      QUERY,
+      "production",
+      sql,
+    ],
     {
       allowFailure: true,
       env: { ...process.env, [OPS_DIR_SETTING]: opsDir },

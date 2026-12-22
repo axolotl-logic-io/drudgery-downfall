@@ -7,6 +7,7 @@
 # The site's package has no "type": Next and Playwright load its TypeScript
 # as their own modules, and Playwright can't load it as Node's ES modules. So
 # Node warns about each script it reads as an ES module; that is expected.
+# This only keeps task output quiet: the tests must also pass without mise.
 [env]
 NODE_OPTIONS = "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 
