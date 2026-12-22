@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:net";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import process from "node:process";
 import { afterEach, beforeEach, describe, expect, it as test } from "vitest";
 import {
@@ -17,6 +17,10 @@ import { scratchDirectory } from "../../../support/scratch-directory.mts";
 import { subprocesses } from "../../../support/subprocess-test-kit.mts";
 
 const PINNED_IMAGE = /^\s+image: (?<image>\S+)$/mu;
+const COMPOSE_FILE = join(
+  import.meta.dirname,
+  "../../../../compose.test-db.yml",
+);
 const PROJECT_KEY_BYTES = 4;
 let folder: string;
 let server: DatabaseServer;
@@ -24,7 +28,7 @@ let projects: string[];
 let listener: Server | undefined;
 
 function pinnedImage(): string {
-  const text = readFileSync(resolve("compose.test-db.yml"), "utf8");
+  const text = readFileSync(COMPOSE_FILE, "utf8");
   const { image } = PINNED_IMAGE.exec(text)?.groups ?? {};
   if (image === undefined) {
     throw new Error("compose.test-db.yml names no image.");

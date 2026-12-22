@@ -22,6 +22,10 @@ import {
 } from "./test/support/test-timeouts.mts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
+// The site's folder. The repository root's vitest.config.mts uses this config
+// too, so no path here may depend on the working directory.
+const WEB_ROOT: string = import.meta.dirname;
+
 // Keep source CSS for the repository guards and the browser integrations.
 const SRC_CSS = { include: [/\/src\/.+\.css/u] };
 const BROWSER_TESTS = "test/component-integration/**/*.browser.test.tsx";
@@ -256,6 +260,9 @@ const uiIntegrationProjects: TestProjectInlineConfiguration[] = [
   }),
 ];
 
+const serverEnvironment = suiteEnvironment("server");
+serverEnvironment.EMAIL_OUTBOX_DIR = `${WEB_ROOT}/${serverEnvironment.EMAIL_OUTBOX_DIR}`;
+
 // The server tests, in Node against the server test database, with real
 // users and sessions from the kit in test/*/test-database/. Vitest runs a
 // project's global setup only when the run includes that project's tests, so
@@ -265,7 +272,7 @@ const serverProject: TestProjectInlineConfiguration = {
     name: "server",
     environment: "node",
     include: [SERVER_TESTS],
-    env: suiteEnvironment("server"),
+    env: serverEnvironment,
     setupFiles: ["./vitest.server-setup.ts"],
     // Reset the database and start one fake Zotero for the run.
     globalSetup: [
@@ -287,7 +294,8 @@ const serverProject: TestProjectInlineConfiguration = {
 // Vite plugins, so this project doesn't inherit the root options.
 const storiesProject: TestProjectInlineConfiguration = {
   extends: false,
-  plugins: [storybookTest({ configDir: ".storybook" })],
+  root: WEB_ROOT,
+  plugins: [storybookTest({ configDir: `${WEB_ROOT}/.storybook` })],
   resolve: {
     tsconfigPaths: true,
   },
@@ -307,6 +315,7 @@ const storiesProject: TestProjectInlineConfiguration = {
 // these root options unless they set `extends: false`; arrays such as
 // setupFiles would be concatenated, so each project sets its own.
 export default defineConfig({
+  root: WEB_ROOT,
   plugins: [react()],
   resolve: {
     tsconfigPaths: true,
