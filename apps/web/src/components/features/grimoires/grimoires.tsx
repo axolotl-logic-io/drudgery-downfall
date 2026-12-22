@@ -17,12 +17,18 @@ import {
   prepareGrimoiresLifeAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/grimoires/grimoire-pin-actions.ts";
-import { GrimoireMarks } from "@/client/features/grimoires/grimoire-marks.tsx";
-import { GrimoireSeal } from "@/client/features/grimoires/grimoire-seal.tsx";
-import { takeLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
-import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
-import { PinnedGrimoireCard } from "@/client/features/grimoires/pinned-grimoire-card.tsx";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import {
+  type GrimoireFolio,
+  type GrimoireSearchMatch,
+  type GrimoiresProps,
+  shownFolios,
+} from "@/components/features/grimoires/grimoire-folios.ts";
+import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
+import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
+import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
+import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
+import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
@@ -51,12 +57,6 @@ import {
 import type { PinActionResult } from "@/shared/domain/pins.ts";
 import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import {
-  type GrimoireFolio,
-  type GrimoireSearchMatch,
-  type GrimoiresProps,
-  shownFolios,
-} from "@/shared/presentation/grimoires/grimoire-folios.ts";
 
 const SEARCH_DELAY_MS = 250;
 

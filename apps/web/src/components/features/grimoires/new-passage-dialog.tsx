@@ -11,6 +11,7 @@ import {
   useTransition,
 } from "react";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
 import {
@@ -30,7 +31,6 @@ import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;

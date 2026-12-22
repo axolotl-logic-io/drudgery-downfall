@@ -1,4 +1,4 @@
-import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
+import { GrimoireOverview } from "@/components/features/grimoires/grimoire-folio.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { PASSAGES, PINS } from "../../../fixtures/grimoires.ts";
 import { THESIS_ID } from "../../../fixtures/passages.ts";

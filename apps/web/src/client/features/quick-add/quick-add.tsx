@@ -14,8 +14,8 @@ import {
 } from "react";
 import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
 import { closePanelAround } from "@/client/shared/close-panel-around.ts";
-import { grimoireOption } from "@/client/shared/grimoire-option.ts";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
+import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";

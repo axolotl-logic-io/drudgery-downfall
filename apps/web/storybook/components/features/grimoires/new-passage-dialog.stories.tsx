@@ -1,6 +1,6 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { screen, within } from "storybook/test";
-import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
+import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";

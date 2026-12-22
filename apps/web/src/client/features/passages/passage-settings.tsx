@@ -18,8 +18,8 @@ import {
   saveZoteroPassageSettingsAction,
 } from "@/actions/zotero/zotero-actions.ts";
 import { PassageSchedules } from "@/client/features/schedules/passage-schedules.tsx";
-import { grimoireOption } from "@/client/shared/grimoire-option.ts";
 import { CheckableFields } from "@/client/shared/zotero/checkable-fields.tsx";
+import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import {

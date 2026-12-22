@@ -6,7 +6,7 @@ import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
-import { noteLeftGrimoire } from "@/client/features/grimoires/left-grimoire.ts";
+import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
 import {
   AddBox,
   AddBoxField,

@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
+import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
 import type {
   AnswerInvitation,
   PendingGrimoire,

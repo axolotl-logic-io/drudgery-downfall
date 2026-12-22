@@ -1,4 +1,4 @@
-import { GrimoireMarks } from "@/client/features/grimoires/grimoire-marks.tsx";
+import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { ENTRIES } from "../../../fixtures/grimoire-entries.ts";
 

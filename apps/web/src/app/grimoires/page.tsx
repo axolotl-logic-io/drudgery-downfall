@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { answerInvitationAction } from "@/actions/grimoires/membership-actions.ts";
-import { Grimoires } from "@/client/features/grimoires/grimoires.tsx";
-import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
+import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
+import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
 import {
   PageWorkspace,
   WorkspaceContent,

@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
-import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
+import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import { named } from "../../support/stable/named.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";

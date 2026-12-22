@@ -3,8 +3,9 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { type JSX, useCallback } from "react";
-import { GrimoireSeal } from "@/client/features/grimoires/grimoire-seal.tsx";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
+import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import {
   ActionsMenu,
   MenuCheck,
@@ -21,7 +22,6 @@ import {
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import type { GrimoireFolio } from "@/shared/presentation/grimoires/grimoire-folios.ts";
 import {
   type PassageSummary,
   passageSize,

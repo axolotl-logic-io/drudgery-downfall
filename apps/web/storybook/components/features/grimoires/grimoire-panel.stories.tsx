@@ -1,7 +1,7 @@
 import type { ComponentType, ContextType, JSX } from "react";
 import { fn } from "storybook/test";
+import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
 import { TimerContext } from "@/hooks/use-account-timer.ts";
-import { GrimoirePanel } from "@/server/views/grimoires/grimoire-panel.tsx";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
 import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";

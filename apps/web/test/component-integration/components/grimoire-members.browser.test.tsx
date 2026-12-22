@@ -6,8 +6,8 @@ import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
-import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
-import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
+import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
+import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
 import {
   GRIMOIRE_MEMBERS_COPY,
   PENDING_COPY,

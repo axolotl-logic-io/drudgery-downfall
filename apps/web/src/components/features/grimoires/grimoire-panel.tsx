@@ -1,9 +1,9 @@
 import type { JSX } from "react";
-import { GrimoirePanelTabs } from "@/client/features/grimoires/grimoire-panel-tabs.tsx";
-import { GrimoirePanelTimeLeft } from "@/client/features/grimoires/grimoire-panel-time-left.tsx";
 import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
 import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
 import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
+import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
+import { GrimoirePanelTimeLeft } from "@/components/features/grimoires/grimoire-panel-time-left.tsx";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { EssayNote } from "@/shared/domain/essays/essay-note.ts";
 import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";

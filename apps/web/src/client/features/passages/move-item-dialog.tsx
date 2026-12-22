@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { grimoireOption } from "@/client/shared/grimoire-option.ts";
+import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,

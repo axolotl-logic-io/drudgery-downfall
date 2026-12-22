@@ -1,15 +1,17 @@
 import type { Viewport } from "next";
 import type { JSX } from "react";
 import { z } from "zod";
-import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
-import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
-import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
+import { GrimoireOverview } from "@/components/features/grimoires/grimoire-folio.tsx";
+import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
+import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
+import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
+import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
@@ -28,7 +30,6 @@ import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
 import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
-import { GrimoirePanel } from "@/server/views/grimoires/grimoire-panel.tsx";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
 import { readPassageSummaries } from "@/server/views/grimoires/passage-summary.ts";
 import { PageNotFound } from "@/server/views/site/page-not-found.tsx";
@@ -42,7 +43,6 @@ import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 
 // What Zotero answered when it sent the owner back to setup or a list.
 const ZOTERO_OUTCOME = z.enum(["connected", "failed"]);

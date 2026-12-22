@@ -1,3 +1,8 @@
+import type {
+  GrimoireFolio,
+  GrimoireSearchMatch,
+  GrimoiresProps,
+} from "@/components/features/grimoires/grimoire-folios.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import {
   readGrimoireEntries,
@@ -21,11 +26,6 @@ import {
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import type {
-  GrimoireFolio,
-  GrimoireSearchMatch,
-  GrimoiresProps,
-} from "@/shared/presentation/grimoires/grimoire-folios.ts";
 import { readPassageSummaries, readPassageSummary } from "./passage-summary.ts";
 
 const DAY_MS = 86_400_000;

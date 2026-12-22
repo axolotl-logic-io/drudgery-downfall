@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { z } from "zod";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import { grimoireOverviewBreadcrumb } from "@/components/features/grimoires/grimoire-overview-breadcrumb.tsx";
 import { currentUser } from "@/server/auth/current-user.ts";
-import { grimoireOverviewBreadcrumb } from "@/server/views/grimoires/grimoire-overview-breadcrumb.tsx";
 import {
   type HeaderBreadcrumb,
   headerBreadcrumbs,

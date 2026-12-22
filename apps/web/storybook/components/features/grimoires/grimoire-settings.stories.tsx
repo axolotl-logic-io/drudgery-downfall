@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
+import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

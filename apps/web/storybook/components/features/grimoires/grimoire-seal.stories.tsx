@@ -1,4 +1,4 @@
-import { GrimoireSeal } from "@/client/features/grimoires/grimoire-seal.tsx";
+import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 // A grimoire's seal, which is a sun for Life and otherwise its initial.

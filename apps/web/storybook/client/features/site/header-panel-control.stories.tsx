@@ -1,9 +1,9 @@
 import type { JSX } from "react";
-import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
 import {
   HeaderPanel,
   HeaderPanelControl,
 } from "@/client/features/site/header-panel-control.tsx";
+import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const PANEL_LABELS: {
