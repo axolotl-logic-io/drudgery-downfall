@@ -2,6 +2,8 @@
 
 set -e
 
+DICT_PATH=/usr/share/dict/words
+
 function random_word() {
     word_count=$(wc -l "$DICT_PATH" | awk '{print $1}')
     word_idx=$(shuf -i 1-"$word_count" -n 1)
