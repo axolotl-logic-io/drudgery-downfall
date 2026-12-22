@@ -6,18 +6,18 @@ import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
-import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
-import { PendingGrimoires } from "@/client/features/grimoires/pending-grimoires.tsx";
+import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
+import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
+import {
+  GRIMOIRE_MEMBERS_COPY,
+  PENDING_COPY,
+} from "@/copy/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import type {
   GrimoirePeople,
   MembershipResult,
   PendingGrimoire,
-} from "@/shared/contracts/grimoires/membership.ts";
-import {
-  GRIMOIRE_MEMBERS_COPY,
-  PENDING_COPY,
-} from "@/shared/presentation/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
+} from "@/domain/grimoires/membership.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { boxOfNow, settled } from "../../support/stable/browser.ts";
 import { named } from "../../support/stable/named.ts";

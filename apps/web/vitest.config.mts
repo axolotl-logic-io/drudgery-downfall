@@ -1,6 +1,10 @@
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import type { PlaywrightProviderOptions } from "@vitest/browser-playwright";
+import {
+  type PlaywrightProviderOptions,
+  playwright,
+} from "@vitest/browser-playwright";
 import {
   configDefaults,
   defineConfig,
@@ -8,24 +12,28 @@ import {
 } from "vitest/config";
 import type { BrowserCommandContext, BrowserInstanceOption } from "vitest/node";
 import { browserServerGate } from "./scripts/test-env/browser-server-gate.mts";
+import { suiteEnvironment } from "./scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "./scripts/test-env/test-http.mts";
 import { materialPixels } from "./test/component-integration/components/appearance-material-test-kit.mts";
 import { serveAppearancePreference } from "./test/component-integration/components/appearance-preference-test-kit.mts";
-import { REPOSITORY_TEST_BUDGET } from "./test/support/test-timeouts.mts";
+import {
+  REPOSITORY_TEST_BUDGET,
+  SERVER_TEST_BUDGET,
+} from "./test/support/test-timeouts.mts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
-import { playwrightProvider } from "./vitest.browser-provider.mts";
-import { servedSyntaxCheck } from "./vitest.browser-syntax.mts";
-import { MOCK_ISOLATION } from "./vitest.mock-isolation.mts";
+
+// The site's folder. The repository root's vitest.config.mts uses this config
+// too, so no path here may depend on the working directory.
+const WEB_ROOT: string = import.meta.dirname;
 
 // Keep source CSS for the repository guards and the browser integrations.
 const SRC_CSS = { include: [/\/src\/.+\.css/u] };
 const BROWSER_TESTS = "test/component-integration/**/*.browser.test.tsx";
-// Tests against the test database, which vitest.server.config.mts runs.
+// Tests against the test database, which the server project runs.
 const SERVER_TESTS = "test/component-integration/**/*.server.test.ts";
-// These six in-process Vite guards run with the repository tests.
+// These in-process Vite guards run with the repository tests.
 const VITE_INTEGRATION_TESTS = [
   "test/component-integration/vitest.browser-deps.test.mts",
-  "test/component-integration/vitest.browser-syntax.test.mts",
 ];
 // Browser tests that need the browser's time zone, run by a ui-integration-<zone>
 // project for each of ZONES rather than in the machine's zone.
@@ -114,16 +122,25 @@ function chromiumOnly(): BrowserInstanceOption[] {
   return [{ browser: "chromium" }];
 }
 
-// The browser projects run one after another, after the Node projects in
-// the opt-in broad suite, so only one project's browsers run at once.
-const BROWSER_GROUP_ORDERS = {
+// Bound concurrent server-test files on the shared local PostgreSQL server.
+const SERVER_TEST_FILES_AT_ONCE = 3;
+
+// When a run has several projects, these run one after another, after the
+// repository projects, so only one project's browsers run at once. Vitest
+// also needs projects with different maxWorkers to be in different groups.
+const GROUP_ORDERS = {
   "ui-integration": 1,
   "ui-integration-America/New_York": 2,
   "ui-integration-Asia/Tokyo": 3,
   "ui-integration-touch": 4,
+  server: 5,
+  stories: 6,
 } as const;
 
-type BrowserProjectName = keyof typeof BROWSER_GROUP_ORDERS;
+type BrowserProjectName = Exclude<
+  keyof typeof GROUP_ORDERS,
+  "server" | "stories"
+>;
 
 // The site's stylesheet and Next's client code, for every browser project.
 // The site's Markdown is styled by Tailwind utilities generated from
@@ -131,9 +148,6 @@ type BrowserProjectName = keyof typeof BROWSER_GROUP_ORDERS;
 // code, such as next/link, reads process.env, which only Node defines. Vite
 // still replaces process.env.NODE_ENV. prebundledBrowserDeps fixes the
 // dependencies Vite pre-bundles, so none is optimized mid-run.
-// servedSyntaxCheck logs where a module served to the browser doesn't parse,
-// so a test file that fails to import with a SyntaxError names the module
-// and the position in its transformed code (#386).
 const browserRun = crypto.randomUUID();
 const browserHeaders = testRequestHeaders(browserRun);
 const BROWSER_API = { port: 0, host: "127.0.0.1" };
@@ -144,17 +158,16 @@ const BROWSER_PROJECT = {
     browserServerGate(browserRun),
     tailwindcss(),
     prebundledBrowserDeps(),
-    servedSyntaxCheck(),
   ],
   define: { "process.env": "{}" },
 };
 
 function browserProvider(
   options: NonNullable<PlaywrightProviderOptions["contextOptions"]> = {},
-): ReturnType<typeof playwrightProvider> {
+): ReturnType<typeof playwright> {
   const contextOptions = { ...options };
   contextOptions.extraHTTPHeaders = browserHeaders;
-  return playwrightProvider({ contextOptions });
+  return playwright({ contextOptions });
 }
 
 // A browser project whose pages are opened with the given context options.
@@ -172,7 +185,7 @@ function contextBrowserProject(
       setupFiles: ["./vitest.browser-setup.ts"],
       css: SRC_CSS,
       maxWorkers: BROWSER_FILES_AT_ONCE,
-      sequence: { groupOrder: BROWSER_GROUP_ORDERS[name] },
+      sequence: { groupOrder: GROUP_ORDERS[name] },
       browser: {
         enabled: true,
         headless: true,
@@ -223,7 +236,7 @@ const uiIntegrationProjects: TestProjectInlineConfiguration[] = [
       setupFiles: ["./vitest.browser-setup.ts"],
       css: SRC_CSS,
       maxWorkers: BROWSER_FILES_AT_ONCE,
-      sequence: { groupOrder: BROWSER_GROUP_ORDERS["ui-integration"] },
+      sequence: { groupOrder: GROUP_ORDERS["ui-integration"] },
       browser: {
         enabled: true,
         headless: true,
@@ -247,15 +260,74 @@ const uiIntegrationProjects: TestProjectInlineConfiguration[] = [
   }),
 ];
 
-// Projects inherit these root options; arrays such as setupFiles would be
-// concatenated, so each project sets its own.
+const serverEnvironment = suiteEnvironment("server");
+serverEnvironment.EMAIL_OUTBOX_DIR = `${WEB_ROOT}/${serverEnvironment.EMAIL_OUTBOX_DIR}`;
+
+// The server tests, in Node against the server test database, with real
+// users and sessions from the kit in test/*/test-database/. Vitest runs a
+// project's global setup only when the run includes that project's tests, so
+// no other suite resets the database.
+const serverProject: TestProjectInlineConfiguration = {
+  test: {
+    name: "server",
+    environment: "node",
+    include: [SERVER_TESTS],
+    env: serverEnvironment,
+    setupFiles: ["./vitest.server-setup.ts"],
+    // Reset the database and start one fake Zotero for the run.
+    globalSetup: [
+      "./vitest.server-reset.ts",
+      "./test/support/zotero/fake-zotero-global-setup.ts",
+    ],
+    maxWorkers: SERVER_TEST_FILES_AT_ONCE,
+    sequence: { groupOrder: GROUP_ORDERS.server },
+    testTimeout: SERVER_TEST_BUDGET.timeout,
+    hookTimeout: SERVER_TEST_BUDGET.timeout,
+  },
+};
+
+// Renders every story in Chromium as a test. A story fails when it throws,
+// when its play function fails, or when axe-core finds an accessibility
+// violation in it, since .storybook/preview.tsx sets the a11y addon's test
+// to "error". The stories run in the default theme; the theme-tokens UI
+// integration test checks each theme's contrast. Storybook supplies its own
+// Vite plugins, so this project doesn't inherit the root options.
+const storiesProject: TestProjectInlineConfiguration = {
+  extends: false,
+  root: WEB_ROOT,
+  plugins: [storybookTest({ configDir: `${WEB_ROOT}/.storybook` })],
+  resolve: {
+    tsconfigPaths: true,
+  },
+  test: {
+    name: "stories",
+    sequence: { groupOrder: GROUP_ORDERS.stories },
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright(),
+      instances: chromiumOnly(),
+    },
+  },
+};
+
+// Each test task in mise.toml selects its projects by name. Projects inherit
+// these root options unless they set `extends: false`; arrays such as
+// setupFiles would be concatenated, so each project sets its own.
 export default defineConfig({
+  root: WEB_ROOT,
   plugins: [react()],
   resolve: {
     tsconfigPaths: true,
   },
   test: {
-    ...MOCK_ISOLATION,
+    // Before each test, every mock goes back to the implementation it was made
+    // with, and every vi.spyOn spy is taken off its object, so no test's
+    // result depends on the tests that ran before it (#1206). A test, or its
+    // beforeEach, sets up every answer it relies on: one set up at a file's
+    // top or in beforeAll is gone by the first test.
+    mockReset: true,
+    restoreMocks: true,
     tags: [
       { name: "discoverability" },
       { name: "keyboard-focus" },
@@ -289,8 +361,8 @@ export default defineConfig({
         },
       },
       ...uiIntegrationProjects,
+      serverProject,
+      storiesProject,
     ],
   },
 });
-
-export { uiIntegrationProjects };

@@ -31,6 +31,7 @@
 // Each predicate is SQL for a where clause or a join, on the table it names.
 import { and, eq, exists, inArray, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
+import type { UserId } from "@/domain/ids.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import {
   grimoireInvitations,
@@ -51,7 +52,6 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/infrastructure/db/tables/zotero.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 
 // A `quests` row of owner's: one owner made.
 function grimoireOwnedBy(owner: UserId): SQL {

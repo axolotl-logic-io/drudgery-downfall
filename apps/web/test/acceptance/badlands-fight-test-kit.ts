@@ -1,22 +1,21 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
+import { HOME_COPY } from "@/copy/home.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { periodName } from "@/shared/format/calendar-days.ts";
 import {
   addDays,
-  type Cadence,
-  type LocalDate,
   localDate,
   startOfDate,
-} from "@/shared/domain/streaks/streaks.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
+} from "@/shared/rules/streaks/streaks.ts";
 import { GLUTTON } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {
@@ -120,4 +119,4 @@ function stretchSquare(page: Page, setup: Life, days = 0): Locator {
 }
 
 export type { Life };
-export { BANK, daysAgo, life, STRETCH, seedHits, seedWounds, stretchSquare };
+export { BANK, daysAgo, life, seedHits, seedWounds, stretchSquare };

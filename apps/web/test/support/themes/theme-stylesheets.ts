@@ -1,13 +1,13 @@
 /// <reference types="vite/client" />
 // For the theme module's tests: what its stylesheets declare, read from the
-// CSS itself. Each theme's values are in src/shared/presentation/themes/<theme>.css, and
+// CSS itself. Each theme's values are in src/shared/themes/<theme>.css, and
 // themes.css imports every stylesheet there. The values each theme shows are
 // read in the browser, through the real cascade
 // (theme-tokens.browser.test.tsx). Vitest loads the CSS (vitest.config.mts
 // lets it through); the app never imports this file.
 
 const STYLESHEETS = import.meta.glob<string>("./*.css", {
-  base: "/src/shared/presentation/themes",
+  base: "/src/shared/themes",
   query: "?raw",
   import: "default",
   eager: true,
@@ -22,13 +22,13 @@ const IMPORT =
 const COLOR_UTILITY = /^color-[\w-]+$/u;
 const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
 
-// The name of every stylesheet in src/shared/presentation/themes, without ".css", such as
+// The name of every stylesheet in src/shared/themes, without ".css", such as
 // "themes" or "ivory-vellum".
 const THEME_STYLESHEET_NAMES: readonly string[] = Object.keys(STYLESHEETS).map(
   (path) => path.slice("./".length, -".css".length),
 );
 
-// src/shared/presentation/themes/<name>.css without its comments, or "" if there is none.
+// src/shared/themes/<name>.css without its comments, or "" if there is none.
 function themeStylesheet(name: string): string {
   const { [`./${name}.css`]: css = "" } = STYLESHEETS;
   return css.replace(COMMENT, "");
@@ -60,13 +60,6 @@ function themeImports(): ReadonlyMap<string, string> {
   );
 }
 
-// The tokens the shared stylesheet reads and leaves to the themes.
-function themeSetTokens(): readonly string[] {
-  const shared = themeStylesheet("themes");
-  const set = customProperties(shared);
-  return [...customPropertyReads(shared)].filter((token) => !set.has(token));
-}
-
 // The shared colour utilities, such as "color-surface", to the value
 // each one shows, such as "var(--surface)".
 function colorUtilities(): ReadonlyMap<string, string> {
@@ -80,8 +73,8 @@ function colorUtilities(): ReadonlyMap<string, string> {
 const FEATURE_STYLES = Object.values(
   import.meta.glob<string>(
     [
-      "/src/client/features/fights/fight-layout.css",
-      "/src/shared/presentation/timer/timer-layout.css",
+      "/src/components/features/fights/fight-layout.css",
+      "/src/components/features/timer/timer-layout.css",
     ],
     { query: "?raw", import: "default", eager: true },
   ),
@@ -120,10 +113,4 @@ function themeReads(theme: string): ReadonlySet<string> {
   );
 }
 
-export {
-  colorTokens,
-  THEME_STYLESHEET_NAMES,
-  themeImports,
-  themeReads,
-  themeSetTokens,
-};
+export { colorTokens, THEME_STYLESHEET_NAMES, themeImports, themeReads };

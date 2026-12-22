@@ -1,12 +1,12 @@
 import { vi } from "vitest";
-import type * as store from "@/server/reads/health/health-store.ts";
-import { NO_EVENTS } from "@/shared/domain/experience/experience.ts";
+import type { GrimoireRef } from "@/domain/fights/fight.ts";
 import type {
   Activity,
-  GrimoireRef,
   RecordedEvent,
   WatchedTask,
-} from "@/shared/domain/health/health.ts";
+} from "@/domain/health/health.ts";
+import type * as store from "@/server/reads/health/health-store.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import {
   fixtureActivity,
   fixtureFight,

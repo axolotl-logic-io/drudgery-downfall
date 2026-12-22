@@ -5,11 +5,9 @@
 // through a circle.
 
 import { vi } from "vitest";
+import type { Experience } from "@/domain/experience/experience.ts";
 import type * as store from "@/server/writes/experience/experience-store.ts";
-import {
-  type Experience,
-  experienceOf,
-} from "@/shared/domain/experience/experience.ts";
+import { experienceOf } from "@/shared/rules/experience/experience.ts";
 
 const MABEL_EXPERIENCE: Experience = experienceOf({
   adding: 17,

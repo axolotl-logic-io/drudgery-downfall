@@ -4,6 +4,8 @@
 // ZoteroConnection, which holds no key.
 
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
+import type { UserId } from "@/domain/ids.ts";
+import type { ZoteroConnection } from "@/domain/zotero/zotero-setup.ts";
 import { constantTimeEqual } from "@/server/infrastructure/crypto/hmac.ts";
 import {
   getDb,
@@ -29,8 +31,7 @@ import {
   openZoteroSecret,
   sealZoteroSecret,
 } from "@/server/infrastructure/zotero/zotero-secret.ts";
-import type { ZoteroConnection } from "@/shared/contracts/zotero/zotero-setup.ts";
-import { parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // How long a user has to approve access on Zotero's site.
 const AUTHORIZATION_LIFETIME: SQL = sql`interval '1 hour'`;

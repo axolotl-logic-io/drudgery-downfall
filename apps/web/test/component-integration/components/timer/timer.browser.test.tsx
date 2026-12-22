@@ -2,8 +2,8 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
+import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { named } from "../../../support/stable/named.ts";
 import {
   PANEL_ACCOUNT,

@@ -7,6 +7,10 @@ import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { PassageHistoryRequest, Task } from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
@@ -21,18 +25,13 @@ import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { markTaskPeriod } from "@/server/writes/streaks/streak-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import type { PassageHistoryRequest } from "@/shared/domain/passages/task.ts";
+import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import {
   addDays,
   addPeriods,
-  type Cadence,
   localDate,
   periodOf,
-  STREAK_TABLE_PERIODS,
-} from "@/shared/domain/streaks/streaks.ts";
+} from "@/shared/rules/streaks/streaks.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

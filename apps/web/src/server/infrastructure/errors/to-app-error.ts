@@ -1,12 +1,13 @@
 // Turn a storage or application failure into a logged, user-facing error.
 
 import { unstable_rethrow } from "next/navigation";
+import type { AppErrorCase } from "@/domain/app-error.ts";
 import { logAppError } from "@/server/infrastructure/errors/error-log.ts";
 import {
   databaseErrorCase,
   databaseErrorSource,
 } from "@/server/infrastructure/errors/neon-errors.ts";
-import { AppError, type AppErrorCase } from "@/shared/contracts/app-error.ts";
+import { AppError } from "@/shared/errors/app-error.ts";
 
 // How many links of an error's cause chain are searched for Next's
 // control-flow errors.

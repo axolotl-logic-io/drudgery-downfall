@@ -1,10 +1,10 @@
 import { and, inArray, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { ListPassageKind } from "@/domain/passages/passage.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import { taskOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { takeBackEvents } from "@/server/writes/experience/experience-store.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { ListPassageKind } from "@/shared/domain/passages/passage.ts";
 import { reserveTaskNumbers } from "./passage-moves.ts";
 
 interface TaskToConvert {

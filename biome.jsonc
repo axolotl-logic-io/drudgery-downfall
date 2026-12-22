@@ -98,6 +98,11 @@
       "includes": ["eslint.config.mjs"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     },
+    // Vitest loads the site's config through this file at the repository root.
+    {
+      "includes": ["vitest.config.mts"],
+      "linter": { "rules": { "performance": { "noBarrelFile": "off" } } }
+    },
     // Tests and their kits use the shared subprocess runner for deadlines
     // and process diagnostics.
     {

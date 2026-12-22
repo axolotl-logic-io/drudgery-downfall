@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { setNameAction } from "@/actions/accounts/profile.ts";
+import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
-import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
 
 import { signIn } from "../../test-database/session-test-kit.ts";

@@ -9,7 +9,7 @@ import {
 } from "next/dist/client/components/http-access-fallback/http-access-fallback.js";
 import { getURLFromRedirectError } from "next/dist/client/components/redirect.js";
 import { isRedirectError } from "next/dist/client/components/redirect-error.js";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 // How an action ended: it resolved, or it threw error.
 type Outcome =

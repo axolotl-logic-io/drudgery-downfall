@@ -2,13 +2,18 @@
 
 set -e
 
-if [[ "$1" == "" ]]; then
-	echo "Please pass the branch name with file name conventions"
-	exit
-fi
+DICT_PATH=/usr/share/dict/words
 
-BRANCH_NAME="worktree/$1"
-WORKTREE_PATH=~/workspace/.worktrees/$BRANCH_NAME
+function random_word() {
+    cat "$DICT_PATH" | shuf -n 1
+}
+
+function random_id() {
+    echo "$(random_word)-$(random_word)-$(random_word)"
+}
+
+BRANCH_NAME="worktree/$(random_id)"
+WORKTREE_PATH="$HOME/workspace/.worktrees/$BRANCH_NAME"
 
 git fetch origin
 
@@ -17,7 +22,9 @@ mkdir -p "$WORKTREE_PATH"
 git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH"
 cd "$WORKTREE_PATH"
 
+git pull origin main
+
 mise trust
-npm ci
+mise setup
 
 claude

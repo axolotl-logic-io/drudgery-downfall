@@ -3,7 +3,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
 import { proxy } from "@/proxy.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const SITE = "http://localhost:3494";
 

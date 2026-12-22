@@ -4,6 +4,7 @@
 // asks the user to approve access, and Zotero sends it back to
 // /api/zotero/callback with the temporary token.
 
+import type { UserId } from "@/domain/ids.ts";
 import { readZoteroClientIfSet } from "@/server/infrastructure/env.ts";
 import {
   deleteKey,
@@ -13,8 +14,8 @@ import {
   ZoteroProblem,
 } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import { GRIMOIRES_PATH, localPath } from "@/shared/domain/routes.ts";
+import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { localPath } from "@/shared/paths/local-path.ts";
 import {
   endZoteroConnection,
   saveZoteroAuthorization,

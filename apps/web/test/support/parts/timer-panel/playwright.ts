@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { named } from "../../stable/named.ts";
 import { click } from "../../stable/playwright.ts";
 

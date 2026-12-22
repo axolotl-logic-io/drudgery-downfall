@@ -111,9 +111,9 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     });
   }
 
-  // WebKit can start a transition after the first rendering update and
-  // apply its end style after its finished promise resolves. Count quiet
-  // rendering updates, restarting when another animation appears.
+  // A page can start an animation or grow a few rendering updates after the
+  // first paint. Count quiet rendering updates, restarting when another
+  // animation appears.
   const quietFrameLimit = 4;
   async function finish(previousQuietFrames: number): Promise<void> {
     if (lifetime.signal.aborted) {

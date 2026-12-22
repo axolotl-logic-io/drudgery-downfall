@@ -23,7 +23,8 @@ const SOURCES: Readonly<Record<string, string>> = {
   ),
 };
 
-const PARAGRAPH_FIELD = "../../../client/features/essays/paragraph-field.tsx";
+const PARAGRAPH_FIELD =
+  "../../../components/features/essays/paragraph-field.tsx";
 const MULTILINE_EDITING_HOST =
   /<div\s[^>]*role="textbox"[^>]*aria-multiline="true"[^>]*contentEditable=\{/u;
 const SUPPRESSION = /biome-ignore\s+(?<rule>\S+):\s*(?<reason>.*)/gu;
@@ -37,9 +38,7 @@ function suppressions(): { path: string; rule: string; reason: string }[] {
   );
 }
 
-// A composite key uses the { columns } overload, and its
-// noDeprecatedImports suppression must name
-// https://github.com/biomejs/biome/issues/7636.
+// A composite key uses the { columns } overload.
 describe("lint suppressions", () => {
   test("no source declares a key with drizzle's PrimaryKeyBuilder", () => {
     expect(
@@ -52,12 +51,6 @@ describe("lint suppressions", () => {
   test("suppress only documented false positives", () => {
     expect(
       suppressions().filter(({ path, rule, reason }) => {
-        if (
-          rule === "lint/suspicious/noDeprecatedImports" &&
-          reason.includes("https://github.com/biomejs/biome/issues/7636")
-        ) {
-          return false;
-        }
         // A textarea cannot hold the Essay's inline citation buttons. The
         // editing host needs the explicit role to expose a multiline textbox.
         const { [PARAGRAPH_FIELD]: paragraphField = "" } = SOURCES;

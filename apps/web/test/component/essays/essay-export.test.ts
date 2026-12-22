@@ -4,14 +4,12 @@ import {
   exportFilename,
   exportMarkdown,
   exportPlain,
-} from "@/client/features/essays/export-formats.ts";
-import { citationMarker } from "@/shared/domain/essays/citation.ts";
-import {
-  type ExportCitation,
-  flattenEssay,
-} from "@/shared/domain/essays/essay-export.ts";
-import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
-import { entryFromBib } from "@/shared/domain/zotero/works-cited.ts";
+} from "@/components/features/essays/export-formats.ts";
+import type { ExportCitation } from "@/domain/essays/essay-export.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
+import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
+import { flattenEssay } from "@/shared/text/essays/essay-export.ts";
+import { entryFromBib } from "@/shared/text/zotero/works-cited.ts";
 
 function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   return {

@@ -27,7 +27,6 @@ const PREBUNDLED_DEPS: string[] = [
   "next/dist/compiled/react-dom/server.browser",
   "next/dynamic",
   "next/headers",
-  "next/image",
   "next/link",
   "next/image",
   "next/navigation",

@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
-import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
-import { SIGNUP_COPY } from "@/shared/presentation/copy/signup.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+import { LOGIN_COPY } from "@/copy/login.ts";
+import { SIGNUP_COPY } from "@/copy/signup.ts";
+import { SITE_COPY } from "@/copy/site.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";

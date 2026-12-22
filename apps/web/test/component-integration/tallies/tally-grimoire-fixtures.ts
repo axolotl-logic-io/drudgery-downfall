@@ -1,9 +1,9 @@
 // A quest's tallies as a tally list reads them: today is 2026-11-24
 // in UTC, with words written over the last days, one below zero, and books
 // read with no day yet.
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
-import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const WORDS = "Words written";

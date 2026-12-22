@@ -1,13 +1,15 @@
 import { and, eq, ne } from "drizzle-orm";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type {
+  PassageId,
+  PassageNameConflict,
+} from "@/domain/passages/passage.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import {
   passageNameKey,
   passages,
 } from "@/server/infrastructure/db/tables/passages.ts";
-import type { PassageNameConflict } from "@/shared/contracts/passages/passage.ts";
-import type { GrimoireId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
 
 // Call after checking access and locking the quest for the name change.
 async function findPassageNameConflict(

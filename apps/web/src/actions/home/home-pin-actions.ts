@@ -1,10 +1,10 @@
 "use server";
 
 import { pinAction } from "@/actions/shared/pin-action.ts";
+import { HOME_PIN_CHANGE } from "@/domain/home/home-pins.ts";
+import type { PinActionResult } from "@/domain/pins.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { changeHomePins } from "@/server/writes/home/home-pin-writes.ts";
-import type { PinActionResult } from "@/shared/contracts/pins.ts";
-import { HOME_PIN_CHANGE } from "@/shared/domain/home/home-pins.ts";
 
 // Pins, unpins or moves one of the user's Home widgets.
 async function changeHomePinAction(change: unknown): Promise<PinActionResult> {

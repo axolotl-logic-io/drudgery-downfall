@@ -34,7 +34,7 @@ description = "Check automation, dependencies, repository scripts, workspace man
 depends = ["lint:workflows", "lint:shell"]
 run = [
   "npm query --workspace @drudgery-downfall/react-doctor-tool --expect-result-count=0 ':scope > :not([name=\"react-doctor\"][version=\"0.9.23\"][license=\"SEE LICENSE IN LICENSE\"])'",
-  "biome check --error-on-warnings scripts lint eslint.config.mjs tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
+  "biome check --error-on-warnings scripts lint eslint.config.mjs vitest.config.mts tsconfig.json package.json apps/*/package.json tools/react-doctor/package.json",
   "node --test lint/web-layers.test.mjs",
   "mise run '//apps/...:lint'",
   "eslint . --ignore-pattern 'apps/web/**' --max-warnings 0",

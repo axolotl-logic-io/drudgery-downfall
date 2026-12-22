@@ -1,8 +1,8 @@
 import { expect } from "@playwright/test";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import { LOGIN_COPY } from "@/shared/presentation/copy/login.ts";
-import { PROBLEMS_COPY } from "@/shared/presentation/copy/problems.ts";
-import { SITE_COPY, SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
+import { LOGIN_COPY } from "@/copy/login.ts";
+import { PROBLEMS_COPY } from "@/copy/problems.ts";
+import { SITE_COPY, SITE_PANEL_COPY } from "@/copy/site.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import { open } from "../support/stable/playwright.ts";

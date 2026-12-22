@@ -1,4 +1,7 @@
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import { LIST_PASSAGE_KIND, type Passage } from "@/domain/passages/passage.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { keepGrimoiresRead } from "@/server/infrastructure/db/grimoire-read-cache.ts";
 import { grimoireOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
@@ -9,14 +12,7 @@ import {
   sharingOf,
 } from "@/server/reads/grimoires/grimoire-sharing.ts";
 import { toPassage } from "@/server/reads/passages/passage-reads.ts";
-import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import { LIST_PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 async function readMoveGrimoires(
   user: UserId,

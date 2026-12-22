@@ -4,7 +4,7 @@ import {
   type Page,
   type Response,
 } from "@playwright/test";
-import { HYDRATED_ATTRIBUTE } from "@/client/shared/use-hydrated.ts";
+import { HYDRATED_ATTRIBUTE } from "@/hooks/use-hydrated.ts";
 import { type Box, boxOfNow as readBoxNow } from "./box.mts";
 import {
   nextRenderingUpdate,
@@ -24,11 +24,6 @@ interface OpenOptions extends ActionOptions {
   readonly waitUntil?: "commit";
   // The URL to wait for after a redirect.
   readonly destinationUrl?: string;
-}
-
-interface Scroll {
-  readonly top: number;
-  readonly height: number;
 }
 
 async function whenHydrated(target: Locator | Page): Promise<void> {
@@ -153,24 +148,8 @@ async function press(target: Locator | Page, key: string): Promise<void> {
   }
 }
 
-async function tabForward(page: Page): Promise<void> {
-  await press(page, "Tab");
-}
-
-async function tap(target: Locator): Promise<void> {
-  await act(target, () => target.tap());
-}
-
 async function focus(target: Locator): Promise<void> {
   await act(target, () => target.focus());
-}
-
-async function drag(
-  from: Locator,
-  to: Locator,
-  options: Parameters<Locator["dragTo"]>[1],
-): Promise<void> {
-  await act(from, () => from.dragTo(to, options));
 }
 
 async function revisit(
@@ -193,21 +172,6 @@ const boxOfNow: typeof readBoxNow = readBoxNow;
 async function boxOf(target: Locator): Promise<Box> {
   await settled(target.page());
   return boxOfNow(target);
-}
-
-async function passageOf(page: Page): Promise<Scroll> {
-  await settled(page);
-  return page.evaluate(() => ({
-    top: window.scrollY,
-    height: document.documentElement.scrollHeight,
-  }));
-}
-
-async function passageToBottom(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
-  });
-  await settled(page);
 }
 
 // Timed actions sample the outcome promptly enough to time it. Ordinary
@@ -255,24 +219,18 @@ async function reduceMotion(page: Page): Promise<void> {
 export type { OpenOptions, PageReadiness };
 export {
   boxOf,
-  boxOfNow,
   check,
   click,
-  drag,
   fill,
   fillEditable,
   focus,
   measureVisibility,
   open,
-  passageOf,
-  passageToBottom,
   press,
   reduceMotion,
   revisit,
   select,
   settled,
-  tabForward,
-  tap,
   waitForCondition,
   whenHydrated,
 };

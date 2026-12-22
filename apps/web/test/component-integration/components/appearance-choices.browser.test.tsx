@@ -10,15 +10,15 @@ import {
 } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
-import { THEME_COPY } from "@/shared/presentation/copy/theme.ts";
+import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
+import { SitePanel } from "@/components/features/site/site-panel.tsx";
+import { SITE_COPY } from "@/copy/site.ts";
+import { THEME_COPY } from "@/copy/theme.ts";
 import {
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
+} from "@/shared/themes/theme-choice.ts";
+import { THEMES, type Theme } from "@/shared/themes/themes.ts";
 import { swatchLabel } from "../../support/parts/appearance/browser.ts";
 import {
   appliedTheme,

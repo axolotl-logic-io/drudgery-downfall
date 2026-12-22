@@ -1,4 +1,8 @@
 import { describe, expect, test } from "vitest";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { ListPassageKind, Passage } from "@/domain/passages/passage.ts";
+import type { Task } from "@/domain/passages/task.ts";
 import { searchGrimoires } from "@/server/reads/grimoires/grimoire-search-store.ts";
 import { readZoteroReferences } from "@/server/reads/zotero/zotero-passage-reads.ts";
 import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
@@ -14,12 +18,7 @@ import {
   setTallyDay,
 } from "@/server/writes/tallies/tally-store.ts";
 import { buryZoteroReference } from "@/server/writes/zotero/zotero-passage-store.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import type { ListPassageKind } from "@/shared/domain/passages/passage.ts";
-import { addDays, localDate } from "@/shared/domain/streaks/streaks.ts";
+import { addDays, localDate } from "@/shared/rules/streaks/streaks.ts";
 import {
   addInvitee,
   addMember,

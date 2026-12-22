@@ -1,0 +1,190 @@
+"use client";
+
+import { type ComponentProps, type JSX, useCallback } from "react";
+import {
+  pinPassageAction,
+  placePinnedPassageAction,
+} from "@/actions/passages/passage-pin-actions.ts";
+import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
+import { AllPassagesTable } from "@/components/features/grimoires/all-passages-table.tsx";
+import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
+import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import type {
+  PassageSummary,
+  PinChanger,
+} from "@/components/features/passages/passage-summary.ts";
+import { PinnedZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
+import { PinnedSection } from "@/components/ui/pinned-section.tsx";
+import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type {
+  PassagePin,
+  PinChange,
+} from "@/domain/passages/passage-pin-layout.ts";
+import type { PinActionResult } from "@/domain/pins.ts";
+import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+import { usePinSaver } from "@/hooks/use-pin-saver.ts";
+import {
+  pinRows,
+  withPinChange,
+} from "@/shared/rules/passages/passage-pin-layout.ts";
+
+const NO_MOVE_GRIMOIRES: readonly MoveGrimoire[] = [];
+
+const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
+  GRIMOIRE_OVERVIEW_COPY.pinned;
+
+// Pinned lists in their shared arrangement, stacked in reading order
+// when the page is too narrow for paired cards. A task's handle drags it
+// within its pinned list or into another.
+function PinnedPassages({
+  questId,
+  pinned,
+  moveGrimoires,
+  tallies,
+  hasPassages,
+  onPin,
+  onMove,
+}: {
+  readonly questId: GrimoireId;
+  readonly pinned: readonly (readonly PassageSummary[])[];
+  readonly moveGrimoires: readonly MoveGrimoire[];
+  readonly tallies: TallyGrimoire | undefined;
+  // Whether the quest has any list to pin, which the hint needs.
+  readonly hasPassages: boolean;
+  readonly onPin: PinChanger;
+  readonly onMove: ComponentProps<typeof PinnedSection>["onMove"];
+}): JSX.Element {
+  let empty: string | undefined;
+  if (hasPassages) {
+    empty = PINNED_COPY.none;
+  }
+  return (
+    <ReorderGroup>
+      <PinnedSection
+        title={PINNED_COPY.title}
+        empty={empty}
+        onMove={onMove}
+        tiles={pinned.flatMap((row) =>
+          row.map(({ list, contents, href, zotero, essay }) => {
+            let card: JSX.Element;
+            if (essay !== undefined) {
+              card = (
+                <EssayPassageSection
+                  list={list}
+                  href={href}
+                  essay={essay}
+                  onPin={onPin}
+                />
+              );
+            } else if (zotero === undefined) {
+              card = (
+                <EditablePassage
+                  view="pinned"
+                  questId={questId}
+                  list={list}
+                  contents={contents}
+                  moveGrimoires={moveGrimoires}
+                  href={href}
+                  tallies={tallies}
+                  onPin={onPin}
+                />
+              );
+            } else {
+              card = (
+                <PinnedZoteroReferences
+                  list={list}
+                  references={zotero}
+                  href={href}
+                  onPin={onPin}
+                />
+              );
+            }
+            return {
+              id: list.id,
+              label: list.name,
+              paired: row.length === 2,
+              card,
+            };
+          }),
+        )}
+      />
+    </ReorderGroup>
+  );
+}
+
+// The quest's lists on its Overview, under its name: the pinned lists in
+// full, then a table of all the lists, with New list under it. pins are
+// the pinned lists' saved arrangement.
+function GrimoireOverview({
+  questId,
+  passages,
+  pins: savedPins,
+  moveGrimoires = NO_MOVE_GRIMOIRES,
+  tallies,
+  newPassageZotero,
+}: {
+  readonly questId: GrimoireId;
+  readonly passages: readonly PassageSummary[];
+  readonly pins: readonly PassagePin[];
+  readonly moveGrimoires?: readonly MoveGrimoire[];
+  readonly tallies: TallyGrimoire | undefined;
+  // Zotero setup in New list, for the quest's owner alone.
+  readonly newPassageZotero: NewPassageZotero | undefined;
+}): JSX.Element {
+  const write = useCallback(
+    (change: PinChange<PassageId>): Promise<PinActionResult> => {
+      if (change.kind === "pin") {
+        return pinPassageAction(questId, change.id, change.pinned);
+      }
+      const { id, target, edge } = change;
+      return placePinnedPassageAction(questId, id, target, edge);
+    },
+    [questId],
+  );
+  const { pins, pin, move } = usePinSaver({
+    saved: savedPins,
+    reduce: withPinChange<PassageId>,
+    write,
+    place: "all-lists",
+    failed: PASSAGES_COPY.unavailable,
+  });
+  const byId = new Map(passages.map((folio) => [folio.list.id, folio]));
+  const pinnedRows = pinRows(pins).map((row) =>
+    row.flatMap((id) => {
+      const folio = byId.get(id);
+      if (folio === undefined) {
+        return [];
+      }
+      return [folio];
+    }),
+  );
+  return (
+    <>
+      <PinnedPassages
+        questId={questId}
+        pinned={pinnedRows}
+        moveGrimoires={moveGrimoires}
+        tallies={tallies}
+        hasPassages={passages.length > 0}
+        onPin={pin}
+        onMove={move}
+      />
+      <AllPassagesTable
+        passages={passages}
+        pins={pins.map(({ id }) => id)}
+        onPin={pin}
+        newPassage={
+          <NewPassageDialog grimoireId={questId} zotero={newPassageZotero} />
+        }
+      />
+    </>
+  );
+}
+
+export { GrimoireOverview };

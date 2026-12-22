@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { HeaderPanel } from "@/client/features/site/header-panel-control.tsx";
-import { NotificationProvider } from "@/client/features/site/notification.tsx";
-import { themeAttributes } from "@/shared/presentation/themes/theme-choice.ts";
-import { THEME_FONT_VARIABLES } from "@/shared/presentation/themes/theme-fonts.ts";
-import type { Theme } from "@/shared/presentation/themes/themes.ts";
+import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
+import { NotificationProvider } from "@/components/features/site/notification.tsx";
+import { themeAttributes } from "@/shared/themes/theme-choice.ts";
+import { THEME_FONT_VARIABLES } from "@/shared/themes/theme-fonts.ts";
+import type { Theme } from "@/shared/themes/themes.ts";
 
 const FONT_CLASSES = THEME_FONT_VARIABLES.split(" ");
 

@@ -36,14 +36,8 @@
         "**",
         // The touch target audit enumerates controls across all roles.
         "!**/apps/web/test/component-integration/touch-targets-test-kit.ts",
-        // The date mark is a visual wrapper without a role.
-        "!**/apps/web/test/support/parts/date-list/browser.ts",
-        // The frame observer reads the DOM synchronously during navigation.
-        "!**/apps/web/test/support/parts/page-change/playwright.ts",
         // The kit measures the closed frame and the portal slot without roles.
         "!**/apps/web/test/support/parts/grimoire-panel/browser.ts",
-        // The motion test measures the closed dialog before it has a role.
-        "!**/apps/web/test/support/parts/site-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
         "!**/apps/web/test/support/parts/side-panel/{browser,playwright}.ts",
         // The progress arc is identified by the dashed stroke it draws.
@@ -279,18 +273,18 @@
     {
       "includes": [
         "src/app/layout.tsx",
-        "src/shared/presentation/page-frame.tsx",
-        "src/client/features/site/page-header.tsx",
-        "src/client/features/site/site-panel.tsx",
-        "src/client/shared/close-panel-around.ts",
-        "src/client/features/experience/experience-feedback.tsx",
-        "src/server/views/experience/progress-ring.tsx",
-        "src/shared/presentation/ui/progress-arc.tsx",
-        "src/client/features/appearance/appearance-choices.tsx",
-        "src/client/features/quick-add/quick-add.tsx",
-        "src/client/shared/ui/button.tsx",
-        "src/client/shared/ui/field.tsx",
-        "src/shared/presentation/ui/form-message.tsx"
+        "src/components/features/site/page-frame.tsx",
+        "src/components/features/site/page-header.tsx",
+        "src/components/features/site/site-panel.tsx",
+        "src/components/features/quick-add/close-panel-around.ts",
+        "src/components/features/experience/experience-feedback.tsx",
+        "src/components/features/experience/progress-ring.tsx",
+        "src/components/ui/progress-arc.tsx",
+        "src/components/features/appearance/appearance-choices.tsx",
+        "src/components/features/quick-add/quick-add.tsx",
+        "src/components/ui/button.tsx",
+        "src/components/ui/field.tsx",
+        "src/components/ui/form-message.tsx"
       ],
       "linter": {
         "rules": {
@@ -343,16 +337,6 @@
               }
             }
           }
-        }
-      }
-    },
-
-    // Swap measurements use rendered text and exclude hidden DOM content.
-    {
-      "includes": ["test/support/parts/page-change/playwright.ts"],
-      "linter": {
-        "rules": {
-          "nursery": { "useDomNodeTextContent": "off" }
         }
       }
     },

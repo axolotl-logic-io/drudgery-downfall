@@ -1,5 +1,19 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
+import type {
+  GrimoireSearchGrimoire,
+  GrimoireSearchListPassage,
+  GrimoireSearchPassage,
+} from "@/domain/grimoires/grimoire-search.ts";
+import type { UserId } from "@/domain/ids.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type ListPassageKind,
+  PASSAGE_ID,
+  PASSAGE_KIND,
+} from "@/domain/passages/passage.ts";
+import { TASK_ID, type TaskId } from "@/domain/passages/task.ts";
+import type { LocalDate } from "@/domain/streaks/streaks.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { containsText } from "@/server/infrastructure/db/contains-text.ts";
 import {
@@ -29,20 +43,7 @@ import {
   taskSearchColumns,
   withTaskRepeats,
 } from "@/server/reads/tasks/task-search-details.ts";
-import type {
-  GrimoireSearchGrimoire,
-  GrimoireSearchListPassage,
-  GrimoireSearchPassage,
-} from "@/shared/contracts/grimoires/grimoire-search.ts";
-import { parseGrimoireId, type UserId } from "@/shared/domain/ids.ts";
-import {
-  LIST_PASSAGE_KIND,
-  type ListPassageKind,
-  PASSAGE_ID,
-  PASSAGE_KIND,
-} from "@/shared/domain/passages/passage.ts";
-import { TASK_ID, type TaskId } from "@/shared/domain/passages/task.ts";
-import type { LocalDate } from "@/shared/domain/streaks/streaks.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 const MAX_MATCHES = 200;
 const GRIMOIRE_COLUMNS: typeof SHARING_COLUMNS & {
@@ -277,5 +278,5 @@ async function searchGrimoires(
   });
 }
 
-export type { GrimoireSearch, GrimoireSearchTask };
+export type { GrimoireSearch };
 export { searchGrimoires };

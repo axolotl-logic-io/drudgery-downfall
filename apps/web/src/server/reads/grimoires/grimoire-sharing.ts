@@ -4,11 +4,11 @@
 // quest and a multi-user one often have the same name.
 
 import { type SQL, sql } from "drizzle-orm";
+import type { GrimoireSharing } from "@/domain/grimoires/membership.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import type { GrimoireSharing } from "@/shared/contracts/grimoires/membership.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 
 interface SharingRow {
   readonly ownerId: string;

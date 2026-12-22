@@ -6,24 +6,24 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-@import "../shared/presentation/themes/themes.css" layer(base);
+@import "../shared/themes/themes.css" layer(base);
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "../client/shared/ui/buttons.css";
+@import "../components/ui/buttons.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Schedule colors declare their own base layer. */
-@import "../client/features/schedules/schedule-colors.css";
+@import "../components/features/schedules/schedule-colors.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "../client/features/site/site-layout.css";
+@import "../components/features/site/site-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "../shared/presentation/timer/timer-layout.css";
+@import "../components/features/timer/timer-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "../client/features/fights/fight-layout.css";
+@import "../components/features/fights/fight-layout.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Essay styles declare their own components layer. */
-@import "../client/features/essays/essay-layout.css";
+@import "../components/features/essays/essay-layout.css";
 
 /* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
-@import "../client/shared/ui/field.css";
-@import "../client/features/home/streak-table.css" layer(theme);
-@import "../client/features/zotero/zotero-layout.css" layer(theme);
+@import "../components/ui/field.css";
+@import "../components/features/home/streak-table.css" layer(theme);
+@import "../components/features/zotero/zotero-layout.css" layer(theme);
 
 /* Keep classes used only by tests and stories out of the site's CSS. */
 @source not "../**/*.test.{ts,tsx}";

@@ -7,7 +7,7 @@ import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
 import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
 import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
 import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
-import { HOME_PATH } from "@/shared/domain/routes.ts";
+import { HOME_PATH } from "@/shared/constants/routes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";

@@ -2,14 +2,14 @@
 // The events that give and take them are in
 // src/server/writes/experience/experience-store.ts.
 
-import { readActivityNow } from "@/server/reads/health/health-store.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/shared/contracts/experience/feedback-totals.ts";
-import type { MonsterId } from "@/shared/domain/fights/monsters.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
+} from "@/domain/experience/feedback-totals.ts";
+import type { MonsterId } from "@/domain/fights/monsters.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { readActivityNow } from "@/server/reads/health/health-store.ts";
 
 // Use the same replay as Home. Healing is the amount actually
 // restored after the cap, and a hit can deal fractional damage.

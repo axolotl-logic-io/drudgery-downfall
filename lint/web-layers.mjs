@@ -14,6 +14,29 @@ const EXTENSIONS = [
 ];
 const APP_ENTRY =
   /^(?:page|layout|template|default|loading|error|global-error|not-found|global-not-found|route|manifest|robots|sitemap|icon|apple-icon|opengraph-image|twitter-image)\.[cm]?[jt]sx?$/u;
+const FEATURES = "components/features";
+const UI = "components/ui";
+const BROWSER_HELPERS = "shared/browser";
+const COMPONENT_FILE = /\.[jt]sx$/u;
+// Paths and themes name Next.js routes and load Next.js fonts.
+const FRAMEWORK_SHARED = ["shared/paths", "shared/themes"];
+// What each of the lower layers can import from. Any other shared module
+// follows the general rule for shared/.
+const RULE_SOURCES = [
+  "data",
+  "domain",
+  "shared/constants",
+  "shared/rules",
+  "shared/text",
+];
+const LAYER_SOURCES = [
+  ["copy", ["copy", ...RULE_SOURCES, "shared/format"]],
+  ["data", ["data", "domain", "shared/constants"]],
+  ["domain", ["domain", "shared/constants", "shared/text"]],
+  ["shared/constants", ["domain", "shared/constants"]],
+  ["shared/rules", RULE_SOURCES],
+  ["shared/text", RULE_SOURCES],
+];
 const DEFAULT_SOURCE_ROOT = resolve(import.meta.dirname, "../apps/web/src");
 const BROWSER_SETUP = "vitest.browser-setup.ts";
 const POSTGRES_DRIVER = /^(?:pg|drizzle-orm\/node-postgres)(?:\/|$)/u;
@@ -45,6 +68,11 @@ function layer(path) {
     case "actions":
     case "app":
     case "client":
+    case "components":
+    case "copy":
+    case "data":
+    case "domain":
+    case "hooks":
     case "server":
     case "shared":
       return directory;
@@ -326,6 +354,16 @@ function serverOnly(module) {
   return module.layer === "server" || SERVER_ROOT_ENTRY.test(module.path);
 }
 
+// Modules that only a browser can run. A Client Component also renders on the
+// server, so a page can import it.
+function browserOnly(module) {
+  return (
+    module.layer === "hooks" ||
+    module.layer === "client" ||
+    inside(module.path, BROWSER_HELPERS)
+  );
+}
+
 function renderEntry(module) {
   return (
     (module.layer === "app" && !module.client && !writeHandler(module)) ||
@@ -345,7 +383,7 @@ function moduleProblems(module) {
   const problems = [];
   if (module.layer === "outside") {
     problems.push(
-      "Move this module into app/, actions/, client/, server/, or shared/.",
+      "Move this module into app/, actions/, components/, copy/, data/, domain/, hooks/, server/, or shared/.",
     );
   }
   if (module.layer === "app" && !APP_ENTRY.test(basename(module.path))) {
@@ -376,29 +414,78 @@ function moduleProblems(module) {
       "Render a Client Component from this route instead of making the route a client entry point.",
     );
   }
-  if (module.client && ["actions", "server", "shared"].includes(module.layer)) {
-    problems.push("Move the client entry point to client/.");
+  if (
+    module.client &&
+    ["actions", "copy", "data", "domain", "server", "shared"].includes(
+      module.layer,
+    )
+  ) {
+    problems.push("Move the client entry point to components/ or hooks/.");
   }
   return problems;
 }
 
-function sharedProblem(from, to, edge) {
-  if (from.layer === "shared") {
-    if (edge.path !== undefined && !inside(edge.path, "shared")) {
-      return "Global shared modules can import only from shared/.";
+// Reusable components can use a hook unless it leads to a feature module.
+function reachesFeature(module, visited = new Set()) {
+  if (visited.has(module)) {
+    return false;
+  }
+  visited.add(module);
+  return module.edges.some(
+    ({ target }) =>
+      target !== undefined &&
+      (inside(target.path, FEATURES) ||
+        (["components", "hooks"].includes(target.layer) &&
+          reachesFeature(target, visited))),
+  );
+}
+
+function sharedProblem(from, edge) {
+  const { path, specifier } = edge;
+  const limited = LAYER_SOURCES.find(([directory]) =>
+    inside(from.path, directory),
+  );
+  if (limited !== undefined) {
+    const [directory, sources] = limited;
+    if (path !== undefined && !sources.some((source) => inside(path, source))) {
+      return `Modules in ${directory}/ can import only from ${sources.map((source) => `${source}/`).join(", ")}.`;
+    }
+  } else if (from.layer === "shared") {
+    if (
+      path !== undefined &&
+      !["copy", "data", "domain", "shared"].some((source) =>
+        inside(path, source),
+      ) &&
+      !inside(from.path, "shared/presentation")
+    ) {
+      return "Global shared modules can import only from copy/, data/, domain/, and shared/.";
     }
     if (
-      !inside(from.path, "shared/presentation") &&
-      ((to !== undefined && inside(to.path, "shared/presentation")) ||
-        UI_PACKAGE.test(edge.specifier))
+      path !== undefined &&
+      inside(path, BROWSER_HELPERS) &&
+      !inside(from.path, BROWSER_HELPERS)
     ) {
-      return "Keep React, Next.js, and presentation dependencies out of shared domain and contracts.";
+      return "Keep browser helpers out of shared modules that the server can load.";
     }
-    if (serverPackage(edge.specifier)) {
-      return "Global shared modules must be safe in the browser and on the server.";
-    }
+  } else {
+    return;
   }
-  if (to === undefined) {
+  if (
+    ["data", "domain", "shared"].includes(from.layer) &&
+    UI_PACKAGE.test(specifier) &&
+    ![...FRAMEWORK_SHARED, "shared/presentation"].some((directory) =>
+      inside(from.path, directory),
+    )
+  ) {
+    return "Keep React and Next.js out of this module.";
+  }
+  if (serverPackage(specifier)) {
+    return "This module must be safe in the browser and on the server.";
+  }
+}
+
+function layerHelperProblem(from, to) {
+  if (!["actions", "server"].includes(to.layer)) {
     return;
   }
   if (inside(to.path, `${to.layer}/shared`) && from.layer !== to.layer) {
@@ -410,6 +497,23 @@ function sharedProblem(from, to, edge) {
     !inside(to.path, `${from.layer}/shared`)
   ) {
     return "Layer shared helpers cannot import the feature modules that use them.";
+  }
+}
+
+function componentProblem(from, to, edge) {
+  if (
+    inside(from.path, UI) &&
+    (inside(to.path, FEATURES) || (to.layer === "hooks" && reachesFeature(to)))
+  ) {
+    return "Reusable components cannot import from components/features/, directly or through a hook.";
+  }
+  if (
+    from.layer === "hooks" &&
+    to.layer === "components" &&
+    edge.hasValue &&
+    COMPONENT_FILE.test(to.path)
+  ) {
+    return "Hooks can import types and plain helpers from components/, not components.";
   }
 }
 
@@ -425,16 +529,23 @@ function edgeProblem(from, edge, browser, reading) {
   ) {
     return "Application modules cannot import from app/. Move the shared code to its owning layer.";
   }
-  const shared = sharedProblem(from, to, edge);
+  const shared = sharedProblem(from, edge);
   if (shared !== undefined) {
     return shared;
+  }
+  if (to !== undefined) {
+    const problem =
+      layerHelperProblem(from, to) ?? componentProblem(from, to, edge);
+    if (problem !== undefined) {
+      return problem;
+    }
   }
   if (actionEntry(from) && edge.reexport) {
     return "Define the Server Action here. Keep helpers private to the action.";
   }
   if (browser) {
     if (to?.layer === "actions" && (!actionEntry(to) || edge.hasType)) {
-      return "Client code can import callable Server Actions only. Put shared types in shared/contracts/.";
+      return "Client code can import callable Server Actions only. Put shared types in domain/.";
     }
     if (
       to?.layer === "server" ||
@@ -452,24 +563,33 @@ function edgeProblem(from, edge, browser, reading) {
   }
   if (
     (from.layer === "actions" ||
+      from.layer === "components" ||
       (from.layer === "app" && !from.client) ||
       view) &&
     (inside(edge.path ?? "", "server/infrastructure") ||
       STORAGE_PACKAGE.test(edge.specifier))
   ) {
-    return "Routes, views, and actions use feature operations. Keep storage adapters behind the feature interface.";
+    return "Routes, components, views, and actions use feature operations. Keep storage adapters behind the feature interface.";
   }
-  if (reading && inside(edge.path ?? "", "server/writes")) {
+  if (
+    (reading || from.layer === "components") &&
+    inside(edge.path ?? "", "server/writes")
+  ) {
     return "Rendering and reads cannot import server writes. Submit through an action or write handler.";
+  }
+  if (to === undefined) {
+    return;
   }
   if (
     (from.layer === "actions" || operation) &&
-    (to?.client === true || to?.layer === "client")
+    (to.client || to.layer === "components" || browserOnly(to))
   ) {
-    return "Server operations cannot depend on client code.";
+    return "Server operations cannot depend on components or browser code.";
   }
-  if (view && to?.layer === "client" && !to.client) {
-    return 'Render a "use client" entry point rather than importing a client helper.';
+  const rendersOnServer =
+    view || (from.layer === "components" && reading && !from.client);
+  if (rendersOnServer && browserOnly(to) && !to.client) {
+    return 'Render a "use client" entry point rather than importing a hook or browser helper.';
   }
 }
 
@@ -497,7 +617,7 @@ function webLayerRule(root = DEFAULT_SOURCE_ROOT) {
           const modules = scan(root);
           const browser = reachable(
             modules,
-            (module) => module.client || module.layer === "client",
+            (module) => module.client || browserOnly(module),
             (module) => module.layer === "actions" || serverOnly(module),
           );
           const reading = reachable(
@@ -505,7 +625,7 @@ function webLayerRule(root = DEFAULT_SOURCE_ROOT) {
             readEntry,
             (module) =>
               module.client ||
-              module.layer === "client" ||
+              browserOnly(module) ||
               module.layer === "actions" ||
               writeHandler(module) ||
               inside(module.path, "server/writes"),

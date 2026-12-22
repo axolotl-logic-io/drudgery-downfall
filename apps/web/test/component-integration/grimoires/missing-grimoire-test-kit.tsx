@@ -3,8 +3,8 @@
 
 import { renderToStaticMarkup } from "react-dom/server";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import { PageNotFound } from "@/server/views/site/page-not-found.tsx";
-import { userMessage } from "@/shared/contracts/app-error.ts";
+import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
+import { userMessage } from "@/shared/errors/app-error.ts";
 
 // Opens the page of questId as the signed-in user, and reports whether it
 // is the missing quest's page.

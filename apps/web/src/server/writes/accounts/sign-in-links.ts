@@ -3,6 +3,7 @@
 // same request signs up an address with no account.
 
 import { after } from "next/server";
+import type { Clock } from "@/domain/clock.ts";
 import { clientKeyFromHeaders } from "@/server/auth/client-key.ts";
 import { emailSignInLink } from "@/server/auth/sessions.ts";
 import {
@@ -13,8 +14,8 @@ import { withholdEmail } from "@/server/infrastructure/email/withheld-email.ts";
 import { logEmailFailure } from "@/server/infrastructure/errors/error-log.ts";
 import { toAppError } from "@/server/infrastructure/errors/to-app-error.ts";
 import { countSignInLinkRequest } from "@/server/writes/accounts/rate-limits.ts";
-import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 
 interface SignInLinkRequest {
   readonly email: string;
@@ -74,5 +75,4 @@ async function requestSignInLink(
   after(() => emailLink(address, request.destination));
 }
 
-export type { SignInLinkRequest };
 export { requestSignInLink };

@@ -1,0 +1,129 @@
+"use client";
+
+import type { JSX } from "react";
+import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
+import { Button } from "@/components/ui/button.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/ui/dialog-actions.tsx";
+import { SelectField } from "@/components/ui/field.tsx";
+import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Alert } from "@/components/ui/form-message.tsx";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { MovePassage } from "@/domain/passages/move-choices.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { ItemMoveDialogProps } from "@/hooks/use-item-move.ts";
+
+function taskHint(
+  item: Task,
+  destination: MovePassage,
+  current: GrimoireId,
+): string {
+  const { list, quest } = destination;
+  if (list.type !== "task") {
+    if (item.taskNumber !== null) {
+      return PASSAGES_COPY.leavesTasks(
+        list.name,
+        item.recurring || item.checkedOff,
+      );
+    }
+    return "";
+  }
+  if (item.taskNumber === null) {
+    return PASSAGES_COPY.becomesTask(quest.name, quest.nextTaskNumber);
+  }
+  if (quest.id === current) {
+    return PASSAGES_COPY.sameTaskNumber(quest.name, item.taskNumber);
+  }
+  return PASSAGES_COPY.newTaskNumber(quest.name, quest.nextTaskNumber);
+}
+
+function ItemMoveDialog({
+  item,
+  open,
+  setOpen,
+  busy,
+  closed,
+  submit,
+  problem,
+  quests,
+  questId,
+  destination,
+  destinationGrimoire,
+  chooseGrimoire,
+  passageField,
+}: ItemMoveDialogProps): JSX.Element | null {
+  if (item === undefined) {
+    return null;
+  }
+  const copy = PASSAGES_COPY.move;
+  let hint = "";
+  let { options } = passageField;
+  if (destination === undefined) {
+    options = [{ value: "", label: PASSAGES_COPY.noMovePassages }];
+  } else {
+    hint = taskHint(item, destination, questId);
+  }
+  return (
+    <FormDialog
+      title={copy.title}
+      description={copy.description}
+      closeLabel={PASSAGES_COPY.close}
+      closeDisabled={busy}
+      trigger={null}
+      open={open}
+      onOpenChange={setOpen}
+      onCloseAutoFocus={closed}
+    >
+      <figure className="flex min-w-0 flex-col gap-1.5">
+        <figcaption className="label-caps label-case font-label font-semibold text-label-ink text-sm tracking-(--label-tracking)">
+          {copy.original}
+        </figcaption>
+        <blockquote className="wrap-anywhere border-(color:--rubric) whitespace-pre-wrap border-s-3 py-1 ps-3">
+          {item.text}
+        </blockquote>
+      </figure>
+      <form className="flex flex-col gap-3" onSubmit={submit}>
+        <SelectField
+          label={PASSAGES_COPY.fields.quest}
+          name="quest"
+          value={destinationGrimoire}
+          onValueChange={chooseGrimoire}
+          disabled={busy}
+          options={quests.map((each) => {
+            let { name } = each;
+            if (each.id === questId) {
+              name = PASSAGES_COPY.thisGrimoire(name);
+            }
+            return grimoireOption({ ...each, name }, !each.active);
+          })}
+        />
+        <SelectField
+          label={PASSAGES_COPY.fields.list}
+          name="list"
+          {...passageField}
+          disabled={busy || destination === undefined}
+          options={options}
+        />
+        {hint !== "" && <FieldHint aria-live="polite">{hint}</FieldHint>}
+        {problem !== undefined && <Alert>{problem}</Alert>}
+        <DialogActions>
+          <DialogCancel disabled={busy}>{PASSAGES_COPY.cancel}</DialogCancel>
+          <Button
+            type="submit"
+            busy={busy}
+            disabled={busy || destination === undefined}
+            icon="move-item"
+          >
+            {copy.title}
+          </Button>
+        </DialogActions>
+      </form>
+    </FormDialog>
+  );
+}
+
+export { ItemMoveDialog };

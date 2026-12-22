@@ -2,6 +2,14 @@
 // that colors the header now, and today's passages on Home with their
 // tasks.
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { GRIMOIRE_ID, type UserId } from "@/domain/ids.ts";
+import { PASSAGE_KIND } from "@/domain/passages/passage.ts";
+import {
+  SCHEDULE_REQUEST,
+  type ScheduleColor,
+  type ScheduleTask,
+  type TodayPassage,
+} from "@/domain/schedules/passage-schedule.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
   keepGrimoiresRead,
@@ -21,23 +29,13 @@ import {
   tasks,
 } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type {
-  ScheduleTask,
-  TodayPassage,
-} from "@/shared/contracts/schedules.ts";
-import { systemNow } from "@/shared/domain/clock.ts";
-import { GRIMOIRE_ID, type UserId } from "@/shared/domain/ids.ts";
-import { PASSAGE_KIND } from "@/shared/domain/passages/passage.ts";
-import {
-  SCHEDULE_REQUEST,
-  type ScheduleColor,
-} from "@/shared/domain/schedules/passage-schedule.ts";
+import { systemNow } from "@/shared/clock.ts";
 import {
   byStartTime,
   isActiveAt,
   isOnWeekday,
   weekTimeIn,
-} from "@/shared/domain/schedules/schedule-hours.ts";
+} from "@/shared/rules/schedules/schedule-hours.ts";
 
 const SECOND_MS = 1000;
 const MIDNIGHT_SEARCH_MS = 108_000_000;

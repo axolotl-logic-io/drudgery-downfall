@@ -7,7 +7,7 @@
        ornament-ink.
 
        The geometry comes from the Espresso Leather timer seal in
-       apps/web/src/shared/presentation/timer/timer-dial.tsx: a square overlaid with
+       apps/web/src/components/features/timer/timer-dial.tsx: a square overlaid with
        a diamond inside two guide circles, and the twelve sigil markers
        (a diamond crossed by a bar) that become four-pointed sparks.
 

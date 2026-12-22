@@ -1,0 +1,35 @@
+import type { JSX } from "react";
+import { fn } from "storybook/test";
+import { SearchField } from "@/components/ui/search-field.tsx";
+import preview from "../../../.storybook/preview.tsx";
+import { StoryState } from "../../fixtures/story-state.tsx";
+
+function search(value: string, change: (next: string) => void): JSX.Element {
+  return (
+    <SearchField label="Search notes" onValueChange={change} value={value} />
+  );
+}
+
+const meta = preview.meta({
+  component: SearchField,
+  tags: ["autodocs"],
+  args: {
+    label: "Search tasks",
+    value: "",
+    onValueChange: fn(),
+  },
+});
+
+export const Empty = meta.story({});
+
+export const WithShortcut = meta.story({
+  args: { shortcut: "/" },
+});
+
+export const Grimoires = meta.story({
+  args: { frame: "grimoires", label: "Search grimoires" },
+});
+
+export const Typing = meta.story({
+  render: () => <StoryState initial="archive" view={search} />,
+});

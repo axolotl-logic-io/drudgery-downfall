@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import { themeCookieHeader } from "@/shared/presentation/themes/theme-choice.ts";
-import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { themeCookieHeader } from "@/shared/themes/theme-choice.ts";
+import { THEMES } from "@/shared/themes/themes.ts";
 
 const CHOICE = z.object({ theme: z.enum(THEMES) });
 

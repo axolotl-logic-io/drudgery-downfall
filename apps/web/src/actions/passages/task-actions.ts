@@ -1,17 +1,17 @@
 "use server";
 
-import { requireUser } from "@/server/auth/current-user.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type {
   GrimoireActionResult,
   SavedGrimoireAction,
-} from "@/shared/contracts/grimoire-action.ts";
+} from "@/domain/grimoires/grimoire-action.ts";
 import {
   PASSAGE_CHANGE_REQUEST,
   type PassageHistoryRequest,
-} from "@/shared/domain/passages/task.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+} from "@/domain/passages/task.ts";
+import { requireUser } from "@/server/auth/current-user.ts";
+import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+import { AppError } from "@/shared/errors/app-error.ts";
 
 interface SavedPassageChangeAction extends SavedGrimoireAction {
   readonly historyRequest?: PassageHistoryRequest;

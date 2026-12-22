@@ -1,8 +1,8 @@
 // A quest's streaks as Home reads them: today is 2026-11-24 in UTC, and two
 // recurring tasks, one done today and one with a long name, added on
 // 2026-11-19, so earlier dates are before it was added.
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const STRETCH = "Stretch for ten minutes";

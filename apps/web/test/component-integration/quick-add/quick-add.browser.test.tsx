@@ -6,15 +6,15 @@ import type { ComponentProps, JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
+import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
   AccountLinks,
   PageHeader,
-} from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import type { QuickAddGrimoire } from "@/shared/domain/passages/quick-add.ts";
-import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
-import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
+} from "@/components/features/site/page-header.tsx";
+import { SitePanel } from "@/components/features/site/site-panel.tsx";
+import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { SITE_COPY } from "@/copy/site.ts";
+import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   panelButton,

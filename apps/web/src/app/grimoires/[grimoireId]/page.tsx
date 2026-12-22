@@ -1,15 +1,25 @@
 import type { Viewport } from "next";
 import type { JSX } from "react";
 import { z } from "zod";
-import { EssayPage } from "@/client/features/essays/essay-page.tsx";
-import { ExportPage } from "@/client/features/essays/export-page.tsx";
-import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
-import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
-import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
-import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
-import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
+import { EssayPage } from "@/components/features/essays/essay-page.tsx";
+import { ExportPage } from "@/components/features/essays/export-page.tsx";
+import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
+import { GrimoireOverview } from "@/components/features/grimoires/grimoire-folio.tsx";
+import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
+import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
+import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
+import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
+import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
+import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { ParagraphTarget } from "@/domain/essays/paragraph.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { Passage, PassageId } from "@/domain/passages/passage.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readEssayNotes } from "@/server/reads/essays/essay-note-reads.ts";
 import {
@@ -26,24 +36,11 @@ import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
 import { readZoteroSetup } from "@/server/reads/zotero/zotero-connection-reads.ts";
 import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
-import { GrimoirePanel } from "@/server/views/grimoires/grimoire-panel.tsx";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
 import { readPassageSummaries } from "@/server/views/grimoires/passage-summary.ts";
-import { PageNotFound } from "@/server/views/site/page-not-found.tsx";
-import { userMessage } from "@/shared/contracts/app-error.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import {
-  type ParagraphTarget,
-  parseParagraphTarget,
-} from "@/shared/presentation/essays/paragraph.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
-import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
-import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
+import { userMessage } from "@/shared/errors/app-error.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { parseParagraphTarget } from "@/shared/text/essays/paragraph.ts";
 
 // What Zotero answered when it sent the owner back to setup or a list.
 const ZOTERO_OUTCOME = z.enum(["connected", "failed"]);

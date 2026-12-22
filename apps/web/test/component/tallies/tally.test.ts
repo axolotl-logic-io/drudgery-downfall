@@ -3,17 +3,16 @@
 // browser before the server saves it.
 
 import { describe, expect, test } from "vitest";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
+import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { tallyDays, withTallyChange } from "@/shared/rules/tallies/tally.ts";
 import {
   formatAmount,
   parseAmount,
   plainAmount,
-  TALLY_DAYS,
-  type TallyGrimoire,
-  tallyDays,
-  withTallyChange,
-} from "@/shared/domain/tallies/tally.ts";
+} from "@/shared/text/tallies/amount.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const PASSAGE = PASSAGE_ID.parse("2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f");

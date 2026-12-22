@@ -1,13 +1,10 @@
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type {
-  Citation,
-  CitationCollection,
-} from "@/shared/domain/essays/citation.ts";
-import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
-import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
+import type { Citation, CitationCollection } from "@/domain/essays/citation.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
+import type { ParagraphView } from "@/domain/essays/paragraph.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
 
 // Shared essay data for the stories of the essay outline and paragraph
 // editor parts.
@@ -137,7 +134,6 @@ export {
   CITATION_MARKER,
   COLLECTIONS,
   CURRENT_ID,
-  CURRENT_NODE,
   CURRENT_PARAGRAPH,
   INTRO_NODE,
   INTRO_PARAGRAPH,
@@ -147,6 +143,5 @@ export {
   SECTION_ID,
   SECTION_NODE,
   SECTIONS,
-  SUBSECTION_ID,
   SUBSECTION_NODE,
 };

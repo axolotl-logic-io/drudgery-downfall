@@ -5,5 +5,5 @@
     "plugins": []
   },
   "files": [],
-  "include": ["scripts/**/*.ts", "scripts/**/*.mts"]
+  "include": ["scripts/**/*.ts", "scripts/**/*.mts", "vitest.config.mts"]
 }

@@ -5,6 +5,7 @@
 // would find, expires it. A read that depends on today is kept until the
 // next midnight of the quests it reads (src/server/infrastructure/db/grimoire-today.ts).
 import { eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import {
   grimoireOpenTo,
@@ -18,11 +19,7 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { zoteroNotes } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 // Seconds from now to the next midnight in the time zone of the quest's
 // owner, at least one.

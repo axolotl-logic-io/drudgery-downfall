@@ -20,8 +20,8 @@
 // every render after it reads the change.
 
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { isNextServer } from "@/server/infrastructure/env.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 
 const READ_STALE_SECONDS = 300;
 // Reads change only through the app's writes, which expire them, so a kept

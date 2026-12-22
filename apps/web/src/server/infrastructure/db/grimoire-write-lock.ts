@@ -1,8 +1,8 @@
 import { and, asc, inArray } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import { grimoireOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 
 type GrimoireRow = Pick<typeof quests.$inferSelect, "id" | "status">;
 

@@ -15,6 +15,7 @@
 // quest invitation.
 
 import { and, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import {
   hashToken,
   newToken,
@@ -51,16 +52,11 @@ import {
   findOrInviteAccount,
   type SignUpDetails,
 } from "@/server/writes/accounts/users-store.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/contracts/grimoires/membership.ts";
-import { displayName } from "@/shared/domain/accounts/display-name.ts";
-import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  parseUserId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import { SIGN_IN_LINK_PATH } from "@/shared/domain/routes.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
+import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { displayName } from "@/shared/rules/accounts/display-name.ts";
+import { normalizeEmail } from "@/shared/text/accounts/email.ts";
+import { parseGrimoireId, parseUserId } from "@/shared/text/ids.ts";
 
 const MS_PER_DAY = 86_400_000;
 

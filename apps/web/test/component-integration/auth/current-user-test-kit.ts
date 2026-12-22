@@ -6,8 +6,8 @@
 // undefined and requireUser throwing, as the real one redirects.
 
 import { vi } from "vitest";
+import type { User } from "@/domain/accounts/user.ts";
 import type * as currentUserModule from "@/server/auth/current-user.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
 import { userIdFixture } from "../../support/id-fixtures.ts";
 
 // The signed-in user for browser fixtures.

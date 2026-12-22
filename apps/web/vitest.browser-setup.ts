@@ -15,13 +15,13 @@ import type * as MembershipReads from "@/server/reads/grimoires/membership-reads
 import type * as TaskReads from "@/server/reads/passages/task-reads.ts";
 import type * as ScheduleReads from "@/server/reads/schedules/schedule-reads.ts";
 import type * as StreakReads from "@/server/reads/streaks/streak-reads.ts";
-import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/presentation/themes/theme-choice.ts";
+import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/themes/theme-choice.ts";
 import "./src/app/globals.css";
 
 vi.mock(import("vitest-browser-react"), async (importOriginal) => {
   const [browser, { NotificationProvider }] = await Promise.all([
     importOriginal(),
-    import("@/client/features/site/notification.tsx"),
+    import("@/components/features/site/notification.tsx"),
   ]);
   return {
     ...browser,
@@ -50,7 +50,7 @@ vi.mock(import("vitest-browser-react"), async (importOriginal) => {
 // out of browser component tests. Every action's default throws, naming
 // it, so a test that reaches an action supplies its own answer, in the test
 // or its beforeEach, rather than passing on a silent default. Each test
-// starts from these defaults again (vitest.mock-isolation.mts).
+// starts from these defaults again (vitest.config.mts).
 function unmocked(name: string): () => never {
   return (): never => {
     throw new Error(`Mock ${name} in this test`);

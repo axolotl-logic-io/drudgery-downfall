@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
+import { FormStatus } from "@/components/ui/form-message.tsx";
 import { boxOf } from "../../../support/stable/browser.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 

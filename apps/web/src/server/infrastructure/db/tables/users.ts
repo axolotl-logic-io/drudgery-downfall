@@ -2,7 +2,6 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
-  index,
   integer,
   jsonb,
   pgTable,
@@ -13,7 +12,7 @@ import {
 
 // One row per account, and Better Auth's user model
 // (src/server/auth/better-auth.ts). The email is stored normalized (trimmed
-// and lower-cased; see src/shared/domain/accounts/email.ts), so each address
+// and lower-cased; see src/shared/text/accounts/email.ts), so each address
 // has one account however it was typed.
 // The name is trimmed and is null when the user has given none.
 // account_state is "invited" until the user completes sign-up with a name:
@@ -30,9 +29,9 @@ import {
 // It is UTC until they choose one.
 // health_since is when the user's health started, full: when the account
 // was made, or when health began for an account made before it
-// (src/shared/domain/health/health.ts).
+// (src/shared/rules/health/health.ts).
 // home_pins is the user's pinned Home widgets in order, each with its row
-// (src/shared/domain/home/home-pins.ts). It is null until they change them.
+// (src/domain/home/home-pins.ts). It is null until they change them.
 export const users = pgTable(
   "users",
   {
@@ -71,22 +70,4 @@ export const users = pgTable(
       sql`${table.name} is null or (${table.name} = btrim(${table.name}) and ${table.name} <> '' and char_length(${table.name}) <= 60 and ${table.name} !~ '[{}\\r\\n]')`,
     ),
   ],
-);
-
-// The emailed sign-in links of builds before Better Auth, stored as the
-// SHA-256 of each link's token. No longer read or written: drop it once no
-// live build uses it.
-export const signInLinks = pgTable(
-  "login_links",
-  {
-    tokenHash: text("token_hash").primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (table) => [index("login_links_user_id_idx").on(table.userId)],
 );

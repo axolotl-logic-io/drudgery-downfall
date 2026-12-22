@@ -1,0 +1,69 @@
+"use client";
+
+import { type JSX, useCallback, useState } from "react";
+import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
+import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
+import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
+import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
+import { Notice } from "@/components/ui/form-message.tsx";
+import { TIMER_COPY } from "@/copy/timer.ts";
+import type { UserId } from "@/domain/ids.ts";
+import { SCHEDULE, type TimerSchedule } from "@/domain/timer/schedule.ts";
+import { useAccountTimer } from "@/hooks/use-account-timer.ts";
+import { useTimerSync } from "@/hooks/use-timer-sync.ts";
+import type { Theme } from "@/shared/themes/themes.ts";
+
+const SHARED_SCHEDULE = SCHEDULE.nullable();
+
+function SharedTimer({
+  account,
+  initial,
+  theme,
+  focus = false,
+}: {
+  readonly account: UserId;
+  readonly initial: TimerSchedule | null;
+  readonly theme: Theme | undefined;
+  readonly focus?: boolean;
+}): JSX.Element {
+  const [received, setReceived] = useState<TimerSchedule | null>();
+  const accept = useCallback((data: unknown): void => {
+    const update = SHARED_SCHEDULE.safeParse(data);
+    if (update.success) {
+      setReceived(update.data);
+    }
+  }, []);
+  const current = useAccountTimer();
+  const ownTimer = current?.account === account;
+  let endpoint: string | undefined;
+  if (!ownTimer) {
+    endpoint = `/api/timer/${account}`;
+  }
+  useTimerSync(endpoint, accept);
+
+  let schedule = initial;
+  if (received !== undefined) {
+    schedule = received;
+  }
+  if (ownTimer) {
+    schedule = current.schedule ?? null;
+  }
+  return (
+    <>
+      <TimerLayout running={schedule !== null} focus={focus}>
+        {theme !== undefined && <TimerLinkTheme theme={theme} />}
+        {schedule === null && <Notice>{TIMER_COPY.sharedWaiting}</Notice>}
+        {schedule !== null && (
+          <TimerDisplay
+            schedule={schedule}
+            shared={!ownTimer}
+            showNextDuration={true}
+          />
+        )}
+      </TimerLayout>
+      {focus === true && <TimerSidePanel />}
+    </>
+  );
+}
+
+export { SharedTimer };

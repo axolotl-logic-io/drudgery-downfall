@@ -1,8 +1,11 @@
 // The tallies of a quest's tally lists and their totals on each date
-// (src/shared/domain/tallies/tally.ts). Increments and day totals earn no experience, and
+// (src/domain/tallies/tally.ts). Increments and day totals earn no experience, and
 // stay outside a list's undo.
 
 import { and, eq, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { TaskId } from "@/domain/passages/task.ts";
+import type { LocalDate } from "@/domain/streaks/streaks.ts";
 import { inTransaction } from "@/server/infrastructure/db/client.ts";
 import { GRIMOIRE_TODAY } from "@/server/infrastructure/db/grimoire-today.ts";
 import {
@@ -14,10 +17,8 @@ import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { TaskId } from "@/shared/domain/passages/task.ts";
-import { addDays, type LocalDate } from "@/shared/domain/streaks/streaks.ts";
-import { TALLY_DAYS } from "@/shared/domain/tallies/tally.ts";
+import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { addDays } from "@/shared/rules/streaks/streaks.ts";
 
 // What a change to a tally found: saved; no such tally open to the user;
 // a date outside the last TALLY_DAYS up to the quest's today; or a total

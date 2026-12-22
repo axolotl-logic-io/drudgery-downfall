@@ -1,22 +1,25 @@
 import type { Route } from "next";
+import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
+import { CREDITS_COPY } from "@/copy/credits.ts";
+import { ESSAY_COPY } from "@/copy/essay.ts";
+import { FIGHTS_COPY } from "@/copy/fights.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { HOME_COPY } from "@/copy/home.ts";
+import { PROFILE_COPY } from "@/copy/profile.ts";
+import { SETTINGS_COPY } from "@/copy/settings.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
+import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { readGrimoireSection } from "@/server/views/grimoires/grimoire-section.ts";
-import type { EssayAddress } from "@/shared/contracts/essays/essay-address.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
-import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { CREDITS_COPY } from "@/shared/presentation/copy/credits.ts";
-import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import { FIGHTS_COPY } from "@/shared/presentation/copy/fights.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-import { HOME_COPY } from "@/shared/presentation/copy/home.ts";
-import { PROFILE_COPY } from "@/shared/presentation/copy/profile.ts";
-import { SETTINGS_COPY } from "@/shared/presentation/copy/settings.ts";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import {
+  GRIMOIRES_PATH,
+  GRIMOIRES_SEGMENT,
+} from "@/shared/constants/routes.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;

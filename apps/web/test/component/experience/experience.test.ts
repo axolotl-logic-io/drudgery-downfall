@@ -3,14 +3,15 @@
 // change to a quest's Tasks gains or takes back.
 
 import { describe, expect, test } from "vitest";
+import type { CircleTitle } from "@/domain/experience/experience.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import {
   circleAt,
   circleStart,
   eventsByExperience,
   experienceOf,
-  NO_EVENTS,
   nextTitleOf,
-} from "@/shared/domain/experience/experience.ts";
+} from "@/shared/rules/experience/experience.ts";
 
 // Where circles start: circle n at 5 · n(n − 1) / 2.
 const STARTS = [
@@ -34,7 +35,7 @@ const TITLES = [
   { first: 150, last: 200, title: "Transcendent" },
 ] as const;
 
-function titleAt(circle: number): string {
+function titleAt(circle: number): CircleTitle {
   return experienceOf({ ...NO_EVENTS, adding: circleStart(circle) }).title;
 }
 

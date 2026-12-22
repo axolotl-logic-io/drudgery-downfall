@@ -1,5 +1,7 @@
 // Each grimoire open to the user, with its passage count, open tasks and last activity.
 import { and, desc, eq, not, sql } from "drizzle-orm";
+import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { databaseNow } from "@/server/infrastructure/db/database-clock.ts";
 import { keepGrimoiresReadToday } from "@/server/infrastructure/db/grimoire-read-cache.ts";
@@ -20,8 +22,6 @@ import {
   toGrimoires,
 } from "@/server/reads/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/reads/grimoires/grimoire-sharing.ts";
-import type { GrimoireEntry } from "@/shared/contracts/grimoires/grimoire-entry.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 
 // The outer quest of a correlated subquery, written in full so the
 // subquery refers to it.

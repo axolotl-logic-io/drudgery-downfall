@@ -1,5 +1,5 @@
 import { permanentRedirect } from "next/navigation";
-import { TIMER_PATH } from "@/shared/domain/timer/schedule.ts";
+import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
 // The Timer panel starts timers now. Old links to the setup page open the
 // Timer page.

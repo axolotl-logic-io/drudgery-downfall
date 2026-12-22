@@ -5,6 +5,21 @@
 
 import { and, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import {
+  SYNC_RESULT,
+  UNAVAILABLE,
+  WORKS_CITED_ENTRY,
+  ZOTERO_NOTE_ID,
+  ZOTERO_REFERENCE_ID,
+} from "@/domain/zotero/zotero.ts";
+import type {
+  ZoteroPassage,
+  ZoteroReference,
+  ZoteroReferenceNote,
+  ZoteroReferenceSummary,
+} from "@/domain/zotero/zotero-passage.ts";
 import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
 import {
   passageOpenTo,
@@ -23,24 +38,6 @@ import {
 } from "@/server/infrastructure/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { orUndefined } from "@/server/shared/zotero/zotero-values.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReference,
-  ZoteroReferenceNote,
-  ZoteroReferenceSummary,
-} from "@/shared/contracts/zotero/zotero-passage.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
-import {
-  SYNC_RESULT,
-  UNAVAILABLE,
-  WORKS_CITED_ENTRY,
-  ZOTERO_NOTE_ID,
-  ZOTERO_REFERENCE_ID,
-} from "@/shared/domain/zotero/zotero.ts";
 
 type ReferenceRow = typeof zoteroReferences.$inferSelect;
 

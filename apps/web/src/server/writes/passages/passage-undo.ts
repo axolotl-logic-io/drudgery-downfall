@@ -1,5 +1,14 @@
 import { and, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  USER_ID,
+  type UserId,
+} from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import { TASK_ID, type TaskId } from "@/domain/passages/task.ts";
+import { SAVED_INSTANT, TASK_RECORD } from "@/domain/passages/task-record.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import { TASK_COLUMNS } from "@/server/infrastructure/db/grimoire-today.ts";
@@ -15,19 +24,7 @@ import {
 import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
 import { passages, tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  USER_ID,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID, type TaskId } from "@/shared/domain/passages/task.ts";
-import {
-  SAVED_INSTANT,
-  TASK_RECORD,
-} from "@/shared/domain/passages/task-record.ts";
-import { CADENCES } from "@/shared/domain/streaks/streaks.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 import {
   insertionPosition,
   insertSplitParts,

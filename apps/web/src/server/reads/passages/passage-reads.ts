@@ -1,18 +1,18 @@
 // The reads of a quest's lists: the lists Overview and pages show, and the
 // one a save or move starts from.
 import { and, eq } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import {
+  PASSAGE_ID,
+  PASSAGE_KIND,
+  type Passage,
+  type PassageId,
+} from "@/domain/passages/passage.ts";
 import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
 import { keepGrimoireRead } from "@/server/infrastructure/db/grimoire-read-cache.ts";
 import { passageOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { Passage } from "@/shared/contracts/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import {
-  PASSAGE_ID,
-  PASSAGE_KIND,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
 
 function toPassage(row: typeof passages.$inferSelect): Passage {
   return {

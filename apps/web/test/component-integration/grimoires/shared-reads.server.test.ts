@@ -7,6 +7,10 @@
 // Reads that count today are kept no later than the next midnight.
 
 import { describe, expect, test } from "vitest";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
+import type { UserId } from "@/domain/ids.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
 import { readGrimoireEntries } from "@/server/reads/grimoires/grimoire-index-store.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import {
@@ -27,10 +31,6 @@ import {
   renameGrimoire,
 } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import { GRIMOIRE_NAME } from "@/shared/domain/grimoires/grimoire-name.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
   addInvitee,
   addMember,

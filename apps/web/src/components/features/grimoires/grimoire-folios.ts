@@ -1,0 +1,60 @@
+// The Grimoires page's folios and matches as the page shows them, with each
+// list's summary as the Overview shows it.
+
+import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
+import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
+import type { GrimoirePin } from "@/domain/grimoires/grimoire-pin.ts";
+import type {
+  GrimoireSearchGrimoire,
+  GrimoireSearchPassage,
+} from "@/domain/grimoires/grimoire-search.ts";
+import type { GrimoireId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
+import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
+
+interface GrimoireFolio {
+  readonly id: GrimoireId;
+  readonly passages: readonly PassageSummary[];
+  readonly defaultPassages: readonly PassageId[];
+  readonly tallies: TallyGrimoire | undefined;
+}
+
+interface GrimoireSearchMatch {
+  readonly quest: GrimoireSearchGrimoire;
+  readonly listId: PassageId;
+  readonly passage: GrimoireSearchPassage | undefined;
+  readonly folio: PassageSummary | undefined;
+  readonly matches: readonly PassageSummary["contents"][number]["id"][];
+  readonly tallies: TallyGrimoire | undefined;
+  readonly moveGrimoires: readonly MoveGrimoire[];
+}
+
+interface GrimoiresProps {
+  readonly entries: readonly GrimoireListEntry[];
+  readonly needsLife?: boolean;
+  readonly pins: readonly GrimoirePin[];
+  readonly folios: readonly GrimoireFolio[];
+  readonly query: string;
+  readonly matches: readonly GrimoireSearchMatch[];
+}
+
+function shownFolios(
+  folio: GrimoireFolio | undefined,
+  selected: readonly PassageId[] | null,
+): PassageSummary[] {
+  if (folio === undefined) {
+    return [];
+  }
+  const byId = new Map(folio.passages.map((entry) => [entry.list.id, entry]));
+  return (selected ?? folio.defaultPassages).flatMap((id) => {
+    const entry = byId.get(id);
+    if (entry === undefined) {
+      return [];
+    }
+    return [entry];
+  });
+}
+
+export type { GrimoireFolio, GrimoireSearchMatch, GrimoiresProps };
+export { shownFolios };

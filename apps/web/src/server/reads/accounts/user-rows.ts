@@ -1,9 +1,9 @@
 // The user a stored row holds, as the stores read users. Reads and writes both
 // build users from the users table this way.
 
+import type { AccountState, User } from "@/domain/accounts/user.ts";
 import type { users } from "@/server/infrastructure/db/tables/users.ts";
-import type { AccountState, User } from "@/shared/contracts/accounts/user.ts";
-import { parseUserId } from "@/shared/domain/ids.ts";
+import { parseUserId } from "@/shared/text/ids.ts";
 
 type UserRow = typeof users.$inferSelect;
 

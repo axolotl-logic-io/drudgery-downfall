@@ -1,6 +1,12 @@
 // What Zotero setup shows the owner, with only display data in the cache. The
 // connection's writes are in src/server/writes/zotero/zotero-connection.ts.
 import { cacheLife } from "next/cache";
+import type { UserId } from "@/domain/ids.ts";
+import type {
+  CollectionNode,
+  ZoteroConnection,
+  ZoteroSetup,
+} from "@/domain/zotero/zotero-setup.ts";
 import { keepRead } from "@/server/infrastructure/db/read-cache.ts";
 import {
   isNextServer,
@@ -12,12 +18,6 @@ import {
   ZoteroProblem,
 } from "@/server/infrastructure/zotero/zotero-api.ts";
 import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
-import type {
-  CollectionNode,
-  ZoteroConnection,
-  ZoteroSetup,
-} from "@/shared/contracts/zotero/zotero-setup.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 
 // Where the callback sends a user it cannot send back to where they were.
 // Collections can change in Zotero without a Drudgery's Downfall write. Refresh

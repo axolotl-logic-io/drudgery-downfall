@@ -5,7 +5,7 @@
 // moved on where time passes.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/timer.ts";
 import { timerPanel } from "../support/parts/timer-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";

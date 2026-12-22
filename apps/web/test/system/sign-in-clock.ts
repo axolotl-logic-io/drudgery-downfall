@@ -5,11 +5,11 @@
 // src/server/writes/accounts/rate-limits.ts, which these use too.
 
 import { and, eq, like, sql } from "drizzle-orm";
+import type { UserId } from "@/domain/ids.ts";
 import { SIGN_IN_LINK_PREFIX } from "@/server/auth/better-auth.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { verifications } from "@/server/infrastructure/db/tables/sessions.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 
 import { testDatabaseTime } from "../support/test-database/clock-test-kit.ts";
 

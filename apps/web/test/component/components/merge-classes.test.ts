@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { mergeClasses } from "@/shared/presentation/ui/merge-classes.ts";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 
 describe("class merging", () => {
   test("caller utilities replace conflicting theme utilities", () => {

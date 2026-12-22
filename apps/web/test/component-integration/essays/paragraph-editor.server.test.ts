@@ -14,7 +14,7 @@ import {
   changeOutline,
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
-import { outlineSummary } from "@/shared/domain/essays/outline.ts";
+import { outlineSummary } from "@/shared/rules/essays/outline.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";

@@ -1,4 +1,6 @@
 import { and, asc, desc, eq, gt, gte, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { TASK_ID, type TaskId } from "@/domain/passages/task.ts";
 import type { Transaction } from "@/server/infrastructure/db/client.ts";
 import { taskOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
@@ -6,8 +8,6 @@ import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { tallyDays } from "@/server/infrastructure/db/tables/tallies.ts";
 import { users } from "@/server/infrastructure/db/tables/users.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { TASK_ID, type TaskId } from "@/shared/domain/passages/task.ts";
 
 type SplitPart = Omit<typeof tasks.$inferInsert, "position">;
 type Row = typeof tasks.$inferSelect;

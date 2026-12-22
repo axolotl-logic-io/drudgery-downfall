@@ -8,6 +8,13 @@
 // changed in Zotero meanwhile takes the text sent, and a note deleted there
 // is added again.
 
+import type { Clock } from "@/domain/clock.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type {
+  PassageId,
+  PassageNameConflict,
+} from "@/domain/passages/passage.ts";
+import type { SyncProblem } from "@/domain/zotero/zotero.ts";
 import {
   createNote,
   readCollectionItems,
@@ -27,13 +34,9 @@ import {
   readZoteroKey,
   type ZoteroConnectionKey,
 } from "@/server/reads/zotero/zotero-key-reads.ts";
-import type { PassageNameConflict } from "@/shared/contracts/passages/passage.ts";
-import { type Clock, systemNow } from "@/shared/domain/clock.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { noteHtml } from "@/shared/domain/zotero/note-text.ts";
-import { inWorksCitedOrder } from "@/shared/domain/zotero/works-cited.ts";
-import type { SyncProblem } from "@/shared/domain/zotero/zotero.ts";
+import { systemNow } from "@/shared/clock.ts";
+import { noteHtml } from "@/shared/text/zotero/note-text.ts";
+import { inWorksCitedOrder } from "@/shared/text/zotero/works-cited.ts";
 import { endZoteroConnection } from "./zotero-connection-store.ts";
 import {
   beginZoteroSync,

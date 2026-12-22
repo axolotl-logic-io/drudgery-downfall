@@ -8,7 +8,7 @@ import {
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { NO_EVENTS } from "@/shared/domain/experience/experience.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {

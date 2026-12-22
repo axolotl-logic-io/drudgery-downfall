@@ -2,6 +2,26 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/ids.ts";
+import { NOTE_TEXT } from "@/domain/notes/plain-note.ts";
+import {
+  PASSAGE_ID,
+  PASSAGE_WORD,
+  type PassageId,
+  type PassageNameConflict,
+} from "@/domain/passages/passage.ts";
+import {
+  CHECKMARK_TAG,
+  REFERENCE_CHANGE,
+  type ReferenceChange,
+  SYNC_PROBLEM,
+  type SyncProblem,
+  ZOTERO_KEY,
+  ZOTERO_NOTE_ID,
+  ZOTERO_REFERENCE_ID,
+} from "@/domain/zotero/zotero.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { linkOrigin } from "@/server/auth/emailed-link.ts";
 import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
@@ -22,32 +42,8 @@ import {
   importZoteroCollection,
   syncZoteroPassage,
 } from "@/server/writes/zotero/zotero-sync.ts";
-import { AppError } from "@/shared/contracts/app-error.ts";
-import type { PassageNameConflict } from "@/shared/contracts/passages/passage.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
-import { NOTE_TEXT } from "@/shared/domain/notes/plain-note.ts";
-import {
-  PASSAGE_ID,
-  PASSAGE_WORD,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
-import {
-  CHECKMARK_TAG,
-  REFERENCE_CHANGE,
-  type ReferenceChange,
-  SYNC_PROBLEM,
-  type SyncProblem,
-  ZOTERO_KEY,
-  ZOTERO_NOTE_ID,
-  ZOTERO_REFERENCE_ID,
-} from "@/shared/domain/zotero/zotero.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { ZOTERO_COPY } from "@/shared/presentation/copy/zotero.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { AppError } from "@/shared/errors/app-error.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,
 // when they stay for another try, and what happened.

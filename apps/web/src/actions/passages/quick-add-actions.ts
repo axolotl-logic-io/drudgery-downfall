@@ -1,20 +1,15 @@
 "use server";
 
 import { z } from "zod";
+import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { LIST_PASSAGE_KIND, PASSAGE_ID } from "@/domain/passages/passage.ts";
+import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
 import { requireUser } from "@/server/auth/current-user.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { listGrimoires } from "@/server/writes/grimoires/store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import {
-  LIST_PASSAGE_KIND,
-  PASSAGE_ID,
-} from "@/shared/domain/passages/passage.ts";
-import {
-  checkQuickAddText,
-  type QuickAddGrimoire,
-} from "@/shared/domain/passages/quick-add.ts";
-import { QUICK_ADD_COPY } from "@/shared/presentation/copy/quick-add.ts";
+import { checkQuickAddText } from "@/shared/rules/passages/quick-add.ts";
 
 type QuickAddResult =
   | { readonly kind: "saved" }

@@ -9,6 +9,8 @@
 // nothing about which quest invitations the user has accepted.
 
 import { and, eq, exists, type SQL, sql } from "drizzle-orm";
+import type { User } from "@/domain/accounts/user.ts";
+import type { UserId } from "@/domain/ids.ts";
 import { endSessionsAndLinksIn } from "@/server/auth/sessions.ts";
 import {
   type Database,
@@ -20,11 +22,10 @@ import { grimoireInvitations } from "@/server/infrastructure/db/tables/grimoire-
 import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { toUser } from "@/server/reads/accounts/user-rows.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import { normalizeEmail } from "@/shared/domain/accounts/email.ts";
-import { DEFAULT_TIME_ZONE } from "@/shared/domain/accounts/time-zone.ts";
-import { checkUserName } from "@/shared/domain/accounts/user-name.ts";
-import { parseUserId, type UserId } from "@/shared/domain/ids.ts";
+import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
+import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
+import { normalizeEmail } from "@/shared/text/accounts/email.ts";
+import { parseUserId } from "@/shared/text/ids.ts";
 
 // The name and time zone given at sign-up.
 interface SignUpDetails {
@@ -187,5 +188,4 @@ export {
   findUserByEmail,
   saveTimeZone,
   saveUserName,
-  signUpTimeZone,
 };

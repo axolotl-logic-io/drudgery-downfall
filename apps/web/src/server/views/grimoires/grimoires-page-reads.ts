@@ -1,3 +1,14 @@
+import type {
+  GrimoireFolio,
+  GrimoireSearchMatch,
+  GrimoiresProps,
+} from "@/components/features/grimoires/grimoire-folios.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
+import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
+import type { PassageId } from "@/domain/passages/passage.ts";
 import {
   readGrimoireEntries,
   readGrimoiresTime,
@@ -12,20 +23,7 @@ import { readMoveGrimoires } from "@/server/reads/passages/passage-move-choices.
 import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
 import { readGrimoirePassage } from "@/server/reads/passages/passage-reads.ts";
 import { readGrimoireTallies } from "@/server/reads/tallies/tally-reads.ts";
-import type { GrimoireEntry } from "@/shared/contracts/grimoires/grimoire-entry.ts";
-import type { MoveGrimoire } from "@/shared/contracts/passages/move-choices.ts";
-import {
-  type GrimoireListEntry,
-  NO_MOVE_GRIMOIRES,
-} from "@/shared/domain/grimoires/grimoire-list.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/shared/presentation/copy/grimoires-page.ts";
-import type {
-  GrimoireFolio,
-  GrimoireSearchMatch,
-  GrimoiresProps,
-} from "@/shared/presentation/grimoires/grimoire-folios.ts";
+import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
 import { readPassageSummaries, readPassageSummary } from "./passage-summary.ts";
 
 const DAY_MS = 86_400_000;

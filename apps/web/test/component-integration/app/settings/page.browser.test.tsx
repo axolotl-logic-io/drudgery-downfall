@@ -7,9 +7,9 @@ import type {
   signOutEverywhereAction,
 } from "@/actions/accounts/settings.ts";
 import SettingsPage from "@/app/settings/page.tsx";
-import { playSound } from "@/client/shared/sound-effects.ts";
-import { ACCOUNT_COPY } from "@/shared/presentation/copy/account.ts";
-import { SOUNDS_COPY } from "@/shared/presentation/copy/sounds.ts";
+import { ACCOUNT_COPY } from "@/copy/account.ts";
+import { SOUNDS_COPY } from "@/copy/sounds.ts";
+import { playSound } from "@/shared/browser/sound-effects.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 import { named } from "../../../support/stable/named.ts";

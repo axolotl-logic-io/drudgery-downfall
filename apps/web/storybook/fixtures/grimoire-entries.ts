@@ -1,5 +1,5 @@
-import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
-import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
+import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
+import { GRIMOIRE_ID } from "@/domain/ids.ts";
 import { THESIS_ID } from "./passages.ts";
 
 // Shared data for the stories of the Grimoires page and its table.

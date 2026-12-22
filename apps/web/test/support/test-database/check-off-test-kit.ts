@@ -2,13 +2,14 @@
 // instants. A check-off write stamps the database's clock, so a test that
 // reads at a fixed instant saves its check-offs through here instead.
 import { eq } from "drizzle-orm";
+import type { User } from "@/domain/accounts/user.ts";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Task } from "@/domain/passages/task.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { events } from "@/server/infrastructure/db/tables/events.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
-import type { User } from "@/shared/contracts/accounts/user.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { Task } from "@/shared/contracts/passages/task.ts";
-import { type Cadence, localDate } from "@/shared/domain/streaks/streaks.ts";
+import { localDate } from "@/shared/rules/streaks/streaks.ts";
 
 interface CheckOff {
   readonly at: Date;

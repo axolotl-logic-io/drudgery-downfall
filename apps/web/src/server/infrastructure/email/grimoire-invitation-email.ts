@@ -1,8 +1,9 @@
 // The email that invites someone to a quest, holding its acceptance link,
 // in Vellum's voice, as plain text and as simple HTML.
+
+import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/copy/grimoire-members.ts";
 import type { EmailMessage } from "@/server/infrastructure/email/email-message.ts";
 import { linkEmail } from "@/server/infrastructure/email/link-email.ts";
-import { GRIMOIRE_INVITATION_EMAIL_COPY } from "@/shared/presentation/copy/grimoire-members.ts";
 
 // The email to `to` inviting them to the quest named questName, from
 // invitedBy, holding the acceptance link at url, sent once per

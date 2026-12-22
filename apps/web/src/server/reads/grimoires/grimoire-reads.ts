@@ -1,4 +1,7 @@
 import { and, eq } from "drizzle-orm";
+import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { grimoireOpenTo } from "@/server/infrastructure/db/owner-scope.ts";
 import { keepRead } from "@/server/infrastructure/db/read-cache.ts";
@@ -9,13 +12,7 @@ import {
   type SharingRow,
   sharingOf,
 } from "@/server/reads/grimoires/grimoire-sharing.ts";
-import type { Grimoire } from "@/shared/contracts/grimoires/grimoire.ts";
-import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
-import {
-  type GrimoireId,
-  parseGrimoireId,
-  type UserId,
-} from "@/shared/domain/ids.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
 
 interface GrimoireRow {
   readonly id: string;

@@ -3,9 +3,9 @@
 
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { describe, expect, test } from "vitest";
-import { SOUNDS } from "@/client/shared/sound-effects.ts";
 import { config } from "@/proxy.ts";
-import { APP_ICONS } from "@/shared/presentation/web-app.ts";
+import { SOUNDS } from "@/shared/browser/sound-effects.ts";
+import { APP_ICONS } from "@/shared/themes/web-app.ts";
 
 const PUBLIC_FILES: readonly string[] = [
   "/manifest.webmanifest",

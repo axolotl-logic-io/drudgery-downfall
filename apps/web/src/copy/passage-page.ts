@@ -1,0 +1,19 @@
+import type { PassageKind } from "@/domain/passages/passage.ts";
+import { PASSAGES_COPY } from "./passages.ts";
+
+const ADD = "Add";
+
+// A passage page's add field and its feedback on adding tasks.
+const PASSAGE_PAGE_COPY = {
+  add: ADD,
+  added: (text: string, list: string): string => `Added “${text}” to ${list}.`,
+  // Under the add field while the passage has no task, by its kind.
+  empty: (kind: PassageKind): string => {
+    if (kind === "tally") {
+      return `To count something each day, write its name in ${PASSAGES_COPY.addTask} above, then select ${ADD}.`;
+    }
+    return `To add a task, write it in ${PASSAGES_COPY.addTask} above, then select ${ADD}.`;
+  },
+} as const;
+
+export { PASSAGE_PAGE_COPY };

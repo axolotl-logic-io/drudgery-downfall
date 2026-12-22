@@ -1,8 +1,9 @@
 // The email that holds a sign-in link, in Vellum's voice, as plain text and
 // as simple HTML.
+
+import { LOGIN_EMAIL_COPY } from "@/copy/login.ts";
 import type { EmailMessage } from "@/server/infrastructure/email/email-message.ts";
 import { linkEmail } from "@/server/infrastructure/email/link-email.ts";
-import { LOGIN_EMAIL_COPY } from "@/shared/presentation/copy/login.ts";
 
 // The email to `to` holding the link at url, sent once per idempotencyKey.
 export function signInLinkEmail({

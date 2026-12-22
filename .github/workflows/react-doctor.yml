@@ -1,0 +1,43 @@
+name: React Doctor
+
+# Advisory: it reports findings on the pull request but never fails it. The
+# lint workflow runs the same React Doctor version over the whole site.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a PR cancels its older run. Pushes to main finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  react-doctor:
+    name: react-doctor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # For the summary comment, the inline comments and the commit status.
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      # The full history has the merge base, so a PR's run reports only the
+      # issues the PR introduces.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0
+        with:
+          directory: apps/web
+          # Keep this the version in tools/react-doctor/package.json.
+          version: "0.9.23"

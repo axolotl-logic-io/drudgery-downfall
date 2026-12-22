@@ -2,8 +2,8 @@ import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
 import { PUT } from "@/app/api/appearance/route.ts";
 import { proxy } from "@/proxy.ts";
-import { HTTP_STATUS } from "@/shared/domain/http-status.ts";
-import { APPEARANCE_PREFERENCE_PATH } from "@/shared/presentation/themes/theme-choice.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { APPEARANCE_PREFERENCE_PATH } from "@/shared/themes/theme-choice.ts";
 
 const SITE = "http://localhost:3000";
 

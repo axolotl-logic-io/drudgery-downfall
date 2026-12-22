@@ -1,15 +1,13 @@
 import { type SQL, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { Cadence } from "@/domain/streaks/streaks.ts";
 import {
   checkedOffOnDate,
   GRIMOIRE_TODAY,
 } from "@/server/infrastructure/db/grimoire-today.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
 import { readTaskHistory } from "@/server/reads/streaks/streak-reads.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import {
-  type Cadence,
-  streakLengths,
-} from "@/shared/domain/streaks/streaks.ts";
+import { streakLengths } from "@/shared/rules/streaks/streaks.ts";
 
 interface Repeats {
   readonly cadence: Cadence;

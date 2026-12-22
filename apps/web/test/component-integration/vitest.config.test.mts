@@ -3,7 +3,7 @@
 // the browser matcher types vitest/node brings in don't replace the
 // toHaveTextContent(RegExp) that test/component-integration/browser-matchers.d.ts gives the specs.
 import { describe, expect, test } from "vitest";
-import config from "../../vitest.ui-integration.config.mts";
+import config from "../../vitest.config.mts";
 
 // Each browser project's name, and the browsers that run its tests, with
 // the files each runs when it runs fewer than the project's.
@@ -37,12 +37,12 @@ describe("Vitest configuration", () => {
   test("every browser project runs in Chromium only", () => {
     const projects = browserProjects();
 
-    expect(config.test?.projects).toHaveLength(projects.length);
     expect(projects.map(({ name }) => name)).toStrictEqual([
       "ui-integration",
       "ui-integration-America/New_York",
       "ui-integration-Asia/Tokyo",
       "ui-integration-touch",
+      "stories",
     ]);
     expect(projects.map(({ browsers }) => browsers)).toStrictEqual(
       projects.map(() => [{ browser: "chromium", include: undefined }]),

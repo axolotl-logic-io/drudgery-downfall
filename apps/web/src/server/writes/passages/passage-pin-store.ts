@@ -1,5 +1,11 @@
 // Which lists a quest pins and how they are arranged on its Overview.
 import { and, asc, desc, eq, isNotNull, max, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
+import type {
+  PassagePin,
+  PinEdge,
+} from "@/domain/passages/passage-pin-layout.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import {
   inTransaction,
@@ -9,16 +15,7 @@ import { lockPassageGrimoires } from "@/server/infrastructure/db/grimoire-write-
 import { expireReads } from "@/server/infrastructure/db/read-cache.ts";
 import { passages } from "@/server/infrastructure/db/tables/passages.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/shared/domain/passages/passage.ts";
-import {
-  type PassagePin,
-  type PinEdge,
-  withPinChange,
-} from "@/shared/domain/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/shared/rules/passages/passage-pin-layout.ts";
 
 // The next list position in a locked quest. Its first list starts pinned.
 async function arrivingPassagePlacement(

@@ -1,0 +1,22 @@
+import { GRIMOIRE_SHARING_COPY } from "@/copy/grimoire-members.ts";
+import type { GrimoireSharing } from "@/domain/grimoires/membership.ts";
+
+interface GrimoireChoice {
+  readonly id: string;
+  readonly name: string;
+  readonly sharing: GrimoireSharing;
+}
+
+function grimoireOption(
+  { id, name, sharing }: GrimoireChoice,
+  disabled = false,
+): { value: string; label: string; disabled: boolean } {
+  return {
+    value: id,
+    label: GRIMOIRE_SHARING_COPY.option(name, sharing),
+    disabled,
+  };
+}
+
+export type { GrimoireChoice };
+export { grimoireOption };

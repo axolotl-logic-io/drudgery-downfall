@@ -1,6 +1,6 @@
-import type { PassageKind } from "@/shared/domain/passages/passage.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/passages.ts";
+import type { PassageKind } from "@/domain/passages/passage.ts";
 
 function newPassageKindName(type: PassageKind): string {
   return `${PASSAGES_COPY.kinds[type]} ${GRIMOIRE_OVERVIEW_COPY.newPassage.tiles(type)}`;

@@ -66,4 +66,4 @@ function filledFraction(within: Element, what: string): number {
   return Math.min(Math.max(dash - offset, 0), length) / length;
 }
 
-export { drawsArc, filledFraction, progressArc };
+export { drawsArc, filledFraction };

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { currentUser, requireUser } from "@/server/auth/current-user.ts";
 import { endEverySession } from "@/server/writes/accounts/users-store.ts";
-import { SIGN_IN_PATH } from "@/shared/domain/routes.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";

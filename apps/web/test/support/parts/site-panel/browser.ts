@@ -4,8 +4,8 @@ import { swatchLabel } from "../appearance/browser.ts";
 // docks over the page; narrower, it is a modal drawer.
 
 import { type Locator, page } from "vitest/browser";
-import { SITE_PANEL_COPY } from "@/shared/presentation/copy/site.ts";
-import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
+import { SITE_PANEL_COPY } from "@/copy/site.ts";
+import { THEME_ATTRIBUTE } from "@/shared/themes/theme-choice.ts";
 import {
   checked,
   click,
@@ -29,16 +29,6 @@ function panelButton(scope: Pick<Locator, "getByRole"> = page): Locator {
 // The open site panel's close button, in the place of panelButton.
 function closeButton(): Locator {
   return page.getByRole(...named("button", SITE_PANEL_COPY.close));
-}
-
-// The open site panel.
-// The motion test observes the closed panel before it has an accessible role.
-function sitePanelFrame(): HTMLDialogElement {
-  const frame = document.querySelector("dialog.site-panel");
-  if (!(frame instanceof HTMLDialogElement)) {
-    throw new Error("The site panel is not in the page");
-  }
-  return frame;
 }
 
 function sitePanel(): Locator {
@@ -93,5 +83,4 @@ export {
   openPanel,
   panelButton,
   sitePanel,
-  sitePanelFrame,
 };

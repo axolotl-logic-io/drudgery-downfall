@@ -59,7 +59,7 @@ const zoteroAuthorizations = pgTable(
 // checkmarks show only while it is the checkmark tag. sync_started_at holds
 // the time a running sync began. unavailable says why the collection can't
 // be reached, until a sync reaches it. last_sync is the latest sync's
-// result (src/shared/domain/zotero/zotero.ts). reordered says someone in the quest has
+// result (src/domain/zotero/zotero.ts). reordered says someone in the quest has
 // moved a reference, so syncs keep the references' order rather than
 // setting Works Cited order.
 const zoteroPassages = pgTable(

@@ -1,7 +1,11 @@
 // Marks a quest's recurring task done or not for a period, for its streaks
-// (src/shared/domain/streaks/streaks.ts). The history and tasks Home reads
+// (src/shared/rules/streaks/streaks.ts). The history and tasks Home reads
 // are in src/server/reads/streaks/streak-reads.ts.
 import { and, eq, gte, lt, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { TASK_ID } from "@/domain/passages/task.ts";
+import type { MarkChange } from "@/domain/streaks/streaks.ts";
 import { lockAccountForWrite } from "@/server/infrastructure/db/account-write-lock.ts";
 import { inTransaction } from "@/server/infrastructure/db/client.ts";
 import {
@@ -18,16 +22,12 @@ import { users } from "@/server/infrastructure/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
 import { recordCheckOff } from "@/server/writes/experience/experience-store.ts";
 import { changeWithin } from "@/server/writes/passages/task-store.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { TASK_ID } from "@/shared/domain/passages/task.ts";
+import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import {
   addPeriods,
   localDate,
-  type MarkChange,
   periodOf,
-  STREAK_TABLE_PERIODS,
-} from "@/shared/domain/streaks/streaks.ts";
+} from "@/shared/rules/streaks/streaks.ts";
 
 // Mark the selected period by the quest owner's clock. The current period
 // uses the ordinary check-off and its Undo. Earlier periods edit history.

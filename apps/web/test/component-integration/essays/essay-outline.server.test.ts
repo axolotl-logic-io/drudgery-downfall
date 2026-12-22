@@ -10,7 +10,8 @@ import {
   saveParagraph,
 } from "@/server/writes/essays/essay-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { nodeLabel, outlineSummary } from "@/shared/domain/essays/outline.ts";
+import { outlineSummary } from "@/shared/rules/essays/outline.ts";
+import { nodeLabel } from "@/shared/text/essays/prose.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
