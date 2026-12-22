@@ -1,7 +1,11 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback, useId } from "react";
-import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
+import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
+import {
+  PassageEmpty,
+  PassageSection,
+} from "@/components/features/passages/passage-heading.tsx";
 import {
   AddBox,
   AddBoxField,
@@ -16,10 +20,6 @@ import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type { Task } from "@/shared/domain/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import {
-  PassageEmpty,
-  PassageSection,
-} from "@/shared/presentation/passages/passage-heading.tsx";
 
 type TaskGroup = (
   items: readonly Task[],

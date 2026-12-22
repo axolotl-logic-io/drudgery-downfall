@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { fn } from "storybook/test";
-import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
+import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { TASK_PASSAGE_TASKS, TASKS } from "../../../fixtures/passages.ts";
 

@@ -1,12 +1,12 @@
 import { fn } from "storybook/test";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
+import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000751");

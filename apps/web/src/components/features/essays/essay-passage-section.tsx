@@ -2,12 +2,12 @@
 
 import type { Route } from "next";
 import type { JSX } from "react";
-import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
+import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
+import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import type { outlineSummary } from "@/shared/domain/essays/outline.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";
-import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 
 // The sections' names, each keyed by its name and how many sections before it
 // share that name, as names can repeat.

@@ -1,6 +1,7 @@
 // The Grimoires page's folios and matches as the page shows them, with each
 // list's summary as the Overview shows it.
 
+import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
 import type { GrimoirePin } from "@/shared/domain/grimoires/grimoire-pin.ts";
 import type {
@@ -11,7 +12,6 @@ import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
-import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 
 interface GrimoireFolio {
   readonly id: GrimoireId;

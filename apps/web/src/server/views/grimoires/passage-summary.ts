@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import { readEssaySummary } from "@/server/reads/essays/essay-reads.ts";
 import { readPassages } from "@/server/reads/passages/passage-reads.ts";
 import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
@@ -8,7 +9,6 @@ import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 
 async function readPassageSummary(
   user: UserId,

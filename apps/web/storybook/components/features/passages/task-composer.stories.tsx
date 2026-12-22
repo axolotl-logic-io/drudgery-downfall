@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
-import { TaskComposer } from "@/client/features/passages/task-composer.tsx";
-import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
+import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
+import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import { Button } from "@/components/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 

@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { incrementTallyAction } from "@/actions/tallies/tally-actions.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";

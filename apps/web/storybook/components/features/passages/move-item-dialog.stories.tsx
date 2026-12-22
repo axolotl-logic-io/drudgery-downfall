@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import { ItemMoveDialog } from "@/client/features/passages/move-item-dialog.tsx";
+import { ItemMoveDialog } from "@/components/features/passages/move-item-dialog.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   MOVE_GRIMOIRES,

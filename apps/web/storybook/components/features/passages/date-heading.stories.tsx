@@ -1,5 +1,5 @@
 import type { ComponentType, JSX } from "react";
-import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
+import { PeriodHeading } from "@/components/features/passages/date-heading.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { TODAY } from "../../../fixtures/passages.ts";
 

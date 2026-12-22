@@ -7,6 +7,7 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
 import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
+import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import {
   AddBox,
   AddBoxField,
@@ -30,7 +31,6 @@ import type {
 } from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
-import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
 
 type Role = "owner" | "member" | "invited";
 

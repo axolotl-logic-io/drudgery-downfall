@@ -14,8 +14,13 @@ import {
   useState,
 } from "react";
 import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
-import { Notes } from "@/client/features/passages/notes.tsx";
-import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
+import { Notes } from "@/components/features/passages/notes.tsx";
+import {
+  PassageEmpty,
+  PassageSection,
+} from "@/components/features/passages/passage-heading.tsx";
+import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
+import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
 import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
@@ -42,11 +47,6 @@ import type {
   ZoteroReferenceSummary,
 } from "@/shared/domain/zotero/zotero-passage.ts";
 import { romanNumeral } from "@/shared/format/roman-numeral.ts";
-import {
-  PassageEmpty,
-  PassageSection,
-} from "@/shared/presentation/passages/passage-heading.tsx";
-import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import {
   filtersOn,
   type ReferenceFilters,

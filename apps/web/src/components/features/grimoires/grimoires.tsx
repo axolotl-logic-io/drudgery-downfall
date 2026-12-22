@@ -17,7 +17,6 @@ import {
   prepareGrimoiresLifeAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/grimoires/grimoire-pin-actions.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import {
   type GrimoireFolio,
   type GrimoireSearchMatch,
@@ -29,6 +28,7 @@ import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx"
 import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
 import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
 import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";

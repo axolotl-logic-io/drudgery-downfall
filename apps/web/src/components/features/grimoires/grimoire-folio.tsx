@@ -5,12 +5,16 @@ import {
   pinPassageAction,
   placePinnedPassageAction,
 } from "@/actions/passages/passage-pin-actions.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
 import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { AllPassagesTable } from "@/components/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import type {
+  PassageSummary,
+  PinChanger,
+} from "@/components/features/passages/passage-summary.ts";
 import { PinnedSection } from "@/components/ui/pinned-section.tsx";
 import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
@@ -27,10 +31,6 @@ import {
 } from "@/shared/domain/passages/passage-pin-layout.ts";
 import type { PinActionResult } from "@/shared/domain/pins.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
-import type {
-  PassageSummary,
-  PinChanger,
-} from "@/shared/presentation/passages/passage-summary.ts";
 
 const NO_MOVE_GRIMOIRES: readonly MoveGrimoire[] = [];
 

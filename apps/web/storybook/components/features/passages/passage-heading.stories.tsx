@@ -1,9 +1,9 @@
-import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import {
   PassageEmpty,
   PassageHeader,
   PassageSection,
-} from "@/shared/presentation/passages/passage-heading.tsx";
+} from "@/components/features/passages/passage-heading.tsx";
+import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

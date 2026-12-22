@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
+import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

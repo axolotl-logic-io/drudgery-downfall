@@ -11,12 +11,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { ItemMoveDialog } from "@/client/features/passages/move-item-dialog.tsx";
-import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
-import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
-import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
-import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
-import { keepFocus } from "@/client/shared/keep-focus.ts";
+import { keepFocus } from "@/components/features/passages/keep-focus.ts";
+import { ItemMoveDialog } from "@/components/features/passages/move-item-dialog.tsx";
+import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
+import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
+import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
+import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
+import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
+import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
@@ -51,8 +53,6 @@ import {
 } from "@/shared/domain/passages/task.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
-import { PassageHeader } from "@/shared/presentation/passages/passage-heading.tsx";
-import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 
 import { PassageAdd, PassageTaskGroups } from "./passage-add.tsx";
 import { TaskRow } from "./task-row.tsx";

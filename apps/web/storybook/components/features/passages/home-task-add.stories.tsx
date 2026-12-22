@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import { HomeTaskAdd } from "@/client/features/passages/home-task-add.tsx";
+import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import { STREAK_PASSAGES } from "../../../fixtures/passages.ts";
 

@@ -12,7 +12,11 @@ import {
   connectZoteroAction,
   syncZoteroPassageAction,
 } from "@/actions/zotero/zotero-actions.ts";
-import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import {
+  PassageEmpty,
+  PassageHeader,
+} from "@/components/features/passages/passage-heading.tsx";
+import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
@@ -23,10 +27,6 @@ import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { ZoteroPassage } from "@/shared/domain/zotero/zotero-passage.ts";
-import {
-  PassageEmpty,
-  PassageHeader,
-} from "@/shared/presentation/passages/passage-heading.tsx";
 import {
   NO_FILTERS,
   type ReferenceFilters,

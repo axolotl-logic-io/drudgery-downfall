@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
-import { TaskRow } from "@/client/features/passages/task-row.tsx";
+import { TaskRow } from "@/components/features/passages/task-row.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   DONE_TASK,

@@ -7,8 +7,8 @@ import {
   useOptimistic,
 } from "react";
 import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
-import { PeriodHeading } from "@/client/features/passages/date-heading.tsx";
-import { HomeTaskAdd } from "@/client/features/passages/home-task-add.tsx";
+import { PeriodHeading } from "@/components/features/passages/date-heading.tsx";
+import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { CheckSquare } from "@/components/ui/check-square.tsx";
 import { Icon } from "@/components/ui/icon.tsx";

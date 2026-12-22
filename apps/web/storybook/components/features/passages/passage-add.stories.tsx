@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import {
   PassageAdd,
   PassageTaskGroups,
-} from "@/client/features/passages/passage-add.tsx";
+} from "@/components/features/passages/passage-add.tsx";
 import type { Task } from "@/shared/domain/passages/task.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {

@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import { fn } from "storybook/test";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";
 import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";

@@ -10,8 +10,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
-import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
+import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
+import type {
+  Refuse,
+  TaskDraft,
+} from "@/components/features/passages/task-draft.ts";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
