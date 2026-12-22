@@ -17,8 +17,8 @@ import { SignInPanel } from "@/server/views/accounts/sign-in-panel.tsx";
 import {
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
+} from "@/shared/themes/theme-choice.ts";
+import { THEMES, type Theme } from "@/shared/themes/themes.ts";
 import { swatchLabel } from "../../support/parts/appearance/browser.ts";
 import {
   appliedTheme,

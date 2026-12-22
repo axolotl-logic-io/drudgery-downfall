@@ -17,17 +17,17 @@ import {
   type TimerSchedule,
   timerPhaseAt,
 } from "@/shared/domain/timer/schedule.ts";
-import {
-  parseTimerTheme,
-  TIMER_THEME_PARAM,
-  themeAttributes,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import { THEMES, type Theme } from "@/shared/presentation/themes/themes.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
+import {
+  parseTimerTheme,
+  TIMER_THEME_PARAM,
+  themeAttributes,
+} from "@/shared/themes/theme-choice.ts";
+import { THEMES, type Theme } from "@/shared/themes/themes.ts";
 
 function ObsPreview({
   schedule,

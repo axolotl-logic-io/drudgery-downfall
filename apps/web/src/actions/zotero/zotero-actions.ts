@@ -47,7 +47,7 @@ import {
   ZOTERO_NOTE_ID,
   ZOTERO_REFERENCE_ID,
 } from "@/shared/domain/zotero/zotero.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,
 // when they stay for another try, and what happened.

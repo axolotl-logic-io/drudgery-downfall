@@ -26,7 +26,7 @@ import {
   type SprintWords,
   sameSchedule,
 } from "@/shared/domain/timer/sprints.ts";
-import { timerPath } from "@/shared/presentation/timer/timer-path.ts";
+import { timerPath } from "@/shared/paths/timer-path.ts";
 
 async function sprintTimeZone(
   user: UserId,

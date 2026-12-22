@@ -12,11 +12,11 @@ import {
   parseGlobalTimerSchedule,
   TIMER_MODE_PARAM,
 } from "@/shared/domain/timer/schedule.ts";
+import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
+} from "@/shared/themes/theme-choice.ts";
 
 export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 

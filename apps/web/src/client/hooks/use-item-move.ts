@@ -10,8 +10,8 @@ import {
 } from "react";
 import type { PassageChanges } from "@/client/hooks/use-passage-changes.ts";
 import { usePassageDestination } from "@/client/hooks/use-passage-destination.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import type { SelectField } from "@/client/shared/ui/field.tsx";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type {
   MoveGrimoire,

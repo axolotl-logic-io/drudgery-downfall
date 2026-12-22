@@ -15,7 +15,7 @@ import type * as MembershipReads from "@/server/reads/grimoires/membership-reads
 import type * as TaskReads from "@/server/reads/passages/task-reads.ts";
 import type * as ScheduleReads from "@/server/reads/schedules/schedule-reads.ts";
 import type * as StreakReads from "@/server/reads/streaks/streak-reads.ts";
-import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/presentation/themes/theme-choice.ts";
+import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/themes/theme-choice.ts";
 import "./src/app/globals.css";
 
 vi.mock(import("vitest-browser-react"), async (importOriginal) => {

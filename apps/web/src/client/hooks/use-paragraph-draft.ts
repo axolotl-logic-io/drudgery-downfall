@@ -28,10 +28,7 @@ import type {
   ParagraphTarget,
   ParagraphWrite,
 } from "@/shared/domain/essays/paragraph.ts";
-import {
-  essayPath,
-  paragraphPath,
-} from "@/shared/presentation/essays/essay-path.ts";
+import { essayPath, paragraphPath } from "@/shared/paths/essay-path.ts";
 
 type Destination = LeaveTarget | { readonly kind: "previous" | "next" };
 

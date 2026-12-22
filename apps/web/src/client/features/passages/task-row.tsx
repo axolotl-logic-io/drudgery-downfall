@@ -13,13 +13,13 @@ import {
 } from "@/client/features/tallies/tally-card.tsx";
 import type { ItemMove } from "@/client/hooks/use-item-move.ts";
 import type { TallyOf } from "@/client/hooks/use-tally-cards.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { EditableListRow } from "@/client/shared/ui/editable-list.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";
 import {
   SPLIT_PARTS,

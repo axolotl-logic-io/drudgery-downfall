@@ -7,7 +7,7 @@ import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
 import { changeOutline } from "@/server/writes/essays/essay-store.ts";
 import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { essayPath } from "@/shared/presentation/essays/essay-path.ts";
+import { essayPath } from "@/shared/paths/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";

@@ -7,7 +7,7 @@ import { readZoteroReferences } from "@/server/reads/zotero/zotero-passage-reads
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { Passage } from "@/shared/domain/passages/passage.ts";
 import type { TallyGrimoire } from "@/shared/domain/tallies/tally.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 
 async function readPassageSummary(

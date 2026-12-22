@@ -12,9 +12,9 @@ import {
   SCHEDULE,
   type TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
-import type { Theme } from "@/shared/presentation/themes/themes.ts";
 import { TimerLayout } from "@/shared/presentation/timer/timer-layout.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
+import type { Theme } from "@/shared/themes/themes.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();
 

@@ -6,7 +6,7 @@ import {
 import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
 import type { PassagePin } from "@/shared/domain/passages/passage-pin-layout.ts";
 import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 import { THESIS_ID } from "./passages.ts";
 

@@ -3,11 +3,8 @@ import {
   THEME_ATTRIBUTE,
   TIMER_FACE_ATTRIBUTE,
   themeAttributes,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import {
-  DEFAULT_THEME,
-  type Theme,
-} from "@/shared/presentation/themes/themes.ts";
+} from "@/shared/themes/theme-choice.ts";
+import { DEFAULT_THEME, type Theme } from "@/shared/themes/themes.ts";
 
 let htmlClasses: string | null;
 let bodyClasses: string | null;

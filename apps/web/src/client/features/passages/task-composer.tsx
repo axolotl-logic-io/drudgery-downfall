@@ -11,7 +11,6 @@ import {
   useState,
 } from "react";
 import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import type { Refuse, TaskDraft } from "@/client/shared/task-draft.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
@@ -20,6 +19,7 @@ import {
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { TextField } from "@/client/shared/ui/field.tsx";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
 import type { EditorOptions } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";

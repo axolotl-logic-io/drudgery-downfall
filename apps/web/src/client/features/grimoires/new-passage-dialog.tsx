@@ -12,7 +12,6 @@ import {
 } from "react";
 import { savePassageAction } from "@/actions/passages/passage-actions.ts";
 import { useNotification } from "@/client/hooks/use-notification.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { DialogCancel } from "@/client/shared/ui/dialog-actions.tsx";
 import {
@@ -25,9 +24,10 @@ import { TextField } from "@/client/shared/ui/field.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageKind } from "@/shared/domain/passages/passage.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 import { Alert, FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";

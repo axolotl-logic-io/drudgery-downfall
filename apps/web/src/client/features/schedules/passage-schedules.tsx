@@ -29,7 +29,7 @@ import {
   clockMinutes,
   clockTime,
 } from "@/shared/domain/schedules/schedule-hours.ts";
-import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
+import { hoursLabel } from "@/shared/format/clock-times.ts";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { SectionLabel } from "@/shared/presentation/ui/section-label.tsx";
 

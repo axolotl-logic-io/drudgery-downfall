@@ -3,7 +3,7 @@ import { useBrowserPreference } from "@/client/hooks/use-browser-preference.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
-} from "@/client/shared/browser-preferences.ts";
+} from "@/shared/browser/browser-preferences.ts";
 import {
   SCHEDULE,
   type TimerSchedule,

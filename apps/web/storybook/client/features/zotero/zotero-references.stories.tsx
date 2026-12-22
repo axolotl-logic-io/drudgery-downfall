@@ -3,7 +3,7 @@ import {
   PinnedZoteroReferences,
   ZoteroReferences,
 } from "@/client/features/zotero/zotero-references.tsx";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   NO_FILTERS,

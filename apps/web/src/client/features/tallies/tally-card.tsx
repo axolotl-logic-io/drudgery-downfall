@@ -13,10 +13,7 @@ import {
   type TallyChanges,
   tallyDays,
 } from "@/shared/domain/tallies/tally.ts";
-import {
-  dayOfMonth,
-  weekdayOf,
-} from "@/shared/presentation/dates/calendar-days.ts";
+import { dayOfMonth, weekdayOf } from "@/shared/format/calendar-days.ts";
 
 // How many heights a day's bar can have, past none.
 const BAR_LEVELS = 8;

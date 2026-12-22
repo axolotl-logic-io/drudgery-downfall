@@ -3,7 +3,7 @@ import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import { pageTitle } from "@/copy/site.ts";
-import { THEMES } from "@/shared/presentation/themes/themes.ts";
+import { THEMES } from "@/shared/themes/themes.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { test } from "../support/playwright/accessibility-fixtures.ts";

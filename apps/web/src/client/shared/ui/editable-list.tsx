@@ -1,7 +1,6 @@
 "use client";
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { ActionsMenu, MenuAction } from "@/client/shared/ui/actions-menu.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import {
@@ -10,6 +9,7 @@ import {
 } from "@/client/shared/ui/placement.tsx";
 import { SplitDialog } from "@/client/shared/ui/split-dialog.tsx";
 import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type {
   EditorOptions,
   SplitOptions,

@@ -15,7 +15,7 @@ import {
   type ParagraphView,
   paragraphText,
 } from "@/shared/domain/essays/paragraph.ts";
-import { paragraphPath } from "@/shared/presentation/essays/essay-path.ts";
+import { paragraphPath } from "@/shared/paths/essay-path.ts";
 import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";

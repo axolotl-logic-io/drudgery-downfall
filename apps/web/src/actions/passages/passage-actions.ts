@@ -12,7 +12,7 @@ import {
   PASSAGE_ID,
   type PassageId,
 } from "@/shared/domain/passages/passage.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 interface PassageFormState {
   readonly draft?: Partial<Record<string, string>>;

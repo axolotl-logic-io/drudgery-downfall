@@ -18,10 +18,7 @@ import type { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.
 import type { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
 import type { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import type { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import {
-  DEFAULT_THEME,
-  type Theme,
-} from "@/shared/presentation/themes/themes.ts";
+import { DEFAULT_THEME, type Theme } from "@/shared/themes/themes.ts";
 import {
   boxOfNow,
   MINIMUM_TARGET_PX,

@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { playSound } from "@/client/shared/sound-effects.ts";
+import { playSound } from "@/shared/browser/sound-effects.ts";
 import type {
   TimerPhase,
   TimerSchedule,
 } from "@/shared/domain/timer/schedule.ts";
-import { timerPath } from "@/shared/presentation/timer/timer-path.ts";
+import { timerPath } from "@/shared/paths/timer-path.ts";
 
 // How late the timer may notice a period's start and still play its sound.
 // A background tab may read its clock only once a minute.

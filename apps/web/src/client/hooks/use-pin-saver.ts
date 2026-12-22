@@ -8,7 +8,7 @@ import {
   useRef,
 } from "react";
 import { useNotification } from "@/client/hooks/use-notification.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type {
   PinChange,
   PinEdge,

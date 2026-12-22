@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { useBrowserPreference } from "@/client/hooks/use-browser-preference.ts";
-import { createBrowserPreferences } from "@/client/shared/browser-preferences.ts";
+import { createBrowserPreferences } from "@/shared/browser/browser-preferences.ts";
 
 const GRIMOIRE_PANEL_TAB = z.enum(["essay", "notes", "timer"]);
 type GrimoirePanelTab = z.infer<typeof GRIMOIRE_PANEL_TAB>;

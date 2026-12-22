@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { z } from "zod";
-import { createBrowserPreferences } from "@/client/shared/browser-preferences.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { createBrowserPreferences } from "@/shared/browser/browser-preferences.ts";
 import type {
   ParagraphEditorView,
   ParagraphView,

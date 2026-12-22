@@ -5,7 +5,7 @@ import { swatchLabel } from "../appearance/browser.ts";
 
 import { type Locator, page } from "vitest/browser";
 import { SITE_PANEL_COPY } from "@/copy/site.ts";
-import { THEME_ATTRIBUTE } from "@/shared/presentation/themes/theme-choice.ts";
+import { THEME_ATTRIBUTE } from "@/shared/themes/theme-choice.ts";
 import {
   checked,
   click,

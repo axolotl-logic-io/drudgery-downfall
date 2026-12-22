@@ -27,7 +27,7 @@ import {
   type PassageKind,
 } from "@/shared/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
-import { essayExportPath } from "@/shared/presentation/essays/essay-path.ts";
+import { essayExportPath } from "@/shared/paths/essay-path.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";

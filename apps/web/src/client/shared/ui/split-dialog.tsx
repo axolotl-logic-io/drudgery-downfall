@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
 import {
@@ -19,6 +18,7 @@ import {
   DialogCancel,
 } from "@/client/shared/ui/dialog-actions.tsx";
 import { formatCount } from "@/copy/count.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type {
   EditorOptions,
   SplitOptions,

@@ -15,8 +15,8 @@ import { PageFrame } from "@/shared/presentation/page-frame.tsx";
 import {
   themeAttributes,
   timerThemeOverride,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import { THEME_FONT_VARIABLES } from "@/shared/presentation/themes/theme-fonts.ts";
+} from "@/shared/themes/theme-choice.ts";
+import { THEME_FONT_VARIABLES } from "@/shared/themes/theme-fonts.ts";
 import "./globals.css";
 
 export const metadata: Metadata = SITE_METADATA;

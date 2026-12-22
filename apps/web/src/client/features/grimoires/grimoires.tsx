@@ -25,13 +25,13 @@ import { PinnedGrimoireCard } from "@/client/features/grimoires/pinned-grimoire-
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { useNotification } from "@/client/hooks/use-notification.ts";
 import { usePinSaver } from "@/client/hooks/use-pin-saver.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { PinTable } from "@/client/shared/ui/pin-table.tsx";
 import { PinnedSection } from "@/client/shared/ui/pinned-section.tsx";
 import { SearchField } from "@/client/shared/ui/search-field.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.ts";
 import type { GrimoirePin } from "@/shared/domain/grimoires/grimoire-pin.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
@@ -43,13 +43,13 @@ import {
 } from "@/shared/domain/passages/passage-pin-layout.ts";
 import type { PinActionResult } from "@/shared/domain/pins.ts";
 import { GRIMOIRES_PATH } from "@/shared/domain/routes.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {
   type GrimoireFolio,
   type GrimoireSearchMatch,
   type GrimoiresProps,
   shownFolios,
 } from "@/shared/presentation/grimoires/grimoire-folios.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { Card } from "@/shared/presentation/ui/card.tsx";
 import {
   FinderLink,

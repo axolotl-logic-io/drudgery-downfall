@@ -24,7 +24,7 @@ import type {
   CollectionNode,
   ZoteroSetup,
 } from "@/shared/domain/zotero/zotero-setup.ts";
-import { romanNumeral } from "@/shared/presentation/roman-numeral.ts";
+import { romanNumeral } from "@/shared/format/roman-numeral.ts";
 import { FieldHint } from "@/shared/presentation/ui/field-hint.tsx";
 import { Alert, Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { ReconnectForm } from "./zotero-passage-page.tsx";

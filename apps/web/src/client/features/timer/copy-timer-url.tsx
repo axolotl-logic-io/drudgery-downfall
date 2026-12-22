@@ -6,7 +6,7 @@ import { useHydrated } from "@/client/hooks/use-hydrated.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 
 // Copies the link to the account's own timer page, so others can open it
 // and follow the account's timer.

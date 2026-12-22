@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
 import { usePassageChangeAction } from "@/client/hooks/use-passage-changes.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { HOME_COPY } from "@/copy/home.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { TASK_ID } from "@/shared/domain/passages/task.ts";
@@ -16,9 +16,9 @@ import {
   dayOfMonth,
   longMonthOf,
   longWeekdayOf,
-} from "@/shared/presentation/dates/calendar-days.ts";
-import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+} from "@/shared/format/calendar-days.ts";
+import { hoursLabel } from "@/shared/format/clock-times.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";
 
 // The task of a scheduled passage, with the passage it sits in.

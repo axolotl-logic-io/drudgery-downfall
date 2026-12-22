@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { applySavedThemeChoice } from "@/shared/presentation/themes/theme-choice.ts";
+import { applySavedThemeChoice } from "@/shared/themes/theme-choice.ts";
 
 // A page that fails, or isn't found, while rendering reaches the browser
 // without the server-rendered appearance, and React renders <html> with the

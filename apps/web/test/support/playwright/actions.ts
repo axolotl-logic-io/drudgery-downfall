@@ -11,7 +11,7 @@ import { pinPassage } from "@/server/writes/passages/passage-pin-store.ts";
 import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { writePassageContents } from "@/server/writes/passages/task-store.ts";
 import { localDate } from "@/shared/domain/streaks/streaks.ts";
-import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
+import { periodName } from "@/shared/format/calendar-days.ts";
 import { quickAdd } from "../parts/quick-add/playwright.ts";
 import { named } from "../stable/named.ts";
 import { click, fill, measureVisibility } from "../stable/playwright.ts";

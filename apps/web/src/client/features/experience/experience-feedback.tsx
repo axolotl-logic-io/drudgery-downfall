@@ -10,8 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { experienceSound, playSound } from "@/client/shared/sound-effects.ts";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
+import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
 import { circleAt, titleOf } from "@/shared/domain/experience/experience.ts";
 import type {
   FeedbackTotals,

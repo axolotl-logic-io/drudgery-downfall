@@ -2,7 +2,7 @@ import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { HomeSchedules } from "@/client/features/home/home-schedules.tsx";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
+import { hoursLabel } from "@/shared/format/clock-times.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000621");

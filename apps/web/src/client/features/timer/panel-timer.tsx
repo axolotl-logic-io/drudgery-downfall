@@ -10,10 +10,10 @@ import {
   usePanelSchedule,
 } from "@/client/hooks/use-panel-schedule.ts";
 import { useTimerDurationFields } from "@/client/hooks/use-timer-duration-fields.ts";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NativeSelectField } from "@/client/shared/ui/field.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { systemNowMs } from "@/shared/domain/clock.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { TimerSchedule } from "@/shared/domain/timer/schedule.ts";

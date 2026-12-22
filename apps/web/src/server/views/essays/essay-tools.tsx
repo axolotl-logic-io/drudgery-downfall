@@ -6,9 +6,9 @@ import {
   type EssayToolsView,
   signedWords,
 } from "@/shared/domain/essays/essay-words.ts";
-import { longWeekdayOf } from "@/shared/presentation/dates/calendar-days.ts";
+import { longWeekdayOf } from "@/shared/format/calendar-days.ts";
+import { essayExportPath } from "@/shared/paths/essay-path.ts";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
-import { essayExportPath } from "@/shared/presentation/essays/essay-path.ts";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 
 const DAY_CELL = "border-line/50 border-b px-2 py-1.5";

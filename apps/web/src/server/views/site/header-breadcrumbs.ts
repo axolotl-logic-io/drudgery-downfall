@@ -15,8 +15,8 @@ import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
 import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT } from "@/shared/domain/routes.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Grimoire;

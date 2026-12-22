@@ -7,7 +7,7 @@ import { z } from "zod";
 import {
   createBrowserPreferences,
   parsePreferenceJson,
-} from "@/client/shared/browser-preferences.ts";
+} from "@/shared/browser/browser-preferences.ts";
 import {
   circleAt,
   EVENT_KIND_WEIGHTS,

@@ -38,12 +38,12 @@ import type {
   ZoteroReference,
   ZoteroReferenceSummary,
 } from "@/shared/domain/zotero/zotero-passage.ts";
+import { romanNumeral } from "@/shared/format/roman-numeral.ts";
 import {
   PassageEmpty,
   PassageSection,
 } from "@/shared/presentation/passages/passage-heading.tsx";
 import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
-import { romanNumeral } from "@/shared/presentation/roman-numeral.ts";
 import { FormStatus } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { TaskCheck } from "@/shared/presentation/ui/task-check.tsx";

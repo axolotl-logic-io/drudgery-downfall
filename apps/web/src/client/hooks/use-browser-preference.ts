@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type {
   BrowserPreferences,
   StorageScope,
-} from "@/client/shared/browser-preferences.ts";
+} from "@/shared/browser/browser-preferences.ts";
 
 function useBrowserPreference<Value>(
   preference: BrowserPreferences<Value>,

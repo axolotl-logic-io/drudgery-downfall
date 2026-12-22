@@ -15,11 +15,8 @@ import {
 } from "vitest";
 import { page } from "vitest/browser";
 import { LocalTime } from "@/client/shared/local-time.tsx";
-import { DEFAULT_THEME } from "@/shared/presentation/themes/themes.ts";
-import {
-  formatTime,
-  type TimeDetail,
-} from "@/shared/presentation/time-format.ts";
+import { formatTime, type TimeDetail } from "@/shared/format/time-format.ts";
+import { DEFAULT_THEME } from "@/shared/themes/themes.ts";
 import { boxOfNow } from "../../support/stable/browser.ts";
 
 import {

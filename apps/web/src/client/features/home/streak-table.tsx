@@ -35,8 +35,8 @@ import {
   streakLengths,
   withMark,
 } from "@/shared/domain/streaks/streaks.ts";
-import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { periodName } from "@/shared/format/calendar-days.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { CheckSquare } from "@/shared/presentation/ui/check-square.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import { TextLink } from "@/shared/presentation/ui/typography.tsx";

@@ -11,9 +11,9 @@ import { chooseTheme } from "@/client/features/appearance/choose-theme.ts";
 import { useSettling } from "@/client/hooks/use-hydrated.ts";
 import { useThemeChoice } from "@/client/hooks/use-theme-choice.ts";
 import { THEME_COPY } from "@/copy/theme.ts";
-import { THEME_SWATCHES } from "@/shared/presentation/themes/theme-choice.ts";
 import { ORNAMENT_MASK } from "@/shared/presentation/ui/ornament-classes.ts";
 import { PanelLabel } from "@/shared/presentation/ui/panel-section.tsx";
+import { THEME_SWATCHES } from "@/shared/themes/theme-choice.ts";
 
 function chooseThemeOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseTheme(event.currentTarget.value);

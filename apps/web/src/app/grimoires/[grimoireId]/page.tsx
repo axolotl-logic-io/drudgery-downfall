@@ -40,7 +40,7 @@ import {
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";
 

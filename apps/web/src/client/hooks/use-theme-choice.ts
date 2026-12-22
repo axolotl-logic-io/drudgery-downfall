@@ -2,12 +2,12 @@ import { useSyncExternalStore } from "react";
 import {
   readPreferredTheme,
   subscribeToThemeChoice,
-} from "@/shared/presentation/themes/theme-choice.ts";
+} from "@/shared/themes/theme-choice.ts";
 import {
   DEFAULT_THEME,
   findTheme,
   type Theme,
-} from "@/shared/presentation/themes/themes.ts";
+} from "@/shared/themes/themes.ts";
 
 function serverTheme(): Theme {
   return DEFAULT_THEME;

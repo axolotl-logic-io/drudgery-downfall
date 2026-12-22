@@ -21,22 +21,22 @@ import {
   type SprintWords,
   sameSchedule,
 } from "@/shared/domain/timer/sprints.ts";
-import {
-  readAppliedTheme,
-  subscribeToThemeChoice,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import {
-  DEFAULT_THEME,
-  findTheme,
-  THEME_TIMER_FACES,
-  type Theme,
-} from "@/shared/presentation/themes/themes.ts";
 import { TIMER_STAGE_CLASSES } from "@/shared/presentation/timer/timer-classes.ts";
 import { TimerDial } from "@/shared/presentation/timer/timer-dial.tsx";
 import { TimerHourglass } from "@/shared/presentation/timer/timer-hourglass.tsx";
 import { Notice } from "@/shared/presentation/ui/form-message.tsx";
 import { ProgressArc } from "@/shared/presentation/ui/progress-arc.tsx";
 import { Heading } from "@/shared/presentation/ui/typography.tsx";
+import {
+  readAppliedTheme,
+  subscribeToThemeChoice,
+} from "@/shared/themes/theme-choice.ts";
+import {
+  DEFAULT_THEME,
+  findTheme,
+  THEME_TIMER_FACES,
+  type Theme,
+} from "@/shared/themes/themes.ts";
 
 // The ring's centre in the face's view. Each theme sets the ring's radius
 // and stroke in CSS; this radius is the contract's default.

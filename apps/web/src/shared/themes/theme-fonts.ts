@@ -1,4 +1,4 @@
-// Every theme's fonts, self-hosted from src/shared/presentation/themes/fonts/<family>/ through
+// Every theme's fonts, self-hosted from src/shared/themes/fonts/<family>/ through
 // next/font/local. Each font is a latin, wght-only variable woff2 copied from
 // @fontsource-variable/<family>, with its licence (SIL Open Font License)
 // beside it as OFL.txt. Each font sets a CSS variable on <html>, named

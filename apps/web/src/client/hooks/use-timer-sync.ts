@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { reportAsyncEventFailure } from "@/client/shared/async-event.ts";
+import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 const SYNC_INTERVAL_MS = 5000;
 const IDLE_SYNC_INTERVAL_MS = 60_000;

@@ -4,8 +4,8 @@ import type { GrimoireListEntry } from "@/shared/domain/grimoires/grimoire-list.
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID, type Passage } from "@/shared/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/shared/domain/passages/task.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { GrimoireFolio } from "@/shared/presentation/grimoires/grimoire-folios.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import type { PassageSummary } from "@/shared/presentation/passages/passage-summary.ts";
 import preview from "../../../../.storybook/preview.tsx";
 

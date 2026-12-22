@@ -23,7 +23,7 @@ import {
   tidyNote,
 } from "@/shared/domain/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });
 const REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });

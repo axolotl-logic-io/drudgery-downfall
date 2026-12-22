@@ -17,8 +17,8 @@ import {
   MONDAY,
   TUESDAY,
 } from "@/shared/domain/schedules/schedule-hours.ts";
-import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { hoursLabel } from "@/shared/format/clock-times.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

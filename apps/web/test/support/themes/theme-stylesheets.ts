@@ -1,13 +1,13 @@
 /// <reference types="vite/client" />
 // For the theme module's tests: what its stylesheets declare, read from the
-// CSS itself. Each theme's values are in src/shared/presentation/themes/<theme>.css, and
+// CSS itself. Each theme's values are in src/shared/themes/<theme>.css, and
 // themes.css imports every stylesheet there. The values each theme shows are
 // read in the browser, through the real cascade
 // (theme-tokens.browser.test.tsx). Vitest loads the CSS (vitest.config.mts
 // lets it through); the app never imports this file.
 
 const STYLESHEETS = import.meta.glob<string>("./*.css", {
-  base: "/src/shared/presentation/themes",
+  base: "/src/shared/themes",
   query: "?raw",
   import: "default",
   eager: true,
@@ -22,13 +22,13 @@ const IMPORT =
 const COLOR_UTILITY = /^color-[\w-]+$/u;
 const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
 
-// The name of every stylesheet in src/shared/presentation/themes, without ".css", such as
+// The name of every stylesheet in src/shared/themes, without ".css", such as
 // "themes" or "ivory-vellum".
 const THEME_STYLESHEET_NAMES: readonly string[] = Object.keys(STYLESHEETS).map(
   (path) => path.slice("./".length, -".css".length),
 );
 
-// src/shared/presentation/themes/<name>.css without its comments, or "" if there is none.
+// src/shared/themes/<name>.css without its comments, or "" if there is none.
 function themeStylesheet(name: string): string {
   const { [`./${name}.css`]: css = "" } = STYLESHEETS;
   return css.replace(COMMENT, "");

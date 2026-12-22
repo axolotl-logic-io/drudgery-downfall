@@ -1,8 +1,8 @@
 import {
   APPEARANCE_PREFERENCE_PATH,
   applyThemePreference,
-} from "@/shared/presentation/themes/theme-choice.ts";
-import { findTheme } from "@/shared/presentation/themes/themes.ts";
+} from "@/shared/themes/theme-choice.ts";
+import { findTheme } from "@/shared/themes/themes.ts";
 
 // Saves run in order, so the last choice is the one kept.
 let latestSave = Promise.resolve();

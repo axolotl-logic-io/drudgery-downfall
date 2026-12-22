@@ -8,7 +8,7 @@ import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { User } from "@/shared/domain/accounts/user.ts";
 import { HOME_PATH } from "@/shared/domain/routes.ts";
-import { APPEARANCE_PREFERENCE_PATH } from "@/shared/presentation/themes/theme-choice.ts";
+import { APPEARANCE_PREFERENCE_PATH } from "@/shared/themes/theme-choice.ts";
 import { type NewDevice, test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

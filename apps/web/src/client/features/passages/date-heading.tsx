@@ -11,7 +11,7 @@ import {
   dayOfMonth,
   monthOf,
   weekdayOf,
-} from "@/shared/presentation/dates/calendar-days.ts";
+} from "@/shared/format/calendar-days.ts";
 
 const DATE_HEADING =
   "flex flex-col items-center self-stretch py-1 text-muted text-xs leading-tight nth-last-2:bg-period-current data-[today=true]:font-bold data-[today=true]:text-foreground";

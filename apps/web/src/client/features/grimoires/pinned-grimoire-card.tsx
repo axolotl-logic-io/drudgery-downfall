@@ -19,8 +19,8 @@ import {
 } from "@/shared/domain/grimoires/grimoire-list.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { PassageId } from "@/shared/domain/passages/passage.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { GrimoireFolio } from "@/shared/presentation/grimoires/grimoire-folios.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import {
   type PassageSummary,
   passageSize,

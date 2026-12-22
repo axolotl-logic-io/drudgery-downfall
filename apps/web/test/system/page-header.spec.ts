@@ -7,7 +7,7 @@ import { TIMER_COPY } from "@/copy/timer.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { readTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { activeTimer } from "@/shared/domain/timer/sprints.ts";
-import { sharedTimerPath } from "@/shared/presentation/timer/shared-timer.ts";
+import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";

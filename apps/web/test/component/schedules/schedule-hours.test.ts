@@ -8,7 +8,7 @@ import {
   type ScheduleHours,
   weekTimeIn,
 } from "@/shared/domain/schedules/schedule-hours.ts";
-import { hoursLabel } from "@/shared/presentation/dates/clock-times.ts";
+import { hoursLabel } from "@/shared/format/clock-times.ts";
 
 const SUNDAY = 0;
 const MONDAY = 1;

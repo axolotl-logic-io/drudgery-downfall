@@ -16,7 +16,7 @@ import {
   localDate,
   startOfDate,
 } from "@/shared/domain/streaks/streaks.ts";
-import { periodName } from "@/shared/presentation/dates/calendar-days.ts";
+import { periodName } from "@/shared/format/calendar-days.ts";
 import { GLUTTON } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {

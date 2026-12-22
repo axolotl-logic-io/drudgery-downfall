@@ -10,7 +10,7 @@ import type {
   PendingGrimoire,
 } from "@/shared/domain/grimoires/membership.ts";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { SectionLabel } from "@/shared/presentation/ui/section-label.tsx";
 import { TextLink } from "@/shared/presentation/ui/typography.tsx";
 

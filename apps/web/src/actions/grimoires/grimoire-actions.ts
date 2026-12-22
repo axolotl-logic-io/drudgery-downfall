@@ -21,7 +21,7 @@ import {
 import { GRIMOIRE_STATUS } from "@/shared/domain/grimoires/grimoire-status.ts";
 import { GRIMOIRE_TEMPLATE_ID } from "@/shared/domain/grimoires/grimoire-template.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 const START_REQUEST = z.object({
   submissionId: z.uuid(),

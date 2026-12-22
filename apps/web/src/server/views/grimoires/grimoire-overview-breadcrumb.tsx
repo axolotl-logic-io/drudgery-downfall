@@ -3,8 +3,8 @@ import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
+import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import { GrimoireSharingMark } from "@/shared/presentation/grimoires/grimoire-sharing-mark.tsx";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
