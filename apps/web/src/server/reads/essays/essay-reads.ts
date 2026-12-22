@@ -32,14 +32,14 @@ import {
   outlineSummary,
   prosePreview,
 } from "@/shared/domain/essays/outline.ts";
-import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
-import type { PassageId } from "@/shared/domain/passages/passage.ts";
 import {
   type ParagraphEditorView,
   type ParagraphTarget,
   type ParagraphView,
   paragraphText,
-} from "@/shared/presentation/essays/paragraph.ts";
+} from "@/shared/domain/essays/paragraph.ts";
+import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
+import type { PassageId } from "@/shared/domain/passages/passage.ts";
 
 // The essay at address, when it is open to user.
 function essayScope(

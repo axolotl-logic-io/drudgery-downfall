@@ -32,14 +32,14 @@ import { readPassageSummaries } from "@/server/views/grimoires/passage-summary.t
 import { PageNotFound } from "@/server/views/site/page-not-found.tsx";
 import { userMessage } from "@/shared/domain/app-error.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
+import {
+  type ParagraphTarget,
+  parseParagraphTarget,
+} from "@/shared/domain/essays/paragraph.ts";
 import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { GrimoireId, UserId } from "@/shared/domain/ids.ts";
 import type { Passage, PassageId } from "@/shared/domain/passages/passage.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import {
-  type ParagraphTarget,
-  parseParagraphTarget,
-} from "@/shared/presentation/essays/paragraph.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 import type { NewPassageZotero } from "@/shared/presentation/grimoires/new-passage-zotero.ts";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";

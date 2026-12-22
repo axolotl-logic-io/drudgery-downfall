@@ -27,7 +27,7 @@ import { GRIMOIRE_PANEL_COPY } from "@/shared/presentation/copy/grimoire-sidebar
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { REORDER_COPY } from "@/shared/presentation/copy/reorder.ts";
 import { TIMER_COPY } from "@/shared/presentation/copy/timer.ts";
-import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
+import { essayExportPath } from "@/shared/presentation/essays/essay-path.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { grimoirePanel } from "../../../../support/parts/grimoire-panel/browser.ts";
 import { newPassageKindName } from "../../../../support/parts/new-list/names.ts";

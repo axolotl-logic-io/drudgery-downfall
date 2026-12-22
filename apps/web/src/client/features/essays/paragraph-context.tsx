@@ -7,11 +7,11 @@ import {
 } from "@/client/hooks/use-paragraph-context.ts";
 import { FormDialog } from "@/client/shared/form-dialog.tsx";
 import { Button } from "@/client/shared/ui/button.tsx";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {
   type ParagraphView,
   paragraphText,
-} from "@/shared/presentation/essays/paragraph.ts";
+} from "@/shared/domain/essays/paragraph.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
 function ContextChoice({

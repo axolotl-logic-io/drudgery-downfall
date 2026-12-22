@@ -5,9 +5,7 @@ import Link from "next/link";
 import { type JSX, type ReactNode, type Ref, useCallback, useId } from "react";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { ReorderHandle, TilePlacement } from "@/client/shared/ui/placement.tsx";
-import type { Passage } from "@/shared/domain/passages/passage.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
-import type { PinChanger } from "@/shared/presentation/passages/passage-summary.ts";
 import { Card } from "@/shared/presentation/ui/card.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
@@ -114,48 +112,4 @@ function PinnedCard<Id extends string>({
   );
 }
 
-function PinnedPassageCard({
-  list,
-  href,
-  size,
-  onPin,
-  dropTarget,
-  ref,
-  children,
-}: {
-  readonly list: Passage;
-  readonly href: Route;
-  readonly size: string;
-  readonly onPin: PinChanger;
-  // Whether a task from another pinned passage is being dragged over it.
-  readonly dropTarget?: boolean;
-  readonly ref?: Ref<HTMLElement>;
-  readonly children: ReactNode;
-}): JSX.Element {
-  let dropTargetClass = "";
-  if (dropTarget === true) {
-    dropTargetClass = "border-primary ring-2 ring-primary";
-  }
-  return (
-    <PinnedCard
-      id={list.id}
-      name={list.name}
-      place="pinned"
-      onPin={onPin}
-      href={href}
-      heading="h3"
-      leading={
-        <Icon name={`list-${list.type}`} className="shrink-0 text-primary" />
-      }
-      details={
-        <span className="whitespace-nowrap text-muted text-sm">{size}</span>
-      }
-      className={dropTargetClass}
-      ref={ref}
-    >
-      <div className="px-3 pb-1">{children}</div>
-    </PinnedCard>
-  );
-}
-
-export { FolioPin, PinnedCard, PinnedPassageCard };
+export { FolioPin, PinnedCard };

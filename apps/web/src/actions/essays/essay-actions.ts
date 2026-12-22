@@ -11,6 +11,10 @@ import {
 } from "@/server/writes/essays/essay-store.ts";
 import type { OutlineResult } from "@/shared/domain/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/shared/domain/essays/outline.ts";
+import {
+  PARAGRAPH_WRITE,
+  type ParagraphResult,
+} from "@/shared/domain/essays/paragraph.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import {
   NOTE_MAX,
@@ -19,10 +23,6 @@ import {
 } from "@/shared/domain/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
-import {
-  PARAGRAPH_WRITE,
-  type ParagraphResult,
-} from "@/shared/presentation/essays/paragraph.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 const ADDRESS = z.object({ questId: GRIMOIRE_ID, essayId: PASSAGE_ID });

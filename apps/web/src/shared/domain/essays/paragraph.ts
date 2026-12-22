@@ -1,4 +1,3 @@
-import type { Route } from "next";
 import { z } from "zod";
 import {
   CITATION_CHANGE,
@@ -6,7 +5,6 @@ import {
   type CitationCollection,
   type CitationText,
 } from "@/shared/domain/essays/citation.ts";
-import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import {
   CITATION_MARKER,
   NODE_ID,
@@ -14,7 +12,6 @@ import {
   type OutlineNode,
   PARAGRAPH_TEXT,
 } from "@/shared/domain/essays/outline.ts";
-import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
 
 // A new paragraph goes after a node, at the end of a section (inside), or at
 // the end of the essay.
@@ -149,30 +146,6 @@ function paragraphText(paragraph: {
     .join("");
 }
 
-function essayPath({ questId, essayId }: EssayAddress): Route {
-  return grimoirePath(questId, essayId);
-}
-
-function essayExportPath({ questId, essayId }: EssayAddress): Route {
-  return `${grimoirePath(questId, essayId)}&export=1`;
-}
-
-function paragraphPath(
-  { questId, essayId }: EssayAddress,
-  target: ParagraphTarget,
-): Route {
-  if ("id" in target) {
-    return `${grimoirePath(questId, essayId)}&paragraph=${target.id}`;
-  }
-  if (target.after !== undefined) {
-    return `${grimoirePath(questId, essayId)}&paragraph=new&after=${target.after}`;
-  }
-  if (target.inside !== undefined) {
-    return `${grimoirePath(questId, essayId)}&paragraph=new&inside=${target.inside}`;
-  }
-  return `${grimoirePath(questId, essayId)}&paragraph=new`;
-}
-
 export type {
   ParagraphConflict,
   ParagraphEditorView,
@@ -183,10 +156,7 @@ export type {
 };
 export {
   citationParts,
-  essayExportPath,
-  essayPath,
   PARAGRAPH_WRITE,
-  paragraphPath,
   paragraphText,
   parseParagraphTarget,
   splitParagraphs,

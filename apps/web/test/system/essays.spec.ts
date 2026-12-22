@@ -7,7 +7,7 @@ import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
 import { SITE_COPY } from "@/shared/presentation/copy/site.ts";
-import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
+import { essayPath } from "@/shared/presentation/essays/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";

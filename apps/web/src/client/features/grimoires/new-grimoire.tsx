@@ -2,6 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import {
+  type ComponentProps,
   type JSX,
   type SubmitEvent,
   startTransition,
@@ -27,14 +28,14 @@ import {
 } from "@/shared/domain/grimoires/grimoire-name.ts";
 import { STARTING_CONTEXT_MAX_LENGTH } from "@/shared/domain/grimoires/grimoire-starting-context.ts";
 import {
-  GRIMOIRES_COPY,
-  NEW_GRIMOIRE_COPY,
-} from "@/shared/presentation/copy/grimoires.ts";
-import {
   DEFAULT_GRIMOIRE_TEMPLATE,
   GRIMOIRE_TEMPLATES,
   type GrimoireTemplateId,
-} from "@/shared/presentation/grimoires/grimoire-template.ts";
+} from "@/shared/domain/grimoires/grimoire-template.ts";
+import {
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/shared/presentation/copy/grimoires.ts";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 
@@ -45,6 +46,9 @@ interface Entered {
 }
 
 const NOTHING_ENTERED: Entered = { name: "", motivation: "" };
+const TEMPLATE_ICONS: Readonly<
+  Record<GrimoireTemplateId, ComponentProps<typeof Icon>["name"]>
+> = { starter: "list-task", blank: "blank-page" };
 const STEPS: readonly string[] = [
   NEW_GRIMOIRE_COPY.template,
   NEW_GRIMOIRE_COPY.details,
@@ -74,15 +78,15 @@ function TemplateStep({
         aria-label={NEW_GRIMOIRE_COPY.templateLegend}
         role="radiogroup"
       >
-        {GRIMOIRE_TEMPLATES.map(({ id, name, summary, icon, passages }) => (
+        {GRIMOIRE_TEMPLATES.map(({ id, passages }) => (
           <DialogChoice
             key={id}
             group={groupId}
             value={id}
             checked={id === templateId}
-            name={name}
-            hint={summary}
-            icon={icon}
+            name={NEW_GRIMOIRE_COPY.templates[id].name}
+            hint={NEW_GRIMOIRE_COPY.templates[id].summary}
+            icon={TEMPLATE_ICONS[id]}
             contents={
               passages.map((list) => list.name).join(" · ") ||
               NEW_GRIMOIRE_COPY.noPassages
@@ -266,10 +270,9 @@ function NewGrimoire({
     />
   );
   if (detailsShown) {
-    const template =
-      GRIMOIRE_TEMPLATES.find(({ id }) => id === templateId) ??
-      DEFAULT_GRIMOIRE_TEMPLATE;
-    title = NEW_GRIMOIRE_COPY.detailsTitle(template.name);
+    title = NEW_GRIMOIRE_COPY.detailsTitle(
+      NEW_GRIMOIRE_COPY.templates[templateId].name,
+    );
     current = 1;
     step = (
       <NewGrimoireForm

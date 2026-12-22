@@ -8,7 +8,7 @@ import {
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { longWeekdayOf } from "@/shared/presentation/dates/calendar-days.ts";
 import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
-import { essayExportPath } from "@/shared/presentation/essays/paragraph.ts";
+import { essayExportPath } from "@/shared/presentation/essays/essay-path.ts";
 import { buttonAppearance } from "@/shared/presentation/ui/button-appearance.ts";
 
 const DAY_CELL = "border-line/50 border-b px-2 py-1.5";

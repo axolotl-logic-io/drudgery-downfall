@@ -11,11 +11,11 @@ import type {
   CitationReference,
 } from "@/shared/domain/essays/citation.ts";
 import type { OutlineChange } from "@/shared/domain/essays/outline.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import type {
   ParagraphEditorView,
   ParagraphView,
-} from "@/shared/presentation/essays/paragraph.ts";
+} from "@/shared/domain/essays/paragraph.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {
   CitationDetails,
   CitationPicker,

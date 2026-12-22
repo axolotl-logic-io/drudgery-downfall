@@ -7,15 +7,15 @@ import { useParagraphDraft } from "@/client/hooks/use-paragraph-draft.ts";
 import { useParagraphMove } from "@/client/hooks/use-paragraph-move.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
-import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {
   type ParagraphConflict,
   type ParagraphEditorView,
   type ParagraphTarget,
   type ParagraphView,
-  paragraphPath,
   paragraphText,
-} from "@/shared/presentation/essays/paragraph.ts";
+} from "@/shared/domain/essays/paragraph.ts";
+import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
+import { paragraphPath } from "@/shared/presentation/essays/essay-path.ts";
 import { BackLink } from "@/shared/presentation/ui/back-link.tsx";
 import { Alert } from "@/shared/presentation/ui/form-message.tsx";
 import { PageWorkspace } from "@/shared/presentation/ui/page-workspace.tsx";

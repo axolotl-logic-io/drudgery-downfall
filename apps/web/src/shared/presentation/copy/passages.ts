@@ -1,6 +1,6 @@
 import type { TaskChange } from "@/shared/domain/passages/task.ts";
-import type { SplitCopy } from "@/shared/presentation/ui/editable-list-contract.ts";
 import { formatCount } from "./count.ts";
+import type { SplitCopy } from "./split.ts";
 
 // Every passage kind calls its items tasks.
 function itemCount(count: number): string {

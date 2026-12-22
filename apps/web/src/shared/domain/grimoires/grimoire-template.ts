@@ -1,19 +1,14 @@
-import type { ComponentProps } from "react";
 import { z } from "zod";
 import {
   STARTING_TASKS_NAME,
   type StartingPassage,
 } from "@/shared/domain/passages/passage.ts";
-import { NEW_GRIMOIRE_COPY } from "@/shared/presentation/copy/grimoires.ts";
-import type { Icon } from "@/shared/presentation/ui/icon.tsx";
 
-type GrimoireTemplateId = keyof typeof NEW_GRIMOIRE_COPY.templates;
+const GRIMOIRE_TEMPLATE_ID = z.enum(["starter", "blank"]);
+type GrimoireTemplateId = z.infer<typeof GRIMOIRE_TEMPLATE_ID>;
 
 interface GrimoireTemplate {
   readonly id: GrimoireTemplateId;
-  readonly name: string;
-  readonly summary: string;
-  readonly icon: ComponentProps<typeof Icon>["name"];
   readonly passages: readonly StartingPassage[];
 }
 
@@ -30,8 +25,6 @@ const [tasks, ideas]: typeof DEFAULT_GRIMOIRE_PASSAGES =
 const GRIMOIRE_TEMPLATES: readonly [GrimoireTemplate, ...GrimoireTemplate[]] = [
   {
     id: "starter",
-    ...NEW_GRIMOIRE_COPY.templates.starter,
-    icon: "list-task",
     passages: [
       {
         ...tasks,
@@ -40,15 +33,8 @@ const GRIMOIRE_TEMPLATES: readonly [GrimoireTemplate, ...GrimoireTemplate[]] = [
       ideas,
     ],
   },
-  {
-    id: "blank",
-    ...NEW_GRIMOIRE_COPY.templates.blank,
-    icon: "blank-page",
-    passages: [],
-  },
+  { id: "blank", passages: [] },
 ];
-
-const GRIMOIRE_TEMPLATE_ID = z.enum(GRIMOIRE_TEMPLATES.map(({ id }) => id));
 
 const DEFAULT_GRIMOIRE_TEMPLATE: GrimoireTemplate = GRIMOIRE_TEMPLATES[0];
 

@@ -19,7 +19,7 @@ import {
   nodeLabel,
 } from "@/shared/domain/essays/outline.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
-import { paragraphPath } from "@/shared/presentation/essays/paragraph.ts";
+import { paragraphPath } from "@/shared/presentation/essays/essay-path.ts";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import type { OutlineDialogMode, OutlineRow } from "./outline-view.ts";
 

@@ -24,6 +24,11 @@ import type { Grimoire } from "@/shared/domain/grimoires/grimoire.ts";
 import type { GrimoireName } from "@/shared/domain/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/shared/domain/grimoires/grimoire-status.ts";
 import {
+  DEFAULT_GRIMOIRE_PASSAGES,
+  GRIMOIRE_TEMPLATES,
+  type GrimoireTemplateId,
+} from "@/shared/domain/grimoires/grimoire-template.ts";
+import {
   GRIMOIRE_ID,
   type GrimoireId,
   parseGrimoireId,
@@ -33,11 +38,6 @@ import {
   LIFE_STARTING_PASSAGES,
   type StartingPassage,
 } from "@/shared/domain/passages/passage.ts";
-import {
-  DEFAULT_GRIMOIRE_PASSAGES,
-  GRIMOIRE_TEMPLATES,
-  type GrimoireTemplateId,
-} from "@/shared/presentation/grimoires/grimoire-template.ts";
 
 // The quests open to the user, their own and those they are a member of,
 // newest first.

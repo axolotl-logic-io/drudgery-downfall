@@ -10,10 +10,10 @@ import {
   citationMarker,
 } from "@/shared/domain/essays/citation.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
+import type { ParagraphView } from "@/shared/domain/essays/paragraph.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
-import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { pasteText } from "../../support/stable/browser.ts";

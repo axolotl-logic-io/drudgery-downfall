@@ -13,6 +13,7 @@ import {
 } from "react";
 import { ItemMoveDialog } from "@/client/features/passages/move-item-dialog.tsx";
 import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import { PinnedPassageCard } from "@/client/features/passages/pinned-passage-card.tsx";
 import { TaskDialog } from "@/client/features/passages/task-dialog.tsx";
 import { TASK_EDITOR } from "@/client/features/passages/task-editor.ts";
 import { useEntry } from "@/client/hooks/use-entry.ts";
@@ -26,7 +27,6 @@ import { useTallyCards } from "@/client/hooks/use-tally-cards.ts";
 import { keepFocus } from "@/client/shared/keep-focus.ts";
 import { Button } from "@/client/shared/ui/button.tsx";
 import { NoticeSlot } from "@/client/shared/ui/notice-slot.tsx";
-import { PinnedPassageCard } from "@/client/shared/ui/pinned-card.tsx";
 import { ReorderableList } from "@/client/shared/ui/placement.tsx";
 import type { GrimoireId } from "@/shared/domain/ids.ts";
 import type { MoveGrimoire } from "@/shared/domain/passages/move-choices.ts";

@@ -4,7 +4,7 @@ import { savePassage } from "@/server/writes/passages/passage-store.ts";
 import { ESSAY_COPY } from "@/shared/presentation/copy/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/shared/presentation/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/shared/presentation/copy/passages.ts";
-import { essayPath } from "@/shared/presentation/essays/paragraph.ts";
+import { essayPath } from "@/shared/presentation/essays/essay-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

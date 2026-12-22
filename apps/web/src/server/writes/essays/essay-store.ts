@@ -52,13 +52,13 @@ import {
   PARAGRAPH_TEXT,
   wordCount,
 } from "@/shared/domain/essays/outline.ts";
-import type { UserId } from "@/shared/domain/ids.ts";
 import {
   type ParagraphResult,
   type ParagraphView,
   type ParagraphWrite,
   splitParagraphs,
-} from "@/shared/presentation/essays/paragraph.ts";
+} from "@/shared/domain/essays/paragraph.ts";
+import type { UserId } from "@/shared/domain/ids.ts";
 
 // Outline changes and paragraph saves share this lock before reading or
 // changing nodes and awarding Writing events.

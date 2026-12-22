@@ -21,15 +21,17 @@ import { useParagraphViewport } from "@/client/hooks/use-paragraph-viewport.ts";
 import { noteSavedWords } from "@/client/hooks/use-saved-words.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { NodeId } from "@/shared/domain/essays/outline.ts";
+import type {
+  ParagraphConflict,
+  ParagraphEditorView,
+  ParagraphTarget,
+  ParagraphWrite,
+} from "@/shared/domain/essays/paragraph.ts";
 import { ESSAY_COPY as COPY } from "@/shared/presentation/copy/essay.ts";
 import {
   essayPath,
-  type ParagraphConflict,
-  type ParagraphEditorView,
-  type ParagraphTarget,
-  type ParagraphWrite,
   paragraphPath,
-} from "@/shared/presentation/essays/paragraph.ts";
+} from "@/shared/presentation/essays/essay-path.ts";
 
 type Destination = LeaveTarget | { readonly kind: "previous" | "next" };
 

@@ -17,6 +17,7 @@ import {
   STARTING_CONTEXT_MAX_LENGTH,
 } from "@/shared/domain/grimoires/grimoire-starting-context.ts";
 import { GRIMOIRE_STATUS } from "@/shared/domain/grimoires/grimoire-status.ts";
+import { GRIMOIRE_TEMPLATE_ID } from "@/shared/domain/grimoires/grimoire-template.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/shared/presentation/copy/grimoire-status.ts";
 import {
@@ -24,7 +25,6 @@ import {
   NEW_GRIMOIRE_COPY,
 } from "@/shared/presentation/copy/grimoires.ts";
 import { grimoirePath } from "@/shared/presentation/grimoires/grimoire-path.ts";
-import { GRIMOIRE_TEMPLATE_ID } from "@/shared/presentation/grimoires/grimoire-template.ts";
 
 const START_REQUEST = z.object({
   submissionId: z.uuid(),

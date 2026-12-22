@@ -4,10 +4,10 @@ import type {
 } from "@/shared/domain/essays/citation.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
+import type { ParagraphView } from "@/shared/domain/essays/paragraph.ts";
 import { GRIMOIRE_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/shared/domain/zotero/zotero.ts";
-import type { ParagraphView } from "@/shared/presentation/essays/paragraph.ts";
 
 // Shared essay data for the stories of the essay outline and paragraph
 // editor parts.

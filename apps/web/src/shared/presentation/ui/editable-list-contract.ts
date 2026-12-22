@@ -1,27 +1,10 @@
+import type { SplitCopy } from "@/shared/presentation/copy/split.ts";
+
 interface EditorOptions {
   readonly label: string;
   readonly save: string;
   readonly maxLength: number;
   readonly validate: (text: string) => { text: string } | { problem: string };
-}
-
-// The split dialog's words, for one kind of list item.
-interface SplitCopy {
-  readonly title: string;
-  readonly description: string;
-  // The heading over the item being split.
-  readonly original: string;
-  // The name of the group of new parts.
-  readonly parts: string;
-  readonly part: (number: number) => string;
-  readonly removePart: (number: number) => string;
-  readonly addPart: string;
-  // How pasting several lines into a one-line part fills parts.
-  readonly pasteHint: string;
-  readonly submit: (count: number) => string;
-  readonly cancel: string;
-  readonly close: string;
-  readonly failed: string;
 }
 
 // A row's Split action: its words, the most parts it takes, and the save that
@@ -32,4 +15,4 @@ interface SplitOptions {
   readonly onSplit: (texts: readonly string[]) => Promise<boolean>;
 }
 
-export type { EditorOptions, SplitCopy, SplitOptions };
+export type { EditorOptions, SplitOptions };

@@ -1,10 +1,5 @@
 import { fn } from "storybook/test";
-import {
-  FolioPin,
-  PinnedCard,
-  PinnedPassageCard,
-} from "@/client/shared/ui/pinned-card.tsx";
-import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
+import { FolioPin, PinnedCard } from "@/client/shared/ui/pinned-card.tsx";
 import { Icon } from "@/shared/presentation/ui/icon.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
@@ -29,25 +24,6 @@ const meta = preview.meta({
 });
 
 export const Card = meta.story({});
-
-export const PassageCard = meta.story({
-  render: () => (
-    <PinnedPassageCard
-      href="/grimoires"
-      list={{
-        id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000901"),
-        name: "Field Tasks",
-        type: "task",
-        position: 0,
-        version: 1,
-      }}
-      onPin={onPin}
-      size="8 tasks"
-    >
-      <p className="px-3 pb-2">The pressed ferns came from two collectors.</p>
-    </PinnedPassageCard>
-  ),
-});
 
 export const PinButtons = meta.story({
   render: () => (
