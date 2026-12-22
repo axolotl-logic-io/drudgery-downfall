@@ -17,12 +17,12 @@ import {
   listQuickAddGrimoires,
   saveQuickAdd,
 } from "@/actions/passages/quick-add-actions.ts";
-import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
 import {
   AccountLinks,
   PageHeader,
 } from "@/client/features/site/page-header.tsx";
 import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import { SITE_COPY } from "@/copy/site.ts";
 import { TrailBand } from "@/server/views/site/trail-band.tsx";
 import type { Breadcrumb } from "@/shared/presentation/breadcrumb.ts";

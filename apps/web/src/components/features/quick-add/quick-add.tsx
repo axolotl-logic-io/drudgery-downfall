@@ -12,13 +12,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { closePanelAround } from "@/client/shared/close-panel-around.ts";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
+import { closePanelAround } from "@/components/features/quick-add/close-panel-around.ts";
 import { Button } from "@/components/ui/button.tsx";
 import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
