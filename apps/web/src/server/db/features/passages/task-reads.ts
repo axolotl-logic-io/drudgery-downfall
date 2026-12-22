@@ -88,4 +88,4 @@ async function readGrimoireTasks(
   });
 }
 
-export { readGrimoireTasks, readTasksNow };
+export { readGrimoireTasks, readTasksNow, toTask };

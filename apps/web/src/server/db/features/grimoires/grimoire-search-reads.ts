@@ -1,192 +1,210 @@
-import { and, eq, inArray, not, sql } from "drizzle-orm";
-import type { PgColumn } from "drizzle-orm/pg-core";
+// The search across the user's grimoires. One statement reads all that its
+// results show, and the quests and midnights that the kept read depends on.
 import type {
+  GrimoireNameMatch,
+  GrimoireSearch,
   GrimoireSearchGrimoire,
-  GrimoireSearchPassage,
+  PassageMatch,
 } from "@/domain/grimoires/grimoire-search.ts";
-import type { UserId } from "@/domain/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/ids.ts";
+import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
 import {
   LIST_PASSAGE_KIND,
-  type ListPassageKind,
-  PASSAGE_ID,
-  PASSAGE_KIND,
+  type Passage,
   type PassageId,
 } from "@/domain/passages/passage.ts";
-import { TASK_ID, type TaskId } from "@/domain/passages/task.ts";
-import { readEssaySummaries } from "@/server/db/features/essays/essay-summary-reads.ts";
-import { containsText } from "@/server/db/features/grimoires/contains-text.ts";
+import type { Task, TaskId } from "@/domain/passages/task.ts";
+import type { Tally } from "@/domain/tallies/tally.ts";
 import {
-  SHARING_COLUMNS,
-  type SharingRow,
-  sharingOf,
-} from "@/server/db/features/grimoires/grimoire-sharing.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { keepGrimoiresReadToday } from "@/server/db/shared/grimoire-read-cache.ts";
-import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
-import { passageOpenTo } from "@/server/db/shared/owner-scope.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
-import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { zoteroReferences } from "@/server/db/tables/zotero.ts";
+  MAX_MATCHES,
+  readSearchRows,
+  type SearchRow,
+} from "@/server/db/features/grimoires/grimoire-search-rows.ts";
+import { sharingOf } from "@/server/db/features/grimoires/grimoire-sharing.ts";
+import { toPassage } from "@/server/db/features/passages/passage-reads.ts";
+import { toTask } from "@/server/db/features/passages/task-reads.ts";
+import { TALLY_TOTAL_DAYS } from "@/server/db/features/tallies/tally-reads.ts";
+import { keepReadToday } from "@/server/db/shared/grimoire-read-cache.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
+import { isResting, secondsToRest } from "@/shared/rules/grimoires/resting.ts";
 import { parseGrimoireId } from "@/shared/text/ids.ts";
 
-const MAX_MATCHES = 200;
-const GRIMOIRE_COLUMNS: typeof SHARING_COLUMNS & {
-  readonly questId: typeof quests.id;
-  readonly grimoireName: typeof quests.name;
-  readonly life: typeof quests.life;
-} = {
-  questId: quests.id,
-  grimoireName: quests.name,
-  life: quests.life,
-  ...SHARING_COLUMNS,
-};
-const GRIMOIRE_ORDER: readonly PgColumn[] = [
-  quests.createdAt,
-  quests.id,
-  passages.position,
-];
+const NOTHING_FOUND: GrimoireSearch = { grimoires: [], passages: [] };
 
-// A task or tally whose text matches, and where it is. Its passage shows it
-// with the contents that the passage's own read gives.
-interface GrimoireSearchTask {
-  readonly id: TaskId;
-  readonly listId: PassageId;
-  readonly type: ListPassageKind;
+interface FoundPassage {
+  readonly list: Passage;
+  readonly isNamed: boolean;
+  readonly contents: Task[];
+  readonly matches: TaskId[];
+  readonly tallies: Tally[];
+}
+
+interface FoundGrimoire {
   readonly quest: GrimoireSearchGrimoire;
+  readonly createdAt: Date;
+  readonly lastActive: Date;
+  readonly nextTaskNumber: number;
+  readonly today: string;
+  readonly resting: boolean;
+  readonly secondsLeft: number;
+  readonly passages: Map<PassageId, FoundPassage>;
 }
 
-interface GrimoireSearch {
-  readonly passages: readonly GrimoireSearchPassage[];
-  readonly tasks: readonly GrimoireSearchTask[];
-}
-
-function grimoireOf(
+function toFoundGrimoire(
   user: UserId,
-  row: SharingRow & {
-    readonly questId: string;
-    readonly grimoireName: string;
-    readonly life: boolean;
-  },
-): GrimoireSearchGrimoire | undefined {
-  const id = parseGrimoireId(row.questId);
-  if (id === undefined) {
-    return undefined;
-  }
+  id: GrimoireId,
+  row: SearchRow["quest"],
+): FoundGrimoire {
   return {
-    id,
-    name: row.grimoireName,
-    shared: sharingOf(user, row).kind !== "private",
-    life: row.life,
+    quest: {
+      id,
+      name: row.name,
+      life: row.life,
+      status: row.status,
+      sharing: sharingOf(user, row),
+    },
+    createdAt: row.createdAt,
+    lastActive: row.lastActive,
+    nextTaskNumber: row.nextTaskNumber,
+    today: row.today,
+    resting: isResting(row, row.now),
+    // A grimoire that starts to rest before midnight changes the read then.
+    secondsLeft: Math.min(
+      row.secondsLeft,
+      secondsToRest(row, row.now) ?? row.secondsLeft,
+    ),
+    passages: new Map(),
   };
 }
 
-async function findPassages(
-  user: UserId,
-  query: string,
-): Promise<GrimoireSearchPassage[]> {
-  const rows = await getDb()
-    .select({
-      ...GRIMOIRE_COLUMNS,
-      id: passages.id,
-      name: passages.name,
-      type: passages.type,
-      size: sql`case when ${passages.type} = 'zotero-collection' then (
-        select count(*) from ${zoteroReferences}
-        where ${zoteroReferences.listId} = ${passages.id} and not ${zoteroReferences.buried}
-      ) else (
-        select count(*) from ${tasks}
-        where ${tasks.listId} = ${passages.id}
-          and (${passages.type} <> 'task' or ${not(CHECKED_OFF_NOW)})
-      ) end`.mapWith(Number),
-    })
-    .from(passages)
-    .innerJoin(quests, eq(quests.id, passages.questId))
-    .where(and(passageOpenTo(user), containsText(passages.name, query)))
-    .orderBy(...GRIMOIRE_ORDER)
-    .limit(MAX_MATCHES);
-
-  const matches = rows.flatMap((row): GrimoireSearchPassage[] => {
-    const quest = grimoireOf(user, row);
-    if (quest === undefined) {
-      return [];
-    }
-    return [
-      {
-        id: PASSAGE_ID.parse(row.id),
-        name: row.name,
-        type: PASSAGE_KIND.parse(row.type),
-        quest,
-        size: row.size,
-      },
-    ];
-  });
-  const essayGrimoires = new Set(
-    matches.flatMap(({ type, quest }) => {
-      if (type !== "essay") {
-        return [];
-      }
-      return [quest.id];
-    }),
-  );
-  const summaries = new Map(
-    await Promise.all(
-      Array.from(
-        essayGrimoires,
-        async (id) => [id, await readEssaySummaries(user, id)] as const,
-      ),
-    ),
-  );
-  return matches.map((passage) => {
-    if (passage.type !== "essay") {
-      return passage;
-    }
-    const summary = summaries.get(passage.quest.id)?.get(passage.id);
-    return { ...passage, size: summary?.words ?? 0 };
-  });
+function addPassage(
+  grimoire: FoundGrimoire,
+  { list: passage, isNamed, task: item, isFound, days, sum }: SearchRow,
+): void {
+  if (passage === null) {
+    return;
+  }
+  const list = toPassage(passage);
+  const found = grimoire.passages.get(list.id) ?? {
+    list,
+    isNamed: isNamed === true,
+    contents: [],
+    matches: [],
+    tallies: [],
+  };
+  grimoire.passages.set(list.id, found);
+  if (item === null) {
+    return;
+  }
+  const task = toTask(item);
+  found.contents.push(task);
+  if (isFound === true) {
+    found.matches.push(task.id);
+  }
+  if (list.type === "tally") {
+    found.tallies.push({
+      id: task.id,
+      listId: list.id,
+      text: task.text,
+      days: TALLY_TOTAL_DAYS.parse(days),
+      sum: sum ?? "0",
+    });
+  }
 }
 
-async function findTasks(
+// Every grimoire open to the user, oldest first, with the passages read.
+function foundGrimoires(
   user: UserId,
-  query: string,
-): Promise<GrimoireSearchTask[]> {
-  const rows = await getDb()
-    .select({
-      ...GRIMOIRE_COLUMNS,
-      id: tasks.id,
-      listId: passages.id,
-      type: passages.type,
-    })
-    .from(tasks)
-    .innerJoin(passages, eq(passages.id, tasks.listId))
-    .innerJoin(quests, eq(quests.id, tasks.questId))
-    .where(
-      and(
-        passageOpenTo(user),
-        inArray(passages.type, LIST_PASSAGE_KIND.options),
-        containsText(tasks.text, query),
-      ),
+  rows: readonly SearchRow[],
+): FoundGrimoire[] {
+  const grimoires = new Map<GrimoireId, FoundGrimoire>();
+  for (const row of rows) {
+    const id = parseGrimoireId(row.quest.id);
+    if (id === undefined) {
+      continue;
+    }
+    const grimoire = grimoires.get(id) ?? toFoundGrimoire(user, id, row.quest);
+    grimoires.set(id, grimoire);
+    addPassage(grimoire, row);
+  }
+  return [...grimoires.values()];
+}
+
+// The grimoires that a task can move to, newest first, as the move dialogs
+// list them.
+function moveChoices(grimoires: readonly FoundGrimoire[]): MoveGrimoire[] {
+  return grimoires
+    .toSorted(
+      (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
     )
-    .orderBy(...GRIMOIRE_ORDER, tasks.position, tasks.id)
-    .limit(MAX_MATCHES);
-  return rows.flatMap((row): GrimoireSearchTask[] => {
-    const quest = grimoireOf(user, row);
-    if (quest === undefined) {
-      return [];
-    }
-    return [
-      {
-        id: TASK_ID.parse(row.id),
-        listId: PASSAGE_ID.parse(row.listId),
-        type: LIST_PASSAGE_KIND.parse(row.type),
-        quest,
-      },
-    ];
-  });
+    .map(({ quest, nextTaskNumber, passages: found }) => ({
+      id: quest.id,
+      name: quest.name,
+      active: quest.status === "active",
+      sharing: quest.sharing,
+      nextTaskNumber,
+      passages: Array.from(found.values(), ({ list }) => list).filter(
+        ({ type }) => LIST_PASSAGE_KIND.safeParse(type).success,
+      ),
+    }));
 }
 
-// Finds passage names and searchable task text across the user's grimoires,
-// with each set of matches in grimoire and passage order.
+function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
+  const choices = moveChoices(grimoires);
+  const all = grimoires.flatMap((grimoire) => {
+    const { quest, today } = grimoire;
+    // A task can move within its own grimoire, whatever its status, and to
+    // the Active ones.
+    const moveGrimoires = choices.filter(
+      ({ id, active }) => active || id === quest.id,
+    );
+    return Array.from(
+      grimoire.passages.values(),
+      ({ list, isNamed, contents, matches, tallies }) => {
+        const match: PassageMatch = {
+          quest,
+          list,
+          matches,
+          contents,
+          tallies: undefined,
+          moveGrimoires: [],
+        };
+        if (matches.length === 0) {
+          return { isNamed, match };
+        }
+        if (list.type !== "tally") {
+          return { isNamed, match: { ...match, moveGrimoires } };
+        }
+        const { id, name } = quest;
+        const totals = { quest: { id, name }, today, tallies };
+        return { isNamed, match: { ...match, moveGrimoires, tallies: totals } };
+      },
+    );
+  });
+  const named = all.filter(({ isNamed }) => isNamed).slice(0, MAX_MATCHES);
+  const shown = new Set(named);
+  const others = all.filter(
+    (each) => !shown.has(each) && each.match.matches.length > 0,
+  );
+  return [...named, ...others].map(({ match }) => match);
+}
+
+// The newest activity first, as All grimoires lists them.
+function nameMatches(
+  grimoires: readonly FoundGrimoire[],
+  search: string,
+): GrimoireNameMatch[] {
+  const text = search.toLocaleLowerCase();
+  return grimoires
+    .filter(({ quest }) => quest.name.toLocaleLowerCase().includes(text))
+    .toSorted(
+      (left, right) => right.lastActive.getTime() - left.lastActive.getTime(),
+    )
+    .map(({ quest, resting }) => ({ quest, resting }));
+}
+
+// Finds grimoire names, passage names and task text across the grimoires open
+// to the user. Passages are in grimoire and passage order.
 async function searchGrimoires(
   user: UserId,
   query: string,
@@ -194,17 +212,22 @@ async function searchGrimoires(
   "use cache";
   const search = query.trim();
   if (search === "") {
-    return { passages: [], tasks: [] };
+    return NOTHING_FOUND;
   }
-  await keepGrimoiresReadToday(user);
-  return withAppErrors("searchGrimoires", async () => {
-    const [matchingPassages, matchingTasks] = await Promise.all([
-      findPassages(user, search),
-      findTasks(user, search),
-    ]);
-    return { passages: matchingPassages, tasks: matchingTasks };
+  return await withAppErrors("searchGrimoires", async () => {
+    const grimoires = foundGrimoires(user, await readSearchRows(user, search));
+    keepReadToday(
+      user,
+      grimoires.map(({ quest, secondsLeft }) => ({
+        id: quest.id,
+        secondsLeft,
+      })),
+    );
+    return {
+      grimoires: nameMatches(grimoires, search),
+      passages: passageMatches(grimoires),
+    };
   });
 }
 
-export type { GrimoireSearch };
 export { searchGrimoires };

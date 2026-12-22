@@ -1,10 +1,8 @@
-import type {
-  GrimoireFolio,
-  GrimoireSearchMatch,
-} from "@/components/features/grimoires/grimoire-folios.ts";
+import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
 import type { GrimoirePin } from "@/domain/grimoires/grimoire-pin.ts";
+import type { GrimoireSearch } from "@/domain/grimoires/grimoire-search.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/passages/task.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
@@ -99,33 +97,25 @@ const PINS: readonly GrimoirePin[] = [
   { id: THESIS_ID, row: 0, shownPassageIds: null },
 ];
 
-const MATCHES: readonly GrimoireSearchMatch[] = [
-  {
-    quest: {
-      id: THESIS_ID,
-      name: "Thesis",
-      shared: true,
-      life: false,
-    },
-    listId: THESIS_TASKS.id,
-    passage: {
-      id: THESIS_TASKS.id,
-      name: THESIS_TASKS.name,
-      type: "task",
+const FOUND: GrimoireSearch = {
+  grimoires: [],
+  passages: [
+    {
       quest: {
         id: THESIS_ID,
         name: "Thesis",
-        shared: true,
         life: false,
+        status: "active",
+        sharing: { kind: "shared" },
       },
-      size: 2,
+      list: THESIS_TASKS,
+      matches: [MATCH_TASK_ID],
+      contents: THESIS_CONTENTS,
+      tallies: undefined,
+      moveGrimoires: [],
     },
-    folio: THESIS_TASKS_SUMMARY,
-    matches: [MATCH_TASK_ID],
-    tallies: undefined,
-    moveGrimoires: [],
-  },
-];
+  ],
+};
 
 const meta = preview.meta({
   component: Grimoires,
@@ -136,40 +126,33 @@ const meta = preview.meta({
 
 export const Populated = meta.story({
   args: {
-    entries: ENTRIES,
-    pins: PINS,
-    folios: FOLIOS,
     query: "",
-    matches: [],
+    browsing: {
+      entries: ENTRIES,
+      needsLife: false,
+      pins: PINS,
+      folios: FOLIOS,
+    },
+    found: undefined,
   },
 });
 
 export const SearchMatches = meta.story({
-  args: {
-    entries: ENTRIES,
-    pins: PINS,
-    folios: FOLIOS,
-    query: "chapter",
-    matches: MATCHES,
-  },
+  args: { query: "chapter", browsing: undefined, found: FOUND },
 });
 
 export const NoSearchMatches = meta.story({
   args: {
-    entries: ENTRIES,
-    pins: PINS,
-    folios: FOLIOS,
     query: "constellation",
-    matches: [],
+    browsing: undefined,
+    found: { grimoires: [], passages: [] },
   },
 });
 
 export const NoGrimoires = meta.story({
   args: {
-    entries: [],
-    pins: [],
-    folios: [],
     query: "",
-    matches: [],
+    browsing: { entries: [], needsLife: false, pins: [], folios: [] },
+    found: undefined,
   },
 });

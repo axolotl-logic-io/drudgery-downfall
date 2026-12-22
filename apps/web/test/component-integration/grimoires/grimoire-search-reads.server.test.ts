@@ -11,10 +11,10 @@ import {
   ensureLife,
 } from "@/server/db/features/grimoires/grimoire-writes.ts";
 import { readGrimoiresPage } from "@/server/db/features/grimoires/grimoires-page-reads.ts";
+import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
 import { readPassages } from "@/server/db/features/passages/passage-reads.ts";
 import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readGrimoireZoteroReferences } from "@/server/db/features/zotero/zotero-passage-reads.ts";
-import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
@@ -33,6 +33,7 @@ import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   bookBib,
@@ -40,6 +41,8 @@ import {
 } from "../../support/zotero/zotero-test-kit.ts";
 import { savedParagraph, testEssay } from "../essays/essay-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
+
+const NOTHING_FOUND = { grimoires: [], passages: [] };
 
 async function passage(
   owner: User,
@@ -73,7 +76,7 @@ async function addTask(
 }
 
 describe("search across a user's quests", () => {
-  test("returns each task with its passage, in passage order, and counts a passage's open tasks", async () => {
+  test("returns each passage with its matching tasks, those whose names match first", async () => {
     const owner = await testUser();
     const now = await testDatabaseTime();
     const yesterday = await testDatabaseTime(-1);
@@ -102,58 +105,43 @@ describe("search across a user's quests", () => {
 
     const result = await searchGrimoires(owner.id, "rain");
 
-    const grimoire = {
-      id: quest.id,
-      name: "Garden",
-      shared: false,
-      life: false,
-    };
     const [starting] = await readPassages(owner.id, quest.id);
-    const at = { type: "task", quest: grimoire };
+    const at = { quest: { id: quest.id, name: "Garden", life: false } };
 
-    expect(result.tasks).toStrictEqual([
-      { ...at, id: daily.id, listId: starting?.id },
-      { ...at, id: earlier.id, listId: starting?.id },
-      { ...at, id: first.id, listId: plans.id },
-      { ...at, id: second.id, listId: plans.id },
-      { ...at, id: tally.id, listId: tallyPassage.id, type: "tally" },
-    ]);
     expect(result.passages).toMatchObject([
       {
-        id: plans.id,
-        name: plans.name,
-        type: "task",
-        quest: { id: quest.id },
-        size: 2,
+        ...at,
+        list: { id: plans.id, name: plans.name, type: "task" },
+        matches: [first.id, second.id],
       },
-      { id: tallyPassage.id, type: "tally", size: 1 },
+      {
+        ...at,
+        list: { id: tallyPassage.id, type: "tally" },
+        matches: [tally.id],
+      },
+      {
+        ...at,
+        list: { id: starting?.id },
+        matches: [daily.id, earlier.id],
+        contents: [
+          { id: daily.id, checkedOff: true },
+          { id: earlier.id, checkedOff: true },
+          { text: "Water plants", checkedOff: false },
+        ],
+      },
     ]);
+    // A passage found by its name alone comes without its contents.
     expect((await searchGrimoires(owner.id, "tasks")).passages).toMatchObject([
-      { type: "task", size: 1 },
+      { list: { id: starting?.id }, matches: [], contents: [] },
     ]);
   });
 
-  test("searches essay and Zotero passage names, with their sizes", async () => {
+  test("searches essay and Zotero passage names, not what they hold", async () => {
     const owner = await testUser();
     const { questId, listId } = await zoteroGrimoire(owner, {
       collection: "Reading",
-      items: [
-        { bib: bookBib("Austen, Jane", "Orchard") },
-        { bib: bookBib("Baldwin, James", "Another Orchard") },
-      ],
+      items: [{ bib: bookBib("Austen, Jane", "Orchard") }],
     });
-    const references = await readGrimoireZoteroReferences(owner.id, questId);
-    const [buried] = references.get(listId) ?? [];
-    requireTestCondition(buried !== undefined, "Reference was not imported");
-
-    await expect(
-      buryZoteroReference(
-        owner.id,
-        { questId, listId, referenceId: buried.id },
-        true,
-      ),
-    ).resolves.toBe("saved");
-
     const essay = await testEssay(owner.id, questId, "Reading notes");
     savedParagraph(
       await saveParagraph(owner.id, essay, {
@@ -164,13 +152,12 @@ describe("search across a user's quests", () => {
     const search = await searchGrimoires(owner.id, "reading");
 
     expect(search.passages).toMatchObject([
-      { id: listId, type: "zotero-collection", size: 1 },
-      { id: essay.essayId, type: "essay", size: 3 },
+      { list: { id: listId, type: "zotero-collection" }, matches: [] },
+      { list: { id: essay.essayId, type: "essay" }, matches: [] },
     ]);
-    await expect(searchGrimoires(owner.id, "orchard")).resolves.toStrictEqual({
-      passages: [],
-      tasks: [],
-    });
+    await expect(searchGrimoires(owner.id, "orchard")).resolves.toStrictEqual(
+      NOTHING_FOUND,
+    );
   });
 
   test.each([
@@ -189,12 +176,12 @@ describe("search across a user's quests", () => {
       await addTask(owner, quest, other, { text: other.name });
       const results = await searchGrimoires(owner.id, pattern);
 
-      expect(results.passages.map(({ id }) => id)).toStrictEqual([exact.id]);
-      expect(results.tasks.map(({ id }) => id)).toStrictEqual([match.id]);
-      await expect(searchGrimoires(owner.id, " ")).resolves.toStrictEqual({
-        passages: [],
-        tasks: [],
-      });
+      expect(results.passages).toMatchObject([
+        { list: { id: exact.id }, matches: [match.id] },
+      ]);
+      await expect(searchGrimoires(owner.id, " ")).resolves.toStrictEqual(
+        NOTHING_FOUND,
+      );
     },
   );
 
@@ -232,18 +219,22 @@ describe("search across a user's quests", () => {
 
     const search = await searchGrimoires(viewer.id, "garden");
 
-    expect(search.passages.map(({ id }) => id)).toStrictEqual([
-      own.id,
-      joined.id,
-      deletedPassage.id,
-    ]);
-    expect(search.tasks).toMatchObject([
-      { id: ownTask.id, quest: { id: life.id, life: true, shared: false } },
+    expect(search.passages).toMatchObject([
       {
-        id: sharedTask.id,
-        quest: { id: shared.id, life: false, shared: true },
+        quest: { id: life.id, life: true, sharing: { kind: "private" } },
+        list: { id: own.id },
+        matches: [ownTask.id],
       },
-      { id: deletedTask.id, quest: { id: deleted.id } },
+      {
+        quest: { id: shared.id, life: false, sharing: { kind: "joined" } },
+        list: { id: joined.id },
+        matches: [sharedTask.id],
+      },
+      {
+        quest: { id: deleted.id, status: "deleted" },
+        list: { id: deletedPassage.id },
+        matches: [deletedTask.id],
+      },
     ]);
 
     await expect(
@@ -268,33 +259,52 @@ describe("search across a user's quests", () => {
     const seen = await addTask(owner, old, counts, { text: "Ferns seen" });
     await changeGrimoireStatus(owner.id, old.id, "deleted");
 
-    const { matches } = await readGrimoiresPage(owner.id, "ferns");
+    const { passages } = await searchGrimoires(owner.id, "ferns");
 
     // The passage whose own name matches comes first.
-    expect(matches).toMatchObject([
+    expect(passages).toMatchObject([
       {
         quest: { id: old.id },
-        listId: counts.id,
-        passage: { id: counts.id, name: "Ferns", size: 1 },
+        list: { id: counts.id, name: "Ferns" },
         matches: [seen.id],
-        folio: { list: { id: counts.id }, contents: [{ id: seen.id }] },
-        tallies: { quest: { id: old.id }, tallies: [{ id: seen.id }] },
+        contents: [{ id: seen.id }],
       },
       {
         quest: { id: garden.id },
-        listId: plans.id,
-        passage: undefined,
+        list: { id: plans.id },
         matches: [plant.id],
-        folio: {
-          list: { id: plans.id },
-          contents: [{ id: plant.id }, { id: water.id }],
-        },
+        contents: [{ id: plant.id }, { id: water.id }],
         tallies: undefined,
       },
     ]);
+    // The statement gives what the passage's own reads give.
+    expect(passages[0]?.tallies).toStrictEqual(
+      await readGrimoireTallies(owner.id, old.id),
+    );
     // A task can move within its own grimoire and to the Active ones.
-    expect(
-      matches.map(({ moveGrimoires }) => moveGrimoires.map(({ id }) => id)),
-    ).toStrictEqual([[old.id, garden.id], [garden.id]]);
+    expect(passages.map(({ moveGrimoires }) => moveGrimoires)).toStrictEqual([
+      await readMoveGrimoires(owner.id, old.id),
+      await readMoveGrimoires(owner.id, garden.id),
+    ]);
+  });
+
+  test("sends one statement, however many grimoires match", async () => {
+    const owner = await testUser();
+    await Promise.all(
+      ["First", "Second", "Third"].map(async (name) => {
+        const quest = await testData(owner).quest(name);
+        const counts = await passage(owner, quest, "Fern counts", "tally");
+        await addTask(owner, quest, counts, { text: "Ferns seen" });
+        await testEssay(owner.id, quest.id, "Fern essay");
+      }),
+    );
+
+    await expect(
+      statementsOf(() => searchGrimoires(owner.id, "fern")),
+    ).resolves.toHaveLength(1);
+    // The page adds only its invitations.
+    await expect(
+      statementsOf(() => readGrimoiresPage(owner.id, "fern")),
+    ).resolves.toHaveLength(2);
   });
 });

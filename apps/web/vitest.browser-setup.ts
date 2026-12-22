@@ -233,7 +233,9 @@ vi.mock(import("@/actions/grimoires/grimoire-pin-actions.ts"), () => ({
 vi.mock(
   import("@/server/db/features/grimoires/grimoire-search-reads.ts"),
   () => ({
-    searchGrimoires: vi.fn(() => Promise.resolve({ passages: [], tasks: [] })),
+    searchGrimoires: vi.fn(() =>
+      Promise.resolve({ grimoires: [], passages: [] }),
+    ),
   }),
 );
 vi.mock(import("@/server/db/features/grimoires/grimoire-pin-reads.ts"), () => ({

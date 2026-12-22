@@ -167,7 +167,7 @@ function GrimoiresBrowse({
               name: quest.name,
               glyph: <GrimoireSeal quest={quest} resting={resting} />,
               href: grimoirePath(quest.id),
-              marks: <GrimoireMarks entry={entry} />,
+              marks: <GrimoireMarks quest={quest} resting={resting} />,
               shows: GRIMOIRES_PAGE_COPY.contents(
                 passageCount,
                 openTasks,

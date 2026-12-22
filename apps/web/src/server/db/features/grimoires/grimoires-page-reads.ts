@@ -1,6 +1,6 @@
 import type {
   GrimoireFolio,
-  GrimoireSearchMatch,
+  GrimoiresBrowsing,
   GrimoiresProps,
 } from "@/components/features/grimoires/grimoire-folios.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
@@ -12,29 +12,18 @@ import {
   readGrimoiresTime,
 } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
 import { readGrimoirePins } from "@/server/db/features/grimoires/grimoire-pin-reads.ts";
-import {
-  type GrimoireSearch,
-  searchGrimoires,
-} from "@/server/db/features/grimoires/grimoire-search-reads.ts";
+import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
 import { listPendingGrimoires } from "@/server/db/features/grimoires/membership-reads.ts";
-import { readMoveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
-import { readGrimoireTasks } from "@/server/db/features/passages/task-reads.ts";
-import { readGrimoireTallies } from "@/server/db/features/tallies/tally-reads.ts";
-import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { readWhen } from "@/shared/read-when.ts";
+import { daysQuiet, isResting } from "@/shared/rules/grimoires/resting.ts";
 import { readPassageSummaries } from "./passage-summary-reads.ts";
 
-const DAY_MS = 86_400_000;
-const RESTING_DAYS = 30;
 const DAYS_IN_WEEK = 7;
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 function grimoireListEntry(entry: GrimoireEntry, now: Date): GrimoireListEntry {
-  const days = Math.max(
-    0,
-    Math.floor((now.getTime() - entry.lastActive.getTime()) / DAY_MS),
-  );
+  const { quest, lastActive } = entry;
+  const days = daysQuiet(lastActive, now);
   let activity = RELATIVE.format(-days, "day");
   if (days === 0) {
     activity = GRIMOIRES_PAGE_COPY.today;
@@ -44,7 +33,7 @@ function grimoireListEntry(entry: GrimoireEntry, now: Date): GrimoireListEntry {
   return {
     ...entry,
     activity,
-    resting: entry.quest.status === "active" && days >= RESTING_DAYS,
+    resting: isResting({ status: quest.status, lastActive }, now),
   };
 }
 
@@ -58,85 +47,25 @@ async function readFolio(user: UserId, id: GrimoireId): Promise<GrimoireFolio> {
   };
 }
 
-// What the passages of a quest with matching tasks are shown with. The
-// quests that a task can move to include the quest and its passages.
-async function readMatchContents(
-  user: UserId,
-  id: GrimoireId,
-  tasks: GrimoireSearch["tasks"],
-): Promise<{
-  readonly contents: Awaited<ReturnType<typeof readGrimoireTasks>>;
-  readonly tallies: GrimoireSearchMatch["tallies"];
-  readonly moveGrimoires: GrimoireSearchMatch["moveGrimoires"];
-}> {
-  const [contents, tallies, moveGrimoires] = await Promise.all([
-    readGrimoireTasks(user, id),
-    readWhen(
-      tasks.some(({ type }) => type === "tally"),
-      () => readGrimoireTallies(user, id),
-    ),
-    readMoveGrimoires(user, id),
+// The page without a search: the pinned grimoires and every grimoire.
+async function readGrimoiresBrowse(user: UserId): Promise<GrimoiresBrowsing> {
+  const [entries, pins, now] = await Promise.all([
+    readGrimoireEntries(user),
+    readGrimoirePins(user),
+    readGrimoiresTime(user),
   ]);
-  return { contents, tallies, moveGrimoires };
+  return {
+    entries: entries.map((entry) => grimoireListEntry(entry, now)),
+    needsLife: !entries.some(
+      ({ quest }) => quest.life && quest.sharing.kind !== "joined",
+    ),
+    pins,
+    folios: await Promise.all(pins.map(({ id }) => readFolio(user, id))),
+  };
 }
 
-// The passages whose names match, then the others with a matching task.
-async function readMatches(
-  user: UserId,
-  { passages, tasks }: GrimoireSearch,
-): Promise<GrimoireSearchMatch[]> {
-  const contentsByGrimoire = new Map(
-    await Promise.all(
-      Array.from(
-        Map.groupBy(tasks, ({ quest }) => quest.id),
-        async ([id, found]) =>
-          [id, await readMatchContents(user, id, found)] as const,
-      ),
-    ),
-  );
-  const named = new Map(passages.map((passage) => [passage.id, passage]));
-  const tasksByPassage = Map.groupBy(tasks, ({ listId }) => listId);
-  const grimoires = new Map([
-    ...passages.map(({ id, quest }) => [id, quest] as const),
-    ...tasks.map(({ listId, quest }) => [listId, quest] as const),
-  ]);
-  return Array.from(grimoires, ([listId, quest]): GrimoireSearchMatch => {
-    const found = tasksByPassage.get(listId) ?? [];
-    const match = {
-      quest,
-      listId,
-      passage: named.get(listId),
-      matches: found.map(({ id }) => id),
-    };
-    const read = contentsByGrimoire.get(quest.id);
-    const list = read?.moveGrimoires
-      .find(({ id }) => id === quest.id)
-      ?.passages.find(({ id }) => id === listId);
-    if (found.length === 0 || read === undefined || list === undefined) {
-      return {
-        ...match,
-        folio: undefined,
-        tallies: undefined,
-        moveGrimoires: NO_MOVE_GRIMOIRES,
-      };
-    }
-    let tallies: GrimoireSearchMatch["tallies"];
-    if (list.type === "tally") {
-      ({ tallies } = read);
-    }
-    return {
-      ...match,
-      folio: {
-        list,
-        href: grimoirePath(quest.id, listId),
-        contents: read.contents.get(listId) ?? [],
-      },
-      tallies,
-      moveGrimoires: read.moveGrimoires,
-    };
-  });
-}
-
+// A search reads only what its results show, in one statement. The
+// invitations above them are a kept read of their own.
 async function readGrimoiresPage(
   user: UserId,
   query: string,
@@ -145,27 +74,12 @@ async function readGrimoiresPage(
     readonly pending: Awaited<ReturnType<typeof listPendingGrimoires>>;
   }
 > {
-  const [entries, pending, pins, found, now] = await Promise.all([
-    readGrimoireEntries(user),
+  const [pending, browsing, found] = await Promise.all([
     listPendingGrimoires(user),
-    readGrimoirePins(user),
-    searchGrimoires(user, query),
-    readGrimoiresTime(user),
+    readWhen(query === "", () => readGrimoiresBrowse(user)),
+    readWhen(query !== "", () => searchGrimoires(user, query)),
   ]);
-  const [folios, matches] = await Promise.all([
-    Promise.all(pins.map(({ id }) => readFolio(user, id))),
-    readMatches(user, found),
-  ]);
-  return {
-    pending,
-    entries: entries.map((entry) => grimoireListEntry(entry, now)),
-    needsLife: !entries.some(
-      ({ quest }) => quest.life && quest.sharing.kind !== "joined",
-    ),
-    pins,
-    folios,
-    matches,
-  };
+  return { pending, browsing, found };
 }
 
 export { readGrimoiresPage };

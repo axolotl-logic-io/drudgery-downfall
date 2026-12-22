@@ -11,7 +11,14 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
   ...(await import("./router-test-kit.ts")),
 }));
 
-const EMPTY = { entries: [], pins: [], folios: [], matches: [] };
+const BROWSING = {
+  browsing: { entries: [], needsLife: false, pins: [], folios: [] },
+  found: undefined,
+};
+const NOTHING_FOUND = {
+  browsing: undefined,
+  found: { grimoires: [], passages: [] },
+};
 
 function field(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("searchbox", GRIMOIRES_PAGE_COPY.search));
@@ -28,17 +35,17 @@ async function searchFor(text: string): Promise<string> {
 }
 
 test("a link to Grimoires clears the search", async () => {
-  const { rerender } = await render(<Grimoires {...EMPTY} query="" />);
+  const { rerender } = await render(<Grimoires {...BROWSING} query="" />);
 
   await expect(searchFor("fox")).resolves.toBe("/grimoires?q=fox");
 
-  await rerender(<Grimoires {...EMPTY} query="fox" />);
+  await rerender(<Grimoires {...NOTHING_FOUND} query="fox" />);
 
   await expect
     .element(page.getByText(GRIMOIRES_PAGE_COPY.noMatches))
     .toBeVisible();
 
-  await rerender(<Grimoires {...EMPTY} query="" />);
+  await rerender(<Grimoires {...BROWSING} query="" />);
 
   await expect.element(field()).toHaveValue("");
   await expect
@@ -47,12 +54,42 @@ test("a link to Grimoires clears the search", async () => {
 });
 
 test("text typed while a search loads stays when its results arrive", async () => {
-  const { rerender } = await render(<Grimoires {...EMPTY} query="" />);
+  const { rerender } = await render(<Grimoires {...BROWSING} query="" />);
 
   await expect(searchFor("fox")).resolves.toBe("/grimoires?q=fox");
 
   await field().fill("foxes");
-  await rerender(<Grimoires {...EMPTY} query="fox" />);
+  await rerender(<Grimoires {...NOTHING_FOUND} query="fox" />);
 
   await expect.element(field()).toHaveValue("foxes");
+});
+
+test("clearing the search shows the grimoires again before they load", async () => {
+  const { rerender } = await render(<Grimoires {...BROWSING} query="" />);
+  await searchFor("fox");
+  await rerender(<Grimoires {...NOTHING_FOUND} query="fox" />);
+
+  await field().fill("");
+
+  await expect
+    .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
+    .toBeVisible();
+});
+
+test("clearing a search opened from a link waits for the grimoires", async () => {
+  const { rerender } = await render(
+    <Grimoires {...NOTHING_FOUND} query="fox" />,
+  );
+
+  await field().fill("");
+
+  await expect
+    .element(page.getByText(GRIMOIRES_PAGE_COPY.loading))
+    .toBeVisible();
+
+  await rerender(<Grimoires {...BROWSING} query="" />);
+
+  await expect
+    .element(page.getByRole(...named("heading", GRIMOIRES_PAGE_COPY.all)))
+    .toBeVisible();
 });

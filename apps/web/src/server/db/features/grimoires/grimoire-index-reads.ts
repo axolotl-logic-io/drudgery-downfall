@@ -3,6 +3,10 @@ import { and, desc, eq, not, sql } from "drizzle-orm";
 import type { GrimoireEntry } from "@/domain/grimoires/grimoire-entry.ts";
 import type { UserId } from "@/domain/ids.ts";
 import {
+  lastActive,
+  OUTER_GRIMOIRE,
+} from "@/server/db/features/grimoires/grimoire-activity.ts";
+import {
   GRIMOIRE_COLUMNS,
   toGrimoires,
 } from "@/server/db/features/grimoires/grimoire-reads.ts";
@@ -18,21 +22,15 @@ import {
 } from "@/server/db/shared/grimoire-read-cache.ts";
 import { CHECKED_OFF_NOW } from "@/server/db/shared/grimoire-today.ts";
 import {
-  eventOwnedBy,
   grimoireOpenTo,
   passageOpenTo,
   taskOpenTo,
 } from "@/server/db/shared/owner-scope.ts";
 import { keepRead } from "@/server/db/shared/read-cache.ts";
-import { events } from "@/server/db/tables/events.ts";
 import { quests } from "@/server/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/db/tables/passages.ts";
 import { users } from "@/server/db/tables/users.ts";
 import { withAppErrors } from "@/server/infrastructure/errors/to-app-error.ts";
-
-// The outer quest of a correlated subquery, written in full so the
-// subquery refers to it.
-const OUTER_GRIMOIRE = sql.raw(`"quests"."id"`);
 
 // Keep the Grimoires page's activity clock for one minute.
 const COUNTED_TO_SECONDS = 60;
@@ -44,16 +42,6 @@ async function readGrimoireEntries(
   "use cache";
   return await withAppErrors("readGrimoireEntries", async () => {
     const db = getDb();
-    const taskAdded = db
-      .select({ time: sql`max(${tasks.createdAt})` })
-      .from(tasks)
-      .where(and(sql`${tasks.questId} = ${OUTER_GRIMOIRE}`, taskOpenTo(user)));
-    const event = db
-      .select({ time: sql`max(${events.gainedAt})` })
-      .from(events)
-      .where(
-        and(sql`${events.questId} = ${OUTER_GRIMOIRE}`, eventOwnedBy(user)),
-      );
     const open = db
       .select({ count: sql`count(*)` })
       .from(tasks)
@@ -73,12 +61,12 @@ async function readGrimoireEntries(
       .where(
         and(sql`${passages.questId} = ${OUTER_GRIMOIRE}`, passageOpenTo(user)),
       );
-    const lastActive = sql`greatest(${quests.createdAt}, (${taskAdded}), (${event}))`;
+    const active = lastActive(user);
     const rows = await db
       .select({
         ...GRIMOIRE_COLUMNS,
         ...SHARING_COLUMNS,
-        lastActive: lastActive.mapWith(quests.createdAt),
+        lastActive: active,
         openTasks: sql`(${open})`.mapWith(Number),
         passageCount: sql`(${passageCount})`.mapWith(Number),
         secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
@@ -86,7 +74,7 @@ async function readGrimoireEntries(
       .from(quests)
       .innerJoin(users, eq(users.id, quests.userId))
       .where(grimoireOpenTo(user))
-      .orderBy(desc(lastActive), desc(quests.id));
+      .orderBy(desc(active), desc(quests.id));
     keepReadToday(user, rows);
     const read = toGrimoires(user, rows);
     return rows.flatMap((row) => {

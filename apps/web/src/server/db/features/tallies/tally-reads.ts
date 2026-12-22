@@ -2,7 +2,7 @@
 // TALLY_DAYS dates up to the quest's today (src/shared/constants/tallies.ts).
 // The changes to them are in src/server/db/features/tallies/tally-writes.ts.
 
-import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { GrimoireId, UserId } from "@/domain/ids.ts";
 import { PASSAGE_ID } from "@/domain/passages/passage.ts";
@@ -39,30 +39,43 @@ interface TallyTotals {
 const NO_TOTALS: TallyTotals = { days: [], sum: "0" };
 
 // Postgres's JSON for a tally's totals on the dates shown.
-const DAYS = z.array(z.object({ date: z.string(), total: z.string() }));
+const TALLY_TOTAL_DAYS: z.ZodType<readonly TallyDay[]> = z.array(
+  z.object({ date: z.string(), total: z.string() }),
+);
 
-// Each tally's totals on the dates from first to last, and the sum of its
-// totals over every date, by its id.
+// A tally's totals on the dates from first to last, and the sum of its
+// totals over every date, for a query that reads its days.
+function totalsColumns(
+  first: SQL | LocalDate,
+  last: SQL | LocalDate,
+): { readonly days: SQL<unknown>; readonly sum: SQL<string> } {
+  const { localDate, total } = tallyDays;
+  const shown = and(gte(localDate, first), lte(localDate, last));
+  // Each total is written as text, so its JSON keeps every digit.
+  const day = sql`json_build_object('date', ${localDate}, 'total', ${total}::text)`;
+  return {
+    days: sql<unknown>`coalesce(json_agg(${day} order by ${localDate}) filter (where ${shown}), '[]')`,
+    sum: sql<string>`coalesce(sum(${total}), 0)::text`,
+  };
+}
+
+// The totals of each tally with any, by its id.
 async function readTotals(
   user: UserId,
   ids: readonly string[],
   { first, last }: { readonly first: LocalDate; readonly last: LocalDate },
 ): Promise<ReadonlyMap<string, TallyTotals>> {
-  const { listItemId, localDate, total } = tallyDays;
-  const shown = and(gte(localDate, first), lte(localDate, last));
-  // Each total is written as text, so its JSON keeps every digit.
-  const day = sql`json_build_object('date', ${localDate}, 'total', ${total}::text)`;
+  const { listItemId } = tallyDays;
   const rows = await getDb()
-    .select({
-      id: listItemId,
-      days: sql<unknown>`coalesce(json_agg(${day} order by ${localDate}) filter (where ${shown}), '[]')`,
-      sum: sql<string>`sum(${total})::text`,
-    })
+    .select({ id: listItemId, ...totalsColumns(first, last) })
     .from(tallyDays)
     .where(and(inArray(listItemId, [...ids]), tallyDayOpenTo(user)))
     .groupBy(listItemId);
   return new Map(
-    rows.map(({ id, days, sum }) => [id, { days: DAYS.parse(days), sum }]),
+    rows.map(({ id, days, sum }) => [
+      id,
+      { days: TALLY_TOTAL_DAYS.parse(days), sum },
+    ]),
   );
 }
 
@@ -141,4 +154,4 @@ async function readGrimoireTallies(
   );
 }
 
-export { readGrimoireTallies };
+export { readGrimoireTallies, TALLY_TOTAL_DAYS, totalsColumns };

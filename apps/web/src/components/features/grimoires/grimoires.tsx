@@ -10,7 +10,10 @@ import {
   useTransition,
 } from "react";
 import { prepareGrimoiresLifeAction } from "@/actions/grimoires/grimoire-pin-actions.ts";
-import type { GrimoiresProps } from "@/components/features/grimoires/grimoire-folios.ts";
+import type {
+  GrimoiresBrowsing,
+  GrimoiresProps,
+} from "@/components/features/grimoires/grimoire-folios.ts";
 import { GrimoireSearchResults } from "@/components/features/grimoires/grimoire-search-results.tsx";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
@@ -31,14 +34,45 @@ interface FieldState {
   readonly draft?: string | undefined;
 }
 
-function Grimoires({
-  entries,
-  needsLife = false,
-  pins,
-  folios,
+// The results of the search in the field or, without one, the grimoires.
+function GrimoiresContent({
+  browsing,
+  found,
   query,
-  matches,
-}: GrimoiresProps): JSX.Element {
+  search,
+  preparingLife,
+}: GrimoiresProps & {
+  readonly search: string;
+  readonly preparingLife: boolean;
+}): JSX.Element {
+  // A search loads its results alone. Keep what the page browsed before it, so
+  // clearing the field shows that at once, while the page loads it again.
+  const [browsed, setBrowsed] = useState<GrimoiresBrowsing | undefined>(
+    browsing,
+  );
+  if (browsing !== undefined && browsing !== browsed) {
+    setBrowsed(browsing);
+  }
+  if (search !== "") {
+    if (query !== search || found === undefined) {
+      return <FormStatus>{GRIMOIRES_PAGE_COPY.searching}</FormStatus>;
+    }
+    return <GrimoireSearchResults found={found} query={search} />;
+  }
+  if (browsed === undefined) {
+    return <FormStatus>{GRIMOIRES_PAGE_COPY.loading}</FormStatus>;
+  }
+  return (
+    <GrimoiresBrowse
+      entries={browsed.entries}
+      savedPins={browsed.pins}
+      folios={browsed.folios}
+      preparingLife={preparingLife}
+    />
+  );
+}
+
+function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
   const router = useRouter();
   const notify = useNotification();
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -64,7 +98,8 @@ function Grimoires({
   }, []);
   const value = draft ?? query;
   const search = value.trim();
-  const shouldPrepareLife = needsLife === true && !lifePreparationFinished;
+  const shouldPrepareLife =
+    browsing?.needsLife === true && !lifePreparationFinished;
   // The action can resolve before Grimoires renders the new Life card.
   const preparingLife = shouldPrepareLife || refreshingLife;
   let settling: "" | undefined;
@@ -141,24 +176,13 @@ function Grimoires({
         value={value}
         onValueChange={write}
       />
-      {search !== "" && query !== search && (
-        <FormStatus>{GRIMOIRES_PAGE_COPY.searching}</FormStatus>
-      )}
-      {search !== "" && query === search && (
-        <GrimoireSearchResults
-          entries={entries}
-          matches={matches}
-          query={search}
-        />
-      )}
-      {search === "" && (
-        <GrimoiresBrowse
-          entries={entries}
-          savedPins={pins}
-          folios={folios}
-          preparingLife={preparingLife}
-        />
-      )}
+      <GrimoiresContent
+        browsing={browsing}
+        found={found}
+        query={query}
+        search={search}
+        preparingLife={preparingLife}
+      />
     </Stack>
   );
 }

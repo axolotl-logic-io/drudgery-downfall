@@ -30,6 +30,7 @@ const GRIMOIRES_PAGE_COPY = {
   separator: " · ",
   shortcut: "/",
   searching: "Searching your grimoires…",
+  loading: "Loading your grimoires…",
   noMatches: "No grimoires, passages or tasks match.",
   results: "Search results",
   grimoires: "Grimoires",
