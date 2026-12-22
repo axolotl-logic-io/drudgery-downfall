@@ -190,6 +190,7 @@ test.describe("schedules", () => {
     ).toBeVisible();
 
     await click(today.getByRole(...named("link", READING)));
+    await expect(page).toHaveURL(grimoirePath(desk.id, reading.id));
     const sourceTask = page.getByRole("listitem").filter({ hasText: READ });
     await expect(sourceTask.getByRole("checkbox")).toBeChecked();
   });
