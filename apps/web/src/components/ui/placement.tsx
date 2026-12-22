@@ -405,7 +405,10 @@ function ReorderableItem({
         <span
           aria-hidden="true"
           data-placement={row.edge}
-          className={`pointer-events-none absolute -start-(--reorder-offset) end-0 z-(--z-sticky-control) rounded-control border-t-2 border-primary data-[placement=after]:bottom-0 data-[placement=before]:top-0 data-[placement=inside]:inset-y-0 data-[placement=inside]:border-2 ${ROW_INDENTS[row.indent] ?? ""}`}
+          className={mergeClasses(
+            "pointer-events-none absolute -start-(--reorder-offset) end-0 z-(--z-sticky-control) rounded-control border-t-2 border-primary data-[placement=after]:bottom-0 data-[placement=before]:top-0 data-[placement=inside]:inset-y-0 data-[placement=inside]:border-2",
+            ROW_INDENTS[row.indent],
+          )}
         />
       )}
     </li>
@@ -456,7 +459,7 @@ function TilePlacementControls({
         <span className="shrink-0">{REORDER_COPY.relativeTo}</span>
         <NativeSelect
           id={selectId}
-          className="min-h-target min-w-0 truncate"
+          className="min-h-target min-w-0"
           value={target.id}
           onChange={select}
           onKeyDown={keyDown}

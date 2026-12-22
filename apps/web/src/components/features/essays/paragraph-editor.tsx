@@ -241,11 +241,7 @@ function ParagraphEditor({
     !busy && (dirty || saved === undefined) && conflict === undefined;
   const total = paragraphs.length + Number(current === undefined);
   return (
-    <PageWorkspace
-      inset="quest-without-bottom"
-      flow="grid gap-3"
-      className="list-page pb-paragraph-bottom sm:pb-0"
-    >
+    <PageWorkspace inset="quest-above-dock" gap={3} className="list-page">
       <header className="flex min-w-0 items-center justify-between gap-2">
         <BackLink
           className="min-w-0"
@@ -318,7 +314,7 @@ function ParagraphEditor({
       />
       {view.canJoin === true && (
         <Button
-          className="justify-self-start px-0 text-start"
+          className="-ms-1 self-start text-start"
           variant="link"
           disabled={busy || conflict !== undefined}
           onClick={join}

@@ -11,20 +11,21 @@ import {
   MONSTER_NAME_CLASSES,
 } from "@/components/features/fights/fight-classes.ts";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
+import { HealthChange } from "@/components/features/fights/health-change.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/components/features/fights/monster-art-classes.ts";
 import { MonsterAttackStat } from "@/components/features/fights/monster-details.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { HealthChange } from "@/components/ui/health-change.tsx";
-import { HealthMeter } from "@/components/ui/health-meter.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
+import { HealthMeter } from "@/components/features/health/health-meter.tsx";
 import {
   VitalLabel,
   VitalRows,
   VitalValue,
-} from "@/components/ui/vital-rows.tsx";
+} from "@/components/features/health/vital-rows.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { buttonAppearance } from "@/components/ui/button-appearance.ts";
+import { Icon } from "@/components/ui/icon.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { formatAmount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { FightInProgress } from "@/domain/fights/fight.ts";
@@ -32,6 +33,8 @@ import type { Monster } from "@/domain/fights/monsters.ts";
 import type { FightResult } from "@/domain/health/health.ts";
 import { useFlee } from "@/hooks/use-flee.ts";
 
+const PLAIN_PORTRAIT =
+  "aspect-square rounded-box border border-line bg-background";
 const FIGHT_LINE = "area-fight-line font-heading text-muted text-sm italic";
 
 function FightStatSheet({
@@ -40,7 +43,12 @@ function FightStatSheet({
   readonly monster: Monster;
 }): JSX.Element {
   return (
-    <dl className={`mt-2 area-fight-stats ${FIGHT_STAT_SHEET_CLASSES}`}>
+    <dl
+      className={mergeClasses(
+        "mt-2 area-fight-stats",
+        FIGHT_STAT_SHEET_CLASSES,
+      )}
+    >
       <div>
         <dt>{FIGHTS_COPY.weakAgainstLabel}</dt>
         <dd>{FIGHTS_COPY.weakness(monster)}</dd>
@@ -85,7 +93,7 @@ function FightHitPoints({
   return (
     <VitalRows compact={true}>
       <VitalLabel compact={true}>
-        <Icon className="text-health" name="heart" />
+        <Icon name="heart" tone="health" />
         {FIGHTS_COPY.hitPointsLabel}
       </VitalLabel>
       <HealthMeter
@@ -128,32 +136,35 @@ function FightPortrait({
     return null;
   }
   let figureLayout = "area-fight-portrait w-fight-portrait";
-  let portraitStyle =
-    "aspect-square rounded-box border border-line bg-background";
+  let portraitStyle = PLAIN_PORTRAIT;
+  let ink = "text-foreground";
   if (showStatSheet) {
     figureLayout =
       "aspect-trading-card h-full max-h-fight-illustration-max-height min-w-fight-illustration";
-    portraitStyle = `min-h-0 flex-1 ${MONSTER_INK}`;
+    portraitStyle = "min-h-0 flex-1";
+    ink = MONSTER_INK;
     if (stretch === true) {
       figureLayout = FIGHT_PORTRAIT_STRETCH_CLASSES;
     }
   } else if (result) {
-    portraitStyle += " text-muted";
-    figureLayout += " max-w-18";
-  } else {
-    portraitStyle += " text-foreground";
+    figureLayout = "area-fight-portrait w-fight-portrait max-w-18";
+    ink = "text-muted";
   }
   return (
-    <div className={`flex flex-col ${figureLayout}`}>
+    <div className={mergeClasses("flex flex-col", figureLayout)}>
       <div
-        className={`relative w-full p-2.5 has-[+button]:rounded-t-action has-[+button]:rounded-b-none has-[+button]:border-(length:--action-line-width) has-[+button]:border-line ${portraitStyle}`}
+        className={mergeClasses(
+          "relative w-full p-2.5 has-[+button]:rounded-t-action has-[+button]:rounded-b-none has-[+button]:border-(length:--action-line-width) has-[+button]:border-line",
+          portraitStyle,
+          ink,
+        )}
         data-testid="fight-portrait"
       >
         <MonsterArt monster={monster} />
       </div>
       {canFlee === true && (
         <Button
-          className="w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-2"
+          attached={true}
           disabled={busy}
           onClick={flee}
           variant="secondary"
@@ -219,13 +230,11 @@ function FightCardLayout({
   readonly children: ReactNode;
 }): JSX.Element {
   let Surface: "div" | "section" = "div";
-  let surfaceClass = "@container min-w-0";
   let layout = "";
   let details = "min-w-0 has-[>[data-outcome]]:py-2";
   let summary =
     "group/fight data-[active=true]:mb-2.5 data-[active=true]:grid data-[active=true]:grid-fight-summary data-[active=true]:items-center data-[active=true]:gap-x-3 data-[active=true]:gap-y-1.5 @max-fight-summary:data-[active=true]:grid-fight-narrow";
   if (showStatSheet) {
-    surfaceClass += " overflow-hidden";
     layout = "grid grid-cols-row-leading";
     details = "min-w-0 p-3.5 has-[>[data-outcome]]:py-2";
     summary = "group/fight grid grid-fight-sheet items-center gap-x-3";
@@ -240,7 +249,10 @@ function FightCardLayout({
   return (
     <Surface
       aria-labelledby={labelledBy}
-      className={surfaceClass}
+      className={mergeClasses(
+        "@container min-w-0",
+        showStatSheet && "overflow-hidden",
+      )}
       data-stat-sheet={showStatSheet}
     >
       <NoticeSlot>
@@ -341,7 +353,7 @@ function FightCardContents({
       }
     >
       {fight === undefined && blockers.length > 0 && (
-        <FightBlockers blockers={blockers} />
+        <FightBlockers blockers={blockers} className="mb-2.5" />
       )}
       {fight === undefined && blockers.length === 0 && (
         <Link

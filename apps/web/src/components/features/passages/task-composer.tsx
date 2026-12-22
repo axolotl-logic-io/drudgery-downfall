@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
+import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import type {
   Refuse,
   TaskDraft,
@@ -20,10 +21,10 @@ import {
   DialogActions,
   DialogCancel,
 } from "@/components/ui/dialog-actions.tsx";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { TextField } from "@/components/ui/field.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import type { Cadence } from "@/domain/streaks/streaks.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
@@ -98,10 +99,10 @@ function RepeatTaskForm({
   );
   return (
     <>
-      <form className="flex flex-col gap-3" noValidate={true} onSubmit={send}>
+      <Stack as="form" gap={3} noValidate={true} onSubmit={send}>
         {body}
         <div className="flex flex-wrap gap-2">{actions}</div>
-      </form>
+      </Stack>
       {problem !== undefined && <Alert>{problem}</Alert>}
     </>
   );

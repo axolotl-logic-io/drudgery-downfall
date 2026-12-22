@@ -1,8 +1,9 @@
-import type { JSX, ReactNode } from "react";
-import { FIGHT_STAT_CLASSES } from "@/components/features/fights/fight-classes.ts";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { BADGE_MASK } from "@/components/features/fights/monster-art-classes.ts";
 import { Icon } from "@/components/ui/icon.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Heading } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { Monster } from "@/domain/fights/monsters.ts";
 
@@ -23,6 +24,39 @@ function MonsterAttackStat({
   );
 }
 
+const STAT_TONES = {
+  foreground: "text-foreground",
+  health: "text-health",
+  muted: "text-muted",
+};
+
+// One fact about a monster beside its icon. In a locked monster's row it
+// takes the row's colour.
+function FightStat({
+  icon,
+  tone,
+  className,
+  children,
+}: {
+  readonly icon: ComponentProps<typeof Icon>["name"];
+  readonly tone: keyof typeof STAT_TONES;
+  readonly className?: string;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <span
+      className={mergeClasses(
+        "inline-flex items-center gap-1 text-xs in-data-locked:text-inherit",
+        STAT_TONES[tone],
+        className,
+      )}
+    >
+      <Icon name={icon} size="compact" line="glyph" />
+      {children}
+    </span>
+  );
+}
+
 function MonsterAttacks({
   monster,
 }: {
@@ -31,13 +65,9 @@ function MonsterAttacks({
   return (
     <>
       {FIGHTS_COPY.attackRules(monster).map((rule) => (
-        <span
-          className={`${FIGHT_STAT_CLASSES} text-health in-data-locked:text-inherit`}
-          key={rule}
-        >
-          <Icon name="swords" size="compact" line="glyph" />
+        <FightStat icon="swords" key={rule} tone="health">
           {rule}
-        </span>
+        </FightStat>
       ))}
     </>
   );
@@ -53,7 +83,11 @@ function MonsterBadgeDrawing({
   return (
     <span
       aria-hidden="true"
-      className={`mask-contain mask-center mask-no-repeat supports-[mask:none]:block supports-[mask:none]:bg-current ${BADGE_MASK[badge]} ${className}`}
+      className={mergeClasses(
+        "mask-contain mask-center mask-no-repeat supports-[mask:none]:block supports-[mask:none]:bg-current",
+        BADGE_MASK[badge],
+        className,
+      )}
       data-drawing={badge}
       data-testid="monster-badge"
     />
@@ -84,19 +118,13 @@ function MonsterStats({
   }
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-0.5">
-      <span
-        className={`${FIGHT_STAT_CLASSES} w-full text-foreground in-data-locked:text-inherit`}
-      >
-        <Icon name="crosshair" size="compact" line="glyph" />
+      <FightStat className="w-full" icon="crosshair" tone="foreground">
         {FIGHTS_COPY.hitBy(monster)}
-      </span>
+      </FightStat>
       <MonsterAttacks monster={monster} />
-      <span
-        className={`${FIGHT_STAT_CLASSES} text-health in-data-locked:text-inherit`}
-      >
-        <Icon name={pointsIcon} size="compact" line="glyph" />
+      <FightStat icon={pointsIcon} tone="health">
         {FIGHTS_COPY.capacity(monster)}
-      </span>
+      </FightStat>
       {children}
     </div>
   );
@@ -129,9 +157,9 @@ function MonsterDetails({
 }): JSX.Element {
   return (
     <div className="min-w-0">
-      <div>
-        <h3 className="font-heading text-base font-semibold">{monster.name}</h3>
-      </div>
+      <Heading as="h3" size="part">
+        {monster.name}
+      </Heading>
       <MonsterStats monster={monster} />
     </div>
   );
@@ -139,12 +167,9 @@ function MonsterDetails({
 
 function UnlockCircle({ circle }: { readonly circle: number }): JSX.Element {
   return (
-    <span
-      className={`${FIGHT_STAT_CLASSES} text-muted in-data-locked:text-inherit`}
-    >
-      <Icon name="lock" size="compact" line="glyph" />
+    <FightStat icon="lock" tone="muted">
       {FIGHTS_COPY.circle(circle)}
-    </span>
+    </FightStat>
   );
 }
 

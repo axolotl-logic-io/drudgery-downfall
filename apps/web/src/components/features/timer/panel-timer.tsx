@@ -7,6 +7,7 @@ import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { NativeSelectField } from "@/components/ui/field.tsx";
 import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { TimerSchedule } from "@/domain/timer/schedule.ts";
@@ -38,13 +39,13 @@ function TimerSettings({
     label = TIMER_COPY.startAgain;
   }
   return (
-    <div className="flex flex-col gap-3">
+    <Stack gap={3}>
       <div className="grid gap-4">
         <NativeSelectField {...work} />
         <NativeSelectField {...rest} />
       </div>
       <Button onClick={start}>{label}</Button>
-    </div>
+    </Stack>
   );
 }
 

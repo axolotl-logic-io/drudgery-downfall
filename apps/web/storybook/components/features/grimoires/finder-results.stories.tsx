@@ -2,9 +2,9 @@ import {
   FinderLink,
   FinderRow,
   FinderTag,
-} from "@/components/ui/finder-results.tsx";
+} from "@/components/features/grimoires/finder-results.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import preview from "../../../.storybook/preview.tsx";
+import preview from "../../../../.storybook/preview.tsx";
 
 const RESULTS = [
   { name: "Thesis", tag: "Shared", href: "/grimoires/thesis" },

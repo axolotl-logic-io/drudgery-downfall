@@ -18,6 +18,10 @@ import {
   setGrimoirePinPassagesAction,
 } from "@/actions/grimoires/grimoire-pin-actions.ts";
 import {
+  FinderLink,
+  FinderRow,
+} from "@/components/features/grimoires/finder-results.tsx";
+import {
   type GrimoireFolio,
   type GrimoireSearchMatch,
   type GrimoiresProps,
@@ -29,17 +33,18 @@ import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.
 import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
 import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { PinTable } from "@/components/features/pins/pin-table.tsx";
+import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Card } from "@/components/ui/card.tsx";
-import { FinderLink, FinderRow } from "@/components/ui/finder-results.tsx";
+import { Card, CardBody } from "@/components/ui/card.tsx";
 import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { FormStatus, Notice } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { PinTable } from "@/components/ui/pin-table.tsx";
-import { PinnedSection } from "@/components/ui/pinned-section.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
@@ -248,45 +253,44 @@ function GrimoireSearchResults({
     0,
   );
   return (
-    <FolioSection aria-label={GRIMOIRES_PAGE_COPY.results} className="gap-4">
+    <Stack as="section" aria-label={GRIMOIRES_PAGE_COPY.results} gap={4}>
       {nameHits.length === 0 && matches.length === 0 && (
         <Notice>{GRIMOIRES_PAGE_COPY.noMatches}</Notice>
       )}
       {nameHits.length > 0 && (
-        <section
-          aria-labelledby={grimoiresHeadingId}
-          className="flex flex-col gap-2"
-        >
+        <FolioSection aria-labelledby={grimoiresHeadingId}>
           <SectionHead
             id={grimoiresHeadingId}
             title={GRIMOIRES_PAGE_COPY.grimoires}
             detail={GRIMOIRES_PAGE_COPY.pinCount(nameHits.length)}
           />
-          <Card as="div" className="px-3 py-1">
-            <ul aria-label={GRIMOIRES_PAGE_COPY.grimoires}>
-              {nameHits.map((entry) => (
-                <FinderRow key={entry.quest.id} compact={true}>
-                  <GrimoireSeal quest={entry.quest} />
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <FinderLink
-                      href={grimoirePath(entry.quest.id)}
-                      compact={true}
-                    >
-                      <SearchHighlight text={entry.quest.name} query={query} />
-                    </FinderLink>
-                    <GrimoireMarks entry={entry} />
-                  </div>
-                </FinderRow>
-              ))}
-            </ul>
+          <Card as="div">
+            <CardBody padding="dense">
+              <ul aria-label={GRIMOIRES_PAGE_COPY.grimoires}>
+                {nameHits.map((entry) => (
+                  <FinderRow key={entry.quest.id} compact={true}>
+                    <GrimoireSeal quest={entry.quest} />
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <FinderLink
+                        href={grimoirePath(entry.quest.id)}
+                        compact={true}
+                      >
+                        <SearchHighlight
+                          text={entry.quest.name}
+                          query={query}
+                        />
+                      </FinderLink>
+                      <GrimoireMarks entry={entry} />
+                    </div>
+                  </FinderRow>
+                ))}
+              </ul>
+            </CardBody>
           </Card>
-        </section>
+        </FolioSection>
       )}
       {matches.length > 0 && (
-        <section
-          aria-labelledby={passagesHeadingId}
-          className="flex flex-col gap-2"
-        >
+        <FolioSection aria-labelledby={passagesHeadingId}>
           <SectionHead
             id={passagesHeadingId}
             title={GRIMOIRES_PAGE_COPY.passageMatches}
@@ -313,43 +317,47 @@ function GrimoireSearchResults({
                 return null;
               }
               return (
-                <Card key={listId} className="px-3 py-1">
-                  <h3 className="flex flex-wrap items-center gap-x-2 font-heading text-sm font-semibold">
-                    <GrimoireSeal quest={quest} />
-                    <Link
-                      className="inline-flex min-h-target items-center hover:underline"
-                      href={grimoirePath(quest.id)}
-                    >
-                      {quest.name}
-                    </Link>
-                    <Icon name="chevron-right" />
-                    <Link
-                      className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
-                      href={grimoirePath(quest.id, listId)}
-                    >
-                      <SearchHighlight text={name} query={query} />
-                    </Link>
-                  </h3>
-                  {folio !== undefined && (
-                    <EditablePassage
-                      key={listId}
-                      view="matches"
-                      query={query}
-                      matches={ids}
-                      questId={quest.id}
-                      list={folio.list}
-                      contents={folio.contents}
-                      tallies={tallies}
-                      moveGrimoires={moveGrimoires}
-                    />
-                  )}
+                <Card key={listId}>
+                  <CardBody padding="dense">
+                    <Heading as="h3" size="group">
+                      <span className="flex flex-wrap items-center gap-x-2">
+                        <GrimoireSeal quest={quest} />
+                        <Link
+                          className="inline-flex min-h-target items-center hover:underline"
+                          href={grimoirePath(quest.id)}
+                        >
+                          {quest.name}
+                        </Link>
+                        <Icon name="chevron-right" />
+                        <Link
+                          className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
+                          href={grimoirePath(quest.id, listId)}
+                        >
+                          <SearchHighlight text={name} query={query} />
+                        </Link>
+                      </span>
+                    </Heading>
+                    {folio !== undefined && (
+                      <EditablePassage
+                        key={listId}
+                        view="matches"
+                        query={query}
+                        matches={ids}
+                        questId={quest.id}
+                        list={folio.list}
+                        contents={folio.contents}
+                        tallies={tallies}
+                        moveGrimoires={moveGrimoires}
+                      />
+                    )}
+                  </CardBody>
                 </Card>
               );
             },
           )}
-        </section>
+        </FolioSection>
       )}
-    </FolioSection>
+    </Stack>
   );
 }
 
@@ -438,7 +446,7 @@ function Grimoires({
     };
   }, [query, router, search]);
   return (
-    <div className="flex min-w-0 flex-col gap-6" data-settling={settling}>
+    <Stack gap={6} data-settling={settling}>
       <SearchField
         frame="grimoires"
         label={GRIMOIRES_PAGE_COPY.search}
@@ -465,7 +473,7 @@ function Grimoires({
           preparingLife={preparingLife}
         />
       )}
-    </div>
+    </Stack>
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { useIsHydrated } from "@/hooks/use-hydrated.ts";
 import { formatTime, type TimeDetail } from "@/shared/format/time-format.ts";
 
@@ -30,7 +31,7 @@ function LocalTime({
   if (!isHydrated) {
     return (
       <time
-        className={`invisible ${TIME_CLASS}`}
+        className={mergeClasses("invisible", TIME_CLASS)}
         data-settling=""
         dateTime={dateTime.toISOString()}
       >

@@ -78,3 +78,15 @@ export const Every = meta.story({
     </ul>
   ),
 });
+
+export const Tones = meta.story({
+  render: () => (
+    <div className="flex gap-3">
+      <Icon name="heart" tone="health" />
+      <Icon name="sparkle" tone="experience" />
+      <Icon name="pin" tone="primary" />
+      <Icon name="clock" tone="muted" />
+      <Icon name="compass" tone="line" />
+    </div>
+  ),
+});

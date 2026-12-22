@@ -1,59 +1,39 @@
-import type { JSX, ReactNode } from "react";
-import { mergeClasses } from "./merge-classes.ts";
+import type { ComponentProps, JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
+
+const GUTTERS = "px-4 pt-6 sm:px-8 sm:pt-8";
+const INSETS = {
+  none: "",
+  quest: `${GUTTERS} pb-6 sm:pb-7`,
+  // Leaves room at the bottom of a narrow screen for the dock fixed there.
+  "quest-above-dock": `${GUTTERS} pb-paragraph-bottom sm:pb-0`,
+};
 
 // The content below the trail band. Quest pages share an inset from the
-// quest frame. Features with a grid or a dock supply their own flow.
+// quest frame.
 function PageWorkspace({
-  as: Workspace = "div",
+  as = "div",
   inset = "none",
-  flow,
-  className = "",
+  gap = 6,
+  className,
   children,
 }: {
   readonly as?: "article" | "div";
-  readonly inset?: "none" | "quest" | "quest-without-bottom";
-  readonly flow?: string;
-  readonly className?: string;
-  readonly children: ReactNode;
-}): JSX.Element {
-  let gutters = "";
-  let layout = flow ?? "flex flex-col gap-4 sm:gap-6";
-  if (inset !== "none") {
-    gutters = "px-4 pt-6 sm:px-8 sm:pt-8";
-    layout = flow ?? "flex flex-col gap-6";
-    if (inset === "quest") {
-      gutters += " pb-6 sm:pb-7";
-    }
-  }
-  return (
-    <Workspace
-      className={mergeClasses(
-        `relative min-w-0 ${gutters} ${layout}`,
-        className,
-      )}
-    >
-      {children}
-    </Workspace>
-  );
-}
-
-// A stack whose panels sit flush on the workspace's surface.
-function WorkspaceContent({
-  spacing = "gap-4",
-  className = "",
-  children,
-}: {
-  readonly spacing?: "gap-4" | "gap-6" | "gap-8";
+  readonly inset?: keyof typeof INSETS;
+  readonly gap?: ComponentProps<typeof Stack>["gap"];
   readonly className?: string;
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div
-      className={mergeClasses(`flex min-w-0 flex-col ${spacing}`, className)}
+    <Stack
+      as={as}
+      className={mergeClasses("relative", INSETS[inset], className)}
+      gap={gap}
     >
       {children}
-    </div>
+    </Stack>
   );
 }
 
-export { PageWorkspace, WorkspaceContent };
+export { PageWorkspace };

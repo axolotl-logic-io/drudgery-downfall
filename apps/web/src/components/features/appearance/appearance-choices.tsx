@@ -8,6 +8,7 @@ import {
   useId,
 } from "react";
 import { chooseTheme } from "@/components/features/appearance/choose-theme.ts";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ORNAMENT_MASK } from "@/components/ui/ornament-classes.ts";
 import { PanelLabel } from "@/components/ui/panel-section.tsx";
 import { THEME_COPY } from "@/copy/theme.ts";
@@ -61,10 +62,6 @@ export function AppearanceChoices({
 }: {
   readonly settings?: boolean;
 } = {}): JSX.Element {
-  let inset = "mx-2";
-  if (settings === true) {
-    inset = "";
-  }
   useEffect(listenForTooltipEscape, []);
   const chosen = useThemeChoice();
   // The saved theme is chosen once hydrated.
@@ -74,7 +71,12 @@ export function AppearanceChoices({
   return (
     <fieldset className="flex flex-col" data-settling={settling}>
       <PanelLabel as="legend">{THEME_COPY.label}</PanelLabel>
-      <div className={`grid max-w-md grid-cols-3 gap-3 pt-10 ${inset}`}>
+      <div
+        className={mergeClasses(
+          "grid max-w-md grid-cols-3 gap-3 pt-10",
+          !settings && "mx-2",
+        )}
+      >
         {THEME_SWATCHES.map(({ theme, attributes }) => (
           <label
             className="group/appearance relative block min-h-target min-w-0 cursor-pointer rounded-control border-1 border-transparent p-1 focus-within:outline-2 focus-within:outline-offset-(--focus-offset) focus-within:outline-focus focus-within:outline-dashed hover:border-muted has-checked:border-primary"
@@ -95,7 +97,10 @@ export function AppearanceChoices({
             />
             <span
               aria-hidden="true"
-              className={`theme-swatch relative block h-16 w-full transform-gpu rounded-control bg-(image:--page-decoration) bg-background bg-cover image-quality before:inset-swatch-ornament before:hidden before:mask-(--orn-swatch) after:inset-swatch-ornament after:hidden after:mask-(--orn-swatch-accent) supports-[mask:none]:before:block supports-[mask:none]:after:block ${ORNAMENT_MASK}`}
+              className={mergeClasses(
+                "theme-swatch relative block h-16 w-full transform-gpu rounded-control bg-(image:--page-decoration) bg-background bg-cover image-quality before:inset-swatch-ornament before:hidden before:mask-(--orn-swatch) after:inset-swatch-ornament after:hidden after:mask-(--orn-swatch-accent) supports-[mask:none]:before:block supports-[mask:none]:after:block",
+                ORNAMENT_MASK,
+              )}
               {...attributes}
             />
             <span

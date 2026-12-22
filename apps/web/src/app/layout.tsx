@@ -7,6 +7,7 @@ import { HydrationMark } from "@/components/features/site/hydration-mark.tsx";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { PageFrame } from "@/components/features/site/page-frame.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
 import { readSavedTheme } from "@/server/views/appearance/saved-theme-choice.ts";
@@ -61,7 +62,7 @@ export default async function RootLayout({
   return (
     <html
       {...themeAttributes(theme, timerThemeOverride(pathname, search))}
-      className={`${THEME_FONT_VARIABLES} h-full antialiased`}
+      className={mergeClasses(THEME_FONT_VARIABLES, "h-full antialiased")}
       lang="en"
       suppressHydrationWarning={true}
     >

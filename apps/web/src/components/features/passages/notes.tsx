@@ -9,9 +9,13 @@ import {
   useState,
 } from "react";
 import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
+import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
+import {
+  NoteBody,
+  NoteEntry,
+  NoteList,
+} from "@/components/features/notes/note-list.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { NoteEditor } from "@/components/ui/note-editor.tsx";
-import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { PassageId } from "@/domain/passages/passage.ts";

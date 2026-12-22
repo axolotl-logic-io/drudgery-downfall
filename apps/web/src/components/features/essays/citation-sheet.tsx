@@ -19,6 +19,7 @@ import { TextInput } from "@/components/ui/field-control.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { SearchField } from "@/components/ui/search-field.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import {
   CITATION_TEXT,
@@ -40,23 +41,20 @@ function ReferenceChoice({
   }, [choose, reference]);
   const { entry, defaultText } = reference;
   return (
-    <Button
-      className="flex-col items-start gap-1"
-      variant="item"
-      disabled={defaultText === null}
-      onClick={select}
-    >
-      <WorksCitedText entry={entry} />
-      {defaultText !== null && (
-        <span className="text-sm font-semibold text-muted">
-          {COPY.citationPreview(defaultText)}
-        </span>
-      )}
-      {defaultText === null && (
-        <span className="text-sm font-semibold text-muted">
-          {COPY.citationNeedsSync}
-        </span>
-      )}
+    <Button variant="item" disabled={defaultText === null} onClick={select}>
+      <Stack as="span" gap={1}>
+        <WorksCitedText entry={entry} />
+        {defaultText !== null && (
+          <span className="text-sm font-semibold text-muted">
+            {COPY.citationPreview(defaultText)}
+          </span>
+        )}
+        {defaultText === null && (
+          <span className="text-sm font-semibold text-muted">
+            {COPY.citationNeedsSync}
+          </span>
+        )}
+      </Stack>
     </Button>
   );
 }

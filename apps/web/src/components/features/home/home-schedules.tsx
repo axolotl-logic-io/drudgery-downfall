@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type JSX, useCallback, useId, useOptimistic } from "react";
+import { Stack } from "@/components/ui/stack.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
@@ -192,7 +193,7 @@ function HomeSchedules({
   }
 
   return (
-    <div className="@container flex flex-col gap-3">
+    <Stack gap={3} className="@container">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <time className="text-sm text-muted" dateTime={date}>
           {HOME_COPY.scheduleDate(
@@ -208,7 +209,7 @@ function HomeSchedules({
         )}
       </div>
       {content}
-    </div>
+    </Stack>
   );
 }
 

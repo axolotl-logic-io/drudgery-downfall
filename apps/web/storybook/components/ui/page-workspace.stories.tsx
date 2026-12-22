@@ -1,7 +1,4 @@
-import {
-  PageWorkspace,
-  WorkspaceContent,
-} from "@/components/ui/page-workspace.tsx";
+import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Panel } from "@/components/ui/panel.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import preview from "../../../.storybook/preview.tsx";
@@ -12,7 +9,7 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
   args: {
     children: (
-      <WorkspaceContent>
+      <>
         <Panel>
           <Heading>Tasks</Heading>
           <p>Tighten the opening argument in section two.</p>
@@ -21,7 +18,7 @@ const meta = preview.meta({
           <Heading>Notes</Heading>
           <p>Ask the archivist about the 1890 accession ledger.</p>
         </Panel>
-      </WorkspaceContent>
+      </>
     ),
   },
 });
@@ -32,6 +29,6 @@ export const QuestInset = meta.story({
   args: { inset: "quest" },
 });
 
-export const QuestInsetWithoutBottom = meta.story({
-  args: { as: "article", inset: "quest-without-bottom" },
+export const QuestInsetAboveDock = meta.story({
+  args: { as: "article", inset: "quest-above-dock" },
 });

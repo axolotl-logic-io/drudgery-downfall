@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
-import { NoteEditor } from "@/components/ui/note-editor.tsx";
-import preview from "../../../.storybook/preview.tsx";
+import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
+import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: NoteEditor,

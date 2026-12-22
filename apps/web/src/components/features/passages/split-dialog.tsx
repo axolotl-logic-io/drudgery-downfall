@@ -11,26 +11,27 @@ import {
   useRef,
   useState,
 } from "react";
+import type {
+  EditorOptions,
+  SplitOptions,
+} from "@/components/features/passages/editable-list-contract.ts";
+import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
   DialogCancel,
 } from "@/components/ui/dialog-actions.tsx";
-import type {
-  EditorOptions,
-  SplitOptions,
-} from "@/components/ui/editable-list-contract.ts";
 import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { SectionLabel } from "@/components/ui/section-label.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 const LINE_BREAK = /\r?\n/u;
-
-const SPLIT_LABEL =
-  "font-label font-semibold text-label-ink text-sm tracking-(--label-tracking) label-caps label-case";
 
 // The fewest parts a split makes: fewer would only be an edit.
 const FEWEST_PARTS = 2;
@@ -118,7 +119,7 @@ function SplitPart({
       <input
         id={inputId}
         data-part={key}
-        className={`col-start-2 min-h-target ${FIELD_CONTROL}`}
+        className={mergeClasses("col-start-2 min-h-target", FIELD_CONTROL)}
         value={part.text}
         onChange={change}
         onPaste={paste}
@@ -315,20 +316,16 @@ function SplitDialog({
       onOpenAutoFocus={focusFirstPart}
       onCloseAutoFocus={onCloseAutoFocus}
     >
-      <figure className="flex min-w-0 flex-col gap-1.5">
-        <figcaption className={SPLIT_LABEL}>{copy.original}</figcaption>
-        <blockquote className="border-s-3 border-(color:--rubric) py-1 ps-3 wrap-anywhere whitespace-pre-wrap">
-          {text}
-        </blockquote>
-      </figure>
-      <form
+      <OriginalText label={copy.original} text={text} />
+      <Stack
+        as="form"
         ref={formRef}
-        className="flex min-w-0 flex-col gap-4"
+        gap={4}
         onSubmit={submitSplit}
         noValidate={true}
       >
-        <fieldset className="flex min-w-0 flex-col gap-2">
-          <legend className={`mb-1.5 ${SPLIT_LABEL}`}>{copy.parts}</legend>
+        <Stack as="fieldset" gap={2}>
+          <SectionLabel as="legend">{copy.parts}</SectionLabel>
           {hint}
           <ol className="relative flex flex-col gap-2 before:pointer-events-none before:absolute before:inset-y-half-target before:start-half-target before:border-s before:border-dashed before:border-line">
             {parts.map((part, index) => (
@@ -357,7 +354,7 @@ function SplitDialog({
               {copy.addPart}
             </Button>
           )}
-        </fieldset>
+        </Stack>
         {failed === true && <Alert>{copy.failed}</Alert>}
         <DialogActions>
           <DialogCancel disabled={saving}>{copy.cancel}</DialogCancel>
@@ -365,7 +362,7 @@ function SplitDialog({
             {copy.submit(parts.length)}
           </Button>
         </DialogActions>
-      </form>
+      </Stack>
     </FormDialog>
   );
 }

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { SCHEDULES_COPY as COPY } from "@/copy/schedules.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type {
@@ -99,7 +100,7 @@ function DayChoices({
   readonly days: ReadonlySet<number>;
 }): JSX.Element {
   return (
-    <fieldset className="flex flex-col gap-2">
+    <Stack as="fieldset" gap={2}>
       <legend className="text-sm font-semibold">{COPY.days}</legend>
       <div className="flex flex-wrap gap-1">
         {COPY.weekdays.map(([day, short], index) => (
@@ -119,7 +120,7 @@ function DayChoices({
           </label>
         ))}
       </div>
-    </fieldset>
+    </Stack>
   );
 }
 
@@ -129,7 +130,7 @@ function ColorChoices({
   readonly color: ScheduleColor;
 }): JSX.Element {
   return (
-    <fieldset className="flex flex-col gap-2">
+    <Stack as="fieldset" gap={2}>
       <legend className="text-sm font-semibold">{COPY.color}</legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {SCHEDULE_COLORS.map((choice) => (
@@ -153,7 +154,7 @@ function ColorChoices({
           </label>
         ))}
       </div>
-    </fieldset>
+    </Stack>
   );
 }
 

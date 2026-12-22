@@ -3,6 +3,7 @@ import {
   MonsterDetails,
   UnlockCircle,
 } from "@/components/features/fights/monster-details.tsx";
+import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HOME_COPY } from "@/copy/home.ts";
@@ -96,18 +97,17 @@ function BestiaryCard({
   readonly bestiary: Bestiary;
 }): JSX.Element {
   return (
-    <section
-      aria-label={PROFILE_COPY.bestiary}
-      className="flex min-w-0 flex-col gap-2 [&_[data-text-link]]:py-1"
-    >
-      <Heading className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 font-bold">
-        <span>{PROFILE_COPY.bestiary}</span>
-        <span className="text-sm tabular-nums">
-          {PROFILE_COPY.monstersSlain(total)}
+    <FolioSection aria-label={PROFILE_COPY.bestiary}>
+      <Heading>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <span>{PROFILE_COPY.bestiary}</span>
+          <span className="text-sm tabular-nums">
+            {PROFILE_COPY.monstersSlain(total)}
+          </span>
         </span>
       </Heading>
       {total === 0 && (
-        <p>
+        <p className="[&_[data-text-link]]:py-1">
           {PROFILE_COPY.startFightOn}{" "}
           <TextLink href="/badlands">{FIGHTS_COPY.badlands}</TextLink>{" "}
           {PROFILE_COPY.chooseFight(FIGHTS_COPY.fight)}
@@ -118,7 +118,7 @@ function BestiaryCard({
           <MonsterRow key={row.monster.id} row={row} />
         ))}
       </ul>
-    </section>
+    </FolioSection>
   );
 }
 

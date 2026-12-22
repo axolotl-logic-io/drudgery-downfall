@@ -20,6 +20,7 @@ import {
 } from "@/components/features/essays/export-formats.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
 import { Tab, TabList } from "@/components/ui/tabs.tsx";
@@ -259,25 +260,15 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   }, [performExport]);
 
   return (
-    <PageWorkspace
-      inset="quest"
-      as="article"
-      flow="grid gap-2"
-      className="list-page"
-    >
+    <PageWorkspace inset="quest" as="article" gap={2} className="list-page">
       <Tabs.Root
         value={format}
         onValueChange={chooseFormat}
-        className="grid min-w-0 gap-2"
+        className="flex min-w-0 flex-col gap-2"
       >
         <TabList aria-label={COPY.exportFormats} appearance="segmented">
           {FORMATS.map((name) => (
-            <Tab
-              appearance="segmented"
-              className="text-export-tab"
-              key={name}
-              value={name}
-            >
+            <Tab appearance="segmented" key={name} value={name}>
               {COPY[name]}
             </Tab>
           ))}
@@ -302,7 +293,10 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
               <div
                 ref={previewRef}
                 tabIndex={-1}
-                className={`min-w-0 wrap-anywhere ${previewAppearance(name)}`}
+                className={mergeClasses(
+                  "min-w-0 wrap-anywhere",
+                  previewAppearance(name),
+                )}
                 data-format={name}
               >
                 {name === "rich" && (

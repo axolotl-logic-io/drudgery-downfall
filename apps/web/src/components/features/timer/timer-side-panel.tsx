@@ -23,7 +23,7 @@ function TimerSidePanel(): JSX.Element {
     <SidePanel
       className="timer-panel side-panel-sidebar"
       dialogRef={dialogRef}
-      trigger={{ className: "end-0 bg-sidebar-surface", icon: "hourglass" }}
+      trigger={{ className: "side-panel-sidebar end-0", icon: "hourglass" }}
       side="right"
       labels={{
         panel: TIMER_COPY.panelLabel,

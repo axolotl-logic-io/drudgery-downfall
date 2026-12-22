@@ -6,6 +6,7 @@ import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progr
 import { Button } from "@/components/ui/button.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { Icon } from "@/components/ui/icon.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/domain/essays/outline.ts";
@@ -39,7 +40,9 @@ function OutlineTotals({
     );
   }
   return (
-    <div className={`border-y border-line/55 bg-surface p-2 ${layout}`}>
+    <div
+      className={mergeClasses("border-y border-line/55 bg-surface p-2", layout)}
+    >
       <p className="font-heading text-sm font-semibold">{COPY.essayTotal}</p>
       {totals}
     </div>

@@ -1,4 +1,5 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "./merge-classes.ts";
 
@@ -20,16 +21,15 @@ export function AddBoxRow({
   readonly cadence?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
-  let layout = "";
-  if (cadence === true) {
-    layout =
-      "@container max-sm:[&>input]:col-span-2 sm:grid-cols-add-box-cadence";
-  }
   return (
     <div
-      className={`grid grid-cols-control-row items-center gap-2.5 ${layout}`}
+      className={mergeClasses(
+        "grid grid-cols-control-row items-center gap-2.5",
+        cadence === true &&
+          "@container max-sm:[&>input]:col-span-2 sm:grid-cols-add-box-cadence",
+      )}
     >
-      <Icon className="px-1 text-primary" name={icon} />
+      <Icon className="mx-1" name={icon} tone="primary" />
       {children}
     </div>
   );
@@ -44,9 +44,16 @@ export function AddBoxField(props: ComponentProps<"input">): JSX.Element {
   );
 }
 
-export function AddBoxHint({
-  className = "",
-  ...props
-}: ComponentProps<"p">): JSX.Element {
-  return <p {...props} className={mergeClasses("mt-4 text-sm", className)} />;
+// What to write in the box.
+export function AddBoxHint(
+  props: Omit<ComponentProps<"p">, "className">,
+): JSX.Element {
+  return <p {...props} className="mt-4 text-sm text-muted" />;
+}
+
+// Why the box didn't take what the user wrote.
+export function AddBoxError(
+  props: Pick<ComponentProps<typeof Alert>, "id" | "children">,
+): JSX.Element {
+  return <Alert {...props} className="mt-4" variant="inline" />;
 }

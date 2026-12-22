@@ -2,6 +2,7 @@
 
 import type { ChangeEvent, JSX } from "react";
 import { SettingChoice } from "@/components/ui/setting-choice.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { SOUNDS_COPY } from "@/copy/sounds.ts";
 import { useSoundChoices } from "@/hooks/use-sound-choices.ts";
 import { chooseSound } from "@/shared/browser/sound-effects.ts";
@@ -17,7 +18,7 @@ function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
 function SoundChoices(): JSX.Element {
   const choices = useSoundChoices();
   return (
-    <fieldset className="flex max-w-md flex-col gap-2 border-0 p-0">
+    <Stack as="fieldset" className="max-w-md" gap={2}>
       <legend className="sr-only">{SOUNDS_COPY.heading}</legend>
       {SOUND_KINDS.map((kind) => (
         <SettingChoice
@@ -30,7 +31,7 @@ function SoundChoices(): JSX.Element {
           onChange={chooseSoundOf}
         />
       ))}
-    </fieldset>
+    </Stack>
   );
 }
 

@@ -240,7 +240,7 @@ function MenuLink({
       className={menuRow()}
       onClick={onSelect}
     >
-      <Icon className="text-primary" name={icon} />
+      <Icon name={icon} tone="primary" />
       {children}
     </Menu.LinkItem>
   );

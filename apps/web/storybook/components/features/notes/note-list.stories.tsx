@@ -1,5 +1,9 @@
-import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
-import preview from "../../../.storybook/preview.tsx";
+import {
+  NoteBody,
+  NoteEntry,
+  NoteList,
+} from "@/components/features/notes/note-list.tsx";
+import preview from "../../../../.storybook/preview.tsx";
 
 const NOTES = [
   {

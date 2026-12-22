@@ -30,10 +30,6 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
-export const SpacedApart = meta.story({
-  args: { spacing: "gap-4" },
-});
-
 export const Empty = meta.story({
   args: {
     id: "danger-zone",

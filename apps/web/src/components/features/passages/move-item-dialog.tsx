@@ -2,6 +2,7 @@
 
 import type { JSX } from "react";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
+import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,
@@ -11,6 +12,7 @@ import { SelectField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
 import type { MovePassage } from "@/domain/passages/move-choices.ts";
@@ -78,15 +80,8 @@ function ItemMoveDialog({
       onOpenChange={setOpen}
       onCloseAutoFocus={closed}
     >
-      <figure className="flex min-w-0 flex-col gap-1.5">
-        <figcaption className="font-label text-sm font-semibold tracking-(--label-tracking) text-label-ink label-case label-caps">
-          {copy.original}
-        </figcaption>
-        <blockquote className="border-s-3 border-(color:--rubric) py-1 ps-3 wrap-anywhere whitespace-pre-wrap">
-          {item.text}
-        </blockquote>
-      </figure>
-      <form className="flex flex-col gap-3" onSubmit={submit}>
+      <OriginalText label={copy.original} text={item.text} />
+      <Stack as="form" gap={3} onSubmit={submit}>
         <SelectField
           label={PASSAGES_COPY.fields.quest}
           name="quest"
@@ -121,7 +116,7 @@ function ItemMoveDialog({
             {copy.title}
           </Button>
         </DialogActions>
-      </form>
+      </Stack>
     </FormDialog>
   );
 }

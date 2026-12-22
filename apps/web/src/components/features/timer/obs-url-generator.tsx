@@ -11,6 +11,7 @@ import { NativeSelectField, TextAreaField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { THEME_COPY } from "@/copy/theme.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import type { UserId } from "@/domain/ids.ts";
@@ -98,14 +99,14 @@ function ObsUrlGenerator({
       trigger={
         <Button variant="row" icon="screen">
           {TIMER_COPY.copyObsUrl}
-          <Icon className="ms-auto text-muted" name="chevron-right" />
+          <Icon className="ms-auto" name="chevron-right" tone="muted" />
         </Button>
       }
       open={opened}
       onOpenChange={setOpened}
     >
-      <div className="grid min-w-0 gap-5 md:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
+        <Stack gap={3}>
           <NativeSelectField
             label={TIMER_COPY.obsStyle}
             onValueChange={changeTheme}
@@ -134,7 +135,7 @@ function ObsUrlGenerator({
             </Button>
           </DialogActions>
           <FieldHint>{TIMER_COPY.obsHint}</FieldHint>
-        </div>
+        </Stack>
         {schedule !== undefined && (
           <ObsPreview schedule={schedule} theme={theme} />
         )}

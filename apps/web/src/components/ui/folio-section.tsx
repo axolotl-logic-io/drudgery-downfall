@@ -1,14 +1,7 @@
 import type { ComponentProps, JSX } from "react";
-import { mergeClasses } from "./merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
 
-export function FolioSection({
-  className = "",
-  ...props
-}: ComponentProps<"section">): JSX.Element {
-  return (
-    <section
-      {...props}
-      className={mergeClasses("flex min-w-0 flex-col gap-2", className)}
-    />
-  );
+// A page's section: its heading, then what is under it.
+export function FolioSection(props: ComponentProps<"section">): JSX.Element {
+  return <Stack {...props} as="section" gap={2} />;
 }

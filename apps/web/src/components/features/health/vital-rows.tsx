@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 
 export function VitalRows({
   children,
@@ -7,13 +8,12 @@ export function VitalRows({
   readonly children: ReactNode;
   readonly compact?: boolean;
 }): JSX.Element {
-  let gap = "";
-  if (compact === true) {
-    gap = "@max-fight-progress:gap-x-2";
-  }
   return (
     <div
-      className={`grid grid-cols-control-row items-center gap-x-3.5 gap-y-2 ${gap}`}
+      className={mergeClasses(
+        "grid grid-cols-control-row items-center gap-x-3.5 gap-y-2",
+        compact && "@max-fight-progress:gap-x-2",
+      )}
     >
       {children}
     </div>
@@ -27,13 +27,12 @@ export function VitalLabel({
   readonly children: ReactNode;
   readonly compact?: boolean;
 }): JSX.Element {
-  let size = "";
-  if (compact === true) {
-    size = "@max-fight-progress:gap-1 @max-fight-progress:text-sm";
-  }
   return (
     <span
-      className={`flex items-center gap-2 font-heading text-quest-title whitespace-nowrap ${size}`}
+      className={mergeClasses(
+        "flex items-center gap-2 font-heading text-quest-title whitespace-nowrap",
+        compact && "@max-fight-progress:gap-1 @max-fight-progress:text-sm",
+      )}
     >
       {children}
     </span>

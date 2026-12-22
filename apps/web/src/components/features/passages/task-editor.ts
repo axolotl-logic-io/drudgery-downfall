@@ -1,4 +1,4 @@
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
+import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { TASK_TEXT } from "@/domain/passages/passage.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";

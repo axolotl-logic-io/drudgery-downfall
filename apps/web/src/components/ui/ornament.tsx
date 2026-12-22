@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ORNAMENT_MASK } from "@/components/ui/ornament-classes.ts";
 
 const ORNAMENT_MASKS = {
@@ -24,7 +25,11 @@ function Ornament({
   return (
     <span
       aria-hidden="true"
-      className={`relative hidden shrink-0 before:inset-0 after:inset-0 supports-[mask:none]:inline-block ${ORNAMENT_MASK} ${ORNAMENT_MASKS[kind]}`}
+      className={mergeClasses(
+        "relative hidden shrink-0 before:inset-0 after:inset-0 supports-[mask:none]:inline-block",
+        ORNAMENT_MASK,
+        ORNAMENT_MASKS[kind],
+      )}
       data-ornament={kind}
     />
   );
@@ -35,7 +40,11 @@ type Corner = Exclude<keyof typeof ORNAMENT_MASKS, "emblem" | "divider">;
 function CornerOrnament({ corner }: { readonly corner: Corner }): JSX.Element {
   return (
     <span
-      className={`absolute size-(--frame-corner) before:inset-0 after:inset-0 ${ORNAMENT_MASK} ${ORNAMENT_MASKS[corner]}`}
+      className={mergeClasses(
+        "absolute size-(--frame-corner) before:inset-0 after:inset-0",
+        ORNAMENT_MASK,
+        ORNAMENT_MASKS[corner],
+      )}
     />
   );
 }

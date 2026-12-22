@@ -101,12 +101,14 @@ function EssayNode({
       {node.kind === "section" && (
         <Button
           variant="item"
-          className="min-w-0 flex-1 font-heading font-semibold"
+          className="min-w-0 flex-1"
           aria-expanded={!folded}
           onClick={fold}
         >
-          <Icon className="shrink-0 text-primary" name={chevron} />
-          <span className="wrap-anywhere">{label}</span>
+          <Icon name={chevron} tone="primary" />
+          <span className="font-heading font-semibold wrap-anywhere">
+            {label}
+          </span>
         </Button>
       )}
       {node.kind === "paragraph" && (

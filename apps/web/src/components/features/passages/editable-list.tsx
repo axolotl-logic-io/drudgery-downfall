@@ -1,16 +1,16 @@
 "use client";
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
-import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
 import type {
   EditorOptions,
   SplitOptions,
-} from "@/components/ui/editable-list-contract.ts";
+} from "@/components/features/passages/editable-list-contract.ts";
+import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
+import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ReorderableItem, ReorderHandle } from "@/components/ui/placement.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
-import { SplitDialog } from "@/components/ui/split-dialog.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";

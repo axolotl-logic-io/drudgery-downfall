@@ -6,6 +6,7 @@ import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
 import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { ProgressArc } from "@/components/ui/progress-arc.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
@@ -309,10 +310,10 @@ function TimerDisplay({
 // why. The Timer panel starts a timer.
 function InvalidTimer(): JSX.Element {
   return (
-    <div className="flex flex-col items-start gap-4">
+    <Stack gap={4} align="start">
       <Heading>{TIMER_COPY.invalidHeading}</Heading>
       <Notice>{TIMER_COPY.invalid}</Notice>
-    </div>
+    </Stack>
   );
 }
 

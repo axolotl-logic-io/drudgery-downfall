@@ -19,6 +19,7 @@ import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
 import { COMBOBOX_COPY } from "@/copy/combobox.ts";
 import {
   type ControlWiring,
@@ -46,7 +47,7 @@ function FieldFrame({
   readonly className?: string | undefined;
 }): JSX.Element {
   return (
-    <div className={mergeClasses("field flex flex-col gap-1.5", className)}>
+    <Stack className={mergeClasses("field", className)} gap={2}>
       <label className="text-sm font-medium" htmlFor={wiring.id}>
         {label}
       </label>
@@ -57,7 +58,7 @@ function FieldFrame({
           {error}
         </Alert>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -293,8 +294,9 @@ export function SelectField({
           {...ids.wiring}
         />
         <Icon
-          className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2"
           name="chevron-down"
+          tone="muted"
         />
       </div>
     </FieldFrame>

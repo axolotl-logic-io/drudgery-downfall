@@ -1,12 +1,12 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback } from "react";
+import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";

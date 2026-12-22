@@ -10,6 +10,7 @@ import {
 } from "react";
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 import { SidePanel } from "@/components/ui/side-panel.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { useSettling } from "@/hooks/use-hydrated.ts";
 import { usePanelLayout } from "@/hooks/use-panel-layout.ts";
 import { usePanelLocation } from "@/hooks/use-panel-location.ts";
@@ -62,9 +63,11 @@ function GrimoireSidePanel({
       data-sidebar-open={open}
       data-slides={slides}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-8">{children}</div>
+      <Stack className="flex-1" gap={6}>
+        {children}
+      </Stack>
       <SidePanel
-        className="text-sm side-panel-quest side-panel-sidebar lg:z-(--z-dock)"
+        className="side-panel-quest side-panel-sidebar lg:z-(--z-dock)"
         dialogRef={dialogRef}
         trigger={{
           className: "side-panel-sidebar pointer-events-auto end-0",
@@ -80,7 +83,9 @@ function GrimoireSidePanel({
         wide={isWide}
         onOpenChange={changeOpen}
       >
-        {panel}
+        <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+          {panel}
+        </div>
       </SidePanel>
     </div>
   );

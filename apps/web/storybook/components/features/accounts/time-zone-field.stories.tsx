@@ -1,5 +1,5 @@
-import { TimeZoneField } from "@/components/ui/time-zone-field.tsx";
-import preview from "../../../.storybook/preview.tsx";
+import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
+import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
   component: TimeZoneField,

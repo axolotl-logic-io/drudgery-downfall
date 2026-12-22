@@ -59,18 +59,29 @@ function DialogSurface({
     position = BOTTOM_SHEET;
     shade = "bg-background/60";
   }
-  const layout = `${DIALOG_LAYOUT} ${FRAME_CLASSES} frame-corners-dialog ${position} ${width} ${DIALOG_APPEARANCE}`;
   return (
     <>
       <Dialog.Backdrop
-        className={`fixed inset-0 z-(--z-overlay) ${shade} ${DIALOG_APPEARANCE}`}
+        className={mergeClasses(
+          "fixed inset-0 z-(--z-overlay)",
+          shade,
+          DIALOG_APPEARANCE,
+        )}
         data-dialog-shade=""
       />
       <Dialog.Popup
         {...content}
         initialFocus={initialFocus}
         ref={popupRef}
-        className={mergeClasses(layout, className)}
+        className={mergeClasses(
+          DIALOG_LAYOUT,
+          FRAME_CLASSES,
+          "frame-corners-dialog",
+          position,
+          width,
+          DIALOG_APPEARANCE,
+          className,
+        )}
         data-surface="dialog"
       >
         <FrameCorners />

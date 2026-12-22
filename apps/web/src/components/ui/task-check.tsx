@@ -56,11 +56,7 @@ function TaskCheck({
         className="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed"
         type="checkbox"
       />
-      <CheckSquare
-        mark={appearance}
-        compact={compact}
-        className="group-has-[:enabled:not([aria-disabled]):hover]/task:border-primary"
-      >
+      <CheckSquare mark={appearance} compact={compact}>
         {mark}
       </CheckSquare>
     </span>

@@ -1,11 +1,11 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
-import { PinnedCard } from "@/components/ui/pinned-card.tsx";
-import { PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
-import preview from "../../../.storybook/preview.tsx";
-import { PIN_ROWS } from "../../fixtures/pins.ts";
-import { reorderBy } from "../../fixtures/reorder.ts";
-import { StoryState } from "../../fixtures/story-state.tsx";
+import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
+import { PinnedTiles } from "@/components/features/pins/pinned-tiles.tsx";
+import preview from "../../../../.storybook/preview.tsx";
+import { PIN_ROWS } from "../../../fixtures/pins.ts";
+import { reorderBy } from "../../../fixtures/reorder.ts";
+import { StoryState } from "../../../fixtures/story-state.tsx";
 
 const ORDER: readonly string[] = PIN_ROWS.map(({ id }) => id);
 const onPin = fn();

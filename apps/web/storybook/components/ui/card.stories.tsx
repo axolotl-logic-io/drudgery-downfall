@@ -1,4 +1,5 @@
-import { Card } from "@/components/ui/card.tsx";
+import { Card, CardBody, CardHeader } from "@/components/ui/card.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 import preview from "../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
@@ -7,8 +8,12 @@ const meta = preview.meta({
   args: {
     children: (
       <>
-        <h2 className="font-heading font-semibold">Next task</h2>
-        <p>Water the seedlings.</p>
+        <CardHeader>
+          <Heading size="part">Next task</Heading>
+        </CardHeader>
+        <CardBody>
+          <p>Water the seedlings.</p>
+        </CardBody>
       </>
     ),
   },
@@ -19,3 +24,19 @@ export const Section = meta.story({});
 export const Group = meta.story({
   args: { as: "div" },
 });
+
+export const Dense = meta.story({
+  args: {
+    children: (
+      <CardBody padding="dense">
+        <p>Water the seedlings.</p>
+      </CardBody>
+    ),
+  },
+});
+
+export const Health = meta.story({ args: { tone: "health" } });
+
+export const Locked = meta.story({ args: { tone: "locked" } });
+
+export const Target = meta.story({ args: { tone: "target" } });

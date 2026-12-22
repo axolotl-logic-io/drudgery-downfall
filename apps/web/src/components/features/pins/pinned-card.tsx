@@ -2,11 +2,20 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { type JSX, type ReactNode, type Ref, useCallback, useId } from "react";
+import {
+  type ComponentProps,
+  type JSX,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useId,
+} from "react";
 import { Button } from "@/components/ui/button.tsx";
-import { Card } from "@/components/ui/card.tsx";
+import { Card, CardHeader } from "@/components/ui/card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ReorderHandle, TilePlacement } from "@/components/ui/placement.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 
 interface FolioPinProps<Id extends string> {
@@ -57,10 +66,10 @@ function PinnedCard<Id extends string>({
   place,
   onPin,
   href,
-  heading: Heading,
+  heading,
   leading,
   details,
-  className = "",
+  tone,
   ref,
   children,
 }: Omit<FolioPinProps<Id>, "pinned"> & {
@@ -69,7 +78,7 @@ function PinnedCard<Id extends string>({
   readonly heading: "h3" | "h4";
   readonly leading: ReactNode;
   readonly details?: ReactNode;
-  readonly className?: string;
+  readonly tone?: ComponentProps<typeof Card>["tone"];
   readonly ref?: Ref<HTMLElement> | undefined;
   readonly children: ReactNode;
 }): JSX.Element {
@@ -77,7 +86,7 @@ function PinnedCard<Id extends string>({
   let title = <span className={TITLE}>{name}</span>;
   if (href !== undefined) {
     title = (
-      <Link href={href} className={`${TITLE} hover:underline`}>
+      <Link href={href} className={mergeClasses(TITLE, "hover:underline")}>
         {name}
       </Link>
     );
@@ -85,15 +94,18 @@ function PinnedCard<Id extends string>({
   return (
     <Card
       aria-labelledby={headingId}
-      className={`flex h-full min-w-0 flex-col p-0 group-data-[tile-selected=true]/pinned-tile:border-primary ${className}`}
+      className="flex h-full min-w-0 flex-col"
+      tone={tone}
       ref={ref}
     >
-      <div className="pinned-head flex items-center gap-x-1 border-b border-line/50 px-1.5 py-1">
+      <CardHeader>
         <ReorderHandle id={id} text={name} />
         {leading}
         <Heading
           id={headingId}
-          className="min-w-0 flex-auto ps-1 font-heading text-base leading-snug font-semibold wrap-anywhere"
+          as={heading}
+          size="part"
+          className="ms-1 min-w-0 flex-auto"
         >
           {title}
         </Heading>
@@ -105,7 +117,7 @@ function PinnedCard<Id extends string>({
           place={place}
           onPin={onPin}
         />
-      </div>
+      </CardHeader>
       <TilePlacement id={id} />
       {children}
     </Card>

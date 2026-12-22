@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import { keepFocus } from "@/components/features/passages/keep-focus.ts";
 import { ItemMoveDialog } from "@/components/features/passages/move-item-dialog.tsx";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
@@ -20,12 +21,12 @@ import { PinnedPassageCard } from "@/components/features/passages/pinned-passage
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
 import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import { Button } from "@/components/ui/button.tsx";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { ReorderableList } from "@/components/ui/placement.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
@@ -165,10 +166,14 @@ function PassageCardTasks({
         ref={sectionRef}
         tabIndex={-1}
         aria-label={card.label}
-        className={`min-w-0 px-3 pt-1 pb-2 ${card.className ?? ""}`}
+        className={mergeClasses("min-w-0 px-3 pt-1 pb-2", card.className)}
       >
         {card.heading === true && (
-          <h4 className="font-heading text-sm font-semibold grimoire-card-passage-heading">
+          <Heading
+            as="h4"
+            className="grimoire-card-passage-heading"
+            size="group"
+          >
             {list.name}
             {list.type === "task" && (
               <>
@@ -176,7 +181,7 @@ function PassageCardTasks({
                 {size}
               </>
             )}
-          </h4>
+          </Heading>
         )}
         <ul className="min-w-0" aria-label={list.name}>
           {children}

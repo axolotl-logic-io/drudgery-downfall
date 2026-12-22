@@ -8,8 +8,8 @@ import {
 } from "@/components/features/passages/passage-heading.tsx";
 import {
   AddBox,
+  AddBoxError,
   AddBoxField,
-  AddBoxHint,
   AddBoxRow,
 } from "@/components/ui/add-box.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -78,13 +78,7 @@ function PassageAdd({
         </Button>
       </AddBoxRow>
       {problem !== undefined && (
-        <AddBoxHint
-          id={problemId}
-          className="font-medium text-danger"
-          role="alert"
-        >
-          {problem}
-        </AddBoxHint>
+        <AddBoxError id={problemId}>{problem}</AddBoxError>
       )}
     </AddBox>
   );

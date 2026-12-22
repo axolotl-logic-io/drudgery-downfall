@@ -255,9 +255,38 @@
             "noMapSpread": "off",
             "noNegatedArrayPredicate": "off",
             "noNull": "off",
-            "noTailwindRestyledComponents": "off",
+            "noTailwindRestyledComponents": {
+              "level": "error",
+              "options": {
+                "allow": [
+                  {
+                    // Parts that carry no look of their own: Next.js links,
+                    // Base UI parts and the wrappers that make an item
+                    // movable. Tag is a component's local name for the plain
+                    // element its caller chooses with `as`.
+                    "components": [
+                      "Link",
+                      "Combobox",
+                      "Dialog",
+                      "Menu",
+                      "Tabs",
+                      "ReorderableItem",
+                      "ReorderableList",
+                      "Tag"
+                    ],
+                    "categories": [
+                      "color",
+                      "typography",
+                      "spacing",
+                      "shape",
+                      "effects",
+                      "motion"
+                    ]
+                  }
+                ]
+              }
+            },
             "useAwaitInsteadOfThen": "off",
-            "useTailwindStaticClassStrings": "off",
 
             // Rules that report correct code here. calc() needs the unit in
             // the custom properties set to 0px, a Server Component can call

@@ -94,8 +94,8 @@ function ContextParagraph({
   }
   return (
     <Button
-      variant="item"
-      className="block border-s-2 border-line/50"
+      variant="excerpt"
+      className="block"
       disabled={busy}
       onClick={select}
     >

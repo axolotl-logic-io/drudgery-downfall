@@ -14,6 +14,7 @@ type ButtonProps = Omit<
 > & {
   readonly busy?: boolean;
   readonly pressed?: boolean | undefined;
+  readonly attached?: boolean;
   readonly size?: "sm" | "md";
   readonly tone?: "danger" | undefined;
 } & (
@@ -29,6 +30,7 @@ function Button({
   tone,
   busy,
   pressed,
+  attached,
   label,
   icon,
   type = "button",
@@ -45,6 +47,7 @@ function Button({
       label,
       busy,
       pressed,
+      attached,
       className,
     }),
     "aria-label": label ?? props["aria-label"],

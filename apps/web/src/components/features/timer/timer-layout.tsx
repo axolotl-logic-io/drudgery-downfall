@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 
 // An idle Timer and invalid links use a reading column. A running Timer
 // fills the space below the header (the entire viewport in focus mode).
@@ -12,14 +13,15 @@ function TimerLayout({
   readonly children: ReactNode;
 }): JSX.Element {
   let viewport: "page" | undefined;
-  let layout = "";
   if (running === true) {
     viewport = "page";
-    layout = "h-timer-page";
   }
   return (
     <div
-      className={`flex min-w-0 flex-col ${layout}`}
+      className={mergeClasses(
+        "flex min-w-0 flex-col",
+        running && "h-timer-page",
+      )}
       data-timer-viewport={viewport}
       data-timer-focus={focus}
     >

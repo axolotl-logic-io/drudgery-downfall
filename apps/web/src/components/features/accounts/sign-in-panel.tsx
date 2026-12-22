@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from "react";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
 import { Ornament } from "@/components/ui/ornament.tsx";
 import { Panel } from "@/components/ui/panel.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 import { SITE_COPY } from "@/copy/site.ts";
 
@@ -17,16 +18,20 @@ export function SignInPanel({
 }): JSX.Element {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 py-16 sm:px-6">
-      <Panel className="flex w-full max-w-sm flex-col gap-6" emphasis="feature">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <Ornament kind="emblem" />
-          <Heading as="h1" size="site">
-            {SITE_COPY.name}
-          </Heading>
-          <FolioDivider />
-          <p className="w-full text-start wrap-anywhere text-muted">{intro}</p>
-        </div>
-        {children}
+      <Panel className="w-full max-w-sm" emphasis="feature">
+        <Stack gap={6}>
+          <div className="flex flex-col items-center gap-2 text-center">
+            <Ornament kind="emblem" />
+            <Heading as="h1" size="site">
+              {SITE_COPY.name}
+            </Heading>
+            <FolioDivider />
+            <p className="w-full text-start wrap-anywhere text-muted">
+              {intro}
+            </p>
+          </div>
+          {children}
+        </Stack>
       </Panel>
     </div>
   );

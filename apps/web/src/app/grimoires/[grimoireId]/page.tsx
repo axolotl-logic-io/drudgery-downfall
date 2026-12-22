@@ -14,6 +14,7 @@ import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { ParagraphTarget } from "@/domain/essays/paragraph.ts";
@@ -287,15 +288,12 @@ export default async function GrimoirePage({
       labels={GRIMOIRE_OVERVIEW_COPY.panel}
       panel={<GrimoirePanel questId={quest.id} essay={essayTools} />}
     >
-      <div
-        data-grimoire-workspace=""
-        className="flex min-w-0 flex-1 flex-col gap-5"
-      >
+      <Stack data-grimoire-workspace="" gap={4} className="flex-1">
         {content}
         {current.kind === "members" && people !== undefined && (
           <GrimoireMembers viewer={user} people={people} quest={quest} />
         )}
-      </div>
+      </Stack>
     </GrimoireSidePanel>
   );
 }

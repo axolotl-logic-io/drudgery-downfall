@@ -14,8 +14,8 @@ import type {
   PassageSummary,
   PinChanger,
 } from "@/components/features/passages/passage-summary.ts";
+import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
 import { PinnedZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
-import { PinnedSection } from "@/components/ui/pinned-section.tsx";
 import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";

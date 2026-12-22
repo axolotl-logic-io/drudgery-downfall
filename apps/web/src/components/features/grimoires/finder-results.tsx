@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 
 function FinderRow({
   compact = false,
@@ -14,7 +15,10 @@ function FinderRow({
   }
   return (
     <li
-      className={`relative grid min-w-0 items-center border-b px-2 last:border-b-0 hover:bg-field/70 has-[a:focus-visible]:bg-field/70 ${layout}`}
+      className={mergeClasses(
+        "relative grid min-w-0 items-center border-b px-2 last:border-b-0 hover:bg-field/70 has-[a:focus-visible]:bg-field/70",
+        layout,
+      )}
     >
       {children}
     </li>
@@ -25,14 +29,17 @@ function FinderLink({
   compact = false,
   ...props
 }: ComponentProps<typeof Link> & { readonly compact?: boolean }): JSX.Element {
-  let size = "inline-flex items-center text-finder-name";
+  let size = "inline-flex items-center text-finder-name leading-snug";
   if (compact === true) {
-    size = "inline-block text-finder-name-compact";
+    size = "inline-block text-finder-name-compact leading-snug";
   }
   return (
     <Link
       {...props}
-      className={`min-h-target max-w-full min-w-target content-center font-heading leading-snug font-semibold wrap-anywhere after:absolute after:inset-0 hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-(--focus-offset) focus-visible:after:outline-focus ${size}`}
+      className={mergeClasses(
+        "min-h-target max-w-full min-w-target content-center font-heading font-semibold wrap-anywhere after:absolute after:inset-0 hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-(--focus-offset) focus-visible:after:outline-focus",
+        size,
+      )}
       data-finder-link=""
     />
   );

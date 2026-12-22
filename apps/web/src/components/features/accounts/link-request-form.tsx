@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import type { LinkRequestState } from "@/domain/accounts/link-request-state.ts";
 import { IDLE } from "@/shared/constants/link-request.ts";
 
@@ -87,12 +88,13 @@ export function LinkRequestForm({
     email = "";
   }
   return (
-    <form
+    <Stack
+      as="form"
       ref={formRef}
       action={submit}
       onInput={edit}
       onSubmit={beginSubmission}
-      className="flex flex-col gap-5"
+      gap={4}
     >
       <TextField
         autoComplete="email"
@@ -110,6 +112,6 @@ export function LinkRequestForm({
       <FormStatus>
         {edited === false && statusOf(state, pending, words.sending)}
       </FormStatus>
-    </form>
+    </Stack>
   );
 }

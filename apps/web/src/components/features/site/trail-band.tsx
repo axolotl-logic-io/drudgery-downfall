@@ -2,7 +2,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { JSX } from "react";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
-import { INITIAL_LETTER_STYLE } from "@/components/ui/initial-letter-classes.ts";
+import { INITIAL_LETTER_STYLE } from "@/components/features/site/initial-letter-classes.ts";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { SITE_COPY } from "@/copy/site.ts";
 
 // A breadcrumb that leads somewhere: every one but the current page.
@@ -73,7 +74,10 @@ function TrailBand({
       )}
       {/* page-error.tsx finds the band's heading by data-trail-heading. */}
       <h1
-        className={`min-w-0 trail-title-clamp font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) wrap-anywhere max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 sm:text-page-heading-phone ${INITIAL_LETTER_STYLE}`}
+        className={mergeClasses(
+          "min-w-0 trail-title-clamp font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) wrap-anywhere max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 sm:text-page-heading-phone",
+          INITIAL_LETTER_STYLE,
+        )}
         data-trail-heading=""
       >
         {current.label}

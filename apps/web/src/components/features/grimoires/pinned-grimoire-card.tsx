@@ -10,6 +10,7 @@ import {
   type PassageSummary,
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
+import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
 import {
   ActionsMenu,
   MenuCheck,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { PinnedCard } from "@/components/ui/pinned-card.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
@@ -191,13 +192,16 @@ function PinnedGrimoireCard({
       <div className="grid min-w-0 flex-1 grid-cols-1 content-start @folio:grid-cols-2">
         {shown.map((passage, index) => {
           const { list, href, contents, essay, zotero } = passage;
-          let columns = "min-w-0";
-          if (shown.length === 1) {
-            columns += " col-span-full";
-          }
+          const columns = mergeClasses(
+            "min-w-0",
+            shown.length === 1 && "col-span-full",
+          );
           if (essay !== undefined || zotero !== undefined) {
             return (
-              <div key={list.id} className={`${columns} px-3 py-2 text-sm`}>
+              <div
+                key={list.id}
+                className={mergeClasses(columns, "px-3 py-2 text-sm")}
+              >
                 <Link
                   href={href}
                   className="inline-flex min-h-target items-center font-heading hover:underline"

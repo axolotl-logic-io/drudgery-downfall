@@ -37,11 +37,7 @@ function GrimoirePanelTabs({
       value={selected}
       onValueChange={chooseGrimoirePanelTab}
     >
-      <TabList
-        aria-label={GRIMOIRE_PANEL_COPY.tabs}
-        appearance="folder"
-        className="relative px-header-gutter"
-      >
+      <TabList aria-label={GRIMOIRE_PANEL_COPY.tabs} appearance="folder">
         {PANEL_TABS.map((tab) => (
           <Tab appearance="folder" value={tab} key={tab}>
             <Icon name={TAB_ICONS[tab]} />

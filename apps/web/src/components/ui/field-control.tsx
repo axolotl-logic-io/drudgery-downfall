@@ -11,12 +11,26 @@ function TextInput({
   );
 }
 
+// How the text in a TextArea looks. A note is set in the hand its reader sees
+// it in, and larger where the note is the whole page's subject.
+const WRITING = {
+  plain: "",
+  note: "font-heading text-sm italic",
+  "large-note": "font-heading text-base italic",
+};
+
 function TextArea({
-  className = "",
+  writing = "plain",
+  className,
   ...props
-}: ComponentProps<"textarea">): JSX.Element {
+}: ComponentProps<"textarea"> & {
+  readonly writing?: keyof typeof WRITING;
+}): JSX.Element {
   return (
-    <textarea {...props} className={mergeClasses(FIELD_CONTROL, className)} />
+    <textarea
+      {...props}
+      className={mergeClasses(FIELD_CONTROL, WRITING[writing], className)}
+    />
   );
 }
 
@@ -36,7 +50,10 @@ function NativeSelect({
   readonly options: readonly NativeSelectOption[];
 }): JSX.Element {
   return (
-    <select {...props} className={mergeClasses(FIELD_CONTROL, className)}>
+    <select
+      {...props}
+      className={mergeClasses(FIELD_CONTROL, "truncate", className)}
+    >
       {options.map(({ value, label }) => (
         <option key={value} value={value}>
           {label}

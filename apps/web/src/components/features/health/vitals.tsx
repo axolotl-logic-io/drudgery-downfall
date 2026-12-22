@@ -1,12 +1,12 @@
 import type { JSX } from "react";
 import { CircleProgress } from "@/components/features/experience/experience-card.tsx";
-import { HealthMeter } from "@/components/ui/health-meter.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
+import { HealthMeter } from "@/components/features/health/health-meter.tsx";
 import {
   VitalLabel,
   VitalRows,
   VitalValue,
-} from "@/components/ui/vital-rows.tsx";
+} from "@/components/features/health/vital-rows.tsx";
+import { Icon } from "@/components/ui/icon.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { HEALTH_COPY } from "@/copy/health.ts";
 import { MAX_HEALTH } from "@/data/health.ts";
@@ -23,7 +23,7 @@ function Vitals({
   return (
     <VitalRows>
       <VitalLabel>
-        <Icon className="text-health" name="heart" />
+        <Icon name="heart" tone="health" />
         {HEALTH_COPY.health}
       </VitalLabel>
       <HealthMeter
@@ -37,7 +37,7 @@ function Vitals({
         <span className="text-muted">{HEALTH_COPY.outOf}</span>
       </VitalValue>
       <VitalLabel>
-        <Icon className="text-experience" name="sparkle" />
+        <Icon name="sparkle" tone="experience" />
         {HEALTH_COPY.circle(experience.circle)}
       </VitalLabel>
       <CircleProgress experience={experience} compact={true} />

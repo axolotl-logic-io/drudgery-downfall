@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import {
   type Mount,
   MountContext,
@@ -151,7 +152,10 @@ function NotificationProvider({
     position = MODAL_BAR;
   }
   const bar = (
-    <div className={`pointer-events-none ${position}`} data-notification="">
+    <div
+      className={mergeClasses("pointer-events-none", position)}
+      data-notification=""
+    >
       <FormStatus
         layout="notification"
         error={entry?.error === true}

@@ -18,6 +18,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
+import { Heading } from "@/components/ui/typography.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import type { GrimoireId } from "@/domain/ids.ts";
@@ -63,12 +66,12 @@ function SetupStep({
       >
         {mark}
       </span>
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="m-0 pt-0.5 font-heading text-base leading-tight font-semibold">
+      <Stack gap={2}>
+        <Heading as="h3" className="mt-0.5" size="part">
           {title}
-        </h3>
+        </Heading>
         {children}
-      </div>
+      </Stack>
     </li>
   );
 }
@@ -84,12 +87,13 @@ function CollectionTree({
   readonly nodes: readonly CollectionNode[];
   readonly chosen: string | undefined;
 }): JSX.Element {
-  let inset = "";
-  if (nested === true) {
-    inset = "ps-5";
-  }
   return (
-    <ul className={`m-0 list-disc p-0 [&>li]:marker:text-transparent ${inset}`}>
+    <ul
+      className={mergeClasses(
+        "m-0 list-disc p-0 [&>li]:marker:text-transparent",
+        nested && "ps-5",
+      )}
+    >
       {nodes.map((node) => (
         <li key={node.key}>
           <label className="relative flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 py-1 has-checked:bg-secondary-surface has-checked:font-semibold has-checked:before:absolute has-checked:before:start-1 has-checked:before:size-rule-mark has-checked:before:rotate-45 has-checked:before:bg-header-gold pointer-coarse:min-h-target">
@@ -216,22 +220,18 @@ function CreateForm({
   }
   return (
     <>
-      <form
-        action={submit}
-        className="flex flex-col gap-3"
-        aria-label={COPY.title}
-      >
+      <Stack as="form" action={submit} gap={3} aria-label={COPY.title}>
         <input name="questId" type="hidden" value={questId} />
         <ol className="m-0 flex list-none flex-col p-0">
           <ConnectedStep username={username} />
           <SetupStep number={2} state="now" title={STEPS.collection}>
-            <fieldset className="flex flex-col gap-1 border-0 p-0">
+            <Stack as="fieldset" gap={1}>
               <legend className="sr-only">{COPY.collection}</legend>
               <FieldHint>{COPY.collectionHint}</FieldHint>
               <div className="max-h-52 overflow-y-auto rounded-control border border-line bg-field p-1 inset-shadow-collection-field">
                 <CollectionTree nodes={collections} chosen={collectionDraft} />
               </div>
-            </fieldset>
+            </Stack>
           </SetupStep>
           <SetupStep number={3} state="later" title={<CheckmarksTitle />}>
             <CheckableFields
@@ -250,7 +250,7 @@ function CreateForm({
             {createLabel}
           </Button>
         </DialogStepFoot>
-      </form>
+      </Stack>
       {blocked === true && (
         <ReconnectForm
           questId={questId}
@@ -351,7 +351,7 @@ function ZoteroSetupPanel({
     );
   }
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap={4}>
       {outcome === "connected" && setup.kind === "connected" && (
         // The Connected step shows it; a screen reader hears it once.
         <p role="status" className="sr-only">
@@ -360,7 +360,7 @@ function ZoteroSetupPanel({
       )}
       {outcome === "failed" && <Alert>{COPY.connectFailed}</Alert>}
       {steps}
-    </div>
+    </Stack>
   );
 }
 

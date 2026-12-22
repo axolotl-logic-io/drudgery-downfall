@@ -1,5 +1,5 @@
-import { HealthChange } from "@/components/ui/health-change.tsx";
-import preview from "../../../.storybook/preview.tsx";
+import { HealthChange } from "@/components/features/fights/health-change.tsx";
+import preview from "../../../../.storybook/preview.tsx";
 
 // A change to health or experience, toned by its kind.
 const meta = preview.meta({

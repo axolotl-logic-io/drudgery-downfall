@@ -13,16 +13,17 @@ import {
   useState,
 } from "react";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
+import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import { Button } from "@/components/ui/button.tsx";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
 import { SelectField } from "@/components/ui/field.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import type {
   QuickAddGrimoire,
@@ -80,7 +81,7 @@ function QuickAddCheckedOff({
 }): JSX.Element {
   const hintId = useId();
   return (
-    <div className="flex flex-col gap-1">
+    <Stack gap={1}>
       <label className="flex min-h-target cursor-pointer items-center gap-2">
         <input
           aria-describedby={hintId}
@@ -95,7 +96,7 @@ function QuickAddCheckedOff({
       <p className="text-sm text-muted" id={hintId}>
         {QUICK_ADD_COPY.checkedOffHint}
       </p>
-    </div>
+    </Stack>
   );
 }
 

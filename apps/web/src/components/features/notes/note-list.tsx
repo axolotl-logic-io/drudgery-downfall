@@ -1,9 +1,8 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
 
-const NOTE_LIST_GAP = {
-  margin: "gap-2.5",
-  item: "gap-4",
-};
+const NOTE_LIST_GAP = { margin: 2, item: 4 } as const;
 
 function NoteList({
   variant = "margin",
@@ -11,12 +10,7 @@ function NoteList({
 }: Omit<ComponentProps<"ol">, "className"> & {
   readonly variant?: keyof typeof NOTE_LIST_GAP;
 }): JSX.Element {
-  return (
-    <ol
-      {...props}
-      className={`m-0 flex list-none flex-col p-0 ${NOTE_LIST_GAP[variant]}`}
-    />
-  );
+  return <Stack {...props} as="ol" gap={NOTE_LIST_GAP[variant]} />;
 }
 
 function NoteEntry({
@@ -45,7 +39,10 @@ function NoteBody({
   return (
     <>
       <p
-        className={`m-0 font-heading wrap-anywhere whitespace-pre-line italic ${reading}`}
+        className={mergeClasses(
+          "m-0 font-heading wrap-anywhere whitespace-pre-line italic",
+          reading,
+        )}
       >
         {text}
       </p>

@@ -3,7 +3,8 @@
 import type { Route } from "next";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
-import { FolioPin } from "@/components/ui/pinned-card.tsx";
+import { FolioPin } from "@/components/features/pins/pinned-card.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =
@@ -52,13 +53,22 @@ function PinTable<Id extends string>({
     >
       <thead>
         <tr>
-          <th scope="col" className={`${HEADER_CELL} w-target text-start`}>
+          <th
+            scope="col"
+            className={mergeClasses(HEADER_CELL, "w-target text-start")}
+          >
             <span className="sr-only">{COPY.pinned}</span>
           </th>
-          <th scope="col" className={`${HEADER_CELL} w-6 text-start`}>
+          <th
+            scope="col"
+            className={mergeClasses(HEADER_CELL, "w-6 text-start")}
+          >
             <span className="sr-only">{COPY.kind}</span>
           </th>
-          <th scope="col" className={`${HEADER_CELL} px-1.5 text-start`}>
+          <th
+            scope="col"
+            className={mergeClasses(HEADER_CELL, "px-1.5 text-start")}
+          >
             {COPY.name}
           </th>
         </tr>
@@ -66,17 +76,22 @@ function PinTable<Id extends string>({
       <tbody>
         {rows.map(({ id, name, glyph, type, href, marks, shows, pinnable }) => {
           const isPinned = pinned.has(id);
-          let title = <span className={`${NAME} wrap-anywhere`}>{name}</span>;
+          let title = (
+            <span className={mergeClasses(NAME, "wrap-anywhere")}>{name}</span>
+          );
           if (href !== undefined) {
             title = (
-              <Link className={`${NAME} hover:underline`} href={href}>
+              <Link
+                className={mergeClasses(NAME, "hover:underline")}
+                href={href}
+              >
                 <span className="wrap-anywhere">{name}</span>
               </Link>
             );
           }
           return (
             <tr key={id} data-pinned={isPinned}>
-              <td className={`${BODY_CELL} w-target`}>
+              <td className={mergeClasses(BODY_CELL, "w-target")}>
                 {pinnable !== false && (
                   <FolioPin
                     id={id}
@@ -87,13 +102,16 @@ function PinTable<Id extends string>({
                   />
                 )}
               </td>
-              <td className={`${BODY_CELL} w-6 text-primary`}>
+              <td className={mergeClasses(BODY_CELL, "w-6 text-primary")}>
                 {glyph}
                 {type !== undefined && <span className="sr-only">{type}</span>}
               </td>
               <th
                 scope="row"
-                className={`${BODY_CELL} px-1.5 text-start font-normal`}
+                className={mergeClasses(
+                  BODY_CELL,
+                  "px-1.5 text-start font-normal",
+                )}
               >
                 {marks === undefined && title}
                 {marks !== undefined && (

@@ -149,7 +149,7 @@ function SitePanelShell({
     <SidePanel
       className="site-panel"
       dialogRef={dialogRef}
-      trigger={{ className: "start-0 bg-navigation-surface" }}
+      trigger={{ className: "start-0" }}
       side="left"
       open={isOpen}
       wide={wide}

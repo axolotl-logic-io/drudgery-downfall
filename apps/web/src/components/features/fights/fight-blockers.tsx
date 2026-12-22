@@ -1,18 +1,22 @@
 import type { JSX } from "react";
 import type { FightBlocker } from "@/components/features/fights/fight-view.ts";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { TextLink } from "@/components/ui/typography.tsx";
 
 // What stops a fight starting and where the user can clear it.
 function FightBlockers({
   blockers,
-  className = "",
+  className,
 }: {
   readonly blockers: readonly FightBlocker[];
   readonly className?: string;
 }): JSX.Element {
   return (
     <ul
-      className={`mb-2.5 flex flex-col gap-1 text-sm wrap-anywhere ${className}`}
+      className={mergeClasses(
+        "flex flex-col gap-1 text-sm wrap-anywhere",
+        className,
+      )}
     >
       {blockers.map(({ text, action }) => (
         <li key={text}>

@@ -1,4 +1,5 @@
 import type { ComponentProps, JSX } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 
 // What the arc's dashes are measured against, whatever its radius, so CSS
 // may set the radius.
@@ -35,7 +36,7 @@ function ProgressArc({
   return (
     <>
       <circle
-        className={`progress-track ${trackClassName}`}
+        className={mergeClasses("progress-track", trackClassName)}
         fill={trackFill}
         stroke={trackStroke}
         cx={centre}
@@ -45,7 +46,7 @@ function ProgressArc({
         pathLength={ARC_LENGTH}
       />
       <circle
-        className={`progress-arc ${arcClassName}`}
+        className={mergeClasses("progress-arc", arcClassName)}
         fill="none"
         stroke={paint}
         strokeLinecap={strokeLinecap}

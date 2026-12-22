@@ -5,6 +5,7 @@ import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { SETTINGS_COPY } from "@/copy/settings.ts";
 import { SOUNDS_COPY } from "@/copy/sounds.ts";
@@ -24,7 +25,7 @@ export const metadata: Metadata = { title: SETTINGS_COPY.title };
 export default async function SettingsPage(): Promise<JSX.Element> {
   const user = await requireUser();
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <Stack gap={4}>
       <SettingsSection id={APPEARANCE_ID} heading={WORKSPACES_COPY.appearance}>
         <AppearanceChoices settings={true} />
       </SettingsSection>
@@ -34,13 +35,9 @@ export default async function SettingsPage(): Promise<JSX.Element> {
       <SettingsSection id={TIME_ZONE_ID} heading={ACCOUNT_COPY.timeZoneHeading}>
         <TimeZoneForm saved={user.timeZone} choices={timeZoneChoices()} />
       </SettingsSection>
-      <SettingsSection
-        id={SECURITY_ID}
-        heading={WORKSPACES_COPY.security}
-        spacing="gap-4"
-      >
+      <SettingsSection id={SECURITY_ID} heading={WORKSPACES_COPY.security}>
         <SignOutButtons />
       </SettingsSection>
-    </div>
+    </Stack>
   );
 }

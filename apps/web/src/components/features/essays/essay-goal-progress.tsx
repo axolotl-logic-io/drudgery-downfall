@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ProgressBar } from "@/components/ui/progress-bar.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
@@ -21,7 +22,9 @@ function GoalProgress({
   const remaining = goal - count;
   const isReached = remaining <= 0;
   let status: string = ESSAY_COPY.goalReached;
+  let tone: "primary" | "reached" = "reached";
   if (!isReached) {
+    tone = "primary";
     status = ESSAY_COPY.goalRemaining(amount(remaining));
   }
   return (
@@ -34,8 +37,8 @@ function GoalProgress({
         {` / ${amount(goal)}`}
       </p>
       <ProgressBar
-        className="h-1.5 [&[data-reached=true]::-moz-progress-bar]:bg-heal [&[data-reached=true]::-webkit-progress-value]:bg-heal"
-        data-reached={isReached}
+        className="h-1.5"
+        tone={tone}
         value={Math.min(count, goal)}
         max={goal}
         aria-label={label}
@@ -64,7 +67,7 @@ function EssayGoalProgress({
     columns = "grid-cols-1";
   }
   return (
-    <div className={`grid gap-3 ${columns}`}>
+    <div className={mergeClasses("grid gap-3", columns)}>
       <GoalProgress
         label={ESSAY_COPY.wordGoal}
         count={words}

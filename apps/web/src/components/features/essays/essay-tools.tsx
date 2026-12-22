@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { JSX } from "react";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Heading } from "@/components/ui/typography.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
@@ -29,7 +31,7 @@ function EssayTools({
       )}
       {wordGoal !== null && (
         <section className="grid gap-2 border-b border-line/50 pb-2">
-          <h2 className="font-heading font-semibold">{ESSAY_COPY.goals}</h2>
+          <Heading size="part">{ESSAY_COPY.goals}</Heading>
           <EssayGoalProgress
             wordGoal={wordGoal}
             words={count}
@@ -52,13 +54,16 @@ function EssayTools({
                 data-current={date === today}
               >
                 <th
-                  className={`${DAY_CELL} text-start font-normal`}
+                  className={mergeClasses(DAY_CELL, "text-start font-normal")}
                   scope="row"
                 >
                   <time dateTime={date}>{label}</time>
                 </th>
                 <td
-                  className={`${DAY_CELL} text-end font-semibold tabular-nums`}
+                  className={mergeClasses(
+                    DAY_CELL,
+                    "text-end font-semibold tabular-nums",
+                  )}
                 >
                   {signedWords(total)}
                 </td>

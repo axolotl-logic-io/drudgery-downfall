@@ -1,9 +1,9 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
+import { EditableListRow } from "@/components/features/passages/editable-list.tsx";
 import { MenuAction } from "@/components/ui/actions-menu.tsx";
-import { EditableListRow } from "@/components/ui/editable-list.tsx";
-import preview from "../../../.storybook/preview.tsx";
-import { EDITOR, SPLIT } from "../../fixtures/editable-list.ts";
+import preview from "../../../../.storybook/preview.tsx";
+import { EDITOR, SPLIT } from "../../../fixtures/editable-list.ts";
 
 const meta = preview.meta({
   component: EditableListRow,

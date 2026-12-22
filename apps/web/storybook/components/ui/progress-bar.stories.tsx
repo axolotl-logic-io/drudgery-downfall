@@ -12,3 +12,7 @@ export const Bar = meta.story({});
 export const ExperienceBar = meta.story({
   args: { tone: "experience" },
 });
+
+export const Reached = meta.story({
+  args: { tone: "reached", value: 2000 },
+});

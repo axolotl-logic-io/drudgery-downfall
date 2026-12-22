@@ -37,3 +37,15 @@ export const HeadingSite = meta.story({
     </Heading>
   ),
 });
+
+export const HeadingPart = meta.story({
+  render: () => <Heading size="part">Word goal</Heading>,
+});
+
+export const HeadingGroup = meta.story({
+  render: () => (
+    <Heading as="h3" size="group">
+      Daily tasks
+    </Heading>
+  ),
+});

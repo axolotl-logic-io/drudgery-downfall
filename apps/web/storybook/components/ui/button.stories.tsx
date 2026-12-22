@@ -45,3 +45,14 @@ export const Icon = meta.story({
     variant: "icon",
   },
 });
+
+export const Attached = meta.story({
+  args: { attached: true, children: "Flee", variant: "secondary" },
+});
+
+export const Excerpt = meta.story({
+  args: {
+    children: "Surviving herbarium sheets preserve handwritten ink notes.",
+    variant: "excerpt",
+  },
+});

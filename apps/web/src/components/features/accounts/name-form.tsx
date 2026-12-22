@@ -12,6 +12,7 @@ import {
 import { setNameAction } from "@/actions/accounts/profile.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import type { SetNameState } from "@/domain/accounts/set-name-state.ts";
 import { useNotification } from "@/hooks/use-notification.ts";
@@ -144,8 +145,8 @@ export function NameForm({
     );
   }
   return (
-    <div className="flex w-full flex-col items-center gap-2 sm:items-start">
+    <Stack align="center" className="w-full sm:items-start" gap={2}>
       {shown}
-    </div>
+    </Stack>
   );
 }

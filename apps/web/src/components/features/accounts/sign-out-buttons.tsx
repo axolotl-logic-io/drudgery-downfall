@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 
 // Sign out of this browser, or confirm ending every session.
@@ -18,7 +19,7 @@ export function SignOutButtons(): JSX.Element {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap={4}>
       <form action={signOutAction}>
         <Button type="submit" variant="secondary">
           {ACCOUNT_COPY.signOut}
@@ -48,6 +49,6 @@ export function SignOutButtons(): JSX.Element {
           }
         />
       </form>
-    </div>
+    </Stack>
   );
 }

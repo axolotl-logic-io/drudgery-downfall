@@ -1,6 +1,6 @@
-import { SplitDialog } from "@/components/ui/split-dialog.tsx";
-import preview from "../../../.storybook/preview.tsx";
-import { EDITOR, SPLIT } from "../../fixtures/editable-list.ts";
+import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
+import preview from "../../../../.storybook/preview.tsx";
+import { EDITOR, SPLIT } from "../../../fixtures/editable-list.ts";
 
 const meta = preview.meta({
   component: SplitDialog,

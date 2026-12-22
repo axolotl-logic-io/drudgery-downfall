@@ -1,9 +1,9 @@
 "use client";
 
 import { type ComponentProps, type JSX, useId } from "react";
+import { PinnedTiles } from "@/components/features/pins/pinned-tiles.tsx";
 import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
-import { PinnedTiles } from "@/components/ui/pinned-tiles.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
 
 // A page's pinned cards under their heading, or the empty notice when

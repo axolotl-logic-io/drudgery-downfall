@@ -1,4 +1,5 @@
 import { type ChangeEventHandler, type JSX, useId } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { FieldHint } from "./field-hint.tsx";
 import { Switch } from "./switch.tsx";
 
@@ -27,7 +28,10 @@ function SettingChoice({
   return (
     <div>
       <label
-        className={`flex min-h-target cursor-pointer items-center ${layout}`}
+        className={mergeClasses(
+          "flex min-h-target cursor-pointer items-center",
+          layout,
+        )}
         htmlFor={id}
       >
         {kind === "checkbox" && (

@@ -295,11 +295,7 @@ function EssayPage({
   }
   const { rows, words, paragraphs } = outlineView(nodes, folded);
   return (
-    <PageWorkspace
-      inset="quest"
-      flow="flex flex-col gap-4"
-      className="list-page"
-    >
+    <PageWorkspace inset="quest" gap={4} className="list-page">
       <div className="min-w-0">
         <h2 className="ps-2 pb-1 text-sm font-semibold text-muted">
           {COPY.outline}

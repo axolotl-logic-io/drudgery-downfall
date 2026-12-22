@@ -7,6 +7,10 @@ const HEADING_STYLES = {
   page: "min-w-0 wrap-anywhere font-heading font-semibold text-page-heading-phone tracking-tight sm:text-page-heading",
   section: "font-heading font-semibold text-section-heading",
   header: "font-heading font-semibold text-header-title",
+  // A part of a section, such as one of its cards.
+  part: "wrap-anywhere font-heading font-semibold text-base leading-snug",
+  // A group of rows in dense content.
+  group: "wrap-anywhere font-heading font-semibold text-sm",
 };
 
 const TEXT_LINK_STYLE =
@@ -14,16 +18,16 @@ const TEXT_LINK_STYLE =
 
 // Choose heading level for the document outline and size for its context.
 function Heading({
-  as: Element = "h2",
+  as: Tag = "h2",
   size = "section",
   className = "",
   ...props
 }: ComponentProps<"h2"> & {
-  readonly as?: "h1" | "h2" | "h3";
+  readonly as?: "h1" | "h2" | "h3" | "h4";
   readonly size?: keyof typeof HEADING_STYLES;
 }): JSX.Element {
   return (
-    <Element
+    <Tag
       {...props}
       className={mergeClasses(HEADING_STYLES[size], className)}
       data-heading={size}

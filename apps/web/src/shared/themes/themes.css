@@ -104,6 +104,8 @@
   --text-section-heading--line-height: calc(1.75 / 1.25);
   --text-header-title: var(--header-title-size);
   --text-header-title--line-height: calc(1.75 / 1.25);
+  /* Tabs side by side shrink so that four fit a phone. */
+  --text-segmented-tab: clamp(0.75rem, 3.3vw, 1rem);
   /* Compact quest names match the approved phone folder list. */
   --text-quest-title: 1.0625rem;
   --text-quest-title--line-height: 1.3;

@@ -245,11 +245,7 @@ function ZoteroPassagePage({
     uncheckedOrNotes: filters.uncheckedOrNotes && hasCheckmarks,
   };
   return (
-    <PageWorkspace
-      inset="quest"
-      flow="flex flex-col gap-4"
-      className="list-page"
-    >
+    <PageWorkspace inset="quest" gap={4} className="list-page">
       <PassageHeader
         count={COPY.count(open.length)}
         actions={

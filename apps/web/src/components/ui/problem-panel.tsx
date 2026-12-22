@@ -1,5 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import { Panel } from "@/components/ui/panel.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { Heading } from "@/components/ui/typography.tsx";
 
 // What a page shows instead of its content when it fails or isn't found: a
@@ -29,17 +30,14 @@ function ProblemPanel({
     role = "alert";
   }
   return (
-    <Panel
-      className="flex flex-col items-start gap-4"
-      emphasis="feature"
-      flush={flush}
-      data-settling={settling}
-    >
-      <Heading as={headingLevel} size="page">
-        {heading}
-      </Heading>
-      <p role={role}>{message}</p>
-      {children}
+    <Panel emphasis="feature" flush={flush} data-settling={settling}>
+      <Stack align="start" gap={4}>
+        <Heading as={headingLevel} size="page">
+          {heading}
+        </Heading>
+        <p role={role}>{message}</p>
+        {children}
+      </Stack>
     </Panel>
   );
 }

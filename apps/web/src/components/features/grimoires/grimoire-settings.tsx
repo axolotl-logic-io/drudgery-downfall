@@ -20,6 +20,7 @@ import {
 import { TextField } from "@/components/ui/field.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
 import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
@@ -70,10 +71,7 @@ function GrimoireStatusButton({
     undefined,
   );
   return (
-    <form
-      action={changeStatus}
-      className="flex min-w-0 flex-col items-start gap-2"
-    >
+    <Stack as="form" action={changeStatus} gap={2} align="start">
       <Button
         type="submit"
         variant={variant}
@@ -84,7 +82,7 @@ function GrimoireStatusButton({
         {label}
       </Button>
       {problem !== undefined && <Alert>{problem}</Alert>}
-    </form>
+    </Stack>
   );
 }
 

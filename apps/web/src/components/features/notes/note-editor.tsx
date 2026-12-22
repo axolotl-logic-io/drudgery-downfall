@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { TextArea } from "@/components/ui/field-control.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
 
 const NOTE_ROWS = 3;
@@ -94,15 +95,18 @@ function NoteEditor({
   if (saving) {
     saveLabel = copy.saving;
   }
-  let field = "min-h-20 text-sm";
+  let writing: "note" | "large-note" = "note";
+  let height = "min-h-20";
   if (item === true) {
-    field =
-      "min-h-24 max-h-[50vh] text-base supports-[field-sizing:content]:field-sizing-content";
+    writing = "large-note";
+    height =
+      "min-h-24 max-h-[50vh] supports-[field-sizing:content]:field-sizing-content";
   }
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <Stack gap={2}>
       <TextArea
-        className={`font-heading italic ${field}`}
+        className={height}
+        writing={writing}
         data-note-field=""
         aria-label={label}
         aria-describedby={description}
@@ -133,7 +137,7 @@ function NoteEditor({
           {problem}
         </Alert>
       )}
-    </div>
+    </Stack>
   );
 }
 

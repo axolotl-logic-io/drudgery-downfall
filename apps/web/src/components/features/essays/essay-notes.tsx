@@ -10,10 +10,14 @@ import {
   useTransition,
 } from "react";
 import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
+import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
+import {
+  NoteBody,
+  NoteEntry,
+  NoteList,
+} from "@/components/features/notes/note-list.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { LocalTime } from "@/components/ui/local-time.tsx";
-import { NoteEditor } from "@/components/ui/note-editor.tsx";
-import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/domain/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/essays/essay-note.ts";

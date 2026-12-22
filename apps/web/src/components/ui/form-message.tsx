@@ -28,7 +28,7 @@ function Alert({
   }
   return (
     <p
-      className={mergeClasses(`${look} flex items-start gap-2`, className)}
+      className={mergeClasses(look, "flex items-start gap-2", className)}
       id={id}
       role="alert"
     >
@@ -63,7 +63,7 @@ function Notice({
       </>
     );
   }
-  return <p className={`${NOTICE_SURFACE} ${look}`}>{content}</p>;
+  return <p className={mergeClasses(NOTICE_SURFACE, look)}>{content}</p>;
 }
 
 const STATUS_SURFACE =
@@ -175,7 +175,7 @@ function FormStatus({
         <Icon name={emblem} size={iconSize} />
       </span>
       <div
-        className={`min-w-0 wrap-anywhere ${appearance.message}`}
+        className={mergeClasses("min-w-0 wrap-anywhere", appearance.message)}
         aria-live={live}
         role={role}
         ref={ref}
@@ -185,7 +185,10 @@ function FormStatus({
       </div>
       {actions !== undefined && (
         <div
-          className={`ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2 empty:hidden ${appearance.actions}`}
+          className={mergeClasses(
+            "ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2 empty:hidden",
+            appearance.actions,
+          )}
         >
           {actions}
         </div>

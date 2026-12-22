@@ -12,6 +12,8 @@ import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { CheckSquare } from "@/components/ui/check-square.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import { CADENCE_COPY } from "@/copy/cadence.ts";
 import { formatCount } from "@/copy/count.ts";
@@ -118,7 +120,6 @@ function Square({
         aria-label={HOME_COPY.square(text, period)}
         variant="cell"
         pressed={isDone}
-        className="focus-visible:-outline-offset-(--focus-offset)"
         onClick={toggle}
       >
         <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
@@ -178,7 +179,10 @@ function GrimoireRows({
         const streak = lengths.get(row.number) ?? 0;
         return (
           <tr
-            className={`${STREAK_ROW} border-t border-line/40 nth-2:border-t-0`}
+            className={mergeClasses(
+              STREAK_ROW,
+              "border-t border-line/40 nth-2:border-t-0",
+            )}
             key={row.number}
           >
             <th
@@ -335,7 +339,7 @@ function StreakTable({
   );
 
   return (
-    <div className="@container flex flex-col gap-1" data-settling={settling}>
+    <Stack gap={1} className="@container" data-settling={settling}>
       <CadenceTable
         cadence={cadence}
         canAdd={taskPassages.choices.length > 0}
@@ -346,7 +350,7 @@ function StreakTable({
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <HomeTaskAdd action={add} passages={taskPassages} cadence={cadence} />
       </div>
-    </div>
+    </Stack>
   );
 }
 

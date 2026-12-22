@@ -22,7 +22,6 @@ const mergeClasses = extendTailwindMerge({
       shadow: ["add-box-field", "control", "frame", "raised"],
       text: [
         "dense",
-        "export-tab",
         "export-word",
         "finder-name",
         "finder-name-compact",
@@ -34,6 +33,7 @@ const mergeClasses = extendTailwindMerge({
         "quest-title",
         "seal",
         "section-heading",
+        "segmented-tab",
         "site-title",
         "site-title-wide",
         "step-number",

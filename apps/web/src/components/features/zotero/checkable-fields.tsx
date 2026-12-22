@@ -3,6 +3,7 @@
 import { type ChangeEvent, type JSX, useCallback } from "react";
 import { TextField } from "@/components/ui/field.tsx";
 import { FieldHint } from "@/components/ui/field-hint.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 
 // The checkbox that makes a list checkable, and the tag field it shows.
@@ -29,7 +30,7 @@ function CheckableFields({
     [onCheckable],
   );
   return (
-    <fieldset className="flex flex-col gap-1 border-0 p-0">
+    <Stack as="fieldset" gap={1}>
       <label className="flex min-h-target items-center gap-2">
         <input
           type="checkbox"
@@ -50,7 +51,7 @@ function CheckableFields({
           maxLength={100}
         />
       )}
-    </fieldset>
+    </Stack>
   );
 }
 

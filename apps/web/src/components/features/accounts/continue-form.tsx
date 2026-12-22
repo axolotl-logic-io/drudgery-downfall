@@ -10,9 +10,10 @@ import {
   useState,
 } from "react";
 import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
-import { TimeZoneField } from "@/components/ui/time-zone-field.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
@@ -59,7 +60,7 @@ function ContinueForm({
     error = state.message;
   }
   return (
-    <form action={submit} className="flex flex-col gap-4">
+    <Stack as="form" action={submit} gap={4}>
       <input name="token" type="hidden" value={token} />
       {destination !== undefined && (
         <input
@@ -85,7 +86,7 @@ function ContinueForm({
       <Button type="submit" busy={pending} disabled={pending}>
         {LINK_PAGE_COPY.continue}
       </Button>
-    </form>
+    </Stack>
   );
 }
 

@@ -6,6 +6,8 @@ import {
   type MouseEvent,
   useCallback,
 } from "react";
+import { EditableListRow } from "@/components/features/passages/editable-list.tsx";
+import type { SplitOptions } from "@/components/features/passages/editable-list-contract.ts";
 import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
 import {
   CompactTally,
@@ -13,8 +15,6 @@ import {
 } from "@/components/features/tallies/tally-card.tsx";
 import { MenuAction } from "@/components/ui/actions-menu.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { EditableListRow } from "@/components/ui/editable-list.tsx";
-import type { SplitOptions } from "@/components/ui/editable-list-contract.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
 import { TaskCheck } from "@/components/ui/task-check.tsx";

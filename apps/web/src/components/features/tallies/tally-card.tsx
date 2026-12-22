@@ -3,6 +3,8 @@
 import { type JSX, useCallback, useState } from "react";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { LocalDate } from "@/domain/streaks/streaks.ts";
 import type { Tally, TallyChanges } from "@/domain/tallies/tally.ts";
@@ -124,7 +126,7 @@ function TallyCard({
     );
   }
   return (
-    <div className="flex flex-col gap-3">
+    <Stack gap={3}>
       <span className="flex flex-wrap items-baseline gap-2">
         <span className="text-3xl leading-none font-semibold wrap-anywhere tabular-nums">
           {formatAmount(todayTotal)}
@@ -142,7 +144,10 @@ function TallyCard({
             data-today={date === today}
           >
             <span
-              className={`block min-h-0.5 rounded-t-bar bg-line/30 group-data-[today=true]/day:outline-2 group-data-[today=true]/day:outline-offset-1 group-data-[today=true]/day:outline-primary data-[sign=negative]:bg-danger not-data-zero:data-[sign=positive]:bg-primary ${BAR_HEIGHTS[barLevel(total, largest)] ?? "h-0"}`}
+              className={mergeClasses(
+                "block min-h-0.5 rounded-t-bar bg-line/30 group-data-[today=true]/day:outline-2 group-data-[today=true]/day:outline-offset-1 group-data-[today=true]/day:outline-primary data-[sign=negative]:bg-danger not-data-zero:data-[sign=positive]:bg-primary",
+                BAR_HEIGHTS[barLevel(total, largest)] ?? "h-0",
+              )}
               data-zero={Number(total) === 0 || undefined}
               data-sign={signOf(total)}
               aria-hidden="true"
@@ -162,7 +167,7 @@ function TallyCard({
         <strong>{formatAmount(tally.sum)}</strong>
       </span>
       {controls}
-    </div>
+    </Stack>
   );
 }
 

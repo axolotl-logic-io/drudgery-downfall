@@ -16,9 +16,9 @@ import { DialogActions } from "@/components/ui/dialog-actions.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
 import { formatCount } from "@/copy/count.ts";
 
-const STEP_LAYOUT = "flex flex-col gap-4";
 interface Back {
   readonly label: string;
   readonly run: () => void;
@@ -38,8 +38,10 @@ function StepMark({ className }: { readonly className: string }): JSX.Element {
   );
 }
 
-function DialogStepForm(props: ComponentProps<"form">): JSX.Element {
-  return <form {...props} className={STEP_LAYOUT} />;
+function DialogStepForm(
+  props: Omit<ComponentProps<"form">, "className">,
+): JSX.Element {
+  return <Stack {...props} as="form" gap={4} />;
 }
 
 // Focus the active choice, the name field or the step's first action.
@@ -99,7 +101,7 @@ function StepDialog({
   }, [current, firstField, focusFirstStep]);
   return (
     <FormDialog {...dialog} open={open} onOpenAutoFocus={focusOnOpen}>
-      <div className={STEP_LAYOUT} data-dialog-steps="" ref={stepRef}>
+      <Stack data-dialog-steps="" gap={4} ref={stepRef}>
         <ol
           className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted all-small-caps"
           aria-label={label}
@@ -119,7 +121,10 @@ function StepDialog({
               >
                 {index > 0 && <StepMark className="me-1" />}
                 <span
-                  className={`inline-grid size-4.5 place-items-center rounded-full border text-step-number leading-none tracking-normal normal-caps ${number}`}
+                  className={mergeClasses(
+                    "inline-grid size-4.5 place-items-center rounded-full border text-step-number leading-none tracking-normal normal-caps",
+                    number,
+                  )}
                   aria-hidden="true"
                 >
                   {formatCount(index + 1)}
@@ -130,7 +135,7 @@ function StepDialog({
           })}
         </ol>
         <StepBackContext value={back}>{children}</StepBackContext>
-      </div>
+      </Stack>
     </FormDialog>
   );
 }
@@ -173,7 +178,8 @@ function DialogChoice<Value extends string>({
   return (
     <label
       className={mergeClasses(
-        `relative flex min-h-target cursor-pointer items-center rounded-control border border-line/45 bg-field hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-(--focus-offset) ${layout}`,
+        "relative flex min-h-target cursor-pointer items-center rounded-control border border-line/45 bg-field hover:border-primary has-checked:inset-ring has-checked:inset-ring-line has-checked:border-line has-checked:bg-secondary-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-(--focus-offset)",
+        layout,
         className,
       )}
     >
@@ -187,8 +193,8 @@ function DialogChoice<Value extends string>({
         onChange={choose}
         className="absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-control opacity-0"
       />
-      <Icon className="text-line" line="glyph" name={icon} size="choice" />
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <Icon line="glyph" name={icon} size="choice" tone="line" />
+      <Stack as="span" gap={1}>
         <span className="font-heading leading-tight font-semibold">
           {checked === true && (
             <StepMark className="me-1.5 inline-block align-middle" />
@@ -196,7 +202,7 @@ function DialogChoice<Value extends string>({
           {name}
         </span>
         <span
-          className={`leading-snug text-muted ${hintSize}`}
+          className={mergeClasses(hintSize, "leading-snug text-muted")}
           id={`${id}-hint`}
         >
           {hint}
@@ -209,7 +215,7 @@ function DialogChoice<Value extends string>({
             {contents}
           </span>
         )}
-      </span>
+      </Stack>
     </label>
   );
 }

@@ -190,6 +190,14 @@ export default {
       to: { path: "^src/components/features/", reachable: true },
     },
     {
+      name: "ui-without-app-rules",
+      comment:
+        "Reusable components know nothing about the app's data. Move this component into components/features/.",
+      severity: "error",
+      from: { path: "^src/components/ui/" },
+      to: { path: "^src/(domain|shared/(constants|rules))/" },
+    },
+    {
       name: "hooks-without-components",
       comment:
         "Hooks can import types and plain helpers from components/, not components.",

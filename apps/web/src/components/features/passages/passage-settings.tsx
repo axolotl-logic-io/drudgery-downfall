@@ -34,6 +34,7 @@ import {
 import { FieldHint } from "@/components/ui/field-hint.tsx";
 import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert, Notice } from "@/components/ui/form-message.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
@@ -377,7 +378,7 @@ function SettingsForm({
   }
   const { error } = state;
   return (
-    <div className="flex flex-col gap-3">
+    <Stack gap={3}>
       <form
         action={nativeAction}
         onSubmit={submit}
@@ -407,7 +408,7 @@ function SettingsForm({
       </form>
       <PassageSchedules questId={questId} listId={listId} />
       <RemoveSettings settings={settings} />
-    </div>
+    </Stack>
   );
 }
 

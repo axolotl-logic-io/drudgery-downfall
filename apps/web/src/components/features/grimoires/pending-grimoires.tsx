@@ -3,6 +3,7 @@
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import { PENDING_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
@@ -127,12 +128,12 @@ function PendingGrimoires({
     [answer, notify],
   );
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <Stack gap={2}>
       <p className="sr-only" ref={headingRef} tabIndex={-1}>
         {PENDING_COPY.label}
       </p>
       {shown.length > 0 && (
-        <ul aria-label={PENDING_COPY.label} className="flex flex-col gap-2">
+        <Stack as="ul" aria-label={PENDING_COPY.label} gap={2}>
           {shown.map((quest) => (
             <PendingRow
               busy={busy}
@@ -141,9 +142,9 @@ function PendingGrimoires({
               quest={quest}
             />
           ))}
-        </ul>
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 }
 

@@ -172,27 +172,33 @@ const ICON_SIZES = {
   choice: "size-6",
 };
 
+const ICON_TONES = {
+  inherit: "",
+  primary: "text-primary",
+  muted: "text-muted",
+  line: "text-line",
+  health: "text-health",
+  experience: "text-experience",
+};
+
 // A small line icon in the text colour around it, as tall as a line of that
 // text, so it lines up with the first line beside it however many lines
-// wrap. It is
-// decoration: the words beside it carry the meaning, so assistive
-// technology skips it. className adds layout utilities, such as a position
-// or a turn.
+// wrap. A tone gives it a colour of its own. It is decoration: the words
+// beside it carry the meaning, so assistive technology skips it. className
+// adds layout utilities, such as a position or a turn.
 function Icon({
   name,
   className = "",
   line = "text",
   size = "text",
+  tone = "inherit",
 }: {
   readonly name: IconName;
   readonly className?: string;
   readonly line?: "text" | "glyph";
   readonly size?: keyof typeof ICON_SIZES;
+  readonly tone?: keyof typeof ICON_TONES;
 }): JSX.Element {
-  let box = "h-lh";
-  if (line === "glyph") {
-    box = "";
-  }
   const glyph = ICON_SIZES[size];
   let drawing: JSX.Element;
   if (isPlaceIcon(name)) {
@@ -224,7 +230,9 @@ function Icon({
   return (
     <span
       className={mergeClasses(
-        `icon flex shrink-0 items-center ${box}`,
+        "icon flex shrink-0 items-center",
+        line === "text" && "h-lh",
+        ICON_TONES[tone],
         className,
       )}
       data-icon=""

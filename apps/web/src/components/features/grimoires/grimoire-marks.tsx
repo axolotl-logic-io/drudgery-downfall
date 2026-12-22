@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { FinderTag } from "@/components/ui/finder-results.tsx";
+import { FinderTag } from "@/components/features/grimoires/finder-results.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { GRIMOIRE_SHARING_COPY } from "@/copy/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { SEARCH_COPY } from "@/copy/search.ts";
 
 function SearchField({
@@ -49,13 +50,12 @@ function SearchField({
     },
     [onValueChange],
   );
-  let border = "rounded-control";
-  if (frame === "grimoires") {
-    border = "rounded-control shadow-control";
-  }
   return (
     <search
-      className={`flex min-w-0 flex-1 items-center gap-2.5 border border-line bg-field ps-3 pe-1 text-muted focus-within:border-primary focus-within:text-foreground focus-within:ring-2 focus-within:ring-primary/25 ${border}`}
+      className={mergeClasses(
+        "rounded-control flex min-w-0 flex-1 items-center gap-2.5 border border-line bg-field ps-3 pe-1 text-muted focus-within:border-primary focus-within:text-foreground focus-within:ring-2 focus-within:ring-primary/25",
+        frame === "grimoires" && "shadow-control",
+      )}
     >
       <Icon name="search" />
       <input

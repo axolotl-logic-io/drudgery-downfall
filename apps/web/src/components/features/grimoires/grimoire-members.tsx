@@ -7,9 +7,11 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/grimoires/membership-actions.ts";
 import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
+import { Seal } from "@/components/features/grimoires/seal.tsx";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import {
   AddBox,
+  AddBoxError,
   AddBoxField,
   AddBoxHint,
   AddBoxRow,
@@ -17,10 +19,10 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
+import { FolioSection } from "@/components/ui/folio-section.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { Seal } from "@/components/ui/seal.tsx";
 import { SectionHead } from "@/components/ui/section-head.tsx";
+import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/domain/grimoires/grimoire-action.ts";
 import type {
@@ -145,6 +147,10 @@ function PersonRow({
   readonly busy: boolean;
   readonly onRemove: (person: GrimoirePerson, role: Role) => void;
 }): JSX.Element {
+  let tone: "filled" | "pending" = "filled";
+  if (role === "invited") {
+    tone = "pending";
+  }
   let name = person.displayName;
   if (person.id === viewer) {
     name = GRIMOIRE_MEMBERS_COPY.you(name);
@@ -154,9 +160,7 @@ function PersonRow({
       className="group grid grid-cols-control-row items-center gap-3 rounded-control p-2.5 not-first:rounded-t-none not-first:border-t not-first:border-line/30 hover:bg-field/60"
       data-role={role}
     >
-      <Seal className="font-normal group-data-[role=invited]:border group-data-[role=invited]:border-dashed group-data-[role=invited]:border-line group-data-[role=invited]:bg-transparent group-data-[role=invited]:text-muted">
-        {initialOf(person.displayName)}
-      </Seal>
+      <Seal tone={tone}>{initialOf(person.displayName)}</Seal>
       <span className="flex min-w-0 flex-col">
         <span className="font-heading font-semibold wrap-anywhere">{name}</span>
         <span className="text-sm text-muted group-data-[role=invited]:italic group-data-[role=owner]:inline-flex group-data-[role=owner]:items-center group-data-[role=owner]:gap-1.5 group-data-[role=owner]:self-start group-data-[role=owner]:text-primary group-data-[role=owner]:before:size-1 group-data-[role=owner]:before:rotate-45 group-data-[role=owner]:before:bg-primary">
@@ -241,13 +245,9 @@ function InviteForm({
           {label}
         </Button>
       </AddBoxRow>
-      <AddBoxHint id={hintId} className="text-muted">
-        {GRIMOIRE_MEMBERS_COPY.emailHint}
-      </AddBoxHint>
+      <AddBoxHint id={hintId}>{GRIMOIRE_MEMBERS_COPY.emailHint}</AddBoxHint>
       {problem !== undefined && (
-        <Alert id={errorId} variant="inline">
-          {problem}
-        </Alert>
+        <AddBoxError id={errorId}>{problem}</AddBoxError>
       )}
     </AddBox>
   );
@@ -309,18 +309,15 @@ function GrimoireMembers({
   ];
   return (
     <PageWorkspace inset="quest">
-      <header className="flex min-w-0 flex-col">
+      <Stack as="header" gap={2}>
         <PassageHeader count={GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)} />
-        <p className="mt-2 max-w-prose wrap-anywhere whitespace-pre-line text-muted">
+        <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
           {GRIMOIRE_MEMBERS_COPY.intro}
         </p>
-      </header>
+      </Stack>
       <InviteForm questId={quest.id} />
       <FolioDivider />
-      <section
-        aria-labelledby={peopleId}
-        className="flex min-w-0 flex-col gap-2"
-      >
+      <FolioSection aria-labelledby={peopleId}>
         <SectionHead
           heading="h3"
           id={peopleId}
@@ -328,10 +325,7 @@ function GrimoireMembers({
           tabIndex={-1}
           title={GRIMOIRE_MEMBERS_COPY.people}
         />
-        <ul
-          aria-label={GRIMOIRE_MEMBERS_COPY.passageLabel}
-          className="flex min-w-0 flex-col"
-        >
+        <ul aria-label={GRIMOIRE_MEMBERS_COPY.passageLabel}>
           {rows.map(({ person, role }) => (
             <PersonRow
               busy={busy}
@@ -346,7 +340,7 @@ function GrimoireMembers({
         {rows.length === 1 && (
           <p className="text-sm text-muted">{GRIMOIRE_MEMBERS_COPY.alone}</p>
         )}
-      </section>
+      </FolioSection>
     </PageWorkspace>
   );
 }

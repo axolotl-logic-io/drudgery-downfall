@@ -19,10 +19,11 @@ import {
   MonsterMedallion,
 } from "@/components/features/fights/monster-details.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Card } from "@/components/ui/card.tsx";
+import { Card, CardBody } from "@/components/ui/card.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Stack } from "@/components/ui/stack.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";
 import { formatCount } from "@/copy/count.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
@@ -41,9 +42,7 @@ type Choose = (monster: MonsterId) => void;
 
 // A monster's card, laid out as the fight card on Home lays out a fight in
 // progress: the portrait beside the name and stat sheet.
-const CARD_CLASS =
-  "grid h-full grid-cols-row-leading overflow-hidden p-0 data-[fighting=true]:border-health";
-const DETAILS_CLASS = "flex min-w-0 flex-col p-3.5";
+const CARD_LAYOUT = "grid h-full grid-cols-row-leading overflow-hidden";
 const NOTE_CLASS = "text-muted text-sm";
 
 // What a card offers: Fight for a monster the user can choose, or why they
@@ -68,7 +67,7 @@ function CardAction({
   }
   if (fight !== undefined) {
     return (
-      <p className={`${NOTE_CLASS} mt-auto pt-3`}>
+      <p className={mergeClasses(NOTE_CLASS, "mt-auto pt-3")}>
         {FIGHTS_COPY.finishFightFirst(fight.monster.name)}
       </p>
     );
@@ -81,7 +80,7 @@ function CardAction({
     description = reasonId;
   }
   return (
-    <div className="mt-auto flex flex-col items-start gap-1.5 pt-3">
+    <div className="mt-auto flex flex-col items-start gap-2 pt-3">
       <Button
         aria-describedby={description}
         aria-label={FIGHTS_COPY.fightMonster(monster.name)}
@@ -132,16 +131,14 @@ function MonsterCard({
     };
   }
   let label = FIGHTS_COPY.circle(monster.circle);
+  let tone: "plain" | "health" = "plain";
   if (fighting !== undefined) {
     label = FIGHTS_COPY.fightingLabel;
+    tone = "health";
   }
   return (
     <li className="@container min-w-0">
-      <Card
-        as="div"
-        className={CARD_CLASS}
-        data-fighting={fighting !== undefined}
-      >
+      <Card as="div" className={CARD_LAYOUT} tone={tone}>
         <FightPortrait
           busy={flee.busy}
           canFlee={fighting !== undefined}
@@ -151,7 +148,7 @@ function MonsterCard({
           showStatSheet={true}
           stretch={true}
         />
-        <div className={DETAILS_CLASS}>
+        <CardBody className="flex flex-col">
           <h2 className={FIGHT_HEADING_CLASSES} ref={headingRef} tabIndex={-1}>
             {monster.name}
           </h2>
@@ -164,7 +161,7 @@ function MonsterCard({
               />
             </div>
           )}
-          <dl className={`mt-2 ${FIGHT_STAT_SHEET_CLASSES}`}>
+          <dl className={mergeClasses("mt-2", FIGHT_STAT_SHEET_CLASSES)}>
             {fighting === undefined && (
               <div>
                 <dt>{FIGHTS_COPY.hitPointsLabel}</dt>
@@ -178,7 +175,7 @@ function MonsterCard({
             <MonsterAttackStat monster={monster} />
           </dl>
           {slayings !== undefined && (
-            <p className={`${NOTE_CLASS} mt-1.5`}>
+            <p className={mergeClasses(NOTE_CLASS, "mt-1.5")}>
               {FIGHTS_COPY.slain(slayings.count)}
             </p>
           )}
@@ -189,7 +186,7 @@ function MonsterCard({
             monster={monster}
             reason={reason}
           />
-        </div>
+        </CardBody>
       </Card>
     </li>
   );
@@ -199,23 +196,22 @@ function MonsterCard({
 function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
   return (
     <li className="@container min-w-0">
-      <Card
-        as="div"
-        className={`${CARD_CLASS} bg-bestiary-locked text-muted`}
-        data-locked="true"
-      >
+      <Card as="div" className={CARD_LAYOUT} tone="locked" data-locked="true">
         <div
           aria-hidden="true"
-          className={`grid place-items-center border-e border-line/50 bg-background ${FIGHT_PORTRAIT_STRETCH_CLASSES}`}
+          className={mergeClasses(
+            "grid place-items-center border-e border-line/50 bg-background",
+            FIGHT_PORTRAIT_STRETCH_CLASSES,
+          )}
         >
           <Icon line="glyph" name="lock" size="panel" />
         </div>
-        <div className={DETAILS_CLASS}>
-          <h2 className={`${FIGHT_HEADING_CLASSES} text-muted`}>
+        <CardBody className="flex flex-col">
+          <h2 className={mergeClasses(FIGHT_HEADING_CLASSES, "text-muted")}>
             {FIGHTS_COPY.locked}
           </h2>
           <p className={FIGHT_LABEL_CLASSES}>{FIGHTS_COPY.circle(circle)}</p>
-        </div>
+        </CardBody>
       </Card>
     </li>
   );
@@ -256,7 +252,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
     fightChoice = choose;
   }
   return (
-    <WorkspaceContent className="@container">
+    <Stack className="@container" gap={4}>
       {fight !== undefined && (
         <Notice
           leading={
@@ -265,11 +261,11 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
         >
           {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
           <TextLink
-            className="min-w-target font-semibold wrap-anywhere"
+            className="min-w-target wrap-anywhere"
             href="/"
             ref={focusFightLink}
           >
-            {FIGHTS_COPY.fightOnHome}
+            <span className="font-semibold">{FIGHTS_COPY.fightOnHome}</span>
           </TextLink>
         </Notice>
       )}
@@ -298,7 +294,9 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
         ))}
       </ul>
       {fight === undefined && blockers.length > 0 && (
-        <FightBlockers blockers={blockers} className="mb-0 text-muted" />
+        <div className="text-muted">
+          <FightBlockers blockers={blockers} />
+        </div>
       )}
       <p className="mt-2 border-t border-line/45 pt-2 text-xs text-muted">
         {FIGHTS_COPY.artCredit(
@@ -315,7 +313,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           </TextLink>,
         )}
       </p>
-    </WorkspaceContent>
+    </Stack>
   );
 }
 

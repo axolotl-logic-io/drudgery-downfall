@@ -1,7 +1,10 @@
 import { fn } from "storybook/test";
+import {
+  FolioPin,
+  PinnedCard,
+} from "@/components/features/pins/pinned-card.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { FolioPin, PinnedCard } from "@/components/ui/pinned-card.tsx";
-import preview from "../../../.storybook/preview.tsx";
+import preview from "../../../../.storybook/preview.tsx";
 
 const TASKS_ID = "tasks";
 const NOTES_ID = "notes";
@@ -17,7 +20,7 @@ const meta = preview.meta({
     onPin: fn(),
     href: "/grimoires",
     heading: "h3",
-    leading: <Icon className="text-primary" name="list-task" />,
+    leading: <Icon name="list-task" tone="primary" />,
     details: <span className="text-sm text-muted">4 tasks</span>,
     children: <p className="px-3 pb-2">Tighten the opening argument.</p>,
   },

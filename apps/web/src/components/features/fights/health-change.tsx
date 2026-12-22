@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/ui/merge-classes.ts";
 
 const CHANGE_TONE: Readonly<Record<ChangeKind, string>> = {
   damage: "text-health",
@@ -19,7 +20,10 @@ function HealthChange({
 }): JSX.Element {
   return (
     <Tag
-      className={`font-bold whitespace-nowrap tabular-nums ${CHANGE_TONE[kind]}`}
+      className={mergeClasses(
+        "font-bold whitespace-nowrap tabular-nums",
+        CHANGE_TONE[kind],
+      )}
       data-kind={kind}
     >
       {children}
