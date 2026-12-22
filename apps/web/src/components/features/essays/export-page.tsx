@@ -17,7 +17,7 @@ import {
   exportHtml,
   exportMarkdown,
   exportPlain,
-} from "@/client/features/essays/export-formats.ts";
+} from "@/components/features/essays/export-formats.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
@@ -218,7 +218,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
         default: {
           setPreparing(true);
           const { exportWord } = await import(
-            "@/client/features/essays/export-word.ts"
+            "@/components/features/essays/export-word.ts"
           );
           saveDownload(await exportWord(blocks), filename);
           return;

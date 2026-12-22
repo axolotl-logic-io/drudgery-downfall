@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import { OutlineDialog } from "@/client/features/essays/outline-dialog.tsx";
+import { OutlineDialog } from "@/components/features/essays/outline-dialog.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   CURRENT_ID,

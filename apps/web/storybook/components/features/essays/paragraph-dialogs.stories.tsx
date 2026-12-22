@@ -5,7 +5,7 @@ import {
   ParagraphContextSheet,
   ParagraphLeaveDialog,
   ParagraphMoveDialog,
-} from "@/client/features/essays/paragraph-dialogs.tsx";
+} from "@/components/features/essays/paragraph-dialogs.tsx";
 import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { keepFocus } from "../../../fixtures/callbacks.ts";

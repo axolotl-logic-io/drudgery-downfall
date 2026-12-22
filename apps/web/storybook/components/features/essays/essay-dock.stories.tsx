@@ -1,4 +1,4 @@
-import { EssayDock } from "@/client/features/essays/essay-dock.tsx";
+import { EssayDock } from "@/components/features/essays/essay-dock.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 

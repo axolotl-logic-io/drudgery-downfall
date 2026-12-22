@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { OUTLINE_PROBLEMS } from "@/client/features/essays/outline-view.ts";
+import { OUTLINE_PROBLEMS } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { useNotification } from "@/hooks/use-notification.ts";
 import type { ParagraphDraft } from "@/hooks/use-paragraph-draft.ts";

@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
-import { EssayPage } from "@/client/features/essays/essay-page.tsx";
+import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";
 import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";

@@ -1,4 +1,4 @@
-import { EssayPage } from "@/client/features/essays/essay-page.tsx";
+import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { NODE_ID, type OutlineNode } from "@/shared/domain/essays/outline.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/shared/domain/ids.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";

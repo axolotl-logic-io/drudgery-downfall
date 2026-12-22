@@ -1,4 +1,4 @@
-import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
+import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import type {
   Citation,
   CitationCollection,

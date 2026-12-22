@@ -4,7 +4,7 @@ import {
   exportFilename,
   exportMarkdown,
   exportPlain,
-} from "@/client/features/essays/export-formats.ts";
+} from "@/components/features/essays/export-formats.ts";
 import { citationMarker } from "@/shared/domain/essays/citation.ts";
 import {
   type ExportCitation,

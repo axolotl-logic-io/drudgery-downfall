@@ -2,7 +2,7 @@ import { type RefObject, useCallback, useRef, useState } from "react";
 import {
   focusParagraph,
   paragraphCaret,
-} from "@/client/features/essays/paragraph-dom.ts";
+} from "@/components/features/essays/paragraph-dom.ts";
 import {
   type Citation,
   type CitationChange,

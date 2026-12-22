@@ -23,7 +23,8 @@ const SOURCES: Readonly<Record<string, string>> = {
   ),
 };
 
-const PARAGRAPH_FIELD = "../../../client/features/essays/paragraph-field.tsx";
+const PARAGRAPH_FIELD =
+  "../../../components/features/essays/paragraph-field.tsx";
 const MULTILINE_EDITING_HOST =
   /<div\s[^>]*role="textbox"[^>]*aria-multiline="true"[^>]*contentEditable=\{/u;
 const SUPPRESSION = /biome-ignore\s+(?<rule>\S+):\s*(?<reason>.*)/gu;

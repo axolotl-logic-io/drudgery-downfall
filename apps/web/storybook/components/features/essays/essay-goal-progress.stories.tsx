@@ -1,4 +1,4 @@
-import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
+import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

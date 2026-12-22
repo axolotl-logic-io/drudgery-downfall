@@ -1,4 +1,4 @@
-import { EssayTools } from "@/server/views/essays/essay-tools.tsx";
+import { EssayTools } from "@/components/features/essays/essay-tools.tsx";
 import type { EssayToolsView } from "@/shared/domain/essays/essay-words.ts";
 import { PASSAGE_ID } from "@/shared/domain/passages/passage.ts";
 import preview from "../../../../.storybook/preview.tsx";

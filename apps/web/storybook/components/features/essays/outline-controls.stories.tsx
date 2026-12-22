@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import {
   OutlineDock,
   OutlineTotals,
-} from "@/client/features/essays/outline-controls.tsx";
+} from "@/components/features/essays/outline-controls.tsx";
 import type { NodeId, OutlineNode } from "@/shared/domain/essays/outline.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { ADDRESS, CURRENT_ID, NODES } from "../../../fixtures/essays.ts";

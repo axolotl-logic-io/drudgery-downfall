@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { saveParagraphAction } from "@/actions/essays/essay-actions.ts";
-import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
+import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import { citationMarker } from "@/shared/domain/essays/citation.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";

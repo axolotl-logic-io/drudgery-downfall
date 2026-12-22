@@ -5,11 +5,11 @@ import {
   pinPassageAction,
   placePinnedPassageAction,
 } from "@/actions/passages/passage-pin-actions.ts";
-import { EssayPassageSection } from "@/client/features/essays/essay-passage-section.tsx";
 import { AllPassagesTable } from "@/client/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/client/features/grimoires/new-passage-dialog.tsx";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { PinnedZoteroReferences } from "@/client/features/zotero/zotero-references.tsx";
+import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { PinnedSection } from "@/components/ui/pinned-section.tsx";
 import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";

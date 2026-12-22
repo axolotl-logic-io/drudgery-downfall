@@ -3,7 +3,7 @@ import {
   CitationDetails,
   CitationPicker,
   CitationSheet,
-} from "@/client/features/essays/citation-sheet.tsx";
+} from "@/components/features/essays/citation-sheet.tsx";
 import type {
   Citation,
   CitationCollection,

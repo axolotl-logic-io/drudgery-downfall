@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { JSX, RefObject } from "react";
+import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { Icon } from "@/components/ui/icon.tsx";
@@ -9,7 +10,6 @@ import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/shared/domain/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/shared/domain/essays/outline.ts";
 import { paragraphPath } from "@/shared/paths/essay-path.ts";
-import { EssayGoalProgress } from "@/shared/presentation/essays/essay-goal-progress.tsx";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
 

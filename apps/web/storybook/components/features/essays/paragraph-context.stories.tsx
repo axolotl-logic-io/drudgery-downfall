@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import {
   ContextParagraph,
   ContextSheet,
-} from "@/client/features/essays/paragraph-context.tsx";
+} from "@/components/features/essays/paragraph-context.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";

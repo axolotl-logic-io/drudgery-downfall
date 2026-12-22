@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import { EssayPassageSection } from "@/client/features/essays/essay-passage-section.tsx";
+import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { outlineSummary } from "@/shared/domain/essays/outline.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { ADDRESS, NODES } from "../../../fixtures/essays.ts";

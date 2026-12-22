@@ -1,6 +1,6 @@
 import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
-import { ParagraphField } from "@/client/features/essays/paragraph-field.tsx";
+import { ParagraphField } from "@/components/features/essays/paragraph-field.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   CITATION,

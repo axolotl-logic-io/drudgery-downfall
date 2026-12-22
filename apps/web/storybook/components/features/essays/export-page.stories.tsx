@@ -1,4 +1,4 @@
-import { ExportPage } from "@/client/features/essays/export-page.tsx";
+import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
 import preview from "../../../../.storybook/preview.tsx";

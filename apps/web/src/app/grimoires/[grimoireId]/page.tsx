@@ -1,15 +1,15 @@
 import type { Viewport } from "next";
 import type { JSX } from "react";
 import { z } from "zod";
-import { EssayPage } from "@/client/features/essays/essay-page.tsx";
-import { ExportPage } from "@/client/features/essays/export-page.tsx";
-import { ParagraphEditor } from "@/client/features/essays/paragraph-editor.tsx";
 import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
 import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
 import { GrimoireSidePanel } from "@/client/features/grimoires/grimoire-side-panel.tsx";
 import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
 import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
+import { EssayPage } from "@/components/features/essays/essay-page.tsx";
+import { ExportPage } from "@/components/features/essays/export-page.tsx";
+import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { requireUser } from "@/server/auth/current-user.ts";

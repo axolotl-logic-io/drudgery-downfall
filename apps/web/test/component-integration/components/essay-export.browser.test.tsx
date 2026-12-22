@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { ExportPage } from "@/client/features/essays/export-page.tsx";
+import { ExportPage } from "@/components/features/essays/export-page.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import type { EssayExport } from "@/shared/domain/essays/essay-export.ts";
 import { NODE_ID } from "@/shared/domain/essays/outline.ts";
