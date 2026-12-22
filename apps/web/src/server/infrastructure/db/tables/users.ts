@@ -2,7 +2,6 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
-  index,
   integer,
   jsonb,
   pgTable,
@@ -71,22 +70,4 @@ export const users = pgTable(
       sql`${table.name} is null or (${table.name} = btrim(${table.name}) and ${table.name} <> '' and char_length(${table.name}) <= 60 and ${table.name} !~ '[{}\\r\\n]')`,
     ),
   ],
-);
-
-// The emailed sign-in links of builds before Better Auth, stored as the
-// SHA-256 of each link's token. No longer read or written: drop it once no
-// live build uses it.
-export const signInLinks = pgTable(
-  "login_links",
-  {
-    tokenHash: text("token_hash").primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (table) => [index("login_links_user_id_idx").on(table.userId)],
 );
