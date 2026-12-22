@@ -39,7 +39,7 @@ function ObsPreview({
     <figure className="grid min-w-0 content-start gap-2">
       <FieldHint as="figcaption">{TIMER_COPY.obsPreview}</FieldHint>
       <div
-        className="flex h-timer-preview flex-col rounded-box border border-line bg-background bg-center bg-cover bg-timer-preview"
+        className="flex h-timer-preview flex-col rounded-box border border-line bg-background bg-timer-preview bg-cover bg-center"
         data-timer-viewport="preview"
         {...themeAttributes(theme)}
       >

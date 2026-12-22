@@ -6,7 +6,7 @@ export function AddBox(props: ComponentProps<"form">): JSX.Element {
   return (
     <form
       {...props}
-      className="inset-shadow-add-box flex min-w-0 flex-col rounded-box border border-line bg-field p-3.5"
+      className="flex min-w-0 flex-col rounded-box border border-line bg-field p-3.5 inset-shadow-add-box"
     />
   );
 }
@@ -39,7 +39,7 @@ export function AddBoxField(props: ComponentProps<"input">): JSX.Element {
   return (
     <input
       {...props}
-      className="border-b-(length:--rule-width) min-h-target w-full min-w-0 border-line bg-transparent px-1 text-base text-foreground placeholder:text-muted placeholder:italic focus-visible:border-primary focus-visible:shadow-add-box-field focus-visible:outline-hidden aria-invalid:border-danger sm:text-lg"
+      className="min-h-target w-full min-w-0 border-line border-b-(length:--rule-width) bg-transparent px-1 text-base text-foreground placeholder:text-muted placeholder:italic focus-visible:border-primary focus-visible:shadow-add-box-field focus-visible:outline-hidden aria-invalid:border-danger sm:text-lg"
     />
   );
 }

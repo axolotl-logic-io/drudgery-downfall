@@ -32,8 +32,7 @@ async function readFeedbackTotals(user: UserId): Promise<FeedbackTotals> {
         const amount = (damage.get(id)?.amount ?? 0) + dealt;
         damage.set(id, { monster: { id, name }, amount });
       }
-    }
-    if (entry.kind === "slaying") {
+    } else if (entry.kind === "slaying") {
       const { id, name } = entry.monster;
       const count = (slain.get(id)?.count ?? 0) + 1;
       slain.set(id, { monster: { id, name }, count });

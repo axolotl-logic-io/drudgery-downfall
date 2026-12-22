@@ -103,7 +103,7 @@ function PinTable<Id extends string>({
                   </span>
                 )}
                 {shows !== undefined && (
-                  <span className="block pb-1.5 text-muted text-sm">
+                  <span className="block pb-1.5 text-sm text-muted">
                     {shows}
                   </span>
                 )}

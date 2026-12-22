@@ -41,11 +41,11 @@ function MonsterRow({
 }): JSX.Element {
   return (
     <li
-      className="grid grid-cols-1 items-center gap-x-4 gap-y-1.5 border-line/45 border-t p-2.5 text-foreground data-[locked=true]:bg-bestiary-locked data-[locked=true]:text-muted sm:grid-cols-bestiary"
+      className="grid grid-cols-1 items-center gap-x-4 gap-y-1.5 border-t border-line/45 p-2.5 text-foreground data-[locked=true]:bg-bestiary-locked data-[locked=true]:text-muted sm:grid-cols-bestiary"
       data-locked={locked}
     >
       <MonsterDetails monster={monster} />
-      <div className="wrap-anywhere text-sm sm:text-end">
+      <div className="text-sm wrap-anywhere sm:text-end">
         <p className="font-heading font-semibold">
           {PROFILE_COPY.slain(slayings?.count ?? 0)}
         </p>
@@ -75,7 +75,7 @@ function MasteryMeter({
   }
   return (
     <div className="group/mastery mt-2" data-mastered={mastered}>
-      <div className="mb-1 flex flex-wrap justify-between gap-x-2 text-muted text-xs tabular-nums group-data-[mastered=true]/mastery:font-bold group-data-[mastered=true]/mastery:text-primary">
+      <div className="mb-1 flex flex-wrap justify-between gap-x-2 text-xs text-muted tabular-nums group-data-[mastered=true]/mastery:font-bold group-data-[mastered=true]/mastery:text-primary">
         <span>{label}</span>
         <span>{PROFILE_COPY.masteryProgress(value, MASTERY_SLAYINGS)}</span>
       </div>

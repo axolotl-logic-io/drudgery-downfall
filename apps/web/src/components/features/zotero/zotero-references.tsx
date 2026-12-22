@@ -81,7 +81,7 @@ function ReferenceEntry({
       <WorksCitedText entry={entry}>
         {numerals !== undefined && numerals.length > 0 && (
           <sup
-            className="ms-0.5 font-initial font-semibold text-rubric text-xs"
+            className="ms-0.5 font-initial text-xs font-semibold text-rubric"
             aria-hidden="true"
           >
             {numerals.join(" ")}
@@ -132,12 +132,12 @@ function PinnedZoteroReferences({
       onPin={onPin}
     >
       {references.length === 0 && (
-        <p className="py-2 text-muted text-sm">{COPY.pinnedEmpty}</p>
+        <p className="py-2 text-sm text-muted">{COPY.pinnedEmpty}</p>
       )}
       {open.length > 0 && rows(list.name, open)}
       {buried.length > 0 && (
         <>
-          <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
+          <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-t border-line/50 text-sm first:border-t-0">
             <Button
               variant="chip"
               size="sm"
@@ -155,7 +155,7 @@ function PinnedZoteroReferences({
           </div>
           <div
             id={buriedId}
-            className="border-line/30 border-t py-1"
+            className="border-t border-line/30 py-1"
             hidden={expanded === false}
           >
             {rows(COPY.buried, buried)}
@@ -272,7 +272,7 @@ function ReferenceRow({
       <ReferenceEntry entry={reference.entry} numerals={numerals}>
         <span className="flex flex-wrap gap-3 text-sm">
           {reference.pending !== undefined && (
-            <span className="text-muted text-sm italic">{COPY.waiting}</span>
+            <span className="text-sm text-muted italic">{COPY.waiting}</span>
           )}
           {reference.href !== undefined && (
             <a
@@ -378,8 +378,8 @@ function ZoteroReferences({
   );
   const move = useCallback(
     (id: string, before: string | undefined): Promise<boolean> =>
-      new Promise<boolean>((saved) => {
-        edit({ kind: "move", id, before }, saved);
+      new Promise<boolean>((resolve) => {
+        edit({ kind: "move", id, before }, resolve);
       }),
     [edit],
   );
@@ -438,7 +438,7 @@ function ZoteroReferences({
       {open.length > 0 && (
         <div className={WORKS_COLUMNS}>
           <div
-            className="label-caps label-case @max-works/works:sr-only grid grid-cols-works gap-4 px-2.5 pb-1 font-label font-semibold text-label-ink text-sm tracking-(--label-tracking)"
+            className="grid grid-cols-works gap-4 px-2.5 pb-1 font-label text-sm font-semibold tracking-(--label-tracking) text-label-ink label-case label-caps @max-works/works:sr-only"
             aria-hidden="true"
           >
             <span className={WORKS_LABEL}>{ZOTERO_COPY.notes.works}</span>

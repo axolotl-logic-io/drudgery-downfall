@@ -47,7 +47,7 @@ function FieldFrame({
 }): JSX.Element {
   return (
     <div className={mergeClasses("field flex flex-col gap-1.5", className)}>
-      <label className="font-medium text-sm" htmlFor={wiring.id}>
+      <label className="text-sm font-medium" htmlFor={wiring.id}>
         {label}
       </label>
       {hint !== undefined && <FieldHint id={hintId}>{hint}</FieldHint>}
@@ -240,7 +240,7 @@ export function SelectControl({
           >
             <Combobox.Empty
               aria-label={COMBOBOX_COPY.searchStatus}
-              className="not-empty:px-2 not-empty:py-1 not-empty:text-sm text-muted"
+              className="text-muted not-empty:px-2 not-empty:py-1 not-empty:text-sm"
             >
               {COMBOBOX_COPY.noMatches}
             </Combobox.Empty>
@@ -250,13 +250,13 @@ export function SelectControl({
                   key={option.value}
                   value={option}
                   disabled={option.disabled}
-                  className="flex min-h-target cursor-default flex-col justify-center rounded-control px-2 py-1 text-sm data-highlighted:bg-field data-selected:font-semibold data-disabled:text-muted"
+                  className="flex min-h-target cursor-default flex-col justify-center rounded-control px-2 py-1 text-sm data-disabled:text-muted data-highlighted:bg-field data-selected:font-semibold"
                   aria-label={option.label}
                   aria-description={option.description}
                 >
                   <span>{option.label}</span>
                   {option.description !== undefined && (
-                    <span className="font-normal text-muted text-xs">
+                    <span className="text-xs font-normal text-muted">
                       {option.description}
                     </span>
                   )}

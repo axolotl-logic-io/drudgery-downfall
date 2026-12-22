@@ -36,7 +36,7 @@ function PinnedTiles({
         layout="tiles"
         tiles={tiles}
         onMove={onMove}
-        className="@folio:tile-columns-two grid grid-cols-folio-tiles gap-3"
+        className="grid grid-cols-folio-tiles gap-3 @folio:tile-columns-two"
       >
         {tiles.map(({ id, paired, card }) => (
           <ReorderableItem

@@ -62,7 +62,7 @@ function ScheduledTaskRow({
     label = HOME_COPY.uncheckScheduledTask(task.text);
   }
   return (
-    <li className="grid min-w-0 grid-cols-row-leading items-center gap-x-1.5 border-line/40 border-t py-1">
+    <li className="grid min-w-0 grid-cols-row-leading items-center gap-x-1.5 border-t border-line/40 py-1">
       <TaskCheck
         checked={task.checkedOff}
         busy={busy}
@@ -71,7 +71,7 @@ function ScheduledTaskRow({
         onChange={change}
       />
       <label
-        className="wrap-anywhere min-w-0 data-[completed=true]:text-muted data-[completed=true]:line-through"
+        className="min-w-0 wrap-anywhere data-[completed=true]:text-muted data-[completed=true]:line-through"
         data-completed={task.checkedOff || undefined}
         htmlFor={checkId}
       >
@@ -93,11 +93,11 @@ function ScheduleCard({
   const { questId, listId } = passage;
   return (
     <li
-      className="min-w-0 rounded-box border border-line/50 border-t-(--schedule-fill) border-t-4"
+      className="min-w-0 rounded-box border border-t-4 border-line/50 border-t-(--schedule-fill)"
       data-schedule-palette={passage.color}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 px-3 py-2">
-        <h4 className="wrap-anywhere min-w-0 font-semibold">
+        <h4 className="min-w-0 font-semibold wrap-anywhere">
           <Link
             className="inline-flex min-h-target items-center rounded-control underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
             href={grimoirePath(questId, listId)}
@@ -105,14 +105,14 @@ function ScheduleCard({
             {passage.name}
           </Link>
         </h4>
-        <ul className="flex flex-wrap justify-end gap-x-2 text-muted text-sm">
+        <ul className="flex flex-wrap justify-end gap-x-2 text-sm text-muted">
           {passage.hours.map((hours) => (
             <li key={hours.id}>
               {hoursLabel(hours.startMinute, hours.endMinute)}
             </li>
           ))}
         </ul>
-        <p className="wrap-anywhere w-full text-muted text-xs">
+        <p className="w-full text-xs wrap-anywhere text-muted">
           {passage.grimoire}
         </p>
       </div>
@@ -178,7 +178,7 @@ function HomeSchedules({
     );
   } else {
     content = (
-      <ul className="grid @lg:grid-cols-2 items-start gap-3">
+      <ul className="grid items-start gap-3 @lg:grid-cols-2">
         {shown.map((passage) => (
           <ScheduleCard
             busy={busy}
@@ -194,7 +194,7 @@ function HomeSchedules({
   return (
     <div className="@container flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <time className="text-muted text-sm" dateTime={date}>
+        <time className="text-sm text-muted" dateTime={date}>
           {HOME_COPY.scheduleDate(
             longWeekdayOf(date),
             longMonthOf(date),
@@ -202,7 +202,7 @@ function HomeSchedules({
           )}
         </time>
         {tasks.length > 0 && (
-          <p className="text-muted text-sm" aria-live="polite">
+          <p className="text-sm text-muted" aria-live="polite">
             {HOME_COPY.checkedOffCount(checked, tasks.length)}
           </p>
         )}

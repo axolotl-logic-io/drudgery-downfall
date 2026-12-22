@@ -89,7 +89,7 @@ function EssayNode({
   return (
     <ReorderableItem
       id={node.id}
-      className="relative flex min-w-0 items-center border-line/35 border-b data-[marked=true]:inset-shadow-outline-marked data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10"
+      className="relative flex min-w-0 items-center border-b border-line/35 data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10 data-[marked=true]:inset-shadow-outline-marked"
       data-outline-node={node.id}
       container={node.kind === "section"}
       depth={depth}
@@ -118,7 +118,7 @@ function EssayNode({
           {label}
         </Link>
       )}
-      <span className="shrink-0 ps-1 text-muted text-sm tabular-nums">
+      <span className="shrink-0 ps-1 text-sm text-muted tabular-nums">
         <span aria-hidden={true}>{size}</span>
         <span className="sr-only">{sizeLabel}</span>
       </span>

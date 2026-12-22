@@ -64,7 +64,7 @@ function GrimoireSidePanel({
     >
       <div className="flex min-w-0 flex-1 flex-col gap-8">{children}</div>
       <SidePanel
-        className="side-panel-quest side-panel-sidebar text-sm lg:z-(--z-dock)"
+        className="text-sm side-panel-quest side-panel-sidebar lg:z-(--z-dock)"
         dialogRef={dialogRef}
         trigger={{
           className: "side-panel-sidebar pointer-events-auto end-0",

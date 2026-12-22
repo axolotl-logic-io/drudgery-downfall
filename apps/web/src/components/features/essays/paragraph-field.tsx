@@ -249,7 +249,7 @@ function ParagraphField({
     // biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations.
     <div
       ref={fieldRef}
-      className="wrap-anywhere supports-[field-sizing:content]:field-sizing-content max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto whitespace-pre-wrap rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 supports-[field-sizing:content]:min-h-40"
+      className="max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:min-h-40"
       tabIndex={0}
       role="textbox"
       aria-label={COPY.paragraphText}
@@ -268,7 +268,7 @@ function ParagraphField({
   return (
     <div className="grid min-w-0 content-start gap-1">
       {field}
-      <p id={countId} className="text-end text-muted text-sm tabular-nums">
+      <p id={countId} className="text-end text-sm text-muted tabular-nums">
         {COPY.words(wordCount(draft))}
       </p>
     </div>

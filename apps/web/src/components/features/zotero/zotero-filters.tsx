@@ -78,7 +78,7 @@ function ZoteroFilterMenu({
           <span className="@max-zotero-filter:sr-only">{COPY.open}</span>
           {on > 0 && (
             <span
-              className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 font-bold text-on-primary text-xs"
+              className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-on-primary"
               aria-hidden="true"
             >
               {formatCount(on)}

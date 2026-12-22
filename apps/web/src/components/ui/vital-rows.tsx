@@ -33,7 +33,7 @@ export function VitalLabel({
   }
   return (
     <span
-      className={`flex items-center gap-2 whitespace-nowrap font-heading text-quest-title ${size}`}
+      className={`flex items-center gap-2 font-heading text-quest-title whitespace-nowrap ${size}`}
     >
       {children}
     </span>
@@ -46,7 +46,7 @@ export function VitalValue({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <span className="whitespace-nowrap text-end text-sm tabular-nums">
+    <span className="text-end text-sm whitespace-nowrap tabular-nums">
       {children}
     </span>
   );

@@ -48,12 +48,12 @@ function ReferenceChoice({
     >
       <WorksCitedText entry={entry} />
       {defaultText !== null && (
-        <span className="font-semibold text-muted text-sm">
+        <span className="text-sm font-semibold text-muted">
           {COPY.citationPreview(defaultText)}
         </span>
       )}
       {defaultText === null && (
-        <span className="font-semibold text-muted text-sm">
+        <span className="text-sm font-semibold text-muted">
           {COPY.citationNeedsSync}
         </span>
       )}
@@ -74,7 +74,7 @@ function CitationGroups({
         .filter(({ references }) => references.length > 0)
         .map(({ id, name, references }) => (
           <section className="grid" key={id}>
-            <h3 className="mt-2 mb-1 font-semibold text-muted text-sm">
+            <h3 className="mt-2 mb-1 text-sm font-semibold text-muted">
               {name}
             </h3>
             {references.map((reference) => (
@@ -201,7 +201,7 @@ function CitationDetails({
     setDraft(event.currentTarget.value);
   }, []);
   return (
-    <form className="wrap-anywhere grid min-w-0 gap-3" onSubmit={submit}>
+    <form className="grid min-w-0 gap-3 wrap-anywhere" onSubmit={submit}>
       <p>
         <WorksCitedText entry={citation.entry} hanging={false} />
       </p>
@@ -217,7 +217,7 @@ function CitationDetails({
           aria-describedby={hint}
           aria-invalid={invalid}
         />
-        <p id={hint} className="text-muted text-sm">
+        <p id={hint} className="text-sm text-muted">
           {COPY.defaultCitationText(citation.defaultText)}
         </p>
         {invalid === true && (

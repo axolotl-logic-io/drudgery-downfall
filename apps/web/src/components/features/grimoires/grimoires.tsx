@@ -314,7 +314,7 @@ function GrimoireSearchResults({
               }
               return (
                 <Card key={listId} className="px-3 py-1">
-                  <h3 className="flex flex-wrap items-center gap-x-2 font-heading font-semibold text-sm">
+                  <h3 className="flex flex-wrap items-center gap-x-2 font-heading text-sm font-semibold">
                     <GrimoireSeal quest={quest} />
                     <Link
                       className="inline-flex min-h-target items-center hover:underline"
@@ -324,7 +324,7 @@ function GrimoireSearchResults({
                     </Link>
                     <Icon name="chevron-right" />
                     <Link
-                      className="wrap-anywhere inline-flex min-h-target items-center hover:underline"
+                      className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
                       href={grimoirePath(quest.id, listId)}
                     >
                       <SearchHighlight text={name} query={query} />

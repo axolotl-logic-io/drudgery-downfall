@@ -25,7 +25,7 @@ function GoalProgress({
     status = ESSAY_COPY.goalRemaining(amount(remaining));
   }
   return (
-    <div className="grid min-w-0 gap-1 text-muted text-sm tabular-nums">
+    <div className="grid min-w-0 gap-1 text-sm text-muted tabular-nums">
       <p>{label}</p>
       <p>
         <strong className="text-foreground">

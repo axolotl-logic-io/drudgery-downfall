@@ -24,7 +24,7 @@ export function SignInPanel({
             {SITE_COPY.name}
           </Heading>
           <FolioDivider />
-          <p className="wrap-anywhere w-full text-start text-muted">{intro}</p>
+          <p className="w-full text-start wrap-anywhere text-muted">{intro}</p>
         </div>
         {children}
       </Panel>

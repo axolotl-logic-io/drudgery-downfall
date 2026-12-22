@@ -187,7 +187,7 @@ function PinnedGrimoireCard({
       place="grimoire-card"
       onPin={onPin}
     >
-      <div className="grid min-w-0 flex-1 @folio:grid-cols-2 grid-cols-1 content-start">
+      <div className="grid min-w-0 flex-1 grid-cols-1 content-start @folio:grid-cols-2">
         {shown.map((passage, index) => {
           const { list, href, contents, essay, zotero } = passage;
           let columns = "min-w-0";
@@ -236,12 +236,12 @@ function PinnedGrimoireCard({
           );
         })}
         {shown.length === 0 && (
-          <p className="col-span-full px-3 py-2 text-muted text-sm">
+          <p className="col-span-full px-3 py-2 text-sm text-muted">
             {emptyText}
           </p>
         )}
         {!add && (
-          <div className="col-span-full flex items-center justify-between gap-2 border-line/35 border-t px-3 text-muted text-xs">
+          <div className="col-span-full flex items-center justify-between gap-2 border-t border-line/35 px-3 text-xs text-muted">
             {summary}
             {open}
           </div>

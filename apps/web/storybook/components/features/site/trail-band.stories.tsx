@@ -9,7 +9,7 @@ import { THESIS_ID } from "../../../fixtures/passages.ts";
 const LONG_TITLE =
   "Chapter two: the argument for a longer, more careful account of the sources";
 const DUE_DETAILS: JSX.Element = (
-  <span className="text-muted text-sm">Due 2026-04-15</span>
+  <span className="text-sm text-muted">Due 2026-04-15</span>
 );
 const EDIT_ACTION: JSX.Element = (
   <button className="text-sm underline" type="button">

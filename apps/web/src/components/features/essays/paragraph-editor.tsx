@@ -49,16 +49,16 @@ function ConflictPanel({
 }): JSX.Element {
   const time = conflict.savedAt;
   return (
-    <aside className="wrap-anywhere grid min-w-0 content-start gap-2 rounded-control border border-line bg-background p-3">
+    <aside className="grid min-w-0 content-start gap-2 rounded-control border border-line bg-background p-3 wrap-anywhere">
       <Alert>{COPY.conflict}</Alert>
       <Heading as="h3">{COPY.savedText}</Heading>
-      <p className="text-muted text-sm">
+      <p className="text-sm text-muted">
         {COPY.savedBy(conflict.savedBy ?? COPY.unknownWriter)}
         <time dateTime={time.toISOString()}>
           {time.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
         </time>
       </p>
-      <p className="whitespace-pre-wrap font-heading text-lg">
+      <p className="font-heading text-lg whitespace-pre-wrap">
         {conflict.latest === undefined && COPY.paragraphRemoved}
         {conflict.latest !== undefined && paragraphText(conflict.latest)}
       </p>
@@ -254,7 +254,7 @@ function ParagraphEditor({
         >
           {title}
         </BackLink>
-        <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 whitespace-nowrap font-heading text-muted tabular-nums">
+        <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 font-heading whitespace-nowrap text-muted tabular-nums">
           <span>{COPY.paragraphPlace(index + 1, total)}</span>
           <Button disabled={!canSave} onClick={saveHere}>
             {COPY.save}

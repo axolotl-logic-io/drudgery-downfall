@@ -100,7 +100,7 @@ function DayChoices({
 }): JSX.Element {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="font-semibold text-sm">{COPY.days}</legend>
+      <legend className="text-sm font-semibold">{COPY.days}</legend>
       <div className="flex flex-wrap gap-1">
         {COPY.weekdays.map(([day, short], index) => (
           <label
@@ -130,7 +130,7 @@ function ColorChoices({
 }): JSX.Element {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="font-semibold text-sm">{COPY.color}</legend>
+      <legend className="text-sm font-semibold">{COPY.color}</legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {SCHEDULE_COLORS.map((choice) => (
           <label
@@ -256,14 +256,14 @@ function ScheduleRow({
   }, [remove, schedule]);
   return (
     <li
-      className="flex min-h-target items-center gap-2 border-line/40 border-t py-1 first:border-t-0"
+      className="flex min-h-target items-center gap-2 border-t border-line/40 py-1 first:border-t-0"
       data-schedule-palette={schedule.color}
     >
       <span
         aria-hidden="true"
         className="size-3 shrink-0 rounded-full bg-(--schedule-fill)"
       />
-      <span className="wrap-anywhere min-w-0 grow">{when}</span>
+      <span className="min-w-0 grow wrap-anywhere">{when}</span>
       <Button
         variant="icon"
         icon="pencil"
@@ -366,7 +366,7 @@ function ScheduleList({
   return (
     <>
       {schedules.length === 0 && (
-        <p className="text-muted text-sm italic">{COPY.none}</p>
+        <p className="text-sm text-muted italic">{COPY.none}</p>
       )}
       {schedules.length > 0 && (
         <ul className="flex flex-col">
@@ -436,12 +436,12 @@ function PassageSchedules({ questId, listId }: PassageAddress): JSX.Element {
   return (
     <section
       aria-label={COPY.heading}
-      className="grid gap-3 border-line/30 border-t pt-3"
+      className="grid gap-3 border-t border-line/30 pt-3"
     >
       <SectionLabel as="h2">{COPY.heading}</SectionLabel>
-      <p className="text-muted text-sm">{COPY.intro}</p>
+      <p className="text-sm text-muted">{COPY.intro}</p>
       {loaded === undefined && (
-        <p className="text-muted text-sm">{COPY.loading}</p>
+        <p className="text-sm text-muted">{COPY.loading}</p>
       )}
       {loaded !== undefined && (
         <ScheduleList passage={{ questId, listId }} first={loaded} />

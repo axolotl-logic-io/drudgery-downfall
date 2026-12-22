@@ -22,7 +22,7 @@ function rows(
     >
       {order.map((text) => (
         <ReorderableItem
-          className="flex items-center gap-2 border-line/35 border-b py-1"
+          className="flex items-center gap-2 border-b border-line/35 py-1"
           id={text}
           key={text}
         >

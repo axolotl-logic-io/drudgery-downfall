@@ -269,7 +269,7 @@ function SidePanel({
           aria-controls={panelId}
           aria-expanded={open}
           aria-label={closeLabel}
-          className={`${PANEL_TAB} start-full shadow-none hover-capable:panel-heading-hover:text-primary data-[side=right]:start-auto data-[side=right]:end-full`}
+          className={`${PANEL_TAB} start-full shadow-none data-[side=right]:start-auto data-[side=right]:end-full hover-capable:panel-heading-hover:text-primary`}
           data-side={side}
           id={closeId}
           onClick={collapse}
@@ -284,7 +284,7 @@ function SidePanel({
           data-side-panel-body=""
         >
           <div
-            className="sticky top-0 z-(--z-sticky-control) -mx-(--header-gutter) flex min-h-panel-tab-height items-center gap-4 border-line border-b bg-side-panel-surface px-header-gutter"
+            className="sticky top-0 z-(--z-sticky-control) -mx-(--header-gutter) flex min-h-panel-tab-height items-center gap-4 border-b border-line bg-side-panel-surface px-header-gutter"
             data-side-panel-heading=""
           >
             <label

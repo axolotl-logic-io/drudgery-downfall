@@ -45,7 +45,7 @@ function TaskCheck({
     marked = true;
   }
   return (
-    <span className="task-check group/task relative grid size-target shrink-0 place-items-center has-aria-disabled:opacity-60 has-disabled:opacity-60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:-outline-offset-(--focus-offset)">
+    <span className="task-check group/task relative grid size-target shrink-0 place-items-center has-disabled:opacity-60 has-aria-disabled:opacity-60 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-(--focus-offset) has-[:focus-visible]:outline-focus">
       <input
         aria-label={label}
         aria-disabled={marked}

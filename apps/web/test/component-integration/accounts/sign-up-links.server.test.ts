@@ -129,7 +129,10 @@ describe("sign up links", () => {
     const token = await request(email);
     const confirmed = await Promise.all([confirm(token), confirm(token)]);
 
-    expect(confirmed.toSorted()).toStrictEqual(["authenticated", "invalid"]);
+    expect(confirmed.toSorted((a, b) => a.localeCompare(b))).toStrictEqual([
+      "authenticated",
+      "invalid",
+    ]);
 
     const rows = await getDb()
       .select()

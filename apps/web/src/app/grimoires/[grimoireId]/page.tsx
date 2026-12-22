@@ -106,7 +106,7 @@ async function overviewOf(
   return (
     <PageWorkspace inset="quest">
       {quest.startingContext !== undefined && quest.startingContext !== "" && (
-        <p className="wrap-anywhere max-w-prose whitespace-pre-line text-muted">
+        <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
           {quest.startingContext}
         </p>
       )}

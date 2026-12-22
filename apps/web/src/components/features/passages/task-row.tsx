@@ -108,7 +108,7 @@ function TaskRow({
     menuLabel = PASSAGES_COPY.taskNumber(item.taskNumber);
     if (showNumber) {
       number = (
-        <span className="text-muted text-xs">
+        <span className="text-xs text-muted">
           {GRIMOIRES_PAGE_COPY.taskNumber(item.taskNumber)}
         </span>
       );

@@ -301,7 +301,7 @@ function EssayPage({
       className="list-page"
     >
       <div className="min-w-0">
-        <h2 className="ps-2 pb-1 font-semibold text-muted text-sm">
+        <h2 className="ps-2 pb-1 text-sm font-semibold text-muted">
           {COPY.outline}
         </h2>
         <OutlineTotals

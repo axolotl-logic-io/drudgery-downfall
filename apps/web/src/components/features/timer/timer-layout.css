@@ -153,12 +153,12 @@
     /* The countdown sits at the dial's centre with the phase above it, and
        the sprint's words and the next period below the dial. */
     &:where([data-timer-face="dial"] *):not(
-        :where(
-          [data-timer-face="dial"]
-            [data-timer-face]:not([data-timer-face="dial"])
-            *
-        )
-      ) {
+      :where(
+        [data-timer-face="dial"]
+          [data-timer-face]:not([data-timer-face="dial"])
+          *
+      )
+    ) {
       --timer-face-columns: 1fr;
       --timer-face-width: min(100%, 30rem);
       --timer-face-height: auto;
@@ -189,12 +189,12 @@
       --timer-hours-size: 2rem;
 
       &:where([data-timer-face="dial"] *):not(
-          :where(
-            [data-timer-face="dial"]
-              [data-timer-face]:not([data-timer-face="dial"])
-              *
-          )
-        ) {
+        :where(
+          [data-timer-face="dial"]
+            [data-timer-face]:not([data-timer-face="dial"])
+            *
+        )
+      ) {
         --timer-stage-padding: 0;
         --timer-face-columns: 1fr;
         --timer-face-width: min(100%, 15rem);
@@ -265,12 +265,12 @@
       }
 
       &:where([data-timer-face="dial"] *):not(
-          :where(
-            [data-timer-face="dial"]
-              [data-timer-face]:not([data-timer-face="dial"])
-              *
-          )
-        ) {
+        :where(
+          [data-timer-face="dial"]
+            [data-timer-face]:not([data-timer-face="dial"])
+            *
+        )
+      ) {
         container-type: inline-size;
         --timer-page-columns: 1fr;
         --timer-page-face-width: max(

@@ -15,7 +15,7 @@ function GrimoireSharingMark({
     return null;
   }
   return (
-    <span className="wrap-anywhere inline-flex max-w-full items-center rounded-control border border-line px-1.5 text-muted text-xs">
+    <span className="inline-flex max-w-full items-center rounded-control border border-line px-1.5 text-xs wrap-anywhere text-muted">
       {mark}
     </span>
   );

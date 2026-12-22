@@ -84,7 +84,7 @@ export default async function SignInLinkPage({
     const viewer = await currentUser();
     return (
       <SignInPanel intro={LINK_PAGE_COPY.expired}>
-        <p className="text-balance text-center">{LINK_PAGE_COPY.expiredNext}</p>
+        <p className="text-center text-balance">{LINK_PAGE_COPY.expiredNext}</p>
         {viewer === undefined && (
           <Link href={SIGN_IN_PATH} {...buttonAppearance({})}>
             {LINK_PAGE_COPY.logIn}

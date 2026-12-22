@@ -145,7 +145,7 @@ function SyncBar({
         </Button>
       )}
       {owner === true && zotero.pending > 0 && (
-        <span className="text-muted text-sm italic">
+        <span className="text-sm text-muted italic">
           {COPY.pending(waitingOf(zotero))}
         </span>
       )}

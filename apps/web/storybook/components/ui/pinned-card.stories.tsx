@@ -18,7 +18,7 @@ const meta = preview.meta({
     href: "/grimoires",
     heading: "h3",
     leading: <Icon className="text-primary" name="list-task" />,
-    details: <span className="text-muted text-sm">4 tasks</span>,
+    details: <span className="text-sm text-muted">4 tasks</span>,
     children: <p className="px-3 pb-2">Tighten the opening argument.</p>,
   },
 });

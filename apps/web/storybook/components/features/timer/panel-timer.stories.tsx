@@ -40,7 +40,7 @@ export const Running = meta.story({
           start: startTimer,
         }}
       >
-        <div className="side-panel-sidebar w-80 rounded-box border border-line bg-field p-4">
+        <div className="w-80 rounded-box border border-line bg-field p-4 side-panel-sidebar">
           <Story />
         </div>
       </TimerContext>
@@ -59,7 +59,7 @@ export const Idle = meta.story({
           start: startTimer,
         }}
       >
-        <div className="side-panel-sidebar w-80 rounded-box border border-line bg-field p-4">
+        <div className="w-80 rounded-box border border-line bg-field p-4 side-panel-sidebar">
           <Story />
         </div>
       </TimerContext>

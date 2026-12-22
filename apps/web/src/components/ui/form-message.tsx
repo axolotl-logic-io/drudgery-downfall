@@ -175,7 +175,7 @@ function FormStatus({
         <Icon name={emblem} size={iconSize} />
       </span>
       <div
-        className={`wrap-anywhere min-w-0 ${appearance.message}`}
+        className={`min-w-0 wrap-anywhere ${appearance.message}`}
         aria-live={live}
         role={role}
         ref={ref}
@@ -185,7 +185,7 @@ function FormStatus({
       </div>
       {actions !== undefined && (
         <div
-          className={`ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-2 empty:hidden ${appearance.actions}`}
+          className={`ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2 empty:hidden ${appearance.actions}`}
         >
           {actions}
         </div>

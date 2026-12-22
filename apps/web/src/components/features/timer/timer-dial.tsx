@@ -132,7 +132,7 @@ function TimerDial({
       <g mask={`url(#${frontMaskId})`}>
         {MARKER_ANGLES.map((angle) => (
           <g
-            className="group/marker data-[passed=true]:filter-(--timer-mark-glow) fill-none stroke-current text-(--timer-ornament-ink) data-[passed=true]:stroke-timer-marker-active data-[passed=true]:text-(--timer-marker-active) motion-safe:transition-timer-marker motion-safe:duration-160 motion-safe:ease-out"
+            className="group/marker motion-safe:transition-timer-marker fill-none stroke-current text-(--timer-ornament-ink) data-[passed=true]:stroke-timer-marker-active data-[passed=true]:text-(--timer-marker-active) data-[passed=true]:filter-(--timer-mark-glow) motion-safe:duration-160 motion-safe:ease-out"
             strokeWidth="1.2"
             data-passed={angle / FULL_TURN <= elapsedFraction}
             key={angle}

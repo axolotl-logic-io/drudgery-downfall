@@ -101,7 +101,7 @@ function StepDialog({
     <FormDialog {...dialog} open={open} onOpenAutoFocus={focusOnOpen}>
       <div className={STEP_LAYOUT} data-dialog-steps="" ref={stepRef}>
         <ol
-          className="all-small-caps -mt-1 flex list-none items-center gap-2 p-0 font-label font-semibold text-muted text-sm tracking-(--label-tracking)"
+          className="-mt-1 flex list-none items-center gap-2 p-0 font-label text-sm font-semibold tracking-(--label-tracking) text-muted all-small-caps"
           aria-label={label}
         >
           {steps.map((name, index) => {
@@ -119,7 +119,7 @@ function StepDialog({
               >
                 {index > 0 && <StepMark className="me-1" />}
                 <span
-                  className={`normal-caps inline-grid size-4.5 place-items-center rounded-full border text-step-number leading-none tracking-normal ${number}`}
+                  className={`inline-grid size-4.5 place-items-center rounded-full border text-step-number leading-none tracking-normal normal-caps ${number}`}
                   aria-hidden="true"
                 >
                   {formatCount(index + 1)}
@@ -189,21 +189,21 @@ function DialogChoice<Value extends string>({
       />
       <Icon className="text-line" line="glyph" name={icon} size="choice" />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-heading font-semibold leading-tight">
+        <span className="font-heading leading-tight font-semibold">
           {checked === true && (
             <StepMark className="me-1.5 inline-block align-middle" />
           )}
           {name}
         </span>
         <span
-          className={`text-muted leading-snug ${hintSize}`}
+          className={`leading-snug text-muted ${hintSize}`}
           id={`${id}-hint`}
         >
           {hint}
         </span>
         {contents !== undefined && (
           <span
-            className="mt-0.5 font-bold text-dense text-foreground"
+            className="mt-0.5 text-dense font-bold text-foreground"
             id={`${id}-contents`}
           >
             {contents}

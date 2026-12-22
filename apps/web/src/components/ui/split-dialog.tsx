@@ -108,7 +108,7 @@ function SplitPart({
         className="col-start-1 flex h-target items-center justify-center"
         aria-hidden="true"
       >
-        <span className="grid size-7 place-items-center rounded-full border border-line bg-surface font-heading font-semibold text-accent text-sm leading-none">
+        <span className="grid size-7 place-items-center rounded-full border border-line bg-surface font-heading text-sm leading-none font-semibold text-accent">
           {formatCount(number)}
         </span>
       </span>
@@ -273,7 +273,7 @@ function SplitDialog({
       }
       setSaving(true);
       setFailed(false);
-      let saved = false;
+      let saved: boolean;
       try {
         saved = await onSplit(texts);
       } catch {
@@ -317,7 +317,7 @@ function SplitDialog({
     >
       <figure className="flex min-w-0 flex-col gap-1.5">
         <figcaption className={SPLIT_LABEL}>{copy.original}</figcaption>
-        <blockquote className="wrap-anywhere border-(color:--rubric) whitespace-pre-wrap border-s-3 py-1 ps-3">
+        <blockquote className="border-s-3 border-(color:--rubric) py-1 ps-3 wrap-anywhere whitespace-pre-wrap">
           {text}
         </blockquote>
       </figure>
@@ -330,7 +330,7 @@ function SplitDialog({
         <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className={`mb-1.5 ${SPLIT_LABEL}`}>{copy.parts}</legend>
           {hint}
-          <ol className="relative flex flex-col gap-2 before:pointer-events-none before:absolute before:inset-y-half-target before:start-half-target before:border-line before:border-s before:border-dashed">
+          <ol className="relative flex flex-col gap-2 before:pointer-events-none before:absolute before:inset-y-half-target before:start-half-target before:border-s before:border-dashed before:border-line">
             {parts.map((part, index) => (
               <SplitPart
                 key={part.key}

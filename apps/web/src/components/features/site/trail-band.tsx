@@ -41,13 +41,13 @@ function TrailBand({
   }
   return (
     <div
-      className="group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-1.5 motion-safe:trail-shell-slide:transition-trail-panels max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start"
+      className="group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-1.5 max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset motion-safe:trail-shell-slide:transition-trail-panels lg:trail-site-docked:ms-trail-docked-start"
       data-has-details={hasDetails}
     >
       {parents.length > 0 && (
         <nav
           aria-label={SITE_COPY.breadcrumbs}
-          className="shrink-1000 text-muted text-sm"
+          className="shrink-1000 text-sm text-muted"
           data-breadcrumbs=""
         >
           <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5">
@@ -73,7 +73,7 @@ function TrailBand({
       )}
       {/* page-error.tsx finds the band's heading by data-trail-heading. */}
       <h1
-        className={`wrap-anywhere trail-title-clamp min-w-0 font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 sm:text-page-heading-phone ${INITIAL_LETTER_STYLE}`}
+        className={`min-w-0 trail-title-clamp font-(--display-weight) font-display text-section-heading leading-(--trail-heading-leading) tracking-(--display-tracking) wrap-anywhere max-sm:group-data-[has-details=true]/trail:flex-1 max-trail-compact:group-data-[has-details=true]/trail:ms-2 sm:text-page-heading-phone ${INITIAL_LETTER_STYLE}`}
         data-trail-heading=""
       >
         {current.label}

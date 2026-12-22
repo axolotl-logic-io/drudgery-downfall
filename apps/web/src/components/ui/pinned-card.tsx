@@ -88,12 +88,12 @@ function PinnedCard<Id extends string>({
       className={`flex h-full min-w-0 flex-col p-0 group-data-[tile-selected=true]/pinned-tile:border-primary ${className}`}
       ref={ref}
     >
-      <div className="pinned-head flex items-center gap-x-1 border-line/50 border-b px-1.5 py-1">
+      <div className="pinned-head flex items-center gap-x-1 border-b border-line/50 px-1.5 py-1">
         <ReorderHandle id={id} text={name} />
         {leading}
         <Heading
           id={headingId}
-          className="wrap-anywhere min-w-0 flex-auto ps-1 font-heading font-semibold text-base leading-snug"
+          className="min-w-0 flex-auto ps-1 font-heading text-base leading-snug font-semibold wrap-anywhere"
         >
           {title}
         </Heading>

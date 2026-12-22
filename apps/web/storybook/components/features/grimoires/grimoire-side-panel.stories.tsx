@@ -41,10 +41,10 @@ const meta = preview.meta({
     },
     children: (
       <div className="rounded-box border border-line bg-field p-6">
-        <h2 className="font-heading font-semibold text-lg">
+        <h2 className="font-heading text-lg font-semibold">
           Grimoire workspace
         </h2>
-        <p className="mt-2 text-muted text-sm">
+        <p className="mt-2 text-sm text-muted">
           Use the side panel trigger to open the grimoire sidebar with Essay,
           Notes, and Timer tabs.
         </p>

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";
 
-const DECIMAL_NUMBER = /^(?:[0-9]*\.)?[0-9]+(?:[eE][+-]?[0-9]+)?$/u;
+const DECIMAL_NUMBER = /^(?:[0-9]*\.)?[0-9]+(?:e[+-]?[0-9]+)?$/iu;
 
 const ESSAY_WORD_GOAL = z
   .string()

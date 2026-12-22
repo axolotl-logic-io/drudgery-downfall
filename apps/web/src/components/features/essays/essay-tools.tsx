@@ -22,13 +22,13 @@ function EssayTools({
   return (
     <div className="grid min-w-0 gap-2">
       {wordGoal === null && (
-        <p className="font-heading font-semibold text-2xl tabular-nums [&>span]:font-normal [&>span]:text-sm [&>span]:italic">
+        <p className="font-heading text-2xl font-semibold tabular-nums [&>span]:text-sm [&>span]:font-normal [&>span]:italic">
           {ESSAY_COPY.wordCount(count)}{" "}
           <span>{ESSAY_COPY.wordUnit(count)}</span>
         </p>
       )}
       {wordGoal !== null && (
-        <section className="grid gap-2 border-line/50 border-b pb-2">
+        <section className="grid gap-2 border-b border-line/50 pb-2">
           <h2 className="font-heading font-semibold">{ESSAY_COPY.goals}</h2>
           <EssayGoalProgress
             wordGoal={wordGoal}

@@ -105,6 +105,6 @@ export const CompactIncrementOne = meta.story({
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: INCREMENT_ONE }));
-    await expect(onIncrement).toHaveBeenCalled();
+    await expect(onIncrement).toHaveBeenCalledWith("1", expect.any(Function));
   },
 });

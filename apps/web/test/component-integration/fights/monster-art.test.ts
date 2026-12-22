@@ -34,7 +34,9 @@ const DRAWINGS: readonly string[] = [
 
 describe("the monster drawings", () => {
   test("include every monster and badge drawing in public/monsters/", () => {
-    expect([...FILES].sort()).toStrictEqual([...DRAWINGS].sort());
+    expect([...FILES].sort((a, b) => a.localeCompare(b))).toStrictEqual(
+      [...DRAWINGS].sort((a, b) => a.localeCompare(b)),
+    );
   });
 
   test.each(MONSTERS)("shows $name as a silhouette", async ({ id }) => {

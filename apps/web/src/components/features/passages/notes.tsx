@@ -115,7 +115,7 @@ function Notes(subject: MarginNotes): JSX.Element | null {
     }
     return (
       <NoteEntry key={note.id}>
-        <span className="absolute -start-note-key top-0 font-initial font-semibold text-rubric text-xs not-italic leading-snug">
+        <span className="absolute -start-note-key top-0 font-initial text-xs leading-snug font-semibold text-rubric not-italic">
           <span aria-hidden="true">{numeral}</span>
           <span className="sr-only">{COPY.key(numeral)}</span>
         </span>
@@ -149,7 +149,7 @@ function Notes(subject: MarginNotes): JSX.Element | null {
   return (
     <div
       ref={attach}
-      className="flex @works/works:w-64 @works/works:flex-none basis-full flex-col gap-2 @works/works:ps-4 ps-zotero-notes @works/works:pt-0 pt-1"
+      className="flex basis-full flex-col gap-2 ps-zotero-notes pt-1 @works/works:w-64 @works/works:flex-none @works/works:ps-4 @works/works:pt-0"
     >
       {visible.length > 0 && (
         <NoteList aria-label={COPY.heading} variant="margin">

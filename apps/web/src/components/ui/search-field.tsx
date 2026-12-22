@@ -71,7 +71,7 @@ function SearchField({
         value={value}
       />
       {value === "" && shortcut !== undefined && (
-        <kbd className="me-2 rounded-control border border-line px-1.5 font-mono text-muted text-xs">
+        <kbd className="me-2 rounded-control border border-line px-1.5 font-mono text-xs text-muted">
           {shortcut}
         </kbd>
       )}

@@ -26,11 +26,11 @@ function nonempty(value: string | undefined): string | undefined {
   return value;
 }
 
-const ENVIRONMENTS: readonly string[] = [
+const ENVIRONMENTS: ReadonlySet<string> = new Set([
   "production",
   "preview",
   "development",
-];
+]);
 const USAGE =
   'Usage: mise run ops:query production|preview|development "<sql>"';
 
@@ -38,7 +38,7 @@ async function query(args: readonly string[]): Promise<void> {
   const [environment, sql] = args;
   if (
     environment === undefined ||
-    !ENVIRONMENTS.includes(environment) ||
+    !ENVIRONMENTS.has(environment) ||
     sql === undefined ||
     sql.trim() === ""
   ) {

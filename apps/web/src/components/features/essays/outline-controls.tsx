@@ -23,7 +23,7 @@ function OutlineTotals({
   readonly wordGoal: number | null;
 }): JSX.Element {
   let totals: JSX.Element = (
-    <p className="text-muted text-sm tabular-nums">
+    <p className="text-sm text-muted tabular-nums">
       {COPY.summary(words, paragraphs)}
     </p>
   );
@@ -39,8 +39,8 @@ function OutlineTotals({
     );
   }
   return (
-    <div className={`border-line/55 border-y bg-surface p-2 ${layout}`}>
-      <p className="font-heading font-semibold text-sm">{COPY.essayTotal}</p>
+    <div className={`border-y border-line/55 bg-surface p-2 ${layout}`}>
+      <p className="font-heading text-sm font-semibold">{COPY.essayTotal}</p>
       {totals}
     </div>
   );

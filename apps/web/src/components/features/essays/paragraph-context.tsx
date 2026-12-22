@@ -95,12 +95,12 @@ function ContextParagraph({
   return (
     <Button
       variant="item"
-      className="block border-line/50 border-s-2"
+      className="block border-s-2 border-line/50"
       disabled={busy}
       onClick={select}
     >
       <span className="font-heading text-sm italic">{label}</span>
-      <span className="block whitespace-pre-wrap text-sm leading-relaxed">
+      <span className="block text-sm leading-relaxed whitespace-pre-wrap">
         {paragraphText(paragraph)}
       </span>
     </Button>

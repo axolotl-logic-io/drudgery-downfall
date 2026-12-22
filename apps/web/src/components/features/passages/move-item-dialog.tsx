@@ -79,10 +79,10 @@ function ItemMoveDialog({
       onCloseAutoFocus={closed}
     >
       <figure className="flex min-w-0 flex-col gap-1.5">
-        <figcaption className="label-caps label-case font-label font-semibold text-label-ink text-sm tracking-(--label-tracking)">
+        <figcaption className="font-label text-sm font-semibold tracking-(--label-tracking) text-label-ink label-case label-caps">
           {copy.original}
         </figcaption>
-        <blockquote className="wrap-anywhere border-(color:--rubric) whitespace-pre-wrap border-s-3 py-1 ps-3">
+        <blockquote className="border-s-3 border-(color:--rubric) py-1 ps-3 wrap-anywhere whitespace-pre-wrap">
           {item.text}
         </blockquote>
       </figure>

@@ -16,7 +16,7 @@ export default function SignUpPage(): JSX.Element {
   return (
     <SignInPanel intro={SIGNUP_COPY.intro}>
       <LinkRequestForm action={requestSignInLinkAction} words={LOGIN_COPY} />
-      <p className="text-balance text-center text-muted">
+      <p className="text-center text-balance text-muted">
         {SIGNUP_COPY.signInPrompt}{" "}
         <TextLink className="whitespace-nowrap" href="/login">
           {SIGNUP_COPY.signInLink}

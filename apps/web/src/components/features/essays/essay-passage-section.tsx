@@ -43,12 +43,12 @@ function EssayPassageSection({
       onPin={onPin}
     >
       {essay.sections.length === 0 && essay.paragraphs === 0 && (
-        <p className="py-2 text-muted text-sm">{ESSAY_COPY.pinnedEmpty}</p>
+        <p className="py-2 text-sm text-muted">{ESSAY_COPY.pinnedEmpty}</p>
       )}
       {essay.sections.length > 0 && (
         <ol
           aria-label={GRIMOIRE_OVERVIEW_COPY.pinned.sections}
-          className="wrap-anywhere list-decimal space-y-1 py-2 ps-6 text-muted text-sm marker:text-muted"
+          className="list-decimal space-y-1 py-2 ps-6 text-sm wrap-anywhere text-muted marker:text-muted"
         >
           {keyedSections(essay.sections).map(({ key, section }) => (
             <li key={key}>{section}</li>

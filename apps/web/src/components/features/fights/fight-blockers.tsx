@@ -12,7 +12,7 @@ function FightBlockers({
 }): JSX.Element {
   return (
     <ul
-      className={`wrap-anywhere mb-2.5 flex flex-col gap-1 text-sm ${className}`}
+      className={`mb-2.5 flex flex-col gap-1 text-sm wrap-anywhere ${className}`}
     >
       {blockers.map(({ text, action }) => (
         <li key={text}>
@@ -21,7 +21,7 @@ function FightBlockers({
             <>
               {" "}
               <TextLink
-                className="pointer-coarse:wrap-anywhere pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:min-w-target pointer-coarse:max-w-full pointer-coarse:items-center"
+                className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
                 href={action.href}
               >
                 {action.label}

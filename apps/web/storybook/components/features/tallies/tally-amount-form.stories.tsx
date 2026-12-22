@@ -75,6 +75,6 @@ export const EscapeCloses = meta.story({
     userEvent,
   }: Pick<StoryContext, "userEvent">): Promise<void> => {
     await userEvent.keyboard("{Escape}");
-    await expect(onClose).toHaveBeenCalled();
+    await expect(onClose).toHaveBeenCalledWith();
   },
 });

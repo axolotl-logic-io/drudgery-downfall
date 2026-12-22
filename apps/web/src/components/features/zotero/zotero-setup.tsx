@@ -58,13 +58,13 @@ function SetupStep({
       data-state={state}
     >
       <span
-        className="relative grid size-5.5 place-items-center rounded-full border border-line bg-field font-heading font-semibold text-xs group-data-[state=done]/setup-step:border-primary group-data-[state=now]/setup-step:border-(--rubric) group-data-[state=done]/setup-step:bg-primary group-data-[state=now]/setup-step:bg-(--rubric) group-data-[state=done]/setup-step:text-on-primary group-data-[state=now]/setup-step:text-field"
+        className="relative grid size-5.5 place-items-center rounded-full border border-line bg-field font-heading text-xs font-semibold group-data-[state=done]/setup-step:border-primary group-data-[state=done]/setup-step:bg-primary group-data-[state=done]/setup-step:text-on-primary group-data-[state=now]/setup-step:border-(--rubric) group-data-[state=now]/setup-step:bg-(--rubric) group-data-[state=now]/setup-step:text-field"
         aria-hidden="true"
       >
         {mark}
       </span>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="m-0 pt-0.5 font-heading font-semibold text-base leading-tight">
+        <h3 className="m-0 pt-0.5 font-heading text-base leading-tight font-semibold">
           {title}
         </h3>
         {children}
@@ -92,7 +92,7 @@ function CollectionTree({
     <ul className={`m-0 list-disc p-0 [&>li]:marker:text-transparent ${inset}`}>
       {nodes.map((node) => (
         <li key={node.key}>
-          <label className="relative flex min-h-9 pointer-coarse:min-h-target cursor-pointer items-center gap-2 rounded-control px-3 py-1 has-checked:bg-secondary-surface has-checked:font-semibold has-checked:before:absolute has-checked:before:start-1 has-checked:before:size-rule-mark has-checked:before:rotate-45 has-checked:before:bg-header-gold">
+          <label className="relative flex min-h-9 cursor-pointer items-center gap-2 rounded-control px-3 py-1 has-checked:bg-secondary-surface has-checked:font-semibold has-checked:before:absolute has-checked:before:start-1 has-checked:before:size-rule-mark has-checked:before:rotate-45 has-checked:before:bg-header-gold pointer-coarse:min-h-target">
             <input
               className="m-0 grid size-3.5 shrink-0 appearance-none place-items-center rounded-full border border-line bg-field checked:before:size-2 checked:before:rounded-full checked:before:bg-primary forced-colors:appearance-auto forced-colors:checked:before:content-none"
               type="radio"
@@ -101,9 +101,9 @@ function CollectionTree({
               defaultChecked={node.key === chosen}
               required={true}
             />
-            <span className="wrap-anywhere min-w-0">{node.name}</span>
+            <span className="min-w-0 wrap-anywhere">{node.name}</span>
             {node.count !== undefined && (
-              <span className="ms-auto shrink-0 text-muted text-xs">
+              <span className="ms-auto shrink-0 text-xs text-muted">
                 <span aria-hidden="true">{formatCount(node.count)}</span>
                 <span className="sr-only">{STEPS.count(node.count)}</span>
               </span>
@@ -143,7 +143,7 @@ function ConnectedStep({
   const title = (
     <>
       {STEPS.connected}{" "}
-      <small className="ms-1 font-body font-normal text-muted text-sm">
+      <small className="ms-1 font-body text-sm font-normal text-muted">
         <span className="sr-only">{COPY.connected(username)}</span>
         <span aria-hidden="true">{STEPS.connectedAs(username)}</span>
         <ConfirmDialog
@@ -176,7 +176,7 @@ function CheckmarksTitle(): JSX.Element {
   return (
     <>
       {STEPS.checkmarks}{" "}
-      <small className="ms-1 font-body font-normal text-muted text-sm">
+      <small className="ms-1 font-body text-sm font-normal text-muted">
         {STEPS.optional}
       </small>
     </>
@@ -228,7 +228,7 @@ function CreateForm({
             <fieldset className="flex flex-col gap-1 border-0 p-0">
               <legend className="sr-only">{COPY.collection}</legend>
               <FieldHint>{COPY.collectionHint}</FieldHint>
-              <div className="inset-shadow-collection-field max-h-52 overflow-y-auto rounded-control border border-line bg-field p-1">
+              <div className="max-h-52 overflow-y-auto rounded-control border border-line bg-field p-1 inset-shadow-collection-field">
                 <CollectionTree nodes={collections} chosen={collectionDraft} />
               </div>
             </fieldset>

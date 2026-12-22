@@ -25,7 +25,7 @@ function NoteEntry({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <li className="relative border-header-gold border-s ps-2.5">{children}</li>
+    <li className="relative border-s border-header-gold ps-2.5">{children}</li>
   );
 }
 
@@ -45,11 +45,11 @@ function NoteBody({
   return (
     <>
       <p
-        className={`wrap-anywhere m-0 whitespace-pre-line font-heading italic ${reading}`}
+        className={`m-0 font-heading wrap-anywhere whitespace-pre-line italic ${reading}`}
       >
         {text}
       </p>
-      <p className="wrap-anywhere m-0 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-muted text-xs [&>*+*]:before:me-1.5 [&>*+*]:before:inline-block [&>*+*]:before:no-underline [&>*+*]:before:content-(--content-note-separator)">
+      <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs wrap-anywhere text-muted [&>*+*]:before:me-1.5 [&>*+*]:before:inline-block [&>*+*]:before:no-underline [&>*+*]:before:content-(--content-note-separator)">
         {metadata}
       </p>
     </>

@@ -57,7 +57,7 @@ export const SearchMatch = meta.story({
 export const WithDetail = meta.story({
   args: {
     detail: "Every weekday",
-    badge: <span className="text-muted text-xs">#4</span>,
+    badge: <span className="text-xs text-muted">#4</span>,
   },
 });
 

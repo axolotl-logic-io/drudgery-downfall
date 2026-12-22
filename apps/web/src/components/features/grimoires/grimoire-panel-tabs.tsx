@@ -33,7 +33,7 @@ function GrimoirePanelTabs({
   const selected = useGrimoirePanelTab();
   return (
     <Tabs.Root
-      className="@container -mx-(--header-gutter) mx-0 mt-4 -mb-3 flex min-w-0 flex-1 flex-col"
+      className="@container mx-0 mt-4 -mb-3 flex min-w-0 flex-1 flex-col"
       value={selected}
       onValueChange={chooseGrimoirePanelTab}
     >

@@ -405,7 +405,7 @@ function ReorderableItem({
         <span
           aria-hidden="true"
           data-placement={row.edge}
-          className={`pointer-events-none absolute -start-(--reorder-offset) end-0 z-(--z-sticky-control) rounded-control border-primary border-t-2 data-[placement=inside]:inset-y-0 data-[placement=before]:top-0 data-[placement=after]:bottom-0 data-[placement=inside]:border-2 ${ROW_INDENTS[row.indent] ?? ""}`}
+          className={`pointer-events-none absolute -start-(--reorder-offset) end-0 z-(--z-sticky-control) rounded-control border-t-2 border-primary data-[placement=after]:bottom-0 data-[placement=before]:top-0 data-[placement=inside]:inset-y-0 data-[placement=inside]:border-2 ${ROW_INDENTS[row.indent] ?? ""}`}
         />
       )}
     </li>

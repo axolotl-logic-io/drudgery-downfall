@@ -13,8 +13,7 @@ import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 // How an action ended: it resolved, or it threw error.
 type Outcome =
-  | { readonly threw: false }
-  | { readonly threw: true; readonly error: unknown };
+  { readonly threw: false } | { readonly threw: true; readonly error: unknown };
 
 // Runs action, sync or async, to its outcome.
 async function settle(action: () => unknown): Promise<Outcome> {

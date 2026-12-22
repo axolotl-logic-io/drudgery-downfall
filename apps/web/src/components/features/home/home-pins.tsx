@@ -78,7 +78,7 @@ function HomePins({
                     <Icon name={ICONS[id]} className="shrink-0 text-primary" />
                   }
                   details={
-                    <span className="min-w-0 text-muted text-sm">{detail}</span>
+                    <span className="min-w-0 text-sm text-muted">{detail}</span>
                   }
                 >
                   <div className="px-3 pt-1 pb-2">{body}</div>

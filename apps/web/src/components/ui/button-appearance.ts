@@ -87,8 +87,7 @@ function buttonAppearance({
     compact = COMPACT;
     if (variant === "link") {
       compact += " px-1";
-    }
-    if (variant === "icon") {
+    } else if (variant === "icon") {
       compact += " w-(--action-small-size) px-0";
     }
   }

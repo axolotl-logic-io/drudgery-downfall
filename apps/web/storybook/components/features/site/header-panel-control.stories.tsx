@@ -51,7 +51,7 @@ export const WithSidePanel = meta.story({
       </div>
       <GrimoireSidePanel labels={PANEL_LABELS} panel={PANEL}>
         <div className="rounded-box border border-line bg-field p-6">
-          <p className="text-muted text-sm">
+          <p className="text-sm text-muted">
             The grimoire workspace sits below the header.
           </p>
         </div>

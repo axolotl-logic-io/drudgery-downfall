@@ -2,31 +2,32 @@
 // lint policy, and adds the scoped overrides for the site's files. Globs here
 // resolve from this folder.
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "root": false,
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": "//",
-  // Biome 2.5 matches plugin globs against the full file path.
+  // Plugin globs resolve from this folder, like the other globs here.
   "plugins": [
     {
       "path": "./lint/no-conditional-in-test.grit",
-      "includes": ["**/apps/web/test/**", "**/apps/web/**/*.test.{ts,tsx}"]
+      "includes": ["test/**", "**/*.test.{ts,tsx}"]
     },
     {
       "path": "./lint/test-fixture-scope.grit",
-      "includes": ["**/apps/web/test/**"]
+      "includes": ["test/**"]
     },
     {
       "path": "./lint/test-scratch-directory.grit",
       "includes": [
-        "**/apps/web/test/**",
-        "**/apps/web/**/*.{test,spec}.{js,jsx,ts,tsx,cjs,mjs,cts,mts}",
-        "!**/apps/web/test/support/scratch-directory.mts"
+        "test/**",
+        "**/*.{test,spec}.{js,jsx,ts,tsx,cjs,mjs,cts,mts}",
+        "!test/support/scratch-directory.mts"
       ]
     },
     {
       "path": "./lint/grit-fixtures.grit",
       "includes": [
-        "**/apps/web/test/**",
-        "!**/apps/web/test/component-integration/lint/lint-fixtures.ts"
+        "test/**",
+        "!test/component-integration/lint/lint-fixtures.ts"
       ]
     },
     "./lint/unique-test-locators.grit",
@@ -35,17 +36,17 @@
       "includes": [
         "**",
         // The touch target audit enumerates controls across all roles.
-        "!**/apps/web/test/component-integration/touch-targets-test-kit.ts",
+        "!test/component-integration/touch-targets-test-kit.ts",
         // The kit measures the closed frame and the portal slot without roles.
-        "!**/apps/web/test/support/parts/grimoire-panel/browser.ts",
+        "!test/support/parts/grimoire-panel/browser.ts",
         // An empty side panel header has no role or text to locate.
-        "!**/apps/web/test/support/parts/side-panel/{browser,playwright}.ts",
+        "!test/support/parts/side-panel/{browser,playwright}.ts",
         // The progress arc is identified by the dashed stroke it draws.
-        "!**/apps/web/test/support/progress-arc-test-kit.ts",
+        "!test/support/progress-arc-test-kit.ts",
         // The hydration helper finds the document marker and intersects locators.
-        "!**/apps/web/test/support/stable/playwright.ts",
+        "!test/support/stable/playwright.ts",
         // The timer kit measures unlabelled SVG shapes and their clip paths.
-        "!**/apps/web/test/support/timer/timer-test-kit.tsx"
+        "!test/support/timer/timer-test-kit.tsx"
       ]
     },
     {
@@ -53,9 +54,9 @@
       "includes": [
         "**",
         // The measurement primitive implements boxOfNow with boundingBox.
-        "!**/apps/web/test/support/stable/box.mts",
+        "!test/support/stable/box.mts",
         // These verbs implement the stable Playwright API using the raw API.
-        "!**/apps/web/test/support/stable/playwright.ts"
+        "!test/support/stable/playwright.ts"
       ]
     },
     "./lint/playwright-assertion-helpers.grit",
@@ -64,11 +65,11 @@
     // These rules validate the system runner configuration itself.
     {
       "path": "./lint/playwright-worker-count.grit",
-      "includes": ["**/apps/web/playwright.config.ts"]
+      "includes": ["**/playwright.config.ts"]
     },
     {
       "path": "./lint/playwright-system-budget.grit",
-      "includes": ["**/apps/web/playwright.config.ts"]
+      "includes": ["**/playwright.config.ts"]
     },
     "./lint/playwright-test-deadline.grit",
     {
@@ -76,64 +77,61 @@
       "includes": [
         "**",
         // Negative contract tests need readiness to fail before the test deadline.
-        "!**/apps/web/test/component-integration/stable/stable-playwright.spec.ts"
+        "!test/component-integration/stable/stable-playwright.spec.ts"
       ]
     },
     "./lint/browser-dom-assertions.grit",
     {
       "path": "./lint/react-context-aliases.grit",
-      "includes": ["**/apps/web/**/*.{ts,tsx,mts}"]
+      "includes": ["**/*.{ts,tsx,mts}"]
     },
     {
       "path": "./lint/stable-browser.grit",
       "includes": [
         "**",
         // The in-page contract test drives the native rendering APIs directly.
-        "!**/apps/web/test/component-integration/stable/in-page.browser.test.tsx",
+        "!test/component-integration/stable/in-page.browser.test.tsx",
         // The font kit explicitly registers and verifies each theme's test fonts.
-        "!**/apps/web/test/component-integration/themes/theme-fonts-test-kit.ts",
+        "!test/component-integration/themes/theme-fonts-test-kit.ts",
         // These verbs implement the stable browser API using the raw API.
-        "!**/apps/web/test/support/stable/browser.ts"
+        "!test/support/stable/browser.ts"
       ]
     },
     // Part kits must use their runner's stable API for actions.
     {
       "path": "./lint/stable-parts.grit",
-      "includes": ["**/apps/web/test/support/parts/**"]
+      "includes": ["test/support/parts/**"]
     },
     {
       "path": "./lint/server-route.grit",
-      "includes": [
-        "**/apps/web/src/app/**/page.tsx",
-        "**/apps/web/src/app/**/layout.tsx"
-      ]
+      "includes": ["src/app/**/page.tsx", "src/app/**/layout.tsx"]
     },
     {
       "path": "./lint/streamed-not-found.grit",
-      "includes": ["**/apps/web/src/**/*.{js,jsx,ts,tsx}"]
+      "includes": ["src/**/*.{js,jsx,ts,tsx}"]
     },
     {
       "path": "./lint/css-constructs.grit",
-      "includes": ["**/apps/web/src/**/*.css"]
+      "includes": ["src/**/*.css"]
     },
     {
       "path": "./lint/session-cookies.grit",
-      "includes": ["**", "!**/apps/web/test/support/playwright/log-in.ts"]
+      "includes": ["**", "!test/support/playwright/log-in.ts"]
     },
     {
       "path": "./lint/system-test-devices.grit",
       "includes": [
-        "**/apps/web/test/**",
+        "test/**",
         // The newDevice fixture owns context creation and cleanup.
-        "!**/apps/web/test/support/playwright/fixtures.ts"
+        "!test/support/playwright/fixtures.ts"
       ]
     },
     {
       "path": "./lint/zotero-sync.grit",
       "includes": [
-        "**/apps/web/test/**",
+        "test/**",
         // The Zotero part kit owns the Sync action and the wait for its reply.
-        "!**/apps/web/test/support/parts/zotero/playwright.ts"
+        "!test/support/parts/zotero/playwright.ts"
       ]
     }
   ],
@@ -143,6 +141,45 @@
     "includes": ["**", "!AGENTS.md", "!drizzle/meta", "!design"]
   },
   "overrides": [
+    // Biome's type inference doesn't follow these files' type guards, generic
+    // query results, reduce accumulators and ReturnType, so these typed rules
+    // report correct code there. tsc still checks the types.
+    {
+      "includes": [
+        "scripts/development/dev-address.ts",
+        "scripts/development/sign-in-link.ts",
+        "test/component-integration/scripts/ops/query.server.test.ts"
+      ],
+      "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
+    },
+    {
+      "includes": [
+        "src/server/writes/zotero/zotero-sync.ts",
+        "test/acceptance/move-between-grimoires.spec.ts",
+        "test/component-integration/app/dev-server.server.test.ts"
+      ],
+      "linter": { "rules": { "nursery": { "useAwaitThenable": "off" } } }
+    },
+    {
+      "includes": [
+        "test/component-integration/essays/essay-words.server.test.ts",
+        "test/component-integration/essays/sprint-words.server.test.ts"
+      ],
+      "linter": {
+        "rules": { "suspicious": { "noUnnecessaryConditions": "off" } }
+      }
+    },
+    // dependency-cruiser loads its rules from this default export, and
+    // noSecrets takes their path patterns for secrets.
+    {
+      "includes": [".dependency-cruiser.mjs"],
+      "linter": {
+        "rules": {
+          "security": { "noSecrets": "off" },
+          "style": { "noDefaultExport": "off" }
+        }
+      }
+    },
     // Playwright loads this configuration in Node.
     {
       "includes": ["playwright.config.ts"],
@@ -321,7 +358,7 @@
 
     // Playwright supplies the names of its browser and request options.
     {
-      "includes": ["playwright.config.ts"],
+      "includes": ["playwright.config.ts", "vitest.config.mts"],
       "linter": {
         "rules": {
           "style": {

@@ -19,7 +19,7 @@ function HealthChange({
 }): JSX.Element {
   return (
     <Tag
-      className={`whitespace-nowrap font-bold tabular-nums ${CHANGE_TONE[kind]}`}
+      className={`font-bold whitespace-nowrap tabular-nums ${CHANGE_TONE[kind]}`}
       data-kind={kind}
     >
       {children}

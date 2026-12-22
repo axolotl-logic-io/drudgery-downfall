@@ -64,8 +64,7 @@ type WriteRow = Row & { readonly savedCheckedOff: boolean };
 type RefusedChange = "missing" | "invalid-text" | "unchanged";
 type ForwardChange = Exclude<TaskChange, { kind: "undo" | "redo" }>;
 type StoredChange =
-  | RefusedChange
-  | { readonly after?: Row | undefined; readonly added?: Row[] };
+  RefusedChange | { readonly after?: Row | undefined; readonly added?: Row[] };
 
 interface PassageWrite {
   readonly tx: Transaction;

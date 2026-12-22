@@ -41,14 +41,13 @@ description = "Build the static Storybook site into build/storybook"
 run = "storybook build --output-dir build/storybook"
 
 [tasks.lint]
-description = "Biome, ESLint, React Doctor, the type check, and schema drift"
+description = "Biome, import boundaries, React Doctor, the type check, and schema drift"
 depends = ["db:check", "lint:doctor"]
 run = [
   "biome check --error-on-warnings",
   "next typegen",
   "tsc --noEmit",
-  # The shared ESLint config resolves Next.js paths from the repository root.
-  "cd ../.. && eslint apps/web --max-warnings 0",
+  "depcruise --config .dependency-cruiser.mjs src",
 ]
 
 [tasks."lint:doctor"]

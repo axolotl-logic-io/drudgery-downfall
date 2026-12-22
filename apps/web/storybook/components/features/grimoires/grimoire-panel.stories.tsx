@@ -71,7 +71,7 @@ function withSchedule(
   };
   return (Story: ComponentType): JSX.Element => (
     <TimerContext value={timer}>
-      <div className="min-w-0 max-w-sm">
+      <div className="max-w-sm min-w-0">
         <Story />
       </div>
     </TimerContext>

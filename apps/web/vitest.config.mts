@@ -165,9 +165,9 @@ const BROWSER_PROJECT = {
 function browserProvider(
   options: NonNullable<PlaywrightProviderOptions["contextOptions"]> = {},
 ): ReturnType<typeof playwright> {
-  const contextOptions = { ...options };
-  contextOptions.extraHTTPHeaders = browserHeaders;
-  return playwright({ contextOptions });
+  return playwright({
+    contextOptions: { ...options, extraHTTPHeaders: browserHeaders },
+  });
 }
 
 // A browser project whose pages are opened with the given context options.

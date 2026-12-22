@@ -32,7 +32,7 @@ function FinderLink({
   return (
     <Link
       {...props}
-      className={`wrap-anywhere min-h-target min-w-target max-w-full content-center font-heading font-semibold leading-snug after:absolute after:inset-0 hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-focus focus-visible:after:outline-offset-(--focus-offset) ${size}`}
+      className={`min-h-target max-w-full min-w-target content-center font-heading leading-snug font-semibold wrap-anywhere after:absolute after:inset-0 hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-(--focus-offset) focus-visible:after:outline-focus ${size}`}
       data-finder-link=""
     />
   );
@@ -44,7 +44,7 @@ function FinderTag({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-line px-1.5 text-muted text-xs leading-4.5">
+    <span className="inline-flex items-center gap-1 rounded-full border border-line px-1.5 text-xs leading-4.5 text-muted">
       {children}
     </span>
   );

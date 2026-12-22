@@ -10,7 +10,7 @@ const SETTING_TEXT =
 function settingBody(): JSX.Element {
   return (
     <>
-      <p className="text-muted text-sm">{SETTING_TEXT}</p>
+      <p className="text-sm text-muted">{SETTING_TEXT}</p>
       <p className="font-semibold">Ann Shteir</p>
     </>
   );
@@ -39,7 +39,7 @@ export const Empty = meta.story({
     id: "danger-zone",
     heading: "Delete account",
     children: (
-      <p className="text-muted text-sm">
+      <p className="text-sm text-muted">
         No settings are open to change in this section yet.
       </p>
     ),

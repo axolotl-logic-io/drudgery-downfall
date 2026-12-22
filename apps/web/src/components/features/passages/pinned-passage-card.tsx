@@ -41,7 +41,7 @@ function PinnedPassageCard({
         <Icon name={`list-${list.type}`} className="shrink-0 text-primary" />
       }
       details={
-        <span className="whitespace-nowrap text-muted text-sm">{size}</span>
+        <span className="text-sm whitespace-nowrap text-muted">{size}</span>
       }
       className={dropTargetClass}
       ref={ref}

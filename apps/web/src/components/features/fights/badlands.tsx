@@ -206,7 +206,7 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
       >
         <div
           aria-hidden="true"
-          className={`grid place-items-center border-line/50 border-e bg-background ${FIGHT_PORTRAIT_STRETCH_CLASSES}`}
+          className={`grid place-items-center border-e border-line/50 bg-background ${FIGHT_PORTRAIT_STRETCH_CLASSES}`}
         >
           <Icon line="glyph" name="lock" size="panel" />
         </div>
@@ -265,7 +265,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
         >
           {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
           <TextLink
-            className="wrap-anywhere min-w-target font-semibold"
+            className="min-w-target font-semibold wrap-anywhere"
             href="/"
             ref={focusFightLink}
           >
@@ -300,7 +300,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       {fight === undefined && blockers.length > 0 && (
         <FightBlockers blockers={blockers} className="mb-0 text-muted" />
       )}
-      <p className="mt-2 border-line/45 border-t pt-2 text-muted text-xs">
+      <p className="mt-2 border-t border-line/45 pt-2 text-xs text-muted">
         {FIGHTS_COPY.artCredit(
           <TextLink as="a" href={FIGHTS_COPY.artSource} key="source">
             {FIGHTS_COPY.artSourceName}

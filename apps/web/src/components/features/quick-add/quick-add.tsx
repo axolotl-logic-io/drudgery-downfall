@@ -93,7 +93,7 @@ function QuickAddCheckedOff({
         />
         <span>{QUICK_ADD_COPY.checkedOffLabel}</span>
       </label>
-      <p className="text-muted text-sm" id={hintId}>
+      <p className="text-sm text-muted" id={hintId}>
         {QUICK_ADD_COPY.checkedOffHint}
       </p>
     </div>

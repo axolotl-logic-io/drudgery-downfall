@@ -182,7 +182,8 @@ function pinGrimoire(
       .select({ id: grimoirePins.questId })
       .from(grimoirePins)
       .where(here);
-    if ((pin !== undefined) === pinned) {
+    const isPinned = pin !== undefined;
+    if (isPinned === pinned) {
       return "unchanged";
     }
     if (pinned) {

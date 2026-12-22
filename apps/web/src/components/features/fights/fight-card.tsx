@@ -40,7 +40,7 @@ function FightStatSheet({
   readonly monster: Monster;
 }): JSX.Element {
   return (
-    <dl className={`area-fight-stats mt-2 ${FIGHT_STAT_SHEET_CLASSES}`}>
+    <dl className={`mt-2 area-fight-stats ${FIGHT_STAT_SHEET_CLASSES}`}>
       <div>
         <dt>{FIGHTS_COPY.weakAgainstLabel}</dt>
         <dd>{FIGHTS_COPY.weakness(monster)}</dd>
@@ -61,7 +61,7 @@ function ResultEffects({
   return (
     <ul
       aria-label={FIGHTS_COPY.effects}
-      className="area-fight-progress flex flex-wrap gap-x-3 text-sm"
+      className="flex flex-wrap gap-x-3 text-sm area-fight-progress"
     >
       {experience > 0 && (
         <HealthChange as="li" kind="experience">
@@ -146,7 +146,7 @@ function FightPortrait({
   return (
     <div className={`flex flex-col ${figureLayout}`}>
       <div
-        className={`has-[+button]:border-(length:--action-line-width) relative w-full p-2.5 has-[+button]:rounded-t-action has-[+button]:rounded-b-none has-[+button]:border-line ${portraitStyle}`}
+        className={`relative w-full p-2.5 has-[+button]:rounded-t-action has-[+button]:rounded-b-none has-[+button]:border-(length:--action-line-width) has-[+button]:border-line ${portraitStyle}`}
         data-testid="fight-portrait"
       >
         <MonsterArt monster={monster} />
@@ -172,7 +172,7 @@ function FightOutcome({
 }): JSX.Element {
   return (
     <>
-      <p className="area-fight-action self-start justify-self-end rounded-full border border-current px-2.5 py-0.5 font-heading font-semibold text-muted text-sm group-data-[outcome=defeated]/fight:text-health group-data-[outcome=slaying]/fight:text-experience">
+      <p className="self-start justify-self-end rounded-full border border-current px-2.5 py-0.5 font-heading text-sm font-semibold text-muted area-fight-action group-data-[outcome=defeated]/fight:text-health group-data-[outcome=slaying]/fight:text-experience">
         {FIGHTS_COPY.outcome[result.outcome]}
       </p>
       <p className={FIGHT_LINE}>
@@ -315,7 +315,7 @@ function FightCardContents({
                   {FIGHTS_COPY.heading}
                 </h4>
                 {blockers.length === 0 && (
-                  <p className="mt-1 mb-2.5 text-muted text-sm">
+                  <p className="mt-1 mb-2.5 text-sm text-muted">
                     {FIGHTS_COPY.noMonster}
                   </p>
                 )}

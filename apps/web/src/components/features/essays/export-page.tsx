@@ -285,13 +285,13 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
           <Tabs.Panel
             key={name}
             value={name}
-            className="wrap-anywhere max-h-export-preview min-w-0 overflow-auto focus-visible:-outline-offset-2"
+            className="max-h-export-preview min-w-0 overflow-auto wrap-anywhere focus-visible:-outline-offset-2"
           >
             {format === name && (
               <div
                 ref={previewRef}
                 tabIndex={-1}
-                className={`wrap-anywhere min-w-0 ${previewAppearance(name)}`}
+                className={`min-w-0 wrap-anywhere ${previewAppearance(name)}`}
                 data-format={name}
               >
                 {name === "rich" && (
@@ -305,7 +305,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
                   </pre>
                 )}
                 {name === "markdown" && (
-                  <pre className="m-0 whitespace-pre-wrap font-export-mono text-sm leading-export-code">
+                  <pre className="m-0 font-export-mono text-sm leading-export-code whitespace-pre-wrap">
                     {exportMarkdown(blocks)}
                   </pre>
                 )}
@@ -314,7 +314,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
             )}
           </Tabs.Panel>
         ))}
-        <div className="grid border-line border-t bg-surface p-2">
+        <div className="grid border-t border-line bg-surface p-2">
           <Button onClick={exportNow} busy={preparing} disabled={preparing}>
             {action}
           </Button>

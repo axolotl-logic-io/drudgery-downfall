@@ -15,7 +15,7 @@ function grimoireOverviewBreadcrumb(grimoire: Grimoire): Breadcrumb {
   let details: Breadcrumb["details"] = null;
   if (deleted || grimoire.sharing.kind !== "private") {
     details = (
-      <p className="flex min-w-0 flex-wrap items-center gap-2 text-muted text-sm">
+      <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted">
         {deleted && (
           <span className="inline-flex items-center gap-2 rounded-action border border-line/60 bg-secondary-surface px-2 py-0.5 text-foreground before:size-1 before:rotate-45 before:bg-primary">
             {GRIMOIRE_STATUS_COPY.labels.deleted}

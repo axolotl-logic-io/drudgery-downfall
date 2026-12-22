@@ -126,10 +126,10 @@ function TallyCard({
   return (
     <div className="flex flex-col gap-3">
       <span className="flex flex-wrap items-baseline gap-2">
-        <span className="wrap-anywhere font-semibold text-3xl tabular-nums leading-none">
+        <span className="text-3xl leading-none font-semibold wrap-anywhere tabular-nums">
           {formatAmount(todayTotal)}
         </span>
-        <span className="text-muted text-xs">{TALLIES_COPY.today}</span>
+        <span className="text-xs text-muted">{TALLIES_COPY.today}</span>
       </span>
       <ol
         className="m-0 flex h-12 list-none items-end gap-1 p-0"
@@ -142,7 +142,7 @@ function TallyCard({
             data-today={date === today}
           >
             <span
-              className={`block min-h-0.5 rounded-t-bar bg-line/30 data-[sign=negative]:bg-danger not-data-zero:data-[sign=positive]:bg-primary group-data-[today=true]/day:outline-2 group-data-[today=true]/day:outline-primary group-data-[today=true]/day:outline-offset-1 ${BAR_HEIGHTS[barLevel(total, largest)] ?? "h-0"}`}
+              className={`block min-h-0.5 rounded-t-bar bg-line/30 group-data-[today=true]/day:outline-2 group-data-[today=true]/day:outline-offset-1 group-data-[today=true]/day:outline-primary data-[sign=negative]:bg-danger not-data-zero:data-[sign=positive]:bg-primary ${BAR_HEIGHTS[barLevel(total, largest)] ?? "h-0"}`}
               data-zero={Number(total) === 0 || undefined}
               data-sign={signOf(total)}
               aria-hidden="true"
@@ -157,8 +157,8 @@ function TallyCard({
           </li>
         ))}
       </ol>
-      <span className="flex items-baseline justify-between gap-2 border-line/40 border-t pt-2 tabular-nums">
-        <span className="text-muted text-xs">{TALLIES_COPY.total}</span>
+      <span className="flex items-baseline justify-between gap-2 border-t border-line/40 pt-2 tabular-nums">
+        <span className="text-xs text-muted">{TALLIES_COPY.total}</span>
         <strong>{formatAmount(tally.sum)}</strong>
       </span>
       {controls}
@@ -184,7 +184,7 @@ function CompactTally({
   }, [changes]);
   const total = tallyDays(tally, today, 1).at(-1)?.total ?? "0";
   return (
-    <span className="flex shrink-0 items-center gap-2 text-muted text-xs">
+    <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
       {TALLIES_COPY.todayAmount(formatAmount(total))}
       <Button
         variant="icon"

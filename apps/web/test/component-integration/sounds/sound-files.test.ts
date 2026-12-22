@@ -19,7 +19,9 @@ const PLAYED: readonly string[] = Object.values(SOUNDS).map(({ file }) => file);
 
 describe("the sound effects", () => {
   test("are the files in public/sounds/, each played", () => {
-    expect([...FILES].sort()).toStrictEqual([...new Set(PLAYED)].sort());
+    expect([...FILES].sort((a, b) => a.localeCompare(b))).toStrictEqual(
+      [...new Set(PLAYED)].sort((a, b) => a.localeCompare(b)),
+    );
   });
 
   test("are each named in the licence notice", () => {

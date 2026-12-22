@@ -36,9 +36,9 @@ function PendingRow({
     invited = PENDING_COPY.invitedBy(quest.invitedBy);
   }
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-line border-s-(--rubric) border-s-3 bg-field px-3 py-2 text-sm">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-(--rubric) bg-field px-3 py-2 text-sm">
       <SectionLabel>{PENDING_COPY.notice}</SectionLabel>
-      <span className="wrap-anywhere min-w-0 grow basis-48">
+      <span className="min-w-0 grow basis-48 wrap-anywhere">
         {invited} <strong>{quest.name}</strong>
       </span>
       <span className="flex flex-wrap gap-2">

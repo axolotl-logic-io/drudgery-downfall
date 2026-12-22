@@ -134,7 +134,7 @@ function MenuHeading({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="px-3 pt-2 pb-1 font-heading font-semibold text-rubric text-xs uppercase tracking-widest">
+    <div className="px-3 pt-2 pb-1 font-heading text-xs font-semibold tracking-widest text-rubric uppercase">
       {children}
     </div>
   );
@@ -247,7 +247,7 @@ function MenuLink({
 }
 
 function MenuSeparator(): JSX.Element {
-  return <Menu.Separator className="my-1 border-line/40 border-t" />;
+  return <Menu.Separator className="my-1 border-t border-line/40" />;
 }
 
 export {

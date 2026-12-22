@@ -151,15 +151,15 @@ function PersonRow({
   }
   return (
     <li
-      className="group grid grid-cols-control-row items-center gap-3 rounded-control not-first:rounded-t-none not-first:border-line/30 not-first:border-t p-2.5 hover:bg-field/60"
+      className="group grid grid-cols-control-row items-center gap-3 rounded-control p-2.5 not-first:rounded-t-none not-first:border-t not-first:border-line/30 hover:bg-field/60"
       data-role={role}
     >
-      <Seal className="font-normal group-data-[role=invited]:border group-data-[role=invited]:border-line group-data-[role=invited]:border-dashed group-data-[role=invited]:bg-transparent group-data-[role=invited]:text-muted">
+      <Seal className="font-normal group-data-[role=invited]:border group-data-[role=invited]:border-dashed group-data-[role=invited]:border-line group-data-[role=invited]:bg-transparent group-data-[role=invited]:text-muted">
         {initialOf(person.displayName)}
       </Seal>
       <span className="flex min-w-0 flex-col">
-        <span className="wrap-anywhere font-heading font-semibold">{name}</span>
-        <span className="text-muted text-sm group-data-[role=owner]:inline-flex group-data-[role=owner]:items-center group-data-[role=owner]:gap-1.5 group-data-[role=owner]:self-start group-data-[role=owner]:text-primary group-data-[role=invited]:italic group-data-[role=owner]:before:size-1 group-data-[role=owner]:before:rotate-45 group-data-[role=owner]:before:bg-primary">
+        <span className="font-heading font-semibold wrap-anywhere">{name}</span>
+        <span className="text-sm text-muted group-data-[role=invited]:italic group-data-[role=owner]:inline-flex group-data-[role=owner]:items-center group-data-[role=owner]:gap-1.5 group-data-[role=owner]:self-start group-data-[role=owner]:text-primary group-data-[role=owner]:before:size-1 group-data-[role=owner]:before:rotate-45 group-data-[role=owner]:before:bg-primary">
           {ROLE_LABELS[role]}
         </span>
       </span>
@@ -311,7 +311,7 @@ function GrimoireMembers({
     <PageWorkspace inset="quest">
       <header className="flex min-w-0 flex-col">
         <PassageHeader count={GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)} />
-        <p className="wrap-anywhere mt-2 max-w-prose whitespace-pre-line text-muted">
+        <p className="mt-2 max-w-prose wrap-anywhere whitespace-pre-line text-muted">
           {GRIMOIRE_MEMBERS_COPY.intro}
         </p>
       </header>
@@ -344,7 +344,7 @@ function GrimoireMembers({
           ))}
         </ul>
         {rows.length === 1 && (
-          <p className="text-muted text-sm">{GRIMOIRE_MEMBERS_COPY.alone}</p>
+          <p className="text-sm text-muted">{GRIMOIRE_MEMBERS_COPY.alone}</p>
         )}
       </section>
     </PageWorkspace>

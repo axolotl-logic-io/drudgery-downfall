@@ -130,7 +130,7 @@ function PageHeader({
         {trail}
         {schedule !== undefined && (
           <span
-            className="ms-auto me-(--trail-end) hidden max-w-1/3 shrink-0 truncate rounded-control border border-current/40 px-3 py-1 font-semibold text-sm sm:block"
+            className="ms-auto me-(--trail-end) hidden max-w-1/3 shrink-0 truncate rounded-control border border-current/40 px-3 py-1 text-sm font-semibold sm:block"
             data-schedule-label=""
             title={schedule.name}
           >

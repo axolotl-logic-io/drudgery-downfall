@@ -10,6 +10,6 @@ const meta = preview.meta({
 
 export const NotificationSpot = meta.story({
   render: () => (
-    <NotificationTarget className="relative min-h-16 rounded-box border border-line border-dashed" />
+    <NotificationTarget className="relative min-h-16 rounded-box border border-dashed border-line" />
   ),
 });

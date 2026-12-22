@@ -140,7 +140,7 @@ const mediaPlay: unknown = Object.getOwnPropertyDescriptor(
 function isMediaPlay(value: unknown): value is HTMLMediaElement["play"] {
   return typeof value === "function";
 }
-HTMLMediaElement.prototype.play = function playMuted(
+HTMLMediaElement.prototype.play = function play(
   this: HTMLMediaElement,
 ): Promise<void> {
   this.muted = true;

@@ -129,7 +129,7 @@ function Square({
   }
   return (
     <td
-      className="@max-streak-table:row-start-2 grid place-items-center self-stretch data-[current=true]:bg-period-current"
+      className="grid place-items-center self-stretch data-[current=true]:bg-period-current @max-streak-table:row-start-2"
       data-current={current}
     >
       {square}
@@ -167,7 +167,7 @@ function GrimoireRows({
     <tbody className="flex flex-col">
       <tr className={headingRow}>
         <th
-          className="wrap-anywhere col-span-full py-1 text-start font-semibold"
+          className="col-span-full py-1 text-start font-semibold wrap-anywhere"
           colSpan={dates.length + 2}
           scope="rowgroup"
         >
@@ -178,11 +178,11 @@ function GrimoireRows({
         const streak = lengths.get(row.number) ?? 0;
         return (
           <tr
-            className={`${STREAK_ROW} border-line/40 border-t nth-2:border-t-0`}
+            className={`${STREAK_ROW} border-t border-line/40 nth-2:border-t-0`}
             key={row.number}
           >
             <th
-              className="wrap-anywhere @max-streak-table:col-span-7 @max-streak-table:row-start-1 py-2 @max-streak-table:ps-0 ps-3 @max-streak-table:pt-2 @max-streak-table:pb-0 text-start font-normal"
+              className="py-2 ps-3 text-start font-normal wrap-anywhere @max-streak-table:col-span-7 @max-streak-table:row-start-1 @max-streak-table:ps-0 @max-streak-table:pt-2 @max-streak-table:pb-0"
               scope="row"
             >
               {row.text}
@@ -203,9 +203,9 @@ function GrimoireRows({
                 />
               );
             })}
-            <td className="@max-streak-table:col-start-8 @max-streak-table:row-span-2 @max-streak-table:row-start-1 pe-1 text-end tabular-nums">
+            <td className="pe-1 text-end tabular-nums @max-streak-table:col-start-8 @max-streak-table:row-span-2 @max-streak-table:row-start-1">
               <strong>{formatCount(streak)}</strong>
-              <span className="sr-only @max-streak-table:not-sr-only @max-streak-table:block @max-streak-table:text-muted @max-streak-table:text-xs">
+              <span className="sr-only @max-streak-table:not-sr-only @max-streak-table:block @max-streak-table:text-xs @max-streak-table:text-muted">
                 {HOME_COPY.streakUnit(streak, cadence)}
               </span>
             </td>
@@ -263,7 +263,7 @@ function CadenceTable({
                 />
               ))}
               <th
-                className="self-end py-1 text-end text-muted text-xs"
+                className="self-end py-1 text-end text-xs text-muted"
                 scope="col"
               >
                 {HOME_COPY.streakColumn}

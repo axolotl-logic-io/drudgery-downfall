@@ -27,7 +27,7 @@ function DateHeading({
   let name = (
     <>
       <span className="@max-streak-table:sr-only">{weekday}</span>
-      <span aria-hidden="true" className="@max-streak-table:inline hidden">
+      <span aria-hidden="true" className="hidden @max-streak-table:inline">
         {weekday.slice(0, 1)}
       </span>
     </>

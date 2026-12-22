@@ -45,7 +45,7 @@ async function isCheckoutServer(
     .catch(() => undefined);
   if (
     title?.status !== 0 ||
-    !title.stdout.trim().startsWith(NEXT_SERVER_TITLE)
+    !title.stdout.trimStart().startsWith(NEXT_SERVER_TITLE)
   ) {
     return false;
   }

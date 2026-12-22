@@ -77,7 +77,7 @@ export function AppearanceChoices({
       <div className={`grid max-w-md grid-cols-3 gap-3 pt-10 ${inset}`}>
         {THEME_SWATCHES.map(({ theme, attributes }) => (
           <label
-            className="group/appearance relative block min-h-target min-w-0 cursor-pointer rounded-control border-1 border-transparent p-1 focus-within:outline-dashed focus-within:outline-2 focus-within:outline-focus focus-within:outline-offset-(--focus-offset) hover:border-muted has-checked:border-primary"
+            className="group/appearance relative block min-h-target min-w-0 cursor-pointer rounded-control border-1 border-transparent p-1 focus-within:outline-2 focus-within:outline-offset-(--focus-offset) focus-within:outline-focus focus-within:outline-dashed hover:border-muted has-checked:border-primary"
             data-theme-choice=""
             key={theme}
             onPointerEnter={revealThemeName}
@@ -95,14 +95,14 @@ export function AppearanceChoices({
             />
             <span
               aria-hidden="true"
-              className={`theme-swatch bg-(image:--page-decoration) image-quality before:mask-(--orn-swatch) after:mask-(--orn-swatch-accent) relative block h-16 w-full transform-gpu rounded-control bg-background bg-cover before:inset-swatch-ornament before:hidden after:inset-swatch-ornament after:hidden supports-[mask:none]:after:block supports-[mask:none]:before:block ${ORNAMENT_MASK}`}
+              className={`theme-swatch relative block h-16 w-full transform-gpu rounded-control bg-(image:--page-decoration) bg-background bg-cover image-quality before:inset-swatch-ornament before:hidden before:mask-(--orn-swatch) after:inset-swatch-ornament after:hidden after:mask-(--orn-swatch-accent) supports-[mask:none]:before:block supports-[mask:none]:after:block ${ORNAMENT_MASK}`}
               {...attributes}
             />
             <span
-              className="invisible absolute start-1/2 bottom-full z-(--z-popover) -translate-x-1/2 pb-2 group-first/appearance:start-0 group-first/appearance:translate-x-0 group-last/appearance:start-auto group-last/appearance:end-0 group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible"
+              className="invisible absolute start-1/2 bottom-full z-(--z-popover) -translate-x-1/2 pb-2 group-first/appearance:start-0 group-first/appearance:translate-x-0 group-last/appearance:start-auto group-last/appearance:end-0 group-last/appearance:translate-x-0 group-not-data-tooltip-dismissed/appearance:group-focus-within/appearance:visible group-not-data-tooltip-dismissed/appearance:group-hover/appearance:visible"
               role="tooltip"
             >
-              <span className="block whitespace-nowrap rounded-control border border-line bg-surface px-2 py-1 text-foreground text-xs">
+              <span className="block rounded-control border border-line bg-surface px-2 py-1 text-xs whitespace-nowrap text-foreground">
                 {THEME_COPY.themes[theme]}
               </span>
             </span>

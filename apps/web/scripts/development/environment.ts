@@ -41,10 +41,10 @@ function localSettings(
     if (existsSync(file)) {
       try {
         settings = { ...settings, ...parseEnv(readFileSync(file, "utf8")) };
-      } catch (cause) {
+      } catch (error) {
         throw new Error(
           "Cannot read development configuration; check file permissions and syntax.",
-          { cause },
+          { cause: error },
         );
       }
     }

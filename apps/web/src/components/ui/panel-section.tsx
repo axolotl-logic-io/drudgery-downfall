@@ -11,7 +11,7 @@ export function PanelLabel({
 }): JSX.Element {
   return (
     <Tag
-      className="panel-label-case px-2 pt-2 pb-1 font-heading text-muted text-xs tracking-(--panel-label-tracking)"
+      className="px-2 pt-2 pb-1 font-heading text-xs tracking-(--panel-label-tracking) text-muted panel-label-case"
       id={id}
     >
       {children}
@@ -21,7 +21,7 @@ export function PanelLabel({
 
 export function PanelRule(): JSX.Element {
   return (
-    <hr className="bg-(image:--panel-separator) mx-1 my-2 h-(--panel-separator-size) border-0" />
+    <hr className="mx-1 my-2 h-(--panel-separator-size) border-0 bg-(image:--panel-separator)" />
   );
 }
 

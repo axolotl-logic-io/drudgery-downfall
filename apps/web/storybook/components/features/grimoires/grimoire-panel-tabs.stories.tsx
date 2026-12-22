@@ -58,9 +58,9 @@ export const Default = meta.story({
 export const EmptyPages = meta.story({
   args: {
     pages: {
-      essay: <p className="text-muted text-sm">{ESSAY_COPY.empty}</p>,
-      notes: <p className="text-muted text-sm">{ESSAY_COPY.notes.empty}</p>,
-      timer: <p className="text-muted text-sm">{TIMER_COPY.idle}</p>,
+      essay: <p className="text-sm text-muted">{ESSAY_COPY.empty}</p>,
+      notes: <p className="text-sm text-muted">{ESSAY_COPY.notes.empty}</p>,
+      timer: <p className="text-sm text-muted">{TIMER_COPY.idle}</p>,
     },
   },
 });

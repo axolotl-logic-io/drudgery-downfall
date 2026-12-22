@@ -153,7 +153,7 @@ function PassageCardTasks({
         ref={sectionRef}
       >
         {children}
-        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-line/50 border-t text-sm first:border-t-0">
+        <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-t border-line/50 text-sm first:border-t-0">
           {add}
         </div>
       </PinnedPassageCard>
@@ -168,7 +168,7 @@ function PassageCardTasks({
         className={`min-w-0 px-3 pt-1 pb-2 ${card.className ?? ""}`}
       >
         {card.heading === true && (
-          <h4 className="grimoire-card-passage-heading font-heading font-semibold text-sm">
+          <h4 className="font-heading text-sm font-semibold grimoire-card-passage-heading">
             {list.name}
             {list.type === "task" && (
               <>
@@ -183,7 +183,7 @@ function PassageCardTasks({
         </ul>
       </section>
       {card.footer !== undefined && (
-        <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-line/35 border-t px-3 text-muted text-xs">
+        <div className="order-last col-span-full flex flex-wrap items-center justify-between gap-x-2 border-t border-line/35 px-3 text-xs text-muted">
           {add}
           {card.footer}
         </div>

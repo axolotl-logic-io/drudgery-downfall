@@ -134,7 +134,9 @@ const TAB_ROW_NAVIGATIONS: readonly string[] = [];
 
 // The tab lists that aren't one row by design: the quest sidebar's six
 // tabs, which wrap so that every one shows in its narrow width.
-const WRAPPING_TAB_PASSAGES: readonly string[] = [TIMER_COPY.heading];
+const WRAPPING_TAB_PASSAGES: ReadonlySet<string> = new Set([
+  TIMER_COPY.heading,
+]);
 
 function tabRows(): ReturnType<typeof page.getByRole>[] {
   return [
@@ -143,7 +145,7 @@ function tabRows(): ReturnType<typeof page.getByRole>[] {
       .all()
       .filter(
         (row) =>
-          !WRAPPING_TAB_PASSAGES.includes(
+          !WRAPPING_TAB_PASSAGES.has(
             row.element().getAttribute("aria-label") ?? "",
           ),
       ),

@@ -19,7 +19,7 @@ function BackLink({
       {...props}
     >
       <Icon name="chevron-left" className="size-4" line="glyph" />
-      <span className="wrap-anywhere min-w-0">{children}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
     </Link>
   );
 }
