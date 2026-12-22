@@ -2,11 +2,22 @@
 
 import { type JSX, useCallback, useId, useRef, useState } from "react";
 import { changeFightAction } from "@/actions/fights/fight-actions.ts";
-import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
+import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
+import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
 import {
   FightHitPoints,
   FightPortrait,
-} from "@/client/features/fights/fight-card.tsx";
+} from "@/components/features/fights/fight-card.tsx";
+import {
+  FIGHT_HEADING_CLASSES,
+  FIGHT_LABEL_CLASSES,
+  FIGHT_PORTRAIT_STRETCH_CLASSES,
+  FIGHT_STAT_SHEET_CLASSES,
+} from "@/components/features/fights/fight-classes.ts";
+import {
+  MonsterAttackStat,
+  MonsterMedallion,
+} from "@/components/features/fights/monster-details.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 import { Notice } from "@/components/ui/form-message.tsx";
@@ -27,17 +38,6 @@ import {
   type Monster,
   type MonsterId,
 } from "@/shared/domain/fights/monsters.ts";
-import type { BadlandsView } from "@/shared/presentation/fights/badlands-view.ts";
-import {
-  FIGHT_HEADING_CLASSES,
-  FIGHT_LABEL_CLASSES,
-  FIGHT_PORTRAIT_STRETCH_CLASSES,
-  FIGHT_STAT_SHEET_CLASSES,
-} from "@/shared/presentation/fights/fight-classes.ts";
-import {
-  MonsterAttackStat,
-  MonsterMedallion,
-} from "@/shared/presentation/fights/monster-details.tsx";
 
 // Starts a fight with a monster.
 type Choose = (monster: MonsterId) => void;

@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { FormStatus } from "@/components/ui/form-message.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { EXPERIENCE_COPY } from "@/copy/experience.ts";
@@ -21,7 +22,6 @@ import type {
   MonsterSlayings,
 } from "@/shared/domain/experience/feedback-totals.ts";
 import type { UserId } from "@/shared/domain/ids.ts";
-import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
 
 interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;

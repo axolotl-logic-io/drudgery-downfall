@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { FightCard } from "@/client/features/fights/fight-card.tsx";
 import { HomePins } from "@/client/features/home/home-pins.tsx";
 import { HomeSchedules } from "@/client/features/home/home-schedules.tsx";
 import { StreakTable } from "@/client/features/home/streak-table.tsx";
+import { FightCard } from "@/components/features/fights/fight-card.tsx";
+import { fightView } from "@/components/features/fights/fight-view.ts";
 import {
   PageWorkspace,
   WorkspaceContent,
@@ -21,7 +22,6 @@ import { Vitals } from "@/server/views/health/vitals.tsx";
 import type { StreakGrimoire } from "@/shared/domain/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/shared/domain/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/shared/domain/streaks/streaks.ts";
-import { fightView } from "@/shared/presentation/fights/fight-view.ts";
 import type { HomeWidgetView } from "@/shared/presentation/home/home-widget-view.ts";
 
 // One cadence's Home widget: its streak table and when its streaks start.

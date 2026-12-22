@@ -1,4 +1,4 @@
-import { Badlands } from "@/client/features/fights/badlands.tsx";
+import { Badlands } from "@/components/features/fights/badlands.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { BestiaryRow } from "@/shared/domain/fights/bestiary.ts";
 import { FIGHT_ID } from "@/shared/domain/fights/fight.ts";

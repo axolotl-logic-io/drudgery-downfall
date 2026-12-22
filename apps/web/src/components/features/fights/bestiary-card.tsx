@@ -1,4 +1,8 @@
 import type { JSX } from "react";
+import {
+  MonsterDetails,
+  UnlockCircle,
+} from "@/components/features/fights/monster-details.tsx";
 import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { HOME_COPY } from "@/copy/home.ts";
@@ -9,10 +13,6 @@ import {
   type BestiaryRow,
   MASTERY_SLAYINGS,
 } from "@/shared/domain/fights/bestiary.ts";
-import {
-  MonsterDetails,
-  UnlockCircle,
-} from "@/shared/presentation/fights/monster-details.tsx";
 
 const SLAYING_DATE = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",

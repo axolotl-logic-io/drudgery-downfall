@@ -1,10 +1,10 @@
 import type { JSX, ReactNode } from "react";
+import { FIGHT_STAT_CLASSES } from "@/components/features/fights/fight-classes.ts";
+import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
+import { BADGE_MASK } from "@/components/features/fights/monster-art-classes.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import type { Monster } from "@/shared/domain/fights/monsters.ts";
-import { FIGHT_STAT_CLASSES } from "@/shared/presentation/fights/fight-classes.ts";
-import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
-import { BADGE_MASK } from "@/shared/presentation/fights/monster-art-classes.ts";
 
 function MonsterAttackStat({
   monster,

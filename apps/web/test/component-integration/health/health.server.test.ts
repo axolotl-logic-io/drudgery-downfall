@@ -3,6 +3,7 @@ import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
 import { getDb } from "@/server/infrastructure/db/client.ts";
 import { grimoireMembers } from "@/server/infrastructure/db/tables/grimoire-members.ts";
 import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
@@ -31,7 +32,6 @@ import {
   localDate,
   startOfDate,
 } from "@/shared/domain/streaks/streaks.ts";
-import type { BadlandsView } from "@/shared/presentation/fights/badlands-view.ts";
 import {
   fixtureMonster,
   GLUTTON,

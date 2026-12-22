@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { Badlands } from "@/client/features/fights/badlands.tsx";
+import { Badlands } from "@/components/features/fights/badlands.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { pageTitle } from "@/copy/site.ts";
 import { requireUser } from "@/server/auth/current-user.ts";

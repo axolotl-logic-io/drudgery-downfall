@@ -1,4 +1,3 @@
-import { MONSTERS } from "@/shared/domain/fights/monsters.ts";
 import {
   MonsterAttackStat,
   MonsterAttacks,
@@ -7,7 +6,8 @@ import {
   MonsterDetails,
   MonsterMedallion,
   UnlockCircle,
-} from "@/shared/presentation/fights/monster-details.tsx";
+} from "@/components/features/fights/monster-details.tsx";
+import { MONSTERS } from "@/shared/domain/fights/monsters.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

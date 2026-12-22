@@ -2,7 +2,18 @@
 
 import Link from "next/link";
 import { type JSX, type ReactNode, useCallback, useId, useRef } from "react";
-import { FightBlockers } from "@/client/features/fights/fight-blockers.tsx";
+import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
+import {
+  FIGHT_HEADING_CLASSES,
+  FIGHT_LABEL_CLASSES,
+  FIGHT_PORTRAIT_STRETCH_CLASSES,
+  FIGHT_STAT_SHEET_CLASSES,
+  MONSTER_NAME_CLASSES,
+} from "@/components/features/fights/fight-classes.ts";
+import type { FightView } from "@/components/features/fights/fight-view.ts";
+import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
+import { MONSTER_INK } from "@/components/features/fights/monster-art-classes.ts";
+import { MonsterAttackStat } from "@/components/features/fights/monster-details.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { buttonAppearance } from "@/components/ui/button-appearance.ts";
 import { HealthChange } from "@/components/ui/health-change.tsx";
@@ -20,17 +31,6 @@ import { useFlee } from "@/hooks/use-flee.ts";
 import type { FightInProgress } from "@/shared/domain/fights/fight.ts";
 import type { Monster } from "@/shared/domain/fights/monsters.ts";
 import type { FightResult } from "@/shared/domain/health/health.ts";
-import {
-  FIGHT_HEADING_CLASSES,
-  FIGHT_LABEL_CLASSES,
-  FIGHT_PORTRAIT_STRETCH_CLASSES,
-  FIGHT_STAT_SHEET_CLASSES,
-  MONSTER_NAME_CLASSES,
-} from "@/shared/presentation/fights/fight-classes.ts";
-import type { FightView } from "@/shared/presentation/fights/fight-view.ts";
-import { MonsterArt } from "@/shared/presentation/fights/monster-art.tsx";
-import { MONSTER_INK } from "@/shared/presentation/fights/monster-art-classes.ts";
-import { MonsterAttackStat } from "@/shared/presentation/fights/monster-details.tsx";
 
 const FIGHT_LINE = "area-fight-line font-heading text-muted text-sm italic";
 

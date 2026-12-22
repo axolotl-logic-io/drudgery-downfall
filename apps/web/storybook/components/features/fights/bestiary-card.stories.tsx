@@ -1,4 +1,4 @@
-import { BestiaryCard } from "@/server/views/fights/bestiary-card.tsx";
+import { BestiaryCard } from "@/components/features/fights/bestiary-card.tsx";
 import {
   type Bestiary,
   bestiaryOf,

@@ -1,4 +1,4 @@
-import { FightCard } from "@/client/features/fights/fight-card.tsx";
+import { FightCard } from "@/components/features/fights/fight-card.tsx";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { FIGHT_ID } from "@/shared/domain/fights/fight.ts";
 import {

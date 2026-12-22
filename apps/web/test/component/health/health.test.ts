@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { fightView } from "@/components/features/fights/fight-view.ts";
 import {
   EVENT_KIND_WEIGHTS,
   NO_EVENTS,
@@ -11,7 +12,6 @@ import {
   type RecordedEvent,
   type WatchedTask,
 } from "@/shared/domain/health/health.ts";
-import { fightView } from "@/shared/presentation/fights/fight-view.ts";
 import {
   type FixtureActivityFacts,
   fixtureActivity,

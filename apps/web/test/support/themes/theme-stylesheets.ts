@@ -73,7 +73,7 @@ function colorUtilities(): ReadonlyMap<string, string> {
 const FEATURE_STYLES = Object.values(
   import.meta.glob<string>(
     [
-      "/src/client/features/fights/fight-layout.css",
+      "/src/components/features/fights/fight-layout.css",
       "/src/shared/presentation/timer/timer-layout.css",
     ],
     { query: "?raw", import: "default", eager: true },

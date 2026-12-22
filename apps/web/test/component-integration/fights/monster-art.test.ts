@@ -5,11 +5,11 @@
 
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
-import { MONSTERS } from "@/shared/domain/fights/monsters.ts";
 import {
   BADGE_MASK,
   MONSTER_MASK,
-} from "@/shared/presentation/fights/monster-art-classes.ts";
+} from "@/components/features/fights/monster-art-classes.ts";
+import { MONSTERS } from "@/shared/domain/fights/monsters.ts";
 
 const FILES: readonly string[] = Object.keys(
   import.meta.glob("/public/monsters/*", { query: "?url", import: "default" }),

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
+import { MONSTER_MASK } from "@/components/features/fights/monster-art-classes.ts";
 import type { Monster } from "@/shared/domain/fights/monsters.ts";
-import { MONSTER_MASK } from "@/shared/presentation/fights/monster-art-classes.ts";
 
 // The monster's name beside the drawing gives it its meaning.
 function MonsterArt({
