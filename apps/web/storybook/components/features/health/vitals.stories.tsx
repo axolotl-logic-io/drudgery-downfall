@@ -1,7 +1,7 @@
 import { Vitals } from "@/components/features/health/vitals.tsx";
-import { MAX_HEALTH } from "@/data/health.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
-import { experienceOf } from "@/shared/rules/experience/experience.ts";
+import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const CHECKING_OFF_STEPS = 40;

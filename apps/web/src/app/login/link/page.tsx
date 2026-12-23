@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { JSX } from "react";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { Notice } from "@/components/base/form-message.tsx";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { INVITATION_LINK_COPY } from "@/copy/grimoire-members.ts";
-import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { readInvitationLink } from "@/server/reads/grimoires/membership-reads.ts";
-import { systemNow } from "@/shared/clock.ts";
-import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
-import { localPath } from "@/shared/paths/local-path.ts";
-import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
+import { timeZoneChoices } from "@/components/features/accounts/time-zone.ts";
+import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import { INVITATION_LINK_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { localPath } from "@/server/features/accounts/local-path.ts";
+import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
+import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 
 // The token a link gives once; a repeated or missing one reads as empty,
 // which no link holds.
@@ -84,7 +84,7 @@ export default async function SignInLinkPage({
     const viewer = await currentUser();
     return (
       <SignInPanel intro={LINK_PAGE_COPY.expired}>
-        <p className="text-balance text-center">{LINK_PAGE_COPY.expiredNext}</p>
+        <p className="text-center text-balance">{LINK_PAGE_COPY.expiredNext}</p>
         {viewer === undefined && (
           <Link href={SIGN_IN_PATH} {...buttonAppearance({})}>
             {LINK_PAGE_COPY.logIn}

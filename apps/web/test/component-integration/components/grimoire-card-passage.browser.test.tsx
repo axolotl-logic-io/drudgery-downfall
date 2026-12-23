@@ -4,12 +4,15 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
+import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";

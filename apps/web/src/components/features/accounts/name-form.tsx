@@ -3,21 +3,27 @@
 import {
   type ChangeEvent,
   type JSX,
-  useActionState,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
-import { setNameAction } from "@/actions/accounts/profile.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import type { SetNameState } from "@/domain/accounts/set-name-state.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
+import { setNameAction } from "@/actions/features/accounts/profile.ts";
+import { Button } from "@/components/base/button.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-const IDLE: SetNameState = { kind: "idle" };
+const IDLE: FormState = { kind: "idle" };
+
+function saveFailed(): FormState {
+  return { kind: "invalid", message: PASSAGES_COPY.saveFailed };
+}
 
 // The form that changes the user's name. The user's text stays in the field
 // whatever the action answers, so a refused name can be fixed; a saved name
@@ -35,23 +41,17 @@ function NameEditor({
   readonly onCancel: () => void;
 }): JSX.Element {
   const [draft, setDraft] = useState(name ?? "");
-  const save = useCallback(
-    async (previous: SetNameState, form: FormData): Promise<SetNameState> => {
-      const result = await setNameAction(previous, form);
-      if (result.kind === "saved") {
-        onSaved();
-      }
-      return result;
-    },
-    [onSaved],
-  );
-  const [state, formAction, pending] = useActionState(save, IDLE);
-  const updateDraft = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      setDraft(event.target.value);
-    },
-    [],
-  );
+  async function save(previous: FormState, sent: FormData): Promise<FormState> {
+    const result = await setNameAction(previous, sent);
+    if (result.kind === "saved") {
+      onSaved();
+    }
+    return result;
+  }
+  const { state, form, pending } = useFormAction(save, IDLE, saveFailed);
+  function updateDraft(event: ChangeEvent<HTMLInputElement>): void {
+    setDraft(event.target.value);
+  }
   const focusField = useCallback(
     (field: HTMLInputElement | null): void => {
       if (focus) {
@@ -60,12 +60,10 @@ function NameEditor({
     },
     [focus],
   );
-  let error: string | undefined;
-  if (state.kind === "invalid") {
-    error = state.message;
-  }
+  const error: string | undefined =
+    state.kind === "invalid" ? state.message : undefined;
   return (
-    <form action={formAction} className="flex w-full flex-col gap-3 text-start">
+    <form {...form} className="flex w-full flex-col gap-3 text-start">
       <TextField
         error={error}
         hint={ACCOUNT_COPY.nameHint}
@@ -115,14 +113,14 @@ export function NameForm({
     notify(undefined);
     setEditing(true);
   }, [notify]);
-  const close = useCallback((): void => {
+  function close(): void {
     restoreFocusRef.current = true;
     setEditing(false);
-  }, []);
-  const closeSaved = useCallback((): void => {
+  }
+  function closeSaved(): void {
     notify(ACCOUNT_COPY.nameSaved);
     close();
-  }, [close, notify]);
+  }
   let shown: JSX.Element;
   if (editing === true || name === undefined) {
     shown = (
@@ -136,7 +134,7 @@ export function NameForm({
   } else {
     shown = (
       <div className="flex flex-wrap items-center justify-center gap-x-3 sm:justify-start">
-        <h2 className="wrap-anywhere min-w-0 font-bold text-3xl">{name}</h2>
+        <h2 className="min-w-0 text-3xl font-bold wrap-anywhere">{name}</h2>
         <Button onClick={open} ref={renameRef} variant="link" icon="pencil">
           {ACCOUNT_COPY.rename}
         </Button>
@@ -144,8 +142,8 @@ export function NameForm({
     );
   }
   return (
-    <div className="flex w-full flex-col items-center gap-2 sm:items-start">
+    <Stack align="center" className="w-full sm:items-start" gap={2}>
       {shown}
-    </div>
+    </Stack>
   );
 }

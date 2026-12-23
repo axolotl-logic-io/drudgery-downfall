@@ -5,13 +5,12 @@ import {
   type JSX,
   type KeyboardEvent,
   type SubmitEvent,
-  useCallback,
   useState,
 } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
-import { parseAmount } from "@/shared/text/tallies/amount.ts";
+import { Button } from "@/components/base/button.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { parseAmount } from "@/components/features/tallies/amount.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 
 function focusField(input: HTMLInputElement | null): void {
   input?.focus();
@@ -39,33 +38,27 @@ function TallyAmountForm({
 }): JSX.Element {
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
-  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+  function change(event: ChangeEvent<HTMLInputElement>): void {
     setText(event.currentTarget.value);
     setProblem(undefined);
-  }, []);
-  const save = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
+  }
+  function save(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const amount = parseAmount(text);
+    if (amount === undefined) {
+      setProblem(TALLIES_COPY.problems["invalid-amount"]);
+      return;
+    }
+    onClose();
+    onSave(amount);
+  }
+  function keyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    if (event.key === "Escape") {
       event.preventDefault();
-      const amount = parseAmount(text);
-      if (amount === undefined) {
-        setProblem(TALLIES_COPY.problems["invalid-amount"]);
-        return;
-      }
+      event.stopPropagation();
       onClose();
-      onSave(amount);
-    },
-    [onClose, onSave, text],
-  );
-  const keyDown = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>): void => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
-      }
-    },
-    [onClose],
-  );
+    }
+  }
   return (
     <form className="flex flex-wrap items-end gap-2" onSubmit={save}>
       <TextField

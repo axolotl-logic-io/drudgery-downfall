@@ -4,7 +4,7 @@
 // exits with status 1 if any failed. As the command's entry point, it is the
 // one place here that prints to the terminal.
 import { argv, exit } from "node:process";
-import { readVercelBypassSecretIfSet } from "../../src/server/infrastructure/env.ts";
+import { readVercelBypassSecretIfSet } from "../../src/server/shared/env.ts";
 import { smokeChecks, withProtectionBypass } from "./smoke-checks.ts";
 
 const [, , baseUrl]: readonly (string | undefined)[] = argv;

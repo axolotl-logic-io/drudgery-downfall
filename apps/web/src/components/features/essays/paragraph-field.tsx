@@ -6,17 +6,16 @@ import {
   type JSX,
   type RefObject,
   type SyntheticEvent,
-  useCallback,
   useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
 } from "react";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { Citation } from "@/domain/essays/citation.ts";
-import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
-import { citationParts } from "@/shared/text/essays/paragraph.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import type { Citation } from "@/domain/features/essays/citation.ts";
+import { citationMarker } from "@/util/features/essays/citation-marker.ts";
+import { citationParts } from "@/util/features/essays/paragraph.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 import {
   paragraphCaret,
@@ -39,15 +38,15 @@ function paintChips(
     const { marker } = chip.dataset;
     const citation = citations.get(marker ?? "");
     const text = citation?.text ?? "…";
-    const missing = citation === undefined || citation.referenceId === null;
+    const isMissing = citation === undefined || citation.referenceId === null;
     let label = COPY.citationName(text);
     let shown = `[${text}]`;
-    if (missing) {
+    if (isMissing) {
       label = COPY.missingCitationName(label);
       shown = `${shown} · ${COPY.noLongerInZotero}`;
     }
     chip.setAttribute("aria-label", label);
-    chip.setAttribute("data-missing", String(missing));
+    chip.setAttribute("data-missing", String(isMissing));
     chip.setAttribute("data-selected", String(marker === selectedMarker));
     chip.disabled = citation === undefined || busy;
     if (chip.textContent !== shown) {
@@ -86,10 +85,8 @@ function dropRange(field: HTMLDivElement, x: number, y: number): Range {
     return range;
   }
   const { offsetNode: node, offset } = point;
-  let element: Element | null = node.parentElement;
-  if (node instanceof Element) {
-    element = node;
-  }
+  const element: Element | null =
+    node instanceof Element ? node : node.parentElement;
   const chip = element?.closest("[data-marker]");
   if (chip !== undefined && chip !== null && field.contains(chip)) {
     range.setStartAfter(chip);
@@ -127,7 +124,7 @@ function ParagraphField({
       return;
     }
     if (readProse(field) !== draft) {
-      const focus = document.activeElement === field;
+      const wasFocused = document.activeElement === field;
       const offset = paragraphCaret(field);
       const content = document.createDocumentFragment();
       for (const { text, marker } of citationParts(draft, citations)) {
@@ -146,7 +143,7 @@ function ParagraphField({
         content.append(document.createElement("br"));
       }
       field.replaceChildren(content);
-      if (focus) {
+      if (wasFocused) {
         setCaret(field, offset);
       }
     }
@@ -159,69 +156,54 @@ function ParagraphField({
     );
   }, [busy, citations, draft, fieldRef, selectedMarker]);
 
-  const input = useCallback(
-    (event: SyntheticEvent<HTMLDivElement>): void => {
-      if (composingRef.current === false) {
-        onText(readProse(event.currentTarget));
-      }
-    },
-    [onText],
-  );
-  const startComposition = useCallback((): void => {
+  function input(event: SyntheticEvent<HTMLDivElement>): void {
+    if (composingRef.current === false) {
+      onText(readProse(event.currentTarget));
+    }
+  }
+  function startComposition(): void {
     composingRef.current = true;
-  }, []);
-  const endComposition = useCallback(
-    (event: SyntheticEvent<HTMLDivElement>): void => {
-      composingRef.current = false;
-      input(event);
-    },
-    [input],
-  );
-  const paste = useCallback(
-    (event: ClipboardEvent<HTMLDivElement>): void => {
-      event.preventDefault();
-      const selection = globalThis.getSelection();
-      if (busy || selection === null || selection.rangeCount === 0) {
-        return;
-      }
-      // Paste plain text at the selection. Strip marker delimiters from
-      // external text.
-      const { currentTarget } = event;
-      const range = selection.getRangeAt(0);
-      if (!currentTarget.contains(range.commonAncestorContainer)) {
-        return;
-      }
-      insertPlainText(
-        range,
-        selection,
-        plainProse(event.clipboardData.getData("text/plain")),
-      );
-      onText(readProse(currentTarget));
-    },
-    [busy, onText],
-  );
-  const drop = useCallback(
-    (event: DragEvent<HTMLDivElement>): void => {
-      event.preventDefault();
-      const text = plainProse(event.dataTransfer.getData("text/plain"));
-      const selection = document.getSelection();
-      if (busy || text === "" || selection === null) {
-        return;
-      }
-      const { currentTarget: field, clientX, clientY } = event;
-      const range = dropRange(field, clientX, clientY);
-      field.focus();
-      insertPlainText(range, selection, text);
-      onText(readProse(field));
-    },
-    [busy, onText],
-  );
-  const rememberCaret = useCallback(
-    (event: SyntheticEvent<HTMLDivElement>): void => {
-      onCaret(paragraphCaret(event.currentTarget));
-    },
-    [onCaret],
-  );
+  }
+  function endComposition(event: SyntheticEvent<HTMLDivElement>): void {
+    composingRef.current = false;
+    input(event);
+  }
+  function paste(event: ClipboardEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    const selection = globalThis.getSelection();
+    if (busy || selection === null || selection.rangeCount === 0) {
+      return;
+    }
+    // Paste plain text at the selection. Strip marker delimiters from
+    // external text.
+    const { currentTarget } = event;
+    const range = selection.getRangeAt(0);
+    if (!currentTarget.contains(range.commonAncestorContainer)) {
+      return;
+    }
+    insertPlainText(
+      range,
+      selection,
+      plainProse(event.clipboardData.getData("text/plain")),
+    );
+    onText(readProse(currentTarget));
+  }
+  function drop(event: DragEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    const text = plainProse(event.dataTransfer.getData("text/plain"));
+    const selection = document.getSelection();
+    if (busy || text === "" || selection === null) {
+      return;
+    }
+    const { currentTarget: field, clientX, clientY } = event;
+    const range = dropRange(field, clientX, clientY);
+    field.focus();
+    insertPlainText(range, selection, text);
+    onText(readProse(field));
+  }
+  function rememberCaret(event: SyntheticEvent<HTMLDivElement>): void {
+    onCaret(paragraphCaret(event.currentTarget));
+  }
   const activateCitation = useEffectEvent((event: MouseEvent): void => {
     if (event.target instanceof Element) {
       const chip = event.target.closest("button");
@@ -231,10 +213,10 @@ function ParagraphField({
       }
     }
   });
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     const field = fieldRef.current;
     if (field === null) {
-      return;
+      return undefined;
     }
     function activate(event: MouseEvent): void {
       activateCitation(event);
@@ -249,7 +231,7 @@ function ParagraphField({
     // biome-ignore lint/a11y/useSemanticElements: The multiline editing host contains interactive inline citations.
     <div
       ref={fieldRef}
-      className="wrap-anywhere supports-[field-sizing:content]:field-sizing-content max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto whitespace-pre-wrap rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 supports-[field-sizing:content]:min-h-40"
+      className="max-h-96 min-h-48 w-full min-w-0 resize-y overflow-y-auto rounded-control border border-primary bg-field p-3 font-heading text-base leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:min-h-40"
       tabIndex={0}
       role="textbox"
       aria-label={COPY.paragraphText}
@@ -268,7 +250,7 @@ function ParagraphField({
   return (
     <div className="grid min-w-0 content-start gap-1">
       {field}
-      <p id={countId} className="text-end text-muted text-sm tabular-nums">
+      <p id={countId} className="text-end text-sm text-muted tabular-nums">
         {COPY.words(wordCount(draft))}
       </p>
     </div>

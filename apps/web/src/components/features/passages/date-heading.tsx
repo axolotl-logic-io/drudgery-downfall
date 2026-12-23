@@ -1,14 +1,15 @@
 "use client";
 
 import type { JSX } from "react";
-import { HOME_COPY } from "@/copy/home.ts";
-import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
 import {
   dayOfMonth,
   monthOf,
   weekdayOf,
-} from "@/shared/format/calendar-days.ts";
-import { periodOf } from "@/shared/rules/streaks/streaks.ts";
+} from "@/components/features/home/calendar-days.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { periodOf } from "@/rules/features/streaks/streaks.ts";
 
 const DATE_HEADING =
   "flex flex-col items-center self-stretch py-1 text-muted text-xs leading-tight nth-last-2:bg-period-current data-[today=true]:font-bold data-[today=true]:text-foreground";
@@ -27,7 +28,7 @@ function DateHeading({
   let name = (
     <>
       <span className="@max-streak-table:sr-only">{weekday}</span>
-      <span aria-hidden="true" className="@max-streak-table:inline hidden">
+      <span aria-hidden="true" className="hidden @max-streak-table:inline">
         {weekday.slice(0, 1)}
       </span>
     </>
@@ -60,7 +61,7 @@ function PeriodHeading({
   if (cadence === "daily") {
     return <DateHeading date={start} today={today} />;
   }
-  const current = today !== "" && periodOf(today, cadence) === start;
+  const isCurrentPeriod = today !== "" && periodOf(today, cadence) === start;
   let name = <span>{monthOf(start)}</span>;
   if (cadence === "weekly") {
     name = (
@@ -74,7 +75,7 @@ function PeriodHeading({
     );
   }
   return (
-    <th className={DATE_HEADING} data-today={current} scope="col">
+    <th className={DATE_HEADING} data-today={isCurrentPeriod} scope="col">
       {name}
     </th>
   );

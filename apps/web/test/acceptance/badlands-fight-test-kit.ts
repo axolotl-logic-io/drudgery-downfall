@@ -1,21 +1,17 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { HOME_COPY } from "@/copy/home.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { Cadence, LocalDate } from "@/domain/streaks/streaks.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
-import {
-  addDays,
-  localDate,
-  startOfDate,
-} from "@/shared/rules/streaks/streaks.ts";
+import { periodName } from "@/components/features/home/calendar-days.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { GLUTTON } from "../support/fights-test-kit.ts";
 import { named } from "../support/stable/named.ts";
 import {
@@ -29,6 +25,7 @@ import {
 } from "../support/test-database/clock-test-kit.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
+import { startingPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 const HOUR = 3_600_000;
 const WEEK = 7;
@@ -63,16 +60,13 @@ async function life(account: User, data: TestData, hour = NOON): Promise<Life> {
   const quest = await data.quest("Life");
   const stretch = await data.task(quest, STRETCH, "daily");
   const bank = await data.task(quest, BANK);
-  const tasksPassage = (await readPassages(account.id, quest.id)).at(0);
-  if (tasksPassage === undefined) {
-    throw new Error("Life has no Tasks list");
-  }
+  const starting = await startingPassages(account.id, quest.id);
   const setup = {
     account,
     quest,
     stretch,
     bank,
-    tasksId: tasksPassage.id,
+    tasksId: starting.tasks.id,
     today: localDate(now, timeZone),
     timeZone,
   };
@@ -84,18 +78,11 @@ async function life(account: User, data: TestData, hour = NOON): Promise<Life> {
   return setup;
 }
 
-async function seedHits(
-  setup: Life,
-  hits: number,
-  includesToday = false,
-): Promise<void> {
+// Completes Stretch on each of the hits days before today.
+async function seedHits(setup: Life, hits: number): Promise<void> {
   const { account, quest, stretch, timeZone } = setup;
-  let firstDay = hits;
-  if (includesToday) {
-    firstDay -= 1;
-  }
   const moments = Array.from({ length: hits }, (_, index) => ({
-    at: daysAgo(setup, firstDay - index, PAST_HIT_HOUR),
+    at: daysAgo(setup, hits - index, PAST_HIT_HOUR),
     timeZone,
     cadence: RECURRING_CADENCE,
   }));

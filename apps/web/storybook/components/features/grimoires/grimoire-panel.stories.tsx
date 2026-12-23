@@ -1,12 +1,12 @@
 import type { ComponentType, ContextType, JSX } from "react";
 import { fn } from "storybook/test";
 import { GrimoirePanel } from "@/components/features/grimoires/grimoire-panel.tsx";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { EssayNote } from "@/domain/essays/essay-note.ts";
-import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
-import { USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { ADDRESS } from "../../../fixtures/essays.ts";
 
@@ -71,7 +71,7 @@ function withSchedule(
   };
   return (Story: ComponentType): JSX.Element => (
     <TimerContext value={timer}>
-      <div className="min-w-0 max-w-sm">
+      <div className="max-w-sm min-w-0">
         <Story />
       </div>
     </TimerContext>

@@ -10,18 +10,21 @@ import {
   useRef,
   useState,
 } from "react";
+import { FormStatus } from "@/components/base/form-message.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { EXPERIENCE_COPY } from "@/copy/experience.ts";
+import {
+  experienceSound,
+  playSound,
+} from "@/components/features/sounds/sound-effects.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/domain/experience/feedback-totals.ts";
-import type { UserId } from "@/domain/ids.ts";
-import { experienceSound, playSound } from "@/shared/browser/sound-effects.ts";
-import { circleAt, titleOf } from "@/shared/rules/experience/experience.ts";
+} from "@/domain/features/experience/feedback-totals.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { circleAt, titleOf } from "@/rules/features/experience/experience.ts";
 
 interface ExperienceSnapshot extends FeedbackTotals {
   readonly user: UserId;
@@ -90,11 +93,11 @@ function slainSince(
 // Healing and damage count only after the user's own check-off or word save,
 // so a replay that moves them for another reason stays quiet.
 function gainBetween(before: FeedbackTotals, after: FeedbackTotals): Gain {
-  const acted =
+  const hasActed =
     after.checkOffs > before.checkOffs || after.wordSaves > before.wordSaves;
   let healing = 0;
   let damage: readonly MonsterDamage[] = [];
-  if (acted) {
+  if (hasActed) {
     healing = Math.max(0, after.healing - before.healing);
     damage = damageSince(before.damage, after.damage);
   }
@@ -146,9 +149,9 @@ function ExperienceFeedback({
     [],
   );
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (gain === undefined) {
-      return;
+      return undefined;
     }
     const timeout = setTimeout(() => {
       setGain(undefined);

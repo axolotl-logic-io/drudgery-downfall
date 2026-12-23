@@ -1,15 +1,17 @@
-// Multi-user quests made through the membership store, as on the Members tab
+// Multi-user quests made through the membership writes, as on the Members tab
 // and in invitations on Quests, for the server, system and acceptance tests.
 
-import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
 import {
-  answerInvitation,
   type InviteResult,
   inviteToGrimoire,
-  removeFromGrimoire,
-} from "@/server/writes/grimoires/membership-store.ts";
+} from "@/server/features/grimoires/invitation-writes.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { testData } from "../test-database/data-test-kit.ts";
+import { findUserByEmail, testUser } from "../test-database/user-test-kit.ts";
 
 const SITE = "http://localhost:3494";
 
@@ -46,7 +48,7 @@ async function addMember(
   if (invited.kind !== "invited") {
     throw new Error(`Inviting a member answered ${invited.kind}`);
   }
-  if (!(await answerInvitation(user.id, questId, true))) {
+  if ((await answerInvitation(user.id, questId, "accept")) !== "accepted") {
     throw new Error("The member's invitation wasn't accepted");
   }
 }
@@ -71,9 +73,45 @@ async function addRemovedMember(
   user: User,
 ): Promise<void> {
   await addMember(owner, questId, user);
-  if (!(await removeFromGrimoire(owner.id, { questId, person: user.id }))) {
+  const outcome = await removeFromGrimoire(owner.id, {
+    questId,
+    person: user.id,
+  });
+  if (outcome !== "removed") {
     throw new Error("The member wasn't removed");
   }
 }
 
-export { accountOf, addInvitee, addMember, addRemovedMember, invite };
+// A user who owns two quests.
+async function ownerWithTwoGrimoires(): Promise<{
+  readonly owner: User;
+  readonly first: Grimoire;
+  readonly second: Grimoire;
+}> {
+  const owner = await testUser();
+  const data = testData(owner);
+  const [first, second] = await Promise.all([data.quest(), data.quest()]);
+  return { owner, first, second };
+}
+
+// A quest with its owner and one member.
+async function sharedQuest(name?: string): Promise<{
+  readonly owner: User;
+  readonly member: User;
+  readonly quest: Grimoire;
+}> {
+  const [owner, member] = await Promise.all([testUser(), testUser()]);
+  const quest = await testData(owner).quest(name);
+  await addMember(owner, quest.id, member);
+  return { owner, member, quest };
+}
+
+export {
+  accountOf,
+  addInvitee,
+  addMember,
+  addRemovedMember,
+  invite,
+  ownerWithTwoGrimoires,
+  sharedQuest,
+};

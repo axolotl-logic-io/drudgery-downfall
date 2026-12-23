@@ -1,5 +1,5 @@
 import { PageNotFound } from "@/components/features/site/page-not-found.tsx";
-import { PROBLEMS_COPY } from "@/copy/problems.ts";
+import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const MISSING_GRIMOIRE_MESSAGE =

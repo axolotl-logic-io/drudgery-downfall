@@ -10,32 +10,23 @@ import {
   useRef,
   useState,
 } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { Button } from "@/components/base/button.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/base/dialog-actions.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
+import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
-import { Button } from "@/components/ui/button.tsx";
-import {
-  DialogActions,
-  DialogCancel,
-} from "@/components/ui/dialog-actions.tsx";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
-import { TextField } from "@/components/ui/field.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-
-interface ComposerDialog {
-  readonly modal?: Pick<
-    ComponentProps<typeof FormDialog>,
-    "title" | "closeLabel" | "trigger" | "onCloseAutoFocus"
-  > & { readonly initiallyOpen?: boolean };
-  readonly cancelLabel: string;
-  readonly submitLabel: string;
-  readonly pending?: string;
-}
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 interface ComposerProps {
   readonly field: Pick<
@@ -52,9 +43,23 @@ interface ComposerProps {
   readonly after?: ReactNode;
 }
 
+interface ComposerDialog
+  extends Pick<
+    ComponentProps<typeof FormDialog>,
+    "title" | "closeLabel" | "trigger" | "onCloseAutoFocus"
+  > {
+  readonly initiallyOpen?: boolean;
+  readonly cancelLabel: string;
+  readonly submitLabel: string;
+  readonly pending?: string;
+}
+
 type TaskComposerProps = ComposerProps &
   (
-    | { readonly dialog: ComposerDialog; readonly repeat?: undefined }
+    | {
+        readonly dialog: ComposerDialog;
+        readonly repeat?: undefined;
+      }
     | {
         readonly dialog?: undefined;
         readonly repeat: { readonly save: string; readonly saving: string };
@@ -74,94 +79,34 @@ function RepeatTaskForm({
   readonly body: ReactNode;
   readonly problem: string | undefined;
 }): JSX.Element {
-  const actions = (
-    <Button
-      busy={busy}
-      className="grid grid-cols-quick-add-action before:col-start-1 before:row-start-1"
-      disabled={busy}
-      key="add"
-      type="submit"
-    >
-      <span
-        aria-hidden={busy}
-        className="col-span-2 col-start-1 row-start-1 aria-hidden:invisible"
-      >
-        {repeat.save}
-      </span>
-      <span
-        aria-hidden={!busy}
-        className="col-start-2 row-start-1 aria-hidden:invisible"
-      >
-        {repeat.saving}
-      </span>
-    </Button>
-  );
   return (
     <>
-      <form className="flex flex-col gap-3" noValidate={true} onSubmit={send}>
+      <Stack as="form" gap={3} noValidate={true} onSubmit={send}>
         {body}
-        <div className="flex flex-wrap gap-2">{actions}</div>
-      </form>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            busy={busy}
+            className="grid grid-cols-quick-add-action before:col-start-1 before:row-start-1"
+            disabled={busy}
+            type="submit"
+          >
+            <span
+              aria-hidden={busy}
+              className="col-span-2 col-start-1 row-start-1 aria-hidden:invisible"
+            >
+              {repeat.save}
+            </span>
+            <span
+              aria-hidden={!busy}
+              className="col-start-2 row-start-1 aria-hidden:invisible"
+            >
+              {repeat.saving}
+            </span>
+          </Button>
+        </div>
+      </Stack>
       {problem !== undefined && <Alert>{problem}</Alert>}
     </>
-  );
-}
-
-function ComposerDialogForm({
-  dialog,
-  busy,
-  saving,
-  open,
-  send,
-  body,
-  problem,
-  changeOpen,
-  opened,
-  reset,
-}: {
-  readonly dialog: ComposerDialog;
-  readonly busy: boolean;
-  readonly saving: boolean;
-  readonly open: boolean;
-  readonly send: (event: SubmitEvent<HTMLFormElement>) => void;
-  readonly body: ReactNode;
-  readonly problem: string | undefined;
-  readonly changeOpen: (next: boolean) => void;
-  readonly opened: () => boolean | HTMLElement | null | undefined;
-  readonly reset: () => boolean | HTMLElement | null | undefined;
-}): JSX.Element {
-  const { submitLabel, pending, cancelLabel, modal } = dialog;
-  const form = (
-    <form className="grid min-w-0 gap-3" noValidate={true} onSubmit={send}>
-      {body}
-      {problem !== undefined && <Alert>{problem}</Alert>}
-      {pending !== undefined && (
-        <FormStatus icon="more">{saving === true && pending}</FormStatus>
-      )}
-      <DialogActions>
-        <DialogCancel disabled={saving}>{cancelLabel}</DialogCancel>
-        <Button busy={busy} disabled={busy} type="submit">
-          {submitLabel}
-        </Button>
-      </DialogActions>
-    </form>
-  );
-  if (modal === undefined) {
-    return form;
-  }
-  return (
-    <FormDialog
-      title={modal.title}
-      closeLabel={modal.closeLabel}
-      closeDisabled={saving}
-      trigger={modal.trigger}
-      open={open}
-      onOpenChange={changeOpen}
-      onOpenAutoFocus={opened}
-      onCloseAutoFocus={reset}
-    >
-      {form}
-    </FormDialog>
   );
 }
 
@@ -181,7 +126,7 @@ function TaskComposer({
   dialog,
   repeat,
 }: TaskComposerProps): JSX.Element {
-  const [open, setOpen] = useState(dialog?.modal?.initiallyOpen ?? false);
+  const [open, setOpen] = useState(dialog?.initiallyOpen ?? false);
   const [text, setText] = useState(initial);
   const [invalid, setInvalid] = useState<string | undefined>(undefined);
   const [problem, setProblem] = useState<string | undefined>(undefined);
@@ -195,25 +140,25 @@ function TaskComposer({
     inputRef.current?.focus();
   }, []);
 
-  const write = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+  function write(event: ChangeEvent<HTMLInputElement>): void {
     setText(event.currentTarget.value);
     setInvalid(undefined);
     setProblem(undefined);
-  }, []);
-  const changeOpen = useCallback((next: boolean): void => {
+  }
+  function changeOpen(shouldOpen: boolean): void {
     if (savingRef.current) {
       return;
     }
-    setOpen(next);
-  }, []);
-  const closeFocus = dialog?.modal?.onCloseAutoFocus;
-  const reset = useCallback((): boolean | HTMLElement => {
+    setOpen(shouldOpen);
+  }
+  const closeFocus = dialog?.onCloseAutoFocus;
+  function reset(): boolean | HTMLElement {
     setText(initial);
     setInvalid(undefined);
     setProblem(undefined);
     setCadence(defaultCadence);
     return closeFocus?.() ?? true;
-  }, [closeFocus, defaultCadence, initial]);
+  }
   const opened = useCallback((): boolean => {
     focusText();
     if (initial !== "") {
@@ -221,54 +166,48 @@ function TaskComposer({
     }
     return false;
   }, [focusText, initial]);
-  const ownsDialog = dialog?.modal !== undefined;
-  const repeats = dialog === undefined;
-  const send = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      if (busy === true || savingRef.current) {
-        return;
-      }
-      const checked = validate(text);
-      if ("problem" in checked) {
-        setInvalid(checked.problem);
-        focusText();
-        return;
-      }
-      setInvalid(undefined);
-      setProblem(undefined);
+  const isRepeatForm = dialog === undefined;
+  function send(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (busy === true || savingRef.current) {
+      return;
+    }
+    const checked = validate(text);
+    if ("problem" in checked) {
+      setInvalid(checked.problem);
+      focusText();
+      return;
+    }
+    setInvalid(undefined);
+    setProblem(undefined);
 
-      savingRef.current = true;
-      setSaving(true);
-      if (repeats) {
+    savingRef.current = true;
+    setSaving(true);
+    if (isRepeatForm) {
+      focusText();
+      setText("");
+    }
+    function finish(wasSaved: boolean): void {
+      if (wasSaved) {
+        setOpen(false);
+      } else if (isRepeatForm) {
+        setText((newer) => newer || text);
+      } else {
         focusText();
-        setText("");
       }
-      function finish(saved: boolean): void {
-        if (saved) {
-          if (ownsDialog) {
-            setOpen(false);
-          }
-        } else if (repeats) {
-          setText((newer) => newer || text);
-        } else {
-          focusText();
-        }
-      }
-      function settle(): void {
-        savingRef.current = false;
-        setSaving(false);
-      }
-      const draft = { text: checked.text, cadence };
-      reportAsyncEventFailure(
-        Promise.resolve()
-          .then(() => save(draft, setProblem))
-          .then(finish)
-          .finally(settle),
-      );
-    },
-    [busy, cadence, focusText, ownsDialog, repeats, save, text, validate],
-  );
+    }
+    function settle(): void {
+      savingRef.current = false;
+      setSaving(false);
+    }
+    const draft = { text: checked.text, cadence };
+    reportAsyncEventFailure(
+      Promise.resolve()
+        .then(() => save(draft, setProblem))
+        .then(finish)
+        .finally(settle),
+    );
+  }
 
   const body = (
     <>
@@ -309,18 +248,32 @@ function TaskComposer({
   }
 
   return (
-    <ComposerDialogForm
-      dialog={dialog}
-      busy={busy}
-      saving={saving}
+    <FormDialog
+      title={dialog.title}
+      closeLabel={dialog.closeLabel}
+      closeDisabled={saving}
+      trigger={dialog.trigger}
       open={open}
-      send={send}
-      body={body}
-      problem={problem}
-      changeOpen={changeOpen}
-      opened={opened}
-      reset={reset}
-    />
+      onOpenChange={changeOpen}
+      onOpenAutoFocus={opened}
+      onCloseAutoFocus={reset}
+    >
+      <form className="grid min-w-0 gap-3" noValidate={true} onSubmit={send}>
+        {body}
+        {problem !== undefined && <Alert>{problem}</Alert>}
+        {dialog.pending !== undefined && (
+          <FormStatus icon="more">
+            {saving === true && dialog.pending}
+          </FormStatus>
+        )}
+        <DialogActions>
+          <DialogCancel disabled={saving}>{dialog.cancelLabel}</DialogCancel>
+          <Button busy={busy} disabled={busy} type="submit">
+            {dialog.submitLabel}
+          </Button>
+        </DialogActions>
+      </form>
+    </FormDialog>
   );
 }
 

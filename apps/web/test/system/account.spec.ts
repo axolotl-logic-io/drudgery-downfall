@@ -1,18 +1,18 @@
 // Signing out of one browser or of every one, from
-// Settings. Another browser is one from newDevice, which shares
+// Settings, and saving a name on Profile. Another browser is one from newDevice, which shares
 // nothing with the test's. The Settings page has its own browser tests in
 // test/component-integration/app/settings/.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
-import { APPEARANCE_PREFERENCE_PATH } from "@/shared/themes/theme-choice.ts";
+import { APPEARANCE_PREFERENCE_PATH } from "@/components/features/appearance/theme-choice.ts";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { type NewDevice, test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
-import { click, open, revisit } from "../support/stable/playwright.ts";
+import { click, fill, open, revisit } from "../support/stable/playwright.ts";
 import { newSignInLink, signInByLink } from "./sign-in-pages.ts";
 
 // A page in another browser, signed in as account, at address.
@@ -34,13 +34,26 @@ async function openSecurity(page: Page): Promise<void> {
   await open(page, SECURITY_PATH);
 }
 
+test("a saved name replaces the open form, without a reload", async ({
+  account,
+  page,
+}) => {
+  await logIn(page, account, "/profile");
+  const field = page.getByRole(...named("textbox", ACCOUNT_COPY.nameLabel));
+  await fill(field, "Waddles");
+  await click(page.getByRole(...named("button", ACCOUNT_COPY.saveName)));
+
+  await expect(page.getByRole(...named("heading", "Waddles"))).toBeVisible();
+  await expect(field).toHaveCount(0);
+});
+
 test.describe("account sessions", () => {
   test("use_case_sign_out", async ({ account, newDevice, page }) => {
     const link = await newSignInLink(page, account.email);
     await logIn(page, account, SECURITY_PATH);
     const other = await anotherBrowser(newDevice, account, "/grimoires");
 
-    await test.step("Sign out shows the sign-in page", async () => {
+    await test.step("signing out shows the sign-in page", async () => {
       await click(page.getByRole(...named("button", ACCOUNT_COPY.signOut)));
 
       // A native form redirect inherits the current section anchor.

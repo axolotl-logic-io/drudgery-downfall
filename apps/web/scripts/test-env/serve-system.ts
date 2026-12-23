@@ -10,7 +10,8 @@ import {
   processSetting,
   updateProcessEnvironment,
 } from "../../../../scripts/node-environment.ts";
-import { HTTP_STATUS } from "../../src/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "../../src/constants/shared/http-status.ts";
+import { countStatements } from "./statement-counter.mts";
 import {
   createSystemTestCertificate,
   type SystemTestCertificate,
@@ -53,12 +54,14 @@ try {
   });
   await site.prepare();
   const nextRequest = site.getRequestHandler();
-  handle = (request: IncomingMessage, response: ServerResponse): void => {
-    nextRequest(request, response).catch((error: unknown) => {
-      console.error(error);
-      response.destroy();
-    });
-  };
+  handle = countStatements(
+    (request: IncomingMessage, response: ServerResponse): void => {
+      nextRequest(request, response).catch((error: unknown) => {
+        console.error(error);
+        response.destroy();
+      });
+    },
+  );
   process.stdout.write(
     `System test site DRUDGERY_DOWNFALL_SYSTEM_TEST_ORIGIN=${origin} NODE_EXTRA_CA_CERTS=${certificate.path}\n`,
   );

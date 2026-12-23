@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
-import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
-import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { readSharedTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
-import { parseUserId } from "@/shared/text/ids.ts";
-import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";
 import {
   parseTimerTheme,
   TIMER_THEME_PARAM,
-} from "@/shared/themes/theme-choice.ts";
+} from "@/components/features/appearance/theme-choice.ts";
+import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
+import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
+import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
+import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
+import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
+import { isTimerFocus } from "@/util/features/timer/timer-path.ts";
 
 export const metadata: Metadata = { title: TIMER_COPY.sharedTitle };
 
@@ -19,7 +19,7 @@ export default async function StreamTimerPage({
   params,
   searchParams,
 }: PageProps<"/timer/user/[account]">): Promise<JSX.Element> {
-  const account = parseUserId((await params).account);
+  const account = USER_ID.safeParse((await params).account).data;
   if (account === undefined) {
     return (
       <TimerLayout>

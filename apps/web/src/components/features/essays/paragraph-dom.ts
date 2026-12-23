@@ -13,25 +13,25 @@ interface Point {
 // browser's placeholder to keep the empty line editable.
 function readProse(container: ParentNode, end?: Point): string {
   let prose = "";
-  let started = false;
-  let afterBlock = false;
+  let hasEarlierContent = false;
+  let isAfterBlock = false;
   for (const [index, child] of Array.from(container.childNodes).entries()) {
     if (container === end?.node && index === end.offset) {
       break;
     }
-    const block = child instanceof HTMLElement && child.matches("div, p");
+    const isBlock = child instanceof HTMLElement && child.matches("div, p");
     if (child instanceof Text && child.data !== "") {
-      if (afterBlock) {
+      if (isAfterBlock) {
         prose += "\n";
       }
       if (child === end?.node) {
         return prose + plainProse(child.data.slice(0, end.offset));
       }
       prose += plainProse(child.data);
-      afterBlock = false;
-      started = true;
+      isAfterBlock = false;
+      hasEarlierContent = true;
     } else if (child instanceof HTMLElement) {
-      if (started && (block || afterBlock)) {
+      if (hasEarlierContent && (isBlock || isAfterBlock)) {
         prose += "\n";
       }
       const { marker } = child.dataset;
@@ -47,8 +47,8 @@ function readProse(container: ParentNode, end?: Point): string {
       if (end !== undefined && child.contains(end.node)) {
         return prose;
       }
-      afterBlock = block;
-      started = true;
+      isAfterBlock = isBlock;
+      hasEarlierContent = true;
     }
   }
   return prose;

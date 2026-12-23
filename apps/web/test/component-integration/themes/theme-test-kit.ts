@@ -3,8 +3,11 @@ import {
   THEME_ATTRIBUTE,
   TIMER_FACE_ATTRIBUTE,
   themeAttributes,
-} from "@/shared/themes/theme-choice.ts";
-import { DEFAULT_THEME, type Theme } from "@/shared/themes/themes.ts";
+} from "@/components/features/appearance/theme-choice.ts";
+import {
+  DEFAULT_THEME,
+  type Theme,
+} from "@/components/features/appearance/themes.ts";
 
 let htmlClasses: string | null;
 let bodyClasses: string | null;
@@ -43,7 +46,8 @@ afterEach(() => {
 });
 
 function applyTheme(theme: Theme = DEFAULT_THEME): void {
-  for (const [name, value] of Object.entries(themeAttributes(theme))) {
+  const attributes = themeAttributes(theme);
+  for (const [name, value] of Object.entries(attributes)) {
     document.documentElement.setAttribute(name, value);
   }
 }

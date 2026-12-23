@@ -1,4 +1,4 @@
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 // The pinned page header and its site panel.
 
 import type { JSX } from "react";
@@ -16,16 +16,16 @@ import { render } from "vitest-browser-react";
 import {
   listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/passages/quick-add-actions.ts";
+} from "@/actions/features/passages/quick-add-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
-  AccountLinks,
   PageHeader,
+  SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { SITE_COPY } from "@/copy/site.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import {
   closeButton,
   closePanel,
@@ -49,15 +49,11 @@ import { usePathname, useSearchParams } from "./router-test-kit.ts";
 
 // SignedInHeader reads the session and reports experience gains.
 vi.mock(
-  import("@/server/writes/experience/experience-store.ts"),
-  () => import("../experience/experience-store-test-kit.ts"),
-);
-vi.mock(
-  import("@/server/reads/experience/experience-reads.ts"),
+  import("@/server/features/experience/experience-reads.ts"),
   () => import("../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 
@@ -66,7 +62,8 @@ function signedInPanel(): JSX.Element {
   return (
     <SitePanel
       links={
-        <AccountLinks
+        <SiteLinks
+          signedIn={true}
           quickAdd={
             <QuickAdd
               loadAction={listQuickAddGrimoires}

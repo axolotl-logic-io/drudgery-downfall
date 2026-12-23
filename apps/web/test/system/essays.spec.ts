@@ -1,13 +1,11 @@
 import { expect } from "@playwright/test";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { SITE_COPY } from "@/copy/site.ts";
-import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
-import { changeOutline } from "@/server/writes/essays/essay-store.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { essayPath } from "@/shared/paths/essay-path.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { essayPath } from "@/util/features/essays/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -22,6 +20,9 @@ import {
   revisit,
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
+import { readExperience } from "../support/test-database/experience-test-kit.ts";
+import { readEssayOutline } from "../support/test-database/page-reads-test-kit.ts";
 
 const NEW_PASSAGE: typeof GRIMOIRE_OVERVIEW_COPY.newPassage =
   GRIMOIRE_OVERVIEW_COPY.newPassage;
@@ -119,33 +120,28 @@ test.describe("essays", () => {
 
   test("use_case_write_paragraph", async ({ account, page, testData }) => {
     const quest = await testData.quest("Delta history");
-    const essay = await savePassage(account.id, quest.id, {
+    const essay = await savedPassage(account.id, quest.id, {
       type: "essay",
       name: TITLE,
     });
-    requireTestCondition(
-      typeof essay === "object" && "id" in essay,
-      "Essay not created",
-    );
     const address = { questId: quest.id, essayId: essay.id };
     const writtenSummary = "15 words · 3 paragraphs";
     await changeOutline(account.id, address, {
       kind: "add",
       node: { kind: "section", name: "Downstream" },
     });
-    const [section] = (await readEssayOutline(account.id, quest.id, essay.id))
-      .nodes;
+    const [section] = (await readEssayOutline(account.id, address)).nodes;
     requireTestCondition(section !== undefined, "Section not created");
-    await changeOutline(account.id, address, {
-      kind: "add",
-      node: { kind: "paragraph", content: "The levees held." },
+    const downstream = await saveParagraph(account.id, address, {
+      text: "The levees held.",
     });
-    const downstream = (await readEssayOutline(account.id, quest.id, essay.id))
-      .lastEdited;
-    requireTestCondition(downstream !== undefined, "Paragraph not created");
+    requireTestCondition(
+      downstream.kind === "saved" && downstream.current !== undefined,
+      "Paragraph not created",
+    );
     await changeOutline(account.id, address, {
       kind: "move",
-      id: downstream,
+      id: downstream.current.id,
       to: { parentId: section.id },
     });
 
@@ -153,25 +149,25 @@ test.describe("essays", () => {
       kind: "add",
       node: { kind: "section", name: "Upstream" },
     });
-    const upstream = (
-      await readEssayOutline(account.id, quest.id, essay.id)
-    ).nodes.find((node) => node.kind === "section" && node.name === "Upstream");
+    const upstream = (await readEssayOutline(account.id, address)).nodes.find(
+      (node) => node.kind === "section" && node.name === "Upstream",
+    );
     requireTestCondition(upstream !== undefined, "Section not created");
     await changeOutline(account.id, address, {
       kind: "move",
       id: upstream.id,
       to: { parentId: null, before: section.id },
     });
-    await changeOutline(account.id, address, {
-      kind: "add",
-      node: { kind: "paragraph", content: "Upstream, the rain fell." },
+    const first = await saveParagraph(account.id, address, {
+      text: "Upstream, the rain fell.",
     });
-    const first = (await readEssayOutline(account.id, quest.id, essay.id))
-      .lastEdited;
-    requireTestCondition(first !== undefined, "Paragraph not created");
+    requireTestCondition(
+      first.kind === "saved" && first.current !== undefined,
+      "Paragraph not created",
+    );
     await changeOutline(account.id, address, {
       kind: "move",
-      id: first,
+      id: first.current.id,
       to: { parentId: upstream.id },
     });
 
@@ -263,6 +259,20 @@ test.describe("essays", () => {
     await expect(field).toHaveText(
       "Flood marks remained. The river turned west.",
     );
+
+    await click(page.getByRole(...named("button", ESSAY_COPY.moveTo)));
+    const move = page.getByRole(...named("dialog", ESSAY_COPY.moveTo));
+    const destination = move.getByRole(
+      ...named("combobox", ESSAY_COPY.destination),
+    );
+    await fill(destination, "Upstream");
+    await click(page.getByRole(...named("option", "Upstream")));
+    await click(move.getByRole(...named("button", ESSAY_COPY.save)));
+    await expect(page.getByRole(...named("heading", "Upstream"))).toBeVisible();
+    await expect(page.getByRole(...named("heading", "Downstream"))).toHaveCount(
+      0,
+    );
+
     await click(outline);
     await click(page.getByRole(...named("link", ESSAY_COPY.paragraph)));
     await expect(

@@ -1,15 +1,23 @@
 "use client";
 
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useState } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Stack } from "@/components/base/stack.tsx";
+import {
+  dayOfMonth,
+  weekdayOf,
+} from "@/components/features/home/calendar-days.ts";
+import {
+  formatAmount,
+  plainAmount,
+} from "@/components/features/tallies/amount.ts";
+import { tallyDays } from "@/components/features/tallies/tally.ts";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { LocalDate } from "@/domain/streaks/streaks.ts";
-import type { Tally, TallyChanges } from "@/domain/tallies/tally.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
-import { dayOfMonth, weekdayOf } from "@/shared/format/calendar-days.ts";
-import { tallyDays } from "@/shared/rules/tallies/tally.ts";
-import { formatAmount, plainAmount } from "@/shared/text/tallies/amount.ts";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import type { Tally, TallyChanges } from "@/domain/features/tallies/tally.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 // How many heights a day's bar can have, past none.
 const BAR_LEVELS = 8;
@@ -24,6 +32,17 @@ const BAR_HEIGHTS = [
   "h-7/8",
   "h-full",
 ];
+
+// What each amount form says. Each is named for the change that it makes.
+const AMOUNT_FORMS: Readonly<
+  Record<
+    keyof TallyChanges,
+    { readonly label: (tally: string) => string; readonly submit: string }
+  >
+> = {
+  increment: { label: TALLIES_COPY.incrementBy, submit: TALLIES_COPY.add },
+  setToday: { label: TALLIES_COPY.todayTotal, submit: TALLIES_COPY.save },
+};
 
 // A day's bar height, from 0 to BAR_LEVELS, by its total's size against
 // the largest of the days shown.
@@ -58,34 +77,25 @@ function TallyCard({
 }): JSX.Element {
   // The form open, with the amount a refused save left in it.
   const [open, setOpen] = useState<
-    | { readonly form: "increment" | "edit"; readonly amount?: string }
-    | undefined
+    { readonly form: keyof TallyChanges; readonly amount?: string } | undefined
   >();
-  const increment = useCallback((): void => {
+  function increment(): void {
     setOpen({ form: "increment" });
-  }, []);
-  const edit = useCallback((): void => {
-    setOpen({ form: "edit" });
-  }, []);
-  const close = useCallback((): void => {
+  }
+  function edit(): void {
+    setOpen({ form: "setToday" });
+  }
+  function close(): void {
     setOpen(undefined);
-  }, []);
-  const add = useCallback(
-    (amount: string): void => {
-      changes.increment(amount, () => {
-        setOpen({ form: "increment", amount });
+  }
+  const form = open?.form;
+  function save(amount: string): void {
+    if (form !== undefined) {
+      changes[form](amount, () => {
+        setOpen({ form, amount });
       });
-    },
-    [changes],
-  );
-  const setToday = useCallback(
-    (total: string): void => {
-      changes.setToday(total, () => {
-        setOpen({ form: "edit", amount: total });
-      });
-    },
-    [changes],
-  );
+    }
+  }
   const days = tallyDays(tally, today, TALLY_DAYS);
   const todayTotal = days.at(-1)?.total ?? "0";
   const largest = Math.max(...days.map(({ total }) => Math.abs(Number(total))));
@@ -99,37 +109,27 @@ function TallyCard({
       </Button>
     </span>
   );
-  if (open?.form === "increment") {
+  if (open !== undefined) {
+    const { label, submit } = AMOUNT_FORMS[open.form];
+    const initial = open.form === "setToday" ? plainAmount(todayTotal) : "";
     controls = (
       <TallyAmountForm
-        label={TALLIES_COPY.incrementBy(tally.text)}
-        submit={TALLIES_COPY.add}
-        initial={open.amount ?? ""}
+        label={label(tally.text)}
+        submit={submit}
+        initial={open.amount ?? initial}
         disabled={busy}
-        onSave={add}
-        onClose={close}
-      />
-    );
-  }
-  if (open?.form === "edit") {
-    controls = (
-      <TallyAmountForm
-        label={TALLIES_COPY.todayTotal(tally.text)}
-        submit={TALLIES_COPY.save}
-        initial={open.amount ?? plainAmount(todayTotal)}
-        disabled={busy}
-        onSave={setToday}
+        onSave={save}
         onClose={close}
       />
     );
   }
   return (
-    <div className="flex flex-col gap-3">
+    <Stack gap={3}>
       <span className="flex flex-wrap items-baseline gap-2">
-        <span className="wrap-anywhere font-semibold text-3xl tabular-nums leading-none">
+        <span className="text-3xl leading-none font-semibold wrap-anywhere tabular-nums">
           {formatAmount(todayTotal)}
         </span>
-        <span className="text-muted text-xs">{TALLIES_COPY.today}</span>
+        <span className="text-xs text-muted">{TALLIES_COPY.today}</span>
       </span>
       <ol
         className="m-0 flex h-12 list-none items-end gap-1 p-0"
@@ -142,7 +142,10 @@ function TallyCard({
             data-today={date === today}
           >
             <span
-              className={`block min-h-0.5 rounded-t-bar bg-line/30 data-[sign=negative]:bg-danger not-data-zero:data-[sign=positive]:bg-primary group-data-[today=true]/day:outline-2 group-data-[today=true]/day:outline-primary group-data-[today=true]/day:outline-offset-1 ${BAR_HEIGHTS[barLevel(total, largest)] ?? "h-0"}`}
+              className={mergeClasses(
+                "block min-h-0.5 rounded-t-bar bg-line/30 group-data-[today=true]/day:outline-2 group-data-[today=true]/day:outline-offset-1 group-data-[today=true]/day:outline-primary data-[sign=negative]:bg-danger not-data-zero:data-[sign=positive]:bg-primary",
+                BAR_HEIGHTS[barLevel(total, largest)] ?? "h-0",
+              )}
               data-zero={Number(total) === 0 || undefined}
               data-sign={signOf(total)}
               aria-hidden="true"
@@ -157,12 +160,12 @@ function TallyCard({
           </li>
         ))}
       </ol>
-      <span className="flex items-baseline justify-between gap-2 border-line/40 border-t pt-2 tabular-nums">
-        <span className="text-muted text-xs">{TALLIES_COPY.total}</span>
+      <span className="flex items-baseline justify-between gap-2 border-t border-line/40 pt-2 tabular-nums">
+        <span className="text-xs text-muted">{TALLIES_COPY.total}</span>
         <strong>{formatAmount(tally.sum)}</strong>
       </span>
       {controls}
-    </div>
+    </Stack>
   );
 }
 
@@ -177,14 +180,14 @@ function CompactTally({
   readonly changes: TallyChanges;
   readonly busy: boolean;
 }): JSX.Element {
-  const increment = useCallback((): void => {
+  function increment(): void {
     changes.increment("1", () => {
       // A refused increment rolls back the total and reports the problem.
     });
-  }, [changes]);
+  }
   const total = tallyDays(tally, today, 1).at(-1)?.total ?? "0";
   return (
-    <span className="flex shrink-0 items-center gap-2 text-muted text-xs">
+    <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
       {TALLIES_COPY.todayAmount(formatAmount(total))}
       <Button
         variant="icon"

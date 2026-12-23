@@ -4,7 +4,7 @@
 
 import { wcagContrast } from "culori";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { THEMES } from "@/shared/themes/themes.ts";
+import { THEMES } from "@/components/features/appearance/themes.ts";
 import { colorTokens } from "../../support/themes/theme-stylesheets.ts";
 import { applyTheme } from "./theme-test-kit.ts";
 

@@ -4,38 +4,48 @@
 // passages in the user's Active grimoires.
 
 import { describe, expect, test, vi } from "vitest";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { ScheduleRequest } from "@/domain/schedules/passage-schedule.ts";
-import {
-  readScheduleHeader,
-  readTodaySchedules,
-} from "@/server/reads/schedules/schedule-reads.ts";
-import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import {
-  readPassageSchedules,
-  removePassageSchedule,
-  savePassageSchedule,
-} from "@/server/writes/schedules/schedule-store.ts";
+import { todayPassages } from "@/components/features/schedules/today-passages.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,
   WEEKDAYS,
-} from "@/shared/constants/schedules.ts";
+} from "@/constants/features/schedules/schedules.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { readHome } from "@/server/features/home/home-reads.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { readPassageSchedules } from "@/server/features/schedules/passage-schedule-reads.ts";
+import {
+  readScheduledPassages,
+  readScheduleHeader,
+} from "@/server/features/schedules/schedule-reads.ts";
+import {
+  removePassageSchedule,
+  savePassageSchedule,
+} from "@/server/features/schedules/schedule-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import {
+  doesWriteExpireRead,
+  lifetimesOf,
+} from "../test-database/read-cache-test-kit.ts";
 
 const MORNING = { startMinute: 480, endMinute: 720 } as const;
 const WORK = { startMinute: 720, endMinute: 1200 } as const;
 const EVENING = { startMinute: 1200, endMinute: LAST_CLOCK_MINUTE } as const;
 const ALL_DAY = { startMinute: 0, endMinute: LAST_CLOCK_MINUTE } as const;
 const UTC = "UTC";
+const SECOND_MS = 1000;
+const HOUR_MS = 3_600_000;
 // A guid no schedule has.
 const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
 
@@ -43,13 +53,6 @@ interface Setup {
   readonly owner: User;
   readonly quest: Grimoire;
   readonly passage: Passage;
-}
-
-function saved(list: Awaited<ReturnType<typeof savePassage>>): Passage {
-  if (typeof list !== "object" || !("id" in list)) {
-    throw new Error("The passage was not saved");
-  }
-  return list;
 }
 
 function plan(overrides: Partial<ScheduleRequest> = {}): ScheduleRequest {
@@ -64,9 +67,10 @@ async function setup(
 ): Promise<Setup> {
   const user = owner ?? (await testUser());
   const grimoire = await testData(user).quest(quest);
-  const passage = saved(
-    await savePassage(user.id, grimoire.id, { name, type: "task" }),
-  );
+  const passage = await savedPassage(user.id, grimoire.id, {
+    name,
+    type: "task",
+  });
   return { owner: user, quest: grimoire, passage };
 }
 
@@ -82,7 +86,7 @@ function weekdayToday(): number {
   return new Date().getUTCDay();
 }
 
-describe("Passage schedules", () => {
+describe("a passage's schedules", () => {
   test("use_case_schedule_passage: a passage keeps its schedules in start order, and they change and go", async () => {
     const chores = await setup();
     const { owner } = chores;
@@ -209,9 +213,10 @@ describe("Passage schedules", () => {
       kind: "add",
       text: dishes,
     });
-    const notes = saved(
-      await savePassage(owner.id, quest.id, { name: "Notes", type: "tally" }),
-    );
+    const notes = await savedPassage(owner.id, quest.id, {
+      name: "Notes",
+      type: "tally",
+    });
     const tomorrow = (weekdayToday() + 1) % EVERY_DAY.length;
     // The later stretch is saved first, so the card's color comes from the
     // earliest start, not the first schedule saved.
@@ -232,7 +237,10 @@ describe("Passage schedules", () => {
       plan({ days: [tomorrow] }),
     );
 
-    const { passages } = await readTodaySchedules(owner.id, UTC);
+    const passages = todayPassages(
+      await readScheduledPassages(owner.id),
+      await readHome(owner.id, UTC),
+    );
 
     expect(
       passages.map(({ name, color, hours, tasks }) => ({
@@ -252,7 +260,7 @@ describe("Passage schedules", () => {
 
   test.each([
     { surface: "header", read: readScheduleHeader },
-    { surface: "Home", read: readTodaySchedules },
+    { surface: "Home", read: readHome },
   ])(
     "a new schedule expires a grimoire member's $surface read",
     async ({ read }) => {
@@ -264,7 +272,7 @@ describe("Passage schedules", () => {
       await addMember(owner, quest.id, member);
 
       await expect(
-        writeExpiresRead(
+        doesWriteExpireRead(
           () => read(member.id, UTC),
           async () => {
             await expect(
@@ -273,6 +281,38 @@ describe("Passage schedules", () => {
           },
         ),
       ).resolves.toBe(true);
+    },
+  );
+
+  test.for([
+    ["UTC", "Asia/Tokyo", "2026-12-21T15:00:00Z"],
+    ["Asia/Tokyo", "UTC", "2026-12-21T15:00:00Z"],
+    // Santiago's clocks go forward at midnight, so its day ends at 01:00.
+    ["America/Los_Angeles", "America/Santiago", "2027-09-05T04:00:00Z"],
+  ] as const)(
+    "scheduled tasks on Home for a member in %s and an owner in %s are kept until the first of their days ends, at %s",
+    async ([timeZone, ownerTimeZone, end]) => {
+      const hours = 3;
+      const now = new Date(Date.parse(end) - hours * HOUR_MS);
+      const chores = await setup();
+      const { owner, quest } = chores;
+      const member = await testUser();
+      await addMember(owner, quest.id, member);
+      await saveTimeZone(owner.id, ownerTimeZone);
+      await savePassageSchedule(owner.id, address(chores), plan(ALL_DAY));
+
+      const lifetimes = await lifetimesOf(() =>
+        readHome(member.id, timeZone, now),
+      );
+
+      const ends = lifetimes.flatMap((lifetime) => {
+        if (typeof lifetime === "string") {
+          return [];
+        }
+        return lifetime.expire ?? [];
+      });
+
+      expect(ends).toStrictEqual([(hours * HOUR_MS) / SECOND_MS]);
     },
   );
 });

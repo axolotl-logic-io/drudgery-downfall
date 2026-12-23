@@ -1,18 +1,19 @@
 import type { JSX } from "react";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { Heading, TextLink } from "@/components/base/typography.tsx";
 import {
   MonsterDetails,
   UnlockCircle,
 } from "@/components/features/fights/monster-details.tsx";
-import { Heading, TextLink } from "@/components/ui/typography.tsx";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PROFILE_COPY } from "@/copy/profile.ts";
-import { MASTERY_SLAYINGS } from "@/data/monsters.ts";
+import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { MASTERY_SLAYINGS } from "@/data/features/fights/monsters.ts";
 import type {
   Bestiary,
   BestiaryRecord,
   BestiaryRow,
-} from "@/domain/fights/bestiary.ts";
+} from "@/domain/features/fights/bestiary.ts";
 
 const SLAYING_DATE = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
@@ -41,11 +42,11 @@ function MonsterRow({
 }): JSX.Element {
   return (
     <li
-      className="grid grid-cols-1 items-center gap-x-4 gap-y-1.5 border-line/45 border-t p-2.5 text-foreground data-[locked=true]:bg-bestiary-locked data-[locked=true]:text-muted sm:grid-cols-bestiary"
+      className="grid grid-cols-1 items-center gap-x-4 gap-y-1.5 border-t border-line/45 p-2.5 text-foreground data-[locked=true]:bg-bestiary-locked data-[locked=true]:text-muted sm:grid-cols-bestiary"
       data-locked={locked}
     >
       <MonsterDetails monster={monster} />
-      <div className="wrap-anywhere text-sm sm:text-end">
+      <div className="text-sm wrap-anywhere sm:text-end">
         <p className="font-heading font-semibold">
           {PROFILE_COPY.slain(slayings?.count ?? 0)}
         </p>
@@ -68,14 +69,13 @@ function MasteryMeter({
   readonly value: number;
   readonly monster: string;
 }): JSX.Element {
-  const mastered = value === MASTERY_SLAYINGS;
-  let label: string = PROFILE_COPY.mastery;
-  if (mastered) {
-    label = PROFILE_COPY.mastered;
-  }
+  const isMastered = value === MASTERY_SLAYINGS;
+  const label: string = isMastered
+    ? PROFILE_COPY.mastered
+    : PROFILE_COPY.mastery;
   return (
-    <div className="group/mastery mt-2" data-mastered={mastered}>
-      <div className="mb-1 flex flex-wrap justify-between gap-x-2 text-muted text-xs tabular-nums group-data-[mastered=true]/mastery:font-bold group-data-[mastered=true]/mastery:text-primary">
+    <div className="group/mastery mt-2" data-mastered={isMastered}>
+      <div className="mb-1 flex flex-wrap justify-between gap-x-2 text-xs text-muted tabular-nums group-data-[mastered=true]/mastery:font-bold group-data-[mastered=true]/mastery:text-primary">
         <span>{label}</span>
         <span>{PROFILE_COPY.masteryProgress(value, MASTERY_SLAYINGS)}</span>
       </div>
@@ -96,18 +96,17 @@ function BestiaryCard({
   readonly bestiary: Bestiary;
 }): JSX.Element {
   return (
-    <section
-      aria-label={PROFILE_COPY.bestiary}
-      className="flex min-w-0 flex-col gap-2 [&_[data-text-link]]:py-1"
-    >
-      <Heading className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 font-bold">
-        <span>{PROFILE_COPY.bestiary}</span>
-        <span className="text-sm tabular-nums">
-          {PROFILE_COPY.monstersSlain(total)}
+    <FolioSection aria-label={PROFILE_COPY.bestiary}>
+      <Heading>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <span>{PROFILE_COPY.bestiary}</span>
+          <span className="text-sm tabular-nums">
+            {PROFILE_COPY.monstersSlain(total)}
+          </span>
         </span>
       </Heading>
       {total === 0 && (
-        <p>
+        <p className="[&_[data-text-link]]:py-1">
           {PROFILE_COPY.startFightOn}{" "}
           <TextLink href="/badlands">{FIGHTS_COPY.badlands}</TextLink>{" "}
           {PROFILE_COPY.chooseFight(FIGHTS_COPY.fight)}
@@ -118,7 +117,7 @@ function BestiaryCard({
           <MonsterRow key={row.monster.id} row={row} />
         ))}
       </ul>
-    </section>
+    </FolioSection>
   );
 }
 

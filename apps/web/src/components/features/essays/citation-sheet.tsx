@@ -6,27 +6,27 @@ import {
   type ReactNode,
   type SubmitEvent,
   useCallback,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { FormStatus } from "@/components/base/form-message.tsx";
+import { SearchField } from "@/components/base/search-field.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { matchingReferences } from "@/components/features/essays/citation.ts";
 import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { DialogActions } from "@/components/ui/dialog-actions.tsx";
-import { TextInput } from "@/components/ui/field-control.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import { SearchField } from "@/components/ui/search-field.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   CITATION_TEXT,
   type Citation,
   type CitationCollection,
   type CitationReference,
-} from "@/domain/essays/citation.ts";
-import { matchingReferences } from "@/shared/rules/essays/citation.ts";
+} from "@/domain/features/essays/citation.ts";
 
 function ReferenceChoice({
   reference,
@@ -35,28 +35,25 @@ function ReferenceChoice({
   readonly reference: CitationReference;
   readonly choose: (reference: CitationReference) => void;
 }): JSX.Element {
-  const select = useCallback((): void => {
+  function select(): void {
     choose(reference);
-  }, [choose, reference]);
+  }
   const { entry, defaultText } = reference;
   return (
-    <Button
-      className="flex-col items-start gap-1"
-      variant="item"
-      disabled={defaultText === null}
-      onClick={select}
-    >
-      <WorksCitedText entry={entry} />
-      {defaultText !== null && (
-        <span className="font-semibold text-muted text-sm">
-          {COPY.citationPreview(defaultText)}
-        </span>
-      )}
-      {defaultText === null && (
-        <span className="font-semibold text-muted text-sm">
-          {COPY.citationNeedsSync}
-        </span>
-      )}
+    <Button variant="item" disabled={defaultText === null} onClick={select}>
+      <Stack as="span" gap={1}>
+        <WorksCitedText entry={entry} />
+        {defaultText !== null && (
+          <span className="text-sm font-semibold text-muted">
+            {COPY.citationPreview(defaultText)}
+          </span>
+        )}
+        {defaultText === null && (
+          <span className="text-sm font-semibold text-muted">
+            {COPY.citationNeedsSync}
+          </span>
+        )}
+      </Stack>
     </Button>
   );
 }
@@ -74,7 +71,7 @@ function CitationGroups({
         .filter(({ references }) => references.length > 0)
         .map(({ id, name, references }) => (
           <section className="grid" key={id}>
-            <h3 className="mt-2 mb-1 font-semibold text-muted text-sm">
+            <h3 className="mt-2 mb-1 text-sm font-semibold text-muted">
               {name}
             </h3>
             {references.map((reference) => (
@@ -103,13 +100,13 @@ function CitationPicker({
   useLayoutEffect(() => {
     searchRef.current?.focus();
   }, []);
-  const change = useCallback((value: string): void => {
+  function change(value: string): void {
     setSearch(value);
     setShowBuried(false);
-  }, []);
-  const toggleBuried = useCallback((): void => {
+  }
+  function toggleBuried(): void {
     setShowBuried((shown) => !shown);
-  }, []);
+  }
   if (collections.length === 0) {
     return <p>{COPY.noCitationCollections}</p>;
   }
@@ -117,11 +114,11 @@ function CitationPicker({
     collections,
     search,
   );
-  const visible = groups.some(({ references }) => references.length > 0);
-  let showLabel: string = COPY.showBuried;
-  if (showBuried === true) {
-    showLabel = COPY.hideBuried;
-  }
+  const hasVisibleReferences = groups.some(
+    ({ references }) => references.length > 0,
+  );
+  const showLabel: string =
+    showBuried === true ? COPY.hideBuried : COPY.showBuried;
   return (
     <>
       <SearchField
@@ -131,7 +128,7 @@ function CitationPicker({
         onValueChange={change}
       />
       <CitationGroups groups={groups} choose={choose} />
-      {!visible && buriedCount === 0 && (
+      {!hasVisibleReferences && buriedCount === 0 && (
         <FormStatus icon="search">
           {search.trim() !== "" && COPY.noMatchingReferences}
           {search.trim() === "" && COPY.noReferences}
@@ -173,57 +170,43 @@ function CitationDetails({
 }): JSX.Element {
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const text = draft ?? citation.text;
-  const [invalid, setInvalid] = useState(false);
-  const id = useId();
-  const hint = `${id}-hint`;
-  const submit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      if (draft === undefined) {
-        done(citation.ownText);
-        return;
-      }
-      if (draft.trim() === "") {
-        done(null);
-        return;
-      }
-      const own = CITATION_TEXT.safeParse(draft).data;
-      if (own === undefined) {
-        setInvalid(true);
-      } else {
-        done(own);
-      }
-    },
-    [citation.ownText, done, draft],
-  );
-  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
-    setInvalid(false);
+  const [problem, setProblem] = useState<string | undefined>(undefined);
+  function submit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (draft === undefined) {
+      done(citation.ownText);
+      return;
+    }
+    if (draft.trim() === "") {
+      done(null);
+      return;
+    }
+    const own = CITATION_TEXT.safeParse(draft).data;
+    if (own === undefined) {
+      setProblem(COPY.citationLength);
+    } else {
+      done(own);
+    }
+  }
+  function change(event: ChangeEvent<HTMLInputElement>): void {
+    setProblem(undefined);
     setDraft(event.currentTarget.value);
-  }, []);
+  }
   return (
-    <form className="wrap-anywhere grid min-w-0 gap-3" onSubmit={submit}>
+    <form className="grid min-w-0 gap-3 wrap-anywhere" onSubmit={submit}>
       <p>
         <WorksCitedText entry={citation.entry} hanging={false} />
       </p>
       {citation.referenceId === null && (
         <p className="bg-field/70 text-muted">{COPY.noLongerInZotero}</p>
       )}
-      <div className="grid gap-1">
-        <label htmlFor={id}>{COPY.citationText}</label>
-        <TextInput
-          id={id}
-          value={text}
-          onChange={change}
-          aria-describedby={hint}
-          aria-invalid={invalid}
-        />
-        <p id={hint} className="text-muted text-sm">
-          {COPY.defaultCitationText(citation.defaultText)}
-        </p>
-        {invalid === true && (
-          <Alert variant="inline">{COPY.citationLength}</Alert>
-        )}
-      </div>
+      <TextField
+        label={COPY.citationText}
+        hint={COPY.defaultCitationText(citation.defaultText)}
+        value={text}
+        onChange={change}
+        error={problem}
+      />
       <DialogActions>
         <Button tone="danger" onClick={remove}>
           {COPY.remove}
@@ -260,10 +243,7 @@ function CitationSheet({
   readonly close: (open: boolean) => void;
   readonly restoreFocus: () => boolean;
 }): JSX.Element {
-  let title: string = COPY.citation;
-  if (picker) {
-    title = COPY.citationPicker;
-  }
+  const title: string = picker ? COPY.citationPicker : COPY.citation;
   const focusInput = useCallback((popup: HTMLDivElement): boolean => {
     if (popup instanceof HTMLElement) {
       const input = popup.querySelector("input");

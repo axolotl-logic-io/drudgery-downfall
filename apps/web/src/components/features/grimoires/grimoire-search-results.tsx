@@ -1,0 +1,126 @@
+"use client";
+
+import Link from "next/link";
+import { type JSX, useId } from "react";
+import { Card, CardBody } from "@/components/base/card.tsx";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { Notice } from "@/components/base/form-message.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { SearchHighlight } from "@/components/base/search-highlight.tsx";
+import { SectionHead } from "@/components/base/section-head.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
+import {
+  FinderLink,
+  FinderRow,
+} from "@/components/features/grimoires/finder-results.tsx";
+import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
+import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
+import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+
+function GrimoireSearchResults({
+  query,
+  found,
+}: {
+  readonly query: string;
+  readonly found: GrimoireSearch;
+}): JSX.Element {
+  const { grimoires, passages } = found;
+  const grimoiresHeadingId = useId();
+  const passagesHeadingId = useId();
+  const matchHits = passages.reduce(
+    (count, match) => count + match.matches.length,
+    0,
+  );
+  return (
+    <Stack as="section" aria-label={GRIMOIRES_PAGE_COPY.results} gap={4}>
+      {grimoires.length === 0 && passages.length === 0 && (
+        <Notice>{GRIMOIRES_PAGE_COPY.noMatches}</Notice>
+      )}
+      {grimoires.length > 0 && (
+        <FolioSection aria-labelledby={grimoiresHeadingId}>
+          <SectionHead
+            id={grimoiresHeadingId}
+            title={GRIMOIRES_PAGE_COPY.grimoires}
+            detail={GRIMOIRES_PAGE_COPY.pinCount(grimoires.length)}
+          />
+          <Card as="div">
+            <CardBody padding="dense">
+              <ul aria-label={GRIMOIRES_PAGE_COPY.grimoires}>
+                {grimoires.map(({ quest, resting }) => (
+                  <FinderRow key={quest.id} compact={true}>
+                    <GrimoireSeal quest={quest} />
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <FinderLink href={grimoirePath(quest.id)} compact={true}>
+                        <SearchHighlight text={quest.name} query={query} />
+                      </FinderLink>
+                      <GrimoireMarks quest={quest} resting={resting} />
+                    </div>
+                  </FinderRow>
+                ))}
+              </ul>
+            </CardBody>
+          </Card>
+        </FolioSection>
+      )}
+      {passages.length > 0 && (
+        <FolioSection aria-labelledby={passagesHeadingId}>
+          <SectionHead
+            id={passagesHeadingId}
+            title={GRIMOIRES_PAGE_COPY.passageMatches}
+            detail={
+              <>
+                {GRIMOIRES_PAGE_COPY.passageCount(passages.length)}
+                {GRIMOIRES_PAGE_COPY.separator}
+                {GRIMOIRES_PAGE_COPY.matchCount(matchHits)}
+              </>
+            }
+          />
+          {passages.map(
+            ({ quest, list, matches, contents, tallies, moveGrimoires }) => (
+              <Card key={list.id}>
+                <CardBody padding="dense">
+                  <Heading as="h3" size="group">
+                    <span className="flex flex-wrap items-center gap-x-2">
+                      <GrimoireSeal quest={quest} />
+                      <Link
+                        className="inline-flex min-h-target items-center hover:underline"
+                        href={grimoirePath(quest.id)}
+                      >
+                        {quest.name}
+                      </Link>
+                      <Icon name="chevron-right" />
+                      <Link
+                        className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
+                        href={grimoirePath(quest.id, list.id)}
+                      >
+                        <SearchHighlight text={list.name} query={query} />
+                      </Link>
+                    </span>
+                  </Heading>
+                  {matches.length > 0 && (
+                    <EditablePassage
+                      view="matches"
+                      query={query}
+                      matches={matches}
+                      questId={quest.id}
+                      list={list}
+                      contents={contents}
+                      tallies={tallies}
+                      moveGrimoires={moveGrimoires}
+                    />
+                  )}
+                </CardBody>
+              </Card>
+            ),
+          )}
+        </FolioSection>
+      )}
+    </Stack>
+  );
+}
+
+export { GrimoireSearchResults };

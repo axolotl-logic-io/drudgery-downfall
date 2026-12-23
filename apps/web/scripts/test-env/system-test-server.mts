@@ -1,6 +1,6 @@
 import type { IncomingMessage, RequestListener } from "node:http";
 import { createServer, type Server } from "node:https";
-import { HTTP_STATUS } from "../../src/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "../../src/constants/shared/http-status.ts";
 import { isTestRequest, listenForTests } from "./test-http.mts";
 
 const MANIFEST = "/manifest.webmanifest";

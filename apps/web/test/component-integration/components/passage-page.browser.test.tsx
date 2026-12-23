@@ -8,15 +8,18 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { REORDER_COPY } from "@/copy/reorder.ts";
-import { SITE_COPY } from "@/copy/site.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { tabForward } from "../../support/stable/browser.ts";
@@ -40,6 +43,7 @@ const ERRANDS: Passage = {
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
+const ANOTHER_PAGE = "Another page";
 
 function task(
   text: string,
@@ -184,6 +188,52 @@ describe("use_case_grimoire_passages", () => {
       .element(
         page.getByText(PASSAGE_PAGE_COPY.added("Call the bank", TASKS.name)),
       )
+      .toBeVisible();
+  });
+
+  test("keeps a task typed while the one before it saves", async () => {
+    const add = holdAction(vi.mocked(changeTaskAction));
+    await renderPage();
+    await addBox().fill("Call the bank");
+    await userEvent.keyboard("{Enter}");
+    await add.called;
+    await addBox().fill("Water the plants");
+    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+
+    await expect
+      .element(
+        page.getByText(PASSAGE_PAGE_COPY.added("Call the bank", TASKS.name)),
+      )
+      .toBeVisible();
+    await expect.element(addBox()).toHaveValue("Water the plants");
+  });
+
+  test("tells the user that Undo undid the change after they leave the list", {
+    tags: ["feedback-recovery"],
+  }, async () => {
+    vi.mocked(changeTaskAction).mockResolvedValueOnce(
+      savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1),
+    );
+    const view = await render(shownPassage(ITEMS));
+    await addBox().fill("Call the bank");
+    await userEvent.keyboard("{Enter}");
+    const undo = page.getByRole(...named("button", PASSAGES_COPY.undo));
+
+    await expect.element(undo).toBeVisible();
+
+    await view.rerender(<p>{ANOTHER_PAGE}</p>);
+
+    await expect.element(addBox()).not.toBeInTheDocument();
+
+    const undone = holdAction(vi.mocked(changeTaskAction));
+    await undo.click();
+    await undone.called;
+    undone.answer(
+      savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 2, "redo"),
+    );
+
+    await expect
+      .element(page.getByText(PASSAGES_COPY.undoneChange))
       .toBeVisible();
   });
 

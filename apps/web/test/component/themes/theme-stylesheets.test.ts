@@ -2,7 +2,7 @@
 // Check the stylesheet wiring. Browser tests check how values resolve.
 
 import { describe, expect, test } from "vitest";
-import { THEMES } from "@/shared/themes/themes.ts";
+import { THEMES } from "@/components/features/appearance/themes.ts";
 import {
   THEME_STYLESHEET_NAMES,
   themeImports,

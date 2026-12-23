@@ -1,17 +1,20 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
+import { Notice } from "@/components/base/form-message.tsx";
+import type { Theme } from "@/components/features/appearance/themes.ts";
 import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import type { UserId } from "@/domain/ids.ts";
-import { SCHEDULE, type TimerSchedule } from "@/domain/timer/schedule.ts";
-import { useAccountTimer } from "@/hooks/use-account-timer.ts";
-import { useTimerSync } from "@/hooks/use-timer-sync.ts";
-import type { Theme } from "@/shared/themes/themes.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import {
+  SCHEDULE,
+  type TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
+import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();
 
@@ -34,18 +37,17 @@ function SharedTimer({
     }
   }, []);
   const current = useAccountTimer();
-  const ownTimer = current?.account === account;
-  let endpoint: string | undefined;
-  if (!ownTimer) {
-    endpoint = `/api/timer/${account}`;
-  }
+  const isOwnTimer = current?.account === account;
+  const endpoint: string | undefined = isOwnTimer
+    ? undefined
+    : `/api/timer/${account}`;
   useTimerSync(endpoint, accept);
 
   let schedule = initial;
   if (received !== undefined) {
     schedule = received;
   }
-  if (ownTimer) {
+  if (isOwnTimer) {
     schedule = current.schedule ?? null;
   }
   return (
@@ -56,7 +58,7 @@ function SharedTimer({
         {schedule !== null && (
           <TimerDisplay
             schedule={schedule}
-            shared={!ownTimer}
+            shared={!isOwnTimer}
             showNextDuration={true}
           />
         )}

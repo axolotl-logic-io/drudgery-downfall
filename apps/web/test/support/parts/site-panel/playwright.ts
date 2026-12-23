@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { SITE_PANEL_COPY } from "@/copy/site.ts";
+import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { named } from "../../stable/named.ts";
 import { click } from "../../stable/playwright.ts";
 

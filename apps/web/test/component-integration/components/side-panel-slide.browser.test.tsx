@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
@@ -7,9 +7,12 @@ import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
 import { PageHeader } from "@/components/features/site/page-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import {
+  boxOf,
   boxOfNow,
+  LAPTOP_VIEWPORT,
   PHONE_VIEWPORT,
   reduceMotion,
   setViewport,
@@ -52,9 +55,48 @@ function grimoireFrame(): JSX.Element {
   );
 }
 
+function timerFrame(): JSX.Element {
+  return (
+    <HeaderPanel>
+      <PageHeader trail={<TrailBand items={GRIMOIRE_TRAIL} />} />
+      {inPageFrame(<p>{OVERVIEW_TEXT}</p>, true)}
+    </HeaderPanel>
+  );
+}
+
 describe("side panel slide", () => {
   beforeEach(() => {
     applyTheme();
+  });
+
+  test("the page slides back into the space of a closing Timer panel", {
+    tags: ["visual-pointer"],
+  }, async () => {
+    await reduceMotion("no-preference");
+    await setViewport(LAPTOP_VIEWPORT);
+    await render(timerFrame());
+    const content = page.getByRole("main");
+    await page.getByRole(...named("button", TIMER_COPY.openPanel)).click();
+    const close = page.getByRole(...named("button", TIMER_COPY.closePanel));
+
+    await expect.element(close).toBeVisible();
+
+    await boxOf(content);
+    const sliding: string[] = [];
+    function noteSlide(event: TransitionEvent): void {
+      sliding.push(event.propertyName);
+    }
+    document.addEventListener("transitionrun", noteSlide);
+    onTestFinished(() => {
+      document.removeEventListener("transitionrun", noteSlide);
+    });
+    await close.click();
+
+    await expect.element(close).not.toBeInTheDocument();
+
+    await boxOf(content);
+
+    expect(sliding).toContain("padding-right");
   });
 
   describe("use_case_use_on_phone: quest panel drawer", () => {

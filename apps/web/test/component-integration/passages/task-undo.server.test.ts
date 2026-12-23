@@ -1,37 +1,37 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { passageChanges } from "@/server/infrastructure/db/tables/passage-changes.ts";
-import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 import {
   addInvitee,
-  addMember,
   addRemovedMember,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readTasksNow,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
+import { taskChanges } from "./task-changes-test-kit.ts";
 
 describe("task undo", () => {
   test("the returned Undo and Redo work once each", async () => {
-    const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
+    const { owner, quest, listId } = await taskChanges();
     await signIn(owner);
 
     const added = await changeTaskAction({
       questId: quest.id,
-      listId: list.id,
+      listId,
       change: { kind: "add", text: "Buy flour" },
     });
     requireTestCondition(
@@ -45,7 +45,7 @@ describe("task undo", () => {
     );
 
     await expect(
-      readTasksNow(owner.id, quest.id, list.id),
+      readTasksNow(owner.id, quest.id, listId),
     ).resolves.toStrictEqual([]);
     await expect(changeTaskAction(added.historyRequest)).resolves.toMatchObject(
       { kind: "problem" },
@@ -57,89 +57,59 @@ describe("task undo", () => {
       changeTaskAction(undone.historyRequest),
     ).resolves.toMatchObject({ kind: "problem" });
     await expect(
-      readTasksNow(owner.id, quest.id, list.id),
+      readTasksNow(owner.id, quest.id, listId),
     ).resolves.toMatchObject([{ text: "Buy flour" }]);
   });
 
-  test("a persisted recurring change still undoes and redoes", async () => {
-    const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
-    const added = await writeAndReadPassage(owner.id, quest.id, list.id, {
-      kind: "add",
-      text: "Water the plants",
-    });
-    requireTestCondition(added.list?.version === 1, "Missing add change");
-    const [before] = await getDb()
-      .select()
-      .from(tasks)
-      .where(eq(tasks.listId, list.id));
-    requireTestCondition(before !== undefined, "Missing task row");
+  test("a recurring change is no longer accepted", async () => {
+    const { owner, quest, listId, change } = await taskChanges();
+    const added = await change({ kind: "add", text: "Water the plants" });
+    const task = added.list?.tasks[0];
+    requireTestCondition(task !== undefined, "Missing task");
     await signIn(owner);
 
     await expect(
       changeTaskAction({
         questId: quest.id,
-        listId: list.id,
-        change: { kind: "recurring", id: before.id, cadence: "weekly" },
+        listId,
+        change: { kind: "recurring", id: task.id, cadence: "weekly" },
       }),
     ).resolves.toMatchObject({
       kind: "problem",
       text: PASSAGES_COPY.invalidChange,
     });
-
-    const [after] = await getDb()
-      .update(tasks)
-      .set({
-        recurring: true,
-        cadence: "weekly",
-        recurringSince: before.createdAt,
-      })
-      .where(eq(tasks.id, before.id))
-      .returning();
-    requireTestCondition(after !== undefined, "Missing recurring task row");
-    await getDb()
-      .update(passageChanges)
-      .set({ inverse: { kind: "recurring", before, after } })
-      .where(eq(passageChanges.listId, list.id));
-
-    const undone = await writeAndReadPassage(owner.id, quest.id, list.id, {
-      kind: "undo",
-      version: 1,
-    });
-    const redoVersion = undone.list?.version;
-    requireTestCondition(redoVersion !== undefined, "Missing redo change");
-
-    expect(undone.list?.tasks[0]).toMatchObject({
-      recurring: false,
-      cadence: "daily",
-    });
-
-    const redone = await writeAndReadPassage(owner.id, quest.id, list.id, {
-      kind: "redo",
-      version: redoVersion,
-    });
-
-    expect(redone.list?.tasks[0]).toMatchObject({
-      recurring: true,
-      cadence: "weekly",
-    });
   });
 
+  // Changes saved before these kinds lost their Undo still have one stored.
+  test.each(["recurring", "move", "place"])(
+    "a stored %s change can no longer be undone",
+    async (kind) => {
+      const { owner, quest, listId, change } = await taskChanges();
+      await change({ kind: "add", text: "Water the plants" });
+      const [row] = await getDb()
+        .select()
+        .from(tasks)
+        .where(eq(tasks.listId, listId));
+      await getDb()
+        .update(passageChanges)
+        .set({ inverse: { kind, before: row, after: row } })
+        .where(eq(passageChanges.listId, listId));
+
+      await expect(change({ kind: "undo", version: 1 })).resolves.toMatchObject(
+        { result: "unchanged" },
+      );
+      await expect(
+        readTasksNow(owner.id, quest.id, listId),
+      ).resolves.toMatchObject([{ text: "Water the plants" }]);
+    },
+  );
+
   test("use_case_change_tasks", async () => {
-    const [owner, member, pending, removed] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
-    const quest = await testData(owner).quest();
+    const { owner, member, quest } = await sharedQuest();
+    const [pending, removed] = await Promise.all([testUser(), testUser()]);
     await addInvitee(owner, quest.id, pending);
-    await addMember(owner, quest.id, member);
     await addRemovedMember(owner, quest.id, removed);
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
+    const { tasks: list } = await startingPassages(owner.id, quest.id);
     const added = await writeAndReadPassage(owner.id, quest.id, list.id, {
       kind: "add",
       text: "Buy flour",
@@ -210,20 +180,11 @@ describe("task undo", () => {
   });
 
   test("use_case_change_tasks: Undo keeps the changes made since", async () => {
-    const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
-    const listId = list.id;
-    function change(
-      body: Parameters<typeof writeAndReadPassage>[3],
-    ): ReturnType<typeof writeAndReadPassage> {
-      return writeAndReadPassage(owner.id, quest.id, listId, body);
-    }
+    const { owner, quest, listId, change } = await taskChanges();
     await change({ kind: "add", text: "Mix" });
     await change({ kind: "add", text: "Proof" });
     await change({ kind: "add", text: "Bake" });
-    const [mix, proof, bake] = await readTasksNow(owner.id, quest.id, list.id);
+    const [mix, proof, bake] = await readTasksNow(owner.id, quest.id, listId);
     requireTestCondition(
       mix !== undefined && proof !== undefined && bake !== undefined,
       "Missing tasks",
@@ -253,12 +214,9 @@ describe("task undo", () => {
   });
 
   test("undoing a cadence edit preserves a newer task text through redo", async () => {
-    const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
+    const { owner, quest, change } = await taskChanges();
     const task = await testData(owner).task(quest, "Mix");
-    const edited = await writeAndReadPassage(owner.id, quest.id, list.id, {
+    const edited = await change({
       kind: "edit",
       id: task.id,
       text: "Mix dough",
@@ -266,7 +224,7 @@ describe("task undo", () => {
     });
     requireTestCondition(edited.result === "saved", "Missing edit");
 
-    const renamed = await writeAndReadPassage(owner.id, quest.id, list.id, {
+    const renamed = await change({
       kind: "edit",
       id: task.id,
       text: "Mix rye dough",
@@ -276,7 +234,7 @@ describe("task undo", () => {
       { text: "Mix rye dough", recurring: true, cadence: "weekly" },
     ]);
 
-    const undone = await writeAndReadPassage(owner.id, quest.id, list.id, {
+    const undone = await change({
       kind: "undo",
       version: edited.version,
     });
@@ -286,7 +244,7 @@ describe("task undo", () => {
       { text: "Mix rye dough", recurring: false },
     ]);
 
-    const redone = await writeAndReadPassage(owner.id, quest.id, list.id, {
+    const redone = await change({
       kind: "redo",
       version: undone.version,
     });
@@ -296,61 +254,8 @@ describe("task undo", () => {
     ]);
   });
 
-  test("a placed task can return before its old neighbour and move again", async () => {
-    const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
-    const listId = list.id;
-    function change(
-      body: Parameters<typeof writeAndReadPassage>[3],
-    ): ReturnType<typeof writeAndReadPassage> {
-      return writeAndReadPassage(owner.id, quest.id, listId, body);
-    }
-
-    await change({ kind: "add", text: "Mix" });
-    await change({ kind: "add", text: "Proof" });
-    const added = await change({ kind: "add", text: "Bake" });
-    const [mix, proof, bake] = added.list?.tasks ?? [];
-    requireTestCondition(
-      mix !== undefined && proof !== undefined && bake !== undefined,
-      "Missing tasks",
-    );
-
-    const placed = await change({ kind: "place", id: mix.id, before: bake.id });
-    requireTestCondition(placed.list !== undefined, "Missing placement");
-
-    expect(placed.list.tasks).toMatchObject([
-      { id: proof.id },
-      { id: mix.id },
-      { id: bake.id },
-    ]);
-
-    const undone = await change({ kind: "undo", version: placed.list.version });
-    requireTestCondition(undone.list !== undefined, "Missing Undo version");
-
-    expect(undone.list.tasks).toMatchObject([
-      { id: mix.id },
-      { id: proof.id },
-      { id: bake.id },
-    ]);
-
-    const redone = await change({ kind: "redo", version: undone.list.version });
-
-    expect(redone.list?.tasks).toStrictEqual(placed.list.tasks);
-  });
-
   test("redo restores an added task and expires after a later list change", async () => {
-    const owner = await testUser();
-    const quest = await testData(owner).quest();
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
-    const listId = list.id;
-    function change(
-      body: Parameters<typeof writeAndReadPassage>[3],
-    ): ReturnType<typeof writeAndReadPassage> {
-      return writeAndReadPassage(owner.id, quest.id, listId, body);
-    }
+    const { owner, quest, listId, change } = await taskChanges();
 
     const added = await change({ kind: "add", text: "Mix" });
     requireTestCondition(added.list !== undefined, "Missing added task");
@@ -374,7 +279,7 @@ describe("task undo", () => {
         .result,
     ).toBe("unchanged");
     await expect(
-      readTasksNow(owner.id, quest.id, list.id),
+      readTasksNow(owner.id, quest.id, listId),
     ).resolves.toMatchObject([{ text: "Bake" }]);
   });
 });

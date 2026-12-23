@@ -1,18 +1,20 @@
 // A quest's overview as the quest page reads it: a task list, Tasks, with
 // four open one-off tasks, one checked off and STREAK_QUEST's two recurring
 // tasks, and a second task list, Phrases, with one task. Both lists are
-// pinned, Tasks first. mockQuestOverview supplies those scrolls and items.
-import { vi } from "vitest";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readRecurringTasks } from "@/server/reads/streaks/streak-reads.ts";
+// pinned, Tasks first. mockGrimoireOverview supplies those scrolls and items.
+import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
+import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 import {
   STREAK_GRIMOIRE,
   STREAK_PASSAGE_ID,
 } from "../streaks/streak-grimoire-fixtures.ts";
+import { mockGrimoirePage } from "./grimoire-page-mock.ts";
 
 const TASKS: Passage = {
   id: STREAK_PASSAGE_ID,
@@ -34,21 +36,21 @@ const ADDED = new Date("2026-11-20T09:00:00Z");
 // The one-off tasks' numbers count on from the recurring tasks'.
 let lastTaskNumber: number = STREAK_GRIMOIRE.tasks.length;
 
-function item(id: string, text: string, checkedOff = false): Task {
+function item(id: string, text: string, isCheckedOff = false): Task {
   return {
     id: TASK_ID.parse(id),
     text,
     taskNumber: null,
-    checkedOff,
+    checkedOff: isCheckedOff,
     recurring: false,
     cadence: "daily",
     createdAt: ADDED,
   };
 }
 
-function task(id: string, text: string, checkedOff = false): Task {
+function task(id: string, text: string, isCheckedOff = false): Task {
   lastTaskNumber += 1;
-  return { ...item(id, text, checkedOff), taskNumber: lastTaskNumber };
+  return { ...item(id, text, isCheckedOff), taskNumber: lastTaskNumber };
 }
 
 const FIRST_TASK = task(
@@ -99,22 +101,55 @@ const PHRASE = task(
   "¿Me pones un café con leche?",
 );
 
-function mockGrimoireOverview(): void {
-  vi.mocked(readPassages).mockResolvedValue([TASKS, PHRASES]);
-  vi.mocked(readPassagePins).mockResolvedValue([
-    { id: TASKS.id, row: null },
-    { id: PHRASES.id, row: null },
-  ]);
-  vi.mocked(readTasksNow).mockImplementation((_user, _grimoire, listId) => {
-    if (listId === TASKS.id) {
-      return Promise.resolve([...TASK_ITEMS]);
-    }
-    if (listId === PHRASES.id) {
-      return Promise.resolve([PHRASE]);
-    }
-    return Promise.resolve([]);
-  });
-  vi.mocked(readRecurringTasks).mockResolvedValue([...STREAK_GRIMOIRE.tasks]);
+// The lists of an Overview with what they hold, and the lists pinned on it.
+interface OverviewLists {
+  readonly lists: readonly {
+    readonly list: Passage;
+    readonly contents: readonly Task[];
+  }[];
+  readonly pinned: readonly Passage[];
 }
 
-export { DONE_TASK, FIRST_TASK, mockGrimoireOverview, PHRASE, PHRASES, TASKS };
+const TASKS_AND_PHRASES: OverviewLists = {
+  lists: [
+    { list: TASKS, contents: TASK_ITEMS },
+    { list: PHRASES, contents: [PHRASE] },
+  ],
+  pinned: [TASKS, PHRASES],
+};
+
+// Has the grimoire's page open Overview, with Tasks and Phrases, both pinned,
+// unless a test gives other lists.
+function mockGrimoireOverview(
+  { lists, pinned }: OverviewLists = TASKS_AND_PHRASES,
+  grimoire = FOX_GRIMOIRE,
+): void {
+  mockGrimoirePage(
+    {
+      kind: "overview",
+      folio: {
+        passages: lists.map(
+          ({ list, contents }): PassageSummary => ({
+            list,
+            contents,
+            href: grimoirePath(grimoire.id, list.id),
+          }),
+        ),
+        pins: pinned.map(({ id }) => ({ id, row: null })),
+        tallies: undefined,
+      },
+      moveGrimoires: [],
+    },
+    grimoire,
+  );
+}
+
+export {
+  DONE_TASK,
+  FIRST_TASK,
+  mockGrimoireOverview,
+  PHRASE,
+  PHRASES,
+  TASKS,
+  TASKS_AND_PHRASES,
+};

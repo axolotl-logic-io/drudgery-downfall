@@ -2,10 +2,11 @@
 
 import type { Route } from "next";
 import type { JSX, ReactNode, Ref } from "react";
+import { CardBody } from "@/components/base/card.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
-import { Icon } from "@/components/ui/icon.tsx";
-import { PinnedCard } from "@/components/ui/pinned-card.tsx";
-import type { Passage } from "@/domain/passages/passage.ts";
+import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 
 function PinnedPassageCard({
   list,
@@ -25,10 +26,7 @@ function PinnedPassageCard({
   readonly ref?: Ref<HTMLElement>;
   readonly children: ReactNode;
 }): JSX.Element {
-  let dropTargetClass = "";
-  if (dropTarget === true) {
-    dropTargetClass = "border-primary ring-2 ring-primary";
-  }
+  const tone: "plain" | "target" = dropTarget === true ? "target" : "plain";
   return (
     <PinnedCard
       id={list.id}
@@ -37,16 +35,14 @@ function PinnedPassageCard({
       onPin={onPin}
       href={href}
       heading="h3"
-      leading={
-        <Icon name={`list-${list.type}`} className="shrink-0 text-primary" />
-      }
+      leading={<Icon name={`list-${list.type}`} tone="primary" />}
       details={
-        <span className="whitespace-nowrap text-muted text-sm">{size}</span>
+        <span className="text-sm whitespace-nowrap text-muted">{size}</span>
       }
-      className={dropTargetClass}
+      tone={tone}
       ref={ref}
     >
-      <div className="px-3 pb-1">{children}</div>
+      <CardBody padding="dense">{children}</CardBody>
     </PinnedCard>
   );
 }

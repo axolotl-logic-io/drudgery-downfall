@@ -114,7 +114,7 @@ function listed(names: readonly string[]): string {
 // keeping its `strict` setting, on one line for bash or zsh.
 function patchCommand(
   branch: string,
-  strict: boolean,
+  isStrict: boolean,
   names: readonly string[],
 ): string {
   // The API's snake_case names, written out as JSON.
@@ -122,7 +122,7 @@ function patchCommand(
     (context) =>
       `{"context":${JSON.stringify(context)},"app_id":${GITHUB_ACTIONS}}`,
   );
-  const body = `{"strict":${JSON.stringify(strict)},"checks":[${checks.join(",")}]}`;
+  const body = `{"strict":${JSON.stringify(isStrict)},"checks":[${checks.join(",")}]}`;
   return `  gh api --method PATCH ${REPOSITORY}/branches/${branch}/protection/required_status_checks --input - <<< '${body}'`;
 }
 
@@ -137,10 +137,12 @@ function requiredCheckProblems(
   const expected = workflows.required.flatMap((workflow) =>
     checkNames(jobsOf(workflow)),
   );
-  const fromActions = rules.checks
-    .filter(({ appId }) => appId === GITHUB_ACTIONS)
-    .map(({ context }) => context);
-  const missing = expected.filter((name) => !fromActions.includes(name));
+  const fromActions = new Set(
+    rules.checks
+      .filter(({ appId }) => appId === GITHUB_ACTIONS)
+      .map(({ context }) => context),
+  );
+  const missing = expected.filter((name) => !fromActions.has(name));
   const unknown = rules.checks.filter(
     ({ context, appId }) =>
       appId !== GITHUB_ACTIONS || !expected.includes(context),
@@ -150,18 +152,16 @@ function requiredCheckProblems(
     if (missing.length > 0) {
       parts.push(`  doesn't require ${listed(missing)} from GitHub Actions.`);
     }
-    if (unknown.length > 0) {
-      for (const { context, appId } of unknown) {
-        const check = `\`${context}\` (app ${appId})`;
-        if (appId === GITHUB_ACTIONS && auditChecks.includes(context)) {
-          parts.push(
-            `  requires ${check}, which runs in the standalone dependency audit.`,
-          );
-        } else {
-          parts.push(
-            `  requires ${check}, which no required workflow job reports.`,
-          );
-        }
+    for (const { context, appId } of unknown) {
+      const check = `\`${context}\` (app ${appId})`;
+      if (appId === GITHUB_ACTIONS && auditChecks.includes(context)) {
+        parts.push(
+          `  requires ${check}, which runs in the standalone dependency audit.`,
+        );
+      } else {
+        parts.push(
+          `  requires ${check}, which no required workflow job reports.`,
+        );
       }
     }
     parts.push(

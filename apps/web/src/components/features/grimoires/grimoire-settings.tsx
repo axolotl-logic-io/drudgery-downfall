@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import {
   type JSX,
   type ReactNode,
@@ -8,28 +9,32 @@ import {
   useCallback,
   useRef,
   useState,
-  useTransition,
 } from "react";
-import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
-import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
-import { Button } from "@/components/ui/button.tsx";
+import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
+import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { Button } from "@/components/base/button.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/components/ui/dialog-actions.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { GrimoireStatus } from "@/domain/grimoires/grimoire-status.ts";
-import type { RenameState } from "@/domain/grimoires/rename-state.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
+} from "@/components/base/dialog-actions.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
+import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 
-const IDLE: RenameState = { kind: "idle" };
+const IDLE: FormState = { kind: "idle" };
 const STATUS_CONTROL = {
   active: {
     label: GRIMOIRE_STATUS_COPY.restore,
@@ -57,23 +62,26 @@ function GrimoireStatusButton({
   const [problem, changeStatus, pending] = useActionState(
     async (): Promise<string | undefined> => {
       notify(undefined);
-      const error = await changeGrimoireStatusAction({ questId, status });
-      if (error === undefined) {
+      let answer: string | undefined;
+      try {
+        answer = await changeGrimoireStatusAction({ questId, status });
+      } catch (error) {
+        unstable_rethrow(error);
+        answer = GRIMOIRE_STATUS_COPY.failed;
+      }
+      if (answer === undefined) {
         onSaved();
       } else if (status === "active") {
-        notify(error, { error: true });
+        notify(answer, { error: true });
       } else {
-        return error;
+        return answer;
       }
       return undefined;
     },
     undefined,
   );
   return (
-    <form
-      action={changeStatus}
-      className="flex min-w-0 flex-col items-start gap-2"
-    >
+    <Stack as="form" action={changeStatus} gap={2} align="start">
       <Button
         type="submit"
         variant={variant}
@@ -84,68 +92,62 @@ function GrimoireStatusButton({
         {label}
       </Button>
       {problem !== undefined && <Alert>{problem}</Alert>}
-    </form>
+    </Stack>
   );
 }
 
 function GrimoireSettings({
-  quest: { id, name, life, status },
+  quest: { id, name, status },
   membersLink,
 }: {
-  readonly quest: Pick<Grimoire, "id" | "name" | "life" | "status">;
+  readonly quest: Pick<Grimoire, "id" | "name" | "status">;
   readonly membersLink?: ReactNode;
 }): JSX.Element {
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
   const notify = useNotification();
-  const [error, setError] = useState<string>();
-  const [pending, startSaving] = useTransition();
-  const changeOpen = useCallback(
-    (open: boolean): void => {
-      if (open) {
-        notify(undefined);
-        setError(undefined);
-      }
-      setEditing(open);
-    },
-    [notify],
+  const [problem, setProblem] = useState<string | undefined>();
+  const { busy: pending, request } = useRequest(
+    PASSAGES_COPY.saveFailed,
+    setProblem,
   );
-  const saveTitle = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      if (pending) {
-        return;
-      }
-      const form = new FormData(event.currentTarget);
-      startSaving(async (): Promise<void> => {
-        const result = await renameGrimoireAction(IDLE, form);
-        if (result.kind === "saved") {
-          notify(GRIMOIRE_COPY.titleSaved);
-          setEditing(false);
-        } else if (result.kind === "invalid") {
-          setError(result.message);
-        }
-      });
-    },
-    [notify, pending],
-  );
-  const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
-    if (popup instanceof HTMLElement) {
-      const field = popup.querySelector<HTMLInputElement>("[name=name]");
-      if (field !== null) {
-        field.focus();
-        field.select();
-        return false;
-      }
+  function changeOpen(shouldOpen: boolean): void {
+    if (shouldOpen) {
+      notify(undefined);
+      setProblem(undefined);
     }
-    return true;
+    setEditing(shouldOpen);
+  }
+  function saveTitle(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (pending) {
+      return;
+    }
+    const form = new FormData(event.currentTarget);
+    reportAsyncEventFailure(
+      request(async (): Promise<ActionResult> => {
+        const result = await renameGrimoireAction(IDLE, form);
+        if (result.kind === "invalid") {
+          return { kind: "problem", text: result.message };
+        }
+        notify(GRIMOIRE_COPY.titleSaved);
+        setEditing(false);
+        return { kind: "saved" };
+      }),
+    );
+  }
+  const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
+    const field = popup.querySelector<HTMLInputElement>("[name=name]");
+    field?.focus();
+    field?.select();
+    return field === null;
   }, []);
-  const close = useCallback((): void => {
+  function close(): void {
     setEditing(false);
-  }, []);
-  const restoreFocus = useCallback((): void => {
+  }
+  function restoreFocus(): void {
     settingsRef.current?.focus({ preventScroll: true });
-  }, []);
+  }
   return (
     <div className="flex min-w-0 items-start gap-2">
       {status === "deleted" && (
@@ -179,7 +181,7 @@ function GrimoireSettings({
             name="name"
             defaultValue={name}
             maxLength={GRIMOIRE_NAME_MAX_LENGTH}
-            error={error}
+            error={problem}
             readOnly={pending}
           />
           <DialogActions>
@@ -191,7 +193,7 @@ function GrimoireSettings({
             </Button>
           </DialogActions>
         </form>
-        {!life && status === "active" && (
+        {status === "active" && (
           <GrimoireStatusButton questId={id} status="deleted" onSaved={close} />
         )}
       </FormDialog>

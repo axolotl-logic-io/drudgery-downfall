@@ -3,36 +3,31 @@
 // the item back.
 
 import { describe, expect, test } from "vitest";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
 import {
   addInvitee,
-  addMember,
   addRemovedMember,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readTasksNow,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 describe("list split", () => {
   test("use_case_split_task", async () => {
-    const [owner, member, pending, removed] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
-    const quest = await testData(owner).quest();
+    const { owner, member, quest } = await sharedQuest();
+    const [pending, removed] = await Promise.all([testUser(), testUser()]);
     await addInvitee(owner, quest.id, pending);
-    await addMember(owner, quest.id, member);
     await addRemovedMember(owner, quest.id, removed);
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
-    const listId = list.id;
+    const { tasks } = await startingPassages(owner.id, quest.id);
+    const listId = tasks.id;
     const data = testData(owner);
     const mix = await data.task(quest, "Mix");
     const shop = await data.task(quest, "Shop for flour and yeast", "weekly");
@@ -102,9 +97,8 @@ describe("list split", () => {
   test("use_case_split_task: Undo keeps a part changed since", async () => {
     const owner = await testUser();
     const quest = await testData(owner).quest();
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
-    const listId = list.id;
+    const { tasks } = await startingPassages(owner.id, quest.id);
+    const listId = tasks.id;
     await writeAndReadPassage(owner.id, quest.id, listId, {
       kind: "add",
       text: "Wash and dry",

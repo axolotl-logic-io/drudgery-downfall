@@ -2,18 +2,17 @@ import type { JSX, ReactNode } from "react";
 import {
   listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/passages/quick-add-actions.ts";
+} from "@/actions/features/passages/quick-add-actions.ts";
 import { ReportExperienceTotal } from "@/components/features/experience/experience-feedback.tsx";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
-  AccountLinks,
   PageHeader,
-  VisitorLinks,
+  SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { readFeedbackTotals } from "@/server/reads/experience/experience-reads.ts";
-import { readScheduleHeader } from "@/server/reads/schedules/schedule-reads.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
+import { readScheduleHeader } from "@/server/features/schedules/schedule-reads.ts";
 
 interface HeaderAccount {
   readonly links: JSX.Element;
@@ -24,7 +23,10 @@ interface HeaderAccount {
 async function readHeaderAccount(): Promise<HeaderAccount> {
   const user = await currentUser();
   if (user === undefined) {
-    return { links: <VisitorLinks />, feedback: <ReportExperienceTotal /> };
+    return {
+      links: <SiteLinks signedIn={false} />,
+      feedback: <ReportExperienceTotal />,
+    };
   }
   const [totals, schedule] = await Promise.all([
     readFeedbackTotals(user.id),
@@ -33,7 +35,8 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
   return {
     ...(schedule !== undefined && { schedule }),
     links: (
-      <AccountLinks
+      <SiteLinks
+        signedIn={true}
         quickAdd={
           <QuickAdd
             loadAction={listQuickAddGrimoires}

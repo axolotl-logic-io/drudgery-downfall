@@ -33,9 +33,9 @@ run "acquiring the checkout lock" perl -MFcntl=:flock -MErrno=EWOULDBLOCK - <<'P
   }
 PERL
 
-# The build reads no database (src/server/infrastructure/db/client.ts connects on first use), so
-# the reset runs beside it, holding the lock's descriptor too. A failure
-# before the site starts exits only once the reset has stopped.
+# The build reads no database (src/server/shared/db/client.ts connects on first
+# use), so the reset runs beside it, holding the lock's descriptor too. A
+# failure before the site starts exits only once the reset has stopped.
 node scripts/db/reset.ts system &
 reset=$!
 trap 'wait "$reset"' EXIT

@@ -18,9 +18,13 @@ services:
     volumes:
       - dev-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready --username=postgres --dbname=drudgery_downfall_dev"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready --username=postgres --dbname=drudgery_downfall_dev",
+        ]
       interval: 1s
       timeout: 3s
       retries: 30
 volumes:
-  dev-data:
+  dev-data: {}

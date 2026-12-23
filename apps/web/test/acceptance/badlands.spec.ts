@@ -1,9 +1,9 @@
 // Issues #1443 and #1474, one acceptance test per scenario, through the built site.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { recordEvents } from "@/server/writes/experience/experience-store.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
 import { GNOME } from "../support/fights-test-kit.ts";
 import {
   monsterCard,
@@ -26,40 +26,28 @@ import {
 } from "./badlands-fight-test-kit.ts";
 
 const EXTRA_ADDITIONS = 44;
-const ADDITIONS_WHEN_DEFEATED = 48;
 const MORNING = 8;
 const MISSES_BEFORE_FIGHT = 17;
-const MISSES_TO_DEFEAT = 25;
 
-async function prepare(
-  account: User,
-  data: TestData,
-  defeated = false,
-): Promise<Life> {
+async function prepare(account: User, data: TestData): Promise<Life> {
   const setup = await life(account, data);
   const { quest, timeZone } = setup;
-  let additions = EXTRA_ADDITIONS;
-  let misses = MISSES_BEFORE_FIGHT;
-  if (defeated) {
-    misses = MISSES_TO_DEFEAT;
-    additions = ADDITIONS_WHEN_DEFEATED;
-  }
-  await seedWounds(setup, misses);
-  if (!defeated) {
-    const completed = await data.task(quest, "Completed task");
-    await checkOffAt(account, quest, taskIdentity(completed), {
-      at: daysAgo(setup, 1, MORNING),
-      timeZone,
-    });
-  }
-  await getDb().transaction((tx) =>
-    recordEvents(
-      tx,
-      { user: account.id, questId: quest.id },
-      "adding",
-      Array.from({ length: additions }, () => crypto.randomUUID()),
-    ),
-  );
+  await seedWounds(setup, MISSES_BEFORE_FIGHT);
+  const completed = await data.task(quest, "Completed task");
+  await checkOffAt(account, quest, taskIdentity(completed), {
+    at: daysAgo(setup, 1, MORNING),
+    timeZone,
+  });
+  await getDb()
+    .insert(events)
+    .values(
+      Array.from({ length: EXTRA_ADDITIONS }, () => ({
+        userId: account.id,
+        event: "adding" as const,
+        questId: quest.id,
+        source: crypto.randomUUID(),
+      })),
+    );
   return setup;
 }
 

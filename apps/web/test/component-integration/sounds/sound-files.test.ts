@@ -3,7 +3,7 @@
 // licence notice Credits links to names, so its credit can be checked, and
 // every file there is one the site plays.
 import { describe, expect, test } from "vitest";
-import { SOUNDS } from "@/shared/browser/sound-effects.ts";
+import { SOUNDS } from "@/components/features/sounds/sound-effects.ts";
 
 const FILES: readonly string[] = Object.keys(
   import.meta.glob("/public/sounds/*", { query: "?url", import: "default" }),
@@ -19,7 +19,9 @@ const PLAYED: readonly string[] = Object.values(SOUNDS).map(({ file }) => file);
 
 describe("the sound effects", () => {
   test("are the files in public/sounds/, each played", () => {
-    expect([...FILES].sort()).toStrictEqual([...new Set(PLAYED)].sort());
+    expect([...FILES].sort((a, b) => a.localeCompare(b))).toStrictEqual(
+      [...new Set(PLAYED)].sort((a, b) => a.localeCompare(b)),
+    );
   });
 
   test("are each named in the licence notice", () => {

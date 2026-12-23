@@ -1,13 +1,14 @@
 import type { JSX, ReactNode } from "react";
+import { Icon } from "@/components/base/icon.tsx";
+import { Panel } from "@/components/base/panel.tsx";
+import { ProgressBar } from "@/components/base/progress-bar.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { EXPERIENCE_ID } from "@/components/features/experience/experience-id.ts";
 import { ProgressRing } from "@/components/features/experience/progress-ring.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { Panel } from "@/components/ui/panel.tsx";
-import { ProgressBar } from "@/components/ui/progress-bar.tsx";
-import { formatCount } from "@/copy/count.ts";
-import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import type { Experience } from "@/domain/experience/experience.ts";
-import { nextTitleOf } from "@/shared/rules/experience/experience.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
+import { formatCount } from "@/copy/shared/count.ts";
+import type { Experience } from "@/domain/features/experience/experience.ts";
+import { nextTitleOf } from "@/rules/features/experience/experience.ts";
 
 // The user's circle: its number in a ring that fills as they near the next
 // circle. The ring is decoration; the words say the circle.
@@ -17,12 +18,12 @@ function CircleRing({
   readonly experience: Experience;
 }): JSX.Element {
   return (
-    <p className="text-(color:--ring-ink) relative grid size-28 shrink-0 place-items-center sm:size-33">
+    <p className="relative grid size-28 shrink-0 place-items-center text-(color:--ring-ink) sm:size-33">
       <ProgressRing experience={experience} />
-      <span className="absolute top-1/5 font-extrabold text-label-ink text-xs uppercase tracking-widest">
+      <span className="absolute top-1/5 text-xs font-extrabold tracking-widest text-label-ink uppercase">
         {EXPERIENCE_COPY.circleLabel}
       </span>{" "}
-      <span className="circle-number font-(family-name:--numeral-font) relative font-bold text-5xl lining-nums tabular-nums leading-none">
+      <span className="relative font-(family-name:--numeral-font) text-5xl leading-none font-bold lining-nums tabular-nums circle-number">
         {formatCount(experience.circle)}
       </span>
     </p>
@@ -37,10 +38,7 @@ function CircleProgress({
   readonly experience: Experience;
   readonly compact?: boolean;
 }): JSX.Element {
-  let size = "mt-2 h-3.5";
-  if (compact === true) {
-    size = "h-2.5";
-  }
+  const size = compact === true ? "h-2.5" : "mt-2 h-3.5";
   const { circle, circleStart, nextCircleStart } = experience;
   return (
     <ProgressBar
@@ -70,31 +68,32 @@ function ExperienceCard({
       as="section"
       flush={true}
       aria-label={EXPERIENCE_COPY.heading}
-      className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-6 sm:text-start"
       id={EXPERIENCE_ID}
     >
-      <CircleRing experience={experience} />
-      <div className="flex w-full min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
-        {children}
-        <p className="text-(color:--hud-gold) rounded-full bg-(--hud-ink) px-3 py-0.5 font-extrabold text-xs uppercase tracking-circle-title">
-          {title}
-        </p>
-        <CircleProgress experience={experience} />
-        <p className="flex w-full flex-wrap justify-between gap-x-3 text-sm [&>strong]:text-experience">
-          <strong>{EXPERIENCE_COPY.experience(experience.experience)}</strong>{" "}
-          <span className="text-muted">
-            {EXPERIENCE_COPY.toNext(
-              nextCircleStart - experience.experience,
-              circle + 1,
-            )}
-          </span>
-        </p>
-        {next !== undefined && (
-          <p className="flex items-start gap-2 text-muted text-sm">
-            <Icon name="flag" />
-            {EXPERIENCE_COPY.nextTitle(next.title, next.circle)}
+      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-6 sm:text-start">
+        <CircleRing experience={experience} />
+        <Stack align="center" className="w-full flex-1 sm:items-start" gap={2}>
+          {children}
+          <p className="rounded-full bg-(--hud-ink) px-3 py-0.5 text-xs font-extrabold tracking-circle-title text-(color:--hud-gold) uppercase">
+            {title}
           </p>
-        )}
+          <CircleProgress experience={experience} />
+          <p className="flex w-full flex-wrap justify-between gap-x-3 text-sm [&>strong]:text-experience">
+            <strong>{EXPERIENCE_COPY.experience(experience.experience)}</strong>{" "}
+            <span className="text-muted">
+              {EXPERIENCE_COPY.toNext(
+                nextCircleStart - experience.experience,
+                circle + 1,
+              )}
+            </span>
+          </p>
+          {next !== undefined && (
+            <p className="flex items-start gap-2 text-sm text-muted">
+              <Icon name="flag" />
+              {EXPERIENCE_COPY.nextTitle(next.title, next.circle)}
+            </p>
+          )}
+        </Stack>
       </div>
     </Panel>
   );

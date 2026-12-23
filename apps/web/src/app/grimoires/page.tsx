@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { answerInvitationAction } from "@/actions/grimoires/membership-actions.ts";
+import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { Grimoires } from "@/components/features/grimoires/grimoires.tsx";
 import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
-import {
-  PageWorkspace,
-  WorkspaceContent,
-} from "@/components/ui/page-workspace.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { readGrimoiresPage } from "@/server/views/grimoires/grimoires-page-reads.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-reads.ts";
 
 export const metadata: Metadata = { title: GRIMOIRES_PAGE_COPY.title };
 
@@ -25,11 +22,9 @@ export default async function GrimoiresPage({
   }
   const { pending, ...grimoires } = await readGrimoiresPage(user.id, query);
   return (
-    <PageWorkspace>
-      <WorkspaceContent>
-        <PendingGrimoires answer={answerInvitationAction} quests={pending} />
-        <Grimoires {...grimoires} query={query} />
-      </WorkspaceContent>
+    <PageWorkspace gap={4}>
+      <PendingGrimoires answer={answerInvitationAction} quests={pending} />
+      <Grimoires {...grimoires} query={query} />
     </PageWorkspace>
   );
 }

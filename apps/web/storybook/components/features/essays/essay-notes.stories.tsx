@@ -1,7 +1,7 @@
 import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
-import type { EssayNote } from "@/domain/essays/essay-note.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const QUEST_ID = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222501");

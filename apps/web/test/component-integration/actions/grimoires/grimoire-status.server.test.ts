@@ -1,16 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
+import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import {
   addInvitee,
-  addMember,
   addRemovedMember,
+  sharedQuest,
 } from "../../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../../test-database/read-cache-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 
 describe("quest status changes", () => {
@@ -18,14 +18,12 @@ describe("quest status changes", () => {
     test("a member can delete a quest and the owner's reads update", async () => {
       expect.hasAssertions();
 
-      const [owner, member] = await Promise.all([testUser(), testUser()]);
-      const quest = await testData(owner).quest();
+      const { owner, member, quest } = await sharedQuest();
       const deletion = { questId: quest.id, status: "deleted" };
-      await addMember(owner, quest.id, member);
       await signIn(member);
 
       await expect(
-        writeExpiresRead(
+        doesWriteExpireRead(
           () => getGrimoire(owner.id, quest.id),
           async (): Promise<void> => {
             await expect(

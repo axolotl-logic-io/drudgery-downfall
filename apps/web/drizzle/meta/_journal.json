@@ -981,6 +981,27 @@
       "when": 1797914552114,
       "tag": "0139_drop_old_sign_in_links",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1797977677362,
+      "tag": "0140_merge_fighters_into_fights",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1797989650544,
+      "tag": "0141_keep_zotero_marks_in_the_app",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1797990179057,
+      "tag": "0142_start_without_life",
+      "breakpoints": true
     }
   ]
 }

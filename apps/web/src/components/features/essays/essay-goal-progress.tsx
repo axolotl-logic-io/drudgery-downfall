@@ -1,7 +1,8 @@
 import type { JSX } from "react";
-import { ProgressBar } from "@/components/ui/progress-bar.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { ProgressBar } from "@/components/base/progress-bar.tsx";
+import { paragraphGoal } from "@/components/features/essays/essay-goal.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 
 interface GoalProgressProps {
   readonly label: string;
@@ -19,13 +20,15 @@ function GoalProgress({
   progress,
 }: GoalProgressProps): JSX.Element {
   const remaining = goal - count;
-  const reached = remaining <= 0;
+  const isReached = remaining <= 0;
   let status: string = ESSAY_COPY.goalReached;
-  if (remaining > 0) {
+  let tone: "primary" | "reached" = "reached";
+  if (!isReached) {
+    tone = "primary";
     status = ESSAY_COPY.goalRemaining(amount(remaining));
   }
   return (
-    <div className="grid min-w-0 gap-1 text-muted text-sm tabular-nums">
+    <div className="grid min-w-0 gap-1 text-sm text-muted tabular-nums">
       <p>{label}</p>
       <p>
         <strong className="text-foreground">
@@ -34,14 +37,14 @@ function GoalProgress({
         {` / ${amount(goal)}`}
       </p>
       <ProgressBar
-        className="h-1.5 [&[data-reached=true]::-moz-progress-bar]:bg-heal [&[data-reached=true]::-webkit-progress-value]:bg-heal"
-        data-reached={reached}
+        className="h-1.5"
+        tone={tone}
         value={Math.min(count, goal)}
         max={goal}
         aria-label={label}
         aria-valuetext={progress(count, goal)}
       />
-      <p className="data-[reached=true]:text-heal" data-reached={reached}>
+      <p className="data-[reached=true]:text-heal" data-reached={isReached}>
         {status}
       </p>
     </div>
@@ -59,12 +62,9 @@ function EssayGoalProgress({
   readonly paragraphs: number;
   readonly stacked?: boolean;
 }): JSX.Element {
-  let columns = "grid-cols-2";
-  if (stacked === true) {
-    columns = "grid-cols-1";
-  }
+  const columns = stacked === true ? "grid-cols-1" : "grid-cols-2";
   return (
-    <div className={`grid gap-3 ${columns}`}>
+    <div className={mergeClasses("grid gap-3", columns)}>
       <GoalProgress
         label={ESSAY_COPY.wordGoal}
         count={words}

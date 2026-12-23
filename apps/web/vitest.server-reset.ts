@@ -4,8 +4,6 @@
 import { localDatabase } from "./scripts/db/database-names.ts";
 import { resetDatabase } from "./scripts/db/local-databases.ts";
 
-async function setup(): Promise<void> {
+export default async function setup(): Promise<void> {
   await resetDatabase(localDatabase("server"));
 }
-
-export default setup;

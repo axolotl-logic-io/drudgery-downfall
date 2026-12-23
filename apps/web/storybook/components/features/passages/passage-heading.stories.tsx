@@ -3,7 +3,7 @@ import {
   PassageHeader,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
-import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
+import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

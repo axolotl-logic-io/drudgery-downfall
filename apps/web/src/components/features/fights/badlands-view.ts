@@ -1,6 +1,6 @@
 import type { FightView } from "@/components/features/fights/fight-view.ts";
-import type { BestiaryRow } from "@/domain/fights/bestiary.ts";
-import type { FightInProgress } from "@/domain/fights/fight.ts";
+import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
+import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 
 // What the Badlands page shows. It names presentation types (FightView's
 // blockers), so it lives here rather than in domain/.

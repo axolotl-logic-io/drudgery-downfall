@@ -1,18 +1,19 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { sessions } from "@/server/shared/db/tables/sessions.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
+import { findUserByEmail } from "../../support/test-database/user-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 
 import {
+  continueForm,
   emailLinkToken,
   emailSentTo,
 } from "../test-database/sign-in-link-test-kit.ts";
@@ -44,9 +45,10 @@ describe("initial admin", () => {
 
       await expect(currentUser()).resolves.toBeUndefined();
 
-      const data = new FormData();
-      data.set("token", token);
-      await expectRedirect(() => continueSignInAction(data), HOME_PATH);
+      await expectRedirect(
+        () => continueSignInAction(continueForm(token)),
+        HOME_PATH,
+      );
 
       expect((await currentUser())?.id).toBe(admin.id);
       expect((await currentUser())?.role).toBe("admin");

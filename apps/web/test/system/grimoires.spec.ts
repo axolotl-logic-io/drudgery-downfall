@@ -1,14 +1,14 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import { REORDER_COPY } from "@/copy/reorder.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
+import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, focus, open, press } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
+import { startingPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 function pinned(page: Page): Locator {
   return page.getByRole(...named("region", GRIMOIRES_PAGE_COPY.pinned));
@@ -20,12 +20,11 @@ test.describe("use_case_pin_grimoires", () => {
     page,
     testData,
   }) => {
+    const orchard = await testData.quest("Orchard");
+    await pinGrimoire(account.id, orchard.id, true);
     const garden = await testData.quest("Garden");
     await testData.task(garden, "Order seeds");
-    const ideas = (await readPassages(account.id, garden.id)).find(
-      (list) => list.name === "Ideas",
-    );
-    requireTestCondition(ideas !== undefined, "The grimoire needs Ideas");
+    const { ideas } = await startingPassages(account.id, garden.id);
     await writePassageContents(account.id, garden.id, ideas.id, {
       kind: "add",
       text: "Try raised beds",
@@ -59,7 +58,7 @@ test.describe("use_case_pin_grimoires", () => {
     await open(page, "/grimoires");
     await expect(pinned(page).getByRole("heading", { level: 3 })).toHaveText([
       garden.name,
-      "Life",
+      orchard.name,
     ]);
     await expect(
       card.getByRole(...named("button", "Try raised beds")),

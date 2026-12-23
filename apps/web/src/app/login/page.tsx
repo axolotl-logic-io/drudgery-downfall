@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requestSignInLinkAction } from "@/actions/accounts/request-sign-in-link.ts";
+import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link.ts";
+import { TextLink } from "@/components/base/typography.tsx";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
-import { TextLink } from "@/components/ui/typography.tsx";
-import { LOGIN_COPY } from "@/copy/login.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 
 export const metadata: Metadata = {
   title: LOGIN_COPY.title,
@@ -17,7 +17,7 @@ export default function SignInPage(): JSX.Element {
   return (
     <SignInPanel intro={LOGIN_COPY.intro}>
       <LinkRequestForm action={requestSignInLinkAction} words={LOGIN_COPY} />
-      <p className="text-balance text-center text-muted">
+      <p className="text-center text-balance text-muted">
         {LOGIN_COPY.signUpPrompt}{" "}
         <TextLink className="whitespace-nowrap" href="/signup">
           {LOGIN_COPY.signUpLink}

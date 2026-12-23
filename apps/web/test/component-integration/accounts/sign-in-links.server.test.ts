@@ -3,12 +3,17 @@
 // sent, and then not.
 
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
+import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { testData } from "../../support/test-database/data-test-kit.ts";
+import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
+  continueForm,
   continueSignIn,
   emailedLoginToken,
 } from "../test-database/sign-in-link-test-kit.ts";
@@ -32,6 +37,26 @@ describe("sign in links", () => {
     ).resolves.toBeUndefined();
   });
 
+  test("a link's page sends as many queries for an address without an account as for one with an account", async () => {
+    const user = await testUser();
+    async function countFor(email: string): Promise<number> {
+      const token = await emailedLoginToken({ ...user, email });
+      const statements = await statementsOf(async () => {
+        await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
+          needsName: email !== user.email,
+        });
+      });
+      return statements.length;
+    }
+
+    const counts = [
+      await countFor(user.email),
+      await countFor(`new-${user.email}`),
+    ];
+
+    expect(counts).toStrictEqual([1, 1]);
+  });
+
   test("use_case_sign_in_link_reused: a sign-in link signs in once", async () => {
     const user = await testUser();
     const token = await emailedLoginToken(user);
@@ -40,8 +65,22 @@ describe("sign in links", () => {
 
     await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
 
-    const form = new FormData();
-    form.set("token", token);
-    await expectRedirect(() => continueSignInAction(form), SIGN_IN_LINK_PATH);
+    await expectRedirect(
+      () => continueSignInAction(continueForm(token)),
+      SIGN_IN_LINK_PATH,
+    );
+  });
+
+  test("signing in keeps what the account's grimoires' readers have read", async () => {
+    const user = await testUser();
+    const { id } = await testData(user).quest("Fox den");
+    const token = await emailedLoginToken(user);
+
+    await expect(
+      doesWriteExpireRead(
+        () => getGrimoire(user.id, id),
+        () => continueSignIn(token),
+      ),
+    ).resolves.toBe(false);
   });
 });

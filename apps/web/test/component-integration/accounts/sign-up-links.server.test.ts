@@ -1,28 +1,26 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import type { UserId } from "@/domain/ids.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { readSignInLink } from "@/server/reads/accounts/sign-in-link-reads.ts";
-import { authenticateEmailedLink } from "@/server/writes/accounts/authenticate-emailed-link.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
-import {
-  endEverySession,
-  findOrInviteAccount,
-  findUserByEmail,
-  type SignUpDetails,
-} from "@/server/writes/accounts/users-store.ts";
-import { LIFE_NAME, listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
+import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
+import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import type { SignUpDetails } from "@/server/features/accounts/sign-in-writes.ts";
+import { endEverySession } from "@/server/features/accounts/users-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
+import {
+  findUserByEmail,
+  testUser,
+} from "../../support/test-database/user-test-kit.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import {
+  continueForm,
   continueSignIn,
   emailedLoginToken,
   emailLinkToken,
@@ -37,12 +35,6 @@ function newAddress(): string {
   const email = `signup-${crypto.randomUUID()}@example.test`;
   addresses.push(email);
   return email;
-}
-
-// The names of the user's Lives.
-async function livesOf(user: UserId): Promise<string[]> {
-  const quests = await listGrimoires(user);
-  return quests.filter(({ life }) => life).map(({ name }) => name);
 }
 
 async function request(email: string): Promise<string> {
@@ -129,7 +121,10 @@ describe("sign up links", () => {
     const token = await request(email);
     const confirmed = await Promise.all([confirm(token), confirm(token)]);
 
-    expect(confirmed.toSorted()).toStrictEqual(["authenticated", "invalid"]);
+    expect(confirmed.toSorted((a, b) => a.localeCompare(b))).toStrictEqual([
+      "authenticated",
+      "invalid",
+    ]);
 
     const rows = await getDb()
       .select()
@@ -158,7 +153,7 @@ describe("sign up links", () => {
   test("verification completes the account a quest invitation made before confirmation, naming it", async () => {
     const email = newAddress();
     const token = await request(email);
-    await getDb().transaction((tx) => findOrInviteAccount(tx, email));
+    await getDb().insert(users).values({ email, accountState: "invited" });
     const existing = await findUserByEmail(email);
     requireTestCondition(existing !== undefined, "No invited account");
 
@@ -210,11 +205,10 @@ describe("sign up links", () => {
     async (name) => {
       const email = newAddress();
       const token = await request(email);
-      const form = new FormData();
-      form.set("token", token);
-      form.set("name", name);
 
-      await expect(continueSignInAction(form)).resolves.toStrictEqual({
+      await expect(
+        continueSignInAction(continueForm(token, name)),
+      ).resolves.toStrictEqual({
         kind: "invalid",
         message: LINK_PAGE_COPY.nameInvalid,
       });
@@ -250,25 +244,4 @@ describe("sign up links", () => {
       expect((await findUserByEmail(email))?.timeZone).toBe("UTC");
     },
   );
-
-  test("use_case_life signing up or in makes one Life, before any page reads it", async () => {
-    const email = newAddress();
-    await continueSignIn(await request(email));
-    const user = await findUserByEmail(email);
-    requireTestCondition(user !== undefined, "No verified account was created");
-
-    await expect(livesOf(user.id)).resolves.toStrictEqual([LIFE_NAME]);
-
-    await continueSignIn(await emailedLoginToken(user));
-
-    await expect(livesOf(user.id)).resolves.toStrictEqual([LIFE_NAME]);
-
-    const earlier = await testUser();
-
-    await expect(livesOf(earlier.id)).resolves.toStrictEqual([]);
-
-    await continueSignIn(await emailedLoginToken(earlier));
-
-    await expect(livesOf(earlier.id)).resolves.toStrictEqual([LIFE_NAME]);
-  });
 });

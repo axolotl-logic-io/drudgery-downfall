@@ -1,11 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
+import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
+import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
-import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
+import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { named } from "../../support/stable/named.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
+
+const DROPPED = new TypeError("Failed to fetch");
 
 function settings(): ReturnType<typeof page.getByRole> {
   return page.getByRole(...named("button", GRIMOIRE_COPY.settings));
@@ -40,5 +45,47 @@ describe("use_case_rename_grimoire", () => {
 
     expect(sent?.get("questId")).toBe(FOX_GRIMOIRE.id);
     expect(sent?.get("name")).toBe("Fox den");
+  });
+
+  test("keeps the draft when the request gets no answer", async () => {
+    vi.mocked(renameGrimoireAction).mockRejectedValueOnce(DROPPED);
+    await render(<GrimoireSettings quest={FOX_GRIMOIRE} />);
+    await settings().click();
+    await field().fill("Fox den");
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .element(page.getByText(PASSAGES_COPY.saveFailed))
+      .toBeVisible();
+    await expect.element(field()).toHaveValue("Fox den");
+  });
+});
+
+describe("use_case_delete_and_restore_grimoire", () => {
+  test("says so when deleting gets no answer", async () => {
+    vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
+    await render(<GrimoireSettings quest={FOX_GRIMOIRE} />);
+    await settings().click();
+    await page
+      .getByRole(...named("button", GRIMOIRE_STATUS_COPY.delete))
+      .click();
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
+  });
+
+  test("says so when restoring gets no answer", async () => {
+    vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
+    await render(
+      <GrimoireSettings quest={{ ...FOX_GRIMOIRE, status: "deleted" }} />,
+    );
+    await page
+      .getByRole(...named("button", GRIMOIRE_STATUS_COPY.restore))
+      .click();
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(GRIMOIRE_STATUS_COPY.failed);
   });
 });

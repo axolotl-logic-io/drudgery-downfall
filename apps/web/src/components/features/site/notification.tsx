@@ -10,19 +10,20 @@ import {
   useTransition,
 } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@/components/ui/button.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { FormStatus } from "@/components/base/form-message.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import {
   type Mount,
   MountContext,
-} from "@/components/ui/notification-mount.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+} from "@/components/base/notification-mount.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import {
   NotificationContext,
   type NotificationOptions,
   type Publish,
-} from "@/hooks/use-notification.ts";
-import { usePanelLocation } from "@/hooks/use-panel-location.ts";
+} from "@/hooks/shared/use-notification.ts";
+import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
 
 interface Entry extends NotificationOptions {
   readonly owner: string;
@@ -58,9 +59,9 @@ function NotificationProvider({
   const { id } = visit;
   const [target, setTarget] = useState<HTMLDivElement>();
   const targetsRef = useRef<readonly HTMLDivElement[]>([]);
-  const mount = useCallback<Mount>((element) => {
+  const mount = useCallback<Mount>((element): (() => void) | undefined => {
     if (element === null) {
-      return;
+      return undefined;
     }
     targetsRef.current = [...targetsRef.current, element];
     setTarget(element);
@@ -85,13 +86,11 @@ function NotificationProvider({
           }
           return current;
         }
-        let anchor = opener;
-        if (
+        const anchor =
           current.entry?.owner === owner &&
           opener?.closest("[data-notification]")
-        ) {
-          anchor = current.entry.opener;
-        }
+            ? current.entry.opener
+            : opener;
         return {
           ...current,
           entry: { ...options, owner, message, opener: anchor, target: origin },
@@ -111,7 +110,7 @@ function NotificationProvider({
       ref.current?.focus({ preventScroll: true });
     }
   }, [entry]);
-  const close = useCallback((): void => {
+  function close(): void {
     if (entry === undefined) {
       return;
     }
@@ -135,8 +134,8 @@ function NotificationProvider({
       }
       return current;
     });
-  }, [entry]);
-  const run = useCallback((): void => {
+  }
+  function run(): void {
     if (entry?.action !== undefined && !busy) {
       const { action } = entry;
       ref.current?.focus({ preventScroll: true });
@@ -144,14 +143,14 @@ function NotificationProvider({
         await Promise.resolve().then(action.run).catch(globalThis.reportError);
       });
     }
-  }, [entry, busy]);
-
-  let position = PAGE_BAR;
-  if (target !== undefined) {
-    position = MODAL_BAR;
   }
+
+  const position = target === undefined ? PAGE_BAR : MODAL_BAR;
   const bar = (
-    <div className={`pointer-events-none ${position}`} data-notification="">
+    <div
+      className={mergeClasses("pointer-events-none", position)}
+      data-notification=""
+    >
       <FormStatus
         layout="notification"
         error={entry?.error === true}
@@ -179,10 +178,7 @@ function NotificationProvider({
       </FormStatus>
     </div>
   );
-  let surface = bar;
-  if (target !== undefined) {
-    surface = createPortal(bar, target);
-  }
+  const surface = target === undefined ? bar : createPortal(bar, target);
   return (
     <NotificationContext value={publish}>
       <MountContext value={mount}>

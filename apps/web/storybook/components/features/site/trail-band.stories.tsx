@@ -1,15 +1,15 @@
 import type { ComponentType, JSX } from "react";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { THESIS_ID } from "../../../fixtures/passages.ts";
 
 const LONG_TITLE =
   "Chapter two: the argument for a longer, more careful account of the sources";
 const DUE_DETAILS: JSX.Element = (
-  <span className="text-muted text-sm">Due 2026-04-15</span>
+  <span className="text-sm text-muted">Due 2026-04-15</span>
 );
 const EDIT_ACTION: JSX.Element = (
   <button className="text-sm underline" type="button">

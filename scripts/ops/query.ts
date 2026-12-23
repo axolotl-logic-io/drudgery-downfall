@@ -14,7 +14,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { parseEnv } from "node:util";
-import { openPool } from "../../apps/web/src/server/infrastructure/db/client.ts";
+import { openPool } from "../../apps/web/src/server/shared/db/client.ts";
 import { processSetting } from "../node-environment.ts";
 
 // A variable's value, or undefined when it's unset or empty. A pulled sensitive
@@ -26,11 +26,11 @@ function nonempty(value: string | undefined): string | undefined {
   return value;
 }
 
-const ENVIRONMENTS: readonly string[] = [
+const ENVIRONMENTS: ReadonlySet<string> = new Set([
   "production",
   "preview",
   "development",
-];
+]);
 const USAGE =
   'Usage: mise run ops:query production|preview|development "<sql>"';
 
@@ -38,7 +38,7 @@ async function query(args: readonly string[]): Promise<void> {
   const [environment, sql] = args;
   if (
     environment === undefined ||
-    !ENVIRONMENTS.includes(environment) ||
+    !ENVIRONMENTS.has(environment) ||
     sql === undefined ||
     sql.trim() === ""
   ) {

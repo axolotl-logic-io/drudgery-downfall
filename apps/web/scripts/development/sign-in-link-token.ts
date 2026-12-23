@@ -1,8 +1,10 @@
 // Sign-in link tokens and URLs for the development commands, made as
-// src/server/auth/emailed-link.ts and src/server/auth/better-auth.ts make
-// them: 32 random bytes in base64url in the URL's token parameter, stored
-// as their SHA-256 in hexadecimal after Better Auth's magic-link: prefix. The development commands run under plain Node,
-// which can't resolve the site's @/ imports, so this repeats the format.
+// src/server/features/accounts/emailed-link.ts and
+// src/server/features/accounts/better-auth.ts make them: 32 random bytes in
+// base64url in the URL's token parameter, stored as their SHA-256 in
+// hexadecimal after Better Auth's magic-link: prefix. The development commands
+// run under plain Node, which can't resolve the site's @/ imports, so this
+// repeats the format.
 import { createHash, randomBytes } from "node:crypto";
 import { DEVELOPER_EMAIL } from "./environment.ts";
 

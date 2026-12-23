@@ -1,15 +1,17 @@
 // A shared timer link grants no access to the owner’s quest.
 import { describe, expect, test } from "vitest";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { getGrimoire } from "@/server/reads/grimoires/grimoire-reads.ts";
-import { readCurrentTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import { startCurrentTimer } from "@/server/writes/timer/current-timer-store.ts";
-import { timerPath } from "@/shared/paths/timer-path.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
+import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
+import { timerPath } from "@/util/features/timer/timer-path.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
-describe("Timer schedule sharing", () => {
+describe("sharing a timer's schedule", () => {
   test("keeps timer sharing separate from quest access", async () => {
     const [owner, guest] = await Promise.all([testUser(), testUser()]);
     const quest = await testData(owner).quest("Thesis chapter 3");
@@ -28,7 +30,7 @@ describe("Timer schedule sharing", () => {
   });
 });
 
-describe("Current timer", () => {
+describe("an account's current timer", () => {
   test("a new schedule expires the account timer read and keeps the previous sprint interval", async () => {
     const [user, guest] = await Promise.all([testUser(), testUser()]);
     const first = { workMinutes: 25, breakMinutes: 5 };
@@ -38,7 +40,7 @@ describe("Current timer", () => {
     await startCurrentTimer(user.id, first, false, () => startMs);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readCurrentTimer(user.id),
         () => startCurrentTimer(user.id, second, true, () => nextMs),
       ),
@@ -54,5 +56,24 @@ describe("Current timer", () => {
       revision: 0,
       history: [],
     });
+  });
+
+  test("a new schedule leaves the user's other reads kept, and a change to the account expires the timer", async () => {
+    const user = await testUser();
+    const durations = { workMinutes: 25, breakMinutes: 5 };
+
+    await expect(
+      doesWriteExpireRead(
+        () => readActivityNow(user.id),
+        () => startCurrentTimer(user.id, durations, false),
+      ),
+    ).resolves.toBe(false);
+    await expect(
+      doesWriteExpireRead(
+        () => readCurrentTimer(user.id),
+        () => saveTimeZone(user.id, "Asia/Tokyo"),
+      ),
+    ).resolves.toBe(true);
+    expect((await readCurrentTimer(user.id)).history).toHaveLength(1);
   });
 });

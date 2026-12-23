@@ -1,17 +1,18 @@
 // The emails the site under test sent, and the ones it chose not to send:
-// with EMAIL_TRANSPORT "outbox" (scripts/test-env/suite-environment.ts),
-// each is a JSON file in EMAIL_OUTBOX_DIR, which src/server/infrastructure/email/outbox.ts writes.
-// For the system tests: test/system/outbox.ts waits on it, and some specs
-// read it at once. One of the files that may use Node's file system
+// with EMAIL_TRANSPORT "outbox" (scripts/test-env/suite-environment.ts), each
+// is a JSON file in EMAIL_OUTBOX_DIR, which src/server/shared/email/outbox.ts
+// writes. For the system tests: test/system/outbox.ts waits on it, and some
+// specs read it at once. One of the files that may use Node's file system
 // (biome.jsonc).
 
+import { on } from "node:events";
 import { watch as watchFile } from "node:fs";
 import { appendFile, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { z } from "zod";
-import { ENTRIES_LOG } from "@/server/infrastructure/email/outbox.ts";
-import { readEmailOutboxDir } from "@/server/infrastructure/env.ts";
+import { ENTRIES_LOG } from "@/server/shared/email/outbox.ts";
+import { readEmailOutboxDir } from "@/server/shared/env.ts";
 
 // Each entry's sequence is greater than every earlier entry's from the same
 // process. Each test's addresses are its own, and one process, the system
@@ -29,7 +30,8 @@ const OUTBOX_EMAIL = z.object({
   sentAt: z.iso.datetime(),
 });
 
-// An email the site was asked for and didn't send (src/server/infrastructure/email/withheld-email.ts).
+// An email the site was asked for and didn't send
+// (src/server/shared/email/withheld-email.ts).
 const WITHHELD_EMAIL = z.object({
   kind: z.literal("withheld"),
   sequence: SEQUENCE,
@@ -45,8 +47,8 @@ const OUTBOX_ENTRY = z.discriminatedUnion("kind", [
 type OutboxEmail = z.infer<typeof OUTBOX_EMAIL>;
 type OutboxEntry = z.infer<typeof OUTBOX_ENTRY>;
 
-// An entry's file. src/server/infrastructure/email/outbox.ts writes each under another name first,
-// and keeps the entries log beside them.
+// An entry's file. src/server/shared/email/outbox.ts writes each under another
+// name first, and keeps the entries log beside them.
 
 // What one read of the outbox found.
 interface OutboxRead {
@@ -71,11 +73,9 @@ interface OutboxWait<Entry> {
 
 // A watch on the outbox's entries log.
 interface LogWatch {
-  // Resolves with "change" the next time the log changes, or when the watch
-  // fails or closes.
-  readonly next: () => Promise<"change">;
-  // Why the watch stopped, if it has.
-  readonly failure: () => Error | undefined;
+  // Each change to the log since the watch began. It throws if the watch
+  // fails, and ends once the watch is closed.
+  readonly changes: AsyncIterable<unknown>;
   readonly close: () => void;
 }
 
@@ -107,9 +107,9 @@ function jsonIn(text: string): unknown {
   }
 }
 
-// The entry in the file, or undefined if the file isn't whole: gone, or
-// still being written. src/server/infrastructure/email/outbox.ts renames each entry into place
-// whole, so the site never leaves one half-written, but a reader doesn't
+// The entry in the file, or undefined if the file isn't whole: gone, or still
+// being written. src/server/shared/email/outbox.ts renames each entry into
+// place whole, so the site never leaves one half-written, but a reader doesn't
 // rely on it. An entry that is whole JSON but not an entry fails the test.
 async function entryIn(path: string): Promise<OutboxEntry | undefined> {
   const text = await textOf(path);
@@ -175,9 +175,9 @@ async function emailsTo(
   return emailsAmong((await readOutbox(directory)).entries, address);
 }
 
-// Watches directory's entries log, which src/server/infrastructure/email/outbox.ts adds a line to
-// after it puts each entry in place. This makes the folder and the log if
-// the site hasn't yet.
+// Watches directory's entries log, which src/server/shared/email/outbox.ts adds
+// a line to after it puts each entry in place. This makes the folder and the
+// log if the site hasn't yet.
 //
 // It watches the log, a file, and not the folder: macOS watches a folder
 // through FSEvents, which starts on a thread of its own a moment after
@@ -194,27 +194,14 @@ async function watchEntriesLog(directory: string): Promise<LogWatch> {
   const { ensureScratchDirectory } = await import("../scratch-directory.mts");
   ensureScratchDirectory(directory);
   await appendFile(log, "");
-  let change = Promise.withResolvers<"change">();
-  let failure: Error | undefined;
-  function changed(): void {
-    const woken = change;
-    change = Promise.withResolvers();
-    woken.resolve("change");
-  }
-  const watcher = watchFile(log, { persistent: false }, changed);
-  watcher.on("error", (error) => {
-    failure = error;
-    changed();
-  });
+  const watcher = watchFile(log, { persistent: false });
+  const changes = on(watcher, "change", { close: ["close"] });
   await setImmediate();
   await setImmediate();
   return {
-    next: () => change.promise,
-    failure: () => failure,
+    changes,
     close: (): void => {
       watcher.close();
-      failure ??= new Error(`The watch on ${log} was closed`);
-      changed();
     },
   };
 }
@@ -226,28 +213,39 @@ function deadlineError(wait: OutboxWait<unknown>, last: OutboxRead): Error {
   );
 }
 
-// Reads the outbox until it holds the wait's entries, and again after each
-// change to it, which it listens for before it reads, so none is missed.
-async function settle<Entry>(
+// The wait's entries, once the outbox holds them all and is whole.
+function awaitedEntries<Entry>(
   wait: OutboxWait<Entry>,
-  directory: string,
-  log: LogWatch,
-  deadline: Promise<"deadline">,
-): Promise<Entry[]> {
-  const failure = log.failure();
-  if (failure !== undefined) {
-    throw failure;
-  }
-  const next = log.next();
-  const read = await readOutbox(directory);
+  read: OutboxRead,
+): Entry[] | undefined {
   const selected = wait.select(read.entries);
   if (read.unfinished === 0 && selected.length === wait.count) {
     return selected;
   }
-  if ((await Promise.race([next, deadline])) === "deadline") {
-    throw deadlineError(wait, read);
+  return undefined;
+}
+
+// Reads the outbox until it holds the wait's entries, and again after each
+// change to it. The log is watched before the first read, so no change is
+// missed. The deadline closes the watch, which ends its changes.
+async function settle<Entry>(
+  wait: OutboxWait<Entry>,
+  directory: string,
+  { changes }: LogWatch,
+): Promise<Entry[]> {
+  let read = await readOutbox(directory);
+  let entries = awaitedEntries(wait, read);
+  if (entries !== undefined) {
+    return entries;
   }
-  return settle(wait, directory, log, deadline);
+  for await (const _ of changes) {
+    read = await readOutbox(directory);
+    entries = awaitedEntries(wait, read);
+    if (entries !== undefined) {
+      return entries;
+    }
+  }
+  throw deadlineError(wait, read);
 }
 
 // Waits until the outbox holds count of the wait's entries, and every entry
@@ -260,10 +258,9 @@ async function waitForOutbox<Entry>(
   directory: string = readEmailOutboxDir(),
 ): Promise<Entry[]> {
   const log = await watchEntriesLog(directory);
-  const deadline = Promise.withResolvers<"deadline">();
-  const timer = setTimeout(deadline.resolve, wait.deadlineMs, "deadline");
+  const timer = setTimeout(log.close, wait.deadlineMs);
   try {
-    return await settle(wait, directory, log, deadline.promise);
+    return await settle(wait, directory, log);
   } finally {
     clearTimeout(timer);
     log.close();

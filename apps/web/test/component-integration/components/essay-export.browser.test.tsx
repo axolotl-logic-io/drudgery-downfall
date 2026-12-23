@@ -2,9 +2,9 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { EssayExport } from "@/domain/essays/essay-export.ts";
-import { NODE_ID } from "@/domain/essays/outline.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import { NODE_ID } from "@/domain/features/essays/outline.ts";
 import { named } from "../../support/stable/named.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 

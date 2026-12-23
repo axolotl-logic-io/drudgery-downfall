@@ -4,7 +4,7 @@
 // Imports use relative paths so Node can run it directly, without the
 // app's alias resolver.
 
-import { SIGNUP_COPY } from "../../src/copy/signup.ts";
+import { SIGNUP_COPY } from "../../src/copy/features/accounts/signup.ts";
 
 // The part of fetch the checks use, so a test can pass a fake.
 type SmokeFetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -44,7 +44,7 @@ function statusProblem(
   expected: number,
 ): string | undefined {
   if (response.status === expected) {
-    return;
+    return undefined;
   }
   return `answered ${response.status}, expected ${expected}`;
 }
@@ -87,7 +87,7 @@ async function checkSignUpPage(
       LOGIN_HREF.test(attributes ?? "") &&
       label?.trim() === htmlText(signIn)
     ) {
-      return;
+      return undefined;
     }
   }
   return `the page does not offer a "${signIn}" link to /login`;

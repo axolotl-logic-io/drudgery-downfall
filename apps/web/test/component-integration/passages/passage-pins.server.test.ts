@@ -6,26 +6,29 @@
 // change its pins, and a change expires what its members read.
 
 import { describe, expect, test } from "vitest";
-import {
-  pinPassageAction,
-  placePinnedPassageAction,
-} from "@/actions/passages/passage-pin-actions.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import { readPassagePins } from "@/server/reads/passages/passage-pin-reads.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
+import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import {
   pinPassage,
   placePinnedPassage,
-} from "@/server/writes/passages/passage-pin-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
+} from "@/server/features/passages/passage-pin-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
+import {
+  readPassageSummaries,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
 // A new quest of the owner's, its Tasks and Ideas, and two lists made
@@ -38,25 +41,24 @@ async function grimoireOfFour(owner: User): Promise<{
   readonly counts: Passage;
 }> {
   const quest = await testData(owner).quest("Essay on third places");
-  const quotes = await savePassage(owner.id, quest.id, {
+  const quotes = await savedPassage(owner.id, quest.id, {
     name: "Quotes",
     type: "task",
   });
-  const counts = await savePassage(owner.id, quest.id, {
+  const counts = await savedPassage(owner.id, quest.id, {
     name: "Counts",
     type: "tally",
   });
-  const [tasks, ideas] = await readPassages(owner.id, quest.id);
-  requireTestCondition(
-    tasks !== undefined &&
-      ideas !== undefined &&
-      typeof quotes === "object" &&
-      "id" in quotes &&
-      typeof counts === "object" &&
-      "id" in counts,
-    "The quest has Tasks, Ideas, Quotes and Counts",
-  );
-  return { quest, tasks, ideas, quotes, counts };
+  const starting = await startingPassages(owner.id, quest.id);
+  return { quest, ...starting, quotes, counts };
+}
+
+// The quest's pins, as its Overview reads them for user.
+async function readPins(
+  user: User,
+  quest: Grimoire,
+): Promise<readonly PassagePin[]> {
+  return (await readPassageSummaries(user.id, quest.id))?.pins ?? [];
 }
 
 // The names of the quest's pinned lists, in their pinned order.
@@ -65,7 +67,7 @@ async function pinnedNames(
   quest: Grimoire,
   passages: readonly Passage[],
 ): Promise<string[]> {
-  const pins = await readPassagePins(user.id, quest.id);
+  const pins = await readPins(user, quest);
   return pins.map(
     ({ id }) => passages.find((list) => list.id === id)?.name ?? "unknown",
   );
@@ -162,8 +164,8 @@ describe("use_case_pin_passages", () => {
     await pinPassage(owner.id, quest.id, quotes.id, true);
 
     await expect(
-      writeExpiresRead(
-        () => readPassagePins(owner.id, quest.id),
+      doesWriteExpireRead(
+        () => readPins(owner, quest),
         () =>
           placePinnedPassage(member.id, quest.id, {
             listId: quotes.id,
@@ -172,14 +174,14 @@ describe("use_case_pin_passages", () => {
           }),
       ),
     ).resolves.toBe(true);
-    expect(pinRows(await readPassagePins(owner.id, quest.id))).toStrictEqual([
+    expect(pinRows(await readPins(owner, quest))).toStrictEqual([
       [tasks.id],
       [ideas.id, quotes.id],
     ]);
 
     await pinPassage(member.id, quest.id, ideas.id, false);
 
-    expect(pinRows(await readPassagePins(owner.id, quest.id))).toStrictEqual([
+    expect(pinRows(await readPins(owner, quest))).toStrictEqual([
       [tasks.id],
       [quotes.id],
     ]);
@@ -228,7 +230,7 @@ describe("use_case_pin_passages", () => {
       pinnedNames(owner, quest, [tasks, ideas, counts]),
     ).resolves.toStrictEqual([tasks.name]);
 
-    const otherPins = await readPassagePins(owner.id, other.id);
+    const otherPins = await readPins(owner, other);
 
     expect(otherPins.map(({ id }) => id)).not.toContain(quotes.id);
   });
@@ -240,8 +242,8 @@ describe("use_case_pin_passages", () => {
     await addMember(owner, quest.id, member);
 
     await expect(
-      writeExpiresRead(
-        () => readPassagePins(owner.id, quest.id),
+      doesWriteExpireRead(
+        () => readPins(owner, quest),
         () => pinPassage(member.id, quest.id, ideas.id, true),
       ),
     ).resolves.toBe(true);
@@ -249,8 +251,8 @@ describe("use_case_pin_passages", () => {
       pinnedNames(owner, quest, [tasks, ideas, quotes, counts]),
     ).resolves.toStrictEqual([tasks.name, ideas.name]);
     await expect(
-      writeExpiresRead(
-        () => readPassagePins(member.id, quest.id),
+      doesWriteExpireRead(
+        () => readPins(member, quest),
         () =>
           placePinnedPassage(owner.id, quest.id, {
             listId: ideas.id,
@@ -266,35 +268,23 @@ describe("use_case_pin_passages", () => {
   test("another user can neither read nor change a quest's pins", async () => {
     const { her, other, otherData } = await twoUsers();
     const foreign = await otherData.quest();
-    const [tasks, ideas] = await readPassages(other.id, foreign.id);
-    requireTestCondition(
-      tasks !== undefined && ideas !== undefined,
-      "A new quest has Tasks and Ideas",
-    );
+    const { tasks, ideas } = await startingPassages(other.id, foreign.id);
 
-    await expect(readPassagePins(her.id, foreign.id)).resolves.toStrictEqual(
-      [],
-    );
+    await expect(readPins(her, foreign)).resolves.toStrictEqual([]);
     await expect(
-      pinPassageAction(foreign.id, ideas.id, true),
-    ).resolves.toStrictEqual({ ok: false });
+      changePassagePinAction({
+        questId: foreign.id,
+        change: { kind: "pin", id: ideas.id, pinned: true },
+      }),
+    ).resolves.toStrictEqual({ kind: "problem" });
     await expect(
-      placePinnedPassageAction(foreign.id, tasks.id, undefined),
-    ).resolves.toStrictEqual({ ok: false });
-    await expect(readPassagePins(other.id, foreign.id)).resolves.toStrictEqual([
+      changePassagePinAction({
+        questId: foreign.id,
+        change: { kind: "move", id: tasks.id },
+      }),
+    ).resolves.toStrictEqual({ kind: "problem" });
+    await expect(readPins(other, foreign)).resolves.toStrictEqual([
       { id: tasks.id, row: null },
     ]);
-  });
-
-  test("the actions refuse ids that aren't ids", async () => {
-    const { herData } = await twoUsers();
-    const quest = await herData.quest();
-
-    await expect(
-      pinPassageAction(quest.id, "not-a-list", true),
-    ).resolves.toStrictEqual({ ok: false });
-    await expect(
-      placePinnedPassageAction("not-a-quest", "not-a-list", undefined),
-    ).resolves.toStrictEqual({ ok: false });
   });
 });

@@ -1,257 +1,27 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type JSX, type SubmitEvent, useCallback, useId, useRef } from "react";
-import {
-  inviteToGrimoireAction,
-  removeFromGrimoireAction,
-} from "@/actions/grimoires/membership-actions.ts";
+import { type JSX, useId, useRef } from "react";
+import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { SectionHead } from "@/components/base/section-head.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
+import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
 import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
-import {
-  AddBox,
-  AddBoxField,
-  AddBoxHint,
-  AddBoxRow,
-} from "@/components/ui/add-box.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { Seal } from "@/components/ui/seal.tsx";
-import { SectionHead } from "@/components/ui/section-head.tsx";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
-import type { SavedGrimoireAction } from "@/domain/grimoires/grimoire-action.ts";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type {
   GrimoirePeople,
   GrimoirePerson,
-} from "@/domain/grimoires/membership.ts";
-import type { GrimoireId, UserId } from "@/domain/ids.ts";
-import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
-
-type Role = "owner" | "member" | "invited";
-
-const ROLE_LABELS: Readonly<Record<Role, string>> = {
-  owner: GRIMOIRE_MEMBERS_COPY.owner,
-  member: GRIMOIRE_MEMBERS_COPY.member,
-  invited: GRIMOIRE_MEMBERS_COPY.invited,
-};
-
-interface PersonWithRole {
-  readonly person: GrimoirePerson;
-  readonly role: Role;
-}
-
-function withRole(person: GrimoirePerson, role: Role): PersonWithRole {
-  return { person, role };
-}
-
-// The control that takes a person out of the quest: Leave for the viewer's
-// own membership, Remove for another member, each confirmed first since it
-// ends their access; Withdraw for a pending invitation. The owner has none.
-function RemoveControl({
-  person,
-  role,
-  viewer,
-  busy,
-  onRemove,
-}: {
-  readonly person: GrimoirePerson;
-  readonly role: Role;
-  readonly viewer: UserId;
-  readonly busy: boolean;
-  readonly onRemove: (person: GrimoirePerson, role: Role) => void;
-}): JSX.Element | null {
-  const remove = useCallback((): void => {
-    onRemove(person, role);
-  }, [onRemove, person, role]);
-  if (role === "owner") {
-    return null;
-  }
-  if (role === "invited") {
-    return (
-      <Button
-        aria-label={GRIMOIRE_MEMBERS_COPY.withdrawLabel(person.displayName)}
-        busy={busy}
-        disabled={busy}
-        onClick={remove}
-        variant="link"
-      >
-        {GRIMOIRE_MEMBERS_COPY.withdraw}
-      </Button>
-    );
-  }
-  if (person.id === viewer) {
-    return (
-      <ConfirmDialog
-        trigger={
-          <Button busy={busy} disabled={busy} variant="secondary">
-            {GRIMOIRE_MEMBERS_COPY.leave}
-          </Button>
-        }
-        title={GRIMOIRE_MEMBERS_COPY.leave}
-        description={GRIMOIRE_MEMBERS_COPY.leaveConfirm}
-        confirmLabel={GRIMOIRE_MEMBERS_COPY.leaveConfirmButton}
-        cancelLabel={GRIMOIRE_MEMBERS_COPY.leaveCancel}
-        onConfirm={remove}
-        focusHandledOnConfirm={true}
-        tone="danger"
-      />
-    );
-  }
-  return (
-    <ConfirmDialog
-      trigger={
-        <Button
-          aria-label={GRIMOIRE_MEMBERS_COPY.removeLabel(person.displayName)}
-          busy={busy}
-          disabled={busy}
-          variant="link"
-        >
-          {GRIMOIRE_MEMBERS_COPY.remove}
-        </Button>
-      }
-      title={GRIMOIRE_MEMBERS_COPY.removeLabel(person.displayName)}
-      description={GRIMOIRE_MEMBERS_COPY.removeConfirm(person.displayName)}
-      confirmLabel={GRIMOIRE_MEMBERS_COPY.remove}
-      cancelLabel={GRIMOIRE_MEMBERS_COPY.removeCancel}
-      onConfirm={remove}
-      focusHandledOnConfirm={true}
-      tone="danger"
-    />
-  );
-}
-
-// The first letter of a person's name, for their seal.
-function initialOf(name: string): string {
-  return Array.from(name.trim()).at(0)?.toLocaleUpperCase() ?? "";
-}
-
-// One person in the quest: a seal with their initial, their name over
-// their role, and the control that takes them out, at the row's end.
-function PersonRow({
-  person,
-  role,
-  viewer,
-  busy,
-  onRemove,
-}: {
-  readonly person: GrimoirePerson;
-  readonly role: Role;
-  readonly viewer: UserId;
-  readonly busy: boolean;
-  readonly onRemove: (person: GrimoirePerson, role: Role) => void;
-}): JSX.Element {
-  let name = person.displayName;
-  if (person.id === viewer) {
-    name = GRIMOIRE_MEMBERS_COPY.you(name);
-  }
-  return (
-    <li
-      className="group grid grid-cols-control-row items-center gap-3 rounded-control not-first:rounded-t-none not-first:border-line/30 not-first:border-t p-2.5 hover:bg-field/60"
-      data-role={role}
-    >
-      <Seal className="font-normal group-data-[role=invited]:border group-data-[role=invited]:border-line group-data-[role=invited]:border-dashed group-data-[role=invited]:bg-transparent group-data-[role=invited]:text-muted">
-        {initialOf(person.displayName)}
-      </Seal>
-      <span className="flex min-w-0 flex-col">
-        <span className="wrap-anywhere font-heading font-semibold">{name}</span>
-        <span className="text-muted text-sm group-data-[role=owner]:inline-flex group-data-[role=owner]:items-center group-data-[role=owner]:gap-1.5 group-data-[role=owner]:self-start group-data-[role=owner]:text-primary group-data-[role=invited]:italic group-data-[role=owner]:before:size-1 group-data-[role=owner]:before:rotate-45 group-data-[role=owner]:before:bg-primary">
-          {ROLE_LABELS[role]}
-        </span>
-      </span>
-      <RemoveControl
-        busy={busy}
-        onRemove={onRemove}
-        person={person}
-        role={role}
-        viewer={viewer}
-      />
-    </li>
-  );
-}
-
-function InviteForm({
-  questId,
-}: {
-  readonly questId: GrimoireId;
-}): JSX.Element {
-  const { run, busy, problem } = useGrimoireAction(inviteToGrimoireAction);
-  const notify = useNotification();
-  const emailRef = useRef<HTMLInputElement>(null);
-  const submit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const email = emailRef.current?.value.trim() ?? "";
-      notify(undefined);
-      run(
-        { questId, email },
-        {
-          keep: ({ message }: SavedGrimoireAction): void => {
-            notify(message);
-          },
-        },
-      )
-        .then((saved) => {
-          if (saved) {
-            form.reset();
-          }
-        })
-        .catch(() => undefined)
-        // The Invite button is disabled while the invitation goes out,
-        // which would drop its focus, so each answer returns focus to the
-        // address.
-        .finally(() => emailRef.current?.focus());
-    },
-    [notify, questId, run],
-  );
-  const hintId = useId();
-  const errorId = useId();
-  let label: string = GRIMOIRE_MEMBERS_COPY.invite;
-  if (busy) {
-    label = GRIMOIRE_MEMBERS_COPY.inviting;
-  }
-  let describedBy = hintId;
-  if (problem !== undefined) {
-    describedBy = `${hintId} ${errorId}`;
-  }
-  return (
-    <AddBox
-      aria-label={GRIMOIRE_MEMBERS_COPY.inviteLabel}
-      noValidate={true}
-      onSubmit={submit}
-    >
-      <AddBoxRow icon="people">
-        <AddBoxField
-          ref={emailRef}
-          aria-label={GRIMOIRE_MEMBERS_COPY.emailLabel}
-          aria-describedby={describedBy}
-          aria-invalid={problem !== undefined}
-          placeholder={GRIMOIRE_MEMBERS_COPY.emailLabel}
-          name="email"
-          type="email"
-          autoComplete="off"
-          required={true}
-        />
-        <Button busy={busy} disabled={busy} type="submit">
-          {label}
-        </Button>
-      </AddBoxRow>
-      <AddBoxHint id={hintId} className="text-muted">
-        {GRIMOIRE_MEMBERS_COPY.emailHint}
-      </AddBoxHint>
-      {problem !== undefined && (
-        <Alert id={errorId} variant="inline">
-          {problem}
-        </Alert>
-      )}
-    </AddBox>
-  );
-}
+} from "@/domain/features/grimoires/membership.ts";
+import type { SavedAction } from "@/domain/shared/action-result.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 // A quest's Members page, laid out like a list's page under its title in
 // the header: how many are in the quest, what members share, the invite
@@ -274,53 +44,47 @@ function GrimoireMembers({
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const peopleId = useId();
-  const removePerson = useCallback(
-    (person: GrimoirePerson): void => {
-      notify(undefined);
-      run(
-        { questId: quest.id, person: person.id },
-        {
-          keep: ({ message }: SavedGrimoireAction): void => {
-            if (person.id !== viewer) {
-              notify(message);
-            }
-          },
-          formProblem: (message: string): void => {
-            notify(message, { error: true });
-          },
-        },
-      )
-        .then((saved) => {
-          if (saved && person.id === viewer) {
-            noteLeftGrimoire(quest.name);
-            router.replace(HOME_PATH);
+  function removePerson(person: GrimoirePerson): void {
+    notify(undefined);
+    run(
+      { questId: quest.id, person: person.id },
+      {
+        keep: ({ message }: SavedAction): void => {
+          if (person.id !== viewer) {
+            notify(message);
           }
-        })
-        .catch(() => undefined)
-        // The control that was used is gone or was disabled meanwhile.
-        .finally(() => headingRef.current?.focus());
-    },
-    [notify, quest.id, quest.name, router, run, viewer],
-  );
-  const rows: PersonWithRole[] = [
-    { person: people.owner, role: "owner" },
-    ...people.members.map((person) => withRole(person, "member")),
-    ...people.invited.map((person) => withRole(person, "invited")),
+        },
+        formProblem: (message: string): void => {
+          notify(message, { error: true });
+        },
+      },
+    )
+      .then((saved) => {
+        if (saved && person.id === viewer) {
+          noteLeftGrimoire(quest.name);
+          router.replace(GRIMOIRES_PATH);
+        }
+      })
+      .catch(() => undefined)
+      // The control that was used is gone or was disabled meanwhile.
+      .finally(() => headingRef.current?.focus());
+  }
+  const rows = [
+    { person: people.owner, role: "owner" as const },
+    ...people.members.map((person) => ({ person, role: "member" as const })),
+    ...people.invited.map((person) => ({ person, role: "invited" as const })),
   ];
   return (
     <PageWorkspace inset="quest">
-      <header className="flex min-w-0 flex-col">
+      <Stack as="header" gap={2}>
         <PassageHeader count={GRIMOIRE_MEMBERS_COPY.peopleCount(rows.length)} />
-        <p className="wrap-anywhere mt-2 max-w-prose whitespace-pre-line text-muted">
+        <p className="max-w-prose wrap-anywhere whitespace-pre-line text-muted">
           {GRIMOIRE_MEMBERS_COPY.intro}
         </p>
-      </header>
+      </Stack>
       <InviteForm questId={quest.id} />
       <FolioDivider />
-      <section
-        aria-labelledby={peopleId}
-        className="flex min-w-0 flex-col gap-2"
-      >
+      <FolioSection aria-labelledby={peopleId}>
         <SectionHead
           heading="h3"
           id={peopleId}
@@ -328,10 +92,7 @@ function GrimoireMembers({
           tabIndex={-1}
           title={GRIMOIRE_MEMBERS_COPY.people}
         />
-        <ul
-          aria-label={GRIMOIRE_MEMBERS_COPY.passageLabel}
-          className="flex min-w-0 flex-col"
-        >
+        <ul aria-label={GRIMOIRE_MEMBERS_COPY.passageLabel}>
           {rows.map(({ person, role }) => (
             <PersonRow
               busy={busy}
@@ -344,9 +105,9 @@ function GrimoireMembers({
           ))}
         </ul>
         {rows.length === 1 && (
-          <p className="text-muted text-sm">{GRIMOIRE_MEMBERS_COPY.alone}</p>
+          <p className="text-sm text-muted">{GRIMOIRE_MEMBERS_COPY.alone}</p>
         )}
-      </section>
+      </FolioSection>
     </PageWorkspace>
   );
 }

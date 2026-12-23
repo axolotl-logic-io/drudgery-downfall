@@ -3,18 +3,21 @@
 
 import { usePathname } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
-  AccountLinks,
   PageHeader,
+  SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { SITE_COPY } from "@/copy/site.ts";
-import type { QuickAddGrimoire } from "@/domain/passages/quick-add.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
 import { quickAdd } from "../../support/parts/quick-add/browser.ts";
 import {
   panelButton,
@@ -29,8 +32,9 @@ import { containing, named } from "../../support/stable/named.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 import { applyTheme } from "../themes/theme-test-kit.ts";
 
+const PLANS_ID = "6b778253-0b8a-4c2f-9072-3768bccb3e56";
 const PASSAGES: QuickAddGrimoire["passages"] = [
-  { id: "6b778253-0b8a-4c2f-9072-3768bccb3e56", name: "Plans", type: "task" },
+  { id: PLANS_ID, name: "Plans", type: "task" },
   {
     id: "ddd24b82-23a2-4b82-80c5-886b70093227",
     name: "Sketches",
@@ -69,7 +73,9 @@ function quickAddHeader({
 }: Partial<QuickAddInputs>): JSX.Element {
   const add = <QuickAdd loadAction={loadAction} saveAction={saveAction} />;
   return (
-    <PageHeader panel={<SitePanel links={<AccountLinks quickAdd={add} />} />} />
+    <PageHeader
+      panel={<SitePanel links={<SiteLinks signedIn={true} quickAdd={add} />} />}
+    />
   );
 }
 
@@ -81,7 +87,7 @@ async function openQuickAdd(
   await quickAdd.open(options);
 }
 
-describe("Quick Add", () => {
+describe("the Quick Add dialog", () => {
   beforeEach(() => {
     applyTheme();
   });
@@ -148,6 +154,74 @@ describe("Quick Add", () => {
 
       await expect.element(dialog).not.toBeInTheDocument();
       await expect.element(panelButton()).toHaveFocus();
+    });
+
+    test("a saved task can be undone in the dialog", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      const historyRequest = {
+        questId: FOX_GRIMOIRE.id,
+        listId: PASSAGE_ID.parse(PLANS_ID),
+        change: { kind: "undo", version: 3 },
+      } as const;
+      vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
+      await openQuickAdd({
+        saveAction: async () => ({ kind: "saved", historyRequest }),
+      });
+      const dialog = quickAdd.dialog();
+      await quickAdd.text().fill("Glaze the blue bowl");
+      await quickAdd.submitButton().click();
+
+      await expect
+        .element(dialog.getByRole("status"))
+        .toHaveTextContent(
+          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
+        );
+
+      await dialog.getByRole(...named("button", PASSAGES_COPY.undo)).click();
+
+      await expect
+        .element(dialog.getByRole("status"))
+        .toHaveTextContent(PASSAGES_COPY.undoneChange);
+      expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(historyRequest);
+    });
+
+    test("the notice of a saved task goes as the next one saves", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      const next = Promise.withResolvers<QuickAddResult>();
+      onTestFinished(() => {
+        next.resolve({ kind: "saved" });
+      });
+      const saveAction = vi
+        .fn<QuickAddInputs["saveAction"]>()
+        .mockResolvedValueOnce({
+          kind: "saved",
+          historyRequest: {
+            questId: FOX_GRIMOIRE.id,
+            listId: PASSAGE_ID.parse(PLANS_ID),
+            change: { kind: "undo", version: 3 },
+          },
+        })
+        .mockReturnValueOnce(next.promise);
+      await openQuickAdd({ saveAction });
+      const dialog = quickAdd.dialog();
+      await quickAdd.text().fill("Glaze the blue bowl");
+      await quickAdd.submitButton().click();
+
+      await expect
+        .element(dialog.getByRole("status"))
+        .toHaveTextContent(
+          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
+        );
+
+      await quickAdd.text().fill("Fire on Friday");
+      await quickAdd.submitButton().click();
+
+      await expect
+        .element(dialog.getByRole(...named("button", QUICK_ADD_COPY.saving)))
+        .toBeDisabled();
+      await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
     });
 
     test("a refusal restores the draft and leaves focus ready for a keyboard retry", {

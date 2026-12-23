@@ -1,18 +1,15 @@
 "use client";
 
-import {
-  type JSX,
-  useActionState,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import type { LinkRequestState } from "@/domain/accounts/link-request-state.ts";
-import { IDLE } from "@/shared/constants/link-request.ts";
+import { type JSX, useState } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+
+const IDLE: LinkRequestState = { kind: "idle" };
 
 interface LinkRequestFormWords {
   readonly emailLabel: string;
@@ -28,7 +25,7 @@ function fieldError(state: LinkRequestState): string | undefined {
   return undefined;
 }
 
-// The address to show again: React clears the form once the action ends.
+// The address to show again, on a page the action answered before hydration.
 function emailToShow(state: LinkRequestState): string {
   if (state.kind === "idle") {
     return "";
@@ -36,14 +33,22 @@ function emailToShow(state: LinkRequestState): string {
   return state.email;
 }
 
+function sendFailed(previous: LinkRequestState): LinkRequestState {
+  return {
+    kind: "error",
+    message: LOGIN_COPY.sendFailed,
+    email: emailToShow(previous),
+  };
+}
+
 // What the status line says: that the request is on its way, then, once
 // taken, to check her email.
 function statusOf(
   state: LinkRequestState,
-  pending: boolean,
+  isPending: boolean,
   sending: string,
 ): string {
-  if (pending) {
+  if (isPending) {
     return sending;
   }
   if (state.kind === "sent") {
@@ -56,47 +61,32 @@ function statusOf(
 export function LinkRequestForm({
   action,
   words,
-  clearOnSent,
 }: {
   readonly action: (
     state: LinkRequestState,
     formData: FormData,
   ) => Promise<LinkRequestState>;
   readonly words: LinkRequestFormWords;
-  readonly clearOnSent?: boolean;
 }): JSX.Element {
-  const [state, submit, pending] = useActionState(action, IDLE);
-  const formRef = useRef<HTMLFormElement>(null);
+  const { state, form, pending } = useFormAction(action, IDLE, sendFailed);
   const [edited, setEdited] = useState<boolean>(false);
-  const edit = useCallback((): void => {
+  function edit(): void {
     setEdited(true);
-  }, []);
-  const beginSubmission = useCallback((): void => {
+  }
+  function beginSubmission(): void {
     setEdited(false);
-  }, []);
-  useEffect(() => {
-    if (clearOnSent === true && state.kind === "sent" && !pending) {
-      const field = formRef.current?.elements.namedItem("email");
-      if (field instanceof HTMLElement) {
-        field.focus();
-      }
-    }
-  }, [clearOnSent, state, pending]);
-  let email = emailToShow(state);
-  if (clearOnSent === true && state.kind === "sent") {
-    email = "";
   }
   return (
-    <form
-      ref={formRef}
-      action={submit}
+    <Stack
+      as="form"
+      {...form}
       onInput={edit}
-      onSubmit={beginSubmission}
-      className="flex flex-col gap-5"
+      onSubmitCapture={beginSubmission}
+      gap={4}
     >
       <TextField
         autoComplete="email"
-        defaultValue={email}
+        defaultValue={emailToShow(state)}
         error={fieldError(state)}
         label={words.emailLabel}
         name="email"
@@ -110,6 +100,6 @@ export function LinkRequestForm({
       <FormStatus>
         {edited === false && statusOf(state, pending, words.sending)}
       </FormStatus>
-    </form>
+    </Stack>
   );
 }

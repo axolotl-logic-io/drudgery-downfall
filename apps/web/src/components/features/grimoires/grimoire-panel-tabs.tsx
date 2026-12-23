@@ -2,14 +2,14 @@
 
 import { Tabs } from "@base-ui/react/tabs";
 import type { JSX, ReactNode } from "react";
-import { Icon } from "@/components/ui/icon.tsx";
-import { Tab, TabList } from "@/components/ui/tabs.tsx";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
+import { Icon } from "@/components/base/icon.tsx";
+import { Tab, TabList } from "@/components/base/tabs.tsx";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
 import {
   type GrimoirePanelTab,
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
-} from "@/hooks/use-grimoire-panel-tab.ts";
+} from "@/hooks/features/grimoires/use-grimoire-panel-tab.ts";
 
 const TAB_ICONS = {
   essay: "list-essay",
@@ -33,15 +33,11 @@ function GrimoirePanelTabs({
   const selected = useGrimoirePanelTab();
   return (
     <Tabs.Root
-      className="@container -mx-(--header-gutter) mx-0 mt-4 -mb-3 flex min-w-0 flex-1 flex-col"
+      className="@container mx-0 mt-4 -mb-3 flex min-w-0 flex-1 flex-col"
       value={selected}
       onValueChange={chooseGrimoirePanelTab}
     >
-      <TabList
-        aria-label={GRIMOIRE_PANEL_COPY.tabs}
-        appearance="folder"
-        className="relative px-header-gutter"
-      >
+      <TabList aria-label={GRIMOIRE_PANEL_COPY.tabs} appearance="folder">
         {PANEL_TABS.map((tab) => (
           <Tab appearance="folder" value={tab} key={tab}>
             <Icon name={TAB_ICONS[tab]} />

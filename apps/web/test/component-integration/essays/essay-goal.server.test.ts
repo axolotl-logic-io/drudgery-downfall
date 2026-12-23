@@ -1,12 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { readEssayOutline } from "@/server/reads/essays/essay-reads.ts";
-import { readEssayTools } from "@/server/reads/essays/essay-word-reads.ts";
-import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
+import { MAX_ESSAY_WORD_GOAL } from "@/constants/features/essays/essays.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  readEssayOutline,
+  readEssayTools,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { formOf } from "../test-database/form-test-kit.ts";
 import {
@@ -20,18 +22,16 @@ describe("essay word goal", () => {
   test("members share the saved goal, and clearing it reaches both views", async () => {
     expect.hasAssertions();
 
-    const [owner, member] = await Promise.all([testUser(), testUser()]);
-    const { id: questId } = await testData(owner).quest("Transportation");
-    await addMember(owner, questId, member);
-    const address = await testEssay(owner.id, questId, "Night trains");
+    const { owner, member, quest } = await sharedQuest("Transportation");
+    const address = await testEssay(owner.id, quest.id, "Night trains");
     const fields = {
-      questId,
+      questId: quest.id,
       listId: address.essayId,
       type: "essay",
       name: "Night trains",
     };
     const outlineTags = await tagsKeptBy(() =>
-      readEssayOutline(owner.id, questId, address.essayId),
+      readEssayOutline(owner.id, address),
     );
     const toolsTags = await tagsKeptBy(() => readEssayTools(owner.id, address));
 
@@ -49,9 +49,9 @@ describe("essay word goal", () => {
 
     expect([...outlineTags].some((tag) => expired.has(tag))).toBe(true);
     expect([...toolsTags].some((tag) => expired.has(tag))).toBe(true);
-    await expect(
-      readEssayOutline(owner.id, questId, address.essayId),
-    ).resolves.toMatchObject({ wordGoal: 2000 });
+    await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
+      wordGoal: 2000,
+    });
     await expect(readEssayTools(owner.id, address)).resolves.toMatchObject({
       wordGoal: 2000,
     });
@@ -69,9 +69,9 @@ describe("essay word goal", () => {
     await expect(
       savePassageAction({}, formOf({ ...renamed, wordGoal: "" })),
     ).resolves.toStrictEqual({ saved: true });
-    await expect(
-      readEssayOutline(member.id, questId, address.essayId),
-    ).resolves.toMatchObject({ wordGoal: null });
+    await expect(readEssayOutline(member.id, address)).resolves.toMatchObject({
+      wordGoal: null,
+    });
     await expect(readEssayTools(member.id, address)).resolves.toMatchObject({
       wordGoal: null,
     });

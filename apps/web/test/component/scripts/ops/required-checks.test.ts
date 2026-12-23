@@ -50,11 +50,11 @@ const WORKFLOWS: Workflows = {
 
 function protection(
   names: readonly string[],
-  enforceAdmins = true,
+  isEnforcedForAdmins = true,
 ): BranchProtection {
   return {
     strict: false,
-    enforceAdmins,
+    enforceAdmins: isEnforcedForAdmins,
     checks: names.map((context) => ({ context, appId: GITHUB_ACTIONS })),
   };
 }

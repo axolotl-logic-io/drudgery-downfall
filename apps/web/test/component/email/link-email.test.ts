@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { linkEmail } from "@/server/infrastructure/email/link-email.ts";
+import { linkEmail } from "@/server/shared/email/link-email.ts";
 
 const LINE_SEPARATOR = "\u2028";
 const NEXT_LINE = "\u0085";

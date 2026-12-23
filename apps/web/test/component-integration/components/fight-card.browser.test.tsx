@@ -1,12 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeFightAction } from "@/actions/fights/fight-actions.ts";
+import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { FightCard } from "@/components/features/fights/fight-card.tsx";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { FIGHT_ID, type FightInProgress } from "@/domain/fights/fight.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import {
+  FIGHT_ID,
+  type FightInProgress,
+} from "@/domain/features/fights/fight.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import { named } from "../../support/stable/named.ts";
 

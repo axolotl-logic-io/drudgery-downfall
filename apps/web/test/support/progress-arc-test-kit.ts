@@ -10,8 +10,8 @@ import { boxOfNow } from "./stable/browser.ts";
 // What separates the lengths in a computed stroke-dasharray.
 const DASH_SEPARATOR = /[\s,]+/u;
 
-// A dashed stroke: its computed stroke-dasharray isn't "none".
-function dashed(element: Element): boolean {
+// Whether the computed stroke-dasharray isn't "none".
+function hasDashedStroke(element: Element): boolean {
   return getComputedStyle(element).strokeDasharray !== "none";
 }
 
@@ -21,13 +21,13 @@ function dashedArcs(within: Element): SVGGeometryElement[] {
   return [...within.querySelectorAll("*")].filter(
     (element): element is SVGGeometryElement =>
       element instanceof SVGGeometryElement &&
-      dashed(element) &&
+      hasDashedStroke(element) &&
       boxOfNow(element).width > 0,
   );
 }
 
 // Whether `within` draws a dashed arc at all.
-function drawsArc(within: Element): boolean {
+function hasDashedArc(within: Element): boolean {
   return dashedArcs(within).length > 0;
 }
 
@@ -66,4 +66,4 @@ function filledFraction(within: Element, what: string): number {
   return Math.min(Math.max(dash - offset, 0), length) / length;
 }
 
-export { drawsArc, filledFraction };
+export { filledFraction, hasDashedArc };

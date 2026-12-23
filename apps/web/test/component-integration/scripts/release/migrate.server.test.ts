@@ -3,7 +3,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { openPool } from "@/server/infrastructure/db/client.ts";
+import { openPool } from "@/server/shared/db/client.ts";
 import { scratchDatabase } from "../../../../scripts/db/database-names.ts";
 import {
   dropDatabase,
@@ -40,7 +40,7 @@ async function releaseStep(id: string): Promise<string> {
 
 async function writeMigrations(
   folder: string,
-  includePending: boolean,
+  shouldIncludePending: boolean,
 ): Promise<void> {
   ensureScratchDirectory(join(folder, "meta"));
   const entries = [{ tag: "0000_notes", when: 1, breakpoints: true }];
@@ -48,7 +48,7 @@ async function writeMigrations(
     join(folder, "0000_notes.sql"),
     "create table release_notes (body text not null)",
   );
-  if (includePending) {
+  if (shouldIncludePending) {
     entries.push({ tag: "0001_nonempty", when: 2, breakpoints: true });
     await writeFile(
       join(folder, "0001_nonempty.sql"),
@@ -61,7 +61,7 @@ async function writeMigrations(
   );
 }
 
-describe("Release migration", () => {
+describe("the release's migration step", () => {
   test("a release can retry a failed migration and verify the applied history", async ({
     signal,
   }) => {
@@ -80,11 +80,11 @@ describe("Release migration", () => {
       function runMigration(
         isolated = "true",
         databaseUrl = database.url,
-        allowFailure = false,
+        canFail = false,
       ): Promise<SubprocessResult> {
         return subprocess.run("bash", ["-c", migrate], {
           cwd: web,
-          allowFailure,
+          allowFailure: canFail,
           env: {
             ...process.env,
             DATABASE_URL: databaseUrl,

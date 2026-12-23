@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
-import { THEME_COPY } from "@/copy/theme.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
+import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
 import { sitePanel } from "../support/parts/site-panel/playwright.ts";
 import { timerPanel } from "../support/parts/timer-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";

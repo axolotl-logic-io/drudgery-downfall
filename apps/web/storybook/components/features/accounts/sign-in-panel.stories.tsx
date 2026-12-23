@@ -1,6 +1,6 @@
 import type { JSX } from "react";
+import { Button } from "@/components/base/button.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
-import { Button } from "@/components/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const SIGN_IN_INTRO = "Sign in to open your grimoires and essays.";

@@ -7,17 +7,16 @@ import type {
   Cadence,
   TaskHistory,
   TrackedTask,
-} from "@/domain/streaks/streaks.ts";
+} from "@/domain/features/streaks/streaks.ts";
 import {
   addPeriods,
-  localDate,
   markRows,
   periodOf,
-  sharedDates,
   sharedPeriods,
   streakLengths,
   withMark,
-} from "@/shared/rules/streaks/streaks.ts";
+} from "@/rules/features/streaks/streaks.ts";
+import { localDate, startOfDate } from "@/util/shared/local-date.ts";
 
 const TODAY = "2026-11-20";
 const STRETCH = 1;
@@ -45,7 +44,7 @@ function history(
 
 function tracked(
   number: number,
-  done: boolean,
+  isDone: boolean,
   createdAt = new Date("2026-01-01T00:00:00Z"),
   cadence: Cadence = "daily",
 ): TrackedTask {
@@ -53,7 +52,7 @@ function tracked(
     number,
     text: `Task ${number}`,
     cadence,
-    done,
+    done: isDone,
     createdAt,
   };
 }
@@ -68,7 +67,7 @@ function daysBefore(count: number): string[] {
   });
 }
 
-describe("localDate", () => {
+describe(localDate, () => {
   test("gives the date in the time zone, not in UTC", () => {
     const moment = new Date("2026-11-20T03:30:00Z");
 
@@ -81,7 +80,20 @@ describe("localDate", () => {
   });
 });
 
-describe("streakLengths", () => {
+describe(startOfDate, () => {
+  test.for([
+    ["2026-11-20", "Pacific/Auckland", "2026-11-19T11:00:00.000Z"],
+    ["2027-03-15", "America/New_York", "2027-03-15T04:00:00.000Z"],
+    // The clocks go forward at midnight, so the date starts at 01:00.
+    ["2027-09-05", "America/Santiago", "2027-09-05T04:00:00.000Z"],
+    ["2027-03-14", "America/Havana", "2027-03-14T05:00:00.000Z"],
+    ["2027-03-28", "Atlantic/Azores", "2027-03-28T01:00:00.000Z"],
+  ] as const)("%s in %s starts at %s", ([date, timeZone, start]) => {
+    expect(startOfDate(date, timeZone).toISOString()).toBe(start);
+  });
+});
+
+describe(streakLengths, () => {
   test("counts the days up to yesterday until today's check-off, then today too", () => {
     const checkOffs = history({
       [STRETCH]: ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19"],
@@ -174,10 +186,10 @@ describe("periods", () => {
   });
 });
 
-describe("Home's table", () => {
+describe("the table of streaks on Home", () => {
   test("several quests share the dates up to the newest of their todays", () => {
-    expect(sharedDates([], WEEK)).toStrictEqual([]);
-    expect(sharedDates(["2026-11-19", TODAY], WEEK)).toStrictEqual([
+    expect(sharedPeriods([], "daily", WEEK)).toStrictEqual([]);
+    expect(sharedPeriods(["2026-11-19", TODAY], "daily", WEEK)).toStrictEqual([
       ...daysBefore(WEEK - 1),
       TODAY,
     ]);

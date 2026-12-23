@@ -56,8 +56,11 @@ async function nextRenderingUpdate(): Promise<void> {
   await renderFrame();
 }
 
-async function reduceMotion(enabled = true): Promise<void> {
-  await commands.reduceMotion(enabled);
+// Pass "no-preference" to bring motion back.
+async function reduceMotion(
+  reducedMotion: "reduce" | "no-preference" = "reduce",
+): Promise<void> {
+  await commands.reduceMotion(reducedMotion);
   await nextRenderingUpdate();
 }
 

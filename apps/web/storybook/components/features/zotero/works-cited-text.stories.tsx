@@ -21,7 +21,3 @@ export const Hanging = meta.story({});
 export const Flat = meta.story({
   args: { hanging: false },
 });
-
-export const WithNoteNumbers = meta.story({
-  args: { children: <sup> 1, 4</sup> },
-});

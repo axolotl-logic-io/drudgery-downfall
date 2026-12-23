@@ -2,9 +2,9 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import { named } from "../../../support/stable/named.ts";
 import {
@@ -20,9 +20,9 @@ vi.mock(
   import("next/navigation"),
   () => import("../../../support/timer/timer-router.ts"),
 );
-vi.mock(import("@/server/auth/current-user.ts"), () => ({
+vi.mock(import("@/server/features/accounts/current-user.ts"), () => ({
   requireUser: vi.fn<
-    typeof import("@/server/auth/current-user.ts").requireUser
+    typeof import("@/server/features/accounts/current-user.ts").requireUser
   >(() =>
     Promise.resolve({
       id: USER_ID.parse("00000000-0000-4000-8000-000000000001"),
@@ -51,62 +51,77 @@ describe("visual Timer", () => {
     sessionStorage.clear();
   });
 
-  describe("Feature: Visual work and break timer", () => {
-    describe("use_case_timer_follow_cycle", () => {
-      test("repeats at exact boundaries", {
-        tags: ["feedback-recovery"],
-      }, async () => {
-        const { returnToTabAt } = await renderTimer(FIFTY_TEN);
+  describe("use_case_timer_follow_cycle", () => {
+    test("repeats at exact boundaries", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
-        await expect.element(phaseHeading("Break")).toBeVisible();
-        await expect.element(countdown()).toHaveTextContent("10:00");
+      await expect.element(phaseHeading("Break")).toBeVisible();
+      await expect.element(countdown()).toHaveTextContent("10:00");
 
-        const status = page
-          .getByRole(...named("region", TIMER_COPY.displayLabel))
-          .getByRole("status");
+      const status = page
+        .getByRole(...named("region", TIMER_COPY.displayLabel))
+        .getByRole("status");
 
-        await expect.element(status).toHaveTextContent("Break time.");
-        expect(progressShown()).toBe(0);
+      await expect.element(status).toHaveTextContent("Break time.");
+      expect(progressShown()).toBe(0);
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
 
-        await expect.element(countdown()).toHaveTextContent("09:59");
-        await expect.element(status).toHaveTextContent("Break time.");
+      await expect.element(countdown()).toHaveTextContent("09:59");
+      await expect.element(status).toHaveTextContent("Break time.");
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE));
+      returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE));
 
-        await expect.element(phaseHeading("Work")).toBeVisible();
-        await expect.element(countdown()).toHaveTextContent("50:00");
-        await expect.element(status).toHaveTextContent("Work time.");
-        expect(progressShown()).toBe(0);
-      });
+      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect.element(countdown()).toHaveTextContent("50:00");
+      await expect.element(status).toHaveTextContent("Work time.");
+      expect(progressShown()).toBe(0);
+    });
 
-      test("plays a sound as each period begins", async () => {
-        const played = listenForSounds();
-        const { returnToTabAt } = await renderTimer(FIFTY_TEN);
+    test("plays a sound as each period begins", async () => {
+      const played = listenForSounds();
+      const { returnToTabAt } = await renderTimer(FIFTY_TEN);
 
-        await expect.element(phaseHeading("Work")).toBeVisible();
-        expect(played()).toStrictEqual([]);
+      await expect.element(phaseHeading("Work")).toBeVisible();
+      expect(played()).toStrictEqual([]);
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK));
 
-        await expect.element(phaseHeading("Break")).toBeVisible();
-        await expect.poll(played).toStrictEqual(effects("break-begins"));
+      await expect.element(phaseHeading("Break")).toBeVisible();
+      await expect.poll(played).toStrictEqual(effects("break-begins"));
 
-        returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
+      returnToTabAt(minutesAfter(FIFTY_TEN, WORK) + ONE_SECOND_MS);
 
-        await expect.element(countdown()).toHaveTextContent("09:59");
+      await expect.element(countdown()).toHaveTextContent("09:59");
 
-        // A background tab that reads its clock a little late still hears it.
-        returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
+      // A background tab that reads its clock a little late still hears it.
+      returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
 
-        await expect.element(phaseHeading("Work")).toBeVisible();
-        await expect
-          .poll(played)
-          .toStrictEqual(effects("break-begins", "work-begins"));
-      });
+      await expect.element(phaseHeading("Work")).toBeVisible();
+      await expect
+        .poll(played)
+        .toStrictEqual(effects("break-begins", "work-begins"));
+    });
+
+    // The server's clock sets the start, and the browser's can be behind it.
+    test("a timer that starts seconds ahead of the browser's clock begins quietly", async () => {
+      const played = listenForSounds();
+      const { returnToTabAt } = await renderTimer(
+        FIFTY_TEN,
+        T - 2 * ONE_SECOND_MS,
+      );
+
+      await expect.element(phaseHeading("Work")).toBeVisible();
+
+      returnToTabAt(T - ONE_SECOND_MS);
+      returnToTabAt(T + ONE_SECOND_MS);
+
+      await expect.element(countdown()).toHaveTextContent("49:59");
+      expect(played()).toStrictEqual([]);
     });
   });
 });

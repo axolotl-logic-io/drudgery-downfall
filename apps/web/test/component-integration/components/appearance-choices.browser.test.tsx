@@ -11,14 +11,14 @@ import {
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
-import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { SITE_COPY } from "@/copy/site.ts";
-import { THEME_COPY } from "@/copy/theme.ts";
 import {
   DEFAULT_THEME_ATTRIBUTES,
   THEME_ATTRIBUTE,
-} from "@/shared/themes/theme-choice.ts";
-import { THEMES, type Theme } from "@/shared/themes/themes.ts";
+} from "@/components/features/appearance/theme-choice.ts";
+import { THEMES, type Theme } from "@/components/features/appearance/themes.ts";
+import { SitePanel } from "@/components/features/site/site-panel.tsx";
+import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import { swatchLabel } from "../../support/parts/appearance/browser.ts";
 import {
   appliedTheme,

@@ -1,7 +1,5 @@
 // @vitest-environment node
-// An .mts file, as vitest.config.mts is: tsc reads it after the .ts files, so
-// the browser matcher types vitest/node brings in don't replace the
-// toHaveTextContent(RegExp) that test/component-integration/browser-matchers.d.ts gives the specs.
+// An .mts file, as the vitest.config.mts it tests is.
 import { describe, expect, test } from "vitest";
 import config from "../../vitest.config.mts";
 
@@ -33,7 +31,7 @@ function browserProjects(): BrowserProject[] {
   });
 }
 
-describe("Vitest configuration", () => {
+describe("the Vitest configuration", () => {
   test("every browser project runs in Chromium only", () => {
     const projects = browserProjects();
 

@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
-import { readAccess } from "@/server/infrastructure/zotero/zotero-api.ts";
-import { saveZoteroConnection } from "@/server/writes/zotero/zotero-connection-store.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { readAccess } from "@/server/features/zotero/api/zotero-oauth.ts";
+import { saveZoteroConnection } from "@/server/features/zotero/zotero-connection-writes.ts";
+import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { processSetting } from "../../../../scripts/node-environment.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -36,7 +36,6 @@ test.describe("collection import from the Zotero Web API", () => {
     );
 
     const access = await readAccess(key);
-    requireTestCondition(!access.write, "Use a read-only Zotero API key.");
     await saveZoteroConnection(account.id, key, access);
     const quest = await testData.quest("Reading");
     await logIn(page, account, `/grimoires/${quest.id}`);

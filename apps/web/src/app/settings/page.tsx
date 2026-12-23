@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import { Stack } from "@/components/base/stack.tsx";
 import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
+import { timeZoneChoices } from "@/components/features/accounts/time-zone.ts";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { SETTINGS_COPY } from "@/copy/settings.ts";
-import { SOUNDS_COPY } from "@/copy/sounds.ts";
-import { WORKSPACES_COPY } from "@/copy/workspaces.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
+import { WORKSPACES_COPY } from "@/copy/features/accounts/workspaces.ts";
+import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 
 const APPEARANCE_ID = "appearance";
 const SOUNDS_ID = "sounds";
@@ -19,12 +20,12 @@ const SECURITY_ID = "security";
 
 export const metadata: Metadata = { title: SETTINGS_COPY.title };
 
-// All preferences stay visible, including bookmarked sections and payment
-// feedback. A visitor, or a session that has ended, goes to sign in.
+// Every section stays visible, so a bookmarked section always opens. A
+// visitor, or a session that has ended, goes to sign in.
 export default async function SettingsPage(): Promise<JSX.Element> {
   const user = await requireUser();
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <Stack gap={4}>
       <SettingsSection id={APPEARANCE_ID} heading={WORKSPACES_COPY.appearance}>
         <AppearanceChoices settings={true} />
       </SettingsSection>
@@ -34,13 +35,9 @@ export default async function SettingsPage(): Promise<JSX.Element> {
       <SettingsSection id={TIME_ZONE_ID} heading={ACCOUNT_COPY.timeZoneHeading}>
         <TimeZoneForm saved={user.timeZone} choices={timeZoneChoices()} />
       </SettingsSection>
-      <SettingsSection
-        id={SECURITY_ID}
-        heading={WORKSPACES_COPY.security}
-        spacing="gap-4"
-      >
+      <SettingsSection id={SECURITY_ID} heading={WORKSPACES_COPY.security}>
         <SignOutButtons />
       </SettingsSection>
-    </div>
+    </Stack>
   );
 }

@@ -2,20 +2,7 @@
 // Tailwind utilities included, as the root layout does.
 import { createElement, type ReactNode } from "react";
 import { beforeEach, vi } from "vitest";
-import type * as EssayActions from "@/actions/essays/essay-actions.ts";
-import type * as MembershipActions from "@/actions/grimoires/membership-actions.ts";
-import type * as ScheduleActions from "@/actions/schedules/schedule-actions.ts";
-import type * as SprintAction from "@/actions/timer/sprint-action.ts";
-import type * as ZoteroActions from "@/actions/zotero/zotero-actions.ts";
-import type * as EssayNoteReads from "@/server/reads/essays/essay-note-reads.ts";
-import type * as EssayReads from "@/server/reads/essays/essay-reads.ts";
-import type * as EssayWordReads from "@/server/reads/essays/essay-word-reads.ts";
-import type * as GrimoireIndexStore from "@/server/reads/grimoires/grimoire-index-store.ts";
-import type * as MembershipReads from "@/server/reads/grimoires/membership-reads.ts";
-import type * as TaskReads from "@/server/reads/passages/task-reads.ts";
-import type * as ScheduleReads from "@/server/reads/schedules/schedule-reads.ts";
-import type * as StreakReads from "@/server/reads/streaks/streak-reads.ts";
-import { DEFAULT_THEME_ATTRIBUTES } from "@/shared/themes/theme-choice.ts";
+import { DEFAULT_THEME_ATTRIBUTES } from "@/components/features/appearance/theme-choice.ts";
 import "./src/app/globals.css";
 
 vi.mock(import("vitest-browser-react"), async (importOriginal) => {
@@ -49,61 +36,49 @@ vi.mock(import("vitest-browser-react"), async (importOriginal) => {
 // Server Actions are RPC boundaries in the site. Keep their server imports
 // out of browser component tests. Every action's default throws, naming
 // it, so a test that reaches an action supplies its own answer, in the test
-// or its beforeEach, rather than passing on a silent default. Each test
-// starts from these defaults again (vitest.config.mts).
+// or its beforeEach, rather than passing on a silent default. Only
+// readPassageSchedulesAction, which passage settings call as they open,
+// answers. Each test starts from these defaults again (vitest.config.mts).
 function unmocked(name: string): () => never {
   return (): never => {
     throw new Error(`Mock ${name} in this test`);
   };
 }
 
-vi.mock(import("@/server/reads/schedules/schedule-reads.ts"), () => ({
-  readScheduleHeader: vi.fn<typeof ScheduleReads.readScheduleHeader>(() =>
-    Promise.resolve(undefined),
-  ),
-  readTodaySchedules: vi.fn<typeof ScheduleReads.readTodaySchedules>(() =>
-    Promise.resolve({ today: "2026-12-18", passages: [] }),
-  ),
+vi.mock(import("@/server/features/schedules/schedule-reads.ts"), () => ({
+  readScheduleHeader: vi.fn(() => Promise.resolve(undefined)),
+  readScheduledPassages: vi.fn(() => Promise.resolve([])),
 }));
 
 // Passage settings read their schedules when they open.
-vi.mock(import("@/actions/schedules/schedule-actions.ts"), () => ({
-  readPassageSchedulesAction: vi.fn<
-    typeof ScheduleActions.readPassageSchedulesAction
-  >(() => Promise.resolve({ ok: true, schedules: [] })),
-  savePassageScheduleAction: vi.fn<
-    typeof ScheduleActions.savePassageScheduleAction
-  >(unmocked("save passage schedule")),
-  removePassageScheduleAction: vi.fn<
-    typeof ScheduleActions.removePassageScheduleAction
-  >(unmocked("remove passage schedule")),
+vi.mock(import("@/actions/features/schedules/schedule-actions.ts"), () => ({
+  readPassageSchedulesAction: vi.fn(() =>
+    Promise.resolve({ kind: "saved" as const, schedules: [] }),
+  ),
+  savePassageScheduleAction: vi.fn(unmocked("save passage schedule")),
+  removePassageScheduleAction: vi.fn(unmocked("remove passage schedule")),
 }));
 
-vi.mock(import("@/actions/grimoires/grimoire-actions.ts"), () => ({
-  changeGrimoireStatusAction: vi.fn<
-    typeof import("@/actions/grimoires/grimoire-actions.ts").changeGrimoireStatusAction
-  >(unmocked("changeQuestStatusAction")),
-  startGrimoireAction: vi.fn<
-    typeof import("@/actions/grimoires/grimoire-actions.ts").startGrimoireAction
-  >(unmocked("startQuestAction")),
+vi.mock(import("@/actions/features/grimoires/grimoire-actions.ts"), () => ({
+  changeGrimoireStatusAction: vi.fn(unmocked("changeGrimoireStatusAction")),
+  startGrimoireAction: vi.fn(unmocked("startGrimoireAction")),
 }));
 
-vi.mock(import("@/actions/grimoires/rename-grimoire-action.ts"), () => ({
-  renameGrimoireAction: vi.fn<
-    typeof import("@/actions/grimoires/rename-grimoire-action.ts").renameGrimoireAction
-  >(unmocked("renameQuestAction")),
-}));
+vi.mock(
+  import("@/actions/features/grimoires/rename-grimoire-action.ts"),
+  () => ({
+    renameGrimoireAction: vi.fn(unmocked("renameGrimoireAction")),
+  }),
+);
 
 // Home and quest panels read the same health and fight replay.
 vi.mock(
-  import("@/server/reads/health/health-store.ts"),
-  () => import("./test/component-integration/health/health-store-test-kit.ts"),
+  import("@/server/features/health/health-reads.ts"),
+  () => import("./test/component-integration/health/health-reads-test-kit.ts"),
 );
 
-vi.mock(import("@/actions/fights/fight-actions.ts"), () => ({
-  changeFightAction: vi.fn<
-    typeof import("@/actions/fights/fight-actions.ts").changeFightAction
-  >(unmocked("changeFightAction")),
+vi.mock(import("@/actions/features/fights/fight-actions.ts"), () => ({
+  changeFightAction: vi.fn(unmocked("changeFightAction")),
 }));
 
 // Vitest shows each test file's page in an iframe on its own runner page.
@@ -140,7 +115,7 @@ const mediaPlay: unknown = Object.getOwnPropertyDescriptor(
 function isMediaPlay(value: unknown): value is HTMLMediaElement["play"] {
   return typeof value === "function";
 }
-HTMLMediaElement.prototype.play = function playMuted(
+HTMLMediaElement.prototype.play = function play(
   this: HTMLMediaElement,
 ): Promise<void> {
   this.muted = true;
@@ -160,268 +135,124 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
-// The site panel's Quick Note dialog and a quest's Quick Notes tab reach these
-// from every signed-in page. Tests of those flows supply their own results.
-
-vi.mock(import("@/actions/timer/current-timer-actions.ts"), () => ({
-  startCurrentTimerAction:
-    vi.fn<
-      typeof import("@/actions/timer/current-timer-actions.ts").startCurrentTimerAction
-    >(),
+vi.mock(import("@/actions/features/timer/current-timer-actions.ts"), () => ({
+  startCurrentTimerAction: vi.fn(unmocked("startCurrentTimerAction")),
 }));
 
-vi.mock(import("@/actions/timer/sprint-action.ts"), () => ({
-  readSprintWordsAction: vi.fn<typeof SprintAction.readSprintWordsAction>(
-    unmocked("readSprintWordsAction"),
-  ),
+vi.mock(import("@/actions/features/timer/sprint-action.ts"), () => ({
+  readSprintWordsAction: vi.fn(unmocked("readSprintWordsAction")),
 }));
 
 // Quests and a quest's Members tab reach these. Tests of membership flows
 // supply their own results; by default a quest shows no Members tab, the
 // user has no pending invitations, and no emailed link is an invitation's.
-vi.mock(import("@/actions/grimoires/membership-actions.ts"), () => ({
-  inviteToGrimoireAction: vi.fn<
-    typeof MembershipActions.inviteToGrimoireAction
-  >(unmocked("inviteToQuestAction")),
-  removeFromGrimoireAction: vi.fn<
-    typeof MembershipActions.removeFromGrimoireAction
-  >(unmocked("removeFromQuestAction")),
-  answerInvitationAction: vi.fn<
-    typeof MembershipActions.answerInvitationAction
-  >(unmocked("answerInvitationAction")),
+vi.mock(import("@/actions/features/grimoires/membership-actions.ts"), () => ({
+  inviteToGrimoireAction: vi.fn(unmocked("inviteToGrimoireAction")),
+  removeFromGrimoireAction: vi.fn(unmocked("removeFromGrimoireAction")),
+  answerInvitationAction: vi.fn(unmocked("answerInvitationAction")),
 }));
 
-vi.mock(import("@/server/reads/grimoires/membership-reads.ts"), () => ({
-  listGrimoirePeople: vi.fn<typeof MembershipReads.listGrimoirePeople>(() =>
-    Promise.resolve(undefined),
-  ),
-  listPendingGrimoires: vi.fn<typeof MembershipReads.listPendingGrimoires>(() =>
-    Promise.resolve([]),
-  ),
-  readInvitationLink: vi.fn<typeof MembershipReads.readInvitationLink>(() =>
-    Promise.resolve(undefined),
-  ),
+vi.mock(import("@/server/features/grimoires/membership-reads.ts"), () => ({
+  readInvitationLink: vi.fn(() => Promise.resolve(undefined)),
 }));
 
-vi.mock(import("@/server/reads/passages/passage-reads.ts"), () => {
-  const readPassages = vi.fn<
-    typeof import("@/server/reads/passages/passage-reads.ts").readPassages
-  >(() => Promise.resolve([]));
-  return {
-    readPassages,
-    readGrimoirePassage: vi.fn<
-      typeof import("@/server/reads/passages/passage-reads.ts").readGrimoirePassage
-    >(async (user, questId, listId) =>
-      (await readPassages(user, questId)).find(({ id }) => id === listId),
-    ),
-  };
-});
-
-vi.mock(import("@/server/reads/passages/passage-pin-reads.ts"), () => ({
-  readPassagePins: vi.fn<
-    typeof import("@/server/reads/passages/passage-pin-reads.ts").readPassagePins
-  >(() => Promise.resolve([])),
+vi.mock(import("@/actions/features/passages/passage-pin-actions.ts"), () => ({
+  changePassagePinAction: vi.fn(unmocked("changePassagePinAction")),
 }));
 
-vi.mock(import("@/actions/passages/passage-pin-actions.ts"), () => ({
-  pinPassageAction: vi.fn<
-    typeof import("@/actions/passages/passage-pin-actions.ts").pinPassageAction
-  >(unmocked("pinListAction")),
-  placePinnedPassageAction: vi.fn<
-    typeof import("@/actions/passages/passage-pin-actions.ts").placePinnedPassageAction
-  >(unmocked("placePinnedListAction")),
+vi.mock(import("@/actions/features/passages/passage-actions.ts"), () => ({
+  savePassageAction: vi.fn(unmocked("savePassageAction")),
 }));
 
-vi.mock(import("@/server/reads/passages/passage-move-choices.ts"), () => ({
-  readMoveGrimoires: vi.fn<
-    typeof import("@/server/reads/passages/passage-move-choices.ts").readMoveGrimoires
-  >(() => Promise.resolve([])),
+vi.mock(import("@/actions/features/passages/task-actions.ts"), () => ({
+  changeTaskAction: vi.fn(unmocked("changeTaskAction")),
 }));
 
-vi.mock(import("@/actions/passages/passage-actions.ts"), () => ({
-  savePassageAction: vi.fn<
-    typeof import("@/actions/passages/passage-actions.ts").savePassageAction
-  >(unmocked("saveListAction")),
+vi.mock(import("@/actions/features/passages/quick-add-actions.ts"), () => ({
+  listQuickAddGrimoires: vi.fn(unmocked("listQuickAddGrimoires")),
+  saveQuickAdd: vi.fn(unmocked("saveQuickAdd")),
 }));
 
-vi.mock(import("@/server/reads/passages/task-reads.ts"), () => ({
-  readTasks: vi.fn<typeof TaskReads.readTasks>(() => Promise.resolve([])),
-  readTasksNow: vi.fn<typeof TaskReads.readTasksNow>(() => Promise.resolve([])),
+vi.mock(import("@/actions/features/streaks/streak-actions.ts"), () => ({
+  markTaskPeriodAction: vi.fn(unmocked("markTaskPeriodAction")),
 }));
 
-vi.mock(import("@/actions/passages/task-actions.ts"), () => ({
-  changeTaskAction: vi.fn<
-    typeof import("@/actions/passages/task-actions.ts").changeTaskAction
-  >(unmocked("changeListItemAction")),
-}));
-
-vi.mock(import("@/actions/passages/quick-add-actions.ts"), () => ({
-  listQuickAddGrimoires: vi.fn<
-    typeof import("@/actions/passages/quick-add-actions.ts").listQuickAddGrimoires
-  >(unmocked("listQuickAddQuests")),
-  saveQuickAdd: vi.fn<
-    typeof import("@/actions/passages/quick-add-actions.ts").saveQuickAdd
-  >(unmocked("saveQuickAdd")),
-}));
-
-vi.mock(import("@/actions/streaks/streak-actions.ts"), () => ({
-  markTaskPeriodAction: vi.fn<
-    typeof import("@/actions/streaks/streak-actions.ts").markTaskPeriodAction
-  >(unmocked("markTaskPeriodAction")),
-}));
-vi.mock(import("@/server/reads/streaks/streak-add-store.ts"), () => ({
-  readStreakTaskPassages: vi.fn<
-    typeof import("@/server/reads/streaks/streak-add-store.ts").readStreakTaskPassages
-  >(() => Promise.resolve({ choices: [], defaults: {} })),
-}));
-
-vi.mock(import("@/server/reads/streaks/streak-reads.ts"), () => ({
-  readTaskHistory: vi.fn<typeof StreakReads.readTaskHistory>(() =>
-    Promise.resolve(undefined),
-  ),
-  readRecurringTasks: vi.fn<typeof StreakReads.readRecurringTasks>(() =>
-    Promise.resolve([]),
-  ),
-  readStreakGrimoires: vi.fn<typeof StreakReads.readStreakGrimoires>(() =>
-    Promise.resolve([]),
-  ),
-}));
-
-vi.mock(import("@/actions/tallies/tally-actions.ts"), () => ({
-  incrementTallyAction: vi.fn<
-    typeof import("@/actions/tallies/tally-actions.ts").incrementTallyAction
-  >(unmocked("incrementTallyAction")),
-  setTallyDayAction: vi.fn<
-    typeof import("@/actions/tallies/tally-actions.ts").setTallyDayAction
-  >(unmocked("setTallyDayAction")),
-}));
-vi.mock(import("@/server/reads/tallies/tally-reads.ts"), () => ({
-  readGrimoireTallies: vi.fn<
-    typeof import("@/server/reads/tallies/tally-reads.ts").readGrimoireTallies
-  >(() => Promise.resolve(undefined)),
+vi.mock(import("@/actions/features/tallies/tally-actions.ts"), () => ({
+  incrementTallyAction: vi.fn(unmocked("incrementTallyAction")),
+  setTallyDayAction: vi.fn(unmocked("setTallyDayAction")),
 }));
 
 // Quests reads these. Tests of the page supply their own answers; by
-// default the user has no quests and no task matches, and
-// the page counts its words to the test's own time.
-vi.mock(import("@/server/reads/grimoires/grimoire-index-store.ts"), () => ({
-  readGrimoireEntries: vi.fn<typeof GrimoireIndexStore.readGrimoireEntries>(
-    () => Promise.resolve([]),
-  ),
-  readGrimoiresTime: vi.fn<typeof GrimoireIndexStore.readGrimoiresTime>(() =>
-    Promise.resolve(new Date()),
+// default the user has no quests and no invitations, and no task matches.
+vi.mock(import("@/server/features/grimoires/grimoire-index-reads.ts"), () => ({
+  readGrimoireIndex: vi.fn(() =>
+    Promise.resolve({ entries: [], pinned: [], pending: [] }),
   ),
 }));
-vi.mock(import("@/actions/grimoires/grimoire-pin-actions.ts"), () => ({
-  prepareGrimoiresLifeAction: vi.fn<
-    typeof import("@/actions/grimoires/grimoire-pin-actions.ts").prepareGrimoiresLifeAction
-  >(() => Promise.resolve()),
+vi.mock(import("@/actions/features/grimoires/grimoire-pin-actions.ts"), () => ({
+  changeGrimoirePinAction: vi.fn(unmocked("changeGrimoirePinAction")),
+  setGrimoirePinPassagesAction: vi.fn(unmocked("setGrimoirePinPassagesAction")),
 }));
-vi.mock(import("@/server/reads/grimoires/grimoire-search-store.ts"), () => ({
-  searchGrimoires: vi.fn<
-    typeof import("@/server/reads/grimoires/grimoire-search-store.ts").searchGrimoires
-  >(() => Promise.resolve({ passages: [], tasks: [] })),
-}));
-vi.mock(import("@/server/reads/grimoires/grimoire-pin-reads.ts"), () => ({
-  readGrimoirePins: vi.fn<
-    typeof import("@/server/reads/grimoires/grimoire-pin-reads.ts").readGrimoirePins
-  >(() => Promise.resolve([])),
+vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
+  searchGrimoires: vi.fn(() =>
+    Promise.resolve({ grimoires: [], passages: [], pending: [] }),
+  ),
 }));
 
-// Home reads the user's pinned sections. Page tests show every section, in
-// a row of its own.
-vi.mock(import("@/server/reads/home/home-pin-reads.ts"), async () => {
+// Home reads all it shows of its own here. By default nothing is scheduled
+// and the user has no recurring task, and page tests show every section, in a
+// row of its own.
+vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   const { EVERY_HOME_PIN } = await import(
     "./test/support/home-pins-test-kit.ts"
   );
   return {
-    readHomePins: vi.fn<
-      typeof import("@/server/reads/home/home-pin-reads.ts").readHomePins
-    >(() => Promise.resolve(EVERY_HOME_PIN)),
+    readHome: vi.fn(() =>
+      Promise.resolve({
+        today: "2026-12-18",
+        pins: EVERY_HOME_PIN,
+        streaks: [],
+        taskPassages: { choices: [], defaults: {} },
+        todayTasks: [],
+      }),
+    ),
   };
 });
-vi.mock(import("@/actions/home/home-pin-actions.ts"), () => ({
-  changeHomePinAction: vi.fn<
-    typeof import("@/actions/home/home-pin-actions.ts").changeHomePinAction
-  >(unmocked("changeHomePinAction")),
+vi.mock(import("@/actions/features/home/home-pin-actions.ts"), () => ({
+  changeHomePinAction: vi.fn(unmocked("changeHomePinAction")),
 }));
 
-// A quest's page reads its Zotero Collection lists and Zotero setup. Tests
-// of those pages supply their own answers; by default a quest has no
-// Zotero Collection lists and the user hasn't connected Zotero.
-vi.mock(import("@/server/reads/zotero/zotero-passage-reads.ts"), () => ({
-  readZoteroPassage: vi.fn<
-    typeof import("@/server/reads/zotero/zotero-passage-reads.ts").readZoteroPassage
-  >(() => Promise.resolve(undefined)),
-  readZoteroReferences: vi.fn<
-    typeof import("@/server/reads/zotero/zotero-passage-reads.ts").readZoteroReferences
-  >(() => Promise.resolve([])),
+// A grimoire's page and its header take all they show from this read. Tests of
+// them supply its answer, as mockGrimoirePage does; by default no grimoire is
+// found.
+vi.mock(import("@/server/features/grimoires/grimoire-page-reads.ts"), () => ({
+  readGrimoirePage: vi.fn(() => Promise.resolve(undefined)),
 }));
-vi.mock(import("@/server/reads/zotero/zotero-connection-reads.ts"), () => ({
-  readZoteroSetup: vi.fn<
-    typeof import("@/server/reads/zotero/zotero-connection-reads.ts").readZoteroSetup
-  >(() => Promise.resolve({ kind: "not-connected" })),
+
+// By default the user hasn't connected Zotero.
+vi.mock(import("@/server/features/zotero/zotero-connection-reads.ts"), () => ({
+  readZoteroSetup: vi.fn(() =>
+    Promise.resolve({ kind: "not-connected" as const }),
+  ),
 }));
-vi.mock(import("@/actions/zotero/zotero-actions.ts"), () => ({
-  changeZoteroReferenceAction: vi.fn<
-    typeof ZoteroActions.changeZoteroReferenceAction
-  >(unmocked("changeZoteroReferenceAction")),
-  connectZoteroAction: vi.fn<typeof ZoteroActions.connectZoteroAction>(
-    unmocked("connectZoteroAction"),
-  ),
-  createZoteroPassageAction: vi.fn<
-    typeof ZoteroActions.createZoteroPassageAction
-  >(unmocked("createZoteroListAction")),
-  discardZoteroChangesAction: vi.fn<
-    typeof ZoteroActions.discardZoteroChangesAction
-  >(unmocked("discardZoteroChangesAction")),
-  disconnectZoteroAction: vi.fn<typeof ZoteroActions.disconnectZoteroAction>(
-    unmocked("disconnectZoteroAction"),
-  ),
-  saveZoteroNoteAction: vi.fn<typeof ZoteroActions.saveZoteroNoteAction>(
-    unmocked("saveZoteroNoteAction"),
-  ),
-  removeZoteroPassageAction: vi.fn<
-    typeof ZoteroActions.removeZoteroPassageAction
-  >(unmocked("removeZoteroListAction")),
-  saveZoteroPassageSettingsAction: vi.fn<
-    typeof ZoteroActions.saveZoteroPassageSettingsAction
-  >(unmocked("saveZoteroListSettingsAction")),
-  syncZoteroPassageAction: vi.fn<typeof ZoteroActions.syncZoteroPassageAction>(
-    unmocked("syncZoteroListAction"),
+vi.mock(import("@/actions/features/zotero/zotero-actions.ts"), () => ({
+  changeZoteroReferenceAction: vi.fn(unmocked("changeZoteroReferenceAction")),
+  removeZoteroPassageAction: vi.fn(unmocked("removeZoteroPassageAction")),
+  syncZoteroPassageAction: vi.fn(unmocked("syncZoteroPassageAction")),
+}));
+
+vi.mock(import("@/actions/features/zotero/zotero-setup-actions.ts"), () => ({
+  connectZoteroAction: vi.fn(unmocked("connectZoteroAction")),
+  createZoteroPassageAction: vi.fn(unmocked("createZoteroPassageAction")),
+  disconnectZoteroAction: vi.fn(unmocked("disconnectZoteroAction")),
+  saveZoteroPassageSettingsAction: vi.fn(
+    unmocked("saveZoteroPassageSettingsAction"),
   ),
 }));
 
-vi.mock(import("@/server/reads/essays/essay-reads.ts"), () => ({
-  readEssayExport: vi.fn<typeof EssayReads.readEssayExport>(),
-  readEssayOutline: vi.fn<typeof EssayReads.readEssayOutline>(),
-  readEssaySummary: vi.fn<typeof EssayReads.readEssaySummary>(),
-  readParagraphEditor: vi.fn<typeof EssayReads.readParagraphEditor>(),
-}));
-
-vi.mock(import("@/server/reads/essays/essay-note-reads.ts"), () => ({
-  readEssayNotes: vi.fn<typeof EssayNoteReads.readEssayNotes>(() =>
-    Promise.resolve([]),
-  ),
-}));
-
-vi.mock(import("@/server/reads/essays/essay-word-reads.ts"), () => ({
-  readEssayTools: vi.fn<typeof EssayWordReads.readEssayTools>(() =>
-    Promise.resolve(undefined),
-  ),
-}));
-
-vi.mock(import("@/actions/essays/essay-actions.ts"), () => ({
-  changeOutlineAction: vi.fn<typeof EssayActions.changeOutlineAction>(
-    unmocked("changeOutlineAction"),
-  ),
-  removeEssayAction: vi.fn<typeof EssayActions.removeEssayAction>(
-    unmocked("removeEssayAction"),
-  ),
-  saveEssayNoteAction: vi.fn<typeof EssayActions.saveEssayNoteAction>(
-    unmocked("saveEssayNoteAction"),
-  ),
-  saveParagraphAction: vi.fn<typeof EssayActions.saveParagraphAction>(
-    unmocked("saveParagraphAction"),
-  ),
+vi.mock(import("@/actions/features/essays/essay-actions.ts"), () => ({
+  changeOutlineAction: vi.fn(unmocked("changeOutlineAction")),
+  removeEssayAction: vi.fn(unmocked("removeEssayAction")),
+  saveEssayNoteAction: vi.fn(unmocked("saveEssayNoteAction")),
+  saveParagraphAction: vi.fn(unmocked("saveParagraphAction")),
 }));

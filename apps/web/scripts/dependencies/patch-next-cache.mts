@@ -13,7 +13,10 @@ interface LoaderContext {
   readonly addDependency: (path: string) => void;
 }
 
-function patchNextCache(this: LoaderContext, source: string): string {
+export default function patchNextCache(
+  this: LoaderContext,
+  source: string,
+): string {
   if (!source.includes(`const nextVersion = "${VERSION}";`)) {
     throw new Error(
       `Review the Next.js ${VERSION} cache patch before upgrading`,
@@ -51,5 +54,3 @@ function patchNextCache(this: LoaderContext, source: string): string {
   }
   return patched;
 }
-
-export default patchNextCache;

@@ -1,37 +1,41 @@
 "use client";
 
 import { type JSX, useEffect, useId, useSyncExternalStore } from "react";
-import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
-import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
-import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { ProgressArc } from "@/components/ui/progress-arc.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { TimerPhase, TimerSchedule } from "@/domain/timer/schedule.ts";
-import type { SprintWords } from "@/domain/timer/sprints.ts";
-import { useAccountTimer } from "@/hooks/use-account-timer.ts";
-import { rememberDurations } from "@/hooks/use-remembered-durations.ts";
-import {
-  currentSprintWords,
-  useSprintWords,
-} from "@/hooks/use-sprint-words.ts";
-import { useTimerNow } from "@/hooks/use-timer-now.ts";
-import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
-import { systemNowMs } from "@/shared/clock.ts";
-import { formatRemaining } from "@/shared/format/countdown.ts";
-import { sameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { Notice } from "@/components/base/form-message.tsx";
+import { ProgressArc } from "@/components/base/progress-arc.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import {
   readAppliedTheme,
   subscribeToThemeChoice,
-} from "@/shared/themes/theme-choice.ts";
+} from "@/components/features/appearance/theme-choice.ts";
 import {
   DEFAULT_THEME,
   findTheme,
   THEME_TIMER_FACES,
   type Theme,
-} from "@/shared/themes/themes.ts";
+} from "@/components/features/appearance/themes.ts";
+import { formatRemaining } from "@/components/features/timer/countdown.ts";
+import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
+import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
+import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import type {
+  TimerPhase,
+  TimerSchedule,
+} from "@/domain/features/timer/schedule.ts";
+import type { SprintWords } from "@/domain/features/timer/sprints.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
+import { rememberDurations } from "@/hooks/features/timer/use-remembered-durations.ts";
+import {
+  currentSprintWords,
+  useSprintWords,
+} from "@/hooks/features/timer/use-sprint-words.ts";
+import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
+import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
+import { isSameSchedule } from "@/util/features/timer/sprints.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 // The ring's centre in the face's view. Each theme sets the ring's radius
 // and stroke in CSS; this radius is the contract's default.
@@ -92,16 +96,16 @@ function TimerFace({
       )}
       {drawing === "dial" && <DialFace phase={phase} />}
       <div
-        className="flex timer-in-panel:max-w-full flex-col timer-viewport:timer-dial:items-center timer-viewport:timer-viewport-compact:items-center timer-viewport:items-stretch justify-self-stretch"
+        className="flex flex-col justify-self-stretch timer-viewport:items-stretch timer-viewport:timer-viewport-compact:items-center timer-viewport:timer-dial:items-center timer-in-panel:max-w-full"
         data-timer-readout=""
       >
         <div className="relative">
-          <h2 className="text-(length:--timer-phase-size) timer-dial:absolute inset-x-0 bottom-full font-normal font-timer-phase timer-viewport:text-timer-page-phase leading-timer-phase">
+          <h2 className="inset-x-0 bottom-full font-timer-phase leading-timer-phase font-normal text-(length:--timer-phase-size) timer-viewport:text-timer-page-phase timer-dial:absolute">
             {TIMER_COPY.phase(phase.kind)}
           </h2>
           <p
             aria-label={TIMER_COPY.remainingLabel}
-            className="text-(length:--timer-number-size) font-medium font-timer-numeral timer-viewport:text-timer-page-number lining-nums tabular-nums leading-timer-countdown tracking-tighter data-[hours=true]:text-timer-hours timer-viewport:data-[hours=true]:text-timer-page-hours"
+            className="font-timer-numeral leading-timer-countdown font-medium tracking-tighter text-(length:--timer-number-size) lining-nums tabular-nums data-[hours=true]:text-timer-hours timer-viewport:text-timer-page-number timer-viewport:data-[hours=true]:text-timer-page-hours"
             data-hours={phase.remainingMs >= MS_PER_HOUR}
             role="timer"
           >
@@ -111,14 +115,14 @@ function TimerFace({
         {(reserveSprintSpace === true || sprint !== undefined) && (
           <p
             aria-hidden={sprint === undefined}
-            className="timer-sprint-words timer-dial:absolute inset-x-0 top-(--timer-next-offset) mt-1 min-h-lh font-semibold text-sm tabular-nums"
+            className="timer-sprint-words inset-x-0 top-(--timer-next-offset) mt-1 min-h-lh text-sm font-semibold tabular-nums timer-dial:absolute"
           >
             {sprint}
           </p>
         )}
         <p
           data-timer-next=""
-          className="timer-in-panel:static timer-dial:absolute relative timer-in-panel:inset-x-0 top-(--timer-next-offset) mt-(--timer-next-margin) timer-in-panel:mt-2 pt-(--timer-next-padding) timer-dial:font-heading text-foreground text-sm tracking-timer-next before:absolute timer-viewport:timer-viewport-compact:before:start-timer-next-rule before:top-0 timer-dial:before:hidden timer-in-panel:before:hidden before:w-12 before:border-line before:border-t max-timer-hourglass:before:start-timer-next-rule [.timer-sprint-words+&]:top-timer-next-after-words"
+          className="relative top-(--timer-next-offset) mt-(--timer-next-margin) pt-(--timer-next-padding) text-sm tracking-timer-next text-foreground before:absolute before:top-0 before:w-12 before:border-t before:border-line max-timer-hourglass:before:start-timer-next-rule timer-viewport:timer-viewport-compact:before:start-timer-next-rule timer-dial:absolute timer-dial:font-heading timer-dial:before:hidden timer-in-panel:static timer-in-panel:inset-x-0 timer-in-panel:mt-2 timer-in-panel:before:hidden [.timer-sprint-words+&]:top-timer-next-after-words"
         >
           {next}
         </p>
@@ -133,14 +137,11 @@ function DialFace({
   readonly phase: Extract<TimerPhase, { kind: "work" | "break" }>;
 }): JSX.Element {
   const giltId = useId();
-  let arc = "";
-  if (phase.kind === "break") {
-    arc = "stroke-accent";
-  }
+  const arc = phase.kind === "break" ? "stroke-accent" : "";
   return (
     <svg
       aria-hidden="true"
-      className="absolute inset-0 timer-in-panel:col-start-1 timer-in-panel:row-start-1 size-full"
+      className="absolute inset-0 size-full timer-in-panel:col-start-1 timer-in-panel:row-start-1"
       viewBox="0 0 420 420"
     >
       <defs>
@@ -200,14 +201,14 @@ function SprintPassage({
   const time = sprintClock(words.timeZone);
   return (
     <section
-      className="timer-dial:mt-9 timer-in-panel:timer-dial:mt-6 w-full max-w-80 border-line/50 border-t pt-3 text-sm tabular-nums"
+      className="w-full max-w-80 border-t border-line/50 pt-3 text-sm tabular-nums timer-dial:mt-9 timer-in-panel:timer-dial:mt-6"
       aria-label={TIMER_COPY.sprintsToday}
     >
       <h3 className="font-semibold">{TIMER_COPY.sprintsToday}</h3>
       <ol>
         {today.map(({ startMs, schedule, words: total }) => (
           <li
-            className="flex flex-wrap justify-between gap-2 border-line/50 border-b py-1"
+            className="flex flex-wrap justify-between gap-2 border-b border-line/50 py-1"
             key={`${schedule.startMs}/${schedule.workMinutes}/${schedule.breakMinutes}/${startMs}`}
           >
             <time dateTime={new Date(startMs).toISOString()}>
@@ -241,21 +242,16 @@ function TimerDisplay({
   readonly clock?: () => number;
 }): JSX.Element {
   const current = useAccountTimer();
-  let accountTimer: typeof current;
-  if (
+  const accountTimer: typeof current =
     shared === false &&
     current?.schedule !== undefined &&
-    sameSchedule(current.schedule, schedule)
-  ) {
-    accountTimer = current;
-  }
+    isSameSchedule(current.schedule, schedule)
+      ? current
+      : undefined;
   const timer = useTimerNow(schedule, clock);
   const now = timer?.now;
   const phase = timer?.phase;
-  let soundTime = now;
-  if (current?.schedule !== undefined) {
-    soundTime = undefined;
-  }
+  const soundTime = current?.schedule === undefined ? now : undefined;
   useTimerSounds(schedule, soundTime, phase);
   const words = useSprintWords(
     accountTimer?.account,
@@ -309,10 +305,10 @@ function TimerDisplay({
 // why. The Timer panel starts a timer.
 function InvalidTimer(): JSX.Element {
   return (
-    <div className="flex flex-col items-start gap-4">
+    <Stack gap={4} align="start">
       <Heading>{TIMER_COPY.invalidHeading}</Heading>
       <Notice>{TIMER_COPY.invalid}</Notice>
-    </div>
+    </Stack>
   );
 }
 

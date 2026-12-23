@@ -5,6 +5,8 @@
 # The release and preview workflows reach the same project through the repo
 # variables VERCEL_ORG_ID and VERCEL_PROJECT_ID.
 VERCEL_SCOPE="modest-progress"
+# `vercel link --yes` creates a project when none has this name, so it must
+# match Vercel's.
 VERCEL_PROJECT="drudgery-downfall"
 # Pulled environments live here, outside every checkout, so `next build` and
 # the test commands never load production settings by accident.

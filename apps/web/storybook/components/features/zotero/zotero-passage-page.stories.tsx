@@ -1,7 +1,4 @@
-import {
-  ReconnectForm,
-  ZoteroPassagePage,
-} from "@/components/features/zotero/zotero-passage-page.tsx";
+import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   POPULATED_ZOTERO,
@@ -18,7 +15,7 @@ const meta = preview.meta({
   },
 });
 
-export const SyncedWithNotesAndBuried = meta.story({
+export const SyncedWithBuried = meta.story({
   args: {
     zotero: POPULATED_ZOTERO,
   },
@@ -32,10 +29,6 @@ export const SyncFailed = meta.story({
         kind: "failed",
         at: SYNCED_AT.toISOString(),
         problem: "zotero-unavailable",
-        sent: 0,
-        notesSent: 0,
-        skipped: [],
-        waiting: 2,
       },
     },
   },
@@ -45,27 +38,11 @@ export const EmptyCollection = meta.story({
   args: {
     zotero: {
       ...POPULATED_ZOTERO,
-      pending: 0,
       references: [],
       lastSync: {
         kind: "synced",
         at: SYNCED_AT.toISOString(),
-        sent: 0,
-        notesSent: 0,
-        skipped: [],
-        waiting: 0,
       },
     },
   },
-});
-
-export const Reconnect = meta.story({
-  render: () => (
-    <ReconnectForm
-      label="Connect Zotero"
-      questId={QUEST_ID}
-      section={POPULATED_ZOTERO.list.id}
-      write={true}
-    />
-  ),
 });

@@ -7,30 +7,24 @@
 // another test's live reservations. Vitest runs these tests sequentially;
 // each test still exercises concurrent submissions explicitly.
 
-import { like } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { rateLimits } from "@/server/infrastructure/db/tables/rate-limits.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
 import {
   countSignInLinkRequest,
-  endRateLimitWindowsFor,
-} from "@/server/writes/accounts/rate-limits.ts";
-
-vi.mock(import("next/headers"), async () => {
-  const { sessionCookies } = await import(
-    "../test-database/session-test-kit.ts"
-  );
-  return {
-    cookies: sessionCookies,
-    headers: (): Promise<Headers> =>
-      Promise.resolve(new Headers({ origin: "http://localhost:3494" })),
-  };
-});
+  type LimitAnswer,
+} from "@/server/features/accounts/rate-limits.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
+import { verifications } from "@/server/shared/db/tables/sessions.ts";
+import { readSessionSecret } from "@/server/shared/env.ts";
+import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 
 // The sign-in limits, and their windows.
 const PER_ADDRESS_AND_CLIENT = 3;
+const PER_ADDRESS = 10;
 const PER_CLIENT = 20;
+// Requests made at once beyond a limit.
+const OVER = 3;
 const MS_PER_MINUTE = 60_000;
 const ADDRESS_WINDOW_MINUTES = 15;
 const CLIENT_WINDOW_MINUTES = 60;
@@ -53,7 +47,7 @@ async function askTimes(
   client: string,
   count: number,
   now: Date,
-): Promise<boolean[]> {
+): Promise<LimitAnswer[]> {
   if (count === 0) {
     return [];
   }
@@ -63,9 +57,9 @@ async function askTimes(
 
 // The answers to asking for the address from the client up to their limit,
 // and once more.
-const FILLED: readonly boolean[] = [
-  ...Array.from({ length: PER_ADDRESS_AND_CLIENT }, () => true),
-  false,
+const FILLED: readonly LimitAnswer[] = [
+  ...Array.from({ length: PER_ADDRESS_AND_CLIENT }, () => "allowed" as const),
+  "limited",
 ];
 
 // Asks for the address from the client up to their limit, and once more,
@@ -74,7 +68,7 @@ function fillPair(
   address: string,
   client: string,
   now: Date,
-): Promise<boolean[]> {
+): Promise<LimitAnswer[]> {
   return askTimes(address, client, PER_ADDRESS_AND_CLIENT + 1, now);
 }
 
@@ -99,10 +93,10 @@ describe("rate limits", () => {
       );
       await expect(
         countSignInLinkRequest(address, newClient(), now),
-      ).resolves.toBe(true);
+      ).resolves.toBe("allowed");
       await expect(
         countSignInLinkRequest(newAddress(), client, now),
-      ).resolves.toBe(true);
+      ).resolves.toBe("allowed");
     });
 
     test("allows ten requests for an address from every client, not counting refused ones", async () => {
@@ -119,14 +113,14 @@ describe("rate limits", () => {
       const last = newClient();
 
       await expect(countSignInLinkRequest(address, last, now)).resolves.toBe(
-        true,
+        "allowed",
       );
       await expect(countSignInLinkRequest(address, last, now)).resolves.toBe(
-        false,
+        "limited",
       );
       await expect(
         countSignInLinkRequest(address, newClient(), now),
-      ).resolves.toBe(false);
+      ).resolves.toBe("limited");
     });
 
     test("allows twenty requests from one client, whatever the addresses", async () => {
@@ -140,13 +134,105 @@ describe("rate limits", () => {
             countSignInLinkRequest(address, client, now),
           ),
         ),
-      ).resolves.toStrictEqual(addresses.map(() => true));
+      ).resolves.toStrictEqual(addresses.map(() => "allowed"));
       await expect(
         countSignInLinkRequest(newAddress(), client, now),
-      ).resolves.toBe(false);
+      ).resolves.toBe("limited");
       await expect(
         countSignInLinkRequest(newAddress(), newClient(), now),
-      ).resolves.toBe(true);
+      ).resolves.toBe("allowed");
+    });
+  });
+
+  describe("use_case_too_many_sign_in_requests at once", () => {
+    // How many of the requests, all made at once, are allowed.
+    async function allowedOf(
+      requests: readonly {
+        readonly address: string;
+        readonly client: string;
+      }[],
+    ): Promise<number> {
+      const now = new Date();
+      const answers = await Promise.all(
+        requests.map(({ address, client }) =>
+          countSignInLinkRequest(address, client, now),
+        ),
+      );
+      return answers.filter((answer) => answer === "allowed").length;
+    }
+
+    test("allows no more than each limit", async () => {
+      const [address, client] = [newAddress(), newClient()];
+      const [busyAddress, busyClient] = [newAddress(), newClient()];
+
+      await expect(
+        allowedOf(
+          Array.from({ length: PER_ADDRESS_AND_CLIENT + OVER }, () => ({
+            address,
+            client,
+          })),
+        ),
+      ).resolves.toBe(PER_ADDRESS_AND_CLIENT);
+      await expect(
+        allowedOf(
+          Array.from({ length: PER_ADDRESS + OVER }, () => ({
+            address: busyAddress,
+            client: newClient(),
+          })),
+        ),
+      ).resolves.toBe(PER_ADDRESS);
+      await expect(
+        allowedOf(
+          Array.from({ length: PER_CLIENT + OVER }, () => ({
+            address: newAddress(),
+            client: busyClient,
+          })),
+        ),
+      ).resolves.toBe(PER_CLIENT);
+    });
+  });
+
+  describe("a sign-in request's count", () => {
+    test("is one statement, whatever it answers", async () => {
+      const now = new Date();
+      const [address, client] = [newAddress(), newClient()];
+      const allowed = await statementsOf(() =>
+        countSignInLinkRequest(address, client, now),
+      );
+      await fillPair(address, client, now);
+      const limited = await statementsOf(() =>
+        countSignInLinkRequest(address, client, now),
+      );
+
+      expect(allowed).toHaveLength(1);
+      expect(limited).toStrictEqual(allowed);
+    });
+
+    test("deletes sign-in links that expired over an hour ago, and no others", async () => {
+      const identifier = `magic-link:${crypto.randomUUID()}`;
+      const now = new Date();
+      const { stale, recent, live } = {
+        stale: minutesLater(now, -2 * CLIENT_WINDOW_MINUTES),
+        recent: minutesLater(now, -ADDRESS_WINDOW_MINUTES),
+        live: minutesLater(now, ADDRESS_WINDOW_MINUTES),
+      };
+      await getDb()
+        .insert(verifications)
+        .values(
+          [stale, recent, live].map((expiresAt) => ({
+            identifier,
+            value: "{}",
+            expiresAt,
+          })),
+        );
+      await countSignInLinkRequest(newAddress(), newClient(), now);
+
+      await expect(
+        getDb()
+          .delete(verifications)
+          .where(eq(verifications.identifier, identifier))
+          .returning({ expiresAt: verifications.expiresAt }),
+      ).resolves.toStrictEqual([{ expiresAt: recent }, { expiresAt: live }]);
     });
   });
 
@@ -170,17 +256,17 @@ describe("rate limits", () => {
 
       await expect(
         countSignInLinkRequest(address, client, afterAddressWait),
-      ).resolves.toBe(true);
+      ).resolves.toBe("allowed");
       await expect(
         countSignInLinkRequest(newAddress(), busyClient, afterAddressWait),
-      ).resolves.toBe(false);
+      ).resolves.toBe("limited");
       await expect(
         countSignInLinkRequest(
           newAddress(),
           busyClient,
           minutesLater(now, CLIENT_WINDOW_MINUTES),
         ),
-      ).resolves.toBe(true);
+      ).resolves.toBe("allowed");
     });
 
     test("counts an address however it is typed", async () => {
@@ -191,7 +277,7 @@ describe("rate limits", () => {
 
       await expect(
         countSignInLinkRequest(` ${address.toUpperCase()} `, client, now),
-      ).resolves.toBe(false);
+      ).resolves.toBe("limited");
     });
 
     test("keeps no address in the table, only its HMAC keyed by SESSION_SECRET", async () => {
@@ -210,75 +296,7 @@ describe("rate limits", () => {
       vi.stubEnv("SESSION_SECRET", `${readSessionSecret()}-another`);
 
       await expect(countSignInLinkRequest(address, client, now)).resolves.toBe(
-        true,
-      );
-    });
-  });
-
-  describe("endRateLimitWindowsFor", () => {
-    test("with an address, ends the address's windows from every client, and no other address's", async () => {
-      const now = new Date();
-      const [hers, other] = [newAddress(), newAddress()];
-      const client = newClient();
-
-      await expect(fillPair(hers, client, now)).resolves.toStrictEqual(FILLED);
-      await expect(fillPair(other, client, now)).resolves.toStrictEqual(FILLED);
-
-      await endRateLimitWindowsFor({ address: hers });
-
-      await expect(countSignInLinkRequest(hers, client, now)).resolves.toBe(
-        true,
-      );
-      await expect(countSignInLinkRequest(other, client, now)).resolves.toBe(
-        false,
-      );
-    });
-
-    test("with a client, ends the client's windows for every address, and no other client's", async () => {
-      const now = new Date();
-      const address = newAddress();
-      const [hers, other] = [newClient(), newClient()];
-
-      await expect(fillPair(address, hers, now)).resolves.toStrictEqual(FILLED);
-      await expect(fillPair(address, other, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-
-      await endRateLimitWindowsFor({ clientKey: hers });
-
-      await expect(countSignInLinkRequest(address, hers, now)).resolves.toBe(
-        true,
-      );
-      await expect(countSignInLinkRequest(address, other, now)).resolves.toBe(
-        false,
-      );
-    });
-
-    test("with both, ends only that address and client's window", async () => {
-      const now = new Date();
-      const [hers, other] = [newAddress(), newAddress()];
-      const [herClient, otherClient] = [newClient(), newClient()];
-
-      await expect(fillPair(hers, herClient, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-      await expect(fillPair(hers, otherClient, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-      await expect(fillPair(other, herClient, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-
-      await endRateLimitWindowsFor({ address: hers, clientKey: herClient });
-
-      await expect(countSignInLinkRequest(hers, herClient, now)).resolves.toBe(
-        true,
-      );
-      await expect(
-        countSignInLinkRequest(hers, otherClient, now),
-      ).resolves.toBe(false);
-      await expect(countSignInLinkRequest(other, herClient, now)).resolves.toBe(
-        false,
+        "allowed",
       );
     });
   });

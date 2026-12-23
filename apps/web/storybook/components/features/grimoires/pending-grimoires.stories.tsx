@@ -3,8 +3,8 @@ import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoi
 import type {
   AnswerInvitation,
   PendingGrimoire,
-} from "@/domain/grimoires/membership.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
+} from "@/domain/features/grimoires/membership.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const INVITATIONS: readonly PendingGrimoire[] = [

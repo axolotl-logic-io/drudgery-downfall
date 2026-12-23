@@ -1,30 +1,30 @@
 "use client";
 
-import {
-  type ChangeEvent,
-  type JSX,
-  useActionState,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { TimeZoneField } from "@/components/ui/time-zone-field.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import type { ContinueSignInState } from "@/domain/accounts/continue-sign-in-state.ts";
-import { USER_NAME_MAX_LENGTH } from "@/shared/constants/accounts.ts";
-import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/constants/routes.ts";
+import { type ChangeEvent, type JSX, useEffect, useRef, useState } from "react";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { Button } from "@/components/base/button.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
+import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
+import { SIGN_IN_DESTINATION_PARAMETER } from "@/constants/shared/routes.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 
-const IDLE: ContinueSignInState = { kind: "idle" };
+type ContinueState = FormState<never, "invalid" | "error">;
+
+const IDLE: ContinueState = { kind: "idle" };
 function continueSignIn(
-  _previous: ContinueSignInState,
+  _previous: ContinueState,
   form: FormData,
-): Promise<ContinueSignInState> {
+): Promise<ContinueState> {
   return continueSignInAction(form);
+}
+function continueFailed(): ContinueState {
+  return { kind: "error", message: LINK_PAGE_COPY.continueFailed };
 }
 function ContinueForm({
   token,
@@ -39,13 +39,14 @@ function ContinueForm({
   readonly timeZones: readonly string[];
 }): JSX.Element {
   const [name, setName] = useState("");
-  const changeName = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      setName(event.currentTarget.value);
-    },
-    [],
+  function changeName(event: ChangeEvent<HTMLInputElement>): void {
+    setName(event.currentTarget.value);
+  }
+  const { state, form, pending } = useFormAction(
+    continueSignIn,
+    IDLE,
+    continueFailed,
   );
-  const [state, submit, pending] = useActionState(continueSignIn, IDLE);
   const nameRef = useRef<HTMLInputElement>(null);
   // Continue is disabled while it runs, which drops its focus; a refused
   // name takes focus, so its error, which describes the field, is read.
@@ -54,12 +55,10 @@ function ContinueForm({
       nameRef.current?.focus();
     }
   }, [state]);
-  let error: string | undefined;
-  if (state.kind === "invalid") {
-    error = state.message;
-  }
+  const error: string | undefined =
+    state.kind === "invalid" ? state.message : undefined;
   return (
-    <form action={submit} className="flex flex-col gap-4">
+    <Stack as="form" {...form} gap={4}>
       <input name="token" type="hidden" value={token} />
       {destination !== undefined && (
         <input
@@ -82,10 +81,11 @@ function ContinueForm({
         />
       )}
       {signup === true && <TimeZoneField choices={timeZones} />}
+      {state.kind === "error" && <Alert>{state.message}</Alert>}
       <Button type="submit" busy={pending} disabled={pending}>
         {LINK_PAGE_COPY.continue}
       </Button>
-    </form>
+    </Stack>
   );
 }
 

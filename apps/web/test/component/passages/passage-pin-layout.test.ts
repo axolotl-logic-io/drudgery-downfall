@@ -1,10 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
-import type { PassagePin } from "@/domain/passages/passage-pin-layout.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
+import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import {
   pinRows,
   withPinChange,
-} from "@/shared/rules/passages/passage-pin-layout.ts";
+} from "@/util/features/passages/passage-pin-layout.ts";
 
 const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");
 const IDEAS = PASSAGE_ID.parse("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e");
@@ -86,7 +89,7 @@ describe("use_case_pin_passages: tile placements", () => {
     { edge: "left", rows: [[QUOTES, TASKS], [IDEAS], [DATES]] },
     { edge: "right", rows: [[TASKS, QUOTES], [IDEAS], [DATES]] },
   ] satisfies readonly {
-    readonly edge: import("@/domain/passages/passage-pin-layout.ts").PinEdge;
+    readonly edge: import("@/domain/features/passages/passage-pin-layout.ts").PinEdge;
     readonly rows: readonly (readonly PassageId[])[];
   }[])("places a scroll $edge its target", ({ edge, rows }) => {
     const arranged = withPinChange(pins(TASKS, IDEAS, QUOTES, DATES), {

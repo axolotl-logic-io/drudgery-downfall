@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";
-import { bestiaryOf } from "@/shared/rules/fights/bestiary.ts";
+import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
+import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 import {
   fixtureMonster,
   GLUTTON,
@@ -22,7 +22,7 @@ function slayings(
   }));
 }
 
-describe("Bestiary mastery", () => {
+describe("mastery of a monster in the Bestiary", () => {
   const cases: readonly {
     readonly monster: Monster;
     readonly count: number;
@@ -72,7 +72,7 @@ describe("Bestiary mastery", () => {
   );
 });
 
-describe("Bestiary roster", () => {
+describe("the Bestiary's roster", () => {
   test.each([
     { circle: 1, unlocked: ["gnome"] },
     { circle: 5, unlocked: ["gnome"] },

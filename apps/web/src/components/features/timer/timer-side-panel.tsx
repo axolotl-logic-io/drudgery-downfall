@@ -1,29 +1,29 @@
 "use client";
 
-import { type JSX, useCallback, useRef, useState } from "react";
+import { type JSX, useRef, useState } from "react";
+import { SidePanel } from "@/components/base/side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { SidePanel } from "@/components/ui/side-panel.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { usePanelLayout } from "@/hooks/use-panel-layout.ts";
-import { useWideScreen } from "@/hooks/use-wide-screen.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { usePanelLayout } from "@/hooks/features/site/use-panel-layout.ts";
+import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
 // The Timer panel at the header's right, with the timer's controls.
 function TimerSidePanel(): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const wide = useWideScreen();
+  const wide = useIsWideScreen();
   const [open, setOpen] = useState<boolean>(false);
   const [slides, setSlides] = useState(false);
   usePanelLayout("site-timer", open, slides);
-  const changeOpen = useCallback((next: boolean): void => {
-    setOpen(next);
+  function changeOpen(shouldOpen: boolean): void {
+    setOpen(shouldOpen);
     setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
-  }, []);
+  }
 
   return (
     <SidePanel
       className="timer-panel side-panel-sidebar"
       dialogRef={dialogRef}
-      trigger={{ className: "end-0 bg-sidebar-surface", icon: "hourglass" }}
+      trigger={{ className: "side-panel-sidebar end-0", icon: "hourglass" }}
       side="right"
       labels={{
         panel: TIMER_COPY.panelLabel,

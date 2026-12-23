@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
-import { LOGIN_COPY } from "@/copy/login.ts";
-import type { LinkRequestState } from "@/domain/accounts/link-request-state.ts";
+import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
+import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 function sendLink(
@@ -29,11 +29,6 @@ const meta = preview.meta({
   tags: ["autodocs"],
   args: {
     action: fn(sendLink),
-  },
-});
-
-export const SignIn = meta.story({
-  args: {
     words: {
       emailLabel: LOGIN_COPY.emailLabel,
       send: LOGIN_COPY.send,
@@ -42,13 +37,4 @@ export const SignIn = meta.story({
   },
 });
 
-export const SignUp = meta.story({
-  args: {
-    clearOnSent: true,
-    words: {
-      emailLabel: LOGIN_COPY.emailLabel,
-      send: LOGIN_COPY.send,
-      sending: LOGIN_COPY.sending,
-    },
-  },
-});
+export const Default = meta.story({});

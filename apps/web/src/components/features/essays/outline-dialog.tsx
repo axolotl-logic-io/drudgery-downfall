@@ -1,23 +1,23 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback, useRef } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { DialogActions } from "@/components/ui/dialog-actions.tsx";
-import { SelectField, TextField } from "@/components/ui/field.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { Button } from "@/components/base/button.tsx";
+import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import { SelectField, TextField } from "@/components/base/field.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { PASSAGE_WORD_MAX } from "@/constants/features/passages/passages.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   NODE_ID,
   type NodeId,
   type OutlineChange,
   type OutlineNode,
-} from "@/domain/essays/outline.ts";
-import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
+} from "@/domain/features/essays/outline.ts";
 import {
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
+} from "@/util/features/essays/outline.ts";
 
 import type { OutlineDialogMode } from "./outline-view.ts";
 
@@ -48,36 +48,29 @@ function OutlineDialog({
     }
     return true;
   }, []);
-  const onSubmit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      const form = new FormData(event.currentTarget);
-      const name = String(form.get("name") ?? "");
-      if (mode.kind === "section") {
-        submit({
-          kind: "add",
-          after: mode.after,
-          inside: mode.inside,
-          node: { kind: mode.kind, name },
-        });
-      } else if (mode.kind === "rename") {
-        submit({ kind: "rename", id: mode.node.id, name });
-      } else {
-        const parentId =
-          NODE_ID.safeParse(form.get("destination")).data ?? null;
-        submit({ kind: "move", id: mode.node.id, to: { parentId } });
-      }
-    },
-    [mode, submit],
-  );
-  const onOpenChange = useCallback(
-    (open: boolean): void => {
-      if (!open) {
-        close();
-      }
-    },
-    [close],
-  );
+  function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "");
+    if (mode.kind === "section") {
+      submit({
+        kind: "add",
+        after: mode.after,
+        inside: mode.inside,
+        node: { kind: mode.kind, name },
+      });
+    } else if (mode.kind === "rename") {
+      submit({ kind: "rename", id: mode.node.id, name });
+    } else {
+      const parentId = NODE_ID.safeParse(form.get("destination")).data ?? null;
+      submit({ kind: "move", id: mode.node.id, to: { parentId } });
+    }
+  }
+  function onOpenChange(shouldOpen: boolean): void {
+    if (!shouldOpen) {
+      close();
+    }
+  }
   let title: string = COPY.addSection;
   let initialName: string | undefined;
   if (kind === "rename") {
@@ -92,8 +85,9 @@ function OutlineDialog({
   const excluded = new Set<NodeId>();
   if (kind === "move") {
     excluded.add(mode.node.id);
-    for (const node of outlineBranch(outlineChildren(nodes), mode.node.id)) {
-      excluded.add(node.id);
+    const descendants = outlineBranch(outlineChildren(nodes), mode.node.id);
+    for (const { id } of descendants) {
+      excluded.add(id);
     }
   }
   const path = new Map<NodeId | null, string>();

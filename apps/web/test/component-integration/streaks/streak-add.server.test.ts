@@ -1,18 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { LEGACY_LIFE_TASKS_NAME } from "@/data/grimoire-templates.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readStreakTaskPassages } from "@/server/reads/streaks/streak-add-store.ts";
-import { readStreakGrimoires } from "@/server/reads/streaks/streak-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import {
-  changeGrimoireStatus,
-  ensureLife,
-  listGrimoires,
-} from "@/server/writes/grimoires/store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
@@ -20,8 +10,14 @@ import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readStreakGrimoires,
+  readStreakTaskPassages,
+} from "../../support/test-database/home-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 interface Destination {
   readonly questId: GrimoireId;
@@ -32,8 +28,7 @@ async function newGrimoirePassages(owner: User): Promise<{
   readonly tasks: Destination;
 }> {
   const quest = await testData(owner).quest("Garden");
-  const [tasks] = await readPassages(owner.id, quest.id);
-  requireTestCondition(tasks !== undefined, "Garden has no starting lists");
+  const { tasks } = await startingPassages(owner.id, quest.id);
   return { tasks: { id: tasks.id, questId: quest.id } };
 }
 
@@ -57,7 +52,7 @@ describe("use_case_home_add_recurring_task", () => {
     await addMember(owner, tasks.questId, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readStreakGrimoires(owner.id),
         () => addMonthly(member, tasks, "Prune the roses"),
       ),
@@ -133,29 +128,6 @@ describe("use_case_home_add_recurring_task", () => {
     await expect(
       addMonthly(owner, tasks, "Prune the roses"),
     ).resolves.toStrictEqual({ result: "missing" });
-  });
-
-  test("defaults to the previously named Spells passage in Life ahead of an older grimoire", async () => {
-    const owner = await testUser();
-    await newGrimoirePassages(owner);
-    await ensureLife(owner.id);
-    const life = (await listGrimoires(owner.id)).find((quest) => quest.life);
-    requireTestCondition(life !== undefined, "No Life was made");
-    const passages = await readPassages(owner.id, life.id);
-    const tasks = passages.find(({ type }) => type === "task");
-    requireTestCondition(tasks !== undefined, "Life has no Tasks passage");
-
-    await expect(
-      savePassage(
-        owner.id,
-        life.id,
-        { name: LEGACY_LIFE_TASKS_NAME, type: "task" },
-        { listId: tasks.id },
-      ),
-    ).resolves.toMatchObject({ id: tasks.id });
-    expect((await readStreakTaskPassages(owner.id)).defaults.daily).toBe(
-      tasks.id,
-    );
   });
 
   test("the default ignores other people's adds and falls back when the user's newest list is unavailable", async () => {

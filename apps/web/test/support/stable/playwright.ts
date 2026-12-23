@@ -4,14 +4,13 @@ import {
   type Page,
   type Response,
 } from "@playwright/test";
-import { HYDRATED_ATTRIBUTE } from "@/hooks/use-hydrated.ts";
+import { HYDRATED_ATTRIBUTE } from "@/hooks/shared/use-hydrated.ts";
 import { type Box, boxOfNow as readBoxNow } from "./box.mts";
 import {
   nextRenderingUpdate,
   waitForCondition as pollCondition,
   settle,
 } from "./in-page.ts";
-import { named } from "./named.ts";
 
 interface ActionOptions {
   // Use pending when the test holds a response or measures an intermediate
@@ -119,8 +118,8 @@ async function fillEditable(target: Locator, text: string): Promise<void> {
   await expect(target).toHaveText(text, { useInnerText: true });
 }
 
-async function check(target: Locator, checked = true): Promise<void> {
-  await act(target, () => target.setChecked(checked));
+async function check(target: Locator): Promise<void> {
+  await act(target, () => target.setChecked(true));
 }
 
 async function select(
@@ -137,7 +136,13 @@ async function select(
   }
   await click(target);
   await fill(target, choice.label);
-  await click(target.page().getByRole(...named("option", choice.label)));
+  // An option's name also holds its description, if it has one, which comes
+  // after its label and may be the same as another option's label.
+  const label = target
+    .page()
+    .getByText(choice.label, { exact: true })
+    .and(target.page().locator(":first-child"));
+  await click(target.page().getByRole("option").filter({ has: label }));
 }
 
 async function press(target: Locator | Page, key: string): Promise<void> {
@@ -198,15 +203,15 @@ async function measureVisibility(
     .toBe(true);
 }
 
-// The condition runs in Node. Use page.evaluate inside it for observations
+// isMet runs in Node. Use page.evaluate inside it for observations
 // that need the page. Sample again after the browser renders.
 async function waitForCondition(
   page: Page,
   name: string,
-  condition: () => boolean | Promise<boolean>,
+  isMet: () => boolean | Promise<boolean>,
   limit: number,
 ): Promise<void> {
-  await pollCondition(name, condition, limit, () =>
+  await pollCondition(name, isMet, limit, () =>
     page.evaluate(nextRenderingUpdate),
   );
 }

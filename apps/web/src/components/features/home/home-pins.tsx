@@ -1,26 +1,27 @@
 "use client";
 
 import { type JSX, useId } from "react";
-import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
+import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
+import { CardBody } from "@/components/base/card.tsx";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { SectionHead } from "@/components/base/section-head.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
-import { FolioSection } from "@/components/ui/folio-section.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { PinTable } from "@/components/ui/pin-table.tsx";
-import { PinnedCard } from "@/components/ui/pinned-card.tsx";
-import { PinnedSection } from "@/components/ui/pinned-section.tsx";
-import { SectionHead } from "@/components/ui/section-head.tsx";
-import { HOME_COPY } from "@/copy/home.ts";
+import { PinTable } from "@/components/features/pins/pin-table.tsx";
+import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
+import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
   HOME_WIDGET,
   type HomePin,
   type HomeWidget,
-} from "@/domain/home/home-pins.ts";
-import { usePinSaver } from "@/hooks/use-pin-saver.ts";
+} from "@/domain/features/home/home-pins.ts";
+import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
 import {
   pinRows,
   withPinChange,
-} from "@/shared/rules/passages/passage-pin-layout.ts";
+} from "@/util/features/passages/passage-pin-layout.ts";
 
 const PLACE = "home-table";
 
@@ -74,14 +75,12 @@ function HomePins({
                   place="home-pinned"
                   onPin={pin}
                   heading="h3"
-                  leading={
-                    <Icon name={ICONS[id]} className="shrink-0 text-primary" />
-                  }
+                  leading={<Icon name={ICONS[id]} tone="primary" />}
                   details={
-                    <span className="min-w-0 text-muted text-sm">{detail}</span>
+                    <span className="min-w-0 text-sm text-muted">{detail}</span>
                   }
                 >
-                  <div className="px-3 pt-1 pb-2">{body}</div>
+                  <CardBody padding="dense">{body}</CardBody>
                 </PinnedCard>
               ),
             };

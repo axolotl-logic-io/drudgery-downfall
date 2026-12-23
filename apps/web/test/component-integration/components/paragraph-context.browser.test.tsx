@@ -3,10 +3,10 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import { NODE_ID } from "@/domain/essays/outline.ts";
-import type { ParagraphView } from "@/domain/essays/paragraph.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import { NODE_ID } from "@/domain/features/essays/outline.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 

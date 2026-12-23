@@ -1,7 +1,7 @@
 // Quest invitations whose acceptance link a server test reads from the
 // email the invitation sent.
-import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { invite } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import {
   emailLinkToken,

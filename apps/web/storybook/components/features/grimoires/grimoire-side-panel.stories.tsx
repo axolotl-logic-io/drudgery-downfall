@@ -3,9 +3,9 @@ import { fn } from "storybook/test";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { GrimoireSidePanel } from "@/components/features/grimoires/grimoire-side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000591");
@@ -41,10 +41,10 @@ const meta = preview.meta({
     },
     children: (
       <div className="rounded-box border border-line bg-field p-6">
-        <h2 className="font-heading font-semibold text-lg">
+        <h2 className="font-heading text-lg font-semibold">
           Grimoire workspace
         </h2>
-        <p className="mt-2 text-muted text-sm">
+        <p className="mt-2 text-sm text-muted">
           Use the side panel trigger to open the grimoire sidebar with Essay,
           Notes, and Timer tabs.
         </p>

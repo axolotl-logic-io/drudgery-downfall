@@ -1,0 +1,105 @@
+// Users against the test database: which rows the reads find, and
+// what ending every session leaves.
+
+import { describe, expect, test } from "vitest";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { auth } from "@/server/features/accounts/better-auth.ts";
+import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
+import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
+import {
+  endEverySession,
+  saveTimeZone,
+  saveUserName,
+} from "@/server/features/accounts/users-writes.ts";
+import {
+  addInvitee,
+  addMember,
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { testData } from "../../support/test-database/data-test-kit.ts";
+import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
+import {
+  findUserByEmail,
+  testUser,
+} from "../../support/test-database/user-test-kit.ts";
+import { tagsExpiredBy } from "../test-database/read-cache-test-kit.ts";
+import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
+
+// Starts a session for user, and gives a way to read whose it is later.
+async function startSession(user: User): Promise<() => Promise<string>> {
+  const cookie = await newSessionCookie(user.id);
+  if (cookie === undefined) {
+    throw new Error("Better Auth started no session");
+  }
+  const headers = new Headers({ cookie: `${cookie.name}=${cookie.value}` });
+  return async (): Promise<string> =>
+    (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
+}
+
+describe("users", () => {
+  test("an account is found by its address in any case, with spaces around", async () => {
+    const user = await testUser();
+
+    expect((await findUserByEmail(` ${user.email.toUpperCase()}\n`))?.id).toBe(
+      user.id,
+    );
+  });
+
+  test("a name and a time zone each take one statement, however many grimoires show them", async () => {
+    const [user, other] = [await testUser(), await testUser()];
+    const alone = [
+      await statementsOf(() => saveUserName(user.id, "Mabel")),
+      await statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
+    ];
+    const { id: own } = await testData(user).quest();
+    const { id: joined } = await testData(other).quest();
+    const { id: pending } = await testData(other).quest();
+    await addMember(other, joined, user);
+    await addInvitee(other, pending, user);
+
+    expect(alone.map(({ length }) => length)).toStrictEqual([1, 1]);
+    await expect(
+      statementsOf(() => saveUserName(user.id, "Mabel")),
+    ).resolves.toHaveLength(1);
+    await expect(
+      statementsOf(() => saveTimeZone(user.id, "America/Chicago")),
+    ).resolves.toHaveLength(1);
+
+    const affected = new Set([
+      `account:${user.id}`,
+      `user:${user.id}`,
+      `quest:${own}`,
+      `quest:${joined}`,
+      `quest:${pending}`,
+      "wide-quest-reads",
+    ]);
+
+    await expect(
+      tagsExpiredBy(() => saveUserName(user.id, "Dipper")),
+    ).resolves.toStrictEqual(affected);
+    await expect(
+      tagsExpiredBy(() => saveTimeZone(user.id, "UTC")),
+    ).resolves.toStrictEqual(affected);
+    await expect(
+      tagsExpiredBy(() => saveTimeZone(user.id, "Mars/Olympus_Mons")),
+    ).resolves.toStrictEqual(new Set());
+  });
+
+  test("endEverySession ends the user's sessions and sign-in links, and no one else's", async () => {
+    const [user, other] = [await testUser(), await testUser()];
+    const [session, otherSession] = [
+      await startSession(user),
+      await startSession(other),
+    ];
+    const token = await emailedLoginToken(user);
+    const otherToken = await emailedLoginToken(other);
+
+    await endEverySession(user.id);
+
+    await expect(session()).resolves.toBe("none");
+    await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
+    await expect(otherSession()).resolves.toBe(other.id);
+    await expect(readSignInLink(otherToken, new Date())).resolves.toStrictEqual(
+      { needsName: false },
+    );
+  });
+});

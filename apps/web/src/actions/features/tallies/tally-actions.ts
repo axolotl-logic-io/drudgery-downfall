@@ -1,0 +1,54 @@
+"use server";
+
+import { z } from "zod";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import {
+  type TallyResult,
+  writeTallyDay,
+} from "@/server/features/tallies/tally-writes.ts";
+
+const INCREMENT_REQUEST = z.object({
+  questId: GRIMOIRE_ID,
+  id: TASK_ID,
+  amount: TALLY_AMOUNT,
+});
+
+const SET_REQUEST = z.object({
+  questId: GRIMOIRE_ID,
+  id: TASK_ID,
+  date: z.iso.date(),
+  total: TALLY_AMOUNT,
+});
+
+function answer(result: TallyResult): ActionResult {
+  if (result === "saved") {
+    return { kind: "saved" };
+  }
+  return { kind: "problem", text: TALLIES_COPY.problems[result] };
+}
+
+// Adds an amount to a tally's total on its quest's today.
+async function incrementTallyAction(request: unknown): Promise<ActionResult> {
+  const user = await requireUser();
+  const change = INCREMENT_REQUEST.parse(request);
+  const result = await writeTallyDay(user.id, change.questId, change);
+  return answer(result);
+}
+
+// Sets a tally's total on one of its last seven days.
+async function setTallyDayAction(request: unknown): Promise<ActionResult> {
+  const user = await requireUser();
+  const change = SET_REQUEST.parse(request);
+  const result = await writeTallyDay(user.id, change.questId, {
+    ...change,
+    amount: change.total,
+  });
+  return answer(result);
+}
+
+export { incrementTallyAction, setTallyDayAction };

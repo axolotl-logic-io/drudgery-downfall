@@ -1,22 +1,23 @@
 import type { Locator, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
-import { pinPassage } from "@/server/writes/passages/passage-pin-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
-import { localDate } from "@/shared/rules/streaks/streaks.ts";
+import { periodName } from "@/components/features/home/calendar-days.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
+import type { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
+import { localDate } from "@/util/shared/local-date.ts";
 import { quickAdd } from "../parts/quick-add/playwright.ts";
+import { timerPanel } from "../parts/timer-panel/playwright.ts";
 import { named } from "../stable/named.ts";
 import { click, fill, measureVisibility } from "../stable/playwright.ts";
 import { testDatabaseTime } from "../test-database/clock-test-kit.ts";
-import type { TestData } from "../test-database/data-test-kit.ts";
+import { savedPassage, type TestData } from "../test-database/data-test-kit.ts";
 
 // Product actions a test can seed and perform: each opens on its page,
 // acts on a target, and waits for the outcome the user sees.
@@ -57,10 +58,10 @@ async function taskPeriodName(): Promise<string> {
   return HOME_COPY.square(TASK, periodName("daily", yesterday));
 }
 
-function markTask(page: Page, name: string, pressed: boolean): Action {
+function markTask(page: Page, name: string, isPressed: boolean): Action {
   return visible(
     page.getByRole(...named("button", name)),
-    page.getByRole(...named("button", name, { pressed })),
+    page.getByRole(...named("button", name, { pressed: isPressed })),
   );
 }
 
@@ -100,29 +101,23 @@ async function addTask(page: Page): Promise<Action> {
   );
 }
 
-function startTimer(page: Page): Action {
+async function startTimer(page: Page): Promise<Action> {
+  const panel = await timerPanel.open(page);
   return visible(
-    button(page, TIMER_COPY.start),
-    page.getByRole(...named("region", TIMER_COPY.displayLabel)),
+    button(panel, TIMER_COPY.start),
+    button(panel, TIMER_COPY.startAgain),
   );
 }
 
 async function startGrimoire(page: Page): Promise<Action> {
   await click(button(page, NEW_GRIMOIRE_COPY.open));
   const dialog = page.getByRole(...named("dialog", NEW_GRIMOIRE_COPY.title));
-  await click(dialog.getByRole(...named("button", NEW_GRIMOIRE_COPY.next)));
-  const details = page.getByRole(
-    ...named(
-      "dialog",
-      NEW_GRIMOIRE_COPY.detailsTitle(NEW_GRIMOIRE_COPY.templates.starter.name),
-    ),
-  );
   await fill(
-    details.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
+    dialog.getByRole(...named("textbox", NEW_GRIMOIRE_COPY.nameLabel)),
     NEW_GRIMOIRE,
   );
   return {
-    target: button(details, NEW_GRIMOIRE_COPY.start),
+    target: button(dialog, NEW_GRIMOIRE_COPY.start),
     outcome: async (): Promise<void> => {
       const heading = page.getByRole(
         ...named("heading", NEW_GRIMOIRE, { level: 1 }),
@@ -165,13 +160,10 @@ async function seedAction(
     await testData.task(quest, TASK);
   }
   if (action === "increment-tally") {
-    const list = await savePassage(owner, quest.id, {
+    const list = await savedPassage(owner, quest.id, {
       name: TALLY_PASSAGE,
       type: "tally",
     });
-    if (typeof list !== "object" || !("id" in list)) {
-      throw new Error("Could not seed a tally list");
-    }
     const seeded = await writePassageContents(owner, quest.id, list.id, {
       kind: "add",
       text: TALLY,

@@ -1,14 +1,17 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
-import { readPassageSchedulesAction } from "@/actions/schedules/schedule-actions.ts";
+import { readPassageSchedulesAction } from "@/actions/features/schedules/schedule-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { EVERY_DAY, FRIDAY, MONDAY } from "@/shared/constants/schedules.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import { SCHEDULES } from "../../../fixtures/schedules.ts";
 
 const THESIS_GRIMOIRE_ID = GRIMOIRE_ID.parse(
   "00000000-0000-4000-8000-000000000401",
@@ -35,21 +38,11 @@ const ZOTERO_PASSAGE: ZoteroPassage = {
     version: 1,
   },
   collectionName: "Early Modern Archives",
-  checkmarkTag: "read",
-  markable: true,
-  checkmarksShown: true,
+  checkable: true,
   syncedAt: new Date("2026-04-12T10:00:00Z"),
   unavailable: undefined,
-  lastSync: {
-    kind: "synced",
-    at: "2026-04-12T10:00:00Z",
-    sent: 1,
-    notesSent: 0,
-    skipped: [],
-    waiting: 2,
-  },
+  lastSync: { kind: "synced", at: "2026-04-12T10:00:00Z" },
   references: [],
-  pending: 2,
 };
 
 const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
@@ -97,23 +90,8 @@ export const Schedules = meta.story({
   },
   beforeEach: (): void => {
     mocked(readPassageSchedulesAction).mockResolvedValue({
-      ok: true,
-      schedules: [
-        {
-          id: "00000000-0000-4000-8000-000000000421",
-          days: [MONDAY, FRIDAY],
-          startMinute: 540,
-          endMinute: 660,
-          color: 0,
-        },
-        {
-          id: "00000000-0000-4000-8000-000000000422",
-          days: [...EVERY_DAY],
-          startMinute: 1200,
-          endMinute: 1260,
-          color: 2,
-        },
-      ],
+      kind: "saved",
+      schedules: SCHEDULES,
     });
   },
   play: async ({

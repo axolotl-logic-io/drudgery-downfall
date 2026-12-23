@@ -1,117 +1,34 @@
 "use client";
 
-import {
-  type JSX,
-  useActionState,
-  useCallback,
-  useOptimistic,
-  useState,
-  useTransition,
-} from "react";
-import {
-  connectZoteroAction,
-  syncZoteroPassageAction,
-} from "@/actions/zotero/zotero-actions.ts";
+import { type JSX, useOptimistic, useState } from "react";
+import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { Button } from "@/components/base/button.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { Notice } from "@/components/base/form-message.tsx";
+import { LocalTime } from "@/components/base/local-time.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { SearchField } from "@/components/base/search-field.tsx";
 import {
   PassageEmpty,
   PassageHeader,
 } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import {
-  NO_FILTERS,
-  type ReferenceFilters,
   splitReferences,
   withReferenceChange,
 } from "@/components/features/zotero/reference-view.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert, Notice } from "@/components/ui/form-message.tsx";
-import { LocalTime } from "@/components/ui/local-time.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { SearchField } from "@/components/ui/search-field.tsx";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
+import { ReconnectForm } from "./reconnect-form.tsx";
 import { ZoteroFilterMenu } from "./zotero-filters.tsx";
 import { ZoteroReferences } from "./zotero-references.tsx";
 
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 
-// The owner's button that sends them to Zotero to connect again, then back
-// to this list, asking for permission to change the library when write is
-// true.
-function ReconnectForm({
-  questId,
-  section,
-  write,
-  label,
-}: {
-  readonly questId: GrimoireId;
-  readonly section: string;
-  readonly write: boolean;
-  readonly label: string;
-}): JSX.Element {
-  const [state, submit, pending] = useActionState(connectZoteroAction, {});
-  const problem = state.error;
-  return (
-    <form action={submit}>
-      <input name="questId" type="hidden" value={questId} />
-      <input name="section" type="hidden" value={section} />
-      {write === true && <input name="write" type="hidden" value="on" />}
-      <Button type="submit" disabled={pending}>
-        {label}
-      </Button>
-      {problem !== undefined && <Alert>{problem}</Alert>}
-    </form>
-  );
-}
-
-// What the last sync sent or left waiting, and each work it skipped because
-// the work left the collection.
-function SyncSummary({
-  zotero,
-}: {
-  readonly zotero: ZoteroPassage;
-}): JSX.Element {
-  const { lastSync } = zotero;
-  let summary = COPY.synced(lastSync);
-  if (lastSync.kind === "failed") {
-    summary = `${COPY.failed(lastSync)} ${ZOTERO_COPY.problems[lastSync.problem]}`;
-  }
-  return (
-    <div>
-      <Notice>{summary}</Notice>
-      {lastSync.skipped.length > 0 && (
-        <div>
-          <p>{COPY.skipped}</p>
-          <ul className="list-disc ps-6">
-            {lastSync.skipped.map(({ key, text }) => (
-              <li key={key}>{text}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// How many checkmark changes and notes wait for the next sync.
-function waitingOf(zotero: ZoteroPassage): {
-  readonly marks: number;
-  readonly notes: number;
-} {
-  let marks = 0;
-  let notes = 0;
-  for (const reference of zotero.references) {
-    marks += Number(reference.pending !== undefined);
-    notes += reference.notes.filter(({ waiting }) => waiting).length;
-  }
-  return { marks, notes };
-}
-
-// The last successful sync time. The owner also sees the Sync button and
-// how many changes are waiting.
+// The last successful sync time. The owner also sees the Sync button.
 function SyncBar({
   questId,
   zotero,
@@ -121,33 +38,22 @@ function SyncBar({
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
-  const [syncing, startSync] = useTransition();
-  const notify = useNotification();
+  const { busy: syncing, request } = useRequest(
+    ZOTERO_COPY.problems["zotero-unavailable"],
+  );
   const { list } = zotero;
-  const sync = useCallback((): void => {
-    notify(undefined);
-    startSync(async () => {
-      const result = await syncZoteroPassageAction(questId, list.id);
-      if (!result.ok) {
-        notify(result.message, { error: true });
-      }
-    });
-  }, [list.id, notify, questId]);
-  let label: string = COPY.sync;
-  if (syncing) {
-    label = COPY.syncing;
+  function sync(): void {
+    reportAsyncEventFailure(
+      request(() => syncZoteroPassageAction(questId, list.id)),
+    );
   }
+  const label: string = syncing ? COPY.syncing : COPY.sync;
   return (
     <div className="flex flex-wrap items-center gap-3">
       {owner === true && (
         <Button onClick={sync} disabled={syncing} busy={syncing}>
           {label}
         </Button>
-      )}
-      {owner === true && zotero.pending > 0 && (
-        <span className="text-muted text-sm italic">
-          {COPY.pending(waitingOf(zotero))}
-        </span>
       )}
       <FieldHint className="ms-auto">
         {COPY.lastSynced}{" "}
@@ -157,8 +63,8 @@ function SyncBar({
   );
 }
 
-// Why marks are closed or checkmarks are missing, and for the owner, the
-// way to reconnect.
+// How the last sync went, why the collection can't be reached, and for the
+// owner, the way to reconnect.
 function PassageNotices({
   questId,
   zotero,
@@ -169,31 +75,23 @@ function PassageNotices({
   readonly owner: boolean;
 }): JSX.Element {
   const { unavailable, lastSync, list } = zotero;
+  const summary: string =
+    lastSync.kind === "failed"
+      ? `${COPY.failed} ${ZOTERO_COPY.problems[lastSync.problem]}`
+      : COPY.synced;
   const reconnect =
     owner &&
-    (unavailable === "access-ended" ||
-      unavailable === "other-account" ||
-      (lastSync.kind === "failed" && lastSync.problem === "no-write-access"));
+    (unavailable === "access-ended" || unavailable === "other-account");
   return (
     <>
+      <Notice>{summary}</Notice>
       {unavailable !== undefined && (
-        <Notice>
-          {ZOTERO_COPY.unavailable[unavailable]}{" "}
-          {zotero.checkmarkTag !== undefined && COPY.marksClosed}
-        </Notice>
-      )}
-      {zotero.checkmarkTag !== undefined && !zotero.checkmarksShown && (
-        <Notice>{COPY.newTag}</Notice>
+        <Notice>{ZOTERO_COPY.unavailable[unavailable]}</Notice>
       )}
       {reconnect === true && (
         <ReconnectForm
           questId={questId}
           section={list.id}
-          write={
-            zotero.checkmarkTag !== undefined ||
-            (lastSync.kind === "failed" &&
-              lastSync.problem === "no-write-access")
-          }
           label={ZOTERO_COPY.setup.connect}
         />
       )}
@@ -203,8 +101,8 @@ function PassageNotices({
 
 // A Zotero List passage on its own page, under its name in the header: the
 // list's size, and for the quest's owner its settings and Sync;
-// then the last sync, a search field with the Filter menu, and the
-// references in the list's order.
+// then the last sync, a search field, with the Filter menu when the list is
+// checkable, and the references in the list's order.
 function ZoteroPassagePage({
   questId,
   zotero,
@@ -216,40 +114,21 @@ function ZoteroPassagePage({
   readonly owner: boolean;
 }): JSX.Element {
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState<ReferenceFilters>(NO_FILTERS);
-  const clearFilters = useCallback((): void => {
-    setFilters(NO_FILTERS);
-  }, []);
-  const { list } = zotero;
+  const [filter, setFilter] = useState(false);
+  function clearFilter(): void {
+    setFilter(false);
+  }
+  const { list, checkable } = zotero;
+  const hideChecked = checkable && filter;
   const [references, showChange] = useOptimistic(
     zotero.references,
     withReferenceChange,
   );
   const { open } = splitReferences(references);
-  let checkmarks: "markable" | "shown" | "hidden" = "hidden";
-  if (zotero.markable) {
-    checkmarks = "markable";
-  } else if (zotero.checkmarksShown) {
-    checkmarks = "shown";
-  }
   const { empty: ownerEmpty, emptyShared } = COPY;
-  let empty: string = emptyShared;
-  if (owner) {
-    empty = ownerEmpty;
-  }
-  // The filters that read checkmarks wait while the list shows none.
-  const checkable = checkmarks !== "hidden";
-  const inEffect: ReferenceFilters = {
-    ...filters,
-    hideChecked: filters.hideChecked && checkable,
-    uncheckedOrNotes: filters.uncheckedOrNotes && checkable,
-  };
+  const empty: string = owner ? ownerEmpty : emptyShared;
   return (
-    <PageWorkspace
-      inset="quest"
-      flow="flex flex-col gap-4"
-      className="list-page"
-    >
+    <PageWorkspace inset="quest" gap={4} className="list-page">
       <PassageHeader
         count={COPY.count(open.length)}
         actions={
@@ -259,7 +138,6 @@ function ZoteroPassagePage({
         }
       />
       <SyncBar questId={questId} zotero={zotero} owner={owner} />
-      <SyncSummary zotero={zotero} />
       <PassageNotices questId={questId} zotero={zotero} owner={owner} />
       <div className="@container flex items-center gap-2">
         <SearchField
@@ -267,11 +145,9 @@ function ZoteroPassagePage({
           value={search}
           onValueChange={setSearch}
         />
-        <ZoteroFilterMenu
-          filters={inEffect}
-          checkable={checkable}
-          onChange={setFilters}
-        />
+        {checkable === true && (
+          <ZoteroFilterMenu hideChecked={hideChecked} onChange={setFilter} />
+        )}
       </div>
       {zotero.references.length === 0 && <PassageEmpty>{empty}</PassageEmpty>}
       <ZoteroReferences
@@ -280,14 +156,13 @@ function ZoteroPassagePage({
         label={list.name}
         references={references}
         showChange={showChange}
-        checkmarks={checkmarks}
-        notesOpen={zotero.unavailable === undefined}
+        checkable={checkable}
         search={search}
-        filters={inEffect}
-        onClearFilters={clearFilters}
+        hideChecked={hideChecked}
+        onClearFilter={clearFilter}
       />
     </PageWorkspace>
   );
 }
 
-export { ReconnectForm, ZoteroPassagePage };
+export { ZoteroPassagePage };

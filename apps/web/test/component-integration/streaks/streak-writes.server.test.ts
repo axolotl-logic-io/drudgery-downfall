@@ -1,0 +1,267 @@
+// Marking a recurring task done for a day, week or month in Home's streak
+// table, against the test database.
+
+import { describe, expect, test } from "vitest";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
+import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
+import { addPeriods } from "@/rules/features/streaks/streaks.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
+import { addDays, localDate } from "@/util/shared/local-date.ts";
+import { matching } from "../../support/matchers.mts";
+import { requireTestCondition } from "../../support/test-condition.ts";
+import {
+  checkOffAt,
+  taskIdentity,
+} from "../../support/test-database/check-off-test-kit.ts";
+import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import { readTasksNow } from "../../support/test-database/page-reads-test-kit.ts";
+import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { signIn } from "../test-database/session-test-kit.ts";
+import {
+  ADDED,
+  addedAt,
+  checkOffDates,
+  DAY_MS,
+  historyOf,
+  type Morning,
+  morningTasks,
+  NOW,
+  SATURDAY,
+  streakAt,
+  THURSDAY,
+  TOKYO,
+  TOKYO_MIDNIGHT,
+} from "./streak-test-kit.ts";
+
+// Marks Stretch, unless another task's number is given, as the quest's owner
+// at the instant now, NOW unless given.
+async function mark(
+  { owner, quest, stretch }: Morning,
+  change: Omit<MarkChange, "number"> & Partial<MarkChange>,
+  now: Date = NOW,
+): ReturnType<typeof markTaskPeriod> {
+  const number = stretch.taskNumber ?? 0;
+  return await markTaskPeriod(owner.id, quest.id, { number, ...change }, now);
+}
+
+describe("use_case_home_streaks", () => {
+  test("marking an earlier date adds or takes back that day's check-off", async () => {
+    const morning = await morningTasks();
+    const { owner, quest, stretch } = morning;
+    await addedAt(quest, ADDED);
+    const { number } = taskIdentity(stretch);
+    await checkOffAt(owner, quest, taskIdentity(stretch), {
+      at: new Date(NOW.getTime() - DAY_MS),
+      timeZone: "UTC",
+    });
+    const today = localDate(NOW, "UTC");
+    const yesterday = addDays(today, -1);
+    const earlier = addDays(today, -2);
+    const experience = await readExperience(owner.id);
+
+    await expect(
+      mark(morning, { date: earlier, done: true }),
+    ).resolves.toStrictEqual({ result: "saved" });
+    // Marking it again adds no other check-off.
+    await expect(
+      mark(morning, { date: earlier, done: true }),
+    ).resolves.toStrictEqual({ result: "saved" });
+    await expect(checkOffDates(owner, quest, number)).resolves.toStrictEqual([
+      earlier,
+      yesterday,
+    ]);
+    await expect(readExperience(owner.id)).resolves.not.toStrictEqual(
+      experience,
+    );
+
+    await expect(
+      mark(morning, { date: yesterday, done: false }),
+    ).resolves.toStrictEqual({ result: "saved" });
+    await expect(checkOffDates(owner, quest, number)).resolves.toStrictEqual([
+      earlier,
+    ]);
+  });
+
+  test("a square shown as today remains on its selected date across the owner's midnight", async () => {
+    const morning = await morningTasks();
+    const { owner, quest } = morning;
+    await saveTimeZone(owner.id, TOKYO);
+    const before = new Date(TOKYO_MIDNIGHT.getTime() - 1);
+    const rendered = await historyOf(owner, quest, before);
+    requireTestCondition(rendered !== undefined, "Missing streak task");
+
+    await expect(
+      mark(morning, { date: rendered.today, done: true }, TOKYO_MIDNIGHT),
+    ).resolves.toMatchObject({ result: "saved" });
+    await expect(streakAt(owner, quest, TOKYO_MIDNIGHT)).resolves.toMatchObject(
+      {
+        today: addDays(rendered.today, 1),
+        dates: [rendered.today],
+        done: false,
+      },
+    );
+  });
+
+  test("marking the current square checks off the task through the ordinary write, with its Undo", async () => {
+    const { owner, quest, stretch, tasksPassage } = await morningTasks();
+    const { number } = taskIdentity(stretch);
+    await signIn(owner);
+    const now = await testDatabaseTime();
+    const today = localDate(now, "UTC");
+    const square = { questId: quest.id, date: today, number, done: true };
+
+    const marked = await markTaskPeriodAction(square);
+    requireTestCondition(
+      marked.kind === "saved" && marked.historyRequest !== undefined,
+      "Missing check-off Undo",
+    );
+
+    expect(marked.historyRequest).toMatchObject({
+      questId: quest.id,
+      listId: tasksPassage.id,
+      change: { kind: "undo" },
+    });
+    await expect(
+      readTasksNow(owner.id, quest.id, tasksPassage.id),
+    ).resolves.toContainEqual(
+      matching.objectContaining({ id: stretch.id, checkedOff: true }),
+    );
+    await expect(
+      checkOffDates(owner, quest, number, now),
+    ).resolves.toStrictEqual([today]);
+
+    // A page that has not seen the check-off yet asks for it again.
+    await expect(markTaskPeriodAction(square)).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    await expect(
+      checkOffDates(owner, quest, number, now),
+    ).resolves.toStrictEqual([today]);
+
+    await expect(
+      changeTaskAction(marked.historyRequest),
+    ).resolves.toMatchObject({ kind: "saved" });
+    await expect(
+      checkOffDates(owner, quest, number, now),
+    ).resolves.toBeUndefined();
+    await expect(
+      markTaskPeriodAction({ ...square, done: false }),
+    ).resolves.toStrictEqual({ kind: "saved" });
+  });
+
+  test("a date before the task was added can be marked", async () => {
+    const morning = await morningTasks();
+    const { owner, quest, stretch } = morning;
+    // Added today.
+    await addedAt(quest, NOW);
+    const earlier = addDays(localDate(NOW, "UTC"), -2);
+
+    await expect(
+      mark(morning, { date: earlier, done: true }),
+    ).resolves.toStrictEqual({ result: "saved" });
+    await expect(
+      checkOffDates(owner, quest, taskIdentity(stretch).number),
+    ).resolves.toStrictEqual([earlier]);
+  });
+
+  test("a mark is refused for a future date, a date out of the table, a one-off task, a deleted quest or a stranger", async () => {
+    const morning = await morningTasks();
+    const { owner, quest, stretch, water } = morning;
+    const stranger = await testUser();
+    await addedAt(quest, ADDED);
+    await checkOffAt(owner, quest, taskIdentity(stretch), {
+      at: NOW,
+      timeZone: "UTC",
+    });
+    const today = localDate(NOW, "UTC");
+    const yesterday = { date: addDays(today, -1), done: true };
+
+    await expect(
+      Promise.all([
+        mark(morning, { date: addDays(today, 1), done: true }),
+        mark(morning, {
+          date: addDays(today, -STREAK_TABLE_PERIODS),
+          done: true,
+        }),
+        mark(morning, { ...yesterday, number: taskIdentity(water).number }),
+        mark({ ...morning, owner: stranger }, yesterday),
+      ]),
+    ).resolves.toStrictEqual([
+      { result: "unavailable" },
+      { result: "unavailable" },
+      { result: "unavailable" },
+      { result: "unavailable" },
+    ]);
+
+    await changeGrimoireStatus(owner.id, quest.id, "deleted");
+
+    await expect(mark(morning, yesterday)).resolves.toStrictEqual({
+      result: "unavailable",
+    });
+
+    // Home shows only Active quests, so the quest comes back to be read.
+    await changeGrimoireStatus(owner.id, quest.id, "active");
+
+    await expect(
+      checkOffDates(owner, quest, taskIdentity(stretch).number),
+    ).resolves.toStrictEqual([today]);
+  });
+});
+
+describe("use_case_home_streaks with weeks", () => {
+  test("marking an earlier week adds a check-off in it, and unchecking takes back the week's", async () => {
+    const morning = await morningTasks("weekly");
+    const { owner, quest, stretch } = morning;
+    await addedAt(quest, ADDED);
+    // Thursday 12 March 2026.
+    const now = new Date(NOW.getTime() + 2 * DAY_MS);
+    const { number } = taskIdentity(stretch);
+    await checkOffAt(owner, quest, taskIdentity(stretch), {
+      at: now,
+      timeZone: "UTC",
+    });
+    const today = localDate(now, "UTC");
+    const lastWeek = addPeriods(today, "weekly", -1);
+
+    // Any date in the week marks it, at its Sunday.
+    await expect(
+      mark(morning, { date: addDays(lastWeek, THURSDAY), done: true }, now),
+    ).resolves.toStrictEqual({ result: "saved" });
+    await expect(
+      checkOffDates(owner, quest, number, now),
+    ).resolves.toStrictEqual([lastWeek, today]);
+
+    await expect(
+      Promise.all([
+        mark(
+          morning,
+          { date: addPeriods(today, "weekly", 1), done: false },
+          now,
+        ),
+        mark(
+          morning,
+          {
+            date: addPeriods(today, "weekly", -STREAK_TABLE_PERIODS),
+            done: true,
+          },
+          now,
+        ),
+      ]),
+    ).resolves.toStrictEqual([
+      { result: "unavailable" },
+      { result: "unavailable" },
+    ]);
+
+    await expect(
+      mark(morning, { date: addDays(lastWeek, SATURDAY), done: false }, now),
+    ).resolves.toStrictEqual({ result: "saved" });
+    await expect(
+      checkOffDates(owner, quest, number, now),
+    ).resolves.toStrictEqual([today]);
+  });
+});

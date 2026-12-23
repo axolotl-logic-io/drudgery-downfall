@@ -2,12 +2,12 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
+import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { REORDER_COPY } from "@/copy/reorder.ts";
-import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { REORDER_COPY } from "@/copy/shared/reorder.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { holdAction } from "../../support/hold-action-test-kit.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
@@ -148,5 +148,25 @@ describe("essay outline", () => {
     await expect.element(floods).toHaveAttribute("aria-expanded", "true");
     await expect.element(outline).toMatchTextContent(FLOODS_FIRST);
     await expect.element(handle).toHaveFocus();
+  });
+
+  test("a section folded while a move saves stays folded", async () => {
+    const move = holdAction(vi.mocked(changeOutlineAction));
+    await render(shown());
+    const floods = page.getByRole(...named("button", FLOODS.name));
+    page
+      .getByRole(...named("button", REORDER_COPY.reorder(SECOND.content)))
+      .element()
+      .focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await move.called;
+    await floods.click();
+
+    await expect.element(floods).toHaveAttribute("aria-expanded", "false");
+
+    move.answer({ kind: "saved" });
+
+    await expect.element(page.getByText(ESSAY_COPY.moved)).toBeInTheDocument();
+    await expect.element(floods).toHaveAttribute("aria-expanded", "false");
   });
 });

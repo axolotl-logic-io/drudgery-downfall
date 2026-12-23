@@ -28,7 +28,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
   let observer: MutationObserver | undefined;
   let frame = 0;
 
-  function ready(): boolean {
+  function isReady(): boolean {
     return (
       document.readyState !== "loading" &&
       document.querySelector(`[${settling}]`) === null
@@ -38,7 +38,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
   function layoutReady(): Promise<void> {
     const check = Promise.withResolvers<void>();
     function inspect(): void {
-      if (ready()) {
+      if (isReady()) {
         observer?.disconnect();
         document.removeEventListener("readystatechange", inspect);
         check.resolve();
@@ -57,7 +57,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     return check.promise;
   }
 
-  function progressing(animation: Animation): boolean {
+  function isProgressing(animation: Animation): boolean {
     return (
       animation.playbackRate !== 0 &&
       animation.playState !== "paused" &&
@@ -75,7 +75,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
       return (
         typeof end === "number" &&
         Number.isFinite(end) &&
-        progressing(animation)
+        isProgressing(animation)
       );
     });
   }
@@ -95,7 +95,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
   async function waitForAnimations(): Promise<void> {
     if (moving.length > 0 && !lifetime.signal.aborted) {
       await render();
-      moving = moving.filter(progressing);
+      moving = moving.filter(isProgressing);
       await waitForAnimations();
     }
   }
@@ -121,7 +121,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     }
     let quietFrames = previousQuietFrames;
     if (target === undefined) {
-      if (!ready()) {
+      if (!isReady()) {
         quietFrames = 0;
         waitingFor = "layout";
         await layoutReady();
@@ -139,7 +139,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
       // A style read can start another font load.
       if (
         target === undefined &&
-        (!ready() || document.fonts.status !== "loaded")
+        (!isReady() || document.fonts.status !== "loaded")
       ) {
         await finish(0);
       }
@@ -185,21 +185,21 @@ async function settle(options: SettleOptions = {}): Promise<void> {
 // attempt may be asynchronous. The caller supplies a limit below its test timeout.
 async function waitForCondition(
   name: string,
-  condition: () => boolean | Promise<boolean>,
+  isMet: () => boolean | Promise<boolean>,
   limit: number,
   nextSample: () => Promise<unknown> = nextRenderingUpdate,
 ): Promise<void> {
   if (!Number.isFinite(limit) || limit <= 0) {
     throw new Error("A readiness condition needs a finite positive limit");
   }
-  let expired = false;
+  let hasExpired = false;
   const deadline = Promise.withResolvers<never>();
   const timer = setTimeout(() => {
-    expired = true;
+    hasExpired = true;
     deadline.reject(new Error(`${name} never appeared within ${limit} ms`));
   }, limit);
   async function observe(): Promise<void> {
-    if (!(expired || (await condition()))) {
+    if (!(hasExpired || (await isMet()))) {
       await nextSample();
       await observe();
     }

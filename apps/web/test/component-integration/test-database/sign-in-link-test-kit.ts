@@ -1,16 +1,17 @@
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Clock } from "@/domain/clock.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
-import { systemNow } from "@/shared/clock.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Clock } from "@/domain/shared/clock.ts";
+import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { systemNow } from "@/util/shared/clock.ts";
 import {
   emailsTo,
   type OutboxEmail,
 } from "../../support/email/outbox-files.ts";
+import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
 import { testClientAddress } from "./client-address.ts";
+import { formOf } from "./form-test-kit.ts";
 import { expectRedirect } from "./navigation-test-kit.ts";
 
 const SIGN_IN_LINK = /https?:\/\/\S+\/login\/link\?token=[\w-]+/u;
@@ -68,12 +69,26 @@ async function emailedLoginToken(
   }
 }
 
-// Continues signing in with the link's token, which lands on Quests.
-async function continueSignIn(token: string): Promise<void> {
-  const form = new FormData();
-  form.set("token", token);
-  form.set("name", "Mabel");
-  await expectRedirect(() => continueSignInAction(form), HOME_PATH);
+// The form of an emailed link's page, with a name when given.
+function continueForm(token: string, name?: string): FormData {
+  if (name === undefined) {
+    return formOf({ token });
+  }
+  return formOf({ token, name });
 }
 
-export { continueSignIn, emailedLoginToken, emailLinkToken, emailSentTo };
+// Continues signing in with the link's token, which lands on Quests.
+async function continueSignIn(token: string): Promise<void> {
+  await expectRedirect(
+    () => continueSignInAction(continueForm(token, "Mabel")),
+    HOME_PATH,
+  );
+}
+
+export {
+  continueForm,
+  continueSignIn,
+  emailedLoginToken,
+  emailLinkToken,
+  emailSentTo,
+};

@@ -1,13 +1,13 @@
 import type { Route } from "next";
 import Link from "next/link";
 import type { JSX } from "react";
-import { Icon } from "@/components/ui/icon.tsx";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { SITE_PANEL_COPY } from "@/copy/site.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { Icon } from "@/components/base/icon.tsx";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
 // The places Home links to, in order.
 const PLACES: readonly {
@@ -27,7 +27,7 @@ const PLACES: readonly {
 // In a narrow band the links shrink, then drop their icons.
 function HomePlaces(): JSX.Element {
   return (
-    <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center motion-safe:trail-shell-slide:transition-trail-panels max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start">
+    <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center max-trail-compact:ms-trail-compact-inset motion-safe:trail-shell-slide:transition-trail-panels lg:trail-site-docked:ms-trail-docked-start">
       <h1 className="sr-only" data-trail-heading="">
         {HOME_COPY.heading}
       </h1>
@@ -39,11 +39,11 @@ function HomePlaces(): JSX.Element {
         <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
           {PLACES.map(({ href, icon, label }) => (
             <li
-              className="flex items-center @max-sm:not-first:before:hidden not-first:before:h-5 not-first:before:border-line not-first:before:border-l"
+              className="flex items-center not-first:before:h-5 not-first:before:border-l not-first:before:border-line @max-sm:not-first:before:hidden"
               key={href}
             >
               <Link
-                className="flex min-h-target items-center @max-sm:gap-1 gap-2 rounded-control @max-sm:px-1 px-3 font-heading @max-sm:text-base text-foreground text-lg hover:underline hover:underline-offset-4"
+                className="flex min-h-target items-center gap-2 rounded-control px-3 font-heading text-lg text-foreground hover:underline hover:underline-offset-4 @max-sm:gap-1 @max-sm:px-1 @max-sm:text-base"
                 href={href}
               >
                 <Icon className="@max-xs:hidden" name={icon} />

@@ -4,8 +4,7 @@ import {
   ContextParagraph,
   ContextSheet,
 } from "@/components/features/essays/paragraph-context.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
+import type { ContextMode } from "@/hooks/features/essays/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   CURRENT_PARAGRAPH,
@@ -23,7 +22,7 @@ function contextSheet(
 ): JSX.Element {
   return (
     <ContextSheet
-      trigger={<Button variant="secondary">Context</Button>}
+      busy={false}
       open={true}
       onOpenChange={openChange}
       mode={mode}

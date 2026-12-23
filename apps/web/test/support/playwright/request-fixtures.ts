@@ -1,15 +1,10 @@
-import type { Page, Request } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { test as base } from "./fixtures.ts";
 
-interface HeldRequests {
-  readonly requested: Promise<void>;
-  readonly release: () => void;
-}
-
+// Answers how to release the hold.
 type HoldRequests = (
   match: Parameters<Page["route"]>[0],
-  shouldHold?: (request: Request) => boolean,
-) => Promise<HeldRequests>;
+) => Promise<() => void>;
 
 interface RequestFixtures {
   readonly holdRequests: HoldRequests;
@@ -24,18 +19,14 @@ async function useRequestHolds(
 ): Promise<void> {
   const releases: (() => void)[] = [];
   try {
-    await use(async (match, shouldHold): Promise<HeldRequests> => {
-      const requested = Promise.withResolvers<void>();
+    await use(async (match): Promise<() => void> => {
       const released = Promise.withResolvers<void>();
       releases.push(released.resolve);
       await page.route(match, async (route) => {
-        if (shouldHold?.(route.request()) ?? true) {
-          requested.resolve();
-          await released.promise;
-        }
+        await released.promise;
         await route.fallback();
       });
-      return { requested: requested.promise, release: released.resolve };
+      return released.resolve;
     });
   } finally {
     for (const release of releases) {

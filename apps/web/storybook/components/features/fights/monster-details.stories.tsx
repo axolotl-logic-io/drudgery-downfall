@@ -1,13 +1,11 @@
 import {
   MonsterAttackStat,
   MonsterAttacks,
-  MonsterBadge,
-  MonsterBadgeDrawing,
   MonsterDetails,
   MonsterMedallion,
   UnlockCircle,
 } from "@/components/features/fights/monster-details.tsx";
-import { MONSTERS } from "@/data/monsters.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({
@@ -33,33 +31,6 @@ export const Medallions = meta.story({
     <div className="flex items-center gap-3">
       {MONSTERS.map((monster) => (
         <MonsterMedallion key={monster.id} monster={monster} />
-      ))}
-      {MONSTERS.map((monster) => (
-        <MonsterMedallion
-          key={`small-${monster.id}`}
-          monster={monster}
-          showBadge={false}
-          small={true}
-        />
-      ))}
-    </div>
-  ),
-});
-
-export const Badges = meta.story({
-  render: () => (
-    <div className="flex items-center gap-6">
-      {MONSTERS.map((monster) => (
-        <span className="relative size-10" key={monster.id}>
-          <MonsterBadge monster={monster} />
-        </span>
-      ))}
-      {MONSTERS.map((monster) => (
-        <MonsterBadgeDrawing
-          badge={monster.badge}
-          className="size-6"
-          key={`drawing-${monster.id}`}
-        />
       ))}
     </div>
   ),

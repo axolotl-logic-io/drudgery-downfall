@@ -1,25 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { type JSX, useCallback, useId, useOptimistic } from "react";
-import { TaskCheck } from "@/components/ui/task-check.tsx";
-import { HOME_COPY } from "@/copy/home.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { TASK_ID } from "@/domain/passages/task.ts";
-import type {
-  ScheduleTask,
-  TodayPassage,
-} from "@/domain/schedules/passage-schedule.ts";
-import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
+import { type JSX, useId, useOptimistic } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { Stack } from "@/components/base/stack.tsx";
+import { TaskCheck } from "@/components/base/task-check.tsx";
 import {
   dayOfMonth,
   longMonthOf,
   longWeekdayOf,
-} from "@/shared/format/calendar-days.ts";
-import { hoursLabel } from "@/shared/format/clock-times.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+} from "@/components/features/home/calendar-days.ts";
+import { withCheck } from "@/components/features/passages/with-check.ts";
+import { hoursLabel } from "@/components/features/schedules/clock-time.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import type {
+  ScheduleTask,
+  TodayPassage,
+} from "@/domain/features/schedules/passage-schedule.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // The task of a scheduled passage, with the passage it sits in.
 interface PlacedTask {
@@ -28,18 +31,13 @@ interface PlacedTask {
   readonly listId: string;
 }
 
-function withCheck(
+function withPassageCheck(
   passages: readonly TodayPassage[],
-  change: { readonly id: string; readonly checkedOff: boolean },
+  change: Parameters<typeof withCheck>[1],
 ): readonly TodayPassage[] {
   return passages.map((passage) => ({
     ...passage,
-    tasks: passage.tasks.map((task) => {
-      if (task.id !== change.id) {
-        return task;
-      }
-      return { ...task, checkedOff: change.checkedOff };
-    }),
+    tasks: withCheck(passage.tasks, change),
   }));
 }
 
@@ -54,15 +52,15 @@ function ScheduledTaskRow({
 }): JSX.Element {
   const checkId = useId();
   const { task } = placed;
-  const change = useCallback((): void => {
+  function change(): void {
     toggle(placed);
-  }, [placed, toggle]);
+  }
   let label: string = HOME_COPY.checkScheduledTask(task.text);
   if (task.checkedOff) {
     label = HOME_COPY.uncheckScheduledTask(task.text);
   }
   return (
-    <li className="grid min-w-0 grid-cols-row-leading items-center gap-x-1.5 border-line/40 border-t py-1">
+    <li className="grid min-w-0 grid-cols-row-leading items-center gap-x-1.5 border-t border-line/40 py-1">
       <TaskCheck
         checked={task.checkedOff}
         busy={busy}
@@ -71,7 +69,7 @@ function ScheduledTaskRow({
         onChange={change}
       />
       <label
-        className="wrap-anywhere min-w-0 data-[completed=true]:text-muted data-[completed=true]:line-through"
+        className="min-w-0 wrap-anywhere data-[completed=true]:text-muted data-[completed=true]:line-through"
         data-completed={task.checkedOff || undefined}
         htmlFor={checkId}
       >
@@ -93,11 +91,11 @@ function ScheduleCard({
   const { questId, listId } = passage;
   return (
     <li
-      className="min-w-0 rounded-box border border-line/50 border-t-(--schedule-fill) border-t-4"
+      className="min-w-0 rounded-box border border-t-4 border-line/50 border-t-(--schedule-fill)"
       data-schedule-palette={passage.color}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 px-3 py-2">
-        <h4 className="wrap-anywhere min-w-0 font-semibold">
+        <h4 className="min-w-0 font-semibold wrap-anywhere">
           <Link
             className="inline-flex min-h-target items-center rounded-control underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
             href={grimoirePath(questId, listId)}
@@ -105,14 +103,14 @@ function ScheduleCard({
             {passage.name}
           </Link>
         </h4>
-        <ul className="flex flex-wrap justify-end gap-x-2 text-muted text-sm">
+        <ul className="flex flex-wrap justify-end gap-x-2 text-sm text-muted">
           {passage.hours.map((hours) => (
             <li key={hours.id}>
               {hoursLabel(hours.startMinute, hours.endMinute)}
             </li>
           ))}
         </ul>
-        <p className="wrap-anywhere w-full text-muted text-xs">
+        <p className="w-full text-xs wrap-anywhere text-muted">
           {passage.grimoire}
         </p>
       </div>
@@ -142,34 +140,33 @@ function HomeSchedules({
   readonly passages: readonly TodayPassage[];
   readonly date: string;
 }): JSX.Element {
-  const [shown, showCheck] = useOptimistic(passages, withCheck);
+  const [shown, showCheck] = useOptimistic(passages, withPassageCheck);
   const { run, busy } = usePassageChangeAction();
   const tasks = shown.flatMap((passage) => passage.tasks);
   const checked = tasks.filter(({ checkedOff }) => checkedOff).length;
-  const toggle = useCallback(
-    ({ task, questId, listId: list }: PlacedTask): void => {
-      const id = TASK_ID.safeParse(task.id).data;
-      const listId = PASSAGE_ID.safeParse(list).data;
-      if (id === undefined || listId === undefined) {
-        return;
-      }
-      reportAsyncEventFailure(
-        run(
-          {
-            questId,
-            listId,
-            change: { kind: "check", id, checkedOff: !task.checkedOff },
+  function toggle({ task, questId, listId: list }: PlacedTask): void {
+    const id = TASK_ID.safeParse(task.id).data;
+    const listId = PASSAGE_ID.safeParse(list).data;
+    if (id === undefined || listId === undefined) {
+      return;
+    }
+    const change = {
+      kind: "check",
+      id,
+      checkedOff: !task.checkedOff,
+    } as const;
+    reportAsyncEventFailure(
+      run(
+        { questId, listId, change },
+        {
+          savedStatus: PASSAGES_COPY.changed(change),
+          show: (): void => {
+            showCheck(change);
           },
-          {
-            show: (): void => {
-              showCheck({ id: task.id, checkedOff: !task.checkedOff });
-            },
-          },
-        ),
-      );
-    },
-    [run, showCheck],
-  );
+        },
+      ),
+    );
+  }
 
   let content: JSX.Element;
   if (shown.length === 0) {
@@ -178,7 +175,7 @@ function HomeSchedules({
     );
   } else {
     content = (
-      <ul className="grid @lg:grid-cols-2 items-start gap-3">
+      <ul className="grid items-start gap-3 @lg:grid-cols-2">
         {shown.map((passage) => (
           <ScheduleCard
             busy={busy}
@@ -192,9 +189,9 @@ function HomeSchedules({
   }
 
   return (
-    <div className="@container flex flex-col gap-3">
+    <Stack gap={3} className="@container">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <time className="text-muted text-sm" dateTime={date}>
+        <time className="text-sm text-muted" dateTime={date}>
           {HOME_COPY.scheduleDate(
             longWeekdayOf(date),
             longMonthOf(date),
@@ -202,13 +199,13 @@ function HomeSchedules({
           )}
         </time>
         {tasks.length > 0 && (
-          <p className="text-muted text-sm" aria-live="polite">
+          <p className="text-sm text-muted" aria-live="polite">
             {HOME_COPY.checkedOffCount(checked, tasks.length)}
           </p>
         )}
       </div>
       {content}
-    </div>
+    </Stack>
   );
 }
 

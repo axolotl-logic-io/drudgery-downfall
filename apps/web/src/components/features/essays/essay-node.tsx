@@ -1,20 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import {
   ActionsMenu,
   MenuAction,
   MenuLink,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { ReorderableItem, ReorderHandle } from "@/components/ui/placement.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { Destination, NodeId } from "@/domain/essays/outline.ts";
-import { paragraphPath } from "@/shared/paths/essay-path.ts";
-import { nodeLabel } from "@/shared/text/essays/prose.ts";
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
+import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";
+import { paragraphPath } from "@/util/features/essays/essay-path.ts";
+import { nodeLabel } from "@/util/features/essays/prose.ts";
 import type { OutlineDialogMode, OutlineRow } from "./outline-view.ts";
 
 function EssayNode({
@@ -46,50 +47,49 @@ function EssayNode({
 }): JSX.Element {
   const { node, depth, count } = row;
   const label = preview ?? nodeLabel(node);
-  const fold = useCallback((): void => {
+  function fold(): void {
     toggle(node.id);
-  }, [node.id, toggle]);
-  const moveUp = useCallback((): void => {
+  }
+  function moveUp(): void {
     if (up !== undefined) {
       move(node.id, up);
     }
-  }, [move, node.id, up]);
-  const moveDown = useCallback((): void => {
+  }
+  function moveDown(): void {
     if (down !== undefined) {
       move(node.id, down);
     }
-  }, [down, move, node.id]);
-  const moveTo = useCallback((): void => {
+  }
+  function moveTo(): void {
     open({ kind: "move", node });
-  }, [node, open]);
-  const rename = useCallback((): void => {
+  }
+  function rename(): void {
     open({ kind: "rename", node });
-  }, [node, open]);
-  const unfold = useCallback((): void => {
+  }
+  function unfold(): void {
     if (folded) {
       toggle(node.id);
     }
-  }, [folded, node.id, toggle]);
-  const addInside = useCallback((): void => {
+  }
+  function addInside(): void {
     open({ kind: "section", inside: node.id });
-  }, [node.id, open]);
-  const removeNode = useCallback((): void => {
+  }
+  function removeNode(): void {
     remove(node.id);
-  }, [node.id, remove]);
+  }
   let size = COPY.sectionCount(count);
   let sizeLabel = COPY.paragraphs(count);
   if (node.kind === "paragraph") {
     size = COPY.wordCount(count);
     sizeLabel = COPY.words(count);
   }
-  let chevron: "chevron-right" | "chevron-down" = "chevron-right";
-  if (!folded) {
-    chevron = "chevron-down";
-  }
+  const chevron: "chevron-right" | "chevron-down" = folded
+    ? "chevron-right"
+    : "chevron-down";
   return (
     <ReorderableItem
       id={node.id}
-      className="relative flex min-w-0 items-center border-line/35 border-b data-[marked=true]:inset-shadow-outline-marked data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10"
+      className="relative flex min-w-0 items-center border-b border-line/35 data-[kind=section]:bg-field/45 data-[marked=true]:bg-primary/10 data-[marked=true]:inset-shadow-outline-marked"
       data-outline-node={node.id}
       container={node.kind === "section"}
       depth={depth}
@@ -101,12 +101,14 @@ function EssayNode({
       {node.kind === "section" && (
         <Button
           variant="item"
-          className="min-w-0 flex-1 font-heading font-semibold"
+          className="min-w-0 flex-1"
           aria-expanded={!folded}
           onClick={fold}
         >
-          <Icon className="shrink-0 text-primary" name={chevron} />
-          <span className="wrap-anywhere">{label}</span>
+          <Icon name={chevron} tone="primary" />
+          <span className="font-heading font-semibold wrap-anywhere">
+            {label}
+          </span>
         </Button>
       )}
       {node.kind === "paragraph" && (
@@ -118,7 +120,7 @@ function EssayNode({
           {label}
         </Link>
       )}
-      <span className="shrink-0 ps-1 text-muted text-sm tabular-nums">
+      <span className="shrink-0 ps-1 text-sm text-muted tabular-nums">
         <span aria-hidden={true}>{size}</span>
         <span className="sr-only">{sizeLabel}</span>
       </span>

@@ -1,83 +1,46 @@
 // Zotero List passages for a server, system or acceptance test: a Zotero
 // account of the test's own in the run's fake Zotero (fake-zotero.ts),
 // connected through the OAuth flow the site uses, and a quest with a list
-// imported from one of its collections, made through the site's stores.
+// imported from one of its collections, made through the site's writes.
 
-import type { User } from "@/domain/accounts/user.ts";
-import { GRIMOIRE_NAME } from "@/domain/grimoires/grimoire-name.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { PASSAGE_ID, type PassageId } from "@/domain/passages/passage.ts";
-import type { ZoteroPassage } from "@/domain/zotero/zotero-passage.ts";
-import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
-import { readZoteroKey } from "@/server/reads/zotero/zotero-key-reads.ts";
-import { readZoteroPassage } from "@/server/reads/zotero/zotero-passage-reads.ts";
-import { createGrimoire } from "@/server/writes/grimoires/store.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
+import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   beginZoteroConnection,
   finishZoteroConnection,
-} from "@/server/writes/zotero/zotero-connection.ts";
-import { importZoteroCollection } from "@/server/writes/zotero/zotero-sync.ts";
-import {
-  addZoteroCollection,
-  addZoteroItem,
-  addZoteroUser,
-  answerZoteroAuthorization,
-  type FakeItemSeed,
-} from "./fake-zotero-kit.ts";
+} from "@/server/features/zotero/zotero-connection.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
+import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
+import { createGrimoire } from "../grimoires/create-grimoire.ts";
+import { readZoteroPassage } from "../test-database/page-reads-test-kit.ts";
+import type { FakeItemSeed } from "./fake-zotero-controls.ts";
+import { answerZoteroAuthorization, steerZotero } from "./fake-zotero-kit.ts";
 
 const SITE = "http://localhost:3494";
 
-// Where the fake Zotero listens (fake-zotero.ts).
-const FAKE_ZOTERO_HOST = "http://127.0.0.1:";
-
-// The run's fake Zotero, as ZOTERO_API_ORIGIN names it: the server tests'
-// setup (vitest.server-setup.ts) sets it, and Playwright copies it from the
-// fake's web server (playwright.config.ts). Seeding goes to the fake alone,
-// never to zotero.org.
-function fakeZoteroOrigin(): string {
-  const { api } = readZoteroOrigins();
-  if (!api.startsWith(FAKE_ZOTERO_HOST)) {
-    throw new Error(`The fake Zotero didn't start; Zotero is at ${api}`);
-  }
-  return api;
+// The username of a Zotero account of the test's own.
+function zoteroUsername(): string {
+  return `reader-${crypto.randomUUID()}`;
 }
 
-// A Zotero account in the fake: its user ID and username.
-interface ZoteroAccount {
-  readonly zoteroUserId: string;
-  readonly username: string;
-}
-
-async function zoteroAccount(): Promise<ZoteroAccount> {
-  const username = `reader-${crypto.randomUUID()}`;
-  return {
-    zoteroUserId: await addZoteroUser(fakeZoteroOrigin(), username),
-    username,
-  };
-}
-
-// Connects the user's Drudgery's Downfall account to the Zotero account through
-// OAuth, as Connect Zotero and accepting on Zotero's page do, with
-// permission to change the library when write is true. The API key the
-// site saved.
-async function connectZotero(
-  user: User,
-  account: ZoteroAccount,
-  write: boolean,
-): Promise<string> {
+// Connects the user's Drudgery's Downfall account to the Zotero account with
+// username through OAuth, as Connect Zotero and accepting on Zotero's page
+// do. The API key the site saved.
+async function connectZotero(user: User, username: string): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     origin: SITE,
     returnTo: "/library",
-    write,
   });
   if (started.kind !== "authorize") {
     throw new Error(`Connecting Zotero answered ${started.kind}`);
   }
-  const back = await answerZoteroAuthorization(
-    started.url,
-    account.username,
-    "accept",
-  );
+  const back = await answerZoteroAuthorization(started.url, username, "accept");
   const returned = await finishZoteroConnection(user.id, {
     token: back.searchParams.get("oauth_token") ?? "",
     verifier: back.searchParams.get("oauth_verifier") ?? undefined,
@@ -98,11 +61,11 @@ function bookBib(author: string, title: string): string {
 }
 
 // A connected owner's quest with a list imported from a new collection of
-// these items, checkable through tag when one is given.
+// these items.
 interface ZoteroGrimoire {
   readonly owner: User;
-  readonly account: ZoteroAccount;
-  readonly apiKey: string;
+  // The owner's username at Zotero.
+  readonly username: string;
   readonly questId: GrimoireId;
   readonly collectionKey: string;
   readonly listId: PassageId;
@@ -113,44 +76,38 @@ async function zoteroGrimoire(
   owner: User,
   {
     items,
-    tag,
+    checkable = false,
     collection = "Reading",
-    write = tag !== undefined,
     now,
   }: {
     readonly items: readonly Omit<FakeItemSeed, "collections">[];
-    readonly tag?: string;
+    readonly checkable?: boolean;
     readonly collection?: string;
-    // Whether the owner lets Drudgery's Downfall change the library: by default,
-    // when the list is checkable.
-    readonly write?: boolean;
     readonly now?: () => Date;
   },
 ): Promise<ZoteroGrimoire> {
-  const origin = fakeZoteroOrigin();
-  const account = await zoteroAccount();
-  const apiKey = await connectZotero(owner, account, write);
+  const username = zoteroUsername();
+  await connectZotero(owner, username);
   const { id: questId } = await createGrimoire(
     owner.id,
     GRIMOIRE_NAME.parse("Thesis"),
   );
-  const collectionKey = await addZoteroCollection(
-    origin,
-    account.zoteroUserId,
-    collection,
-  );
+  const collectionKey = await steerZotero(username, {
+    kind: "add-collection",
+    name: collection,
+  });
   const itemKeys = await Promise.all(
     items.map((item) =>
-      addZoteroItem(origin, account.zoteroUserId, {
-        ...item,
-        collections: [collectionKey],
+      steerZotero(username, {
+        kind: "add-item",
+        item: { ...item, collections: [collectionKey] },
       }),
     ),
   );
   const imported = await importZoteroCollection(
     owner.id,
     questId,
-    { collectionKey, checkmarkTag: tag },
+    { collectionKey, checkable },
     now,
   );
   const listId = PASSAGE_ID.safeParse(imported).data;
@@ -159,7 +116,7 @@ async function zoteroGrimoire(
       `Importing the collection answered ${JSON.stringify(imported)}`,
     );
   }
-  return { owner, account, apiKey, questId, collectionKey, listId, itemKeys };
+  return { owner, username, questId, collectionKey, listId, itemKeys };
 }
 
 // The list as the user sees it, which must exist.
@@ -181,8 +138,7 @@ export type { ZoteroGrimoire };
 export {
   bookBib,
   connectZotero,
-  fakeZoteroOrigin,
-  zoteroAccount,
   zoteroGrimoire,
   zoteroPassageOf,
+  zoteroUsername,
 };

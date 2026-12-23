@@ -1,10 +1,10 @@
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 // An expired session: the signed-out access
 // gate for a session that lapsed, which only the built site's proxy shows.
 
 import { expect } from "@playwright/test";
-import { SITE_COPY, SITE_PANEL_COPY } from "@/copy/site.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { SITE_COPY, SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { addSession, logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";

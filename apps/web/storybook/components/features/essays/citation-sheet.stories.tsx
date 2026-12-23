@@ -4,11 +4,14 @@ import {
   CitationPicker,
   CitationSheet,
 } from "@/components/features/essays/citation-sheet.tsx";
-import type { Citation, CitationCollection } from "@/domain/essays/citation.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/zotero/zotero.ts";
+import type {
+  Citation,
+  CitationCollection,
+} from "@/domain/features/essays/citation.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
-import { keepFocus } from "../../../fixtures/callbacks.ts";
+import { shouldReturnFocus } from "../../../fixtures/callbacks.ts";
 import { CITATION } from "../../../fixtures/essays.ts";
 
 const PASSAGE_ONE = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222601");
@@ -135,7 +138,11 @@ export const DetailsDefaultText = meta.story({
 
 export const DetailsInSheet = meta.story({
   render: () => (
-    <CitationSheet picker={false} close={close} restoreFocus={keepFocus}>
+    <CitationSheet
+      picker={false}
+      close={close}
+      restoreFocus={shouldReturnFocus}
+    >
       <CitationDetails
         citation={CITATION}
         done={done}

@@ -1,19 +1,17 @@
 // The scenarios in issue #1529, through the built site.
 import { expect } from "@playwright/test";
-import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { SITE_COPY } from "@/copy/site.ts";
-import { STARTING_TASKS_NAME } from "@/data/grimoire-templates.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { writePassageContents } from "@/server/writes/passages/task-store.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open, select } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
+import { startingPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 const PHRASEBOOK = "Buy a Portuguese phrasebook";
 
@@ -36,13 +34,10 @@ const test = base.extend<{ readonly pages: Pages }>({
   ): Promise<void> => {
     const notebook = await testData.quest("Notebook");
     const portuguese = await testData.quest("Learn Portuguese");
-    const [tasks, ideas] = await readPassages(account.id, notebook.id);
-    const [portugueseTasks] = await readPassages(account.id, portuguese.id);
-    requireTestCondition(
-      tasks !== undefined &&
-        ideas !== undefined &&
-        portugueseTasks !== undefined,
-      "The starting lists are present",
+    const { tasks, ideas } = await startingPassages(account.id, notebook.id);
+    const { tasks: portugueseTasks } = await startingPassages(
+      account.id,
+      portuguese.id,
     );
     await ["First task", "Second task", "Third task", PHRASEBOOK].reduce(
       async (previous, text) => {
@@ -142,12 +137,12 @@ test.describe("use_case_move_passage", () => {
     );
     const passageNames = allPassages.getByRole("rowheader").getByRole("link");
     await expect(passageNames).toHaveText([
-      STARTING_TASKS_NAME,
+      PASSAGES_COPY.kinds.task,
       "Ideas",
       "Poetry",
     ]);
     await expect(
-      page.getByRole(...named("region", STARTING_TASKS_NAME)),
+      page.getByRole(...named("region", PASSAGES_COPY.kinds.task)),
     ).toContainText("3 open");
     await click(passageNames.filter({ hasText: "Ideas" }));
     await expect(

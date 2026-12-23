@@ -1,13 +1,15 @@
-import type { JSX } from "react";
-import { fn } from "storybook/test";
+import type { StoryContext } from "@storybook/nextjs-vite";
+import { createRef, type JSX } from "react";
+import { fn, screen } from "storybook/test";
 import {
   PassageAdd,
   PassageTaskGroups,
 } from "@/components/features/passages/passage-add.tsx";
-import type { Task } from "@/domain/passages/task.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
-  entryWith,
   OPEN_TASK,
   TASK_PASSAGE_TASKS,
   TASKS,
@@ -29,14 +31,27 @@ function group(items: readonly Task[], label: string): JSX.Element | null {
   );
 }
 
+type PlayContext = Pick<StoryContext, "canvas" | "userEvent">;
+
+// Types text in the box.
+async function type(
+  { canvas, userEvent }: PlayContext,
+  text: string,
+): Promise<void> {
+  await userEvent.type(
+    canvas.getByRole("textbox", { name: PASSAGES_COPY.addTask }),
+    text,
+  );
+}
+
 const meta = preview.meta({
   component: PassageAdd,
   tags: ["autodocs"],
   args: {
-    type: "task",
-    entry: entryWith(""),
-    cadence: undefined,
-    setCadence: fn(),
+    list: TASKS,
+    contents: TASK_PASSAGE_TASKS,
+    fieldRef: createRef<HTMLInputElement>(),
+    runOn: fn(() => Promise.resolve(true)),
     busy: false,
   },
 });
@@ -44,16 +59,28 @@ const meta = preview.meta({
 export const Empty = meta.story({});
 
 export const Typing = meta.story({
-  args: { entry: entryWith("Call the bank") },
+  play: (context: PlayContext): Promise<void> => type(context, "Call the bank"),
 });
 
 export const Refused = meta.story({
-  args: {
-    entry: entryWith(OPEN_TASK.text, "This passage already has that task."),
-  },
+  play: (context: PlayContext): Promise<void> =>
+    type(context, `${OPEN_TASK.text}{Enter}`),
 });
 
-export const WeeklyCadence = meta.story({ args: { cadence: "weekly" } });
+export const WeeklyCadence = meta.story({
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: CADENCE_COPY.menu(CADENCE_COPY.choice(undefined)),
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", {
+        name: CADENCE_COPY.repeat("weekly"),
+      }),
+    );
+  },
+});
 
 export const Results = meta.story({
   render: () => (

@@ -1,6 +1,6 @@
 import { type JSX, type ReactNode, useId } from "react";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { formatCount } from "@/copy/count.ts";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { formatCount } from "@/copy/shared/count.ts";
 
 const COUNT_SEPARATOR = "·";
 
@@ -46,7 +46,7 @@ function PassageSection({
       <section aria-labelledby={id} className="flex min-w-0 flex-col">
         <h3
           id={id}
-          className="flex items-baseline gap-2 px-2.5 pb-1 font-heading font-semibold text-lg"
+          className="flex items-baseline gap-2 px-2.5 pb-1 font-heading text-lg font-semibold"
         >
           {title}
           <span className="shrink-0 font-body font-normal text-muted">

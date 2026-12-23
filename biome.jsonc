@@ -1,12 +1,13 @@
 // Lint policy: Biome's `all` preset with every rule group, nursery included,
 // raised to "error", so any diagnostic fails `mise run lint`. Rules are turned
-// off only for frameworks this app does not use, each under a comment naming
-// the framework, and in the scoped overrides at the end, each of which names
-// its files and the framework or platform practice that needs it. The one
-// policy exception is the size and complexity metrics (#187), which leave this
-// default profile by name below; every other rule of their groups stays on.
+// off for frameworks this app does not use, each under a comment naming the
+// framework, and in the scoped overrides at the end, each of which names its
+// files and the framework or platform practice that needs it. The policy
+// exceptions are the function size and complexity metrics (#187) and the
+// nursery rules that contradict this codebase's conventions, each listed by
+// name below; every other rule of their groups stays on.
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "plugins": [
     {
       "path": "./lint/mise-tasks.grit",
@@ -48,6 +49,10 @@
       "bracketSpacing": true
     }
   },
+  // Class sorting reads the site's theme and utilities from its stylesheet.
+  "tailwind": {
+    "stylesheet": "./apps/web/src/app/globals.css"
+  },
   "css": {
     "parser": {
       "tailwindDirectives": true
@@ -88,16 +93,6 @@
   // A rule group can be a severity or a rule map, not both, so rule-level
   // settings live in an override that applies to every file.
   "overrides": [
-    // The web import rules and their tests inspect files in Node.
-    {
-      "includes": ["lint/web-layers.mjs", "lint/web-layers.test.mjs"],
-      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
-    },
-    // ESLint loads its flat configuration from this default export.
-    {
-      "includes": ["eslint.config.mjs"],
-      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
-    },
     // Vitest loads the site's config through this file at the repository root.
     {
       "includes": ["vitest.config.mts"],
@@ -127,7 +122,7 @@
       "includes": ["tools/react-doctor/package.json"],
       "linter": {
         "rules": {
-          "nursery": {
+          "suspicious": {
             // The lint task checks the sole dependency against the reviewed release.
             "noUntrustedLicenses": "off"
           }
@@ -138,11 +133,11 @@
       "includes": ["**"],
       "linter": {
         "rules": {
-          // File length, function length and cognitive complexity are design
-          // signals for an explicit Safe Refactor task (#187), not default
-          // gate failures. Only these metric rules are off; the rest of the
-          // complexity and style groups, and every other group, stay on.
-          // Biome has no separate cyclomatic complexity rule.
+          // Function length and cognitive complexity are design signals for an
+          // explicit Safe Refactor task (#187), not default gate failures.
+          // Only these metric rules are off; the rest of the complexity group,
+          // and every other group, stay on. File length has its own limit
+          // under "style". Biome has no separate cyclomatic complexity rule.
           "complexity": {
             "noExcessiveCognitiveComplexity": "off",
             "noExcessiveLinesPerFunction": "off"
@@ -154,6 +149,7 @@
             "noQwikUseVisibleTask": "off",
             "useImageSize": "off",
             "useQwikClasslist": "off",
+            "useQwikLoaderLocation": "off",
             "useQwikMethodUsage": "off",
             "useQwikValidLexicalScope": "off",
             // Solid only:
@@ -176,9 +172,18 @@
             "useVueValidVOn": "off",
             "useVueValidVOnce": "off",
             "useVueValidVPre": "off",
-            "useVueValidVText": "off"
+            "useVueValidVText": "off",
+            "noVueImportCompilerMacros": "off",
+            "noVueRefAsOperand": "off",
+            "noVueVOnNumberValues": "off",
+            "useVueValidVFor": "off",
+            // React Native only:
+            "noReactNativeRawText": "off",
+            "useReactNativePlatformComponents": "off"
           },
           "performance": {
+            // React Compiler keeps functions stable where that saves a render.
+            "noJsxPropsBind": "off",
             // Solid only:
             "useSolidForComponent": "off",
             // Vue only:
@@ -189,19 +194,40 @@
             "noReactSpecificProps": "off",
             // Vue only:
             "noVueArrowFuncInWatch": "off",
+            "useScopedStyles": "off",
             // Turborepo only (checks env vars against turbo.json):
-            "noUndeclaredEnvVars": "off"
+            "noUndeclaredEnvVars": "off",
+            // React Native only:
+            "noReactNativeDeepImports": "off"
           },
           "style": {
-            // A size metric (#187), as for complexity above.
-            "noExcessiveLinesPerFile": "off",
+            // A ternary is shorter than a variable and an if. Nested ones stay off.
+            "noTernary": "off",
+            // Split a file, or find what it repeats, before it gets longer.
+            "noExcessiveLinesPerFile": {
+              "level": "error",
+              "options": { "maxLines": 300, "skipBlankLines": true }
+            },
+            // The opposite of useEarlyContinue below: loops skip an item
+            // first, with `continue`, so the work stays at the top level.
+            "noContinue": "off",
             // Vue only:
             "noVueOptionsApi": "off",
             "useVueConsistentVBindStyle": "off",
             "useVueConsistentVOnStyle": "off",
             "useVueDefineMacrosOrder": "off",
             "useVueHyphenatedAttributes": "off",
-            "useVueMultiWordComponentNames": "off"
+            "useVueMultiWordComponentNames": "off",
+            "useVueConsistentDefinePropsDeclaration": "off",
+            "useVueNextTickPromise": "off",
+            // React Native only:
+            "noReactNativeLiteralColors": "off",
+            // Playwright names its test function `test` and has no `it`, so
+            // Vitest specs use `test` too.
+            "useConsistentTestIt": {
+              "level": "error",
+              "options": { "function": "test", "withinDescribe": "test" }
+            }
           },
           "nursery": {
             // The codebase declares named functions with `function`.
@@ -209,28 +235,84 @@
               "level": "error",
               "options": { "style": "declaration" }
             },
-            // Playwright names its test function `test` and has no `it`, so
-            // Vitest specs use `test` too.
-            "useConsistentTestIt": {
-              "level": "error",
-              "options": { "function": "test", "withinDescribe": "test" }
-            },
 
             // The `all` preset and the domains set to "all" turn on every
             // nursery rule of this stack without naming it, including
-            // noTailwindRawColors, noUnsafeTypeAssertion and useSortedClasses.
+            // noTailwindRawColors, noUnsafeTypeAssertion and
+            // useTailwindSortedClasses.
+
+            // A size metric (#187), as for complexity above.
+            "noExcessiveStatementsPerFunction": "off",
+
+            // Test conventions. Tests share setup through hooks, and Node test
+            // helpers and commands make synchronous calls. useTopLevelDescribe
+            // also takes Next.js's `after` for a test hook. useValidTestTitle
+            // only accepts strings, and useDescribeFunctionTitle asks for the
+            // function itself, so its title follows a rename.
+            "noSyncMethods": "off",
+            "noTestHooks": "off",
+            "useTopLevelDescribe": "off",
+            "useValidTestTitle": "off",
+
+            // Conventions this codebase doesn't follow. React and PostgreSQL
+            // use null, components take layout classes from their callers, and
+            // server code passes promises along with then and catch.
+            "noArrayReduce": "off",
+            "noDisabledAttribute": "off",
+            "noMapSpread": "off",
+            "noNegatedArrayPredicate": "off",
+            "noNull": "off",
+            "noTailwindRestyledComponents": {
+              "level": "error",
+              "options": {
+                "allow": [
+                  {
+                    // Parts that carry no look of their own: Next.js links,
+                    // Base UI parts and the wrappers that make an item
+                    // movable. Tag is a component's local name for the plain
+                    // element its caller chooses with `as`.
+                    "components": [
+                      "Link",
+                      "Combobox",
+                      "Dialog",
+                      "Menu",
+                      "Tabs",
+                      "ReorderableItem",
+                      "ReorderableList",
+                      "Tag"
+                    ],
+                    "categories": [
+                      "color",
+                      "typography",
+                      "spacing",
+                      "shape",
+                      "effects",
+                      "motion"
+                    ]
+                  }
+                ]
+              }
+            },
+            "useAwaitInsteadOfThen": "off",
+
+            // Rules that report correct code here. calc() needs the unit in
+            // the custom properties set to 0px, a Server Component can call
+            // another as a function, and the shared state reported is
+            // deliberate.
+            "noMisleadingReturnType": "off",
+            "noZeroLengthUnit": "off",
+            "useAtomicUpdates": "off",
+            "useCapitalizedConstructors": "off",
+
+            // For packages published to a registry. These are private, and
+            // mise pins Node.
+            "usePackageJsonCpu": "off",
+            "usePackageJsonEngines": "off",
 
             // Astro only:
             "noAstroConflictingSetDirectives": "off",
             "noAstroSetHtmlDirective": "off",
             "useAstroClientOnlyDirectiveValue": "off",
-            // Qwik only:
-            "useQwikLoaderLocation": "off",
-            // React Native only:
-            "noReactNativeDeepImports": "off",
-            "noReactNativeLiteralColors": "off",
-            "noReactNativeRawText": "off",
-            "useReactNativePlatformComponents": "off",
             // Svelte only:
             "noSvelteAtDebugTags": "off",
             "noSvelteAtHtmlTags": "off",
@@ -241,15 +323,8 @@
             "useSvelteRequireEachKey": "off",
             // Vue only:
             "noVueDeprecatedScopedSlots": "off",
-            "noVueImportCompilerMacros": "off",
-            "noVueRefAsOperand": "off",
             "noVueUndeclaredDirectives": "off",
-            "noVueVOnNumberValues": "off",
-            "useScopedStyles": "off",
-            "useVueBaseImport": "off",
-            "useVueConsistentDefinePropsDeclaration": "off",
-            "useVueNextTickPromise": "off",
-            "useVueValidVFor": "off"
+            "useVueBaseImport": "off"
           }
         }
       }

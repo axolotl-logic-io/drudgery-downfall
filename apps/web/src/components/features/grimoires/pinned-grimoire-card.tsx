@@ -2,7 +2,15 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
+import {
+  ActionsMenu,
+  MenuCheck,
+  MenuSeparator,
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
@@ -10,20 +18,13 @@ import {
   type PassageSummary,
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
-import {
-  ActionsMenu,
-  MenuCheck,
-  MenuSeparator,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { PinnedCard } from "@/components/ui/pinned-card.tsx";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
-import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
+import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 function PassageChoice({
   id,
@@ -36,16 +37,13 @@ function PassageChoice({
   readonly ids: readonly PassageId[];
   readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
-  const toggle = useCallback(
-    (checked: boolean): void => {
-      if (checked) {
-        save([...ids, id]);
-      } else {
-        save(ids.filter((each) => each !== id));
-      }
-    },
-    [id, ids, save],
-  );
+  function toggle(shouldShow: boolean): void {
+    if (shouldShow) {
+      save([...ids, id]);
+    } else {
+      save(ids.filter((each) => each !== id));
+    }
+  }
   return (
     <MenuCheck checked={ids.includes(id)} onCheckedChange={toggle}>
       {name}
@@ -64,25 +62,19 @@ function ShowsMenu({
   readonly shown: readonly PassageSummary[];
   readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
-  const follow = useCallback(
-    (checked: boolean): void => {
-      if (checked) {
-        save(null);
-      } else {
-        save([]);
-      }
-    },
-    [save],
-  );
+  function follow(shouldFollowPins: boolean): void {
+    if (shouldFollowPins) {
+      save(null);
+    } else {
+      save([]);
+    }
+  }
   const ids = shown.map(({ list }) => list.id);
   let text = shown.map(({ list }) => list.name).join(", ");
   if (text === "") {
     text = GRIMOIRES_PAGE_COPY.noPassages;
   }
-  let trigger = text;
-  if (shown.length !== 1) {
-    trigger = GRIMOIRES_PAGE_COPY.showing(text);
-  }
+  const trigger = shown.length === 1 ? text : GRIMOIRES_PAGE_COPY.showing(text);
   return (
     <ActionsMenu
       label={GRIMOIRES_PAGE_COPY.shows}
@@ -137,14 +129,12 @@ function PinnedGrimoireCard({
 }): JSX.Element {
   const { quest, openTasks, passageCount } = entry;
   const { id } = quest;
-  const save = useCallback(
-    (passages: readonly PassageId[] | null): void => {
-      onShow(id, passages);
-    },
-    [id, onShow],
-  );
+  function save(passages: readonly PassageId[] | null): void {
+    onShow(id, passages);
+  }
   const [first] = shown;
-  const add =
+  // An editable passage carries the card's summary and link in its own footer.
+  const isFirstEditable =
     first !== undefined &&
     first.essay === undefined &&
     first.zotero === undefined;
@@ -152,10 +142,10 @@ function PinnedGrimoireCard({
   if (first?.list.type === "task") {
     summary = GRIMOIRES_PAGE_COPY.taskCount(openTasks);
   }
-  let emptyText: string = GRIMOIRES_PAGE_COPY.noneShown;
-  if (passageCount === 0) {
-    emptyText = GRIMOIRES_PAGE_COPY.noPassagesHere;
-  }
+  const emptyText: string =
+    passageCount === 0
+      ? GRIMOIRES_PAGE_COPY.noPassagesHere
+      : GRIMOIRES_PAGE_COPY.noneShown;
   const overviewHref: Route = grimoirePath(id);
   const open = (
     <Link
@@ -187,16 +177,19 @@ function PinnedGrimoireCard({
       place="grimoire-card"
       onPin={onPin}
     >
-      <div className="grid min-w-0 flex-1 @folio:grid-cols-2 grid-cols-1 content-start">
+      <div className="grid min-w-0 flex-1 grid-cols-1 content-start @folio:grid-cols-2">
         {shown.map((passage, index) => {
           const { list, href, contents, essay, zotero } = passage;
-          let columns = "min-w-0";
-          if (shown.length === 1) {
-            columns += " col-span-full";
-          }
+          const columns = mergeClasses(
+            "min-w-0",
+            shown.length === 1 && "col-span-full",
+          );
           if (essay !== undefined || zotero !== undefined) {
             return (
-              <div key={list.id} className={`${columns} px-3 py-2 text-sm`}>
+              <div
+                key={list.id}
+                className={mergeClasses(columns, "px-3 py-2 text-sm")}
+              >
                 <Link
                   href={href}
                   className="inline-flex min-h-target items-center font-heading hover:underline"
@@ -208,17 +201,15 @@ function PinnedGrimoireCard({
               </div>
             );
           }
-          let footer: JSX.Element | undefined;
-          if (index === 0 && add) {
-            footer = (
+          const footer: JSX.Element | undefined =
+            index === 0 && isFirstEditable ? (
               <>
                 {shown.length === 1 && (
                   <span className="text-muted">{summary}</span>
                 )}
                 {open}
               </>
-            );
-          }
+            ) : undefined;
           return (
             <EditablePassage
               key={list.id}
@@ -236,12 +227,12 @@ function PinnedGrimoireCard({
           );
         })}
         {shown.length === 0 && (
-          <p className="col-span-full px-3 py-2 text-muted text-sm">
+          <p className="col-span-full px-3 py-2 text-sm text-muted">
             {emptyText}
           </p>
         )}
-        {!add && (
-          <div className="col-span-full flex items-center justify-between gap-2 border-line/35 border-t px-3 text-muted text-xs">
+        {!isFirstEditable && (
+          <div className="col-span-full flex items-center justify-between gap-2 border-t border-line/35 px-3 text-xs text-muted">
             {summary}
             {open}
           </div>

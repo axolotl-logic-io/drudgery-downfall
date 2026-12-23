@@ -1,67 +1,33 @@
 "use client";
 
-import { type JSX, type ReactNode, useCallback } from "react";
-import {
-  filtersOn,
-  NO_FILTERS,
-  type ReferenceFilters,
-} from "@/components/features/zotero/reference-view.ts";
+import type { JSX } from "react";
 import {
   ActionsMenu,
   MenuAction,
   MenuCheck,
   MenuSeparator,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { formatCount } from "@/copy/count.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
+import { formatCount } from "@/copy/shared/count.ts";
 
 const COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 
-// Keeps the menu open after a filter changes, so both can change at once.
-// One filter's checkbox item, which turns that filter on or off and leaves
-// the others as they are.
-function FilterItem({
-  name,
-  filters,
-  onChange,
-  children,
-}: {
-  readonly name: keyof ReferenceFilters;
-  readonly filters: ReferenceFilters;
-  readonly onChange: (filters: ReferenceFilters) => void;
-  readonly children: ReactNode;
-}): JSX.Element {
-  const change = useCallback(
-    (checked: boolean): void => {
-      onChange({ ...filters, [name]: checked });
-    },
-    [filters, name, onChange],
-  );
-  return (
-    <MenuCheck checked={filters[name]} onCheckedChange={change}>
-      {children}
-    </MenuCheck>
-  );
-}
-
-// The Filter button beside a Zotero List passage's search, with how
-// many filters are on, and its menu of them. The filters that read
-// checkmarks are offered only while the list shows them.
+// The Filter button beside a checkable Zotero List passage's search, with
+// how many filters are on, and its menu of them. The filter is that page's
+// own: other people in the quest never see it.
 function ZoteroFilterMenu({
-  filters,
-  checkable,
+  hideChecked,
   onChange,
 }: {
-  readonly filters: ReferenceFilters;
-  readonly checkable: boolean;
-  readonly onChange: (filters: ReferenceFilters) => void;
+  readonly hideChecked: boolean;
+  readonly onChange: (hideChecked: boolean) => void;
 }): JSX.Element {
-  const on = filtersOn(filters);
-  const clear = useCallback((): void => {
-    onChange(NO_FILTERS);
-  }, [onChange]);
+  function clear(): void {
+    onChange(false);
+  }
+  const on = Number(hideChecked);
   return (
     <ActionsMenu
       label={COPY.openWith(on)}
@@ -70,15 +36,15 @@ function ZoteroFilterMenu({
         <Button
           variant="secondary"
           className="shrink-0"
-          data-selected={on > 0}
+          data-selected={hideChecked}
           aria-label={COPY.openWith(on)}
           title={COPY.open}
         >
           <Icon name="filter" />
           <span className="@max-zotero-filter:sr-only">{COPY.open}</span>
-          {on > 0 && (
+          {hideChecked === true && (
             <span
-              className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 font-bold text-on-primary text-xs"
+              className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-on-primary"
               aria-hidden="true"
             >
               {formatCount(on)}
@@ -87,25 +53,11 @@ function ZoteroFilterMenu({
         </Button>
       }
     >
-      {checkable === true && (
-        <FilterItem name="hideChecked" filters={filters} onChange={onChange}>
-          {COPY.hideChecked}
-        </FilterItem>
-      )}
-      <FilterItem name="withNotes" filters={filters} onChange={onChange}>
-        {COPY.withNotes}
-      </FilterItem>
-      {checkable === true && (
-        <FilterItem
-          name="uncheckedOrNotes"
-          filters={filters}
-          onChange={onChange}
-        >
-          {COPY.uncheckedOrNotes}
-        </FilterItem>
-      )}
+      <MenuCheck checked={hideChecked} onCheckedChange={onChange}>
+        {COPY.hideChecked}
+      </MenuCheck>
       <MenuSeparator />
-      <MenuAction onSelect={clear} disabled={on === 0}>
+      <MenuAction onSelect={clear} disabled={hideChecked === false}>
         {COPY.clear}
       </MenuAction>
     </ActionsMenu>

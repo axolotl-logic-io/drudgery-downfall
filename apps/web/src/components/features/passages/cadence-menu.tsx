@@ -1,17 +1,17 @@
 "use client";
 
-import { type JSX, type RefObject, useCallback, useRef } from "react";
+import { type JSX, type RefObject, useRef } from "react";
 import {
   ActionsMenu,
   MenuAction,
   MenuSeparator,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
-import { useWideScreen } from "@/hooks/use-wide-screen.ts";
-import { CADENCES } from "@/shared/constants/streaks.ts";
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { CADENCES } from "@/constants/features/streaks/streaks.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
 const ONE_OFF = "one-off";
 
@@ -22,9 +22,9 @@ function RepeatAction({
   readonly cadence: Cadence;
   readonly onChange: (cadence: Cadence) => void;
 }): JSX.Element {
-  const repeat = useCallback((): void => {
+  function repeat(): void {
     onChange(cadence);
-  }, [cadence, onChange]);
+  }
   return (
     <MenuAction icon="repeat" onSelect={repeat} value={cadence}>
       {CADENCE_COPY.repeat(cadence)}
@@ -52,33 +52,26 @@ function CadenceMenu({
   readonly inAddBox?: boolean;
 }): JSX.Element {
   const selectedRef = useRef<boolean>(false);
-  const choose = useCallback(
-    (next: Cadence | undefined): void => {
-      selectedRef.current = true;
-      onChange(next);
-    },
-    [onChange],
-  );
-  const oneOff = useCallback((): void => {
+  function choose(next: Cadence | undefined): void {
+    selectedRef.current = true;
+    onChange(next);
+  }
+  function oneOff(): void {
     choose(undefined);
-  }, [choose]);
-  const focusAfterClose = useCallback((): HTMLElement | null | true => {
+  }
+  function focusAfterClose(): HTMLElement | null | true {
     if (selectedRef.current) {
       selectedRef.current = false;
       return inputRef.current;
     }
     return true;
-  }, [inputRef]);
+  }
   const label = CADENCE_COPY.choice(cadence);
-  const wide = useWideScreen();
-  let align: "start" | "end" = "start";
-  if (wide && startAligned !== true) {
-    align = "end";
-  }
-  let triggerLayout = "";
-  if (inAddBox === true) {
-    triggerLayout = "max-sm:col-span-2 justify-start";
-  }
+  const wide = useIsWideScreen();
+  const align: "start" | "end" =
+    wide && startAligned !== true ? "end" : "start";
+  const triggerLayout =
+    inAddBox === true ? "max-sm:col-span-2 justify-start" : "";
   return (
     <ActionsMenu
       label={CADENCE_COPY.menu(label)}

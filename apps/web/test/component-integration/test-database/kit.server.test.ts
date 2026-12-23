@@ -2,18 +2,21 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { describe, expect, test } from "vitest";
-import { auth } from "@/server/auth/better-auth.ts";
-import { currentUser, requireUser } from "@/server/auth/current-user.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { newSessionCookie } from "@/server/auth/sessions.ts";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
-import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
+import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { auth } from "@/server/features/accounts/better-auth.ts";
+import {
+  currentUser,
+  requireUser,
+} from "@/server/features/accounts/current-user.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
+import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
   deleteTestUsers,
+  findUserByEmail,
   testUser,
 } from "../../support/test-database/user-test-kit.ts";
 import { afterTasksDone } from "./after-test-kit.ts";

@@ -1,12 +1,41 @@
-import { describe, expect, test, vi } from "vitest";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { requestSignInLink } from "@/server/writes/accounts/sign-in-links.ts";
+import { describe, expect, type Mock, test, vi } from "vitest";
+import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { getPool } from "@/server/shared/db/client.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
+import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
+
+// Whether the query, as Drizzle sends it to the pool, saves a sign-in link.
+function doesSaveLink(query: unknown): boolean {
+  return (
+    typeof query === "object" &&
+    query !== null &&
+    "text" in query &&
+    String(query.text).startsWith('insert into "verifications"')
+  );
+}
+
+// Fails each save of a sign-in link the way an unreachable database does.
+// Better Auth saves links with its own Drizzle client, on the app's pool, so
+// the pool refuses the query. Every other query still runs.
+function refuseToSaveLinks(): Mock {
+  const pool = getPool();
+  const send: (...args: unknown[]) => unknown = pool.query.bind(pool);
+  const query: Mock = vi.spyOn(pool, "query");
+  return query.mockImplementation((...args: unknown[]) => {
+    if (doesSaveLink(args[0])) {
+      return Promise.reject(
+        Object.assign(new Error("Connection refused"), {
+          code: "ECONNREFUSED",
+        }),
+      );
+    }
+    return send(...args);
+  });
+}
 
 async function requestAndFinish(email: string): Promise<void> {
   const clientKey = testClientAddress();
@@ -39,12 +68,7 @@ describe("sign in link delivery", () => {
 
   test("after-response work reports an unexpected storage failure without sending email", async () => {
     const user = await testUser();
-    // Better Auth saves the link with the site's database client.
-    const insert = vi.spyOn(getDb(), "insert").mockImplementationOnce(() => {
-      throw Object.assign(new Error("Connection refused"), {
-        code: "ECONNREFUSED",
-      });
-    });
+    const query = refuseToSaveLinks();
     const errorLog = spyOnErrorLog();
     try {
       await requestAndFinish(user.email);
@@ -57,7 +81,7 @@ describe("sign in link delivery", () => {
         "[email-error] retryable in send sign-in link",
       ]);
     } finally {
-      insert.mockRestore();
+      query.mockRestore();
       errorLog.mockRestore();
     }
   });

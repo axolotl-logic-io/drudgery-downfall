@@ -1,32 +1,50 @@
 "use client";
 
-import { type JSX, useCallback, useRef } from "react";
+import { type JSX, useRef } from "react";
 import {
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/accounts/settings.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
+} from "@/actions/features/accounts/settings.ts";
+import { Button } from "@/components/base/button.tsx";
+import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+
+function signOutFailed(): string {
+  return ACCOUNT_COPY.signOutFailed;
+}
 
 // Sign out of this browser, or confirm ending every session.
 export function SignOutButtons(): JSX.Element {
+  const here = useFormAction<string | undefined>(
+    signOutAction,
+    undefined,
+    signOutFailed,
+  );
+  const everywhere = useFormAction<string | undefined>(
+    signOutEverywhereAction,
+    undefined,
+    signOutFailed,
+  );
   const everywhereFormRef = useRef<HTMLFormElement>(null);
-  const signOutEverywhere = useCallback((): void => {
+  function signOutEverywhere(): void {
     everywhereFormRef.current?.requestSubmit();
-  }, []);
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <form action={signOutAction}>
+    <Stack gap={4}>
+      <form {...here.form}>
         <Button type="submit" variant="secondary">
           {ACCOUNT_COPY.signOut}
         </Button>
       </form>
+      {here.state !== undefined && <Alert>{here.state}</Alert>}
       <FolioDivider />
       <p className="text-muted">{ACCOUNT_COPY.signOutEverywhereDescription}</p>
-      <form action={signOutEverywhereAction} ref={everywhereFormRef}>
+      <form {...everywhere.form} ref={everywhereFormRef}>
         <noscript>
           <Button type="submit" tone="danger">
             {ACCOUNT_COPY.signOutEverywhere}
@@ -48,6 +66,7 @@ export function SignOutButtons(): JSX.Element {
           }
         />
       </form>
-    </div>
+      {everywhere.state !== undefined && <Alert>{everywhere.state}</Alert>}
+    </Stack>
   );
 }

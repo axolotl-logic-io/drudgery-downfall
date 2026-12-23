@@ -5,11 +5,11 @@ import type {
   setTimeZoneAction,
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/accounts/settings.ts";
+} from "@/actions/features/accounts/settings.ts";
 import SettingsPage from "@/app/settings/page.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { SOUNDS_COPY } from "@/copy/sounds.ts";
-import { playSound } from "@/shared/browser/sound-effects.ts";
+import { playSound } from "@/components/features/sounds/sound-effects.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { effects, listenForSounds } from "../../../support/sound-test-kit.ts";
 import { chooseOption } from "../../../support/stable/combobox.browser.ts";
 import { named } from "../../../support/stable/named.ts";
@@ -21,13 +21,13 @@ const actions = vi.hoisted(() => ({
   signOutAction: vi.fn<typeof signOutAction>(),
   signOutEverywhereAction: vi.fn<typeof signOutEverywhereAction>(),
 }));
-vi.mock(import("@/actions/accounts/settings.ts"), () => actions);
+vi.mock(import("@/actions/features/accounts/settings.ts"), () => actions);
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),
 );
 
-describe("Settings", () => {
+describe("the Settings page", () => {
   beforeEach(() => {
     signInAs(SIGNED_IN_USER);
   });

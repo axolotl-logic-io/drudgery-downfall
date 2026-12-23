@@ -2,10 +2,10 @@
 // quest leaves the user's quests intact.
 
 import { describe, expect, test } from "vitest";
-import { listGrimoires } from "@/server/writes/grimoires/store.ts";
+import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { grimoireShowsNotFound } from "../grimoires/missing-grimoire-test-kit.tsx";
+import { isGrimoirePageNotFound } from "../grimoires/missing-grimoire-test-kit.tsx";
 import { signIn } from "../test-database/session-test-kit.ts";
 
 describe("missing pages", () => {
@@ -14,7 +14,7 @@ describe("missing pages", () => {
     const quest = await testData(user).quest();
     await signIn(user);
 
-    await expect(grimoireShowsNotFound(crypto.randomUUID())).resolves.toBe(
+    await expect(isGrimoirePageNotFound(crypto.randomUUID())).resolves.toBe(
       true,
     );
 

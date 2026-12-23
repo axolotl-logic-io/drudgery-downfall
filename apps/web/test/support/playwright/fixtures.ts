@@ -22,7 +22,7 @@
 //   up through the site. The account the site makes for it is deleted when
 //   the test ends.
 // - `testData` makes the account's quests through the app's
-//   stores, and adds manual sections through the manual index, in the test
+//   writes, and adds manual sections through the manual index, in the test
 //   database (testData in data-test-kit.ts). The sections are removed when
 //   the test ends.
 // - Every test fails if a page of its browser logs an error to the console
@@ -44,12 +44,11 @@ import {
   type WorkerInfo,
 } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
-import { type Database, getDb } from "@/server/infrastructure/db/client.ts";
-import { verifications } from "@/server/infrastructure/db/tables/sessions.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { normalizeEmail } from "@/shared/text/accounts/email.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { normalizeEmail } from "@/server/features/accounts/email.ts";
+import { type Database, getDb } from "@/server/shared/db/client.ts";
+import { verifications } from "@/server/shared/db/tables/sessions.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { chromiumCertificateArgument } from "../../../scripts/test-env/chromium-certificate.ts";
 import { playwrightRunId } from "../../../scripts/test-env/suite-environment.ts";
 import { testRequestHeaders } from "../../../scripts/test-env/test-http.mts";
@@ -59,6 +58,7 @@ import {
   type TestData as AccountData,
   testData,
 } from "../test-database/data-test-kit.ts";
+import { endRateLimitWindowsFor } from "../test-database/rate-limit-test-kit.ts";
 import { deleteTestUsers, testUser } from "../test-database/user-test-kit.ts";
 
 // Quests of one account that a test needs before it starts, and

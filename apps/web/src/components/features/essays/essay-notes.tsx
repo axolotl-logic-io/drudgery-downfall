@@ -1,27 +1,28 @@
 "use client";
 
+import { type JSX, type MouseEvent, useRef, useState } from "react";
+import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { Button } from "@/components/base/button.tsx";
+import { LocalTime } from "@/components/base/local-time.tsx";
+import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
 import {
-  type JSX,
-  type MouseEvent,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
-import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { LocalTime } from "@/components/ui/local-time.tsx";
-import { NoteEditor } from "@/components/ui/note-editor.tsx";
-import { NoteBody, NoteEntry, NoteList } from "@/components/ui/note-list.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { EssayNote } from "@/domain/essays/essay-note.ts";
-import type { NoteSaveResult } from "@/domain/notes/plain-note.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { NOTE_MAX } from "@/shared/constants/notes.ts";
+  NoteBody,
+  NoteEntry,
+  NoteList,
+} from "@/components/features/notes/note-list.tsx";
+import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
+
+// Add a note's place among the notes' ids.
+const ADD = "add";
 
 // The Notes tab of an essay's grimoire panel: the essay's notes, newest
 // first, with Add a note, Edit and Delete.
@@ -35,59 +36,55 @@ function EssayNotes({
   const [editor, setEditor] = useState<EssayNote | "new" | undefined>(
     undefined,
   );
-  const [deleting, startDeleting] = useTransition();
-  const show = useNotification();
-  const addRef = useRef<HTMLButtonElement>(null);
-  const refocusRef = useRef(false);
+  const { busy: deleting, request } = useRequest(COPY.failed);
+  const rootRef = useRef<HTMLDivElement>(null);
   const busy = editor !== undefined || deleting;
-  const add = useCallback((): void => {
+  const focusNext = useNextFocus(!busy);
+  // The focus lost with an editor or a note goes to a note's Edit, by the
+  // note's id, or to Add a note.
+  function refocus(target: string | undefined): void {
+    focusNext(() =>
+      document.activeElement === document.body
+        ? rootRef.current?.querySelector<HTMLElement>(`[data-note="${target}"]`)
+        : undefined,
+    );
+  }
+  function add(): void {
     setEditor("new");
-  }, []);
-  const stop = useCallback((): void => {
-    refocusRef.current = true;
+  }
+  function stop(): void {
+    refocus(ADD);
     setEditor(undefined);
-  }, []);
-  // When the editor closes, focus moves back to Add a note.
-  useLayoutEffect(() => {
-    if (editor === undefined && refocusRef.current) {
-      refocusRef.current = false;
-      addRef.current?.focus();
+  }
+  function save(text: string): Promise<ActionResult> {
+    let id: string | undefined;
+    if (editor !== undefined && editor !== "new") {
+      ({ id } = editor);
     }
-  }, [editor]);
-  const save = useCallback(
-    (text: string): Promise<NoteSaveResult> => {
-      let id: string | undefined;
-      if (editor !== undefined && editor !== "new") {
-        ({ id } = editor);
-      }
-      return saveEssayNoteAction({ ...address, id, text });
-    },
-    [address, editor],
-  );
-  const edit = useCallback(
-    (event: MouseEvent<HTMLButtonElement>): void => {
-      const { note } = event.currentTarget.dataset;
-      setEditor(notes.find(({ id }) => id === note));
-    },
-    [notes],
-  );
-  const remove = useCallback(
-    (event: MouseEvent<HTMLButtonElement>): void => {
-      const { note: id } = event.currentTarget.dataset;
-      startDeleting(async () => {
-        let result: NoteSaveResult = { ok: false };
-        try {
-          result = await saveEssayNoteAction({ ...address, id, text: "" });
-        } catch {
-          // The notification below reports the failure.
+    return saveEssayNoteAction({ ...address, id, text });
+  }
+  function edit(event: MouseEvent<HTMLButtonElement>): void {
+    const { note } = event.currentTarget.dataset;
+    setEditor(notes.find(({ id }) => id === note));
+  }
+  function remove(event: MouseEvent<HTMLButtonElement>): void {
+    const { note: id } = event.currentTarget.dataset;
+    const at = notes.findIndex((note) => note.id === id);
+    refocus(id);
+    reportAsyncEventFailure(
+      request(async () => {
+        const result = await saveEssayNoteAction({
+          ...address,
+          id,
+          text: "",
+        });
+        if (result.kind === "saved") {
+          refocus((notes[at + 1] ?? notes[at - 1])?.id ?? ADD);
         }
-        if (!result.ok) {
-          show(result.message ?? COPY.failed, { error: true });
-        }
-      });
-    },
-    [address, show],
-  );
+        return result;
+      }),
+    );
+  }
   function form(initial: string): JSX.Element {
     return (
       <NoteEditor
@@ -137,27 +134,29 @@ function EssayNotes({
       </NoteEntry>
     );
   }
-  let top = (
-    <Button
-      variant="secondary"
-      icon="plus"
-      className="justify-center"
-      ref={addRef}
-      disabled={busy}
-      onClick={add}
-    >
-      {COPY.add}
-    </Button>
-  );
-  if (editor === "new") {
-    top = form("");
-  }
-  let list = <p className="text-muted">{COPY.empty}</p>;
-  if (notes.length > 0) {
-    list = <NoteList aria-label={COPY.heading}>{notes.map(row)}</NoteList>;
-  }
+  const top =
+    editor === "new" ? (
+      form("")
+    ) : (
+      <Button
+        variant="secondary"
+        icon="plus"
+        className="justify-center"
+        data-note={ADD}
+        disabled={busy}
+        onClick={add}
+      >
+        {COPY.add}
+      </Button>
+    );
+  const list =
+    notes.length > 0 ? (
+      <NoteList aria-label={COPY.heading}>{notes.map(row)}</NoteList>
+    ) : (
+      <p className="text-muted">{COPY.empty}</p>
+    );
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="grid min-w-0 gap-4" ref={rootRef}>
       {top}
       {list}
     </div>

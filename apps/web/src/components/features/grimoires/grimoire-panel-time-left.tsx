@@ -1,15 +1,15 @@
 "use client";
 
-import { type JSX, useCallback } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { selectGrimoirePanelTab } from "@/hooks/use-grimoire-panel-tab.ts";
-import { usePanelSchedule } from "@/hooks/use-panel-schedule.ts";
-import { useTimerNow } from "@/hooks/use-timer-now.ts";
-import { systemNowMs } from "@/shared/clock.ts";
-import { formatRemaining } from "@/shared/format/countdown.ts";
+import type { JSX } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { formatRemaining } from "@/components/features/timer/countdown.ts";
+import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { selectGrimoirePanelTab } from "@/hooks/features/grimoires/use-grimoire-panel-tab.ts";
+import { usePanelSchedule } from "@/hooks/features/timer/use-panel-schedule.ts";
+import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 function RunningTimeLeft({
   schedule,
@@ -17,9 +17,9 @@ function RunningTimeLeft({
   readonly schedule: TimerSchedule;
 }): JSX.Element | null {
   const phase = useTimerNow(schedule, systemNowMs)?.phase;
-  const showTimer = useCallback((): void => {
+  function showTimer(): void {
     selectGrimoirePanelTab("timer");
-  }, []);
+  }
   if (phase === undefined || phase.kind === "not-started") {
     return null;
   }

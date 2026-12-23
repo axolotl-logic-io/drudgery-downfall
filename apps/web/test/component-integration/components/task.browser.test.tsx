@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import type { Task } from "@/domain/passages/task.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";
 

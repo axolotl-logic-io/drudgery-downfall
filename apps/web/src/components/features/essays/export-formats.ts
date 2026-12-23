@@ -1,7 +1,9 @@
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { EssayExport } from "@/domain/essays/essay-export.ts";
-import type { EntryRun } from "@/domain/zotero/zotero.ts";
-import { plainText } from "@/shared/text/zotero/works-cited.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import type { EntryRun } from "@/domain/features/zotero/zotero.ts";
+import { plainText } from "@/util/features/zotero/entry-text.ts";
+
+type ExportFormat = "rich" | "plain" | "markdown" | "word";
 
 interface ExportBlock {
   readonly key: string;
@@ -10,7 +12,10 @@ interface ExportBlock {
   readonly runs: readonly EntryRun[];
 }
 
-function exportBlocks(essay: EssayExport, headings: boolean): ExportBlock[] {
+function exportBlocks(
+  essay: EssayExport,
+  shouldIncludeHeadings: boolean,
+): ExportBlock[] {
   const blocks: ExportBlock[] = [];
   function add(
     key: string,
@@ -24,7 +29,7 @@ function exportBlocks(essay: EssayExport, headings: boolean): ExportBlock[] {
   for (const block of essay.body) {
     if (block.kind === "paragraph") {
       add(block.id, block.kind, block.text);
-    } else if (headings) {
+    } else if (shouldIncludeHeadings) {
       add(block.id, block.kind, block.text, block.depth);
     }
   }
@@ -161,7 +166,7 @@ function exportHtml(blocks: readonly ExportBlock[]): string {
   return `<div style="${RICH_SHEET}">${body}</div>`;
 }
 
-export type { ExportBlock };
+export type { ExportBlock, ExportFormat };
 export {
   exportBlocks,
   exportFilename,

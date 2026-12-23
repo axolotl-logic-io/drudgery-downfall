@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
+import { Stack } from "@/components/base/stack.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { PageError } from "@/components/features/site/page-error.tsx";
-import { WorkspaceContent } from "@/components/ui/page-workspace.tsx";
 
 export default function SettingsError({
   error,
@@ -13,9 +13,9 @@ export default function SettingsError({
   readonly retry: () => void;
 }): JSX.Element {
   return (
-    <WorkspaceContent>
+    <Stack gap={4}>
       <PageError flush={true} error={error} retry={retry} />
       <SignOutButtons />
-    </WorkspaceContent>
+    </Stack>
   );
 }

@@ -1,23 +1,33 @@
 // Users of a server test or an e2e test, in the test database. Each is new,
 // under an address no other test uses, so tests running beside it never see
 // its data. The server tests' setup file (vitest.server-setup.ts) and the
-// e2e fixtures (test/system/fixtures.ts) delete them, with everything they own and
-// their rate-limit rows, after each test.
+// e2e fixtures (test/support/playwright/fixtures.ts) delete them, with
+// everything they own and their rate-limit rows, after each test.
 //
-import { inArray } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { quests } from "@/server/infrastructure/db/tables/grimoires.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { endRateLimitWindowsFor } from "@/server/writes/accounts/rate-limits.ts";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
-import { normalizeEmail } from "@/shared/text/accounts/email.ts";
+import { eq, inArray } from "drizzle-orm";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { normalizeEmail } from "@/server/features/accounts/email.ts";
+import { toUser } from "@/server/features/accounts/user-rows.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+import { endRateLimitWindowsFor } from "./rate-limit-test-kit.ts";
 
 // The users this test has made and not yet deleted.
 const madeUsers: User[] = [];
 // Addresses this test handed out for the site to make accounts for, such as
 // by a quest invitation.
 const madeAddresses: string[] = [];
+
+// The account for the address, in any case and with spaces around, or
+// undefined if it has none.
+async function findUserByEmail(email: string): Promise<User | undefined> {
+  const [row] = await getDb()
+    .select()
+    .from(users)
+    .where(eq(users.email, normalizeEmail(email)));
+  return toUser(row);
+}
 
 // Fixtures may create accounts directly; runtime account creation requires
 // confirming an emailed verification link and has no public create-by-address export.
@@ -52,7 +62,7 @@ function testAddress(): string {
 }
 
 // Deletes every user the test made, with everything they own and their
-// address's rate-limit rows. The stores have no delete, so this names the
+// address's rate-limit rows. The app has no such delete, so this names the
 // tables. One statement deletes them all: deleting a team quest's owner
 // and its member apart, at once, would deadlock on the membership row that
 // both cascade to. Their quests go first, so a write the site is still
@@ -80,4 +90,4 @@ async function deleteTestUsers(): Promise<void> {
   );
 }
 
-export { deleteTestUsers, testAddress, testUser };
+export { deleteTestUsers, findUserByEmail, testAddress, testUser };

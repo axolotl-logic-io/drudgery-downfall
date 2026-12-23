@@ -10,7 +10,7 @@ const SETTING_TEXT =
 function settingBody(): JSX.Element {
   return (
     <>
-      <p className="text-muted text-sm">{SETTING_TEXT}</p>
+      <p className="text-sm text-muted">{SETTING_TEXT}</p>
       <p className="font-semibold">Ann Shteir</p>
     </>
   );
@@ -30,16 +30,12 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
-export const SpacedApart = meta.story({
-  args: { spacing: "gap-4" },
-});
-
 export const Empty = meta.story({
   args: {
     id: "danger-zone",
     heading: "Delete account",
     children: (
-      <p className="text-muted text-sm">
+      <p className="text-sm text-muted">
         No settings are open to change in this section yet.
       </p>
     ),

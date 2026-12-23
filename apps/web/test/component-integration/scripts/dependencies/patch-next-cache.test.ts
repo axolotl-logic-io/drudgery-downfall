@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { copyFile, rm, writeFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import process from "node:process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
 import {
   ensureScratchDirectory,
   scratchDirectory,
@@ -20,8 +20,8 @@ const NEXT_ADDRESS = /http:\/\/127\.0\.0\.1:(?<port>\d+)/u;
 // The site's real config and its imports, at their paths in the site.
 const CONFIG_FILES = [
   "next.config.ts",
-  "src/server/infrastructure/env.ts",
-  "src/server/infrastructure/http/security-headers.ts",
+  "src/server/shared/env.ts",
+  "src/server/shared/security-headers.ts",
 ];
 // The site's tsconfig.json setting the config's `.ts` imports need. Next's
 // type check adds its defaults to the rest.
@@ -79,9 +79,9 @@ describe("patch next cache", () => {
     try {
       const patchDirectory = join(project, PATCH_DIRECTORY);
       ensureScratchDirectory(route);
-      ensureScratchDirectory(
-        join(project, "src", "server", "infrastructure", "http"),
-      );
+      for (const file of CONFIG_FILES) {
+        ensureScratchDirectory(join(project, dirname(file)));
+      }
       ensureScratchDirectory(patchDirectory);
       await Promise.all([
         copyFile(

@@ -1,16 +1,16 @@
 "use client";
 
-import { type JSX, type ReactElement, useCallback } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { ParagraphView } from "@/domain/essays/paragraph.ts";
+import type { JSX } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import {
   CONTEXT_MODE,
   type ContextMode,
-} from "@/hooks/use-paragraph-context.ts";
-import { paragraphText } from "@/shared/text/essays/paragraph.ts";
+} from "@/hooks/features/essays/use-paragraph-context.ts";
+import { paragraphText } from "@/util/features/essays/paragraph.ts";
 
 function ContextChoice({
   choice,
@@ -21,9 +21,9 @@ function ContextChoice({
   readonly selected: boolean;
   readonly select: (mode: ContextMode) => void;
 }): JSX.Element {
-  const choose = useCallback((): void => {
+  function choose(): void {
     select(choice);
-  }, [choice, select]);
+  }
   return (
     <Button
       className="justify-start text-start"
@@ -38,13 +38,13 @@ function ContextChoice({
 }
 
 function ContextSheet({
-  trigger,
+  busy,
   open,
   onOpenChange,
   mode,
   select,
 }: {
-  readonly trigger: ReactElement;
+  readonly busy: boolean;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly mode: ContextMode;
@@ -55,7 +55,11 @@ function ContextSheet({
       sheet={true}
       title={COPY.contextTitle}
       closeLabel={COPY.close}
-      trigger={trigger}
+      trigger={
+        <Button size="sm" variant="secondary" disabled={busy} icon="sidebar">
+          {COPY.context}
+        </Button>
+      }
       open={open}
       onOpenChange={onOpenChange}
     >
@@ -84,23 +88,21 @@ function ContextParagraph({
   readonly busy: boolean;
   readonly open: (paragraph: ParagraphView) => void;
 }): JSX.Element {
-  const select = useCallback((): void => {
+  function select(): void {
     open(paragraph);
-  }, [open, paragraph]);
-  const section = paragraph.section ?? COPY.root;
-  let label = section;
-  if (position !== undefined) {
-    label = COPY.contextSection(position, section);
   }
+  const section = paragraph.section ?? COPY.root;
+  const label =
+    position === undefined ? section : COPY.contextSection(position, section);
   return (
     <Button
-      variant="item"
-      className="block border-line/50 border-s-2"
+      variant="excerpt"
+      className="block"
       disabled={busy}
       onClick={select}
     >
       <span className="font-heading text-sm italic">{label}</span>
-      <span className="block whitespace-pre-wrap text-sm leading-relaxed">
+      <span className="block text-sm leading-relaxed whitespace-pre-wrap">
         {paragraphText(paragraph)}
       </span>
     </Button>

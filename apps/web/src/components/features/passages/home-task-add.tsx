@@ -1,17 +1,17 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { SelectControl } from "@/components/base/field.tsx";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
 import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { SelectControl } from "@/components/ui/field.tsx";
-import { HOME_COPY } from "@/copy/home.ts";
-import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
-import type { PassageChangeAction } from "@/hooks/use-passage-changes.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { PassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 
 import { TaskComposer } from "./task-composer.tsx";
 
@@ -24,7 +24,7 @@ function HomeTaskAdd({
 }: {
   readonly passages: StreakTaskPassages;
   readonly cadence: Cadence;
-  readonly action: PassageChangeAction;
+  readonly action: Omit<PassageChangeAction, "report">;
 }): JSX.Element | null {
   const [picked, setPicked] = useState<string | undefined>();
   const title = HOME_COPY.addTask(cadence);
@@ -58,23 +58,21 @@ function HomeTaskAdd({
       dialog={{
         cancelLabel: HOME_COPY.cancel,
         submitLabel: HOME_COPY.add,
-        modal: {
-          title,
-          closeLabel: HOME_COPY.close,
-          onCloseAutoFocus: (): true => {
-            setPicked(undefined);
-            return true;
-          },
-          trigger: (
-            <Button className="self-start" variant="link" icon="plus">
-              {title}
-            </Button>
-          ),
+        title,
+        closeLabel: HOME_COPY.close,
+        onCloseAutoFocus: (): true => {
+          setPicked(undefined);
+          return true;
         },
+        trigger: (
+          <Button className="self-start" variant="link" icon="plus">
+            {title}
+          </Button>
+        ),
       }}
       after={
         <SelectControl
-          aria-label={HOME_COPY.passageField}
+          label={HOME_COPY.passageField}
           disabled={busy}
           onValueChange={setPicked}
           value={list.id}

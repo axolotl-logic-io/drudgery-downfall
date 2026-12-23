@@ -1,19 +1,20 @@
 import type { JSX } from "react";
-import { FinderTag } from "@/components/ui/finder-results.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { GRIMOIRE_SHARING_COPY } from "@/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
+import { Icon } from "@/components/base/icon.tsx";
+import { FinderTag } from "@/components/features/grimoires/finder-results.tsx";
+import { GRIMOIRE_SHARING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 
 // A grimoire's marks beside its name: who it's shared with, whether it
 // rests, and whether it was deleted.
 function GrimoireMarks({
-  entry,
+  quest,
+  resting,
 }: {
-  readonly entry: GrimoireListEntry;
+  readonly quest: Pick<Grimoire, "sharing" | "status">;
+  readonly resting: boolean;
 }): JSX.Element {
-  const { quest, resting } = entry;
   const sharing = GRIMOIRE_SHARING_COPY.mark(quest.sharing);
   return (
     <>

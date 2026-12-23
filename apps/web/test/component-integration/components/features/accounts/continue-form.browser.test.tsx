@@ -1,15 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import type { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import {
   localTimeZone,
   timeZoneChoices,
-} from "@/shared/rules/accounts/time-zone.ts";
+} from "@/components/features/accounts/time-zone.ts";
+import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import { holdAction } from "../../../../support/hold-action-test-kit.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";
@@ -17,7 +17,10 @@ import { named } from "../../../../support/stable/named.ts";
 const actions = vi.hoisted(() => ({
   continueSignInAction: vi.fn<typeof continueSignInAction>(),
 }));
-vi.mock(import("@/actions/accounts/continue-sign-in.ts"), () => actions);
+vi.mock(
+  import("@/actions/features/accounts/continue-sign-in.ts"),
+  () => actions,
+);
 
 const TIME_ZONES = timeZoneChoices();
 

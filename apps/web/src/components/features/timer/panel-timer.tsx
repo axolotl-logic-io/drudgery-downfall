@@ -1,23 +1,24 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
+import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
+import { Button } from "@/components/base/button.tsx";
+import { NativeSelectField } from "@/components/base/field.tsx";
+import { PanelLabel, PanelRows } from "@/components/base/panel-section.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { NativeSelectField } from "@/components/ui/field.tsx";
-import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { useAccountTimer } from "@/hooks/use-account-timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
 import {
   startBrowserTimer,
   usePanelSchedule,
-} from "@/hooks/use-panel-schedule.ts";
-import { useTimerDurationFields } from "@/hooks/use-timer-duration-fields.ts";
-import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
-import { systemNowMs } from "@/shared/clock.ts";
+} from "@/hooks/features/timer/use-panel-schedule.ts";
+import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duration-fields.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 // Work and break lengths, and a button that starts a schedule of them now.
 function TimerSettings({
@@ -33,18 +34,16 @@ function TimerSettings({
   const start = useCallback((): void => {
     onStart({ ...durations, startMs: clock() });
   }, [durations, clock, onStart]);
-  let label: string = TIMER_COPY.start;
-  if (schedule !== undefined) {
-    label = TIMER_COPY.startAgain;
-  }
+  const label: string =
+    schedule === undefined ? TIMER_COPY.start : TIMER_COPY.startAgain;
   return (
-    <div className="flex flex-col gap-3">
+    <Stack gap={3}>
       <div className="grid gap-4">
         <NativeSelectField {...work} />
         <NativeSelectField {...rest} />
       </div>
       <Button onClick={start}>{label}</Button>
-    </div>
+    </Stack>
   );
 }
 

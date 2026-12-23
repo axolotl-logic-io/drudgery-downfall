@@ -2,53 +2,57 @@ import { describe, expect, test } from "vitest";
 import {
   listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/passages/quick-add-actions.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import { PASSAGE_ID } from "@/domain/passages/passage.ts";
+} from "@/actions/features/passages/quick-add-actions.ts";
+import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
+import { QUICK_ADD_MAX_LENGTH } from "@/constants/features/passages/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import {
-  readGrimoirePassage,
-  readPassages,
-} from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { changeGrimoireStatus } from "@/server/writes/grimoires/store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
-import { QUICK_ADD_MAX_LENGTH } from "@/shared/constants/passages.ts";
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
+  savedPassage,
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readGrimoirePassage,
+  readTasksNow,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
+import { savedWithHistory } from "./saved-passage-change.ts";
 
 // A new user, signed in, with one quest of the name and its first list.
 async function ownerWithGrimoire(name: string): Promise<{
-  readonly owner: Awaited<ReturnType<typeof testUser>>;
+  readonly owner: User;
   readonly quest: Grimoire;
-  readonly listId: Awaited<ReturnType<typeof readPassages>>[number]["id"];
+  readonly listId: PassageId;
 }> {
   const owner = await testUser();
   const quest = await testData(owner).quest(name);
-  const [list] = await readPassages(owner.id, quest.id);
-  requireTestCondition(list !== undefined, "The quest has no Tasks scroll");
+  const { tasks } = await startingPassages(owner.id, quest.id);
   await signIn(owner);
-  return { owner, quest, listId: list.id };
+  return { owner, quest, listId: tasks.id };
 }
 
-describe("Quick Add", () => {
+describe("what Quick Add offers and saves", () => {
   test("a saved item expires the cached list for quest members", async () => {
     const { owner, quest, listId } = await ownerWithGrimoire("Pottery");
     const member = await testUser();
     await addMember(owner, quest.id, member);
 
     await expect(
-      writeExpiresRead(
+      doesWriteExpireRead(
         () => readTasksNow(member.id, quest.id, listId),
         () =>
           saveQuickAdd({ questId: quest.id, listId, text: "Wedge the clay" }),
@@ -90,14 +94,10 @@ describe("Quick Add", () => {
 
   test("use_case_quick_add: a task added checked off counts as checked off, and Undo unchecks it", async () => {
     const { owner, quest, listId } = await ownerWithGrimoire("Pottery");
-    const counts = await savePassage(owner.id, quest.id, {
+    const counts = await savedPassage(owner.id, quest.id, {
       name: "Counts",
       type: "tally",
     });
-    requireTestCondition(
-      typeof counts === "object" && "id" in counts,
-      "The tally list was not saved",
-    );
 
     await expect(
       saveQuickAdd({
@@ -106,7 +106,7 @@ describe("Quick Add", () => {
         text: "Wedge the clay",
         checkedOff: true,
       }),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    ).resolves.toStrictEqual(savedWithHistory(quest.id, listId, 2));
     // Only a task is checked off: a tally is added as it is.
     await expect(
       saveQuickAdd({
@@ -115,7 +115,7 @@ describe("Quick Add", () => {
         text: "Glazed pots",
         checkedOff: true,
       }),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    ).resolves.toStrictEqual(savedWithHistory(quest.id, counts.id, 1));
 
     await expect(
       readTasksNow(owner.id, quest.id, listId),
@@ -166,11 +166,7 @@ describe("Quick Add", () => {
       active.id,
     ]);
 
-    const [list] = await readPassages(owner.id, deleted.id);
-    requireTestCondition(
-      list !== undefined,
-      "The deleted quest kept its scroll",
-    );
+    const { tasks: list } = await startingPassages(owner.id, deleted.id);
 
     await expect(
       saveQuickAdd({
@@ -189,14 +185,10 @@ describe("Quick Add", () => {
 
   test("use_case_quick_add: empty or over-long text is refused with its reason", async () => {
     const { owner, quest } = await ownerWithGrimoire("Pottery");
-    const counts = await savePassage(owner.id, quest.id, {
+    const counts = await savedPassage(owner.id, quest.id, {
       name: "Counts",
       type: "tally",
     });
-    requireTestCondition(
-      typeof counts === "object" && "id" in counts,
-      "The tally list was not saved",
-    );
     const listId = counts.id;
     const target = { questId: quest.id, listId };
 
@@ -223,9 +215,7 @@ describe("Quick Add", () => {
 
     await expect(
       saveQuickAdd({ ...target, text: `  ${longest}  ` }),
-    ).resolves.toStrictEqual({
-      kind: "saved",
-    });
+    ).resolves.toStrictEqual(savedWithHistory(quest.id, listId, 1));
     await expect(
       readTasksNow(owner.id, quest.id, listId),
     ).resolves.toMatchObject([{ text: longest }]);
@@ -244,7 +234,7 @@ describe("Quick Add", () => {
     ]);
     await expect(
       saveQuickAdd({ questId: quest.id, listId, text: "Buy glaze" }),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    ).resolves.toStrictEqual(savedWithHistory(quest.id, listId, 1));
     await expect(
       readTasksNow(owner.id, quest.id, listId),
     ).resolves.toMatchObject([

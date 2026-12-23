@@ -5,13 +5,13 @@ import { render } from "vitest-browser-react";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
-import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import type { Experience } from "@/domain/experience/experience.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
+import type { Experience } from "@/domain/features/experience/experience.ts";
 import type {
   MonsterDamage,
   MonsterSlayings,
-} from "@/domain/experience/feedback-totals.ts";
-import { experienceOf } from "@/shared/rules/experience/experience.ts";
+} from "@/domain/features/experience/feedback-totals.ts";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
 import { GLUTTON } from "../../../support/fights-test-kit.ts";
 import {
   boxOfNow,
@@ -24,15 +24,11 @@ import { SIGNED_IN_USER, signInAs } from "../../auth/current-user-test-kit.ts";
 import { readFeedbackTotals } from "../../experience/experience-reads-test-kit.ts";
 
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/writes/experience/experience-store.ts"),
-  () => import("../../experience/experience-store-test-kit.ts"),
-);
-vi.mock(
-  import("@/server/reads/experience/experience-reads.ts"),
+  import("@/server/features/experience/experience-reads.ts"),
   () => import("../../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));
@@ -90,7 +86,7 @@ describe("experience feedback", () => {
   test("use_case_experience_feedback", {
     tags: ["discoverability"],
   }, async () => {
-    await reduceMotion(false);
+    await reduceMotion("no-preference");
     signInAs(SIGNED_IN_USER);
     await setViewport(NARROWEST_VIEWPORT);
     const screen = await render(await frame(BEFORE));

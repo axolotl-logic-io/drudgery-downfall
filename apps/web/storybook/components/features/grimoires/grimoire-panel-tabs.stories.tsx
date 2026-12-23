@@ -2,11 +2,11 @@ import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import { GrimoirePanelTabs } from "@/components/features/grimoires/grimoire-panel-tabs.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000593");
@@ -58,9 +58,9 @@ export const Default = meta.story({
 export const EmptyPages = meta.story({
   args: {
     pages: {
-      essay: <p className="text-muted text-sm">{ESSAY_COPY.empty}</p>,
-      notes: <p className="text-muted text-sm">{ESSAY_COPY.notes.empty}</p>,
-      timer: <p className="text-muted text-sm">{TIMER_COPY.idle}</p>,
+      essay: <p className="text-sm text-muted">{ESSAY_COPY.empty}</p>,
+      notes: <p className="text-sm text-muted">{ESSAY_COPY.notes.empty}</p>,
+      timer: <p className="text-sm text-muted">{TIMER_COPY.idle}</p>,
     },
   },
 });

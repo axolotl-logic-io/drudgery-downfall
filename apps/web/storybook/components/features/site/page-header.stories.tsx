@@ -2,12 +2,11 @@ import Link from "next/link";
 import type { JSX } from "react";
 import { HomePlaces } from "@/components/features/site/home-places.tsx";
 import {
-  AccountLinks,
   PageHeader,
-  VisitorLinks,
+  SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { SITE_COPY } from "@/copy/site.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 function renderTrail(
@@ -53,7 +52,7 @@ const meta = preview.meta({
 
 export const SignedIn = meta.story({
   args: {
-    panel: <SitePanel links={<AccountLinks />} />,
+    panel: <SitePanel links={<SiteLinks signedIn={true} />} />,
     trail: renderTrail([
       { label: "Grimoires", href: "/grimoires" },
       { label: "Thesis", href: "/grimoires/thesis" },
@@ -65,7 +64,7 @@ export const SignedIn = meta.story({
 
 export const RunningSchedule = meta.story({
   args: {
-    panel: <SitePanel links={<AccountLinks />} />,
+    panel: <SitePanel links={<SiteLinks signedIn={true} />} />,
     trail: <HomePlaces />,
     schedule: { name: "Thesis tasks", color: 1 },
     showTimerPanel: true,
@@ -74,7 +73,7 @@ export const RunningSchedule = meta.story({
 
 export const Visitor = meta.story({
   args: {
-    panel: <SitePanel links={<VisitorLinks />} />,
+    panel: <SitePanel links={<SiteLinks signedIn={false} />} />,
     trail: renderTrail([{ label: "Timer" }]),
     showTimerPanel: false,
   },

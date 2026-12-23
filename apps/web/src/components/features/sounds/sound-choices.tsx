@@ -1,11 +1,12 @@
 "use client";
 
 import type { ChangeEvent, JSX } from "react";
-import { SettingChoice } from "@/components/ui/setting-choice.tsx";
-import { SOUNDS_COPY } from "@/copy/sounds.ts";
-import { useSoundChoices } from "@/hooks/use-sound-choices.ts";
-import { chooseSound } from "@/shared/browser/sound-effects.ts";
-import { SOUND_KINDS } from "@/shared/constants/sounds.ts";
+import { SettingChoice } from "@/components/base/setting-choice.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { chooseSound } from "@/components/features/sounds/sound-effects.ts";
+import { SOUND_KINDS } from "@/constants/features/sounds/sounds.ts";
+import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
+import { useSoundChoices } from "@/hooks/features/sounds/use-sound-choices.ts";
 
 function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
   chooseSound(event.currentTarget.name, event.currentTarget.checked);
@@ -17,20 +18,19 @@ function chooseSoundOf(event: ChangeEvent<HTMLInputElement>): void {
 function SoundChoices(): JSX.Element {
   const choices = useSoundChoices();
   return (
-    <fieldset className="flex max-w-md flex-col gap-2 border-0 p-0">
+    <Stack as="fieldset" className="max-w-md" gap={2}>
       <legend className="sr-only">{SOUNDS_COPY.heading}</legend>
       {SOUND_KINDS.map((kind) => (
         <SettingChoice
           checked={choices[kind]}
           hint={SOUNDS_COPY.hints[kind]}
           key={kind}
-          kind="switch"
           label={SOUNDS_COPY.kinds[kind]}
           name={kind}
           onChange={chooseSoundOf}
         />
       ))}
-    </fieldset>
+    </Stack>
   );
 }
 

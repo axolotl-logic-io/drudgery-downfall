@@ -4,7 +4,7 @@
 import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { openPool } from "@/server/infrastructure/db/client.ts";
+import { openPool } from "@/server/shared/db/client.ts";
 import { scratchDatabase } from "../../../scripts/db/database-names.ts";
 import {
   dropDatabase,
@@ -28,12 +28,10 @@ interface OldDatabase {
   readonly query: (sql: string) => Promise<unknown[]>;
 }
 
-// Writes into folder the site's migrations before migration, or through
-// it when through is true.
-async function migrationsBefore(
+// Writes the site's migrations before migration into folder.
+async function writeMigrationsBefore(
   migration: string,
   folder: string,
-  through = false,
 ): Promise<void> {
   const journal = JOURNAL.parse(
     JSON.parse(
@@ -41,14 +39,10 @@ async function migrationsBefore(
     ),
   );
   const index = journal.entries.findIndex(({ tag }) => tag === migration);
-  if (index < 0) {
+  if (index === -1) {
     throw new Error(`The journal has no ${migration}`);
   }
-  let end = index;
-  if (through) {
-    end += 1;
-  }
-  const entries = journal.entries.slice(0, end);
+  const entries = journal.entries.slice(0, index);
   ensureScratchDirectory(join(folder, "meta"));
   await Promise.all(
     entries.map(({ tag }) =>
@@ -67,17 +61,14 @@ async function migrationsBefore(
 // Seeds a database of the test's own, named for scratch, at the
 // migrations before migration, migrates it, and checks it. Dropped when
 // the test ends. A file's tests run one at a time, so they can share the
-// one scratch name. With until, migration stops after that one, so the
-// check can read a table that a later migration drops.
+// one scratch name.
 async function migrated(
   {
     migration,
     scratch,
-    until,
   }: {
     readonly migration: string;
     readonly scratch: string;
-    readonly until?: string;
   },
   seed: (database: OldDatabase) => Promise<void>,
   check: (database: OldDatabase) => Promise<void>,
@@ -90,15 +81,10 @@ async function migrated(
       (await pool.query<Record<string, unknown>>(sql)).rows,
   };
   try {
-    await migrationsBefore(migration, folder);
+    await writeMigrationsBefore(migration, folder);
     await resetDatabase(database, folder);
     await seed(old);
-    if (until === undefined) {
-      await applyMigrations(database.url);
-    } else {
-      await migrationsBefore(until, folder, true);
-      await applyMigrations(database.url, folder);
-    }
+    await applyMigrations(database.url);
     await check(old);
   } finally {
     try {

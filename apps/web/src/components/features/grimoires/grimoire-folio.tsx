@@ -1,10 +1,8 @@
 "use client";
 
-import { type ComponentProps, type JSX, useCallback } from "react";
-import {
-  pinPassageAction,
-  placePinnedPassageAction,
-} from "@/actions/passages/passage-pin-actions.ts";
+import type { ComponentProps, JSX } from "react";
+import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
+import { ReorderGroup } from "@/components/base/reorder-group.tsx";
 import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { AllPassagesTable } from "@/components/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
@@ -14,27 +12,25 @@ import type {
   PassageSummary,
   PinChanger,
 } from "@/components/features/passages/passage-summary.ts";
-import { PinnedZoteroReferences } from "@/components/features/zotero/zotero-references.tsx";
-import { PinnedSection } from "@/components/ui/pinned-section.tsx";
-import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { MoveGrimoire } from "@/domain/passages/move-choices.ts";
-import type { PassageId } from "@/domain/passages/passage.ts";
+import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
+import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
+import { NO_MOVE_GRIMOIRES } from "@/constants/features/grimoires/grimoires.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
   PassagePin,
   PinChange,
-} from "@/domain/passages/passage-pin-layout.ts";
-import type { PinActionResult } from "@/domain/pins.ts";
-import type { TallyGrimoire } from "@/domain/tallies/tally.ts";
-import { usePinSaver } from "@/hooks/use-pin-saver.ts";
+} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
 import {
   pinRows,
   withPinChange,
-} from "@/shared/rules/passages/passage-pin-layout.ts";
-
-const NO_MOVE_GRIMOIRES: readonly MoveGrimoire[] = [];
+} from "@/util/features/passages/passage-pin-layout.ts";
 
 const PINNED_COPY: typeof GRIMOIRE_OVERVIEW_COPY.pinned =
   GRIMOIRE_OVERVIEW_COPY.pinned;
@@ -60,10 +56,7 @@ function PinnedPassages({
   readonly onPin: PinChanger;
   readonly onMove: ComponentProps<typeof PinnedSection>["onMove"];
 }): JSX.Element {
-  let empty: string | undefined;
-  if (hasPassages) {
-    empty = PINNED_COPY.none;
-  }
+  const empty: string | undefined = hasPassages ? PINNED_COPY.none : undefined;
   return (
     <ReorderGroup>
       <PinnedSection
@@ -137,16 +130,9 @@ function GrimoireOverview({
   // Zotero setup in New list, for the quest's owner alone.
   readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
-  const write = useCallback(
-    (change: PinChange<PassageId>): Promise<PinActionResult> => {
-      if (change.kind === "pin") {
-        return pinPassageAction(questId, change.id, change.pinned);
-      }
-      const { id, target, edge } = change;
-      return placePinnedPassageAction(questId, id, target, edge);
-    },
-    [questId],
-  );
+  function write(change: PinChange<PassageId>): Promise<ActionResult> {
+    return changePassagePinAction({ questId, change });
+  }
   const { pins, pin, move } = usePinSaver({
     saved: savedPins,
     reduce: withPinChange<PassageId>,

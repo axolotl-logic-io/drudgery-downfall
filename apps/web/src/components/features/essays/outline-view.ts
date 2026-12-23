@@ -1,15 +1,15 @@
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   Destination,
   NodeId,
   OutlineNode,
-} from "@/domain/essays/outline.ts";
+} from "@/domain/features/essays/outline.ts";
 import {
   moveOutline,
   outlineBranch,
   outlineChildren,
-} from "@/shared/rules/essays/outline.ts";
-import { wordCount } from "@/shared/text/essays/prose.ts";
+} from "@/util/features/essays/outline.ts";
+import { wordCount } from "@/util/features/essays/prose.ts";
 
 // What the page says when the server refuses an outline change.
 const OUTLINE_PROBLEMS: Readonly<
@@ -35,6 +35,26 @@ interface OutlineRow {
   readonly count: number;
 }
 
+// How deep each node in view sits. Everything below a folded node is out of
+// view, so it has no depth. The nodes list every parent before its children.
+function depthsInView(
+  nodes: readonly OutlineNode[],
+  folded: ReadonlySet<string>,
+): ReadonlyMap<NodeId, number> {
+  const depths = new Map<NodeId, number>();
+  for (const { id, parentId } of nodes) {
+    if (parentId === null) {
+      depths.set(id, 0);
+    } else if (!folded.has(parentId)) {
+      const parentDepth = depths.get(parentId);
+      if (parentDepth !== undefined) {
+        depths.set(id, parentDepth + 1);
+      }
+    }
+  }
+  return depths;
+}
+
 function outlineView(
   nodes: readonly OutlineNode[],
   folded: ReadonlySet<string>,
@@ -54,7 +74,7 @@ function outlineView(
       (paragraphCounts.get(node.parentId) ?? 0) + paragraphs,
     );
   }
-  const depths = new Map<NodeId | null, number>([[null, -1]]);
+  const depths = depthsInView(nodes, folded);
   const rows: OutlineRow[] = [];
   let words = 0;
   for (const node of nodes) {
@@ -63,13 +83,9 @@ function outlineView(
       count = wordCount(node.content);
       words += count;
     }
-    const parentDepth = depths.get(node.parentId);
-    if (parentDepth !== undefined) {
-      const depth = parentDepth + 1;
+    const depth = depths.get(node.id);
+    if (depth !== undefined) {
       rows.push({ node, depth, count });
-      if (!folded.has(node.id)) {
-        depths.set(node.id, depth);
-      }
     }
   }
   return { rows, words, paragraphs: paragraphCounts.get(null) ?? 0 };
@@ -106,5 +122,29 @@ function movePreview(
   return nodes;
 }
 
+// The folds with a section and every section around it open.
+function foldsShowing(
+  folded: ReadonlySet<string>,
+  nodes: readonly OutlineNode[],
+  parentId: NodeId | null,
+): ReadonlySet<string> {
+  const next = new Set(folded);
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  for (
+    let parent = parentId;
+    parent !== null;
+    parent = byId.get(parent)?.parentId ?? null
+  ) {
+    next.delete(parent);
+  }
+  return next;
+}
+
 export type { OutlineDialogMode, OutlineRow };
-export { movePreview, OUTLINE_PROBLEMS, outlineView, siblingMove };
+export {
+  foldsShowing,
+  movePreview,
+  OUTLINE_PROBLEMS,
+  outlineView,
+  siblingMove,
+};

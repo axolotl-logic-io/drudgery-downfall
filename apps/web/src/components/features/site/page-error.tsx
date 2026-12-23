@@ -1,17 +1,17 @@
 "use client";
 
 import { type JSX, useEffect, useSyncExternalStore } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { ProblemPanel } from "@/components/base/problem-panel.tsx";
 import { SavedChoices } from "@/components/features/appearance/saved-choices.tsx";
 import { reloadForNewerBuild } from "@/components/features/site/newer-build-reload.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
-import { PROBLEMS_COPY } from "@/copy/problems.ts";
-import { useSettling } from "@/hooks/use-hydrated.ts";
+import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
+import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import {
   isUnrecognisedCaseName,
   readAppErrorCase,
   userMessage,
-} from "@/shared/errors/app-error.ts";
+} from "@/util/shared/app-error.ts";
 
 // The trail band's heading names the page wherever there is a band, and it
 // stays in the header when the page fails. Nothing changes it while the
@@ -26,7 +26,7 @@ function hasTrailHeading(): boolean {
   return document.querySelector("[data-trail-heading]") !== null;
 }
 
-function noTrailHeadingOnServer(): boolean {
+function hasTrailHeadingOnServer(): boolean {
   return false;
 }
 
@@ -61,12 +61,9 @@ function PageError({
   const banded = useSyncExternalStore(
     subscribeToNothing,
     hasTrailHeading,
-    noTrailHeadingOnServer,
+    hasTrailHeadingOnServer,
   );
-  let headingLevel: "h1" | "h2" = "h1";
-  if (banded) {
-    headingLevel = "h2";
-  }
+  const headingLevel: "h1" | "h2" = banded ? "h2" : "h1";
   const errorCase = readAppErrorCase(error.digest);
   let message = userMessage(errorCase);
   if (errorCase === "unknown") {

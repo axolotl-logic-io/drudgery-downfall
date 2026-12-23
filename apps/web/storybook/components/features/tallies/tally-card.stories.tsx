@@ -4,8 +4,8 @@ import {
   CompactTally,
   TallyCard,
 } from "@/components/features/tallies/tally-card.tsx";
-import { TALLIES_COPY } from "@/copy/tallies.ts";
-import type { TallyChanges } from "@/domain/tallies/tally.ts";
+import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
+import type { TallyChanges } from "@/domain/features/tallies/tally.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {
   FRACTIONAL_TALLY,
@@ -105,6 +105,6 @@ export const CompactIncrementOne = meta.story({
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: INCREMENT_ONE }));
-    await expect(onIncrement).toHaveBeenCalled();
+    await expect(onIncrement).toHaveBeenCalledWith("1", expect.any(Function));
   },
 });

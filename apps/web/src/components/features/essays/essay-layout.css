@@ -4,7 +4,6 @@
   --leading-export-code: 1.55;
   --text-export-word: 12pt;
   --text-export-word--line-height: 2;
-  --text-export-tab: clamp(0.75rem, 3.3vw, 1rem);
   --spacing-export-preview: max(15rem, calc(100dvh - 25rem));
   --spacing-export-paper: min(1in, 10vw);
   --spacing-export-hanging: 0.5in;

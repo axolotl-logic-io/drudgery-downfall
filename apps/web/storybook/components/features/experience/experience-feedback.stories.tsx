@@ -1,12 +1,12 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import type { JSX } from "react";
+import { Button } from "@/components/base/button.tsx";
 import {
   ExperienceFeedback,
   ReportExperienceTotal,
 } from "@/components/features/experience/experience-feedback.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import type { MonsterDamage } from "@/domain/experience/feedback-totals.ts";
-import { USER_ID } from "@/domain/ids.ts";
+import type { MonsterDamage } from "@/domain/features/experience/feedback-totals.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { setBy } from "../../../fixtures/callbacks.ts";
 import { StoryState } from "../../../fixtures/story-state.tsx";

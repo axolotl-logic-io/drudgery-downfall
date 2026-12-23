@@ -1,10 +1,10 @@
-import type { JSX, ReactNode } from "react";
-import { FIGHT_STAT_CLASSES } from "@/components/features/fights/fight-classes.ts";
+import type { ComponentProps, JSX, ReactNode } from "react";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Heading } from "@/components/base/typography.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
-import { BADGE_MASK } from "@/components/features/fights/monster-art-classes.ts";
-import { Icon } from "@/components/ui/icon.tsx";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { Monster } from "@/domain/fights/monsters.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 
 function MonsterAttackStat({
   monster,
@@ -23,6 +23,39 @@ function MonsterAttackStat({
   );
 }
 
+const STAT_TONES = {
+  foreground: "text-foreground",
+  health: "text-health",
+  muted: "text-muted",
+};
+
+// One fact about a monster beside its icon. In a locked monster's row it
+// takes the row's colour.
+function FightStat({
+  icon,
+  tone,
+  className,
+  children,
+}: {
+  readonly icon: ComponentProps<typeof Icon>["name"];
+  readonly tone: keyof typeof STAT_TONES;
+  readonly className?: string;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <span
+      className={mergeClasses(
+        "inline-flex items-center gap-1 text-xs in-data-locked:text-inherit",
+        STAT_TONES[tone],
+        className,
+      )}
+    >
+      <Icon name={icon} size="compact" line="glyph" />
+      {children}
+    </span>
+  );
+}
+
 function MonsterAttacks({
   monster,
 }: {
@@ -31,43 +64,11 @@ function MonsterAttacks({
   return (
     <>
       {FIGHTS_COPY.attackRules(monster).map((rule) => (
-        <span
-          className={`${FIGHT_STAT_CLASSES} in-data-locked:text-inherit text-health`}
-          key={rule}
-        >
-          <Icon name="swords" size="compact" line="glyph" />
+        <FightStat icon="swords" key={rule} tone="health">
           {rule}
-        </span>
+        </FightStat>
       ))}
     </>
-  );
-}
-
-function MonsterBadgeDrawing({
-  badge,
-  className,
-}: {
-  readonly badge: Monster["badge"];
-  readonly className: string;
-}): JSX.Element {
-  return (
-    <span
-      aria-hidden="true"
-      className={`mask-contain mask-center mask-no-repeat supports-[mask:none]:block supports-[mask:none]:bg-current ${BADGE_MASK[badge]} ${className}`}
-      data-drawing={badge}
-      data-testid="monster-badge"
-    />
-  );
-}
-
-function MonsterBadge({ monster }: { readonly monster: Monster }): JSX.Element {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute -end-1 -bottom-1 grid in-data-[small=true]:size-4 size-5 place-items-center rounded-full border border-line bg-surface text-foreground"
-    >
-      <MonsterBadgeDrawing badge={monster.badge} className="size-3/4" />
-    </span>
   );
 }
 
@@ -78,25 +79,18 @@ function MonsterStats({
   readonly monster: Monster;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let pointsIcon: "heart" | "feather" = "heart";
-  if (FIGHTS_COPY.countsWords(monster)) {
-    pointsIcon = "feather";
-  }
+  const pointsIcon: "heart" | "feather" = FIGHTS_COPY.isWeakToWords(monster)
+    ? "feather"
+    : "heart";
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-0.5">
-      <span
-        className={`${FIGHT_STAT_CLASSES} w-full in-data-locked:text-inherit text-foreground`}
-      >
-        <Icon name="crosshair" size="compact" line="glyph" />
+      <FightStat className="w-full" icon="crosshair" tone="foreground">
         {FIGHTS_COPY.hitBy(monster)}
-      </span>
+      </FightStat>
       <MonsterAttacks monster={monster} />
-      <span
-        className={`${FIGHT_STAT_CLASSES} in-data-locked:text-inherit text-health`}
-      >
-        <Icon name={pointsIcon} size="compact" line="glyph" />
+      <FightStat icon={pointsIcon} tone="health">
         {FIGHTS_COPY.capacity(monster)}
-      </span>
+      </FightStat>
       {children}
     </div>
   );
@@ -104,20 +98,12 @@ function MonsterStats({
 
 function MonsterMedallion({
   monster,
-  small = false,
-  showBadge = true,
 }: {
   readonly monster: Monster;
-  readonly small?: boolean;
-  readonly showBadge?: boolean;
 }): JSX.Element {
   return (
-    <span
-      className="relative block size-13 shrink-0 rounded-full border-line border-medallion bg-background p-2 text-foreground data-[small=true]:size-8 data-[small=true]:border data-[small=true]:border-line/45 data-[small=true]:p-1.5 data-[small=true]:opacity-50"
-      data-small={small}
-    >
+    <span className="border-medallion block size-13 shrink-0 rounded-full border-line bg-background p-2 text-foreground">
       <MonsterArt monster={monster} />
-      {showBadge === true && <MonsterBadge monster={monster} />}
     </span>
   );
 }
@@ -129,9 +115,9 @@ function MonsterDetails({
 }): JSX.Element {
   return (
     <div className="min-w-0">
-      <div>
-        <h3 className="font-heading font-semibold text-base">{monster.name}</h3>
-      </div>
+      <Heading as="h3" size="part">
+        {monster.name}
+      </Heading>
       <MonsterStats monster={monster} />
     </div>
   );
@@ -139,20 +125,15 @@ function MonsterDetails({
 
 function UnlockCircle({ circle }: { readonly circle: number }): JSX.Element {
   return (
-    <span
-      className={`${FIGHT_STAT_CLASSES} in-data-locked:text-inherit text-muted`}
-    >
-      <Icon name="lock" size="compact" line="glyph" />
+    <FightStat icon="lock" tone="muted">
       {FIGHTS_COPY.circle(circle)}
-    </span>
+    </FightStat>
   );
 }
 
 export {
   MonsterAttackStat,
   MonsterAttacks,
-  MonsterBadge,
-  MonsterBadgeDrawing,
   MonsterDetails,
   MonsterMedallion,
   UnlockCircle,

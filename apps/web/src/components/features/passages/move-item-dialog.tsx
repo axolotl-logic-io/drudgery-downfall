@@ -1,21 +1,23 @@
 "use client";
 
 import type { JSX } from "react";
-import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
-import { Button } from "@/components/ui/button.tsx";
+import { Button } from "@/components/base/button.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/components/ui/dialog-actions.tsx";
-import { SelectField } from "@/components/ui/field.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { MovePassage } from "@/domain/passages/move-choices.ts";
-import type { Task } from "@/domain/passages/task.ts";
-import type { ItemMoveDialogProps } from "@/hooks/use-item-move.ts";
+} from "@/components/base/dialog-actions.tsx";
+import { SelectField } from "@/components/base/field.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
+import { OriginalText } from "@/components/features/passages/original-text.tsx";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { MovePassage } from "@/domain/features/passages/move-choices.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { ItemMoveDialogProps } from "@/hooks/features/passages/use-item-move.ts";
 
 function taskHint(
   item: Task,
@@ -78,15 +80,8 @@ function ItemMoveDialog({
       onOpenChange={setOpen}
       onCloseAutoFocus={closed}
     >
-      <figure className="flex min-w-0 flex-col gap-1.5">
-        <figcaption className="label-caps label-case font-label font-semibold text-label-ink text-sm tracking-(--label-tracking)">
-          {copy.original}
-        </figcaption>
-        <blockquote className="wrap-anywhere border-(color:--rubric) whitespace-pre-wrap border-s-3 py-1 ps-3">
-          {item.text}
-        </blockquote>
-      </figure>
-      <form className="flex flex-col gap-3" onSubmit={submit}>
+      <OriginalText label={copy.original} text={item.text} />
+      <Stack as="form" gap={3} onSubmit={submit}>
         <SelectField
           label={PASSAGES_COPY.fields.quest}
           name="quest"
@@ -121,7 +116,7 @@ function ItemMoveDialog({
             {copy.title}
           </Button>
         </DialogActions>
-      </form>
+      </Stack>
     </FormDialog>
   );
 }

@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { getDb, inTransaction } from "@/server/infrastructure/db/client.ts";
-import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
-import { users } from "@/server/infrastructure/db/tables/users.ts";
-import { databaseErrorCase } from "@/server/infrastructure/errors/neon-errors.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
+import { getDb, inTransaction } from "@/server/shared/db/client.ts";
+import { sessions } from "@/server/shared/db/tables/sessions.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
@@ -82,7 +83,7 @@ describe("database client", () => {
       .insert(sessions)
       .values({
         token: crypto.randomUUID(),
-        userId: crypto.randomUUID(),
+        userId: USER_ID.parse(crypto.randomUUID()),
         expiresAt: await testDatabaseTime(),
       })
       .then(

@@ -1,0 +1,106 @@
+// What a quest's Overview and folio read of all its lists at once.
+import { describe, expect, test } from "vitest";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import { requireTestCondition } from "../../support/test-condition.ts";
+import { savedPassage } from "../../support/test-database/data-test-kit.ts";
+import {
+  readPassageSummaries,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
+import { testUser } from "../../support/test-database/user-test-kit.ts";
+import {
+  bookBib,
+  zoteroGrimoire,
+  zoteroPassageOf,
+} from "../../support/zotero/zotero-test-kit.ts";
+import { savedParagraph, testEssay } from "../essays/essay-test-kit.ts";
+
+async function addItem(
+  owner: User,
+  questId: GrimoireId,
+  listId: PassageId,
+  text: string,
+): Promise<void> {
+  await writePassageContents(owner.id, questId, listId, { kind: "add", text });
+}
+
+async function addParagraph(
+  owner: User,
+  essay: EssayAddress,
+  content: string,
+): Promise<void> {
+  savedParagraph(await saveParagraph(owner.id, essay, { text: content }));
+}
+
+describe("a quest's list summaries", () => {
+  test("hold what each list of every kind holds, empty lists included", async () => {
+    const [owner, outsider] = await Promise.all([testUser(), testUser()]);
+    const zotero = await zoteroGrimoire(owner, {
+      items: [
+        { bib: bookBib("Austen, Jane", "Emma") },
+        { bib: bookBib("Brontë, Anne", "Agnes Grey") },
+      ],
+    });
+    const { questId } = zotero;
+    const counts = await savedPassage(owner.id, questId, {
+      name: "Counts",
+      type: "tally",
+    });
+    const drafted = await testEssay(owner.id, questId, "River towns");
+    await testEssay(owner.id, questId, "Not started");
+    await addParagraph(owner, drafted, "Water rose a foot.");
+    await addParagraph(owner, drafted, "It fell by morning.");
+    const { tasks } = await startingPassages(owner.id, questId);
+    await addItem(owner, questId, tasks.id, "Find a map");
+    await addItem(owner, questId, counts.id, "Words written");
+    await addItem(owner, questId, tasks.id, "Call Ana");
+    await addItem(owner, questId, tasks.id, "Return the books");
+    const [reference] = (await zoteroPassageOf(owner, zotero)).references;
+    requireTestCondition(reference !== undefined, "No reference was imported");
+    await editZoteroReference(
+      owner.id,
+      { questId, listId: zotero.listId, referenceId: reference.id },
+      { buried: true },
+    );
+
+    const folio = await readPassageSummaries(owner.id, questId);
+
+    expect(
+      folio?.passages.map(({ list, contents, essay, zotero: references }) => ({
+        name: list.name,
+        items: contents.map(({ text }) => text),
+        words: essay?.words,
+        buried: references?.map(({ buried }) => buried),
+      })),
+    ).toStrictEqual([
+      {
+        name: "Tasks",
+        items: ["Find a map", "Call Ana", "Return the books"],
+        words: undefined,
+        buried: undefined,
+      },
+      { name: "Ideas", items: [], words: undefined, buried: undefined },
+      { name: "Reading", items: [], words: undefined, buried: [true, false] },
+      {
+        name: "Counts",
+        items: ["Words written"],
+        words: undefined,
+        buried: undefined,
+      },
+      { name: "River towns", items: [], words: 8, buried: undefined },
+      { name: "Not started", items: [], words: 0, buried: undefined },
+    ]);
+    expect(folio?.tallies?.tallies.map(({ text }) => text)).toStrictEqual([
+      "Words written",
+    ]);
+    await expect(
+      readPassageSummaries(outsider.id, questId),
+    ).resolves.toBeUndefined();
+  });
+});

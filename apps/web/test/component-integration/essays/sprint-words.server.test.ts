@@ -1,18 +1,23 @@
 import { describe, expect, test } from "vitest";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { readSprintWords } from "@/server/reads/timer/sprint-word-store.ts";
-import { saveTimeZone } from "@/server/writes/accounts/users-store.ts";
-import { saveParagraph } from "@/server/writes/essays/essay-store.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
-import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
+import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
+import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
+import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { writeExpiresRead } from "../test-database/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
+import { signIn } from "../test-database/session-test-kit.ts";
 import { savedParagraph, testEssay } from "./essay-test-kit.ts";
 
 const MIDNIGHT = Date.parse("2026-11-15T08:00:00Z");
 const MINUTE = 60_000;
+const HOUR: number = 60 * MINUTE;
+const DAY = 86_400_000;
 const GLOBAL = { startMs: 0, workMinutes: 4, breakMinutes: 1 };
 const BEFORE_MIDNIGHT: TimerSchedule = {
   startMs: MIDNIGHT - MINUTE,
@@ -58,30 +63,30 @@ describe("sprint words", () => {
       BEFORE_MIDNIGHT,
       BEFORE_MIDNIGHT.startMs,
     );
-    const paused = changeFollowedTimer(before, undefined, MIDNIGHT - 1);
-    const resumed = changeFollowedTimer(paused, BEFORE_MIDNIGHT, MIDNIGHT);
+    const replaced = changeFollowedTimer(before, GLOBAL, MIDNIGHT - 1);
+    const rejoined = changeFollowedTimer(replaced, BEFORE_MIDNIGHT, MIDNIGHT);
     const grimoireTimers = changeFollowedTimer(
-      resumed,
+      rejoined,
       AFTER_RESTART,
       AFTER_RESTART.startMs,
     );
     const global = changeFollowedTimer([], GLOBAL, MIDNIGHT);
     function readGrimoire(): ReturnType<typeof readSprintWords> {
-      return readSprintWords(writer.id, quest.id, grimoireTimers, at(WORK_END));
+      return readSprintWords(writer, quest.id, grimoireTimers, at(WORK_END));
     }
 
     await expect(
-      readSprintWords(outsider.id, quest.id, grimoireTimers, at(WORK_END)),
+      readSprintWords(outsider, quest.id, grimoireTimers, at(WORK_END)),
     ).resolves.toBeUndefined();
     await expect(
-      readSprintWords(outsider.id, undefined, global, at(WORK_END)),
+      readSprintWords(outsider, undefined, global, at(WORK_END)),
     ).resolves.toBeUndefined();
     expect((await readGrimoire())?.sprints).toMatchObject([
       { startMs: BEFORE_MIDNIGHT.startMs, words: 6, writtenToday: false },
     ]);
 
     await expect(
-      writeExpiresRead(readGrimoire, () =>
+      doesWriteExpireRead(readGrimoire, () =>
         saveParagraph(
           writer.id,
           address,
@@ -114,11 +119,84 @@ describe("sprint words", () => {
       ],
     });
     await expect(
-      readSprintWords(writer.id, undefined, global, at(WORK_END)),
+      readSprintWords(writer, undefined, global, at(WORK_END)),
     ).resolves.toMatchObject({
       timeZone: "UTC",
       sprints: [{ startMs: MIDNIGHT, words: -1, writtenToday: true }],
     });
     expect((await readExperience(writer.id)).counts.writing).toBe(0);
+  });
+
+  // Kiritimati's day starts 14 hours before UTC's, and the day of the zone
+  // west of it all 12 hours after.
+  test.for([
+    ["Pacific/Kiritimati", "2026-11-14T10:00:00Z"],
+    ["Etc/GMT+12", "2026-11-14T12:00:00Z"],
+    ["Asia/Kolkata", "2026-11-14T18:30:00Z"],
+  ] as const)(
+    "a quest's sprints count from the start of the day in %s",
+    async ([timeZone, midnight]) => {
+      const owner = await testUser();
+      await saveTimeZone(owner.id, timeZone);
+      const quest = await testData(owner).quest("Rivers");
+      const address = await testEssay(owner.id, quest.id, "Rivers");
+      const dayStart = Date.parse(midnight);
+      const now = new Date(dayStart + DAY - 1);
+      const hourly = { startMs: 0, workMinutes: 25, breakMinutes: 5 };
+      const timers = changeFollowedTimer([], hourly, dayStart - DAY);
+      await saveParagraph(
+        owner.id,
+        address,
+        { text: "the day before" },
+        new Date(dayStart - HOUR + 1),
+      );
+      await saveParagraph(
+        owner.id,
+        address,
+        { text: "today" },
+        new Date(dayStart),
+      );
+
+      await expect(
+        readSprintWords(owner, quest.id, timers, now),
+      ).resolves.toStrictEqual({
+        msUntilNextDay: 1,
+        timeZone,
+        sprints: [
+          { schedule: hourly, startMs: dayStart, words: 1, writtenToday: true },
+        ],
+      });
+    },
+  );
+
+  test("the timer's words come from every quest or from one, for the user's own account", async () => {
+    const user = await testUser();
+    const [first, second] = await Promise.all([
+      testData(user).quest("Rivers"),
+      testData(user).quest("Mountains"),
+    ]);
+    await signIn(user);
+    const everywhere = { account: user.id };
+    const inGrimoire = { account: user.id, questId: first.id };
+
+    await expect(readSprintWordsAction(everywhere)).resolves.toBeUndefined();
+
+    await startCurrentTimer(user.id, GLOBAL, true);
+    const essays = await Promise.all([
+      testEssay(user.id, first.id, "Rivers"),
+      testEssay(user.id, second.id, "Mountains"),
+    ]);
+    await Promise.all(
+      essays.map((address) =>
+        saveParagraph(user.id, address, { text: "one two" }, new Date()),
+      ),
+    );
+
+    await expect(readSprintWordsAction(everywhere)).resolves.toHaveProperty(
+      "sprints",
+    );
+    await expect(readSprintWordsAction(inGrimoire)).resolves.toHaveProperty(
+      "sprints",
+    );
   });
 });

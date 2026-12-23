@@ -1,15 +1,12 @@
 /// <reference types="vite/client" />
 // Every monster has a drawing in public/monsters/ that the licence notice
 // Credits links to names, and a style rule that shows it, and every file
-// there is a monster or badge drawing.
+// there is a monster drawing.
 
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
-import {
-  BADGE_MASK,
-  MONSTER_MASK,
-} from "@/components/features/fights/monster-art-classes.ts";
-import { MONSTERS } from "@/data/monsters.ts";
+import { MONSTER_MASK } from "@/components/features/fights/monster-art-classes.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
 
 const FILES: readonly string[] = Object.keys(
   import.meta.glob("/public/monsters/*", { query: "?url", import: "default" }),
@@ -26,15 +23,15 @@ const LICENSE: string = Object.values(
     eager: true,
   }),
 ).join("");
-const BADGES = new Set(MONSTERS.map(({ badge }) => badge));
-const DRAWINGS: readonly string[] = [
-  ...MONSTERS.map(({ id }) => `/monsters/${id}.svg`),
-  ...Array.from(BADGES, (badge) => `/monsters/${badge}.svg`),
-];
+const DRAWINGS: readonly string[] = MONSTERS.map(
+  ({ id }) => `/monsters/${id}.svg`,
+);
 
 describe("the monster drawings", () => {
-  test("include every monster and badge drawing in public/monsters/", () => {
-    expect([...FILES].sort()).toStrictEqual([...DRAWINGS].sort());
+  test("include every monster drawing in public/monsters/", () => {
+    expect([...FILES].sort((a, b) => a.localeCompare(b))).toStrictEqual(
+      [...DRAWINGS].sort((a, b) => a.localeCompare(b)),
+    );
   });
 
   test.each(MONSTERS)("shows $name as a silhouette", async ({ id }) => {
@@ -54,11 +51,7 @@ describe("the monster drawings", () => {
     expect(LICENSE).toContain("https://creativecommons.org/licenses/by/3.0/");
   });
 
-  test.each(MONSTERS)(
-    "shows $name using its registered masks",
-    ({ id, badge }) => {
-      expect(MONSTER_MASK[id]).toBe(`mask-[url(/monsters/${id}.svg)]`);
-      expect(BADGE_MASK[badge]).toBe(`mask-[url(/monsters/${badge}.svg)]`);
-    },
-  );
+  test.each(MONSTERS)("shows $name using its registered mask", ({ id }) => {
+    expect(MONSTER_MASK[id]).toBe(`mask-[url(/monsters/${id}.svg)]`);
+  });
 });

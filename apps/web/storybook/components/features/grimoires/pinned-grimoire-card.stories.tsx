@@ -2,11 +2,14 @@ import { fn } from "storybook/test";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
-import type { GrimoireListEntry } from "@/domain/grimoires/grimoire-list.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const THESIS_ID = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000751");
@@ -80,7 +83,6 @@ const THESIS_ENTRY: GrimoireListEntry = {
     name: "Thesis",
     createdAt: CREATED_AT,
     status: "active",
-    life: false,
     sharing: { kind: "shared" },
   },
   lastActive: new Date("2026-04-12T08:00:00Z"),
@@ -103,7 +105,6 @@ const LIFE_ENTRY: GrimoireListEntry = {
     name: "Life",
     createdAt: CREATED_AT,
     status: "active",
-    life: true,
     sharing: { kind: "private" },
   },
   lastActive: new Date("2026-04-12T08:00:00Z"),

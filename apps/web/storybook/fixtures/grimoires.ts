@@ -1,10 +1,13 @@
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
-import { NODE_ID, type OutlineNode } from "@/domain/essays/outline.ts";
-import { PASSAGE_ID, type Passage } from "@/domain/passages/passage.ts";
-import type { PassagePin } from "@/domain/passages/passage-pin-layout.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
-import { outlineSummary } from "@/shared/rules/essays/outline.ts";
+import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
+import {
+  PASSAGE_ID,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import { outlineSummary } from "@/util/features/essays/outline.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { THESIS_ID } from "./passages.ts";
 
 // Shared grimoire data for the stories of a grimoire's passage lists.

@@ -1,5 +1,5 @@
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import { SITE_COPY } from "@/copy/site.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
 import { named } from "../support/stable/named.ts";
 // The browser's Back and Forward buttons across the signed-in site, which
 // only the built site's App Router can show: its router cache, its
@@ -8,11 +8,14 @@ import { named } from "../support/stable/named.ts";
 // through.
 
 import { expect, type Page } from "@playwright/test";
-import { GRIMOIRE_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PROBLEMS_COPY } from "@/copy/problems.ts";
-import { SEARCH_COPY } from "@/copy/search.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import {
+  GRIMOIRE_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/copy/features/grimoires/grimoires.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
+import { SEARCH_COPY } from "@/copy/shared/search.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import {
@@ -82,7 +85,7 @@ test.describe("use_case_open_grimoire", () => {
       await expect(settings).toHaveCount(0);
     });
 
-    await test.step("Back walks the trail band back", async () => {
+    await test.step("going back walks the trail band back", async () => {
       await revisit(page, "back");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
@@ -94,7 +97,7 @@ test.describe("use_case_open_grimoire", () => {
       await expect(settings).toHaveCount(0);
     });
 
-    await test.step("Forward walks it forward again", async () => {
+    await test.step("going forward walks it forward again", async () => {
       await revisit(page, "forward");
       await expectTrail(page, "Garden", [
         HOME_COPY.headerLink,
@@ -143,7 +146,7 @@ test.describe("use_case_find_grimoire", () => {
 });
 
 test.describe("use_case_view_grimoires", () => {
-  test("the Grimoires page lists a grimoire with no open tasks and starts with Life pinned", async ({
+  test("the Grimoires page lists a grimoire with no open tasks and starts with nothing pinned", async ({
     account,
     page,
     testData,
@@ -157,7 +160,7 @@ test.describe("use_case_view_grimoires", () => {
     await expect(
       page
         .getByRole(...named("region", GRIMOIRES_PAGE_COPY.pinned))
-        .getByRole(...named("link", "Life")),
+        .getByText(GRIMOIRES_PAGE_COPY.emptyPins),
     ).toBeVisible();
     await expect(
       page.getByRole(...named("button", NEW_GRIMOIRE_COPY.open)),

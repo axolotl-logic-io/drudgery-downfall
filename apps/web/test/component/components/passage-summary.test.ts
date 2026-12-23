@@ -5,16 +5,16 @@ import {
   type PassageSummary,
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { GRIMOIRE_ID } from "@/domain/ids.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import {
   PASSAGE_ID,
   type Passage,
   type PassageId,
-} from "@/domain/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/passages/task.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+} from "@/domain/features/passages/passage.ts";
+import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("3f6c2a1e-8b4d-4c5e-9f0a-1b2c3d4e5f60");
 const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");
@@ -25,12 +25,12 @@ function list(id: PassageId, name: string, type: Passage["type"]): Passage {
   return { id, position: 0, name, type, version: 0 };
 }
 
-function item(id: string, text: string, checkedOff = false): Task {
+function item(id: string, text: string, isCheckedOff = false): Task {
   return {
     id: TASK_ID.parse(id),
     text,
     taskNumber: null,
-    checkedOff,
+    checkedOff: isCheckedOff,
     recurring: false,
     cadence: "daily",
     createdAt: new Date("2026-11-20T09:00:00Z"),

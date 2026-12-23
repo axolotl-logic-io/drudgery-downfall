@@ -8,22 +8,22 @@ import {
   useState,
 } from "react";
 import { z } from "zod";
-import { startCurrentTimerAction } from "@/actions/timer/current-timer-actions.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { USER_ID, type UserId } from "@/domain/ids.ts";
+import { startCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
+import { GLOBAL_START_MS } from "@/constants/features/timer/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   CURRENT_TIMER,
   type CurrentTimer,
-} from "@/domain/timer/current-timer.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { useTimerNow } from "@/hooks/use-timer-now.ts";
-import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
-import { useTimerSync } from "@/hooks/use-timer-sync.ts";
-import { systemNowMs } from "@/shared/clock.ts";
-import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
-import { activeTimer } from "@/shared/rules/timer/sprints.ts";
+} from "@/domain/features/timer/current-timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
+import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
+import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
+import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
+import { activeTimer } from "@/util/features/timer/sprints.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 
@@ -84,7 +84,9 @@ function CurrentTimerProvider({
   );
 
   let { history } = initial;
-  if (received.revision > initial.revision) {
+  // At the same revision, keep the history object that is already shown, so
+  // its sprint words stay.
+  if (received.revision >= initial.revision) {
     ({ history } = received);
   }
   const schedule = activeTimer(history);

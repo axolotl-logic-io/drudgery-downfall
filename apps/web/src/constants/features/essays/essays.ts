@@ -1,0 +1,6 @@
+const MAX_ESSAY_WORD_GOAL = 2_147_483_647;
+const WORDS_PER_PARAGRAPH = 150;
+// The most characters a paragraph holds.
+const PARAGRAPH_MAX = 10_000;
+
+export { MAX_ESSAY_WORD_GOAL, PARAGRAPH_MAX, WORDS_PER_PARAGRAPH };

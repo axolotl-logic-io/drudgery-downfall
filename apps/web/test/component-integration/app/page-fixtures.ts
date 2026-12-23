@@ -1,7 +1,7 @@
-// Stored quests for the page tests, shaped as the quest store returns
+// Stored quests for the page tests, shaped as the quest reads return
 // them, with fixed canonical UUID ids from the id fixtures.
 
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
 const FOX_GRIMOIRE: Grimoire = {
@@ -9,7 +9,6 @@ const FOX_GRIMOIRE: Grimoire = {
   name: "Low-poly fox",
   createdAt: new Date("2026-10-09T12:00:00Z"),
   status: "active",
-  life: false,
   sharing: { kind: "private" },
 };
 

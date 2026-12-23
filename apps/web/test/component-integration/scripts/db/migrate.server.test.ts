@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { openPool } from "@/server/infrastructure/db/client.ts";
+import { openPool } from "@/server/shared/db/client.ts";
 import { scratchDatabase } from "../../../../scripts/db/database-names.ts";
 import {
   dropDatabase,
@@ -27,7 +27,7 @@ describe("database migrate", () => {
       }
 
       await expect(migrationState(database.url)).resolves.toBe("diverged");
-      await expect(prepareDatabase(database)).resolves.toBe(true);
+      await expect(prepareDatabase(database)).resolves.toBe("reset");
       await expect(migrationState(database.url)).resolves.toBe("current");
     } finally {
       await dropDatabase(database);

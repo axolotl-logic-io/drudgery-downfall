@@ -1,21 +1,21 @@
 import ts from "typescript";
 import { describe, expect, test } from "vitest";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { GRIMOIRES_PAGE_COPY } from "@/copy/grimoires-page.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import { PASSAGE_PAGE_COPY } from "@/copy/passage-page.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { SCHEDULES_COPY } from "@/copy/schedules.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 
 const COPY_MODULES = import.meta.glob<Record<string, unknown>>(
-  "/src/copy/*.ts",
+  "/src/copy/**/*.ts",
   { eager: true },
 );
 const SPECS = import.meta.glob<string>(
@@ -129,7 +129,7 @@ function literals(expression: ts.Expression): readonly ts.StringLiteralLike[] {
   return [];
 }
 
-describe("UI copy", () => {
+describe("copy in browser tests", () => {
   test("test lookups and assertions reference product copy by name", () => {
     const names = copyNames();
     const diagnostics: string[] = [];
@@ -144,14 +144,15 @@ describe("UI copy", () => {
         if (ts.isCallExpression(node)) {
           for (const literal of copyArguments(node).flatMap(literals)) {
             const matches = names.get(literal.text);
-            if (matches !== undefined) {
-              const { line } = ast.getLineAndCharacterOfPosition(
-                literal.getStart(ast),
-              );
-              diagnostics.push(
-                `${file}:${line + 1}: replace ${JSON.stringify(literal.text)} with ${matches.join(" or ")}`,
-              );
+            if (matches === undefined) {
+              continue;
             }
+            const { line } = ast.getLineAndCharacterOfPosition(
+              literal.getStart(ast),
+            );
+            diagnostics.push(
+              `${file}:${line + 1}: replace ${JSON.stringify(literal.text)} with ${matches.join(" or ")}`,
+            );
           }
         }
         ts.forEachChild(node, visit);
@@ -184,7 +185,12 @@ const TUTORIALS: readonly (readonly [string, string, readonly string[]])[] = [
   [
     "HOME_COPY.noTasks(weekly, false)",
     HOME_COPY.noTasks("weekly", false),
-    [PASSAGES_COPY.kinds.task, GRIMOIRES_PAGE_COPY.name, NEW_PASSAGE],
+    [
+      PASSAGES_COPY.kinds.task,
+      GRIMOIRES_PAGE_COPY.name,
+      NEW_GRIMOIRE_COPY.open,
+      NEW_PASSAGE,
+    ],
   ],
   [
     "GRIMOIRES_PAGE_COPY.emptyPins",
@@ -294,7 +300,7 @@ const NAMED: readonly (readonly [string, string, string])[] = TUTORIALS.flatMap(
 const GOAL_FIRST = /^To /u;
 const POINTER_WORDS = /\b(?:click|tap)/iu;
 
-describe("Empty-state tutorials", () => {
+describe("tutorials in empty states", () => {
   test.each(TUTORIALS)("%s puts the goal first", (_, text) => {
     expect(text).toMatch(GOAL_FIRST);
     expect(text).not.toMatch(POINTER_WORDS);

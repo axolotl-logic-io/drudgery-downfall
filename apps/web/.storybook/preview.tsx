@@ -2,7 +2,11 @@ import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/nextjs-vite";
 import type { PartialStoryFn, StoryContext } from "storybook/internal/csf";
-import { DEFAULT_THEME, findTheme, THEMES } from "@/shared/themes/themes.ts";
+import {
+  DEFAULT_THEME,
+  findTheme,
+  THEMES,
+} from "@/components/features/appearance/themes.ts";
 import { ThemedStory } from "./themed-story.tsx";
 import "../src/app/globals.css";
 

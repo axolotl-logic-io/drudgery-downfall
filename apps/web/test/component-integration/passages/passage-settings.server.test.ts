@@ -1,12 +1,15 @@
 import { describe, expect, test } from "vitest";
-import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { readTasksNow } from "@/server/reads/passages/task-reads.ts";
-import { readExperience } from "@/server/writes/experience/experience-store.ts";
+import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import {
+  readPassages,
+  readTasksNow,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { formOf } from "../test-database/form-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
@@ -78,11 +81,7 @@ describe("list settings", () => {
   test("use_case_passage_kinds", async () => {
     const owner = await testUser();
     const { id: questId } = await testData(owner).quest("Garden");
-    const [tasks, ideas] = await readPassages(owner.id, questId);
-    requireTestCondition(
-      tasks !== undefined && ideas !== undefined,
-      "The starting lists were not saved",
-    );
+    const { tasks, ideas } = await startingPassages(owner.id, questId);
     await signIn(owner);
     function settings(list: Passage, type: string): Record<string, string> {
       return {
@@ -173,10 +172,9 @@ describe("list settings", () => {
     const { her: owner, herData: data, other: stranger } = await twoUsers();
     const quest = await data.quest("Workshop");
     const { id: questId } = quest;
-    const [source, destination] = await readPassages(owner.id, questId);
-    requireTestCondition(
-      source !== undefined && destination !== undefined,
-      "The starting lists were not saved",
+    const { tasks: source, ideas: destination } = await startingPassages(
+      owner.id,
+      questId,
     );
 
     const second = await data.task(quest, "Second");

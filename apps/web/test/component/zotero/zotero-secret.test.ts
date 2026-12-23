@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { USER_ID } from "@/domain/ids.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
 import {
   openZoteroSecret,
   sealZoteroSecret,
-} from "@/server/infrastructure/zotero/zotero-secret.ts";
+} from "@/server/features/zotero/api/zotero-secret.ts";
 
-describe("Zotero credential encryption", () => {
+describe("encryption of Zotero credentials", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });

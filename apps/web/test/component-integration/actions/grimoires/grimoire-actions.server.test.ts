@@ -1,16 +1,19 @@
 // Starting quests, in the test database: what New quest makes from a name
-// and an optional Why, as the stores give it to the pages.
+// and an optional Why, as the reads give it to the pages.
 
 import { describe, expect, test } from "vitest";
-import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
-import { GRIMOIRES_COPY, NEW_GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { Grimoire } from "@/domain/grimoires/grimoire.ts";
-import { readPassages } from "@/server/reads/passages/passage-reads.ts";
-import { listGrimoires } from "@/server/writes/grimoires/store.ts";
-import { GRIMOIRE_NAME_MAX_LENGTH } from "@/shared/constants/grimoires.ts";
+import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/constants/features/grimoires/grimoires.ts";
+import {
+  GRIMOIRES_COPY,
+  NEW_GRIMOIRE_COPY,
+} from "@/copy/features/grimoires/grimoires.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import { listGrimoires } from "../../../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
+import { readPassages } from "../../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../../test-database/navigation-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
@@ -20,7 +23,6 @@ const WHY_FIELD_LIMIT = 2000;
 interface StartRequest {
   readonly submissionId: string;
   readonly name: string;
-  readonly templateId: string;
   readonly motivation?: string;
 }
 
@@ -31,9 +33,14 @@ function startRequest(
   return {
     submissionId: crypto.randomUUID(),
     name,
-    templateId: "starter",
     ...others,
   };
+}
+
+async function signedInUser(): Promise<User> {
+  const user = await testUser();
+  await signIn(user);
+  return user;
 }
 
 async function startGrimoire(
@@ -65,31 +72,20 @@ describe("use_case_view_grimoires", () => {
 });
 
 describe("use_case_new_grimoire", () => {
-  test("opens its quest with the starting scrolls", async () => {
-    const user = await testUser();
-    await signIn(user);
+  test("opens its quest without passages", async () => {
+    const user = await signedInUser();
 
     const started = await startGrimoire(user, startRequest("Learn Spanish"));
 
     expect(started).toMatchObject({
       name: "Learn Spanish",
       status: "active",
-      life: false,
     });
-    expect(
-      (await readPassages(user.id, started.id)).map(({ name, type }) => ({
-        name,
-        type,
-      })),
-    ).toStrictEqual([
-      { name: "Tasks", type: "task" },
-      { name: "Ideas", type: "task" },
-    ]);
+    await expect(readPassages(user.id, started.id)).resolves.toStrictEqual([]);
   });
 
   test("keeps the optional Why, trimmed, as its starting context", async () => {
-    const user = await testUser();
-    await signIn(user);
+    const user = await signedInUser();
 
     const started = await startGrimoire(
       user,
@@ -100,8 +96,7 @@ describe("use_case_new_grimoire", () => {
   });
 
   test("without a Why, its starting context is empty", async () => {
-    const user = await testUser();
-    await signIn(user);
+    const user = await signedInUser();
 
     const started = await startGrimoire(user, startRequest("Knit"));
 
@@ -109,8 +104,7 @@ describe("use_case_new_grimoire", () => {
   });
 
   test("the Why can fill the 2000-character field", async () => {
-    const user = await testUser();
-    await signIn(user);
+    const user = await signedInUser();
     const motivation = "🦊".repeat(WHY_FIELD_LIMIT / 2);
 
     const started = await startGrimoire(
@@ -121,30 +115,8 @@ describe("use_case_new_grimoire", () => {
     expect(started.startingContext).toBe(motivation);
   });
 
-  test("a Why beyond the field limit is refused without creating a grimoire", async () => {
-    const user = await testUser();
-    await signIn(user);
-    const motivation = `${"🦊".repeat(WHY_FIELD_LIMIT / 2)}a`;
-
-    await expect(
-      startGrimoireAction(startRequest("Knit", { motivation })),
-    ).resolves.toBe("Use a shorter Why, of at most 2,000 characters.");
-    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-  });
-
-  test("a grimoire name must fit on one line", async () => {
-    const user = await testUser();
-    await signIn(user);
-
-    await expect(startGrimoireAction(startRequest("Fox\nden"))).resolves.toBe(
-      "Keep the grimoire name on one line.",
-    );
-    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-  });
-
   test("each start is a quest of its own", async () => {
-    const user = await testUser();
-    await signIn(user);
+    const user = await signedInUser();
 
     const first = await startGrimoire(user, startRequest("Learn Spanish"));
     const second = await startGrimoire(user, startRequest("Learn Spanish"));
@@ -154,8 +126,7 @@ describe("use_case_new_grimoire", () => {
   });
 
   test("a concurrent duplicate submission creates one quest", async () => {
-    const user = await testUser();
-    await signIn(user);
+    const user = await signedInUser();
     const request = startRequest("Learn Spanish");
 
     const outcomes = await Promise.allSettled([
@@ -182,51 +153,57 @@ describe("use_case_new_grimoire", () => {
       `/grimoires/${quest.id}`,
     );
 
-    const other = await testUser();
-    await signIn(other);
+    const other = await signedInUser();
     const otherGrimoire = await startGrimoire(other, request);
 
     expect(otherGrimoire.id).not.toBe(quest.id);
   });
-
-  test("a request without a well-formed submission ID is refused", async () => {
-    const user = await testUser();
-    await signIn(user);
-
-    await expect(
-      startGrimoireAction({ ...startRequest("Knit"), submissionId: "quest-1" }),
-    ).resolves.toBe(NEW_GRIMOIRE_COPY.invalid);
-    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-  });
 });
 
-describe("use_case_new_grimoire_without_name", () => {
-  test("a name of only spaces asks for a name and makes nothing", async () => {
-    const user = await testUser();
-    await signIn(user);
+// Each request is the whole form with one field that is refused.
+test.each([
+  {
+    name: "use_case_new_grimoire: a Why beyond the field limit",
+    request: startRequest("Knit", {
+      motivation: `${"🦊".repeat(WHY_FIELD_LIMIT / 2)}a`,
+    }),
+    answer: "Use a shorter Why, of at most 2,000 characters.",
+  },
+  {
+    name: "use_case_new_grimoire: a name on two lines",
+    request: startRequest("Fox\nden"),
+    answer: "Keep the grimoire name on one line.",
+  },
+  {
+    name: "use_case_new_grimoire: a submission ID that is not well formed",
+    request: { ...startRequest("Knit"), submissionId: "quest-1" },
+    answer: NEW_GRIMOIRE_COPY.invalid,
+  },
+  {
+    name: "use_case_new_grimoire_without_name: a name of only spaces",
+    request: startRequest("   "),
+    answer: GRIMOIRES_COPY.needsName,
+  },
+  {
+    name: "use_case_new_grimoire_name_too_long: a name longer than the limit",
+    request: startRequest("Fox ".repeat(GRIMOIRE_NAME_MAX_LENGTH)),
+    answer: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX_LENGTH),
+  },
+  {
+    name: "use_case_new_grimoire_name_too_long: one fox emoji beyond the limit",
+    request: startRequest("🦊".repeat(GRIMOIRE_NAME_MAX_LENGTH / 2 + 1)),
+    answer: GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX_LENGTH),
+  },
+])("$name is refused and makes nothing", async ({ request, answer }) => {
+  const user = await signedInUser();
 
-    await expect(startGrimoireAction(startRequest("   "))).resolves.toBe(
-      GRIMOIRES_COPY.needsName,
-    );
-    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-  });
+  await expect(startGrimoireAction(request)).resolves.toBe(answer);
+  await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
 });
 
 describe("use_case_new_grimoire_name_too_long", () => {
-  test("a name longer than the limit is refused and makes nothing", async () => {
-    const user = await testUser();
-    await signIn(user);
-    const name = "Fox ".repeat(GRIMOIRE_NAME_MAX_LENGTH);
-
-    await expect(startGrimoireAction(startRequest(name))).resolves.toBe(
-      GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX_LENGTH),
-    );
-    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
-  });
-
   test("a name of exactly the limit, once trimmed, is made", async () => {
-    const user = await testUser();
-    await signIn(user);
+    const user = await signedInUser();
     const name = "f".repeat(GRIMOIRE_NAME_MAX_LENGTH);
 
     const started = await startGrimoire(user, startRequest(`  ${name}  `));
@@ -235,14 +212,8 @@ describe("use_case_new_grimoire_name_too_long", () => {
   });
 
   test("the limit counts UTF-16 code units, as the name field does, so a fox emoji counts as 2", async () => {
-    const user = await testUser();
-    await signIn(user);
+    const user = await signedInUser();
     const atLimit = "🦊".repeat(GRIMOIRE_NAME_MAX_LENGTH / 2);
-
-    await expect(
-      startGrimoireAction(startRequest(`${atLimit}🦊`)),
-    ).resolves.toBe(GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX_LENGTH));
-    await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
 
     const started = await startGrimoire(user, startRequest(atLimit));
 

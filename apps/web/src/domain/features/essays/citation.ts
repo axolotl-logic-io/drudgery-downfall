@@ -1,0 +1,56 @@
+import { z } from "zod";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import {
+  type WorksCitedEntry,
+  ZOTERO_REFERENCE_ID,
+} from "@/domain/features/zotero/zotero.ts";
+import type {
+  CITATION_REFERENCE_FIELDS,
+  StoredCitation,
+} from "@/server/features/essays/citation-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
+
+const LINE_BREAK = /[\r\n\u2028\u2029]/u;
+const CITATION_TEXT_MAX = 80;
+const CITATION_TEXT = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(
+    (text) =>
+      !LINE_BREAK.test(text) && Array.from(text).length <= CITATION_TEXT_MAX,
+  );
+
+const CITATION_CHANGE = z.object({
+  id: z.guid().toLowerCase(),
+  referenceId: ZOTERO_REFERENCE_ID.optional(),
+  ownText: CITATION_TEXT.nullable(),
+});
+type CitationChange = z.infer<typeof CITATION_CHANGE>;
+
+interface CitationText {
+  readonly id: string;
+  readonly text: string;
+}
+
+interface Citation
+  extends CitationText,
+    Pick<StoredCitation, "referenceId" | "defaultText" | "ownText"> {
+  readonly href: string | null;
+  readonly entry: WorksCitedEntry;
+}
+
+type CitationReference = Row<typeof CITATION_REFERENCE_FIELDS>;
+
+interface CitationCollection extends Pick<Passage, "id" | "name"> {
+  readonly references: readonly CitationReference[];
+}
+
+export type {
+  Citation,
+  CitationChange,
+  CitationCollection,
+  CitationReference,
+  CitationText,
+};
+export { CITATION_CHANGE, CITATION_TEXT };

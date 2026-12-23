@@ -1,20 +1,22 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback } from "react";
+import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
-import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
-import type { EditorOptions } from "@/components/ui/editable-list-contract.ts";
-import { EDITABLE_LIST_COPY } from "@/copy/editable-list.ts";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { Passage } from "@/domain/passages/passage.ts";
-import type { Task, TaskChange } from "@/domain/passages/task.ts";
-import type { Cadence } from "@/domain/streaks/streaks.ts";
-import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
-import { sameText } from "@/shared/rules/passages/task-text.ts";
+import {
+  TASK_EDITOR,
+  validateNewText,
+} from "@/components/features/passages/task-editor.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 
 import { TaskComposer } from "./task-composer.tsx";
 
@@ -61,32 +63,22 @@ function TaskDialog({
     }
   }
 
-  const validate = useCallback(
-    (text: string): ReturnType<EditorOptions["validate"]> => {
-      const checked = TASK_EDITOR.validate(text);
-      if ("text" in checked && !sameText({ text: initial }, checked.text)) {
-        const same = contents.find((item) => sameText(item, checked.text));
-        if (same !== undefined) {
-          return { problem: ADD_COPY.already(same.text, same.checkedOff) };
-        }
-      }
-      return checked;
-    },
-    [contents, initial],
-  );
+  function validate(text: string): ReturnType<EditorOptions["validate"]> {
+    return validateNewText(contents, text, initial);
+  }
   const save = useCallback(
     ({ text, cadence }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       let change: TaskChange;
       if (choice.kind === "edit") {
-        const cadenceChanged = type === "task" && cadence !== initialCadence;
-        if (text === choice.item.text && !cadenceChanged) {
+        const hasCadenceChanged = type === "task" && cadence !== initialCadence;
+        if (text === choice.item.text && !hasCadenceChanged) {
           return Promise.resolve(true);
         }
         change = {
           kind: "edit",
           id: choice.item.id,
           text,
-          ...(cadenceChanged && { cadence: cadence ?? null }),
+          ...(hasCadenceChanged && { cadence: cadence ?? null }),
         };
       } else {
         change = {
@@ -121,13 +113,11 @@ function TaskDialog({
         cancelLabel: PASSAGES_COPY.cancel,
         submitLabel,
         pending,
-        modal: {
-          title,
-          closeLabel: PASSAGES_COPY.close,
-          trigger: null,
-          initiallyOpen: true,
-          onCloseAutoFocus: closed,
-        },
+        title,
+        closeLabel: PASSAGES_COPY.close,
+        trigger: null,
+        initiallyOpen: true,
+        onCloseAutoFocus: closed,
       }}
     />
   );

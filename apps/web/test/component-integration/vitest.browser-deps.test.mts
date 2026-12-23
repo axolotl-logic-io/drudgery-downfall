@@ -1,7 +1,5 @@
 // @vitest-environment node
-// An .mts file, as vitest.config.mts is: tsc reads it after the .ts files, so
-// the browser matcher types vitest/node brings in don't replace the
-// toHaveTextContent(RegExp) that test/component-integration/browser-matchers.d.ts gives the specs.
+// An .mts file, as the vitest.browser-deps.mts it tests is.
 import { afterEach, describe, expect, test } from "vitest";
 import type { ViteUserConfig } from "vitest/config";
 import { createViteServer } from "vitest/node";
@@ -43,7 +41,7 @@ async function serverWith(
   return server;
 }
 
-describe("Vitest Browser dependencies", () => {
+describe("the list of pre-bundled browser test dependencies", () => {
   afterEach(async () => {
     await Promise.all(servers.splice(0).map((server) => server.close()));
   });

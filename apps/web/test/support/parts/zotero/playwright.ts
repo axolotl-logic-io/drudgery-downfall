@@ -1,12 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
-import { ZOTERO_COPY } from "@/copy/zotero.ts";
+import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { named } from "../../stable/named.ts";
 import { click } from "../../stable/playwright.ts";
 
 // Wait for this Sync's reply and for the List page to finish applying it.
 // The list and its last sync status still show the previous result in flight.
 async function syncZoteroPassage(page: Page): Promise<void> {
-  await test.step("Sync the Zotero List passage", async () => {
+  await test.step("syncing the Zotero List passage", async () => {
     const ready = page.getByRole(
       ...named("button", ZOTERO_COPY.list.sync, { disabled: false }),
     );

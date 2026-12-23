@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { setNameAction } from "@/actions/accounts/profile.ts";
-import { ACCOUNT_COPY } from "@/copy/account.ts";
-import { findUserByEmail } from "@/server/writes/accounts/users-store.ts";
-import { testUser } from "../../../support/test-database/user-test-kit.ts";
-
+import { setNameAction } from "@/actions/features/accounts/profile.ts";
+import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
+import {
+  findUserByEmail,
+  testUser,
+} from "../../../support/test-database/user-test-kit.ts";
+import { formOf } from "../../test-database/form-test-kit.ts";
 import { signIn } from "../../test-database/session-test-kit.ts";
 
 describe("set name", () => {
@@ -11,9 +13,7 @@ describe("set name", () => {
     const user = await testUser();
     const other = await testUser();
     await signIn(user);
-    const form = new FormData();
-    form.set("name", "  Mabel ");
-    form.set("userId", other.id);
+    const form = formOf({ name: "  Mabel ", userId: other.id });
 
     await expect(setNameAction({ kind: "idle" }, form)).resolves.toStrictEqual({
       kind: "saved",
@@ -29,7 +29,7 @@ describe("set name", () => {
 
     await expect(setNameAction({ kind: "idle" }, form)).resolves.toStrictEqual({
       kind: "invalid",
-      message: ACCOUNT_COPY.nameBraces,
+      message: ACCOUNT_COPY.nameProblems.braces,
     });
     await expect(findUserByEmail(user.email)).resolves.toMatchObject({
       name: "Mabel",

@@ -19,7 +19,7 @@ import {
   emailFromAddressEnvironment,
   isContinuousIntegration,
   readEmailFromAddress,
-} from "./src/server/infrastructure/env.ts";
+} from "./src/server/shared/env.ts";
 import { SYSTEM_TEST_TIMEOUT_MS } from "./test/support/test-timeouts.mts";
 
 const CPUS_PER_WORKER = 2;
@@ -46,8 +46,8 @@ function testFiles(): string[] {
   }
 }
 
-const helperTests = selection === "playwright-helpers";
-const liveServices = selection === "system-integration";
+const isHelperRun = selection === "playwright-helpers";
+const isLiveServiceRun = selection === "system-integration";
 // Playwright clears test output before starting web servers and replaces
 // HTML output when writing the report. Both directories belong to this run.
 const runId = playwrightRunId();
@@ -85,7 +85,7 @@ function runSettings(): RunSettings {
 
 // The runner, its workers and the web server all use the system suite's
 // database and email outbox.
-if (!helperTests) {
+if (!isHelperRun) {
   applySuiteEnvironment("system", runId);
 }
 
@@ -111,7 +111,7 @@ function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
     timeout: SERVER_START_TIMEOUT_MS,
     env: serverEmailEnvironment,
   } as const;
-  if (liveServices) {
+  if (isLiveServiceRun) {
     return [site];
   }
   return [
@@ -134,14 +134,14 @@ function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
 }
 
 function suiteBaseUrl(): string | undefined {
-  if (helperTests) {
+  if (isHelperRun) {
     return "https://playwright-helpers.test";
   }
   return playwrightSiteOrigin();
 }
 
 function suiteWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
-  if (helperTests) {
+  if (isHelperRun) {
     return [];
   }
   return testWebServers();

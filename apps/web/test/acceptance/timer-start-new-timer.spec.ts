@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { TIMER_COPY } from "@/copy/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { open } from "../support/stable/playwright.ts";
 

@@ -1,78 +1,33 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback } from "react";
-import { BackLink } from "@/components/ui/back-link.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
-import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
+import { BackLink } from "@/components/base/back-link.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { Heading } from "@/components/base/typography.tsx";
+import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
-  ParagraphConflict,
   ParagraphEditorView,
   ParagraphTarget,
-} from "@/domain/essays/paragraph.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+} from "@/domain/features/essays/paragraph.ts";
+import { useParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
+import { useParagraphDraft } from "@/hooks/features/essays/use-paragraph-draft.ts";
+import { useParagraphMove } from "@/hooks/features/essays/use-paragraph-move.ts";
+import { useParagraphNavigation } from "@/hooks/features/essays/use-paragraph-navigation.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import {
-  type ParagraphContext,
-  useParagraphContext,
-} from "@/hooks/use-paragraph-context.ts";
-import {
-  type ParagraphDraft,
-  useParagraphDraft,
-} from "@/hooks/use-paragraph-draft.ts";
-import { useParagraphMove } from "@/hooks/use-paragraph-move.ts";
-import { useParagraphNavigation } from "@/hooks/use-paragraph-navigation.ts";
-import { paragraphText } from "@/shared/text/essays/paragraph.ts";
-import { EssayDock } from "./essay-dock.tsx";
-import { DOCK_ACTION } from "./essay-dock-classes.ts";
+  CitationDetails,
+  CitationPicker,
+  CitationSheet,
+} from "./citation-sheet.tsx";
+import { OutlineDialog } from "./outline-dialog.tsx";
+import { ParagraphConflictPanel } from "./paragraph-conflict.tsx";
 import { ContextParagraph } from "./paragraph-context.tsx";
-import {
-  ParagraphCitationDialog,
-  ParagraphContextSheet,
-  ParagraphLeaveDialog,
-  ParagraphMoveDialog,
-} from "./paragraph-dialogs.tsx";
+import { ParagraphLeaveDialog } from "./paragraph-dialogs.tsx";
+import { ParagraphDock } from "./paragraph-dock.tsx";
 import { ParagraphField } from "./paragraph-field.tsx";
-
-function ConflictPanel({
-  conflict,
-  busy,
-  overwrite,
-  acceptSaved,
-}: {
-  readonly conflict: ParagraphConflict;
-  readonly busy: boolean;
-  readonly overwrite: () => void;
-  readonly acceptSaved: () => void;
-}): JSX.Element {
-  const time = conflict.savedAt;
-  return (
-    <aside className="wrap-anywhere grid min-w-0 content-start gap-2 rounded-control border border-line bg-background p-3">
-      <Alert>{COPY.conflict}</Alert>
-      <Heading as="h3">{COPY.savedText}</Heading>
-      <p className="text-muted text-sm">
-        {COPY.savedBy(conflict.savedBy ?? COPY.unknownWriter)}
-        <time dateTime={time.toISOString()}>
-          {time.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
-        </time>
-      </p>
-      <p className="whitespace-pre-wrap font-heading text-lg">
-        {conflict.latest === undefined && COPY.paragraphRemoved}
-        {conflict.latest !== undefined && paragraphText(conflict.latest)}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={overwrite}>
-          {COPY.saveAnyway}
-        </Button>
-        <Button variant="secondary" disabled={busy} onClick={acceptSaved}>
-          {COPY.acceptNewerText}
-        </Button>
-      </div>
-    </aside>
-  );
-}
 
 function SectionHeading({
   view: { section, current },
@@ -104,66 +59,62 @@ function SectionHeading({
   );
 }
 
-function ParagraphDock({
-  busy,
-  context: {
-    previous,
-    next,
-    contextMode,
-    contextOpen,
-    setContextOpen,
-    selectContext,
-  },
-  movePrevious,
-  moveNext,
-  openPicker,
+// The sheet that picks a citation's reference or edits the citation.
+function CitationDialog({
+  editor,
+  collections,
 }: {
-  readonly busy: boolean;
-  readonly context: ParagraphContext;
-  readonly movePrevious: () => void;
-  readonly moveNext: () => void;
-  readonly openPicker: ParagraphDraft["openPicker"];
-}): JSX.Element {
+  readonly editor: ReturnType<typeof useParagraphDraft>["citationEditor"];
+  readonly collections: ParagraphEditorView["collections"];
+}): JSX.Element | undefined {
+  const { citationSheet, activeCitation } = editor;
+  if (citationSheet === undefined) {
+    return undefined;
+  }
   return (
-    <EssayDock label={COPY.paragraphDock} paragraph={true}>
-      <Button
-        className={DOCK_ACTION}
-        size="sm"
-        variant="secondary"
-        disabled={busy || previous === undefined}
-        onClick={movePrevious}
-        icon="chevron-left"
-      >
-        {COPY.previous}
-      </Button>
-      <ParagraphContextSheet
-        busy={busy}
-        mode={contextMode}
-        open={contextOpen}
-        onOpenChange={setContextOpen}
-        select={selectContext}
-      />
-      <Button
-        className={DOCK_ACTION}
-        size="sm"
-        disabled={busy}
-        onClick={openPicker}
-        icon="sparkle"
-      >
-        {COPY.cite}
-      </Button>
-      <Button
-        className={DOCK_ACTION}
-        size="sm"
-        variant="secondary"
-        disabled={busy || next === undefined}
-        onClick={moveNext}
-        icon="chevron-right"
-      >
-        {COPY.next}
-      </Button>
-    </EssayDock>
+    <CitationSheet
+      picker={citationSheet.kind === "picker"}
+      close={editor.closeCitation}
+      restoreFocus={editor.restoreCitationFocus}
+    >
+      {citationSheet.kind === "picker" && (
+        <CitationPicker
+          collections={collections}
+          choose={editor.selectReference}
+        />
+      )}
+      {citationSheet.kind === "details" && activeCitation !== undefined && (
+        <CitationDetails
+          citation={activeCitation}
+          done={editor.editCitation}
+          remove={editor.removeCitation}
+          replace={editor.replaceCitation}
+        />
+      )}
+    </CitationSheet>
   );
+}
+
+// Why the last save or join failed, or that a refresh found the paragraph gone.
+function ParagraphProblem({
+  problem,
+  removed,
+  target,
+}: {
+  readonly problem: string;
+  readonly removed: boolean;
+  readonly target: ParagraphTarget;
+}): JSX.Element | undefined {
+  if (problem !== "") {
+    return <Alert>{problem}</Alert>;
+  }
+  if (!removed) {
+    return undefined;
+  }
+  if ("id" in target) {
+    return <Alert>{COPY.paragraphRemoved}</Alert>;
+  }
+  return <Alert>{COPY.unavailable}</Alert>;
 }
 
 function ParagraphEditor({
@@ -171,11 +122,14 @@ function ParagraphEditor({
   title,
   target,
   view,
+  removed = false,
 }: {
   readonly address: EssayAddress;
   readonly title: string;
   readonly target: ParagraphTarget;
   readonly view: ParagraphEditorView;
+  // The essay no longer has the paragraph, or the place for a new one.
+  readonly removed?: boolean;
 }): JSX.Element {
   const show = useNotification();
   const {
@@ -198,20 +152,7 @@ function ParagraphEditor({
     restoreLeaveFocus,
     saveAndLeave,
     discardAndLeave,
-    fieldRef,
-    citations,
-    activeMarker,
-    openPicker,
-    openCitation,
-    rememberCaret,
-    citationSheet,
-    activeCitation,
-    closeCitation,
-    restoreCitationFocus,
-    selectReference,
-    editCitation,
-    removeCitation,
-    replaceCitation,
+    citationEditor,
   } = useParagraphDraft(address, target, view, show);
   const {
     moveRef,
@@ -231,9 +172,9 @@ function ParagraphEditor({
     context,
   );
 
-  const saveHere = useCallback((): void => {
+  function saveHere(): void {
     save();
-  }, [save]);
+  }
   const join = useCallback((): void => {
     save({ join: true });
   }, [save]);
@@ -241,11 +182,7 @@ function ParagraphEditor({
     !busy && (dirty || saved === undefined) && conflict === undefined;
   const total = paragraphs.length + Number(current === undefined);
   return (
-    <PageWorkspace
-      inset="quest-without-bottom"
-      flow="grid gap-3"
-      className="list-page pb-paragraph-bottom sm:pb-0"
-    >
+    <PageWorkspace inset="quest-above-dock" gap={3} className="list-page">
       <header className="flex min-w-0 items-center justify-between gap-2">
         <BackLink
           className="min-w-0"
@@ -254,7 +191,7 @@ function ParagraphEditor({
         >
           {title}
         </BackLink>
-        <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 whitespace-nowrap font-heading text-muted tabular-nums">
+        <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 font-heading whitespace-nowrap text-muted tabular-nums">
           <span>{COPY.paragraphPlace(index + 1, total)}</span>
           <Button disabled={!canSave} onClick={saveHere}>
             {COPY.save}
@@ -281,17 +218,17 @@ function ParagraphEditor({
         data-conflict={conflict !== undefined}
       >
         <ParagraphField
-          fieldRef={fieldRef}
-          onCaret={rememberCaret}
-          citations={citations}
-          selectedMarker={activeMarker}
+          fieldRef={citationEditor.fieldRef}
+          onCaret={citationEditor.rememberCaret}
+          citations={citationEditor.citations}
+          selectedMarker={citationEditor.activeMarker}
           draft={draft}
           busy={busy || !hydrated}
           onText={edit}
-          onCitation={openCitation}
+          onCitation={citationEditor.openCitation}
         />
         {conflict !== undefined && (
-          <ConflictPanel
+          <ParagraphConflictPanel
             conflict={conflict}
             busy={busy}
             overwrite={overwrite}
@@ -308,17 +245,21 @@ function ParagraphEditor({
           open={openContext}
         />
       ))}
-      {problem !== "" && <Alert>{problem}</Alert>}
+      <ParagraphProblem
+        problem={problem}
+        removed={removed && !busy && conflict === undefined}
+        target={target}
+      />
       <ParagraphDock
         busy={busy}
         context={context}
         movePrevious={movePrevious}
         moveNext={moveNext}
-        openPicker={openPicker}
+        openPicker={citationEditor.openPicker}
       />
       {view.canJoin === true && (
         <Button
-          className="justify-self-start px-0 text-start"
+          className="-ms-1 self-start text-start"
           variant="link"
           disabled={busy || conflict !== undefined}
           onClick={join}
@@ -326,24 +267,19 @@ function ParagraphEditor({
           {COPY.join}
         </Button>
       )}
-      {citationSheet !== undefined && (
-        <ParagraphCitationDialog
-          sheet={citationSheet}
-          citation={activeCitation}
-          collections={view.collections}
-          close={closeCitation}
-          restoreFocus={restoreCitationFocus}
-          choose={selectReference}
-          done={editCitation}
-          remove={removeCitation}
-          replace={replaceCitation}
-        />
-      )}
+      <CitationDialog editor={citationEditor} collections={view.collections} />
       {moving && current !== undefined && (
-        <ParagraphMoveDialog
-          paragraph={current}
-          sectionId={view.sectionId}
-          sections={view.sections}
+        <OutlineDialog
+          mode={{
+            kind: "move",
+            node: {
+              id: current.id,
+              kind: "paragraph",
+              parentId: view.sectionId,
+              content: current.text,
+            },
+          }}
+          nodes={view.sections}
           busy={busy}
           problem={moveProblem}
           submit={submitMove}

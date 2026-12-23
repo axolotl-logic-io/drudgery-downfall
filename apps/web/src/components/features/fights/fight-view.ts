@@ -1,9 +1,13 @@
 import type { Route } from "next";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import type { FightInProgress } from "@/domain/fights/fight.ts";
-import type { DamageKinds } from "@/domain/fights/monsters.ts";
-import type { Activity, AtStake, FightResult } from "@/domain/health/health.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import type { FightInProgress } from "@/domain/features/fights/fight.ts";
+import type { DamageKinds } from "@/domain/features/fights/monsters.ts";
+import type {
+  Activity,
+  AtStake,
+  FightResult,
+} from "@/domain/features/health/health.ts";
 
 // Where to go to clear a blocker, and what the link says.
 interface BlockerAction {

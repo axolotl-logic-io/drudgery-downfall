@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { finishZoteroConnection } from "@/server/writes/zotero/zotero-connection.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
-import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
+import { HTTP_STATUS } from "@/constants/shared/http-status.ts";
+import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { finishZoteroConnection } from "@/server/features/zotero/zotero-connection.ts";
 
 // Where Zotero sends the user once they approved or declined access to
 // their library, with the temporary token this site gave them. Finishes

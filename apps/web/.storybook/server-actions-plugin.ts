@@ -103,10 +103,10 @@ function storybookServerActionsPlugin(): Plugin {
       }
       const label = serverActionsLabel(pathname);
       const exports = collectExportedValueNames(sourceFile);
-      const declarations = exports.map(
-        (name) =>
-          `export const ${name} = fn().mockName(${JSON.stringify(`${label}::${name}`)});`,
-      );
+      const declarations = exports.map((name) => {
+        const mockName = JSON.stringify(`${label}::${name}`);
+        return `export const ${name} = fn().mockName(${mockName});`;
+      });
       return [`import { fn } from "storybook/test";`, ...declarations].join(
         "\n",
       );

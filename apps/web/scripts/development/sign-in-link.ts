@@ -5,8 +5,9 @@
 // continuing from the link asks for a name, as sign-up does.
 //
 // The link is saved as Better Auth's magic-link plugin saves one
-// (src/server/auth/better-auth.ts): its token's hash in verifications,
-// working once, within 30 minutes. Runs after npm ci, so it may import pg.
+// (src/server/features/accounts/better-auth.ts): its token's hash in
+// verifications, working once, within 30 minutes. Runs after npm ci, so it may
+// import pg.
 import pg from "pg";
 import { DEVELOPER_EMAIL, DEVELOPER_NAME } from "./environment.ts";
 import {

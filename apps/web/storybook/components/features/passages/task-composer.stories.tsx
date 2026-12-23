@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
+import { Button } from "@/components/base/button.tsx";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
 import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
-import { Button } from "@/components/ui/button.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const validate: typeof TASK_EDITOR.validate = TASK_EDITOR.validate;
@@ -20,13 +20,11 @@ const meta = preview.meta({
     validate,
     save,
     dialog: {
-      modal: {
-        title: "Add a task",
-        closeLabel: "Close",
-        trigger: TRIGGER,
-        onCloseAutoFocus: keepFocus,
-        initiallyOpen: true,
-      },
+      title: "Add a task",
+      closeLabel: "Close",
+      trigger: TRIGGER,
+      onCloseAutoFocus: keepFocus,
+      initiallyOpen: true,
       cancelLabel: "Cancel",
       submitLabel: "Add",
       pending: "Adding…",
@@ -50,6 +48,5 @@ export const Repeating = meta.story({
   args: {
     dialog: undefined,
     repeat: { save: "Save", saving: "Saving…" },
-    multiline: true,
   },
 });

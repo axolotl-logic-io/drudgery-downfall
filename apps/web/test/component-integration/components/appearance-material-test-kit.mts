@@ -56,7 +56,7 @@ function pixelsInMaterial(
         localY - (bounds.height - radius),
         0,
       );
-      const outsideMaterial =
+      const isOutsideMaterial =
         localX <= ANTIALIAS_INSET ||
         localX >= bounds.width - ANTIALIAS_INSET ||
         localY <= ANTIALIAS_INSET ||
@@ -64,13 +64,14 @@ function pixelsInMaterial(
         (cornerX > 0 &&
           cornerY > 0 &&
           cornerX ** 2 + cornerY ** 2 >= (radius - ANTIALIAS_INSET) ** 2);
-      if (!outsideMaterial) {
-        const imageX = left - image.x + x;
-        const imageY = top - image.y + y;
-        const start = (imageY * image.width + imageX) * channels;
-        pixels.push(...data.subarray(start, start + channels));
-        positions.push(y * width + x);
+      if (isOutsideMaterial) {
+        continue;
       }
+      const imageX = left - image.x + x;
+      const imageY = top - image.y + y;
+      const start = (imageY * image.width + imageX) * channels;
+      pixels.push(...data.subarray(start, start + channels));
+      positions.push(y * width + x);
     }
   }
   return { width, height, channels: pixels, positions };

@@ -1,25 +1,13 @@
 import { Badlands } from "@/components/features/fights/badlands.tsx";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { MONSTERS } from "@/data/monsters.ts";
-import type { BestiaryRow } from "@/domain/fights/bestiary.ts";
-import { FIGHT_ID } from "@/domain/fights/fight.ts";
-import type { Monster, MonsterId } from "@/domain/fights/monsters.ts";
-import type { LocalDate } from "@/domain/streaks/streaks.ts";
-import { monsterById } from "@/shared/rules/fights/monsters.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { MONSTERS } from "@/data/features/fights/monsters.ts";
+import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
+import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import { GLUTTON, GNOME, TROGLODYTE } from "../../../fixtures/monsters.ts";
 
-function requireMonster(id: MonsterId): Monster {
-  const monster = monsterById(id);
-  if (monster === undefined) {
-    throw new Error(`Missing monster fixture: ${id}`);
-  }
-  return monster;
-}
-
-const GNOME: Monster = requireMonster("gnome");
-const GLUTTON: Monster = requireMonster("glutton");
-const TROGLODYTE: Monster = requireMonster("troglodyte");
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111112");
 const RECENT_SLAY: LocalDate = "2026-12-16";
 

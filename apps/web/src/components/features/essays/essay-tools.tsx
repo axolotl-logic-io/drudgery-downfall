@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { JSX } from "react";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Heading } from "@/components/base/typography.tsx";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { ESSAY_COPY } from "@/copy/essay.ts";
-import type { EssayAddress } from "@/domain/essays/essay-address.ts";
-import type { EssayToolsView } from "@/domain/essays/essay-words.ts";
-import { longWeekdayOf } from "@/shared/format/calendar-days.ts";
-import { signedWords } from "@/shared/format/signed-words.ts";
-import { essayExportPath } from "@/shared/paths/essay-path.ts";
+import { longWeekdayOf } from "@/components/features/home/calendar-days.ts";
+import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
+import { signedWords } from "@/copy/shared/signed-words.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
+import { essayExportPath } from "@/util/features/essays/essay-path.ts";
 
 const DAY_CELL = "border-line/50 border-b px-2 py-1.5";
 
@@ -22,14 +24,14 @@ function EssayTools({
   return (
     <div className="grid min-w-0 gap-2">
       {wordGoal === null && (
-        <p className="font-heading font-semibold text-2xl tabular-nums [&>span]:font-normal [&>span]:text-sm [&>span]:italic">
+        <p className="font-heading text-2xl font-semibold tabular-nums [&>span]:text-sm [&>span]:font-normal [&>span]:italic">
           {ESSAY_COPY.wordCount(count)}{" "}
           <span>{ESSAY_COPY.wordUnit(count)}</span>
         </p>
       )}
       {wordGoal !== null && (
-        <section className="grid gap-2 border-line/50 border-b pb-2">
-          <h2 className="font-heading font-semibold">{ESSAY_COPY.goals}</h2>
+        <section className="grid gap-2 border-b border-line/50 pb-2">
+          <Heading size="part">{ESSAY_COPY.goals}</Heading>
           <EssayGoalProgress
             wordGoal={wordGoal}
             words={count}
@@ -52,13 +54,16 @@ function EssayTools({
                 data-current={date === today}
               >
                 <th
-                  className={`${DAY_CELL} text-start font-normal`}
+                  className={mergeClasses(DAY_CELL, "text-start font-normal")}
                   scope="row"
                 >
                   <time dateTime={date}>{label}</time>
                 </th>
                 <td
-                  className={`${DAY_CELL} text-end font-semibold tabular-nums`}
+                  className={mergeClasses(
+                    DAY_CELL,
+                    "text-end font-semibold tabular-nums",
+                  )}
                 >
                   {signedWords(total)}
                 </td>

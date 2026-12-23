@@ -11,6 +11,8 @@ const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROOT = resolve(WEB_ROOT, "../..");
 const COMMAND_TIMEOUT_MS = 180_000;
 
+type StepOutcome = "succeeded" | "failed";
+
 interface CommandOptions {
   readonly cwd?: string;
   readonly timeout?: number;
@@ -18,9 +20,9 @@ interface CommandOptions {
   readonly show?: boolean;
 }
 
-// Whether the command succeeds. Its output is hidden unless shown, since a
+// Runs the command to its end. Its output is hidden unless shown, since a
 // tool's output may hold connection credentials.
-function command(
+function runCommand(
   program: string,
   args: readonly string[],
   {
@@ -28,7 +30,7 @@ function command(
     timeout = COMMAND_TIMEOUT_MS,
     show = false,
   }: CommandOptions = {},
-): boolean {
+): StepOutcome {
   let stdio: "pipe" | ["ignore", "inherit", "inherit"] = "pipe";
   if (show === true) {
     stdio = ["ignore", "inherit", "inherit"];
@@ -40,20 +42,30 @@ function command(
     timeout,
     stdio,
   });
-  return result.status === 0;
+  if (result.status === 0) {
+    return "succeeded";
+  }
+  return "failed";
+}
+
+function checkNodeVersion(): StepOutcome {
+  if (process.versions.node.startsWith("24.")) {
+    return "succeeded";
+  }
+  return "failed";
 }
 
 // The tools every task needs, each with what to do when it's missing.
-function prerequisites(): [boolean, string][] {
+function prerequisites(): [StepOutcome, string][] {
   return [
-    [process.versions.node.startsWith("24."), "Node 24: run mise install."],
-    [command("npm", ["--version"], { cwd: ROOT }), "npm: run mise install."],
+    [checkNodeVersion(), "Node 24: run mise install."],
+    [runCommand("npm", ["--version"], { cwd: ROOT }), "npm: run mise install."],
     [
-      command("docker", ["info"]),
+      runCommand("docker", ["info"]),
       "Docker engine: install Docker and start its engine.",
     ],
     [
-      command("docker", ["compose", "version"]),
+      runCommand("docker", ["compose", "version"]),
       "Docker Compose: install the Compose plugin.",
     ],
   ];
@@ -72,4 +84,5 @@ function reportFailure(error: unknown): void {
   process.exitCode = 1;
 }
 
-export { command, prerequisites, ROOT, reportFailure, WEB_ROOT };
+export type { StepOutcome };
+export { prerequisites, ROOT, reportFailure, runCommand, WEB_ROOT };

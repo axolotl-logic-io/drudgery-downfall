@@ -1,11 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import type { User } from "@/domain/accounts/user.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { newSessionCookie } from "@/server/auth/sessions.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { sessions } from "@/server/infrastructure/db/tables/sessions.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { HOME_PATH } from "@/constants/shared/routes.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { sessions } from "@/server/shared/db/tables/sessions.ts";
 import { type OpenOptions, open } from "../stable/playwright.ts";
 
 const MS_PER_SECOND = 1000;

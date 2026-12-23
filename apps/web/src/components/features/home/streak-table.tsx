@@ -1,66 +1,35 @@
 "use client";
 
-import {
-  type ComponentProps,
-  type JSX,
-  useCallback,
-  useOptimistic,
-} from "react";
-import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
+import { type JSX, useOptimistic } from "react";
+import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Stack } from "@/components/base/stack.tsx";
+import { TextLink } from "@/components/base/typography.tsx";
+import { StreakSquare } from "@/components/features/home/streak-square.tsx";
 import { PeriodHeading } from "@/components/features/passages/date-heading.tsx";
 import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { CheckSquare } from "@/components/ui/check-square.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { TextLink } from "@/components/ui/typography.tsx";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import { formatCount } from "@/copy/count.ts";
-import { HOME_COPY } from "@/copy/home.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import type { StreakGrimoire } from "@/domain/streaks/streak-grimoire.ts";
-import type { StreakTaskPassages } from "@/domain/streaks/streak-task-passages.ts";
-import type {
-  Cadence,
-  DayMark,
-  LocalDate,
-  MarkChange,
-} from "@/domain/streaks/streaks.ts";
-import { useBrowserToday } from "@/hooks/use-browser-today.ts";
-import {
-  useGrimoireAction,
-  useGrimoireActionNotification,
-} from "@/hooks/use-grimoire-action.ts";
-import { useSettling } from "@/hooks/use-hydrated.ts";
-import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
-import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
-import { periodName } from "@/shared/format/calendar-days.ts";
-import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
+import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
+import { HOME_COPY } from "@/copy/features/home/home.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
+import { formatCount } from "@/copy/shared/count.ts";
+import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import type { Cadence, MarkChange } from "@/domain/features/streaks/streaks.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useBrowserToday } from "@/hooks/features/home/use-browser-today.ts";
+import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
+import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import {
   markRows,
   periodOf,
   sharedPeriods,
   streakLengths,
   withMark,
-} from "@/shared/rules/streaks/streaks.ts";
-
-// The marks a square can be checked or unchecked on: every period up to the
-// quest's current one, before the task was added too.
-const CHECKABLE: ReadonlySet<DayMark> = new Set([
-  "done",
-  "missed",
-  "pending",
-  "unadded",
-]);
-const STREAK_MARK_STYLE: Record<
-  DayMark,
-  ComponentProps<typeof CheckSquare>["mark"]
-> = {
-  done: "checked",
-  missed: "unchecked",
-  pending: "pending",
-  unadded: "unadded",
-  untracked: "untracked",
-};
+} from "@/rules/features/streaks/streaks.ts";
+import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 
 // One task's mark in one period in one quest, checked or unchecked.
 interface Mark extends MarkChange {
@@ -77,64 +46,6 @@ function marked(
     }
     return { ...each, ...withMark(each.history, each.tasks, change) };
   });
-}
-
-// One task's square in one period, named by its first date. A period up
-// to the quest's current one, before the task was added too, is a button
-// that checks it, or unchecks it, there and then; a later period only
-// shows its mark.
-function Square({
-  questId,
-  number,
-  text,
-  cadence,
-  date,
-  mark,
-  current,
-  onMark,
-}: {
-  readonly questId: GrimoireId;
-  readonly number: number;
-  readonly text: string;
-  readonly cadence: Cadence;
-  readonly date: LocalDate;
-  readonly mark: DayMark;
-  readonly current: boolean;
-  readonly onMark: (change: Mark) => void;
-}): JSX.Element {
-  const done = mark === "done";
-  const toggle = useCallback((): void => {
-    onMark({ questId, number, date, done: !done });
-  }, [onMark, questId, number, date, done]);
-  const period = periodName(cadence, date);
-  let square = (
-    <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
-      <span className="sr-only">{HOME_COPY.period(period, mark)}</span>
-    </CheckSquare>
-  );
-  if (CHECKABLE.has(mark)) {
-    square = (
-      <Button
-        aria-label={HOME_COPY.square(text, period)}
-        variant="cell"
-        pressed={done}
-        className="focus-visible:-outline-offset-(--focus-offset)"
-        onClick={toggle}
-      >
-        <CheckSquare mark={STREAK_MARK_STYLE[mark]}>
-          {done && <Icon name="check" />}
-        </CheckSquare>
-      </Button>
-    );
-  }
-  return (
-    <td
-      className="@max-streak-table:row-start-2 grid place-items-center self-stretch data-[current=true]:bg-period-current"
-      data-current={current}
-    >
-      {square}
-    </td>
-  );
 }
 
 const STREAK_ROW =
@@ -167,7 +78,7 @@ function GrimoireRows({
     <tbody className="flex flex-col">
       <tr className={headingRow}>
         <th
-          className="wrap-anywhere col-span-full py-1 text-start font-semibold"
+          className="col-span-full py-1 text-start font-semibold wrap-anywhere"
           colSpan={dates.length + 2}
           scope="rowgroup"
         >
@@ -178,11 +89,14 @@ function GrimoireRows({
         const streak = lengths.get(row.number) ?? 0;
         return (
           <tr
-            className={`${STREAK_ROW} border-line/40 border-t nth-2:border-t-0`}
+            className={mergeClasses(
+              STREAK_ROW,
+              "border-t border-line/40 nth-2:border-t-0",
+            )}
             key={row.number}
           >
             <th
-              className="wrap-anywhere @max-streak-table:col-span-7 @max-streak-table:row-start-1 py-2 @max-streak-table:ps-0 ps-3 @max-streak-table:pt-2 @max-streak-table:pb-0 text-start font-normal"
+              className="py-2 ps-3 text-start font-normal wrap-anywhere @max-streak-table:col-span-7 @max-streak-table:row-start-1 @max-streak-table:ps-0 @max-streak-table:pt-2 @max-streak-table:pb-0"
               scope="row"
             >
               {row.text}
@@ -190,7 +104,7 @@ function GrimoireRows({
             {row.marks.map((mark, index) => {
               const date = dates[index] ?? "";
               return (
-                <Square
+                <StreakSquare
                   cadence={cadence}
                   current={date === current}
                   date={date}
@@ -203,9 +117,9 @@ function GrimoireRows({
                 />
               );
             })}
-            <td className="@max-streak-table:col-start-8 @max-streak-table:row-span-2 @max-streak-table:row-start-1 pe-1 text-end tabular-nums">
+            <td className="pe-1 text-end tabular-nums @max-streak-table:col-start-8 @max-streak-table:row-span-2 @max-streak-table:row-start-1">
               <strong>{formatCount(streak)}</strong>
-              <span className="sr-only @max-streak-table:not-sr-only @max-streak-table:block @max-streak-table:text-muted @max-streak-table:text-xs">
+              <span className="sr-only @max-streak-table:not-sr-only @max-streak-table:block @max-streak-table:text-xs @max-streak-table:text-muted">
                 {HOME_COPY.streakUnit(streak, cadence)}
               </span>
             </td>
@@ -263,7 +177,7 @@ function CadenceTable({
                 />
               ))}
               <th
-                className="self-end py-1 text-end text-muted text-xs"
+                className="self-end py-1 text-end text-xs text-muted"
                 scope="col"
               >
                 {HOME_COPY.streakColumn}
@@ -320,22 +234,23 @@ function StreakTable({
   // Today, in the browser's time zone, is known once hydrated.
   const settling = useSettling();
   const { start } = useGrimoireAction(markTaskPeriodAction);
-  const report = useGrimoireActionNotification();
-  const add = usePassageChangeAction();
-  const onMark = useCallback(
-    (change: Mark): void => {
-      start(change, {
-        show: () => {
-          showMark(change);
-        },
-        report,
-      });
-    },
-    [report, showMark, start],
-  );
+  const changes = usePassageChangeAction();
+  const { report } = changes;
+  function onMark(change: Mark): void {
+    const savedStatus: string = change.done
+      ? PASSAGES_COPY.checkedOff
+      : PASSAGES_COPY.unchecked;
+    start(change, {
+      savedStatus,
+      show: () => {
+        showMark(change);
+      },
+      report,
+    });
+  }
 
   return (
-    <div className="@container flex flex-col gap-1" data-settling={settling}>
+    <Stack gap={1} className="@container" data-settling={settling}>
       <CadenceTable
         cadence={cadence}
         canAdd={taskPassages.choices.length > 0}
@@ -344,9 +259,13 @@ function StreakTable({
         today={today}
       />
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <HomeTaskAdd action={add} passages={taskPassages} cadence={cadence} />
+        <HomeTaskAdd
+          action={changes}
+          passages={taskPassages}
+          cadence={cadence}
+        />
       </div>
-    </div>
+    </Stack>
   );
 }
 

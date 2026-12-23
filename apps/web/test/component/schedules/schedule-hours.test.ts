@@ -1,13 +1,15 @@
 import { describe, expect, test } from "vitest";
-import type { ScheduleHours } from "@/domain/schedules/schedule-hours.ts";
-import { LAST_CLOCK_MINUTE } from "@/shared/constants/schedules.ts";
-import { hoursLabel } from "@/shared/format/clock-times.ts";
 import {
-  byStartTime,
+  clockMinutes,
+  clockTime,
+  hoursLabel,
+} from "@/components/features/schedules/clock-time.ts";
+import { LAST_CLOCK_MINUTE } from "@/constants/features/schedules/schedules.ts";
+import type { ScheduleHours } from "@/domain/features/schedules/schedule-hours.ts";
+import {
   isActiveAt,
   weekTimeIn,
-} from "@/shared/rules/schedules/schedule-hours.ts";
-import { clockMinutes, clockTime } from "@/shared/text/schedules/clock-time.ts";
+} from "@/server/features/schedules/schedule-hours.ts";
 
 const SUNDAY = 0;
 const MONDAY = 1;
@@ -66,14 +68,6 @@ describe("schedule hours", () => {
     expect(
       isActiveAt(RELAXATION, { weekday: SATURDAY, minute: LAST_CLOCK_MINUTE }),
     ).toBe(false);
-  });
-
-  test("orders schedules by the time they start", () => {
-    expect(byStartTime([RELAXATION, WORK, CHORES])).toStrictEqual([
-      CHORES,
-      WORK,
-      RELAXATION,
-    ]);
   });
 
   test("reads a moment's weekday and minute in the user's time zone", () => {

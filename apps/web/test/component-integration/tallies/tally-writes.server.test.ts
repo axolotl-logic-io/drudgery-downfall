@@ -1,0 +1,276 @@
+// Tally lists: Increment adds to a
+// tally's today, a day's total can be set on the last seven days, amounts
+// keep every digit, and only the quest's people can read or change them.
+
+import { eq } from "drizzle-orm";
+import { describe, expect, test } from "vitest";
+import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Tally } from "@/domain/features/tallies/tally.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
+import { addDays } from "@/util/shared/local-date.ts";
+import {
+  addInvitee,
+  addMember,
+  addRemovedMember,
+} from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { requireTestCondition } from "../../support/test-condition.ts";
+import {
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
+import { readExperience } from "../../support/test-database/experience-test-kit.ts";
+import { readGrimoireTallies } from "../../support/test-database/page-reads-test-kit.ts";
+import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { tagsExpiredBy } from "../test-database/read-cache-test-kit.ts";
+
+interface Writing {
+  readonly owner: User;
+  readonly quest: Grimoire;
+  readonly list: Passage;
+  readonly words: Tally;
+}
+
+// The owner's quest with a tally list counting words written.
+async function writing(): Promise<Writing> {
+  const owner = await testUser();
+  const quest = await testData(owner).quest("Novel");
+  const list = await savedPassage(owner.id, quest.id, {
+    name: "Counts",
+    type: "tally",
+  });
+  await writePassageContents(owner.id, quest.id, list.id, {
+    kind: "add",
+    text: "Words written",
+  });
+  const [words] =
+    (await readGrimoireTallies(owner.id, quest.id))?.tallies ?? [];
+  if (words === undefined) {
+    throw new Error("The tally was not saved");
+  }
+  return { owner, quest, list, words };
+}
+
+async function tallyOf(
+  user: User,
+  quest: Grimoire,
+): Promise<Tally | undefined> {
+  return (await readGrimoireTallies(user.id, quest.id))?.tallies[0];
+}
+
+describe("use_case_tally_passages", () => {
+  test("adds to today's total on Increment and sums every day for the overall total", async () => {
+    const { owner, quest, words } = await writing();
+    const experience = await readExperience(owner.id);
+    const read = await readGrimoireTallies(owner.id, quest.id);
+    const today = read?.today ?? "";
+
+    expect(read).toMatchObject({
+      quest: { id: quest.id, name: "Novel" },
+      tallies: [{ id: words.id, text: "Words written", days: [], sum: "0" }],
+    });
+
+    await expect(
+      writeTallyDay(owner.id, quest.id, { id: words.id, amount: "500" }),
+    ).resolves.toBe("saved");
+    await expect(
+      writeTallyDay(owner.id, quest.id, {
+        id: words.id,
+        amount: "250.25",
+      }),
+    ).resolves.toBe("saved");
+    await expect(
+      writeTallyDay(owner.id, quest.id, {
+        id: words.id,
+        date: addDays(today, -2),
+        amount: "-0.5",
+      }),
+    ).resolves.toBe("saved");
+
+    const tally = await tallyOf(owner, quest);
+
+    expect(tally?.days).toStrictEqual([
+      { date: addDays(today, -2), total: "-0.500000" },
+      { date: today, total: "750.250000" },
+    ]);
+    expect(tally?.sum).toBe("749.750000");
+    // Changing a tally earns nothing.
+    await expect(readExperience(owner.id)).resolves.toStrictEqual(experience);
+
+    // Edit today replaces today's total.
+    await writeTallyDay(owner.id, quest.id, {
+      id: words.id,
+      date: today,
+      amount: "123456789012.123456",
+    });
+
+    expect((await tallyOf(owner, quest))?.days.at(-1)?.total).toBe(
+      "123456789012.123456",
+    );
+  });
+
+  test("only the last seven days change, and a day's total stays below a trillion", async () => {
+    const { owner, quest, words } = await writing();
+    const today = (await readGrimoireTallies(owner.id, quest.id))?.today ?? "";
+    function set(
+      date: string,
+      amount: string,
+    ): ReturnType<typeof writeTallyDay> {
+      return writeTallyDay(owner.id, quest.id, { id: words.id, date, amount });
+    }
+
+    await expect(set(addDays(today, 1), "1")).resolves.toBe("out-of-range");
+    await expect(set(addDays(today, -TALLY_DAYS), "1")).resolves.toBe(
+      "out-of-range",
+    );
+    await expect(set(addDays(today, 1 - TALLY_DAYS), "1")).resolves.toBe(
+      "saved",
+    );
+
+    await expect(set(today, "999999999999")).resolves.toBe("saved");
+    await expect(
+      writeTallyDay(owner.id, quest.id, { id: words.id, amount: "1" }),
+    ).resolves.toBe("too-large");
+    expect((await tallyOf(owner, quest))?.days.at(-1)?.total).toBe(
+      "999999999999.000000",
+    );
+    await expect(
+      writeTallyDay(owner.id, quest.id, {
+        id: words.id,
+        amount: "-999999999999",
+      }),
+    ).resolves.toBe("saved");
+    expect((await tallyOf(owner, quest))?.days.at(-1)?.total).toBe("0.000000");
+  });
+
+  test("a change expires reads only when it is saved", async () => {
+    const { owner, quest, words } = await writing();
+    const today = (await readGrimoireTallies(owner.id, quest.id))?.today ?? "";
+    function expiredBy(date: string): ReturnType<typeof tagsExpiredBy> {
+      return tagsExpiredBy(() =>
+        writeTallyDay(owner.id, quest.id, { id: words.id, date, amount: "1" }),
+      );
+    }
+
+    expect((await expiredBy(addDays(today, 1))).size).toBe(0);
+    expect((await expiredBy(today)).size).toBeGreaterThan(0);
+  });
+
+  test("the overall total counts days no longer shown, and each tally keeps its own totals", async () => {
+    const { owner, quest, list, words } = await writing();
+    await writePassageContents(owner.id, quest.id, list.id, {
+      kind: "add",
+      text: "Pages read",
+    });
+    const read = await readGrimoireTallies(owner.id, quest.id);
+    const pages = read?.tallies.find(({ text }) => text === "Pages read");
+    requireTestCondition(
+      read !== undefined && pages !== undefined,
+      "The second tally was not saved",
+    );
+    await writeTallyDay(owner.id, quest.id, { id: words.id, amount: "3" });
+    await writeTallyDay(owner.id, quest.id, { id: pages.id, amount: "4" });
+
+    // Added more than a week ago, the totals are no longer shown.
+    await getDb()
+      .update(tallyDays)
+      .set({ localDate: addDays(read.today, -(TALLY_DAYS + 1)) })
+      .where(eq(tallyDays.questId, quest.id));
+    const later = await readGrimoireTallies(owner.id, quest.id);
+
+    expect(
+      later?.tallies.map(({ id, days, sum }) => ({ id, days, sum })),
+    ).toStrictEqual([
+      { id: words.id, days: [], sum: "3.000000" },
+      { id: pages.id, days: [], sum: "4.000000" },
+    ]);
+  });
+
+  test("a removed tally restored by Undo has its counts again", async () => {
+    const { owner, quest, list, words } = await writing();
+    await writeTallyDay(owner.id, quest.id, { id: words.id, amount: "3" });
+    const removed = await writePassageContents(owner.id, quest.id, list.id, {
+      kind: "remove",
+      id: words.id,
+    });
+    requireTestCondition(
+      removed.result === "saved",
+      "The tally was not removed",
+    );
+    const { version } = removed;
+
+    expect(
+      (await readGrimoireTallies(owner.id, quest.id))?.tallies,
+    ).toStrictEqual([]);
+    await expect(
+      writeTallyDay(owner.id, quest.id, { id: words.id, amount: "1" }),
+    ).resolves.toBe("missing");
+
+    await writePassageContents(owner.id, quest.id, list.id, {
+      kind: "undo",
+      version,
+    });
+
+    expect((await tallyOf(owner, quest))?.sum).toBe("3.000000");
+  });
+
+  test("the quest's people share its tallies, and no one else can read or change them", async () => {
+    const { owner, quest, words } = await writing();
+    const [member, pending, removed, stranger] = await Promise.all([
+      testUser(),
+      testUser(),
+      testUser(),
+      testUser(),
+    ]);
+    await addMember(owner, quest.id, member);
+    await addInvitee(owner, quest.id, pending);
+    await addRemovedMember(owner, quest.id, removed);
+    const today = (await readGrimoireTallies(owner.id, quest.id))?.today ?? "";
+
+    await expect(
+      writeTallyDay(member.id, quest.id, { id: words.id, amount: "2" }),
+    ).resolves.toBe("saved");
+    expect((await tallyOf(member, quest))?.days).toStrictEqual([
+      { date: today, total: "2.000000" },
+    ]);
+
+    const outsiders = [pending, removed, stranger];
+    const tried = await Promise.all(
+      outsiders.map(async ({ id }) => [
+        await readGrimoireTallies(id, quest.id),
+        await writeTallyDay(id, quest.id, { id: words.id, amount: "1" }),
+        await writeTallyDay(id, quest.id, {
+          id: words.id,
+          date: today,
+          amount: "9",
+        }),
+      ]),
+    );
+
+    expect(tried).toStrictEqual(
+      outsiders.map(() => [undefined, "missing", "missing"]),
+    );
+    expect((await tallyOf(owner, quest))?.sum).toBe("2.000000");
+  });
+
+  test("a tally can't be changed through another grimoire or passage kind", async () => {
+    const { owner, words } = await writing();
+    const other = await testData(owner).quest("Other");
+    await savePassage(owner.id, other.id, { name: "Counts", type: "tally" });
+
+    await expect(
+      writeTallyDay(owner.id, other.id, { id: words.id, amount: "1" }),
+    ).resolves.toBe("missing");
+
+    // The starting task list's tasks aren't tallies.
+    const tasks = await readGrimoireTallies(owner.id, other.id);
+
+    expect(tasks?.tallies).toStrictEqual([]);
+  });
+});

@@ -3,13 +3,13 @@
 // theme-fonts.ts as text.
 
 import { describe, expect, test } from "vitest";
-import { THEMES } from "@/shared/themes/themes.ts";
+import { THEMES } from "@/components/features/appearance/themes.ts";
 import { themeReads } from "../../support/themes/theme-stylesheets.ts";
 
 const { "./theme-fonts.ts": FONTS_SOURCE = "" } = import.meta.glob<string>(
   "./theme-fonts.ts",
   {
-    base: "/src/shared/themes",
+    base: "/src/components/features/appearance",
     query: "?raw",
     import: "default",
     eager: true,
@@ -28,7 +28,7 @@ const FONT_SRC = /src: "(?<path>\.\/fonts\/[\w-]+\/[\w.-]+\.woff2)"/gu;
 const FONT_FILES = new Set(
   Object.keys(
     import.meta.glob("./fonts/*/*.woff2", {
-      base: "/src/shared/themes",
+      base: "/src/components/features/appearance",
     }),
   ),
 );
@@ -37,7 +37,7 @@ const FONT_FILES = new Set(
 const LICENCE_FOLDERS = new Set(
   Object.keys(
     import.meta.glob(["./fonts/*/OFL.txt", "./fonts/*/LICEN[CS]E*"], {
-      base: "/src/shared/themes",
+      base: "/src/components/features/appearance",
     }),
   ).map((path) => path.slice(0, path.lastIndexOf("/"))),
 );

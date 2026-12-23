@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import {
+  parseTimerTheme,
+  TIMER_THEME_PARAM,
+} from "@/components/features/appearance/theme-choice.ts";
 import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
 import {
   InvalidTimer,
@@ -7,14 +11,12 @@ import {
 } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
-import { parseGlobalTimerSchedule } from "@/shared/text/timer/schedule.ts";
-import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";
+import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
-  parseTimerTheme,
-  TIMER_THEME_PARAM,
-} from "@/shared/themes/theme-choice.ts";
+  isTimerFocus,
+  parseGlobalTimerSchedule,
+} from "@/util/features/timer/timer-path.ts";
 
 export const metadata: Metadata = { title: TIMER_COPY.runningTitle };
 
@@ -26,10 +28,12 @@ export default async function GlobalTimerPage({
   const query = await searchParams;
   const theme = parseTimerTheme(query[TIMER_THEME_PARAM]);
   const timerOnly = isTimerFocus(query[TIMER_MODE_PARAM]);
-  let display = <InvalidTimer />;
-  if (schedule !== undefined) {
-    display = <TimerDisplay schedule={schedule} />;
-  }
+  const display =
+    schedule === undefined ? (
+      <InvalidTimer />
+    ) : (
+      <TimerDisplay schedule={schedule} />
+    );
   return (
     <>
       <TimerLayout running={schedule !== undefined} focus={timerOnly}>

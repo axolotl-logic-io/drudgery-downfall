@@ -1,15 +1,15 @@
 // Issues #1386 and #1446, one acceptance test per scenario.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { CADENCE_COPY } from "@/copy/cadence.ts";
-import { EXPERIENCE_COPY } from "@/copy/experience.ts";
-import { FIGHTS_COPY } from "@/copy/fights.ts";
-import { HEALTH_COPY } from "@/copy/health.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import type { Monster } from "@/domain/fights/monsters.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { fighters } from "@/server/infrastructure/db/tables/fights.ts";
-import { tasks } from "@/server/infrastructure/db/tables/passages.ts";
+import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
+import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
+import { HEALTH_COPY } from "@/copy/features/health/health.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { fightRecords } from "@/server/shared/db/tables/fights.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { GLUTTON, GNOME } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -47,16 +47,16 @@ function tasksPath({ quest, tasksId }: Life): string {
   return `/grimoires/${quest.id}?section=${tasksId}`;
 }
 
-function bankCheckbox(page: Page, checked: boolean): Locator {
+function uncheckedBank(page: Page): Locator {
   return page
     .getByRole("listitem")
     .filter({ has: page.getByText(BANK, { exact: true }) })
-    .getByRole("checkbox", { checked });
+    .getByRole("checkbox", { checked: false });
 }
 
 async function checkOffBank(page: Page, setup: Life): Promise<void> {
   await open(page, tasksPath(setup));
-  await click(bankCheckbox(page, false));
+  await click(uncheckedBank(page));
   await expect(
     page.getByRole(...named("button", PASSAGES_COPY.undo)),
   ).toBeEnabled();
@@ -137,9 +137,9 @@ test.describe("use_case_flee", () => {
     // Place the saved Flee and the task before yesterday's midnight, then
     // refresh the page's reads without checking off the missed period.
     await getDb()
-      .update(fighters)
-      .set({ leftAt: daysAgo(setup, 1, 2) })
-      .where(eq(fighters.fightId, fight));
+      .update(fightRecords)
+      .set({ fledAt: daysAgo(setup, 1, 2) })
+      .where(eq(fightRecords.id, fight));
     await getDb()
       .update(tasks)
       .set({ createdAt: daysAgo(setup, 1) })

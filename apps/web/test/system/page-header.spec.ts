@@ -2,12 +2,11 @@
 // App Router keeps a page the user left mounted but hidden.
 
 import { expect } from "@playwright/test";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { getDb } from "@/server/infrastructure/db/client.ts";
-import { readTimer } from "@/server/reads/timer/current-timer-reads.ts";
-import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
-import { activeTimer } from "@/shared/rules/timer/sprints.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
+import { sharedTimerPath } from "@/util/features/timer/shared-timer-path.ts";
+import { activeTimer } from "@/util/features/timer/sprints.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -50,7 +49,7 @@ test.describe("use_case_current_timer", () => {
       panel.getByRole(...named("button", TIMER_COPY.startAgain)),
     ).toBeVisible();
 
-    const { history } = await readTimer(getDb(), account.id);
+    const { history } = await readCurrentTimer(account.id);
     const schedule = activeTimer(history);
     requireTestCondition(schedule !== undefined, "The timer was not saved");
     await focus.bringToFront();

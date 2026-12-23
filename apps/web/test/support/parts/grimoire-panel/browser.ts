@@ -1,6 +1,6 @@
 import { type Locator, page } from "vitest/browser";
-import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
-import type { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
+import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
+import type { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
 import { click, settled, shown } from "../../stable/browser.ts";
 import { named } from "../../stable/named.ts";
 

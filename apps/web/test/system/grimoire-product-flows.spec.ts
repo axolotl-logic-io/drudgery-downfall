@@ -1,15 +1,14 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { GRIMOIRE_MEMBERS_COPY } from "@/copy/grimoire-members.ts";
-import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
-import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";
-import { LINK_PAGE_COPY } from "@/copy/login.ts";
-import { PASSAGES_COPY } from "@/copy/passages.ts";
-import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
-import { SITE_COPY } from "@/copy/site.ts";
-import type { User } from "@/domain/accounts/user.ts";
-import type { GrimoireId } from "@/domain/ids.ts";
-import { pinPassage } from "@/server/writes/passages/passage-pin-store.ts";
-import { savePassage } from "@/server/writes/passages/passage-store.ts";
+import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
+import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
+import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
+import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
+import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import { SITE_COPY } from "@/copy/shared/site.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -21,7 +20,7 @@ import {
   revisit,
   select,
 } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
 import { signInLinkIn, waitForEmailsTo } from "./outbox.ts";
 
 // The name link of the quest Overview's pinned Tasks list.
@@ -35,13 +34,9 @@ function tasksLink(page: Page): Locator {
 async function pinnedPassage(
   owner: User,
   questId: GrimoireId,
-  input: Parameters<typeof savePassage>[2],
+  input: Parameters<typeof savedPassage>[2],
 ): Promise<void> {
-  const list = await savePassage(owner.id, questId, input);
-  requireTestCondition(
-    typeof list === "object" && "id" in list,
-    `${input.name} was made`,
-  );
+  const list = await savedPassage(owner.id, questId, input);
   expect(await pinPassage(owner.id, questId, list.id, true)).toBe("saved");
 }
 

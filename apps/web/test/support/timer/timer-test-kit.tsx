@@ -10,11 +10,11 @@ import { PageHeader } from "@/components/features/site/page-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
-import { TIMER_COPY } from "@/copy/timer.ts";
-import { USER_ID } from "@/domain/ids.ts";
-import type { TimerSchedule } from "@/domain/timer/schedule.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
-import { drawsArc, filledFraction } from "../progress-arc-test-kit.ts";
+import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
+import { filledFraction, hasDashedArc } from "../progress-arc-test-kit.ts";
 import { boxOfNow } from "../stable/browser.ts";
 import { named } from "../stable/named.ts";
 
@@ -116,7 +116,7 @@ function timerStage(): Element {
 }
 
 // Whether the page draws `element`: it isn't hidden and has a size.
-function drawn(element: Element): boolean {
+function isDrawn(element: Element): boolean {
   const box = boxOfNow(element);
   return box.width > 0 && box.height > 0;
 }
@@ -138,7 +138,7 @@ function shownSand(stage: Element = timerStage()): Sand | undefined {
       top instanceof SVGGraphicsElement && bottom instanceof SVGGraphicsElement
     ) ||
     top.ownerSVGElement === null ||
-    !drawn(top.ownerSVGElement)
+    !isDrawn(top.ownerSVGElement)
   ) {
     return undefined;
   }
@@ -180,7 +180,7 @@ function progressShown(): number {
     return 1 - sandHeight(shown.top) / bowlHeight(shown.top);
   }
   const stage = timerStage();
-  if (drawsArc(stage)) {
+  if (hasDashedArc(stage)) {
     return filledFraction(stage, "The timer's dial");
   }
   throw new Error(
