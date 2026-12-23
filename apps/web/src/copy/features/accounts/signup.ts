@@ -1,4 +1,6 @@
-import { pageTitle } from "@/copy/shared/site.ts";
+// The import is relative because the release smoke test runs this file under
+// plain Node, which has no alias resolver.
+import { pageTitle } from "../../shared/site.ts";
 
 export const SIGNUP_COPY = {
   title: pageTitle("Sign up"),

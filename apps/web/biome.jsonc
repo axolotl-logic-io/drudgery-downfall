@@ -529,7 +529,8 @@
         "test/component-integration/drizzle/migration-test-kit.ts",
         "test/component-integration/lint/lint-fixtures.ts",
         "test/component-integration/scripts/development/*.test.ts",
-        "test/component-integration/scripts/db/*.test.ts"
+        "test/component-integration/scripts/db/*.test.ts",
+        "test/component-integration/scripts/release/smoke.test.ts"
       ],
       "linter": {
         "rules": {

@@ -13,23 +13,25 @@ import {
 // One row per account, and Better Auth's user model
 // (src/server/features/accounts/better-auth.ts). The email is stored normalized
 // (trimmed and lower-cased; see src/server/features/accounts/email.ts), so each
-// address has one account however it was typed. The name is trimmed and is null
-// when the user has given none. account_state is "invited" until the user
-// completes sign-up with a name: for an account a quest invitation created, or
-// one an emailed link just verified. It is "signed_up" otherwise. It says
-// nothing about which quest invitations the user has accepted
-// (quest_invitations, quest_members). email_verified, image and updated_at are
-// Better Auth's. Every address here was verified by an emailed link or is an
-// invitee's, so email_verified defaults to true. The site shows no image.
-// session_epoch is no longer read: sessions are rows of sessions. Drop it once
-// no live build writes it. time_zone is the IANA time zone the user chose at
-// sign-up or in Settings. Their quests' days start at midnight there
+// address has one account however it was typed.
+// The name is trimmed and is null when the user has given none.
+// account_state is "invited" until the user completes sign-up with a name:
+// for an account a quest invitation created, or one an emailed link just
+// verified. It is "signed_up" otherwise. It says nothing about which quest
+// invitations the user has accepted (quest_invitations, quest_members).
+// email_verified, image and updated_at are Better Auth's. Every address
+// here was verified by an emailed link or is an invitee's, so
+// email_verified defaults to true. The site shows no image.
+// session_epoch is no longer read: sessions are rows of sessions. Drop it
+// once no live build writes it.
+// time_zone is the IANA time zone the user chose at sign-up or in Settings.
+// Their quests' days start at midnight there
 // (src/server/shared/db/grimoire-today.ts). It is UTC until they choose one.
-// health_since is when the user's health started, full: when the account was
-// made, or when health began for an account made before it
-// (src/rules/features/health/health.ts). home_pins is the user's pinned Home
-// widgets in order, each with its row (src/domain/features/home/home-pins.ts).
-// It is null until they change them.
+// health_since is when the user's health started, full: when the account
+// was made, or when health began for an account made before it
+// (src/rules/features/health/health.ts).
+// home_pins is the user's pinned Home widgets in order, each with its row
+// (src/domain/features/home/home-pins.ts). It is null until they change them.
 export const users = pgTable(
   "users",
   {

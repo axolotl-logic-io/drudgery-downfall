@@ -1,8 +1,10 @@
 // For browser tests of pages that show experience: a stand-in for
 // src/server/features/experience/experience-reads.ts. A test file mounts it
-// with   vi.mock("@/server/features/experience/experience-reads.ts", () =>
-// import("../experience/experience-reads-test-kit.ts")); Every user stands at
-// MABEL_EXPERIENCE: counts in each event, partway through a circle.
+// with
+//   vi.mock("@/server/features/experience/experience-reads.ts", () =>
+//     import("../experience/experience-reads-test-kit.ts"));
+// Every user stands at MABEL_EXPERIENCE: counts in each event, partway
+// through a circle.
 
 import { vi } from "vitest";
 import type { Experience } from "@/domain/features/experience/experience.ts";

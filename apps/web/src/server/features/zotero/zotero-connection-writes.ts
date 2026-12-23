@@ -1,8 +1,8 @@
 // Users' Zotero connections and the OAuth requests that become them, in
 // Postgres. Each belongs to its user alone
-// (src/server/shared/db/owner-scope.ts). The API key stays in this module,
-// zotero-key-reads.ts, zotero-sealed-keys.ts and src/server/features/zotero/:
-// what pages read is a ZoteroConnection, which holds no key.
+// (src/server/shared/db/owner-scope.ts). The API key stays inside
+// src/server/features/zotero/: what pages read is a ZoteroConnection, which
+// holds no key.
 
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";

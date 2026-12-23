@@ -22,6 +22,7 @@ const ERROR_ENTRY = "/(global-)?error[.]tsx$";
 // The modules that build the paths of Next.js routes.
 const PATH_MODULE = "^src/util/features/.*-path[.]ts$";
 const BROWSER_CODE = "^src/(hooks|shared/browser)/";
+const FEATURE_READS = "^src/server/features/.*-reads[.]ts$";
 const STORAGE = "(^|node_modules/)(@types/)?(pg|drizzle-orm)(/|$)";
 const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
 const SERVER_PACKAGE =
@@ -59,6 +60,8 @@ const LAYER_COMMENT =
   "Move this module into app/, actions/, components/, constants/, copy/, data/, domain/, hooks/, rules/, server/, shared/, or util/.";
 const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
+const COMPONENT_COMMENT =
+  "Move this module into components/features/<feature>/, or into components/base/ when it knows nothing about the app.";
 const APP_COMMENT =
   "Move this implementation out of app/. Keep Next.js entry points and route assets here.";
 
@@ -72,6 +75,10 @@ export default {
     ...misplaced("features-or-shared", SPLIT_COMMENT, {
       path: SPLIT_CATEGORY,
       pathNot: SPLIT_FOLDER,
+    }),
+    ...misplaced("base-or-features", COMPONENT_COMMENT, {
+      path: "^src/components/",
+      pathNot: "^src/components/(base|features/[^/]+)/",
     }),
     ...misplaced("app-entries-only", APP_COMMENT, {
       path: APP_CODE,
@@ -102,7 +109,6 @@ export default {
       "domain",
       "rules",
       "shared/format",
-      "util",
     ]),
     onlyFrom("data", ["constants", "data", "domain"]),
     onlyFrom("domain", ["constants", "domain"]),
@@ -248,20 +254,20 @@ export default {
     {
       name: "server-without-components",
       comment:
-        "Actions and server operations cannot depend on components. Only server/features/ can import their types.",
+        "Actions and server operations cannot depend on components. Only the *-reads.ts modules in server/features/ can import their types.",
       severity: "error",
       from: {
         path: "^src/(actions|server)/",
-        pathNot: "^src/server/features/",
+        pathNot: FEATURE_READS,
       },
       to: { path: "^src/components/" },
     },
     {
-      name: "server-features-without-components",
+      name: "server-reads-without-components",
       comment:
-        "Modules in server/features/ can import types from components/, not values.",
+        "A *-reads.ts module can import types from components/, not values.",
       severity: "error",
-      from: { path: "^src/server/features/" },
+      from: { path: FEATURE_READS },
       to: { path: "^src/components/", dependencyTypesNot: ["type-only"] },
     },
     {
@@ -275,13 +281,14 @@ export default {
     {
       name: "storage-behind-features",
       comment:
-        "Routes, components, and actions use feature operations. Keep server/shared/ and the Zotero API client behind them.",
+        "Routes, components, and actions use feature operations. Keep server/shared/, the Zotero API client, and the *-email.ts modules behind them.",
       severity: "error",
       from: { path: "^src/(actions|app|components)/" },
       to: {
         path: [
           "^src/server/shared/",
           "^src/server/features/zotero/api/",
+          "^src/server/features/.*-email[.]ts$",
           STORAGE,
         ],
       },
