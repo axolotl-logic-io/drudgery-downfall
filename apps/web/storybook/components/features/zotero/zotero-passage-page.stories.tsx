@@ -1,4 +1,3 @@
-import { ReconnectForm } from "@/components/features/zotero/reconnect-form.tsx";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 import {
@@ -55,15 +54,4 @@ export const EmptyCollection = meta.story({
       },
     },
   },
-});
-
-export const Reconnect = meta.story({
-  render: () => (
-    <ReconnectForm
-      label="Connect Zotero"
-      questId={QUEST_ID}
-      section={POPULATED_ZOTERO.list.id}
-      write={true}
-    />
-  ),
 });

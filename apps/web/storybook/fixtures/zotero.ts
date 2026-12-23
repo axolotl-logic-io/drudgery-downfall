@@ -5,6 +5,7 @@ import {
   ZOTERO_REFERENCE_ID,
 } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import type { CollectionNode } from "@/domain/features/zotero/zotero-setup.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 
 // A synced Zotero List passage with notes, a reference waiting to send,
@@ -104,4 +105,33 @@ const POPULATED_ZOTERO: ZoteroPassage = {
   ],
 };
 
-export { NO_FILTERS, POPULATED_ZOTERO, QUEST_ID, SYNCED_AT };
+// A connected library's collections, one with subcollections.
+const COLLECTIONS: readonly CollectionNode[] = [
+  {
+    key: "BOTANY01",
+    name: "Nineteenth-Century Botany",
+    count: 14,
+    children: [
+      {
+        key: "HERBAR02",
+        name: "Herbarium Catalogs",
+        count: 6,
+        children: [],
+      },
+      {
+        key: "LETTERS3",
+        name: "Correspondence Networks",
+        count: 8,
+        children: [],
+      },
+    ],
+  },
+  {
+    key: "GARDEN04",
+    name: "Conservatory Flora",
+    count: 9,
+    children: [],
+  },
+];
+
+export { COLLECTIONS, NO_FILTERS, POPULATED_ZOTERO, QUEST_ID, SYNCED_AT };

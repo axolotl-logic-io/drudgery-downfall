@@ -1,37 +1,9 @@
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";
-import type { CollectionNode } from "@/domain/features/zotero/zotero-setup.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import preview from "../../../../.storybook/preview.tsx";
+import { COLLECTIONS } from "../../../fixtures/zotero.ts";
 
 const QUEST_ID = GRIMOIRE_ID.parse("33333333-3333-4333-8333-333333333401");
-
-const COLLECTIONS: readonly CollectionNode[] = [
-  {
-    key: "BOTANY01",
-    name: "Nineteenth-Century Botany",
-    count: 14,
-    children: [
-      {
-        key: "HERBAR02",
-        name: "Herbarium Catalogs",
-        count: 6,
-        children: [],
-      },
-      {
-        key: "LETTERS3",
-        name: "Correspondence Networks",
-        count: 8,
-        children: [],
-      },
-    ],
-  },
-  {
-    key: "GARDEN04",
-    name: "Conservatory Flora",
-    count: 9,
-    children: [],
-  },
-];
 
 const meta = preview.meta({
   component: ZoteroSetupPanel,
