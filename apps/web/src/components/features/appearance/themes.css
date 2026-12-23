@@ -63,7 +63,6 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
-  --color-focus: var(--focus);
   --color-experience: var(--experience-ink);
   --color-health: var(--health-ink);
   --color-heal: var(--heal-ink);
@@ -314,6 +313,11 @@
     background-size: auto, max(100vw, 100lvh);
     color: var(--foreground);
     font-family: var(--body-font);
+  }
+
+  /* Keep the swatch texture sharp while WebKit resizes its panel. */
+  [data-theme-swatch] {
+    image-rendering: optimizeQuality;
   }
 
   h1,
