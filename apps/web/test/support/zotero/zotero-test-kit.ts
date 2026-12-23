@@ -11,13 +11,13 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
-import { readZoteroOrigins } from "@/server/infrastructure/env.ts";
 import {
   beginZoteroConnection,
   finishZoteroConnection,
-} from "@/server/zotero/zotero-connection.ts";
-import { importZoteroCollection } from "@/server/zotero/zotero-sync.ts";
+} from "@/server/features/zotero/zotero-connection.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-key-reads.ts";
+import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
+import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { createGrimoire } from "../grimoires/create-grimoire.ts";
 import { readZoteroPassage } from "../test-database/page-reads-test-kit.ts";
 import {

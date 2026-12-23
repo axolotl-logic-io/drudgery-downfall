@@ -1,5 +1,5 @@
 // use_case_grimoire_member_access against the test database: the access
-// predicates of src/server/db/shared/owner-scope.ts open a shared quest's rows
+// predicates of src/server/shared/db/owner-scope.ts open a shared quest's rows
 // to its owner and its accepted member alone, not to a pending invitee, a
 // removed member or a stranger.
 
@@ -7,7 +7,7 @@ import { and, eq, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, test } from "vitest";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import {
   checkOffInGrimoireOpenTo,
   eventOwnedBy,
@@ -21,16 +21,16 @@ import {
   passageOpenTo,
   tallyDayOpenTo,
   taskOpenTo,
-} from "@/server/db/shared/owner-scope.ts";
-import { events } from "@/server/db/tables/events.ts";
+} from "@/server/shared/db/owner-scope.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
-} from "@/server/db/tables/grimoire-members.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
-import { passageChanges } from "@/server/db/tables/passage-changes.ts";
-import { passages, tasks } from "@/server/db/tables/passages.ts";
-import { tallyDays } from "@/server/db/tables/tallies.ts";
+} from "@/server/shared/db/tables/grimoire-members.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { readTasksNow } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   ROLES,

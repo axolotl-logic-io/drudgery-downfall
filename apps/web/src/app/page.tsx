@@ -14,10 +14,10 @@ import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
-import { readHome } from "@/server/db/features/home/home-reads.ts";
-import { readScheduledPassages } from "@/server/db/features/schedules/schedule-reads.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { readHome } from "@/server/features/home/home-reads.ts";
+import { readScheduledPassages } from "@/server/features/schedules/schedule-reads.ts";
 import { todayPassages } from "@/shared/rules/schedules/today-passages.ts";
 
 // One cadence's Home widget: its streak table and when its streaks start.

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { saveQuickAdd } from "@/actions/features/passages/quick-add-actions.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
-import { removeEssay } from "@/server/db/features/essays/essay-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { removeEssay } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {

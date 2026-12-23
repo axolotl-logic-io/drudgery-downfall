@@ -8,7 +8,7 @@
 const LAYERS =
   "^src/(actions|app|components|constants|copy|data|domain|hooks|rules|server|shared|util)/";
 // The categories whose modules live in features/<feature>/ or shared/.
-const SPLIT = "actions|constants|copy|data|domain|hooks|rules|util";
+const SPLIT = "actions|constants|copy|data|domain|hooks|rules|server|util";
 const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
 const SPLIT_FOLDER = `^src/(${SPLIT})/(features/[^/]+|shared)/`;
 // The entry points that Next.js loads from the source root.
@@ -167,14 +167,6 @@ export default {
       to: { path: "^src/actions/shared/" },
     },
     {
-      name: "server-shared-below-features",
-      comment:
-        "Tables and shared server helpers cannot import the feature modules that use them.",
-      severity: "error",
-      from: { path: "^src/server/(db|email)/(tables|shared)/" },
-      to: { path: "^src/server/$1/features/" },
-    },
-    {
       name: "actions-define-their-functions",
       comment:
         "Define the Server Action here. Keep helpers private to the action.",
@@ -254,20 +246,20 @@ export default {
     {
       name: "server-without-components",
       comment:
-        "Actions and server operations cannot depend on components. Only server/db/features/ can import their types.",
+        "Actions and server operations cannot depend on components. Only server/features/ can import their types.",
       severity: "error",
       from: {
         path: "^src/(actions|server)/",
-        pathNot: "^src/server/db/features/",
+        pathNot: "^src/server/features/",
       },
       to: { path: "^src/components/" },
     },
     {
-      name: "db-features-without-components",
+      name: "server-features-without-components",
       comment:
-        "Modules in server/db/features/ can import types from components/, not values.",
+        "Modules in server/features/ can import types from components/, not values.",
       severity: "error",
-      from: { path: "^src/server/db/features/" },
+      from: { path: "^src/server/features/" },
       to: { path: "^src/components/", dependencyTypesNot: ["type-only"] },
     },
     {
@@ -281,13 +273,13 @@ export default {
     {
       name: "storage-behind-features",
       comment:
-        "Routes, components, and actions use feature operations. Keep tables, database helpers, email, and storage adapters behind them.",
+        "Routes, components, and actions use feature operations. Keep server/shared/ and the Zotero API client behind them.",
       severity: "error",
       from: { path: "^src/(actions|app|components)/" },
       to: {
         path: [
-          "^src/server/(infrastructure|email)/",
-          "^src/server/db/(tables|shared)/",
+          "^src/server/shared/",
+          "^src/server/features/zotero/api/",
           STORAGE,
         ],
       },
@@ -296,18 +288,18 @@ export default {
       // Zotero completes its OAuth handshake with a browser redirect.
       name: "rendering-without-writes",
       comment:
-        "Rendering cannot import server writes. A database or Zotero module that rendering may import is named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
+        "Rendering cannot import server writes. Rendering can import current-user.ts and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
       severity: "error",
       from: {
         path: "^src/(app|components)/",
         pathNot: "^src/app/api/zotero/callback/route[.]ts$",
       },
       to: {
-        path: [
-          "^src/server/(db/features|zotero)/",
-          "^src/server/auth/(sign-in-links|authenticate-emailed-link)[.]ts$",
+        path: "^src/server/features/",
+        pathNot: [
+          "-reads[.]ts$",
+          "^src/server/features/accounts/current-user[.]ts$",
         ],
-        pathNot: "-reads[.]ts$",
       },
     },
   ],

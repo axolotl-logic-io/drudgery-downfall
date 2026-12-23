@@ -6,8 +6,8 @@ import { EventTiles } from "@/components/features/experience/event-tiles.tsx";
 import { ExperienceCard } from "@/components/features/experience/experience-card.tsx";
 import { BestiaryCard } from "@/components/features/fights/bestiary-card.tsx";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 
 export const metadata: Metadata = { title: PROFILE_COPY.title };
 

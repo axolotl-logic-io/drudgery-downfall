@@ -1,7 +1,7 @@
 // What Undo and Redo of a list's changes put back, and when they refuse.
 import { describe, expect, test } from "vitest";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readTasksNow } from "../../support/test-database/page-reads-test-kit.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";

@@ -6,15 +6,15 @@ import type {
   Passage,
 } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
-} from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readGrimoiresPage } from "@/server/db/features/grimoires/grimoires-page-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+} from "@/server/features/grimoires/grimoire-writes.ts";
+import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-reads.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,

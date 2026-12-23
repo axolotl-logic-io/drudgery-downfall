@@ -3,11 +3,11 @@
 
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { events } from "@/server/db/tables/events.ts";
-import { tallyDays } from "@/server/db/tables/tallies.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
+import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { localDate } from "@/util/shared/local-date.ts";
 import {
   addInvitee,

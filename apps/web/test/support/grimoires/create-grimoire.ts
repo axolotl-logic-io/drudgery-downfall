@@ -4,10 +4,10 @@ import { eq } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { startGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { startingPassageParts } from "@/server/db/features/passages/seed-passages.ts";
-import { inTransaction } from "@/server/db/shared/client.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
+import { startGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
+import { startingPassageParts } from "@/server/features/passages/seed-passages.ts";
+import { inTransaction } from "@/server/shared/db/client.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { requireTestCondition } from "../test-condition.ts";
 
 async function createGrimoire(

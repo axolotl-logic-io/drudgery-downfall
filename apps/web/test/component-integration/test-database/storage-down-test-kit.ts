@@ -6,9 +6,9 @@
 // module graph (restoreStorage).
 
 import { vi } from "vitest";
-import { authSecret } from "@/server/auth/better-auth.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
+import { authSecret } from "@/server/features/accounts/better-auth.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { readDatabaseUrl } from "@/server/shared/env.ts";
 
 // An unavailable local database port, shared by the storage outage tests.
 const DEAD_DATABASE_PORT = 1;

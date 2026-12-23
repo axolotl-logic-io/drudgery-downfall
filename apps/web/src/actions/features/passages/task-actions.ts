@@ -9,8 +9,8 @@ import {
   type PassageHistoryRequest,
   type SavedPassageChange,
 } from "@/domain/features/passages/task.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 
 async function changeTaskAction(
   request: unknown,

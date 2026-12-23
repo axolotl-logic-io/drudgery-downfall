@@ -11,8 +11,8 @@ import {
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 interface PassageFormState {

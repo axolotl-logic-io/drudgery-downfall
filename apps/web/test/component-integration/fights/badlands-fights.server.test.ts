@@ -5,10 +5,10 @@ import { readBadlands } from "@/components/features/fights/badlands-reads.ts";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
-import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { changeFight } from "@/server/features/fights/fight-writes.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import {
   fixtureMonster,

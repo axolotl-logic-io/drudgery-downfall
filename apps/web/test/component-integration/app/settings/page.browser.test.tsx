@@ -23,7 +23,7 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock(import("@/actions/features/accounts/settings.ts"), () => actions);
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),
 );
 

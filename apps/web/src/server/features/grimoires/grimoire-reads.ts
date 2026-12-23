@@ -1,0 +1,99 @@
+import { and, eq } from "drizzle-orm";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  SHARING_COLUMNS,
+  type SharingRow,
+  sharingOf,
+} from "@/server/features/grimoires/grimoire-sharing.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { keepRead } from "@/server/shared/db/read-cache.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { parseGrimoireId } from "@/shared/text/ids.ts";
+
+interface GrimoireRow {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: Date;
+  readonly status: GrimoireStatus;
+  readonly startingContext: string | null;
+  readonly life: boolean;
+}
+
+// The columns a quest is read from: only the fields a Grimoire needs.
+const GRIMOIRE_COLUMNS: {
+  readonly startingContext: typeof quests.startingContext;
+  readonly status: typeof quests.status;
+  readonly id: typeof quests.id;
+  readonly name: typeof quests.name;
+  readonly createdAt: typeof quests.createdAt;
+  readonly life: typeof quests.life;
+} = {
+  startingContext: quests.startingContext,
+  status: quests.status,
+  id: quests.id,
+  name: quests.name,
+  createdAt: quests.createdAt,
+  life: quests.life,
+};
+
+// Rows as quests, as viewer reads them. A row whose id is not a UUID is
+// skipped, though the uuid column never holds one.
+function toGrimoires(
+  viewer: UserId,
+  rows: readonly (GrimoireRow & SharingRow)[],
+): Grimoire[] {
+  return rows.flatMap((row) => {
+    const questId = parseGrimoireId(row.id);
+    if (questId === undefined) {
+      return [];
+    }
+    return [
+      {
+        id: questId,
+        name: row.name,
+        startingContext: row.startingContext ?? undefined,
+        createdAt: row.createdAt,
+        status: row.status,
+        life: row.life,
+        sharing: sharingOf(viewer, row),
+      },
+    ];
+  });
+}
+
+// The quest with this id, or undefined if the id is malformed, unknown or
+// not open to the user.
+async function getGrimoire(
+  user: UserId,
+  id: string,
+): Promise<Grimoire | undefined> {
+  const questId = parseGrimoireId(id);
+  if (questId === undefined) {
+    return undefined;
+  }
+  return await readGrimoire(user, questId);
+}
+
+async function readGrimoire(
+  user: UserId,
+  questId: GrimoireId,
+): Promise<Grimoire | undefined> {
+  "use cache";
+  keepRead(user, [questId]);
+  const [quest] = await withAppErrors("readGrimoire", async () =>
+    toGrimoires(
+      user,
+      await getDb()
+        .select({ ...GRIMOIRE_COLUMNS, ...SHARING_COLUMNS })
+        .from(quests)
+        .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
+    ),
+  );
+  return quest;
+}
+
+export { GRIMOIRE_COLUMNS, getGrimoire, toGrimoires };

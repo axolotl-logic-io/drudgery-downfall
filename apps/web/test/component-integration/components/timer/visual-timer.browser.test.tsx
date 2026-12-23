@@ -20,9 +20,9 @@ vi.mock(
   import("next/navigation"),
   () => import("../../../support/timer/timer-router.ts"),
 );
-vi.mock(import("@/server/auth/current-user.ts"), () => ({
+vi.mock(import("@/server/features/accounts/current-user.ts"), () => ({
   requireUser: vi.fn<
-    typeof import("@/server/auth/current-user.ts").requireUser
+    typeof import("@/server/features/accounts/current-user.ts").requireUser
   >(() =>
     Promise.resolve({
       id: USER_ID.parse("00000000-0000-4000-8000-000000000001"),

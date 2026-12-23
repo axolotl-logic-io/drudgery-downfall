@@ -6,9 +6,9 @@ import {
   addressHmac,
   addressKey,
   clientKeyOf,
-} from "@/server/db/features/accounts/rate-limit-keys.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { rateLimits } from "@/server/db/tables/rate-limits.ts";
+} from "@/server/features/accounts/rate-limit-keys.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
 
 // Every window of the address, from any client, or of the client, for any
 // address.

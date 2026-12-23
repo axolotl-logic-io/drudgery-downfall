@@ -3,14 +3,14 @@
 
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { auth } from "@/server/auth/better-auth.ts";
-import { newSessionCookie } from "@/server/auth/sessions.ts";
-import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
+import { auth } from "@/server/features/accounts/better-auth.ts";
+import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
+import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import {
   endEverySession,
   saveTimeZone,
   saveUserName,
-} from "@/server/db/features/accounts/users-writes.ts";
+} from "@/server/features/accounts/users-writes.ts";
 import {
   addInvitee,
   addMember,

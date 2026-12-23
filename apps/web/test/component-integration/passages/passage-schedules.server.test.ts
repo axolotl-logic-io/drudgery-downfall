@@ -13,20 +13,20 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { readHome } from "@/server/db/features/home/home-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { readHome } from "@/server/features/home/home-reads.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { readPassageSchedules } from "@/server/features/schedules/passage-schedule-reads.ts";
 import {
   readScheduledPassages,
   readScheduleHeader,
-} from "@/server/db/features/schedules/schedule-reads.ts";
+} from "@/server/features/schedules/schedule-reads.ts";
 import {
   removePassageSchedule,
   savePassageSchedule,
-} from "@/server/db/features/schedules/schedule-writes.ts";
+} from "@/server/features/schedules/schedule-writes.ts";
 import { todayPassages } from "@/shared/rules/schedules/today-passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

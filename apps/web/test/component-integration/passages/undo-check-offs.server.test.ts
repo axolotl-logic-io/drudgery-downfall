@@ -1,12 +1,12 @@
 // Undo and Redo of check-offs, and of changes that wait for another write.
 import { and, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { events } from "@/server/db/tables/events.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
-import { tasks as listItems } from "@/server/db/tables/passages.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { tasks as listItems } from "@/server/shared/db/tables/passages.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   lockAccount,

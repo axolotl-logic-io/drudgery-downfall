@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import {
   essayCitations,
   essayWordChanges,
   outlineNodes,
-} from "@/server/db/tables/essays.ts";
+} from "@/server/shared/db/tables/essays.ts";
 import { outlineSummary } from "@/shared/rules/essays/outline.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

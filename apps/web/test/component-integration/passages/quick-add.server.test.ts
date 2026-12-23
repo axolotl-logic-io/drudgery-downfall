@@ -8,8 +8,8 @@ import { QUICK_ADD_MAX_LENGTH } from "@/constants/features/passages/passages.ts"
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

@@ -14,10 +14,10 @@ import type {
   ParagraphWrite,
 } from "@/domain/features/essays/paragraph.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { outlineNodes } from "@/server/db/tables/essays.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readEssayOutline } from "../../support/test-database/page-reads-test-kit.ts";

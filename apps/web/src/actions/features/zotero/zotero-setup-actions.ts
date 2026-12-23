@@ -20,15 +20,15 @@ import {
   type GrimoireId,
   type UserId,
 } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { linkOrigin } from "@/server/auth/emailed-link.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { saveZoteroPassageSettings } from "@/server/db/features/zotero/zotero-settings-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import {
   beginZoteroConnection,
   disconnectZotero,
-} from "@/server/zotero/zotero-connection.ts";
-import { importZoteroCollection } from "@/server/zotero/zotero-sync.ts";
+} from "@/server/features/zotero/zotero-connection.ts";
+import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
+import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 // What a Zotero form shows once it was sent: the values it was sent with,

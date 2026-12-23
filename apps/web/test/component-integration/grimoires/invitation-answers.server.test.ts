@@ -2,8 +2,8 @@
 
 import { describe, expect, test } from "vitest";
 import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import {
   listGrimoires,
   listPendingGrimoires,

@@ -13,14 +13,14 @@ import type {
   ZoteroPassage,
   ZoteroReference,
 } from "@/domain/features/zotero/zotero-passage.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
-import { moveZoteroReference } from "@/server/db/features/zotero/zotero-reference-moves.ts";
-import { markZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { users } from "@/server/db/tables/users.ts";
-import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { saveZoteroNote } from "@/server/features/zotero/zotero-note-writes.ts";
+import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-moves.ts";
+import { markZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { plainText } from "@/shared/text/zotero/works-cited.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

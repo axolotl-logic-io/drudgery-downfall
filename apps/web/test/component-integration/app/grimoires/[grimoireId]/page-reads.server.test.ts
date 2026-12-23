@@ -9,8 +9,8 @@ import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { headerBreadcrumbs } from "@/components/features/site/header-breadcrumbs.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { readGrimoirePage } from "@/server/db/features/grimoires/grimoire-page-reads.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { readGrimoirePage } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { requireTestCondition } from "../../../../support/test-condition.ts";
 import { readPassages } from "../../../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../../../support/test-database/statement-test-kit.ts";
@@ -23,7 +23,7 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
 });
 // The real read, which records its arguments.
 vi.mock(
-  import("@/server/db/features/grimoires/grimoire-page-reads.ts"),
+  import("@/server/features/grimoires/grimoire-page-reads.ts"),
   async (importOriginal) => {
     const original = await importOriginal();
     return {

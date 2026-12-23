@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { TASK_ID, type TaskChange } from "@/domain/features/passages/task.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {

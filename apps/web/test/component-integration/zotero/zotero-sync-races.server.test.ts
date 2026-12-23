@@ -5,16 +5,16 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
-import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
-import { removeZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { moveZoteroReference } from "@/server/db/features/zotero/zotero-reference-moves.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { saveZoteroNote } from "@/server/features/zotero/zotero-note-writes.ts";
+import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
+import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-moves.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import {
   zoteroNotes,
   zoteroPassages,
   zoteroReferences,
-} from "@/server/db/tables/zotero.ts";
+} from "@/server/shared/db/tables/zotero.ts";
 import { writeWhileHeld } from "../../support/test-database/lock-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {

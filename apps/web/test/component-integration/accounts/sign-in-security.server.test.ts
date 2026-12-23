@@ -8,20 +8,20 @@ import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
-import { signInLinkIdentifier } from "@/server/auth/better-auth.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { hashToken } from "@/server/auth/emailed-link.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
+import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { hashToken } from "@/server/features/accounts/emailed-link.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
-} from "@/server/db/tables/grimoire-members.ts";
-import { sessions, verifications } from "@/server/db/tables/sessions.ts";
-import { users } from "@/server/db/tables/users.ts";
+} from "@/server/shared/db/tables/grimoire-members.ts";
+import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { ownerWithTwoGrimoires } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";

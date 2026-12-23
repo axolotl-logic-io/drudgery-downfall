@@ -5,10 +5,13 @@ import { describe, expect, test } from "vitest";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { essayWordChanges, outlineNodes } from "@/server/db/tables/essays.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import {
+  essayWordChanges,
+  outlineNodes,
+} from "@/server/shared/db/tables/essays.ts";
 import { wordCount } from "@/shared/text/essays/prose.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readEssayOutline } from "../../support/test-database/page-reads-test-kit.ts";

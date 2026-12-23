@@ -13,18 +13,18 @@ import {
   ZOTERO_REFERENCE_ID,
 } from "@/domain/features/zotero/zotero.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { saveZoteroNote } from "@/server/features/zotero/zotero-note-writes.ts";
 import {
   discardZoteroChanges,
   removeZoteroPassage,
-} from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { moveZoteroReference } from "@/server/db/features/zotero/zotero-reference-moves.ts";
+} from "@/server/features/zotero/zotero-passage-writes.ts";
+import { moveZoteroReference } from "@/server/features/zotero/zotero-reference-moves.ts";
 import {
   buryZoteroReference,
   markZoteroReference,
-} from "@/server/db/features/zotero/zotero-reference-writes.ts";
-import { syncZoteroPassage } from "@/server/zotero/zotero-sync.ts";
+} from "@/server/features/zotero/zotero-reference-writes.ts";
+import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 
 // What a Zotero button shows once it was pressed.

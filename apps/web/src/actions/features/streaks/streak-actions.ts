@@ -6,8 +6,8 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 
 const MARK_REQUEST = z.object({
   questId: GRIMOIRE_ID,

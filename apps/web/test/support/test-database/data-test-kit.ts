@@ -5,10 +5,10 @@ import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { grimoireOwnedBy } from "@/server/db/shared/owner-scope.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { grimoireOwnedBy } from "@/server/shared/db/owner-scope.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { createGrimoire } from "../grimoires/create-grimoire.ts";
 import { readPassages, readTasksNow } from "./page-reads-test-kit.ts";
 

@@ -6,7 +6,7 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   type GrimoireSection,
   readGrimoirePage,
-} from "@/server/db/features/grimoires/grimoire-page-reads.ts";
+} from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { FOX_GRIMOIRE } from "../app/page-fixtures.ts";
 
 type EssaySection = Extract<GrimoireSection, { kind: "essay" }>;

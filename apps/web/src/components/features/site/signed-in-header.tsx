@@ -11,9 +11,9 @@ import {
   VisitorLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { readFeedbackTotals } from "@/server/db/features/experience/experience-reads.ts";
-import { readScheduleHeader } from "@/server/db/features/schedules/schedule-reads.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
+import { readScheduleHeader } from "@/server/features/schedules/schedule-reads.ts";
 
 interface HeaderAccount {
   readonly links: JSX.Element;

@@ -45,9 +45,9 @@ import {
 } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { type Database, getDb } from "@/server/db/shared/client.ts";
-import { verifications } from "@/server/db/tables/sessions.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { type Database, getDb } from "@/server/shared/db/client.ts";
+import { verifications } from "@/server/shared/db/tables/sessions.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { normalizeEmail } from "@/shared/text/accounts/email.ts";
 import { chromiumCertificateArgument } from "../../../scripts/test-env/chromium-certificate.ts";
 import { playwrightRunId } from "../../../scripts/test-env/suite-environment.ts";

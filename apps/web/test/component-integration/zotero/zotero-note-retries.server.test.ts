@@ -2,8 +2,8 @@
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // written while it ran, or left waiting when it failed partway.
 import { describe, expect, test, vi } from "vitest";
-import { markZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+import { markZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {

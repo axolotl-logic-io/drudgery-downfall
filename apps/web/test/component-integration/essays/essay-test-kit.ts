@@ -7,10 +7,10 @@ import type {
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
-import { passages } from "@/server/db/tables/passages.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import type { Transaction } from "@/server/shared/db/client.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

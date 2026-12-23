@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";
-import { readSprintWords } from "@/server/db/features/timer/sprint-word-reads.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
+import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
 import { changeFollowedTimer } from "@/shared/rules/timer/sprints.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

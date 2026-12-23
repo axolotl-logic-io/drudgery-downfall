@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { essayCitations } from "@/server/db/tables/essays.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { entryFromBib } from "@/shared/text/zotero/works-cited.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";

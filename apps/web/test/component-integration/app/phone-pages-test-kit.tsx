@@ -25,13 +25,13 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   readSignInLink,
   type SignInLink,
-} from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
-import { readHome } from "@/server/db/features/home/home-reads.ts";
+} from "@/server/features/accounts/sign-in-link-reads.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { readHome } from "@/server/features/home/home-reads.ts";
 import {
   readScheduledPassages,
   readScheduleHeader,
-} from "@/server/db/features/schedules/schedule-reads.ts";
+} from "@/server/features/schedules/schedule-reads.ts";
 import { EVERY_HOME_PIN } from "../../support/home-pins-test-kit.ts";
 import { passageIdFixture } from "../../support/id-fixtures.ts";
 import { named } from "../../support/stable/named.ts";

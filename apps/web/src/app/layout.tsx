@@ -9,8 +9,8 @@ import { NotificationProvider } from "@/components/features/site/notification.ts
 import { PageFrame } from "@/components/features/site/page-frame.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
 import { PAGE_ADDRESS_HEADER } from "@/constants/shared/routes.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { SITE_METADATA, SITE_VIEWPORT } from "@/shared/themes/site-metadata.ts";
 import {
   parseThemeCookie,

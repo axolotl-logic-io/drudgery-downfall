@@ -6,7 +6,7 @@ import {
   PASSAGE_ID,
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
-import { importZoteroCollection } from "@/server/zotero/zotero-sync.ts";
+import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

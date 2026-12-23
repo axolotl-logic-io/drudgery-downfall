@@ -4,11 +4,11 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { incrementTally } from "@/server/db/features/tallies/tally-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { events } from "@/server/db/tables/events.ts";
-import { tasks } from "@/server/db/tables/passages.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { incrementTally } from "@/server/features/tallies/tally-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { writeAndReadPassage } from "../../support/test-database/data-test-kit.ts";
 

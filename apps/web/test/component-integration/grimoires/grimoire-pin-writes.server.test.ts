@@ -8,9 +8,9 @@ import {
   pinGrimoire,
   placeGrimoirePin,
   setGrimoirePinPassages,
-} from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { grimoirePins } from "@/server/db/tables/grimoire-pins.ts";
+} from "@/server/features/grimoires/grimoire-pin-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import {
   addMember,
   ownerWithTwoGrimoires,

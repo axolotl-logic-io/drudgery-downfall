@@ -3,8 +3,8 @@
 // account, so the link asks for a name, and an existing account keeps its
 // state.
 import { describe, expect, test } from "vitest";
-import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
+import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
+import { readDatabaseUrl } from "@/server/shared/env.ts";
 import { createSignInLink } from "../../../../scripts/development/sign-in-link.ts";
 import { listGrimoires } from "../../../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";

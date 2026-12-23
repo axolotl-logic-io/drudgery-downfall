@@ -2,7 +2,7 @@
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts):
 // its works and names, what went from it, and what a failed sync keeps.
 import { describe, expect, test } from "vitest";
-import { saveZoteroPassageSettings } from "@/server/db/features/zotero/zotero-settings-writes.ts";
+import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   addZoteroItem,

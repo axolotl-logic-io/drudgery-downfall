@@ -3,14 +3,17 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { savePassageSchedule } from "@/server/db/features/schedules/schedule-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { events } from "@/server/db/tables/events.ts";
-import { passageChanges } from "@/server/db/tables/passage-changes.ts";
-import { passageSchedules, passages } from "@/server/db/tables/passages.ts";
-import { tallyDays } from "@/server/db/tables/tallies.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
+import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
+import {
+  passageSchedules,
+  passages,
+} from "@/server/shared/db/tables/passages.ts";
+import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {

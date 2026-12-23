@@ -13,7 +13,7 @@ import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { essayPath, paragraphPath } from "@/shared/paths/essay-path.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { GNOME } from "../support/fights-test-kit.ts";

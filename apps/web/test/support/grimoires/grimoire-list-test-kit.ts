@@ -6,7 +6,7 @@ import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.t
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { readGrimoireIndex } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
+import { readGrimoireIndex } from "@/server/features/grimoires/grimoire-index-reads.ts";
 
 async function readGrimoireEntries(
   user: UserId,

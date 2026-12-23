@@ -10,7 +10,7 @@ import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { WORKSPACES_COPY } from "@/copy/features/accounts/workspaces.ts";
 import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { timeZoneChoices } from "@/shared/rules/accounts/time-zone.ts";
 
 const APPEARANCE_ID = "appearance";

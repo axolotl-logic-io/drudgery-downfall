@@ -142,7 +142,7 @@ function hydrationErrors({
 }
 
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 

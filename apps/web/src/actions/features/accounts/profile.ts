@@ -9,8 +9,8 @@ import type {
   SetNameState,
 } from "@/domain/features/accounts/set-name-state.ts";
 import type { UserNameProblem } from "@/domain/features/accounts/user-name.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { saveUserName } from "@/server/features/accounts/users-writes.ts";
 import { checkUserName } from "@/shared/rules/accounts/user-name.ts";
 
 const SET_NAME_FORM = z.object({ name: z.string() });

@@ -21,19 +21,19 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   essayExport,
   essayOutline,
   essayTools,
   paragraphEditor,
-} from "@/server/db/features/essays/essay-view-reads.ts";
+} from "@/server/features/essays/essay-view-reads.ts";
 import {
   type GrimoirePage as GrimoirePageRead,
   type GrimoireSection,
   readGrimoirePage,
-} from "@/server/db/features/grimoires/grimoire-page-reads.ts";
-import { readZoteroSetup } from "@/server/zotero/zotero-connection-reads.ts";
+} from "@/server/features/grimoires/grimoire-page-reads.ts";
+import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
 import { userMessage } from "@/shared/errors/app-error.ts";
 import {
   type GrimoireDestination,

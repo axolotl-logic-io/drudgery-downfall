@@ -1,9 +1,9 @@
 // The read of a passage's schedules, for its schedule dialog.
 import { expect, test } from "vitest";
 import { EVERY_DAY } from "@/constants/features/schedules/schedules.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
-import { savePassageSchedule } from "@/server/db/features/schedules/schedule-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { readPassageSchedules } from "@/server/features/schedules/passage-schedule-reads.ts";
+import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";

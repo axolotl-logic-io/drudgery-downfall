@@ -5,12 +5,12 @@ import type {
   PassageSchedule,
   ScheduleRequest,
 } from "@/domain/features/schedules/passage-schedule.ts";
-import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
+import { readPassageSchedules } from "@/server/features/schedules/passage-schedule-reads.ts";
 import {
   removePassageSchedule,
   savePassageSchedule,
-} from "@/server/db/features/schedules/schedule-writes.ts";
-import type { PassageAddress } from "@/server/db/shared/grimoire-write-lock.ts";
+} from "@/server/features/schedules/schedule-writes.ts";
+import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

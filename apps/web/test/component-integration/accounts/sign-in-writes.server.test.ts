@@ -3,11 +3,11 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";
-import { completeSignIn } from "@/server/db/features/accounts/sign-in-writes.ts";
-import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
+import { completeSignIn } from "@/server/features/accounts/sign-in-writes.ts";
+import { ensureLife } from "@/server/features/grimoires/grimoire-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import {
   accountOf,
   addInvitee,

@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
-import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import { buryZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
 import {
   readGrimoireZoteroReferences,
   readZoteroPassage,

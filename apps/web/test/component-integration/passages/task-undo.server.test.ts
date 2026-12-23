@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { passageChanges } from "@/server/db/tables/passage-changes.ts";
-import { tasks } from "@/server/db/tables/passages.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 import {
   addInvitee,
   addMember,

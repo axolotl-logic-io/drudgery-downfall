@@ -16,7 +16,7 @@ import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { readGrimoirePage } from "@/server/db/features/grimoires/grimoire-page-reads.ts";
+import { readGrimoirePage } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import {
   grimoireDestination,
   type SearchParameters,

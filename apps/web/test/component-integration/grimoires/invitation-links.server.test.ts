@@ -8,15 +8,15 @@ import SignInLinkPage from "@/app/login/link/page.tsx";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { endEverySession } from "@/server/db/features/accounts/users-writes.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { acceptInvitationLink } from "@/server/db/features/grimoires/invitation-answers.ts";
-import { readInvitationLink } from "@/server/db/features/grimoires/membership-reads.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import type { Transaction } from "@/server/db/shared/client.ts";
-import { grimoireInvitations } from "@/server/db/tables/grimoire-members.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { endEverySession } from "@/server/features/accounts/users-writes.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answers.ts";
+import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import type { Transaction } from "@/server/shared/db/client.ts";
+import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { listPendingGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   accountOf,

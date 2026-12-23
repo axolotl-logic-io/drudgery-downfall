@@ -9,10 +9,10 @@ import {
 } from "@/actions/features/grimoires/membership-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { saveUserName } from "@/server/features/accounts/users-writes.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   listGrimoires,
   listPendingGrimoires,

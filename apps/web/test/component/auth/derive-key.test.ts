@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { deriveKey, hashToken } from "@/server/auth/emailed-link.ts";
+import {
+  deriveKey,
+  hashToken,
+} from "@/server/features/accounts/emailed-link.ts";
 
 // Sessions and stored links depend on these exact values: another result would
 // sign everyone out and stop every emailed link from working. The expected

@@ -7,8 +7,8 @@ import { GRIMOIRE_NAME_MAX_LENGTH } from "@/constants/features/grimoires/grimoir
 import { GRIMOIRES_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import type { RenameState } from "@/domain/features/grimoires/rename-state.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { renameGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
 import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 
 const RENAME_FORM = z.object({ questId: GRIMOIRE_ID, name: z.string() });

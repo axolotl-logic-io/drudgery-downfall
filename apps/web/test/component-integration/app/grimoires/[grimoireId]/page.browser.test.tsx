@@ -29,11 +29,11 @@ import {
 } from "./grimoire-page-test-kit.tsx";
 
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../../../auth/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/db/features/experience/experience-reads.ts"),
+  import("@/server/features/experience/experience-reads.ts"),
   () => import("../../../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { linkOrigin } from "@/server/auth/emailed-link.ts";
+import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
 
 describe("the origin for emailed links and callbacks", () => {
   beforeEach(() => {

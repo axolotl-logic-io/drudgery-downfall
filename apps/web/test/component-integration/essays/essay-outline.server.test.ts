@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { outlineSummary } from "@/shared/rules/essays/outline.ts";
 import { nodeLabel } from "@/shared/text/essays/prose.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";

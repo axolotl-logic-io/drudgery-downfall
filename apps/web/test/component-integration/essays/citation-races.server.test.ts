@@ -2,12 +2,15 @@
 // Neither the save nor its answer may use what it read before the wait.
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { essayCitations } from "@/server/db/tables/essays.ts";
-import { users } from "@/server/db/tables/users.ts";
-import { zoteroPassages, zoteroReferences } from "@/server/db/tables/zotero.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { essayCitations } from "@/server/shared/db/tables/essays.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+import {
+  zoteroPassages,
+  zoteroReferences,
+} from "@/server/shared/db/tables/zotero.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import {
   lockGrimoire,

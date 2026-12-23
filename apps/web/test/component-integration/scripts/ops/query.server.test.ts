@@ -7,7 +7,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { openPool } from "@/server/db/shared/client.ts";
+import { openPool } from "@/server/shared/db/client.ts";
 import { scratchDatabase } from "../../../../scripts/db/database-names.ts";
 import {
   dropDatabase,

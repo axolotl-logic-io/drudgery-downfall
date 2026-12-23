@@ -1,7 +1,7 @@
 // next/cache in server tests, which run no Next server: Next's own cacheTag
 // and cacheLife throw outside a "use cache" scope, and its revalidateTag
 // outside a request. These record instead, so a test can check that a write
-// expires a tag another user's read keeps (src/server/db/shared/read-cache.ts).
+// expires a tag another user's read keeps (src/server/shared/db/read-cache.ts).
 // The setup file (vitest.server-setup.ts) serves them as next/cache. Nothing is
 // kept: every read in a server test reads the database.
 

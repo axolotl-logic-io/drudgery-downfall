@@ -5,11 +5,11 @@ import { describe, expect, test } from "vitest";
 import type { NamedPassageSettings } from "@/domain/features/passages/passage.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { incrementTally } from "@/server/db/features/tallies/tally-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { tallyDays } from "@/server/db/tables/tallies.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { incrementTally } from "@/server/features/tallies/tally-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
   lockGrimoire,

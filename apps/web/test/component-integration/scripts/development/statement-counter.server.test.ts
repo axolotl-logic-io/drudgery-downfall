@@ -17,7 +17,7 @@ import {
 } from "next/dist/server/use-cache/handlers.js";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import { readDatabaseUrl } from "@/server/infrastructure/env.ts";
+import { readDatabaseUrl } from "@/server/shared/env.ts";
 import { countStatements } from "../../../../scripts/test-env/statement-counter.mts";
 import {
   EMPTY_CACHE_HEADER,

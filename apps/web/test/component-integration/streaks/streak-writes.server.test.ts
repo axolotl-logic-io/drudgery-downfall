@@ -7,9 +7,9 @@ import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.
 import { STREAK_TABLE_PERIODS } from "@/constants/features/streaks/streaks.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import { addPeriods } from "@/rules/features/streaks/streaks.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { addDays, localDate } from "@/util/shared/local-date.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";

@@ -7,15 +7,15 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { saveEssayNote } from "@/server/db/features/essays/essay-note-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
+import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import {
   type GrimoirePage,
   readGrimoirePage,
-} from "@/server/db/features/grimoires/grimoire-page-reads.ts";
-import { readActiveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+} from "@/server/features/grimoires/grimoire-page-reads.ts";
+import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

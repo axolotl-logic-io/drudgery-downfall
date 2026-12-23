@@ -6,13 +6,16 @@ import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
-import { changeOutline } from "@/server/db/features/essays/essay-writes.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { removeZoteroPassage } from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { getDb, type Transaction } from "@/server/db/shared/client.ts";
-import { essayCitations, outlineNodes } from "@/server/db/tables/essays.ts";
-import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
+import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import {
+  essayCitations,
+  outlineNodes,
+} from "@/server/shared/db/tables/essays.ts";
+import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { userMessage } from "@/shared/errors/app-error.ts";
 import { citationMarker } from "@/shared/text/essays/citation-marker.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

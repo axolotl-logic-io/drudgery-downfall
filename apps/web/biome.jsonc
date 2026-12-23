@@ -154,7 +154,7 @@
     },
     {
       "includes": [
-        "src/server/zotero/zotero-sync-send.ts",
+        "src/server/features/zotero/zotero-sync-send.ts",
         "test/acceptance/move-between-grimoires.spec.ts",
         "test/component-integration/app/dev-server.server.test.ts"
       ],
@@ -172,7 +172,7 @@
     // Each page of a Zotero reply starts where the last one ended, so the
     // pages are read one after another.
     {
-      "includes": ["src/server/infrastructure/zotero/zotero-request.ts"],
+      "includes": ["src/server/features/zotero/api/zotero-request.ts"],
       "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
     },
     // dependency-cruiser loads its rules from this default export, and
@@ -347,7 +347,7 @@
     // Better Auth supplies the names of its base URL option, its session
     // cookie's settings key and its server-only endpoint flag.
     {
-      "includes": ["src/server/auth/better-auth.ts"],
+      "includes": ["src/server/features/accounts/better-auth.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -417,7 +417,7 @@
     // test suites' settings are built too.
     {
       "includes": [
-        "src/server/infrastructure/env.ts",
+        "src/server/shared/env.ts",
         "scripts/test-env/suite-environment.ts",
         "scripts/test-env/serve-system.ts"
       ],
@@ -447,7 +447,7 @@
     // The one module that reads environment variables. Next.js and Vercel
     // provide them only as the global `process.env`.
     {
-      "includes": ["src/server/infrastructure/env.ts"],
+      "includes": ["src/server/shared/env.ts"],
       "linter": {
         "rules": {
           "correctness": {
@@ -462,7 +462,7 @@
 
     // The app's error log. Vercel collects function logs from the console.
     {
-      "includes": ["src/server/infrastructure/errors/error-log.ts"],
+      "includes": ["src/server/shared/errors/error-log.ts"],
       "linter": {
         "rules": {
           "suspicious": {
@@ -563,14 +563,14 @@
     },
 
     // The tests' email transport writes each email to a file, and the tests
-    // read and watch them: src/server/email/shared/outbox.ts and
+    // read and watch them: src/server/shared/email/outbox.ts and
     // test/support/email/outbox-files.ts, the smallest platform boundary for
     // that file access, use Node's file system, and the reader's test makes
-    // a real outbox folder. Only src/server/email/shared/send-email.ts and
-    // src/server/email/shared/withheld-email.ts write through the first.
+    // a real outbox folder. Only src/server/shared/email/send-email.ts and
+    // src/server/shared/email/withheld-email.ts write through the first.
     {
       "includes": [
-        "src/server/email/shared/outbox.ts",
+        "src/server/shared/email/outbox.ts",
         "test/support/email/outbox-files.ts",
         "test/component-integration/support/email/outbox-files.test.ts"
       ],

@@ -1,16 +1,16 @@
 /// <reference types="vite/client" />
 // Next keys a "use cache" function's result by its arguments
-// (src/server/db/shared/read-cache.ts), so a cached read that took no
+// (src/server/shared/db/read-cache.ts), so a cached read that took no
 // reader could serve one user another's rows. Every one takes the acting user
 // first; the session check, kept per browser ("use cache: private"), takes
 // none.
 import { describe, expect, test } from "vitest";
 
-// Every source file in src/, by path relative to src/server/db/shared/.
+// Every source file in src/, by path relative to src/server/shared/db/.
 const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>(
   "../../../**/*.{ts,tsx}",
   {
-    base: "/src/server/db/shared",
+    base: "/src/server/shared/db",
     query: "?raw",
     import: "default",
     eager: true,

@@ -2,18 +2,18 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
-import { pinGrimoire } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
-import { pinPassage } from "@/server/db/features/passages/passage-pin-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { savePassageSchedule } from "@/server/db/features/schedules/schedule-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { events } from "@/server/db/tables/events.ts";
-import { grimoirePins } from "@/server/db/tables/grimoire-pins.ts";
+import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
+import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
+import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import {
   passageSchedules,
   passages,
   tasks,
-} from "@/server/db/tables/passages.ts";
+} from "@/server/shared/db/tables/passages.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";

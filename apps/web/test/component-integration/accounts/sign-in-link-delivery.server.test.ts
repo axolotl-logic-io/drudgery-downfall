@@ -1,6 +1,6 @@
 import { describe, expect, type Mock, test, vi } from "vitest";
-import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
-import { getPool } from "@/server/db/shared/client.ts";
+import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
+import { getPool } from "@/server/shared/db/client.ts";
 import { emailsTo } from "../../support/email/outbox-files.ts";
 import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

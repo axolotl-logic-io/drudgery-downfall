@@ -6,8 +6,8 @@ import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
-} from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+} from "@/server/features/grimoires/grimoire-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";

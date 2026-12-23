@@ -1,0 +1,229 @@
+import { sql } from "drizzle-orm";
+import { z } from "zod";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type {
+  FollowedTimer,
+  Sprint,
+  SprintWords,
+} from "@/domain/features/timer/sprints.ts";
+import {
+  GRIMOIRE_ID,
+  type GrimoireId,
+  type UserId,
+} from "@/domain/shared/ids.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
+import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { keepRead } from "@/server/shared/db/read-cache.ts";
+import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import { timerPath } from "@/shared/paths/timer-path.ts";
+import { sprintStartMs, timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
+import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";
+import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
+
+const HOUR_MS = 3_600_000;
+const DAY_MS: number = 24 * HOUR_MS;
+// A day when the clocks go back an hour.
+const LONGEST_DAY_MS: number = DAY_MS + HOUR_MS;
+
+interface SaveDelta {
+  readonly at: number;
+  readonly words: number;
+}
+
+interface SprintChanges {
+  // The time zone of each quest read, its owner's.
+  readonly timeZones: readonly string[];
+  readonly hasEssays: boolean;
+  readonly changes: readonly SaveDelta[];
+}
+
+const SPRINT_CHANGES = z.object({
+  quests: z.array(z.object({ id: GRIMOIRE_ID, timeZone: z.string() })),
+  hasEssays: z.boolean(),
+  changes: z.array(z.object({ at: JSON_INSTANT, words: z.coerce.number() })),
+});
+
+// The user's saves since an instant in the essays of one quest, or of every
+// quest open to them, with what else the count of sprints needs.
+async function readSprintChanges(
+  user: UserId,
+  questId: GrimoireId | undefined,
+  since: number,
+): Promise<SprintChanges> {
+  "use cache";
+  let isChosen = sql``;
+  if (questId !== undefined) {
+    isChosen = sql`and ${quests.id} = ${questId}`;
+  }
+  const { rows } = await getDb().execute(sql`
+    with open_quest as materialized (
+      select ${quests.id}, ${users.timeZone}
+      from ${quests} join ${users} on ${users.id} = ${quests.userId}
+      where ${grimoireOpenTo(user)} ${isChosen}
+    ), essay as materialized (
+      select id from ${passages}
+      where quest_id = any(array(select id from open_quest)) and type = 'essay'
+    )
+    select ${jsonRows(sql`(select id, time_zone as "timeZone" from open_quest)`)} as quests,
+           exists(select from essay) as "hasEssays",
+           ${jsonRows(sql`(
+             select at, sum(words_after - words_before)::text as words
+             from ${essayWordChanges}
+             where user_id = ${user} and kind = 'save' and words_before <> words_after
+               and at >= ${databaseInstant(new Date(since))}
+               and essay_id = any(array(select id from essay))
+             group by at order by at
+           )`)} as changes
+  `);
+  const read = SPRINT_CHANGES.parse(rows[0]);
+  keepRead(
+    user,
+    read.quests.map(({ id }) => id),
+  );
+  return {
+    timeZones: read.quests.map(({ timeZone }) => timeZone),
+    hasEssays: read.hasEssays,
+    changes: read.changes.map(({ at, words }) => ({ at: at.getTime(), words })),
+  };
+}
+
+// The earliest work needed may precede midnight. A break that crosses
+// midnight still displays the words of the work period just ended.
+function readFrom(
+  timers: readonly FollowedTimer[],
+  followed: FollowedTimer,
+  dayStart: number,
+): number {
+  const { schedule, fromMs } = followed;
+  const sprintStart =
+    sprintStartMs(schedule, Math.max(dayStart, fromMs)) ?? schedule.startMs;
+  const first = timers.find(
+    (timer) =>
+      isSameSchedule(timer.schedule, schedule) &&
+      (timer.untilMs ?? Number.POSITIVE_INFINITY) > sprintStart,
+  );
+  return Math.max(sprintStart, first?.fromMs ?? fromMs);
+}
+
+// The work period under way at an instant, on the schedule followed then.
+function sprintAt(
+  timers: readonly FollowedTimer[],
+  at: number,
+): Pick<Sprint, "schedule" | "startMs"> | undefined {
+  const timer = timers.find(
+    ({ untilMs }) => untilMs === undefined || untilMs > at,
+  );
+  if (
+    timer === undefined ||
+    at < Math.max(timer.fromMs, timer.schedule.startMs)
+  ) {
+    return undefined;
+  }
+  const { schedule } = timer;
+  const phase = timerPhaseAt(schedule, at);
+  if (phase.kind !== "work") {
+    return undefined;
+  }
+  return { schedule, startMs: phase.startMs };
+}
+
+function countSprints(
+  timers: readonly FollowedTimer[],
+  changes: readonly SaveDelta[],
+  dayStart: number,
+  nowMs: number,
+): readonly Sprint[] {
+  const sprints = new Map<string, Sprint>();
+  for (const { at, words } of changes) {
+    const sprint = sprintAt(timers, at);
+    if (at > nowMs || sprint === undefined) {
+      continue;
+    }
+    const { schedule, startMs } = sprint;
+    const key = `${timerPath(schedule)}/${startMs}`;
+    const previous = sprints.get(key);
+    sprints.set(key, {
+      schedule,
+      startMs,
+      words: (previous?.words ?? 0) + words,
+      writtenToday: previous?.writtenToday === true || at >= dayStart,
+    });
+  }
+  return [...sprints.values()].sort((a, b) => a.startMs - b.startMs);
+}
+
+// The earliest instant whose saves the sprints of a day can hold.
+function firstSaveMs(
+  timers: readonly FollowedTimer[],
+  dayStart: number,
+  nowMs: number,
+): number {
+  return timers.reduce((earliest, followed) => {
+    if (
+      followed.fromMs <= nowMs &&
+      (followed.untilMs ?? Number.POSITIVE_INFINITY) > dayStart
+    ) {
+      return Math.min(earliest, readFrom(timers, followed, dayStart));
+    }
+    return earliest;
+  }, dayStart);
+}
+
+// An instant no later than the start of today in any time zone. It stays the
+// same for a whole UTC day, so the saves read from it can stay cached.
+function earliestDayStart(nowMs: number): number {
+  return nowMs - (nowMs % DAY_MS) - LONGEST_DAY_MS;
+}
+
+// A window bounds when its schedule was followed. Each receipt belongs to
+// its window's half-open work period. The same ledger serves both scopes: a
+// quest's day is its owner's, and the day across quests is the user's own.
+// The owner's time zone comes with the saves, so the read starts early
+// enough for any time zone and the exact start is applied here.
+function readSprintWords(
+  user: Pick<User, "id" | "timeZone">,
+  questId: GrimoireId | undefined,
+  timers: readonly FollowedTimer[],
+  now: Date,
+): Promise<SprintWords | undefined> {
+  return withAppErrors(
+    "readSprintWords",
+    async (): Promise<SprintWords | undefined> => {
+      const nowMs = now.getTime();
+      const { timeZones, hasEssays, changes } = await readSprintChanges(
+        user.id,
+        questId,
+        firstSaveMs(timers, earliestDayStart(nowMs), nowMs),
+      );
+      let timeZone: string | undefined = user.timeZone;
+      if (questId !== undefined) {
+        [timeZone] = timeZones;
+      }
+      if (timeZone === undefined || !hasEssays) {
+        return undefined;
+      }
+      const day = localDate(now, timeZone);
+      const dayStart = startOfDate(day, timeZone).getTime();
+      const nextDayMs = startOfDate(addDays(day, 1), timeZone).getTime();
+      const since = firstSaveMs(timers, dayStart, nowMs);
+      return {
+        msUntilNextDay: nextDayMs - nowMs,
+        timeZone,
+        sprints: countSprints(
+          timers,
+          changes.filter(({ at }) => at >= since),
+          dayStart,
+          nowMs,
+        ),
+      };
+    },
+  );
+}
+
+export { readSprintWords };

@@ -40,25 +40,25 @@ import { inSiteFrame } from "./site-frame-test-kit.tsx";
 import { siteHeaderAt } from "./site-header-test-kit.tsx";
 
 vi.mock(
-  import("@/server/db/features/experience/experience-reads.ts"),
+  import("@/server/features/experience/experience-reads.ts"),
   () => import("../experience/experience-reads-test-kit.ts"),
 );
 
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../auth/current-user-test-kit.ts"),
 );
 
 // The reads the pages use, whose answers each PHONE_PAGES entry sets.
-vi.mock(import("@/server/db/features/grimoires/grimoire-reads.ts"), () => ({
+vi.mock(import("@/server/features/grimoires/grimoire-reads.ts"), () => ({
   getGrimoire: vi.fn(),
 }));
 
-vi.mock(import("@/server/db/features/accounts/sign-in-link-reads.ts"), () => ({
+vi.mock(import("@/server/features/accounts/sign-in-link-reads.ts"), () => ({
   readSignInLink: vi.fn(),
 }));
 
-vi.mock(import("@/server/db/features/timer/current-timer-reads.ts"), () => ({
+vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
   readSharedTimer: vi.fn(),
 }));
 

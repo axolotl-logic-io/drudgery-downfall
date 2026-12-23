@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open } from "../support/stable/playwright.ts";

@@ -5,7 +5,7 @@ import { InvalidTimer } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TIMER_MODE_PARAM } from "@/constants/features/timer/timer.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { readSharedTimer } from "@/server/db/features/timer/current-timer-reads.ts";
+import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 import { isTimerFocus } from "@/shared/text/timer/timer-mode.ts";
 import {

@@ -24,11 +24,11 @@ import { SIGNED_IN_USER, signInAs } from "../../auth/current-user-test-kit.ts";
 import { readFeedbackTotals } from "../../experience/experience-reads-test-kit.ts";
 
 vi.mock(
-  import("@/server/auth/current-user.ts"),
+  import("@/server/features/accounts/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),
 );
 vi.mock(
-  import("@/server/db/features/experience/experience-reads.ts"),
+  import("@/server/features/experience/experience-reads.ts"),
   () => import("../../experience/experience-reads-test-kit.ts"),
 );
 vi.mock(import("next/navigation"), () => import("../router-test-kit.ts"));

@@ -6,9 +6,9 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { events } from "@/server/db/tables/events.ts";
-import { tasks } from "@/server/db/tables/passages.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { localDate } from "@/util/shared/local-date.ts";
 
 interface CheckOff {

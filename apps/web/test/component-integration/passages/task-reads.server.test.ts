@@ -2,7 +2,7 @@
 // each is kept until the quest's next midnight, with items or without.
 import { expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

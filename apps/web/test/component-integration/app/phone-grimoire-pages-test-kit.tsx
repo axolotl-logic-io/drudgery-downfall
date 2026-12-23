@@ -18,8 +18,8 @@ import {
   PASSAGE_ID,
   type Passage,
 } from "@/domain/features/passages/passage.ts";
-import { readGrimoireIndex } from "@/server/db/features/grimoires/grimoire-index-reads.ts";
-import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
+import { readGrimoireIndex } from "@/server/features/grimoires/grimoire-index-reads.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { grimoireIdFixture, userIdFixture } from "../../support/id-fixtures.ts";
 import { grimoirePanel } from "../../support/parts/grimoire-panel/browser.ts";
 import { named } from "../../support/stable/named.ts";

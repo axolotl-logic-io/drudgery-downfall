@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { zoteroNoteKey } from "@/server/infrastructure/zotero/zotero-note-key.ts";
+import { zoteroNoteKey } from "@/server/features/zotero/api/zotero-note-key.ts";
 
 // The keys Zotero documents: 8 characters, without 0, 1 and O.
 const ZOTERO_OBJECT_KEY = /^[23456789ABCDEFGHIJKLMNPQRSTUVWXYZ]{8}$/u;

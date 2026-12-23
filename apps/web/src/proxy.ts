@@ -5,7 +5,7 @@ import {
   PAGE_ADDRESS_HEADER,
   SIGN_IN_PATH,
 } from "@/constants/shared/routes.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 
 // Next.js requires the request gate in proxy.ts to run on Node.js. In #1547,
 // the first cold Sign in paint took 276 ms longer and final headers arrived
@@ -32,10 +32,10 @@ function isPublicPath(pathname: string): boolean {
   );
 }
 
-// Private pages require a session cookie. The page checks that the cookie
-// holds a session that is still the user's (src/server/auth/current-user.ts),
-// which needs the database, so the proxy only looks for it. API routes handle
-// their own sessions.
+// Private pages require a session cookie. The page checks that the cookie holds
+// a session that is still the user's
+// (src/server/features/accounts/current-user.ts), which needs the database, so
+// the proxy only looks for it. API routes handle their own sessions.
 export function proxy(request: NextRequest): Response {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/")) {

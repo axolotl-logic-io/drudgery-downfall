@@ -6,13 +6,13 @@ import {
   saveZoteroAuthorization,
   saveZoteroConnection,
   takeZoteroAuthorization,
-} from "@/server/db/features/zotero/zotero-connection-writes.ts";
-import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
-import { getDb } from "@/server/db/shared/client.ts";
+} from "@/server/features/zotero/zotero-connection-writes.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-key-reads.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
-} from "@/server/db/tables/zotero.ts";
+} from "@/server/shared/db/tables/zotero.ts";
 import { AppError } from "@/shared/errors/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

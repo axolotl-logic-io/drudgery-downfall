@@ -2,16 +2,19 @@ import { eq } from "drizzle-orm";
 import { Client } from "pg";
 import { describe, expect, test, vi } from "vitest";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
-import { auth } from "@/server/auth/better-auth.ts";
-import { currentUser, requireUser } from "@/server/auth/current-user.ts";
+import { auth } from "@/server/features/accounts/better-auth.ts";
+import {
+  currentUser,
+  requireUser,
+} from "@/server/features/accounts/current-user.ts";
 import {
   endEverySession,
   saveTimeZone,
   saveUserName,
-} from "@/server/db/features/accounts/users-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { sessions } from "@/server/db/tables/sessions.ts";
-import { users } from "@/server/db/tables/users.ts";
+} from "@/server/features/accounts/users-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { sessions } from "@/server/shared/db/tables/sessions.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";

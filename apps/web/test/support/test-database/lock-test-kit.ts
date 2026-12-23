@@ -8,10 +8,10 @@ import {
   getDb,
   inTransaction,
   type Transaction,
-} from "@/server/db/shared/client.ts";
-import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
-import { users } from "@/server/db/tables/users.ts";
+} from "@/server/shared/db/client.ts";
+import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
 const LOCK_DEADLINE_MS = 10_000;
 

@@ -6,10 +6,10 @@
 
 import { and, eq, like, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { SIGN_IN_LINK_PREFIX } from "@/server/auth/better-auth.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { verifications } from "@/server/db/tables/sessions.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { verifications } from "@/server/shared/db/tables/sessions.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
 import { testDatabaseTime } from "../support/test-database/clock-test-kit.ts";
 

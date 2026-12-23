@@ -2,7 +2,7 @@
 // its id in any case, and another user's reads as not found.
 
 import { describe, expect, test } from "vitest";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
 describe("quest reads, in the test database", () => {

@@ -4,7 +4,7 @@
 import { expect } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
-import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
+import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { activeTimer } from "@/shared/rules/timer/sprints.ts";
 import { grimoirePanel } from "../support/parts/grimoire-panel/playwright.ts";

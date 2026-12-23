@@ -16,11 +16,11 @@ import { STARTING_CONTEXT } from "@/domain/features/grimoires/grimoire-starting-
 import { GRIMOIRE_STATUS } from "@/domain/features/grimoires/grimoire-status.ts";
 import { GRIMOIRE_TEMPLATE_ID } from "@/domain/features/grimoires/grimoire-template.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   changeGrimoireStatus,
   startGrimoire,
-} from "@/server/db/features/grimoires/grimoire-writes.ts";
+} from "@/server/features/grimoires/grimoire-writes.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import { checkGrimoireName } from "@/shared/rules/grimoires/grimoire-name.ts";
 

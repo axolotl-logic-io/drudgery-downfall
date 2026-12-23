@@ -6,12 +6,12 @@ import { describe, expect, test } from "vitest";
 import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { grimoireInvitations } from "@/server/db/tables/grimoire-members.ts";
-import { rateLimits } from "@/server/db/tables/rate-limits.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
+import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import {
   accountOf,
   addInvitee,

@@ -1,16 +1,16 @@
-// The session of a server test: the cookies its request carries. The setup
-// file (vitest.server-setup.ts) serves sessionCookies() as next/headers'
-// `cookies()`, so src/server/auth/current-user.ts runs unmocked, and
-// requestWithSession makes a route handler's request carry the same cookies.
-// What code under test sets or deletes through `cookies()` is what later
-// reads see. Each test starts signed out, with no cookies.
+// The session of a server test: the cookies its request carries. The setup file
+// (vitest.server-setup.ts) serves sessionCookies() as next/headers'
+// `cookies()`, so src/server/features/accounts/current-user.ts runs unmocked,
+// and requestWithSession makes a route handler's request carry the same
+// cookies. What code under test sets or deletes through `cookies()` is what
+// later reads see. Each test starts signed out, with no cookies.
 import { eq } from "drizzle-orm";
 import type { cookies as nextCookies } from "next/headers";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { newSessionCookie } from "@/server/auth/sessions.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { sessions } from "@/server/db/tables/sessions.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { sessions } from "@/server/shared/db/tables/sessions.ts";
 
 type CookieStore = Awaited<ReturnType<typeof nextCookies>>;
 type RequestCookie = NonNullable<ReturnType<CookieStore["get"]>>;

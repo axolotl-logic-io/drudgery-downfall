@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
-import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
+import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
 import {
   addInvitee,

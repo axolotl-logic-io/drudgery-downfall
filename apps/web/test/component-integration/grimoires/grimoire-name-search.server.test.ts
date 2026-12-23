@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { searchGrimoires } from "@/server/db/features/grimoires/grimoire-search-reads.ts";
+import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";

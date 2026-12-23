@@ -25,11 +25,11 @@ import {
   essayOutline,
   essayTools,
   paragraphEditor,
-} from "@/server/db/features/essays/essay-view-reads.ts";
+} from "@/server/features/essays/essay-view-reads.ts";
 import {
   type GrimoireSection,
   readGrimoirePage,
-} from "@/server/db/features/grimoires/grimoire-page-reads.ts";
+} from "@/server/features/grimoires/grimoire-page-reads.ts";
 import type { outlineSummary } from "@/shared/rules/essays/outline.ts";
 
 type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<

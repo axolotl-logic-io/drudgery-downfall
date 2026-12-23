@@ -10,9 +10,9 @@ import type {
   TaskHistory,
   TrackedTask,
 } from "@/domain/features/streaks/streaks.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { tasks } from "@/server/db/tables/passages.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readStreakGrimoires } from "../../support/test-database/home-reads-test-kit.ts";
 import {

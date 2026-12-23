@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { clientKeyFromHeaders } from "@/server/auth/client-key.ts";
+import { clientKeyFromHeaders } from "@/server/features/accounts/client-key.ts";
 
 describe("client addresses for sign-in limits", () => {
   beforeEach(() => {

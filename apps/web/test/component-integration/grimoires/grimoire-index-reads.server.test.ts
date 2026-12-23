@@ -3,14 +3,14 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { pinGrimoire } from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
+import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
 import {
   changeGrimoireStatus,
   ensureLife,
   LIFE_NAME,
-} from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+} from "@/server/features/grimoires/grimoire-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   listGrimoires,
   readGrimoireEntries,

@@ -1,5 +1,5 @@
 // Kept reads of a shared quest against the test database
-// (src/server/db/shared/read-cache.ts). A change one person makes expires what
+// (src/server/shared/db/read-cache.ts). A change one person makes expires what
 // every other person it is open to has kept of it, so each sees it on their
 // next render: a member's task in the owner's lists, the owner's rename in the
 // member's Quests, a removal or invitation in the reader's own Quests, a
@@ -15,14 +15,14 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import {
   saveTimeZone,
   saveUserName,
-} from "@/server/db/features/accounts/users-writes.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
-import { renameGrimoire } from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { databaseInstant } from "@/server/db/shared/database-clock.ts";
-import { secondsToMidnight } from "@/server/db/shared/grimoire-read-cache.ts";
+} from "@/server/features/accounts/users-writes.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
 import {
   listGrimoires,
   listPendingGrimoires,

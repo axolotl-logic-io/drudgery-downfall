@@ -9,11 +9,11 @@ import {
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { PinActionResult } from "@/domain/shared/pins.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   pinPassage,
   placePinnedPassage,
-} from "@/server/db/features/passages/passage-pin-writes.ts";
+} from "@/server/features/passages/passage-pin-writes.ts";
 
 const REQUEST = z.object({
   questId: GRIMOIRE_ID,

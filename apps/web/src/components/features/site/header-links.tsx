@@ -11,7 +11,7 @@ import { HomePlaces } from "@/components/features/site/home-places.tsx";
 import { SignedInHeader } from "@/components/features/site/signed-in-header.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
 import { GRIMOIRES_SEGMENT } from "@/constants/shared/routes.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
 import type { SearchParameters } from "@/shared/paths/grimoire-destination.ts";
 
 // A signed-out visitor gets the trail of a page anyone may open,

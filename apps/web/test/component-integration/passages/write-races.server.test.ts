@@ -2,12 +2,12 @@
 // locks, and then acts on what it finds.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { incrementTally } from "@/server/db/features/tallies/tally-writes.ts";
-import { getDb, type Transaction } from "@/server/db/shared/client.ts";
-import { tasks } from "@/server/db/tables/passages.ts";
-import { users } from "@/server/db/tables/users.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { incrementTally } from "@/server/features/tallies/tally-writes.ts";
+import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import { tasks } from "@/server/shared/db/tables/passages.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,

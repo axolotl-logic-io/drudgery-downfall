@@ -10,7 +10,7 @@ import {
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
-import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
+import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import { localPath } from "@/shared/paths/local-path.ts";
 
 // Keep the address as typed so the form can show it again.

@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 import {
   isDevelopmentEnvironment,
   isSystemTestBuild,
-} from "./src/server/infrastructure/env.ts";
-import { securityHeaders } from "./src/server/infrastructure/http/security-headers.ts";
+} from "./src/server/shared/env.ts";
+import { securityHeaders } from "./src/server/shared/security-headers.ts";
 
 const NEXT_CACHE_WRAPPER =
   /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;

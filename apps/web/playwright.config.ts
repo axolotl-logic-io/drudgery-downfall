@@ -19,7 +19,7 @@ import {
   emailFromAddressEnvironment,
   isContinuousIntegration,
   readEmailFromAddress,
-} from "./src/server/infrastructure/env.ts";
+} from "./src/server/shared/env.ts";
 import { SYSTEM_TEST_TIMEOUT_MS } from "./test/support/test-timeouts.mts";
 
 const CPUS_PER_WORKER = 2;

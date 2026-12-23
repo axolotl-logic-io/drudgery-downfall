@@ -3,10 +3,13 @@ import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { describe, expect, test } from "vitest";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
-import { auth } from "@/server/auth/better-auth.ts";
-import { currentUser, requireUser } from "@/server/auth/current-user.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
-import { newSessionCookie } from "@/server/auth/sessions.ts";
+import { auth } from "@/server/features/accounts/better-auth.ts";
+import {
+  currentUser,
+  requireUser,
+} from "@/server/features/accounts/current-user.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";

@@ -4,10 +4,10 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { buryZoteroReference } from "@/server/db/features/zotero/zotero-reference-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { buryZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   readPassageSummaries,

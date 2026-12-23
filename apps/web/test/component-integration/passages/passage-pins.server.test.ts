@@ -14,8 +14,8 @@ import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.t
 import {
   pinPassage,
   placePinnedPassage,
-} from "@/server/db/features/passages/passage-pin-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+} from "@/server/features/passages/passage-pin-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { pinRows } from "@/shared/rules/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";

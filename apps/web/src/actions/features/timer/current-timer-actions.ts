@@ -3,8 +3,8 @@
 import { z } from "zod";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { startCurrentTimer } from "@/server/db/features/timer/current-timer-writes.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import { parseTimerDurations } from "@/shared/text/timer/schedule.ts";
 
 const START = z.object({

@@ -3,7 +3,7 @@ import { USER_ID } from "@/domain/shared/ids.ts";
 import {
   openZoteroSecret,
   sealZoteroSecret,
-} from "@/server/infrastructure/zotero/zotero-secret.ts";
+} from "@/server/features/zotero/api/zotero-secret.ts";
 
 describe("encryption of Zotero credentials", () => {
   afterEach(() => {

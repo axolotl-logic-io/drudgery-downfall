@@ -4,12 +4,12 @@
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { answerInvitation } from "@/server/db/features/grimoires/invitation-answers.ts";
+import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
 import {
   type InviteResult,
   inviteToGrimoire,
-} from "@/server/db/features/grimoires/invitation-writes.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
+} from "@/server/features/grimoires/invitation-writes.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { testData } from "../test-database/data-test-kit.ts";
 import { findUserByEmail, testUser } from "../test-database/user-test-kit.ts";
 

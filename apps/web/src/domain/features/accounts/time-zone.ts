@@ -1,5 +1,5 @@
 // A user's time zone: an IANA name, such as Europe/Paris. Their quests' days
-// start at midnight there (src/server/db/shared/grimoire-today.ts). The site
+// start at midnight there (src/server/shared/db/grimoire-today.ts). The site
 // saves a name only when Postgres also knows it (saveTimeZone), since every
 // quest read converts the time with it.
 import { z } from "zod";

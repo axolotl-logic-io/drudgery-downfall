@@ -2,7 +2,7 @@
 // task's check-off dates in its owner's time zone, and Home shows them.
 
 import { describe, expect, test } from "vitest";
-import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
+import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import {

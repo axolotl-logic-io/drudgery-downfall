@@ -12,11 +12,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   countSignInLinkRequest,
   type LimitAnswer,
-} from "@/server/db/features/accounts/rate-limits.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { rateLimits } from "@/server/db/tables/rate-limits.ts";
-import { verifications } from "@/server/db/tables/sessions.ts";
-import { readSessionSecret } from "@/server/infrastructure/env.ts";
+} from "@/server/features/accounts/rate-limits.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
+import { verifications } from "@/server/shared/db/tables/sessions.ts";
+import { readSessionSecret } from "@/server/shared/env.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 
 vi.mock(import("next/headers"), async () => {

@@ -6,12 +6,12 @@ import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   incrementTally,
   setTallyDay,
   type TallyResult,
-} from "@/server/db/features/tallies/tally-writes.ts";
+} from "@/server/features/tallies/tally-writes.ts";
 
 const INCREMENT_REQUEST = z.object({
   questId: GRIMOIRE_ID,

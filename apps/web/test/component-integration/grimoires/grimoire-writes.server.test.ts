@@ -10,11 +10,11 @@ import {
   ensureLife,
   LIFE_NAME,
   startGrimoire,
-} from "@/server/db/features/grimoires/grimoire-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { grimoirePins } from "@/server/db/tables/grimoire-pins.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
-import { passages, tasks } from "@/server/db/tables/passages.ts";
+} from "@/server/features/grimoires/grimoire-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import {
   addMember,
   ownerWithTwoGrimoires,

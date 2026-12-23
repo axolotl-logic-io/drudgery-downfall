@@ -1,15 +1,14 @@
 // For browser tests of pages that show experience: a stand-in for
-// src/server/db/features/experience/experience-reads.ts. A test file mounts it
-// with
-//   vi.mock("@/server/db/features/experience/experience-reads.ts", () => import("../experience/experience-reads-test-kit.ts"));
-// Every user stands at MABEL_EXPERIENCE: counts in each event, partway
-// through a circle.
+// src/server/features/experience/experience-reads.ts. A test file mounts it
+// with   vi.mock("@/server/features/experience/experience-reads.ts", () =>
+// import("../experience/experience-reads-test-kit.ts")); Every user stands at
+// MABEL_EXPERIENCE: counts in each event, partway through a circle.
 
 import { vi } from "vitest";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
-import type * as reads from "@/server/db/features/experience/experience-reads.ts";
+import type * as reads from "@/server/features/experience/experience-reads.ts";
 
 const MABEL_EXPERIENCE: Experience = experienceOf({
   adding: 17,

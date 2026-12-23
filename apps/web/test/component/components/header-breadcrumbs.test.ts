@@ -12,8 +12,8 @@ import {
   type Passage,
 } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import type { GrimoireSection } from "@/server/db/features/grimoires/grimoire-page-reads.ts";
-import { quests } from "@/server/db/tables/grimoires.ts";
+import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { parseUserId } from "@/shared/text/ids.ts";
 import { grimoireIdFixture } from "../../support/id-fixtures.ts";
 
@@ -70,11 +70,11 @@ function essaySection(passage: Passage): GrimoireSection {
 const reads = vi.hoisted(() => ({
   readGrimoirePage:
     vi.fn<
-      typeof import("@/server/db/features/grimoires/grimoire-page-reads.ts").readGrimoirePage
+      typeof import("@/server/features/grimoires/grimoire-page-reads.ts").readGrimoirePage
     >(),
 }));
 vi.mock(
-  import("@/server/db/features/grimoires/grimoire-page-reads.ts"),
+  import("@/server/features/grimoires/grimoire-page-reads.ts"),
   () => reads,
 );
 

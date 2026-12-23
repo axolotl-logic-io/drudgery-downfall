@@ -46,7 +46,7 @@ function unmocked(name: string): () => never {
   };
 }
 
-vi.mock(import("@/server/db/features/schedules/schedule-reads.ts"), () => ({
+vi.mock(import("@/server/features/schedules/schedule-reads.ts"), () => ({
   readScheduleHeader: vi.fn(() => Promise.resolve(undefined)),
   readScheduledPassages: vi.fn(() => Promise.resolve([])),
 }));
@@ -74,7 +74,7 @@ vi.mock(
 
 // Home and quest panels read the same health and fight replay.
 vi.mock(
-  import("@/server/db/features/health/health-reads.ts"),
+  import("@/server/features/health/health-reads.ts"),
   () => import("./test/component-integration/health/health-reads-test-kit.ts"),
 );
 
@@ -153,7 +153,7 @@ vi.mock(import("@/actions/features/grimoires/membership-actions.ts"), () => ({
   answerInvitationAction: vi.fn(unmocked("answerInvitationAction")),
 }));
 
-vi.mock(import("@/server/db/features/grimoires/membership-reads.ts"), () => ({
+vi.mock(import("@/server/features/grimoires/membership-reads.ts"), () => ({
   readInvitationLink: vi.fn(() => Promise.resolve(undefined)),
 }));
 
@@ -185,30 +185,24 @@ vi.mock(import("@/actions/features/tallies/tally-actions.ts"), () => ({
 
 // Quests reads these. Tests of the page supply their own answers; by
 // default the user has no quests and no invitations, and no task matches.
-vi.mock(
-  import("@/server/db/features/grimoires/grimoire-index-reads.ts"),
-  () => ({
-    readGrimoireIndex: vi.fn(() =>
-      Promise.resolve({ entries: [], pinned: [], pending: [] }),
-    ),
-  }),
-);
+vi.mock(import("@/server/features/grimoires/grimoire-index-reads.ts"), () => ({
+  readGrimoireIndex: vi.fn(() =>
+    Promise.resolve({ entries: [], pinned: [], pending: [] }),
+  ),
+}));
 vi.mock(import("@/actions/features/grimoires/grimoire-pin-actions.ts"), () => ({
   prepareGrimoiresLifeAction: vi.fn(() => Promise.resolve()),
 }));
-vi.mock(
-  import("@/server/db/features/grimoires/grimoire-search-reads.ts"),
-  () => ({
-    searchGrimoires: vi.fn(() =>
-      Promise.resolve({ grimoires: [], passages: [], pending: [] }),
-    ),
-  }),
-);
+vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
+  searchGrimoires: vi.fn(() =>
+    Promise.resolve({ grimoires: [], passages: [], pending: [] }),
+  ),
+}));
 
 // Home reads all it shows of its own here. By default nothing is scheduled
 // and the user has no recurring task, and page tests show every section, in a
 // row of its own.
-vi.mock(import("@/server/db/features/home/home-reads.ts"), async () => {
+vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   const { EVERY_HOME_PIN } = await import(
     "./test/support/home-pins-test-kit.ts"
   );
@@ -231,15 +225,12 @@ vi.mock(import("@/actions/features/home/home-pin-actions.ts"), () => ({
 // A grimoire's page and its header take all they show from this read. Tests of
 // them supply its answer, as mockGrimoirePage does; by default no grimoire is
 // found.
-vi.mock(
-  import("@/server/db/features/grimoires/grimoire-page-reads.ts"),
-  () => ({
-    readGrimoirePage: vi.fn(() => Promise.resolve(undefined)),
-  }),
-);
+vi.mock(import("@/server/features/grimoires/grimoire-page-reads.ts"), () => ({
+  readGrimoirePage: vi.fn(() => Promise.resolve(undefined)),
+}));
 
 // By default the user hasn't connected Zotero.
-vi.mock(import("@/server/zotero/zotero-connection-reads.ts"), () => ({
+vi.mock(import("@/server/features/zotero/zotero-connection-reads.ts"), () => ({
   readZoteroSetup: vi.fn(() =>
     Promise.resolve({ kind: "not-connected" as const }),
   ),

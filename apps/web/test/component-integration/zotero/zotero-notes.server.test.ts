@@ -3,9 +3,9 @@
 // reading Zotero's child notes, writing notes here, and sending them with
 // Sync, with who in a quest may do what.
 import { describe, expect, test } from "vitest";
-import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
-import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
-import { discardZoteroChanges } from "@/server/db/features/zotero/zotero-passage-writes.ts";
+import { saveUserName } from "@/server/features/accounts/users-writes.ts";
+import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { discardZoteroChanges } from "@/server/features/zotero/zotero-passage-writes.ts";
 import {
   addInvitee,
   addMember,

@@ -8,12 +8,12 @@ import {
   SCHEDULE_REQUEST,
 } from "@/domain/features/schedules/passage-schedule.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { readPassageSchedules } from "@/server/db/features/schedules/passage-schedule-reads.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { readPassageSchedules } from "@/server/features/schedules/passage-schedule-reads.ts";
 import {
   removePassageSchedule,
   savePassageSchedule,
-} from "@/server/db/features/schedules/schedule-writes.ts";
+} from "@/server/features/schedules/schedule-writes.ts";
 
 // The passage's schedules after the action, or why it couldn't run.
 type ScheduleResult =

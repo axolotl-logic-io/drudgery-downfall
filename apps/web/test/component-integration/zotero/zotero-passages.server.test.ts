@@ -6,16 +6,16 @@ import {
   createZoteroPassageAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-key-reads.ts";
 import {
   discardZoteroChanges,
   removeZoteroPassage,
-} from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { saveZoteroPassageSettings } from "@/server/db/features/zotero/zotero-settings-writes.ts";
+} from "@/server/features/zotero/zotero-passage-writes.ts";
+import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import {
   importZoteroCollection,
   syncZoteroPassage,
-} from "@/server/zotero/zotero-sync.ts";
+} from "@/server/features/zotero/zotero-sync.ts";
 import {
   readPassages,
   readZoteroPassage,

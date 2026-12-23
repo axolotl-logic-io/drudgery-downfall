@@ -7,8 +7,8 @@ import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   pinPassage,
   placePinnedPassage,
-} from "@/server/db/features/passages/passage-pin-writes.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
+} from "@/server/features/passages/passage-pin-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";

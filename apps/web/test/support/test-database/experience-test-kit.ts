@@ -2,10 +2,10 @@
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { replayFrom } from "@/server/db/features/health/activity-replay.ts";
-import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { databaseInstant } from "@/server/db/shared/database-clock.ts";
+import { replayFrom } from "@/server/features/health/activity-replay.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 
 // The activity at the instant now.
 async function readActivity(user: UserId, now: Date): Promise<Activity> {

@@ -5,12 +5,15 @@ import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { forgetSession, signOutHere } from "@/server/auth/sessions.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import {
+  forgetSession,
+  signOutHere,
+} from "@/server/features/accounts/sessions.ts";
 import {
   endEverySession,
   saveTimeZone,
-} from "@/server/db/features/accounts/users-writes.ts";
+} from "@/server/features/accounts/users-writes.ts";
 
 const SAVED: SetTimeZoneState = { kind: "saved" };
 const UNKNOWN: SetTimeZoneState = {

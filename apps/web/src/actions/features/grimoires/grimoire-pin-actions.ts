@@ -6,13 +6,13 @@ import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import type { PinActionResult } from "@/domain/shared/pins.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   pinGrimoire,
   placeGrimoirePin,
   setGrimoirePinPassages,
-} from "@/server/db/features/grimoires/grimoire-pin-writes.ts";
-import { ensureLife } from "@/server/db/features/grimoires/grimoire-writes.ts";
+} from "@/server/features/grimoires/grimoire-pin-writes.ts";
+import { ensureLife } from "@/server/features/grimoires/grimoire-writes.ts";
 
 const MAX_PINNED_PASSAGES = 200;
 

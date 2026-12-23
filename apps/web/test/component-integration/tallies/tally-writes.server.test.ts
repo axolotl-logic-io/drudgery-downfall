@@ -9,14 +9,14 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
-import { savePassage } from "@/server/db/features/passages/passage-writes.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   incrementTally,
   setTallyDay,
-} from "@/server/db/features/tallies/tally-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { tallyDays } from "@/server/db/tables/tallies.ts";
+} from "@/server/features/tallies/tally-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 import {
   addInvitee,

@@ -10,17 +10,17 @@ import {
   saveZoteroConnection,
   takeZoteroAuthorization,
   takeZoteroConnection,
-} from "@/server/db/features/zotero/zotero-connection-writes.ts";
-import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
-import { saveZoteroPassageSettings } from "@/server/db/features/zotero/zotero-settings-writes.ts";
-import { getDb, type Transaction } from "@/server/db/shared/client.ts";
-import { passages } from "@/server/db/tables/passages.ts";
+} from "@/server/features/zotero/zotero-connection-writes.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-key-reads.ts";
+import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
+import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
+import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
   zoteroPassages,
-} from "@/server/db/tables/zotero.ts";
-import { importZoteroCollection } from "@/server/zotero/zotero-sync.ts";
+} from "@/server/shared/db/tables/zotero.ts";
 import {
   lockAccount,
   lockGrimoire,

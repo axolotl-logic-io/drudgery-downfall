@@ -2,7 +2,7 @@
 // HTTP server per test run that answers the OAuth 1.0a flow
 // (fake-zotero-oauth.ts) and the Web API v3 calls Drudgery's Downfall makes
 // (fake-zotero-library.ts), the way Zotero documents them. The calls are in
-// src/server/infrastructure/zotero/.
+// src/server/features/zotero/api/.
 //
 // Tests set up and steer it through /_fake/ (fake-zotero-kit.ts). Each test
 // makes its own Zotero users, so tests running at once never share data.

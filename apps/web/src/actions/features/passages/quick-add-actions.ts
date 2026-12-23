@@ -10,9 +10,9 @@ import {
 import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/auth/current-user.ts";
-import { readActiveGrimoires } from "@/server/db/features/passages/passage-move-reads.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { checkQuickAddText } from "@/shared/rules/passages/quick-add.ts";
 
 type QuickAddResult =

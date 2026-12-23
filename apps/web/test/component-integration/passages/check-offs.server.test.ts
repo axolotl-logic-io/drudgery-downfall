@@ -1,10 +1,10 @@
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";
-import { markTaskPeriod } from "@/server/db/features/streaks/streak-writes.ts";
-import { getDb } from "@/server/db/shared/client.ts";
-import { passageChanges } from "@/server/db/tables/passage-changes.ts";
+import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { taskIdentity } from "../../support/test-database/check-off-test-kit.ts";

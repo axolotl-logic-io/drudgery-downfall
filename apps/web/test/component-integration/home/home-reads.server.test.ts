@@ -2,9 +2,9 @@
 import { describe, expect, test } from "vitest";
 import { EVERY_DAY } from "@/constants/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { changeHomePins } from "@/server/db/features/home/home-pin-writes.ts";
-import { readHome } from "@/server/db/features/home/home-reads.ts";
-import { savePassageSchedule } from "@/server/db/features/schedules/schedule-writes.ts";
+import { changeHomePins } from "@/server/features/home/home-pin-writes.ts";
+import { readHome } from "@/server/features/home/home-reads.ts";
+import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";

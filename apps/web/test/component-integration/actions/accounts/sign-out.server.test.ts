@@ -5,8 +5,8 @@ import {
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings.ts";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
-import { currentUser } from "@/server/auth/current-user.ts";
-import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie.ts";
+import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { AppError } from "@/shared/errors/app-error.ts";
 import { requireTestCondition } from "../../../support/test-condition.ts";
 import { statementsOf } from "../../../support/test-database/statement-test-kit.ts";

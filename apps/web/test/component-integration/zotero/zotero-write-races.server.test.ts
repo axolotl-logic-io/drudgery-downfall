@@ -2,16 +2,16 @@
 // until the writes wait for it, and then lets them go on.
 import { and, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { saveZoteroNote } from "@/server/db/features/zotero/zotero-note-writes.ts";
-import { discardZoteroChanges } from "@/server/db/features/zotero/zotero-passage-writes.ts";
-import { saveZoteroPassageSettings } from "@/server/db/features/zotero/zotero-settings-writes.ts";
-import { getDb, type Transaction } from "@/server/db/shared/client.ts";
-import { grimoireMembers } from "@/server/db/tables/grimoire-members.ts";
+import { saveZoteroNote } from "@/server/features/zotero/zotero-note-writes.ts";
+import { discardZoteroChanges } from "@/server/features/zotero/zotero-passage-writes.ts";
+import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
+import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import {
   zoteroNotes,
   zoteroPassages,
   zoteroReferences,
-} from "@/server/db/tables/zotero.ts";
+} from "@/server/shared/db/tables/zotero.ts";
 import {
   lockGrimoire,
   writeWhileHeld,

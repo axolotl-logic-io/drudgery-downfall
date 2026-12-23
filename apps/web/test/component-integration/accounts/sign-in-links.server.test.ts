@@ -5,8 +5,8 @@
 import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
-import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
-import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
+import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
+import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
