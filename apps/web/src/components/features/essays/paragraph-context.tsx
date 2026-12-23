@@ -56,7 +56,13 @@ function ContextSheet({
       title={COPY.contextTitle}
       closeLabel={COPY.close}
       trigger={
-        <Button size="sm" variant="secondary" disabled={busy} icon="sidebar">
+        <Button
+          size="sm"
+          docked={true}
+          variant="secondary"
+          disabled={busy}
+          icon="sidebar"
+        >
           {COPY.context}
         </Button>
       }

@@ -73,13 +73,13 @@ function OutlineDock({
   }
   return (
     <EssayDock label={COPY.dock}>
-      <Link href={writeTo} {...buttonAppearance({ size: "sm" })}>
+      <Link href={writeTo} {...buttonAppearance({ size: "sm", docked: true })}>
         <Icon name="pencil" />
         {COPY.write}
       </Link>
       <Link
         href={paragraphPath(address, {})}
-        {...buttonAppearance({ size: "sm", variant: "link" })}
+        {...buttonAppearance({ size: "sm", docked: true, variant: "link" })}
       >
         <Icon name="list-essay" />
         {COPY.paragraph}
@@ -87,6 +87,7 @@ function OutlineDock({
       <Button
         ref={sectionRef}
         size="sm"
+        docked={true}
         variant="secondary"
         disabled={busy}
         onClick={onAddSection}
