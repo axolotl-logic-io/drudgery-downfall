@@ -32,10 +32,6 @@ const TIMER_COPY = {
   openPanel: OPEN_PANEL,
   closePanel: "Close Timer panel",
   displayLabel: "Running timer",
-  dial: {
-    inscription: "TEMPUS · LABOR · QUIES",
-    refrain: "AS THE HOUR TURNS, BEGIN AGAIN",
-  },
   nextWithMinutes: (label: string, minutes: number): string =>
     `${label} ${formatCount(minutes)} min`,
   next: (kind: keyof typeof PHASES): string => `Next · ${PHASES[kind]}`,

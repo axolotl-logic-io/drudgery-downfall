@@ -6,6 +6,8 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom variants at the top level. */
+@import "../components/features/appearance/theme-variants.css";
 @import "../components/features/appearance/themes.css" layer(base);
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../components/base/buttons.css";

@@ -17,17 +17,15 @@ function preference(origin: string, theme: string, site = SITE): NextRequest {
 
 describe("appearance", () => {
   test("a signed-out visitor can save a theme", async () => {
-    expect(proxy(preference(SITE, "espresso-leather")).status).toBe(
-      HTTP_STATUS.ok,
-    );
+    expect(proxy(preference(SITE, "dark")).status).toBe(HTTP_STATUS.ok);
 
-    const response = await PUT(preference(SITE, "espresso-leather"));
+    const response = await PUT(preference(SITE, "dark"));
 
     expect(response.status).toBe(HTTP_STATUS.noContent);
 
     const cookie = response.headers.get("set-cookie");
 
-    expect(cookie).toContain("theme=espresso-leather");
+    expect(cookie).toContain("theme=dark");
     expect(cookie).toContain("Path=/");
     expect(cookie?.toLowerCase()).toContain("samesite=lax");
     expect(cookie).not.toContain("; Secure");
@@ -35,7 +33,7 @@ describe("appearance", () => {
 
   test("saves a secure theme cookie over HTTPS", async () => {
     const site = "https://drudgery.example";
-    const response = await PUT(preference(site, "espresso-leather", site));
+    const response = await PUT(preference(site, "dark", site));
 
     expect(response.status).toBe(HTTP_STATUS.noContent);
     expect(response.headers.get("set-cookie")).toContain("; Secure");
@@ -43,7 +41,7 @@ describe("appearance", () => {
 
   test("refuses other origins and unknown themes", async () => {
     const [foreign, invalid] = await Promise.all([
-      PUT(preference("https://elsewhere.example", "espresso-leather")),
+      PUT(preference("https://elsewhere.example", "dark")),
       PUT(preference(SITE, "unknown")),
     ]);
 

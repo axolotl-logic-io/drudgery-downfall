@@ -74,12 +74,11 @@ export function proxy(request: NextRequest): Response {
 }
 
 // Files the proxy never sees, which anyone may fetch: Next's assets, the
-// favicon, and the installed app assets, which browsers fetch without the
-// session cookie: the manifest and the icons. Paper textures are public too,
-// including on sign-in, and so are the sound effects, which a signed-out
-// timer plays, the monster drawings, and the licenses that Credits links to.
+// favicon and its source in icons/. Page textures and ornaments are public too,
+// including on sign-in, and so are the sound effects, which a signed-out timer
+// plays, the monster drawings, and the licenses that Credits links to.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|icons/|textures/|sounds/|monsters/|licenses/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icons/|textures/|ornaments/|sounds/|monsters/|licenses/).*)",
   ],
 };

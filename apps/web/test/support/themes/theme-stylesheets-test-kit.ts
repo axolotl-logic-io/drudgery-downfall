@@ -23,10 +23,11 @@ const COLOR_UTILITY = /^color-[\w-]+$/u;
 // A block of names for Tailwind's utilities, up to its closing brace at the
 // start of a line.
 const UTILITY_NAMES = /^@theme[\s\S]*?^\}/gmu;
+const IMAGE = /url\("(?<path>\/[^"]+)"\)/gu;
 const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
 
 // The name of every stylesheet in src/components/features/appearance, without
-// ".css", such as "themes" or "ivory-vellum".
+// ".css", such as "themes" or "light".
 const THEME_STYLESHEET_NAMES: readonly string[] = Object.keys(STYLESHEETS).map(
   (path) => path.slice("./".length, -".css".length),
 );
@@ -60,6 +61,18 @@ function themeImports(): ReadonlyMap<string, string> {
   return new Map(
     [...themeStylesheet("themes").matchAll(IMPORT)].map(
       ({ groups: { name = "", layer = "" } = {} }) => [name, layer],
+    ),
+  );
+}
+
+// The path of every image file the theme stylesheets show, such as
+// "/textures/parchment.webp".
+function themeImages(): ReadonlySet<string> {
+  return new Set(
+    THEME_STYLESHEET_NAMES.flatMap((name) =>
+      [...themeStylesheet(name).matchAll(IMAGE)].map(
+        ({ groups: { path = "" } = {} }) => path,
+      ),
     ),
   );
 }
@@ -128,9 +141,16 @@ function themeTokens(): readonly string[] {
   ];
 }
 
+// The page background a theme's stylesheet sets, such as "rgb(33 23 26)".
+function themeBackground(theme: string): string | undefined {
+  return customProperties(themeStylesheet(theme)).get("background");
+}
+
 export {
   colorTokens,
   THEME_STYLESHEET_NAMES,
+  themeBackground,
+  themeImages,
   themeImports,
   themeReads,
   themeTokens,

@@ -94,10 +94,6 @@ const CREDITS_COPY = {
       name: "Source Serif 4",
       href: "https://github.com/adobe-fonts/source-serif",
     },
-    {
-      name: "UnifrakturMaguntia",
-      href: "https://unifraktur.sourceforge.net/maguntia.html",
-    },
   ],
   fontLicense: "SIL Open Font License 1.1",
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [

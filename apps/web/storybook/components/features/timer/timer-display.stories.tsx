@@ -41,7 +41,7 @@ const LONG_WORK_SCHEDULE: TimerSchedule = {
   startMs: FIXED_NOW_MS - LONG_WORK_ELAPSED_MINUTES * MS_PER_MINUTE,
 };
 
-// The timer's countdown display for a schedule, plus its dial on its own.
+// The timer's countdown display for a schedule, plus its face on its own.
 const meta = preview.meta({
   component: TimerDisplay,
   parameters: {
