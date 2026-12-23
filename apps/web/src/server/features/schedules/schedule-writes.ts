@@ -7,19 +7,38 @@ import type {
   ScheduleRequest,
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { PASSAGE_SCHEDULE_FIELDS } from "@/server/features/schedules/passage-schedule-reads.ts";
 import {
   lockGrimoires,
   type PassageAddress,
 } from "@/server/shared/db/grimoire-write-lock.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
-import { passages } from "@/server/shared/db/tables/passages.ts";
+import {
+  type Row,
+  readRowsSql,
+  readStatement,
+} from "@/server/shared/db/read-rows.ts";
+import {
+  passageSchedules,
+  passages,
+} from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-interface SavedSchedules extends Record<string, unknown> {
-  readonly saved: boolean;
-  readonly schedules: readonly PassageSchedule[];
-}
+// What a change answers: whether it changed a schedule, and the passage's
+// schedules after it, in start-time order. It reads the statement's parts
+// named changed and schedule.
+const CHANGED_FIELDS = {
+  saved: sql<boolean>`exists (select from changed)`,
+  schedules: readRowsSql(
+    PASSAGE_SCHEDULE_FIELDS,
+    (columns) => sql`
+      select ${columns} from schedule as ${passageSchedules}
+      order by ${passageSchedules.startMinute}, ${passageSchedules.createdAt},
+               ${passageSchedules.id}
+    `,
+  ),
+} as const;
 
 // Runs change once the passage's quest is locked, then answers with the
 // passage's schedules, or undefined when the passage or the schedule
@@ -37,7 +56,7 @@ async function changeSchedules(
 ): Promise<readonly PassageSchedule[] | undefined> {
   const saved = await writeTransaction(
     name,
-    async (tx): Promise<SavedSchedules | undefined> => {
+    async (tx): Promise<Row<typeof CHANGED_FIELDS> | undefined> => {
       if ((await lockGrimoires(tx, user, [questId])) === "missing") {
         return undefined;
       }
@@ -51,7 +70,10 @@ async function changeSchedules(
             passageOpenTo(user),
           ),
         );
-      const { rows } = await tx.execute<SavedSchedules>(sql`
+      const [row] = await readStatement(
+        tx,
+        CHANGED_FIELDS,
+        (columns) => sql`
         with passage as (${passage}),
         changed as (${change} returning passage_schedules.*),
         schedule as (
@@ -61,23 +83,10 @@ async function changeSchedules(
           where list_id = (select id from passage)
             and id not in (select id from changed)
         )
-        select exists (select from changed) as saved,
-          coalesce(
-            json_agg(
-              json_build_object(
-                'id', id,
-                'days', days,
-                'startMinute', start_minute,
-                'endMinute', end_minute,
-                'color', color
-              )
-              order by start_minute, created_at, id
-            ),
-            '[]'
-          ) as schedules
-        from schedule
-      `);
-      return rows[0];
+        select ${columns}
+      `,
+      );
+      return row;
     },
   );
   if (saved?.saved !== true) {

@@ -1,6 +1,7 @@
 // What starting a grimoire and changing its status send to the database.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
@@ -23,7 +24,7 @@ import { testUser } from "../../support/test-database/user-test-kit.ts";
 function start(
   owner: UserId,
   submissionId: string = crypto.randomUUID(),
-): ReturnType<typeof startGrimoire> {
+): Promise<Grimoire | undefined> {
   return startGrimoire(owner, GRIMOIRE_NAME.parse("Garden"), {
     submissionId,
   });

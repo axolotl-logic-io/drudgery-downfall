@@ -39,13 +39,4 @@ function isActiveAt(hours: ScheduleHours, at: WeekTime): boolean {
   );
 }
 
-// Schedules in start-time order. Schedules that start together keep their order.
-function byStartTime<Hours extends ScheduleHours>(
-  schedules: readonly Hours[],
-): Hours[] {
-  return schedules.toSorted(
-    (first, second) => first.startMinute - second.startMinute,
-  );
-}
-
-export { byStartTime, isActiveAt, weekTimeIn };
+export { isActiveAt, weekTimeIn };

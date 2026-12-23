@@ -1,9 +1,13 @@
 import { z } from "zod";
 import {
+  LIST_PASSAGE_KINDS,
+  type PASSAGE_KINDS,
   PASSAGE_WORD_MAX,
   TASK_LINE_MAX,
 } from "@/constants/features/passages/passages.ts";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
+import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 const LINE_BREAK = /[\r\n\u2028\u2029]/u;
 const PASSAGE_WORD = z
@@ -17,26 +21,13 @@ type PassageId = z.infer<typeof PASSAGE_ID>;
 
 // Editable passages give their tasks the passage's kind. Tasks move
 // between these kinds, and a passage can change from one to the other.
-const LIST_PASSAGE_KIND = z.enum(["task", "tally"]);
+const LIST_PASSAGE_KIND = z.enum(LIST_PASSAGE_KINDS);
 type ListPassageKind = z.infer<typeof LIST_PASSAGE_KIND>;
 
-// Every passage kind, including those with their own content and settings.
-// A Zotero List passage is stored as "zotero-collection".
-const PASSAGE_KIND = z.enum([
-  ...LIST_PASSAGE_KIND.options,
-  "zotero-collection",
-  "essay",
-]);
-type PassageKind = z.infer<typeof PASSAGE_KIND>;
+type PassageKind = (typeof PASSAGE_KINDS)[number];
 
 // One of a quest's lists, as the pages, reads and writes share it.
-interface Passage {
-  readonly id: PassageId;
-  readonly name: string;
-  readonly type: PassageKind;
-  readonly position: number;
-  readonly version: number;
-}
+type Passage = Row<typeof PASSAGE_FIELDS>;
 
 interface PassageNameConflict {
   readonly kind: "name-taken";
@@ -79,7 +70,6 @@ export {
   LIST_PASSAGE_KIND,
   NAMED_PASSAGE_SETTINGS,
   PASSAGE_ID,
-  PASSAGE_KIND,
   PASSAGE_WORD,
   TASK_TEXT,
 };

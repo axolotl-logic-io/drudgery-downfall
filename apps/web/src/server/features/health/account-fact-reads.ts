@@ -1,23 +1,19 @@
 import { type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import {
   EVENT_KIND,
   type Event,
   type EventCounts,
+  type RecordedEventKind,
 } from "@/domain/features/experience/experience.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import {
   eventOwnedBy,
   grimoireOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
+import { type Row, readRowsSql } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -26,12 +22,17 @@ import { users } from "@/server/shared/db/tables/users.ts";
 // Every quest open to a user, by id, with its owner's time zone.
 type OpenGrimoires = ReadonlyMap<GrimoireId, string>;
 
-interface AccountFacts {
-  readonly now: Date;
-  readonly since: Date;
-  readonly timeZone: string;
-  // Whether the account exists.
-  readonly found: boolean;
+// The one row of me. found is whether the account exists.
+const ACCOUNT_FIELDS = {
+  now: sql`me.now`.mapWith(users.healthSince),
+  since: sql`me.since`.mapWith(users.healthSince),
+  timeZone: sql`me.time_zone`.mapWith(users.timeZone),
+  found: sql<boolean>`me.found`,
+} as const;
+
+type Account = Row<typeof ACCOUNT_FIELDS>;
+
+interface AccountFacts extends Account {
   readonly open: OpenGrimoires;
   readonly counts: EventCounts;
   readonly activeEssays: number;
@@ -80,69 +81,59 @@ function accountParts(
 }
 
 // Each quest open to the user, with how many essays it holds.
-const OPEN_COLUMN: SQL = jsonRows(sql`(
-  select q.id, q.status, q.time_zone as "timeZone", (
+const OPEN_FIELDS = {
+  id: sql`q.id`.mapWith(quests.id),
+  status: sql`q.status`.mapWith(quests.status),
+  timeZone: sql`q.time_zone`.mapWith(users.timeZone),
+  essays: sql<number>`(
     select count(*)::int from ${passages}
     where ${passages.questId} = q.id and ${passages.type} = 'essay'
-  ) as essays
-  from open_quest q order by q.id
-)`);
+  )`,
+} as const;
 
-// Lifetime experience includes events from before health began.
-function accountColumns(user: UserId): SQL {
-  return sql`
-    (select json_build_object(
-      'now', now, 'since', since, 'timeZone', time_zone, 'found', found
-    ) from me) as account,
-    (select json_object_agg(event, count) from (
-      select ${events.event}, count(*)::int as count
-      from ${events} where ${eventOwnedBy(user)} group by ${events.event}
-    ) counted) as counts,
-    ${OPEN_COLUMN} as open`;
+type OpenGrimoire = Row<typeof OPEN_FIELDS>;
+
+const OPEN_COLUMN: SQL<readonly OpenGrimoire[]> = readRowsSql(
+  OPEN_FIELDS,
+  (columns) => sql`select ${columns} from open_quest q order by q.id`,
+);
+
+// An event's kind, or undefined for one that this version doesn't record.
+// Slaying comes from replay.
+const RECORDED_KIND = EVENT_KIND.exclude(["slaying"]);
+
+function recordedKind(name: string): RecordedEventKind | undefined {
+  return RECORDED_KIND.safeParse(name).data;
 }
 
-const ACCOUNT_ROW = z.object({
-  account: z.object({
-    now: JSON_INSTANT,
-    since: JSON_INSTANT,
-    timeZone: z.string(),
-    found: z.boolean(),
-  }),
-  counts: z.record(z.string(), z.number()).nullable(),
-  open: z.array(
-    z.object({
-      id: GRIMOIRE_ID,
-      status: z.string(),
-      timeZone: z.string(),
-      essays: z.number(),
-    }),
-  ),
-});
-
-// Slaying comes from replay.
-function eventCounts(
-  counted: Readonly<Record<string, number>> | null,
-): EventCounts {
+function eventCounts(counted: Readonly<Record<string, number>>): EventCounts {
   const counts: Record<Event, number> = { ...NO_EVENTS };
-  const kinds = Object.entries(counted ?? {});
-  for (const [name, count] of kinds) {
-    const event = EVENT_KIND.safeParse(name).data;
-    if (event !== undefined && event !== "slaying") {
+  for (const [name, count] of Object.entries(counted)) {
+    const event = recordedKind(name);
+    if (event !== undefined) {
       counts[event] = count;
     }
   }
   return counts;
 }
 
-function accountFactsOf({
-  account,
-  counts,
-  open,
-}: z.infer<typeof ACCOUNT_ROW>): AccountFacts {
+// Lifetime experience includes events from before health began.
+function countsColumn(user: UserId): SQL<EventCounts> {
+  return sql`(select coalesce(json_object_agg(event, count), '{}') from (
+    select ${events.event}, count(*)::int as count
+    from ${events} where ${eventOwnedBy(user)} group by ${events.event}
+  ) counted)`.mapWith(eventCounts);
+}
+
+function accountFactsOf(
+  account: Account,
+  counts: EventCounts,
+  open: readonly OpenGrimoire[],
+): AccountFacts {
   return {
     ...account,
     open: new Map(open.map(({ id, timeZone }) => [id, timeZone])),
-    counts: eventCounts(counts),
+    counts,
     activeEssays: open
       .filter(({ status }) => status === "active")
       .reduce((total, { essays }) => total + essays, 0),
@@ -151,9 +142,11 @@ function accountFactsOf({
 
 export type { AccountFacts, ReplayMoment };
 export {
-  ACCOUNT_ROW,
+  ACCOUNT_FIELDS,
   ANY_OPEN_GRIMOIRE,
-  accountColumns,
   accountFactsOf,
   accountParts,
+  countsColumn,
+  OPEN_COLUMN,
+  recordedKind,
 };

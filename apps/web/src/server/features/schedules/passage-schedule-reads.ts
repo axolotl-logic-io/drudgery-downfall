@@ -14,19 +14,14 @@ import {
 } from "@/server/shared/db/tables/passages.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-const SCHEDULE_COLUMNS: {
-  readonly id: typeof passageSchedules.id;
-  readonly days: typeof passageSchedules.days;
-  readonly startMinute: typeof passageSchedules.startMinute;
-  readonly endMinute: typeof passageSchedules.endMinute;
-  readonly color: typeof passageSchedules.color;
-} = {
+// The fields of a schedule that its passage's settings show.
+const PASSAGE_SCHEDULE_FIELDS = {
   id: passageSchedules.id,
   days: passageSchedules.days,
   startMinute: passageSchedules.startMinute,
   endMinute: passageSchedules.endMinute,
   color: passageSchedules.color,
-};
+} as const;
 
 const START_ORDER = [
   asc(passageSchedules.startMinute),
@@ -43,7 +38,7 @@ async function readPassageSchedules(
 ): Promise<readonly PassageSchedule[] | undefined> {
   const rows = await withAppErrors("readPassageSchedules", () =>
     getDb()
-      .select({ schedule: SCHEDULE_COLUMNS })
+      .select({ schedule: PASSAGE_SCHEDULE_FIELDS })
       .from(passages)
       .leftJoin(
         passageSchedules,
@@ -67,4 +62,4 @@ async function readPassageSchedules(
   return rows.flatMap(({ schedule }) => schedule ?? []);
 }
 
-export { readPassageSchedules };
+export { PASSAGE_SCHEDULE_FIELDS, readPassageSchedules };

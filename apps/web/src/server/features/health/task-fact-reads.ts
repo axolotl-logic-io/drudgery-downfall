@@ -1,19 +1,21 @@
 import { type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
-import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type { WatchedTask } from "@/domain/features/health/health.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
 import {
   checkedOffOnDate,
   dateInTimeZone,
 } from "@/server/shared/db/grimoire-today.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
+import {
+  type Row,
+  readObject,
+  readRowsSql,
+} from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
 // The longest period, a month, can start this many days before it ends, so
 // check-offs this long before a user's health began can still save a
@@ -35,20 +37,42 @@ const CHECK_OFF_DAY_PARTS: SQL = sql`
     group by ${events.questId}, ${events.source}
   )`;
 
-// The tasks of quests open to the user in Home's order, with the days each
-// was checked off and whether it is done now. A recurring task checked off
-// with no date saved isn't done. Only recurring tasks of active quests can
-// miss a period.
-function tasksColumn(user: UserId): SQL {
-  return jsonRows(sql`(
-    select q.id as "questId", q.name as "grimoireName", q.status,
-           q.time_zone as "timeZone", ${tasks.taskNumber} as number,
-           ${tasks.listId} as list, ${tasks.text}, ${tasks.recurring},
-           ${tasks.cadence}, ${tasks.recurringSince} as "recurringSince",
-           ${tasks.createdAt} as "createdAt",
-           greatest(me.since, ${grimoireMembers.joinedAt}, ${tasks.movedAt}) as "watchedFrom",
-           coalesce(${checkedOffOnDate(sql`q.today`)}, false) as done,
-           case when ${tasks.recurring} then coalesce(d.days, '{}') else '{}' end as "checkOffDays"
+const DONE_TODAY: SQL<boolean> = checkedOffOnDate(sql`q.today`);
+
+// A task, with the days it was checked off and whether it is done now. A
+// recurring task checked off with no date saved isn't done. Only recurring
+// tasks of active quests can miss a period.
+const TASK_FACT_FIELDS = {
+  quest: readObject({
+    id: sql`q.id`.mapWith(quests.id),
+    name: sql`q.name`.mapWith(quests.name),
+  }),
+  number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),
+  list: tasks.listId,
+  text: tasks.text,
+  recurring: tasks.recurring,
+  cadence: tasks.cadence,
+  recurringSince: tasks.recurringSince,
+  createdAt: tasks.createdAt,
+  timeZone: sql`q.time_zone`.mapWith(users.timeZone),
+  watchedFrom:
+    sql`greatest(me.since, ${grimoireMembers.joinedAt}, ${tasks.movedAt})`.mapWith(
+      grimoireMembers.joinedAt,
+    ),
+  done: sql<boolean>`coalesce(${DONE_TODAY}, false)`,
+  active: sql<boolean>`q.status = 'active'`,
+  checkOffDays: sql<
+    readonly string[]
+  >`case when ${tasks.recurring} then coalesce(d.days, '{}') else '{}' end`,
+} as const;
+
+type TaskFactRow = Row<typeof TASK_FACT_FIELDS>;
+
+// The tasks of quests open to the user, in Home's order.
+function tasksColumn(user: UserId): SQL<readonly TaskFactRow[]> {
+  return readRowsSql(
+    TASK_FACT_FIELDS,
+    (columns) => sql`select ${columns}
     from ${tasks}
     join open_quest q on q.id = ${tasks.questId}
     join ${passages} on ${passages.id} = ${tasks.listId}
@@ -58,52 +82,19 @@ function tasksColumn(user: UserId): SQL {
     left join check_off_days d on d.quest_id = q.id
       and d.source = ${tasks.taskNumber}::text
     where ${tasks.questId} = ${ANY_OPEN_GRIMOIRE} and ${tasks.taskNumber} is not null
-    order by q.created_at, q.id, ${passages.position}, ${tasks.position}, ${tasks.id}
-  )`);
+    order by q.created_at, q.id, ${passages.position}, ${tasks.position}, ${tasks.id}`,
+  );
 }
 
-const TASK_ROWS = z.array(
-  z.object({
-    questId: GRIMOIRE_ID,
-    grimoireName: z.string(),
-    status: z.string(),
-    timeZone: z.string(),
-    number: z.number(),
-    list: PASSAGE_ID,
-    text: z.string(),
-    recurring: z.boolean(),
-    cadence: z.enum(CADENCES),
-    recurringSince: JSON_INSTANT.nullable(),
-    createdAt: JSON_INSTANT,
-    watchedFrom: JSON_INSTANT,
-    done: z.boolean(),
-    checkOffDays: z.array(z.string()),
-  }),
-);
-
-function watchedTasksOf(
-  rows: z.infer<typeof TASK_ROWS>,
-): readonly WatchedTask[] {
-  return rows.map((row) => {
-    let cadence: Cadence | undefined;
-    if (row.recurring) {
-      ({ cadence } = row);
-    }
-    return {
-      key: `${row.questId} ${row.number}`,
-      quest: { id: row.questId, name: row.grimoireName },
-      list: row.list,
-      text: row.text,
-      cadence,
-      recurringSince: row.recurringSince ?? undefined,
-      createdAt: row.createdAt,
-      timeZone: row.timeZone,
-      watchedFrom: row.watchedFrom,
-      done: row.done,
-      active: row.status === "active",
-      checkOffDays: row.checkOffDays,
-    };
-  });
+function watchedTasksOf(rows: readonly TaskFactRow[]): readonly WatchedTask[] {
+  return rows.map(
+    ({ number, recurring, cadence, recurringSince, ...task }) => ({
+      ...task,
+      key: `${task.quest.id} ${number}`,
+      cadence: recurring ? cadence : undefined,
+      recurringSince: recurringSince ?? undefined,
+    }),
+  );
 }
 
-export { CHECK_OFF_DAY_PARTS, TASK_ROWS, tasksColumn, watchedTasksOf };
+export { CHECK_OFF_DAY_PARTS, tasksColumn, watchedTasksOf };

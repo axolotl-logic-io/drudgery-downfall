@@ -12,7 +12,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroItem } from "@/server/features/zotero/api/zotero-library.ts";
 import { nameConflict } from "@/server/features/zotero/zotero-passage-names.ts";
 import {
-  SEALED_CONNECTION,
+  SEALED_CONNECTION_FIELDS,
   type SealedConnection,
 } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { referenceParts } from "@/server/features/zotero/zotero-synced-rows.ts";
@@ -30,6 +30,7 @@ import {
   zoteroReferenceOwnedBy,
 } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
@@ -43,13 +44,16 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 // a sync should take, so that one that never finished doesn't keep it.
 const SYNC_HOLD: SQL = sql`interval '5 minutes'`;
 
-// A list that a sync holds, with what the sync reads Zotero with.
-interface HeldPassage extends PassageAddress {
+const HELD_PASSAGE_FIELDS = {
   // When this sync took hold of it. Another time there means that another
   // sync took the list over.
-  readonly heldSince: string;
-  readonly zoteroUserId: string;
-  readonly collectionKey: string;
+  heldSince: sql<string>`${zoteroPassages.syncStartedAt}::text`,
+  zoteroUserId: zoteroPassages.zoteroUserId,
+  collectionKey: zoteroPassages.collectionKey,
+} as const;
+
+// A list that a sync holds, with what the sync reads Zotero with.
+interface HeldPassage extends PassageAddress, Row<typeof HELD_PASSAGE_FIELDS> {
   readonly connection: SealedConnection | undefined;
 }
 
@@ -82,11 +86,7 @@ function beginZoteroSync(
           sql`(${zoteroPassages.syncStartedAt} is null or ${zoteroPassages.syncStartedAt} < ${databaseInstant()} - ${SYNC_HOLD})`,
         ),
       )
-      .returning({
-        heldSince: sql<string>`${zoteroPassages.syncStartedAt}::text`,
-        zoteroUserId: zoteroPassages.zoteroUserId,
-        collectionKey: zoteroPassages.collectionKey,
-      });
+      .returning(HELD_PASSAGE_FIELDS);
     if (held === undefined) {
       const [busy] = await tx
         .select({ listId: zoteroPassages.listId })
@@ -98,7 +98,7 @@ function beginZoteroSync(
       return "already-syncing";
     }
     const [connection] = await tx
-      .select(SEALED_CONNECTION)
+      .select(SEALED_CONNECTION_FIELDS)
       .from(zoteroConnections)
       .where(zoteroConnectionOwnedBy(owner));
     return { questId, listId, ...held, connection };

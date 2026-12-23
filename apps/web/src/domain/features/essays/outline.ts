@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { PARAGRAPH_MAX } from "@/constants/features/essays/essays.ts";
 import { PASSAGE_WORD } from "@/domain/features/passages/passage.ts";
+import type { NODE_FIELDS } from "@/server/features/essays/essay-nodes.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 const NODE_ID = z.guid().toLowerCase().brand<"OutlineNodeId">();
 type NodeId = z.infer<typeof NODE_ID>;
-const PARAGRAPH_MAX = 10_000;
 const PARAGRAPH_TEXT = z
   .string()
   .trim()
@@ -19,10 +21,8 @@ const CONTENT = z.discriminatedUnion("kind", [
 ]);
 type NodeContent = z.infer<typeof CONTENT>;
 
-type OutlineNode = NodeContent & {
-  readonly id: NodeId;
-  readonly parentId: NodeId | null;
-};
+type OutlineNode = NodeContent &
+  Pick<Row<typeof NODE_FIELDS>, "id" | "parentId">;
 
 const DESTINATION = z.object({
   parentId: NODE_ID.nullable(),

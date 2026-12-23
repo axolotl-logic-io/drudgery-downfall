@@ -13,7 +13,7 @@ import {
   lockEssay,
   type ParagraphReads,
 } from "@/server/features/essays/essay-lock-reads.ts";
-import type { Row, StoredNode } from "@/server/features/essays/essay-nodes.ts";
+import type { StoredNode } from "@/server/features/essays/essay-nodes.ts";
 import {
   type EssayWrite,
   essayScope,
@@ -203,7 +203,7 @@ function nodeWrites(
     queries.push(
       tx.insert(outlineNodes).values(
         inserted.map((node): typeof outlineNodes.$inferInsert => {
-          const kind: Row["kind"] =
+          const kind: (typeof outlineNodes.$inferInsert)["kind"] =
             node.kind === "paragraph" ? "paragraph" : "topic";
           return { ...node, kind, essayId, createdAt: at };
         }),

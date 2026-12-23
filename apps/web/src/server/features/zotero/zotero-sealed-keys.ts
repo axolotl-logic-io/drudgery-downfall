@@ -11,25 +11,17 @@ import {
   grimoireOwnedBy,
   zoteroConnectionOwnedBy,
 } from "@/server/shared/db/owner-scope.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroConnections } from "@/server/shared/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-interface SealedConnection extends ZoteroConnection {
-  readonly zoteroUserId: string;
-  readonly sealedKey: string;
-}
-
-type SealedColumns = Pick<
-  typeof zoteroConnections,
-  "username" | "zoteroUserId"
-> & { readonly sealedKey: typeof zoteroConnections.apiKey };
-
-const SEALED_CONNECTION: SealedColumns = {
+const SEALED_CONNECTION_FIELDS = {
   username: zoteroConnections.username,
   zoteroUserId: zoteroConnections.zoteroUserId,
   sealedKey: zoteroConnections.apiKey,
-};
+} as const;
+type SealedConnection = Row<typeof SEALED_CONNECTION_FIELDS>;
 
 function openConnection(
   owner: UserId,
@@ -47,7 +39,7 @@ async function readZoteroKey(
 ): Promise<(ZoteroConnection & ZoteroKey) | undefined> {
   const [connection] = await withAppErrors("readZoteroKey", () =>
     getDb()
-      .select(SEALED_CONNECTION)
+      .select(SEALED_CONNECTION_FIELDS)
       .from(zoteroConnections)
       .where(zoteroConnectionOwnedBy(owner)),
   );
@@ -65,7 +57,7 @@ async function readImportConnection(
 ): Promise<SealedConnection | undefined | "missing"> {
   const [row] = await withAppErrors("readImportConnection", () =>
     getDb()
-      .select({ connection: SEALED_CONNECTION })
+      .select({ connection: SEALED_CONNECTION_FIELDS })
       .from(quests)
       .leftJoin(zoteroConnections, zoteroConnectionOwnedBy(owner))
       .where(and(eq(quests.id, questId), grimoireOwnedBy(owner))),
@@ -81,5 +73,5 @@ export {
   openConnection,
   readImportConnection,
   readZoteroKey,
-  SEALED_CONNECTION,
+  SEALED_CONNECTION_FIELDS,
 };

@@ -2,24 +2,17 @@ import { z } from "zod";
 import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
 import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import type { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 const TASK_ID = z.guid().toLowerCase().brand<"TaskId">();
 type TaskId = z.infer<typeof TASK_ID>;
 
 // One of a list's items, as the pages, reads and writes share it, with
 // checkedOff as it counts when it was read.
-interface Task {
-  id: TaskId;
-  text: string;
-  taskNumber: number | null;
-  checkedOff: boolean;
-  recurring: boolean;
-  cadence: Cadence;
-  createdAt: Date;
-}
+type Task = Row<typeof TASK_FIELDS>;
 
 const TASK_CHANGE = z.discriminatedUnion("kind", [
   // A new list item, with an optional cadence for a task.

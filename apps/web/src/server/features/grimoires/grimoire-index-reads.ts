@@ -9,21 +9,24 @@ import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts"
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
+  type FolioRow,
+  folioColumn,
+} from "@/server/features/grimoires/folio-columns.ts";
+import {
   lastActive,
   OUTER_GRIMOIRE,
 } from "@/server/features/grimoires/grimoire-activity.ts";
 import {
-  GRIMOIRE_COLUMNS,
-  toGrimoires,
+  GRIMOIRE_FIELDS,
+  toGrimoire,
 } from "@/server/features/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/features/grimoires/grimoire-sharing.ts";
 import {
-  FOLIO_ROW,
   type Folio,
-  folioColumns,
   toFolio,
 } from "@/server/features/grimoires/passage-summary-reads.ts";
 import {
+  type PendingRows,
   pendingColumn,
   toPendingGrimoires,
 } from "@/server/features/grimoires/pending-invitation-reads.ts";
@@ -37,7 +40,6 @@ import {
   checkedOffOnDate,
   dateInTimeZone,
 } from "@/server/shared/db/grimoire-today.ts";
-import { jsonObject } from "@/server/shared/db/json-columns.ts";
 import {
   grimoireOpenTo,
   passageOpenTo,
@@ -52,7 +54,7 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 interface IndexRow {
   // Null in the only row of a user with no open quest.
   readonly quest:
-    | (Parameters<typeof toGrimoires>[1][number] & {
+    | (Parameters<typeof toGrimoire>[1] & {
         readonly lastActive: Date;
         readonly openTasks: number;
         readonly passageCount: number;
@@ -63,10 +65,10 @@ interface IndexRow {
     readonly position: number;
     readonly row: number | null;
     readonly shownPassageIds: readonly PassageId[] | null;
-    // As folioColumns gives it.
-    readonly folio: unknown;
+    readonly folio: FolioRow;
   } | null;
-  readonly pending: unknown;
+  // The user's invitations, in the first row only.
+  readonly pending: PendingRows | null;
 }
 
 interface PinnedGrimoire {
@@ -137,7 +139,7 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
         position: grimoirePins.position,
         row: grimoirePins.row,
         shownPassageIds: SHOWN_PASSAGE_IDS.as("shown_passage_ids"),
-        folio: jsonObject({ ...folioColumns(user) }).as("folio"),
+        folio: folioColumn(user).as("folio"),
       })
       .from(grimoirePins)
       .innerJoin(quests, eq(quests.id, grimoirePins.questId))
@@ -155,7 +157,7 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
     .select({
       quest: {
         questId: quests.id,
-        ...GRIMOIRE_COLUMNS,
+        ...GRIMOIRE_FIELDS,
         ...SHARING_COLUMNS,
         lastActive: lastActive(user).as("last_active"),
         openTasks: countOpenTasks(user),
@@ -194,7 +196,7 @@ function toPinned(
           row: pin.row,
           shownPassageIds: pin.shownPassageIds,
         },
-        folio: toFolio(quest, FOLIO_ROW.parse(pin.folio)),
+        folio: toFolio(quest, pin.folio),
       },
     },
   ];
@@ -209,17 +211,15 @@ async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
       if (row.quest === null) {
         return [];
       }
-      const { secondsLeft, ...read } = row.quest;
-      return toGrimoires(user, [read]).map((quest) => ({
-        entry: {
-          quest,
-          lastActive: read.lastActive,
-          openTasks: read.openTasks,
-          passageCount: read.passageCount,
+      const { lastActive: active, openTasks, passageCount } = row.quest;
+      const quest = toGrimoire(user, row.quest);
+      return [
+        {
+          entry: { quest, lastActive: active, openTasks, passageCount },
+          secondsLeft: row.quest.secondsLeft,
+          pinned: toPinned(quest, row),
         },
-        secondsLeft,
-        pinned: toPinned(quest, row),
-      }));
+      ];
     });
     keepReadToday(
       user,

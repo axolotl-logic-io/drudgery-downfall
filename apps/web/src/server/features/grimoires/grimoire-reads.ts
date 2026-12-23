@@ -1,6 +1,5 @@
 import { and, eq } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -14,45 +13,32 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-interface GrimoireRow {
-  readonly id: GrimoireId;
-  readonly name: string;
-  readonly createdAt: Date;
-  readonly status: GrimoireStatus;
-  readonly startingContext: string | null;
-}
-
-// The columns a quest is read from: only the fields a Grimoire needs.
-const GRIMOIRE_COLUMNS: {
-  readonly startingContext: typeof quests.startingContext;
-  readonly status: typeof quests.status;
-  readonly id: typeof quests.id;
-  readonly name: typeof quests.name;
-  readonly createdAt: typeof quests.createdAt;
-} = {
+// The fields a Grimoire needs of its quest.
+const GRIMOIRE_FIELDS = {
   startingContext: quests.startingContext,
   status: quests.status,
   id: quests.id,
   name: quests.name,
   createdAt: quests.createdAt,
-};
+} as const;
 
-// Rows as quests, as viewer reads them.
-function toGrimoires(
+// A row as a quest, as viewer reads it.
+function toGrimoire(
   viewer: UserId,
-  rows: readonly (GrimoireRow & SharingRow)[],
-): Grimoire[] {
-  return rows.map((row) => ({
+  row: Row<typeof GRIMOIRE_FIELDS> & SharingRow,
+): Grimoire {
+  return {
     id: row.id,
     name: row.name,
     startingContext: row.startingContext ?? undefined,
     createdAt: row.createdAt,
     status: row.status,
     sharing: sharingOf(viewer, row),
-  }));
+  };
 }
 
 // The quest with this id, or undefined if the id is malformed, unknown or
@@ -74,16 +60,13 @@ async function readGrimoire(
 ): Promise<Grimoire | undefined> {
   "use cache";
   keepRead(user, [questId]);
-  const [quest] = await withAppErrors("readGrimoire", async () =>
-    toGrimoires(
-      user,
-      await getDb()
-        .select({ ...GRIMOIRE_COLUMNS, ...SHARING_COLUMNS })
-        .from(quests)
-        .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
-    ),
+  const [row] = await withAppErrors("readGrimoire", () =>
+    getDb()
+      .select({ ...GRIMOIRE_FIELDS, ...SHARING_COLUMNS })
+      .from(quests)
+      .where(and(eq(quests.id, questId), grimoireOpenTo(user))),
   );
-  return quest;
+  return row && toGrimoire(user, row);
 }
 
-export { GRIMOIRE_COLUMNS, getGrimoire, toGrimoires };
+export { GRIMOIRE_FIELDS, getGrimoire, toGrimoire };

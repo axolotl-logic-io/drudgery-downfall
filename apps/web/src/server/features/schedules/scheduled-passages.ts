@@ -3,66 +3,49 @@
 // (src/server/features/site/shell-reads.ts).
 
 import { type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
-import { SCHEDULE_COLORS } from "@/constants/features/schedules/schedules.ts";
-import { PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
-import type { TodayPassage } from "@/domain/features/schedules/passage-schedule.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
-import { byStartTime } from "@/server/features/schedules/schedule-hours.ts";
-import { jsonRows } from "@/server/shared/db/one-statement.ts";
+import { PASSAGE_SCHEDULE_FIELDS } from "@/server/features/schedules/passage-schedule-reads.ts";
+import { type Row, readRowsSql } from "@/server/shared/db/read-rows.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import {
   passageSchedules,
   passages,
 } from "@/server/shared/db/tables/passages.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
-type ScheduledPassage = Omit<TodayPassage, "hours" | "tasks"> & {
-  readonly id: string;
-  readonly days: readonly number[];
-  readonly startMinute: number;
-  readonly endMinute: number;
+// q is the statement's open_quest part.
+const SCHEDULED_PASSAGE_FIELDS = {
+  ...PASSAGE_SCHEDULE_FIELDS,
+  listId: passageSchedules.listId,
+  name: passages.name,
+  type: passages.type,
+  questId: sql`q.id`.mapWith(quests.id),
+  grimoire: sql`q.name`.mapWith(quests.name),
   // A task's check-off lasts by the day of its grimoire's owner.
-  readonly ownerTimeZone: string;
+  ownerTimeZone: sql`q.time_zone`.mapWith(users.timeZone),
+} as const;
+
+type ScheduledPassage = Omit<Row<typeof SCHEDULED_PASSAGE_FIELDS>, "days"> & {
+  readonly days: readonly number[];
 };
 
-// Every schedule, in the order of its grimoire and passage. It reads the
-// statement's open_quest part.
-const SCHEDULES_COLUMN: SQL = jsonRows(sql`(
-  select ${passageSchedules.id}, ${passageSchedules.days},
-         ${passageSchedules.startMinute} as "startMinute",
-         ${passageSchedules.endMinute} as "endMinute",
-         ${passageSchedules.color}, ${passageSchedules.listId} as "listId",
-         ${passages.name}, ${passages.type},
-         q.id as "questId", q.name as grimoire, q.time_zone as "ownerTimeZone"
-  from ${passageSchedules}
-  join ${passages} on ${passages.id} = ${passageSchedules.listId}
-  join open_quest q on q.id = ${passages.questId}
-  where q.status = 'active' and ${passageSchedules.listId} = any(array(
-    select id from ${passages} where quest_id = ${ANY_OPEN_GRIMOIRE}
-  ))
-  order by q.created_at, q.id, ${passages.position},
-           ${passageSchedules.createdAt}, ${passageSchedules.id}
-)`);
-
-// The schedules in the order of their day. Schedules with the same hours
-// keep the order of their grimoires and passages.
-const SCHEDULE_ROWS: z.ZodType<readonly ScheduledPassage[]> = z
-  .array(
-    z.object({
-      id: z.string(),
-      days: z.array(z.number()),
-      startMinute: z.number(),
-      endMinute: z.number(),
-      color: z.literal(SCHEDULE_COLORS),
-      listId: z.string(),
-      name: z.string(),
-      type: PASSAGE_KIND,
-      questId: GRIMOIRE_ID,
-      grimoire: z.string(),
-      ownerTimeZone: z.string(),
-    }),
-  )
-  .transform((rows) => byStartTime(rows));
+// Every schedule, in the order of its day. Schedules that start together keep
+// the order of their grimoires and passages.
+const SCHEDULES_COLUMN: SQL<readonly ScheduledPassage[]> = readRowsSql(
+  SCHEDULED_PASSAGE_FIELDS,
+  (columns) => sql`
+    select ${columns}
+    from ${passageSchedules}
+    join ${passages} on ${passages.id} = ${passageSchedules.listId}
+    join open_quest q on q.id = ${passages.questId}
+    where q.status = 'active' and ${passageSchedules.listId} = any(array(
+      select id from ${passages} where quest_id = ${ANY_OPEN_GRIMOIRE}
+    ))
+    order by ${passageSchedules.startMinute}, q.created_at, q.id,
+             ${passages.position}, ${passageSchedules.createdAt},
+             ${passageSchedules.id}
+  `,
+);
 
 export type { ScheduledPassage };
-export { SCHEDULE_ROWS, SCHEDULES_COLUMN };
+export { SCHEDULES_COLUMN };

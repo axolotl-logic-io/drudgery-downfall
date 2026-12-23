@@ -4,43 +4,72 @@
 // is in src/server/features/streaks/streak-writes.ts.
 
 import { type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
-import {
-  CADENCES,
-  HISTORY_DAYS,
-} from "@/constants/features/streaks/streaks.ts";
+import { HISTORY_DAYS } from "@/constants/features/streaks/streaks.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { TaskHistory } from "@/domain/features/streaks/streaks.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { ANY_ACTIVE_GRIMOIRE } from "@/server/features/home/home-parts.ts";
 import { checkedOffOnDate } from "@/server/shared/db/grimoire-today.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import { checkOffInGrimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import {
+  type Row,
+  readObject,
+  readRowsSql,
+} from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
+import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
-// The Active quests' recurring tasks, each done or not on its quest's date.
-// The quests are oldest first, and their tasks in list order across their
-// task lists.
-const RECURRING_COLUMN: SQL<unknown> = jsonRows(sql`(
-  select q.id as "questId", q.name, q.time_zone as "timeZone",
-         q.today::text as today, ${tasks.taskNumber} as number, ${tasks.text},
-         ${tasks.cadence}, ${tasks.createdAt} as "createdAt",
-         ${checkedOffOnDate(sql`q.today`)} as done
+// A recurring task, done or not on its quest's date.
+const TRACKED_TASK_FIELDS = {
+  number: sql`${tasks.taskNumber}`.mapWith(tasks.taskNumber),
+  text: tasks.text,
+  cadence: tasks.cadence,
+  createdAt: tasks.createdAt,
+  done: checkedOffOnDate(sql`q.today`),
+} as const;
+
+const RECURRING_FIELDS = {
+  questId: sql`q.id`.mapWith(quests.id),
+  name: sql`q.name`.mapWith(quests.name),
+  timeZone: sql`q.time_zone`.mapWith(users.timeZone),
+  today: sql<LocalDate>`q.today::text`,
+  task: readObject(TRACKED_TASK_FIELDS),
+} as const;
+
+type RecurringRow = Row<typeof RECURRING_FIELDS>;
+
+// The Active quests' recurring tasks. The quests are oldest first, and their
+// tasks in list order across their task lists.
+const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRowsSql(
+  RECURRING_FIELDS,
+  (columns) => sql`select ${columns}
   from ${tasks}
   join open_quest q on q.id = ${tasks.questId}
   join ${passages} on ${passages.id} = ${tasks.listId}
   where ${tasks.questId} = ${ANY_ACTIVE_GRIMOIRE}
     and ${tasks.recurring} and ${tasks.taskNumber} is not null
-  order by q.created_at, q.id, ${passages.position}, ${tasks.position}, ${tasks.id}
-)`);
+  order by q.created_at, q.id, ${passages.position}, ${tasks.position}, ${tasks.id}`,
+);
+
+const CHECK_OFF_FIELDS = {
+  questId: sql`quest_id`.mapWith(quests.id),
+  source: sql`source`.mapWith(events.source),
+  dates: sql<
+    readonly LocalDate[]
+  >`array_agg(distinct day::text order by day::text)`,
+} as const;
+
+type CheckOffRow = Row<typeof CHECK_OFF_FIELDS>;
 
 // The dates each task of the Active quests was checked off on, in its owner's
 // time zone, over the history's days up to now.
-function checkOffsColumn(user: UserId): SQL<unknown> {
-  return jsonRows(sql`(
-    select quest_id as "questId", source,
-           array_agg(distinct day::text order by day::text) as dates
+function checkOffsColumn(user: UserId): SQL<readonly CheckOffRow[]> {
+  return readRowsSql(
+    CHECK_OFF_FIELDS,
+    (columns) => sql`select ${columns}
     from (
       select ${events.questId}, ${events.source},
              coalesce(${events.checkOffDay}, (${events.gainedAt} at time zone q.time_zone)::date) as day
@@ -51,35 +80,11 @@ function checkOffsColumn(user: UserId): SQL<unknown> {
         and ${events.gainedAt} >= (select now from me) - make_interval(days => ${HISTORY_DAYS + 1})
     ) found
     group by quest_id, source
-    order by quest_id, source
-  )`);
+    order by quest_id, source`,
+  );
 }
 
-const RECURRING = z.array(
-  z.object({
-    questId: GRIMOIRE_ID,
-    name: z.string(),
-    timeZone: z.string(),
-    today: z.string(),
-    number: z.number(),
-    text: z.string(),
-    cadence: z.enum(CADENCES),
-    createdAt: JSON_INSTANT,
-    done: z.boolean(),
-  }),
-);
-
-const CHECK_OFFS = z.array(
-  z.object({
-    questId: GRIMOIRE_ID,
-    source: z.string().nullable(),
-    dates: z.array(z.string()),
-  }),
-);
-
-function toCheckOffs(
-  rows: z.infer<typeof CHECK_OFFS>,
-): TaskHistory["checkOffs"] {
+function toCheckOffs(rows: readonly CheckOffRow[]): TaskHistory["checkOffs"] {
   return rows
     .map(({ source, dates }) => ({ number: Number(source), dates }))
     .filter(({ number }) => Number.isInteger(number));
@@ -88,17 +93,11 @@ function toCheckOffs(
 // Every Active quest open to the user that has a recurring task, oldest
 // first, with those tasks and its check-off history.
 function toStreakGrimoires(columns: {
-  readonly recurring: unknown;
-  readonly checkOffs: unknown;
+  readonly recurring: readonly RecurringRow[];
+  readonly checkOffs: readonly CheckOffRow[];
 }): StreakGrimoire[] {
-  const recurring = Map.groupBy(
-    RECURRING.parse(columns.recurring),
-    ({ questId }) => questId,
-  );
-  const checkOffs = Map.groupBy(
-    CHECK_OFFS.parse(columns.checkOffs),
-    ({ questId }) => questId,
-  );
+  const recurring = Map.groupBy(columns.recurring, ({ questId }) => questId);
+  const checkOffs = Map.groupBy(columns.checkOffs, ({ questId }) => questId);
   return [...recurring].flatMap(([id, rows]) => {
     const [first] = rows;
     if (first === undefined) {
@@ -113,16 +112,15 @@ function toStreakGrimoires(columns: {
           timeZone,
           checkOffs: toCheckOffs(checkOffs.get(id) ?? []),
         },
-        tasks: rows.map(({ number, text, cadence, createdAt, done }) => ({
-          number,
-          text,
-          cadence,
-          createdAt,
-          done,
-        })),
+        tasks: rows.map(({ task }) => task),
       },
     ];
   });
 }
 
-export { checkOffsColumn, RECURRING_COLUMN, toStreakGrimoires };
+export {
+  checkOffsColumn,
+  RECURRING_COLUMN,
+  TRACKED_TASK_FIELDS,
+  toStreakGrimoires,
+};

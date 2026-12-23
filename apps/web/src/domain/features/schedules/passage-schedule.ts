@@ -8,6 +8,8 @@ import {
 } from "@/constants/features/schedules/schedules.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { PASSAGE_SCHEDULE_FIELDS } from "@/server/features/schedules/passage-schedule-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 type ScheduleColor = (typeof SCHEDULE_COLORS)[number];
 const CLOCK_MINUTE = z.number().int().min(0).max(LAST_CLOCK_MINUTE);
@@ -34,7 +36,7 @@ const SCHEDULE_REQUEST = z
 type ScheduleRequest = z.infer<typeof SCHEDULE_REQUEST>;
 
 // One of a passage's schedules, as its settings list it.
-type PassageSchedule = ScheduleRequest & { readonly id: string };
+type PassageSchedule = Row<typeof PASSAGE_SCHEDULE_FIELDS>;
 
 interface ScheduleTask {
   readonly id: string;
@@ -43,11 +45,7 @@ interface ScheduleTask {
 }
 
 // One of a passage's stretches of time today.
-interface TodayHours {
-  readonly id: string;
-  readonly startMinute: number;
-  readonly endMinute: number;
-}
+type TodayHours = Pick<PassageSchedule, "id" | "startMinute" | "endMinute">;
 
 // A passage scheduled on today's weekday: its stretches of time today in
 // start order, the color of the earliest, and its tasks when it holds tasks.

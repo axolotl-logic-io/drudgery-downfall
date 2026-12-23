@@ -13,6 +13,10 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+// Relative imports: drizzle-kit loads this file without the @/ alias.
+import { PARAGRAPH_MAX } from "../../../../constants/features/essays/essays.ts";
+import { NOTE_MAX } from "../../../../constants/features/notes/notes.ts";
+import { PASSAGE_WORD_MAX } from "../../../../constants/features/passages/passages.ts";
 import type { NodeId } from "../../../../domain/features/essays/outline.ts";
 import type { PassageId } from "../../../../domain/features/passages/passage.ts";
 import type { ZoteroReferenceId } from "../../../../domain/features/zotero/zotero.ts";
@@ -63,12 +67,12 @@ const outlineNodes = pgTable(
     check(
       "essay_outline_content_valid",
       sql`(${table.kind} = 'topic' and ${table.name} is not null
-        and char_length(${table.name}) between 1 and 80
+        and char_length(${table.name}) between 1 and ${PASSAGE_WORD_MAX}
         and ${table.name} = btrim(${table.name})
         and ${table.name} !~ U&'[\\000A\\000D\\2028\\2029]'
         and ${table.content} is null)
         or (${table.kind} = 'paragraph' and ${table.name} is null
-        and ${table.content} is not null and char_length(${table.content}) between 1 and 10000)`,
+        and ${table.content} is not null and char_length(${table.content}) between 1 and ${PARAGRAPH_MAX})`.inlineParams(),
     ),
   ],
 );
@@ -143,7 +147,7 @@ const essayNotes = pgTable(
     index("essay_notes_essay_idx").on(table.essayId, table.createdAt),
     check(
       "essay_notes_text_valid",
-      sql`char_length(${table.text}) between 1 and 4000`,
+      sql`char_length(${table.text}) between 1 and ${NOTE_MAX}`.inlineParams(),
     ),
   ],
 );

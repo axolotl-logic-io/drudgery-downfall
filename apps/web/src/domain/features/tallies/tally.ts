@@ -2,13 +2,16 @@
 // something, such as words written or mantras recited. A tally has a total on
 // each date in its quest owner's time zone
 // (src/server/shared/db/grimoire-today.ts), and its total is the sum of every
-// date's. Amounts may be fractional or negative. It imports nothing from the
-// server, because the browser checks and shows amounts too.
+// date's. Amounts may be fractional or negative. It imports only types from
+// the server, because the browser checks and shows amounts too.
 import { z } from "zod";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import type {
+  TALLY_DAY_FIELDS,
+  TALLY_FIELDS,
+} from "@/server/features/tallies/tally-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 // A decimal as a person types it: at most 12 digits before the point and 6
 // after, with an optional sign, as a day's total is stored.
@@ -24,20 +27,14 @@ const TALLY_AMOUNT = z
   .transform((value) => value.replace(LEADING_PLUS, ""));
 
 // A tally's total on a date.
-interface TallyDay {
-  readonly date: LocalDate;
-  readonly total: string;
-}
+type TallyDay = Row<typeof TALLY_DAY_FIELDS>;
 
 // A tally as it is shown: its list item and list, its totals on the dates
 // it shows, and the sum of all its totals.
-interface Tally {
-  readonly id: TaskId;
-  readonly listId: PassageId;
-  readonly text: string;
+type Tally = Row<typeof TALLY_FIELDS> & {
   readonly days: readonly TallyDay[];
   readonly sum: string;
-}
+};
 
 // A quest's tallies, with the quest's today, which a tally's increments add
 // to.

@@ -10,30 +10,37 @@
 // current too. Zotero syncs change references and citations without raising
 // it, so those rows are locked as well, with a share lock: a key share can
 // answer a changed row as it was before the wait.
-import { and, eq, exists, inArray, or, type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
+import {
+  and,
+  eq,
+  exists,
+  getTableColumns,
+  inArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import {
-  ZOTERO_REFERENCE_ID,
-  type ZoteroReferenceId,
-} from "@/domain/features/zotero/zotero.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
-import {
-  STORED_CITATION,
   type StoredCitation,
   workKey,
 } from "@/server/features/essays/citation-reads.ts";
 import {
-  NODE_ROW,
   outlineNode,
+  STORED_NODE_FIELDS,
   type StoredNode,
 } from "@/server/features/essays/essay-nodes.ts";
 import {
   type EssayWrite,
   essayScope,
 } from "@/server/features/essays/essay-scope.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import {
+  type Row,
+  readRowsSql,
+  readStatement,
+} from "@/server/shared/db/read-rows.ts";
 import {
   essayCitations,
   outlineNodes,
@@ -72,55 +79,38 @@ interface LockedEssay {
   readonly savedBy: string | null;
 }
 
-const NODE_ROWS = z.array(
-  NODE_ROW.extend({
-    position: z.number(),
-    removal: z.string().nullable(),
-    version: z.number(),
-    savedBy: USER_ID.nullable(),
-    updatedAt: JSON_INSTANT,
-  }),
-);
+// What a citation copies from a reference in the statement's cited_lists.
+const CITATION_SOURCE_FIELDS = {
+  referenceId: zoteroReferences.id,
+  referenceHref: zoteroReferences.href,
+  workKey: workKey(sql`cited_lists.zotero_user_id`, zoteroReferences.itemKey),
+  worksCited: zoteroReferences.entry,
+  // The query leaves out references that have none.
+  defaultText: sql`${zoteroReferences.defaultCitationText}`.mapWith(
+    zoteroReferences.defaultCitationText,
+  ),
+} as const;
 
-const REFERENCE_ROWS = z.array(
-  z.object({
-    id: ZOTERO_REFERENCE_ID,
-    href: z.string().nullable(),
-    entry: z.unknown(),
-    itemKey: z.string(),
-    library: z.string(),
-    defaultText: z.string(),
-  }),
-);
-
-const LOCKED_ESSAY = z.object({
-  version: z.number(),
-  seenVersion: z.number(),
-  nodes: NODE_ROWS,
-  citations: z.array(STORED_CITATION),
-  references: REFERENCE_ROWS,
-  savedBy: z.string().nullable(),
-});
-
-const NO_ROWS: SQL = sql`'[]'::json`;
+const NO_ROWS: SQL<readonly never[]> = sql<readonly never[]>`'[]'::json`;
 
 // The locked essay's id. Each part that reads it runs after the essay's lock.
 const LOCKED_ID: SQL = sql`any(array(select id from essay))`;
 
-function nodesColumn(): SQL {
-  return jsonRows(sql`(
-    select ${outlineNodes.id}, ${outlineNodes.parentId} as "parentId",
-           ${outlineNodes.kind}, ${outlineNodes.name}, ${outlineNodes.content},
-           ${outlineNodes.position}, ${outlineNodes.removal},
-           ${outlineNodes.version}, ${outlineNodes.savedBy} as "savedBy",
-           ${outlineNodes.updatedAt} as "updatedAt"
+const NODES: SQL<readonly Row<typeof STORED_NODE_FIELDS>[]> = readRowsSql(
+  STORED_NODE_FIELDS,
+  (columns) => sql`
+    select ${columns}
     from ${outlineNodes}
     where ${outlineNodes.essayId} = ${LOCKED_ID}
     order by ${outlineNodes.position}
-  )`);
-}
+  `,
+);
 
-function citationsColumn({ paragraph, citations, join }: ParagraphReads): SQL {
+function citationsColumn({
+  paragraph,
+  citations,
+  join,
+}: ParagraphReads): SQL<readonly StoredCitation[]> {
   const wanted: SQL[] = [];
   if (join) {
     wanted.push(sql`true`);
@@ -135,20 +125,17 @@ function citationsColumn({ paragraph, citations, join }: ParagraphReads): SQL {
   if (wanted.length === 0) {
     return NO_ROWS;
   }
-  return jsonRows(sql`(
-    select ${essayCitations.id}, ${essayCitations.nodeId} as "nodeId",
-           ${essayCitations.referenceId} as "referenceId",
-           ${essayCitations.referenceHref} as "referenceHref",
-           ${essayCitations.workKey} as "workKey",
-           ${essayCitations.worksCited} as "worksCited",
-           ${essayCitations.defaultText} as "defaultText",
-           ${essayCitations.ownText} as "ownText"
-    from ${essayCitations}
-    join ${outlineNodes} on ${outlineNodes.id} = ${essayCitations.nodeId}
-    where ${outlineNodes.essayId} = ${LOCKED_ID} and ${or(...wanted)}
-    order by ${essayCitations.id}
-    for share of ${sql.identifier("essay_citations")}
-  )`);
+  return readRowsSql(
+    getTableColumns(essayCitations),
+    (columns) => sql`
+      select ${columns}
+      from ${essayCitations}
+      join ${outlineNodes} on ${outlineNodes.id} = ${essayCitations.nodeId}
+      where ${outlineNodes.essayId} = ${LOCKED_ID} and ${or(...wanted)}
+      order by ${essayCitations.id}
+      for share of ${sql.identifier("essay_citations")}
+    `,
+  );
 }
 
 // The lists of the picked references. A move or a sync holds its list while
@@ -174,31 +161,33 @@ function citedLists({ references }: ParagraphReads): SQL {
 
 // The lock keeps each picked reference until the save cites it. A reference
 // that a sync, or its list's removal, took away during the wait is left out.
-function referencesColumn({ references }: ParagraphReads): SQL {
+function referencesColumn({
+  references,
+}: ParagraphReads): SQL<readonly Row<typeof CITATION_SOURCE_FIELDS>[]> {
   if (references.length === 0) {
     return NO_ROWS;
   }
-  return jsonRows(sql`(
-    select ${zoteroReferences.id}, ${zoteroReferences.href},
-           ${zoteroReferences.entry}, ${zoteroReferences.itemKey} as "itemKey",
-           cited_lists.zotero_user_id as library,
-           ${zoteroReferences.defaultCitationText} as "defaultText"
-    from ${zoteroReferences}
-    join cited_lists on cited_lists.list_id = ${zoteroReferences.listId}
-    where ${zoteroReferences.listId} = any(array(select list_id from cited_lists))
-      and ${zoteroReferences.questId} = any(array(select quest_id from essay))
-      and ${inArray(zoteroReferences.id, [...references])}
-      and ${zoteroReferences.defaultCitationText} is not null
-    order by ${zoteroReferences.id}
-    for share of ${sql.identifier("zotero_references")}
-  )`);
+  return readRowsSql(
+    CITATION_SOURCE_FIELDS,
+    (columns) => sql`
+      select ${columns}
+      from ${zoteroReferences}
+      join cited_lists on cited_lists.list_id = ${zoteroReferences.listId}
+      where ${zoteroReferences.listId} = any(array(select list_id from cited_lists))
+        and ${zoteroReferences.questId} = any(array(select quest_id from essay))
+        and ${inArray(zoteroReferences.id, [...references])}
+        and ${zoteroReferences.defaultCitationText} is not null
+      order by ${zoteroReferences.id}
+      for share of ${sql.identifier("zotero_references")}
+    `,
+  );
 }
 
-function authorColumn({ paragraph }: ParagraphReads): SQL {
+function authorColumn({ paragraph }: ParagraphReads): SQL<string | null> {
   if (paragraph === undefined) {
-    return sql`null`;
+    return sql<null>`null`;
   }
-  return sql`(
+  return sql<string | null>`(
     select ${users.name}
     from ${outlineNodes} join ${users} on ${users.id} = ${outlineNodes.savedBy}
     where ${outlineNodes.id} = ${paragraph}
@@ -218,13 +207,27 @@ const OUTLINE_ONLY: ParagraphReads = {
 // references its quest, so the quest is locked before its essay and a
 // concurrent quest deletion can cascade without a lock cycle. The membership
 // comes after the essay, so a member can be removed while their save waits,
-// and the save then finds no one to save for. No row when the essay is gone
-// or not open to user.
+// and the save then finds no one to save for. undefined when the essay is
+// gone or not open to user.
 async function lockOnce(
   { tx, user, address }: EssayWrite,
   reads: ParagraphReads,
-): Promise<z.infer<typeof LOCKED_ESSAY> | undefined> {
-  const { rows } = await tx.execute(sql`
+): Promise<
+  { readonly essay: LockedEssay; readonly isCurrent: boolean } | undefined
+> {
+  const fields = {
+    version: sql<number>`essay.version`,
+    // The version from before any wait.
+    seenVersion: sql<number>`(select seen.version from ${passages} seen where seen.id = essay.id)`,
+    nodes: NODES,
+    citations: citationsColumn(reads),
+    references: referencesColumn(reads),
+    savedBy: authorColumn(reads),
+  } as const;
+  const [row] = await readStatement(
+    tx,
+    fields,
+    (columns) => sql`
     with account as (
       select id from ${users} where ${eq(users.id, user)} for key share
     ),
@@ -249,17 +252,25 @@ async function lockOnce(
         and ${eq(grimoireMembers.userId, user)}
       for key share
     )${citedLists(reads)}
-    select essay.version,
-           (select seen.version from ${passages} seen where seen.id = essay.id) as "seenVersion",
-           ${nodesColumn()} as nodes,
-           ${citationsColumn(reads)} as citations,
-           ${referencesColumn(reads)} as "references",
-           ${authorColumn(reads)} as "savedBy"
+    select ${columns}
     from essay
     where exists (select from quest where user_id = ${user})
       or exists (select from member)
-  `);
-  return LOCKED_ESSAY.optional().parse(rows[0]);
+  `,
+  );
+  if (row === undefined) {
+    return undefined;
+  }
+  const { nodes, citations, references, savedBy } = row;
+  return {
+    isCurrent: row.version === row.seenVersion,
+    essay: {
+      rows: nodes.map((node) => outlineNode(node)),
+      citations: new Map(citations.map((each) => [each.id, each])),
+      references: new Map(references.map((each) => [each.referenceId, each])),
+      savedBy,
+    },
+  };
 }
 
 // Locks the essay and reads what a change to it needs. undefined when the
@@ -269,41 +280,15 @@ async function lockEssay(
   reads: ParagraphReads = OUTLINE_ONLY,
 ): Promise<LockedEssay | undefined> {
   let locked = await lockOnce(write, reads);
-  if (locked !== undefined && locked.version !== locked.seenVersion) {
+  if (locked?.isCurrent === false) {
     // Another change to the outline was saved during the wait. The essay is
     // locked now, so a second read finds all of it.
     locked = await lockOnce(write, reads);
-    if (locked !== undefined && locked.version !== locked.seenVersion) {
+    if (locked?.isCurrent === false) {
       throw new Error("The essay changed while it was locked");
     }
   }
-  if (locked === undefined) {
-    return undefined;
-  }
-  return {
-    rows: locked.nodes.map((row) => ({
-      ...outlineNode(row),
-      position: row.position,
-      removal: row.removal,
-      version: row.version,
-      savedBy: row.savedBy,
-      updatedAt: row.updatedAt,
-    })),
-    citations: new Map(locked.citations.map((each) => [each.id, each])),
-    references: new Map(
-      locked.references.map((each) => [
-        each.id,
-        {
-          referenceId: each.id,
-          referenceHref: each.href,
-          workKey: workKey(each.library, each.itemKey),
-          worksCited: each.entry,
-          defaultText: each.defaultText,
-        },
-      ]),
-    ),
-    savedBy: locked.savedBy,
-  };
+  return locked?.essay;
 }
 
 export type { CitationSource, LockedEssay, ParagraphReads };

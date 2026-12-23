@@ -11,6 +11,7 @@ import {
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
@@ -40,13 +41,15 @@ function openGrimoires(
     .where(and(inArray(quests.id, [...ids]), grimoireOpenTo(user)));
 }
 
-interface PinSlot {
-  readonly questId: GrimoireId;
-  readonly position: number;
-  readonly row: number | null;
+const PIN_FIELDS = {
+  questId: grimoirePins.questId,
+  position: grimoirePins.position,
+  row: grimoirePins.row,
+} as const;
+type PinSlot = Row<typeof PIN_FIELDS> & {
   // Whether the user sees the pin now.
   readonly open: boolean;
-}
+};
 
 // Locks the account, the quests in ids and then all of the user's pins,
 // which it answers in order. "missing" unless each of ids is Active, open to
@@ -64,9 +67,7 @@ async function lockPins(
   const rows = await tx
     .with(quest)
     .select({
-      questId: grimoirePins.questId,
-      position: grimoirePins.position,
-      row: grimoirePins.row,
+      ...PIN_FIELDS,
       open: sql<boolean>`${inArray(grimoirePins.questId, visible)}`,
     })
     .from(grimoirePins)

@@ -18,7 +18,7 @@ import {
   movingItems,
   relocatedItems,
 } from "@/server/features/passages/passage-moves.ts";
-import { PASSAGE_ROW } from "@/server/features/passages/passage-reads.ts";
+import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import {
   type NameConflict,
   nameConflict,
@@ -26,6 +26,12 @@ import {
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import {
+  orNull,
+  type Row,
+  readObject,
+  readStatement,
+} from "@/server/shared/db/read-rows.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 interface PassageEdit {
@@ -41,29 +47,28 @@ interface PassageSave {
   readonly destination: GrimoireId;
 }
 
-// The columns of the saved list, for PASSAGE_ROW.
-const SAVED_COLUMNS: SQL = sql`id, name, type, position, version`;
-
 type SavedPassage = Passage | PassageNameConflict | "missing";
+
+// The saved list, for the part named passage to return as saved.
+const SAVED_PASSAGE: SQL<Passage> = readObject(PASSAGE_FIELDS);
 
 // What a statement that saves a passage answers: a name that is taken, or the
 // passage it saved. No row when a quest or the passage isn't open to the user.
-interface SavedRow {
-  readonly conflict: NameConflict | null;
-  readonly passage: unknown;
-}
+const SAVED_FIELDS = {
+  conflict: sql<NameConflict | null>`(select to_json(conflict) from conflict)`,
+  passage: orNull(
+    sql`(select saved from passage)`.mapWith(SAVED_PASSAGE.decoder),
+  ),
+} as const;
 
-function savedPassage(row: SavedRow | undefined): SavedPassage {
+function savedPassage(row: Row<typeof SAVED_FIELDS> | undefined): SavedPassage {
   if (row === undefined) {
     return "missing";
   }
   if (row.conflict !== null) {
     return { kind: "name-taken", ...row.conflict };
   }
-  if (row.passage === null) {
-    return "missing";
-  }
-  return PASSAGE_ROW.parse(row.passage);
+  return row.passage ?? "missing";
 }
 
 // Where a list goes in the quest it arrives in: last, and pinned when it is
@@ -87,10 +92,10 @@ async function addPassage(
   }
   const isEssay = type === "essay";
   const essayWordGoal: number | null = isEssay ? (wordGoal ?? null) : null;
-  const { rows } = await tx.execute<{
-    conflict: NameConflict | null;
-    passage: unknown;
-  }>(sql`
+  const [row] = await readStatement(
+    tx,
+    SAVED_FIELDS,
+    (columns) => sql`
     with open_quest as (${openGrimoire(user, questId)}),
     conflict as ${nameConflict(tx, questId, name)},
     passage as (
@@ -102,19 +107,17 @@ async function addPassage(
         place.position, place.pinned_position
       from open_quest cross join ${arrival(sql`open_quest`)} as place
       where not exists (select from conflict)
-      returning quest_id, ${SAVED_COLUMNS}
+      returning id, quest_id, ${SAVED_PASSAGE} as saved
     ),
     adding as (
       insert into events (user_id, event, quest_id, source)
       select ${user}::uuid, 'adding', quest_id, id::text
       from passage where ${isEssay}::boolean
     )
-    select
-      (select to_json(conflict) from conflict) as conflict,
-      (select to_json(passage) from passage) as passage
-    from open_quest
-  `);
-  return savedPassage(rows[0]);
+    select ${columns} from open_quest
+  `,
+  );
+  return savedPassage(row);
 }
 
 // What a change saves in the list. An essay keeps its goal when settings
@@ -141,6 +144,12 @@ function changedColumns(
     pinned_row = null
   `;
 }
+
+const CHANGED_FIELDS = {
+  ...SAVED_FIELDS,
+  // Whether the passage has an item that the lock missed.
+  isUnlocked: sql<boolean>`is_allowed and exists (select from unlocked)`,
+} as const;
 
 // Changes a passage. Only one that contains tasks can change kind or quest,
 // and then its items change with it: they are in relocating while it does.
@@ -170,11 +179,10 @@ async function changePassage(
         { needsActive: isChangingGrimoire },
       ),
     async (locked) => {
-      const { rows } = await tx.execute<{
-        conflict: NameConflict | null;
-        passage: unknown;
-        isUnlocked: boolean;
-      }>(sql`
+      const [row] = await readStatement(
+        tx,
+        CHANGED_FIELDS,
+        (columns) => sql`
         with open_quest as (${openGrimoire(user, questId)}),
         destination as (${destinationGrimoire(user, move)}),
         conflict as ${nameConflict(tx, destination, name, listId)},
@@ -215,15 +223,11 @@ async function changePassage(
         passage as (
           update lists set ${changedColumns(save, settings)}
           where id = (select id from ready)
-          returning ${SAVED_COLUMNS}
+          returning ${SAVED_PASSAGE} as saved
         )
-        select
-          (select to_json(conflict) from conflict) as conflict,
-          (select to_json(passage) from passage) as passage,
-          is_allowed and exists (select from unlocked) as "isUnlocked"
-        from current
-      `);
-      const [row] = rows;
+        select ${columns} from current
+      `,
+      );
       if (row?.isUnlocked === true && row.conflict === null) {
         return "unlocked";
       }

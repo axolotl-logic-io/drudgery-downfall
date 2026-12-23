@@ -1,21 +1,16 @@
 import { sql } from "drizzle-orm";
-import { z } from "zod";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type {
   FollowedTimer,
   Sprint,
   SprintWords,
 } from "@/domain/features/timer/sprints.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
+import { readRowsSql, readStatement } from "@/server/shared/db/read-rows.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -43,11 +38,15 @@ interface SprintChanges {
   readonly changes: readonly SaveDelta[];
 }
 
-const SPRINT_CHANGES = z.object({
-  quests: z.array(z.object({ id: GRIMOIRE_ID, timeZone: z.string() })),
-  hasEssays: z.boolean(),
-  changes: z.array(z.object({ at: JSON_INSTANT, words: z.coerce.number() })),
-});
+const OPEN_FIELDS = {
+  id: sql`id`.mapWith(quests.id),
+  timeZone: sql`time_zone`.mapWith(users.timeZone),
+} as const;
+
+const CHANGE_FIELDS = {
+  at: essayWordChanges.at,
+  words: sql`sum(words_after - words_before)::text`.mapWith(Number),
+} as const;
 
 // The user's saves since an instant in the essays of one quest, or of every
 // quest open to them, with what else the count of sprints needs.
@@ -59,7 +58,25 @@ async function readSprintChanges(
   "use cache";
   const isChosen =
     questId === undefined ? sql`` : sql`and ${quests.id} = ${questId}`;
-  const { rows } = await getDb().execute(sql`
+  const [read] = await readStatement(
+    getDb(),
+    {
+      quests: readRowsSql(
+        OPEN_FIELDS,
+        (columns) => sql`select ${columns} from open_quest`,
+      ),
+      hasEssays: sql<boolean>`exists(select from essay)`,
+      changes: readRowsSql(
+        CHANGE_FIELDS,
+        (columns) => sql`select ${columns}
+        from ${essayWordChanges}
+        where user_id = ${user} and kind = 'save' and words_before <> words_after
+          and at >= ${databaseInstant(new Date(since))}
+          and essay_id = any(array(select id from essay))
+        group by at order by at`,
+      ),
+    },
+    (columns) => sql`
     with open_quest as materialized (
       select ${quests.id}, ${users.timeZone}
       from ${quests} join ${users} on ${users.id} = ${quests.userId}
@@ -68,18 +85,11 @@ async function readSprintChanges(
       select id from ${passages}
       where quest_id = any(array(select id from open_quest)) and type = 'essay'
     )
-    select ${jsonRows(sql`(select id, time_zone as "timeZone" from open_quest)`)} as quests,
-           exists(select from essay) as "hasEssays",
-           ${jsonRows(sql`(
-             select at, sum(words_after - words_before)::text as words
-             from ${essayWordChanges}
-             where user_id = ${user} and kind = 'save' and words_before <> words_after
-               and at >= ${databaseInstant(new Date(since))}
-               and essay_id = any(array(select id from essay))
-             group by at order by at
-           )`)} as changes
-  `);
-  const read = SPRINT_CHANGES.parse(rows[0]);
+    select ${columns}`,
+  );
+  if (read === undefined) {
+    throw new Error("The sprints' saves came back empty");
+  }
   keepRead(
     user,
     read.quests.map(({ id }) => id),

@@ -28,9 +28,6 @@ import {
   isResting,
   secondsToRest,
 } from "@/server/features/grimoires/resting.ts";
-import { toPassage } from "@/server/features/passages/passage-reads.ts";
-import { toTask } from "@/server/features/passages/task-reads.ts";
-import { TALLY_TOTAL_DAYS } from "@/server/features/tallies/tally-reads.ts";
 import { keepReadToday } from "@/server/shared/db/grimoire-read-cache.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
@@ -89,12 +86,11 @@ function toFoundGrimoire(user: UserId, row: SearchGrimoire): FoundGrimoire {
 
 function addPassage(
   grimoire: FoundGrimoire,
-  { list: passage, isNamed, task: item, isFound, days, sum }: SearchRow,
+  { list, isNamed, task, isFound, days, sum }: SearchRow,
 ): void {
-  if (passage === null) {
+  if (list === null) {
     return;
   }
-  const list = toPassage(passage);
   const found = grimoire.passages.get(list.id) ?? {
     list,
     isNamed: isNamed === true,
@@ -103,10 +99,9 @@ function addPassage(
     tallies: [],
   };
   grimoire.passages.set(list.id, found);
-  if (item === null) {
+  if (task === null) {
     return;
   }
-  const task = toTask(item);
   found.contents.push(task);
   if (isFound === true) {
     found.matches.push(task.id);
@@ -116,7 +111,7 @@ function addPassage(
       id: task.id,
       listId: list.id,
       text: task.text,
-      days: TALLY_TOTAL_DAYS.parse(days ?? []),
+      days: days ?? [],
       sum: sum ?? "0",
     });
   }

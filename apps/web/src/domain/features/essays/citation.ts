@@ -1,10 +1,14 @@
 import { z } from "zod";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   type WorksCitedEntry,
   ZOTERO_REFERENCE_ID,
-  type ZoteroReferenceId,
 } from "@/domain/features/zotero/zotero.ts";
+import type {
+  CITATION_REFERENCE_FIELDS,
+  StoredCitation,
+} from "@/server/features/essays/citation-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 const LINE_BREAK = /[\r\n\u2028\u2029]/u;
 const CITATION_TEXT_MAX = 80;
@@ -29,26 +33,16 @@ interface CitationText {
   readonly text: string;
 }
 
-interface Citation extends CitationText {
-  readonly referenceId: ZoteroReferenceId | null;
+interface Citation
+  extends CitationText,
+    Pick<StoredCitation, "referenceId" | "defaultText" | "ownText"> {
   readonly href: string | null;
   readonly entry: WorksCitedEntry;
-  readonly defaultText: string;
-  readonly ownText: string | null;
 }
 
-interface CitationReference {
-  readonly id: ZoteroReferenceId;
-  readonly work: string;
-  readonly entry: WorksCitedEntry;
-  readonly defaultText: string | null;
-  readonly href: string | null;
-  readonly buried: boolean;
-}
+type CitationReference = Row<typeof CITATION_REFERENCE_FIELDS>;
 
-interface CitationCollection {
-  readonly id: PassageId;
-  readonly name: string;
+interface CitationCollection extends Pick<Passage, "id" | "name"> {
   readonly references: readonly CitationReference[];
 }
 

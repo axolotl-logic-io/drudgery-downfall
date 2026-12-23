@@ -4,18 +4,14 @@
 
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { TASK_PASSAGE_FIELDS } from "@/server/features/streaks/streak-add-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
-interface StreakTaskPassage {
-  readonly questId: GrimoireId;
-  readonly grimoireName: string;
-  readonly id: PassageId;
-  readonly name: string;
-}
+type StreakTaskPassage = Row<typeof TASK_PASSAGE_FIELDS>;
 
 interface StreakTaskPassages {
   readonly choices: readonly StreakTaskPassage[];
   readonly defaults: Readonly<Partial<Record<Cadence, PassageId>>>;
 }
 
-export type { StreakTaskPassages };
+export type { StreakTaskPassage, StreakTaskPassages };

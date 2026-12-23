@@ -5,23 +5,25 @@
 // invitation-answers.ts and membership-writes.ts.
 
 import { and, asc, eq, gt, type SQL } from "drizzle-orm";
-import { alias, QueryBuilder } from "drizzle-orm/pg-core";
-import { z } from "zod";
+import { alias } from "drizzle-orm/pg-core";
 import type {
   GrimoirePeople,
   GrimoirePerson,
 } from "@/domain/features/grimoires/membership.ts";
-import { type GrimoireId, USER_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
 import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { jsonObject, namedColumns } from "@/server/shared/db/json-columns.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import {
   grimoireInvitationOpenTo,
   grimoireMemberOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
+import {
+  type Row,
+  readObject,
+  readRows,
+} from "@/server/shared/db/read-rows.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
@@ -33,90 +35,95 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 // The inviter, joined beside the invitee when a query reads both.
 const inviters = alias(users, "inviters");
 
-// What an acceptance link reads as before anyone continues: the quest it
-// invites to, who invited, and the invitee's account, whose state says
-// whether continuing needs a name.
-interface InvitationLink {
-  readonly questId: GrimoireId;
-  readonly grimoireName: string;
+const people = alias(users, "people");
+
+// The quest an acceptance link invites to, and the invitee's account.
+const LINK_FIELDS = {
+  questId: quests.id,
+  grimoireName: quests.name,
+  inviteeId: users.id,
+  inviteeEmail: users.email,
+} as const;
+
+// What an acceptance link reads as before anyone continues.
+type InvitationLink = Row<typeof LINK_FIELDS> & {
   readonly invitedBy: string | undefined;
-  readonly inviteeEmail: string;
-  readonly inviteeId: UserId;
+  // Whether the invitee's account needs a name to continue.
   readonly needsName: boolean;
+};
+
+const OWNER_FIELDS = {
+  id: users.id,
+  name: users.name,
+  email: users.email,
+} as const;
+
+const MEMBER_FIELDS = {
+  id: people.id,
+  name: people.name,
+  email: people.email,
+  joinedAt: grimoireMembers.joinedAt,
+} as const;
+
+// An invitee is shown by address only, even when their account has a name.
+const INVITED_FIELDS = {
+  id: people.id,
+  displayName: people.email,
+  invitedAt: grimoireInvitations.createdAt,
+} as const;
+
+interface PeopleRow {
+  readonly owner: Row<typeof OWNER_FIELDS>;
+  readonly members: readonly Row<typeof MEMBER_FIELDS>[];
+  readonly invited: readonly Row<typeof INVITED_FIELDS>[];
 }
 
-const PERSON = z.object({
-  id: USER_ID,
-  name: z.string().nullable(),
-  email: z.string(),
-});
-
-const PEOPLE = z.object({
-  owner: PERSON,
-  members: z.array(PERSON.extend({ joinedAt: JSON_INSTANT })),
-  invited: z.array(
-    z.object({ id: USER_ID, email: z.string(), invitedAt: JSON_INSTANT }),
-  ),
-});
-
-function person({ id, name, email }: z.infer<typeof PERSON>): GrimoirePerson {
+function person({ id, name, email }: PeopleRow["owner"]): GrimoirePerson {
   return { id, displayName: displayName(name, email) };
 }
 
 // The owner, members and pending invitees of a query's `quests` row as one
 // JSON column. The query must check that the quest is open to user, and join
-// its owner as `users`. toGrimoirePeople parses the column.
-function peopleColumn(user: UserId): SQL<unknown> {
-  const people = alias(users, "people");
-  const members = new QueryBuilder()
-    .select(
-      namedColumns({
-        id: people.id,
-        name: people.name,
-        email: people.email,
-        joinedAt: grimoireMembers.joinedAt,
-      }),
-    )
-    .from(grimoireMembers)
-    .innerJoin(people, eq(people.id, grimoireMembers.userId))
-    .where(
-      and(eq(grimoireMembers.questId, quests.id), grimoireMemberOpenTo(user)),
-    )
-    .orderBy(asc(grimoireMembers.joinedAt), asc(people.email));
-  const invited = new QueryBuilder()
-    .select(
-      namedColumns({
-        id: people.id,
-        email: people.email,
-        invitedAt: grimoireInvitations.createdAt,
-      }),
-    )
-    .from(grimoireInvitations)
-    .innerJoin(people, eq(people.id, grimoireInvitations.inviteeId))
-    .where(
-      and(
-        eq(grimoireInvitations.questId, quests.id),
-        grimoireInvitationOpenTo(user),
-      ),
-    )
-    .orderBy(asc(grimoireInvitations.createdAt), asc(people.email));
-  return jsonObject({
-    owner: jsonObject({ id: users.id, name: users.name, email: users.email }),
-    members: jsonRows(members),
-    invited: jsonRows(invited),
+// its owner as `users`. toGrimoirePeople gives their display names.
+function peopleColumn(user: UserId): SQL<PeopleRow> {
+  return readObject({
+    owner: readObject(OWNER_FIELDS),
+    members: readRows(MEMBER_FIELDS, (select) =>
+      select
+        .from(grimoireMembers)
+        .innerJoin(people, eq(people.id, grimoireMembers.userId))
+        .where(
+          and(
+            eq(grimoireMembers.questId, quests.id),
+            grimoireMemberOpenTo(user),
+          ),
+        )
+        .orderBy(asc(grimoireMembers.joinedAt), asc(people.email)),
+    ),
+    invited: readRows(INVITED_FIELDS, (select) =>
+      select
+        .from(grimoireInvitations)
+        .innerJoin(people, eq(people.id, grimoireInvitations.inviteeId))
+        .where(
+          and(
+            eq(grimoireInvitations.questId, quests.id),
+            grimoireInvitationOpenTo(user),
+          ),
+        )
+        .orderBy(asc(grimoireInvitations.createdAt), asc(people.email)),
+    ),
   });
 }
 
-function toGrimoirePeople(column: unknown): GrimoirePeople {
-  const { owner, members, invited } = PEOPLE.parse(column);
+function toGrimoirePeople({
+  owner,
+  members,
+  invited,
+}: PeopleRow): GrimoirePeople {
   return {
     owner: person(owner),
     members: members.map((row) => ({ ...person(row), joinedAt: row.joinedAt })),
-    invited: invited.map(({ id, email, invitedAt }) => ({
-      id,
-      displayName: email,
-      invitedAt,
-    })),
+    invited,
   };
 }
 
@@ -134,10 +141,7 @@ async function readInvitationLink(
   const [row] = await withAppErrors("read invitation link", () =>
     getDb()
       .select({
-        questId: quests.id,
-        grimoireName: quests.name,
-        inviteeId: users.id,
-        inviteeEmail: users.email,
+        ...LINK_FIELDS,
         accountState: users.accountState,
         inviterName: inviters.name,
         inviterEmail: inviters.email,
@@ -156,18 +160,10 @@ async function readInvitationLink(
   if (row === undefined) {
     return undefined;
   }
+  const { accountState, inviterName, inviterEmail, ...link } = row;
   const invitedBy: string | undefined =
-    row.inviterEmail === null
-      ? undefined
-      : displayName(row.inviterName, row.inviterEmail);
-  return {
-    questId: row.questId,
-    grimoireName: row.grimoireName,
-    invitedBy,
-    inviteeEmail: row.inviteeEmail,
-    inviteeId: row.inviteeId,
-    needsName: row.accountState === "invited",
-  };
+    inviterEmail === null ? undefined : displayName(inviterName, inviterEmail);
+  return { ...link, invitedBy, needsName: accountState === "invited" };
 }
 
 export { peopleColumn, readInvitationLink, toGrimoirePeople };

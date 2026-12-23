@@ -9,6 +9,7 @@ import {
   grimoireOwnedBy,
   zoteroPassageOwnedBy,
 } from "@/server/shared/db/owner-scope.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 
@@ -17,12 +18,13 @@ interface PassageAddress {
   readonly listId: PassageId;
 }
 
-interface LockedPassage {
-  readonly collectionName: string;
-  readonly customName: boolean;
+const LOCKED_PASSAGE_FIELDS = {
+  collectionName: zoteroPassages.collectionName,
+  customName: zoteroPassages.customName,
   // When a sync took hold of it, as text in full precision.
-  readonly heldSince: string | null;
-}
+  heldSince: sql<string | null>`${zoteroPassages.syncStartedAt}::text`,
+} as const;
+type LockedPassage = Row<typeof LOCKED_PASSAGE_FIELDS>;
 
 // The query that locks the owner's quest until tx finishes: its id, or no
 // row when it isn't theirs.
@@ -60,11 +62,7 @@ async function lockOwnedZoteroPassage(
 ): Promise<LockedPassage | undefined> {
   const quest = lockingOwnedGrimoire(tx, owner, questId);
   const [passage] = await tx
-    .select({
-      collectionName: zoteroPassages.collectionName,
-      customName: zoteroPassages.customName,
-      heldSince: sql<string | null>`${zoteroPassages.syncStartedAt}::text`,
-    })
+    .select(LOCKED_PASSAGE_FIELDS)
     .from(zoteroPassages)
     .where(
       and(

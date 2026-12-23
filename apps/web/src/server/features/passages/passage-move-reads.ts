@@ -2,44 +2,44 @@
 // items: the move dialogs offer the Active ones and the current one, and Quick
 // Add offers the Active ones.
 import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
-import { QueryBuilder } from "drizzle-orm/pg-core";
-import { z } from "zod";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+  LIST_PASSAGE_KIND,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   SHARING_COLUMNS,
   sharingOf,
 } from "@/server/features/grimoires/grimoire-sharing.ts";
-import {
-  PASSAGE_ROW,
-  PASSAGE_ROW_COLUMNS,
-} from "@/server/features/passages/passage-reads.ts";
+import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { namedColumns } from "@/server/shared/db/json-columns.ts";
-import { jsonRows } from "@/server/shared/db/one-statement.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
+import {
+  type Row,
+  readRows,
+  readStatement,
+  readWhen,
+} from "@/server/shared/db/read-rows.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-const MOVE_ROWS = z.array(
-  z.object({
-    id: GRIMOIRE_ID,
-    name: z.string(),
-    active: z.boolean(),
-    nextTaskNumber: z.number(),
-    ownerId: z.string(),
-    ownerName: z.string().nullable(),
-    hasMembers: z.boolean(),
-    passages: z.array(PASSAGE_ROW),
-  }),
-);
+const IS_ACTIVE: SQL<boolean> = sql`${quests.status} = 'active'`;
+
+const MOVE_FIELDS = {
+  id: quests.id,
+  name: quests.name,
+  active: IS_ACTIVE,
+  nextTaskNumber: quests.nextTaskNumber,
+  ...SHARING_COLUMNS,
+} as const;
+
+type MoveRow = Row<typeof MOVE_FIELDS> & {
+  // Null unless the quest is Active or the current one.
+  readonly passages: readonly Passage[] | null;
+};
 
 // The move dialogs' choices, and every quest open to the user. Each of those
 // can become a choice, so a read that shows the choices is kept with all of
@@ -49,9 +49,8 @@ interface MoveChoices {
   readonly open: readonly GrimoireId[];
 }
 
-const LISTS: SQL<unknown> = jsonRows(
-  new QueryBuilder()
-    .select(namedColumns(PASSAGE_ROW_COLUMNS))
+const LISTS: SQL<readonly Passage[]> = readRows(PASSAGE_FIELDS, (select) =>
+  select
     .from(passages)
     .where(
       and(
@@ -63,48 +62,37 @@ const LISTS: SQL<unknown> = jsonRows(
 );
 
 // Every quest open to the user, whatever its status, newest first, with the
-// lists of those that are Active or the current one.
-function moveQuery(user: UserId, current?: GrimoireId): SQL {
-  const active = sql`${quests.status} = 'active'`;
+// lists of those that are Active or the current one. toMoveChoices gives the
+// choices.
+function movesColumn(
+  user: UserId,
+  current?: GrimoireId,
+): SQL<readonly MoveRow[]> {
   const offered =
     current === undefined
-      ? active
-      : sql`${active} or ${quests.id} = ${current}`;
-  return sql`${new QueryBuilder()
-    .select(
-      namedColumns({
-        id: quests.id,
-        name: quests.name,
-        active,
-        nextTaskNumber: quests.nextTaskNumber,
-        ...SHARING_COLUMNS,
-        passages: sql`case when ${offered} then ${LISTS} else '[]' end`,
-      }),
-    )
-    .from(quests)
-    .where(grimoireOpenTo(user))
-    .orderBy(desc(quests.createdAt), asc(quests.id))}`;
+      ? IS_ACTIVE
+      : sql`${IS_ACTIVE} or ${quests.id} = ${current}`;
+  return readRows(
+    { ...MOVE_FIELDS, passages: readWhen(offered, LISTS) },
+    (select) =>
+      select
+        .from(quests)
+        .where(grimoireOpenTo(user))
+        .orderBy(desc(quests.createdAt), asc(quests.id)),
+  );
 }
 
-// The move choices of a page of the current quest as one JSON column.
-// toMoveChoices parses it.
-function movesColumn(user: UserId, current: GrimoireId): SQL<unknown> {
-  return jsonRows(moveQuery(user, current));
-}
-
-function toMoveChoices(
-  user: UserId,
-  column: unknown,
-  current?: GrimoireId,
-): MoveChoices {
-  const rows = MOVE_ROWS.parse(column);
+function toMoveChoices(user: UserId, rows: readonly MoveRow[]): MoveChoices {
   return {
-    choices: rows
-      .filter(({ id, active }) => active || id === current)
-      .map(({ ownerId, ownerName, hasMembers, ...quest }) => ({
-        ...quest,
-        sharing: sharingOf(user, { ownerId, ownerName, hasMembers }),
-      })),
+    choices: rows.flatMap(
+      ({ ownerId, ownerName, hasMembers, passages: lists, ...quest }) => {
+        if (lists === null) {
+          return [];
+        }
+        const sharing = sharingOf(user, { ownerId, ownerName, hasMembers });
+        return [{ ...quest, passages: lists, sharing }];
+      },
+    ),
     open: rows.map(({ id }) => id),
   };
 }
@@ -115,8 +103,15 @@ async function readActiveGrimoires(
 ): Promise<readonly MoveGrimoire[]> {
   "use cache";
   return await withAppErrors("readActiveGrimoires", async () => {
-    const { rows } = await getDb().execute(moveQuery(user));
-    const { choices, open } = toMoveChoices(user, rows);
+    const rows = await readStatement(
+      getDb(),
+      { moves: movesColumn(user) },
+      (columns) => sql`select ${columns}`,
+    );
+    const { choices, open } = toMoveChoices(
+      user,
+      rows.flatMap(({ moves }) => moves),
+    );
     keepRead(user, open);
     return choices;
   });

@@ -1,25 +1,26 @@
 // The statement that a search across the user's grimoires sends.
-import {
-  and,
-  eq,
-  getTableColumns,
-  inArray,
-  or,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
-import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
-import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
+import type { TallyDay } from "@/domain/features/tallies/tally.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { containsText } from "@/server/features/grimoires/contains-text.ts";
 import { lastActive } from "@/server/features/grimoires/grimoire-activity.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,
 } from "@/server/features/grimoires/grimoire-sharing.ts";
-import { pendingColumn } from "@/server/features/grimoires/pending-invitation-reads.ts";
+import {
+  type PendingRows,
+  pendingColumn,
+} from "@/server/features/grimoires/pending-invitation-reads.ts";
+import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
+import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import { totalsColumns } from "@/server/features/tallies/tally-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
@@ -32,6 +33,7 @@ import {
   grimoireOpenTo,
   tallyDayOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
@@ -40,12 +42,17 @@ import { users } from "@/server/shared/db/tables/users.ts";
 // The most passages found by name, and the most tasks found by text.
 const MAX_MATCHES = 200;
 
-interface SearchGrimoire extends SharingRow {
-  readonly id: GrimoireId;
-  readonly name: string;
-  readonly status: GrimoireStatus;
-  readonly createdAt: Date;
-  readonly nextTaskNumber: number;
+const SEARCH_GRIMOIRE_FIELDS = {
+  id: quests.id,
+  name: quests.name,
+  status: quests.status,
+  createdAt: quests.createdAt,
+  nextTaskNumber: quests.nextTaskNumber,
+} as const;
+
+interface SearchGrimoire
+  extends SharingRow,
+    Row<typeof SEARCH_GRIMOIRE_FIELDS> {
   readonly lastActive: Date;
   readonly now: Date;
   readonly today: string;
@@ -55,15 +62,15 @@ interface SearchGrimoire extends SharingRow {
 interface SearchRow {
   // Null in the only row of a user with no open quest.
   readonly quest: SearchGrimoire | null;
-  readonly list: typeof passages.$inferSelect | null;
+  readonly list: Passage | null;
   readonly isNamed: boolean | null;
-  readonly task: typeof tasks.$inferSelect | null;
+  readonly task: Task | null;
   readonly isFound: boolean | null;
-  // A tally's totals, as totalsColumns gives them, or null without any.
-  readonly days: unknown;
+  // A tally's totals, or null without any.
+  readonly days: readonly TallyDay[] | null;
   readonly sum: string | null;
-  // The user's invitations, as pendingColumn gives them.
-  readonly pending: unknown;
+  // The user's invitations, in the first row only.
+  readonly pending: PendingRows | null;
 }
 
 // A row for each quest open to the user, by each of its passages that holds
@@ -79,11 +86,7 @@ async function readSearchRows(
   const open = db.$with("open_quests").as(
     db
       .select({
-        id: quests.id,
-        name: quests.name,
-        status: quests.status,
-        createdAt: quests.createdAt,
-        nextTaskNumber: quests.nextTaskNumber,
+        ...SEARCH_GRIMOIRE_FIELDS,
         ownerId: SHARING_COLUMNS.ownerId,
         ownerName: SHARING_COLUMNS.ownerName.as("owner_name"),
         hasMembers: SHARING_COLUMNS.hasMembers.as("has_members"),
@@ -165,11 +168,11 @@ async function readSearchRows(
         today: sql<string>`${today}::text`,
         secondsLeft: open.secondsLeft,
       },
-      list: passages,
+      list: PASSAGE_FIELDS,
       isNamed: sql<boolean | null>`${containsText(passages.name, search)}`,
       task: {
-        ...getTableColumns(tasks),
-        checkedOff: checkedOffOnDate(today).mapWith(Boolean),
+        ...TASK_FIELDS,
+        checkedOff: checkedOffOnDate(today),
       },
       isFound: sql<boolean>`${inArray(tasks.id, db.select({ id: found.id }).from(found))}`,
       days: totals.days,

@@ -2,6 +2,7 @@
 // the sync, the actions and the pages share: a reference's Works Cited entry,
 // why a collection is unavailable and how a sync went.
 import { z } from "zod";
+import { UNAVAILABLE_REASONS } from "@/constants/features/zotero/zotero.ts";
 
 const ZOTERO_REFERENCE_ID = z.guid().toLowerCase().brand<"ZoteroReferenceId">();
 type ZoteroReferenceId = z.infer<typeof ZOTERO_REFERENCE_ID>;
@@ -40,13 +41,7 @@ const ZOTERO_KEY_FORM = /^[A-Z0-9]{8}$/u;
 // A Zotero collection's or item's key.
 const ZOTERO_KEY = z.string().regex(ZOTERO_KEY_FORM);
 
-// Why a list's collection can't be reached: the Zotero connection ended,
-// the collection is gone, or the owner connected another Zotero account.
-const UNAVAILABLE = z.enum([
-  "access-ended",
-  "collection-missing",
-  "other-account",
-]);
+const UNAVAILABLE = z.enum(UNAVAILABLE_REASONS);
 type Unavailable = z.infer<typeof UNAVAILABLE>;
 
 // Why a sync failed: an unavailable collection; Zotero not answering;

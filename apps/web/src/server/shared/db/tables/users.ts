@@ -9,7 +9,15 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+// Relative imports: drizzle-kit loads this file without the @/ alias.
+import {
+  ACCOUNT_STATES,
+  DEFAULT_TIME_ZONE,
+  USER_NAME_MAX_LENGTH,
+  USER_ROLES,
+} from "../../../../constants/features/accounts/accounts.ts";
 import type { UserId } from "../../../../domain/shared/ids.ts";
+import { isOneOf } from "../one-of.ts";
 
 // One row per account, and Better Auth's user model
 // (src/server/features/accounts/better-auth.ts). The email is stored normalized
@@ -43,13 +51,11 @@ export const users = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
-    role: text("role", { enum: ["user", "admin"] })
-      .notNull()
-      .default("user"),
-    accountState: text("account_state", { enum: ["invited", "signed_up"] })
+    role: text("role", { enum: USER_ROLES }).notNull().default("user"),
+    accountState: text("account_state", { enum: ACCOUNT_STATES })
       .notNull()
       .default("signed_up"),
-    timeZone: text("time_zone").notNull().default("UTC"),
+    timeZone: text("time_zone").notNull().default(DEFAULT_TIME_ZONE),
     healthSince: timestamp("health_since", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -61,10 +67,10 @@ export const users = pgTable(
       .defaultNow(),
   },
   (table) => [
-    check("users_role_valid", sql`${table.role} in ('user', 'admin')`),
+    check("users_role_valid", isOneOf(table.role, USER_ROLES)),
     check(
       "users_account_state_valid",
-      sql`${table.accountState} in ('invited', 'signed_up')`,
+      isOneOf(table.accountState, ACCOUNT_STATES),
     ),
     check(
       "users_email_normalized",
@@ -72,7 +78,7 @@ export const users = pgTable(
     ),
     check(
       "users_name_normalized",
-      sql`${table.name} is null or (${table.name} = btrim(${table.name}) and ${table.name} <> '' and char_length(${table.name}) <= 60 and ${table.name} !~ '[{}\\r\\n]')`,
+      sql`${table.name} is null or (${table.name} = btrim(${table.name}) and ${table.name} <> '' and char_length(${table.name}) <= ${USER_NAME_MAX_LENGTH} and ${table.name} !~ '[{}\\r\\n]')`.inlineParams(),
     ),
   ],
 );

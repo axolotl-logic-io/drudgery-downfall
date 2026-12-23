@@ -18,6 +18,8 @@ import type {
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import type { WORD_FIELDS } from "@/server/features/health/word-fact-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 // One of the user's events since their health began. gainedAt is when it
 // counts, recordedAt when they did it. A check-off of a recurring task
@@ -56,14 +58,8 @@ interface WatchedTask {
   readonly checkOffDays: readonly LocalDate[];
 }
 
-// One save of an essay and the words it gained. active is whether the
-// essay's quest is.
-interface EssayWords {
-  readonly essay: PassageId;
-  readonly at: Date;
-  readonly words: number;
-  readonly active: boolean;
-}
+// One save of an essay and the words it gained.
+type EssayWords = Row<typeof WORD_FIELDS>;
 
 // receivedHealing holds when others' shared check-offs healed the user, and
 // activeEssays how many essays are in the active quests open to them.

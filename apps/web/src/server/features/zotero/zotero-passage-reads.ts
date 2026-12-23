@@ -2,61 +2,62 @@
 // references with their checkmarks. zotero-passage-writes.ts names the files
 // with the writes that change them.
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import { QueryBuilder } from "drizzle-orm/pg-core";
-import { z } from "zod";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import {
   SYNC_RESULT,
-  UNAVAILABLE,
   WORKS_CITED_ENTRY,
-  ZOTERO_REFERENCE_ID,
 } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { orUndefined } from "@/server/features/zotero/zotero-values.ts";
-import { jsonObject, namedColumns } from "@/server/shared/db/json-columns.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
 import {
   zoteroPassageOpenTo,
   zoteroReferenceOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
+import {
+  orNull,
+  type Row,
+  readObject,
+  readRows,
+} from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 
-const STORED = z
-  .object({
-    collectionName: z.string(),
-    checkable: z.boolean(),
-    syncedAt: JSON_INSTANT,
-    unavailable: UNAVAILABLE.nullable().transform(orUndefined),
-    lastSync: SYNC_RESULT,
-    references: z.array(
-      z.object({
-        id: ZOTERO_REFERENCE_ID,
-        entry: WORKS_CITED_ENTRY,
-        buried: z.boolean(),
-        href: z.string().nullable().transform(orUndefined),
-        checked: z.boolean(),
-      }),
-    ),
-  })
-  .nullable();
+// The fields of a reference that Overview shows.
+const REFERENCE_SUMMARY_FIELDS = {
+  id: zoteroReferences.id,
+  entry: sql`${zoteroReferences.entry}`.mapWith(WORKS_CITED_ENTRY.parse),
+  buried: zoteroReferences.buried,
+} as const;
 
-function referencesColumn(user: UserId): SQL<unknown> {
-  return jsonRows(
-    new QueryBuilder()
-      .select(
-        namedColumns({
-          id: zoteroReferences.id,
-          entry: zoteroReferences.entry,
-          buried: zoteroReferences.buried,
-          href: zoteroReferences.href,
-          checked: zoteroReferences.checked,
-        }),
-      )
+// The fields of a reference that its list's page shows.
+const REFERENCE_FIELDS = {
+  ...REFERENCE_SUMMARY_FIELDS,
+  href: zoteroReferences.href,
+  checked: zoteroReferences.checked,
+} as const;
+
+// The fields of a Zotero List that its page shows beside its references.
+const ZOTERO_FIELDS = {
+  collectionName: zoteroPassages.collectionName,
+  // Whether its references show checkmarks.
+  checkable: zoteroPassages.checkable,
+  // The end of the last successful sync.
+  syncedAt: zoteroPassages.syncedAt,
+  unavailable: zoteroPassages.unavailable,
+  lastSync: sql`${zoteroPassages.lastSync}`.mapWith(SYNC_RESULT.parse),
+} as const;
+
+type ZoteroRow = Row<typeof ZOTERO_FIELDS> & {
+  readonly references: readonly Row<typeof REFERENCE_FIELDS>[];
+};
+
+// The Zotero List of a query's `lists` row, or null when the row isn't one.
+function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
+  const references = readRows(REFERENCE_FIELDS, (select) =>
+    select
       .from(zoteroReferences)
       .where(
         and(
@@ -66,35 +67,33 @@ function referencesColumn(user: UserId): SQL<unknown> {
       )
       .orderBy(zoteroReferences.position, zoteroReferences.id),
   );
-}
-
-// The Zotero List of a query's `lists` row as one JSON column, or null when
-// the row isn't one. toZoteroPassage parses the column.
-function zoteroColumn(user: UserId): SQL<unknown> {
-  const list = jsonObject({
-    collectionName: zoteroPassages.collectionName,
-    checkable: zoteroPassages.checkable,
-    syncedAt: zoteroPassages.syncedAt,
-    unavailable: zoteroPassages.unavailable,
-    lastSync: zoteroPassages.lastSync,
-    references: referencesColumn(user),
-  });
-  return sql<unknown>`(select ${list} from ${zoteroPassages} where ${and(
-    eq(zoteroPassages.listId, passages.id),
-    eq(zoteroPassages.questId, passages.questId),
-    zoteroPassageOpenTo(user),
-  )})`;
+  const list = readObject({ ...ZOTERO_FIELDS, references });
+  return orNull(
+    sql`(select ${list} from ${zoteroPassages} where ${and(
+      eq(zoteroPassages.listId, passages.id),
+      eq(zoteroPassages.questId, passages.questId),
+      zoteroPassageOpenTo(user),
+    )})`.mapWith(list.decoder),
+  );
 }
 
 function toZoteroPassage(
   list: Passage,
-  column: unknown,
+  row: ZoteroRow | null,
 ): ZoteroPassage | undefined {
-  const row = STORED.parse(column);
   if (row === null) {
     return undefined;
   }
-  return { list, ...row };
+  return {
+    list,
+    ...row,
+    unavailable: row.unavailable ?? undefined,
+    references: row.references.map((reference) => ({
+      ...reference,
+      href: reference.href ?? undefined,
+    })),
+  };
 }
 
-export { toZoteroPassage, zoteroColumn };
+export type { REFERENCE_FIELDS, ZOTERO_FIELDS };
+export { REFERENCE_SUMMARY_FIELDS, toZoteroPassage, zoteroColumn };

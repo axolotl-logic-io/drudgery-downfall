@@ -17,6 +17,7 @@ import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
@@ -90,11 +91,11 @@ async function answerInvitation(
   return outcome;
 }
 
-interface AcceptedRow {
-  readonly questId: GrimoireId;
+const ACCEPTED_FIELDS = {
+  questId: sql`link.quest_id`.mapWith(quests.id),
   // Whether the invitee is, or has just been, signed up.
-  readonly ready: boolean;
-}
+  ready: sql<boolean>`account.id is not null`,
+} as const;
 
 // Accepts the invitation whose acceptance link has the token hash, for the
 // invitee, whose account tx has locked: deletes it, makes them a member, and
@@ -107,7 +108,7 @@ async function acceptIn(
   inviteeId: UserId,
   link: SQL | undefined,
   details: SignUpDetails,
-): Promise<AcceptedRow | undefined> {
+): Promise<Row<typeof ACCEPTED_FIELDS> | undefined> {
   const [accepted] = await tx
     .with(
       tx.$with("link", {}).as(sql`
@@ -135,10 +136,7 @@ async function acceptIn(
       `),
       signUpPart(tx, "account", details),
     )
-    .select({
-      questId: sql<GrimoireId>`link.quest_id`,
-      ready: sql<boolean>`account.id is not null`,
-    })
+    .select(ACCEPTED_FIELDS)
     .from(sql`link left join account on true`);
   return accepted;
 }

@@ -106,7 +106,15 @@ export default {
     // The lower layers, which the browser and the server both load.
     onlyFrom("copy", ["constants", "copy", "data", "domain", "rules"]),
     onlyFrom("data", ["constants", "data", "domain"]),
-    onlyFrom("domain", ["constants", "domain"]),
+    onlyFrom("domain", ["constants", "domain", "server"]),
+    {
+      name: "domain-uses-server-types-only",
+      comment:
+        "A domain type can come from the fields a read selects. Import the type, never server code.",
+      severity: "error",
+      from: { path: "^src/domain/" },
+      to: { path: "^src/server/", dependencyTypesNot: ["type-only"] },
+    },
     onlyFrom("rules", ["constants", "data", "domain", "rules", "util"]),
     onlyFrom("util", ["constants", "domain", "util"]),
     onlyFrom("constants", ["constants", "domain"]),

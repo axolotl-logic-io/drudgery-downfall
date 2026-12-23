@@ -24,13 +24,10 @@ const LINK_EMAIL: SQL = sql`case when ${verifications.value} is json object
   then lower(btrim(${verifications.value}::json ->> 'email')) end`;
 
 // What signInLinkOf reads, from a link and its address's account.
-const SIGN_IN_LINK_FIELDS: {
-  readonly value: typeof verifications.value;
-  readonly accountState: typeof users.accountState;
-} = {
+const SIGN_IN_LINK_FIELDS = {
   value: verifications.value,
   accountState: users.accountState,
-};
+} as const;
 
 function isUnexpiredLink(identifier: string, now: Date): SQL | undefined {
   return and(

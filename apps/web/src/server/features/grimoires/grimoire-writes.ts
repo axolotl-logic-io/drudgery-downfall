@@ -14,8 +14,8 @@ import {
   type UserId,
 } from "@/domain/shared/ids.ts";
 import {
-  GRIMOIRE_COLUMNS,
-  toGrimoires,
+  GRIMOIRE_FIELDS,
+  toGrimoire,
 } from "@/server/features/grimoires/grimoire-reads.ts";
 import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -57,27 +57,24 @@ async function startGrimoire(
   }: { readonly submissionId: string; readonly startingContext?: string },
 ): Promise<Grimoire | undefined> {
   const id = await submittedGrimoireId(owner, submissionId);
-  const inserted = await withAppErrors("startGrimoire", () =>
+  const [created] = await withAppErrors("startGrimoire", () =>
     getDb()
       .insert(quests)
       .values({ id, startingContext, userId: owner, name })
       .onConflictDoNothing({ target: quests.id })
-      .returning(GRIMOIRE_COLUMNS),
+      .returning(GRIMOIRE_FIELDS),
   );
-  // A new quest is its owner's own, with no members yet.
-  const [created] = toGrimoires(
-    owner,
-    inserted.map((row) => ({
-      ...row,
-      ownerId: owner,
-      ownerName: null,
-      hasMembers: false,
-    })),
-  );
-  if (created !== undefined) {
-    expireReads({ accounts: [owner] });
+  if (created === undefined) {
+    return undefined;
   }
-  return created;
+  expireReads({ accounts: [owner] });
+  // A new quest is its owner's own, with no members yet.
+  return toGrimoire(owner, {
+    ...created,
+    ownerId: owner,
+    ownerName: null,
+    hasMembers: false,
+  });
 }
 
 // The owner or a member can rename a quest. An unknown or inaccessible id

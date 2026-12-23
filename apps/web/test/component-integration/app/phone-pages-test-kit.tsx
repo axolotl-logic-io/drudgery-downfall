@@ -22,6 +22,7 @@ import TimerPage from "@/app/timer/page.tsx";
 import { SharedTimer } from "@/components/features/timer/shared-timer.tsx";
 import { EVERY_DAY } from "@/constants/features/schedules/schedules.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
 import {
   readSignInLink,
   type SignInLink,
@@ -108,7 +109,7 @@ const PHONE_PAGES: readonly PhonePage[] = [
           taskPassages: { choices: [], defaults: {} },
           todayTasks: [
             {
-              id: "6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e",
+              id: TASK_ID.parse("6a1d4f8b-2c5e-4a9d-8b3f-7e0c2d5a9b4e"),
               text: "Outline the next section",
               listId,
               checkedOff: false,

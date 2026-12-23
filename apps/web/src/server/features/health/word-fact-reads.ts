@@ -1,10 +1,9 @@
 import { type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { EssayWords } from "@/domain/features/health/health.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
+import { readRowsSql } from "@/server/shared/db/read-rows.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
@@ -40,22 +39,23 @@ const WORD_GAIN_PARTS: SQL = sql`
     from totals
   )`;
 
+// One save of an essay and the words it gained. active is whether the
+// essay's quest is.
+const WORD_FIELDS = {
+  essay: sql`gains.essay`.mapWith(passages.id),
+  at: sql`gains.at`.mapWith(essayWordChanges.at),
+  words: sql`gains.words::text`.mapWith(Number),
+  active: sql<boolean>`gains.active`,
+} as const;
+
 // The user's saves that gained words, in essays of quests open to them.
-function wordsColumn(user: UserId): SQL {
-  return jsonRows(sql`(
-    select essay, at, words::text, active from gains
-    where user_id = ${user} and kind = 'save' and delta > 0 and words > 0
-    order by gains.id
-  )`);
+function wordsColumn(user: UserId): SQL<readonly EssayWords[]> {
+  return readRowsSql(
+    WORD_FIELDS,
+    (columns) => sql`select ${columns} from gains
+    where user_id = ${user} and kind = 'save' and delta > 0 and gains.words > 0
+    order by gains.id`,
+  );
 }
 
-const WORD_ROWS = z.array(
-  z.object({
-    essay: PASSAGE_ID,
-    at: JSON_INSTANT,
-    words: z.coerce.number(),
-    active: z.boolean(),
-  }),
-);
-
-export { WORD_GAIN_PARTS, WORD_ROWS, wordsColumn };
+export { WORD_FIELDS, WORD_GAIN_PARTS, wordsColumn };

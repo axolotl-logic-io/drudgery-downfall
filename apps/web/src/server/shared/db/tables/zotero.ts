@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
@@ -13,14 +12,15 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
+import { UNAVAILABLE_REASONS } from "../../../../constants/features/zotero/zotero.ts";
 import type { PassageId } from "../../../../domain/features/passages/passage.ts";
 import type {
   SyncResult,
-  Unavailable,
   WorksCitedEntry,
   ZoteroReferenceId,
 } from "../../../../domain/features/zotero/zotero.ts";
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
+import { isOneOf } from "../one-of.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 
@@ -84,7 +84,7 @@ const zoteroPassages = pgTable(
       .notNull()
       .defaultNow(),
     syncStartedAt: timestamp("sync_started_at", { withTimezone: true }),
-    unavailable: text("unavailable").$type<Unavailable>(),
+    unavailable: text("unavailable", { enum: UNAVAILABLE_REASONS }),
     lastSync: jsonb("last_sync").$type<SyncResult>().notNull(),
     reordered: boolean("reordered").notNull().default(false),
   },
@@ -95,7 +95,7 @@ const zoteroPassages = pgTable(
     }).onDelete("cascade"),
     check(
       "zotero_lists_unavailable_valid",
-      sql`${table.unavailable} in ('access-ended', 'collection-missing', 'other-account')`,
+      isOneOf(table.unavailable, UNAVAILABLE_REASONS),
     ),
   ],
 );

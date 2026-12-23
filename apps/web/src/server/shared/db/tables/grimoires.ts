@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import {
   check,
   index,
@@ -10,14 +9,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { GRIMOIRE_STATUSES } from "../../../../constants/features/grimoires/grimoires.ts";
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
+import { isOneOf } from "../one-of.ts";
 import { users } from "./users.ts";
-
-const VALID_STATUSES = sql
-  .join(
-    GRIMOIRE_STATUSES.map((status) => sql`${status}`),
-    sql`, `,
-  )
-  .inlineParams();
 
 // A quest belongs to its owner and is open to them and its accepted members
 // (quest_members, src/server/shared/db/owner-scope.ts).
@@ -41,6 +34,6 @@ export const quests = pgTable(
   },
   (table) => [
     index("quests_user_id_idx").on(table.userId),
-    check("quests_status_valid", sql`${table.status} in (${VALID_STATUSES})`),
+    check("quests_status_valid", isOneOf(table.status, GRIMOIRE_STATUSES)),
   ],
 );

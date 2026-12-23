@@ -2,10 +2,10 @@
 // and the collections of their library. The browser imports this module, so
 // it imports nothing server-only.
 
+import type { SealedConnection } from "@/server/features/zotero/zotero-sealed-keys.ts";
+
 // A user's Zotero connection, as their pages show it.
-interface ZoteroConnection {
-  readonly username: string;
-}
+type ZoteroConnection = Pick<SealedConnection, "username">;
 
 // A collection with its subcollections, by name.
 interface CollectionNode {

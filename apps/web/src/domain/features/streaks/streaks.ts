@@ -1,5 +1,7 @@
 import type { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import type { TRACKED_TASK_FIELDS } from "@/server/features/streaks/streak-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 type Cadence = (typeof CADENCES)[number];
 
@@ -18,13 +20,7 @@ interface TaskHistory {
 // A recurring task as it is now: how often it repeats, whether it is
 // checked off in its current period, and when it was added, before whose
 // period it has none.
-interface TrackedTask {
-  readonly number: number;
-  readonly text: string;
-  readonly cadence: Cadence;
-  readonly done: boolean;
-  readonly createdAt: Date;
-}
+type TrackedTask = Row<typeof TRACKED_TASK_FIELDS>;
 
 // What a grid cell says about a recurring task in a period: done, not
 // done, not done yet in the current period, not done in a period before

@@ -5,16 +5,10 @@
 // (src/server/features/timer/current-timer-reads.ts), so a timer that
 // starts doesn't make the activity replay again.
 
-import { sql } from "drizzle-orm";
-import { z } from "zod";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { replayWith } from "@/server/features/health/activity-replay.ts";
 import {
-  replayOf,
-  replayQuery,
-} from "@/server/features/health/activity-replay.ts";
-import {
-  SCHEDULE_ROWS,
   SCHEDULES_COLUMN,
   type ScheduledPassage,
 } from "@/server/features/schedules/scheduled-passages.ts";
@@ -27,18 +21,18 @@ interface Shell {
   readonly schedules: readonly ScheduledPassage[];
 }
 
-const SHELL_ROW = z.object({ schedules: SCHEDULE_ROWS });
-
 // Kept until the first midnight of the user or of an owner whose grimoire
 // it reads, and until a write to any of those grimoires or the account.
 async function readShell(user: UserId): Promise<Shell> {
   "use cache";
   return await withAppErrors("readShell", async () => {
-    const { rows } = await getDb().execute(
-      replayQuery(user, {}, [sql`${SCHEDULES_COLUMN} as schedules`]),
+    const { replay, more: schedules } = await replayWith(
+      getDb(),
+      user,
+      {},
+      SCHEDULES_COLUMN,
     );
-    const { activity, questIds, secondsLeft } = replayOf(rows[0]);
-    const { schedules } = SHELL_ROW.parse(rows[0]);
+    const { activity, questIds, secondsLeft } = replay;
     keepRead(user, questIds, { secondsLeft });
     return { activity, schedules };
   });

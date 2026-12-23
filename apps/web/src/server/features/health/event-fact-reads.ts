@@ -1,16 +1,12 @@
 import { type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
-import { CADENCES } from "@/constants/features/streaks/streaks.ts";
-import { EVENT_KIND } from "@/domain/features/experience/experience.ts";
 import type { RecordedEvent } from "@/domain/features/health/health.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
-import type { AccountFacts } from "@/server/features/health/account-fact-reads.ts";
-import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
+  type AccountFacts,
+  recordedKind,
+} from "@/server/features/health/account-fact-reads.ts";
 import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
+import { type Row, readRowsSql } from "@/server/shared/db/read-rows.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
 
 interface EventFacts {
@@ -20,53 +16,51 @@ interface EventFacts {
   readonly questIds: readonly GrimoireId[];
 }
 
+// received is whether the event is another's, whose healing the user shared.
+const EVENT_FIELDS = {
+  id: events.id,
+  event: sql`${events.event}`.mapWith(recordedKind),
+  source: events.source,
+  cadence: events.checkOffCadence,
+  questId: events.questId,
+  earnedQuestId: events.earnedQuestId,
+  earnedSource: events.earnedSource,
+  gainedAt: events.gainedAt,
+  recordedAt: events.recordedAt,
+  received: sql<boolean>`received`,
+} as const;
+
+type EventRow = Row<typeof EVENT_FIELDS>;
+
 // The user's events and healing they received from shared check-offs.
-function eventsColumn(user: UserId): SQL {
-  const fields = sql`${events.id}, ${events.event}, ${events.source},
-    ${events.checkOffCadence} as cadence, ${events.questId} as "questId",
-    ${events.earnedQuestId} as "earnedQuestId",
-    ${events.earnedSource} as "earnedSource",
-    ${events.gainedAt} as "gainedAt", ${events.recordedAt} as "recordedAt"`;
+function eventsColumn(user: UserId): SQL<readonly EventRow[]> {
   const isRecent = sql`${events.recordedAt} >= (select since from me)`;
-  return jsonRows(sql`(
-    select ${fields}, false as received
-    from ${events} where ${eventOwnedBy(user)} and ${isRecent}
-    union all
-    select ${fields}, true as received
-    from ${sharedHealing} join ${events} on ${events.id} = ${sharedHealing.eventId}
-    where ${sharedHealing.userId} = ${user} and ${isRecent}
-    order by "gainedAt", id
-  )`);
+  return readRowsSql(
+    EVENT_FIELDS,
+    (columns) => sql`select ${columns} from (
+      select ${events}.*, false as received
+      from ${events} where ${eventOwnedBy(user)} and ${isRecent}
+      union all
+      select ${events}.*, true as received
+      from ${sharedHealing} join ${events} on ${events.id} = ${sharedHealing.eventId}
+      where ${sharedHealing.userId} = ${user} and ${isRecent}
+    ) ${events}
+    order by ${events.gainedAt}, ${events.id}`,
+  );
 }
 
-const EVENT_ROWS = z.array(
-  z.object({
-    id: z.string(),
-    event: z.string(),
-    source: z.string(),
-    cadence: z.enum(CADENCES).nullable(),
-    questId: GRIMOIRE_ID.nullable(),
-    earnedQuestId: GRIMOIRE_ID.nullable(),
-    earnedSource: z.string().nullable(),
-    gainedAt: JSON_INSTANT,
-    recordedAt: JSON_INSTANT,
-    received: z.boolean(),
-  }),
-);
-
 function eventFactsOf(
-  rows: z.infer<typeof EVENT_ROWS>,
+  rows: readonly EventRow[],
   { timeZone, open }: AccountFacts,
 ): EventFacts {
   const own: RecordedEvent[] = [];
   const receivedHealing: Date[] = [];
   const questIds: GrimoireId[] = [];
   for (const row of rows) {
-    const event = EVENT_KIND.safeParse(row.event).data;
-    if (event === undefined || event === "slaying") {
+    const { id, event, questId, cadence, gainedAt, recordedAt } = row;
+    if (event === undefined) {
       continue;
     }
-    const { id, questId, cadence, gainedAt, recordedAt } = row;
     if (questId !== null) {
       questIds.push(questId);
     }
@@ -97,4 +91,4 @@ function eventFactsOf(
   return { events: own, receivedHealing, questIds };
 }
 
-export { EVENT_ROWS, eventFactsOf, eventsColumn };
+export { eventFactsOf, eventsColumn };

@@ -2,8 +2,9 @@
 // share about quest membership and invitations. The browser imports this
 // module, so it imports nothing server-only.
 
-import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { PENDING_FIELDS } from "@/server/features/grimoires/pending-invitation-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 
 // How a quest is shared, as the user it is open to sees it: their own,
 // with no members; their own, with members; or someone else's, which they
@@ -46,15 +47,11 @@ interface GrimoirePeople {
 
 // A quest the user is invited to and hasn't accepted, as Pending lists it:
 // the quest's name and who invited them, and nothing else of the quest.
-interface PendingGrimoire {
-  readonly questId: GrimoireId;
-  readonly name: string;
-  // Its status, the Quests tab it moves to once accepted.
-  readonly status: GrimoireStatus;
+// Its status is the Quests tab it moves to once accepted.
+type PendingGrimoire = Row<typeof PENDING_FIELDS> & {
   // The inviter's display name, or undefined if their account is gone.
   readonly invitedBy: string | undefined;
-  readonly invitedAt: Date;
-}
+};
 
 export type {
   AnswerInvitation,

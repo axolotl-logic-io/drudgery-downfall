@@ -1,10 +1,8 @@
 // The rows of an essay's outline as nodes, and where paragraphs sit among
 // them.
-import type { SQLWrapper } from "drizzle-orm";
-import { z } from "zod";
 import {
   CONTENT,
-  NODE_ID,
+  type NodeContent,
   type NodeId,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
@@ -13,6 +11,7 @@ import {
   type StoredCitation,
   toCitation,
 } from "@/server/features/essays/citation-reads.ts";
+import type { Row } from "@/server/shared/db/read-rows.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import {
@@ -20,40 +19,49 @@ import {
   outlineChildren,
 } from "@/util/features/essays/outline.ts";
 
-type Row = typeof outlineNodes.$inferSelect;
-type StoredNode = OutlineNode &
-  Pick<Row, "position" | "removal" | "version" | "savedBy" | "updatedAt">;
-type StoredParagraph = Extract<StoredNode, { kind: "paragraph" }>;
-// A node as the essay's pages read it, which show none that are removed.
-type ShownNode = OutlineNode & Pick<Row, "version">;
-type ShownParagraph = Extract<ShownNode, { kind: "paragraph" }>;
-
-// A node in Postgres's JSON, and the columns that a query reads for it.
-const NODE_ROW = z.object({
-  id: NODE_ID,
-  parentId: NODE_ID.nullable(),
-  kind: z.enum(outlineNodes.kind.enumValues),
-  name: z.string().nullable(),
-  content: z.string().nullable(),
-});
-const NODE_ROW_COLUMNS: Readonly<Record<string, SQLWrapper>> = {
+// The fields of a node that make it an outline node.
+const NODE_FIELDS = {
   id: outlineNodes.id,
   parentId: outlineNodes.parentId,
   kind: outlineNodes.kind,
   name: outlineNodes.name,
   content: outlineNodes.content,
-};
+} as const;
 
-function outlineNode(row: z.infer<typeof NODE_ROW>): OutlineNode {
-  const { kind: storedKind } = row;
+// A node as the essay's pages read it, which show none that are removed.
+const SHOWN_NODE_FIELDS = {
+  ...NODE_FIELDS,
+  version: outlineNodes.version,
+} as const;
+
+// A node as a change to the essay reads it.
+const STORED_NODE_FIELDS = {
+  ...SHOWN_NODE_FIELDS,
+  position: outlineNodes.position,
+  removal: outlineNodes.removal,
+  savedBy: outlineNodes.savedBy,
+  updatedAt: outlineNodes.updatedAt,
+} as const;
+
+type NodeRow = Row<typeof NODE_FIELDS>;
+// The row with its kind, name and content as the outline has them.
+type NodeOf<T extends NodeRow> = NodeContent &
+  Omit<T, "kind" | "name" | "content">;
+type ShownNode = NodeOf<Row<typeof SHOWN_NODE_FIELDS>>;
+type ShownParagraph = Extract<ShownNode, { kind: "paragraph" }>;
+type StoredNode = NodeOf<Row<typeof STORED_NODE_FIELDS>>;
+type StoredParagraph = Extract<StoredNode, { kind: "paragraph" }>;
+
+function outlineNode<T extends NodeRow>({
+  kind: storedKind,
+  name,
+  content,
+  ...rest
+}: T): NodeOf<T> {
   // Existing rows store sections under the original kind.
-  const kind: OutlineNode["kind"] =
+  const kind: NodeContent["kind"] =
     storedKind === "topic" ? "section" : storedKind;
-  return {
-    ...CONTENT.parse({ ...row, kind }),
-    id: row.id,
-    parentId: row.parentId,
-  };
+  return { ...rest, ...CONTENT.parse({ kind, name, content }) };
 }
 
 function activeOutline(rows: readonly StoredNode[]): StoredNode[] {
@@ -138,14 +146,15 @@ function sectionName(
   return null;
 }
 
-export type { Row, ShownNode, StoredNode, StoredParagraph };
+export type { ShownNode, StoredNode, StoredParagraph };
 export {
   activeOutline,
   insertion,
-  NODE_ROW,
-  NODE_ROW_COLUMNS,
+  NODE_FIELDS,
   outlineNode,
   paragraphView,
   previousInSection,
+  SHOWN_NODE_FIELDS,
+  STORED_NODE_FIELDS,
   sectionName,
 };

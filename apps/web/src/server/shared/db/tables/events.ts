@@ -8,6 +8,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
+import { CADENCES } from "../../../../constants/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
 import { quests } from "./grimoires.ts";
 import { users } from "./users.ts";
@@ -39,7 +40,7 @@ export const events = pgTable(
     earnedSource: text("earned_source"),
     checkOffDay: date("check_off_day", { mode: "string" }),
     checkOffCadence: text("check_off_cadence", {
-      enum: ["daily", "weekly", "monthly"],
+      enum: CADENCES,
     }),
     gainedAt: timestamp("gained_at", { withTimezone: true })
       .notNull()

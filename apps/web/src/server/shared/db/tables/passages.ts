@@ -14,13 +14,19 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type {
-  PassageId,
-  PassageKind,
-} from "../../../../domain/features/passages/passage.ts";
+// Relative imports: drizzle-kit loads this file without the @/ alias.
+import { PASSAGE_KINDS } from "../../../../constants/features/passages/passages.ts";
+import {
+  EVERY_DAY,
+  SCHEDULE_COLORS,
+} from "../../../../constants/features/schedules/schedules.ts";
+import { CADENCES } from "../../../../constants/features/streaks/streaks.ts";
+import { MINUTES_PER_DAY } from "../../../../constants/shared/time.ts";
+import type { PassageId } from "../../../../domain/features/passages/passage.ts";
 import type { TaskId } from "../../../../domain/features/passages/task.ts";
 import type { ScheduleColor } from "../../../../domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "../../../../domain/shared/ids.ts";
+import { isOneOf } from "../one-of.ts";
 import { quests } from "./grimoires.ts";
 
 // Trim the same whitespace as the list name form, including nonbreaking spaces.
@@ -38,9 +44,7 @@ const passages = pgTable(
       .references(() => quests.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
-    // The passage's kind (src/domain/features/passages/passage.ts). A Zotero
-    // List passage is stored as "zotero-collection".
-    type: text("type").$type<PassageKind>().notNull(),
+    type: text("type", { enum: PASSAGE_KINDS }).notNull(),
     essayWordGoal: integer("essay_word_goal"),
     version: integer("version").notNull().default(0),
     // The list's place among the quest's pinned lists, which its Overview
@@ -56,10 +60,7 @@ const passages = pgTable(
       table.questId,
       passageNameKey(table.name),
     ),
-    check(
-      "lists_type_valid",
-      sql`${table.type} in ('task', 'tally', 'zotero-collection', 'essay')`,
-    ),
+    check("lists_type_valid", isOneOf(table.type, PASSAGE_KINDS)),
     check(
       "lists_essay_word_goal_valid",
       sql`${table.essayWordGoal} is null or (${table.type} = 'essay' and ${table.essayWordGoal} > 0)`,
@@ -85,9 +86,7 @@ const tasks = pgTable(
     recurringSince: timestamp("recurring_since", { withTimezone: true }),
     // How often a recurring task repeats. A one-off task keeps the cadence
     // it last had, which it takes again if it is made recurring.
-    cadence: text("cadence", { enum: ["daily", "weekly", "monthly"] })
-      .notNull()
-      .default("daily"),
+    cadence: text("cadence", { enum: CADENCES }).notNull().default("daily"),
     movedAt: timestamp("moved_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -103,10 +102,7 @@ const tasks = pgTable(
       table.questId,
       table.taskNumber,
     ),
-    check(
-      "list_items_cadence_valid",
-      sql`${table.cadence} in ('daily', 'weekly', 'monthly')`,
-    ),
+    check("list_items_cadence_valid", isOneOf(table.cadence, CADENCES)),
   ],
 );
 
@@ -134,13 +130,16 @@ const passageSchedules = pgTable(
     index("passage_schedules_list_idx").on(table.listId),
     check(
       "passage_schedules_days_valid",
-      sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[0,1,2,3,4,5,6]`,
+      sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[${sql.raw(EVERY_DAY.join(","))}]`,
     ),
     check(
       "passage_schedules_minutes_valid",
-      sql`${table.startMinute} >= 0 and ${table.startMinute} < ${table.endMinute} and ${table.endMinute} < 1440`,
+      sql`${table.startMinute} >= 0 and ${table.startMinute} < ${table.endMinute} and ${table.endMinute} < ${MINUTES_PER_DAY}`.inlineParams(),
     ),
-    check("passage_schedules_color_valid", sql`${table.color} in (0, 1, 2)`),
+    check(
+      "passage_schedules_color_valid",
+      isOneOf(table.color, SCHEDULE_COLORS),
+    ),
   ],
 );
 

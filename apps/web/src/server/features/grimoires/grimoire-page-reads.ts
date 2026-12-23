@@ -1,13 +1,15 @@
 // What a grimoire's page and its header show, read in one statement: the
 // grimoire, the passage that is open, and the content of the section. Each
-// kind of content has its column and its parser in its own feature's file.
-import { and, eq, type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
+// kind of content has its column in its own feature's file.
+import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
+import {
+  LIST_PASSAGE_KIND,
+  type Passage,
+} from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
@@ -21,9 +23,10 @@ import {
   essayContentColumn,
   toEssayContent,
 } from "@/server/features/essays/essay-content-reads.ts";
+import { folioColumn } from "@/server/features/grimoires/folio-columns.ts";
 import {
-  GRIMOIRE_COLUMNS,
-  toGrimoires,
+  GRIMOIRE_FIELDS,
+  toGrimoire,
 } from "@/server/features/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/features/grimoires/grimoire-sharing.ts";
 import {
@@ -31,21 +34,16 @@ import {
   toGrimoirePeople,
 } from "@/server/features/grimoires/membership-reads.ts";
 import {
-  FOLIO_ROW,
   type Folio,
-  folioColumns,
   toFolio,
 } from "@/server/features/grimoires/passage-summary-reads.ts";
 import {
   movesColumn,
   toMoveChoices,
 } from "@/server/features/passages/passage-move-reads.ts";
-import { toPassage } from "@/server/features/passages/passage-reads.ts";
-import { tasksColumn, toTasks } from "@/server/features/passages/task-reads.ts";
-import {
-  tallyColumn,
-  toTallies,
-} from "@/server/features/tallies/tally-reads.ts";
+import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
+import { tasksColumn } from "@/server/features/passages/task-reads.ts";
+import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
 import {
   toZoteroPassage,
   zoteroColumn,
@@ -54,12 +52,12 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import { jsonObject } from "@/server/shared/db/json-columns.ts";
 import {
   grimoireOpenTo,
   passageOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
+import { readObject, readWhen } from "@/server/shared/db/read-rows.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -116,101 +114,124 @@ const DATED: ReadonlySet<GrimoireSection["kind"]> = new Set([
   "essay",
 ]);
 
-const OVERVIEW_CONTENT = z.object({
-  folio: FOLIO_ROW,
-  moves: z.unknown(),
-});
+// What a column function's SQL reads.
+type ValueOf<F extends (...parameters: never) => SQL> =
+  ReturnType<F>["_"]["type"];
 
-const LIST_CONTENT = z.object({
-  tasks: z.unknown(),
-  moves: z.unknown(),
-  today: z.string(),
-  // Null unless the passage is a tally list.
-  tallies: z.unknown(),
-});
+// The content of the view's section. Each field is null for a view, or for a
+// passage of a kind, that doesn't show it.
+interface Content {
+  readonly people: ValueOf<typeof peopleColumn> | null;
+  readonly overview: {
+    readonly folio: ValueOf<typeof folioColumn>;
+    readonly moves: ValueOf<typeof movesColumn>;
+  } | null;
+  readonly list: {
+    readonly tasks: ValueOf<typeof tasksColumn>;
+    readonly moves: ValueOf<typeof movesColumn>;
+    readonly today: string;
+    // Null unless the passage is a tally list.
+    readonly tallies: ValueOf<typeof tallyColumn> | null;
+  } | null;
+  readonly essay: ValueOf<typeof essayContentColumn> | null;
+  readonly zotero: ValueOf<typeof zoteroColumn> | null;
+}
 
-// The content of the view's section as one JSON column, which toSection
-// parses. Postgres reads only the case of the passage's own kind.
-function contentColumn(
+type ContentColumns = {
+  readonly [Name in keyof Content]: SQL<Content[Name]>;
+};
+
+const NONE: SQL<null> = sql<null>`null`;
+const NO_CONTENT: ContentColumns = {
+  people: NONE,
+  overview: NONE,
+  list: NONE,
+  essay: NONE,
+  zotero: NONE,
+};
+
+// Postgres reads only the content of the passage's own kind.
+function contentColumns(
   user: UserId,
   grimoire: GrimoireId,
   { section, citing }: GrimoireView,
-): SQL<unknown> {
+): ContentColumns {
   if (section === "members") {
-    return peopleColumn(user);
+    return { ...NO_CONTENT, people: peopleColumn(user) };
   }
   const moves = movesColumn(user, grimoire);
   if (section === "overview") {
-    return jsonObject({ folio: jsonObject({ ...folioColumns(user) }), moves });
+    const overview = readObject({ folio: folioColumn(user), moves });
+    return { ...NO_CONTENT, overview };
   }
-  const list = jsonObject({
+  const { type } = passages;
+  const list = readObject({
     tasks: tasksColumn(user),
     moves,
-    today: sql`${TODAY}::text`,
-    tallies: sql`case when ${passages.type} = 'tally' then ${tallyColumn(user, TODAY)} end`,
+    today: sql<string>`${TODAY}::text`,
+    tallies: readWhen(eq(type, "tally"), tallyColumn(user, TODAY)),
   });
-  return sql<unknown>`case ${passages.type}
-    when 'essay' then ${essayContentColumn(user, citing)}
-    when 'zotero-collection' then ${zoteroColumn(user)}
-    when 'task' then ${list}
-    when 'tally' then ${list}
-  end`;
+  return {
+    ...NO_CONTENT,
+    list: readWhen(inArray(type, LIST_PASSAGE_KIND.options), list),
+    essay: readWhen(eq(type, "essay"), essayContentColumn(user, citing)),
+    zotero: readWhen(eq(type, "zotero-collection"), zoteroColumn(user)),
+  };
 }
 
 function toSection(
   user: UserId,
   grimoire: Grimoire,
-  { section }: GrimoireView,
-  row: {
-    readonly passage: typeof passages.$inferSelect | null;
-    readonly content: unknown;
-  },
+  row: Content & { readonly passage: Passage | null },
 ): {
   readonly section: GrimoireSection;
   readonly open?: readonly GrimoireId[];
 } {
-  if (section === "members") {
-    return {
-      section: { kind: "members", people: toGrimoirePeople(row.content) },
-    };
+  const { people, overview, passage, list, essay, zotero } = row;
+  if (people !== null) {
+    return { section: { kind: "members", people: toGrimoirePeople(people) } };
   }
-  if (section === "overview") {
-    const { folio, moves } = OVERVIEW_CONTENT.parse(row.content);
-    const { choices, open } = toMoveChoices(user, moves, grimoire.id);
+  if (overview !== null) {
+    const { choices, open } = toMoveChoices(user, overview.moves);
     return {
       section: {
         kind: "overview",
-        folio: toFolio(grimoire, folio),
+        folio: toFolio(grimoire, overview.folio),
         moveGrimoires: choices,
       },
       open,
     };
   }
-  if (row.passage === null) {
+  if (passage === null) {
     return { section: { kind: "missing" } };
   }
-  const passage = toPassage(row.passage);
-  if (passage.type === "essay") {
-    const essay = toEssayContent(row.content);
-    return { section: { kind: "essay", passage, essay } };
+  if (essay !== null) {
+    return {
+      section: { kind: "essay", passage, essay: toEssayContent(essay) },
+    };
   }
-  if (passage.type === "zotero-collection") {
-    const zotero = toZoteroPassage(passage, row.content);
-    return { section: { kind: "zotero", passage, zotero } };
+  if (list === null) {
+    return {
+      section: {
+        kind: "zotero",
+        passage,
+        zotero: toZoteroPassage(passage, zotero),
+      },
+    };
   }
-  const { tasks, moves, today, tallies } = LIST_CONTENT.parse(row.content);
-  const { choices, open } = toMoveChoices(user, moves, grimoire.id);
+  const { tasks, moves, today, tallies } = list;
+  const { choices, open } = toMoveChoices(user, moves);
   return {
     section: {
       kind: "list",
       passage,
-      contents: toTasks(tasks),
+      contents: tasks,
       moveGrimoires: choices,
-      ...(passage.type === "tally" && {
+      ...(tallies !== null && {
         tallies: {
           quest: { id: grimoire.id, name: grimoire.name },
           today,
-          tallies: toTallies(tallies),
+          tallies,
         },
       }),
     },
@@ -251,11 +272,11 @@ async function readPage(
           : sql`false`;
       const [row] = await getDb()
         .select({
-          ...GRIMOIRE_COLUMNS,
+          ...GRIMOIRE_FIELDS,
           ...SHARING_COLUMNS,
           secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
-          passage: passages,
-          content: contentColumn(user, id, view),
+          passage: PASSAGE_FIELDS,
+          ...contentColumns(user, id, view),
         })
         .from(quests)
         .innerJoin(users, eq(users.id, quests.userId))
@@ -265,11 +286,8 @@ async function readPage(
         keepRead(user, [id]);
         return undefined;
       }
-      const [grimoire] = toGrimoires(user, [row]);
-      if (grimoire === undefined) {
-        return undefined;
-      }
-      const { section, open = [] } = toSection(user, grimoire, view, row);
+      const grimoire = toGrimoire(user, row);
+      const { section, open = [] } = toSection(user, grimoire, row);
       let secondsLeft: number | undefined;
       if (DATED.has(section.kind)) {
         ({ secondsLeft } = row);

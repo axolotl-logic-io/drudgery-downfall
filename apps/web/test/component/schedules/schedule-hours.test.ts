@@ -7,7 +7,6 @@ import {
 import { LAST_CLOCK_MINUTE } from "@/constants/features/schedules/schedules.ts";
 import type { ScheduleHours } from "@/domain/features/schedules/schedule-hours.ts";
 import {
-  byStartTime,
   isActiveAt,
   weekTimeIn,
 } from "@/server/features/schedules/schedule-hours.ts";
@@ -69,14 +68,6 @@ describe("schedule hours", () => {
     expect(
       isActiveAt(RELAXATION, { weekday: SATURDAY, minute: LAST_CLOCK_MINUTE }),
     ).toBe(false);
-  });
-
-  test("orders schedules by the time they start", () => {
-    expect(byStartTime([RELAXATION, WORK, CHORES])).toStrictEqual([
-      CHORES,
-      WORK,
-      RELAXATION,
-    ]);
   });
 
   test("reads a moment's weekday and minute in the user's time zone", () => {
