@@ -1,16 +1,11 @@
-import {
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useCallback, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import { OUTLINE_PROBLEMS } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { OutlineChange } from "@/domain/features/essays/outline.ts";
 import type { ParagraphDraft } from "@/hooks/features/essays/use-paragraph-draft.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import type { useNotification } from "@/hooks/shared/use-notification.ts";
 
 interface ParagraphMove {
@@ -32,13 +27,7 @@ function useParagraphMove(
   const [moveProblem, setMoveProblem] = useState("");
   const moveRef = useRef<HTMLButtonElement>(null);
   // The Move button is disabled until the move ends, so focus returns then.
-  const refocusMoveRef = useRef(false);
-  useEffect(() => {
-    if (!busy && refocusMoveRef.current) {
-      refocusMoveRef.current = false;
-      moveRef.current?.focus();
-    }
-  }, [busy]);
+  const focusNext = useNextFocus(!busy);
   function openMove(): void {
     setMoveProblem("");
     setMoving(true);
@@ -70,7 +59,7 @@ function useParagraphMove(
         setMoveProblem(OUTLINE_PROBLEMS[result.kind]);
         return;
       }
-      refocusMoveRef.current = true;
+      focusNext(() => moveRef.current);
       setMoving(false);
       show(COPY.moved);
     });

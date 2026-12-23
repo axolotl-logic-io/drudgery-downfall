@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type MouseEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type MouseEvent, useRef, useState } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -22,6 +16,7 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const COPY: typeof ESSAY_COPY.notes = ESSAY_COPY.notes;
@@ -43,29 +38,24 @@ function EssayNotes({
   );
   const { busy: deleting, request } = useRequest(COPY.failed);
   const rootRef = useRef<HTMLDivElement>(null);
-  // Whose button takes the focus lost with an editor or a note: a note's
-  // Edit, by the note's id, or Add a note.
-  const refocusRef = useRef<string | undefined>(undefined);
   const busy = editor !== undefined || deleting;
+  const focusNext = useNextFocus(!busy);
+  // The focus lost with an editor or a note goes to a note's Edit, by the
+  // note's id, or to Add a note.
+  function refocus(target: string | undefined): void {
+    focusNext(() =>
+      document.activeElement === document.body
+        ? rootRef.current?.querySelector<HTMLElement>(`[data-note="${target}"]`)
+        : undefined,
+    );
+  }
   function add(): void {
     setEditor("new");
   }
   function stop(): void {
-    refocusRef.current = ADD;
+    refocus(ADD);
     setEditor(undefined);
   }
-  useLayoutEffect(() => {
-    const target = refocusRef.current;
-    if (busy || target === undefined) {
-      return;
-    }
-    refocusRef.current = undefined;
-    if (document.activeElement === document.body) {
-      rootRef.current
-        ?.querySelector<HTMLButtonElement>(`[data-note="${target}"]`)
-        ?.focus();
-    }
-  }, [busy]);
   function save(text: string): Promise<ActionResult> {
     let id: string | undefined;
     if (editor !== undefined && editor !== "new") {
@@ -80,7 +70,7 @@ function EssayNotes({
   function remove(event: MouseEvent<HTMLButtonElement>): void {
     const { note: id } = event.currentTarget.dataset;
     const at = notes.findIndex((note) => note.id === id);
-    refocusRef.current = id;
+    refocus(id);
     reportAsyncEventFailure(
       request(async () => {
         const result = await saveEssayNoteAction({
@@ -89,7 +79,7 @@ function EssayNotes({
           text: "",
         });
         if (result.kind === "saved") {
-          refocusRef.current = (notes[at + 1] ?? notes[at - 1])?.id ?? ADD;
+          refocus((notes[at + 1] ?? notes[at - 1])?.id ?? ADD);
         }
         return result;
       }),

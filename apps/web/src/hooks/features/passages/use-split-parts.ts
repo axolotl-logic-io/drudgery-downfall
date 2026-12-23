@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  type RefObject,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useCallback, useRef, useState } from "react";
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
+import { useNextFocus } from "@/hooks/shared/use-next-focus.ts";
 
 // The fewest parts a split makes: fewer would only be an edit.
 const FEWEST_PARTS = 2;
@@ -43,21 +38,16 @@ function useSplitParts({
 }): SplitParts {
   const formRef = useRef<HTMLFormElement>(null);
   const nextKeyRef = useRef(FEWEST_PARTS);
-  const focusRef = useRef<number | undefined>(undefined);
+  const focusNext = useNextFocus();
   const [parts, setParts] = useState<readonly Part[]>(() =>
     Array.from({ length: FEWEST_PARTS }, (_, key) => ({ key, text: "" })),
   );
   // A part added, removed, pasted into or found wrong takes focus.
-  useLayoutEffect(() => {
-    const key = focusRef.current;
-    if (parts.length === 0 || key === undefined) {
-      return;
-    }
-    focusRef.current = undefined;
-    formRef.current
-      ?.querySelector<HTMLElement>(`[data-part="${key}"]`)
-      ?.focus();
-  }, [parts]);
+  function focusPart(key: number | undefined): void {
+    focusNext(() =>
+      formRef.current?.querySelector<HTMLElement>(`[data-part="${key}"]`),
+    );
+  }
   const fresh = useCallback((partText: string): Part => {
     const key = nextKeyRef.current;
     nextKeyRef.current += 1;
@@ -91,20 +81,19 @@ function useSplitParts({
     }
     const kept = next.slice(0, maxParts);
     // The last pasted line takes focus, or the last part if it was cut.
-    focusRef.current =
-      kept[Math.min(index + added.length, kept.length - 1)]?.key;
+    focusPart(kept[Math.min(index + added.length, kept.length - 1)]?.key);
     onWrite();
     setParts(kept);
   }
   function add(): void {
     const part = fresh("");
-    focusRef.current = part.key;
+    focusPart(part.key);
     setParts((current) => [...current, part].slice(0, maxParts));
   }
   function remove(key: number): void {
     const index = parts.findIndex((part) => part.key === key);
     const remaining = parts.filter((part) => part.key !== key);
-    focusRef.current = remaining[Math.max(index - 1, 0)]?.key;
+    focusPart(remaining[Math.max(index - 1, 0)]?.key);
     setParts(remaining);
   }
   function check(): readonly string[] | undefined {
@@ -121,7 +110,7 @@ function useSplitParts({
     if (refused === undefined) {
       return texts;
     }
-    focusRef.current = refused.key;
+    focusPart(refused.key);
     setParts(checked);
     return undefined;
   }
