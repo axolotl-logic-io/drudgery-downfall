@@ -14,7 +14,6 @@ import {
 } from "react";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { Button } from "@/components/base/button.tsx";
-import { DialogCancel } from "@/components/base/dialog-actions.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
@@ -23,7 +22,8 @@ import {
 } from "@/components/base/dialog-steps.tsx";
 import { TextAreaField, TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
-import { Icon } from "@/components/base/icon.tsx";
+import type { Icon } from "@/components/base/icon.tsx";
+import { ChoiceStep } from "@/components/features/grimoires/choice-step.tsx";
 import {
   GRIMOIRE_NAME_MAX_LENGTH,
   STARTING_CONTEXT_MAX_LENGTH,
@@ -36,8 +36,8 @@ import {
   DEFAULT_GRIMOIRE_TEMPLATE,
   GRIMOIRE_TEMPLATES,
 } from "@/data/features/grimoires/grimoire-templates.ts";
+import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireTemplateId } from "@/domain/features/grimoires/grimoire-template.ts";
-import { checkGrimoireName } from "@/util/features/grimoires/grimoire-name.ts";
 
 // What the user entered in the dialog.
 interface Entered {
@@ -53,58 +53,6 @@ const STEPS: readonly string[] = [
   NEW_GRIMOIRE_COPY.template,
   NEW_GRIMOIRE_COPY.details,
 ];
-
-function TemplateStep({
-  templateId,
-  onChoose,
-  onNext,
-}: {
-  readonly templateId: GrimoireTemplateId;
-  readonly onChoose: (id: GrimoireTemplateId) => void;
-  readonly onNext: () => void;
-}): JSX.Element {
-  const groupId = useId();
-  const next = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      onNext();
-    },
-    [onNext],
-  );
-  return (
-    <DialogStepForm onSubmit={next}>
-      <div
-        className="grid min-w-0 grid-cols-1 gap-2.5"
-        aria-label={NEW_GRIMOIRE_COPY.templateLegend}
-        role="radiogroup"
-      >
-        {GRIMOIRE_TEMPLATES.map(({ id, passages }) => (
-          <DialogChoice
-            key={id}
-            group={groupId}
-            value={id}
-            checked={id === templateId}
-            name={NEW_GRIMOIRE_COPY.templates[id].name}
-            hint={NEW_GRIMOIRE_COPY.templates[id].summary}
-            icon={TEMPLATE_ICONS[id]}
-            contents={
-              passages.map((list) => list.name).join(" · ") ||
-              NEW_GRIMOIRE_COPY.noPassages
-            }
-            onChoose={onChoose}
-          />
-        ))}
-      </div>
-      <DialogStepFoot>
-        <DialogCancel>{NEW_GRIMOIRE_COPY.cancel}</DialogCancel>
-        <Button type="submit">
-          {NEW_GRIMOIRE_COPY.next}
-          <Icon name="chevron-right" />
-        </Button>
-      </DialogStepFoot>
-    </DialogStepForm>
-  );
-}
 
 // Whether the action's error is Next's own answer, such as the redirect
 // that opens the started quest, which the router has already followed.
@@ -186,6 +134,7 @@ function NewGrimoire({
 }: {
   readonly disabled?: boolean;
 }): JSX.Element {
+  const groupId = useId();
   const [starting, startGrimoire] = useTransition();
   const [open, setOpen] = useState(false);
   // Each refusal opens a new dialog. A refusal can come back while the
@@ -222,11 +171,9 @@ function NewGrimoire({
   }, []);
   const start = useCallback(
     (details: Entered): void => {
-      const checked = checkGrimoireName(details.name);
-      if (checked.kind !== "named") {
-        setProblem(
-          GRIMOIRES_COPY.nameProblem(checked.kind, GRIMOIRE_NAME_MAX_LENGTH),
-        );
+      const name = GRIMOIRE_NAME.safeParse(details.name);
+      if (!name.success) {
+        setProblem(GRIMOIRES_COPY.nameProblem(name.error.issues[0]?.message));
         return;
       }
       const submissionId = submissionRef.current ?? crypto.randomUUID();
@@ -263,11 +210,30 @@ function NewGrimoire({
   let title: string = NEW_GRIMOIRE_COPY.title;
   let current = 0;
   let step = (
-    <TemplateStep
-      templateId={templateId}
-      onChoose={setTemplateId}
-      onNext={toDetails}
-    />
+    <ChoiceStep copy={NEW_GRIMOIRE_COPY} onNext={toDetails}>
+      <div
+        className="grid min-w-0 grid-cols-1 gap-2.5"
+        aria-label={NEW_GRIMOIRE_COPY.templateLegend}
+        role="radiogroup"
+      >
+        {GRIMOIRE_TEMPLATES.map(({ id, passages }) => (
+          <DialogChoice
+            key={id}
+            group={groupId}
+            value={id}
+            checked={id === templateId}
+            name={NEW_GRIMOIRE_COPY.templates[id].name}
+            hint={NEW_GRIMOIRE_COPY.templates[id].summary}
+            icon={TEMPLATE_ICONS[id]}
+            contents={
+              passages.map((list) => list.name).join(" · ") ||
+              NEW_GRIMOIRE_COPY.noPassages
+            }
+            onChoose={setTemplateId}
+          />
+        ))}
+      </div>
+    </ChoiceStep>
   );
   if (detailsShown) {
     title = NEW_GRIMOIRE_COPY.detailsTitle(

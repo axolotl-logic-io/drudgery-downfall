@@ -12,11 +12,15 @@ import {
 } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/base/dialog-actions.tsx";
 import { TextField } from "@/components/base/field.tsx";
-import { Alert } from "@/components/base/form-message.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
-import { ComposerDialogForm } from "@/components/features/passages/composer-dialog-form.tsx";
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import type {
   Refuse,
@@ -39,10 +43,21 @@ interface ComposerProps {
   readonly after?: ReactNode;
 }
 
+interface ComposerDialog
+  extends Pick<
+    ComponentProps<typeof FormDialog>,
+    "title" | "closeLabel" | "trigger" | "onCloseAutoFocus"
+  > {
+  readonly initiallyOpen?: boolean;
+  readonly cancelLabel: string;
+  readonly submitLabel: string;
+  readonly pending?: string;
+}
+
 type TaskComposerProps = ComposerProps &
   (
     | {
-        readonly dialog: ComponentProps<typeof ComposerDialogForm>["dialog"];
+        readonly dialog: ComposerDialog;
         readonly repeat?: undefined;
       }
     | {
@@ -236,18 +251,32 @@ function TaskComposer({
   }
 
   return (
-    <ComposerDialogForm
-      dialog={dialog}
-      busy={busy}
-      saving={saving}
+    <FormDialog
+      title={dialog.title}
+      closeLabel={dialog.closeLabel}
+      closeDisabled={saving}
+      trigger={dialog.trigger}
       open={open}
-      send={send}
-      body={body}
-      problem={problem}
-      changeOpen={changeOpen}
-      opened={opened}
-      reset={reset}
-    />
+      onOpenChange={changeOpen}
+      onOpenAutoFocus={opened}
+      onCloseAutoFocus={reset}
+    >
+      <form className="grid min-w-0 gap-3" noValidate={true} onSubmit={send}>
+        {body}
+        {problem !== undefined && <Alert>{problem}</Alert>}
+        {dialog.pending !== undefined && (
+          <FormStatus icon="more">
+            {saving === true && dialog.pending}
+          </FormStatus>
+        )}
+        <DialogActions>
+          <DialogCancel disabled={saving}>{dialog.cancelLabel}</DialogCancel>
+          <Button busy={busy} disabled={busy} type="submit">
+            {dialog.submitLabel}
+          </Button>
+        </DialogActions>
+      </form>
+    </FormDialog>
   );
 }
 

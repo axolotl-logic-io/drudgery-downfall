@@ -5,9 +5,8 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 async function twoGrimoires(cadence?: Cadence): Promise<{
@@ -22,12 +21,8 @@ async function twoGrimoires(cadence?: Cadence): Promise<{
   const data = testData(owner);
   const origin = await data.quest("Life admin");
   const destination = await data.quest("Learn Portuguese");
-  const [tasks] = await readPassages(owner.id, origin.id);
-  const [incoming] = await readPassages(owner.id, destination.id);
-  requireTestCondition(
-    tasks !== undefined && incoming !== undefined,
-    "Both quests have Tasks",
-  );
+  const { tasks } = await startingPassages(owner.id, origin.id);
+  const { tasks: incoming } = await startingPassages(owner.id, destination.id);
   const task = await data.task(origin, "Buy a Portuguese phrasebook", cadence);
   return { owner, origin, destination, tasks, incoming, task };
 }

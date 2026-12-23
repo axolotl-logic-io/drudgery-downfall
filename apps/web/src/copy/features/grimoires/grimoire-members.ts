@@ -7,7 +7,7 @@ import {
   INVITATIONS_PER_HOUR,
 } from "@/constants/features/grimoires/grimoires.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import { EMAIL_SENDER_COPY, SITE_COPY } from "@/copy/shared/site.ts";
 import type { GrimoireSharing } from "@/domain/features/grimoires/membership.ts";
 
@@ -19,12 +19,8 @@ export const GRIMOIRE_MEMBERS_COPY = {
   // The link back to the grimoire, named for it.
   // The people section's heading, and how many are in the grimoire.
   people: "People",
-  peopleCount: (count: number): string => {
-    if (count === 1) {
-      return "1 person";
-    }
-    return `${formatCount(count)} people`;
-  },
+  peopleCount: (count: number): string =>
+    formatQuantity(count, "person", "people"),
   passageLabel: "People in this grimoire",
   owner: "Owner",
   member: "Member",

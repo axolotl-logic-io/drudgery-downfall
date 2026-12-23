@@ -219,5 +219,5 @@ function useParagraphCitations({
   };
 }
 
-export type { CitationSheetMode, ParagraphCitations };
+export type { ParagraphCitations };
 export { useParagraphCitations };

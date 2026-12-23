@@ -28,11 +28,11 @@ import { GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
-import type { RenameState } from "@/domain/features/grimoires/rename-state.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-const IDLE: RenameState = { kind: "idle" };
+const IDLE: FormState = { kind: "idle" };
 const STATUS_CONTROL = {
   active: {
     label: GRIMOIRE_STATUS_COPY.restore,
@@ -124,7 +124,7 @@ function GrimoireSettings({
       }
       const form = new FormData(event.currentTarget);
       startSaving(async (): Promise<void> => {
-        let result: RenameState;
+        let result: FormState;
         try {
           result = await renameGrimoireAction(IDLE, form);
         } catch (error) {

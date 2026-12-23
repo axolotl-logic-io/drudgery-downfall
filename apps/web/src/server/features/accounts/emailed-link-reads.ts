@@ -1,16 +1,16 @@
 // Whose emailed link a token is, for continuing from it.
 
 import { and, eq, gt, sql } from "drizzle-orm";
-import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import {
-  signInLinkAddress,
-  signInLinkIdentifier,
-} from "@/server/features/accounts/better-auth.ts";
-import { hashToken } from "@/server/features/accounts/emailed-link.ts";
-import {
+  isUnexpiredLink,
   LINK_EMAIL,
+  SIGN_IN_LINK_FIELDS,
   type SignInLink,
+  signInLinkOf,
 } from "@/server/features/accounts/sign-in-link-reads.ts";
+import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
@@ -34,7 +34,7 @@ async function findEmailedLink(
   now: Date,
 ): Promise<EmailedLink> {
   const [tokenHash, identifier] = await Promise.all([
-    hashToken(token),
+    hexSha256(token),
     signInLinkIdentifier(token),
   ]);
   const invitation = tx.$with("invitation").as(
@@ -50,33 +50,17 @@ async function findEmailedLink(
       )
       .for("no key update", { of: users }),
   );
-  const signIn = tx.$with("sign_in").as(
-    tx
-      .select({ value: verifications.value, accountState: users.accountState })
-      .from(verifications)
-      .leftJoin(users, eq(users.email, LINK_EMAIL))
-      .where(
-        and(
-          eq(verifications.identifier, identifier),
-          gt(verifications.expiresAt, now),
-        ),
-      ),
-  );
   const [found] = await tx
-    .with(invitation, signIn)
-    .select({
-      inviteeId: invitation.inviteeId,
-      value: signIn.value,
-      accountState: signIn.accountState,
-    })
+    .with(invitation)
+    .select({ inviteeId: invitation.inviteeId, ...SIGN_IN_LINK_FIELDS })
     .from(sql`(select) as link`)
     .leftJoin(invitation, sql`true`)
-    .leftJoin(signIn, sql`true`);
-  let signInLink: SignInLink | undefined;
-  if (signInLinkAddress(found?.value ?? "") !== undefined) {
-    signInLink = { needsName: found?.accountState !== "signed_up" };
-  }
-  return { inviteeId: USER_ID.safeParse(found?.inviteeId).data, signInLink };
+    .leftJoin(verifications, isUnexpiredLink(identifier, now))
+    .leftJoin(users, eq(users.email, LINK_EMAIL));
+  return {
+    inviteeId: found?.inviteeId ?? undefined,
+    signInLink: signInLinkOf(found),
+  };
 }
 
 export { findEmailedLink };

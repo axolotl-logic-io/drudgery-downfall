@@ -7,13 +7,13 @@ import { Stack } from "@/components/base/stack.tsx";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-const IDLE: SetTimeZoneState = { kind: "idle" };
+const IDLE: FormState = { kind: "idle" };
 
-function saveFailed(): SetTimeZoneState {
+function saveFailed(): FormState {
   return { kind: "invalid", message: PASSAGES_COPY.saveFailed };
 }
 
@@ -36,7 +36,7 @@ export function TimeZoneForm({
     error = state.message;
   }
   const notify = useNotification();
-  const notifiedRef = useRef<SetTimeZoneState>(undefined);
+  const notifiedRef = useRef<FormState>(undefined);
   useEffect(() => {
     if (pending) {
       notifiedRef.current = undefined;

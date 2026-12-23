@@ -4,8 +4,8 @@ import { Combobox } from "@base-ui/react/combobox";
 import {
   type ChangeEvent,
   type ComponentProps,
+  type ElementType,
   type JSX,
-  type ReactNode,
   useCallback,
   useState,
 } from "react";
@@ -34,25 +34,26 @@ type ControlProps<Tag extends "input" | "textarea" | "select"> = Omit<
   "id" | "aria-describedby" | "aria-invalid"
 >;
 
-// The label, the hint, the control and the error, in that order.
-function FieldFrame({
-  words: { label, hint, error },
-  ids: { hintId, errorId, wiring },
-  children,
-  className = "",
-}: {
-  readonly words: FieldWords;
-  readonly ids: ReturnType<typeof useFieldIds>;
-  readonly children: ReactNode;
-  readonly className?: string | undefined;
-}): JSX.Element {
+type FieldProps = FieldWords & { readonly wrapperClassName?: string };
+
+// The label, the hint, the control and the error, in that order. The other
+// attributes go to the control.
+function Field({
+  control: Control,
+  label,
+  hint,
+  error,
+  wrapperClassName = "",
+  ...attributes
+}: FieldProps & { readonly control: ElementType }): JSX.Element {
+  const { hintId, errorId, wiring } = useFieldIds({ label, hint, error });
   return (
-    <Stack className={mergeClasses("field", className)} gap={2}>
+    <Stack className={mergeClasses("field", wrapperClassName)} gap={2}>
       <label className="text-sm font-medium" htmlFor={wiring.id}>
         {label}
       </label>
       {hint !== undefined && <FieldHint id={hintId}>{hint}</FieldHint>}
-      {children}
+      <Control {...attributes} {...wiring} />
       {error !== undefined && (
         <Alert id={errorId} variant="inline">
           {error}
@@ -94,72 +95,62 @@ function isSameOption(left: SelectOption, right: SelectOption): boolean {
   return left.value === right.value;
 }
 
-// A labelled one-line input, such as a name or an email address.
-export function TextField({
-  label,
-  hint,
-  error,
-  wrapperClassName = "",
-  ...input
-}: FieldWords &
-  ControlProps<"input"> & { readonly wrapperClassName?: string }): JSX.Element {
-  const words = { label, hint, error };
-  const ids = useFieldIds(words);
+// A SelectControl with the arrow of a select menu.
+function ArrowSelect({
+  className = "",
+  listLabel,
+  ...select
+}: Omit<SelectProps, "label"> & {
+  readonly listLabel: string;
+}): JSX.Element {
   return (
-    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
-      <TextInput {...input} {...ids.wiring} />
-    </FieldFrame>
+    <div className="relative">
+      <SelectControl
+        className={mergeClasses("appearance-none pe-9", className)}
+        {...select}
+        label={listLabel}
+      />
+      <Icon
+        className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2"
+        name="chevron-down"
+        tone="muted"
+      />
+    </div>
   );
 }
 
+// A labelled one-line input, such as a name or an email address.
+export function TextField(
+  props: FieldProps & ControlProps<"input">,
+): JSX.Element {
+  return <Field {...props} control={TextInput} />;
+}
+
 // A labelled multi-line input, such as the quest's memory.
-export function TextAreaField({
-  label,
-  hint,
-  error,
-  wrapperClassName = "",
-  ...textarea
-}: FieldWords &
-  ControlProps<"textarea"> & {
-    readonly wrapperClassName?: string;
-  }): JSX.Element {
-  const words = { label, hint, error };
-  const ids = useFieldIds(words);
-  return (
-    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
-      <TextArea {...textarea} {...ids.wiring} />
-    </FieldFrame>
-  );
+export function TextAreaField(
+  props: FieldProps & ControlProps<"textarea">,
+): JSX.Element {
+  return <Field {...props} control={TextArea} />;
 }
 
 // A labelled browser select menu of fixed options, such as a timer length.
 // The user picks one option and cannot type.
 export function NativeSelectField({
-  label,
-  hint,
-  error,
-  wrapperClassName = "",
   onValueChange,
   ...select
-}: FieldWords &
+}: FieldProps &
   Omit<ControlProps<"select">, "children" | "onChange"> & {
     readonly options: ComponentProps<typeof NativeSelect>["options"];
     readonly onValueChange?: ((value: string) => void) | undefined;
-    readonly wrapperClassName?: string;
   }): JSX.Element {
-  const words = { label, hint, error };
-  const ids = useFieldIds(words);
-  const change = useCallback(
+  const onChange = useCallback(
     (event: ChangeEvent<HTMLSelectElement>): void => {
       onValueChange?.(event.currentTarget.value);
     },
     [onValueChange],
   );
-  return (
-    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
-      <NativeSelect {...select} {...ids.wiring} onChange={change} />
-    </FieldFrame>
-  );
+  const props = { ...select, onChange };
+  return <Field {...props} control={NativeSelect} />;
 }
 
 // A choice of one option from a list. The label names the input and the list
@@ -281,34 +272,9 @@ export function SelectControl({
 }
 
 // A labelled choice of one option from a list, such as a quest's list.
-export function SelectField({
-  label,
-  hint,
-  error,
-  className = "",
-  wrapperClassName,
-  ...select
-}: FieldWords &
-  Omit<SelectProps, keyof ControlWiring | "label"> & {
-    readonly wrapperClassName?: string;
-  }): JSX.Element {
-  const words = { label, hint, error };
-  const ids = useFieldIds(words);
-  return (
-    <FieldFrame className={wrapperClassName} ids={ids} words={words}>
-      <div className="relative">
-        <SelectControl
-          className={mergeClasses("appearance-none pe-9", className)}
-          {...select}
-          {...ids.wiring}
-          label={label}
-        />
-        <Icon
-          className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2"
-          name="chevron-down"
-          tone="muted"
-        />
-      </div>
-    </FieldFrame>
-  );
+export function SelectField(
+  props: FieldProps & Omit<SelectProps, keyof ControlWiring | "label">,
+): JSX.Element {
+  const labelled = { ...props, listLabel: props.label };
+  return <Field {...labelled} control={ArrowSelect} />;
 }

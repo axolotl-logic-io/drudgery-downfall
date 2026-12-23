@@ -1,8 +1,6 @@
 import { expect, test } from "vitest";
-import {
-  deriveKey,
-  hashToken,
-} from "@/server/features/accounts/emailed-link.ts";
+import { deriveKey } from "@/server/features/accounts/emailed-link.ts";
+import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 
 // Sessions and stored links depend on these exact values: another result would
 // sign everyone out and stop every emailed link from working. The expected
@@ -21,7 +19,7 @@ test("a derived key is the HMAC-SHA-256 of the message, in hexadecimal", async (
 });
 
 test("a token's hash is its SHA-256, in hexadecimal", async () => {
-  await expect(hashToken("abc")).resolves.toBe(
+  await expect(hexSha256("abc")).resolves.toBe(
     digits(
       "ba7816bf 8f01cfea 414140de 5dae2223 b00361a3 96177a9c b410ff61 f20015ad",
     ),

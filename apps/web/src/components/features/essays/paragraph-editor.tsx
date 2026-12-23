@@ -17,13 +17,15 @@ import { useParagraphDraft } from "@/hooks/features/essays/use-paragraph-draft.t
 import { useParagraphMove } from "@/hooks/features/essays/use-paragraph-move.ts";
 import { useParagraphNavigation } from "@/hooks/features/essays/use-paragraph-navigation.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
+import {
+  CitationDetails,
+  CitationPicker,
+  CitationSheet,
+} from "./citation-sheet.tsx";
+import { OutlineDialog } from "./outline-dialog.tsx";
 import { ParagraphConflictPanel } from "./paragraph-conflict.tsx";
 import { ContextParagraph } from "./paragraph-context.tsx";
-import {
-  ParagraphCitationDialog,
-  ParagraphLeaveDialog,
-  ParagraphMoveDialog,
-} from "./paragraph-dialogs.tsx";
+import { ParagraphLeaveDialog } from "./paragraph-dialogs.tsx";
 import { ParagraphDock } from "./paragraph-dock.tsx";
 import { ParagraphField } from "./paragraph-field.tsx";
 
@@ -54,6 +56,42 @@ function SectionHeading({
         </Button>
       )}
     </div>
+  );
+}
+
+// The sheet that picks a citation's reference or edits the citation.
+function CitationDialog({
+  editor,
+  collections,
+}: {
+  readonly editor: ReturnType<typeof useParagraphDraft>["citationEditor"];
+  readonly collections: ParagraphEditorView["collections"];
+}): JSX.Element | undefined {
+  const { citationSheet, activeCitation } = editor;
+  if (citationSheet === undefined) {
+    return undefined;
+  }
+  return (
+    <CitationSheet
+      picker={citationSheet.kind === "picker"}
+      close={editor.closeCitation}
+      restoreFocus={editor.restoreCitationFocus}
+    >
+      {citationSheet.kind === "picker" && (
+        <CitationPicker
+          collections={collections}
+          choose={editor.selectReference}
+        />
+      )}
+      {citationSheet.kind === "details" && activeCitation !== undefined && (
+        <CitationDetails
+          citation={activeCitation}
+          done={editor.editCitation}
+          remove={editor.removeCitation}
+          replace={editor.replaceCitation}
+        />
+      )}
+    </CitationSheet>
   );
 }
 
@@ -200,24 +238,19 @@ function ParagraphEditor({
           {COPY.join}
         </Button>
       )}
-      {citationEditor.citationSheet !== undefined && (
-        <ParagraphCitationDialog
-          sheet={citationEditor.citationSheet}
-          citation={citationEditor.activeCitation}
-          collections={view.collections}
-          close={citationEditor.closeCitation}
-          restoreFocus={citationEditor.restoreCitationFocus}
-          choose={citationEditor.selectReference}
-          done={citationEditor.editCitation}
-          remove={citationEditor.removeCitation}
-          replace={citationEditor.replaceCitation}
-        />
-      )}
+      <CitationDialog editor={citationEditor} collections={view.collections} />
       {moving && current !== undefined && (
-        <ParagraphMoveDialog
-          paragraph={current}
-          sectionId={view.sectionId}
-          sections={view.sections}
+        <OutlineDialog
+          mode={{
+            kind: "move",
+            node: {
+              id: current.id,
+              kind: "paragraph",
+              parentId: view.sectionId,
+              content: current.text,
+            },
+          }}
+          nodes={view.sections}
           busy={busy}
           problem={moveProblem}
           submit={submitMove}

@@ -24,11 +24,10 @@ const ZOTERO_COPY = {
       count: (count: number): string => formatQuantity(count, "work", "works"),
       checkmarks: "Checkmarks",
       optional: "optional",
-      checkmarksOff: "Off. Turn on to check references off with a Zotero tag.",
     },
     connect: "Connect Zotero",
     connectHint:
-      "Zotero asks you to approve access to your personal library and its notes, then sends you back to this dialog.",
+      "Zotero asks you to approve access to your personal library, then sends you back to this dialog.",
     connected: (username: string): string =>
       `Connected to Zotero as ${username}.`,
     disconnectConfirm: {
@@ -50,15 +49,7 @@ const ZOTERO_COPY = {
       "Zotero didn’t return your collections just now. Try again in a few minutes.",
     chooseCollection: "Choose a collection.",
     checkable: "Checkable",
-    checkableHint:
-      "Each reference gets a checkmark. Sync saves checkmarks to Zotero as a tag.",
-    tag: "Checkmark tag",
-    tagHint:
-      "Zotero tags apply to an item everywhere it appears. The same item in another collection or passage shows the same checkmark.",
-    tagProblem: "Name the tag in 1 to 100 characters on one line.",
-    needsWrite:
-      "Checkable passages need permission to change your Zotero library.",
-    connectWithWrite: "Connect again and approve changes",
+    checkableHint: `Each reference gets a checkmark. Checkmarks stay in ${SITE_COPY.name}: they don’t change your Zotero library.`,
     shared:
       "Everyone in this grimoire can see this passage’s references and checkmarks, and mark them. Only you can sync the passage or change its settings.",
     create: "Create and sync",
@@ -71,10 +62,8 @@ const ZOTERO_COPY = {
       "This collection is no longer in your Zotero library. You can keep the passage as it is, or remove it.",
     "other-account":
       "Zotero is connected to a different account than this passage’s. Connect the account the collection is in, then sync.",
-    "no-write-access":
-      "Sending checkmarks and notes needs permission to change your Zotero library and its notes. Connect Zotero again and approve changes, then sync.",
     "zotero-unavailable":
-      "Zotero didn’t answer just now. Your references and waiting changes are kept. Try syncing again in a few minutes.",
+      "Zotero didn’t answer just now. Your references are kept. Try syncing again in a few minutes.",
     "already-syncing":
       "This passage is syncing already. Wait for that sync to finish.",
     "not-configured": "This site isn’t set up to connect to Zotero yet.",
@@ -88,88 +77,13 @@ const ZOTERO_COPY = {
   list: {
     sync: SYNC,
     syncing: "Syncing…",
-    // Beside Sync: how many checkmark changes and notes wait for it.
-    pending: ({
-      marks,
-      notes,
-    }: {
-      readonly marks: number;
-      readonly notes: number;
-    }): string => {
-      const things: string[] = [];
-      if (marks > 0) {
-        things.push(formatQuantity(marks, "checkmark", "checkmarks"));
-      }
-      if (notes > 0) {
-        things.push(formatQuantity(notes, "note", "notes"));
-      }
-      return `${things.join(" and ")} waiting`;
-    },
     lastSynced: "Last synced",
     // The last sync's result, under the time of the last successful one.
-    synced: ({
-      sent,
-      notesSent,
-      waiting,
-    }: {
-      readonly sent: number;
-      readonly notesSent: number;
-      readonly waiting: number;
-    }): string => {
-      const parts: string[] = ["Synced."];
-      const things: string[] = [];
-      if (sent > 0) {
-        things.push(formatQuantity(sent, "checkmark", "checkmarks"));
-      }
-      if (notesSent > 0) {
-        things.push(formatQuantity(notesSent, "note", "notes"));
-      }
-      if (things.length > 0) {
-        parts.push(`Sent ${things.join(" and ")} to Zotero.`);
-      }
-      if (waiting === 1) {
-        parts.push("1 change made during the sync waits for the next one.");
-      } else if (waiting > 1) {
-        parts.push(
-          `${formatCount(waiting)} changes made during the sync wait for the next one.`,
-        );
-      }
-      return parts.join(" ");
-    },
-    failed: ({
-      sent,
-      notesSent,
-      waiting,
-    }: {
-      readonly sent: number;
-      readonly notesSent: number;
-      readonly waiting: number;
-    }): string => {
-      const parts: string[] = ["The last sync failed."];
-      const things: string[] = [];
-      if (sent > 0) {
-        things.push(formatQuantity(sent, "checkmark", "checkmarks"));
-      }
-      if (notesSent > 0) {
-        things.push(formatQuantity(notesSent, "note", "notes"));
-      }
-      if (things.length > 0) {
-        parts.push(
-          `Zotero confirmed ${things.join(" and ")} before it stopped.`,
-        );
-      }
-      if (waiting > 0) {
-        parts.push(
-          `${formatQuantity(waiting, "change", "changes")} still waiting.`,
-        );
-      }
-      return parts.join(" ");
-    },
-    skipped:
-      "These works left the collection before their changes were sent, so the sync left them as they are in Zotero:",
+    synced: "Synced.",
+    failed: "The last sync failed.",
+    // A checkmark changed after the owner turned checkmarks off.
     marksClosed:
-      "Checkmarks can’t change until a sync succeeds. You can still read and search the references.",
-    newTag: "Sync to show checkmarks for the new checkmark tag.",
+      "This passage no longer has checkmarks. Reload the page to see it as it is now.",
     search: "Search references",
     noMatch: (text: string): string => `No references match “${text}”.`,
     // While the collection has no works, for its owner, who can sync it,
@@ -185,7 +99,6 @@ const ZOTERO_COPY = {
     // the passage, as a sync can make it.
     referenceGone:
       "That reference is no longer where it was. Reload the page to see the passage as it is now.",
-    waiting: "Waiting to sync",
     // A reference's actions menu, and the section of the references
     // set aside with it.
     actions: (entry: string): string => `Actions for ${entry}`,
@@ -208,58 +121,21 @@ const ZOTERO_COPY = {
     },
     label: "Filter references",
     hideChecked: "Hide checked",
-    withNotes: "Only with notes",
-    uncheckedOrNotes: "Unchecked or with notes",
     clear: "Clear filters",
     hidden: (hidden: number, of: number): string =>
       `${formatCount(hidden)} of ${formatQuantity(of, "reference", "references")} hidden by filters.`,
     noMatch: "No references match these filters.",
-  },
-  // Notes on references: Zotero child notes, shown beside their entries.
-  notes: {
-    works: "Works Cited",
-    heading: "Notes",
-    // The rubric numeral that ties a note to its entry, as a screen reader
-    // reads it.
-    key: (numeral: string): string => `Note ${numeral}`,
-    add: "Add a note",
-    addFor: (entry: string): string => `Add a note to ${entry}`,
-    edit: "Edit",
-    editFor: (numeral: string): string => `Edit note ${numeral}`,
-    field: (entry: string): string => `Note on ${entry}`,
-    save: "Save note",
-    saving: "Saving…",
-    cancel: "Cancel",
-    hint: "Saved notes wait for Sync, then go to Zotero.",
-    inZotero: "in Zotero",
-    waiting: "waiting to sync",
-    formatted: "This note has formatting from Zotero. Edit it in Zotero.",
-    closed:
-      "Notes can’t change until a sync succeeds. You can still read them.",
-    problem: "Write the note in 1 to 4000 characters.",
-    failed: "The note couldn’t be saved. Try again.",
   },
   settings: {
     name: "Name",
     nameHint:
       "The passage takes its collection’s name until you give it another one.",
     collection: (name: string): string => `Collection: ${name}`,
-    pending:
-      "Sync or discard the waiting changes before you change the checkmark tag.",
-    discard: "Discard waiting changes",
-    discardConfirm: {
-      title: "Discard waiting changes?",
-      description:
-        "The waiting checkmark changes and notes are dropped, and each reference shows its checkmarks and notes from the last sync. Zotero stays as it is.",
-      confirm: "Discard",
-      cancel: "Cancel",
-    },
-    discarded: "Waiting changes discarded.",
     remove: "Remove passage",
     removeConfirm: {
       title: "Remove this passage?",
       description:
-        "The passage, its references and any waiting checkmark changes leave this grimoire. Your Zotero library stays as it is.",
+        "The passage, its references and their checkmarks leave this grimoire. Your Zotero library stays as it is.",
       confirm: "Remove",
       cancel: "Cancel",
     },

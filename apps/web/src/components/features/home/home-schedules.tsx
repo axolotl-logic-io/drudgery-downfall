@@ -11,7 +11,7 @@ import {
   longWeekdayOf,
 } from "@/components/features/home/calendar-days.ts";
 import { withCheck } from "@/components/features/passages/with-check.ts";
-import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
+import { hoursLabel } from "@/components/features/schedules/clock-time.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";

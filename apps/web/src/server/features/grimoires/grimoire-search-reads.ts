@@ -15,11 +15,7 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   MAX_MATCHES,
   readSearchRows,
@@ -69,14 +65,10 @@ interface FoundGrimoire {
   readonly passages: Map<PassageId, FoundPassage>;
 }
 
-function toFoundGrimoire(
-  user: UserId,
-  id: GrimoireId,
-  row: SearchGrimoire,
-): FoundGrimoire {
+function toFoundGrimoire(user: UserId, row: SearchGrimoire): FoundGrimoire {
   return {
     quest: {
-      id,
+      id: row.id,
       name: row.name,
       life: row.life,
       status: row.status,
@@ -138,12 +130,12 @@ function foundGrimoires(
 ): FoundGrimoire[] {
   const grimoires = new Map<GrimoireId, FoundGrimoire>();
   for (const row of rows) {
-    const id = GRIMOIRE_ID.safeParse(row.quest?.id).data;
-    if (row.quest === null || id === undefined) {
+    const { quest } = row;
+    if (quest === null) {
       continue;
     }
-    const grimoire = grimoires.get(id) ?? toFoundGrimoire(user, id, row.quest);
-    grimoires.set(id, grimoire);
+    const grimoire = grimoires.get(quest.id) ?? toFoundGrimoire(user, quest);
+    grimoires.set(quest.id, grimoire);
     addPassage(grimoire, row);
   }
   return [...grimoires.values()];

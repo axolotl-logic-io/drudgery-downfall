@@ -2,50 +2,12 @@
 
 import { unstable_rethrow } from "next/navigation";
 import type { AppErrorCase } from "@/domain/shared/app-error.ts";
-import { logAppError } from "@/server/shared/errors/error-log.ts";
-import {
-  databaseErrorCase,
-  databaseErrorSource,
-} from "@/server/shared/errors/neon-errors.ts";
+import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { AppError } from "@/util/shared/app-error.ts";
-
-// How many links of an error's cause chain are searched for Next's
-// control-flow errors.
-const MAX_CAUSE_DEPTH = 5;
 
 // Errors already logged, so that each is logged once even if more than one caller handles it.
 const loggedErrors = new WeakSet<object>();
-
-function classifyError(error: unknown): AppErrorCase {
-  return databaseErrorCase(error) ?? "unknown";
-}
-
-// The next link of an error chain: Neon keeps the original error in
-// `sourceError`, everything else in `cause`.
-function nextErrorLink(link: object): unknown {
-  const source = databaseErrorSource(link);
-  if (source !== undefined && source !== null) {
-    return source;
-  }
-  if ("cause" in link) {
-    return link.cause;
-  }
-  return undefined;
-}
-
-// Next uses errors for control flow, such as rejecting fetch() when a prerender
-// finishes. They must reach Next untouched and are not failures. Next's
-// unstable_rethrow follows `cause`; Neon keeps the original in `sourceError`.
-function rethrowNextControlFlow(error: unknown): void {
-  let link = error;
-  for (let depth = 0; depth < MAX_CAUSE_DEPTH; depth += 1) {
-    if (typeof link !== "object" || link === null) {
-      return;
-    }
-    unstable_rethrow(link);
-    link = nextErrorLink(link);
-  }
-}
 
 // Logs error unless it was logged before. Values that aren't objects can't
 // be remembered, so they are logged every time.
@@ -60,7 +22,7 @@ function logOnce(
     }
     loggedErrors.add(error);
   }
-  logAppError(errorCase, operation, error);
+  logFailure("app-error", errorCase, operation, error);
 }
 
 // The error factory. It turns any thrown value into an AppError and logs the
@@ -70,9 +32,9 @@ function toAppError(error: unknown, operation: string): AppError {
   if (error instanceof AppError) {
     return error;
   }
-  const appError = new AppError(classifyError(error), { cause: error });
-  logOnce(appError.errorCase, operation, error);
-  return appError;
+  const errorCase = databaseErrorCase(error) ?? "unknown";
+  logOnce(errorCase, operation, error);
+  return new AppError(errorCase, { cause: error });
 }
 
 // Runs a call to an external API so that any failure becomes a logged AppError.
@@ -83,7 +45,9 @@ async function withAppErrors<T>(
   try {
     return await call();
   } catch (error) {
-    rethrowNextControlFlow(error);
+    // Next uses errors for control flow, such as rejecting fetch() when a
+    // prerender finishes. They, and errors they caused, must reach Next.
+    unstable_rethrow(error);
     throw toAppError(error, operation);
   }
 }

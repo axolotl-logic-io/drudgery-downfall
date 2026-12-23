@@ -1,9 +1,6 @@
 // Which lists a quest pins and how they are arranged on its Overview.
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type {
   PassagePin,
   PinEdge,
@@ -118,7 +115,7 @@ async function lockPins(
       if (pinnedPosition === null) {
         return [];
       }
-      return [{ id: PASSAGE_ID.parse(id), position, pinnedPosition, row }];
+      return [{ id, position, pinnedPosition, row }];
     })
     .toSorted(
       (one, other) =>

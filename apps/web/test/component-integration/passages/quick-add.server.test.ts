@@ -6,22 +6,26 @@ import {
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
 import { QUICK_ADD_MAX_LENGTH } from "@/constants/features/passages/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import {
+  PASSAGE_ID,
+  type PassageId,
+} from "@/domain/features/passages/passage.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
+  savedPassage,
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import {
   readGrimoirePassage,
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
@@ -30,16 +34,15 @@ import { savedWithHistory } from "./saved-passage-change.ts";
 
 // A new user, signed in, with one quest of the name and its first list.
 async function ownerWithGrimoire(name: string): Promise<{
-  readonly owner: Awaited<ReturnType<typeof testUser>>;
+  readonly owner: User;
   readonly quest: Grimoire;
-  readonly listId: Awaited<ReturnType<typeof readPassages>>[number]["id"];
+  readonly listId: PassageId;
 }> {
   const owner = await testUser();
   const quest = await testData(owner).quest(name);
-  const [list] = await readPassages(owner.id, quest.id);
-  requireTestCondition(list !== undefined, "The quest has no Tasks scroll");
+  const { tasks } = await startingPassages(owner.id, quest.id);
   await signIn(owner);
-  return { owner, quest, listId: list.id };
+  return { owner, quest, listId: tasks.id };
 }
 
 describe("what Quick Add offers and saves", () => {
@@ -91,14 +94,10 @@ describe("what Quick Add offers and saves", () => {
 
   test("use_case_quick_add: a task added checked off counts as checked off, and Undo unchecks it", async () => {
     const { owner, quest, listId } = await ownerWithGrimoire("Pottery");
-    const counts = await savePassage(owner.id, quest.id, {
+    const counts = await savedPassage(owner.id, quest.id, {
       name: "Counts",
       type: "tally",
     });
-    requireTestCondition(
-      typeof counts === "object" && "id" in counts,
-      "The tally list was not saved",
-    );
 
     await expect(
       saveQuickAdd({
@@ -167,11 +166,7 @@ describe("what Quick Add offers and saves", () => {
       active.id,
     ]);
 
-    const [list] = await readPassages(owner.id, deleted.id);
-    requireTestCondition(
-      list !== undefined,
-      "The deleted quest kept its scroll",
-    );
+    const { tasks: list } = await startingPassages(owner.id, deleted.id);
 
     await expect(
       saveQuickAdd({
@@ -190,14 +185,10 @@ describe("what Quick Add offers and saves", () => {
 
   test("use_case_quick_add: empty or over-long text is refused with its reason", async () => {
     const { owner, quest } = await ownerWithGrimoire("Pottery");
-    const counts = await savePassage(owner.id, quest.id, {
+    const counts = await savedPassage(owner.id, quest.id, {
       name: "Counts",
       type: "tally",
     });
-    requireTestCondition(
-      typeof counts === "object" && "id" in counts,
-      "The tally list was not saved",
-    );
     const listId = counts.id;
     const target = { questId: quest.id, listId };
 

@@ -13,6 +13,7 @@ import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
+  continueForm,
   continueSignIn,
   emailedLoginToken,
 } from "../test-database/sign-in-link-test-kit.ts";
@@ -64,9 +65,10 @@ describe("sign in links", () => {
 
     await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
 
-    const form = new FormData();
-    form.set("token", token);
-    await expectRedirect(() => continueSignInAction(form), SIGN_IN_LINK_PATH);
+    await expectRedirect(
+      () => continueSignInAction(continueForm(token)),
+      SIGN_IN_LINK_PATH,
+    );
   });
 
   test("signing in to an account with a Life keeps what its grimoires' readers have read", async () => {

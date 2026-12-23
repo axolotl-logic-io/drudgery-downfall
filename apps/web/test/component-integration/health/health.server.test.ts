@@ -17,7 +17,6 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { addDays } from "@/util/shared/local-date.ts";
 import { GLUTTON, GNOME } from "../../support/fights-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import {
@@ -25,7 +24,7 @@ import {
   readExperience,
 } from "../../support/test-database/experience-test-kit.ts";
 import { seedFight } from "../../support/test-database/fight-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
@@ -237,10 +236,7 @@ describe("use_case_health", () => {
       ),
     ).resolves.toBe(true);
 
-    const list = (await readPassages(owner.id, quest.id)).find(
-      ({ id }) => id === tasksPassage,
-    );
-    requireTestCondition(list !== undefined, "Tasks scroll exists");
+    const { tasks: list } = await startingPassages(owner.id, quest.id);
 
     expect((await readActivityNow(owner.id)).health).toBe(wounded);
     expect((await readActivityNow(member.id)).health).toBe(wounded);

@@ -1,4 +1,6 @@
 import { date, numeric, pgTable, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { TaskId } from "../../../../domain/features/passages/task.ts";
+import type { GrimoireId } from "../../../../domain/shared/ids.ts";
 import { quests } from "./grimoires.ts";
 
 // A tally's total on one date in its quest owner's time zone. A row is
@@ -9,9 +11,10 @@ const tallyDays = pgTable(
   "tally_days",
   {
     questId: uuid("quest_id")
+      .$type<GrimoireId>()
       .notNull()
       .references(() => quests.id, { onDelete: "cascade" }),
-    listItemId: uuid("list_item_id").notNull(),
+    listItemId: uuid("list_item_id").$type<TaskId>().notNull(),
     localDate: date("local_date", { mode: "string" }).notNull(),
     total: numeric("total", { precision: 18, scale: 6 }).notNull(),
   },

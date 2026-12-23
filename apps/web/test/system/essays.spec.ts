@@ -5,7 +5,6 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
@@ -21,6 +20,7 @@ import {
   revisit,
 } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
 import { readExperience } from "../support/test-database/experience-test-kit.ts";
 import { readEssayOutline } from "../support/test-database/page-reads-test-kit.ts";
 
@@ -120,14 +120,10 @@ test.describe("essays", () => {
 
   test("use_case_write_paragraph", async ({ account, page, testData }) => {
     const quest = await testData.quest("Delta history");
-    const essay = await savePassage(account.id, quest.id, {
+    const essay = await savedPassage(account.id, quest.id, {
       type: "essay",
       name: TITLE,
     });
-    requireTestCondition(
-      typeof essay === "object" && "id" in essay,
-      "Essay not created",
-    );
     const address = { questId: quest.id, essayId: essay.id };
     const writtenSummary = "15 words · 3 paragraphs";
     await changeOutline(account.id, address, {

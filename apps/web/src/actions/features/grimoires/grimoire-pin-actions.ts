@@ -27,11 +27,7 @@ async function changeGrimoirePinAction(
   change: unknown,
 ): Promise<PinActionResult> {
   const user = await requireUser();
-  const input = CHANGE.safeParse(change);
-  if (!input.success) {
-    return { ok: false };
-  }
-  const { data } = input;
+  const data = CHANGE.parse(change);
   return await pinAction(() => {
     if (data.kind === "pin") {
       return pinGrimoire(user.id, data.id, data.pinned);
@@ -46,12 +42,9 @@ async function setGrimoirePinPassagesAction(
   listIds: readonly string[] | null,
 ): Promise<PinActionResult> {
   const user = await requireUser();
-  const input = SHOW_ARGUMENTS.safeParse({ questId, listIds });
-  if (!input.success) {
-    return { ok: false };
-  }
+  const input = SHOW_ARGUMENTS.parse({ questId, listIds });
   return await pinAction(() =>
-    setGrimoirePinPassages(user.id, input.data.questId, input.data.listIds),
+    setGrimoirePinPassages(user.id, input.questId, input.listIds),
   );
 }
 

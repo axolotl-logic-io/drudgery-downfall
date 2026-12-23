@@ -5,6 +5,7 @@ import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { newToken } from "@/server/features/accounts/emailed-link.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
+import { formOf } from "../../test-database/form-test-kit.ts";
 import { expectRedirect } from "../../test-database/navigation-test-kit.ts";
 import { emailedLoginToken } from "../../test-database/sign-in-link-test-kit.ts";
 
@@ -18,11 +19,7 @@ describe("sign-in landing destination", () => {
     { name: "a path with parent traversal", fields: { next: "/../account" } },
   ])("opens Home when the return destination is $name", async ({ fields }) => {
     const user = await testUser();
-    const form = new FormData();
-    for (const [key, value] of Object.entries(fields)) {
-      form.set(key, value);
-    }
-    form.set("token", await emailedLoginToken(user));
+    const form = formOf({ ...fields, token: await emailedLoginToken(user) });
     await expectRedirect(() => continueSignInAction(form), HOME_PATH);
 
     expect((await currentUser())?.id).toBe(user.id);
@@ -32,9 +29,10 @@ describe("sign-in landing destination", () => {
     const user = await testUser();
     const quest = await testData(user).quest();
     const destination = `/grimoires/${quest.id}`;
-    const form = new FormData();
-    form.set("token", await emailedLoginToken(user));
-    form.set("next", destination);
+    const form = formOf({
+      token: await emailedLoginToken(user),
+      next: destination,
+    });
     await expectRedirect(() => continueSignInAction(form), destination);
 
     expect((await currentUser())?.id).toBe(user.id);
@@ -43,9 +41,7 @@ describe("sign-in landing destination", () => {
   test.each(["invalid", newToken(), "x".repeat(OVERSIZED_TOKEN_LENGTH)])(
     "an unrecognized sign-in token cannot open a return destination or create a session",
     async (token) => {
-      const form = new FormData();
-      form.set("token", token);
-      form.set("next", "/grimoires");
+      const form = formOf({ token, next: "/grimoires" });
       await expectRedirect(() => continueSignInAction(form), "/login/link");
 
       await expect(currentUser()).resolves.toBeUndefined();

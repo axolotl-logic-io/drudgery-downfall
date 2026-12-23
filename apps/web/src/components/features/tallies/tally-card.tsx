@@ -33,6 +33,17 @@ const BAR_HEIGHTS = [
   "h-full",
 ];
 
+// What each amount form says. Each is named for the change that it makes.
+const AMOUNT_FORMS: Readonly<
+  Record<
+    keyof TallyChanges,
+    { readonly label: (tally: string) => string; readonly submit: string }
+  >
+> = {
+  increment: { label: TALLIES_COPY.incrementBy, submit: TALLIES_COPY.add },
+  setToday: { label: TALLIES_COPY.todayTotal, submit: TALLIES_COPY.save },
+};
+
 // A day's bar height, from 0 to BAR_LEVELS, by its total's size against
 // the largest of the days shown.
 function barLevel(total: string, largest: number): number {
@@ -66,33 +77,27 @@ function TallyCard({
 }): JSX.Element {
   // The form open, with the amount a refused save left in it.
   const [open, setOpen] = useState<
-    | { readonly form: "increment" | "edit"; readonly amount?: string }
-    | undefined
+    { readonly form: keyof TallyChanges; readonly amount?: string } | undefined
   >();
   const increment = useCallback((): void => {
     setOpen({ form: "increment" });
   }, []);
   const edit = useCallback((): void => {
-    setOpen({ form: "edit" });
+    setOpen({ form: "setToday" });
   }, []);
   const close = useCallback((): void => {
     setOpen(undefined);
   }, []);
-  const add = useCallback(
+  const form = open?.form;
+  const save = useCallback(
     (amount: string): void => {
-      changes.increment(amount, () => {
-        setOpen({ form: "increment", amount });
-      });
+      if (form !== undefined) {
+        changes[form](amount, () => {
+          setOpen({ form, amount });
+        });
+      }
     },
-    [changes],
-  );
-  const setToday = useCallback(
-    (total: string): void => {
-      changes.setToday(total, () => {
-        setOpen({ form: "edit", amount: total });
-      });
-    },
-    [changes],
+    [changes, form],
   );
   const days = tallyDays(tally, today, TALLY_DAYS);
   const todayTotal = days.at(-1)?.total ?? "0";
@@ -107,26 +112,19 @@ function TallyCard({
       </Button>
     </span>
   );
-  if (open?.form === "increment") {
+  if (open !== undefined) {
+    const { label, submit } = AMOUNT_FORMS[open.form];
+    let initial = "";
+    if (open.form === "setToday") {
+      initial = plainAmount(todayTotal);
+    }
     controls = (
       <TallyAmountForm
-        label={TALLIES_COPY.incrementBy(tally.text)}
-        submit={TALLIES_COPY.add}
-        initial={open.amount ?? ""}
+        label={label(tally.text)}
+        submit={submit}
+        initial={open.amount ?? initial}
         disabled={busy}
-        onSave={add}
-        onClose={close}
-      />
-    );
-  }
-  if (open?.form === "edit") {
-    controls = (
-      <TallyAmountForm
-        label={TALLIES_COPY.todayTotal(tally.text)}
-        submit={TALLIES_COPY.save}
-        initial={open.amount ?? plainAmount(todayTotal)}
-        disabled={busy}
-        onSave={setToday}
+        onSave={save}
         onClose={close}
       />
     );

@@ -67,6 +67,21 @@ async function writeWhileHeld(
   return await Promise.allSettled(started);
 }
 
+// Starts the writes while another transaction holds the lock, so each waits
+// for the one before it.
+function inTurn(
+  lock: (tx: Transaction) => Promise<unknown>,
+  ...writes: readonly (() => Promise<unknown>)[]
+): Promise<PromiseSettledResult<unknown>[]> {
+  return writeWhileHeld(
+    async (tx, startWrites) => {
+      await lock(tx);
+      await startWrites();
+    },
+    ...writes,
+  );
+}
+
 // A lock that another transaction may have: it waits for it, or with noWait
 // fails at once.
 interface LockOptions {
@@ -115,4 +130,4 @@ function writeOnceRemoved(
   }, write);
 }
 
-export { lockAccount, lockGrimoire, writeOnceRemoved, writeWhileHeld };
+export { inTurn, lockAccount, lockGrimoire, writeOnceRemoved, writeWhileHeld };

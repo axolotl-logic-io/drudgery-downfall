@@ -66,7 +66,7 @@ export const CREDITS_COPY = {
   ],
   soundLicense: "Creative Commons Attribution 4.0 International License",
   artCredit: (sourceLink: ReactNode, licenseLink: ReactNode): ReactNode[] => [
-    "Monster and badge art by Cathelineau, Lorc and Delapouite, from ",
+    "Monster art by Cathelineau, Lorc and Delapouite, from ",
     sourceLink,
     ", licensed under the ",
     licenseLink,
@@ -102,14 +102,6 @@ export const CREDITS_COPY = {
           title: "Daemon Skull",
           href: "https://game-icons.net/1x1/lorc/daemon-skull.html",
         },
-        {
-          title: "Sprint",
-          href: "https://game-icons.net/1x1/lorc/sprint.html",
-        },
-        {
-          title: "Quill and Ink",
-          href: "https://game-icons.net/1x1/lorc/quill-ink.html",
-        },
       ],
     },
     {
@@ -122,10 +114,6 @@ export const CREDITS_COPY = {
         {
           title: "Metroid",
           href: "https://game-icons.net/1x1/delapouite/metroid.html",
-        },
-        {
-          title: "Alarm Clock",
-          href: "https://game-icons.net/1x1/delapouite/alarm-clock.html",
         },
       ],
     },

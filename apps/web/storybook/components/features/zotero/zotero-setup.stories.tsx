@@ -27,17 +27,7 @@ export const ConnectedWithCollections = meta.story({
     shared: true,
     setup: {
       kind: "connected",
-      connection: { username: "maren.ashford", writeAccess: true },
-      collections: COLLECTIONS,
-    },
-  },
-});
-
-export const ConnectedReadOnly = meta.story({
-  args: {
-    setup: {
-      kind: "connected",
-      connection: { username: "maren.ashford", writeAccess: false },
+      connection: { username: "maren.ashford" },
       collections: COLLECTIONS,
     },
   },
@@ -47,7 +37,7 @@ export const NoCollections = meta.story({
   args: {
     setup: {
       kind: "connected",
-      connection: { username: "maren.ashford", writeAccess: true },
+      connection: { username: "maren.ashford" },
       collections: [],
     },
   },

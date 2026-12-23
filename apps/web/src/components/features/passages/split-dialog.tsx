@@ -12,47 +12,41 @@ import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
-import type {
-  EditorOptions,
-  SplitOptions,
-} from "@/components/features/passages/editable-list-contract.ts";
 import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { SplitPart } from "@/components/features/passages/split-part.tsx";
+import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
+import { SPLIT_PARTS } from "@/constants/features/passages/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import {
   FEWEST_PARTS,
   useSplitParts,
 } from "@/hooks/features/passages/use-split-parts.ts";
 
-// What the open dialog needs to know about the list item and its list.
-interface SplitSubject {
-  readonly text: string;
-  readonly editor: EditorOptions;
-  readonly split: SplitOptions;
-}
+const COPY: typeof PASSAGES_COPY.split = PASSAGES_COPY.split;
 
-// Replaces a list item with parts. The caller mounts a new dialog for each
+// Replaces a task with parts. The caller mounts a new dialog for each
 // split so a cancelled draft is discarded.
 function SplitDialog({
   open,
   onOpenChange,
   onCloseAutoFocus,
   text,
-  editor,
-  split,
-}: SplitSubject & {
+  onSplit,
+}: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly onCloseAutoFocus: () => boolean | HTMLElement | null | undefined;
+  readonly text: string;
+  readonly onSplit: (texts: readonly string[]) => Promise<boolean>;
 }): JSX.Element {
   const [saving, setSaving] = useState(false);
-  const { copy, maxParts, onSplit } = split;
   const [failed, setFailed] = useState(false);
   const clearFailed = useCallback((): void => {
     setFailed(false);
   }, []);
   const { formRef, parts, change, paste, add, remove, check } = useSplitParts({
-    maxParts,
-    validate: editor.validate,
+    maxParts: SPLIT_PARTS.max,
+    validate: TASK_EDITOR.validate,
     onWrite: clearFailed,
   });
   const submit = useCallback(
@@ -95,9 +89,9 @@ function SplitDialog({
   }, []);
   return (
     <FormDialog
-      title={copy.title}
-      description={copy.description}
-      closeLabel={copy.close}
+      title={COPY.title}
+      description={COPY.description}
+      closeLabel={COPY.close}
       closeDisabled={saving}
       trigger={null}
       open={open}
@@ -105,7 +99,7 @@ function SplitDialog({
       onOpenAutoFocus={focusFirstPart}
       onCloseAutoFocus={onCloseAutoFocus}
     >
-      <OriginalText label={copy.original} text={text} />
+      <OriginalText label={COPY.original} text={text} />
       <Stack
         as="form"
         ref={formRef}
@@ -114,16 +108,14 @@ function SplitDialog({
         noValidate={true}
       >
         <Stack as="fieldset" gap={2}>
-          <SectionLabel as="legend">{copy.parts}</SectionLabel>
-          <FieldHint>{copy.pasteHint}</FieldHint>
+          <SectionLabel as="legend">{COPY.parts}</SectionLabel>
+          <FieldHint>{COPY.pasteHint}</FieldHint>
           <ol className="relative flex flex-col gap-2 before:pointer-events-none before:absolute before:inset-y-half-target before:start-half-target before:border-s before:border-dashed before:border-line">
             {parts.map((part, index) => (
               <SplitPart
                 key={part.key}
                 part={part}
                 number={index + 1}
-                editor={editor}
-                copy={copy}
                 removable={parts.length > FEWEST_PARTS}
                 disabled={saving}
                 onChange={change}
@@ -132,7 +124,7 @@ function SplitDialog({
               />
             ))}
           </ol>
-          {parts.length < maxParts && (
+          {parts.length < SPLIT_PARTS.max && (
             <Button
               variant="link"
               icon="plus"
@@ -140,15 +132,15 @@ function SplitDialog({
               onClick={add}
               disabled={saving}
             >
-              {copy.addPart}
+              {COPY.addPart}
             </Button>
           )}
         </Stack>
-        {failed === true && <Alert>{copy.failed}</Alert>}
+        {failed === true && <Alert>{COPY.failed}</Alert>}
         <DialogActions>
-          <DialogCancel disabled={saving}>{copy.cancel}</DialogCancel>
+          <DialogCancel disabled={saving}>{COPY.cancel}</DialogCancel>
           <Button type="submit" busy={saving} disabled={saving} icon="split">
-            {copy.submit(parts.length)}
+            {COPY.submit(parts.length)}
           </Button>
         </DialogActions>
       </Stack>

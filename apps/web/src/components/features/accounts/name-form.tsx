@@ -15,13 +15,13 @@ import { Stack } from "@/components/base/stack.tsx";
 import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import type { SetNameState } from "@/domain/features/accounts/set-name-state.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";
 
-const IDLE: SetNameState = { kind: "idle" };
+const IDLE: FormState = { kind: "idle" };
 
-function saveFailed(): SetNameState {
+function saveFailed(): FormState {
   return { kind: "invalid", message: PASSAGES_COPY.saveFailed };
 }
 
@@ -42,7 +42,7 @@ function NameEditor({
 }): JSX.Element {
   const [draft, setDraft] = useState(name ?? "");
   const save = useCallback(
-    async (previous: SetNameState, sent: FormData): Promise<SetNameState> => {
+    async (previous: FormState, sent: FormData): Promise<FormState> => {
       const result = await setNameAction(previous, sent);
       if (result.kind === "saved") {
         onSaved();

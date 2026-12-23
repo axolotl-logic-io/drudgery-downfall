@@ -5,11 +5,11 @@ import {
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 
 const PARAGRAPH = "+ Paragraph";
 const SECTION = "+ Section";
-const NOTES: typeof ZOTERO_COPY.notes = ZOTERO_COPY.notes;
+const ADD_NOTE = "Add a note";
 const ZOTERO_LIST: string = PASSAGES_COPY.kinds["zotero-collection"];
 
 function wordCount(count: number): string {
@@ -28,10 +28,7 @@ function words(count: number): string {
 }
 
 function paragraphs(count: number): string {
-  if (count === 1) {
-    return "1 paragraph";
-  }
-  return `${formatCount(count)} paragraphs`;
+  return formatQuantity(count, "paragraph", "paragraphs");
 }
 
 const ESSAY_COPY = Object.freeze({
@@ -176,16 +173,16 @@ const ESSAY_COPY = Object.freeze({
   // The Notes tab of the grimoire panel on an essay's pages.
   notes: {
     heading: "Essay notes",
-    add: NOTES.add,
+    add: ADD_NOTE,
     field: "Note",
     edit: "Edit",
     delete: "Delete",
-    save: NOTES.save,
+    save: "Save note",
     saving: "Saving…",
     cancel: "Cancel",
     hint: "Everyone who can edit the essay sees its notes.",
-    empty: `To add a note, select ${NOTES.add} above.`,
-    problem: NOTES.problem,
+    empty: `To add a note, select ${ADD_NOTE} above.`,
+    problem: "Write the note in 1 to 4000 characters.",
     unavailable: "The essay or note is no longer available.",
     failed: "The note wasn’t saved. Try again.",
   },

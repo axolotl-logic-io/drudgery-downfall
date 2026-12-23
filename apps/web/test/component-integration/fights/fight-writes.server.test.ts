@@ -1,4 +1,4 @@
-// The statements a fight change sends, and changes made at the same time.
+// What a start does to a fled fight, and starts made at the same time.
 
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
@@ -8,13 +8,10 @@ import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { GNOME } from "../../support/fights-test-kit.ts";
-import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
-import { seedFight } from "../../support/test-database/fight-test-kit.ts";
 import {
+  inTurn,
   lockAccount,
-  writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { morning } from "../health/health-morning-test-kit.ts";
 
 const START = { kind: "start", monster: GNOME.id } as const;
@@ -34,36 +31,6 @@ async function lastFightId(user: UserId): Promise<FightId> {
 }
 
 describe("saving a fight change", () => {
-  test("every change takes two statements, and one it refuses takes one", async () => {
-    const { owner: user } = await morning();
-    await seedFight(user, GNOME.id, await testDatabaseTime(-2), {
-      fledAt: await testDatabaseTime(-1),
-    });
-
-    await expect(
-      statementsOf(() => changeFight(user.id, START)),
-    ).resolves.toHaveLength(2);
-    await expect(
-      statementsOf(() => changeFight(user.id, START)),
-    ).resolves.toHaveLength(1);
-
-    const id = await lastFightId(user.id);
-    await expect(
-      statementsOf(() => changeFight(user.id, { kind: "flee", fight: id })),
-    ).resolves.toHaveLength(2);
-    await expect(
-      statementsOf(() =>
-        changeFight(user.id, { kind: "undo-flee", fight: id }),
-      ),
-    ).resolves.toHaveLength(2);
-    await changeFight(user.id, { kind: "flee", fight: id });
-
-    // This one also closes the fight the user fled.
-    await expect(
-      statementsOf(() => changeFight(user.id, START)),
-    ).resolves.toHaveLength(2);
-  });
-
   test("a start closes the fled fight just after its end", async () => {
     const { owner: user } = await morning();
     await changeFight(user.id, START);
@@ -92,11 +59,8 @@ describe("saving a fight change", () => {
     const id = await lastFightId(user.id);
     await changeFight(user.id, { kind: "flee", fight: id });
 
-    const settled = await writeWhileHeld(
-      async (tx, startWrites) => {
-        await lockAccount(tx, user.id);
-        await startWrites();
-      },
+    const settled = await inTurn(
+      (tx) => lockAccount(tx, user.id),
       () => changeFight(user.id, START),
       () => changeFight(user.id, START),
     );

@@ -119,8 +119,7 @@ async function moveZoteroReference(
 ): Promise<"saved" | "unchanged" | "missing"> {
   const outcome = await writeTransaction("moveZoteroReference", async (tx) => {
     // The list's row first, as a sync's finish locks it, so neither waits
-    // on the other's references. This lock lets a member's edit have its key
-    // share of the list.
+    // on the other's references.
     const [zotero] = await tx
       .select({ listId: zoteroPassages.listId })
       .from(zoteroPassages)

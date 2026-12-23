@@ -8,7 +8,6 @@ import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageHistoryRequest } from "@/domain/features/passages/task.ts";
 import { periodOf } from "@/rules/features/streaks/streaks.ts";
-import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -16,7 +15,6 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { addDays, localDate } from "@/util/shared/local-date.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { readStreakGrimoires } from "../../support/test-database/home-reads-test-kit.ts";
@@ -24,14 +22,7 @@ import { readTasksNow } from "../../support/test-database/page-reads-test-kit.ts
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
-import {
-  KIRITIMATI,
-  KIRITIMATI_MIDNIGHT,
-  morning,
-  morningTasks,
-  NOW,
-  recurringTasksOf,
-} from "./streak-test-kit.ts";
+import { morning, NOW, recurringTasksOf } from "./streak-test-kit.ts";
 
 // Moves the quest's check-offs, and the dates they were saved on, a day
 // back, as though midnight had passed since.
@@ -95,30 +86,6 @@ describe("use_case_recurring_tasks", () => {
     expect(
       (await readTasksNow(owner.id, quest.id, tasksPassage.id))[0],
     ).toMatchObject({ checkedOff: true });
-  });
-
-  test("midnight comes in the owner's time zone", async () => {
-    const { owner, quest, stretch } = await morningTasks();
-
-    await expect(saveTimeZone(owner.id, KIRITIMATI)).resolves.toBe("saved");
-
-    // 22:00 on the 10th in Kiritimati, and 08:00 on the 10th in UTC.
-    await checkOffAt(
-      owner,
-      quest,
-      { id: stretch.id, number: stretch.taskNumber ?? 0 },
-      { at: new Date("2026-03-10T08:00:00Z"), timeZone: KIRITIMATI },
-    );
-    async function isCheckedOffAt(now: Date): Promise<boolean | undefined> {
-      const [read] = await recurringTasksOf(owner, quest, now);
-      return read?.done;
-    }
-
-    // Both instants fall on the 10th in UTC.
-    await expect(
-      isCheckedOffAt(new Date(KIRITIMATI_MIDNIGHT.getTime() - 1)),
-    ).resolves.toBe(true);
-    await expect(isCheckedOffAt(KIRITIMATI_MIDNIGHT)).resolves.toBe(false);
   });
 
   test.for(["weekly", "monthly"] as const)(

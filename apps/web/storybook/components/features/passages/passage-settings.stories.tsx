@@ -38,21 +38,11 @@ const ZOTERO_PASSAGE: ZoteroPassage = {
     version: 1,
   },
   collectionName: "Early Modern Archives",
-  checkmarkTag: "read",
-  markable: true,
-  checkmarksShown: true,
+  checkable: true,
   syncedAt: new Date("2026-04-12T10:00:00Z"),
   unavailable: undefined,
-  lastSync: {
-    kind: "synced",
-    at: "2026-04-12T10:00:00Z",
-    sent: 1,
-    notesSent: 0,
-    skipped: [],
-    waiting: 2,
-  },
+  lastSync: { kind: "synced", at: "2026-04-12T10:00:00Z" },
   references: [],
-  pending: 2,
 };
 
 const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [

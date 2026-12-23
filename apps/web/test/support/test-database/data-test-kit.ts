@@ -2,15 +2,18 @@ import { and, eq } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { createGrimoire } from "../grimoires/create-grimoire.ts";
-import { readPassages, readTasksNow } from "./page-reads-test-kit.ts";
+import { requireTestCondition } from "../test-condition.ts";
+import { readTasksNow, startingPassages } from "./page-reads-test-kit.ts";
 
 interface TestData {
   readonly quest: (name?: string, createdAt?: Date) => Promise<Grimoire>;
@@ -38,6 +41,18 @@ async function testGrimoire(
   return { ...quest, createdAt };
 }
 
+// The passage as saved, for a save that the grimoire must take.
+async function savedPassage(
+  ...save: Parameters<typeof savePassage>
+): Promise<Passage> {
+  const passage = await savePassage(...save);
+  requireTestCondition(
+    passage !== undefined && "id" in passage,
+    "The passage was not saved",
+  );
+  return passage;
+}
+
 async function writeAndReadPassage(
   ...[user, questId, listId, change]: Parameters<typeof writePassageContents>
 ): Promise<
@@ -62,10 +77,7 @@ async function testTask(
   text: string,
   cadence?: Cadence,
 ): Promise<Task> {
-  const [tasks] = await readPassages(owner, quest.id);
-  if (tasks === undefined) {
-    throw new Error("The quest has no Tasks list");
-  }
+  const { tasks } = await startingPassages(owner, quest.id);
   const { list } = await writeAndReadPassage(owner, quest.id, tasks.id, {
     kind: "add",
     text,
@@ -88,4 +100,4 @@ function testData(user: User): TestData {
 }
 
 export type { TestData };
-export { testData, writeAndReadPassage };
+export { savedPassage, testData, writeAndReadPassage };

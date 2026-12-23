@@ -4,7 +4,7 @@
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { lifeParts } from "@/server/features/grimoires/grimoire-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -76,7 +76,7 @@ async function completeSignIn(
     const [row] = await tx
       .with(account, ...signInParts(tx, "account", details))
       .select({
-        lifeId: sql<string | null>`life.id`,
+        lifeId: sql<GrimoireId | null>`life.id`,
         quests: accountGrimoireIds(user),
       })
       .from(sql`account left join life on true`);
@@ -88,9 +88,8 @@ async function completeSignIn(
   if (isSignUp) {
     expireAccountReads(user, saved.quests);
   }
-  const life = GRIMOIRE_ID.safeParse(saved.lifeId).data;
-  if (life !== undefined) {
-    expireReads({ accounts: [user], quests: [life] });
+  if (saved.lifeId !== null) {
+    expireReads({ accounts: [user], quests: [saved.lifeId] });
   }
   return "saved";
 }

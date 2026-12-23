@@ -31,6 +31,7 @@ import {
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import type { outlineSummary } from "@/util/features/essays/outline.ts";
+import { requireTestCondition } from "../test-condition.ts";
 
 type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
   GrimoireSection,
@@ -92,6 +93,19 @@ async function readPassages(
 ): Promise<Passage[]> {
   const overview = await overviewOf(user, questId);
   return overview?.folio.passages.map(({ list }) => list) ?? [];
+}
+
+// The Tasks and Ideas passages that a test's quest starts with.
+async function startingPassages(
+  user: UserId,
+  questId: GrimoireId,
+): Promise<{ readonly tasks: Passage; readonly ideas: Passage }> {
+  const [tasks, ideas] = await readPassages(user, questId);
+  requireTestCondition(
+    tasks !== undefined && ideas !== undefined,
+    "The quest has no Tasks and Ideas passages",
+  );
+  return { tasks, ideas };
 }
 
 async function readGrimoirePassage(
@@ -267,4 +281,5 @@ export {
   readPassages,
   readTasksNow,
   readZoteroPassage,
+  startingPassages,
 };

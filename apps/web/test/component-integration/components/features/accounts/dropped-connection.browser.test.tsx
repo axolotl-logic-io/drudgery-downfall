@@ -25,7 +25,7 @@ import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx"
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY, LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 
@@ -180,7 +180,7 @@ describe("account forms sent before hydration or answered by Next", () => {
   test.each([
     {
       answer: "a refused name",
-      reply: (): Promise<ContinueSignInState> =>
+      reply: (): Promise<FormState<never>> =>
         Promise.resolve({
           kind: "invalid",
           message: LINK_PAGE_COPY.nameInvalid,
@@ -189,7 +189,7 @@ describe("account forms sent before hydration or answered by Next", () => {
     },
     {
       answer: "no answer",
-      reply: (): Promise<ContinueSignInState> => Promise.reject(DROPPED),
+      reply: (): Promise<FormState<never>> => Promise.reject(DROPPED),
       message: LINK_PAGE_COPY.continueFailed,
     },
   ])(

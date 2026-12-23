@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentProps, JSX } from "react";
+import type { ComponentProps, ElementType, JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 const HEADING_STYLES = {
@@ -36,24 +36,21 @@ function Heading({
 }
 
 type TextLinkProps =
-  | (Omit<ComponentProps<typeof Link>, "as"> & { readonly as?: "link" })
+  | (Omit<ComponentProps<typeof Link>, "as"> & { readonly as?: never })
   | (ComponentProps<"a"> & { readonly as: "a" });
 
-function TextLink(props: TextLinkProps): JSX.Element {
-  if (props.as === "a") {
-    const { as: _as, className = "", ...anchor } = props;
-    return (
-      <a
-        {...anchor}
-        className={mergeClasses(TEXT_LINK_STYLE, className)}
-        data-text-link=""
-      />
-    );
-  }
-  const { as: _as, className = "", ...link } = props;
+function TextLink(props: TextLinkProps): JSX.Element;
+function TextLink({
+  as: Tag = Link,
+  className = "",
+  ...props
+}: {
+  readonly as?: ElementType;
+  readonly className?: string | undefined;
+}): JSX.Element {
   return (
-    <Link
-      {...link}
+    <Tag
+      {...props}
       className={mergeClasses(TEXT_LINK_STYLE, className)}
       data-text-link=""
     />

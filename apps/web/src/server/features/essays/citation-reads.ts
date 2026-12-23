@@ -6,6 +6,7 @@ import type {
   CitationCollection,
   CitationReference,
 } from "@/domain/features/essays/citation.ts";
+import { NODE_ID } from "@/domain/features/essays/outline.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   WORKS_CITED_ENTRY,
@@ -37,15 +38,15 @@ function toCitation(row: StoredCitation): Citation {
     ownText: row.ownText,
     entry: WORKS_CITED_ENTRY.parse(row.worksCited),
     href: row.referenceHref,
-    referenceId: ZOTERO_REFERENCE_ID.nullable().parse(row.referenceId),
+    referenceId: row.referenceId,
   };
 }
 
-// A citation as a grimoire's page reads it, in Postgres's JSON.
+// A citation in Postgres's JSON.
 const STORED_CITATION: z.ZodType<StoredCitation> = z.object({
   id: z.string(),
-  nodeId: z.string(),
-  referenceId: z.string().nullable(),
+  nodeId: NODE_ID,
+  referenceId: ZOTERO_REFERENCE_ID.nullable(),
   referenceHref: z.string().nullable(),
   workKey: z.string(),
   worksCited: z.unknown(),

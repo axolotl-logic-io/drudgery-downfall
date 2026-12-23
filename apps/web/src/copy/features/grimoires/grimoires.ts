@@ -1,19 +1,20 @@
 // The text of Grimoires, the New grimoire form and a grimoire's overview page.
 
+import { GRIMOIRE_NAME_MAX_LENGTH } from "@/constants/features/grimoires/grimoires.ts";
 import { formatCount } from "@/copy/shared/count.ts";
-import type { GrimoireNameProblem } from "@/domain/features/grimoires/grimoire-name.ts";
 
 export const GRIMOIRES_COPY = {
   needsName: "A grimoire needs a name.",
   singleLineName: "Keep the grimoire name on one line.",
   nameTooLong: (maxLength: number): string =>
     `Use a shorter name, of at most ${formatCount(maxLength)} characters.`,
-  nameProblem: (problem: GrimoireNameProblem, maxLength: number): string => {
+  // Words the message of an issue from GRIMOIRE_NAME.
+  nameProblem: (problem: string | undefined): string => {
     if (problem === "multiLine") {
       return GRIMOIRES_COPY.singleLineName;
     }
     if (problem === "tooLong") {
-      return GRIMOIRES_COPY.nameTooLong(maxLength);
+      return GRIMOIRES_COPY.nameTooLong(GRIMOIRE_NAME_MAX_LENGTH);
     }
     return GRIMOIRES_COPY.needsName;
   },

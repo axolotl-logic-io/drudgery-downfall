@@ -11,10 +11,8 @@ import { Button } from "@/components/base/button.tsx";
 import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
 import { Alert } from "@/components/base/form-message.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
-import type {
-  EditorOptions,
-  SplitOptions,
-} from "@/components/features/passages/editable-list-contract.ts";
+import { TASK_LINE_MAX } from "@/constants/features/passages/passages.ts";
+import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 
 import type { Part } from "@/hooks/features/passages/use-split-parts.ts";
@@ -26,8 +24,6 @@ const LINE_BREAK = /\r?\n/u;
 function SplitPart({
   part,
   number,
-  editor,
-  copy,
   removable,
   disabled,
   onChange,
@@ -36,8 +32,6 @@ function SplitPart({
 }: {
   readonly part: Part;
   readonly number: number;
-  readonly editor: EditorOptions;
-  readonly copy: SplitOptions["copy"];
   readonly removable: boolean;
   readonly disabled: boolean;
   readonly onChange: (key: number, text: string) => void;
@@ -86,7 +80,7 @@ function SplitPart({
         </span>
       </span>
       <label className="sr-only" htmlFor={inputId}>
-        {copy.part(number)}
+        {PASSAGES_COPY.split.part(number)}
       </label>
       <input
         id={inputId}
@@ -97,7 +91,7 @@ function SplitPart({
         onPaste={paste}
         aria-invalid={part.problem !== undefined}
         aria-describedby={describedBy}
-        maxLength={editor.maxLength * 2}
+        maxLength={TASK_LINE_MAX * 2}
         autoComplete="off"
         disabled={disabled}
       />
@@ -106,7 +100,7 @@ function SplitPart({
           variant="icon"
           tone="danger"
           className="col-start-3"
-          label={copy.removePart(number)}
+          label={PASSAGES_COPY.split.removePart(number)}
           icon="close"
           onClick={remove}
           disabled={disabled}

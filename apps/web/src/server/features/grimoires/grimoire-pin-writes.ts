@@ -1,11 +1,7 @@
 import { and, eq, inArray, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
@@ -83,9 +79,7 @@ async function lockPins(
     .for("no key update", { of: grimoirePins });
   // Another write can move a pin while this one waits, so the order comes
   // from the locked rows.
-  const slots = rows
-    .map((row) => ({ ...row, questId: GRIMOIRE_ID.parse(row.questId) }))
-    .toSorted((one, other) => one.position - other.position);
+  const slots = rows.toSorted((one, other) => one.position - other.position);
   const open = new Set(
     slots.filter((slot) => slot.open).map(({ questId }) => questId),
   );

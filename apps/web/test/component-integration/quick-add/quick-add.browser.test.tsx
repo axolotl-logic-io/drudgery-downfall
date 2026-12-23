@@ -9,8 +9,8 @@ import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
-  AccountLinks,
   PageHeader,
+  SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -73,7 +73,9 @@ function quickAddHeader({
 }: Partial<QuickAddInputs>): JSX.Element {
   const add = <QuickAdd loadAction={loadAction} saveAction={saveAction} />;
   return (
-    <PageHeader panel={<SitePanel links={<AccountLinks quickAdd={add} />} />} />
+    <PageHeader
+      panel={<SitePanel links={<SiteLinks signedIn={true} quickAdd={add} />} />}
+    />
   );
 }
 

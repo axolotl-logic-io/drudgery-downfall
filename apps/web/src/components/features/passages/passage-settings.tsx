@@ -80,13 +80,8 @@ function SettingsForm({
     name: draftName,
     type: draftType,
     checkable: draftCheckable,
-    tag: draftTag,
     wordGoal: draftWordGoal,
   } = state.draft ?? {};
-  const [checkable, setCheckable] = useState(
-    draftCheckable === "on" ||
-      (isZotero && settings.zotero.checkmarkTag !== undefined),
-  );
   let questId: GrimoireId;
   let listId: Passage["id"];
   let name: string;
@@ -118,14 +113,14 @@ function SettingsForm({
     ({ id: listId, name } = zotero.list);
     ({ name: nameLabel, nameHint } = ZOTERO);
     nameLimit = PASSAGE_WORD_MAX;
+    let { checkable } = zotero;
+    if (state.draft !== undefined) {
+      checkable = draftCheckable === "on";
+    }
     fields = (
       <>
         <FieldHint>{ZOTERO.collection(zotero.collectionName)}</FieldHint>
-        <CheckableFields
-          checkable={checkable}
-          tag={draftTag ?? zotero.checkmarkTag}
-          onCheckable={setCheckable}
-        />
+        <CheckableFields defaultChecked={checkable} />
       </>
     );
   } else {

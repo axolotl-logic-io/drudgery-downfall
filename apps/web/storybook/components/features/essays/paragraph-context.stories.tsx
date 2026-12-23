@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
-import { Button } from "@/components/base/button.tsx";
 import {
   ContextParagraph,
   ContextSheet,
@@ -23,7 +22,7 @@ function contextSheet(
 ): JSX.Element {
   return (
     <ContextSheet
-      trigger={<Button variant="secondary">Context</Button>}
+      busy={false}
       open={true}
       onOpenChange={openChange}
       mode={mode}

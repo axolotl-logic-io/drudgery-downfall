@@ -5,8 +5,8 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { taskChanges } from "./task-changes-test-kit.ts";
@@ -28,11 +28,7 @@ describe("use_case_open_grimoire: a task dragged to another pinned passage", () 
     const owner = await testUser();
     const data = testData(owner);
     const quest = await data.quest("Trip to Lisbon");
-    const [tasks, ideas] = await readPassages(owner.id, quest.id);
-    requireTestCondition(
-      tasks !== undefined && ideas !== undefined,
-      "The quest has Tasks and Ideas",
-    );
+    const { tasks, ideas } = await startingPassages(owner.id, quest.id);
     function change(
       listId: Passage["id"],
       body: Parameters<typeof writePassageContents>[3],

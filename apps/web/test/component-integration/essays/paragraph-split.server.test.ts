@@ -1,11 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   essayCitations,
-  essayWordChanges,
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
 import { outlineSummary } from "@/util/features/essays/outline.ts";
@@ -16,7 +14,12 @@ import {
   readParagraphEditor,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import { savedParagraph, testEssay } from "./essay-test-kit.ts";
+import {
+  addSection,
+  countedWords,
+  savedParagraph,
+  testEssay,
+} from "./essay-test-kit.ts";
 
 const SPLIT_WORDS = 6;
 
@@ -122,14 +125,7 @@ describe("splitting and joining paragraphs", () => {
       readParagraphEditor(owner.id, address, { id: view.current.id }),
     ).resolves.toBeUndefined();
 
-    const ledger = await getDb()
-      .select()
-      .from(essayWordChanges)
-      .where(eq(essayWordChanges.essayId, address.essayId));
-
-    expect(
-      ledger.reduce((sum, row) => sum + row.wordsAfter - row.wordsBefore, 0),
-    ).toBe(SPLIT_WORDS);
+    await expect(countedWords(address)).resolves.toBe(SPLIT_WORDS);
   });
 
   test("splitting a paragraph keeps its parts in order, in its place", async () => {
@@ -145,15 +141,9 @@ describe("splitting and joining paragraphs", () => {
         return node.content;
       });
     }
-    const section = await changeOutline(owner.id, address, {
-      kind: "add",
-      node: { kind: "section", name: "Floods" },
-    });
-    requireTestCondition(section.kind === "saved", "Section not added");
-    const [floods] = (await readEssayOutline(owner.id, address)).nodes;
-    requireTestCondition(floods !== undefined, "Section not found");
+    const floods = await addSection(owner.id, address, "Floods");
     const first = savedParagraph(
-      await saveParagraph(owner.id, address, { text: "A.", inside: floods.id }),
+      await saveParagraph(owner.id, address, { text: "A.", inside: floods }),
     );
     const middle = savedParagraph(
       await saveParagraph(owner.id, address, { text: "B.", after: first.id }),
@@ -235,17 +225,13 @@ describe("splitting and joining paragraphs", () => {
       .select({ position: outlineNodes.position })
       .from(outlineNodes)
       .where(eq(outlineNodes.essayId, address.essayId));
-    const ledger = await getDb()
-      .select()
-      .from(essayWordChanges)
-      .where(eq(essayWordChanges.essayId, address.essayId));
 
     // The removed paragraph keeps a position of its own, for undo.
     expect(new Set(rows.map(({ position }) => position)).size).toBe(
       nodes.length + 1,
     );
-    expect(
-      ledger.reduce((sum, row) => sum + row.wordsAfter - row.wordsBefore, 0),
-    ).toBe(outlineSummary(nodes).words);
+    await expect(countedWords(address)).resolves.toBe(
+      outlineSummary(nodes).words,
+    );
   });
 });

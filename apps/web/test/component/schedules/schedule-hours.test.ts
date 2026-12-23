@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   clockMinutes,
   clockTime,
+  hoursLabel,
 } from "@/components/features/schedules/clock-time.ts";
-import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
 import { LAST_CLOCK_MINUTE } from "@/constants/features/schedules/schedules.ts";
 import type { ScheduleHours } from "@/domain/features/schedules/schedule-hours.ts";
 import {

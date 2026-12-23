@@ -4,7 +4,7 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
@@ -24,13 +24,8 @@ describe("paragraph editor", () => {
   test("use_case_save_paragraph_conflict", async () => {
     expect.hasAssertions();
 
-    const [owner, member, outsider] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
-    const quest = await testData(owner).quest();
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest();
+    const outsider = await testUser();
     const address = await testEssay(owner.id, quest.id, "Floods and memory");
 
     const { id, version } = savedParagraph(

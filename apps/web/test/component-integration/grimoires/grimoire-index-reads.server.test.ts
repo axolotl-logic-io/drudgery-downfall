@@ -19,7 +19,10 @@ import {
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import {
+  readPassages,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
@@ -35,11 +38,7 @@ async function lifeOf(user: User): Promise<Grimoire> {
 
 // The quest's Tasks list.
 async function tasksOf(user: User, quest: Grimoire): Promise<PassageId> {
-  const [tasks] = await readPassages(user.id, quest.id);
-  if (tasks === undefined) {
-    throw new Error("The quest has no Tasks list");
-  }
-  return tasks.id;
+  return (await startingPassages(user.id, quest.id)).tasks.id;
 }
 
 async function checkOff(

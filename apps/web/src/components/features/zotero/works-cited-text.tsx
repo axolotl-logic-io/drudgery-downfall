@@ -1,17 +1,14 @@
-import type { JSX, ReactNode } from "react";
+import type { JSX } from "react";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 
 // A Works Cited entry as MLA sets it: its titles in italics, wrapping
-// anywhere a long address needs to, and anything that follows its last
-// word, such as the numerals of its notes.
+// anywhere a long address needs to.
 function WorksCitedText({
   entry,
   hanging = true,
-  children,
 }: {
   readonly entry: WorksCitedEntry;
   readonly hanging?: boolean;
-  readonly children?: ReactNode;
 }): JSX.Element {
   let layout = "block wrap-anywhere";
   if (hanging === true) {
@@ -26,7 +23,6 @@ function WorksCitedText({
         }
         return <span key={key}>{run.text}</span>;
       })}
-      {children}
     </span>
   );
 }

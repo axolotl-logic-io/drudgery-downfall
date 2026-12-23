@@ -1,5 +1,7 @@
 // The rows of an essay's outline as nodes, and where paragraphs sit among
 // them.
+import type { SQLWrapper } from "drizzle-orm";
+import { z } from "zod";
 import {
   CONTENT,
   NODE_ID,
@@ -11,7 +13,7 @@ import {
   type StoredCitation,
   toCitation,
 } from "@/server/features/essays/citation-reads.ts";
-import type { outlineNodes } from "@/server/shared/db/tables/essays.ts";
+import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import {
   outlineBranch,
@@ -26,9 +28,23 @@ type StoredParagraph = Extract<StoredNode, { kind: "paragraph" }>;
 type ShownNode = OutlineNode & Pick<Row, "version">;
 type ShownParagraph = Extract<ShownNode, { kind: "paragraph" }>;
 
-type ContentRow = Pick<Row, "id" | "parentId" | "kind" | "name" | "content">;
+// A node in Postgres's JSON, and the columns that a query reads for it.
+const NODE_ROW = z.object({
+  id: NODE_ID,
+  parentId: NODE_ID.nullable(),
+  kind: z.enum(outlineNodes.kind.enumValues),
+  name: z.string().nullable(),
+  content: z.string().nullable(),
+});
+const NODE_ROW_COLUMNS: Readonly<Record<string, SQLWrapper>> = {
+  id: outlineNodes.id,
+  parentId: outlineNodes.parentId,
+  kind: outlineNodes.kind,
+  name: outlineNodes.name,
+  content: outlineNodes.content,
+};
 
-function outlineNode(row: ContentRow): OutlineNode {
+function outlineNode(row: z.infer<typeof NODE_ROW>): OutlineNode {
   const { kind: storedKind } = row;
   // Existing rows store sections under the original kind.
   let kind: OutlineNode["kind"] = "section";
@@ -37,8 +53,8 @@ function outlineNode(row: ContentRow): OutlineNode {
   }
   return {
     ...CONTENT.parse({ ...row, kind }),
-    id: NODE_ID.parse(row.id),
-    parentId: NODE_ID.nullable().parse(row.parentId),
+    id: row.id,
+    parentId: row.parentId,
   };
 }
 
@@ -128,6 +144,8 @@ export type { Row, ShownNode, StoredNode, StoredParagraph };
 export {
   activeOutline,
   insertion,
+  NODE_ROW,
+  NODE_ROW_COLUMNS,
   outlineNode,
   paragraphView,
   previousInSection,

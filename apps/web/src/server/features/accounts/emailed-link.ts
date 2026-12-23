@@ -1,4 +1,4 @@
-import { hexadecimal, hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
+import { hexadecimal } from "@/server/shared/crypto/hexadecimal.ts";
 import { hmacSha256 } from "@/server/shared/crypto/hmac.ts";
 import { readLinkOriginSetting } from "@/server/shared/env.ts";
 
@@ -13,12 +13,6 @@ function newToken(): string {
     .replaceAll("+", "-")
     .replaceAll("/", "_")
     .replace(BASE64_PADDING, "");
-}
-
-// The token's SHA-256, in hexadecimal, as the site stores emailed links'
-// tokens.
-function hashToken(token: string): Promise<string> {
-  return hexSha256(token);
 }
 
 // The HMAC-SHA-256 of message under key, in hexadecimal: a key for one
@@ -44,4 +38,4 @@ function linkOrigin(): string {
   return url.origin;
 }
 
-export { deriveKey, hashToken, linkOrigin, newToken, TOKEN_FORMAT };
+export { deriveKey, linkOrigin, newToken, TOKEN_FORMAT };

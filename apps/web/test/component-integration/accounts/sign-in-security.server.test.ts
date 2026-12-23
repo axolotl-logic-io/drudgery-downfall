@@ -11,10 +11,10 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import { hashToken } from "@/server/features/accounts/emailed-link.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireInvitations,
@@ -35,21 +35,15 @@ import { afterTasksDone } from "../test-database/after-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { sessionCookies, signIn } from "../test-database/session-test-kit.ts";
-import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
+import {
+  continueForm,
+  emailedLoginToken,
+} from "../test-database/sign-in-link-test-kit.ts";
 
 // What altering a token changes its start to.
 const ALTERED = "AAAAAAAA";
 const LONG_AGO = new Date(0);
 const DETAILS = { name: "Mabel", timeZone: "UTC" };
-
-function continueForm(token: string, name?: string): FormData {
-  const form = new FormData();
-  form.set("token", token);
-  if (name !== undefined) {
-    form.set("name", name);
-  }
-  return form;
-}
 
 // Continues from a link that no longer works, which signs no one in.
 async function expectRefused(token: string): Promise<void> {
@@ -190,15 +184,13 @@ describe("a sign-in link", () => {
 
 describe("an invitation's link", () => {
   test("that has expired neither signs in nor joins, and the invitation stays pending", async () => {
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
     await getDb()
       .update(grimoireInvitations)
       .set({ linkExpiresAt: LONG_AGO })
-      .where(eq(grimoireInvitations.tokenHash, await hashToken(token)));
+      .where(eq(grimoireInvitations.tokenHash, await hexSha256(token)));
 
     await expectRefused(token);
 
@@ -225,10 +217,8 @@ describe("an invitation's link", () => {
   });
 
   test("used twice at once joins and signs in once", async () => {
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
 
     await expect(continueTwice(token)).resolves.toStrictEqual([

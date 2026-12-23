@@ -4,15 +4,8 @@
 // accepts that one quest invitation.
 
 import { and, eq, gt, type SQL, sql } from "drizzle-orm";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
-import {
-  hashToken,
-  TOKEN_FORMAT,
-} from "@/server/features/accounts/emailed-link.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
 import { findEmailedLink } from "@/server/features/accounts/emailed-link-reads.ts";
 import type { SignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import {
@@ -20,6 +13,7 @@ import {
   signInParts,
   signUpName,
 } from "@/server/features/accounts/sign-in-writes.ts";
+import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -97,11 +91,11 @@ async function answerInvitation(
 }
 
 interface AcceptedRow {
-  readonly questId: string;
+  readonly questId: GrimoireId;
   // Whether the invitee is, or has just been, signed up.
   readonly ready: boolean;
   // Their new Life.
-  readonly lifeId: string | null;
+  readonly lifeId: GrimoireId | null;
 }
 
 // Accepts the invitation whose acceptance link has the token hash, for the
@@ -144,9 +138,9 @@ async function acceptIn(
       ...signInParts(tx, "account", details),
     )
     .select({
-      questId: sql<string>`link.quest_id`,
+      questId: sql<GrimoireId>`link.quest_id`,
       ready: sql<boolean>`account.id is not null`,
-      lifeId: sql<string | null>`life.id`,
+      lifeId: sql<GrimoireId | null>`life.id`,
     })
     .from(sql`link left join account on true left join life on true`);
   return accepted;
@@ -166,7 +160,7 @@ async function acceptInvitationLink(
     return { kind: "gone" };
   }
   const link = and(
-    eq(grimoireInvitations.tokenHash, await hashToken(token)),
+    eq(grimoireInvitations.tokenHash, await hexSha256(token)),
     gt(grimoireInvitations.linkExpiresAt, now),
   );
   const { inviteeId, signInLink, accepted } = await writeTransaction(
@@ -182,20 +176,19 @@ async function acceptInvitationLink(
       };
     },
   );
-  const questId = GRIMOIRE_ID.safeParse(accepted?.questId).data;
   if (signInLink !== undefined) {
     return { kind: "sign-in-link", link: signInLink };
   }
-  if (inviteeId === undefined || questId === undefined) {
+  if (inviteeId === undefined || accepted === undefined) {
     return { kind: "gone" };
   }
-  if (accepted?.ready !== true) {
+  if (!accepted.ready) {
     return { kind: "needs-name" };
   }
-  const life = GRIMOIRE_ID.safeParse(accepted.lifeId).data;
+  const { questId, lifeId } = accepted;
   expireReads({
     accounts: [inviteeId],
-    quests: [questId, life].filter((id) => id !== undefined),
+    quests: [questId, lifeId].filter((id) => id !== null),
   });
   return { kind: "accepted", userId: inviteeId, questId };
 }

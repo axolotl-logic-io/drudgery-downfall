@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ZodError } from "zod";
 import {
   changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
@@ -13,8 +14,7 @@ import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
 import { readGrimoirePins } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { twoUsers } from "../test-database/two-users-test-kit.ts";
 
@@ -96,12 +96,8 @@ describe("personal grimoire pins", () => {
     const { her, herData } = await twoUsers();
     const source = await herData.quest("Garden");
     const destination = await herData.quest("Kitchen");
-    const [tasks, ideas] = await readPassages(her.id, source.id);
-    const [foreign] = await readPassages(her.id, destination.id);
-    requireTestCondition(
-      tasks !== undefined && ideas !== undefined && foreign !== undefined,
-      "Both grimoires have passages",
-    );
+    const { tasks, ideas } = await startingPassages(her.id, source.id);
+    const foreign = await startingPassages(her.id, destination.id);
     await pinGrimoire(her.id, source.id, true);
     function read(): ReturnType<typeof readGrimoirePins> {
       return readGrimoirePins(her.id);
@@ -113,7 +109,7 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toBe(true);
     await expect(
-      setGrimoirePinPassagesAction(source.id, [foreign.id]),
+      setGrimoirePinPassagesAction(source.id, [foreign.tasks.id]),
     ).resolves.toStrictEqual({ ok: false });
     await expect(read()).resolves.toStrictEqual([
       { id: source.id, row: null, shownPassageIds: [ideas.id, tasks.id] },
@@ -206,11 +202,7 @@ describe("personal grimoire pins", () => {
   test("refuses more than 200 passage choices without altering the saved pin", async () => {
     const { her, herData } = await twoUsers();
     const grimoire = await herData.quest("Garden");
-    const [tasks, ideas] = await readPassages(her.id, grimoire.id);
-    requireTestCondition(
-      tasks !== undefined && ideas !== undefined,
-      "Starter grimoire has passages",
-    );
+    const { tasks, ideas } = await startingPassages(her.id, grimoire.id);
     await pinGrimoire(her.id, grimoire.id, true);
 
     await expect(
@@ -224,22 +216,17 @@ describe("personal grimoire pins", () => {
         grimoire.id,
         Array.from({ length: 201 }, () => ideas.id),
       ),
-    ).resolves.toStrictEqual({ ok: false });
+    ).rejects.toBeInstanceOf(ZodError);
     await expect(readGrimoirePins(her.id)).resolves.toStrictEqual([
       { id: grimoire.id, row: null, shownPassageIds: [tasks.id] },
     ]);
   });
 
-  test("actions treat malformed and unknown ids as missing", async () => {
+  test("actions treat unknown ids as missing", async () => {
     const { herData } = await twoUsers();
     const quest = await herData.quest();
     const unknown = crypto.randomUUID();
 
-    await expect(
-      changeGrimoirePinAction({ kind: "pin", id: "bad-id", pinned: true }),
-    ).resolves.toStrictEqual({
-      ok: false,
-    });
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: unknown, pinned: true }),
     ).resolves.toStrictEqual({
@@ -257,12 +244,6 @@ describe("personal grimoire pins", () => {
         target: unknown,
         edge: "right",
       }),
-    ).resolves.toStrictEqual({ ok: false });
-    await expect(
-      changeGrimoirePinAction({ kind: "move", id: quest.id, edge: "right" }),
-    ).resolves.toStrictEqual({ ok: false });
-    await expect(
-      setGrimoirePinPassagesAction(quest.id, ["bad-id"]),
     ).resolves.toStrictEqual({ ok: false });
   });
 });

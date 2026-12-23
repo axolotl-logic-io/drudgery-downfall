@@ -5,11 +5,7 @@ import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import {
-  LIST_PASSAGE_KIND,
-  PASSAGE_ID,
-  PASSAGE_KIND,
-} from "@/domain/features/passages/passage.ts";
+import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -19,6 +15,10 @@ import {
   SHARING_COLUMNS,
   sharingOf,
 } from "@/server/features/grimoires/grimoire-sharing.ts";
+import {
+  PASSAGE_ROW,
+  PASSAGE_ROW_COLUMNS,
+} from "@/server/features/passages/passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { namedColumns } from "@/server/shared/db/json-columns.ts";
 import { jsonRows } from "@/server/shared/db/one-statement.ts";
@@ -37,15 +37,7 @@ const MOVE_ROWS = z.array(
     ownerId: z.string(),
     ownerName: z.string().nullable(),
     hasMembers: z.boolean(),
-    passages: z.array(
-      z.object({
-        id: PASSAGE_ID,
-        name: z.string(),
-        type: PASSAGE_KIND,
-        position: z.number(),
-        version: z.number(),
-      }),
-    ),
+    passages: z.array(PASSAGE_ROW),
   }),
 );
 
@@ -59,15 +51,7 @@ interface MoveChoices {
 
 const LISTS: SQL<unknown> = jsonRows(
   new QueryBuilder()
-    .select(
-      namedColumns({
-        id: passages.id,
-        name: passages.name,
-        type: passages.type,
-        position: passages.position,
-        version: passages.version,
-      }),
-    )
+    .select(namedColumns(PASSAGE_ROW_COLUMNS))
     .from(passages)
     .where(
       and(

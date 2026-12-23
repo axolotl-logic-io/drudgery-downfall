@@ -21,7 +21,10 @@ import {
   readStreakGrimoires,
   readStreakTaskPassages,
 } from "../../support/test-database/home-reads-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import {
+  readPassages,
+  startingPassages,
+} from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
@@ -34,8 +37,7 @@ async function newGrimoirePassages(owner: User): Promise<{
   readonly tasks: Destination;
 }> {
   const quest = await testData(owner).quest("Garden");
-  const [tasks] = await readPassages(owner.id, quest.id);
-  requireTestCondition(tasks !== undefined, "Garden has no starting lists");
+  const { tasks } = await startingPassages(owner.id, quest.id);
   return { tasks: { id: tasks.id, questId: quest.id } };
 }
 

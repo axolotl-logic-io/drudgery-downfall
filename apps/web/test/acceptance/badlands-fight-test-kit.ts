@@ -25,7 +25,7 @@ import {
 } from "../support/test-database/clock-test-kit.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
-import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 const HOUR = 3_600_000;
 const WEEK = 7;
@@ -60,16 +60,13 @@ async function life(account: User, data: TestData, hour = NOON): Promise<Life> {
   const quest = await data.quest("Life");
   const stretch = await data.task(quest, STRETCH, "daily");
   const bank = await data.task(quest, BANK);
-  const tasksPassage = (await readPassages(account.id, quest.id)).at(0);
-  if (tasksPassage === undefined) {
-    throw new Error("Life has no Tasks list");
-  }
+  const starting = await startingPassages(account.id, quest.id);
   const setup = {
     account,
     quest,
     stretch,
     bank,
-    tasksId: tasksPassage.id,
+    tasksId: starting.tasks.id,
     today: localDate(now, timeZone),
     timeZone,
   };

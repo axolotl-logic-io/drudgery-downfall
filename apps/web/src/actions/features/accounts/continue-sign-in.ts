@@ -8,7 +8,7 @@ import {
   SIGN_IN_LINK_PATH,
 } from "@/constants/shared/routes.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { localPath } from "@/server/features/accounts/local-path.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
@@ -17,7 +17,7 @@ import { systemNow } from "@/util/shared/clock.ts";
 // A missing or non-text token reads as an empty one, which no link holds.
 const TOKEN_FIELD = z.string().catch("");
 
-const NAME_INVALID: ContinueSignInState = {
+const NAME_INVALID: FormState<never> = {
   kind: "invalid",
   message: LINK_PAGE_COPY.nameInvalid,
 };
@@ -36,7 +36,7 @@ const NAME_INVALID: ContinueSignInState = {
 // that page again, which says so.
 async function continueSignInAction(
   formData: FormData,
-): Promise<ContinueSignInState> {
+): Promise<FormState<never>> {
   const token = TOKEN_FIELD.parse(formData.get("token"));
   const name = TOKEN_FIELD.parse(formData.get("name"));
   const timeZone = TOKEN_FIELD.parse(formData.get("timeZone"));

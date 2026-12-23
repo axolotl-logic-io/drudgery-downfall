@@ -4,11 +4,11 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { CITATION } from "../../../fixtures/essays.ts";
 
-const WAITING: JSX.Element = (
-  <span className="text-sm text-muted italic">{ZOTERO_COPY.list.waiting}</span>
+const DETAILS: JSX.Element = (
+  <span className="text-sm text-muted">{ZOTERO_COPY.list.openInZotero}</span>
 );
 
-// A reference's works cited entry, keyed to its notes.
+// A reference's works cited entry, with what its row shows under it.
 const meta = preview.meta({
   component: ReferenceEntry,
   tags: ["autodocs"],
@@ -17,8 +17,4 @@ const meta = preview.meta({
 
 export const Entry = meta.story({});
 
-export const WithNotes = meta.story({ args: { numerals: ["i", "ii"] } });
-
-export const WithDetails = meta.story({
-  args: { numerals: ["i"], children: WAITING },
-});
+export const WithDetails = meta.story({ args: { children: DETAILS } });

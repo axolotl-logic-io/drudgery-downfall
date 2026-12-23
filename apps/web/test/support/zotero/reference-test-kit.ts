@@ -1,12 +1,8 @@
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import {
-  ZOTERO_NOTE_ID,
-  ZOTERO_REFERENCE_ID,
-} from "@/domain/features/zotero/zotero.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import type {
   ZoteroPassage,
   ZoteroReference,
-  ZoteroReferenceNote,
 } from "@/domain/features/zotero/zotero-passage.ts";
 
 function reference(
@@ -23,23 +19,7 @@ function reference(
     ],
     href: `https://www.zotero.org/reader/items/${title.length}`,
     checked: false,
-    pending: undefined,
     buried: false,
-    notes: [],
-    ...more,
-  };
-}
-
-function note(
-  text: string,
-  more: Partial<ZoteroReferenceNote> = {},
-): ZoteroReferenceNote {
-  return {
-    id: ZOTERO_NOTE_ID.parse(crypto.randomUUID()),
-    text,
-    waiting: false,
-    editable: true,
-    author: undefined,
     ...more,
   };
 }
@@ -56,23 +36,13 @@ function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
       version: 1,
     },
     collectionName: "Reading",
-    checkmarkTag: "read",
-    markable: true,
-    checkmarksShown: true,
+    checkable: true,
     syncedAt: new Date("2026-11-20T09:00:00Z"),
     unavailable: undefined,
-    lastSync: {
-      kind: "synced",
-      at: "2026-11-20T09:00:00Z",
-      sent: 0,
-      notesSent: 0,
-      skipped: [],
-      waiting: 0,
-    },
+    lastSync: { kind: "synced", at: "2026-11-20T09:00:00Z" },
     references: [],
-    pending: 0,
     ...more,
   };
 }
 
-export { note, reference, zoteroPassage };
+export { reference, zoteroPassage };

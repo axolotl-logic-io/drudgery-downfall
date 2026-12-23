@@ -5,7 +5,7 @@ import { createHmac } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { FAKE_CLIENT } from "./fake-zotero-client.ts";
 import { bodyOf, type Exchange, STATUS, sendText } from "./fake-zotero-http.ts";
-import { newToken, userOf } from "./fake-zotero-state.ts";
+import { newToken, userNamed } from "./fake-zotero-state.ts";
 
 const ZOTERO_CONSENT = { allow: "Accept", deny: "Deny" } as const;
 
@@ -89,16 +89,12 @@ function sendForm(
     );
 }
 
-function approvalPage(token: string, canWrite: boolean): string {
-  let asks = "read your library";
-  if (canWrite) {
-    asks = "read and change your library";
-  }
+function approvalPage(token: string): string {
   return `<!doctype html>
 <html lang="en"><head><title>Fake Zotero: approve access</title></head>
 <body>
 <h1>Fake Zotero</h1>
-<p>Drudgery's Downfall asks to ${asks}.</p>
+<p>Drudgery's Downfall asks to read your library.</p>
 <form method="post">
 <input type="hidden" name="oauth_token" value="${token}">
 <label>Username <input name="username"></label>
@@ -127,12 +123,7 @@ function requestToken({
   }
   const token = newToken();
   const secret = newToken();
-  state.tokens.set(token, {
-    secret,
-    callback,
-    write: false,
-    approved: undefined,
-  });
+  state.tokens.set(token, { secret, callback, approved: undefined });
   sendForm(response, [
     ["oauth_token", token],
     ["oauth_token_secret", secret],
@@ -140,18 +131,23 @@ function requestToken({
   ]);
 }
 
-// GET /oauth/authorize: the page where the user accepts or denies.
+// GET /oauth/authorize: the page where the user accepts or denies. The site
+// may ask for the library alone, without its notes or any writing.
 function authorizePage({ state, response, url }: Exchange): void {
   const token = url.searchParams.get("oauth_token") ?? "";
-  const pending = state.tokens.get(token);
-  if (pending === undefined) {
+  if (!state.tokens.has(token)) {
     sendText(response, STATUS.badRequest, "Unknown token");
     return;
   }
-  pending.write = url.searchParams.get("write_access") === "1";
+  const asked = ["library_access", "notes_access", "write_access"].map((name) =>
+    url.searchParams.get(name),
+  );
+  if (asked.join() !== "1,0,0") {
+    throw new Error(`The site asked for more than reading: ${url.search}`);
+  }
   response
     .writeHead(STATUS.ok, { "content-type": "text/html; charset=utf-8" })
-    .end(approvalPage(token, pending.write));
+    .end(approvalPage(token));
 }
 
 // POST /oauth/authorize: the user's answer, sent back to the callback with
@@ -170,11 +166,10 @@ async function authorizeAnswer({
   }
   const back = new URL(pending.callback);
   back.searchParams.set("oauth_token", token);
-  const user = [...state.users.values()].find(
-    ({ username }) => username === form.get("username"),
-  );
-  if (form.get("decision") === "accept" && user !== undefined) {
-    pending.approved = { userId: user.id, verifier: newToken() };
+  const username = form.get("username");
+  if (form.get("decision") === "accept" && username) {
+    const user = userNamed(state, username);
+    pending.approved = { user, verifier: newToken() };
     back.searchParams.set("oauth_verifier", pending.approved.verifier);
   }
   response.writeHead(STATUS.found, { location: back.toString() }).end();
@@ -202,13 +197,13 @@ function accessToken({
   }
   state.tokens.delete(token);
   const apiKey = newToken();
-  const { userId } = pending.approved;
-  state.keys.set(apiKey, { userId, write: pending.write, revoked: false });
+  const { user } = pending.approved;
+  state.keys.set(apiKey, user);
   sendForm(response, [
     ["oauth_token", apiKey],
     ["oauth_token_secret", apiKey],
-    ["userID", userId],
-    ["username", userOf(state, userId).username],
+    ["userID", user.id],
+    ["username", user.username],
   ]);
 }
 

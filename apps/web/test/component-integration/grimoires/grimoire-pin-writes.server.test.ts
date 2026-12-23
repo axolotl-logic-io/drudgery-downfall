@@ -18,9 +18,9 @@ import {
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
+  inTurn,
   lockAccount,
   writeOnceRemoved,
-  writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
 import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
@@ -107,11 +107,8 @@ describe("a grimoire pin change", () => {
     );
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockAccount(tx, user.id);
-          await startWrites();
-        },
+      inTurn(
+        (tx) => lockAccount(tx, user.id),
         () => pinGrimoire(user.id, first, false),
         () => placeGrimoirePin(user.id, { questId: third, target: first }),
         () => placeGrimoirePin(user.id, { questId: third, target: second }),
@@ -125,10 +122,8 @@ describe("a grimoire pin change", () => {
   });
 
   test("a member removed while their change waits changes no pin", async () => {
-    const [{ owner, first, second }, member] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    const member = await testUser();
     await addMember(owner, first.id, member);
     await addMember(owner, second.id, member);
     await pinGrimoire(member.id, first.id, true);

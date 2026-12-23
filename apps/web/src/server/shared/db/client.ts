@@ -7,7 +7,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { readDatabaseUrl } from "../env.ts";
-import { logAppError } from "../errors/error-log.ts";
+import { logFailure } from "../errors/error-log.ts";
 
 interface QueryRows<Row> {
   rows: Row[];
@@ -48,7 +48,12 @@ function getDb(): Database {
 // An idle client's failure is emitted outside any query. pg removes that
 // client and replaces it on demand; report the failure without crashing Node.
 function logIdleConnectionError(error: Error): void {
-  logAppError("database-unreachable", "idle database connection", error);
+  logFailure(
+    "app-error",
+    "database-unreachable",
+    "idle database connection",
+    error,
+  );
 }
 
 // Releases the cached connections before shutting down or changing databases.

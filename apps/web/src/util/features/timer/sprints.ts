@@ -10,7 +10,7 @@ function isSameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
 }
 
 // Two days cover today's writing in any time zone, including long days
-// when clocks go back. A stopped schedule may still be rejoined in the
+// when clocks go back. A replaced schedule may still be rejoined in the
 // same cycle, so its history stays for that length of time as well.
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
@@ -18,20 +18,14 @@ const HISTORY_MS: number = 2 * DAY_MS;
 
 function changeFollowedTimer(
   timers: readonly FollowedTimer[],
-  schedule: TimerSchedule | undefined,
+  schedule: TimerSchedule,
   at: number,
 ): readonly FollowedTimer[] {
   const latest = timers.at(-1);
-  const active = activeTimer(timers);
-  if (
-    (active === undefined && schedule === undefined) ||
-    (active !== undefined &&
-      schedule !== undefined &&
-      isSameSchedule(active, schedule))
-  ) {
+  if (latest !== undefined && isSameSchedule(latest.schedule, schedule)) {
     return timers;
   }
-  const changedAt = Math.max(at, latest?.untilMs ?? latest?.fromMs ?? at);
+  const changedAt = Math.max(at, latest?.fromMs ?? at);
   const history = timers.flatMap((timer) => {
     const untilMs = timer.untilMs ?? changedAt;
     const cycle =
@@ -41,20 +35,13 @@ function changeFollowedTimer(
     }
     return [{ ...timer, untilMs }];
   });
-  if (schedule === undefined) {
-    return history;
-  }
   return [...history, { schedule, fromMs: changedAt }];
 }
 
 function activeTimer(
   timers: readonly FollowedTimer[],
 ): TimerSchedule | undefined {
-  const latest = timers.at(-1);
-  if (latest?.untilMs === undefined) {
-    return latest?.schedule;
-  }
-  return undefined;
+  return timers.at(-1)?.schedule;
 }
 
 export { activeTimer, changeFollowedTimer, isSameSchedule };

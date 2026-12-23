@@ -3,7 +3,6 @@ import { Icon } from "@/components/base/icon.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Heading } from "@/components/base/typography.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
-import { BADGE_MASK } from "@/components/features/fights/monster-art-classes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 
@@ -73,38 +72,6 @@ function MonsterAttacks({
   );
 }
 
-function MonsterBadgeDrawing({
-  badge,
-  className,
-}: {
-  readonly badge: Monster["badge"];
-  readonly className: string;
-}): JSX.Element {
-  return (
-    <span
-      aria-hidden="true"
-      className={mergeClasses(
-        "mask-contain mask-center mask-no-repeat supports-[mask:none]:block supports-[mask:none]:bg-current",
-        BADGE_MASK[badge],
-        className,
-      )}
-      data-drawing={badge}
-      data-testid="monster-badge"
-    />
-  );
-}
-
-function MonsterBadge({ monster }: { readonly monster: Monster }): JSX.Element {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full border border-line bg-surface text-foreground in-data-[small=true]:size-4"
-    >
-      <MonsterBadgeDrawing badge={monster.badge} className="size-3/4" />
-    </span>
-  );
-}
-
 function MonsterStats({
   monster,
   children,
@@ -132,20 +99,12 @@ function MonsterStats({
 
 function MonsterMedallion({
   monster,
-  small = false,
-  showBadge = true,
 }: {
   readonly monster: Monster;
-  readonly small?: boolean;
-  readonly showBadge?: boolean;
 }): JSX.Element {
   return (
-    <span
-      className="border-medallion relative block size-13 shrink-0 rounded-full border-line bg-background p-2 text-foreground data-[small=true]:size-8 data-[small=true]:border data-[small=true]:border-line/45 data-[small=true]:p-1.5 data-[small=true]:opacity-50"
-      data-small={small}
-    >
+    <span className="border-medallion block size-13 shrink-0 rounded-full border-line bg-background p-2 text-foreground">
       <MonsterArt monster={monster} />
-      {showBadge === true && <MonsterBadge monster={monster} />}
     </span>
   );
 }
@@ -176,8 +135,6 @@ function UnlockCircle({ circle }: { readonly circle: number }): JSX.Element {
 export {
   MonsterAttackStat,
   MonsterAttacks,
-  MonsterBadge,
-  MonsterBadgeDrawing,
   MonsterDetails,
   MonsterMedallion,
   UnlockCircle,

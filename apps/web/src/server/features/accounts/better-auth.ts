@@ -24,12 +24,12 @@ import {
 } from "@/constants/shared/routes.ts";
 import {
   deriveKey,
-  hashToken,
   linkOrigin,
   newToken,
 } from "@/server/features/accounts/emailed-link.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { signInLinkEmail } from "@/server/features/accounts/sign-in-link-email.ts";
+import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import { getPool } from "@/server/shared/db/client.ts";
 import {
   accounts,
@@ -133,7 +133,7 @@ async function sendSignInLink({
     signInLinkEmail({
       to: email,
       url: url.href,
-      idempotencyKey: `login-link/${await hashToken(token)}`,
+      idempotencyKey: `login-link/${await hexSha256(token)}`,
     }),
   );
 }
@@ -229,7 +229,7 @@ const OPTIONS: Omit<AuthOptions, "secret" | "baseURL"> = {
     magicLink({
       expiresIn: SIGN_IN_LINK_MINUTES * SECONDS_PER_MINUTE,
       generateToken: newToken,
-      storeToken: { type: "custom-hasher", hash: hashToken },
+      storeToken: { type: "custom-hasher", hash: hexSha256 },
       sendMagicLink: sendSignInLink,
     }),
     { id: "site-sessions", endpoints: { startSession, endSession } },
@@ -262,7 +262,7 @@ function auth(): Promise<Auth> {
 
 // The verifications row identifier of the link that holds token.
 async function signInLinkIdentifier(token: string): Promise<string> {
-  return `${SIGN_IN_LINK_PREFIX}${await hashToken(token)}`;
+  return `${SIGN_IN_LINK_PREFIX}${await hexSha256(token)}`;
 }
 
 // The address a sign-in link's stored value signs in, or undefined for a

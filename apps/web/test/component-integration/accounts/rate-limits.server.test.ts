@@ -19,17 +19,6 @@ import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 
-vi.mock(import("next/headers"), async () => {
-  const { sessionCookies } = await import(
-    "../test-database/session-test-kit.ts"
-  );
-  return {
-    cookies: sessionCookies,
-    headers: (): Promise<Headers> =>
-      Promise.resolve(new Headers({ origin: "http://localhost:3494" })),
-  };
-});
-
 // The sign-in limits, and their windows.
 const PER_ADDRESS_AND_CLIENT = 3;
 const PER_ADDRESS = 10;

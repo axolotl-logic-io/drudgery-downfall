@@ -6,7 +6,6 @@ import {
   type ReactNode,
   type SubmitEvent,
   useCallback,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -14,9 +13,9 @@ import {
 import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { DialogActions } from "@/components/base/dialog-actions.tsx";
-import { TextInput } from "@/components/base/field-control.tsx";
+import { TextField } from "@/components/base/field.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
-import { Alert, FormStatus } from "@/components/base/form-message.tsx";
+import { FormStatus } from "@/components/base/form-message.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { matchingReferences } from "@/components/features/essays/citation.ts";
@@ -173,9 +172,7 @@ function CitationDetails({
 }): JSX.Element {
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const text = draft ?? citation.text;
-  const [invalid, setInvalid] = useState(false);
-  const id = useId();
-  const hint = `${id}-hint`;
+  const [problem, setProblem] = useState<string | undefined>(undefined);
   const submit = useCallback(
     (event: SubmitEvent<HTMLFormElement>): void => {
       event.preventDefault();
@@ -189,7 +186,7 @@ function CitationDetails({
       }
       const own = CITATION_TEXT.safeParse(draft).data;
       if (own === undefined) {
-        setInvalid(true);
+        setProblem(COPY.citationLength);
       } else {
         done(own);
       }
@@ -197,7 +194,7 @@ function CitationDetails({
     [citation.ownText, done, draft],
   );
   const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
-    setInvalid(false);
+    setProblem(undefined);
     setDraft(event.currentTarget.value);
   }, []);
   return (
@@ -208,22 +205,13 @@ function CitationDetails({
       {citation.referenceId === null && (
         <p className="bg-field/70 text-muted">{COPY.noLongerInZotero}</p>
       )}
-      <div className="grid gap-1">
-        <label htmlFor={id}>{COPY.citationText}</label>
-        <TextInput
-          id={id}
-          value={text}
-          onChange={change}
-          aria-describedby={hint}
-          aria-invalid={invalid}
-        />
-        <p id={hint} className="text-sm text-muted">
-          {COPY.defaultCitationText(citation.defaultText)}
-        </p>
-        {invalid === true && (
-          <Alert variant="inline">{COPY.citationLength}</Alert>
-        )}
-      </div>
+      <TextField
+        label={COPY.citationText}
+        hint={COPY.defaultCitationText(citation.defaultText)}
+        value={text}
+        onChange={change}
+        error={problem}
+      />
       <DialogActions>
         <Button tone="danger" onClick={remove}>
           {COPY.remove}

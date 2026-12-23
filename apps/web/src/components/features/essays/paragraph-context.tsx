@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type ReactElement, useCallback } from "react";
+import { type JSX, useCallback } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Icon } from "@/components/base/icon.tsx";
@@ -38,13 +38,13 @@ function ContextChoice({
 }
 
 function ContextSheet({
-  trigger,
+  busy,
   open,
   onOpenChange,
   mode,
   select,
 }: {
-  readonly trigger: ReactElement;
+  readonly busy: boolean;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly mode: ContextMode;
@@ -55,7 +55,11 @@ function ContextSheet({
       sheet={true}
       title={COPY.contextTitle}
       closeLabel={COPY.close}
-      trigger={trigger}
+      trigger={
+        <Button size="sm" variant="secondary" disabled={busy} icon="sidebar">
+          {COPY.context}
+        </Button>
+      }
       open={open}
       onOpenChange={onOpenChange}
     >

@@ -1,9 +1,6 @@
 // One passage's schedules, which its settings list.
 import { and, asc, eq } from "drizzle-orm";
-import {
-  type PassageSchedule,
-  SCHEDULE_REQUEST,
-} from "@/domain/features/schedules/passage-schedule.ts";
+import type { PassageSchedule } from "@/domain/features/schedules/passage-schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -37,21 +34,6 @@ const START_ORDER = [
   asc(passageSchedules.id),
 ] as const;
 
-type ScheduleRow = Pick<
-  typeof passageSchedules.$inferSelect,
-  keyof typeof SCHEDULE_COLUMNS
->;
-
-function toSchedules(rows: readonly ScheduleRow[]): PassageSchedule[] {
-  return rows.flatMap(({ id, ...fields }) => {
-    const schedule = SCHEDULE_REQUEST.safeParse(fields).data;
-    if (schedule === undefined) {
-      return [];
-    }
-    return [{ id, ...schedule }];
-  });
-}
-
 // The passage's schedules in start-time order, or undefined when the
 // passage isn't open to user. The query starts from the passage, so one
 // without schedules still gives a row.
@@ -82,8 +64,7 @@ async function readPassageSchedules(
   if (rows.length === 0) {
     return undefined;
   }
-  return toSchedules(rows.flatMap(({ schedule }) => schedule ?? []));
+  return rows.flatMap(({ schedule }) => schedule ?? []);
 }
 
-export type { ScheduleRow };
-export { readPassageSchedules, toSchedules };
+export { readPassageSchedules };

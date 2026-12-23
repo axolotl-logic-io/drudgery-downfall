@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { CitationReference } from "@/domain/features/essays/citation.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -17,7 +18,7 @@ import { savedParagraph } from "./essay-test-kit.ts";
 // The citation as a row that cites reference from paragraph nodeId.
 function citationRow(
   reference: CitationReference,
-  nodeId: string,
+  nodeId: NodeId,
   ownText: string | null,
 ): Omit<typeof essayCitations.$inferSelect, "id"> {
   return {

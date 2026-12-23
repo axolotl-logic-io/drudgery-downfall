@@ -13,9 +13,9 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
+  inTurn,
   lockGrimoire,
   writeOnceRemoved,
-  writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
 import {
   readPassageSummaries,
@@ -98,11 +98,8 @@ describe("a passage pin change", () => {
     requireTestCondition(second !== undefined, "Three lists are pinned");
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGrimoire(tx, questId);
-          await startWrites();
-        },
+      inTurn(
+        (tx) => lockGrimoire(tx, questId),
         () => pinPassage(owner.id, questId, first, false),
         () =>
           placePinnedPassage(owner.id, questId, {

@@ -64,15 +64,15 @@ function tasksColumn(user: UserId): SQL {
 
 const TASK_ROWS = z.array(
   z.object({
-    questId: z.string(),
+    questId: GRIMOIRE_ID,
     grimoireName: z.string(),
     status: z.string(),
     timeZone: z.string(),
     number: z.number(),
-    list: z.string(),
+    list: PASSAGE_ID,
     text: z.string(),
     recurring: z.boolean(),
-    cadence: z.string(),
+    cadence: z.enum(CADENCES),
     recurringSince: JSON_INSTANT.nullable(),
     createdAt: JSON_INSTANT,
     watchedFrom: JSON_INSTANT,
@@ -81,39 +81,28 @@ const TASK_ROWS = z.array(
   }),
 );
 
-function cadenceOf(value: string): Cadence {
-  return CADENCES.find((each) => each === value) ?? "daily";
-}
-
 function watchedTasksOf(
   rows: z.infer<typeof TASK_ROWS>,
 ): readonly WatchedTask[] {
-  return rows.flatMap((row) => {
-    const questId = GRIMOIRE_ID.safeParse(row.questId).data;
-    const list = PASSAGE_ID.safeParse(row.list).data;
-    if (questId === undefined || list === undefined) {
-      return [];
-    }
+  return rows.map((row) => {
     let cadence: Cadence | undefined;
     if (row.recurring) {
-      cadence = cadenceOf(row.cadence);
+      ({ cadence } = row);
     }
-    return [
-      {
-        key: `${row.questId} ${row.number}`,
-        quest: { id: questId, name: row.grimoireName },
-        list,
-        text: row.text,
-        cadence,
-        recurringSince: row.recurringSince ?? undefined,
-        createdAt: row.createdAt,
-        timeZone: row.timeZone,
-        watchedFrom: row.watchedFrom,
-        done: row.done,
-        active: row.status === "active",
-        checkOffDays: row.checkOffDays,
-      },
-    ];
+    return {
+      key: `${row.questId} ${row.number}`,
+      quest: { id: row.questId, name: row.grimoireName },
+      list: row.list,
+      text: row.text,
+      cadence,
+      recurringSince: row.recurringSince ?? undefined,
+      createdAt: row.createdAt,
+      timeZone: row.timeZone,
+      watchedFrom: row.watchedFrom,
+      done: row.done,
+      active: row.status === "active",
+      checkOffDays: row.checkOffDays,
+    };
   });
 }
 

@@ -11,30 +11,29 @@ import {
   disconnectZotero,
 } from "@/server/features/zotero/zotero-connection.ts";
 import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
-import { readZoteroKey } from "@/server/features/zotero/zotero-key-reads.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
-  addZoteroCollection,
-  addZoteroItem,
   answerZoteroAuthorization,
+  fakeZoteroOrigin,
   isZoteroKeyLive,
+  steerZotero,
 } from "../../support/zotero/fake-zotero-kit.ts";
 import {
   bookBib,
   connectZotero,
-  fakeZoteroOrigin,
-  zoteroAccount,
   zoteroGrimoire,
   zoteroPassageOf,
+  zoteroUsername,
 } from "../../support/zotero/zotero-test-kit.ts";
 import {
   requestWithSession,
   signIn,
 } from "../test-database/session-test-kit.ts";
-import { entriesOf, READ, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
+import { entriesOf, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 
 const SITE = "http://localhost:3494";
 const ITEM_PAGE = /\/items\/[A-Z0-9]{8}$/u;
@@ -42,8 +41,7 @@ const ITEM_PAGE = /\/items\/[A-Z0-9]{8}$/u;
 describe("connecting Zotero and adding a List passage", () => {
   test("use_case_connect_zotero", async () => {
     const owner = await testUser();
-    const account = await zoteroAccount();
-    const origin = fakeZoteroOrigin();
+    const username = zoteroUsername();
 
     await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
       kind: "not-connected",
@@ -53,12 +51,11 @@ describe("connecting Zotero and adding a List passage", () => {
     const started = await beginZoteroConnection(owner.id, {
       origin: SITE,
       returnTo: "/grimoires/a-quest?section=zotero",
-      write: false,
     });
     requireTestCondition(started.kind === "authorize", started.kind);
     const declined = await answerZoteroAuthorization(
       started.url,
-      account.username,
+      username,
       "deny",
     );
 
@@ -79,42 +76,40 @@ describe("connecting Zotero and adding a List passage", () => {
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
 
     // Accepting connects the account and lists its collections, nested.
-    const first = await connectZotero(owner, account, false);
+    const first = await connectZotero(owner, username);
 
-    await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
-      username: account.username,
-      writeAccess: false,
+    await expect(readZoteroKey(owner.id)).resolves.toMatchObject({ username });
+
+    const parent = await steerZotero(username, {
+      kind: "add-collection",
+      name: "Sources",
     });
-
-    const parent = await addZoteroCollection(
-      origin,
-      account.zoteroUserId,
-      "Sources",
-    );
-    await addZoteroCollection(origin, account.zoteroUserId, "Primary", parent);
-    await addZoteroCollection(origin, account.zoteroUserId, "Articles");
+    await steerZotero(username, {
+      kind: "add-collection",
+      name: "Primary",
+      parent,
+    });
+    await steerZotero(username, { kind: "add-collection", name: "Articles" });
 
     await expect(readZoteroSetup(owner.id)).resolves.toMatchObject({
       kind: "connected",
-      connection: { username: account.username, writeAccess: false },
+      connection: { username },
       collections: [
         { name: "Articles", children: [] },
         { name: "Sources", children: [{ name: "Primary", children: [] }] },
       ],
     });
 
-    // Connecting again for write access revokes the earlier key at Zotero.
-    const second = await connectZotero(owner, account, true);
+    // Connecting again revokes the earlier key at Zotero.
+    const second = await connectZotero(owner, username);
 
-    await expect(isZoteroKeyLive(origin, first)).resolves.toBe(false);
-    await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
-      writeAccess: true,
-    });
+    await expect(isZoteroKeyLive(first)).resolves.toBe(false);
+    await expect(isZoteroKeyLive(second)).resolves.toBe(true);
 
     // Disconnecting revokes the key too.
     await disconnectZotero(owner.id);
 
-    await expect(isZoteroKeyLive(origin, second)).resolves.toBe(false);
+    await expect(isZoteroKeyLive(second)).resolves.toBe(false);
     await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
       kind: "not-connected",
     });
@@ -129,6 +124,31 @@ describe("connecting Zotero and adding a List passage", () => {
     expect(new URL(response.headers.get("location") ?? "").pathname).toBe(
       "/login",
     );
+  });
+
+  // So a sync or a connection that passes a test only read Zotero.
+  test("the fake Zotero refuses writes, and a request for more than reading", async () => {
+    const owner = await testUser();
+    const apiKey = await connectZotero(owner, zoteroUsername());
+    const write = await fetch(`${fakeZoteroOrigin()}/users/1/items`, {
+      method: "POST",
+      headers: [
+        ["Zotero-API-Version", "3"],
+        ["Zotero-API-Key", apiKey],
+      ],
+    });
+
+    expect(write.status).toBe(HTTP_STATUS.internalServerError);
+
+    const started = await beginZoteroConnection(owner.id, {
+      origin: SITE,
+      returnTo: "/library",
+    });
+    requireTestCondition(started.kind === "authorize", started.kind);
+    const wider = new URL(started.url);
+    wider.searchParams.set("write_access", "1");
+
+    expect((await fetch(wider)).status).toBe(HTTP_STATUS.internalServerError);
   });
 
   test("use_case_create_zotero_list_passage", async () => {
@@ -158,10 +178,7 @@ describe("connecting Zotero and adding a List passage", () => {
     });
     expect(zotero.references[0]?.href).toMatch(ITEM_PAGE);
     expect(zotero).toMatchObject({
-      checkmarkTag: undefined,
-      checkmarksShown: false,
-      markable: false,
-      pending: 0,
+      checkable: false,
       unavailable: undefined,
     });
 
@@ -192,29 +209,33 @@ describe("connecting Zotero and adding a List passage", () => {
     expect(target.passages.map(({ id }) => id)).not.toContain(quest.listId);
 
     // An empty collection makes an empty list; a subcollection its own list.
-    const origin = fakeZoteroOrigin();
-    const { zoteroUserId } = quest.account;
-    const empty = await addZoteroCollection(origin, zoteroUserId, "Later");
-    const nested = await addZoteroCollection(
-      origin,
-      zoteroUserId,
-      "Chapter 1",
-      quest.collectionKey,
-    );
-    await addZoteroItem(origin, zoteroUserId, {
-      collections: [nested],
-      bib: bookBib("Baldwin, James", "Giovanni's Room"),
+    const { username } = quest;
+    const empty = await steerZotero(username, {
+      kind: "add-collection",
+      name: "Later",
+    });
+    const nested = await steerZotero(username, {
+      kind: "add-collection",
+      name: "Chapter 1",
+      parent: quest.collectionKey,
+    });
+    await steerZotero(username, {
+      kind: "add-item",
+      item: {
+        bib: bookBib("Baldwin, James", "Giovanni's Room"),
+        collections: [nested],
+      },
     });
     const emptyPassage = PASSAGE_ID.parse(
       await importZoteroCollection(owner.id, quest.questId, {
         collectionKey: empty,
-        checkmarkTag: undefined,
+        checkable: true,
       }),
     );
     const nestedPassage = PASSAGE_ID.parse(
       await importZoteroCollection(owner.id, quest.questId, {
         collectionKey: nested,
-        checkmarkTag: undefined,
+        checkable: false,
       }),
     );
     const [, , ...added] = await readPassages(owner.id, quest.questId);
@@ -232,28 +253,18 @@ describe("connecting Zotero and adding a List passage", () => {
         }),
       ),
     ).toStrictEqual(["Baldwin, James. Giovanni's Room. Example Press, 2020."]);
-    expect(
-      (
-        await zoteroPassageOf(owner, {
-          questId: quest.questId,
-          listId: emptyPassage,
-        })
-      ).references,
-    ).toStrictEqual([]);
-
-    // A checkable list needs write access, and a missing collection fails.
-    await connectZotero(owner, quest.account, false);
-
     await expect(
-      importZoteroCollection(owner.id, quest.questId, {
-        collectionKey: empty,
-        checkmarkTag: READ,
+      zoteroPassageOf(owner, {
+        questId: quest.questId,
+        listId: emptyPassage,
       }),
-    ).resolves.toBe("no-write-access");
+    ).resolves.toMatchObject({ checkable: true, references: [] });
+
+    // A missing collection adds nothing.
     await expect(
       importZoteroCollection(owner.id, quest.questId, {
         collectionKey: "ZZZZZZZZ",
-        checkmarkTag: undefined,
+        checkable: false,
       }),
     ).resolves.toBe("collection-missing");
     await expect(readPassages(owner.id, quest.questId)).resolves.toHaveLength(

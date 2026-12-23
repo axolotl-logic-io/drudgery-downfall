@@ -21,11 +21,7 @@ async function answerInvitationAction(
   request: unknown,
 ): Promise<MembershipResult> {
   const user = await requireUser();
-  const parsed = ANSWER_REQUEST.safeParse(request);
-  if (!parsed.success) {
-    return { kind: "failed" };
-  }
-  const { questId, accept } = parsed.data;
+  const { questId, accept } = ANSWER_REQUEST.parse(request);
   let answer: "accept" | "decline" = "decline";
   if (accept) {
     answer = "accept";
@@ -82,11 +78,8 @@ async function removeFromGrimoireAction(
   request: unknown,
 ): Promise<GrimoireActionResult> {
   const user = await requireUser();
-  const remove = REMOVE_REQUEST.safeParse(request).data;
-  if (
-    remove === undefined ||
-    (await removeFromGrimoire(user.id, remove)) === "missing"
-  ) {
+  const remove = REMOVE_REQUEST.parse(request);
+  if ((await removeFromGrimoire(user.id, remove)) === "missing") {
     return { kind: "problem", text: GRIMOIRE_MEMBERS_COPY.failed };
   }
   return { kind: "saved", message: GRIMOIRE_MEMBERS_COPY.removed };

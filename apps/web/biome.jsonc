@@ -154,7 +154,6 @@
     },
     {
       "includes": [
-        "src/server/features/zotero/zotero-sync-send.ts",
         "test/acceptance/move-between-grimoires.spec.ts",
         "test/component-integration/app/dev-server.server.test.ts"
       ],

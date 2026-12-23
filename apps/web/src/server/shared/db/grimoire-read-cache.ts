@@ -5,12 +5,8 @@
 // the first row the read would find, expires it. A read that depends on today
 // is kept until the next midnight of the quests it reads
 // (src/server/shared/db/grimoire-today.ts).
-import { eq, inArray, or, type SQL, type SQLWrapper, sql } from "drizzle-orm";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import { or, type SQL, type SQLWrapper, sql } from "drizzle-orm";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireOpenTo,
@@ -18,7 +14,6 @@ import {
 } from "@/server/shared/db/owner-scope.ts";
 import { expireReads, keepRead } from "@/server/shared/db/read-cache.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
-import { zoteroNotes } from "@/server/shared/db/tables/zotero.ts";
 
 // Seconds from an instant to the next midnight in a time zone, at least one.
 // Midnight becomes an instant before the subtraction, because a day when the
@@ -28,12 +23,8 @@ function secondsToMidnight(instant: SQL, timeZone: SQLWrapper): SQL<number> {
 }
 
 interface OpenGrimoire {
-  readonly id: string;
+  readonly id: GrimoireId;
   readonly secondsLeft: number;
-}
-
-function grimoireIds(rows: readonly { readonly id: string }[]): GrimoireId[] {
-  return rows.flatMap(({ id }) => GRIMOIRE_ID.safeParse(id).data ?? []);
 }
 
 function soonestMidnight(open: readonly OpenGrimoire[]): number | undefined {
@@ -51,42 +42,28 @@ function keepReadToday(
   rows: readonly OpenGrimoire[],
   pending: readonly GrimoireId[] = [],
 ): void {
-  keepRead(user, [...grimoireIds(rows), ...pending], {
+  keepRead(user, [...rows.map(({ id }) => id), ...pending], {
     secondsLeft: soonestMidnight(rows),
   });
 }
 
 // The ids of the quests whose reads show the user's name or day, for the
-// statement that changes them. A reference note can still show the user's
-// name after they leave its quest.
-function accountGrimoireIds(user: UserId): SQL<string[]> {
-  const db = getDb();
-  const affected = db
+// statement that changes them.
+function accountGrimoireIds(user: UserId): SQL<GrimoireId[]> {
+  const affected = getDb()
     .select({ id: quests.id })
     .from(quests)
-    .where(
-      or(
-        grimoireOpenTo(user),
-        grimoirePendingFor(user),
-        inArray(
-          quests.id,
-          db
-            .select({ questId: zoteroNotes.questId })
-            .from(zoteroNotes)
-            .where(eq(zoteroNotes.writtenBy, user)),
-        ),
-      ),
-    );
-  return sql<string[]>`array(${affected})`;
+    .where(or(grimoireOpenTo(user), grimoirePendingFor(user)));
+  return sql<GrimoireId[]>`array(${affected})`;
 }
 
 // Expires reads that show the user's name or their quests' day, given the
 // ids from accountGrimoireIds.
-function expireAccountReads(user: UserId, ids: readonly string[] = []): void {
-  expireReads({
-    accounts: [user],
-    quests: ids.flatMap((id) => GRIMOIRE_ID.safeParse(id).data ?? []),
-  });
+function expireAccountReads(
+  user: UserId,
+  ids: readonly GrimoireId[] = [],
+): void {
+  expireReads({ accounts: [user], quests: ids });
 }
 
 export {

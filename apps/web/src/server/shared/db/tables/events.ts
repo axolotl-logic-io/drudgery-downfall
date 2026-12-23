@@ -8,6 +8,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
+import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
 import { quests } from "./grimoires.ts";
 import { users } from "./users.ts";
 
@@ -23,17 +24,18 @@ export const events = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     event: text("event").notNull(),
-    questId: uuid("quest_id").references(() => quests.id, {
-      onDelete: "set null",
-    }),
+    questId: uuid("quest_id")
+      .$type<GrimoireId>()
+      .references(() => quests.id, { onDelete: "set null" }),
     source: text("source").notNull(),
     // A moved check-off still counts where it was earned for fight replay.
-    earnedQuestId: uuid("earned_quest_id").references(() => quests.id, {
-      onDelete: "set null",
-    }),
+    earnedQuestId: uuid("earned_quest_id")
+      .$type<GrimoireId>()
+      .references(() => quests.id, { onDelete: "set null" }),
     earnedSource: text("earned_source"),
     checkOffDay: date("check_off_day", { mode: "string" }),
     checkOffCadence: text("check_off_cadence", {
@@ -62,6 +64,7 @@ export const sharedHealing = pgTable(
   "shared_healing",
   {
     userId: uuid("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     eventId: uuid("event_id")

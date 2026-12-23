@@ -14,10 +14,9 @@ import {
   passages,
   tasks,
 } from "@/server/shared/db/tables/passages.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   changeAsMember,
   fromHome,
@@ -153,12 +152,11 @@ describe("a write that waits for the quest", () => {
       write: "a task that moves to the member's own quest",
       start: async (shared: SharedTask) => {
         const { id } = await testData(shared.member).quest();
-        const [list] = await readPassages(shared.member.id, id);
-        requireTestCondition(list !== undefined, "Missing list");
+        const own = await startingPassages(shared.member.id, id);
         return await changeAsMember(shared, {
           kind: "move",
           id: shared.task.id,
-          destination: list.id,
+          destination: own.tasks.id,
           destinationGrimoire: id,
         });
       },

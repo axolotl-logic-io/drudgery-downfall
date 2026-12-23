@@ -16,8 +16,8 @@ import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import {
-  addMember,
   ownerWithTwoGrimoires,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
@@ -182,22 +182,18 @@ describe("a grimoire's status", () => {
   });
 
   test("a member removed while their change waits changes nothing", async () => {
-    const [{ owner, first }, member] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
-    await addMember(owner, first.id, member);
+    const { member, quest } = await sharedQuest();
 
     await expect(
-      writeOnceRemoved(member.id, first.id, () =>
-        changeGrimoireStatus(member.id, first.id, "deleted"),
+      writeOnceRemoved(member.id, quest.id, () =>
+        changeGrimoireStatus(member.id, quest.id, "deleted"),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
     await expect(
       getDb()
         .select({ status: quests.status })
         .from(quests)
-        .where(eq(quests.id, first.id)),
+        .where(eq(quests.id, quest.id)),
     ).resolves.toStrictEqual([{ status: "active" }]);
   });
 });

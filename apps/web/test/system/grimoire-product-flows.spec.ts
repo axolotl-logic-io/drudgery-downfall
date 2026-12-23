@@ -9,7 +9,6 @@ import { SITE_COPY } from "@/copy/shared/site.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { quickAdd } from "../support/parts/quick-add/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
@@ -21,7 +20,7 @@ import {
   revisit,
   select,
 } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
 import { signInLinkIn, waitForEmailsTo } from "./outbox.ts";
 
 // The name link of the quest Overview's pinned Tasks list.
@@ -35,13 +34,9 @@ function tasksLink(page: Page): Locator {
 async function pinnedPassage(
   owner: User,
   questId: GrimoireId,
-  input: Parameters<typeof savePassage>[2],
+  input: Parameters<typeof savedPassage>[2],
 ): Promise<void> {
-  const list = await savePassage(owner.id, questId, input);
-  requireTestCondition(
-    typeof list === "object" && "id" in list,
-    `${input.name} was made`,
-  );
+  const list = await savedPassage(owner.id, questId, input);
   expect(await pinPassage(owner.id, questId, list.id, true)).toBe("saved");
 }
 

@@ -12,7 +12,6 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import { paragraphPath } from "@/util/features/essays/essay-path.ts";
 import { EssayDock } from "./essay-dock.tsx";
-import { DOCK_ACTION } from "./essay-dock-classes.ts";
 
 function OutlineTotals({
   words,
@@ -71,26 +70,18 @@ function OutlineDock({
   }
   return (
     <EssayDock label={COPY.dock}>
-      <Link
-        href={writeTo}
-        {...buttonAppearance({ className: DOCK_ACTION, size: "sm" })}
-      >
+      <Link href={writeTo} {...buttonAppearance({ size: "sm" })}>
         <Icon name="pencil" />
         {COPY.write}
       </Link>
       <Link
         href={paragraphPath(address, {})}
-        {...buttonAppearance({
-          className: DOCK_ACTION,
-          size: "sm",
-          variant: "link",
-        })}
+        {...buttonAppearance({ size: "sm", variant: "link" })}
       >
         <Icon name="list-essay" />
         {COPY.paragraph}
       </Link>
       <Button
-        className={DOCK_ACTION}
         ref={sectionRef}
         size="sm"
         variant="secondary"

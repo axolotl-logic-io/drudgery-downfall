@@ -25,11 +25,7 @@ async function changePassagePinAction(
   request: unknown,
 ): Promise<PinActionResult> {
   const user = await requireUser();
-  const input = REQUEST.safeParse(request);
-  if (!input.success) {
-    return { ok: false };
-  }
-  const { questId, change } = input.data;
+  const { questId, change } = REQUEST.parse(request);
   return await pinAction(() => {
     if (change.kind === "pin") {
       return pinPassage(user.id, questId, change.id, change.pinned);

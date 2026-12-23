@@ -169,4 +169,4 @@ function inWorksCitedOrder<
   return keyed.map(({ reference }) => reference);
 }
 
-export { decoded, entryFromBib, inWorksCitedOrder };
+export { entryFromBib, inWorksCitedOrder };

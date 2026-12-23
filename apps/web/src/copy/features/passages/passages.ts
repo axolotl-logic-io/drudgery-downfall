@@ -1,16 +1,13 @@
-import type { SplitCopy } from "@/copy/features/passages/split.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 
 // Every passage kind calls its items tasks.
 function itemCount(count: number): string {
-  if (count === 1) {
-    return "1 task";
-  }
-  return `${formatCount(count)} tasks`;
+  return formatQuantity(count, "task", "tasks");
 }
 
-const SPLIT_COPY: SplitCopy = {
+// The Split dialog's words.
+const SPLIT_COPY = {
   title: "Split task",
   description:
     "Write each part as its own task. The parts replace this task in the same place.",

@@ -5,8 +5,8 @@ import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import {
   addInvitee,
-  addMember,
   addRemovedMember,
+  sharedQuest,
 } from "../../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";
@@ -18,10 +18,8 @@ describe("quest status changes", () => {
     test("a member can delete a quest and the owner's reads update", async () => {
       expect.hasAssertions();
 
-      const [owner, member] = await Promise.all([testUser(), testUser()]);
-      const quest = await testData(owner).quest();
+      const { owner, member, quest } = await sharedQuest();
       const deletion = { questId: quest.id, status: "deleted" };
-      await addMember(owner, quest.id, member);
       await signIn(member);
 
       await expect(

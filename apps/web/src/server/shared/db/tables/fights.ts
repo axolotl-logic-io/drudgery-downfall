@@ -8,31 +8,35 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { FightId } from "../../../../domain/features/fights/fight.ts";
+import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
 import { quests } from "./grimoires.ts";
 import { users } from "./users.ts";
 
 const fightRecords = pgTable(
   "fights",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
-    startedBy: uuid("started_by").references(() => users.id, {
-      onDelete: "set null",
-    }),
-    questId: uuid("quest_id").references(() => quests.id, {
-      onDelete: "cascade",
-    }),
+    id: uuid("id").$type<FightId>().primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "cascade" }),
+    startedBy: uuid("started_by")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "set null" }),
+    questId: uuid("quest_id")
+      .$type<GrimoireId>()
+      .references(() => quests.id, { onDelete: "cascade" }),
     monster: text("monster").notNull(),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     deadline: timestamp("deadline", { withTimezone: true }),
     fledAt: timestamp("fled_at", { withTimezone: true }),
-    fledBy: uuid("fled_by").references(() => users.id, {
-      onDelete: "set null",
-    }),
+    fledBy: uuid("fled_by")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "set null" }),
     closedAt: timestamp("closed_at", { withTimezone: true }),
-    closedBy: uuid("closed_by").references(() => users.id, {
-      onDelete: "set null",
-    }),
+    closedBy: uuid("closed_by")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "set null" }),
   },
   (table) => [
     check(

@@ -9,6 +9,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
+import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
 import { quests } from "./grimoires.ts";
 import { users } from "./users.ts";
 
@@ -21,9 +22,11 @@ const grimoireMembers = pgTable(
   "quest_members",
   {
     questId: uuid("quest_id")
+      .$type<GrimoireId>()
       .notNull()
       .references(() => quests.id, { onDelete: "cascade" }),
     userId: uuid("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     joinedAt: timestamp("joined_at", { withTimezone: true })
@@ -49,14 +52,16 @@ const grimoireInvitations = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     questId: uuid("quest_id")
+      .$type<GrimoireId>()
       .notNull()
       .references(() => quests.id, { onDelete: "cascade" }),
     inviteeId: uuid("invitee_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    inviterId: uuid("inviter_id").references(() => users.id, {
-      onDelete: "set null",
-    }),
+    inviterId: uuid("inviter_id")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "set null" }),
     tokenHash: text("token_hash").unique(),
     linkExpiresAt: timestamp("link_expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

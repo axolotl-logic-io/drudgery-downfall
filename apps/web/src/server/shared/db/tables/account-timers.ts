@@ -1,8 +1,10 @@
 import { integer, jsonb, pgTable, uuid } from "drizzle-orm/pg-core";
+import type { UserId } from "../../../../domain/shared/ids.ts";
 import { users } from "./users.ts";
 
 export const accountTimers = pgTable("account_timers", {
   userId: uuid("user_id")
+    .$type<UserId>()
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   revision: integer("revision").notNull(),

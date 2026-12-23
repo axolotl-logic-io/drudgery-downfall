@@ -14,6 +14,13 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type {
+  PassageId,
+  PassageKind,
+} from "../../../../domain/features/passages/passage.ts";
+import type { TaskId } from "../../../../domain/features/passages/task.ts";
+import type { ScheduleColor } from "../../../../domain/features/schedules/passage-schedule.ts";
+import type { GrimoireId } from "../../../../domain/shared/ids.ts";
 import { quests } from "./grimoires.ts";
 
 // Trim the same whitespace as the list name form, including nonbreaking spaces.
@@ -24,15 +31,16 @@ function passageNameKey(name: PgColumn | string): SQL<string> {
 const passages = pgTable(
   "lists",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id").$type<PassageId>().primaryKey().defaultRandom(),
     questId: uuid("quest_id")
+      .$type<GrimoireId>()
       .notNull()
       .references(() => quests.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
     // The passage's kind (src/domain/features/passages/passage.ts). A Zotero
     // List passage is stored as "zotero-collection".
-    type: text("type").notNull(),
+    type: text("type").$type<PassageKind>().notNull(),
     essayWordGoal: integer("essay_word_goal"),
     version: integer("version").notNull().default(0),
     // The list's place among the quest's pinned lists, which its Overview
@@ -62,9 +70,9 @@ const passages = pgTable(
 const tasks = pgTable(
   "list_items",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    questId: uuid("quest_id").notNull(),
-    listId: uuid("list_id").notNull(),
+    id: uuid("id").$type<TaskId>().primaryKey().defaultRandom(),
+    questId: uuid("quest_id").$type<GrimoireId>().notNull(),
+    listId: uuid("list_id").$type<PassageId>().notNull(),
     position: integer("position").notNull(),
     text: text("text").notNull(),
     taskNumber: integer("task_number"),
@@ -111,12 +119,13 @@ const passageSchedules = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     listId: uuid("list_id")
+      .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
     days: integer("days").array().notNull(),
     startMinute: integer("start_minute").notNull(),
     endMinute: integer("end_minute").notNull(),
-    color: integer("color").notNull(),
+    color: integer("color").$type<ScheduleColor>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

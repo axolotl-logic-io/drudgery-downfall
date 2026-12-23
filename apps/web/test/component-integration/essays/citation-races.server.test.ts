@@ -18,7 +18,7 @@ import {
   writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
-import { inTurn, lockEssay, sharedEssay } from "./essay-test-kit.ts";
+import { lockEssay, sharedEssay, writeInTurn } from "./essay-test-kit.ts";
 
 // A paragraph with one citation, and the citation's id.
 async function citedEssay(): Promise<
@@ -48,7 +48,7 @@ describe("a citation that changes while a save waits", () => {
     const { id, version } = first;
     const text = `Roads flooded again. ${citationMarker(citation)}`;
 
-    const [saved, copied, stale] = await inTurn(
+    const [saved, copied, stale] = await writeInTurn(
       address,
       () =>
         saveParagraph(owner.id, address, {

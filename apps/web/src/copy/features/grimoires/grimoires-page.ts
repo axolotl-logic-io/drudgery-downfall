@@ -1,7 +1,7 @@
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { NEW_GRIMOIRE_COPY } from "@/copy/features/grimoires/grimoires.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
 const NAME = "Grimoires";
@@ -10,17 +10,11 @@ const OPEN = "Open";
 const SHOWS = "Shows";
 
 function passageCount(count: number): string {
-  if (count === 1) {
-    return "1 passage";
-  }
-  return `${formatCount(count)} passages`;
+  return formatQuantity(count, "passage", "passages");
 }
 
 function taskCount(count: number): string {
-  if (count === 1) {
-    return "1 open task";
-  }
-  return `${formatCount(count)} open tasks`;
+  return formatQuantity(count, "open task", "open tasks");
 }
 
 const GRIMOIRES_PAGE_COPY = {
@@ -37,12 +31,8 @@ const GRIMOIRES_PAGE_COPY = {
   passageMatches: "Passages and tasks",
   matchCount: PASSAGES_COPY.itemCount,
   pinned: "Pinned grimoires",
-  pinCount: (count: number): string => {
-    if (count === 1) {
-      return "1 grimoire";
-    }
-    return `${formatCount(count)} grimoires`;
-  },
+  pinCount: (count: number): string =>
+    formatQuantity(count, "grimoire", "grimoires"),
   emptyPins: `To show a grimoire here, select ${GRIMOIRE_OVERVIEW_COPY.pinAction} next to it in ${ALL}.`,
   all: ALL,
   // In place of the table while there is no grimoire.

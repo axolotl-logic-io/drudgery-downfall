@@ -1,11 +1,11 @@
-// The owner's Zotero connection with its API key still sealed, for work that
-// reads it beside other rows or ends it later. The key opens only where a
-// request to Zotero needs it.
+// The owner's Zotero connection with its API key. The key stays sealed
+// beside other rows, and opens only where a request to Zotero needs it.
 
 import { and, eq } from "drizzle-orm";
+import type { ZoteroConnection } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { ZoteroKey } from "@/server/features/zotero/api/zotero-request.ts";
 import { openZoteroSecret } from "@/server/features/zotero/api/zotero-secret.ts";
-import type { ZoteroConnectionKey } from "@/server/features/zotero/zotero-key-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   grimoireOwnedBy,
@@ -15,18 +15,18 @@ import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroConnections } from "@/server/shared/db/tables/zotero.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-interface SealedConnection extends Omit<ZoteroConnectionKey, "apiKey"> {
+interface SealedConnection extends ZoteroConnection {
+  readonly zoteroUserId: string;
   readonly sealedKey: string;
 }
 
 type SealedColumns = Pick<
   typeof zoteroConnections,
-  "username" | "writeAccess" | "zoteroUserId"
+  "username" | "zoteroUserId"
 > & { readonly sealedKey: typeof zoteroConnections.apiKey };
 
 const SEALED_CONNECTION: SealedColumns = {
   username: zoteroConnections.username,
-  writeAccess: zoteroConnections.writeAccess,
   zoteroUserId: zoteroConnections.zoteroUserId,
   sealedKey: zoteroConnections.apiKey,
 };
@@ -34,37 +34,52 @@ const SEALED_CONNECTION: SealedColumns = {
 function openConnection(
   owner: UserId,
   { sealedKey, ...connection }: SealedConnection,
-): Promise<ZoteroConnectionKey> {
-  return withAppErrors(
-    "openConnection",
-    async (): Promise<ZoteroConnectionKey> => ({
-      ...connection,
-      apiKey: await openZoteroSecret(sealedKey, { kind: "connection", owner }),
-    }),
+): Promise<ZoteroConnection & ZoteroKey> {
+  return withAppErrors("openConnection", async () => ({
+    ...connection,
+    apiKey: await openZoteroSecret(sealedKey, { kind: "connection", owner }),
+  }));
+}
+
+// The user's connection with its key open, or undefined when they have none.
+async function readZoteroKey(
+  owner: UserId,
+): Promise<(ZoteroConnection & ZoteroKey) | undefined> {
+  const [connection] = await withAppErrors("readZoteroKey", () =>
+    getDb()
+      .select(SEALED_CONNECTION)
+      .from(zoteroConnections)
+      .where(zoteroConnectionOwnedBy(owner)),
   );
+  if (connection === undefined) {
+    return undefined;
+  }
+  return openConnection(owner, connection);
 }
 
 // The connection an import into the owner's quest reads through, or
 // undefined when they have none. "missing" when the quest isn't theirs.
-function readImportConnection(
+async function readImportConnection(
   owner: UserId,
   questId: GrimoireId,
 ): Promise<SealedConnection | undefined | "missing"> {
-  return withAppErrors(
-    "readImportConnection",
-    async (): Promise<SealedConnection | undefined | "missing"> => {
-      const [row] = await getDb()
-        .select({ connection: SEALED_CONNECTION })
-        .from(quests)
-        .leftJoin(zoteroConnections, zoteroConnectionOwnedBy(owner))
-        .where(and(eq(quests.id, questId), grimoireOwnedBy(owner)));
-      if (row === undefined) {
-        return "missing";
-      }
-      return row.connection ?? undefined;
-    },
+  const [row] = await withAppErrors("readImportConnection", () =>
+    getDb()
+      .select({ connection: SEALED_CONNECTION })
+      .from(quests)
+      .leftJoin(zoteroConnections, zoteroConnectionOwnedBy(owner))
+      .where(and(eq(quests.id, questId), grimoireOwnedBy(owner))),
   );
+  if (row === undefined) {
+    return "missing";
+  }
+  return row.connection ?? undefined;
 }
 
 export type { SealedConnection };
-export { openConnection, readImportConnection, SEALED_CONNECTION };
+export {
+  openConnection,
+  readImportConnection,
+  readZoteroKey,
+  SEALED_CONNECTION,
+};

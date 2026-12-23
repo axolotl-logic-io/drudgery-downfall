@@ -14,14 +14,12 @@ import { type SQL, sql } from "drizzle-orm";
 import type { Route } from "next";
 import { z } from "zod";
 import type { PassageSummary } from "@/components/features/passages/passage-summary.ts";
-import { CADENCES } from "@/constants/features/streaks/streaks.ts";
 import {
   PASSAGE_ID,
-  PASSAGE_KIND,
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
-import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import {
   WORKS_CITED_ENTRY,
@@ -29,21 +27,21 @@ import {
 } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { outlineNode } from "@/server/features/essays/essay-nodes.ts";
+import { NODE_ROW, outlineNode } from "@/server/features/essays/essay-nodes.ts";
 import {
   nodesColumn,
   passagesColumn,
   referencesColumn,
   tasksColumn,
 } from "@/server/features/grimoires/folio-columns.ts";
+import { PASSAGE_ROW } from "@/server/features/passages/passage-reads.ts";
+import { TASK_ROW } from "@/server/features/passages/task-reads.ts";
 import {
   tallyColumn,
   toTallies,
 } from "@/server/features/tallies/tally-reads.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import { JSON_INSTANT } from "@/server/shared/db/one-statement.ts";
-import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import {
   outlineBranch,
@@ -80,40 +78,15 @@ const FOLIO_ROW = z.object({
 type FolioRow = Readonly<z.infer<typeof FOLIO_ROW>>;
 
 const PASSAGES = z.array(
-  z.object({
-    id: PASSAGE_ID,
-    name: z.string(),
-    type: PASSAGE_KIND,
-    position: z.number(),
-    version: z.number(),
+  PASSAGE_ROW.extend({
     pinnedPosition: z.number().nullable(),
     pinnedRow: z.number().nullable(),
   }),
 );
 
-const TASKS = z.array(
-  z.object({
-    listId: PASSAGE_ID,
-    id: TASK_ID,
-    text: z.string(),
-    taskNumber: z.number().nullable(),
-    checkedOff: z.boolean(),
-    recurring: z.boolean(),
-    cadence: z.enum(CADENCES),
-    createdAt: JSON_INSTANT,
-  }),
-);
+const TASKS = z.array(TASK_ROW.extend({ listId: PASSAGE_ID }));
 
-const NODES = z.array(
-  z.object({
-    essayId: PASSAGE_ID,
-    id: z.string(),
-    parentId: z.string().nullable(),
-    kind: z.enum(outlineNodes.kind.enumValues),
-    name: z.string().nullable(),
-    content: z.string().nullable(),
-  }),
-);
+const NODES = z.array(NODE_ROW.extend({ essayId: PASSAGE_ID }));
 
 const REFERENCES = z.array(
   z.object({
@@ -204,5 +177,5 @@ function toFolio(
   return { passages: summaries, pins, tallies };
 }
 
-export type { Folio, FolioRow };
+export type { Folio };
 export { FOLIO_ROW, folioColumns, toFolio };

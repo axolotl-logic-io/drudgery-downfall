@@ -37,10 +37,7 @@ async function readPassageSchedulesAction(
   listId: string,
 ): Promise<ScheduleResult> {
   const user = await requireUser();
-  const passage = PASSAGE.safeParse({ questId, listId }).data;
-  if (passage === undefined) {
-    return answer(undefined);
-  }
+  const passage = PASSAGE.parse({ questId, listId });
   return answer(await readPassageSchedules(user.id, passage));
 }
 
@@ -52,21 +49,11 @@ async function savePassageScheduleAction(
   id?: string,
 ): Promise<ScheduleResult> {
   const user = await requireUser();
-  const passage = PASSAGE.safeParse({ questId, listId }).data;
-  const request = SCHEDULE_REQUEST.safeParse(schedule);
-  const scheduleId = SCHEDULE_ID.optional().safeParse(id);
-  if (passage === undefined || !scheduleId.success) {
-    return answer(undefined);
-  }
-  if (!request.success) {
-    let message: string = SCHEDULES_COPY.problems.times;
-    if (request.error.issues[0]?.path[0] === "days") {
-      message = SCHEDULES_COPY.problems.days;
-    }
-    return { ok: false, message };
-  }
+  const passage = PASSAGE.parse({ questId, listId });
+  const request = SCHEDULE_REQUEST.parse(schedule);
+  const scheduleId = SCHEDULE_ID.optional().parse(id);
   return answer(
-    await savePassageSchedule(user.id, passage, request.data, scheduleId.data),
+    await savePassageSchedule(user.id, passage, request, scheduleId),
   );
 }
 
@@ -76,11 +63,8 @@ async function removePassageScheduleAction(
   id: string,
 ): Promise<ScheduleResult> {
   const user = await requireUser();
-  const passage = PASSAGE.safeParse({ questId, listId }).data;
-  const scheduleId = SCHEDULE_ID.safeParse(id).data;
-  if (passage === undefined || scheduleId === undefined) {
-    return answer(undefined);
-  }
+  const passage = PASSAGE.parse({ questId, listId });
+  const scheduleId = SCHEDULE_ID.parse(id);
   return answer(await removePassageSchedule(user.id, passage, scheduleId));
 }
 

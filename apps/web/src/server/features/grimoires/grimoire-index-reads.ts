@@ -6,7 +6,7 @@ import { alias } from "drizzle-orm/pg-core";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
   lastActive,
@@ -62,7 +62,7 @@ interface IndexRow {
   readonly pin: {
     readonly position: number;
     readonly row: number | null;
-    readonly shownPassageIds: unknown;
+    readonly shownPassageIds: readonly PassageId[] | null;
     // As folioColumns gives it.
     readonly folio: unknown;
   } | null;
@@ -113,7 +113,8 @@ function countPassages(user: UserId): SQL<number> {
 }
 
 // A pin's own choice of passages, without those that have left the grimoire.
-const SHOWN_PASSAGE_IDS: SQL<unknown> = sql`case when ${grimoirePins.shownPassageIds} is not null then
+const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> =
+  sql`case when ${grimoirePins.shownPassageIds} is not null then
   to_json(array(
     select selected.id
     from unnest(${grimoirePins.shownPassageIds}) with ordinality as selected(id, position)
@@ -184,14 +185,15 @@ function toPinned(
   if (pin === null) {
     return [];
   }
-  const shownPassageIds = PASSAGE_ID.array()
-    .nullable()
-    .parse(pin.shownPassageIds);
   return [
     {
       position: pin.position,
       pinned: {
-        pin: { id: quest.id, row: pin.row, shownPassageIds },
+        pin: {
+          id: quest.id,
+          row: pin.row,
+          shownPassageIds: pin.shownPassageIds,
+        },
         folio: toFolio(quest, FOLIO_ROW.parse(pin.folio)),
       },
     },
@@ -238,5 +240,4 @@ async function readGrimoireIndex(user: UserId): Promise<GrimoireIndex> {
   });
 }
 
-export type { GrimoireIndex };
 export { readGrimoireIndex };

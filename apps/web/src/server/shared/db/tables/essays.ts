@@ -13,6 +13,10 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { NodeId } from "../../../../domain/features/essays/outline.ts";
+import type { PassageId } from "../../../../domain/features/passages/passage.ts";
+import type { ZoteroReferenceId } from "../../../../domain/features/zotero/zotero.ts";
+import type { UserId } from "../../../../domain/shared/ids.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 import { zoteroReferences } from "./zotero.ts";
@@ -20,19 +24,20 @@ import { zoteroReferences } from "./zotero.ts";
 const outlineNodes = pgTable(
   "essay_outline_nodes",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id").$type<NodeId>().primaryKey().defaultRandom(),
     essayId: uuid("essay_id")
+      .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
-    parentId: uuid("parent_id"),
+    parentId: uuid("parent_id").$type<NodeId>(),
     position: integer("position").notNull(),
     kind: text("kind", { enum: ["topic", "paragraph"] }).notNull(),
     name: text("name"),
     content: text("content"),
     version: integer("version").notNull().default(0),
-    savedBy: uuid("saved_by").references(() => users.id, {
-      onDelete: "set null",
-    }),
+    savedBy: uuid("saved_by")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -75,11 +80,12 @@ const essayCitations = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     nodeId: uuid("node_id")
+      .$type<NodeId>()
       .notNull()
       .references(() => outlineNodes.id, { onDelete: "cascade" }),
-    referenceId: uuid("reference_id").references(() => zoteroReferences.id, {
-      onDelete: "set null",
-    }),
+    referenceId: uuid("reference_id")
+      .$type<ZoteroReferenceId>()
+      .references(() => zoteroReferences.id, { onDelete: "set null" }),
     referenceHref: text("reference_href"),
     workKey: text("work_key").notNull(),
     worksCited: jsonb("works_cited").notNull(),
@@ -98,14 +104,15 @@ const essayWordChanges = pgTable(
       .primaryKey()
       .generatedAlwaysAsIdentity(),
     essayId: uuid("essay_id")
+      .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
-    nodeId: uuid("node_id").references(() => outlineNodes.id, {
-      onDelete: "set null",
-    }),
-    userId: uuid("user_id").references(() => users.id, {
-      onDelete: "set null",
-    }),
+    nodeId: uuid("node_id")
+      .$type<NodeId>()
+      .references(() => outlineNodes.id, { onDelete: "set null" }),
+    userId: uuid("user_id")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "set null" }),
     at: timestamp("at", { withTimezone: true }).notNull(),
     wordsBefore: integer("words_before").notNull(),
     wordsAfter: integer("words_after").notNull(),
@@ -124,6 +131,7 @@ const essayNotes = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     essayId: uuid("essay_id")
+      .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
     text: text("text").notNull(),

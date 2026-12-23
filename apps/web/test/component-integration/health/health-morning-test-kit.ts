@@ -16,7 +16,7 @@ import { GLUTTON } from "../../support/fights-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { seedFight } from "../../support/test-database/fight-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 const TASK_AGE_DAYS = 20;
@@ -49,16 +49,13 @@ async function morning(): Promise<Morning> {
   const quest = await data.quest("Morning");
   const stretch = await data.task(quest, "Stretch", "daily");
   const floss = await data.task(quest, "Floss", "daily");
-  const [tasksPassage] = await readPassages(owner.id, quest.id);
-  if (tasksPassage === undefined) {
-    throw new Error("The starting lists were not saved");
-  }
+  const starting = await startingPassages(owner.id, quest.id);
   await getDb()
     .update(tasks)
     .set({ createdAt: await testDatabaseTime(-TASK_AGE_DAYS) })
     .where(eq(tasks.questId, quest.id));
   await healthFromTwoDaysAgo(owner);
-  return { owner, quest, tasksPassage: tasksPassage.id, stretch, floss };
+  return { owner, quest, tasksPassage: starting.tasks.id, stretch, floss };
 }
 
 // When the fixed-instant tests read: noon UTC on Tuesday 10 March

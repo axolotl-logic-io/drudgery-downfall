@@ -1,4 +1,4 @@
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
 // The Profile page, and the site panel's link to it.
@@ -12,12 +12,8 @@ export const PROFILE_COPY = {
   masteryMeter: (monster: string): string => `${monster} mastery`,
   masteryProgress: (count: number, total: number): string =>
     `${formatCount(count)} of ${formatCount(total)}`,
-  monstersSlain: (total: number): string => {
-    if (total === 1) {
-      return "1 monster slain";
-    }
-    return `${formatCount(total)} monsters slain`;
-  },
+  monstersSlain: (total: number): string =>
+    formatQuantity(total, "monster slain", "monsters slain"),
   slain: (count: number): string => {
     if (count === 0) {
       return "Not yet slain";

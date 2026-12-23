@@ -6,9 +6,8 @@ import {
 import { ReportExperienceTotal } from "@/components/features/experience/experience-feedback.tsx";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
-  AccountLinks,
   PageHeader,
-  VisitorLinks,
+  SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
@@ -24,7 +23,10 @@ interface HeaderAccount {
 async function readHeaderAccount(): Promise<HeaderAccount> {
   const user = await currentUser();
   if (user === undefined) {
-    return { links: <VisitorLinks />, feedback: <ReportExperienceTotal /> };
+    return {
+      links: <SiteLinks signedIn={false} />,
+      feedback: <ReportExperienceTotal />,
+    };
   }
   const [totals, schedule] = await Promise.all([
     readFeedbackTotals(user.id),
@@ -33,7 +35,8 @@ async function readHeaderAccount(): Promise<HeaderAccount> {
   return {
     ...(schedule !== undefined && { schedule }),
     links: (
-      <AccountLinks
+      <SiteLinks
+        signedIn={true}
         quickAdd={
           <QuickAdd
             loadAction={listQuickAddGrimoires}

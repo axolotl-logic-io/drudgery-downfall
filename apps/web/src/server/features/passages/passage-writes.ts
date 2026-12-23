@@ -2,14 +2,11 @@
 // its word goal and the quest it is in. Each takes two statements: the locks,
 // and then one that checks and saves everything.
 import { type SQL, sql } from "drizzle-orm";
-import { z } from "zod";
-import {
-  type NamedPassageSettings,
-  PASSAGE_ID,
-  PASSAGE_KIND,
-  type Passage,
-  type PassageId,
-  type PassageNameConflict,
+import type {
+  NamedPassageSettings,
+  Passage,
+  PassageId,
+  PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
@@ -21,6 +18,7 @@ import {
   movingItems,
   relocatedItems,
 } from "@/server/features/passages/passage-moves.ts";
+import { PASSAGE_ROW } from "@/server/features/passages/passage-reads.ts";
 import {
   type NameConflict,
   nameConflict,
@@ -43,15 +41,7 @@ interface PassageSave {
   readonly destination: GrimoireId;
 }
 
-const SAVED_PASSAGE = z.object({
-  id: PASSAGE_ID,
-  name: z.string(),
-  type: PASSAGE_KIND,
-  position: z.number(),
-  version: z.number(),
-});
-
-// The columns of the saved list, for SAVED_PASSAGE.
+// The columns of the saved list, for PASSAGE_ROW.
 const SAVED_COLUMNS: SQL = sql`id, name, type, position, version`;
 
 type SavedPassage = Passage | PassageNameConflict | "missing";
@@ -73,7 +63,7 @@ function savedPassage(row: SavedRow | undefined): SavedPassage {
   if (row.passage === null) {
     return "missing";
   }
-  return SAVED_PASSAGE.parse(row.passage);
+  return PASSAGE_ROW.parse(row.passage);
 }
 
 // Where a list goes in the quest it arrives in: last, and pinned when it is

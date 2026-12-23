@@ -2,10 +2,11 @@
 // button can't do its work.
 import { describe, expect, test, vi } from "vitest";
 import {
-  discardZoteroChangesAction,
   removeZoteroPassageAction,
+  syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
 import {
+  createZoteroPassageAction,
   disconnectZoteroAction,
   saveZoteroPassageSettingsAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
@@ -21,32 +22,21 @@ import {
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
-import { READ, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
+import { formOf, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 // The longest name a list may have.
 const PASSAGE_NAME_MAX = 80;
 const NAME_PROBLEM = /^name — /u;
 
 async function signedInGrimoire(): Promise<ZoteroGrimoire> {
-  const quest = await zoteroGrimoire(await testUser(), {
-    items: TWO_BOOKS,
-    tag: READ,
-  });
+  const quest = await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
   await signIn(quest.owner);
   return quest;
 }
 
-function settingsForm(fields: Readonly<Record<string, string>>): FormData {
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) {
-    form.set(name, value);
-  }
-  return form;
-}
-
 describe("use_case_storage_unavailable: Zotero buttons", () => {
   test.each([
-    ["Discard", discardZoteroChangesAction],
+    ["Sync", syncZoteroPassageAction],
     ["Remove", removeZoteroPassageAction],
     ["Disconnect", disconnectZoteroAction],
   ])(
@@ -87,58 +77,38 @@ describe("use_case_storage_unavailable: Zotero buttons", () => {
       message: ZOTERO_COPY.settings.unavailable,
     });
   });
-
-  test("discarding says that the changes are gone", async () => {
-    const { questId, listId } = await signedInGrimoire();
-
-    await expect(
-      discardZoteroChangesAction(questId, listId),
-    ).resolves.toStrictEqual({
-      ok: true,
-      message: ZOTERO_COPY.settings.discarded,
-    });
-  });
 });
 
-describe("use_case_change_zotero_checkmark_tag: what the form names", () => {
-  test("a name that is too long is the name's problem, not the tag's", async () => {
+describe("use_case_change_zotero_passage_settings: what the form names", () => {
+  test("a name that is too long is the name's problem", async () => {
     const { questId, listId } = await signedInGrimoire();
     const name = "A name".repeat(PASSAGE_NAME_MAX);
 
     const answer = await saveZoteroPassageSettingsAction(
       {},
-      settingsForm({ questId, listId, name, checkable: "on", tag: READ }),
+      formOf({ questId, listId, name, checkable: "on" }),
     );
 
-    expect(answer.draft).toMatchObject({ name });
+    expect(answer.draft).toMatchObject({ name, checkable: "on" });
     expect(answer.error).toMatch(NAME_PROBLEM);
   });
 
-  test("a list that can't be named is no longer available", async () => {
+  test("a list that is gone is no longer available", async () => {
     const { questId } = await signedInGrimoire();
 
     await expect(
       saveZoteroPassageSettingsAction(
         {},
-        settingsForm({ questId, listId: "gone", name: "Reading" }),
+        formOf({ questId, listId: crypto.randomUUID(), name: "Reading" }),
       ),
     ).resolves.toMatchObject({ error: ZOTERO_COPY.settings.unavailable });
   });
 
-  test("a checkable list needs a tag it can use", async () => {
-    const { questId, listId } = await signedInGrimoire();
+  test("a new list needs a collection", async () => {
+    const { questId } = await signedInGrimoire();
 
     await expect(
-      saveZoteroPassageSettingsAction(
-        {},
-        settingsForm({
-          questId,
-          listId,
-          name: "Reading",
-          checkable: "on",
-          tag: "",
-        }),
-      ),
-    ).resolves.toMatchObject({ error: ZOTERO_COPY.setup.tagProblem });
+      createZoteroPassageAction({}, formOf({ questId })),
+    ).resolves.toMatchObject({ error: ZOTERO_COPY.setup.chooseCollection });
   });
 });

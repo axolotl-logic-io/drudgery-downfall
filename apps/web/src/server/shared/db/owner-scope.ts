@@ -13,12 +13,11 @@
 //
 // A Zotero List passage is reached through its quest like any list:
 // everyone the quest is open to may see its references, checkmarks and
-// sync results, and mark its references, which leaves pending changes that
-// they all share. Only the quest's owner may set it up, change its
-// settings, discard its pending changes, remove it or sync it, which sends
-// those changes to Zotero with the owner's own Zotero connection. A Zotero
-// connection, and an OAuth request that may become one, belong to their
-// user alone, and no page or response shows their keys
+// sync results, and mark its references. Only the quest's owner may set it
+// up, change its settings, remove it or sync it, which reads the owner's
+// library with their own Zotero connection. A Zotero connection, and an
+// OAuth request that may become one, belong to their user alone, and no page
+// or response shows their keys
 // (src/server/features/zotero/zotero-connection-writes.ts).
 //
 // A pending quest invitation is not membership: it opens nothing of the
@@ -48,7 +47,6 @@ import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
-  zoteroNotes,
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
@@ -139,16 +137,6 @@ function zoteroReferenceOwnedBy(owner: UserId): SQL {
   return inArray(zoteroReferences.questId, ownedGrimoireIds(owner));
 }
 
-// A `zotero_notes` row of a quest open to user.
-function zoteroNoteOpenTo(user: UserId): SQL {
-  return inArray(zoteroNotes.questId, openGrimoireIds(user));
-}
-
-// A `zotero_notes` row of a quest owner owns.
-function zoteroNoteOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroNotes.questId, ownedGrimoireIds(owner));
-}
-
 // A `zotero_connections` row of owner's: their own.
 function zoteroConnectionOwnedBy(owner: UserId): SQL {
   return eq(zoteroConnections.userId, owner);
@@ -236,8 +224,6 @@ export {
   taskOpenTo,
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,
-  zoteroNoteOpenTo,
-  zoteroNoteOwnedBy,
   zoteroPassageOpenTo,
   zoteroPassageOwnedBy,
   zoteroReferenceOpenTo,

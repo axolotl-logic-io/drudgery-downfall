@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { UserId } from "../../../../domain/shared/ids.ts";
 import { users } from "./users.ts";
 
 // Better Auth's sessions (src/server/features/accounts/better-auth.ts). The
@@ -12,6 +13,7 @@ export const sessions = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     token: text("token").notNull().unique(),
     userId: uuid("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -43,6 +45,7 @@ export const accounts = pgTable(
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: uuid("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     accessToken: text("access_token"),

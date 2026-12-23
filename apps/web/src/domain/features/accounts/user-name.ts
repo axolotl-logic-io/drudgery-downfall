@@ -10,4 +10,4 @@ type UserNameCheck =
   | { readonly kind: "cleared" }
   | { readonly kind: "refused"; readonly problem: UserNameProblem };
 
-export type { UserNameCheck, UserNameProblem };
+export type { UserNameCheck };

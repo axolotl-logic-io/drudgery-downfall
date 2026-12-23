@@ -13,7 +13,6 @@ import {
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
-import { DialogCancel } from "@/components/base/dialog-actions.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
@@ -22,7 +21,7 @@ import {
 } from "@/components/base/dialog-steps.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert, FormStatus } from "@/components/base/form-message.tsx";
-import { Icon } from "@/components/base/icon.tsx";
+import { ChoiceStep } from "@/components/features/grimoires/choice-step.tsx";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
@@ -45,54 +44,6 @@ const KINDS: readonly PassageKind[] = [
 
 // The dialog's two steps: the passage kind, then what that kind needs.
 type Step = "kind" | "details";
-
-// The first step: the passage kinds as tiles, then Cancel and Next.
-function KindStep({
-  kinds,
-  kind,
-  onChoose,
-  onNext,
-}: {
-  readonly kinds: readonly PassageKind[];
-  readonly kind: PassageKind;
-  readonly onChoose: (kind: PassageKind) => void;
-  readonly onNext: () => void;
-}): JSX.Element {
-  const groupId = useId();
-  const next = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      onNext();
-    },
-    [onNext],
-  );
-  return (
-    <DialogStepForm onSubmit={next}>
-      <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
-        <legend className="sr-only">{COPY.kindLegend}</legend>
-        {kinds.map((option) => (
-          <DialogChoice
-            key={option}
-            group={groupId}
-            value={option}
-            checked={option === kind}
-            icon={`list-${option}`}
-            name={PASSAGES_COPY.kinds[option]}
-            hint={COPY.tiles(option)}
-            onChoose={onChoose}
-          />
-        ))}
-      </fieldset>
-      <DialogStepFoot>
-        <DialogCancel>{COPY.cancel}</DialogCancel>
-        <Button type="submit">
-          {COPY.next}
-          <Icon name="chevron-right" />
-        </Button>
-      </DialogStepFoot>
-    </DialogStepForm>
-  );
-}
 
 // Name the passage. A new essay opens, and any other passage stays on this
 // page, where a notification says that it was made.
@@ -183,6 +134,7 @@ function NewPassageDialog({
   readonly zotero: NewPassageZotero | undefined;
 }): JSX.Element {
   const router = useRouter();
+  const groupId = useId();
   const hasZoteroSetup = zotero?.setup !== undefined;
   const [open, setOpen] = useState(hasZoteroSetup);
   const [kind, setKind] = useState<PassageKind>(() => {
@@ -238,12 +190,23 @@ function NewPassageDialog({
   let body: ReactNode;
   if (step === "kind") {
     body = (
-      <KindStep
-        kinds={kinds}
-        kind={kind}
-        onChoose={setKind}
-        onNext={toDetails}
-      />
+      <ChoiceStep copy={COPY} onNext={toDetails}>
+        <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
+          <legend className="sr-only">{COPY.kindLegend}</legend>
+          {kinds.map((option) => (
+            <DialogChoice
+              key={option}
+              group={groupId}
+              value={option}
+              checked={option === kind}
+              icon={`list-${option}`}
+              name={PASSAGES_COPY.kinds[option]}
+              hint={COPY.tiles(option)}
+              onChoose={setKind}
+            />
+          ))}
+        </fieldset>
+      </ChoiceStep>
     );
   } else if (kind !== "zotero-collection") {
     body = (

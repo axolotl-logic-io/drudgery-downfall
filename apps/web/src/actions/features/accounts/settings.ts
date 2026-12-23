@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { SIGN_IN_PATH } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
-import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";
 import { TIME_ZONE } from "@/domain/features/accounts/time-zone.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   forgetSession,
@@ -15,8 +15,8 @@ import {
   saveTimeZone,
 } from "@/server/features/accounts/users-writes.ts";
 
-const SAVED: SetTimeZoneState = { kind: "saved" };
-const UNKNOWN: SetTimeZoneState = {
+const SAVED: FormState = { kind: "saved" };
+const UNKNOWN: FormState = {
   kind: "invalid",
   message: ACCOUNT_COPY.timeZoneUnknown,
 };
@@ -24,9 +24,9 @@ const UNKNOWN: SetTimeZoneState = {
 // Saves the time zone whose midnight starts the signed-in user's quest
 // days, and those of the quests they own. The form names no user.
 async function setTimeZoneAction(
-  _state: SetTimeZoneState,
+  _state: FormState,
   formData: FormData,
-): Promise<SetTimeZoneState> {
+): Promise<FormState> {
   const user = await requireUser();
   const timeZone = TIME_ZONE.safeParse(formData.get("timeZone"));
   if (

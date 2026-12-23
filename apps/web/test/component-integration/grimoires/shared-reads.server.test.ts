@@ -30,7 +30,7 @@ import {
 } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
-  addMember,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
@@ -39,8 +39,8 @@ import {
   listGrimoirePeople,
   readEssayTools,
   readGrimoireTallies,
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { testEssay } from "../essays/essay-test-kit.ts";
@@ -58,11 +58,7 @@ async function tasksPassageOf(
   user: UserId,
   quest: Grimoire,
 ): Promise<PassageId> {
-  const [tasks] = await readPassages(user, quest.id);
-  if (tasks === undefined) {
-    throw new Error("The quest has no Tasks list");
-  }
-  return tasks.id;
+  return (await startingPassages(user, quest.id)).tasks.id;
 }
 
 // Whether the lifetime ends within a day, as one kept to midnight does.
@@ -75,9 +71,7 @@ function doesEndWithinDay(profile: CacheLifeProfile): boolean {
 
 describe("a shared quest's kept reads", () => {
   test("a member's task expires the owner's lists and Quests", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest("Fox den");
     const listId = await tasksPassageOf(member.id, quest);
 
     await expect(
@@ -100,9 +94,7 @@ describe("a shared quest's kept reads", () => {
   });
 
   test("the owner's rename expires the member's quest and Quests", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest("Fox den");
 
     await expect(
       doesWriteExpireRead(
@@ -119,9 +111,7 @@ describe("a shared quest's kept reads", () => {
   });
 
   test("a removal expires the removed member's reads, which then find nothing", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest("Fox den");
     const listId = await tasksPassageOf(member.id, quest);
 
     await expect(
@@ -149,9 +139,7 @@ describe("a shared quest's kept reads", () => {
   });
 
   test("a removal expires Quests for a member with more quests than cache tags", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest("Fox den");
     await Promise.all(
       Array.from({ length: GRIMOIRES_OVER_TAG_LIMIT }, () =>
         testData(member).quest(),
@@ -200,9 +188,7 @@ describe("a shared quest's kept reads", () => {
   });
 
   test("a member's new name expires the owner's Members tab", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest("Fox den");
 
     await expect(
       doesWriteExpireRead(
@@ -218,9 +204,7 @@ describe("a shared quest's kept reads", () => {
   });
 
   test("the owner's time zone expires the member's counts of today", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member } = await sharedQuest("Fox den");
 
     await expect(
       doesWriteExpireRead(
@@ -235,9 +219,7 @@ describe("a shared quest's kept reads", () => {
   });
 
   test("taking back a check-off expires the experience of whoever gained it", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest("Fox den");
     const task = await testData(owner).task(quest, "Sweep");
     const listId = await tasksPassageOf(owner.id, quest);
     await writePassageContents(member.id, quest.id, listId, {
@@ -283,9 +265,7 @@ describe("a shared quest's kept reads", () => {
   );
 
   test("reads that count today are kept no later than the next midnight", async () => {
-    const [owner, member] = [await testUser(), await testUser()];
-    const quest = await testData(owner).quest("Fox den");
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest("Fox den");
     const essay = await testEssay(owner.id, quest.id, "Tracks");
 
     const reads = [

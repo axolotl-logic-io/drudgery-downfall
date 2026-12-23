@@ -3,6 +3,7 @@
 
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -16,8 +17,8 @@ import {
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
@@ -40,8 +41,8 @@ async function sharedGrimoire(): Promise<{
   readonly users: Readonly<Record<Role, User>>;
   readonly quest: Grimoire;
   readonly otherGrimoire: Grimoire;
-  readonly tasksPassage: Awaited<ReturnType<typeof readPassages>>[number];
-  readonly ideas: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly tasksPassage: Passage;
+  readonly ideas: Passage;
   readonly first: Awaited<ReturnType<typeof readTasksNow>>[number];
   readonly second: Awaited<ReturnType<typeof readTasksNow>>[number];
   readonly version: number;
@@ -68,10 +69,10 @@ async function sharedGrimoire(): Promise<{
     addMember(owner, quest.id, removed),
     addInvitee(owner, quest.id, pending),
   ]);
-  const [tasksPassage, ideas] = await readPassages(owner.id, quest.id);
-  if (tasksPassage === undefined || ideas === undefined) {
-    throw new Error("The starting lists were not saved");
-  }
+  const { tasks: tasksPassage, ideas } = await startingPassages(
+    owner.id,
+    quest.id,
+  );
   await writePassageContents(owner.id, quest.id, tasksPassage.id, {
     kind: "add",
     text: "Wedge clay",

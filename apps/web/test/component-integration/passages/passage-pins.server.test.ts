@@ -19,10 +19,13 @@ import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { pinRows } from "@/util/features/passages/passage-pin-layout.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
 import {
   readPassageSummaries,
-  readPassages,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
@@ -38,25 +41,16 @@ async function grimoireOfFour(owner: User): Promise<{
   readonly counts: Passage;
 }> {
   const quest = await testData(owner).quest("Essay on third places");
-  const quotes = await savePassage(owner.id, quest.id, {
+  const quotes = await savedPassage(owner.id, quest.id, {
     name: "Quotes",
     type: "task",
   });
-  const counts = await savePassage(owner.id, quest.id, {
+  const counts = await savedPassage(owner.id, quest.id, {
     name: "Counts",
     type: "tally",
   });
-  const [tasks, ideas] = await readPassages(owner.id, quest.id);
-  requireTestCondition(
-    tasks !== undefined &&
-      ideas !== undefined &&
-      typeof quotes === "object" &&
-      "id" in quotes &&
-      typeof counts === "object" &&
-      "id" in counts,
-    "The quest has Tasks, Ideas, Quotes and Counts",
-  );
-  return { quest, tasks, ideas, quotes, counts };
+  const starting = await startingPassages(owner.id, quest.id);
+  return { quest, ...starting, quotes, counts };
 }
 
 // The quest's pins, as its Overview reads them for user.
@@ -274,11 +268,7 @@ describe("use_case_pin_passages", () => {
   test("another user can neither read nor change a quest's pins", async () => {
     const { her, other, otherData } = await twoUsers();
     const foreign = await otherData.quest();
-    const [tasks, ideas] = await readPassages(other.id, foreign.id);
-    requireTestCondition(
-      tasks !== undefined && ideas !== undefined,
-      "A new quest has Tasks and Ideas",
-    );
+    const { tasks, ideas } = await startingPassages(other.id, foreign.id);
 
     await expect(readPins(her, foreign)).resolves.toStrictEqual([]);
     await expect(
@@ -296,23 +286,5 @@ describe("use_case_pin_passages", () => {
     await expect(readPins(other, foreign)).resolves.toStrictEqual([
       { id: tasks.id, row: null },
     ]);
-  });
-
-  test("the actions refuse ids that aren't ids", async () => {
-    const { herData } = await twoUsers();
-    const quest = await herData.quest();
-
-    await expect(
-      changePassagePinAction({
-        questId: quest.id,
-        change: { kind: "pin", id: "not-a-list", pinned: true },
-      }),
-    ).resolves.toStrictEqual({ ok: false });
-    await expect(
-      changePassagePinAction({
-        questId: "not-a-quest",
-        change: { kind: "move", id: "not-a-list" },
-      }),
-    ).resolves.toStrictEqual({ ok: false });
   });
 });

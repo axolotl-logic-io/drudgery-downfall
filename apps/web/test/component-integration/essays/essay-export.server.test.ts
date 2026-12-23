@@ -1,53 +1,33 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import {
   readEssayExport,
-  readEssayOutline,
   readParagraphEditor,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
-import { savedParagraph, testEssay } from "./essay-test-kit.ts";
+import { addSection, savedParagraph, testEssay } from "./essay-test-kit.ts";
 
 describe("essay export", () => {
   test("use_case_export_essay", async () => {
     expect.hasAssertions();
 
-    const [owner, member, stranger] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
-    const quest = await testData(owner).quest();
-    await addMember(owner, quest.id, member);
+    const { owner, member, quest } = await sharedQuest();
+    const stranger = await testUser();
     const address = await testEssay(owner.id, quest.id, "Rivers Remembered");
-    await changeOutline(owner.id, address, {
-      kind: "add",
-      node: { kind: "section", name: "Floods" },
-    });
-    await changeOutline(owner.id, address, {
-      kind: "add",
-      node: { kind: "section", name: "Counterarguments" },
-    });
-    const { nodes } = await readEssayOutline(owner.id, address);
-    const section = nodes.find(
-      (node) => node.kind === "section" && node.name === "Floods",
-    );
-    requireTestCondition(section !== undefined, "Section not created");
+    const section = await addSection(owner.id, address, "Floods");
+    await addSection(owner.id, address, "Counterarguments");
 
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {
         text: "The river rose.",
-        inside: section.id,
+        inside: section,
       }),
     );
 
@@ -81,7 +61,7 @@ describe("essay export", () => {
       title: "Rivers Remembered",
       omitted: ["Counterarguments"],
       body: [
-        { id: section.id, kind: "section", depth: 1, text: "Floods" },
+        { id: section, kind: "section", depth: 1, text: "Floods" },
         { id, kind: "paragraph", text: "The river rose (Barry 112)." },
       ],
       worksCited: [{ key: "library:barry", entry: worksCited }],

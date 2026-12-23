@@ -237,8 +237,6 @@ vi.mock(import("@/server/features/zotero/zotero-connection-reads.ts"), () => ({
 }));
 vi.mock(import("@/actions/features/zotero/zotero-actions.ts"), () => ({
   changeZoteroReferenceAction: vi.fn(unmocked("changeZoteroReferenceAction")),
-  discardZoteroChangesAction: vi.fn(unmocked("discardZoteroChangesAction")),
-  saveZoteroNoteAction: vi.fn(unmocked("saveZoteroNoteAction")),
   removeZoteroPassageAction: vi.fn(unmocked("removeZoteroPassageAction")),
   syncZoteroPassageAction: vi.fn(unmocked("syncZoteroPassageAction")),
 }));

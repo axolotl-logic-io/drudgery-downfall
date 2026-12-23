@@ -11,9 +11,8 @@ import { test as base } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open, select } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
 import type { TestData } from "../support/test-database/data-test-kit.ts";
-import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 const PHRASEBOOK = "Buy a Portuguese phrasebook";
 
@@ -36,13 +35,10 @@ const test = base.extend<{ readonly pages: Pages }>({
   ): Promise<void> => {
     const notebook = await testData.quest("Notebook");
     const portuguese = await testData.quest("Learn Portuguese");
-    const [tasks, ideas] = await readPassages(account.id, notebook.id);
-    const [portugueseTasks] = await readPassages(account.id, portuguese.id);
-    requireTestCondition(
-      tasks !== undefined &&
-        ideas !== undefined &&
-        portugueseTasks !== undefined,
-      "The starting lists are present",
+    const { tasks, ideas } = await startingPassages(account.id, notebook.id);
+    const { tasks: portugueseTasks } = await startingPassages(
+      account.id,
+      portuguese.id,
     );
     await ["First task", "Second task", "Third task", PHRASEBOOK].reduce(
       async (previous, text) => {

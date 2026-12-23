@@ -5,17 +5,14 @@ import {
   type TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
 
-interface FollowedTimer {
-  readonly schedule: TimerSchedule;
-  readonly fromMs: number;
-  readonly untilMs?: number | undefined;
-}
-
-const FOLLOWED_TIMER: z.ZodType<FollowedTimer> = z.object({
-  schedule: SCHEDULE,
-  fromMs: INSTANT_MS,
-  untilMs: INSTANT_MS.optional(),
-});
+const FOLLOWED_TIMER = z
+  .object({
+    schedule: SCHEDULE,
+    fromMs: INSTANT_MS,
+    untilMs: INSTANT_MS.optional(),
+  })
+  .readonly();
+type FollowedTimer = z.infer<typeof FOLLOWED_TIMER>;
 
 const FOLLOWED_TIMERS = z.array(FOLLOWED_TIMER).refine((timers) =>
   timers.every(({ fromMs, untilMs }, index) => {

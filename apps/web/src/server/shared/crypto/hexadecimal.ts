@@ -11,7 +11,8 @@ function hexadecimal(bytes: ArrayBuffer | Uint8Array): string {
   ).join("");
 }
 
-// The SHA-256 of the text's UTF-8 bytes, in hexadecimal.
+// The SHA-256 of the text's UTF-8 bytes, in hexadecimal. The site stores the
+// tokens of emailed links in this form.
 async function hexSha256(text: string): Promise<string> {
   return hexadecimal(
     await crypto.subtle.digest("SHA-256", ENCODER.encode(text)),

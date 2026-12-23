@@ -27,14 +27,14 @@ function listFrame(Story: ComponentType): JSX.Element {
 const meta = preview.meta({
   component: SetupStep,
   tags: ["autodocs"],
-  args: { number: 2, state: "now", title: COPY.steps.collection },
+  args: { numeral: "ii", state: "now", title: COPY.steps.collection },
   decorators: [listFrame],
 });
 
 export const Now = meta.story({ args: { children: HINT } });
 
 export const Later = meta.story({
-  args: { number: 3, state: "later", title: CHECKMARKS_TITLE },
+  args: { numeral: "iii", state: "later", title: CHECKMARKS_TITLE },
 });
 
 export const Connected = meta.story({
@@ -60,10 +60,10 @@ export const AllSteps = meta.story({
   render: () => (
     <>
       <ConnectedStep username={USERNAME} />
-      <SetupStep number={2} state="now" title={COPY.steps.collection}>
+      <SetupStep numeral="ii" state="now" title={COPY.steps.collection}>
         {HINT}
       </SetupStep>
-      <SetupStep number={3} state="later" title={CHECKMARKS_TITLE} />
+      <SetupStep numeral="iii" state="later" title={CHECKMARKS_TITLE} />
     </>
   ),
 });

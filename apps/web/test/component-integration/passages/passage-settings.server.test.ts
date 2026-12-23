@@ -8,6 +8,7 @@ import { readExperience } from "../../support/test-database/experience-test-kit.
 import {
   readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { formOf } from "../test-database/form-test-kit.ts";
@@ -80,11 +81,7 @@ describe("list settings", () => {
   test("use_case_passage_kinds", async () => {
     const owner = await testUser();
     const { id: questId } = await testData(owner).quest("Garden");
-    const [tasks, ideas] = await readPassages(owner.id, questId);
-    requireTestCondition(
-      tasks !== undefined && ideas !== undefined,
-      "The starting lists were not saved",
-    );
+    const { tasks, ideas } = await startingPassages(owner.id, questId);
     await signIn(owner);
     function settings(list: Passage, type: string): Record<string, string> {
       return {
@@ -175,10 +172,9 @@ describe("list settings", () => {
     const { her: owner, herData: data, other: stranger } = await twoUsers();
     const quest = await data.quest("Workshop");
     const { id: questId } = quest;
-    const [source, destination] = await readPassages(owner.id, questId);
-    requireTestCondition(
-      source !== undefined && destination !== undefined,
-      "The starting lists were not saved",
+    const { tasks: source, ideas: destination } = await startingPassages(
+      owner.id,
+      questId,
     );
 
     const second = await data.task(quest, "Second");

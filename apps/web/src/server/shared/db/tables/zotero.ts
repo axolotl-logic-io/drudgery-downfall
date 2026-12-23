@@ -13,21 +13,29 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads this file without the @/ alias.
+import type { PassageId } from "../../../../domain/features/passages/passage.ts";
+import type {
+  SyncResult,
+  Unavailable,
+  WorksCitedEntry,
+  ZoteroReferenceId,
+} from "../../../../domain/features/zotero/zotero.ts";
+import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 
 // A user's Zotero connection: the API key that Zotero's OAuth flow gave
 // Drudgery's Downfall for their personal library, which never leaves the server.
-// write_access says whether the key may change the library. A row goes when
-// its user disconnects or Drudgery's Downfall learns that the key no longer works.
+// A row goes when its user disconnects or Drudgery's Downfall learns that the
+// key no longer works.
 const zoteroConnections = pgTable("zotero_connections", {
   userId: uuid("user_id")
+    .$type<UserId>()
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   zoteroUserId: text("zotero_user_id").notNull(),
   username: text("username").notNull(),
   apiKey: text("api_key").notNull(),
-  writeAccess: boolean("write_access").notNull(),
   connectedAt: timestamp("connected_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -41,6 +49,7 @@ const zoteroAuthorizations = pgTable(
     token: text("token").primaryKey(),
     secret: text("secret").notNull(),
     userId: uuid("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     returnTo: text("return_to").notNull(),
@@ -54,32 +63,29 @@ const zoteroAuthorizations = pgTable(
 // The Zotero side of a Zotero List passage (a lists row of that type):
 // the collection it imports from its owner's personal library, and how its
 // last sync went. custom_name stops the list from following the
-// collection's renames. checkmark_tag is null unless the list is checkable;
-// tag_read names the tag whose checkmarks the references last read, so
-// checkmarks show only while it is the checkmark tag. sync_started_at holds
-// the time a running sync began. unavailable says why the collection can't
-// be reached, until a sync reaches it. last_sync is the latest sync's
-// result (src/domain/features/zotero/zotero.ts), with the notes whose adding Zotero
-// didn't answer (zotero-sync-state.ts). reordered says someone in the quest has
-// moved a reference, so syncs keep the references' order rather than
+// collection's renames. checkable says whether the references show
+// checkmarks. sync_started_at holds the time a running sync began.
+// unavailable says why the collection can't be reached, until a sync reaches
+// it. last_sync is the latest sync's result
+// (src/domain/features/zotero/zotero.ts). reordered says someone in the quest
+// has moved a reference, so syncs keep the references' order rather than
 // setting Works Cited order.
 const zoteroPassages = pgTable(
   "zotero_lists",
   {
-    listId: uuid("list_id").primaryKey(),
-    questId: uuid("quest_id").notNull(),
+    listId: uuid("list_id").$type<PassageId>().primaryKey(),
+    questId: uuid("quest_id").$type<GrimoireId>().notNull(),
     zoteroUserId: text("zotero_user_id").notNull(),
     collectionKey: text("collection_key").notNull(),
     collectionName: text("collection_name").notNull(),
     customName: boolean("custom_name").notNull().default(false),
-    checkmarkTag: text("checkmark_tag"),
-    tagRead: text("tag_read"),
+    checkable: boolean("checkable").notNull().default(false),
     syncedAt: timestamp("synced_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
     syncStartedAt: timestamp("sync_started_at", { withTimezone: true }),
-    unavailable: text("unavailable"),
-    lastSync: jsonb("last_sync").notNull(),
+    unavailable: text("unavailable").$type<Unavailable>(),
+    lastSync: jsonb("last_sync").$type<SyncResult>().notNull(),
     reordered: boolean("reordered").notNull().default(false),
   },
   (table) => [
@@ -96,30 +102,26 @@ const zoteroPassages = pgTable(
 
 // A reference that a Zotero List passage imported: one bibliographic
 // item directly in the collection, as its Works Cited entry. position is its
-// place in the list, which people in the quest may change. checked is the
-// item's checkmark as the last sync read it, or null before a sync read the
-// checkmark tag. pending is the checkmark that the next sync sends to
-// Zotero, or null when there is none; mark_revision counts the marks made
-// on it, so a sync can tell a mark made while it ran. buried says someone
-// in the quest set the reference aside under the list's Buried section; it
-// stays in Drudgery's Downfall, and the reference keeps its position meanwhile.
+// place in the list, which people in the quest may change. checked is its
+// checkmark. buried says someone in the quest set the reference aside under
+// the list's Buried section, and the reference keeps its position meanwhile.
+// Zotero has neither: syncs keep both.
 const zoteroReferences = pgTable(
   "zotero_references",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    questId: uuid("quest_id").notNull(),
+    id: uuid("id").$type<ZoteroReferenceId>().primaryKey().defaultRandom(),
+    questId: uuid("quest_id").$type<GrimoireId>().notNull(),
     listId: uuid("list_id")
+      .$type<PassageId>()
       .notNull()
       .references(() => zoteroPassages.listId, { onDelete: "cascade" }),
     itemKey: text("item_key").notNull(),
     position: integer("position").notNull(),
-    entry: jsonb("entry").notNull(),
+    entry: jsonb("entry").$type<WorksCitedEntry>().notNull(),
     searchText: text("search_text").notNull(),
     defaultCitationText: text("default_citation_text"),
     href: text("href"),
-    checked: boolean("checked"),
-    pending: boolean("pending"),
-    markRevision: integer("mark_revision").notNull().default(0),
+    checked: boolean("checked").notNull().default(false),
     buried: boolean("buried").notNull().default(false),
   },
   (table) => [
@@ -134,49 +136,9 @@ const zoteroReferences = pgTable(
   ],
 );
 
-// A note on a reference of a Zotero List passage: a child note of the
-// reference's item in Zotero, or one written in Drudgery's Downfall that waits
-// for the next sync to add it. note_key and version are the Zotero note's,
-// null until a sync adds it. text is the note as the last sync left it,
-// empty before then; plain says the note has no formatting, so it may be
-// edited here. pending is the text the next sync sends, or null when there
-// is none; revision counts the edits made to it, so a sync can tell an edit
-// made while it ran. written_by is who last wrote the note here, or null
-// for a note written in Zotero.
-const zoteroNotes = pgTable(
-  "zotero_notes",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    questId: uuid("quest_id").notNull(),
-    listId: uuid("list_id")
-      .notNull()
-      .references(() => zoteroPassages.listId, { onDelete: "cascade" }),
-    itemKey: text("item_key").notNull(),
-    noteKey: text("note_key"),
-    version: integer("version"),
-    position: integer("position").notNull(),
-    text: text("text").notNull(),
-    plain: boolean("plain").notNull(),
-    pending: text("pending"),
-    revision: integer("revision").notNull().default(0),
-    writtenBy: uuid("written_by").references(() => users.id, {
-      onDelete: "set null",
-    }),
-  },
-  (table) => [
-    uniqueIndex("zotero_notes_list_note_idx").on(table.listId, table.noteKey),
-    index("zotero_notes_list_item_idx").on(
-      table.listId,
-      table.itemKey,
-      table.position,
-    ),
-  ],
-);
-
 export {
   zoteroAuthorizations,
   zoteroConnections,
-  zoteroNotes,
   zoteroPassages,
   zoteroReferences,
 };

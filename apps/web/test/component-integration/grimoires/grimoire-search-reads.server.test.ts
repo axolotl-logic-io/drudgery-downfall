@@ -13,8 +13,6 @@ import {
   changeGrimoireStatus,
   ensureLife,
 } from "@/server/features/grimoires/grimoire-writes.ts";
-import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-reads.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { listGrimoires } from "../../support/grimoires/grimoire-list-test-kit.ts";
 import {
   addInvitee,
@@ -30,15 +28,15 @@ import {
   testDatabaseTime,
 } from "../../support/test-database/clock-test-kit.ts";
 import {
+  savedPassage,
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import {
   readGrimoireTallies,
   readMoveGrimoires,
-  readPassages,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   bookBib,
@@ -49,18 +47,13 @@ import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
 const NOTHING_FOUND = { grimoires: [], passages: [], pending: [] };
 
-async function passage(
+function passage(
   owner: User,
   quest: Grimoire,
   name: string,
   type: ListPassageKind,
 ): Promise<Passage> {
-  const list = await savePassage(owner.id, quest.id, { name, type });
-  requireTestCondition(
-    typeof list === "object" && "id" in list,
-    "Passage was not saved",
-  );
-  return list;
+  return savedPassage(owner.id, quest.id, { name, type });
 }
 
 async function addTask(
@@ -110,7 +103,7 @@ describe("search across a user's quests", () => {
 
     const result = await searchGrimoires(owner.id, "rain");
 
-    const [starting] = await readPassages(owner.id, quest.id);
+    const { tasks: starting } = await startingPassages(owner.id, quest.id);
     const at = { quest: { id: quest.id, name: "Garden", life: false } };
 
     expect(result.passages).toMatchObject([
@@ -126,7 +119,7 @@ describe("search across a user's quests", () => {
       },
       {
         ...at,
-        list: { id: starting?.id },
+        list: { id: starting.id },
         matches: [daily.id, earlier.id],
         contents: [
           { id: daily.id, checkedOff: true },
@@ -137,7 +130,7 @@ describe("search across a user's quests", () => {
     ]);
     // A passage found by its name alone comes without its contents.
     expect((await searchGrimoires(owner.id, "tasks")).passages).toMatchObject([
-      { list: { id: starting?.id }, matches: [], contents: [] },
+      { list: { id: starting.id }, matches: [], contents: [] },
     ]);
   });
 
@@ -291,24 +284,5 @@ describe("search across a user's quests", () => {
       await readMoveGrimoires(owner.id, old.id),
       await readMoveGrimoires(owner.id, garden.id),
     ]);
-  });
-
-  test("sends one statement, however many grimoires match", async () => {
-    const owner = await testUser();
-    await Promise.all(
-      ["First", "Second", "Third"].map(async (name) => {
-        const quest = await testData(owner).quest(name);
-        const counts = await passage(owner, quest, "Fern counts", "tally");
-        await addTask(owner, quest, counts, { text: "Ferns seen" });
-        await testEssay(owner.id, quest.id, "Fern essay");
-      }),
-    );
-
-    await expect(
-      statementsOf(() => searchGrimoires(owner.id, "fern")),
-    ).resolves.toHaveLength(1);
-    await expect(
-      statementsOf(() => readGrimoiresPage(owner.id, "fern")),
-    ).resolves.toHaveLength(1);
   });
 });

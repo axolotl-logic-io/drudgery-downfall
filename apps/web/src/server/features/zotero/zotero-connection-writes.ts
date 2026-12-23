@@ -5,7 +5,7 @@
 // holds no key.
 
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
-import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroAccess } from "@/server/features/zotero/api/zotero-oauth.ts";
 import {
   openZoteroSecret,
@@ -112,7 +112,7 @@ function takeZoteroAuthorization(
   );
 }
 
-// Puts the sealed key and its access in place of the user's connection, and
+// Puts the sealed key and its account in place of the user's connection, and
 // answers the sealed key that was there, or null. Undefined when another
 // connection was added after this statement began: its key isn't known yet,
 // so the statement leaves it, and tx holds it for the next try.
@@ -123,7 +123,6 @@ async function replaceConnection(
     readonly apiKey: string;
     readonly zoteroUserId: string;
     readonly username: string;
-    readonly writeAccess: boolean;
   },
 ): Promise<string | null | undefined> {
   const earlier = tx
@@ -162,9 +161,7 @@ async function saveZoteroConnection(
     async (tx): Promise<string | undefined> => {
       const connection = {
         apiKey: await sealZoteroSecret(apiKey, { kind: "connection", owner }),
-        zoteroUserId: access.zoteroUserId,
-        username: access.username,
-        writeAccess: access.write,
+        ...access,
       };
       let earlier = await replaceConnection(tx, owner, connection);
       if (earlier === undefined) {
@@ -192,7 +189,7 @@ async function saveZoteroConnection(
 
 interface EndedConnection {
   readonly sealedKey: string;
-  readonly quests: readonly string[];
+  readonly quests: readonly GrimoireId[];
 }
 
 // Ends the user's connection, or only the one with the sealed key when one
@@ -230,7 +227,7 @@ async function endConnection(
     .returning({ questId: zoteroPassages.questId });
   const { rows } = await tx.execute<{
     sealedKey: string;
-    quests: readonly string[];
+    quests: readonly GrimoireId[];
   }>(sql`
     with ended as ${ended}, closed as ${closed}
     select api_key as "sealedKey",
@@ -238,15 +235,6 @@ async function endConnection(
     from ended
   `);
   return rows[0];
-}
-
-function expireConnection(owner: UserId, { quests }: EndedConnection): void {
-  expireReads({
-    accounts: [owner],
-    quests: quests.flatMap(
-      (questId) => GRIMOIRE_ID.safeParse(questId).data ?? [],
-    ),
-  });
 }
 
 // Ends the user's connection once Zotero refused its key, unless they
@@ -262,7 +250,7 @@ async function endZoteroConnection(
   if (ended === undefined) {
     return "missing";
   }
-  expireConnection(owner, ended);
+  expireReads({ accounts: [owner], quests: ended.quests });
   return "ended";
 }
 
@@ -284,7 +272,7 @@ async function takeZoteroConnection(
     return connection;
   });
   if (ended !== undefined) {
-    expireConnection(owner, ended);
+    expireReads({ accounts: [owner], quests: ended.quests });
   }
   return apiKey;
 }

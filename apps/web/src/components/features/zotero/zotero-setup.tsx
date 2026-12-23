@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type JSX, type ReactNode, useState } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { createZoteroPassageAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { Button } from "@/components/base/button.tsx";
 import { DialogStepFoot } from "@/components/base/dialog-steps.tsx";
@@ -33,13 +33,11 @@ function CreateForm({
   questId,
   username,
   collections,
-  writeAccess,
   shared,
 }: {
   readonly questId: GrimoireId;
   readonly username: string;
   readonly collections: readonly CollectionNode[];
-  readonly writeAccess: boolean;
   readonly shared: boolean;
 }): JSX.Element {
   const { state, form, pending } = useFormAction(
@@ -50,60 +48,38 @@ function CreateForm({
       error: GRIMOIRE_OVERVIEW_COPY.newPassage.failed,
     }),
   );
-  const {
-    collectionKey: collectionDraft,
-    tag: tagDraft,
-    checkable: checkableDraft,
-  } = state.draft ?? {};
-  const [checkable, setCheckable] = useState<boolean>(checkableDraft === "on");
-  const blocked = checkable && !writeAccess;
+  const { collectionKey, checkable } = state.draft ?? {};
   const problem = state.error;
   let createLabel: string = COPY.create;
   if (pending) {
     createLabel = COPY.creating;
   }
   return (
-    <>
-      <Stack as="form" {...form} gap={3} aria-label={COPY.title}>
-        <input name="questId" type="hidden" value={questId} />
-        <ol className="m-0 flex list-none flex-col p-0">
-          <ConnectedStep username={username} />
-          <SetupStep number={2} state="now" title={STEPS.collection}>
-            <Stack as="fieldset" gap={1}>
-              <legend className="sr-only">{COPY.collection}</legend>
-              <FieldHint>{COPY.collectionHint}</FieldHint>
-              <div className="max-h-52 overflow-y-auto rounded-control border border-line bg-field p-1 inset-shadow-collection-field">
-                <CollectionTree nodes={collections} chosen={collectionDraft} />
-              </div>
-            </Stack>
-          </SetupStep>
-          <SetupStep number={3} state="later" title={<CheckmarksTitle />}>
-            <CheckableFields
-              checkable={checkable}
-              tag={tagDraft}
-              onCheckable={setCheckable}
-              offHint={STEPS.checkmarksOff}
-            />
-            {blocked === true && <Notice>{COPY.needsWrite}</Notice>}
-          </SetupStep>
-        </ol>
-        {shared === true && <Notice>{COPY.shared}</Notice>}
-        {problem !== undefined && <Alert>{problem}</Alert>}
-        <DialogStepFoot>
-          <Button type="submit" disabled={pending || blocked} busy={pending}>
-            {createLabel}
-          </Button>
-        </DialogStepFoot>
-      </Stack>
-      {blocked === true && (
-        <ReconnectForm
-          questId={questId}
-          section="zotero"
-          write={true}
-          label={COPY.connectWithWrite}
-        />
-      )}
-    </>
+    <Stack as="form" {...form} gap={3} aria-label={COPY.title}>
+      <input name="questId" type="hidden" value={questId} />
+      <ol className="m-0 flex list-none flex-col p-0">
+        <ConnectedStep username={username} />
+        <SetupStep numeral="ii" state="now" title={STEPS.collection}>
+          <Stack as="fieldset" gap={1}>
+            <legend className="sr-only">{COPY.collection}</legend>
+            <FieldHint>{COPY.collectionHint}</FieldHint>
+            <div className="max-h-52 overflow-y-auto rounded-control border border-line bg-field p-1 inset-shadow-collection-field">
+              <CollectionTree nodes={collections} chosen={collectionKey} />
+            </div>
+          </Stack>
+        </SetupStep>
+        <SetupStep numeral="iii" state="later" title={<CheckmarksTitle />}>
+          <CheckableFields defaultChecked={checkable === "on"} />
+        </SetupStep>
+      </ol>
+      {shared === true && <Notice>{COPY.shared}</Notice>}
+      {problem !== undefined && <Alert>{problem}</Alert>}
+      <DialogStepFoot>
+        <Button type="submit" disabled={pending} busy={pending}>
+          {createLabel}
+        </Button>
+      </DialogStepFoot>
+    </Stack>
   );
 }
 
@@ -126,7 +102,7 @@ function WaitingSteps({
     }
   } else {
     connect = (
-      <SetupStep number={1} state="now" title={STEPS.connect}>
+      <SetupStep numeral="i" state="now" title={STEPS.connect}>
         {setup.kind === "not-configured" && (
           <Notice>{ZOTERO_COPY.problems["not-configured"]}</Notice>
         )}
@@ -136,7 +112,6 @@ function WaitingSteps({
             <ReconnectForm
               questId={questId}
               section="zotero"
-              write={true}
               label={COPY.connect}
             />
           </>
@@ -152,10 +127,14 @@ function WaitingSteps({
     <>
       <ol className="m-0 flex list-none flex-col p-0">
         {connect}
-        <SetupStep number={2} state={collectionState} title={STEPS.collection}>
+        <SetupStep
+          numeral="ii"
+          state={collectionState}
+          title={STEPS.collection}
+        >
           {collection}
         </SetupStep>
-        <SetupStep number={3} state="later" title={<CheckmarksTitle />} />
+        <SetupStep numeral="iii" state="later" title={<CheckmarksTitle />} />
       </ol>
       <DialogStepFoot />
     </>
@@ -189,7 +168,6 @@ function ZoteroSetupPanel({
         questId={questId}
         username={setup.connection.username}
         collections={setup.collections}
-        writeAccess={setup.connection.writeAccess}
         shared={shared}
       />
     );

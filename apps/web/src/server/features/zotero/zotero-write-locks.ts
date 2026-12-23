@@ -1,7 +1,7 @@
 // The locks that the owner's writes to a Zotero List passage take: the quest
-// first, then the list, and then its references and notes.
+// first, then the list, and then its references.
 
-import { and, eq, type SQLWrapper } from "drizzle-orm";
+import { and, eq, type SQLWrapper, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -11,6 +11,18 @@ import {
 } from "@/server/shared/db/owner-scope.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
+
+interface PassageAddress {
+  readonly questId: GrimoireId;
+  readonly listId: PassageId;
+}
+
+interface LockedPassage {
+  readonly collectionName: string;
+  readonly customName: boolean;
+  // When a sync took hold of it, as text in full precision.
+  readonly heldSince: string | null;
+}
 
 // The query that locks the owner's quest until tx finishes: its id, or no
 // row when it isn't theirs.
@@ -39,27 +51,31 @@ async function lockOwnedGrimoire(
   return "locked";
 }
 
-// Locks the owner's list until tx finishes: its row, or undefined when it
-// isn't theirs. Members' edits still get in: they take a key share of the
-// list before a reference that this write may be waiting for.
+// Locks the owner's quest, which every change of a list's name locks, and
+// then the list, until tx finishes. Undefined when the list isn't theirs.
 async function lockOwnedZoteroPassage(
   tx: Transaction,
   owner: UserId,
-  questId: GrimoireId,
-  listId: PassageId,
-): Promise<typeof zoteroPassages.$inferSelect | undefined> {
-  const [row] = await tx
-    .select()
+  { questId, listId }: PassageAddress,
+): Promise<LockedPassage | undefined> {
+  const quest = lockingOwnedGrimoire(tx, owner, questId);
+  const [passage] = await tx
+    .select({
+      collectionName: zoteroPassages.collectionName,
+      customName: zoteroPassages.customName,
+      heldSince: sql<string | null>`${zoteroPassages.syncStartedAt}::text`,
+    })
     .from(zoteroPassages)
     .where(
       and(
         eq(zoteroPassages.listId, listId),
-        eq(zoteroPassages.questId, questId),
+        sql`${zoteroPassages.questId} = any(array${quest})`,
         zoteroPassageOwnedBy(owner),
       ),
     )
     .for("no key update");
-  return row;
+  return passage;
 }
 
+export type { PassageAddress };
 export { lockingOwnedGrimoire, lockOwnedGrimoire, lockOwnedZoteroPassage };

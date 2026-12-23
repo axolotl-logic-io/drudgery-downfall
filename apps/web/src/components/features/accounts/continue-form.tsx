@@ -18,17 +18,19 @@ import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts"
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/constants/shared/routes.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/features/accounts/login.ts";
-import type { ContinueSignInState } from "@/domain/features/accounts/continue-sign-in-state.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 
-const IDLE: ContinueSignInState = { kind: "idle" };
+type ContinueState = FormState<never, "invalid" | "error">;
+
+const IDLE: ContinueState = { kind: "idle" };
 function continueSignIn(
-  _previous: ContinueSignInState,
+  _previous: ContinueState,
   form: FormData,
-): Promise<ContinueSignInState> {
+): Promise<ContinueState> {
   return continueSignInAction(form);
 }
-function continueFailed(): ContinueSignInState {
+function continueFailed(): ContinueState {
   return { kind: "error", message: LINK_PAGE_COPY.continueFailed };
 }
 function ContinueForm({

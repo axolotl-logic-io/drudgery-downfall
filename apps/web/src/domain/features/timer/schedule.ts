@@ -4,12 +4,6 @@ import {
   LONGEST_MINUTES,
 } from "@/constants/features/timer/timer.ts";
 
-interface TimerSchedule {
-  readonly workMinutes: number;
-  readonly breakMinutes: number;
-  readonly startMs: number;
-}
-
 const INSTANT_MS = z
   .number()
   .int()
@@ -19,21 +13,23 @@ const INSTANT_MS = z
 // A period's length: a whole number of minutes from 1 up to LONGEST_MINUTES.
 const MINUTES = z.coerce.number().int().min(1).max(LONGEST_MINUTES);
 
+const PERIOD_LENGTHS: {
+  readonly workMinutes: typeof MINUTES;
+  readonly breakMinutes: typeof MINUTES;
+} = { workMinutes: MINUTES, breakMinutes: MINUTES };
+
+const SCHEDULE = z
+  .object({
+    ...PERIOD_LENGTHS,
+    // Milliseconds since the Unix epoch, a whole number from 0.
+    startMs: INSTANT_MS,
+  })
+  .readonly();
+type TimerSchedule = z.infer<typeof SCHEDULE>;
+
 // The durations a schedule is set up with, without its start.
-type TimerDurations = Pick<TimerSchedule, "workMinutes" | "breakMinutes">;
-
-const PERIOD_LENGTHS: Record<keyof TimerDurations, typeof MINUTES> = {
-  workMinutes: MINUTES,
-  breakMinutes: MINUTES,
-};
-
-const SCHEDULE: z.ZodType<TimerSchedule> = z.object({
-  ...PERIOD_LENGTHS,
-  // Milliseconds since the Unix epoch, a whole number from 0.
-  startMs: INSTANT_MS,
-});
-
-const DURATIONS: z.ZodType<TimerDurations> = z.object(PERIOD_LENGTHS);
+const DURATIONS = z.object(PERIOD_LENGTHS).readonly();
+type TimerDurations = z.infer<typeof DURATIONS>;
 
 // Where a timer is at one instant: when its phase began, how long is left,
 // and how much has passed, from 0 up to but not including 1. A schedule

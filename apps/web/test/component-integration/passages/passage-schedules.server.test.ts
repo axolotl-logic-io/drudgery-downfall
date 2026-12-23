@@ -17,7 +17,6 @@ import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedu
 import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { readPassageSchedules } from "@/server/features/schedules/passage-schedule-reads.ts";
 import {
@@ -30,7 +29,10 @@ import {
 } from "@/server/features/schedules/schedule-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
+import {
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
   doesWriteExpireRead,
@@ -53,13 +55,6 @@ interface Setup {
   readonly passage: Passage;
 }
 
-function saved(list: Awaited<ReturnType<typeof savePassage>>): Passage {
-  if (typeof list !== "object" || !("id" in list)) {
-    throw new Error("The passage was not saved");
-  }
-  return list;
-}
-
 function plan(overrides: Partial<ScheduleRequest> = {}): ScheduleRequest {
   return { days: [...EVERY_DAY], ...MORNING, color: 0, ...overrides };
 }
@@ -72,9 +67,10 @@ async function setup(
 ): Promise<Setup> {
   const user = owner ?? (await testUser());
   const grimoire = await testData(user).quest(quest);
-  const passage = saved(
-    await savePassage(user.id, grimoire.id, { name, type: "task" }),
-  );
+  const passage = await savedPassage(user.id, grimoire.id, {
+    name,
+    type: "task",
+  });
   return { owner: user, quest: grimoire, passage };
 }
 
@@ -217,9 +213,10 @@ describe("a passage's schedules", () => {
       kind: "add",
       text: dishes,
     });
-    const notes = saved(
-      await savePassage(owner.id, quest.id, { name: "Notes", type: "tally" }),
-    );
+    const notes = await savedPassage(owner.id, quest.id, {
+      name: "Notes",
+      type: "tally",
+    });
     const tomorrow = (weekdayToday() + 1) % EVERY_DAY.length;
     // The later stretch is saved first, so the card's color comes from the
     // earliest start, not the first schedule saved.

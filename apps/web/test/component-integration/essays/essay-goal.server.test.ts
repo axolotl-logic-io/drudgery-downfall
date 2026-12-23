@@ -3,7 +3,7 @@ import { savePassageAction } from "@/actions/features/passages/passage-actions.t
 import { MAX_ESSAY_WORD_GOAL } from "@/constants/features/essays/essays.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
   readEssayOutline,
@@ -22,12 +22,10 @@ describe("essay word goal", () => {
   test("members share the saved goal, and clearing it reaches both views", async () => {
     expect.hasAssertions();
 
-    const [owner, member] = await Promise.all([testUser(), testUser()]);
-    const { id: questId } = await testData(owner).quest("Transportation");
-    await addMember(owner, questId, member);
-    const address = await testEssay(owner.id, questId, "Night trains");
+    const { owner, member, quest } = await sharedQuest("Transportation");
+    const address = await testEssay(owner.id, quest.id, "Night trains");
     const fields = {
-      questId,
+      questId: quest.id,
       listId: address.essayId,
       type: "essay",
       name: "Night trains",

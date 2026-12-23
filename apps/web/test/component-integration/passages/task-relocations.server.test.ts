@@ -1,15 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
-  checkedNumbers,
-  counts,
-  itemsOf,
-  saved,
-} from "./relocation-test-kit.ts";
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
+import { checkedNumbers, counts, itemsOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
 const YESTERDAY = 86_400_000;
@@ -109,9 +106,10 @@ describe("a task that moves to another quest", () => {
 
   test("keeps its number and check-off in another Tasks passage of its quest", async () => {
     const { owner, origin, tasks: list, task } = await twoGrimoires("daily");
-    const plans = saved(
-      await savePassage(owner.id, origin.id, { name: "Plans", type: "task" }),
-    );
+    const plans = await savedPassage(owner.id, origin.id, {
+      name: "Plans",
+      type: "task",
+    });
     await writePassageContents(owner.id, origin.id, list.id, {
       kind: "check",
       id: task.id,
@@ -138,9 +136,10 @@ describe("a task that moves to another quest", () => {
 
   test("stays where it is when it is sent to its own passage or to an essay", async () => {
     const { owner, origin, tasks: list, task } = await twoGrimoires();
-    const essay = saved(
-      await savePassage(owner.id, origin.id, { name: "Draft", type: "essay" }),
-    );
+    const essay = await savedPassage(owner.id, origin.id, {
+      name: "Draft",
+      type: "essay",
+    });
 
     await expect(
       writePassageContents(owner.id, origin.id, list.id, {

@@ -20,10 +20,7 @@ async function markTaskPeriodAction(
   request: unknown,
 ): Promise<GrimoireActionResult<SavedPassageChange>> {
   const user = await requireUser();
-  const mark = MARK_REQUEST.safeParse(request).data;
-  if (mark === undefined) {
-    return { kind: "problem", text: HOME_COPY.markUnavailable };
-  }
+  const mark = MARK_REQUEST.parse(request);
   const { questId } = mark;
   const marked = await markTaskPeriod(user.id, questId, mark);
   if (marked.result === "unavailable") {

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { NOTE_MAX } from "@/constants/features/notes/notes.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readEssayNotes } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -18,10 +18,8 @@ describe("essay notes", () => {
   test("members add, edit and delete notes that everyone in the grimoire sees", async () => {
     expect.hasAssertions();
 
-    const [owner, member] = await Promise.all([testUser(), testUser()]);
-    const { id: questId } = await testData(owner).quest("History");
-    await addMember(owner, questId, member);
-    const address = await testEssay(owner.id, questId, "Enclosure");
+    const { owner, member, quest } = await sharedQuest("History");
+    const address = await testEssay(owner.id, quest.id, "Enclosure");
     const kept = await tagsKeptBy(() => readEssayNotes(owner.id, address));
 
     await signIn(member);

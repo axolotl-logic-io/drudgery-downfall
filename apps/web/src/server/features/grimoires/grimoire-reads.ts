@@ -18,7 +18,7 @@ import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 interface GrimoireRow {
-  readonly id: string;
+  readonly id: GrimoireId;
   readonly name: string;
   readonly createdAt: Date;
   readonly status: GrimoireStatus;
@@ -43,29 +43,20 @@ const GRIMOIRE_COLUMNS: {
   life: quests.life,
 };
 
-// Rows as quests, as viewer reads them. A row whose id is not a UUID is
-// skipped, though the uuid column never holds one.
+// Rows as quests, as viewer reads them.
 function toGrimoires(
   viewer: UserId,
   rows: readonly (GrimoireRow & SharingRow)[],
 ): Grimoire[] {
-  return rows.flatMap((row) => {
-    const questId = GRIMOIRE_ID.safeParse(row.id).data;
-    if (questId === undefined) {
-      return [];
-    }
-    return [
-      {
-        id: questId,
-        name: row.name,
-        startingContext: row.startingContext ?? undefined,
-        createdAt: row.createdAt,
-        status: row.status,
-        life: row.life,
-        sharing: sharingOf(viewer, row),
-      },
-    ];
-  });
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    startingContext: row.startingContext ?? undefined,
+    createdAt: row.createdAt,
+    status: row.status,
+    life: row.life,
+    sharing: sharingOf(viewer, row),
+  }));
 }
 
 // The quest with this id, or undefined if the id is malformed, unknown or

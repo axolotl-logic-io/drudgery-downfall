@@ -12,7 +12,7 @@ import {
   type ZoteroCollection,
 } from "@/server/features/zotero/api/zotero-library.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-request.ts";
-import { readZoteroKey } from "@/server/features/zotero/zotero-key-reads.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { isNextServer, readZoteroClientIfSet } from "@/server/shared/env.ts";
 
@@ -71,10 +71,7 @@ async function readZoteroSetup(owner: UserId): Promise<ZoteroSetup> {
   if (isNextServer()) {
     cacheLife(COLLECTIONS_CACHE_LIFE);
   }
-  const connection: ZoteroConnection = {
-    username: key.username,
-    writeAccess: key.writeAccess,
-  };
+  const connection: ZoteroConnection = { username: key.username };
   try {
     const collections = collectionTree(await readCollections(key));
     return { kind: "connected", connection, collections };

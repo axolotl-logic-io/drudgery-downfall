@@ -6,9 +6,8 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import { readEssayTools } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
@@ -32,15 +31,10 @@ describe("essay words", () => {
   test("use_case_essay_word_count", async () => {
     expect.hasAssertions();
 
-    const [owner, member, outsider] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
+    const { owner, member, quest } = await sharedQuest("Delta history");
+    const outsider = await testUser();
     const zone = "America/Los_Angeles";
     await saveTimeZone(owner.id, zone);
-    const quest = await testData(owner).quest("Delta history");
-    await addMember(owner, quest.id, member);
     const address = await testEssay(owner.id, quest.id, "Rivers Remembered");
     const today = localDate(await testDatabaseTime(), zone);
     const midnight = startOfDate(today, zone);

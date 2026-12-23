@@ -1,48 +1,26 @@
 // The user a stored row holds. Reads, writes and Better Auth's sessions all
 // build users from the users table this way.
-
-import type { AccountState, User } from "@/domain/features/accounts/user.ts";
+import { z } from "zod";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
-import type { users } from "@/server/shared/db/tables/users.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
-// The columns a user is made from.
-type UserRow = Pick<
-  typeof users.$inferSelect,
-  "id" | "email" | "role" | "name" | "accountState" | "timeZone"
->;
+// Better Auth types a user's columns as plain strings, so this gives them
+// their own types back.
+const USER_ROW = z.object({
+  id: USER_ID,
+  email: z.string(),
+  role: z.enum(users.role.enumValues),
+  name: z
+    .string()
+    .nullish()
+    .transform((name) => name ?? undefined),
+  accountState: z.enum(users.accountState.enumValues),
+  timeZone: z.string(),
+});
 
-function userRole(role: string): "user" | "admin" {
-  if (role === "admin") {
-    return "admin";
-  }
-  return "user";
-}
-
-function accountState(state: string): AccountState {
-  if (state === "invited") {
-    return "invited";
-  }
-  return "signed_up";
-}
-
-// The user that the row holds, or undefined if its id is not a UUID, which
-// the uuid column never holds.
-function toUser(row: UserRow | undefined): User | undefined {
-  if (row === undefined) {
-    return undefined;
-  }
-  const id = USER_ID.safeParse(row.id).data;
-  if (id === undefined) {
-    return undefined;
-  }
-  return {
-    id,
-    email: row.email,
-    role: userRole(row.role),
-    name: row.name ?? undefined,
-    accountState: accountState(row.accountState),
-    timeZone: row.timeZone,
-  };
+function toUser(row: unknown): User | undefined {
+  return USER_ROW.optional().parse(row);
 }
 
 export { toUser };

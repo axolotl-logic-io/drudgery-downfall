@@ -22,10 +22,10 @@ import {
   accountOf,
   addMember,
   ownerWithTwoGrimoires,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import {
   testAddress,
   testUser,
@@ -41,41 +41,31 @@ function sharingOf(quests: readonly Grimoire[], id: string): unknown {
 
 describe("use_case_remove_grimoire_member", () => {
   test("a removed member's quest page can't be found", async () => {
-    const [{ owner, first }, member] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
-    await addMember(owner, first.id, member);
+    const { owner, member, quest } = await sharedQuest();
     await removeFromGrimoire(owner.id, {
-      questId: first.id,
+      questId: quest.id,
       person: member.id,
     });
     await signIn(member);
 
-    await expect(getGrimoire(member.id, first.id)).resolves.toBeUndefined();
+    await expect(getGrimoire(member.id, quest.id)).resolves.toBeUndefined();
 
-    await expect(isGrimoirePageNotFound(first.id)).resolves.toBe(true);
+    await expect(isGrimoirePageNotFound(quest.id)).resolves.toBe(true);
   });
 });
 
 describe("how a quest is shared, wherever quests are listed", () => {
   test("the owner's quest with members is shared, a member sees its owner, and private quests stay unmarked", async () => {
-    const [{ owner, first, second }, member] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    const member = await testUser();
     await saveUserName(owner.id, "Rowan Owner");
     await addMember(owner, first.id, member);
     const own = await testData(member).quest();
 
-    const [list] = await readPassages(member.id, first.id);
-    requireTestCondition(
-      list !== undefined,
-      "The member cannot see the quest's starting lists",
-    );
+    const { tasks } = await startingPassages(member.id, first.id);
 
     await expect(
-      writePassageContents(member.id, first.id, list.id, {
+      writePassageContents(member.id, first.id, tasks.id, {
         kind: "add",
         text: "Sketch the shared quest",
       }),
@@ -109,13 +99,9 @@ describe("how a quest is shared, wherever quests are listed", () => {
 
 describe("quest members", () => {
   test("use_case_grimoire_member_powers", async () => {
-    const [{ owner, first }, member, other] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-      testUser(),
-    ]);
-    await addMember(owner, first.id, member);
-    await addMember(owner, first.id, other);
+    const { owner, member, quest } = await sharedQuest();
+    const other = await testUser();
+    await addMember(owner, quest.id, other);
     const name = "Shared work";
     const email = testAddress();
     await signIn(member);
@@ -123,32 +109,32 @@ describe("quest members", () => {
     await expect(
       renameGrimoireAction(
         { kind: "idle" },
-        formOf({ questId: first.id, name }),
+        formOf({ questId: quest.id, name }),
       ),
     ).resolves.toMatchObject({ kind: "saved", name });
     await expect(
-      changeGrimoireStatusAction({ questId: first.id, status: "deleted" }),
+      changeGrimoireStatusAction({ questId: quest.id, status: "deleted" }),
     ).resolves.toBeUndefined();
-    await expect(getGrimoire(owner.id, first.id)).resolves.toMatchObject({
+    await expect(getGrimoire(owner.id, quest.id)).resolves.toMatchObject({
       name,
       status: "deleted",
     });
     await expect(
-      inviteToGrimoireAction({ questId: first.id, email }),
+      inviteToGrimoireAction({ questId: quest.id, email }),
     ).resolves.toMatchObject({ kind: "saved" });
 
     const invitee = await accountOf(email);
 
     await expect(listPendingGrimoires(invitee.id)).resolves.toMatchObject([
-      { questId: first.id },
+      { questId: quest.id },
     ]);
     await expect(
-      removeFromGrimoireAction({ questId: first.id, person: owner.id }),
+      removeFromGrimoireAction({ questId: quest.id, person: owner.id }),
     ).resolves.toMatchObject({ kind: "problem" });
-    await expect(getGrimoire(owner.id, first.id)).resolves.toBeDefined();
+    await expect(getGrimoire(owner.id, quest.id)).resolves.toBeDefined();
     await expect(
-      removeFromGrimoireAction({ questId: first.id, person: other.id }),
+      removeFromGrimoireAction({ questId: quest.id, person: other.id }),
     ).resolves.toMatchObject({ kind: "saved" });
-    await expect(getGrimoire(other.id, first.id)).resolves.toBeUndefined();
+    await expect(getGrimoire(other.id, quest.id)).resolves.toBeUndefined();
   });
 });

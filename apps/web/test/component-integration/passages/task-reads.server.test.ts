@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   noonZone,
@@ -14,8 +14,8 @@ import {
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
   readGrimoireTasks,
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { lifetimesOf } from "../test-database/read-cache-test-kit.ts";
@@ -26,21 +26,15 @@ const LATEST_READ_SECONDS = 60;
 const EVENING = 18;
 
 test("a list and a quest are kept until the owner's midnight, with items or without, and until the account changes for a stranger", async () => {
-  const [owner, member, stranger] = [
-    await testUser(),
-    await testUser(),
-    await testUser(),
-  ];
+  const { owner, member, quest } = await sharedQuest("Fox den");
+  const stranger = await testUser();
   const now = await testDatabaseTime();
   const zone = noonZone(now);
   await saveTimeZone(owner.id, zone);
   // The member's own midnight comes about six hours before the owner's.
   await saveTimeZone(member.id, zoneAt(now, EVENING));
-  const quest = await testData(owner).quest("Fox den");
-  await addMember(owner, quest.id, member);
-  const [list] = await readPassages(owner.id, quest.id);
-  requireTestCondition(list !== undefined, "The quest has a list");
-  const listId = list.id;
+  const { tasks } = await startingPassages(owner.id, quest.id);
+  const listId = tasks.id;
   const midnight = startOfDate(addDays(localDate(now, zone), 1), zone);
   const secondsLeft = Math.ceil(
     (midnight.getTime() - now.getTime()) / SECOND_MS,

@@ -40,20 +40,11 @@ function returnPathOf(value: string): string {
   return `${local}?section=${section}`;
 }
 
-// Starts connecting the user's Zotero account, asking for permission to
-// change their library when write is true: the Zotero page to send them
+// Starts connecting the user's Zotero account: the Zotero page to send them
 // to, or why that can't happen now.
 async function beginZoteroConnection(
   owner: UserId,
-  {
-    origin,
-    returnTo,
-    write,
-  }: {
-    readonly origin: string;
-    readonly returnTo: string;
-    readonly write: boolean;
-  },
+  { origin, returnTo }: { readonly origin: string; readonly returnTo: string },
 ): Promise<
   | { readonly kind: "authorize"; readonly url: string }
   | { readonly kind: "not-configured" | "zotero-unavailable" }
@@ -62,10 +53,9 @@ async function beginZoteroConnection(
     return { kind: "not-configured" };
   }
   try {
-    const { token, secret, authorizeUrl } = await startAuthorization({
-      callback: `${origin}${CALLBACK_PATH}`,
-      write,
-    });
+    const { token, secret, authorizeUrl } = await startAuthorization(
+      `${origin}${CALLBACK_PATH}`,
+    );
     await saveZoteroAuthorization(owner, {
       token,
       secret,

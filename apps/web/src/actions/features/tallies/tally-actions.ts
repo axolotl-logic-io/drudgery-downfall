@@ -8,9 +8,8 @@ import { TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
-  incrementTally,
-  setTallyDay,
   type TallyResult,
+  writeTallyDay,
 } from "@/server/features/tallies/tally-writes.ts";
 
 const INCREMENT_REQUEST = z.object({
@@ -33,21 +32,13 @@ function answer(result: TallyResult): GrimoireActionResult {
   return { kind: "problem", text: TALLIES_COPY.problems[result] };
 }
 
-const INVALID: GrimoireActionResult = {
-  kind: "problem",
-  text: TALLIES_COPY.problems["invalid-amount"],
-};
-
 // Adds an amount to a tally's total on its quest's today.
 async function incrementTallyAction(
   request: unknown,
 ): Promise<GrimoireActionResult> {
   const user = await requireUser();
-  const change = INCREMENT_REQUEST.safeParse(request).data;
-  if (change === undefined) {
-    return INVALID;
-  }
-  const result = await incrementTally(user.id, change.questId, change);
+  const change = INCREMENT_REQUEST.parse(request);
+  const result = await writeTallyDay(user.id, change.questId, change);
   return answer(result);
 }
 
@@ -56,11 +47,11 @@ async function setTallyDayAction(
   request: unknown,
 ): Promise<GrimoireActionResult> {
   const user = await requireUser();
-  const change = SET_REQUEST.safeParse(request).data;
-  if (change === undefined) {
-    return INVALID;
-  }
-  const result = await setTallyDay(user.id, change.questId, change);
+  const change = SET_REQUEST.parse(request);
+  const result = await writeTallyDay(user.id, change.questId, {
+    ...change,
+    amount: change.total,
+  });
   return answer(result);
 }
 

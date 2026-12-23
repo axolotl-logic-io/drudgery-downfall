@@ -1,4 +1,5 @@
 import { integer, jsonb, pgTable, unique, uuid } from "drizzle-orm/pg-core";
+import type { PassageId } from "../../../../domain/features/passages/passage.ts";
 import { passages } from "./passages.ts";
 
 const passageChanges = pgTable(
@@ -6,6 +7,7 @@ const passageChanges = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     listId: uuid("list_id")
+      .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
     version: integer("version").notNull(),

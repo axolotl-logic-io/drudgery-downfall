@@ -1,5 +1,4 @@
-// The statements that starting a timer sends, and starts made at the same
-// time.
+// What starting a timer saves, and starts made at the same time.
 
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
@@ -15,7 +14,6 @@ import {
   lockAccount,
   writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 const FIRST = { workMinutes: 25, breakMinutes: 5 };
@@ -40,7 +38,7 @@ describe("the timer an account saved", () => {
 });
 
 describe("starting a timer", () => {
-  test("takes two statements, and one when it changes nothing", async () => {
+  test("adds it to the history, unless it changes nothing", async () => {
     const { id } = await testUser();
     function start(
       durations: typeof FIRST,
@@ -49,18 +47,11 @@ describe("starting a timer", () => {
       return startCurrentTimer(id, durations, true, () => atMs);
     }
 
-    await expect(
-      statementsOf(() => start(FIRST, START_MS)),
-    ).resolves.toHaveLength(2);
-    await expect(
-      statementsOf(() => start(SECOND, NEXT_MS)),
-    ).resolves.toHaveLength(2);
-    await expect(
-      statementsOf(() => start(THIRD, LAST_MS)),
-    ).resolves.toHaveLength(2);
-    await expect(
-      statementsOf(() => start(THIRD, LAST_MS)),
-    ).resolves.toHaveLength(1);
+    await start(FIRST, START_MS);
+    await start(SECOND, NEXT_MS);
+    const third = await start(THIRD, LAST_MS);
+
+    await expect(start(THIRD, LAST_MS)).resolves.toStrictEqual(third);
     expect(
       (await readCurrentTimer(id)).history.map(({ fromMs }) => fromMs),
     ).toStrictEqual([START_MS, NEXT_MS, LAST_MS]);

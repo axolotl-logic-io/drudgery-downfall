@@ -20,8 +20,8 @@ import {
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {
-  AccountLinks,
   PageHeader,
+  SiteLinks,
 } from "@/components/features/site/page-header.tsx";
 import { SitePanel } from "@/components/features/site/site-panel.tsx";
 import { TrailBand } from "@/components/features/site/trail-band.tsx";
@@ -62,7 +62,8 @@ function signedInPanel(): JSX.Element {
   return (
     <SitePanel
       links={
-        <AccountLinks
+        <SiteLinks
+          signedIn={true}
           quickAdd={
             <QuickAdd
               loadAction={listQuickAddGrimoires}

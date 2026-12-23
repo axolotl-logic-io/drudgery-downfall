@@ -3,7 +3,11 @@
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { NODE_ROW_COLUMNS } from "@/server/features/essays/essay-nodes.ts";
+import { PASSAGE_ROW_COLUMNS } from "@/server/features/passages/passage-reads.ts";
+import { TASK_ROW_COLUMNS } from "@/server/features/passages/task-reads.ts";
 import { checkedOffOnDate } from "@/server/shared/db/grimoire-today.ts";
+import { namedColumns } from "@/server/shared/db/json-columns.ts";
 import { jsonRows } from "@/server/shared/db/one-statement.ts";
 import {
   passageOpenTo,
@@ -18,15 +22,13 @@ import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 function passagesColumn(user: UserId): SQL<unknown> {
   return jsonRows(
     new QueryBuilder()
-      .select({
-        id: passages.id,
-        name: passages.name,
-        type: passages.type,
-        position: passages.position,
-        version: passages.version,
-        pinnedPosition: sql`${passages.pinnedPosition}`.as("pinnedPosition"),
-        pinnedRow: sql`${passages.pinnedRow}`.as("pinnedRow"),
-      })
+      .select(
+        namedColumns({
+          ...PASSAGE_ROW_COLUMNS,
+          pinnedPosition: passages.pinnedPosition,
+          pinnedRow: passages.pinnedRow,
+        }),
+      )
       .from(passages)
       .where(and(eq(passages.questId, quests.id), passageOpenTo(user)))
       .orderBy(passages.position),
@@ -37,16 +39,13 @@ function passagesColumn(user: UserId): SQL<unknown> {
 function tasksColumn(user: UserId, today: SQL<string>): SQL<unknown> {
   return jsonRows(
     new QueryBuilder()
-      .select({
-        listId: sql`${tasks.listId}`.as("listId"),
-        id: tasks.id,
-        text: tasks.text,
-        taskNumber: sql`${tasks.taskNumber}`.as("taskNumber"),
-        checkedOff: checkedOffOnDate(today).as("checkedOff"),
-        recurring: tasks.recurring,
-        cadence: tasks.cadence,
-        createdAt: sql`${tasks.createdAt}`.as("createdAt"),
-      })
+      .select(
+        namedColumns({
+          ...TASK_ROW_COLUMNS,
+          listId: tasks.listId,
+          checkedOff: checkedOffOnDate(today),
+        }),
+      )
       .from(tasks)
       .where(and(eq(tasks.questId, quests.id), taskOpenTo(user)))
       .orderBy(tasks.position, tasks.id),
@@ -56,14 +55,9 @@ function tasksColumn(user: UserId, today: SQL<string>): SQL<unknown> {
 function nodesColumn(user: UserId): SQL<unknown> {
   return jsonRows(
     new QueryBuilder()
-      .select({
-        essayId: sql`${outlineNodes.essayId}`.as("essayId"),
-        id: outlineNodes.id,
-        parentId: sql`${outlineNodes.parentId}`.as("parentId"),
-        kind: outlineNodes.kind,
-        name: outlineNodes.name,
-        content: outlineNodes.content,
-      })
+      .select(
+        namedColumns({ ...NODE_ROW_COLUMNS, essayId: outlineNodes.essayId }),
+      )
       .from(passages)
       .innerJoin(outlineNodes, eq(outlineNodes.essayId, passages.id))
       .where(

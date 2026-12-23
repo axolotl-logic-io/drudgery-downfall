@@ -44,10 +44,7 @@ async function changeOutlineAction(
 
 async function removeEssayAction(request: unknown): Promise<string> {
   const user = await requireUser();
-  const address = ADDRESS.safeParse(request).data;
-  if (address === undefined) {
-    return ESSAY_COPY.unavailable;
-  }
+  const address = ADDRESS.parse(request);
   return await refuseAppError(
     async (): Promise<string> => {
       if ((await removeEssay(user.id, address)) === "missing") {

@@ -1,6 +1,6 @@
 // Writes to one essay that meet each other, or a change to who may write or
 // what they cite: the later one waits, and then acts on what it finds.
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -9,18 +9,21 @@ import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
-import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import { getDb } from "@/server/shared/db/client.ts";
 import {
   essayCitations,
   outlineNodes,
 } from "@/server/shared/db/tables/essays.ts";
-import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { quests } from "@/server/shared/db/tables/grimoires.ts";
 import { citationMarker } from "@/util/features/essays/citation-marker.ts";
 import { userMessage } from "@/util/shared/app-error.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
-import { writeWhileHeld } from "../../support/test-database/lock-test-kit.ts";
+import {
+  inTurn,
+  lockGrimoire,
+  writeOnceRemoved,
+  writeWhileHeld,
+} from "../../support/test-database/lock-test-kit.ts";
 import {
   readEssayOutline,
   readParagraphEditor,
@@ -32,7 +35,12 @@ import {
 } from "../../support/zotero/zotero-test-kit.ts";
 import { spyOnErrorLog } from "../errors/error-log-spy.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
-import { lockEssay, sharedEssay, testEssay } from "./essay-test-kit.ts";
+import {
+  lockEssay,
+  sharedEssay,
+  testEssay,
+  writeInTurn,
+} from "./essay-test-kit.ts";
 
 // Under a hundred on its own; one more save of LATER_WORDS passes a hundred,
 // and a second one doesn't reach the next.
@@ -41,18 +49,6 @@ const LATER_WORDS = 80;
 
 function prose(word: string, count: number): string {
   return `${word} `.repeat(count).trim();
-}
-
-function lockGrimoire(
-  tx: Transaction,
-  { questId }: EssayAddress,
-): Promise<unknown> {
-  return tx
-    .select()
-    .from(quests)
-    .where(eq(quests.id, questId))
-    .for("update")
-    .execute();
 }
 
 describe("two saves of one essay", () => {
@@ -65,18 +61,12 @@ describe("two saves of one essay", () => {
     const texts = [prose("flood", LATER_WORDS), prose("delta", LATER_WORDS)];
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockEssay(tx, address);
-          await startWrites();
-        },
+      writeInTurn(
+        address,
         () => saveParagraph(owner.id, address, { text: texts[0] ?? "" }, at),
         () => saveParagraph(member.id, address, { text: texts[1] ?? "" }, at),
       ),
-    ).resolves.toMatchObject([
-      { status: "fulfilled", value: { kind: "saved" } },
-      { status: "fulfilled", value: { kind: "saved" } },
-    ]);
+    ).resolves.toMatchObject([{ kind: "saved" }, { kind: "saved" }]);
 
     await expect(
       getDb()
@@ -104,19 +94,13 @@ describe("two saves of one essay", () => {
     const { id, version } = first;
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockEssay(tx, address);
-          await startWrites();
-        },
+      writeInTurn(
+        address,
         () => saveParagraph(owner.id, address, { id, version, text: "Mine." }),
         () =>
           saveParagraph(member.id, address, { id, version, text: "Theirs." }),
       ),
-    ).resolves.toMatchObject([
-      { status: "fulfilled", value: { kind: "saved" } },
-      { status: "fulfilled", value: { kind: "conflict" } },
-    ]);
+    ).resolves.toMatchObject([{ kind: "saved" }, { kind: "conflict" }]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
       nodes: [{ id, content: "Mine." }],
     });
@@ -144,20 +128,8 @@ describe("a write that waits while its writer leaves the quest", () => {
     );
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGrimoire(tx, address);
-          await startWrites();
-          await tx
-            .delete(grimoireMembers)
-            .where(
-              and(
-                eq(grimoireMembers.questId, address.questId),
-                eq(grimoireMembers.userId, member.id),
-              ),
-            );
-        },
-        () => write(member, address),
+      writeOnceRemoved(member.id, address.questId, () =>
+        write(member, address),
       ),
     ).resolves.toStrictEqual([
       { status: "fulfilled", value: { kind: "unavailable" } },
@@ -214,14 +186,7 @@ describe("a picked reference whose list is removed at the same time", () => {
     const { address, save, removeList, citations } = await citingEssay();
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGrimoire(tx, address);
-          await startWrites();
-        },
-        removeList,
-        save,
-      ),
+      inTurn((tx) => lockGrimoire(tx, address.questId), removeList, save),
     ).resolves.toStrictEqual([
       { status: "fulfilled", value: "removed" },
       { status: "fulfilled", value: { kind: "reference-unavailable" } },
@@ -232,20 +197,10 @@ describe("a picked reference whose list is removed at the same time", () => {
   test("stays cited by a save that the removal waits for", async () => {
     const { address, save, removeList, citations } = await citingEssay();
 
-    await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          // The save holds the quest while it waits for its essay.
-          await lockEssay(tx, address);
-          await startWrites();
-        },
-        save,
-        removeList,
-      ),
-    ).resolves.toMatchObject([
-      { status: "fulfilled", value: { kind: "saved" } },
-      { status: "fulfilled", value: "removed" },
-    ]);
+    // The save holds the quest while it waits for its essay.
+    await expect(writeInTurn(address, save, removeList)).resolves.toMatchObject(
+      [{ kind: "saved" }, "removed"],
+    );
     await expect(citations()).resolves.toStrictEqual([
       { referenceId: null, defaultText: "Austen" },
     ]);

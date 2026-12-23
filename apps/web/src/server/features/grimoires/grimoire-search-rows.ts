@@ -12,7 +12,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { TALLY_DAYS } from "@/constants/features/tallies/tallies.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { containsText } from "@/server/features/grimoires/contains-text.ts";
 import { lastActive } from "@/server/features/grimoires/grimoire-activity.ts";
 import {
@@ -41,7 +41,7 @@ import { users } from "@/server/shared/db/tables/users.ts";
 const MAX_MATCHES = 200;
 
 interface SearchGrimoire extends SharingRow {
-  readonly id: string;
+  readonly id: GrimoireId;
   readonly name: string;
   readonly life: boolean;
   readonly status: GrimoireStatus;

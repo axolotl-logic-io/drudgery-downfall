@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import {
   changeZoteroReferenceAction,
@@ -39,7 +39,7 @@ const DROPPED = new TypeError("Failed to fetch");
 const EMMA = reference("Austen, Jane", "Emma");
 const CONNECTED: ZoteroSetup = {
   kind: "connected",
-  connection: { username: "maren.ashford", writeAccess: true },
+  connection: { username: "maren.ashford" },
   collections: [
     { key: "BOTANY01", name: "Botany", count: undefined, children: [] },
     { key: "GARDEN04", name: "Gardens", count: undefined, children: [] },
@@ -123,14 +123,12 @@ describe("requests to Zotero that get no answer", () => {
     await expect.element(connect).toBeEnabled();
   });
 
-  test("create keeps the collection, checkmarks and tag the owner chose", async () => {
+  test("create keeps the collection and checkmarks the owner chose", async () => {
     await render(setupPanel(CONNECTED));
     const gardens = page.getByRole(...named("radio", "Gardens"));
     const checkable = page.getByRole(...named("checkbox", SETUP.checkable));
-    const tag = page.getByRole(...named("textbox", SETUP.tag));
     await gardens.click();
     await checkable.click();
-    await userEvent.fill(tag, "finished");
     await page.getByRole(...named("button", SETUP.create)).click();
 
     await expect
@@ -142,7 +140,6 @@ describe("requests to Zotero that get no answer", () => {
       .toBeVisible();
     await expect.element(gardens).toBeChecked();
     await expect.element(checkable).toBeChecked();
-    await expect.element(tag).toHaveValue("finished");
   });
 
   test.each([

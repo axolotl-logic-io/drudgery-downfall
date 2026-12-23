@@ -84,12 +84,7 @@ const HOME_COPY = {
   noSchedules: `To list a passage here, open it, select ${PASSAGES_COPY.settings}, then select ${SCHEDULES_COPY.add}.`,
   scheduleDate: (weekday: string, month: string, day: string): string =>
     `${weekday}, ${month} ${day}`,
-  scheduleCount: (count: number): string => {
-    if (count === 1) {
-      return "1 scheduled";
-    }
-    return `${formatCount(count)} scheduled`;
-  },
+  scheduleCount: (count: number): string => `${formatCount(count)} scheduled`,
   checkedOffCount: (checked: number, total: number): string =>
     `${String(checked)} of ${String(total)} checked off`,
   checkScheduledTask: (task: string): string => `Check off ${task}`,

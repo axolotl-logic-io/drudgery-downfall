@@ -13,15 +13,14 @@ import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
 import { localDate } from "@/util/shared/local-date.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { taskIdentity } from "../../support/test-database/check-off-test-kit.ts";
 import {
   noonZone,
   testDatabaseTime,
 } from "../../support/test-database/clock-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 
 interface SharedTask {
   readonly owner: User;
@@ -36,18 +35,13 @@ interface SharedTask {
 // The task "Stretch", daily unless given another cadence, in a quest the
 // owner shares with one member.
 async function sharedTask(cadence: Cadence = "daily"): Promise<SharedTask> {
-  const [owner, member] = await Promise.all([testUser(), testUser()]);
+  const { owner, member, quest } = await sharedQuest("Morning");
   const now = await testDatabaseTime();
   await saveTimeZone(owner.id, noonZone(now));
-  const quest = await testData(owner).quest("Morning");
-  await addMember(owner, quest.id, member);
-  const [list] = await readPassages(owner.id, quest.id);
-  if (list === undefined) {
-    throw new Error("The starting lists were not saved");
-  }
+  const { tasks } = await startingPassages(owner.id, quest.id);
   const task = await testData(owner).task(quest, "Stretch", cadence);
   const today = localDate(now, noonZone(now));
-  return { owner, member, quest, listId: list.id, task, today };
+  return { owner, member, quest, listId: tasks.id, task, today };
 }
 
 // Changes the shared task's passage as the quest's member.

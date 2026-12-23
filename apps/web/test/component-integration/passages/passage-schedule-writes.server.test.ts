@@ -15,7 +15,7 @@ import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts"
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { tagsExpiredBy } from "../test-database/read-cache-test-kit.ts";
@@ -43,11 +43,7 @@ interface ScheduledPassage {
 async function scheduledPassage(count: number): Promise<ScheduledPassage> {
   const owner = await testUser();
   const { id: questId } = await testData(owner).quest();
-  const [tasks, ideas] = await readPassages(owner.id, questId);
-  requireTestCondition(
-    tasks !== undefined && ideas !== undefined,
-    "A new quest has Tasks and Ideas",
-  );
+  const { tasks, ideas } = await startingPassages(owner.id, questId);
   const at = { questId, listId: tasks.id };
   await Promise.all(
     Array.from({ length: count }, () =>

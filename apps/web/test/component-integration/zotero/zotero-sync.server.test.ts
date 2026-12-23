@@ -4,41 +4,32 @@
 import { describe, expect, test } from "vitest";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
-import {
-  addZoteroItem,
-  editZoteroItem,
-  failZoteroAfter,
-  recoverZotero,
-  renameZoteroCollection,
-} from "../../support/zotero/fake-zotero-kit.ts";
+import { steerZotero } from "../../support/zotero/fake-zotero-kit.ts";
 import {
   bookBib,
-  fakeZoteroOrigin,
   zoteroGrimoire,
   zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import {
+  authorsOf,
   citedParagraph,
   entriesOf,
-  mark,
-  READ,
   referenceBy,
   sync,
   THREE_BOOKS,
-  tagsOf,
+  TWO_BOOKS,
 } from "./zotero-sync-test-kit.ts";
 
 describe("use_case_sync_zotero_list_passage", () => {
   test("a sync keeps the list name when the collection's new name is taken", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: [] });
-    await renameZoteroCollection(
-      fakeZoteroOrigin(),
-      quest.account.zoteroUserId,
-      quest.collectionKey,
-      "Tasks",
-    );
+    await steerZotero(quest.username, {
+      kind: "rename-collection",
+      collectionKey: quest.collectionKey,
+      name: "Tasks",
+    });
 
     await expect(sync(quest)).resolves.toBe("synced");
 
@@ -58,15 +49,21 @@ describe("use_case_sync_zotero_list_passage", () => {
       items: THREE_BOOKS,
       now: () => importedAt,
     });
-    const origin = fakeZoteroOrigin();
-    const { zoteroUserId } = quest.account;
-    const [, austen, morrison] = quest.itemKeys;
+    const { username, collectionKey } = quest;
+    const [, austen = "", morrison = ""] = quest.itemKeys;
+    function rename(name: string): Promise<string> {
+      return steerZotero(username, {
+        kind: "rename-collection",
+        collectionKey,
+        name,
+      });
+    }
     const before = await zoteroPassageOf(owner, quest);
 
     expect(before.syncedAt).toStrictEqual(importedAt);
 
-    const emma = referenceBy(before, "Austen");
-    const beloved = referenceBy(before, "Morrison");
+    const emma = await referenceBy(quest, "Austen");
+    const beloved = await referenceBy(quest, "Morrison");
     const readEssay = await citedParagraph(quest, [
       { id: emma.id, ownText: null },
       { id: emma.id, ownText: "Austen 112" },
@@ -83,28 +80,27 @@ describe("use_case_sync_zotero_list_passage", () => {
       ]),
     );
 
-    await addZoteroItem(origin, zoteroUserId, {
-      collections: [quest.collectionKey],
-      bib: bookBib("Baldwin, James", "Giovanni's Room"),
-    });
     // Two distinct items with the same citation each appear.
-    await addZoteroItem(origin, zoteroUserId, {
-      collections: [quest.collectionKey],
+    const baldwin = {
       bib: bookBib("Baldwin, James", "Giovanni's Room"),
+      collections: [collectionKey],
+    };
+    await steerZotero(username, { kind: "add-item", item: baldwin });
+    await steerZotero(username, { kind: "add-item", item: baldwin });
+    await steerZotero(username, {
+      kind: "edit-item",
+      itemKey: austen,
+      edit: {
+        bib: bookBib("Austen, Jane", "Emma: A Novel"),
+        citation: "(<i>Emma</i> &amp; Austen (ed.))",
+      },
     });
-    await editZoteroItem(origin, zoteroUserId, austen ?? "", {
-      bib: bookBib("Austen, Jane", "Emma: A Novel"),
-      citation: "(<i>Emma</i> &amp; Austen (ed.))",
+    await steerZotero(username, {
+      kind: "edit-item",
+      itemKey: morrison,
+      edit: { collections: [] },
     });
-    await editZoteroItem(origin, zoteroUserId, morrison ?? "", {
-      collections: [],
-    });
-    await renameZoteroCollection(
-      origin,
-      zoteroUserId,
-      quest.collectionKey,
-      "Reading list",
-    );
+    await rename("Reading list");
 
     await expect(
       doesWriteExpireRead(readEssay, async () => {
@@ -149,17 +145,15 @@ describe("use_case_sync_zotero_list_passage", () => {
       "Zola, Émile. Germinal. Example Press, 2020.",
     ]);
     // The retitled work keeps its identity.
-    expect(referenceBy(after, "Austen").id).toBe(emma.id);
+    expect(after.references[0]?.id).toBe(emma.id);
     expect(new Set(after.references.map(({ id }) => id)).size).toBe(
       after.references.length,
     );
     expect(after.list.name).toBe("Reading list");
     expect(after.collectionName).toBe("Reading list");
-    expect(after.lastSync).toMatchObject({
+    expect(after.lastSync).toStrictEqual({
       kind: "synced",
-      sent: 0,
-      skipped: [],
-      waiting: 0,
+      at: syncedAt.toISOString(),
     });
     expect(after.syncedAt).toStrictEqual(syncedAt);
 
@@ -168,16 +162,11 @@ describe("use_case_sync_zotero_list_passage", () => {
       saveZoteroPassageSettings(
         owner.id,
         { questId: quest.questId, listId: quest.listId },
-        { name: "Thesis sources", checkmarkTag: undefined },
+        { name: "Thesis sources", checkable: false },
       ),
     ).resolves.toBe("saved");
 
-    await renameZoteroCollection(
-      origin,
-      zoteroUserId,
-      quest.collectionKey,
-      "Old reading",
-    );
+    await rename("Old reading");
 
     await expect(sync(quest)).resolves.toBe("synced");
 
@@ -187,93 +176,41 @@ describe("use_case_sync_zotero_list_passage", () => {
     expect(renamed.collectionName).toBe("Old reading");
   });
 
-  test("an item that left the collection is skipped and left alone", async () => {
+  test("a failed sync keeps the references, and the next one brings what is new", async () => {
     const owner = await testUser();
-    const quest = await zoteroGrimoire(owner, {
-      items: [
-        { bib: bookBib("Austen, Jane", "Emma") },
-        { bib: bookBib("Zola, Émile", "Germinal") },
-      ],
-      tag: READ,
-    });
-    const [austen = ""] = quest.itemKeys;
-    const zotero = await zoteroPassageOf(owner, quest);
-    await mark(owner, quest, referenceBy(zotero, "Austen").id, true);
-    await editZoteroItem(
-      fakeZoteroOrigin(),
-      quest.account.zoteroUserId,
-      austen,
-      {
-        collections: [],
+    const quest = await zoteroGrimoire(owner, { items: TWO_BOOKS });
+    const { username, collectionKey } = quest;
+    const before = await zoteroPassageOf(owner, quest);
+    await steerZotero(username, {
+      kind: "add-item",
+      item: {
+        bib: bookBib("Baldwin, James", "Giovanni's Room"),
+        collections: [collectionKey],
       },
-    );
-
-    await expect(sync(quest)).resolves.toBe("synced");
-    await expect(tagsOf(quest, austen)).resolves.toStrictEqual([]);
-
-    const after = await zoteroPassageOf(owner, quest);
-
-    expect(entriesOf(after)).toStrictEqual([
-      "Zola, Émile. Germinal. Example Press, 2020.",
-    ]);
-    expect(after.lastSync).toMatchObject({
-      kind: "synced",
-      sent: 0,
-      skipped: [
-        { key: austen, text: "Austen, Jane. Emma. Example Press, 2020." },
-      ],
     });
-  });
-
-  test("a failed sync keeps the references and tells sent from waiting", async () => {
-    const owner = await testUser();
-    const quest = await zoteroGrimoire(owner, {
-      items: [
-        { bib: bookBib("Austen, Jane", "Emma") },
-        { bib: bookBib("Zola, Émile", "Germinal") },
-      ],
-      tag: READ,
-    });
-    const origin = fakeZoteroOrigin();
-    const { zoteroUserId } = quest.account;
-    const zotero = await zoteroPassageOf(owner, quest);
-    await mark(owner, quest, referenceBy(zotero, "Austen").id, true);
-    await mark(owner, quest, referenceBy(zotero, "Zola").id, true);
-    await addZoteroItem(origin, zoteroUserId, {
-      collections: [quest.collectionKey],
-      bib: bookBib("Baldwin, James", "Giovanni's Room"),
-    });
-    await failZoteroAfter(origin, zoteroUserId, 1);
+    await steerZotero(username, { kind: "fail", isFailing: true });
 
     await expect(sync(quest)).resolves.toBe("zotero-unavailable");
-
-    const failed = await zoteroPassageOf(owner, quest);
-
-    expect(entriesOf(failed)).toStrictEqual(entriesOf(zotero));
-    expect(failed.syncedAt).toStrictEqual(zotero.syncedAt);
-    expect(failed.lastSync).toMatchObject({
-      kind: "failed",
-      problem: "zotero-unavailable",
-      sent: 1,
-      waiting: 1,
+    await expect(zoteroPassageOf(owner, quest)).resolves.toStrictEqual({
+      ...before,
+      lastSync: {
+        kind: "failed",
+        at: expect.any(String),
+        problem: "zotero-unavailable",
+      },
     });
-    expect(referenceBy(failed, "Austen")).toMatchObject({
-      checked: true,
-      pending: undefined,
-    });
-    expect(referenceBy(failed, "Zola").pending).toBe(true);
-    expect(failed.unavailable).toBeUndefined();
-    expect(failed.markable).toBe(true);
 
-    // Sync again sends the rest once Zotero answers.
-    await recoverZotero(origin, zoteroUserId);
+    await steerZotero(username, { kind: "fail", isFailing: false });
 
     await expect(sync(quest)).resolves.toBe("synced");
 
     const after = await zoteroPassageOf(owner, quest);
 
-    expect(after.pending).toBe(0);
-    expect(after.references).toHaveLength(zotero.references.length + 1);
-    expect(after.lastSync).toMatchObject({ kind: "synced", sent: 1 });
+    expect(authorsOf(after.references)).toStrictEqual([
+      "Austen",
+      "Baldwin",
+      "Zola",
+    ]);
+    expect(after.lastSync?.kind).toBe("synced");
   });
 });

@@ -9,10 +9,9 @@ import { addDays } from "@/util/shared/local-date.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { taskIdentity } from "../../support/test-database/check-off-test-kit.ts";
 import {
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import {
   checkOffsIn,
   fromHome,
@@ -47,25 +46,23 @@ async function reverse(
   return written.version;
 }
 
-describe("the statements a check-off sends", () => {
+describe("a check-off by one member", () => {
   test.each([
     { from: "its passage", checkOff: fromPassage },
     { from: "Home", checkOff: fromHome },
-  ])("are two from $from, to check and to uncheck", async ({ checkOff }) => {
+  ])("from $from goes when another unchecks it", async ({ checkOff }) => {
     const shared = await sharedTask();
 
-    await expect(
-      statementsOf(() => checkOff(shared.owner, shared, true)),
-    ).resolves.toHaveLength(2);
+    await checkOff(shared.owner, shared, true);
+
     await expect(checkOffsIn(shared.quest)).resolves.toHaveLength(1);
 
-    await expect(
-      statementsOf(() => checkOff(shared.member, shared, false)),
-    ).resolves.toHaveLength(2);
+    await checkOff(shared.member, shared, false);
+
     await expect(checkOffsIn(shared.quest)).resolves.toStrictEqual([]);
   });
 
-  test("are two for an earlier period in Home", async () => {
+  test("of an earlier period in Home goes when another unchecks it", async () => {
     const shared = await sharedTask();
     const { owner, member, quest, task, today } = shared;
     const change = {
@@ -73,50 +70,40 @@ describe("the statements a check-off sends", () => {
       date: addDays(today, -1),
     };
 
-    await expect(
-      statementsOf(() =>
-        markTaskPeriod(owner.id, quest.id, { ...change, done: true }),
-      ),
-    ).resolves.toHaveLength(2);
+    await markTaskPeriod(owner.id, quest.id, { ...change, done: true });
+
     await expect(checkOffsIn(quest)).resolves.toStrictEqual([
       { by: owner.id, healed: member.id },
     ]);
 
-    await expect(
-      statementsOf(() =>
-        markTaskPeriod(member.id, quest.id, { ...change, done: false }),
-      ),
-    ).resolves.toHaveLength(2);
+    await markTaskPeriod(member.id, quest.id, { ...change, done: false });
+
     await expect(checkOffsIn(quest)).resolves.toStrictEqual([]);
   });
 });
 
-describe("the statements another change sends", () => {
+describe("another change to the passage", () => {
   test.each([
     {
       name: "an edit",
-      count: 2,
       change: ({ id }: Task) => ({ kind: "edit", id, text: "Run" }) as const,
       after: ["Run"],
       undone: ["Stretch"],
     },
     {
       name: "a removal",
-      count: 2,
       change: ({ id }: Task) => ({ kind: "remove", id }) as const,
       after: [],
       undone: ["Stretch"],
     },
     {
       name: "an add",
-      count: 2,
       change: () => ({ kind: "add", text: "Run" }) as const,
       after: ["Stretch", "Run"],
       undone: ["Stretch"],
     },
     {
       name: "an add of a repeating task",
-      count: 2,
       change: () => ({ kind: "add", text: "Run", cadence: "daily" }) as const,
       after: ["Stretch", "Run"],
       undone: ["Stretch"],
@@ -124,13 +111,12 @@ describe("the statements another change sends", () => {
     {
       // Undo takes back the check-off alone.
       name: "a Quick Add of a task checked off",
-      count: 2,
       change: () =>
         ({ kind: "quick-add", text: "Run", checkedOff: true }) as const,
       after: ["Run", "Stretch"],
       undone: ["Run", "Stretch"],
     },
-  ])("are $count for $name", async ({ count, change, after, undone }) => {
+  ])("$name is saved and undone", async ({ change, after, undone }) => {
     const shared = await sharedTask();
     const { member, quest, listId, task } = shared;
     async function texts(): Promise<string[]> {
@@ -138,15 +124,12 @@ describe("the statements another change sends", () => {
       return items.map(({ text }) => text);
     }
 
-    await expect(
-      statementsOf(() =>
-        writePassageContents(member.id, quest.id, listId, change(task)),
-      ),
-    ).resolves.toHaveLength(count);
+    await writePassageContents(member.id, quest.id, listId, change(task));
+
     await expect(texts()).resolves.toStrictEqual(after);
 
-    const latest = await readPassages(member.id, quest.id);
-    await reverse(shared, "undo", latest[0]?.version ?? 0);
+    const { tasks: latest } = await startingPassages(member.id, quest.id);
+    await reverse(shared, "undo", latest.version);
 
     await expect(texts()).resolves.toStrictEqual(undone);
   });

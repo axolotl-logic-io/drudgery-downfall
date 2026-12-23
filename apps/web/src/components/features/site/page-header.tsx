@@ -20,90 +20,81 @@ import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 
-// The ids of the site panel's two groups' names. The header is on every
-// page once, so they are unique.
-const PLACES_LABEL_ID = "site-panel-places";
-const YOU_LABEL_ID = "site-panel-you";
-
-// The places in the site panel, in order, and who may open each: anyone or
-// a signed-in user.
-const PLACES: readonly {
+interface PanelPage {
   readonly href: string;
   readonly label: string;
-  readonly opens: "anyone" | "signed-in";
-}[] = [
+  readonly opens: "anyone" | "signed-in" | "signed-out";
+}
+
+// The links in the site panel's two groups, in order, and who sees each.
+const PLACES: readonly PanelPage[] = [
   { href: "/", label: HOME_COPY.headerLink, opens: "signed-in" },
   { href: GRIMOIRES_PATH, label: GRIMOIRES_PAGE_COPY.name, opens: "signed-in" },
   { href: "/timer", label: TIMER_COPY.panelLink, opens: "anyone" },
   { href: "/badlands", label: FIGHTS_COPY.badlands, opens: "signed-in" },
 ];
+const YOU: readonly PanelPage[] = [
+  { href: "/profile", label: PROFILE_COPY.headerLink, opens: "signed-in" },
+  { href: "/settings", label: SETTINGS_COPY.headerLink, opens: "signed-in" },
+  { href: "/signup", label: LOGIN_COPY.signUpLink, opens: "signed-out" },
+  { href: "/login", label: SIGNUP_COPY.signInLink, opens: "signed-out" },
+];
 
-// Visitors see public places. Signed-in users see all places.
-function Places({ signedIn }: { readonly signedIn: boolean }): JSX.Element {
-  const shown = PLACES.filter(({ opens }) => signedIn || opens === "anyone");
-  return (
-    <>
-      <PanelLabel id={PLACES_LABEL_ID}>
-        {SITE_PANEL_COPY.placesLabel}
-      </PanelLabel>
-      <ul aria-labelledby={PLACES_LABEL_ID} className="flex flex-col">
-        {shown.map(({ href, label }) => (
-          <li key={href}>
-            <PanelLink href={href}>{label}</PanelLink>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
+// The header is on every page once, so the ids of its groups' names are
+// unique.
+const GROUPS: readonly {
+  readonly id: string;
+  readonly label: string;
+  readonly pages: readonly PanelPage[];
+}[] = [
+  {
+    id: "site-panel-places",
+    label: SITE_PANEL_COPY.placesLabel,
+    pages: PLACES,
+  },
+  { id: "site-panel-you", label: SITE_PANEL_COPY.youLabel, pages: YOU },
+];
 
-// Quick Add, then signed-in destinations, grouped into Places and You.
-function AccountLinks({
+// Quick Add, then the links that a signed-in user or a visitor sees.
+function SiteLinks({
+  signedIn,
   quickAdd,
 }: {
+  readonly signedIn: boolean;
   readonly quickAdd?: ReactNode;
 }): JSX.Element {
+  let reader: PanelPage["opens"] = "signed-out";
+  if (signedIn) {
+    reader = "signed-in";
+  }
+  function isShown({ opens }: PanelPage): boolean {
+    return opens === "anyone" || opens === reader;
+  }
   return (
     <nav aria-label={SITE_PANEL_COPY.title} className="flex flex-col">
       {quickAdd}
-      {quickAdd !== undefined && <PanelRule />}
-      <Places signedIn={true} />
-      <PanelRule />
-      <PanelLabel id={YOU_LABEL_ID}>{SITE_PANEL_COPY.youLabel}</PanelLabel>
-      <ul aria-labelledby={YOU_LABEL_ID} className="flex flex-col">
-        <li>
-          <PanelLink href="/profile">{PROFILE_COPY.headerLink}</PanelLink>
-        </li>
-        <li>
-          <PanelLink href="/settings">{SETTINGS_COPY.headerLink}</PanelLink>
-        </li>
-      </ul>
-    </nav>
-  );
-}
-
-// Public destinations and account links for visitors.
-function VisitorLinks(): JSX.Element {
-  return (
-    <nav aria-label={SITE_PANEL_COPY.title} className="flex flex-col">
-      <Places signedIn={false} />
-      <PanelRule />
-      <PanelLabel id={YOU_LABEL_ID}>{SITE_PANEL_COPY.youLabel}</PanelLabel>
-      <ul aria-labelledby={YOU_LABEL_ID} className="flex flex-col">
-        <li>
-          <PanelLink href="/signup">{LOGIN_COPY.signUpLink}</PanelLink>
-        </li>
-        <li>
-          <PanelLink href="/login">{SIGNUP_COPY.signInLink}</PanelLink>
-        </li>
-      </ul>
+      {GROUPS.map(({ id, label, pages }, index) => (
+        <div className="flex flex-col" key={id}>
+          {(index > 0 || quickAdd !== undefined) && <PanelRule />}
+          <PanelLabel id={id}>{label}</PanelLabel>
+          <ul aria-labelledby={id} className="flex flex-col">
+            {pages.filter(isShown).map((page) => (
+              <li key={page.href}>
+                <PanelLink href={page.href}>{page.label}</PanelLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }
 
 // Every page has a site panel, including public pages and the not-found
 // page.
-const VISITOR_PANEL: JSX.Element = <SitePanel links={<VisitorLinks />} />;
+const VISITOR_PANEL: JSX.Element = (
+  <SitePanel links={<SiteLinks signedIn={false} />} />
+);
 
 // The Focus Timer hides the header and trail, so its page shows only the Timer.
 function PageHeader({
@@ -145,4 +136,4 @@ function PageHeader({
   );
 }
 
-export { AccountLinks, PageHeader, VisitorLinks };
+export { PageHeader, SiteLinks };

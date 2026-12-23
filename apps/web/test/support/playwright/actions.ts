@@ -7,7 +7,7 @@ import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import type { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -17,7 +17,7 @@ import { timerPanel } from "../parts/timer-panel/playwright.ts";
 import { named } from "../stable/named.ts";
 import { click, fill, measureVisibility } from "../stable/playwright.ts";
 import { testDatabaseTime } from "../test-database/clock-test-kit.ts";
-import type { TestData } from "../test-database/data-test-kit.ts";
+import { savedPassage, type TestData } from "../test-database/data-test-kit.ts";
 
 // Product actions a test can seed and perform: each opens on its page,
 // acts on a target, and waits for the outcome the user sees.
@@ -167,13 +167,10 @@ async function seedAction(
     await testData.task(quest, TASK);
   }
   if (action === "increment-tally") {
-    const list = await savePassage(owner, quest.id, {
+    const list = await savedPassage(owner, quest.id, {
       name: TALLY_PASSAGE,
       type: "tally",
     });
-    if (typeof list !== "object" || !("id" in list)) {
-      throw new Error("Could not seed a tally list");
-    }
     const seeded = await writePassageContents(owner, quest.id, list.id, {
       kind: "add",
       text: TALLY,

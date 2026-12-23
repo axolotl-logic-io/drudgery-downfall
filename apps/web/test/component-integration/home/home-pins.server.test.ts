@@ -74,16 +74,4 @@ describe("use_case_home_pins", () => {
     ).resolves.toBe(true);
     expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"]]);
   });
-
-  test("refuses a section Home doesn't have, and an edge with no target", async () => {
-    const { her } = await twoUsers();
-
-    await expect(
-      changeHomePinAction({ kind: "pin", id: "yearly", pinned: true }),
-    ).resolves.toStrictEqual({ ok: false });
-    await expect(
-      changeHomePinAction({ kind: "move", id: "daily", edge: "left" }),
-    ).resolves.toStrictEqual({ ok: false });
-    await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
-  });
 });

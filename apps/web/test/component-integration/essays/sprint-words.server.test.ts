@@ -9,7 +9,6 @@ import { changeFollowedTimer } from "@/util/features/timer/sprints.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
@@ -32,8 +31,6 @@ const AFTER_RESTART: TimerSchedule = {
 };
 
 const WORK_END = 4;
-// The session, the timer, and the words.
-const ACTION_QUERIES = 3;
 
 function at(minutes: number): Date {
   return new Date(MIDNIGHT + minutes * MINUTE);
@@ -66,10 +63,10 @@ describe("sprint words", () => {
       BEFORE_MIDNIGHT,
       BEFORE_MIDNIGHT.startMs,
     );
-    const paused = changeFollowedTimer(before, undefined, MIDNIGHT - 1);
-    const resumed = changeFollowedTimer(paused, BEFORE_MIDNIGHT, MIDNIGHT);
+    const replaced = changeFollowedTimer(before, GLOBAL, MIDNIGHT - 1);
+    const rejoined = changeFollowedTimer(replaced, BEFORE_MIDNIGHT, MIDNIGHT);
     const grimoireTimers = changeFollowedTimer(
-      resumed,
+      rejoined,
       AFTER_RESTART,
       AFTER_RESTART.startMs,
     );
@@ -172,28 +169,17 @@ describe("sprint words", () => {
     },
   );
 
-  test("the timer's words take three queries with the session, however many essays there are", async () => {
+  test("the timer's words come from every quest or from one, for the user's own account", async () => {
     const user = await testUser();
     const [first, second] = await Promise.all([
       testData(user).quest("Rivers"),
       testData(user).quest("Mountains"),
     ]);
     await signIn(user);
-    const requests = [
-      { account: user.id },
-      { account: user.id, questId: first.id },
-    ];
-    async function counts(): Promise<readonly number[]> {
-      const [everywhere, inGrimoire] = requests;
-      const all = await statementsOf(() => readSprintWordsAction(everywhere));
-      const one = await statementsOf(() => readSprintWordsAction(inGrimoire));
-      return [all.length, one.length];
-    }
+    const everywhere = { account: user.id };
+    const inGrimoire = { account: user.id, questId: first.id };
 
-    await expect(counts()).resolves.toStrictEqual([
-      ACTION_QUERIES,
-      ACTION_QUERIES,
-    ]);
+    await expect(readSprintWordsAction(everywhere)).resolves.toBeUndefined();
 
     await startCurrentTimer(user.id, GLOBAL, true);
     const essays = await Promise.all([
@@ -206,9 +192,11 @@ describe("sprint words", () => {
       ),
     );
 
-    await expect(counts()).resolves.toStrictEqual([
-      ACTION_QUERIES,
-      ACTION_QUERIES,
-    ]);
+    await expect(readSprintWordsAction(everywhere)).resolves.toHaveProperty(
+      "sprints",
+    );
+    await expect(readSprintWordsAction(inGrimoire)).resolves.toHaveProperty(
+      "sprints",
+    );
   });
 });

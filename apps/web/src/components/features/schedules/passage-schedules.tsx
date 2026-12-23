@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/base/button.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
-import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
+import { hoursLabel } from "@/components/features/schedules/clock-time.ts";
 import { ScheduleForm } from "@/components/features/schedules/schedule-form.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";

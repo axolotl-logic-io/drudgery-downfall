@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, JSX } from "react";
+import type { ComponentPropsWithRef, ElementType, JSX } from "react";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 // A card takes the primary border while the user places its tile (see
@@ -21,27 +21,27 @@ const BODY_PADDING = {
   dense: "px-3 py-1",
 };
 
-type CardProps = { readonly tone?: keyof typeof TONES | undefined } & (
-  | (ComponentPropsWithRef<"section"> & { readonly as?: "section" })
-  | (ComponentPropsWithRef<"div"> & { readonly as: "div" })
-);
+interface CardLook {
+  readonly tone?: keyof typeof TONES | undefined;
+}
 
 // A bordered surface for a section or a group within one. Its parts bring
 // their own padding: a CardHeader, a CardBody, or a picture up to the edge.
-function Card(props: CardProps): JSX.Element {
-  if (props.as === "div") {
-    const { as: _as, tone = "plain", className, ...attributes } = props;
-    return (
-      <div
-        {...attributes}
-        className={mergeClasses(CARD_STYLE, TONES[tone], className)}
-      />
-    );
-  }
-  const { as: _as, tone = "plain", className, ...attributes } = props;
+function Card<Name extends "section" | "div" = "section">(
+  props: ComponentPropsWithRef<Name> & CardLook & { readonly as?: Name },
+): JSX.Element;
+function Card({
+  as: Tag = "section",
+  tone = "plain",
+  className,
+  ...props
+}: CardLook & {
+  readonly as?: ElementType;
+  readonly className?: string;
+}): JSX.Element {
   return (
-    <section
-      {...attributes}
+    <Tag
+      {...props}
       className={mergeClasses(CARD_STYLE, TONES[tone], className)}
     />
   );

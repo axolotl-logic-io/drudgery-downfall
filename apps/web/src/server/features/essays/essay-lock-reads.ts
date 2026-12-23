@@ -13,12 +13,18 @@
 import { and, eq, exists, inArray, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
-import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import {
+  ZOTERO_REFERENCE_ID,
+  type ZoteroReferenceId,
+} from "@/domain/features/zotero/zotero.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
+import {
+  STORED_CITATION,
   type StoredCitation,
   workKey,
 } from "@/server/features/essays/citation-reads.ts";
 import {
+  NODE_ROW,
   outlineNode,
   type StoredNode,
 } from "@/server/features/essays/essay-nodes.ts";
@@ -67,36 +73,18 @@ interface LockedEssay {
 }
 
 const NODE_ROWS = z.array(
-  z.object({
-    id: z.string(),
-    parentId: z.string().nullable(),
-    kind: z.enum(["topic", "paragraph"]),
-    name: z.string().nullable(),
-    content: z.string().nullable(),
+  NODE_ROW.extend({
     position: z.number(),
     removal: z.string().nullable(),
     version: z.number(),
-    savedBy: z.string().nullable(),
+    savedBy: USER_ID.nullable(),
     updatedAt: JSON_INSTANT,
-  }),
-);
-
-const CITATION_ROWS = z.array(
-  z.object({
-    id: z.string(),
-    nodeId: z.string(),
-    referenceId: z.string().nullable(),
-    referenceHref: z.string().nullable(),
-    workKey: z.string(),
-    worksCited: z.unknown(),
-    defaultText: z.string(),
-    ownText: z.string().nullable(),
   }),
 );
 
 const REFERENCE_ROWS = z.array(
   z.object({
-    id: z.string(),
+    id: ZOTERO_REFERENCE_ID,
     href: z.string().nullable(),
     entry: z.unknown(),
     itemKey: z.string(),
@@ -109,7 +97,7 @@ const LOCKED_ESSAY = z.object({
   version: z.number(),
   seenVersion: z.number(),
   nodes: NODE_ROWS,
-  citations: CITATION_ROWS,
+  citations: z.array(STORED_CITATION),
   references: REFERENCE_ROWS,
   savedBy: z.string().nullable(),
 });

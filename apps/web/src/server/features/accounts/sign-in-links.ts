@@ -13,7 +13,7 @@ import {
   type EmailProblem,
 } from "@/server/shared/email/email-failure.ts";
 import { withholdEmail } from "@/server/shared/email/withheld-email.ts";
-import { logEmailFailure } from "@/server/shared/errors/error-log.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { toAppError } from "@/server/shared/errors/to-app-error.ts";
 import { systemNow } from "@/util/shared/clock.ts";
 
@@ -48,7 +48,7 @@ async function emailLink(
   try {
     await emailSignInLink(address, destination);
   } catch (error) {
-    logEmailFailure(unsentProblem(error), "send sign-in link", error);
+    logFailure("email-error", unsentProblem(error), "send sign-in link", error);
   }
 }
 

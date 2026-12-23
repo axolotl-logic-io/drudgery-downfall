@@ -17,6 +17,7 @@ import {
 import {
   type BudgetSite,
   LARGE,
+  largeTestData,
   SMALL,
   seedBudgetSite,
 } from "./statement-budget-seed.ts";
@@ -105,11 +106,14 @@ test.describe("the statement budget", () => {
       account,
       clientAddress,
       page,
-      testData,
     }) => {
       const limit = exception?.limit ?? ACTION_LIMIT;
       const label = crypto.randomUUID();
-      const perform = await prepare({ page, account, testData });
+      const perform = await prepare({
+        page,
+        account,
+        testData: largeTestData(account),
+      });
       await page.context().setExtraHTTPHeaders({
         ...testClientHeaders(clientAddress),
         [STATEMENT_LABEL_HEADER]: label,

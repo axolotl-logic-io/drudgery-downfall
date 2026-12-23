@@ -9,6 +9,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { UserId } from "../../../../domain/shared/ids.ts";
 
 // One row per account, and Better Auth's user model
 // (src/server/features/accounts/better-auth.ts). The email is stored normalized
@@ -35,15 +36,19 @@ import {
 export const users = pgTable(
   "users",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id").$type<UserId>().primaryKey().defaultRandom(),
     email: text("email").notNull().unique(),
     sessionEpoch: integer("session_epoch").notNull().default(0),
     name: text("name"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
-    role: text("role").notNull().default("user"),
-    accountState: text("account_state").notNull().default("signed_up"),
+    role: text("role", { enum: ["user", "admin"] })
+      .notNull()
+      .default("user"),
+    accountState: text("account_state", { enum: ["invited", "signed_up"] })
+      .notNull()
+      .default("signed_up"),
     timeZone: text("time_zone").notNull().default("UTC"),
     healthSince: timestamp("health_since", { withTimezone: true })
       .notNull()

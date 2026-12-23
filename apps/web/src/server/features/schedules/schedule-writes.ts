@@ -8,10 +8,6 @@ import type {
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
-  type ScheduleRow,
-  toSchedules,
-} from "@/server/features/schedules/passage-schedule-reads.ts";
-import {
   lockGrimoires,
   type PassageAddress,
 } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -22,7 +18,7 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 interface SavedSchedules extends Record<string, unknown> {
   readonly saved: boolean;
-  readonly schedules: readonly ScheduleRow[];
+  readonly schedules: readonly PassageSchedule[];
 }
 
 // Runs change once the passage's quest is locked, then answers with the
@@ -88,7 +84,7 @@ async function changeSchedules(
     return undefined;
   }
   expireReads({ quests: [questId] });
-  return toSchedules(saved.schedules);
+  return saved.schedules;
 }
 
 // Adds a schedule to the passage, or, with an id, changes that one of its

@@ -94,6 +94,18 @@ async function ownerWithTwoGrimoires(): Promise<{
   return { owner, first, second };
 }
 
+// A quest with its owner and one member.
+async function sharedQuest(name?: string): Promise<{
+  readonly owner: User;
+  readonly member: User;
+  readonly quest: Grimoire;
+}> {
+  const [owner, member] = await Promise.all([testUser(), testUser()]);
+  const quest = await testData(owner).quest(name);
+  await addMember(owner, quest.id, member);
+  return { owner, member, quest };
+}
+
 export {
   accountOf,
   addInvitee,
@@ -101,4 +113,5 @@ export {
   addRemovedMember,
   invite,
   ownerWithTwoGrimoires,
+  sharedQuest,
 };

@@ -11,6 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { GRIMOIRE_STATUSES } from "../../../../constants/features/grimoires/grimoires.ts";
+import type { GrimoireId, UserId } from "../../../../domain/shared/ids.ts";
 import { users } from "./users.ts";
 
 const VALID_STATUSES = sql
@@ -25,8 +26,9 @@ const VALID_STATUSES = sql
 export const quests = pgTable(
   "quests",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id").$type<GrimoireId>().primaryKey().defaultRandom(),
     userId: uuid("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),

@@ -159,7 +159,7 @@ const BROWSER_PROJECT = {
 };
 
 function browserProvider(
-  options: NonNullable<PlaywrightProviderOptions["contextOptions"]> = {},
+  options: NonNullable<PlaywrightProviderOptions["contextOptions"]>,
 ): ReturnType<typeof playwright> {
   return playwright({
     contextOptions: { ...options, extraHTTPHeaders: browserHeaders },
@@ -167,10 +167,12 @@ function browserProvider(
 }
 
 // A browser project whose pages are opened with the given context options.
+// It skips the files that exclude matches, which another project runs.
 function contextBrowserProject(
   name: BrowserProjectName,
   include: string,
   contextOptions: NonNullable<PlaywrightProviderOptions["contextOptions"]>,
+  exclude: readonly string[] = [],
 ): TestProjectInlineConfiguration {
   return {
     ...BROWSER_PROJECT,
@@ -178,6 +180,7 @@ function contextBrowserProject(
       name,
       api: BROWSER_API,
       include: [include],
+      exclude: [...configDefaults.exclude, ...exclude],
       setupFiles: ["./vitest.browser-setup.ts"],
       css: SRC_CSS,
       maxWorkers: BROWSER_FILES_AT_ONCE,
@@ -217,39 +220,11 @@ function zonedBrowserProject({
 }
 
 const uiIntegrationProjects: TestProjectInlineConfiguration[] = [
-  {
-    ...BROWSER_PROJECT,
-    test: {
-      name: "ui-integration",
-      api: BROWSER_API,
-      include: [BROWSER_TESTS],
-      // The ui-integration-<zone> and ui-integration-touch projects run these.
-      exclude: [
-        ...configDefaults.exclude,
-        ZONED_BROWSER_TESTS,
-        TOUCH_BROWSER_TESTS,
-      ],
-      setupFiles: ["./vitest.browser-setup.ts"],
-      css: SRC_CSS,
-      maxWorkers: BROWSER_FILES_AT_ONCE,
-      sequence: { groupOrder: GROUP_ORDERS["ui-integration"] },
-      browser: {
-        enabled: true,
-        headless: true,
-        provider: browserProvider(),
-        instances: chromiumOnly(),
-        commands: {
-          emulateColorScheme,
-          emulateForcedColors,
-          reduceMotion,
-          wheelUp,
-          tap,
-          materialPixels,
-          serveAppearancePreference,
-        },
-      },
-    },
-  },
+  // The ui-integration-<zone> and ui-integration-touch projects run the rest.
+  contextBrowserProject("ui-integration", BROWSER_TESTS, {}, [
+    ZONED_BROWSER_TESTS,
+    TOUCH_BROWSER_TESTS,
+  ]),
   ...ZONES.map(zonedBrowserProject),
   contextBrowserProject("ui-integration-touch", TOUCH_BROWSER_TESTS, {
     hasTouch: true,

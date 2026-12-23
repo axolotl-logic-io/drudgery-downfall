@@ -3,7 +3,6 @@ import type { ComponentType, JSX } from "react";
 import { expect, fn } from "storybook/test";
 import { SplitPart } from "@/components/features/passages/split-part.tsx";
 import preview from "../../../../.storybook/preview.tsx";
-import { EDITOR, SPLIT } from "../../../fixtures/editable-list.ts";
 
 const PART_KEY = 0;
 const onPaste = fn();
@@ -23,8 +22,6 @@ const meta = preview.meta({
   args: {
     part: { key: PART_KEY, text: "Draft the abstract" },
     number: 1,
-    editor: EDITOR,
-    copy: SPLIT.copy,
     removable: false,
     disabled: false,
     onChange: fn(),

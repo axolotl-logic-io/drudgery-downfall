@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { hoursLabel } from "@/components/features/schedules/clock-times.ts";
+import { hoursLabel } from "@/components/features/schedules/clock-time.ts";
 import {
   EVERY_DAY,
   LAST_CLOCK_MINUTE,
@@ -15,7 +15,6 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { ScheduleRequest } from "@/domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveTimeZone } from "@/server/features/accounts/users-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
@@ -24,6 +23,7 @@ import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { check, click, fill, open } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
 
 const DRAFT = "Essay draft";
 const READING = "Reading notes";
@@ -50,11 +50,7 @@ async function taskPassage(
   name: string,
   task: string,
 ): Promise<Passage> {
-  const passage = await savePassage(user.id, questId, { name, type: "task" });
-  requireTestCondition(
-    typeof passage === "object" && "id" in passage,
-    "The task passage was created",
-  );
+  const passage = await savedPassage(user.id, questId, { name, type: "task" });
   const added = await writePassageContents(user.id, questId, passage.id, {
     kind: "add",
     text: task,

@@ -1,11 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { TASK_ID, type TaskChange } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
@@ -15,9 +14,8 @@ describe("use_case_change_tasks", () => {
     const owner = await testUser();
     const quest = await testData(owner).quest();
     const task = await testData(owner).task(quest, "Buy flour");
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "The quest has a list");
-    const listId = list.id;
+    const { tasks } = await startingPassages(owner.id, quest.id);
+    const listId = tasks.id;
 
     function doesRefusalExpireRead(
       change: TaskChange,

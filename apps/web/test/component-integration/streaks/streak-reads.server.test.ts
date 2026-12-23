@@ -19,6 +19,8 @@ import {
   addedAt,
   DAY_MS,
   historyOf,
+  KIRITIMATI,
+  KIRITIMATI_MIDNIGHT,
   morning,
   morningTasks,
   NEW_YORK,
@@ -59,131 +61,94 @@ describe("use_case_daily_streaks", () => {
     ]);
   });
 
-  test("a task done today reads not done from the owner's midnight, not UTC's", async () => {
-    const { owner, quest, stretch } = await morningTasks();
+  // Each task is checked off at the instants in checkOffs, and read just before
+  // the midnight that ends its period and at it. The next check-off comes at
+  // the instant again, and the last read at last.at.
+  test.each([
+    {
+      name: "a daily task resets at the owner's midnight, not UTC's",
+      zone: TOKYO,
+      cadence: "daily",
+      // Noon on the 10th in Tokyo.
+      checkOffs: ["2026-03-10T03:00:00Z"],
+      // This midnight and the instant before it fall on the 10th in UTC.
+      midnight: TOKYO_MIDNIGHT,
+      before: { today: "2026-03-10", dates: ["2026-03-10"] },
+      after: "2026-03-11",
+      // Half past midnight on the 11th in Tokyo, still the 10th in UTC.
+      again: "2026-03-10T15:30:00Z",
+      last: { at: "2026-03-10T15:30:00Z", today: "2026-03-11" },
+    },
+    {
+      name: "a daily task resets at the owner's midnight, 14 hours before UTC's",
+      zone: KIRITIMATI,
+      cadence: "daily",
+      // 22:00 on the 10th in Kiritimati, and 08:00 on the 10th in UTC.
+      checkOffs: ["2026-03-10T08:00:00Z"],
+      midnight: KIRITIMATI_MIDNIGHT,
+      before: { today: "2026-03-10", dates: ["2026-03-10"] },
+      after: "2026-03-11",
+      again: "2026-03-10T10:30:00Z",
+      last: { at: "2026-03-10T10:30:00Z", today: "2026-03-11" },
+    },
+    {
+      name: "the day the clocks change ends at the owner's midnight",
+      zone: NEW_YORK,
+      cadence: "daily",
+      // Noon on Saturday 7 March, EST, and on Sunday 8 March, EDT.
+      checkOffs: ["2026-03-07T17:00:00Z", "2026-03-08T16:00:00Z"],
+      midnight: NEW_YORK_MONDAY,
+      before: { today: "2026-03-08", dates: ["2026-03-07", "2026-03-08"] },
+      after: "2026-03-09",
+      // Half past midnight on Monday, EDT, which would be Sunday in EST.
+      again: "2026-03-09T04:30:00Z",
+      last: { at: "2026-03-09T04:30:00Z", today: "2026-03-09" },
+    },
+    {
+      name: "a weekly task resets at the owner's Sunday midnight",
+      zone: NEW_YORK,
+      cadence: "weekly",
+      checkOffs: ["2026-03-07T17:00:00Z"],
+      midnight: new Date("2026-03-08T05:00:00Z"),
+      before: { today: "2026-03-07", dates: ["2026-03-07"] },
+      after: "2026-03-08",
+      again: "2026-03-08T05:00:00Z",
+      // It stays done on the Monday of its new week.
+      last: { at: "2026-03-09T04:00:00Z", today: "2026-03-09" },
+    },
+  ] as const)("$name", async (row) => {
+    const { zone, midnight, before, after, again, last } = row;
+    const { owner, quest, stretch } = await morningTasks(row.cadence);
 
-    await expect(saveTimeZone(owner.id, TOKYO)).resolves.toBe("saved");
+    await expect(saveTimeZone(owner.id, zone)).resolves.toBe("saved");
 
     await addedAt(quest, ADDED);
-    const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
-    // Noon on the 10th in Tokyo.
-    await checkOffAt(owner, quest, task, {
-      at: new Date("2026-03-10T03:00:00Z"),
-      timeZone: TOKYO,
-    });
-
-    // Both instants fall on the 10th in UTC.
-    await expect(
-      streakAt(owner, quest, new Date(TOKYO_MIDNIGHT.getTime() - 1)),
-    ).resolves.toStrictEqual({
-      today: "2026-03-10",
-      dates: ["2026-03-10"],
-      done: true,
-    });
-    await expect(streakAt(owner, quest, TOKYO_MIDNIGHT)).resolves.toStrictEqual(
-      {
-        today: "2026-03-11",
-        dates: ["2026-03-10"],
-        done: false,
-      },
-    );
-
-    // Half past midnight on the 11th in Tokyo, still the 10th in UTC.
-    const afterMidnight = new Date("2026-03-10T15:30:00Z");
-    await checkOffAt(owner, quest, task, {
-      at: afterMidnight,
-      timeZone: TOKYO,
-    });
-
-    await expect(streakAt(owner, quest, afterMidnight)).resolves.toStrictEqual({
-      today: "2026-03-11",
-      dates: ["2026-03-10", "2026-03-11"],
-      done: true,
-    });
-  });
-
-  test("the day the clocks change ends at the owner's midnight", async () => {
-    const { owner, quest, stretch } = await morningTasks();
-
-    await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe("saved");
-
-    await addedAt(quest, ADDED);
-    const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
-    // Noon on Saturday 7 March, EST, and on Sunday 8 March, EDT.
-    await checkOffAt(owner, quest, task, {
-      at: new Date("2026-03-07T17:00:00Z"),
-      timeZone: NEW_YORK,
-    });
-    await checkOffAt(owner, quest, task, {
-      at: new Date("2026-03-08T16:00:00Z"),
-      timeZone: NEW_YORK,
-    });
+    const task = taskIdentity(stretch);
+    const moments = row.checkOffs.map((at) => ({
+      at: new Date(at),
+      timeZone: zone,
+    }));
+    await checkOffAt(owner, quest, task, ...moments);
 
     await expect(
-      streakAt(owner, quest, new Date(NEW_YORK_MONDAY.getTime() - 1)),
-    ).resolves.toStrictEqual({
-      today: "2026-03-08",
-      dates: ["2026-03-07", "2026-03-08"],
-      done: true,
-    });
-    await expect(
-      streakAt(owner, quest, NEW_YORK_MONDAY),
-    ).resolves.toStrictEqual({
-      today: "2026-03-09",
-      dates: ["2026-03-07", "2026-03-08"],
+      streakAt(owner, quest, new Date(midnight.getTime() - 1)),
+    ).resolves.toStrictEqual({ ...before, done: true });
+    await expect(streakAt(owner, quest, midnight)).resolves.toStrictEqual({
+      today: after,
+      dates: before.dates,
       done: false,
     });
 
-    // Half past midnight on Monday, EDT, which would be Sunday in EST.
-    const monday = new Date("2026-03-09T04:30:00Z");
-    await checkOffAt(owner, quest, task, { at: monday, timeZone: NEW_YORK });
-
-    await expect(streakAt(owner, quest, monday)).resolves.toStrictEqual({
-      today: "2026-03-09",
-      dates: ["2026-03-07", "2026-03-08", "2026-03-09"],
-      done: true,
-    });
-  });
-
-  test("a weekly task resets at the owner's Sunday midnight", async () => {
-    const { owner, quest, stretch } = await morningTasks("weekly");
-
-    await expect(saveTimeZone(owner.id, NEW_YORK)).resolves.toBe("saved");
-
-    await addedAt(quest, ADDED);
-
-    const task = { id: stretch.id, number: stretch.taskNumber ?? 0 };
-    const sundayMidnight = new Date("2026-03-08T05:00:00Z");
     await checkOffAt(owner, quest, task, {
-      at: new Date("2026-03-07T17:00:00Z"),
-      timeZone: NEW_YORK,
+      at: new Date(again),
+      timeZone: zone,
     });
 
     await expect(
-      streakAt(owner, quest, new Date(sundayMidnight.getTime() - 1)),
+      streakAt(owner, quest, new Date(last.at)),
     ).resolves.toStrictEqual({
-      today: "2026-03-07",
-      dates: ["2026-03-07"],
-      done: true,
-    });
-    await expect(streakAt(owner, quest, sundayMidnight)).resolves.toStrictEqual(
-      {
-        today: "2026-03-08",
-        dates: ["2026-03-07"],
-        done: false,
-      },
-    );
-
-    await checkOffAt(owner, quest, task, {
-      at: sundayMidnight,
-      timeZone: NEW_YORK,
-    });
-
-    await expect(
-      streakAt(owner, quest, NEW_YORK_MONDAY),
-    ).resolves.toStrictEqual({
-      today: "2026-03-09",
-      dates: ["2026-03-07", "2026-03-08"],
+      today: last.today,
+      dates: [...before.dates, after],
       done: true,
     });
   });

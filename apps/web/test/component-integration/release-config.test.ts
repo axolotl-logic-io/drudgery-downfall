@@ -127,8 +127,8 @@ describe("release configuration", () => {
   test("only deployment jobs have repository read and issue write permissions", () => {
     const permissions = { contents: "read", issues: "write" };
 
-    expect(textAt(release, "permissions")).toBe("{}");
-    expect(textAt(preview, "permissions")).toBe("{}");
+    expect(at(release, "permissions")).toStrictEqual({});
+    expect(at(preview, "permissions")).toStrictEqual({});
     expect(at(release, "jobs", "release", "permissions")).toStrictEqual(
       permissions,
     );

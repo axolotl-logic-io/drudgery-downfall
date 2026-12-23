@@ -7,7 +7,7 @@ import {
   saveZoteroConnection,
   takeZoteroAuthorization,
 } from "@/server/features/zotero/zotero-connection-writes.ts";
-import { readZoteroKey } from "@/server/features/zotero/zotero-key-reads.ts";
+import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
   zoteroAuthorizations,
@@ -30,14 +30,13 @@ async function sealedKeyOf(owner: UserId): Promise<string> {
 describe("stored Zotero credentials", () => {
   test("writes an encrypted key and can still use a connection saved before encryption", async () => {
     const { id: owner } = await testUser();
-    const access = { zoteroUserId: "123", username: "reader", write: true };
+    const access = { zoteroUserId: "123", username: "reader" };
     const earlierKey = "earlier-key";
     const apiKey = "current-key";
     await getDb().insert(zoteroConnections).values({
       userId: owner,
       zoteroUserId: access.zoteroUserId,
       username: access.username,
-      writeAccess: access.write,
       apiKey: earlierKey,
     });
 

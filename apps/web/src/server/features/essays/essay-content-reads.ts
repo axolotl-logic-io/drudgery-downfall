@@ -24,6 +24,8 @@ import {
   toCitationCollections,
 } from "@/server/features/essays/citation-reads.ts";
 import {
+  NODE_ROW,
+  NODE_ROW_COLUMNS,
   outlineNode,
   type ShownNode,
 } from "@/server/features/essays/essay-nodes.ts";
@@ -59,16 +61,10 @@ const ESSAY_CONTENT: z.ZodType<EssayContent> = z.object({
   wordGoal: z.number().nullable(),
   today: z.string(),
   nodes: z.array(
-    z
-      .object({
-        id: z.string(),
-        parentId: z.string().nullable(),
-        kind: z.enum(outlineNodes.kind.enumValues),
-        name: z.string().nullable(),
-        content: z.string().nullable(),
-        version: z.number(),
-      })
-      .transform((row) => ({ ...outlineNode(row), version: row.version })),
+    NODE_ROW.extend({ version: z.number() }).transform((row) => ({
+      ...outlineNode(row),
+      version: row.version,
+    })),
   ),
   citations: z.array(STORED_CITATION),
   edited: z.array(NODE_ID),
@@ -82,14 +78,7 @@ const ESSAY_CONTENT: z.ZodType<EssayContent> = z.object({
 const NODE_ROWS: SQL<unknown> = jsonRows(
   new QueryBuilder()
     .select(
-      namedColumns({
-        id: outlineNodes.id,
-        parentId: outlineNodes.parentId,
-        kind: outlineNodes.kind,
-        name: outlineNodes.name,
-        content: outlineNodes.content,
-        version: outlineNodes.version,
-      }),
+      namedColumns({ ...NODE_ROW_COLUMNS, version: outlineNodes.version }),
     )
     .from(outlineNodes)
     .where(

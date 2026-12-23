@@ -10,9 +10,8 @@ const STATUS = {
   unauthorized: 401,
   forbidden: 403,
   notFound: 404,
-  preconditionFailed: 412,
-  preconditionRequired: 428,
   serverError: 500,
+  unavailable: 503,
 } as const;
 
 // One request and what the fake answers it with.

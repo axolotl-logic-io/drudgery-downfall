@@ -136,8 +136,12 @@ async function select(
   }
   await click(target);
   await fill(target, choice.label);
-  // An option's name also holds its description, if it has one.
-  const label = target.page().getByText(choice.label, { exact: true });
+  // An option's name also holds its description, if it has one, which comes
+  // after its label and may be the same as another option's label.
+  const label = target
+    .page()
+    .getByText(choice.label, { exact: true })
+    .and(target.page().locator(":first-child"));
   await click(target.page().getByRole("option").filter({ has: label }));
 }
 

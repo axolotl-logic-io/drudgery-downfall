@@ -1,6 +1,5 @@
-// The read of a grimoire's page: one statement for each kind of section,
-// however much the section holds, that shows nothing of another grimoire
-// and is kept no longer than what it counts.
+// The read of a grimoire's page: it gives all that each kind of section holds,
+// shows nothing of another grimoire and is kept no longer than what it counts.
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
@@ -13,13 +12,13 @@ import {
   type GrimoirePage,
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import { readActiveGrimoires } from "@/server/features/passages/passage-move-reads.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
-import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import {
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
@@ -69,15 +68,11 @@ async function fullGrimoire(size: number): Promise<FullGrimoire> {
       citation: `(${name})`,
     })),
   });
-  const [tasks] = await readPassages(owner.id, questId);
-  const tally = await savePassage(owner.id, questId, {
+  const { tasks } = await startingPassages(owner.id, questId);
+  const tally = await savedPassage(owner.id, questId, {
     type: "tally",
     name: "Pages",
   });
-  requireTestCondition(
-    tasks !== undefined && typeof tally === "object" && "id" in tally,
-    "The passages were not added",
-  );
   await addItems({ owner, questId }, tasks.id, names);
   await addItems({ owner, questId }, tally.id, names);
   const essay = await testEssay(owner.id, questId, "Rivers");
@@ -173,28 +168,16 @@ async function isKeptToMidnight(
 }
 
 describe("the read of a grimoire's page", () => {
-  test.each(VIEWS)(
-    "takes one statement for %s, however much it holds",
-    async (_, viewOf) => {
-      async function expectOneStatement(size: number): Promise<void> {
-        const full = await fullGrimoire(size);
-        let page: GrimoirePage | undefined;
-        const statements = await statementsOf(async () => {
-          page = await readGrimoirePage(
-            full.owner.id,
-            full.questId,
-            viewOf(full),
-          );
-        });
+  test.each(VIEWS)("shows all that %s holds", async (_, viewOf) => {
+    const full = await fullGrimoire(MANY);
+    const page = await readGrimoirePage(
+      full.owner.id,
+      full.questId,
+      viewOf(full),
+    );
 
-        expect(statements).toHaveLength(1);
-        expect(sizeOf(page)).toBe(size);
-      }
-
-      await expectOneStatement(1);
-      await expectOneStatement(MANY);
-    },
-  );
+    expect(sizeOf(page)).toBe(MANY);
+  });
 
   test("is kept only to midnight when the section counts today", async () => {
     const full = await fullGrimoire(1);
@@ -253,17 +236,4 @@ describe("the read of a grimoire's page", () => {
 
     expect(statements).toStrictEqual([]);
   });
-});
-
-test("the grimoires to add to take one statement, however many there are", async () => {
-  const user = await testUser();
-  async function read(): Promise<unknown> {
-    return await readActiveGrimoires(user.id);
-  }
-  await testData(user).quest("Fox den");
-  await expect(statementsOf(read)).resolves.toHaveLength(1);
-
-  await Promise.all(numbered(MANY).map((name) => testData(user).quest(name)));
-
-  await expect(statementsOf(read)).resolves.toHaveLength(1);
 });

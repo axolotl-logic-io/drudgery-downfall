@@ -3,13 +3,12 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { essayPath } from "@/util/features/essays/essay-path.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open, revisit } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
 
 const PARAGRAPH_GOAL = 14;
 const FIRST_PARAGRAPH_WORDS = 5;
@@ -18,14 +17,10 @@ test.describe("essay goals", () => {
   test("use_case_set_essay_goal", async ({ account, page, testData }) => {
     const quest = await testData.quest("Transportation Studies");
     const title = "The Case for a Night Train";
-    const essay = await savePassage(account.id, quest.id, {
+    const essay = await savedPassage(account.id, quest.id, {
       type: "essay",
       name: title,
     });
-    requireTestCondition(
-      typeof essay === "object" && "id" in essay,
-      "Essay not created",
-    );
     const address = { questId: quest.id, essayId: essay.id };
     await expect(
       saveParagraph(account.id, address, {

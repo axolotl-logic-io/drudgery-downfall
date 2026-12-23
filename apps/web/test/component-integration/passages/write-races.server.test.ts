@@ -2,18 +2,19 @@
 // locks, and then acts on what it finds.
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { incrementTally } from "@/server/features/tallies/tally-writes.ts";
+import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
+  savedPassage,
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import {
+  inTurn,
   lockAccount,
   lockGrimoire,
   writeWhileHeld,
@@ -40,11 +41,8 @@ describe("two check-offs of one task", () => {
     await fromPassage(owner, shared, !done);
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGrimoire(tx, quest.id);
-          await startWrites();
-        },
+      inTurn(
+        (tx) => lockGrimoire(tx, quest.id),
         () => fromPassage(owner, shared, done),
         () => fromPassage(member, shared, done),
         () => fromHome(member, shared, done),
@@ -68,11 +66,8 @@ describe("two adds to one passage", () => {
     const { quest, listId } = shared;
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGrimoire(tx, quest.id);
-          await startWrites();
-        },
+      inTurn(
+        (tx) => lockGrimoire(tx, quest.id),
         () => changeAsMember(shared, { kind: "add", text: "Run" }),
         () =>
           changeAsMember(shared, {
@@ -160,14 +155,10 @@ describe("a tally's first total of the day", () => {
   test("is saved while another tally is added to its passage", async () => {
     const owner = await testUser();
     const quest = await testData(owner).quest("Novel");
-    const list = await savePassage(owner.id, quest.id, {
+    const list = await savedPassage(owner.id, quest.id, {
       name: "Counts",
       type: "tally",
     });
-    requireTestCondition(
-      typeof list === "object" && "id" in list,
-      "The tally list was not saved",
-    );
     const added = await writeAndReadPassage(owner.id, quest.id, list.id, {
       kind: "add",
       text: "Words written",
@@ -176,17 +167,14 @@ describe("a tally's first total of the day", () => {
     requireTestCondition(words !== undefined, "The tally was not saved");
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGrimoire(tx, quest.id);
-          await startWrites();
-        },
+      inTurn(
+        (tx) => lockGrimoire(tx, quest.id),
         () =>
           writePassageContents(owner.id, quest.id, list.id, {
             kind: "add",
             text: "Books read",
           }),
-        () => incrementTally(owner.id, quest.id, { id: words.id, amount: "5" }),
+        () => writeTallyDay(owner.id, quest.id, { id: words.id, amount: "5" }),
       ),
     ).resolves.toMatchObject([
       { value: { result: "saved" } },

@@ -57,11 +57,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   return (
     <Stack className="@container" gap={4}>
       {fight !== undefined && (
-        <Notice
-          leading={
-            <MonsterMedallion monster={fight.monster} showBadge={false} />
-          }
-        >
+        <Notice leading={<MonsterMedallion monster={fight.monster} />}>
           {FIGHTS_COPY.finishFight(fight.monster.name)}{" "}
           <TextLink
             className="min-w-target wrap-anywhere"

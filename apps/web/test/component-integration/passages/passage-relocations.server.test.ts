@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
@@ -15,16 +16,14 @@ import {
 } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
-  checkedNumbers,
-  counts,
-  itemsOf,
-  saved,
-} from "./relocation-test-kit.ts";
+  savedPassage,
+  testData,
+} from "../../support/test-database/data-test-kit.ts";
+import { checkedNumbers, counts, itemsOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
-async function tallyGrimoires(tally: string): Promise<string[]> {
+async function tallyGrimoires(tally: TaskId): Promise<string[]> {
   const rows = await getDb()
     .select({ questId: tallyDays.questId })
     .from(tallyDays)
@@ -128,13 +127,11 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
       { days: [1], startMinute: 60, endMinute: 120, color: 1 },
     );
 
-    const moved = saved(
-      await savePassage(
-        owner.id,
-        origin.id,
-        { name: "Practice", type: "task" },
-        { listId: list.id, destination: destination.id },
-      ),
+    const moved = await savedPassage(
+      owner.id,
+      origin.id,
+      { name: "Practice", type: "task" },
+      { listId: list.id, destination: destination.id },
     );
 
     const db = getDb();
@@ -204,13 +201,11 @@ describe("use_case_move_passage: what a moved passage keeps", () => {
       checkedOff: true,
     });
     async function moveTo(from: Grimoire, to: Grimoire): Promise<unknown> {
-      saved(
-        await savePassage(
-          owner.id,
-          from.id,
-          { name: "Practice", type: "task" },
-          { listId: list.id, destination: to.id },
-        ),
+      await savedPassage(
+        owner.id,
+        from.id,
+        { name: "Practice", type: "task" },
+        { listId: list.id, destination: to.id },
       );
       const rows = await getDb()
         .select()
@@ -289,9 +284,10 @@ describe("a passage that changes kind", () => {
 
   test("can't be an essay or a Zotero List, or become one", async () => {
     const { owner, origin, tasks: list } = await twoGrimoires();
-    const essay = saved(
-      await savePassage(owner.id, origin.id, { name: "Draft", type: "essay" }),
-    );
+    const essay = await savedPassage(owner.id, origin.id, {
+      name: "Draft",
+      type: "essay",
+    });
 
     await expect(
       savePassage(

@@ -23,7 +23,6 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 0,
     bite: 7,
     hitPoints: 6,
-    badge: "sprint",
   },
   {
     id: "glutton",
@@ -33,7 +32,6 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 4,
     bite: 0,
     hitPoints: 9,
-    badge: "alarm-clock",
   },
   {
     id: "troglodyte",
@@ -44,7 +42,6 @@ const MONSTERS: readonly Monster[] = [
     bite: 0,
     wordShortfall: { goal: 350 },
     hitPoints: 15,
-    badge: "quill-ink",
   },
   {
     id: "parasite",
@@ -54,7 +51,6 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 0,
     bite: 14,
     hitPoints: 24,
-    badge: "sprint",
   },
   {
     id: "ifrit",
@@ -64,7 +60,6 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 7,
     bite: 0,
     hitPoints: 30,
-    badge: "alarm-clock",
   },
   {
     id: "daemon",
@@ -75,7 +70,6 @@ const MONSTERS: readonly Monster[] = [
     bite: 0,
     wordShortfall: { goal: 700 },
     hitPoints: 45,
-    badge: "quill-ink",
   },
 ];
 

@@ -45,8 +45,8 @@ const EVENT_ROWS = z.array(
     event: z.string(),
     source: z.string(),
     cadence: z.enum(CADENCES).nullable(),
-    questId: z.string().nullable(),
-    earnedQuestId: z.string().nullable(),
+    questId: GRIMOIRE_ID.nullable(),
+    earnedQuestId: GRIMOIRE_ID.nullable(),
     earnedSource: z.string().nullable(),
     gainedAt: JSON_INSTANT,
     recordedAt: JSON_INSTANT,
@@ -66,9 +66,8 @@ function eventFactsOf(
     if (event === undefined || event === "slaying") {
       continue;
     }
-    const { id, cadence, gainedAt, recordedAt } = row;
-    const questId = GRIMOIRE_ID.safeParse(row.questId).data;
-    if (questId !== undefined) {
+    const { id, questId, cadence, gainedAt, recordedAt } = row;
+    if (questId !== null) {
       questIds.push(questId);
     }
     if (row.received) {
@@ -81,10 +80,9 @@ function eventFactsOf(
       scope = row.earnedQuestId;
       source = row.earnedSource;
     }
-    const scopeId = GRIMOIRE_ID.safeParse(scope).data;
     let questTimeZone: string | undefined;
-    if (scopeId !== undefined) {
-      questTimeZone = open.get(scopeId);
+    if (scope !== null) {
+      questTimeZone = open.get(scope);
     }
     own.push({
       id,

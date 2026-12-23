@@ -28,12 +28,10 @@ interface OldDatabase {
   readonly query: (sql: string) => Promise<unknown[]>;
 }
 
-// Writes the site's migrations into folder, up to migration: those before
-// it, or those through it, which includes migration itself.
-async function writeMigrations(
-  folder: string,
-  upTo: "before" | "through",
+// Writes the site's migrations before migration into folder.
+async function writeMigrationsBefore(
   migration: string,
+  folder: string,
 ): Promise<void> {
   const journal = JOURNAL.parse(
     JSON.parse(
@@ -44,11 +42,7 @@ async function writeMigrations(
   if (index === -1) {
     throw new Error(`The journal has no ${migration}`);
   }
-  let end = index;
-  if (upTo === "through") {
-    end += 1;
-  }
-  const entries = journal.entries.slice(0, end);
+  const entries = journal.entries.slice(0, index);
   ensureScratchDirectory(join(folder, "meta"));
   await Promise.all(
     entries.map(({ tag }) =>
@@ -67,17 +61,14 @@ async function writeMigrations(
 // Seeds a database of the test's own, named for scratch, at the
 // migrations before migration, migrates it, and checks it. Dropped when
 // the test ends. A file's tests run one at a time, so they can share the
-// one scratch name. With until, migration stops after that one, so the
-// check can read a table that a later migration drops.
+// one scratch name.
 async function migrated(
   {
     migration,
     scratch,
-    until,
   }: {
     readonly migration: string;
     readonly scratch: string;
-    readonly until?: string;
   },
   seed: (database: OldDatabase) => Promise<void>,
   check: (database: OldDatabase) => Promise<void>,
@@ -90,15 +81,10 @@ async function migrated(
       (await pool.query<Record<string, unknown>>(sql)).rows,
   };
   try {
-    await writeMigrations(folder, "before", migration);
+    await writeMigrationsBefore(migration, folder);
     await resetDatabase(database, folder);
     await seed(old);
-    if (until === undefined) {
-      await applyMigrations(database.url);
-    } else {
-      await writeMigrations(folder, "through", until);
-      await applyMigrations(database.url, folder);
-    }
+    await applyMigrations(database.url);
     await check(old);
   } finally {
     try {

@@ -12,10 +12,7 @@ import {
   removePassageScheduleAction,
   savePassageScheduleAction,
 } from "@/actions/features/schedules/schedule-actions.ts";
-import {
-  discardZoteroChangesAction,
-  removeZoteroPassageAction,
-} from "@/actions/features/zotero/zotero-actions.ts";
+import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { EVERY_DAY, MONDAY } from "@/constants/features/schedules/schedules.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
@@ -45,21 +42,11 @@ const ZOTERO_LIST: ComponentProps<typeof PassageSettings> = {
   zotero: {
     list: { ...TASKS, type: "zotero-collection" },
     collectionName: "Kites",
-    checkmarkTag: undefined,
-    markable: false,
-    checkmarksShown: false,
+    checkable: false,
     syncedAt: new Date(SYNCED_AT),
     unavailable: undefined,
-    lastSync: {
-      kind: "synced",
-      at: SYNCED_AT,
-      sent: 0,
-      notesSent: 0,
-      skipped: [],
-      waiting: 0,
-    },
+    lastSync: { kind: "synced", at: SYNCED_AT },
     references: [],
-    pending: 1,
   },
 };
 
@@ -112,52 +99,18 @@ describe("use_case_change_passage_settings", () => {
     await expect.element(failure()).toBeVisible();
   });
 
-  test.each([
-    {
-      request: "removing a Zotero List",
-      action: vi.mocked(removeZoteroPassageAction),
-      open: ZOTERO_COPY.settings.remove,
-      confirm: ZOTERO_COPY.settings.removeConfirm.confirm,
-    },
-    {
-      request: "discarding changes to a Zotero List",
-      action: vi.mocked(discardZoteroChangesAction),
-      open: ZOTERO_COPY.settings.discard,
-      confirm: ZOTERO_COPY.settings.discardConfirm.confirm,
-    },
-  ])(
-    "says so when $request gets no answer",
-    async ({ action, open, confirm }) => {
-      action.mockRejectedValueOnce(DROPPED);
-      await openSettings(<PassageSettings {...ZOTERO_LIST} />);
-      await button(open).click();
-      await page
-        .getByRole("alertdialog")
-        .getByRole(...named("button", confirm))
-        .click();
-
-      await expect.element(failure()).toBeVisible();
-      await expect.element(button(open)).toBeEnabled();
-    },
-  );
-
-  test("says when a Zotero List's changes were discarded", async () => {
-    vi.mocked(discardZoteroChangesAction).mockResolvedValueOnce({
-      ok: true,
-      message: ZOTERO_COPY.settings.discarded,
-    });
+  test("says so when removing a Zotero List gets no answer", async () => {
+    vi.mocked(removeZoteroPassageAction).mockRejectedValueOnce(DROPPED);
     await openSettings(<PassageSettings {...ZOTERO_LIST} />);
-    await button(ZOTERO_COPY.settings.discard).click();
+    const remove = button(ZOTERO_COPY.settings.remove);
+    await remove.click();
     await page
       .getByRole("alertdialog")
-      .getByRole(
-        ...named("button", ZOTERO_COPY.settings.discardConfirm.confirm),
-      )
+      .getByRole(...named("button", ZOTERO_COPY.settings.removeConfirm.confirm))
       .click();
 
-    await expect
-      .element(page.getByText(ZOTERO_COPY.settings.discarded))
-      .toBeVisible();
+    await expect.element(failure()).toBeVisible();
+    await expect.element(remove).toBeEnabled();
   });
 });
 

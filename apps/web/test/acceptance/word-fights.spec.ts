@@ -2,12 +2,12 @@ import { expect } from "@playwright/test";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { fixtureMonster } from "../support/fights-test-kit.ts";
 import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
+import { savedPassage } from "../support/test-database/data-test-kit.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
 import { daysAgo, type Life, life } from "./badlands-fight-test-kit.ts";
 
@@ -17,14 +17,10 @@ const MORNING = 8;
 const TODAY_WORDS = 400;
 
 async function essayFor({ account, quest }: Life): Promise<EssayAddress> {
-  const essay = await savePassage(account.id, quest.id, {
+  const essay = await savedPassage(account.id, quest.id, {
     type: "essay",
     name: "Chapter 2",
   });
-  requireTestCondition(
-    typeof essay === "object" && "id" in essay,
-    "The essay did not save",
-  );
   return { questId: quest.id, essayId: essay.id };
 }
 

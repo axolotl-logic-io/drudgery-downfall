@@ -9,7 +9,7 @@ import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.
 
 const START = z.object({
   account: USER_ID,
-  durations: z.unknown(),
+  durations: DURATIONS,
   global: z.boolean(),
 });
 
@@ -17,16 +17,11 @@ async function startCurrentTimerAction(
   request: unknown,
 ): Promise<CurrentTimer | undefined> {
   const input = START.safeParse(request).data;
-  const durations = DURATIONS.safeParse(input?.durations).data;
   const user = await currentUser();
-  if (
-    input === undefined ||
-    durations === undefined ||
-    user?.id !== input.account
-  ) {
+  if (input === undefined || user?.id !== input.account) {
     return undefined;
   }
-  return await startCurrentTimer(user.id, durations, input.global);
+  return await startCurrentTimer(user.id, input.durations, input.global);
 }
 
 export { startCurrentTimerAction };

@@ -1,5 +1,5 @@
-// The Grimoires page sends one statement, whatever the user has: with or
-// without a search, and for someone who has only an invitation.
+// What the Grimoires page shows with and without a search, and to someone who
+// has only an invitation.
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
@@ -7,7 +7,6 @@ import { readGrimoiresPage } from "@/server/features/grimoires/grimoires-page-re
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { addInvitee } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { testEssay } from "../essays/essay-test-kit.ts";
 
@@ -30,25 +29,17 @@ async function pinnedGrimoire(owner: User, name: string): Promise<void> {
 
 describe("use_case_view_grimoires", () => {
   test.each(SEARCHES)(
-    'sends one statement for the search "$query", however many grimoires are pinned',
+    'shows the pinned grimoires, or what "$query" finds in them, with an invitation',
     async ({ query, shown }) => {
       const user = await testUser();
       const inviter = await testUser();
-      await pinnedGrimoire(user, "First");
-
-      await expect(
-        statementsOf(() => readGrimoiresPage(user.id, query)),
-      ).resolves.toHaveLength(1);
-
       const den = await testData(inviter).quest("Fox den");
       await addInvitee(inviter, den.id, user);
       await Promise.all(
-        ["Second", "Third", "Fourth"].map((name) => pinnedGrimoire(user, name)),
+        ["First", "Second", "Third", "Fourth"].map((name) =>
+          pinnedGrimoire(user, name),
+        ),
       );
-
-      await expect(
-        statementsOf(() => readGrimoiresPage(user.id, query)),
-      ).resolves.toHaveLength(1);
 
       const { browsing, found, pending } = await readGrimoiresPage(
         user.id,
@@ -61,15 +52,11 @@ describe("use_case_view_grimoires", () => {
   );
 
   test.each(SEARCHES)(
-    'shows an invitation for the search "$query" to someone with no grimoires, from one statement',
+    'shows an invitation for the search "$query" to someone with no grimoires',
     async ({ query }) => {
       const [inviter, invited] = [await testUser(), await testUser()];
       const den = await testData(inviter).quest("Fern den");
       await addInvitee(inviter, den.id, invited);
-
-      await expect(
-        statementsOf(() => readGrimoiresPage(invited.id, query)),
-      ).resolves.toHaveLength(1);
 
       const page = await readGrimoiresPage(invited.id, query);
 

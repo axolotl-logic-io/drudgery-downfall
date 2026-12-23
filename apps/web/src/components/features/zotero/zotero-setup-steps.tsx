@@ -7,7 +7,6 @@ import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { Heading } from "@/components/base/typography.tsx";
-import { romanNumeral } from "@/components/features/zotero/roman-numeral.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
@@ -21,17 +20,17 @@ type StepState = "done" | "now" | "later";
 // One numbered step of setup, with a rubric numeral, or a check once it
 // is done, on a rail down to the next.
 function SetupStep({
-  number,
+  numeral,
   state,
   title,
   children,
 }: {
-  readonly number: number;
+  readonly numeral: "i" | "ii" | "iii";
   readonly state: StepState;
   readonly title: ReactNode;
   readonly children?: ReactNode;
 }): JSX.Element {
-  let mark = romanNumeral(number);
+  let mark: string = numeral;
   if (state === "done") {
     mark = "✓";
   }
@@ -95,7 +94,7 @@ function ConnectedStep({
       </small>
     </>
   );
-  return <SetupStep number={1} state="done" title={title} />;
+  return <SetupStep numeral="i" state="done" title={title} />;
 }
 
 // The Checkmarks step's title: its name, and that it is optional.

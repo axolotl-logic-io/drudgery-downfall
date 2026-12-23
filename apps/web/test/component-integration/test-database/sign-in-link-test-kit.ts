@@ -11,6 +11,7 @@ import {
 import { endRateLimitWindowsFor } from "../../support/test-database/rate-limit-test-kit.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
 import { testClientAddress } from "./client-address.ts";
+import { formOf } from "./form-test-kit.ts";
 import { expectRedirect } from "./navigation-test-kit.ts";
 
 const SIGN_IN_LINK = /https?:\/\/\S+\/login\/link\?token=[\w-]+/u;
@@ -68,12 +69,26 @@ async function emailedLoginToken(
   }
 }
 
-// Continues signing in with the link's token, which lands on Quests.
-async function continueSignIn(token: string): Promise<void> {
-  const form = new FormData();
-  form.set("token", token);
-  form.set("name", "Mabel");
-  await expectRedirect(() => continueSignInAction(form), HOME_PATH);
+// The form of an emailed link's page, with a name when given.
+function continueForm(token: string, name?: string): FormData {
+  if (name === undefined) {
+    return formOf({ token });
+  }
+  return formOf({ token, name });
 }
 
-export { continueSignIn, emailedLoginToken, emailLinkToken, emailSentTo };
+// Continues signing in with the link's token, which lands on Quests.
+async function continueSignIn(token: string): Promise<void> {
+  await expectRedirect(
+    () => continueSignInAction(continueForm(token, "Mabel")),
+    HOME_PATH,
+  );
+}
+
+export {
+  continueForm,
+  continueSignIn,
+  emailedLoginToken,
+  emailLinkToken,
+  emailSentTo,
+};

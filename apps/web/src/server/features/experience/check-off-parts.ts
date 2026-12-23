@@ -4,12 +4,12 @@
 // quest is not open to the acting user.
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { quests } from "@/server/shared/db/tables/grimoires.ts";
 
 // The quest, if it is open to user, for `with open_quest as (…)`.
-function openGrimoire(user: UserId, questId: string): SQL {
+function openGrimoire(user: UserId, questId: GrimoireId): SQL {
   return sql`
     select id, user_id from quests
     where ${and(eq(quests.id, questId), grimoireOpenTo(user))}

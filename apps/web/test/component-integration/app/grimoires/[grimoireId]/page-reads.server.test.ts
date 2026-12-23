@@ -11,8 +11,7 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { readGrimoirePage } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import { requireTestCondition } from "../../../../support/test-condition.ts";
-import { readPassages } from "../../../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../../../support/test-database/page-reads-test-kit.ts";
 import { statementsOf } from "../../../../support/test-database/statement-test-kit.ts";
 import { savedParagraph, testEssay } from "../../../essays/essay-test-kit.ts";
 import { twoUsers } from "../../../test-database/two-users-test-kit.ts";
@@ -49,8 +48,7 @@ interface OpenGrimoire {
 async function openGrimoire(): Promise<OpenGrimoire> {
   const { her, herData } = await twoUsers();
   const { id: questId } = await herData.quest("Fox den");
-  const [tasks] = await readPassages(her.id, questId);
-  requireTestCondition(tasks !== undefined, "The grimoire has no Tasks");
+  const { tasks } = await startingPassages(her.id, questId);
   const address = await testEssay(her.id, questId, "Rivers");
   const paragraph = savedParagraph(
     await saveParagraph(her.id, address, { text: "Water rose." }),
@@ -170,8 +168,8 @@ describe("a grimoire's page and its header", () => {
     const { user } = await openGrimoire();
     const { other, otherData } = await twoUsers();
     const { id: foreign } = await otherData.quest("Private den");
-    const [tasks] = await readPassages(other.id, foreign);
-    const view = { section: tasks?.id ?? "overview", citing: false } as const;
+    const { tasks } = await startingPassages(other.id, foreign);
+    const view = { section: tasks.id, citing: false } as const;
 
     const statements = await statementsOf(() =>
       expect(readGrimoirePage(user.id, foreign, view)).resolves.toBeUndefined(),

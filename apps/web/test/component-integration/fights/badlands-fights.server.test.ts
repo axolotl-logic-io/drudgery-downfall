@@ -8,7 +8,6 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { addDays, localDate, startOfDate } from "@/util/shared/local-date.ts";
 import {
   fixtureMonster,
@@ -20,6 +19,7 @@ import { checkOffAt } from "../../support/test-database/check-off-test-kit.ts";
 import { testDatabaseTime } from "../../support/test-database/clock-test-kit.ts";
 import { readActivity } from "../../support/test-database/experience-test-kit.ts";
 import { seedFight } from "../../support/test-database/fight-test-kit.ts";
+import { testEssay } from "../essays/essay-test-kit.ts";
 import {
   fightingAtFixedInstants,
   markFloss,
@@ -143,15 +143,7 @@ describe("word damage in the Badlands", () => {
   test("counts only words that raise the quest day's high", async () => {
     const { owner, quest } = await morning();
     const monster = fixtureMonster("troglodyte");
-    const essay = await savePassage(owner.id, quest.id, {
-      type: "essay",
-      name: "Chapter 2",
-    });
-    requireTestCondition(
-      typeof essay === "object" && "id" in essay,
-      "The essay did not save",
-    );
-    const address = { questId: quest.id, essayId: essay.id };
+    const address = await testEssay(owner.id, quest.id, "Chapter 2");
     const midnight = startOfDate(
       localDate(await testDatabaseTime(), "UTC"),
       "UTC",

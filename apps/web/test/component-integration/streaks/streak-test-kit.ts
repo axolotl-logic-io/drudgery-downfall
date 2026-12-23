@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type {
@@ -16,15 +17,15 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import { readStreakGrimoires } from "../../support/test-database/home-reads-test-kit.ts";
 import {
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 
 interface Morning {
   readonly owner: User;
   readonly quest: Grimoire;
-  readonly tasksPassage: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly tasksPassage: Passage;
   readonly stretch: Task;
   readonly water: Task;
 }
@@ -34,10 +35,7 @@ interface Morning {
 async function morningTasks(cadence: Cadence = "daily"): Promise<Morning> {
   const owner = await testUser();
   const quest = await testData(owner).quest("Morning");
-  const [tasksPassage] = await readPassages(owner.id, quest.id);
-  if (tasksPassage === undefined) {
-    throw new Error("The starting lists were not saved");
-  }
+  const { tasks: tasksPassage } = await startingPassages(owner.id, quest.id);
   // Added one after the other, so Stretch takes the first task number.
   await writePassageContents(owner.id, quest.id, tasksPassage.id, {
     kind: "add",

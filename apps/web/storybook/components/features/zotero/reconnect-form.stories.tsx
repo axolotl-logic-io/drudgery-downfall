@@ -13,16 +13,11 @@ const meta = preview.meta({
   args: {
     questId: QUEST_ID,
     section: POPULATED_ZOTERO.list.id,
-    write: false,
     label: ZOTERO_COPY.setup.connect,
   },
 });
 
 export const Connect = meta.story({});
-
-export const ConnectWithWrite = meta.story({
-  args: { write: true, label: ZOTERO_COPY.setup.connectWithWrite },
-});
 
 export const Failed = meta.story({
   beforeEach: (): void => {

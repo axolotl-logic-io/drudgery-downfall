@@ -86,6 +86,33 @@ const ACTIONS: readonly LintExample[] = [
   ["await expect(control).toBeVisible();"],
 ];
 
+const FIRST = "first";
+const CLOSEST = "closest";
+const QUERY = "querySelector";
+
+const LOCATOR_EXAMPLES: readonly LintExample[] = [
+  ["rows.first();", "toHaveText"],
+  ["rows.last();", "toHaveText"],
+  ["rows.nth(1);", "toHaveText"],
+  ["rows?.nth(1);", "toHaveText"],
+  [`rows["${FIRST}"]();`, "toHaveText"],
+  ["const { last } = rows;", "toHaveText"],
+  ['page.locator("main");', "part kit"],
+  [`root.${QUERY}("main");`, "part kit"],
+  ['root.querySelectorAll("button");', "part kit"],
+  ['root?.closest("main");', "part kit"],
+  [`root["${CLOSEST}"]("main");`, "part kit"],
+  ["const { querySelector } = root;", "part kit"],
+  ['page.getByRole("button", { name: label });', "named"],
+  ['page.getByRole("button", { disabled: true, name });', "named"],
+  ['page.getByRole("heading", { level: 1 });'],
+  ['page.getByRole(...named("button", label));'],
+  ['page.getByRole(...named("button", containing(label)));'],
+  ['await expect(rows).toHaveText(["one", "two"]);'],
+  ["const [first, last] = rows;"],
+  ['test("looks up a name", () => {});'],
+];
+
 const fixtures: readonly LintFixture[] = [
   {
     name: "stable Playwright verbs redirect raw page and locator actions",
@@ -121,9 +148,24 @@ const fixtures: readonly LintFixture[] = [
       "test/support/parts/sample/playwright.ts": partExamples("playwright"),
     },
   },
+  {
+    name: "locator lint requires unique and accessible locators",
+    rules: ["unique-test-locators", "role-test-locators"],
+    samples: {
+      "test/example/date-lists.spec.ts": [
+        [PLAYWRIGHT_IMPORT],
+        ...LOCATOR_EXAMPLES,
+      ],
+      "test/example/coming-up.tsx": [[BROWSER_IMPORT], ...LOCATOR_EXAMPLES],
+      "test/support/parts/sample/selectors.ts": [
+        [`root.${QUERY}("main");`],
+        ['page.locator("main");'],
+      ],
+    },
+  },
 ];
 
-describe("stable interaction lint rules", () => {
+describe("stable interaction and locator lint rules", () => {
   test.for(fixtures)("$name", async (fixture, { signal }) => {
     await expect(checkLintFixture(fixture, signal)).resolves.toStrictEqual([]);
   });

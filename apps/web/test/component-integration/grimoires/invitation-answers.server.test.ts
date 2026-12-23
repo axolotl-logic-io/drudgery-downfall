@@ -20,10 +20,8 @@ import { signIn } from "../test-database/session-test-kit.ts";
 
 describe("use_case_accept_pending_grimoire", () => {
   test("accepting one pending quest leaves the others pending", async () => {
-    const [{ owner, first, second }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     await addInvitee(owner, first.id, user);
     await addInvitee(owner, second.id, user);
     await signIn(user);
@@ -43,10 +41,8 @@ describe("use_case_accept_pending_grimoire", () => {
   });
 
   test("declining removes the invitation without opening the quest", async () => {
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     await addInvitee(owner, first.id, user);
     await signIn(user);
 
@@ -60,10 +56,8 @@ describe("use_case_accept_pending_grimoire", () => {
   test("answering an invitation withdrawn meanwhile fails and refreshes the invitations", async () => {
     expect.hasAssertions();
 
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     await addInvitee(owner, first.id, user);
 
     await expect(
@@ -87,10 +81,8 @@ describe("use_case_accept_pending_grimoire", () => {
   });
 
   test("an invitation shows only the quest's name and inviter, and opens nothing", async () => {
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     await addInvitee(owner, first.id, user);
 
     await expect(listPendingGrimoires(user.id)).resolves.toStrictEqual([

@@ -7,8 +7,8 @@ import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import {
   addInvitee,
-  addMember,
   addRemovedMember,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
@@ -17,8 +17,8 @@ import {
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import {
-  readPassages,
   readTasksNow,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
@@ -105,18 +105,11 @@ describe("task undo", () => {
   );
 
   test("use_case_change_tasks", async () => {
-    const [owner, member, pending, removed] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
-    const quest = await testData(owner).quest();
+    const { owner, member, quest } = await sharedQuest();
+    const [pending, removed] = await Promise.all([testUser(), testUser()]);
     await addInvitee(owner, quest.id, pending);
-    await addMember(owner, quest.id, member);
     await addRemovedMember(owner, quest.id, removed);
-    const [list] = await readPassages(owner.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
+    const { tasks: list } = await startingPassages(owner.id, quest.id);
     const added = await writeAndReadPassage(owner.id, quest.id, list.id, {
       kind: "add",
       text: "Buy flour",

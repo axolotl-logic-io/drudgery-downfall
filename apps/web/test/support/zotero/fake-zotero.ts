@@ -2,10 +2,11 @@
 // HTTP server per test run that answers the OAuth 1.0a flow
 // (fake-zotero-oauth.ts) and the Web API v3 calls Drudgery's Downfall makes
 // (fake-zotero-library.ts), the way Zotero documents them. The calls are in
-// src/server/features/zotero/api/.
+// src/server/features/zotero/api/. It refuses to change a library, and to
+// ask a user for more than reading it.
 //
 // Tests set up and steer it through /_fake/ (fake-zotero-kit.ts). Each test
-// makes its own Zotero users, so tests running at once never share data.
+// names its own Zotero users, so tests running at once never share data.
 import { createServer, type Server } from "node:http";
 import {
   listenForTests,
@@ -23,23 +24,23 @@ import { api } from "./fake-zotero-library.ts";
 import { oauth } from "./fake-zotero-oauth.ts";
 import { fakeState } from "./fake-zotero-state.ts";
 
+// Where tests steer the fake: this path, then the user's name in Zotero.
+const CONTROLS = "/_fake/";
+
 async function controlRequest({
   state,
   request,
   response,
   url,
 }: Exchange): Promise<void> {
-  const text = await bodyOf(request);
-  let body: unknown = {};
-  if (text !== "") {
-    body = JSON.parse(text);
-  }
-  sendJson(response, (await control(state, url.pathname, body)) ?? null);
+  const body: unknown = JSON.parse(await bodyOf(request));
+  const username = decodeURIComponent(url.pathname.slice(CONTROLS.length));
+  sendJson(response, await control(state, username, body));
 }
 
 function answer(exchange: Exchange): Promise<void> {
   const { pathname } = exchange.url;
-  if (pathname.startsWith("/_fake/")) {
+  if (pathname.startsWith(CONTROLS)) {
     return controlRequest(exchange);
   }
   if (pathname.startsWith("/oauth/")) {

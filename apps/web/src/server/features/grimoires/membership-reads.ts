@@ -11,17 +11,10 @@ import type {
   GrimoirePeople,
   GrimoirePerson,
 } from "@/domain/features/grimoires/membership.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  USER_ID,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import { type GrimoireId, USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
-import {
-  hashToken,
-  TOKEN_FORMAT,
-} from "@/server/features/accounts/emailed-link.ts";
+import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
+import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { jsonObject, namedColumns } from "@/server/shared/db/json-columns.ts";
 import { JSON_INSTANT, jsonRows } from "@/server/shared/db/one-statement.ts";
@@ -40,18 +33,6 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 // The inviter, joined beside the invitee when a query reads both.
 const inviters = alias(users, "inviters");
 
-function person(row: {
-  readonly id: string;
-  readonly name: string | null;
-  readonly email: string;
-}): GrimoirePerson | undefined {
-  const id = USER_ID.safeParse(row.id).data;
-  if (id === undefined) {
-    return undefined;
-  }
-  return { id, displayName: displayName(row.name, row.email) };
-}
-
 // What an acceptance link reads as before anyone continues: the quest it
 // invites to, who invited, and the invitee's account, whose state says
 // whether continuing needs a name.
@@ -64,24 +45,23 @@ interface InvitationLink {
   readonly needsName: boolean;
 }
 
+const PERSON = z.object({
+  id: USER_ID,
+  name: z.string().nullable(),
+  email: z.string(),
+});
+
 const PEOPLE = z.object({
-  owner: z.object({
-    id: z.string(),
-    name: z.string().nullable(),
-    email: z.string(),
-  }),
-  members: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string().nullable(),
-      email: z.string(),
-      joinedAt: JSON_INSTANT,
-    }),
-  ),
+  owner: PERSON,
+  members: z.array(PERSON.extend({ joinedAt: JSON_INSTANT })),
   invited: z.array(
-    z.object({ id: z.string(), email: z.string(), invitedAt: JSON_INSTANT }),
+    z.object({ id: USER_ID, email: z.string(), invitedAt: JSON_INSTANT }),
   ),
 });
+
+function person({ id, name, email }: z.infer<typeof PERSON>): GrimoirePerson {
+  return { id, displayName: displayName(name, email) };
+}
 
 // The owner, members and pending invitees of a query's `quests` row as one
 // JSON column. The query must check that the quest is open to user, and join
@@ -127,28 +107,16 @@ function peopleColumn(user: UserId): SQL<unknown> {
   });
 }
 
-function toGrimoirePeople(column: unknown): GrimoirePeople | undefined {
+function toGrimoirePeople(column: unknown): GrimoirePeople {
   const { owner, members, invited } = PEOPLE.parse(column);
-  const ownerPerson = person(owner);
-  if (ownerPerson === undefined) {
-    return undefined;
-  }
   return {
-    owner: ownerPerson,
-    members: members.flatMap((row) => {
-      const found = person(row);
-      if (found === undefined) {
-        return [];
-      }
-      return [{ ...found, joinedAt: row.joinedAt }];
-    }),
-    invited: invited.flatMap((row) => {
-      const id = USER_ID.safeParse(row.id).data;
-      if (id === undefined) {
-        return [];
-      }
-      return [{ id, displayName: row.email, invitedAt: row.invitedAt }];
-    }),
+    owner: person(owner),
+    members: members.map((row) => ({ ...person(row), joinedAt: row.joinedAt })),
+    invited: invited.map(({ id, email, invitedAt }) => ({
+      id,
+      displayName: email,
+      invitedAt,
+    })),
   };
 }
 
@@ -162,7 +130,7 @@ async function readInvitationLink(
   if (!TOKEN_FORMAT.test(token)) {
     return undefined;
   }
-  const tokenHash = await hashToken(token);
+  const tokenHash = await hexSha256(token);
   const [row] = await withAppErrors("read invitation link", () =>
     getDb()
       .select({
@@ -185,9 +153,7 @@ async function readInvitationLink(
         ),
       ),
   );
-  const questId = GRIMOIRE_ID.safeParse(row?.questId).data;
-  const inviteeId = USER_ID.safeParse(row?.inviteeId).data;
-  if (row === undefined || questId === undefined || inviteeId === undefined) {
+  if (row === undefined) {
     return undefined;
   }
   let invitedBy: string | undefined;
@@ -195,11 +161,11 @@ async function readInvitationLink(
     invitedBy = displayName(row.inviterName, row.inviterEmail);
   }
   return {
-    questId,
+    questId: row.questId,
     grimoireName: row.grimoireName,
     invitedBy,
     inviteeEmail: row.inviteeEmail,
-    inviteeId,
+    inviteeId: row.inviteeId,
     needsName: row.accountState === "invited",
   };
 }

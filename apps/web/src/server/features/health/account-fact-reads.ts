@@ -114,7 +114,7 @@ const ACCOUNT_ROW = z.object({
   counts: z.record(z.string(), z.number()).nullable(),
   open: z.array(
     z.object({
-      id: z.string(),
+      id: GRIMOIRE_ID,
       status: z.string(),
       timeZone: z.string(),
       essays: z.number(),
@@ -144,15 +144,7 @@ function accountFactsOf({
 }: z.infer<typeof ACCOUNT_ROW>): AccountFacts {
   return {
     ...account,
-    open: new Map(
-      open.flatMap(({ id, timeZone }) => {
-        const questId = GRIMOIRE_ID.safeParse(id).data;
-        if (questId === undefined) {
-          return [];
-        }
-        return [[questId, timeZone]];
-      }),
-    ),
+    open: new Map(open.map(({ id, timeZone }) => [id, timeZone])),
     counts: eventCounts(counts),
     activeEssays: open
       .filter(({ status }) => status === "active")

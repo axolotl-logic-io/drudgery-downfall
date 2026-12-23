@@ -34,29 +34,20 @@ export const ConfirmEssay = meta.story({
 });
 
 export const ZoteroList = meta.story({
-  args: {
-    settings: {
-      questId: QUEST_ID,
-      zotero: { ...POPULATED_ZOTERO, pending: 0 },
-    },
-  },
-});
-
-export const ZoteroListWithChanges = meta.story({
   args: { settings: { questId: QUEST_ID, zotero: POPULATED_ZOTERO } },
 });
 
-export const ConfirmDiscard = meta.story({
+export const ConfirmZoteroList = meta.story({
   args: { settings: { questId: QUEST_ID, zotero: POPULATED_ZOTERO } },
   play: async ({
     canvas,
     userEvent,
   }: Pick<StoryContext, "canvas" | "userEvent">): Promise<void> => {
     await userEvent.click(
-      canvas.getByRole("button", { name: ZOTERO_COPY.settings.discard }),
+      canvas.getByRole("button", { name: ZOTERO_COPY.settings.remove }),
     );
     await expect(await screen.findByRole("alertdialog")).toHaveTextContent(
-      ZOTERO_COPY.settings.discardConfirm.description,
+      ZOTERO_COPY.settings.removeConfirm.description,
     );
   },
 });

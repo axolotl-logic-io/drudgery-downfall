@@ -5,13 +5,13 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { buryZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
+import { savedPassage } from "../../support/test-database/data-test-kit.ts";
 import {
   readPassageSummaries,
-  readPassages,
+  startingPassages,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
@@ -48,30 +48,25 @@ describe("a quest's list summaries", () => {
       ],
     });
     const { questId } = zotero;
-    const counts = await savePassage(owner.id, questId, {
+    const counts = await savedPassage(owner.id, questId, {
       name: "Counts",
       type: "tally",
     });
-    requireTestCondition(
-      typeof counts === "object" && "id" in counts,
-      "The tally list was not saved",
-    );
     const drafted = await testEssay(owner.id, questId, "River towns");
     await testEssay(owner.id, questId, "Not started");
     await addParagraph(owner, drafted, "Water rose a foot.");
     await addParagraph(owner, drafted, "It fell by morning.");
-    const [tasks] = await readPassages(owner.id, questId);
-    requireTestCondition(tasks !== undefined, "The quest has no Tasks list");
+    const { tasks } = await startingPassages(owner.id, questId);
     await addItem(owner, questId, tasks.id, "Find a map");
     await addItem(owner, questId, counts.id, "Words written");
     await addItem(owner, questId, tasks.id, "Call Ana");
     await addItem(owner, questId, tasks.id, "Return the books");
     const [reference] = (await zoteroPassageOf(owner, zotero)).references;
     requireTestCondition(reference !== undefined, "No reference was imported");
-    await buryZoteroReference(
+    await editZoteroReference(
       owner.id,
       { questId, listId: zotero.listId, referenceId: reference.id },
-      true,
+      { buried: true },
     );
 
     const folio = await readPassageSummaries(owner.id, questId);

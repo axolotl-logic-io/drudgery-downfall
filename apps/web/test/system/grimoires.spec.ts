@@ -7,8 +7,7 @@ import { test } from "../support/playwright/fixtures.ts";
 import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, focus, open, press } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
-import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../support/test-database/page-reads-test-kit.ts";
 
 function pinned(page: Page): Locator {
   return page.getByRole(...named("region", GRIMOIRES_PAGE_COPY.pinned));
@@ -22,10 +21,7 @@ test.describe("use_case_pin_grimoires", () => {
   }) => {
     const garden = await testData.quest("Garden");
     await testData.task(garden, "Order seeds");
-    const ideas = (await readPassages(account.id, garden.id)).find(
-      (list) => list.name === "Ideas",
-    );
-    requireTestCondition(ideas !== undefined, "The grimoire needs Ideas");
+    const { ideas } = await startingPassages(account.id, garden.id);
     await writePassageContents(account.id, garden.id, ideas.id, {
       kind: "add",
       text: "Try raised beds",

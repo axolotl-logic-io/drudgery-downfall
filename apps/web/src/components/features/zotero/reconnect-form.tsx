@@ -13,17 +13,14 @@ function connectFailed(): { readonly error: string } {
 }
 
 // The owner's button that sends them to Zotero to connect again, then back
-// to this list, asking for permission to change the library when write is
-// true.
+// to this list.
 function ReconnectForm({
   questId,
   section,
-  write,
   label,
 }: {
   readonly questId: GrimoireId;
   readonly section: string;
-  readonly write: boolean;
   readonly label: string;
 }): JSX.Element {
   const { state, form, pending } = useFormAction(
@@ -36,7 +33,6 @@ function ReconnectForm({
     <form {...form}>
       <input name="questId" type="hidden" value={questId} />
       <input name="section" type="hidden" value={section} />
-      {write === true && <input name="write" type="hidden" value="on" />}
       <Button type="submit" disabled={pending}>
         {label}
       </Button>

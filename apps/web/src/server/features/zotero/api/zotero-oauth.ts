@@ -30,8 +30,6 @@ const MS_PER_SECOND = 1000;
 interface ZoteroAccess {
   readonly zoteroUserId: string;
   readonly username: string;
-  // Whether the key may change the library.
-  readonly write: boolean;
 }
 
 const TOKEN_RESPONSE = z.object({
@@ -42,14 +40,7 @@ const TOKEN_RESPONSE = z.object({
 // Zotero names the user's id userID, which readAccess reads by
 // destructuring.
 const USER_ID = z.union([z.number().int(), z.string().min(1)]);
-const KEY_RESPONSE = z.looseObject({
-  username: z.string(),
-  access: z
-    .object({
-      user: z.object({ write: z.boolean().optional() }).optional(),
-    })
-    .optional(),
-});
+const KEY_RESPONSE = z.looseObject({ username: z.string() });
 
 function percent(value: string): string {
   return encodeURIComponent(value).replace(
@@ -158,17 +149,10 @@ function tokensOf(
 }
 
 // Starts connecting an account: a temporary token and its secret, and the
-// Zotero page where the user approves access to their personal library,
-// with permission to change it when write is true. Zotero sends the user
-// back to callback.
+// Zotero page where the user approves reading their personal library. Zotero
+// sends the user back to callback.
 async function startAuthorization(
-  {
-    callback,
-    write,
-  }: {
-    readonly callback: string;
-    readonly write: boolean;
-  },
+  callback: string,
   clock: Clock = systemNow,
 ): Promise<{
   readonly token: string;
@@ -189,8 +173,8 @@ async function startAuthorization(
   authorize.searchParams.set("oauth_token", tokens.oauthToken);
   authorize.searchParams.set("name", SITE_COPY.name);
   authorize.searchParams.set("library_access", "1");
-  authorize.searchParams.set("notes_access", "1");
-  authorize.searchParams.set("write_access", String(Number(write)));
+  authorize.searchParams.set("notes_access", "0");
+  authorize.searchParams.set("write_access", "0");
   authorize.searchParams.set("all_groups", "none");
   return {
     token: tokens.oauthToken,
@@ -230,7 +214,7 @@ async function finishAuthorization(
   return tokens.oauthTokenSecret;
 }
 
-// Whom the key belongs to and whether it may change their library.
+// Whom the key belongs to.
 async function readAccess(apiKey: string): Promise<ZoteroAccess> {
   const operation = "readAccess";
   const { body } = await apiJson(operation, apiKey, "/keys/current");
@@ -239,7 +223,6 @@ async function readAccess(apiKey: string): Promise<ZoteroAccess> {
   return {
     zoteroUserId: String(parsed(operation, USER_ID, userId)),
     username: key.username,
-    write: key.access?.user?.write === true,
   };
 }
 

@@ -1,19 +1,15 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import {
-  testData,
-  writeAndReadPassage,
-} from "../../support/test-database/data-test-kit.ts";
+import { writeAndReadPassage } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
 import {
   lockAccount,
   writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 
 describe("account deletion", () => {
   test.each([
@@ -29,12 +25,8 @@ describe("account deletion", () => {
   ] as const)(
     "undo can race with deleting the $role who earned the check-off",
     async ({ role, undoRole, expected }) => {
-      const owner = await testUser();
-      const member = await testUser();
-      const quest = await testData(owner).quest();
-      await addMember(owner, quest.id, member);
-      const [list] = await readPassages(owner.id, quest.id);
-      requireTestCondition(list !== undefined, "Missing list");
+      const { owner, member, quest } = await sharedQuest();
+      const { tasks: list } = await startingPassages(owner.id, quest.id);
       const added = await writeAndReadPassage(owner.id, quest.id, list.id, {
         kind: "add",
         text: "Mix the glaze",

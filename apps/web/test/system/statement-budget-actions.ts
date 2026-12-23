@@ -1,6 +1,8 @@
 // The most statements that each action may send before the page renders
 // again: the session check, a lock, and the write. Each row opens the
-// action's page and answers how to perform it.
+// action's page and answers how to perform it. The grimoires, passages and
+// essays are large, so an action that sends a statement for each thing in one
+// goes over its limit.
 import { expect, type Page } from "@playwright/test";
 import { MONDAY } from "@/constants/features/schedules/schedules.ts";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
@@ -12,8 +14,7 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SCHEDULES_COPY } from "@/copy/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { essayPath, paragraphPath } from "@/util/features/essays/essay-path.ts";
 import { grimoirePath } from "@/util/features/grimoires/grimoire-path.ts";
 import { GNOME } from "../support/fights-test-kit.ts";
@@ -29,11 +30,14 @@ import {
   fillEditable,
   open,
 } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
-import type { TestData } from "../support/test-database/data-test-kit.ts";
+import {
+  savedPassage,
+  type TestData,
+} from "../support/test-database/data-test-kit.ts";
 import { bookBib, zoteroGrimoire } from "../support/zotero/zotero-test-kit.ts";
 import { waitForOutboxEntriesTo } from "./outbox.ts";
 import { formStatus, newSignInLink } from "./sign-in-pages.ts";
+import { fillEssay, fillTasks, LARGE } from "./statement-budget-seed.ts";
 
 const ACTION_LIMIT = 3;
 
@@ -67,45 +71,50 @@ function productAction(name: keyof typeof ACTIONS): ActionRow {
   };
 }
 
-async function newPassage(
-  { account, testData }: Setup,
-  type: "task" | "essay",
-): Promise<{
-  readonly questId: EssayAddress["questId"];
-  readonly passageId: PassageId;
-}> {
+// A task passage with many tasks and schedules, in a large grimoire.
+async function largeTaskPassage({
+  account,
+  testData,
+}: Setup): Promise<PassageAddress> {
   const { id: questId } = await testData.quest("Delta history");
-  const passage = await savePassage(account.id, questId, {
-    type,
+  const { id: listId } = await savedPassage(account.id, questId, {
+    type: "task",
     name: "Rivers",
   });
-  requireTestCondition(
-    typeof passage === "object" && "id" in passage,
-    "The passage was not saved",
-  );
-  return { questId, passageId: passage.id };
+  const address = { questId, listId };
+  await fillTasks(account, address, LARGE.itemsInEachPassage);
+  return address;
+}
+
+// An essay with many sections, notes and paragraphs, in a large grimoire.
+async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
+  const { id: questId } = await testData.quest("Delta history");
+  const { id: essayId } = await savedPassage(account.id, questId, {
+    type: "essay",
+    name: "Rivers",
+  });
+  const address = { questId, essayId };
+  await fillEssay(account, address, LARGE.itemsInEachPassage);
+  return address;
 }
 
 async function saveParagraph(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { questId, passageId } = await newPassage(setup, "essay");
-  await logIn(
-    page,
-    account,
-    paragraphPath({ questId, essayId: passageId }, {}),
-  );
+  await logIn(page, account, paragraphPath(await largeEssay(setup), {}));
   const field = page.getByRole(...named("textbox", ESSAY_COPY.paragraphText));
   await fillEditable(field, "The river rose.");
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", ESSAY_COPY.save)));
-    await expect(page.getByText("¶ 1 / 1")).toBeVisible();
+    const count = LARGE.itemsInEachPassage + 1;
+    await expect(
+      page.getByText(ESSAY_COPY.paragraphPlace(count, count)),
+    ).toBeVisible();
   };
 }
 
 async function addEssayNote(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { questId, passageId } = await newPassage(setup, "essay");
-  await logIn(page, account, essayPath({ questId, essayId: passageId }));
+  await logIn(page, account, essayPath(await largeEssay(setup)));
   await grimoirePanel.open(page);
   await grimoirePanel.show(page, "notes");
   await click(page.getByRole(...named("button", ESSAY_COPY.notes.add)));
@@ -122,7 +131,7 @@ async function addEssayNote(setup: Setup): Promise<Perform> {
 
 async function pinPassage(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { questId } = await newPassage(setup, "task");
+  const { questId } = await largeTaskPassage(setup);
   await logIn(page, account, grimoirePath(questId));
   return async (): Promise<void> => {
     await click(
@@ -134,8 +143,8 @@ async function pinPassage(setup: Setup): Promise<Perform> {
 
 async function addSchedule(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { questId, passageId } = await newPassage(setup, "task");
-  await logIn(page, account, grimoirePath(questId, passageId));
+  const { questId, listId } = await largeTaskPassage(setup);
+  await logIn(page, account, grimoirePath(questId, listId));
   await click(page.getByRole(...named("button", PASSAGES_COPY.settings)));
   const settings = page.getByRole(...named("dialog", PASSAGES_COPY.settings));
   await click(settings.getByRole(...named("button", SCHEDULES_COPY.add)));
@@ -180,7 +189,7 @@ async function setName({ page, account }: Setup): Promise<Perform> {
 async function syncZotero({ page, account }: Setup): Promise<Perform> {
   const { questId, listId } = await zoteroGrimoire(account, {
     items: [{ bib: bookBib("Roe", "Ferns") }],
-    tag: "read",
+    checkable: true,
   });
   await logIn(page, account, grimoirePath(questId, listId));
   return (): Promise<void> => syncZoteroPassage(page);

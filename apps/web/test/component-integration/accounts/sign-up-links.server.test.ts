@@ -23,6 +23,7 @@ import {
 import { afterTasksDone } from "../test-database/after-test-kit.ts";
 import { testClientAddress } from "../test-database/client-address.ts";
 import {
+  continueForm,
   continueSignIn,
   emailedLoginToken,
   emailLinkToken,
@@ -213,11 +214,10 @@ describe("sign up links", () => {
     async (name) => {
       const email = newAddress();
       const token = await request(email);
-      const form = new FormData();
-      form.set("token", token);
-      form.set("name", name);
 
-      await expect(continueSignInAction(form)).resolves.toStrictEqual({
+      await expect(
+        continueSignInAction(continueForm(token, name)),
+      ).resolves.toStrictEqual({
         kind: "invalid",
         message: LINK_PAGE_COPY.nameInvalid,
       });

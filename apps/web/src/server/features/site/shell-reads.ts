@@ -17,7 +17,6 @@ import {
   SCHEDULE_ROWS,
   SCHEDULES_COLUMN,
   type ScheduledPassage,
-  scheduledPassagesOf,
 } from "@/server/features/schedules/scheduled-passages.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
@@ -41,7 +40,7 @@ async function readShell(user: UserId): Promise<Shell> {
     const { activity, questIds, secondsLeft } = replayOf(rows[0]);
     const { schedules } = SHELL_ROW.parse(rows[0]);
     keepRead(user, questIds, { secondsLeft });
-    return { activity, schedules: scheduledPassagesOf(schedules) };
+    return { activity, schedules };
   });
 }
 

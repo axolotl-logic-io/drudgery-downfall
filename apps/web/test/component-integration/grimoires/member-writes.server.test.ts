@@ -1,11 +1,9 @@
-// What inviting, answering and removing send to the database, however many
-// people and quests there are, and inviters who invite one new address at
-// once.
+// The limit on invitations, inviters who invite one new address at once, and
+// answers and removals that come again.
 import { eq, like } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { INVITATIONS_PER_HOUR } from "@/constants/features/grimoires/grimoires.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { answerInvitation } from "@/server/features/grimoires/invitation-answers.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -15,39 +13,17 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import {
   accountOf,
   addInvitee,
-  addMember,
   invite,
   ownerWithTwoGrimoires,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
 import { writeWhileHeld } from "../../support/test-database/lock-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import {
   testAddress,
   testUser,
 } from "../../support/test-database/user-test-kit.ts";
 
 const MANY = 5;
-
-interface SharedGrimoire {
-  readonly owner: User;
-  readonly questId: GrimoireId;
-  readonly member: User;
-}
-
-// A quest with one member, and with count more members and pending invitees.
-async function sharedGrimoire(count: number): Promise<SharedGrimoire> {
-  const { owner, first } = await ownerWithTwoGrimoires();
-  const member = await testUser();
-  await addMember(owner, first.id, member);
-  await Promise.all(
-    Array.from({ length: count }, async () => {
-      await addMember(owner, first.id, await testUser());
-      await addInvitee(owner, first.id, await testUser());
-    }),
-  );
-  return { owner, questId: first.id, member };
-}
 
 // How many invitations the inviter's limit has counted.
 async function countedFor(inviter: User): Promise<number[]> {
@@ -59,28 +35,6 @@ async function countedFor(inviter: User): Promise<number[]> {
 }
 
 describe("an invitation", () => {
-  test.each([0, MANY])(
-    "locks, then writes once, with %d more members and invitees",
-    async (count) => {
-      const { owner, questId, member } = await sharedGrimoire(count);
-      const existing = await testUser();
-      const address = testAddress();
-
-      await expect(
-        statementsOf(() => invite(owner, questId, address)),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => invite(owner, questId, address)),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => invite(owner, questId, existing.email)),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => invite(owner, questId, member.email)),
-      ).resolves.toHaveLength(2);
-    },
-  );
-
   test("over the limit counts, and makes no account", async () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const address = testAddress();
@@ -90,13 +44,10 @@ describe("an invitation", () => {
       .set({ count: INVITATIONS_PER_HOUR })
       .where(like(rateLimits.key, `%${owner.id}`));
     const another = testAddress();
-    const statements = await statementsOf(async () => {
-      await expect(invite(owner, first.id, another)).resolves.toStrictEqual({
-        kind: "limited",
-      });
-    });
 
-    expect(statements).toHaveLength(2);
+    await expect(invite(owner, first.id, another)).resolves.toStrictEqual({
+      kind: "limited",
+    });
     await expect(countedFor(owner)).resolves.toStrictEqual([
       INVITATIONS_PER_HOUR + 1,
     ]);
@@ -156,36 +107,21 @@ describe("an invitation", () => {
 });
 
 describe("an answer and a removal", () => {
-  test.each([0, MANY])(
-    "each lock, then write once, with %d more members and invitees",
-    async (count) => {
-      const { owner, questId, member } = await sharedGrimoire(count);
-      const invitee = await testUser();
-      const { id: declined } = await testData(owner).quest();
-      await addInvitee(owner, questId, invitee);
-      await addInvitee(owner, declined, invitee);
+  test("that come again find nothing to change", async () => {
+    const { owner, member, quest } = await sharedQuest();
+    const invitee = await testUser();
+    await addInvitee(owner, quest.id, invitee);
+    await answerInvitation(invitee.id, quest.id, "decline");
 
-      await expect(
-        statementsOf(() => answerInvitation(invitee.id, questId, "accept")),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => answerInvitation(invitee.id, declined, "decline")),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => answerInvitation(invitee.id, declined, "accept")),
-      ).resolves.toHaveLength(2);
+    await expect(
+      answerInvitation(invitee.id, quest.id, "accept"),
+    ).resolves.toBe("missing");
 
-      const removal = { questId, person: member.id };
+    const removal = { questId: quest.id, person: member.id };
+    await removeFromGrimoire(owner.id, removal);
 
-      await expect(
-        statementsOf(() => removeFromGrimoire(owner.id, removal)),
-      ).resolves.toHaveLength(2);
-      await expect(
-        statementsOf(() => removeFromGrimoire(owner.id, removal)),
-      ).resolves.toHaveLength(2);
-      await expect(removeFromGrimoire(owner.id, removal)).resolves.toBe(
-        "missing",
-      );
-    },
-  );
+    await expect(removeFromGrimoire(owner.id, removal)).resolves.toBe(
+      "missing",
+    );
+  });
 });

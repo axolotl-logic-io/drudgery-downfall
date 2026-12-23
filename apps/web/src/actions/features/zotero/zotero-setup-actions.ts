@@ -9,12 +9,9 @@ import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import {
   PASSAGE_ID,
   PASSAGE_WORD,
+  type PassageNameConflict,
 } from "@/domain/features/passages/passage.ts";
-import {
-  CHECKMARK_TAG,
-  SYNC_PROBLEM,
-  ZOTERO_KEY,
-} from "@/domain/features/zotero/zotero.ts";
+import { SYNC_PROBLEM, ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
 import {
   GRIMOIRE_ID,
   type GrimoireId,
@@ -48,22 +45,20 @@ const CONNECT_FORM = z.object({
   questId: GRIMOIRE_ID,
   // The section of the quest's page to come back to: setup or a list.
   section: z.union([z.literal("zotero"), PASSAGE_ID]),
-  write: CHECKBOX,
 });
 
 const CREATE_FORM = z.object({
   questId: GRIMOIRE_ID,
-  collectionKey: ZOTERO_KEY,
+  // Undefined while no collection is chosen.
+  collectionKey: ZOTERO_KEY.optional(),
   checkable: CHECKBOX,
-  tag: z.string().optional(),
 });
 
 const SETTINGS_FORM = z.object({
   questId: GRIMOIRE_ID,
   listId: PASSAGE_ID,
-  name: PASSAGE_WORD,
+  name: z.string(),
   checkable: CHECKBOX,
-  tag: z.string().optional(),
 });
 
 // Whether the user owns the quest: only its owner connects Zotero from it.
@@ -75,31 +70,28 @@ async function isGrimoireOwner(
   return quest !== undefined && quest.sharing.kind !== "joined";
 }
 
-// The tag a checkable form names, undefined when it isn't checkable, or
-// null when it names none.
-function tagOf(
-  isCheckable: boolean,
-  tag: string | undefined,
-): string | undefined | null {
-  if (!isCheckable) {
-    return undefined;
+// Why a list wasn't added or saved: what an AppError says, the list that has
+// its name, or that it or its quest is gone.
+function refusal(
+  outcome: { readonly error: string } | PassageNameConflict | "missing",
+): string {
+  if (outcome === "missing") {
+    return ZOTERO_COPY.settings.unavailable;
   }
-  return CHECKMARK_TAG.safeParse(tag).data ?? null;
+  if ("kind" in outcome) {
+    return PASSAGES_COPY.nameTaken(outcome);
+  }
+  return outcome.error;
 }
 
 // Sends the quest's owner to Zotero to approve access to their personal
-// library, asking for permission to change it when write is on. Zotero
-// sends them back to the section they came from.
+// library. Zotero sends them back to the section they came from.
 async function connectZoteroAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
   const user = await requireUser();
-  const input = CONNECT_FORM.safeParse(draftOf(form));
-  if (!input.success) {
-    return { error: ZOTERO_COPY.settings.unavailable };
-  }
-  const { questId, section, write } = input.data;
+  const { questId, section } = CONNECT_FORM.parse(draftOf(form));
   const started = await refuseAppError(
     async () => {
       if (!(await isGrimoireOwner(user.id, questId))) {
@@ -108,7 +100,6 @@ async function connectZoteroAction(
       return beginZoteroConnection(user.id, {
         origin: linkOrigin(),
         returnTo: grimoirePath(questId, section),
-        write,
       });
     },
     (error) => ({ error }),
@@ -130,31 +121,20 @@ async function createZoteroPassageAction(
 ): Promise<ZoteroFormState> {
   const user = await requireUser();
   const draft = draftOf(form);
-  const input = CREATE_FORM.safeParse(draft);
-  if (!input.success) {
+  const { questId, collectionKey, checkable } = CREATE_FORM.parse(draft);
+  if (collectionKey === undefined) {
     return { draft, error: ZOTERO_COPY.setup.chooseCollection };
-  }
-  const { questId, collectionKey, checkable } = input.data;
-  const checkmarkTag = tagOf(checkable, input.data.tag);
-  if (checkmarkTag === null) {
-    return { draft, error: ZOTERO_COPY.setup.tagProblem };
   }
   const outcome = await refuseAppError(
     () =>
-      importZoteroCollection(user.id, questId, {
-        collectionKey,
-        checkmarkTag,
-      }),
-    (error) => ({ draft, error }),
+      importZoteroCollection(user.id, questId, { collectionKey, checkable }),
+    (error) => ({ error }),
   );
   if (typeof outcome !== "string") {
-    if ("kind" in outcome) {
-      return { draft, error: PASSAGES_COPY.nameTaken(outcome) };
-    }
-    return outcome;
+    return { draft, error: refusal(outcome) };
   }
   if (outcome === "missing") {
-    return { draft, error: ZOTERO_COPY.settings.unavailable };
+    return { draft, error: refusal("missing") };
   }
   const problem = SYNC_PROBLEM.safeParse(outcome).data;
   if (problem !== undefined) {
@@ -163,58 +143,29 @@ async function createZoteroPassageAction(
   return redirect(grimoirePath(questId, outcome));
 }
 
-// What the settings form says about a value it can't save.
-function settingsProblem({ issues }: z.ZodError): string {
-  const [issue] = issues;
-  const [field] = issue?.path ?? [];
-  if (field === "questId" || field === "listId") {
-    return ZOTERO_COPY.settings.unavailable;
-  }
-  if (issue !== undefined && field === "name") {
-    return `${field} — ${issue.message}`;
-  }
-  return ZOTERO_COPY.setup.tagProblem;
-}
-
-// Saves the owner's list name and checkmark tag.
+// Saves the owner's list name and whether the list is checkable.
 async function saveZoteroPassageSettingsAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
   const user = await requireUser();
   const draft = draftOf(form);
-  const input = SETTINGS_FORM.safeParse(draft);
-  if (!input.success) {
-    return { draft, error: settingsProblem(input.error) };
-  }
-  const { questId, listId, name, checkable } = input.data;
-  const checkmarkTag = tagOf(checkable, input.data.tag);
-  if (checkmarkTag === null) {
-    return { draft, error: ZOTERO_COPY.setup.tagProblem };
+  const { questId, listId, checkable, ...typed } = SETTINGS_FORM.parse(draft);
+  const name = PASSAGE_WORD.safeParse(typed.name);
+  if (!name.success) {
+    return { draft, error: `name — ${name.error.issues[0]?.message}` };
   }
   const outcome = await refuseAppError(
     () =>
       saveZoteroPassageSettings(
         user.id,
         { questId, listId },
-        { name, checkmarkTag },
+        { name: name.data, checkable },
       ),
-    (error) => ({ draft, error }),
+    (error) => ({ error }),
   );
-  if (typeof outcome !== "string") {
-    if ("kind" in outcome) {
-      return { draft, error: PASSAGES_COPY.nameTaken(outcome) };
-    }
-    return outcome;
-  }
-  if (outcome === "missing") {
-    return { draft, error: ZOTERO_COPY.settings.unavailable };
-  }
-  if (outcome === "pending") {
-    return { draft, error: ZOTERO_COPY.settings.pending };
-  }
-  if (outcome === "needs-write") {
-    return { draft, error: ZOTERO_COPY.setup.needsWrite };
+  if (outcome !== "saved") {
+    return { draft, error: refusal(outcome) };
   }
   return { saved: PASSAGES_COPY.saved };
 }

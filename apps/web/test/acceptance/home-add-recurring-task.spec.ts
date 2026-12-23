@@ -14,7 +14,10 @@ import { logIn } from "../support/playwright/log-in.ts";
 import { named } from "../support/stable/named.ts";
 import { click, fill, open } from "../support/stable/playwright.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
-import type { TestData } from "../support/test-database/data-test-kit.ts";
+import {
+  savedPassage,
+  type TestData,
+} from "../support/test-database/data-test-kit.ts";
 import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
 import { ownLife } from "./life-test-kit.ts";
 
@@ -75,15 +78,11 @@ const test = base.extend<{ background: Background }>({
     const garden = await testData.quest("Garden");
     const starting = await passageNamed(account, garden.id, "Tasks");
     const ideas = await passageNamed(account, garden.id, "Ideas");
-    const chores = await savePassage(
+    const chores = await savedPassage(
       account.id,
       garden.id,
       { name: "Chores", type: "task" },
       { listId: starting.id },
-    );
-    requireTestCondition(
-      typeof chores === "object" && "id" in chores,
-      "Garden has no Chores list",
     );
     await savePassage(account.id, garden.id, {
       name: "Planting",

@@ -23,6 +23,33 @@ interface SignInLink {
 const LINK_EMAIL: SQL = sql`case when ${verifications.value} is json object
   then lower(btrim(${verifications.value}::json ->> 'email')) end`;
 
+// What signInLinkOf reads, from a link and its address's account.
+const SIGN_IN_LINK_FIELDS: {
+  readonly value: typeof verifications.value;
+  readonly accountState: typeof users.accountState;
+} = {
+  value: verifications.value,
+  accountState: users.accountState,
+};
+
+function isUnexpiredLink(identifier: string, now: Date): SQL | undefined {
+  return and(
+    eq(verifications.identifier, identifier),
+    gt(verifications.expiresAt, now),
+  );
+}
+
+function signInLinkOf(
+  link:
+    | { readonly value: string | null; readonly accountState: string | null }
+    | undefined,
+): SignInLink | undefined {
+  if (signInLinkAddress(link?.value ?? "") === undefined) {
+    return undefined;
+  }
+  return { needsName: link?.accountState !== "signed_up" };
+}
+
 // The sign-in link that holds token, or undefined if the token is not one
 // the site sent, or its link has expired or been used. Opening a link reads
 // it only, so a mail program that opens it to check it signs no one in.
@@ -39,21 +66,19 @@ async function readSignInLink(
   const identifier = await signInLinkIdentifier(token);
   const [link] = await withAppErrors("read sign-in link", () =>
     getDb()
-      .select({ value: verifications.value, accountState: users.accountState })
+      .select(SIGN_IN_LINK_FIELDS)
       .from(verifications)
       .leftJoin(users, eq(users.email, LINK_EMAIL))
-      .where(
-        and(
-          eq(verifications.identifier, identifier),
-          gt(verifications.expiresAt, now),
-        ),
-      ),
+      .where(isUnexpiredLink(identifier, now)),
   );
-  if (link === undefined || signInLinkAddress(link.value) === undefined) {
-    return undefined;
-  }
-  return { needsName: link.accountState !== "signed_up" };
+  return signInLinkOf(link);
 }
 
 export type { SignInLink };
-export { LINK_EMAIL, readSignInLink };
+export {
+  isUnexpiredLink,
+  LINK_EMAIL,
+  readSignInLink,
+  SIGN_IN_LINK_FIELDS,
+  signInLinkOf,
+};

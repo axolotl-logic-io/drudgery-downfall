@@ -9,6 +9,7 @@ import { tasks as listItems } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
+  inTurn,
   lockAccount,
   lockGrimoire,
   writeWhileHeld,
@@ -159,11 +160,8 @@ describe("an Undo that waits", () => {
     const undo = { kind: "undo", version: unchecked } as const;
 
     await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGrimoire(tx, quest.id);
-          await startWrites();
-        },
+      inTurn(
+        (tx) => lockGrimoire(tx, quest.id),
         () => writePassageContents(owner.id, quest.id, listId, undo),
         () => writePassageContents(member.id, quest.id, listId, undo),
       ),

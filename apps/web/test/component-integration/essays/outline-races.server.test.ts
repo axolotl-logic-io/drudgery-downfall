@@ -8,33 +8,19 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  essayWordChanges,
-  outlineNodes,
-} from "@/server/shared/db/tables/essays.ts";
+import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { wordCount } from "@/util/features/essays/prose.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { readEssayOutline } from "../../support/test-database/page-reads-test-kit.ts";
-import { inTurn, savedParagraph, sharedEssay } from "./essay-test-kit.ts";
+import {
+  addSection,
+  countedWords,
+  savedParagraph,
+  sharedEssay,
+  writeInTurn,
+} from "./essay-test-kit.ts";
 
 type Write = () => Promise<unknown>;
-
-async function addSection(
-  user: UserId,
-  address: EssayAddress,
-  name: string,
-): Promise<NodeId> {
-  await changeOutline(user, address, {
-    kind: "add",
-    node: { kind: "section", name },
-  });
-  const { nodes } = await readEssayOutline(user, address);
-  const added = nodes.find(
-    (node) => node.kind === "section" && node.name === name,
-  );
-  requireTestCondition(added !== undefined, "The section was not added");
-  return added.id;
-}
 
 async function undoRemoval(
   user: UserId,
@@ -62,18 +48,6 @@ async function outline(
     }
     return [node.content, node.parentId];
   });
-}
-
-// The words that the essay's saves, removals and restorations add up to.
-async function countedWords({ essayId }: EssayAddress): Promise<number> {
-  const changes = await getDb()
-    .select()
-    .from(essayWordChanges)
-    .where(eq(essayWordChanges.essayId, essayId));
-  return changes.reduce(
-    (sum, { wordsBefore, wordsAfter }) => sum + wordsAfter - wordsBefore,
-    0,
-  );
 }
 
 describe("a save and a move of its paragraph", () => {
@@ -109,7 +83,7 @@ describe("a save and a move of its paragraph", () => {
           }),
       );
 
-      await expect(inTurn(address, ...writes)).resolves.toMatchObject([
+      await expect(writeInTurn(address, ...writes)).resolves.toMatchObject([
         { kind: "saved" },
         { kind: "saved" },
       ]);
@@ -133,7 +107,7 @@ describe("a save and a removal of its section", () => {
       }),
     );
 
-    const [, ...saves] = await inTurn(
+    const [, ...saves] = await writeInTurn(
       address,
       () => changeOutline(owner.id, address, { kind: "remove", id: records }),
       () =>
@@ -175,7 +149,7 @@ describe("a save and a removal of its section", () => {
     );
     const text = "Water rose a whole foot.";
 
-    await inTurn(
+    await writeInTurn(
       address,
       () =>
         saveParagraph(member.id, address, {
@@ -210,7 +184,7 @@ describe("changes that insert at the same place", () => {
     savedParagraph(await saveParagraph(owner.id, address, { text: "Two." }));
 
     await expect(
-      inTurn(
+      writeInTurn(
         address,
         () =>
           changeOutline(owner.id, address, {

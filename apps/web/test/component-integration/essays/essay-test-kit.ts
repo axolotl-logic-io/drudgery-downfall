@@ -1,33 +1,50 @@
-// Essays for server tests, and the lock that holds up their writes.
+// Essays for server tests, what they hold, and the lock that holds up their
+// writes.
 import { eq } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphResult,
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import type { Transaction } from "@/server/shared/db/client.ts";
+import { getDb, type Transaction } from "@/server/shared/db/client.ts";
+import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
-import { testData } from "../../support/test-database/data-test-kit.ts";
-import { writeWhileHeld } from "../../support/test-database/lock-test-kit.ts";
-import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { savedPassage } from "../../support/test-database/data-test-kit.ts";
+import { inTurn } from "../../support/test-database/lock-test-kit.ts";
+import { readEssayOutline } from "../../support/test-database/page-reads-test-kit.ts";
 
 async function testEssay(
   ownerId: UserId,
   questId: GrimoireId,
   name: string,
 ): Promise<EssayAddress> {
-  const essay = await savePassage(ownerId, questId, { type: "essay", name });
-  requireTestCondition(
-    typeof essay === "object" && "id" in essay,
-    "Essay not created",
-  );
+  const essay = await savedPassage(ownerId, questId, { type: "essay", name });
   return { questId, essayId: essay.id };
+}
+
+// Adds a section at the end of the essay, and answers its id.
+async function addSection(
+  user: UserId,
+  address: EssayAddress,
+  name: string,
+): Promise<NodeId> {
+  await changeOutline(user, address, {
+    kind: "add",
+    node: { kind: "section", name },
+  });
+  const { nodes } = await readEssayOutline(user, address);
+  const added = nodes.find(
+    (node) => node.kind === "section" && node.name === name,
+  );
+  requireTestCondition(added !== undefined, "The section was not added");
+  return added.id;
 }
 
 function savedParagraph(result: ParagraphResult): ParagraphView {
@@ -48,14 +65,24 @@ async function sharedEssay(
   readonly address: EssayAddress;
   readonly first: ParagraphView;
 }> {
-  const [owner, member] = await Promise.all([testUser(), testUser()]);
-  const { id: questId } = await testData(owner).quest();
-  await addMember(owner, questId, member);
-  const address = await testEssay(owner.id, questId, "River records");
+  const { owner, member, quest } = await sharedQuest();
+  const address = await testEssay(owner.id, quest.id, "River records");
   const first = savedParagraph(
     await saveParagraph(owner.id, address, { text }, at),
   );
   return { owner, member, address, first };
+}
+
+// The words that the essay's saves, removals and restorations add up to.
+async function countedWords({ essayId }: EssayAddress): Promise<number> {
+  const changes = await getDb()
+    .select()
+    .from(essayWordChanges)
+    .where(eq(essayWordChanges.essayId, essayId));
+  return changes.reduce(
+    (sum, { wordsBefore, wordsAfter }) => sum + wordsAfter - wordsBefore,
+    0,
+  );
 }
 
 function lockEssay(
@@ -72,17 +99,11 @@ function lockEssay(
 
 // Runs the writes while another transaction holds the essay, so each waits
 // for the one before it. Answers their results.
-async function inTurn(
+async function writeInTurn(
   address: EssayAddress,
   ...writes: readonly (() => Promise<unknown>)[]
 ): Promise<unknown[]> {
-  const settled = await writeWhileHeld(
-    async (tx, startWrites) => {
-      await lockEssay(tx, address);
-      await startWrites();
-    },
-    ...writes,
-  );
+  const settled = await inTurn((tx) => lockEssay(tx, address), ...writes);
   return settled.map((each) => {
     if (each.status === "rejected") {
       throw each.reason;
@@ -91,4 +112,12 @@ async function inTurn(
   });
 }
 
-export { inTurn, lockEssay, savedParagraph, sharedEssay, testEssay };
+export {
+  addSection,
+  countedWords,
+  lockEssay,
+  savedParagraph,
+  sharedEssay,
+  testEssay,
+  writeInTurn,
+};

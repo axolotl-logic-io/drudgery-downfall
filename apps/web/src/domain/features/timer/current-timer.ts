@@ -1,18 +1,13 @@
 import { z } from "zod";
-import {
-  FOLLOWED_TIMERS,
-  type FollowedTimer,
-} from "@/domain/features/timer/sprints.ts";
+import { FOLLOWED_TIMERS } from "@/domain/features/timer/sprints.ts";
 
-interface CurrentTimer {
-  readonly revision: number;
-  readonly history: readonly FollowedTimer[];
-}
-
-const CURRENT_TIMER: z.ZodType<CurrentTimer> = z.object({
-  revision: z.number().int().nonnegative(),
-  history: FOLLOWED_TIMERS.readonly(),
-});
+const CURRENT_TIMER = z
+  .object({
+    revision: z.number().int().nonnegative(),
+    history: FOLLOWED_TIMERS.readonly(),
+  })
+  .readonly();
+type CurrentTimer = z.infer<typeof CURRENT_TIMER>;
 
 export type { CurrentTimer };
 export { CURRENT_TIMER };

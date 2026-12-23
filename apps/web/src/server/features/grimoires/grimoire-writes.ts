@@ -141,9 +141,9 @@ async function ensureLife(owner: UserId): Promise<void> {
       .as(sql`select ${owner}::uuid as id`);
     const [life] = await tx
       .with(account, ...lifeParts(tx, "account"))
-      .select({ id: sql<string>`id` })
+      .select({ id: sql<GrimoireId>`id` })
       .from(sql`life`);
-    return GRIMOIRE_ID.safeParse(life?.id).data;
+    return life?.id;
   });
   if (made !== undefined) {
     expireReads({ accounts: [owner], quests: [made] });

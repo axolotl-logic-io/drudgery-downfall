@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { HOME_PATH } from "@/constants/shared/routes.ts";
@@ -33,29 +33,11 @@ import {
 } from "../../support/test-database/user-test-kit.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 import { signIn, signOut } from "../test-database/session-test-kit.ts";
-import { emailedLoginToken } from "../test-database/sign-in-link-test-kit.ts";
+import {
+  continueForm,
+  emailedLoginToken,
+} from "../test-database/sign-in-link-test-kit.ts";
 import { emailedInvitationToken } from "./grimoire-members-test-kit.ts";
-
-vi.mock(import("next/headers"), async () => {
-  const { sessionCookies } = await import(
-    "../test-database/session-test-kit.ts"
-  );
-  return {
-    cookies: sessionCookies,
-    headers: (): Promise<Headers> =>
-      Promise.resolve(new Headers({ origin: "http://localhost:3494" })),
-  };
-});
-
-// The acceptance link's continue form, with a name when given.
-function continueForm(token: string, name?: string): FormData {
-  const form = new FormData();
-  form.set("token", token);
-  if (name !== undefined) {
-    form.set("name", name);
-  }
-  return form;
-}
 
 // The page an emailed link opens, as the browser's session sees it.
 async function linkPageHtml(token: string): Promise<string> {
@@ -105,10 +87,8 @@ describe("use_case_join_grimoire_by_link", () => {
   });
 
   test("an existing user joins without a name and keeps theirs", async () => {
-    const [{ owner, first, second }, existing] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    const existing = await testUser();
     const token = await emailedInvitationToken(owner, first.id, existing.email);
     await invite(owner, second.id, existing.email);
 
@@ -124,10 +104,8 @@ describe("use_case_join_grimoire_by_link", () => {
   });
 
   test("a link signed in as someone else signs in as the invitee", async () => {
-    const [{ owner, first }, other] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const other = await testUser();
     const email = testAddress();
     const token = await emailedInvitationToken(owner, first.id, email);
     await signIn(other);
@@ -142,10 +120,8 @@ describe("use_case_join_grimoire_by_link", () => {
   });
 
   test("a used, replaced or withdrawn link no longer works", async () => {
-    const [{ owner, first, second }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     const used = await emailedInvitationToken(owner, first.id, user.email);
     await expectRedirect(
       () => continueSignInAction(continueForm(used)),
@@ -191,10 +167,8 @@ describe("use_case_join_grimoire_by_link", () => {
   ])(
     "a link that waits while $meanwhile no longer works",
     async ({ change }) => {
-      const [{ owner, first }, user] = await Promise.all([
-        ownerWithTwoGrimoires(),
-        testUser(),
-      ]);
+      const { owner, first } = await ownerWithTwoGrimoires();
+      const user = await testUser();
       const token = await emailedInvitationToken(owner, first.id, user.email);
 
       await expect(
@@ -218,10 +192,8 @@ describe("use_case_join_grimoire_by_link", () => {
   );
 
   test("a link reopened after joining says it no longer works, points to Quests only if pending, and names nothing", async () => {
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
     await expectRedirect(
       () => continueSignInAction(continueForm(token)),
@@ -279,10 +251,8 @@ describe("use_case_join_grimoire_by_link", () => {
 
 describe("removal and sign-out leave no stuck state", () => {
   test("signing out everywhere stops invitation links but leaves invitations pending", async () => {
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
 
     await endEverySession(user.id);

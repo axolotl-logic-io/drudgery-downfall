@@ -7,7 +7,9 @@ import {
   LAST_CLOCK_MINUTE,
 } from "@/constants/features/schedules/schedules.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type {
   NamedPassageSettings,
   PassageId,
@@ -17,19 +19,21 @@ import { saveEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { savePassageSchedule } from "@/server/features/schedules/schedule-writes.ts";
-import { incrementTally } from "@/server/features/tallies/tally-writes.ts";
+import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
+import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { GNOME } from "../support/fights-test-kit.ts";
 import { addMember } from "../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../support/test-condition.ts";
 import {
+  savedPassage,
+  type TestData,
   testData,
   writeAndReadPassage,
 } from "../support/test-database/data-test-kit.ts";
 import { seedFight } from "../support/test-database/fight-test-kit.ts";
-import { readPassages } from "../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../support/test-database/user-test-kit.ts";
 import { bookBib, zoteroGrimoire } from "../support/zotero/zotero-test-kit.ts";
 
@@ -84,11 +88,7 @@ async function pinnedPassage(
   grimoire: GrimoireId,
   settings: NamedPassageSettings,
 ): Promise<PassageId> {
-  const passage = await savePassage(account.id, grimoire, settings);
-  requireTestCondition(
-    typeof passage === "object" && "id" in passage,
-    `${settings.name} was not saved`,
-  );
+  const passage = await savedPassage(account.id, grimoire, settings);
   await pinPassage(account.id, grimoire, passage.id, true);
   return passage.id;
 }
@@ -112,9 +112,32 @@ async function seedTallies(
       );
       const tally = list?.tasks.at(-1);
       requireTestCondition(tally !== undefined, "The tally was not saved");
-      await incrementTally(account.id, grimoire, { id: tally.id, amount: "5" });
+      await writeTallyDay(account.id, grimoire, { id: tally.id, amount: "5" });
     });
     return passage;
+  });
+}
+
+// Adds count sections, notes and paragraphs, and answers the first paragraph.
+async function fillEssay(
+  account: User,
+  address: EssayAddress,
+  count: number,
+): Promise<ParagraphView["id"]> {
+  return await makeInTurn(count, async (item) => {
+    await changeOutline(account.id, address, {
+      kind: "add",
+      node: { kind: "section", name: `Part ${item}` },
+    });
+    await saveEssayNote(account.id, address, undefined, `Note ${item}`);
+    const saved = await saveParagraph(account.id, address, {
+      text: "The river rose.",
+    });
+    requireTestCondition(
+      saved.kind === "saved" && saved.current !== undefined,
+      "The paragraph was not saved",
+    );
+    return saved.current.id;
   });
 }
 
@@ -128,75 +151,74 @@ async function seedEssays(
       type: "essay",
       name: `Floods ${index}`,
     });
-    const address = { questId: grimoire, essayId: essay };
-    const paragraph = await makeInTurn(
+    const paragraph = await fillEssay(
+      account,
+      { questId: grimoire, essayId: essay },
       size.itemsInEachPassage,
-      async (item) => {
-        await changeOutline(account.id, address, {
-          kind: "add",
-          node: { kind: "section", name: `Part ${item}` },
-        });
-        await saveEssayNote(account.id, address, undefined, `Note ${item}`);
-        const saved = await saveParagraph(account.id, address, {
-          text: "The river rose.",
-        });
-        requireTestCondition(
-          saved.kind === "saved" && saved.current !== undefined,
-          "The paragraph was not saved",
-        );
-        return saved.current.id;
-      },
     );
     return { essay, paragraph };
   });
 }
 
-// The grimoire's own Tasks passage, with a schedule for each item.
-async function seedTasks(
+// Adds count daily tasks to a passage, and a schedule for each.
+async function fillTasks(
   account: User,
-  grimoire: { readonly id: GrimoireId },
-  size: SiteSize,
-): Promise<PassageId> {
-  const [tasks] = await readPassages(account.id, grimoire.id);
-  requireTestCondition(tasks !== undefined, "The grimoire has no passage");
-  await makeInTurn(size.itemsInEachPassage, async (item) => {
-    await writeAndReadPassage(account.id, grimoire.id, tasks.id, {
+  address: PassageAddress,
+  count: number,
+): Promise<void> {
+  const { questId, listId } = address;
+  await makeInTurn(count, async (item) => {
+    await writeAndReadPassage(account.id, questId, listId, {
       kind: "add",
       text: `Water the ferns ${item}`,
       cadence: "daily",
     });
-    await savePassageSchedule(
-      account.id,
-      { questId: grimoire.id, listId: tasks.id },
-      {
-        days: [...EVERY_DAY],
-        startMinute: item,
-        endMinute: LAST_CLOCK_MINUTE,
-        color: 0,
-      },
-    );
+    await savePassageSchedule(account.id, address, {
+      days: [...EVERY_DAY],
+      startMinute: item,
+      endMinute: LAST_CLOCK_MINUTE,
+      color: 0,
+    });
   });
-  return tasks.id;
 }
 
-async function seedGrimoire(
+// Gives a new grimoire its members, and passages of every kind.
+async function fillGrimoire(
   account: User,
-  name: string,
+  grimoire: GrimoireId,
   size: SiteSize,
 ): Promise<
   Pick<BudgetSite, "grimoire" | "tasks" | "tally" | "essay" | "paragraph">
 > {
-  const grimoire = await testData(account).quest(name);
   await Promise.all(
     Array.from({ length: size.members }, async () =>
-      addMember(account, grimoire.id, await testUser()),
+      addMember(account, grimoire, await testUser()),
     ),
   );
+  const { tasks } = await startingPassages(account.id, grimoire);
+  await fillTasks(
+    account,
+    { questId: grimoire, listId: tasks.id },
+    size.itemsInEachPassage,
+  );
   return {
-    grimoire: grimoire.id,
-    tasks: await seedTasks(account, grimoire, size),
-    tally: await seedTallies(account, grimoire.id, size),
-    ...(await seedEssays(account, grimoire.id, size)),
+    grimoire,
+    tasks: tasks.id,
+    tally: await seedTallies(account, grimoire, size),
+    ...(await seedEssays(account, grimoire, size)),
+  };
+}
+
+// The account's test data, but with each new grimoire filled to LARGE.
+function largeTestData(account: User): TestData {
+  const data = testData(account);
+  return {
+    ...data,
+    quest: async (...details): Promise<Grimoire> => {
+      const grimoire = await data.quest(...details);
+      await fillGrimoire(account, grimoire.id, LARGE);
+      return grimoire;
+    },
   };
 }
 
@@ -204,14 +226,15 @@ async function seedBudgetSite(
   account: User,
   size: SiteSize,
 ): Promise<BudgetSite> {
-  const first = await makeInTurn(size.grimoires, (index) =>
-    seedGrimoire(account, `Fern garden ${index}`, size),
-  );
+  const first = await makeInTurn(size.grimoires, async (index) => {
+    const { id } = await testData(account).quest(`Fern garden ${index}`);
+    return await fillGrimoire(account, id, size);
+  });
   const zotero = await zoteroGrimoire(account, {
     items: Array.from({ length: size.itemsInEachPassage }, (_, index) => ({
       bib: bookBib("Roe", `Ferns ${index}`),
     })),
-    tag: "read",
+    checkable: true,
   });
   await seedFight(account, GNOME.id, new Date());
   await startCurrentTimer(account.id, TIMER, false);
@@ -224,4 +247,4 @@ async function seedBudgetSite(
 }
 
 export type { BudgetSite };
-export { LARGE, SMALL, seedBudgetSite };
+export { fillEssay, fillTasks, LARGE, largeTestData, SMALL, seedBudgetSite };

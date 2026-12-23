@@ -25,23 +25,15 @@ import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
-import { REFERENCE_LIST, WORKS_COLUMNS } from "./reference-classes.ts";
+import { REFERENCE_LIST } from "./reference-classes.ts";
 import { ReferenceRow } from "./reference-row.tsx";
-import {
-  filtersOn,
-  noteNumerals,
-  type ReferenceFilters,
-  referencesInView,
-  splitReferences,
-} from "./reference-view.ts";
+import { referencesInView, splitReferences } from "./reference-view.ts";
 
-const WORKS_LABEL =
-  "flex items-center gap-2 after:h-px after:flex-1 after:bg-line/40";
 const COPY: typeof ZOTERO_COPY.list = ZOTERO_COPY.list;
 const FILTERS_COPY: typeof ZOTERO_COPY.filters = ZOTERO_COPY.filters;
 
-// How many references the filters hide from the search's, with a way to
-// clear them. Its status region stays mounted while nothing is hidden.
+// How many references the filter hides from the search's, with a way to
+// clear it. Its status region stays mounted while nothing is hidden.
 function FilterStatus({
   hidden,
   of,
@@ -72,34 +64,30 @@ function FilterStatus({
 }
 
 // A Zotero List passage's references in the list's order, narrowed by
-// the search and the filters, with the buried ones under Buried. Everyone
+// the search and the filter, with the buried ones under Buried. Everyone
 // in the quest may reorder the others while nothing narrows them, bury and
-// unbury them, and mark them when markable; each mark waits for the
-// owner's next sync, while the order and burials stay in Drudgery's Downfall.
+// unbury them, and mark them when the list is checkable. All of that stays
+// in Drudgery's Downfall.
 function ZoteroReferences({
   questId,
   listId,
   label,
   references,
   showChange,
-  checkmarks,
-  notesOpen,
+  checkable,
   search,
-  filters,
-  onClearFilters,
+  hideChecked,
+  onClearFilter,
 }: {
   readonly questId: GrimoireId;
   readonly listId: PassageId;
   readonly label: string;
   readonly references: readonly ZoteroReference[];
   readonly showChange: (change: ReferenceChange) => void;
-  readonly checkmarks: "markable" | "shown" | "hidden";
-  // Whether people may add and edit notes: while the list's collection is
-  // available.
-  readonly notesOpen: boolean;
+  readonly checkable: boolean;
   readonly search: string;
-  readonly filters: ReferenceFilters;
-  readonly onClearFilters: () => void;
+  readonly hideChecked: boolean;
+  readonly onClearFilter: () => void;
 }): JSX.Element {
   const { request } = useRequest(PASSAGES_COPY.saveFailed);
   const [requestedFocus, setRequestedFocus] = useState<
@@ -111,9 +99,13 @@ function ZoteroReferences({
   >(undefined);
   const targetRef = useRef<HTMLButtonElement>(null);
   const view = useMemo(() => {
-    const { searched, inView } = referencesInView(references, search, filters);
+    const { searched, inView } = referencesInView(
+      references,
+      search,
+      hideChecked,
+    );
     return { searched, inView, ...splitReferences(inView) };
-  }, [filters, references, search]);
+  }, [hideChecked, references, search]);
   const save = useCallback(
     (change: ReferenceChange): Promise<boolean> =>
       request(
@@ -148,7 +140,7 @@ function ZoteroReferences({
   // Moving a reference among some of them would leave the hidden ones out
   // of place, so the references reorder only while nothing narrows them.
   let onMove: typeof move | undefined = move;
-  if (search.trim() !== "" || filtersOn(filters) > 0) {
+  if (search.trim() !== "" || hideChecked) {
     onMove = undefined;
   }
   // Wait for the reference's move to commit so the closing menu has released focus.
@@ -168,8 +160,6 @@ function ZoteroReferences({
       targetRef.current?.focus({ preventScroll: readyFocus.change.buried });
     }
   }, [readyFocus]);
-  // The notes are numbered down the page: the list, then Buried.
-  const numerals = noteNumerals([...open, ...buried]);
   function row(reference: ZoteroReference): JSX.Element {
     let actionsRef: Ref<HTMLButtonElement> = null;
     if (readyFocus?.targetId === reference.id) {
@@ -178,12 +168,8 @@ function ZoteroReferences({
     return (
       <ReferenceRow
         key={reference.id}
-        questId={questId}
-        listId={listId}
         reference={reference}
-        checkmarks={checkmarks}
-        numerals={numerals.get(reference.id) ?? []}
-        notesOpen={notesOpen}
+        checkable={checkable}
         actionsRef={actionsRef}
         onEdit={edit}
       />
@@ -194,25 +180,16 @@ function ZoteroReferences({
       <FilterStatus
         hidden={searched.length - inView.length}
         of={searched.length}
-        onClear={onClearFilters}
+        onClear={onClearFilter}
       />
       {open.length > 0 && (
-        <div className={WORKS_COLUMNS}>
-          <div
-            className="grid grid-cols-works gap-4 px-2.5 pb-1 font-label text-sm font-semibold tracking-(--label-tracking) text-label-ink label-case label-caps @max-works/works:sr-only"
-            aria-hidden="true"
-          >
-            <span className={WORKS_LABEL}>{ZOTERO_COPY.notes.works}</span>
-            <span className={WORKS_LABEL}>{ZOTERO_COPY.notes.heading}</span>
-          </div>
-          <ReorderableList
-            label={label}
-            className={REFERENCE_LIST}
-            onMove={onMove}
-          >
-            {open.map(row)}
-          </ReorderableList>
-        </div>
+        <ReorderableList
+          label={label}
+          className={REFERENCE_LIST}
+          onMove={onMove}
+        >
+          {open.map(row)}
+        </ReorderableList>
       )}
       {searched.length === 0 && search.trim() !== "" && (
         <PassageEmpty>{COPY.noMatch(search.trim())}</PassageEmpty>
@@ -222,11 +199,9 @@ function ZoteroReferences({
       )}
       {buried.length > 0 && (
         <PassageSection title={COPY.buried} count={buried.length}>
-          <div className={WORKS_COLUMNS}>
-            <ReorderableList label={COPY.buried} className={REFERENCE_LIST}>
-              {buried.map(row)}
-            </ReorderableList>
-          </div>
+          <ReorderableList label={COPY.buried} className={REFERENCE_LIST}>
+            {buried.map(row)}
+          </ReorderableList>
         </PassageSection>
       )}
     </>

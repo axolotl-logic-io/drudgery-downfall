@@ -32,7 +32,6 @@ interface Monster {
   readonly bite: number;
   readonly wordShortfall?: WordShortfall;
   readonly hitPoints: number;
-  readonly badge: "alarm-clock" | "sprint" | "quill-ink";
 }
 
 export type { DamageKinds, Monster, MonsterId, Weakness, WordShortfall };

@@ -1,19 +1,22 @@
 import { describe, expect, test } from "vitest";
 import { saveQuickAdd } from "@/actions/features/passages/quick-add-actions.ts";
 import { NO_EVENTS } from "@/constants/features/experience/experience.ts";
+import type { User } from "@/domain/features/accounts/user.ts";
+import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
-import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
+import { sharedQuest } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import {
   testData,
   writeAndReadPassage,
 } from "../../support/test-database/data-test-kit.ts";
 import { readExperience } from "../../support/test-database/experience-test-kit.ts";
-import { readPassages } from "../../support/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
+import { testEssay } from "../essays/essay-test-kit.ts";
 import { signIn } from "../test-database/session-test-kit.ts";
 
 // The experience the first circle ends at, where the second starts.
@@ -22,27 +25,20 @@ const FIRST_WRITING_EVENT_WORDS = 100;
 
 // A new user's quest and its two starting lists.
 async function ownGrimoire(): Promise<{
-  readonly owner: Awaited<ReturnType<typeof testUser>>;
-  readonly quest: Awaited<ReturnType<ReturnType<typeof testData>["quest"]>>;
-  readonly tasks: Awaited<ReturnType<typeof readPassages>>[number];
-  readonly ideas: Awaited<ReturnType<typeof readPassages>>[number];
+  readonly owner: User;
+  readonly quest: Grimoire;
+  readonly tasks: Passage;
+  readonly ideas: Passage;
 }> {
   const owner = await testUser();
   const quest = await testData(owner).quest();
-  const [tasks, ideas] = await readPassages(owner.id, quest.id);
-  if (tasks === undefined || ideas === undefined) {
-    throw new Error("Missing lists");
-  }
-  return { owner, quest, tasks, ideas };
+  return { owner, quest, ...(await startingPassages(owner.id, quest.id)) };
 }
 
 describe("experience", () => {
   test("use_case_experience", async () => {
-    const [owner, member] = await Promise.all([testUser(), testUser()]);
-    const quest = await testData(owner).quest();
-    await addMember(owner, quest.id, member);
-    const [list] = await readPassages(member.id, quest.id);
-    requireTestCondition(list !== undefined, "Missing list");
+    const { owner, member, quest } = await sharedQuest();
+    const { tasks: list } = await startingPassages(member.id, quest.id);
     const added = await writeAndReadPassage(member.id, quest.id, list.id, {
       kind: "add",
       text: "Pack lunch",
@@ -89,15 +85,7 @@ describe("experience", () => {
 
   test("use_case_experience: removing an essay keeps its Writing events", async () => {
     const { owner, quest } = await ownGrimoire();
-    const essay = await savePassage(owner.id, quest.id, {
-      type: "essay",
-      name: "River records",
-    });
-    requireTestCondition(
-      typeof essay === "object" && "id" in essay,
-      "Essay not created",
-    );
-    const address = { questId: quest.id, essayId: essay.id };
+    const address = await testEssay(owner.id, quest.id, "River records");
     const before = await readExperience(owner.id);
     const saved = await saveParagraph(owner.id, address, {
       text: "river ".repeat(FIRST_WRITING_EVENT_WORDS),

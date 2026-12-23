@@ -2,24 +2,19 @@
 // timer link that names no schedule.
 
 import { MINUTES_PER_HOUR } from "@/constants/shared/time.ts";
-import { formatCount } from "@/copy/shared/count.ts";
+import { formatCount, formatQuantity } from "@/copy/shared/count.ts";
 import { signedWords } from "@/copy/shared/signed-words.ts";
 import { pageTitle } from "@/copy/shared/site.ts";
 
 // A duration in minutes as an option names it, with its hours when it is
 // whole hours.
 function minutesLabel(minutes: number): string {
-  if (minutes === 1) {
-    return "1 minute";
-  }
+  const label = formatQuantity(minutes, "minute", "minutes");
   const hours = minutes / MINUTES_PER_HOUR;
-  if (hours === 1) {
-    return `${formatCount(minutes)} minutes (1 hour)`;
-  }
   if (Number.isInteger(hours)) {
-    return `${formatCount(minutes)} minutes (${formatCount(hours)} hours)`;
+    return `${label} (${formatQuantity(hours, "hour", "hours")})`;
   }
-  return `${formatCount(minutes)} minutes`;
+  return label;
 }
 
 function sprintWords(words: number): string {

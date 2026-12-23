@@ -7,30 +7,16 @@ import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { incrementTally } from "@/server/features/tallies/tally-writes.ts";
+import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
 import {
+  inTurn,
   lockGrimoire,
-  writeWhileHeld,
 } from "../../support/test-database/lock-test-kit.ts";
 import { counts, itemsOf } from "./relocation-test-kit.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
-
-// Starts the writes in turn while another transaction holds the quest.
-function inTurn(
-  questId: GrimoireId,
-  ...writes: readonly (() => Promise<unknown>)[]
-): Promise<PromiseSettledResult<unknown>[]> {
-  return writeWhileHeld(
-    async (tx, startWrites) => {
-      await lockGrimoire(tx, questId);
-      await startWrites();
-    },
-    ...writes,
-  );
-}
 
 describe("a task added just before its passage", () => {
   test("moves goes with it, and takes a number of the new quest", async () => {
@@ -38,7 +24,7 @@ describe("a task added just before its passage", () => {
 
     await expect(
       inTurn(
-        origin.id,
+        (tx) => lockGrimoire(tx, origin.id),
         () =>
           writePassageContents(owner.id, origin.id, tasks.id, {
             kind: "add",
@@ -69,7 +55,7 @@ describe("a task added just before its passage", () => {
 
     await expect(
       inTurn(
-        origin.id,
+        (tx) => lockGrimoire(tx, origin.id),
         () =>
           writePassageContents(owner.id, origin.id, tasks.id, {
             kind: "add",
@@ -96,8 +82,8 @@ test("a tally's total saved just before its passage moves goes with it", async (
 
   await expect(
     inTurn(
-      origin.id,
-      () => incrementTally(owner.id, origin.id, { id: tally, amount: "7" }),
+      (tx) => lockGrimoire(tx, origin.id),
+      () => writeTallyDay(owner.id, origin.id, { id: tally, amount: "7" }),
       () =>
         savePassage(
           owner.id,
@@ -130,7 +116,7 @@ test("a passage that two moves send to different quests goes to the first", asyn
 
   await expect(
     inTurn(
-      origin.id,
+      (tx) => lockGrimoire(tx, origin.id),
       () => move(destination.id),
       () => move(other.id),
     ),
@@ -176,7 +162,7 @@ describe("a change to the places in a passage", () => {
       }
 
       await inTurn(
-        origin.id,
+        (tx) => lockGrimoire(tx, origin.id),
         () => write({ kind: "add", text: "Mix" }),
         () => write({ kind: "add", text: "Proof" }),
         () => write(change(task.id)),

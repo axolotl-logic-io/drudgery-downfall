@@ -1,6 +1,3 @@
 @theme inline {
-  --container-works: 34rem;
   --container-zotero-filter: 18rem;
-  --grid-template-columns-works: minmax(0, 1fr) minmax(10rem, 16rem);
-  --spacing-zotero-notes: 2.25rem;
 }

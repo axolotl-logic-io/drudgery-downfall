@@ -14,6 +14,7 @@ import {
   addMember,
   invite,
   ownerWithTwoGrimoires,
+  sharedQuest,
 } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { matching } from "../../support/matchers.mts";
 import { writeOnceRemoved } from "../../support/test-database/lock-test-kit.ts";
@@ -28,10 +29,8 @@ import { emailSentTo } from "../test-database/sign-in-link-test-kit.ts";
 
 describe("use_case_invite_to_grimoire", () => {
   test("inviting an existing user keeps their account, name and sign-up", async () => {
-    const [{ owner, first }, existing] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const existing = await testUser();
 
     await expect(
       invite(owner, first.id, existing.email),
@@ -47,16 +46,12 @@ describe("use_case_invite_to_grimoire", () => {
   });
 
   test("inviting the owner or a member changes nothing", async () => {
-    const [{ owner, first }, member] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
-    await addMember(owner, first.id, member);
+    const { owner, member, quest } = await sharedQuest();
 
-    await expect(invite(owner, first.id, owner.email)).resolves.toStrictEqual({
+    await expect(invite(owner, quest.id, owner.email)).resolves.toStrictEqual({
       kind: "in-quest",
     });
-    await expect(invite(member, first.id, member.email)).resolves.toStrictEqual(
+    await expect(invite(member, quest.id, member.email)).resolves.toStrictEqual(
       {
         kind: "in-quest",
       },
@@ -66,10 +61,8 @@ describe("use_case_invite_to_grimoire", () => {
   test("a failed email keeps the invitation pending, logs the failure and resends on the next invite", async () => {
     expect.hasAssertions();
 
-    const [{ owner, first }, user] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const user = await testUser();
     const errorLog = spyOnErrorLog();
     const outbox = readEmailOutboxDir();
     // A regular file cannot serve as an outbox directory.
@@ -103,11 +96,8 @@ describe("use_case_invite_to_grimoire", () => {
   });
 
   test("a stranger and a pending invitee can't invite anyone", async () => {
-    const [{ owner, first }, stranger, invitee] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const [stranger, invitee] = [await testUser(), await testUser()];
     await addInvitee(owner, first.id, invitee);
 
     await expect(
@@ -121,16 +111,12 @@ describe("use_case_invite_to_grimoire", () => {
 
   // The invitation waits for the removal, which commits first.
   test("a member removed while their invitation waits can't invite anyone", async () => {
-    const [{ owner, first }, member] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
-    await addMember(owner, first.id, member);
+    const { member, quest } = await sharedQuest();
     const address = testAddress();
 
     await expect(
-      writeOnceRemoved(member.id, first.id, () =>
-        invite(member, first.id, address),
+      writeOnceRemoved(member.id, quest.id, () =>
+        invite(member, quest.id, address),
       ),
     ).resolves.toStrictEqual([
       { status: "fulfilled", value: { kind: "not-found" } },
@@ -141,10 +127,8 @@ describe("use_case_invite_to_grimoire", () => {
   });
 
   test("a pending invitation shows its address, never the account's name, until it is accepted", async () => {
-    const [{ owner, first }, named] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first } = await ownerWithTwoGrimoires();
+    const named = await testUser();
     await saveUserName(named.id, "Pat Pending");
     await addInvitee(owner, first.id, named);
 
@@ -170,10 +154,8 @@ describe("use_case_invite_to_grimoire", () => {
   });
 
   test("only invitations that go out count against the hourly limit", async () => {
-    const [{ owner, first, second }, member] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-    ]);
+    const { owner, first, second } = await ownerWithTwoGrimoires();
+    const member = await testUser();
     await addMember(owner, first.id, member);
 
     await expect(
@@ -204,30 +186,26 @@ describe("use_case_invite_to_grimoire", () => {
   });
 
   test("the email names the quest and, from a member, its owner, lists what is shared and says when an account was set aside", async () => {
-    const [{ owner, first }, member, existing] = await Promise.all([
-      ownerWithTwoGrimoires(),
-      testUser(),
-      testUser(),
-    ]);
+    const { owner, member, quest } = await sharedQuest();
+    const existing = await testUser();
     await Promise.all([
       saveUserName(owner.id, "Rowan Owner"),
       saveUserName(member.id, "Mika Member"),
     ]);
-    await addMember(owner, first.id, member);
     const address = testAddress();
 
     const fromMember = await emailSentTo(address, () =>
-      invite(member, first.id, address),
+      invite(member, quest.id, address),
     );
 
     expect(fromMember.subject).toBe(
-      GRIMOIRE_INVITATION_EMAIL_COPY.subject(first.name),
+      GRIMOIRE_INVITATION_EMAIL_COPY.subject(quest.name),
     );
     expect(fromMember.text).toContain(
       GRIMOIRE_INVITATION_EMAIL_COPY.intro({
         invitedBy: "Mika Member",
         owner: "Rowan Owner",
-        grimoireName: first.name,
+        grimoireName: quest.name,
       }),
     );
     expect(fromMember.text).toContain(
@@ -235,14 +213,14 @@ describe("use_case_invite_to_grimoire", () => {
     );
 
     const fromOwner = await emailSentTo(existing.email, () =>
-      invite(owner, first.id, existing.email),
+      invite(owner, quest.id, existing.email),
     );
 
     expect(fromOwner.text).toContain(
       GRIMOIRE_INVITATION_EMAIL_COPY.intro({
         invitedBy: "Rowan Owner",
         owner: undefined,
-        grimoireName: first.name,
+        grimoireName: quest.name,
       }),
     );
     expect(fromOwner.text).toContain(

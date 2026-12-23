@@ -2,10 +2,7 @@
 
 import { type JSX, useCallback } from "react";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
-import {
-  discardZoteroChangesAction,
-  removeZoteroPassageAction,
-} from "@/actions/features/zotero/zotero-actions.ts";
+import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
@@ -17,7 +14,6 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;
@@ -27,7 +23,6 @@ function SettingsConfirmation({
   copy,
   confirm,
   busy,
-  tone,
 }: {
   readonly label: string;
   readonly copy: {
@@ -38,7 +33,6 @@ function SettingsConfirmation({
   };
   readonly confirm: () => void;
   readonly busy: boolean;
-  readonly tone?: "danger";
 }): JSX.Element {
   return (
     <ConfirmDialog
@@ -51,7 +45,7 @@ function SettingsConfirmation({
       description={copy.description}
       confirmLabel={copy.confirm}
       cancelLabel={copy.cancel}
-      tone={tone}
+      tone="danger"
       onConfirm={confirm}
     />
   );
@@ -79,51 +73,27 @@ function RemoveEssay({ essay }: { readonly essay: EssayAddress }): JSX.Element {
       }}
       confirm={remove}
       busy={busy}
-      tone="danger"
     />
   );
 }
 
 function RemoveZotero({
   questId,
-  zotero: { list, pending },
+  zotero: { list },
 }: ZoteroSettings): JSX.Element {
   const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
-  const notify = useNotification();
-  const discard = useCallback((): void => {
-    reportAsyncEventFailure(
-      request(async () => {
-        const result = await discardZoteroChangesAction(questId, list.id);
-        if (result.ok) {
-          notify(result.message);
-        }
-        return result;
-      }),
-    );
-  }, [list.id, notify, questId, request]);
   const remove = useCallback((): void => {
     reportAsyncEventFailure(
       request(() => removeZoteroPassageAction(questId, list.id)),
     );
   }, [list.id, questId, request]);
   return (
-    <>
-      {pending > 0 && (
-        <SettingsConfirmation
-          label={ZOTERO.discard}
-          copy={ZOTERO.discardConfirm}
-          confirm={discard}
-          busy={busy}
-        />
-      )}
-      <SettingsConfirmation
-        label={ZOTERO.remove}
-        copy={ZOTERO.removeConfirm}
-        confirm={remove}
-        busy={busy}
-        tone="danger"
-      />
-    </>
+    <SettingsConfirmation
+      label={ZOTERO.remove}
+      copy={ZOTERO.removeConfirm}
+      confirm={remove}
+      busy={busy}
+    />
   );
 }
 

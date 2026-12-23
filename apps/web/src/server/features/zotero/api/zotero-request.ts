@@ -1,12 +1,12 @@
 // How Drudgery's Downfall reaches Zotero's Web API v3
 // (https://www.zotero.org/support/dev/web_api/v3/basics): its headers,
-// pages, versions and failures. The files beside this one give the calls. A
-// failure is a ZoteroError that names what it means for the caller; the key
-// and tokens never appear in one.
+// pages and failures. The files beside this one give the calls, and none
+// changes the library. A failure is a ZoteroError that names what it means
+// for the caller; the key and tokens never appear in one.
 
 import { z } from "zod";
 import { readZoteroOrigins } from "@/server/shared/env.ts";
-import { logZoteroFailure } from "@/server/shared/errors/error-log.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 
 // How long one Zotero request may take before it counts as Zotero not
 // answering. It only fails a request; nothing waits on it.
@@ -18,13 +18,11 @@ const STATUS = {
   unauthorized: 401,
   forbidden: 403,
   notFound: 404,
-  preconditionFailed: 412,
 } as const;
 // What a failed Zotero call means: the key no longer works or lacks a
-// permission ("access-ended"), the object is gone ("missing"), the item
-// changed since it was read ("changed"), or Zotero didn't answer usefully
-// ("unavailable").
-type ZoteroProblemKind = "access-ended" | "missing" | "changed" | "unavailable";
+// permission ("access-ended"), the object is gone ("missing"), or Zotero
+// didn't answer usefully ("unavailable").
+type ZoteroProblemKind = "access-ended" | "missing" | "unavailable";
 
 class ZoteroError extends Error {
   readonly kind: ZoteroProblemKind;
@@ -61,7 +59,7 @@ async function send(
       signal: AbortSignal.timeout(REQUEST_DEADLINE_MS),
     });
   } catch (error) {
-    logZoteroFailure("unavailable", operation, error);
+    logFailure("zotero-error", "unavailable", operation, error);
     throw new ZoteroError("unavailable", { operation, cause: error });
   }
   if (response.ok) {
@@ -73,14 +71,12 @@ async function send(
     kind = "access-ended";
   } else if (status === STATUS.notFound) {
     kind = "missing";
-  } else if (status === STATUS.preconditionFailed) {
-    kind = "changed";
   }
   const failure = new ZoteroError(kind, {
     operation: `${operation}, HTTP ${status}`,
   });
   if (kind === "unavailable") {
-    logZoteroFailure(kind, operation, failure);
+    logFailure("zotero-error", kind, operation, failure);
   }
   throw failure;
 }
@@ -163,79 +159,13 @@ function libraryPath({ zoteroUserId }: ZoteroKey): string {
   return `/users/${encodeURIComponent(zoteroUserId)}`;
 }
 
-function itemPath(key: ZoteroKey, itemKey: string): string {
-  return `${libraryPath(key)}/items/${encodeURIComponent(itemKey)}`;
-}
-
-// The item or note as Zotero has it now, or undefined when it is gone.
-async function itemJson(
-  operation: string,
-  key: ZoteroKey,
-  itemKey: string,
-  query: Readonly<Record<string, string>>,
-): Promise<unknown> {
-  try {
-    const { body } = await apiJson(
-      operation,
-      key.apiKey,
-      itemPath(key, itemKey),
-      query,
-    );
-    return body;
-  } catch (error) {
-    if (error instanceof ZoteroError && error.kind === "missing") {
-      return undefined;
-    }
-    throw error;
-  }
-}
-
-function writeHeaders({ apiKey }: ZoteroKey): Headers {
-  const headers = apiHeaders(apiKey);
-  headers.set("Content-Type", "application/json");
-  return headers;
-}
-
-// Gives the item or note these fields, leaving its others alone, if it is
-// still at the version it was read at: Zotero's response, "changed" when
-// someone changed it since, or "missing" when it is gone.
-async function changeItem(
-  operation: string,
-  key: ZoteroKey,
-  item: { readonly key: string; readonly version: number },
-  fields: Readonly<Record<string, unknown>>,
-): Promise<Response | "changed" | "missing"> {
-  const headers = writeHeaders(key);
-  headers.set("If-Unmodified-Since-Version", String(item.version));
-  try {
-    return await send(
-      operation,
-      `${readZoteroOrigins().api}${itemPath(key, item.key)}`,
-      { method: "PATCH", headers, body: JSON.stringify(fields) },
-    );
-  } catch (error) {
-    if (
-      error instanceof ZoteroError &&
-      (error.kind === "changed" || error.kind === "missing")
-    ) {
-      return error.kind;
-    }
-    throw error;
-  }
-}
-
 export type { ZoteroKey };
 export {
   allPages,
   apiHeaders,
   apiJson,
-  changeItem,
-  itemJson,
-  jsonOf,
   libraryPath,
   parsed,
-  STATUS,
   send,
-  writeHeaders,
   ZoteroError,
 };

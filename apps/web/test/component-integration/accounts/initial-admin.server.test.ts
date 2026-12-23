@@ -13,6 +13,7 @@ import { testClientAddress } from "../test-database/client-address.ts";
 import { expectRedirect } from "../test-database/navigation-test-kit.ts";
 
 import {
+  continueForm,
   emailLinkToken,
   emailSentTo,
 } from "../test-database/sign-in-link-test-kit.ts";
@@ -44,9 +45,10 @@ describe("initial admin", () => {
 
       await expect(currentUser()).resolves.toBeUndefined();
 
-      const data = new FormData();
-      data.set("token", token);
-      await expectRedirect(() => continueSignInAction(data), HOME_PATH);
+      await expectRedirect(
+        () => continueSignInAction(continueForm(token)),
+        HOME_PATH,
+      );
 
       expect((await currentUser())?.id).toBe(admin.id);
       expect((await currentUser())?.role).toBe("admin");

@@ -4,11 +4,9 @@
 
 import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
+import { SCHEDULE_COLORS } from "@/constants/features/schedules/schedules.ts";
 import { PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
-import {
-  SCHEDULE_REQUEST,
-  type TodayPassage,
-} from "@/domain/features/schedules/passage-schedule.ts";
+import type { TodayPassage } from "@/domain/features/schedules/passage-schedule.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { ANY_OPEN_GRIMOIRE } from "@/server/features/health/account-fact-reads.ts";
 import { byStartTime } from "@/server/features/schedules/schedule-hours.ts";
@@ -46,48 +44,25 @@ const SCHEDULES_COLUMN: SQL = jsonRows(sql`(
            ${passageSchedules.createdAt}, ${passageSchedules.id}
 )`);
 
-const SCHEDULE_ROWS = z.array(
-  z.object({
-    id: z.string(),
-    days: z.unknown(),
-    startMinute: z.unknown(),
-    endMinute: z.unknown(),
-    color: z.unknown(),
-    listId: z.string(),
-    name: z.string(),
-    type: z.string(),
-    questId: z.string(),
-    grimoire: z.string(),
-    ownerTimeZone: z.string(),
-  }),
-);
-
 // The schedules in the order of their day. Schedules with the same hours
 // keep the order of their grimoires and passages.
-function scheduledPassagesOf(
-  rows: z.infer<typeof SCHEDULE_ROWS>,
-): readonly ScheduledPassage[] {
-  return byStartTime(
-    rows.flatMap(({ days, startMinute, endMinute, color, ...passage }) => {
-      const schedule = SCHEDULE_REQUEST.safeParse({
-        days,
-        startMinute,
-        endMinute,
-        color,
-      }).data;
-      const questId = GRIMOIRE_ID.safeParse(passage.questId).data;
-      const type = PASSAGE_KIND.safeParse(passage.type).data;
-      if (
-        schedule === undefined ||
-        questId === undefined ||
-        type === undefined
-      ) {
-        return [];
-      }
-      return [{ ...passage, ...schedule, questId, type }];
+const SCHEDULE_ROWS: z.ZodType<readonly ScheduledPassage[]> = z
+  .array(
+    z.object({
+      id: z.string(),
+      days: z.array(z.number()),
+      startMinute: z.number(),
+      endMinute: z.number(),
+      color: z.literal(SCHEDULE_COLORS),
+      listId: z.string(),
+      name: z.string(),
+      type: PASSAGE_KIND,
+      questId: GRIMOIRE_ID,
+      grimoire: z.string(),
+      ownerTimeZone: z.string(),
     }),
-  );
-}
+  )
+  .transform((rows) => byStartTime(rows));
 
 export type { ScheduledPassage };
-export { SCHEDULE_ROWS, SCHEDULES_COLUMN, scheduledPassagesOf };
+export { SCHEDULE_ROWS, SCHEDULES_COLUMN };

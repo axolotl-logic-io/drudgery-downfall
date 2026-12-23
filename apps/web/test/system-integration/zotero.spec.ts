@@ -36,7 +36,6 @@ test.describe("collection import from the Zotero Web API", () => {
     );
 
     const access = await readAccess(key);
-    requireTestCondition(!access.write, "Use a read-only Zotero API key.");
     await saveZoteroConnection(account.id, key, access);
     const quest = await testData.quest("Reading");
     await logIn(page, account, `/grimoires/${quest.id}`);

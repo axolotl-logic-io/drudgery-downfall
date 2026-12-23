@@ -12,15 +12,13 @@ import {
   INVITATIONS_PER_HOUR,
 } from "@/constants/features/grimoires/grimoires.ts";
 import { SIGN_IN_LINK_PATH } from "@/constants/shared/routes.ts";
-import { type GrimoireId, USER_ID, type UserId } from "@/domain/shared/ids.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { displayName } from "@/server/features/accounts/display-name.ts";
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
-import {
-  hashToken,
-  newToken,
-} from "@/server/features/accounts/emailed-link.ts";
+import { newToken } from "@/server/features/accounts/emailed-link.ts";
 import { invitationCounting } from "@/server/features/accounts/rate-limits.ts";
 import { grimoireInvitationEmail } from "@/server/features/grimoires/grimoire-invitation-email.ts";
+import { hexSha256 } from "@/server/shared/crypto/hexadecimal.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
@@ -37,7 +35,7 @@ import {
   type EmailProblem,
 } from "@/server/shared/email/email-failure.ts";
 import { sendEmail } from "@/server/shared/email/send-email.ts";
-import { logEmailFailure } from "@/server/shared/errors/error-log.ts";
+import { logFailure } from "@/server/shared/errors/error-log.ts";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -61,7 +59,7 @@ interface InvitationRow extends Record<string, unknown> {
   readonly inQuest: boolean;
   // The inviter's invitations this hour, null when this one isn't counted.
   readonly count: number | null;
-  readonly inviteeId: string | null;
+  readonly inviteeId: UserId | null;
   readonly inviteeState: string | null;
   readonly inviterName: string | null;
   readonly inviterEmail: string;
@@ -211,7 +209,7 @@ async function inviteToGrimoire(
   const { questId, origin } = request;
   const email = normalizeEmail(request.email);
   const token = newToken();
-  const tokenHash = await hashToken(token);
+  const tokenHash = await hexSha256(token);
   const saved = await lockAndSaveInvitation({
     questId,
     inviter,
@@ -225,8 +223,8 @@ async function inviteToGrimoire(
   if (saved.inQuest) {
     return { kind: "in-quest" };
   }
-  const inviteeId = USER_ID.safeParse(saved.inviteeId).data;
-  if (inviteeId === undefined) {
+  const { inviteeId } = saved;
+  if (inviteeId === null) {
     return { kind: "limited" };
   }
   expireReads({ accounts: [inviteeId], quests: [questId] });
@@ -249,7 +247,12 @@ async function inviteToGrimoire(
       }),
     );
   } catch (error) {
-    logEmailFailure(emailProblem(error), "send quest invitation", error);
+    logFailure(
+      "email-error",
+      emailProblem(error),
+      "send quest invitation",
+      error,
+    );
     return { kind: "unsent" };
   }
   return { kind: "invited" };

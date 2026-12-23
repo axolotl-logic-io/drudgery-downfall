@@ -31,6 +31,7 @@ import {
   toGrimoirePeople,
 } from "@/server/features/grimoires/membership-reads.ts";
 import {
+  FOLIO_ROW,
   type Folio,
   folioColumns,
   toFolio,
@@ -116,14 +117,7 @@ const DATED: ReadonlySet<GrimoireSection["kind"]> = new Set([
 ]);
 
 const OVERVIEW_CONTENT = z.object({
-  folio: z.object({
-    today: z.string(),
-    passages: z.unknown(),
-    tasks: z.unknown(),
-    nodes: z.unknown(),
-    references: z.unknown(),
-    tallies: z.unknown(),
-  }),
+  folio: FOLIO_ROW,
   moves: z.unknown(),
 });
 

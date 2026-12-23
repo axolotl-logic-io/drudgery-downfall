@@ -5,9 +5,6 @@
 // A user's Zotero connection, as their pages show it.
 interface ZoteroConnection {
   readonly username: string;
-  // Whether Drudgery's Downfall may change the library, as sending checkmark
-  // changes does.
-  readonly writeAccess: boolean;
 }
 
 // A collection with its subcollections, by name.

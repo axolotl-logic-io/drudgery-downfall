@@ -58,7 +58,7 @@ describe("the signed-in user", () => {
       name: "Mabel",
       accountState: "invited",
       timeZone: "America/Los_Angeles",
-    };
+    } as const;
     await getDb().update(users).set(changed).where(eq(users.id, user.id));
 
     await expect(currentUser()).resolves.toStrictEqual({

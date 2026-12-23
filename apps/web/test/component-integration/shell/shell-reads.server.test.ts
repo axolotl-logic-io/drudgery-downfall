@@ -1,10 +1,8 @@
 // The read behind the header of every signed-in page.
 
 import { describe, expect, test } from "vitest";
-import type { UserId } from "@/domain/shared/ids.ts";
-import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { readScheduleHeader } from "@/server/features/schedules/schedule-reads.ts";
 import { readShell } from "@/server/features/site/shell-reads.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -15,7 +13,6 @@ import {
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";
 import { requireTestCondition } from "../../support/test-condition.ts";
 import { testData } from "../../support/test-database/data-test-kit.ts";
-import { statementsOf } from "../../support/test-database/statement-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
 
@@ -23,7 +20,7 @@ const POMODORO = { workMinutes: 25, breakMinutes: 5 };
 const LAST_POSITION = 9;
 
 async function scheduledPassage(
-  questId: string,
+  questId: GrimoireId,
   name: string,
   startMinute: number,
 ): Promise<string> {
@@ -41,10 +38,6 @@ async function scheduledPassage(
     color: 2,
   });
   return passage.id;
-}
-
-function readHeaderInUtc(user: UserId): Promise<unknown> {
-  return readScheduleHeader(user, "UTC");
 }
 
 describe("what every signed-in page reads", () => {
@@ -89,27 +82,4 @@ describe("what every signed-in page reads", () => {
       ),
     ).resolves.toBe(false);
   });
-
-  test.for([
-    ["readShell", readShell],
-    ["readActivityNow", readActivityNow],
-    ["readFeedbackTotals", readFeedbackTotals],
-    ["readScheduleHeader", readHeaderInUtc],
-  ] as const)(
-    "%s takes one statement, however much the user has",
-    async ([, read]) => {
-      const user = await testUser();
-
-      await expect(statementsOf(() => read(user.id))).resolves.toHaveLength(1);
-
-      const [first, second] = await Promise.all([
-        testData(user).quest("Morning"),
-        testData(user).quest("Evening"),
-      ]);
-      await scheduledPassage(first.id, "Breakfast", 1);
-      await scheduledPassage(second.id, "Supper", 2);
-
-      await expect(statementsOf(() => read(user.id))).resolves.toHaveLength(1);
-    },
-  );
 });

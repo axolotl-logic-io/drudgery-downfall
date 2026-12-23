@@ -54,7 +54,23 @@ async function measureHover(control: Locator): Promise<HoverTransition> {
 }
 
 const DRAFT_ITEM = "Draft outline";
+const SEGMENTED_TAB = "Almanac";
 const FOLDER_TAB = "Chronicle";
+const CONTROLS = [
+  ["button", ESSAY_COPY.save],
+  ["button", ESSAY_COPY.notes.delete],
+  ["button", ESSAY_COPY.cancel],
+  ["button", GRIMOIRE_OVERVIEW_COPY.pinned.title],
+  ["button", SETTINGS_COPY.heading],
+  ["button", ESSAY_COPY.remove],
+  ["button", ESSAY_COPY.rename],
+  ["button", DRAFT_ITEM],
+  ["button", GRIMOIRE_OVERVIEW_COPY.newPassage.details],
+  ["button", ZOTERO_COPY.settings.remove],
+  ["link", GRIMOIRE_OVERVIEW_COPY.newPassage.back],
+  ["tab", SEGMENTED_TAB],
+  ["tab", FOLDER_TAB],
+] as const;
 
 describe("buttons on touch", () => {
   afterEach(async () => {
@@ -87,7 +103,7 @@ describe("buttons on touch", () => {
           {GRIMOIRE_OVERVIEW_COPY.newPassage.details}
         </Button>
         <Button variant="link" tone="danger">
-          {ZOTERO_COPY.settings.discardConfirm.confirm}
+          {ZOTERO_COPY.settings.remove}
         </Button>
         <BackLink href="#back">
           {GRIMOIRE_OVERVIEW_COPY.newPassage.back}
@@ -95,7 +111,7 @@ describe("buttons on touch", () => {
         <Tabs.Root value={null}>
           <TabList appearance="segmented">
             <Tab appearance="segmented" value="sample">
-              {ZOTERO_COPY.notes.heading}
+              {SEGMENTED_TAB}
             </Tab>
           </TabList>
         </Tabs.Root>
@@ -109,86 +125,13 @@ describe("buttons on touch", () => {
       </div>,
     );
 
-    const primary = await measureHover(
-      page.getByRole(...named("button", ESSAY_COPY.save)),
-    );
+    await CONTROLS.reduce(async (previous: Promise<void>, [role, name]) => {
+      await previous;
+      const { before, after } = await measureHover(
+        page.getByRole(...named(role, name)),
+      );
 
-    expect(primary.after).toStrictEqual(primary.before);
-
-    const danger = await measureHover(
-      page.getByRole(...named("button", ESSAY_COPY.notes.delete)),
-    );
-
-    expect(danger.after).toStrictEqual(danger.before);
-
-    const secondary = await measureHover(
-      page.getByRole(...named("button", ESSAY_COPY.cancel)),
-    );
-
-    expect(secondary.after).toStrictEqual(secondary.before);
-
-    const chip = await measureHover(
-      page.getByRole(...named("button", GRIMOIRE_OVERVIEW_COPY.pinned.title)),
-    );
-
-    expect(chip.after).toStrictEqual(chip.before);
-
-    const icon = await measureHover(
-      page.getByRole(...named("button", SETTINGS_COPY.heading)),
-    );
-
-    expect(icon.after).toStrictEqual(icon.before);
-
-    const dangerIcon = await measureHover(
-      page.getByRole(...named("button", ESSAY_COPY.remove)),
-    );
-
-    expect(dangerIcon.after).toStrictEqual(dangerIcon.before);
-
-    const row = await measureHover(
-      page.getByRole(...named("button", ESSAY_COPY.rename)),
-    );
-
-    expect(row.after).toStrictEqual(row.before);
-
-    const item = await measureHover(
-      page.getByRole(...named("button", DRAFT_ITEM)),
-    );
-
-    expect(item.after).toStrictEqual(item.before);
-
-    const link = await measureHover(
-      page.getByRole(
-        ...named("button", GRIMOIRE_OVERVIEW_COPY.newPassage.details),
-      ),
-    );
-
-    expect(link.after).toStrictEqual(link.before);
-
-    const dangerLink = await measureHover(
-      page.getByRole(
-        ...named("button", ZOTERO_COPY.settings.discardConfirm.confirm),
-      ),
-    );
-
-    expect(dangerLink.after).toStrictEqual(dangerLink.before);
-
-    const back = await measureHover(
-      page.getByRole(...named("link", GRIMOIRE_OVERVIEW_COPY.newPassage.back)),
-    );
-
-    expect(back.after).toStrictEqual(back.before);
-
-    const segmentedTab = await measureHover(
-      page.getByRole(...named("tab", ZOTERO_COPY.notes.heading)),
-    );
-
-    expect(segmentedTab.after).toStrictEqual(segmentedTab.before);
-
-    const folderTab = await measureHover(
-      page.getByRole(...named("tab", FOLDER_TAB)),
-    );
-
-    expect(folderTab.after).toStrictEqual(folderTab.before);
+      expect(after, name).toStrictEqual(before);
+    }, Promise.resolve());
   });
 });

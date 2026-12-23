@@ -4,28 +4,30 @@
 // what a sync leaves.
 import { describe, expect, test } from "vitest";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
-import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
-import { buryZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
+import type {
+  ZoteroReference,
+  ZoteroReferenceSummary,
+} from "@/domain/features/zotero/zotero-passage.ts";
+import { editZoteroReference } from "@/server/features/zotero/zotero-reference-writes.ts";
 import {
   readGrimoireZoteroReferences,
   readZoteroPassage,
 } from "../../support/test-database/page-reads-test-kit.ts";
 import { testUser } from "../../support/test-database/user-test-kit.ts";
 import {
-  zoteroNoteWrites,
-  zoteroTagWrites,
-} from "../../support/zotero/fake-zotero-kit.ts";
-import {
   bookBib,
-  fakeZoteroOrigin,
   type ZoteroGrimoire,
   zoteroGrimoire,
   zoteroPassageOf,
 } from "../../support/zotero/zotero-test-kit.ts";
 import { doesWriteExpireRead } from "../test-database/read-cache-test-kit.ts";
-import { sharedZoteroGrimoire } from "./zotero-access-test-kit.ts";
-import { authorsOf, move, referenceBy, sync } from "./zotero-sync-test-kit.ts";
+import {
+  authorsOf,
+  move,
+  referenceBy,
+  sharedZoteroGrimoire,
+  sync,
+} from "./zotero-sync-test-kit.ts";
 
 // Austen, Brontë, Carroll and Dickens, in that Works Cited order.
 const FOUR_BOOKS = [
@@ -51,14 +53,14 @@ function sections(zotero: {
 
 function bury(
   user: User,
-  quest: ZoteroGrimoire,
-  referenceId: ZoteroReferenceId,
+  { questId, listId }: ZoteroGrimoire,
+  { id: referenceId }: ZoteroReference,
   isBuried: boolean,
-): ReturnType<typeof buryZoteroReference> {
-  return buryZoteroReference(
+): ReturnType<typeof editZoteroReference> {
+  return editZoteroReference(
     user.id,
-    { questId: quest.questId, listId: quest.listId, referenceId },
-    isBuried,
+    { questId, listId, referenceId },
+    { buried: isBuried },
   );
 }
 
@@ -70,9 +72,8 @@ describe("use_case_bury_zotero_reference", () => {
       items: FOUR_BOOKS,
     });
     const { owner } = quest;
-    const imported = await zoteroPassageOf(owner, quest);
-    const bronte = referenceBy(imported, "Brontë").id;
-    const carroll = referenceBy(imported, "Carroll").id;
+    const bronte = await referenceBy(quest, "Brontë");
+    const carroll = await referenceBy(quest, "Carroll");
     function overview(): ReturnType<typeof readGrimoireZoteroReferences> {
       return readGrimoireZoteroReferences(member.id, quest.questId);
     }
@@ -140,10 +141,9 @@ describe("use_case_bury_zotero_reference", () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
     const other = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
-    const theirs = await zoteroPassageOf(owner, other);
 
     await expect(
-      bury(owner, quest, referenceBy(theirs, "Austen").id, true),
+      bury(owner, quest, await referenceBy(other, "Austen"), true),
     ).resolves.toBe("missing");
     expect(sections(await zoteroPassageOf(owner, other)).buried).toStrictEqual(
       [],
@@ -153,12 +153,11 @@ describe("use_case_bury_zotero_reference", () => {
   test("an unburied reference comes back to its place among the others, as they were reordered", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
-    const imported = await zoteroPassageOf(owner, quest);
-    const austen = referenceBy(imported, "Austen").id;
-    const bronte = referenceBy(imported, "Brontë").id;
+    const austen = await referenceBy(quest, "Austen");
+    const bronte = await referenceBy(quest, "Brontë");
     await bury(owner, quest, bronte, true);
 
-    await expect(move(owner, quest, austen, undefined)).resolves.toBe("saved");
+    await expect(move(owner, quest, austen)).resolves.toBe("saved");
 
     await expect(bury(owner, quest, bronte, false)).resolves.toBe("saved");
 
@@ -172,11 +171,10 @@ describe("use_case_bury_zotero_reference", () => {
 });
 
 describe("use_case_sync_zotero_list_passage: burials", () => {
-  test("a sync keeps a reference buried and sends nothing for it", async () => {
+  test("a sync keeps a reference buried", async () => {
     const owner = await testUser();
     const quest = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
-    const imported = await zoteroPassageOf(owner, quest);
-    await bury(owner, quest, referenceBy(imported, "Dickens").id, true);
+    await bury(owner, quest, await referenceBy(quest, "Dickens"), true);
 
     await expect(sync(quest)).resolves.toBe("synced");
 
@@ -184,14 +182,5 @@ describe("use_case_sync_zotero_list_passage: burials", () => {
       open: ["Austen", "Brontë", "Carroll"],
       buried: ["Dickens"],
     });
-
-    const { zoteroUserId } = quest.account;
-
-    await expect(
-      zoteroTagWrites(fakeZoteroOrigin(), zoteroUserId),
-    ).resolves.toStrictEqual([]);
-    await expect(
-      zoteroNoteWrites(fakeZoteroOrigin(), zoteroUserId),
-    ).resolves.toStrictEqual([]);
   });
 });

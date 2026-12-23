@@ -1,7 +1,6 @@
 import { expect } from "@playwright/test";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
-import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { newPassageKindName } from "../support/parts/new-list/names.ts";
 import { syncZoteroPassage } from "../support/parts/zotero/playwright.ts";
 import { test } from "../support/playwright/fixtures.ts";
@@ -14,18 +13,15 @@ import { logIn } from "../support/playwright/log-in.ts";
 // browser and the pages it lands on.
 import { named } from "../support/stable/named.ts";
 import { check, click, fill, open } from "../support/stable/playwright.ts";
-import { requireTestCondition } from "../support/test-condition.ts";
-import {
-  addZoteroCollection,
-  addZoteroItem,
-  addZoteroUser,
-} from "../support/zotero/fake-zotero-kit.ts";
+import { steerZotero } from "../support/zotero/fake-zotero-kit.ts";
 import { ZOTERO_CONSENT } from "../support/zotero/fake-zotero-oauth.ts";
+import { zoteroUsername } from "../support/zotero/zotero-test-kit.ts";
 
-// Where the fake Zotero listens (test/support/zotero/fake-zotero.ts).
-const FAKE_ZOTERO_HOST = "http://127.0.0.1:";
 // The Reading collection's choice, named for it and then its count.
 const READING = /^Reading/u;
+
+// The checkmark of the collection's one reference.
+const EMMA = /Emma/u;
 
 test.describe("use_case_create_zotero_list_passage", () => {
   test("connect Zotero, then Create and sync a collection as a list", async ({
@@ -33,18 +29,17 @@ test.describe("use_case_create_zotero_list_passage", () => {
     page,
     testData,
   }) => {
-    const origin = readZoteroOrigins().api;
-    // Seeding goes to the fake alone, never to zotero.org.
-    requireTestCondition(
-      origin.startsWith(FAKE_ZOTERO_HOST),
-      `The fake Zotero didn't start; Zotero is at ${origin}`,
-    );
-    const username = `reader-${crypto.randomUUID()}`;
-    const zoteroUserId = await addZoteroUser(origin, username);
-    const reading = await addZoteroCollection(origin, zoteroUserId, "Reading");
-    await addZoteroItem(origin, zoteroUserId, {
-      collections: [reading],
-      bib: "Austen, Jane. <i>Emma</i>. Penguin, 2003.",
+    const username = zoteroUsername();
+    const reading = await steerZotero(username, {
+      kind: "add-collection",
+      name: "Reading",
+    });
+    await steerZotero(username, {
+      kind: "add-item",
+      item: {
+        bib: "Austen, Jane. <i>Emma</i>. Penguin, 2003.",
+        collections: [reading],
+      },
     });
     const quest = await testData.quest("Thesis");
     await logIn(page, account);
@@ -115,10 +110,6 @@ test.describe("use_case_create_zotero_list_passage", () => {
       await check(
         setup.getByRole(...named("checkbox", ZOTERO_COPY.setup.checkable)),
       );
-      await fill(
-        setup.getByLabel(ZOTERO_COPY.setup.tag, { exact: true }),
-        "read",
-      );
       const create = setup.getByRole(
         ...named("button", ZOTERO_COPY.setup.create),
       );
@@ -134,24 +125,11 @@ test.describe("use_case_create_zotero_list_passage", () => {
       ).toBeVisible();
     });
 
-    await test.step("a note written here waits for Sync, then goes to Zotero", async () => {
-      const entry = "Austen, Jane. Emma. Penguin, 2003.";
-      await click(
-        page.getByRole(...named("button", ZOTERO_COPY.notes.addFor(entry))),
-      );
-      await fill(
-        page.getByRole(...named("textbox", ZOTERO_COPY.notes.field(entry))),
-        "Box Hill & the picnic.",
-      );
-      await click(page.getByRole(...named("button", ZOTERO_COPY.notes.save)));
-      await expect(page.getByText(ZOTERO_COPY.notes.waiting)).toBeVisible();
-      await expect(
-        page.getByText(ZOTERO_COPY.list.pending({ marks: 0, notes: 1 })),
-      ).toBeVisible();
+    await test.step("a checkmark made here stays through a sync", async () => {
+      const mark = page.getByRole(...named("checkbox", EMMA));
+      await check(mark);
       await syncZoteroPassage(page);
-      await expect(
-        page.getByText(ZOTERO_COPY.notes.inZotero, { exact: true }),
-      ).toBeVisible();
+      await expect(mark).toBeChecked();
     });
   });
 });

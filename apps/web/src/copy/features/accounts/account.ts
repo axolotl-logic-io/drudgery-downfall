@@ -1,3 +1,4 @@
+import { USER_NAME_MAX_LENGTH } from "@/constants/features/accounts/accounts.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 
 // The name form in Profile, the time zone field at sign-up and in Settings,
@@ -10,10 +11,11 @@ export const ACCOUNT_COPY = {
   cancelRename: "Cancel",
   nameRequired: "Enter your name.",
   nameSaved: "Saved",
-  nameMultiLine: "A name is one line. Take out the line break.",
-  nameTooLong: (maxLength: number): string =>
-    `A name is at most ${formatCount(maxLength)} characters.`,
-  nameBraces: "A name can't hold { or }.",
+  nameProblems: {
+    "multi-line": "A name is one line. Take out the line break.",
+    "too-long": `A name is at most ${formatCount(USER_NAME_MAX_LENGTH)} characters.`,
+    braces: "A name can't hold { or }.",
+  },
   timeZoneHeading: "Time zone",
   timeZoneLabel: "Time zone",
   timeZoneHint:

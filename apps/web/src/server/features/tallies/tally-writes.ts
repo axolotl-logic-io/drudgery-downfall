@@ -24,18 +24,16 @@ import { addDays } from "@/util/shared/local-date.ts";
 // past what a day can hold.
 type TallyResult = "saved" | "missing" | "out-of-range" | "too-large";
 
-// Adds to, or sets, a tally's total on a date: the date must be one of the
-// last TALLY_DAYS up to the quest's today, and the new total must fit a
-// day.
+// Sets a tally's total on a date, or without one adds to its total on the
+// quest's today. The date must be one of the last TALLY_DAYS up to that
+// today, and the new total must fit a day.
 async function writeTallyDay(
   user: UserId,
   questId: GrimoireId,
   change: {
     readonly id: TaskId;
-    // The quest's today when undefined.
     readonly date?: LocalDate | undefined;
     readonly amount: string;
-    readonly add: boolean;
   },
 ): Promise<TallyResult> {
   const result = await writeTransaction(
@@ -63,7 +61,7 @@ async function writeTallyDay(
         return "out-of-range";
       }
       let total = sql`excluded.total`;
-      if (change.add) {
+      if (change.date === undefined) {
         total = sql`${tallyDays.total} + excluded.total`;
       }
       const saved = await tx
@@ -92,31 +90,5 @@ async function writeTallyDay(
   return result;
 }
 
-// Adds amount to the tally's total on its quest's today.
-function incrementTally(
-  user: UserId,
-  questId: GrimoireId,
-  { id, amount }: { readonly id: TaskId; readonly amount: string },
-): Promise<TallyResult> {
-  return writeTallyDay(user, questId, { id, amount, add: true });
-}
-
-// Sets the tally's total on a date.
-function setTallyDay(
-  user: UserId,
-  questId: GrimoireId,
-  {
-    id,
-    date,
-    total,
-  }: {
-    readonly id: TaskId;
-    readonly date: LocalDate;
-    readonly total: string;
-  },
-): Promise<TallyResult> {
-  return writeTallyDay(user, questId, { id, date, amount: total, add: false });
-}
-
 export type { TallyResult };
-export { incrementTally, setTallyDay };
+export { writeTallyDay };
