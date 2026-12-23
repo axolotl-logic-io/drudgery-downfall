@@ -4,6 +4,27 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 const DAY_MS = 86_400_000;
 const SECOND_MS = 1000;
 
+type FormatsByZone = Map<string, Intl.DateTimeFormat>;
+
+// The formats made so far, by time zone. Making one is slow, and replaying a
+// user's health reads several dates for each of their check-offs.
+const DATE_FORMATS: FormatsByZone = new Map();
+const CLOCK_FORMATS: FormatsByZone = new Map();
+
+function formatIn(
+  formats: FormatsByZone,
+  timeZone: string,
+  make: () => Intl.DateTimeFormat,
+): Intl.DateTimeFormat {
+  const made = formats.get(timeZone);
+  if (made !== undefined) {
+    return made;
+  }
+  const format = make();
+  formats.set(timeZone, format);
+  return format;
+}
+
 function addDays(date: LocalDate, days: number): LocalDate {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS)
     .toISOString()
@@ -12,12 +33,17 @@ function addDays(date: LocalDate, days: number): LocalDate {
 
 // The date of a moment in a time zone.
 function localDate(moment: Date, timeZone: string): LocalDate {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const parts = formatIn(
+    DATE_FORMATS,
     timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(moment);
+    () =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }),
+  ).formatToParts(moment);
   function part(type: Intl.DateTimeFormatPartTypes): string {
     return parts.find((each) => each.type === type)?.value ?? "";
   }
@@ -26,16 +52,21 @@ function localDate(moment: Date, timeZone: string): LocalDate {
 
 // How far a time zone's clock is ahead of UTC at a moment, in milliseconds.
 function zoneOffset(moment: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = formatIn(
+    CLOCK_FORMATS,
     timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-  }).formatToParts(moment);
+    () =>
+      new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+      }),
+  ).formatToParts(moment);
   function part(type: Intl.DateTimeFormatPartTypes): number {
     return Number(parts.find((each) => each.type === type)?.value ?? 0);
   }
