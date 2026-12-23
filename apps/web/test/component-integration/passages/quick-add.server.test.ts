@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/passages/quick-add-actions.ts";
+} from "@/actions/features/passages/quick-add-actions.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";

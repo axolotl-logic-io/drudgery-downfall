@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useCallback, useOptimistic } from "react";
-import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
+import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { StreakSquare } from "@/components/features/home/streak-square.tsx";
 import { PeriodHeading } from "@/components/features/passages/date-heading.tsx";
 import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";

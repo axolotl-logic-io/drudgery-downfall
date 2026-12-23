@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
+import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";

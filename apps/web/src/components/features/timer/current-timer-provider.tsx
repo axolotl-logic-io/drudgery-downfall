@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { z } from "zod";
-import { startCurrentTimerAction } from "@/actions/timer/current-timer-actions.ts";
+import { startCurrentTimerAction } from "@/actions/features/timer/current-timer-actions.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";
 import {
   CURRENT_TIMER,

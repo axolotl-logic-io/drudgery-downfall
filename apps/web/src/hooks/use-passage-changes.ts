@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type {

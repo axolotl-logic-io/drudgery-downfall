@@ -1,7 +1,7 @@
 "use client";
 
 import { type ComponentProps, type JSX, type ReactNode, useState } from "react";
-import { createZoteroPassageAction } from "@/actions/zotero/zotero-setup-actions.ts";
+import { createZoteroPassageAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";

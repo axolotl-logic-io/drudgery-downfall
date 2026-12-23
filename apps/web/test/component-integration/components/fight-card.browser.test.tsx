@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeFightAction } from "@/actions/fights/fight-actions.ts";
+import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { FightCard } from "@/components/features/fights/fight-card.tsx";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";

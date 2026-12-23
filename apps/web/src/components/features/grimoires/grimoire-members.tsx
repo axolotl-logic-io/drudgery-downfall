@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type JSX, useCallback, useId, useRef } from "react";
-import { removeFromGrimoireAction } from "@/actions/grimoires/membership-actions.ts";
+import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
 import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";

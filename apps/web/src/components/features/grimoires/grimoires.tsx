@@ -9,7 +9,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { prepareGrimoiresLifeAction } from "@/actions/grimoires/grimoire-pin-actions.ts";
+import { prepareGrimoiresLifeAction } from "@/actions/features/grimoires/grimoire-pin-actions.ts";
 import type {
   GrimoiresBrowsing,
   GrimoiresProps,

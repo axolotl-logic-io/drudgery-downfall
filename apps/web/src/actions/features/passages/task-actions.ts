@@ -1,6 +1,6 @@
 "use server";
 
-import { savedPassageChange } from "@/actions/passages/saved-passage-change.ts";
+import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";

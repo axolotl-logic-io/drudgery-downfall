@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";

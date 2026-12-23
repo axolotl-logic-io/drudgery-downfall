@@ -1,6 +1,6 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { mocked } from "storybook/test";
-import { readPassageSchedulesAction } from "@/actions/schedules/schedule-actions.ts";
+import { readPassageSchedulesAction } from "@/actions/features/schedules/schedule-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";

@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { connectZoteroAction } from "@/actions/zotero/zotero-setup-actions.ts";
+import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";

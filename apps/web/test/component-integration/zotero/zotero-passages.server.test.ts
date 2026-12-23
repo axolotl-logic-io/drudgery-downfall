@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import {
   createZoteroPassageAction,
   saveZoteroPassageSettingsAction,
-} from "@/actions/zotero/zotero-setup-actions.ts";
+} from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { readZoteroKey } from "@/server/db/features/zotero/zotero-key-reads.ts";
 import {
   discardZoteroChanges,

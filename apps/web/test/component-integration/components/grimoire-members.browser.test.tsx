@@ -5,7 +5,7 @@ import { render } from "vitest-browser-react";
 import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
-} from "@/actions/grimoires/membership-actions.ts";
+} from "@/actions/features/grimoires/membership-actions.ts";
 import { GrimoireMembers } from "@/components/features/grimoires/grimoire-members.tsx";
 import { PendingGrimoires } from "@/components/features/grimoires/pending-grimoires.tsx";
 import {

@@ -6,7 +6,7 @@
 // change its pins, and a change expires what its members read.
 
 import { describe, expect, test } from "vitest";
-import { changePassagePinAction } from "@/actions/passages/passage-pin-actions.ts";
+import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";

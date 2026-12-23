@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { readSprintWordsAction } from "@/actions/timer/sprint-action.ts";
+import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type {
   FollowedTimer,

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
+import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { GRIMOIRE_PANEL_COPY } from "@/copy/grimoire-sidebar.ts";
 import { TIMER_COPY } from "@/copy/timer.ts";

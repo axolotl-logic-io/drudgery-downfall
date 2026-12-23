@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { HomeSchedules } from "@/components/features/home/home-schedules.tsx";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";

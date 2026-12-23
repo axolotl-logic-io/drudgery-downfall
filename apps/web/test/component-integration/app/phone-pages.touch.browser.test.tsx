@@ -73,16 +73,16 @@ vi.mock(
 );
 
 // The pages' forms post to Server Actions, which these tests never run.
-vi.mock(import("@/actions/accounts/request-sign-in-link.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/request-sign-in-link.ts"), () => ({
   requestSignInLinkAction: vi.fn(),
 }));
-vi.mock(import("@/actions/accounts/continue-sign-in.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/continue-sign-in.ts"), () => ({
   continueSignInAction: vi.fn(),
 }));
-vi.mock(import("@/actions/accounts/profile.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/profile.ts"), () => ({
   setNameAction: vi.fn(),
 }));
-vi.mock(import("@/actions/accounts/settings.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/settings.ts"), () => ({
   setTimeZoneAction: vi.fn(),
   signOutAction: vi.fn(),
   signOutEverywhereAction: vi.fn(),

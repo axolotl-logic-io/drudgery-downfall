@@ -6,7 +6,7 @@ import type { ComponentProps, JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {
   AccountLinks,

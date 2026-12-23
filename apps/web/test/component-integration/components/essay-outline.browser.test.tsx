@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
+import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { REORDER_COPY } from "@/copy/reorder.ts";

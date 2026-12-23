@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { requestSignInLink } from "@/server/auth/sign-in-links.ts";
 import { getDb } from "@/server/db/shared/client.ts";

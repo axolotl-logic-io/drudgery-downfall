@@ -4,7 +4,7 @@ import { useOptimistic } from "react";
 import {
   incrementTallyAction,
   setTallyDayAction,
-} from "@/actions/tallies/tally-actions.ts";
+} from "@/actions/features/tallies/tally-actions.ts";
 import { TALLIES_COPY } from "@/copy/tallies.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";

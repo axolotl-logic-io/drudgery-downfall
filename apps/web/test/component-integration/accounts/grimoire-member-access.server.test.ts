@@ -4,17 +4,17 @@
 // member and a stranger read nothing and change nothing.
 
 import { describe, expect, test } from "vitest";
-import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import {
   listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/passages/quick-add-actions.ts";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
-import { markTaskPeriodAction } from "@/actions/streaks/streak-actions.ts";
+} from "@/actions/features/passages/quick-add-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import {
   incrementTallyAction,
   setTallyDayAction,
-} from "@/actions/tallies/tally-actions.ts";
+} from "@/actions/features/tallies/tally-actions.ts";
 import { HOME_COPY } from "@/copy/home.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";

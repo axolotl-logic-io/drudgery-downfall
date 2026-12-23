@@ -4,7 +4,7 @@ import { type JSX, useCallback, useId, useState } from "react";
 import {
   changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
-} from "@/actions/grimoires/grimoire-pin-actions.ts";
+} from "@/actions/features/grimoires/grimoire-pin-actions.ts";
 import {
   type GrimoireFolio,
   shownFolios,

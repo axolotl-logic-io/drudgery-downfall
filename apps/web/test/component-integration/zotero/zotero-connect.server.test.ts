@@ -1,7 +1,7 @@
 // Connecting Zotero and adding List passages from it, against the test
 // database and the run's fake Zotero (test/support/zotero/fake-zotero.ts).
 import { describe, expect, test } from "vitest";
-import { listQuickAddGrimoires } from "@/actions/passages/quick-add-actions.ts";
+import { listQuickAddGrimoires } from "@/actions/features/passages/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { writePassageContents } from "@/server/db/features/passages/task-writes.ts";

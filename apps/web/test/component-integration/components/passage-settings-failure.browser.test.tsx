@@ -5,17 +5,17 @@ import type { ComponentProps, JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
-import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
+import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import {
   readPassageSchedulesAction,
   removePassageScheduleAction,
   savePassageScheduleAction,
-} from "@/actions/schedules/schedule-actions.ts";
+} from "@/actions/features/schedules/schedule-actions.ts";
 import {
   discardZoteroChangesAction,
   removeZoteroPassageAction,
-} from "@/actions/zotero/zotero-actions.ts";
+} from "@/actions/features/zotero/zotero-actions.ts";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";

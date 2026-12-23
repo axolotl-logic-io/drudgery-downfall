@@ -12,7 +12,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
+import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
 import {

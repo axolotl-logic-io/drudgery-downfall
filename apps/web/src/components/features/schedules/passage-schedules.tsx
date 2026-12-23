@@ -12,7 +12,7 @@ import {
   readPassageSchedulesAction,
   removePassageScheduleAction,
   savePassageScheduleAction,
-} from "@/actions/schedules/schedule-actions.ts";
+} from "@/actions/features/schedules/schedule-actions.ts";
 import { ScheduleForm } from "@/components/features/schedules/schedule-form.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";

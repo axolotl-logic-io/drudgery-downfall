@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { newToken } from "@/server/auth/emailed-link.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";

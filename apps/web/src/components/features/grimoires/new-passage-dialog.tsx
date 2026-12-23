@@ -10,7 +10,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { DialogCancel } from "@/components/ui/dialog-actions.tsx";

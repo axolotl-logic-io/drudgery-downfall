@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import type { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
@@ -17,7 +17,10 @@ import { named } from "../../../../support/stable/named.ts";
 const actions = vi.hoisted(() => ({
   continueSignInAction: vi.fn<typeof continueSignInAction>(),
 }));
-vi.mock(import("@/actions/accounts/continue-sign-in.ts"), () => actions);
+vi.mock(
+  import("@/actions/features/accounts/continue-sign-in.ts"),
+  () => actions,
+);
 
 const TIME_ZONES = timeZoneChoices();
 

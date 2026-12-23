@@ -5,7 +5,7 @@ import type {
   setTimeZoneAction,
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/accounts/settings.ts";
+} from "@/actions/features/accounts/settings.ts";
 import SettingsPage from "@/app/settings/page.tsx";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import { SOUNDS_COPY } from "@/copy/sounds.ts";
@@ -21,7 +21,7 @@ const actions = vi.hoisted(() => ({
   signOutAction: vi.fn<typeof signOutAction>(),
   signOutEverywhereAction: vi.fn<typeof signOutEverywhereAction>(),
 }));
-vi.mock(import("@/actions/accounts/settings.ts"), () => actions);
+vi.mock(import("@/actions/features/accounts/settings.ts"), () => actions);
 vi.mock(
   import("@/server/auth/current-user.ts"),
   () => import("../../auth/current-user-test-kit.ts"),

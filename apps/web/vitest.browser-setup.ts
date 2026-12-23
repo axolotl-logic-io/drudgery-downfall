@@ -52,7 +52,7 @@ vi.mock(import("@/server/db/features/schedules/schedule-reads.ts"), () => ({
 }));
 
 // Passage settings read their schedules when they open.
-vi.mock(import("@/actions/schedules/schedule-actions.ts"), () => ({
+vi.mock(import("@/actions/features/schedules/schedule-actions.ts"), () => ({
   readPassageSchedulesAction: vi.fn(() =>
     Promise.resolve({ ok: true as const, schedules: [] }),
   ),
@@ -60,14 +60,17 @@ vi.mock(import("@/actions/schedules/schedule-actions.ts"), () => ({
   removePassageScheduleAction: vi.fn(unmocked("remove passage schedule")),
 }));
 
-vi.mock(import("@/actions/grimoires/grimoire-actions.ts"), () => ({
+vi.mock(import("@/actions/features/grimoires/grimoire-actions.ts"), () => ({
   changeGrimoireStatusAction: vi.fn(unmocked("changeGrimoireStatusAction")),
   startGrimoireAction: vi.fn(unmocked("startGrimoireAction")),
 }));
 
-vi.mock(import("@/actions/grimoires/rename-grimoire-action.ts"), () => ({
-  renameGrimoireAction: vi.fn(unmocked("renameGrimoireAction")),
-}));
+vi.mock(
+  import("@/actions/features/grimoires/rename-grimoire-action.ts"),
+  () => ({
+    renameGrimoireAction: vi.fn(unmocked("renameGrimoireAction")),
+  }),
+);
 
 // Home and quest panels read the same health and fight replay.
 vi.mock(
@@ -75,7 +78,7 @@ vi.mock(
   () => import("./test/component-integration/health/health-reads-test-kit.ts"),
 );
 
-vi.mock(import("@/actions/fights/fight-actions.ts"), () => ({
+vi.mock(import("@/actions/features/fights/fight-actions.ts"), () => ({
   changeFightAction: vi.fn(unmocked("changeFightAction")),
 }));
 
@@ -133,18 +136,18 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
-vi.mock(import("@/actions/timer/current-timer-actions.ts"), () => ({
+vi.mock(import("@/actions/features/timer/current-timer-actions.ts"), () => ({
   startCurrentTimerAction: vi.fn(unmocked("startCurrentTimerAction")),
 }));
 
-vi.mock(import("@/actions/timer/sprint-action.ts"), () => ({
+vi.mock(import("@/actions/features/timer/sprint-action.ts"), () => ({
   readSprintWordsAction: vi.fn(unmocked("readSprintWordsAction")),
 }));
 
 // Quests and a quest's Members tab reach these. Tests of membership flows
 // supply their own results; by default a quest shows no Members tab, the
 // user has no pending invitations, and no emailed link is an invitation's.
-vi.mock(import("@/actions/grimoires/membership-actions.ts"), () => ({
+vi.mock(import("@/actions/features/grimoires/membership-actions.ts"), () => ({
   inviteToGrimoireAction: vi.fn(unmocked("inviteToGrimoireAction")),
   removeFromGrimoireAction: vi.fn(unmocked("removeFromGrimoireAction")),
   answerInvitationAction: vi.fn(unmocked("answerInvitationAction")),
@@ -154,28 +157,28 @@ vi.mock(import("@/server/db/features/grimoires/membership-reads.ts"), () => ({
   readInvitationLink: vi.fn(() => Promise.resolve(undefined)),
 }));
 
-vi.mock(import("@/actions/passages/passage-pin-actions.ts"), () => ({
+vi.mock(import("@/actions/features/passages/passage-pin-actions.ts"), () => ({
   changePassagePinAction: vi.fn(unmocked("changePassagePinAction")),
 }));
 
-vi.mock(import("@/actions/passages/passage-actions.ts"), () => ({
+vi.mock(import("@/actions/features/passages/passage-actions.ts"), () => ({
   savePassageAction: vi.fn(unmocked("savePassageAction")),
 }));
 
-vi.mock(import("@/actions/passages/task-actions.ts"), () => ({
+vi.mock(import("@/actions/features/passages/task-actions.ts"), () => ({
   changeTaskAction: vi.fn(unmocked("changeTaskAction")),
 }));
 
-vi.mock(import("@/actions/passages/quick-add-actions.ts"), () => ({
+vi.mock(import("@/actions/features/passages/quick-add-actions.ts"), () => ({
   listQuickAddGrimoires: vi.fn(unmocked("listQuickAddGrimoires")),
   saveQuickAdd: vi.fn(unmocked("saveQuickAdd")),
 }));
 
-vi.mock(import("@/actions/streaks/streak-actions.ts"), () => ({
+vi.mock(import("@/actions/features/streaks/streak-actions.ts"), () => ({
   markTaskPeriodAction: vi.fn(unmocked("markTaskPeriodAction")),
 }));
 
-vi.mock(import("@/actions/tallies/tally-actions.ts"), () => ({
+vi.mock(import("@/actions/features/tallies/tally-actions.ts"), () => ({
   incrementTallyAction: vi.fn(unmocked("incrementTallyAction")),
   setTallyDayAction: vi.fn(unmocked("setTallyDayAction")),
 }));
@@ -190,7 +193,7 @@ vi.mock(
     ),
   }),
 );
-vi.mock(import("@/actions/grimoires/grimoire-pin-actions.ts"), () => ({
+vi.mock(import("@/actions/features/grimoires/grimoire-pin-actions.ts"), () => ({
   prepareGrimoiresLifeAction: vi.fn(() => Promise.resolve()),
 }));
 vi.mock(
@@ -221,7 +224,7 @@ vi.mock(import("@/server/db/features/home/home-reads.ts"), async () => {
     ),
   };
 });
-vi.mock(import("@/actions/home/home-pin-actions.ts"), () => ({
+vi.mock(import("@/actions/features/home/home-pin-actions.ts"), () => ({
   changeHomePinAction: vi.fn(unmocked("changeHomePinAction")),
 }));
 
@@ -241,7 +244,7 @@ vi.mock(import("@/server/zotero/zotero-connection-reads.ts"), () => ({
     Promise.resolve({ kind: "not-connected" as const }),
   ),
 }));
-vi.mock(import("@/actions/zotero/zotero-actions.ts"), () => ({
+vi.mock(import("@/actions/features/zotero/zotero-actions.ts"), () => ({
   changeZoteroReferenceAction: vi.fn(unmocked("changeZoteroReferenceAction")),
   discardZoteroChangesAction: vi.fn(unmocked("discardZoteroChangesAction")),
   saveZoteroNoteAction: vi.fn(unmocked("saveZoteroNoteAction")),
@@ -249,7 +252,7 @@ vi.mock(import("@/actions/zotero/zotero-actions.ts"), () => ({
   syncZoteroPassageAction: vi.fn(unmocked("syncZoteroPassageAction")),
 }));
 
-vi.mock(import("@/actions/zotero/zotero-setup-actions.ts"), () => ({
+vi.mock(import("@/actions/features/zotero/zotero-setup-actions.ts"), () => ({
   connectZoteroAction: vi.fn(unmocked("connectZoteroAction")),
   createZoteroPassageAction: vi.fn(unmocked("createZoteroPassageAction")),
   disconnectZoteroAction: vi.fn(unmocked("disconnectZoteroAction")),
@@ -258,7 +261,7 @@ vi.mock(import("@/actions/zotero/zotero-setup-actions.ts"), () => ({
   ),
 }));
 
-vi.mock(import("@/actions/essays/essay-actions.ts"), () => ({
+vi.mock(import("@/actions/features/essays/essay-actions.ts"), () => ({
   changeOutlineAction: vi.fn(unmocked("changeOutlineAction")),
   removeEssayAction: vi.fn(unmocked("removeEssayAction")),
   saveEssayNoteAction: vi.fn(unmocked("saveEssayNoteAction")),

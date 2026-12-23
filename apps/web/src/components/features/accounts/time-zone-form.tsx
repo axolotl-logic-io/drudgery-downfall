@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useEffect, useRef } from "react";
-import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
+import { setTimeZoneAction } from "@/actions/features/accounts/settings.ts";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Stack } from "@/components/ui/stack.tsx";

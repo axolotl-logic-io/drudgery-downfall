@@ -3,7 +3,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
+import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { EssayNotes } from "@/components/features/essays/essay-notes.tsx";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";

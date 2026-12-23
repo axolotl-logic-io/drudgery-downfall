@@ -11,12 +11,12 @@ import { render } from "vitest-browser-react";
 import {
   changeZoteroReferenceAction,
   syncZoteroPassageAction,
-} from "@/actions/zotero/zotero-actions.ts";
+} from "@/actions/features/zotero/zotero-actions.ts";
 import {
   connectZoteroAction,
   createZoteroPassageAction,
   disconnectZoteroAction,
-} from "@/actions/zotero/zotero-setup-actions.ts";
+} from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { ZoteroPassagePage } from "@/components/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/components/features/zotero/zotero-setup.tsx";

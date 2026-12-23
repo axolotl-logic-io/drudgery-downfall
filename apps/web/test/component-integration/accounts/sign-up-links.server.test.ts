@@ -1,6 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { authenticateEmailedLink } from "@/server/auth/authenticate-emailed-link.ts";

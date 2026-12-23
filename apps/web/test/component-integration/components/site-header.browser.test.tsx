@@ -16,7 +16,7 @@ import { render } from "vitest-browser-react";
 import {
   listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/passages/quick-add-actions.ts";
+} from "@/actions/features/passages/quick-add-actions.ts";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import {

@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, type ReactNode, useCallback } from "react";
-import { disconnectZoteroAction } from "@/actions/zotero/zotero-setup-actions.ts";
+import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { Stack } from "@/components/ui/stack.tsx";

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { saveQuickAdd } from "@/actions/passages/quick-add-actions.ts";
+import { saveQuickAdd } from "@/actions/features/passages/quick-add-actions.ts";
 import { removeEssay } from "@/server/db/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/db/features/essays/paragraph-writes.ts";
 import { changeGrimoireStatus } from "@/server/db/features/grimoires/grimoire-writes.ts";

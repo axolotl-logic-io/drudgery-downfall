@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
-import { changeFightAction } from "@/actions/fights/fight-actions.ts";
+import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
 import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
 import {

@@ -4,7 +4,7 @@ import { type JSX, useCallback, useRef } from "react";
 import {
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/accounts/settings.ts";
+} from "@/actions/features/accounts/settings.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { FolioDivider } from "@/components/ui/folio-divider.tsx";

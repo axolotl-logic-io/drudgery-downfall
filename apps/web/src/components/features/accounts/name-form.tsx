@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { setNameAction } from "@/actions/accounts/profile.ts";
+import { setNameAction } from "@/actions/features/accounts/profile.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";
 import { Stack } from "@/components/ui/stack.tsx";

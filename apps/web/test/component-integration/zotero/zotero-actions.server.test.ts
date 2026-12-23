@@ -4,11 +4,11 @@ import { describe, expect, test, vi } from "vitest";
 import {
   discardZoteroChangesAction,
   removeZoteroPassageAction,
-} from "@/actions/zotero/zotero-actions.ts";
+} from "@/actions/features/zotero/zotero-actions.ts";
 import {
   disconnectZoteroAction,
   saveZoteroPassageSettingsAction,
-} from "@/actions/zotero/zotero-setup-actions.ts";
+} from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { userMessage } from "@/shared/errors/app-error.ts";

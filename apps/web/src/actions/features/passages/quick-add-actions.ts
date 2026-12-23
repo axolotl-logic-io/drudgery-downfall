@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { savedPassageChange } from "@/actions/passages/saved-passage-change.ts";
+import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { QUICK_ADD_COPY } from "@/copy/quick-add.ts";
 import {
   LIST_PASSAGE_KIND,

@@ -3,7 +3,7 @@
 // sent, and then not.
 
 import { describe, expect, test } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { readSignInLink } from "@/server/db/features/accounts/sign-in-link-reads.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";

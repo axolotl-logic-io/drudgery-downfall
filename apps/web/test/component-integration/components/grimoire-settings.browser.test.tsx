@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
-import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
+import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
+import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { GrimoireSettings } from "@/components/features/grimoires/grimoire-settings.tsx";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/grimoire-status.ts";
 import { GRIMOIRE_COPY } from "@/copy/grimoires.ts";

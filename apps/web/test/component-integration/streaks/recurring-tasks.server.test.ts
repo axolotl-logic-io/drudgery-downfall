@@ -4,7 +4,7 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageHistoryRequest } from "@/domain/features/passages/task.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";

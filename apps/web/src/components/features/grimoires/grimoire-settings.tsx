@@ -11,8 +11,8 @@ import {
   useState,
   useTransition,
 } from "react";
-import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
-import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
+import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
+import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import { Button } from "@/components/ui/button.tsx";
 import {
   DialogActions,

@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { saveZoteroNoteAction } from "@/actions/zotero/zotero-actions.ts";
+import { saveZoteroNoteAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
 import {
   NoteBody,

@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { TextField } from "@/components/ui/field.tsx";

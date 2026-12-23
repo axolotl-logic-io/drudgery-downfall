@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
+import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import {
   foldsShowing,
   movePreview,

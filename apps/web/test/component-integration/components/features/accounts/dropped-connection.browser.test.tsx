@@ -10,13 +10,13 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
-import { setNameAction } from "@/actions/accounts/profile.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
+import { setNameAction } from "@/actions/features/accounts/profile.ts";
 import {
   setTimeZoneAction,
   signOutAction,
   signOutEverywhereAction,
-} from "@/actions/accounts/settings.ts";
+} from "@/actions/features/accounts/settings.ts";
 import { ContinueForm } from "@/components/features/accounts/continue-form.tsx";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { NameForm } from "@/components/features/accounts/name-form.tsx";
@@ -29,13 +29,13 @@ import type { ContinueSignInState } from "@/domain/features/accounts/continue-si
 import { chooseOption } from "../../../../support/stable/combobox.browser.ts";
 import { named } from "../../../../support/stable/named.ts";
 
-vi.mock(import("@/actions/accounts/continue-sign-in.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/continue-sign-in.ts"), () => ({
   continueSignInAction: vi.fn(),
 }));
-vi.mock(import("@/actions/accounts/profile.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/profile.ts"), () => ({
   setNameAction: vi.fn(),
 }));
-vi.mock(import("@/actions/accounts/settings.ts"), () => ({
+vi.mock(import("@/actions/features/accounts/settings.ts"), () => ({
   setTimeZoneAction: vi.fn(),
   signOutAction: vi.fn(),
   signOutEverywhereAction: vi.fn(),

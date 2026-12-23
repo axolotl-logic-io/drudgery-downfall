@@ -1,11 +1,11 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
+import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import {
   discardZoteroChangesAction,
   removeZoteroPassageAction,
-} from "@/actions/zotero/zotero-actions.ts";
+} from "@/actions/features/zotero/zotero-actions.ts";
 import type {
   Settings,
   ZoteroSettings,

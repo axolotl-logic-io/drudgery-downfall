@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { changeZoteroReferenceAction } from "@/actions/zotero/zotero-actions.ts";
+import { changeZoteroReferenceAction } from "@/actions/features/zotero/zotero-actions.ts";
 import {
   PassageEmpty,
   PassageSection,

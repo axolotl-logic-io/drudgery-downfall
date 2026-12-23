@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useId } from "react";
-import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
+import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
 import { PinTable } from "@/components/features/pins/pin-table.tsx";

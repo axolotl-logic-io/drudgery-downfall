@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { savePassageAction } from "@/actions/passages/passage-actions.ts";
+import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { MAX_ESSAY_WORD_GOAL } from "@/shared/constants/essays.ts";

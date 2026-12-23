@@ -2,7 +2,7 @@ import type { JSX, ReactNode } from "react";
 import {
   listQuickAddGrimoires,
   saveQuickAdd,
-} from "@/actions/passages/quick-add-actions.ts";
+} from "@/actions/features/passages/quick-add-actions.ts";
 import { ReportExperienceTotal } from "@/components/features/experience/experience-feedback.tsx";
 import { QuickAdd } from "@/components/features/quick-add/quick-add.tsx";
 import {

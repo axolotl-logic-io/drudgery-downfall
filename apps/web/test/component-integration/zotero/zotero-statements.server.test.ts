@@ -8,13 +8,13 @@ import {
   removeZoteroPassageAction,
   saveZoteroNoteAction,
   syncZoteroPassageAction,
-} from "@/actions/zotero/zotero-actions.ts";
+} from "@/actions/features/zotero/zotero-actions.ts";
 import {
   connectZoteroAction,
   createZoteroPassageAction,
   disconnectZoteroAction,
   saveZoteroPassageSettingsAction,
-} from "@/actions/zotero/zotero-setup-actions.ts";
+} from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { ZOTERO_COPY } from "@/copy/zotero.ts";

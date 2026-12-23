@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { changeFightAction } from "@/actions/fights/fight-actions.ts";
+import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { FIGHTS_COPY } from "@/copy/fights.ts";
 import { changeFight } from "@/server/db/features/fights/fight-writes.ts";
 import { testUser } from "../../../support/test-database/user-test-kit.ts";

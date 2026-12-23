@@ -2,7 +2,7 @@
 // what they cite: the later one waits, and then acts on what it finds.
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { removeEssayAction } from "@/actions/essays/essay-actions.ts";
+import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";

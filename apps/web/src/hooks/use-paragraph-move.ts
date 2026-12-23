@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { changeOutlineAction } from "@/actions/essays/essay-actions.ts";
+import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import { OUTLINE_PROBLEMS } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";

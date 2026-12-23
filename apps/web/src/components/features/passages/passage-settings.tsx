@@ -8,8 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { savePassageAction } from "@/actions/passages/passage-actions.ts";
-import { saveZoteroPassageSettingsAction } from "@/actions/zotero/zotero-setup-actions.ts";
+import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
+import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { EssayWordGoalField } from "@/components/features/passages/essay-word-goal-field.tsx";
 import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
 import type { Settings } from "@/components/features/passages/passage-settings-contract.ts";

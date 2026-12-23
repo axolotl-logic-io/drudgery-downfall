@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useCallback, useOptimistic, useState } from "react";
-import { syncZoteroPassageAction } from "@/actions/zotero/zotero-actions.ts";
+import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import {
   PassageEmpty,
   PassageHeader,

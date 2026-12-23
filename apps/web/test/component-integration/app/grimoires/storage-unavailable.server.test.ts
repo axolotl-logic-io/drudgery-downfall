@@ -12,7 +12,7 @@ import {
   expect,
   test,
 } from "vitest";
-import { startGrimoireAction } from "@/actions/grimoires/grimoire-actions.ts";
+import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
 import { spyOnErrorLog } from "../../errors/error-log-spy.ts";

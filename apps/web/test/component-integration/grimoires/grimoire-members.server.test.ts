@@ -2,12 +2,12 @@
 // accepted members may do, and removing or leaving.
 
 import { describe, expect, test } from "vitest";
-import { changeGrimoireStatusAction } from "@/actions/grimoires/grimoire-actions.ts";
+import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import {
   inviteToGrimoireAction,
   removeFromGrimoireAction,
-} from "@/actions/grimoires/membership-actions.ts";
-import { renameGrimoireAction } from "@/actions/grimoires/rename-grimoire-action.ts";
+} from "@/actions/features/grimoires/membership-actions.ts";
+import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { saveUserName } from "@/server/db/features/accounts/users-writes.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";

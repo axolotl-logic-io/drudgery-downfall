@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
-import { requestSignInLinkAction } from "@/actions/accounts/request-sign-in-link.ts";
+import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link.ts";
 import { LinkRequestForm } from "@/components/features/accounts/link-request-form.tsx";
 import { SignInPanel } from "@/components/features/accounts/sign-in-panel.tsx";
 import { TextLink } from "@/components/ui/typography.tsx";

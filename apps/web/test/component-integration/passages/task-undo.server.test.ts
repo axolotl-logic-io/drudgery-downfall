@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { changeTaskAction } from "@/actions/passages/task-actions.ts";
+import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { PASSAGES_COPY } from "@/copy/passages.ts";
 import { getDb } from "@/server/db/shared/client.ts";
 import { passageChanges } from "@/server/db/tables/passage-changes.ts";

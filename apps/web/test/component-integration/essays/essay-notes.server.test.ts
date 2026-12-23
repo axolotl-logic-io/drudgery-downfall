@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
+import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { ESSAY_COPY } from "@/copy/essay.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { addMember } from "../../support/grimoires/grimoire-members-test-kit.ts";

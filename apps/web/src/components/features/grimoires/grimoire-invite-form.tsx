@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback, useId, useRef } from "react";
-import { inviteToGrimoireAction } from "@/actions/grimoires/membership-actions.ts";
+import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import {
   AddBox,
   AddBoxError,

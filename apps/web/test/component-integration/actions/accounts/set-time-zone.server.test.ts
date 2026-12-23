@@ -2,7 +2,7 @@
 // name the site doesn't know.
 
 import { describe, expect, test } from "vitest";
-import { setTimeZoneAction } from "@/actions/accounts/settings.ts";
+import { setTimeZoneAction } from "@/actions/features/accounts/settings.ts";
 import { ACCOUNT_COPY } from "@/copy/account.ts";
 import {
   findUserByEmail,

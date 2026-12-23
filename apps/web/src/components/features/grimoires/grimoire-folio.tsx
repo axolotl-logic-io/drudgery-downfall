@@ -1,7 +1,7 @@
 "use client";
 
 import { type ComponentProps, type JSX, useCallback } from "react";
-import { changePassagePinAction } from "@/actions/passages/passage-pin-actions.ts";
+import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { AllPassagesTable } from "@/components/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";

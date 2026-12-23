@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import { continueSignInAction } from "@/actions/accounts/continue-sign-in.ts";
+import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { LINK_PAGE_COPY } from "@/copy/login.ts";
 import type { User } from "@/domain/features/accounts/user.ts";

@@ -4,7 +4,7 @@
 // their other reads.
 
 import { describe, expect, test } from "vitest";
-import { changeHomePinAction } from "@/actions/home/home-pin-actions.ts";
+import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { saveTimeZone } from "@/server/db/features/accounts/users-writes.ts";
 import { readActivityNow } from "@/server/db/features/health/health-reads.ts";
 import { changeHomePins } from "@/server/db/features/home/home-pin-writes.ts";

@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { saveEssayNoteAction } from "@/actions/essays/essay-actions.ts";
+import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
 import {
   NoteBody,

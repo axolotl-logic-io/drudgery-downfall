@@ -1,7 +1,7 @@
 // Answers to pending quest invitations from Quests, one quest at a time.
 
 import { describe, expect, test } from "vitest";
-import { answerInvitationAction } from "@/actions/grimoires/membership-actions.ts";
+import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { getGrimoire } from "@/server/db/features/grimoires/grimoire-reads.ts";
 import { removeFromGrimoire } from "@/server/db/features/grimoires/membership-writes.ts";
 import {
