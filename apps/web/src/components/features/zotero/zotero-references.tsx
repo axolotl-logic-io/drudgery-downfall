@@ -10,13 +10,13 @@ import {
   useState,
 } from "react";
 import { changeZoteroReferenceAction } from "@/actions/features/zotero/zotero-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import { FormStatus } from "@/components/base/form-message.tsx";
+import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import {
   PassageEmpty,
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
-import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";

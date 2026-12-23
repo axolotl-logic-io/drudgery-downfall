@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { Stack } from "@/components/ui/stack.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 
 function NoteList(props: Omit<ComponentProps<"ol">, "className">): JSX.Element {
   return <Stack {...props} as="ol" gap={2} />;

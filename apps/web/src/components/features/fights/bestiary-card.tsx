@@ -1,10 +1,10 @@
 import type { JSX } from "react";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { Heading, TextLink } from "@/components/base/typography.tsx";
 import {
   MonsterDetails,
   UnlockCircle,
 } from "@/components/features/fights/monster-details.tsx";
-import { FolioSection } from "@/components/ui/folio-section.tsx";
-import { Heading, TextLink } from "@/components/ui/typography.tsx";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";

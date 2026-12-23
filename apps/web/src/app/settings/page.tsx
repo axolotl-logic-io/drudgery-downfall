@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import { Stack } from "@/components/base/stack.tsx";
 import { SettingsSection } from "@/components/features/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { TimeZoneForm } from "@/components/features/accounts/time-zone-form.tsx";
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
 import { SoundChoices } from "@/components/features/sounds/sound-choices.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";
 import { WORKSPACES_COPY } from "@/copy/features/accounts/workspaces.ts";

@@ -2,6 +2,14 @@
 
 import Link from "next/link";
 import { type JSX, useId } from "react";
+import { Card, CardBody } from "@/components/base/card.tsx";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { Notice } from "@/components/base/form-message.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { SearchHighlight } from "@/components/base/search-highlight.tsx";
+import { SectionHead } from "@/components/base/section-head.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import {
   FinderLink,
   FinderRow,
@@ -9,14 +17,6 @@ import {
 import { GrimoireMarks } from "@/components/features/grimoires/grimoire-marks.tsx";
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
-import { Card, CardBody } from "@/components/ui/card.tsx";
-import { FolioSection } from "@/components/ui/folio-section.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
-import { SectionHead } from "@/components/ui/section-head.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";

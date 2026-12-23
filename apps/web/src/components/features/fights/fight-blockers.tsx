@@ -1,7 +1,7 @@
 import type { JSX } from "react";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { TextLink } from "@/components/base/typography.tsx";
 import type { FightBlocker } from "@/components/features/fights/fight-view.ts";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { TextLink } from "@/components/ui/typography.tsx";
 
 // What stops a fight starting and where the user can clear it.
 function FightBlockers({

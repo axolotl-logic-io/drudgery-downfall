@@ -1,11 +1,11 @@
 "use client";
 
 import { type JSX, type Ref, useCallback } from "react";
+import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
+import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
+import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
+import { TaskCheck } from "@/components/base/task-check.tsx";
 import { Notes } from "@/components/features/passages/notes.tsx";
-import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
-import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
-import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
-import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";

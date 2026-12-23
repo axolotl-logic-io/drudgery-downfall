@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
+import { Notice } from "@/components/base/form-message.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { usePanelSchedule } from "@/hooks/features/timer/use-panel-schedule.ts";
 

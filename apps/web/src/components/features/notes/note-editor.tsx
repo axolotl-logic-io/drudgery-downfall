@@ -11,11 +11,11 @@ import {
   useState,
   useTransition,
 } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { TextArea } from "@/components/ui/field-control.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { TextArea } from "@/components/base/field-control.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
 
 const NOTE_ROWS = 3;

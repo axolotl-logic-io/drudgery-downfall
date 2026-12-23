@@ -174,19 +174,19 @@ export default {
 
     // Components and hooks.
     {
-      name: "ui-without-features",
+      name: "base-without-features",
       comment:
         "Reusable components cannot import from components/features/, directly or through a hook.",
       severity: "error",
-      from: { path: "^src/components/ui/" },
+      from: { path: "^src/components/base/" },
       to: { path: "^src/components/features/", reachable: true },
     },
     {
-      name: "ui-without-app-rules",
+      name: "base-without-app-rules",
       comment:
         "Reusable components know nothing about the app's data. Move this component into components/features/.",
       severity: "error",
-      from: { path: "^src/components/ui/" },
+      from: { path: "^src/components/base/" },
       to: { path: "^src/(domain|shared/(constants|rules))/" },
     },
     {

@@ -11,18 +11,18 @@ import {
   useTransition,
 } from "react";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { DialogCancel } from "@/components/base/dialog-actions.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
-} from "@/components/ui/dialog-steps.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
+} from "@/components/base/dialog-steps.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import type { NewPassageZotero } from "@/components/features/grimoires/new-passage-zotero.ts";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";

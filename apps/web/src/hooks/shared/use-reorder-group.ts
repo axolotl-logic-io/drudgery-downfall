@@ -13,7 +13,7 @@ import {
   type Drop,
   type Point,
   rowAt,
-} from "@/components/ui/placement-target.ts";
+} from "@/components/base/placement-target.ts";
 
 // A list's place in its ReorderGroup (reorder-group.tsx): key names the
 // list, area is the element a drag over it targets, such as its card, and

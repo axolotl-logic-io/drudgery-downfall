@@ -1,10 +1,10 @@
 import type { JSX, ReactNode } from "react";
+import { Icon } from "@/components/base/icon.tsx";
+import { Panel } from "@/components/base/panel.tsx";
+import { ProgressBar } from "@/components/base/progress-bar.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { EXPERIENCE_ID } from "@/components/features/experience/experience-id.ts";
 import { ProgressRing } from "@/components/features/experience/progress-ring.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { Panel } from "@/components/ui/panel.tsx";
-import { ProgressBar } from "@/components/ui/progress-bar.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import type { Experience } from "@/domain/features/experience/experience.ts";

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { ProgressBar } from "@/components/ui/progress-bar.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { ProgressBar } from "@/components/base/progress-bar.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { paragraphGoal } from "@/shared/rules/essays/essay-goal.ts";
 

@@ -327,12 +327,12 @@
         "src/components/features/site/site-panel.tsx",
         "src/components/features/experience/experience-feedback.tsx",
         "src/components/features/experience/progress-ring.tsx",
-        "src/components/ui/progress-arc.tsx",
+        "src/components/base/progress-arc.tsx",
         "src/components/features/appearance/appearance-choices.tsx",
-        "src/components/ui/button.tsx",
-        "src/components/ui/field.tsx",
-        "src/components/ui/form-message.tsx",
-        "src/components/ui/icon.tsx"
+        "src/components/base/button.tsx",
+        "src/components/base/field.tsx",
+        "src/components/base/form-message.tsx",
+        "src/components/base/icon.tsx"
       ],
       "linter": {
         "rules": {

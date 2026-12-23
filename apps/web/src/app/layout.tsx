@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { ExperienceFeedback } from "@/components/features/experience/experience-feedback.tsx";
 import { HeaderPanel } from "@/components/features/site/header-panel-control.tsx";
 import { HydrationMark } from "@/components/features/site/hydration-mark.tsx";
 import { NotificationProvider } from "@/components/features/site/notification.tsx";
 import { PageFrame } from "@/components/features/site/page-frame.tsx";
 import { CurrentTimerProvider } from "@/components/features/timer/current-timer-provider.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { currentUser } from "@/server/auth/current-user.ts";
 import { readCurrentTimer } from "@/server/db/features/timer/current-timer-reads.ts";
 import { PAGE_ADDRESS_HEADER } from "@/shared/constants/routes.ts";

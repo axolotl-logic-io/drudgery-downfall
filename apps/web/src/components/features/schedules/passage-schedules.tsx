@@ -13,10 +13,10 @@ import {
   removePassageScheduleAction,
   savePassageScheduleAction,
 } from "@/actions/features/schedules/schedule-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { SectionLabel } from "@/components/base/section-label.tsx";
 import { ScheduleForm } from "@/components/features/schedules/schedule-form.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";
 import type {

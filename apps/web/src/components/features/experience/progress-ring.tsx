@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { ProgressArc } from "@/components/ui/progress-arc.tsx";
+import { ProgressArc } from "@/components/base/progress-arc.tsx";
 import type { Experience } from "@/domain/features/experience/experience.ts";
 import { circleFraction } from "@/shared/rules/experience/experience.ts";
 

@@ -9,9 +9,9 @@ import {
   useState,
 } from "react";
 import { setNameAction } from "@/actions/features/accounts/profile.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { SetNameState } from "@/domain/features/accounts/set-name-state.ts";

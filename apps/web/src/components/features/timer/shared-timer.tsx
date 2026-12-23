@@ -1,11 +1,11 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
+import { Notice } from "@/components/base/form-message.tsx";
 import { TimerLinkTheme } from "@/components/features/appearance/timer-link-theme.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/components/features/timer/timer-layout.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import {
   SCHEDULE,

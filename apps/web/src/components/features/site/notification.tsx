@@ -10,13 +10,13 @@ import {
   useTransition,
 } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@/components/ui/button.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { Button } from "@/components/base/button.tsx";
+import { FormStatus } from "@/components/base/form-message.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import {
   type Mount,
   MountContext,
-} from "@/components/ui/notification-mount.ts";
+} from "@/components/base/notification-mount.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 import {
   NotificationContext,

@@ -1,8 +1,8 @@
 "use client";
 
 import type { ChangeEvent, JSX } from "react";
-import { SettingChoice } from "@/components/ui/setting-choice.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
+import { SettingChoice } from "@/components/base/setting-choice.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { SOUNDS_COPY } from "@/copy/features/sounds/sounds.ts";
 import { useSoundChoices } from "@/hooks/features/sounds/use-sound-choices.ts";
 import { chooseSound } from "@/shared/browser/sound-effects.ts";

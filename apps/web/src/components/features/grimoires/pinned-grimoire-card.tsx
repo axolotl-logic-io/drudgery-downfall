@@ -3,6 +3,14 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { type JSX, useCallback } from "react";
+import {
+  ActionsMenu,
+  MenuCheck,
+  MenuSeparator,
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import type { GrimoireFolio } from "@/components/features/grimoires/grimoire-folios.ts";
 import { GrimoireSeal } from "@/components/features/grimoires/grimoire-seal.tsx";
 import { EditablePassage } from "@/components/features/passages/editable-passage.tsx";
@@ -11,14 +19,6 @@ import {
   passageSize,
 } from "@/components/features/passages/passage-summary.ts";
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
-import {
-  ActionsMenu,
-  MenuCheck,
-  MenuSeparator,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";

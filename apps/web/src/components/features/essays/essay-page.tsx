@@ -1,9 +1,9 @@
 "use client";
 
 import { type JSX, useCallback, useRef } from "react";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";

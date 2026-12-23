@@ -8,8 +8,8 @@ import {
   AddBoxField,
   AddBoxHint,
   AddBoxRow,
-} from "@/components/ui/add-box.tsx";
-import { Button } from "@/components/ui/button.tsx";
+} from "@/components/base/add-box.tsx";
+import { Button } from "@/components/base/button.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";

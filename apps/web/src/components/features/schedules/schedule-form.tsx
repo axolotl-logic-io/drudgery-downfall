@@ -1,10 +1,10 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { SCHEDULES_COPY as COPY } from "@/copy/features/schedules/schedules.ts";
 import {
   type PassageSchedule,

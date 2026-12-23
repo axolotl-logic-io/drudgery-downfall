@@ -8,6 +8,9 @@ import {
   useId,
   useState,
 } from "react";
+import { SelectField } from "@/components/base/field.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import { TaskComposer } from "@/components/features/passages/task-composer.tsx";
@@ -15,9 +18,6 @@ import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
-import { SelectField } from "@/components/ui/field.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {

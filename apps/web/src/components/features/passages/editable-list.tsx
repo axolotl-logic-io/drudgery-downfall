@@ -1,18 +1,18 @@
 "use client";
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
+import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
+import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
+import { SearchHighlight } from "@/components/base/search-highlight.tsx";
+import { TaskCheck } from "@/components/base/task-check.tsx";
 import type {
   EditorOptions,
   SplitOptions,
 } from "@/components/features/passages/editable-list-contract.ts";
 import { SplitDialog } from "@/components/features/passages/split-dialog.tsx";
-import { ActionsMenu, MenuAction } from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
-import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
-import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
-import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { EDITABLE_LIST_COPY } from "@/copy/features/passages/editable-list.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 

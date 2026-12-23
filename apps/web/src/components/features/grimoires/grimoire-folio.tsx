@@ -2,6 +2,7 @@
 
 import { type ComponentProps, type JSX, useCallback } from "react";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
+import { ReorderGroup } from "@/components/base/reorder-group.tsx";
 import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
 import { AllPassagesTable } from "@/components/features/grimoires/all-passages-table.tsx";
 import { NewPassageDialog } from "@/components/features/grimoires/new-passage-dialog.tsx";
@@ -13,7 +14,6 @@ import type {
 } from "@/components/features/passages/passage-summary.ts";
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
 import { PinnedZoteroReferences } from "@/components/features/zotero/pinned-zotero-references.tsx";
-import { ReorderGroup } from "@/components/ui/reorder-group.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";

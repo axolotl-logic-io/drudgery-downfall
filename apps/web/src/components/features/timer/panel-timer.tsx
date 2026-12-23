@@ -1,13 +1,13 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { NativeSelectField } from "@/components/base/field.tsx";
+import { PanelLabel, PanelRows } from "@/components/base/panel-section.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { CopyTimerUrl } from "@/components/features/timer/copy-timer-url.tsx";
 import { ObsUrlGenerator } from "@/components/features/timer/obs-url-generator.tsx";
 import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { NativeSelectField } from "@/components/ui/field.tsx";
-import { PanelLabel, PanelRows } from "@/components/ui/panel-section.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";

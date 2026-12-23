@@ -1,18 +1,18 @@
 "use client";
 
 import type { JSX } from "react";
-import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
-import { OriginalText } from "@/components/features/passages/original-text.tsx";
-import { Button } from "@/components/ui/button.tsx";
+import { Button } from "@/components/base/button.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/components/ui/dialog-actions.tsx";
-import { SelectField } from "@/components/ui/field.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
+} from "@/components/base/dialog-actions.tsx";
+import { SelectField } from "@/components/base/field.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { grimoireOption } from "@/components/features/grimoires/grimoire-option.ts";
+import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { MovePassage } from "@/domain/features/passages/move-choices.ts";
 import type { Task } from "@/domain/features/passages/task.ts";

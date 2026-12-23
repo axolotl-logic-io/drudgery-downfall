@@ -3,8 +3,8 @@
 import type { Route } from "next";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { FolioPin } from "@/components/features/pins/pinned-card.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 
 const COPY: typeof GRIMOIRE_OVERVIEW_COPY.allPassages =

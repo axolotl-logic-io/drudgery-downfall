@@ -2,12 +2,12 @@
 
 import { type JSX, useCallback, useOptimistic } from "react";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Stack } from "@/components/base/stack.tsx";
+import { TextLink } from "@/components/base/typography.tsx";
 import { StreakSquare } from "@/components/features/home/streak-square.tsx";
 import { PeriodHeading } from "@/components/features/passages/date-heading.tsx";
 import { HomeTaskAdd } from "@/components/features/passages/home-task-add.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { Stack } from "@/components/ui/stack.tsx";
-import { TextLink } from "@/components/ui/typography.tsx";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";

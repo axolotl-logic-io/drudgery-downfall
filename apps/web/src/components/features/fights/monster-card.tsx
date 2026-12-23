@@ -1,6 +1,10 @@
 "use client";
 
 import { type JSX, useId } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { Card, CardBody } from "@/components/base/card.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import {
   FIGHT_HEADING_CLASSES,
   FIGHT_LABEL_CLASSES,
@@ -11,10 +15,6 @@ import {
   FightHitPoints,
   FightStatSheet,
 } from "@/components/features/fights/fight-stats.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Card, CardBody } from "@/components/ui/card.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";

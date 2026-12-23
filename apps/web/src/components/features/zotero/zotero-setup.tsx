@@ -2,12 +2,12 @@
 
 import { type ComponentProps, type JSX, type ReactNode, useState } from "react";
 import { createZoteroPassageAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import { DialogStepFoot } from "@/components/base/dialog-steps.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { Alert, Notice } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { DialogStepFoot } from "@/components/ui/dialog-steps.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Alert, Notice } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type {

@@ -1,8 +1,8 @@
 "use client";
 
 import { type JSX, useCallback, useRef, useState } from "react";
+import { SidePanel } from "@/components/base/side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
-import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import { usePanelLayout } from "@/hooks/features/site/use-panel-layout.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";

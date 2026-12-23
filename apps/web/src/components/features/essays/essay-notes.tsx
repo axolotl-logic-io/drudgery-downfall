@@ -9,14 +9,14 @@ import {
   useState,
 } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import { LocalTime } from "@/components/base/local-time.tsx";
 import { NoteEditor } from "@/components/features/notes/note-editor.tsx";
 import {
   NoteBody,
   NoteEntry,
   NoteList,
 } from "@/components/features/notes/note-list.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { LocalTime } from "@/components/ui/local-time.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";

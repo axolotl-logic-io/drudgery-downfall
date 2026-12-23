@@ -10,9 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { FormStatus } from "@/components/base/form-message.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
-import { FormStatus } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import type {
   FeedbackTotals,

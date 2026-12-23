@@ -5,9 +5,9 @@ import {
   ActionsMenu,
   MenuAction,
   MenuSeparator,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";

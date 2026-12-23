@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
+import { Stack } from "@/components/base/stack.tsx";
 import { SignOutButtons } from "@/components/features/accounts/sign-out-buttons.tsx";
 import { PageError } from "@/components/features/site/page-error.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 
 export default function SettingsError({
   error,

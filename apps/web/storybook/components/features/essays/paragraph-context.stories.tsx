@@ -1,10 +1,10 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
+import { Button } from "@/components/base/button.tsx";
 import {
   ContextParagraph,
   ContextSheet,
 } from "@/components/features/essays/paragraph-context.tsx";
-import { Button } from "@/components/ui/button.tsx";
 import type { ContextMode } from "@/hooks/features/essays/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import {

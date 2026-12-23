@@ -9,6 +9,13 @@ import {
   useImperativeHandle,
   useState,
 } from "react";
+import {
+  AddBox,
+  AddBoxError,
+  AddBoxField,
+  AddBoxRow,
+} from "@/components/base/add-box.tsx";
+import { Button } from "@/components/base/button.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
 import {
@@ -16,13 +23,6 @@ import {
   PassageSection,
 } from "@/components/features/passages/passage-heading.tsx";
 import { validateNewText } from "@/components/features/passages/task-editor.ts";
-import {
-  AddBox,
-  AddBoxError,
-  AddBoxField,
-  AddBoxRow,
-} from "@/components/ui/add-box.tsx";
-import { Button } from "@/components/ui/button.tsx";
 import { PASSAGE_PAGE_COPY } from "@/copy/features/passages/passage-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";

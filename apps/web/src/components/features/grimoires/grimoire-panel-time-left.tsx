@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useCallback } from "react";
-import { Button } from "@/components/ui/button.tsx";
+import { Button } from "@/components/base/button.tsx";
 import { GRIMOIRE_PANEL_COPY } from "@/copy/features/grimoires/grimoire-sidebar.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";

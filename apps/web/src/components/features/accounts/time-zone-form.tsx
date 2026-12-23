@@ -2,9 +2,9 @@
 
 import { type JSX, useEffect, useRef } from "react";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings.ts";
+import { Button } from "@/components/base/button.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { TimeZoneField } from "@/components/features/accounts/time-zone-field.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";

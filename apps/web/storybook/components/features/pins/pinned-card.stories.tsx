@@ -1,9 +1,9 @@
 import { fn } from "storybook/test";
+import { Icon } from "@/components/base/icon.tsx";
 import {
   FolioPin,
   PinnedCard,
 } from "@/components/features/pins/pinned-card.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const TASKS_ID = "tasks";

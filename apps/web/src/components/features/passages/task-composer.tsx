@@ -10,6 +10,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { TextField } from "@/components/base/field.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { CadenceMenu } from "@/components/features/passages/cadence-menu.tsx";
 import { ComposerDialogForm } from "@/components/features/passages/composer-dialog-form.tsx";
 import type { EditorOptions } from "@/components/features/passages/editable-list-contract.ts";
@@ -17,10 +21,6 @@ import type {
   Refuse,
   TaskDraft,
 } from "@/components/features/passages/task-draft.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { TextField } from "@/components/ui/field.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 

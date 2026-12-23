@@ -1,11 +1,11 @@
 "use client";
 
 import type { JSX, ReactNode, RefObject } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Heading } from "@/components/base/typography.tsx";
 import type { PassageCard } from "@/components/features/passages/passage-view.ts";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { Heading } from "@/components/ui/typography.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";

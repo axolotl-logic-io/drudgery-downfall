@@ -1,10 +1,10 @@
 "use client";
 
 import { type JSX, useCallback, useState } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Stack } from "@/components/base/stack.tsx";
 import { TallyAmountForm } from "@/components/features/tallies/tally-amount-form.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { Stack } from "@/components/ui/stack.tsx";
 import { TALLIES_COPY } from "@/copy/features/tallies/tallies.ts";
 import type { LocalDate } from "@/domain/features/streaks/streaks.ts";
 import type { Tally, TallyChanges } from "@/domain/features/tallies/tally.ts";

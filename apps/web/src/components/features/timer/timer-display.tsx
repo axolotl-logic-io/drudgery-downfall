@@ -1,13 +1,13 @@
 "use client";
 
 import { type JSX, useEffect, useId, useSyncExternalStore } from "react";
+import { Notice } from "@/components/base/form-message.tsx";
+import { ProgressArc } from "@/components/base/progress-arc.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
 import { TimerDial } from "@/components/features/timer/timer-dial.tsx";
 import { TimerHourglass } from "@/components/features/timer/timer-hourglass.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { ProgressArc } from "@/components/ui/progress-arc.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type {
   TimerPhase,

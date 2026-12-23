@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { FIGHT_STAT_SHEET_CLASSES } from "@/components/features/fights/fight-classes.ts";
 import { MonsterAttackStat } from "@/components/features/fights/monster-details.tsx";
 import { HealthMeter } from "@/components/features/health/health-meter.tsx";
@@ -7,8 +9,6 @@ import {
   VitalRows,
   VitalValue,
 } from "@/components/features/health/vital-rows.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { formatAmount, formatCount } from "@/copy/shared/count.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";

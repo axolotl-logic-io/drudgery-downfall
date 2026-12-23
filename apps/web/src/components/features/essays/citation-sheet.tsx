@@ -11,15 +11,15 @@ import {
   useRef,
   useState,
 } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import { TextInput } from "@/components/base/field-control.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
+import { SearchField } from "@/components/base/search-field.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { WorksCitedText } from "@/components/features/zotero/works-cited-text.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { DialogActions } from "@/components/ui/dialog-actions.tsx";
-import { TextInput } from "@/components/ui/field-control.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
-import { SearchField } from "@/components/ui/search-field.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   CITATION_TEXT,

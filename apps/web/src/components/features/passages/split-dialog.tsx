@@ -1,22 +1,22 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback, useState } from "react";
+import { Button } from "@/components/base/button.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/base/dialog-actions.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { SectionLabel } from "@/components/base/section-label.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import type {
   EditorOptions,
   SplitOptions,
 } from "@/components/features/passages/editable-list-contract.ts";
 import { OriginalText } from "@/components/features/passages/original-text.tsx";
 import { SplitPart } from "@/components/features/passages/split-part.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import {
-  DialogActions,
-  DialogCancel,
-} from "@/components/ui/dialog-actions.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { SectionLabel } from "@/components/ui/section-label.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import {
   FEWEST_PARTS,
   useSplitParts,

@@ -7,14 +7,14 @@ import {
   useCallback,
   useId,
 } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
+import { Alert } from "@/components/base/form-message.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import type {
   EditorOptions,
   SplitOptions,
 } from "@/components/features/passages/editable-list-contract.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { FIELD_CONTROL } from "@/components/ui/field-control-classes.ts";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 
 import type { Part } from "@/hooks/features/passages/use-split-parts.ts";

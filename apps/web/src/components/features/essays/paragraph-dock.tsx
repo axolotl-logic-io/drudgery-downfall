@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button } from "@/components/ui/button.tsx";
+import { Button } from "@/components/base/button.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { ParagraphCitations } from "@/hooks/features/essays/use-paragraph-citations.ts";
 import type { ParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";

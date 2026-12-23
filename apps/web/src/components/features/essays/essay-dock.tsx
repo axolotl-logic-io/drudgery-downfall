@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 const DOCK_LAYOUT =
   "grid border-line bg-surface shadow-raised sm:static sm:flex sm:gap-2 sm:self-start max-sm:[&>[data-button]]:flex-col max-sm:[&>[data-button]]:gap-0 max-sm:[&>[data-button]]:px-0.5 max-sm:[&>[data-button]]:text-xs max-sm:[&>[data-button]]:whitespace-nowrap";

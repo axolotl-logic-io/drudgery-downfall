@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { FightCard } from "@/components/features/fights/fight-card.tsx";
 import { fightView } from "@/components/features/fights/fight-view.ts";
 import { Vitals } from "@/components/features/health/vitals.tsx";
@@ -7,7 +8,6 @@ import { HomePins } from "@/components/features/home/home-pins.tsx";
 import { HomeSchedules } from "@/components/features/home/home-schedules.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { StreakTable } from "@/components/features/home/streak-table.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";

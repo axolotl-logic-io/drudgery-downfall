@@ -8,7 +8,7 @@
 
 @import "../shared/themes/themes.css" layer(base);
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "../components/ui/buttons.css";
+@import "../components/base/buttons.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Schedule colors declare their own base layer. */
 @import "../components/features/schedules/schedule-colors.css";
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
@@ -21,7 +21,7 @@
 @import "../components/features/essays/essay-layout.css";
 
 /* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
-@import "../components/ui/field.css";
+@import "../components/base/field.css";
 @import "../components/features/home/streak-table.css" layer(theme);
 @import "../components/features/zotero/zotero-layout.css" layer(theme);
 

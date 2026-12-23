@@ -1,6 +1,7 @@
 "use client";
 
 import type { JSX, ReactNode } from "react";
+import { PanelLabel, PanelRule } from "@/components/base/panel-section.tsx";
 import { HeaderPanelControl } from "@/components/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/components/features/site/page-change-band.tsx";
 import {
@@ -8,7 +9,6 @@ import {
   SitePanel,
 } from "@/components/features/site/site-panel.tsx";
 import { TimerSidePanel } from "@/components/features/timer/timer-side-panel.tsx";
-import { PanelLabel, PanelRule } from "@/components/ui/panel-section.tsx";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import { PROFILE_COPY } from "@/copy/features/accounts/profile.ts";
 import { SETTINGS_COPY } from "@/copy/features/accounts/settings.ts";

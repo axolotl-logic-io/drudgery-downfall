@@ -2,10 +2,10 @@
 
 import { type JSX, type ReactNode, useCallback } from "react";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { useRequest } from "@/hooks/shared/use-request.ts";

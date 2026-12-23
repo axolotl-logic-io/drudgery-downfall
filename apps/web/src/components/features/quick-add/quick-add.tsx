@@ -10,10 +10,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert, Notice } from "@/components/base/form-message.tsx";
 import { QuickAddForm } from "@/components/features/quick-add/quick-add-form.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert, Notice } from "@/components/ui/form-message.tsx";
 import { QUICK_ADD_COPY } from "@/copy/features/quick-add/quick-add.ts";
 import type { QuickAddGrimoire } from "@/domain/features/passages/quick-add.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";

@@ -6,11 +6,11 @@ import {
   ActionsMenu,
   MenuAction,
   MenuLink,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
-import { ReorderableItem } from "@/components/ui/reorderable-item.tsx";
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
+import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Destination, NodeId } from "@/domain/features/essays/outline.ts";

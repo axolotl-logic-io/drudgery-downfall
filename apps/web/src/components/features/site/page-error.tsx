@@ -1,10 +1,10 @@
 "use client";
 
 import { type JSX, useEffect, useSyncExternalStore } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { ProblemPanel } from "@/components/base/problem-panel.tsx";
 import { SavedChoices } from "@/components/features/appearance/saved-choices.tsx";
 import { reloadForNewerBuild } from "@/components/features/site/newer-build-reload.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import {

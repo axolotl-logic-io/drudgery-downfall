@@ -10,6 +10,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { Notice } from "@/components/base/form-message.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { Switch } from "@/components/base/switch.tsx";
+import { Tab, TabList } from "@/components/base/tabs.tsx";
 import {
   type ExportFormat,
   exportBlocks,
@@ -19,11 +24,6 @@ import {
   exportPlain,
 } from "@/components/features/essays/export-formats.ts";
 import { ExportPreview } from "@/components/features/essays/export-preview.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { Switch } from "@/components/ui/switch.tsx";
-import { Tab, TabList } from "@/components/ui/tabs.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";

@@ -2,15 +2,15 @@
 
 import { type JSX, useId } from "react";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
+import { CardBody } from "@/components/base/card.tsx";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { SectionHead } from "@/components/base/section-head.tsx";
 import type { HomeWidgetView } from "@/components/features/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/components/features/home/streaks-id.ts";
 import { PinTable } from "@/components/features/pins/pin-table.tsx";
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
-import { CardBody } from "@/components/ui/card.tsx";
-import { FolioSection } from "@/components/ui/folio-section.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { SectionHead } from "@/components/ui/section-head.tsx";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import {
   HOME_WIDGET,

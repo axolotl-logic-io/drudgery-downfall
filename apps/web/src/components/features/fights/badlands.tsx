@@ -2,6 +2,9 @@
 
 import { type JSX, useCallback, useState } from "react";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
+import { Notice } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { TextLink } from "@/components/base/typography.tsx";
 import type { BadlandsView } from "@/components/features/fights/badlands-view.ts";
 import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
 import {
@@ -9,9 +12,6 @@ import {
   MonsterCard,
 } from "@/components/features/fights/monster-card.tsx";
 import { MonsterMedallion } from "@/components/features/fights/monster-details.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
-import { TextLink } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {

@@ -2,6 +2,12 @@
 
 import { type JSX, useCallback, useOptimistic, useState } from "react";
 import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { Notice } from "@/components/base/form-message.tsx";
+import { LocalTime } from "@/components/base/local-time.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { SearchField } from "@/components/base/search-field.tsx";
 import {
   PassageEmpty,
   PassageHeader,
@@ -13,12 +19,6 @@ import {
   splitReferences,
   withReferenceChange,
 } from "@/components/features/zotero/reference-view.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { LocalTime } from "@/components/ui/local-time.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { SearchField } from "@/components/ui/search-field.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";

@@ -2,8 +2,8 @@
 
 import type { JSX } from "react";
 import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";

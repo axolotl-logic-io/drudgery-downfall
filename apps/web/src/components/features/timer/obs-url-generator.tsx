@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { type JSX, useCallback, useLayoutEffect, useState } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import { NativeSelectField, TextAreaField } from "@/components/base/field.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { TIMER_STAGE_CLASSES } from "@/components/features/timer/timer-classes.ts";
 import { TimerFace } from "@/components/features/timer/timer-display.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { DialogActions } from "@/components/ui/dialog-actions.tsx";
-import { NativeSelectField, TextAreaField } from "@/components/ui/field.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";

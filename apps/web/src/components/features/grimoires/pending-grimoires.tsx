@@ -1,10 +1,10 @@
 "use client";
 
 import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { SectionLabel } from "@/components/ui/section-label.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
-import { TextLink } from "@/components/ui/typography.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { SectionLabel } from "@/components/base/section-label.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { TextLink } from "@/components/base/typography.tsx";
 import { PENDING_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRE_STATUS_COPY } from "@/copy/features/grimoires/grimoire-status.ts";
 import type {

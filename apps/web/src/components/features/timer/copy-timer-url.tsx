@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button } from "@/components/ui/button.tsx";
+import { Button } from "@/components/base/button.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { useCopyUrl } from "@/hooks/features/timer/use-copy-url.ts";

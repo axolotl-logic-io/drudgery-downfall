@@ -1,9 +1,9 @@
 "use client";
 
 import { type ComponentProps, type JSX, useCallback } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { Seal } from "@/components/features/grimoires/seal.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { GrimoirePerson } from "@/domain/features/grimoires/membership.ts";
 import type { UserId } from "@/domain/shared/ids.ts";

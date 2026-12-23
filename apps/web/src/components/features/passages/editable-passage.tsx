@@ -8,17 +8,17 @@ import {
   useRef,
   useState,
 } from "react";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { NoticeSlot } from "@/components/base/notice-slot.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { ItemMoveDialog } from "@/components/features/passages/move-item-dialog.tsx";
 import { PassageCardTasks } from "@/components/features/passages/passage-card-tasks.tsx";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
 import { PassageSettings } from "@/components/features/passages/passage-settings.tsx";
 import type { PassageProps } from "@/components/features/passages/passage-view.ts";
 import { TaskDialog } from "@/components/features/passages/task-dialog.tsx";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { useItemMove } from "@/hooks/features/passages/use-item-move.ts";

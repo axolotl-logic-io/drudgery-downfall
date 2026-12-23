@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react";
-import { Panel } from "@/components/ui/panel.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { Panel } from "@/components/base/panel.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 
 function SettingsSection({
   id,

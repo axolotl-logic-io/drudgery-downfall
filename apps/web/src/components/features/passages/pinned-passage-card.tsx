@@ -2,10 +2,10 @@
 
 import type { Route } from "next";
 import type { JSX, ReactNode, Ref } from "react";
+import { CardBody } from "@/components/base/card.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedCard } from "@/components/features/pins/pinned-card.tsx";
-import { CardBody } from "@/components/ui/card.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 
 function PinnedPassageCard({

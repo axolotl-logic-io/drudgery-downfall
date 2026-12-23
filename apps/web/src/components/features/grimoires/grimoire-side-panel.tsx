@@ -8,9 +8,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { SidePanel } from "@/components/base/side-panel.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
-import { SidePanel } from "@/components/ui/side-panel.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { usePanelLayout } from "@/hooks/features/site/use-panel-layout.ts";
 import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";

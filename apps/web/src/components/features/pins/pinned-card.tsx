@@ -10,13 +10,13 @@ import {
   useCallback,
   useId,
 } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { Card, CardHeader } from "@/components/ui/card.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { ReorderHandle } from "@/components/ui/reorder-handle.tsx";
-import { TilePlacement } from "@/components/ui/tile-placement.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Card, CardHeader } from "@/components/base/card.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
+import { TilePlacement } from "@/components/base/tile-placement.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 
 interface FolioPinProps<Id extends string> {

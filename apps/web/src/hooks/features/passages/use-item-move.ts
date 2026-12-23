@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { SelectField } from "@/components/ui/field.tsx";
+import type { SelectField } from "@/components/base/field.tsx";
 import type {
   MoveGrimoire,
   MovePassage,

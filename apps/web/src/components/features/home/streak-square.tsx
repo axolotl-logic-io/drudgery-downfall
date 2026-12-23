@@ -1,9 +1,9 @@
 "use client";
 
 import { type ComponentProps, type JSX, useCallback } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { CheckSquare } from "@/components/ui/check-square.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { CheckSquare } from "@/components/base/check-square.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import { HOME_COPY } from "@/copy/features/home/home.ts";
 import type {
   Cadence,

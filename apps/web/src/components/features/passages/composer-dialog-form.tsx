@@ -1,13 +1,13 @@
 "use client";
 
 import type { ComponentProps, JSX, ReactNode, SubmitEvent } from "react";
-import { Button } from "@/components/ui/button.tsx";
+import { Button } from "@/components/base/button.tsx";
 import {
   DialogActions,
   DialogCancel,
-} from "@/components/ui/dialog-actions.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
+} from "@/components/base/dialog-actions.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert, FormStatus } from "@/components/base/form-message.tsx";
 
 interface ComposerDialog
   extends Pick<

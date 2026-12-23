@@ -2,18 +2,18 @@
 
 import { type JSX, type ReactNode, useCallback } from "react";
 import {
-  filtersOn,
-  NO_FILTERS,
-  type ReferenceFilters,
-} from "@/components/features/zotero/reference-view.ts";
-import {
   ActionsMenu,
   MenuAction,
   MenuCheck,
   MenuSeparator,
-} from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
+} from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import {
+  filtersOn,
+  NO_FILTERS,
+  type ReferenceFilters,
+} from "@/components/features/zotero/reference-view.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 

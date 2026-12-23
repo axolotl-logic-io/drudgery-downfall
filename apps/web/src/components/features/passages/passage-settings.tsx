@@ -10,22 +10,22 @@ import {
 } from "react";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import {
+  DialogActions,
+  DialogCancel,
+} from "@/components/base/dialog-actions.tsx";
+import { NativeSelectField, TextField } from "@/components/base/field.tsx";
+import { FieldHint } from "@/components/base/field-hint.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { EssayWordGoalField } from "@/components/features/passages/essay-word-goal-field.tsx";
 import { PassageMoveField } from "@/components/features/passages/passage-move-field.tsx";
 import type { Settings } from "@/components/features/passages/passage-settings-contract.ts";
 import { PassageSettingsRemove } from "@/components/features/passages/passage-settings-remove.tsx";
 import { PassageSchedules } from "@/components/features/schedules/passage-schedules.tsx";
 import { CheckableFields } from "@/components/features/zotero/checkable-fields.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import {
-  DialogActions,
-  DialogCancel,
-} from "@/components/ui/dialog-actions.tsx";
-import { NativeSelectField, TextField } from "@/components/ui/field.tsx";
-import { FieldHint } from "@/components/ui/field-hint.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";

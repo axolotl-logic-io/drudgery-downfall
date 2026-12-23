@@ -1,9 +1,9 @@
 import type { Route } from "next";
 import Link from "next/link";
 import type { JSX } from "react";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import type { Breadcrumb } from "@/components/features/site/breadcrumb.ts";
 import { INITIAL_LETTER_STYLE } from "@/components/features/site/initial-letter-classes.ts";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
 // A breadcrumb that leads somewhere: every one but the current page.

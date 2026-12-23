@@ -6,12 +6,12 @@ import {
   discardZoteroChangesAction,
   removeZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import type {
   Settings,
   ZoteroSettings,
 } from "@/components/features/passages/passage-settings-contract.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";

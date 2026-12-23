@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import type { JSX } from "react";
-import { Icon } from "@/components/ui/icon.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { HOME_COPY } from "@/copy/features/home/home.ts";

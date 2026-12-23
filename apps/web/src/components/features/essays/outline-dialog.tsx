@@ -1,11 +1,11 @@
 "use client";
 
 import { type JSX, type SubmitEvent, useCallback, useRef } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { DialogActions } from "@/components/ui/dialog-actions.tsx";
-import { SelectField, TextField } from "@/components/ui/field.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import { SelectField, TextField } from "@/components/base/field.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import {
   NODE_ID,

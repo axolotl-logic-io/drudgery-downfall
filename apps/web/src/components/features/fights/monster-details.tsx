@@ -1,9 +1,9 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Heading } from "@/components/base/typography.tsx";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { BADGE_MASK } from "@/components/features/fights/monster-art-classes.ts";
-import { Icon } from "@/components/ui/icon.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { Heading } from "@/components/ui/typography.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 

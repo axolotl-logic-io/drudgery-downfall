@@ -13,17 +13,17 @@ import {
   useTransition,
 } from "react";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { DialogCancel } from "@/components/ui/dialog-actions.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { DialogCancel } from "@/components/base/dialog-actions.tsx";
 import {
   DialogChoice,
   DialogStepFoot,
   DialogStepForm,
   StepDialog,
-} from "@/components/ui/dialog-steps.tsx";
-import { TextAreaField, TextField } from "@/components/ui/field.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
+} from "@/components/base/dialog-steps.tsx";
+import { TextAreaField, TextField } from "@/components/base/field.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import {
   GRIMOIRES_COPY,
   NEW_GRIMOIRE_COPY,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, JSX, ReactNode } from "react";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 function FinderRow({
   compact = false,

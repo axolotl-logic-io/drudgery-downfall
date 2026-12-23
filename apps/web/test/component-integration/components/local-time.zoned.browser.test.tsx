@@ -14,7 +14,7 @@ import {
   vi,
 } from "vitest";
 import { page } from "vitest/browser";
-import { LocalTime } from "@/components/ui/local-time.tsx";
+import { LocalTime } from "@/components/base/local-time.tsx";
 import { formatTime, type TimeDetail } from "@/shared/format/time-format.ts";
 import { DEFAULT_THEME } from "@/shared/themes/themes.ts";
 import { boxOfNow } from "../../support/stable/browser.ts";

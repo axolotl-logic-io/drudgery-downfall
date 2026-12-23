@@ -1,11 +1,11 @@
 "use client";
 
 import type { JSX } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { FIGHT_PORTRAIT_STRETCH_CLASSES } from "@/components/features/fights/fight-classes.ts";
 import { MonsterArt } from "@/components/features/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/components/features/fights/monster-art-classes.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 

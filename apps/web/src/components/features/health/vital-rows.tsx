@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 export function VitalRows({
   children,

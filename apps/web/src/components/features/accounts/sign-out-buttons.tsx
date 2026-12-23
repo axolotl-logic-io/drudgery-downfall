@@ -5,11 +5,11 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog.tsx";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 

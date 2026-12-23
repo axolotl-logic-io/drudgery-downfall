@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { Icon } from "@/components/ui/icon.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { EXPERIENCE_COPY } from "@/copy/features/experience/experience.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";

@@ -10,6 +10,9 @@ import {
   useTransition,
 } from "react";
 import { prepareGrimoiresLifeAction } from "@/actions/features/grimoires/grimoire-pin-actions.ts";
+import { FormStatus } from "@/components/base/form-message.tsx";
+import { SearchField } from "@/components/base/search-field.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import type {
   GrimoiresBrowsing,
   GrimoiresProps,
@@ -17,9 +20,6 @@ import type {
 import { GrimoireSearchResults } from "@/components/features/grimoires/grimoire-search-results.tsx";
 import { GrimoiresBrowse } from "@/components/features/grimoires/grimoires-browse.tsx";
 import { takeLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
-import { FormStatus } from "@/components/ui/form-message.tsx";
-import { SearchField } from "@/components/ui/search-field.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { useNotification } from "@/hooks/shared/use-notification.ts";

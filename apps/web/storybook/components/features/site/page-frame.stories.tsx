@@ -1,6 +1,6 @@
+import { Panel } from "@/components/base/panel.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { PageFrame } from "@/components/features/site/page-frame.tsx";
-import { Panel } from "@/components/ui/panel.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
 import preview from "../../../../.storybook/preview.tsx";
 
 const meta = preview.meta({

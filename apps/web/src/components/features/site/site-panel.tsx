@@ -11,10 +11,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { PanelRule } from "@/components/base/panel-section.tsx";
+import { slideFromNow } from "@/components/base/panel-slide.ts";
+import { SidePanel } from "@/components/base/side-panel.tsx";
 import { AppearanceChoices } from "@/components/features/appearance/appearance-choices.tsx";
-import { PanelRule } from "@/components/ui/panel-section.tsx";
-import { slideFromNow } from "@/components/ui/panel-slide.ts";
-import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
 import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";

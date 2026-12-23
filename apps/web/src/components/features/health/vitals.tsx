@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { Icon } from "@/components/base/icon.tsx";
 import { CircleProgress } from "@/components/features/experience/experience-card.tsx";
 import { HealthMeter } from "@/components/features/health/health-meter.tsx";
 import {
@@ -6,7 +7,6 @@ import {
   VitalRows,
   VitalValue,
 } from "@/components/features/health/vital-rows.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { HEALTH_COPY } from "@/copy/features/health/health.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";

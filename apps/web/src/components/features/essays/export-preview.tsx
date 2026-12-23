@@ -1,13 +1,13 @@
 "use client";
 
 import type { JSX, RefObject } from "react";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import {
   type ExportBlock,
   type ExportFormat,
   exportMarkdown,
   exportPlain,
 } from "@/components/features/essays/export-formats.ts";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 
 const SECTION_INDENT = [
   "",

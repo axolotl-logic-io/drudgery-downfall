@@ -2,10 +2,10 @@
 
 import type { Route } from "next";
 import { type JSX, useCallback, useId, useState } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/components/features/passages/pinned-passage-card.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import type { JSX, RefObject } from "react";
+import { Button } from "@/components/base/button.tsx";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { Icon } from "@/components/ui/icon.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";

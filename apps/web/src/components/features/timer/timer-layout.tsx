@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
 
 // An idle Timer and invalid links use a reading column. A running Timer
 // fills the space below the header (the entire viewport in focus mode).

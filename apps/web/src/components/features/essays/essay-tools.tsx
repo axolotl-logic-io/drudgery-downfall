@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { JSX } from "react";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { Heading } from "@/components/base/typography.tsx";
 import { EssayGoalProgress } from "@/components/features/essays/essay-goal-progress.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { Heading } from "@/components/ui/typography.tsx";
 import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";

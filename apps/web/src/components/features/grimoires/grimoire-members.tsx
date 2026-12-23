@@ -3,15 +3,15 @@
 import { useRouter } from "next/navigation";
 import { type JSX, useCallback, useId, useRef } from "react";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { SectionHead } from "@/components/base/section-head.tsx";
+import { Stack } from "@/components/base/stack.tsx";
 import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form.tsx";
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
 import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { FolioSection } from "@/components/ui/folio-section.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { SectionHead } from "@/components/ui/section-head.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {

@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button } from "@/components/ui/button.tsx";
-import { DialogActions } from "@/components/ui/dialog-actions.tsx";
-import { FormDialog } from "@/components/ui/form-dialog.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { DialogActions } from "@/components/base/dialog-actions.tsx";
+import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
   Citation,

@@ -1,9 +1,9 @@
 import type { JSX, ReactNode } from "react";
-import { FolioDivider } from "@/components/ui/folio-divider.tsx";
-import { Ornament } from "@/components/ui/ornament.tsx";
-import { Panel } from "@/components/ui/panel.tsx";
-import { Stack } from "@/components/ui/stack.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { FolioDivider } from "@/components/base/folio-divider.tsx";
+import { Ornament } from "@/components/base/ornament.tsx";
+import { Panel } from "@/components/base/panel.tsx";
+import { Stack } from "@/components/base/stack.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { SITE_COPY } from "@/copy/shared/site.ts";
 
 // The frame of the pages a signed-out visitor sees: the sign-in page, the

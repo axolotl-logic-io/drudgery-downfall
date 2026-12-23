@@ -5,6 +5,10 @@ import {
   changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
 } from "@/actions/features/grimoires/grimoire-pin-actions.ts";
+import { Button } from "@/components/base/button.tsx";
+import { FolioSection } from "@/components/base/folio-section.tsx";
+import { Notice } from "@/components/base/form-message.tsx";
+import { SectionHead } from "@/components/base/section-head.tsx";
 import {
   type GrimoireFolio,
   shownFolios,
@@ -15,10 +19,6 @@ import { NewGrimoire } from "@/components/features/grimoires/new-grimoire.tsx";
 import { PinnedGrimoireCard } from "@/components/features/grimoires/pinned-grimoire-card.tsx";
 import { PinTable } from "@/components/features/pins/pin-table.tsx";
 import { PinnedSection } from "@/components/features/pins/pinned-section.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { FolioSection } from "@/components/ui/folio-section.tsx";
-import { Notice } from "@/components/ui/form-message.tsx";
-import { SectionHead } from "@/components/ui/section-head.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";

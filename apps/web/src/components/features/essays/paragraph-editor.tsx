@@ -1,11 +1,11 @@
 "use client";
 
 import { type JSX, type RefObject, useCallback } from "react";
-import { BackLink } from "@/components/ui/back-link.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Alert } from "@/components/ui/form-message.tsx";
-import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
-import { Heading } from "@/components/ui/typography.tsx";
+import { BackLink } from "@/components/base/back-link.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Alert } from "@/components/base/form-message.tsx";
+import { PageWorkspace } from "@/components/base/page-workspace.tsx";
+import { Heading } from "@/components/base/typography.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {

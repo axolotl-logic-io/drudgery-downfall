@@ -6,6 +6,11 @@ import {
   type MouseEvent,
   useCallback,
 } from "react";
+import { MenuAction } from "@/components/base/actions-menu.tsx";
+import { Button } from "@/components/base/button.tsx";
+import { Icon } from "@/components/base/icon.tsx";
+import { SearchHighlight } from "@/components/base/search-highlight.tsx";
+import { TaskCheck } from "@/components/base/task-check.tsx";
 import { EditableListRow } from "@/components/features/passages/editable-list.tsx";
 import type { SplitOptions } from "@/components/features/passages/editable-list-contract.ts";
 import { TASK_EDITOR } from "@/components/features/passages/task-editor.ts";
@@ -13,11 +18,6 @@ import {
   CompactTally,
   TallyCard,
 } from "@/components/features/tallies/tally-card.tsx";
-import { MenuAction } from "@/components/ui/actions-menu.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { Icon } from "@/components/ui/icon.tsx";
-import { SearchHighlight } from "@/components/ui/search-highlight.tsx";
-import { TaskCheck } from "@/components/ui/task-check.tsx";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";

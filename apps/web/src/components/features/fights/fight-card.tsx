@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { type JSX, type ReactNode, useId } from "react";
+import { buttonAppearance } from "@/components/base/button-appearance.ts";
+import { Icon } from "@/components/base/icon.tsx";
+import { mergeClasses } from "@/components/base/merge-classes.ts";
+import { NoticeSlot } from "@/components/base/notice-slot.tsx";
 import { FightBlockers } from "@/components/features/fights/fight-blockers.tsx";
 import {
   FIGHT_HEADING_CLASSES,
@@ -15,10 +19,6 @@ import {
 } from "@/components/features/fights/fight-stats.tsx";
 import type { FightView } from "@/components/features/fights/fight-view.ts";
 import { HealthChange } from "@/components/features/fights/health-change.tsx";
-import { buttonAppearance } from "@/components/ui/button-appearance.ts";
-import { Icon } from "@/components/ui/icon.tsx";
-import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
