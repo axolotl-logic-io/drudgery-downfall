@@ -49,8 +49,8 @@ test("zotero marks migration keeps the marks each passage shows and the ones tha
         database.query(`
           SELECT collection_name AS name, checkable, last_sync AS sync,
                  array_agg(item_key ORDER BY item_key) FILTER (WHERE checked) AS checked
-          FROM zotero_lists JOIN zotero_references USING (list_id)
-          GROUP BY list_id
+          FROM zotero_passages JOIN zotero_references USING (passage_id)
+          GROUP BY passage_id
           ORDER BY name
         `),
       ).resolves.toStrictEqual(

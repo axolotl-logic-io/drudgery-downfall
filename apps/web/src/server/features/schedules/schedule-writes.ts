@@ -82,7 +82,7 @@ async function changeSchedules(
           select * from changed where not ${removes}::boolean
           union all
           select * from passage_schedules
-          where list_id = (select id from passage)
+          where passage_id = (select id from passage)
             and id not in (select id from changed)
         )
         select ${columns}
@@ -118,13 +118,13 @@ function savePassageSchedule(
     id === undefined
       ? sql`
     insert into passage_schedules
-      (list_id, days, start_minute, end_minute, color)
+      (passage_id, days, start_minute, end_minute, color)
     select id, ${fields} from passage
   `
       : sql`
       update passage_schedules
       set (days, start_minute, end_minute, color) = row(${fields})
-      where id = ${id} and list_id = (select id from passage)
+      where id = ${id} and passage_id = (select id from passage)
     `;
   return changeSchedules("savePassageSchedule", user, passage, { change });
 }
@@ -137,7 +137,7 @@ function removePassageSchedule(
   return changeSchedules("removePassageSchedule", user, passage, {
     change: sql`
       delete from passage_schedules
-      where id = ${id} and list_id = (select id from passage)
+      where id = ${id} and passage_id = (select id from passage)
     `,
     removes: true,
   });

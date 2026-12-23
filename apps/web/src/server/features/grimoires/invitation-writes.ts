@@ -111,7 +111,7 @@ async function saveInvitation(
         exists (
           select from existing
           where existing.id = ${grimoires.userId} or existing.id in (
-            select user_id from ${grimoireMembers} where quest_id = ${grimoires.id}
+            select user_id from ${grimoireMembers} where grimoire_id = ${grimoires.id}
           )
         ) as in_grimoire
       from ${grimoires}
@@ -132,11 +132,11 @@ async function saveInvitation(
     ),
     invitation as (
       insert into ${grimoireInvitations}
-        (quest_id, invitee_id, inviter_id, token_hash, link_expires_at)
+        (grimoire_id, invitee_id, inviter_id, token_hash, link_expires_at)
       select grimoire.id, invitee.id, ${inviter}::uuid, ${tokenHash},
         ${databaseInstant(linkExpiresAt)}
       from grimoire, invitee
-      on conflict (quest_id, invitee_id) do update set
+      on conflict (grimoire_id, invitee_id) do update set
         token_hash = excluded.token_hash,
         link_expires_at = excluded.link_expires_at,
         inviter_id = excluded.inviter_id
@@ -248,7 +248,7 @@ async function inviteToGrimoire(
         invitedBy: displayName(saved.inviterName, saved.inviterEmail),
         owner,
         invitedAccount: saved.inviteeState === "invited",
-        idempotencyKey: `quest-invitation/${tokenHash}`,
+        idempotencyKey: `grimoire-invitation/${tokenHash}`,
       }),
     );
   } catch (error) {

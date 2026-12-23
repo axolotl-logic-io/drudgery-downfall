@@ -6,12 +6,12 @@
 // goes into the update that moves the others.
 import { type SQL, sql } from "drizzle-orm";
 
-// The id of the task that follows a list_items row in its passage, or null, for
+// The id of the task that follows a tasks row in its passage, or null, for
 // a returning clause or a select list of that table.
 const NEXT_TASK: SQL = sql`(
-  select following.id from list_items as following
-  where following.list_id = list_items.list_id
-    and following.position > list_items.position
+  select following.id from tasks as following
+  where following.passage_id = tasks.passage_id
+    and following.position > tasks.position
   order by following.position, following.id
   limit 1
 )`;
@@ -26,13 +26,13 @@ function placeBefore(
   return {
     anchor: sql`
       anchor as (
-        select position from list_items
-        where id = ${neighbour ?? null}::uuid and list_id = ${passageId}
+        select position from tasks
+        where id = ${neighbour ?? null}::uuid and passage_id = ${passageId}
       )
     `,
     position: sql`coalesce(
       (select position from anchor),
-      (select max(position) + 1 from list_items where list_id = ${passageId}),
+      (select max(position) + 1 from tasks where passage_id = ${passageId}),
       0
     )`,
   };
@@ -42,16 +42,16 @@ function placeBefore(
 // from its place in ready.
 function makeRoomAfter(text: string, count: number): SQL {
   return sql`
-    update list_items
+    update tasks
     set
-      text = case when list_items.id = ready.id
-        then ${text} else list_items.text end,
-      position = case when list_items.id = ready.id
-        then list_items.position
-        else list_items.position + ${count}::integer end
+      text = case when tasks.id = ready.id
+        then ${text} else tasks.text end,
+      position = case when tasks.id = ready.id
+        then tasks.position
+        else tasks.position + ${count}::integer end
     from ready
-    where list_items.list_id = ready.list_id
-      and (list_items.id = ready.id or list_items.position > ready.position)
+    where tasks.passage_id = ready.passage_id
+      and (tasks.id = ready.id or tasks.position > ready.position)
   `;
 }
 

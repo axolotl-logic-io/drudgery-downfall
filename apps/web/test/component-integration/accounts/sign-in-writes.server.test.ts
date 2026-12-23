@@ -48,7 +48,7 @@ describe("completing a sign-in", () => {
     );
 
     expect(signUp.has(`account:${user.id}`)).toBe(true);
-    expect(signUp.has(`quest:${first.id}`)).toBe(true);
+    expect(signUp.has(`grimoire:${first.id}`)).toBe(true);
   });
 
   test("saves nothing for an account that is gone", async () => {

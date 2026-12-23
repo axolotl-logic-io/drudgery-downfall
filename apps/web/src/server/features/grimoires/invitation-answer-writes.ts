@@ -65,12 +65,12 @@ async function answerInvitation(
       const { rows } = await tx.execute(sql`
         with answered as (
           delete from ${grimoireInvitations} where ${invitation}
-          returning quest_id
+          returning grimoire_id
         ),
         joined as (
-          insert into ${grimoireMembers} (quest_id, user_id)
+          insert into ${grimoireMembers} (grimoire_id, user_id)
           select ${grimoires.id}, ${user}::uuid
-          from answered join ${grimoires} on ${grimoires.id} = answered.quest_id
+          from answered join ${grimoires} on ${grimoires.id} = answered.grimoire_id
           where ${answer === "accept"} and ${grimoires.userId} <> ${user}
           on conflict do nothing
         )
@@ -92,7 +92,7 @@ async function answerInvitation(
 }
 
 const ACCEPTED_FIELDS = {
-  grimoireId: sql`link.quest_id`.mapWith(grimoires.id),
+  grimoireId: sql`link.grimoire_id`.mapWith(grimoires.id),
   // Whether the invitee is, or has just been, signed up.
   ready: sql<boolean>`account.id is not null`,
 } as const;
@@ -112,7 +112,7 @@ async function acceptIn(
   const [accepted] = await tx
     .with(
       tx.$with("link", {}).as(sql`
-        select id, quest_id, invitee_id from ${grimoireInvitations}
+        select id, grimoire_id, invitee_id from ${grimoireInvitations}
         where ${and(link, grimoireInvitationTo(inviteeId))}
         for update
       `),
@@ -128,9 +128,9 @@ async function acceptIn(
         returning ${grimoireInvitations.grimoireId}, ${grimoireInvitations.inviteeId}
       `),
       tx.$with("joined", {}).as(sql`
-        insert into ${grimoireMembers} (quest_id, user_id)
+        insert into ${grimoireMembers} (grimoire_id, user_id)
         select ${grimoires.id}, accepted.invitee_id
-        from accepted join ${grimoires} on ${grimoires.id} = accepted.quest_id
+        from accepted join ${grimoires} on ${grimoires.id} = accepted.grimoire_id
         where ${grimoires.userId} <> accepted.invitee_id
         on conflict do nothing
       `),

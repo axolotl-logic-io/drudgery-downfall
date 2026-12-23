@@ -128,7 +128,7 @@ async function reversePassageChange(
     parts: sql`
       ${reversal.parts},
       used as (
-        update list_changes set inverse = null
+        update passage_changes set inverse = null
         where id = ${change.id} and exists (select from task)
       )
     `,

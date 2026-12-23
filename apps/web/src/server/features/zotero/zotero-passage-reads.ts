@@ -55,7 +55,7 @@ type ZoteroRow = Row<typeof ZOTERO_FIELDS> & {
   readonly references: readonly Row<typeof REFERENCE_FIELDS>[];
 };
 
-// The Zotero List of a query's `lists` row, or null when the row isn't one.
+// The Zotero List of a query's `passages` row, or null when the row isn't one.
 function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
   const references = readRows(REFERENCE_FIELDS, (select) =>
     select

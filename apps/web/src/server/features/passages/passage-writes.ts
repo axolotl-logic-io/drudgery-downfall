@@ -79,7 +79,7 @@ function arrival(grimoire: SQL): SQL {
     select
       coalesce(max(position) + 1, 0) as position,
       case when max(position) is null then 0 end as pinned_position
-    from lists where quest_id = (select id from ${grimoire})
+    from passages where grimoire_id = (select id from ${grimoire})
   )`;
 }
 
@@ -100,19 +100,19 @@ async function addPassage(
     with open_grimoire as (${openGrimoire(user, grimoireId)}),
     conflict as ${nameConflict(tx, grimoireId, name)},
     passage as (
-      insert into lists (
-        quest_id, name, type, essay_word_goal, position, pinned_position
+      insert into passages (
+        grimoire_id, name, type, essay_word_goal, position, pinned_position
       )
       select
         open_grimoire.id, ${name}, ${type}, ${essayWordGoal}::integer,
         place.position, place.pinned_position
       from open_grimoire cross join ${arrival(sql`open_grimoire`)} as place
       where not exists (select from conflict)
-      returning id, quest_id, ${SAVED_PASSAGE} as saved
+      returning id, grimoire_id, ${SAVED_PASSAGE} as saved
     ),
     adding as (
-      insert into events (user_id, event, quest_id, source)
-      select ${user}::uuid, 'adding', quest_id, id::text
+      insert into events (user_id, event, grimoire_id, source)
+      select ${user}::uuid, 'adding', grimoire_id, id::text
       from passage where ${isEssay}::boolean
     )
     select ${columns} from open_grimoire
@@ -140,7 +140,7 @@ function changedColumns(
   return sql`
     name = ${name},
     type = ${type},
-    quest_id = (select id from destination),
+    grimoire_id = (select id from destination),
     (position, pinned_position) = ${arrival(sql`destination`)},
     pinned_row = null
   `;
@@ -166,7 +166,7 @@ async function changePassage(
   const move = { source: grimoireId, destination };
   const kinds = type === "essay" ? sql`('essay')` : sql`('task', 'tally')`;
   const relocating = sql`(
-    select id from lists
+    select id from passages
     where id = ${passageId} and type in ${kinds}
       and (${isChangingGrimoire}::boolean or type <> ${type})
   )`;
@@ -175,7 +175,7 @@ async function changePassage(
       lockRelocation(
         tx,
         user,
-        { ...move, tasks: sql`list_id = ${relocating}` },
+        { ...move, tasks: sql`passage_id = ${relocating}` },
         // A passage moves only to an Active grimoire.
         { needsActive: isChangingGrimoire },
       ),
@@ -188,14 +188,14 @@ async function changePassage(
         destination as (${destinationGrimoire(user, move)}),
         conflict as ${nameConflict(tx, destination, name, passageId)},
         current as (
-          select id, type in ${kinds} as is_allowed from lists
-          where id = ${passageId} and quest_id = (select id from open_grimoire)
+          select id, type in ${kinds} as is_allowed from passages
+          where id = ${passageId} and grimoire_id = (select id from open_grimoire)
             and exists (select from destination)
         ),
         relocating as ${relocating},
         unlocked as (
-          select id from list_items
-          where list_id = (select id from relocating)
+          select id from tasks
+          where passage_id = (select id from relocating)
             and not ${isLocked(locked)}
         ),
         ready as (
@@ -209,20 +209,20 @@ async function changePassage(
         ),
         kind as (select ${type === "task"}::boolean as is_task),
         ${movingTasks(sql`
-          list_id = (select id from relocated)
+          passage_id = (select id from relocated)
         `)},
         placed as (
-          select id, ${passageId}::uuid as list_id, position from moving
+          select id, ${passageId}::uuid as passage_id, position from moving
         ),
         ${relocatedTasks({ isChangingGrimoire })},
         -- Undoing an earlier change would bring back tasks of the old kind or
         -- grimoire.
         ended as (
-          update list_changes set inverse = null
-          where list_id = (select id from relocated)
+          update passage_changes set inverse = null
+          where passage_id = (select id from relocated)
         ),
         passage as (
-          update lists set ${changedColumns(save, settings)}
+          update passages set ${changedColumns(save, settings)}
           where id = (select id from ready)
           returning ${SAVED_PASSAGE} as saved
         )

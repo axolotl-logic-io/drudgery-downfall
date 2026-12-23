@@ -43,10 +43,10 @@ function passageNameKey(name: PgColumn | string): SQL<string> {
 // The database checks name, type and an essay's word goal. The code's rule for
 // name is PASSAGE_WORD (src/domain/features/passages/passage.ts).
 const passages = pgTable(
-  "lists",
+  "passages",
   {
     id: uuid("id").$type<PassageId>().primaryKey().defaultRandom(),
-    grimoireId: uuid("quest_id")
+    grimoireId: uuid("grimoire_id")
       .$type<GrimoireId>()
       .notNull()
       .references(() => grimoires.id, { onDelete: "cascade" }),
@@ -62,19 +62,19 @@ const passages = pgTable(
     pinnedRow: integer("pinned_row"),
   },
   (table) => [
-    unique("lists_quest_id_id_unique").on(table.grimoireId, table.id),
-    uniqueIndex("lists_quest_id_position_idx").on(
+    unique("passages_grimoire_id_id_unique").on(table.grimoireId, table.id),
+    uniqueIndex("passages_grimoire_id_position_idx").on(
       table.grimoireId,
       table.position,
     ),
-    uniqueIndex("lists_quest_id_name_idx").on(
+    uniqueIndex("passages_grimoire_id_name_idx").on(
       table.grimoireId,
       passageNameKey(table.name),
     ),
-    check("lists_name_valid", isOneLine(table.name, PASSAGE_WORD_MAX)),
-    check("lists_type_valid", isOneOf(table.type, PASSAGE_KINDS)),
+    check("passages_name_valid", isOneLine(table.name, PASSAGE_WORD_MAX)),
+    check("passages_type_valid", isOneOf(table.type, PASSAGE_KINDS)),
     check(
-      "lists_essay_word_goal_valid",
+      "passages_essay_word_goal_valid",
       sql`${table.essayWordGoal} is null or (${table.type} = 'essay' and ${table.essayWordGoal} > 0)`,
     ),
   ],
@@ -83,11 +83,11 @@ const passages = pgTable(
 // The database checks text and cadence. The code's rule for text is TASK_TEXT
 // (src/domain/features/passages/passage.ts).
 const tasks = pgTable(
-  "list_items",
+  "tasks",
   {
     id: uuid("id").$type<TaskId>().primaryKey().defaultRandom(),
-    grimoireId: uuid("quest_id").$type<GrimoireId>().notNull(),
-    passageId: uuid("list_id").$type<PassageId>().notNull(),
+    grimoireId: uuid("grimoire_id").$type<GrimoireId>().notNull(),
+    passageId: uuid("passage_id").$type<PassageId>().notNull(),
     position: integer("position").notNull(),
     text: text("text").notNull(),
     taskNumber: integer("task_number"),
@@ -111,16 +111,13 @@ const tasks = pgTable(
       columns: [table.grimoireId, table.passageId],
       foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
-    index("list_items_list_id_position_idx").on(
-      table.passageId,
-      table.position,
-    ),
-    uniqueIndex("list_items_quest_id_task_number_idx").on(
+    index("tasks_passage_id_position_idx").on(table.passageId, table.position),
+    uniqueIndex("tasks_grimoire_id_task_number_idx").on(
       table.grimoireId,
       table.taskNumber,
     ),
-    check("list_items_text_valid", isOneLine(table.text, TASK_LINE_MAX)),
-    check("list_items_cadence_valid", isOneOf(table.cadence, CADENCES)),
+    check("tasks_text_valid", isOneLine(table.text, TASK_LINE_MAX)),
+    check("tasks_cadence_valid", isOneOf(table.cadence, CADENCES)),
   ],
 );
 
@@ -132,7 +129,7 @@ const passageSchedules = pgTable(
   "passage_schedules",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    passageId: uuid("list_id")
+    passageId: uuid("passage_id")
       .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
@@ -145,7 +142,7 @@ const passageSchedules = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index("passage_schedules_list_id_idx").on(table.passageId),
+    index("passage_schedules_passage_id_idx").on(table.passageId),
     check(
       "passage_schedules_days_valid",
       sql`cardinality(${table.days}) > 0 and ${table.days} <@ ARRAY[${sql.raw(EVERY_DAY.join(","))}]`,

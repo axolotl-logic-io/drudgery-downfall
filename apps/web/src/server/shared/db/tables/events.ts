@@ -35,12 +35,12 @@ const events = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     event: text("event").notNull(),
-    grimoireId: uuid("quest_id")
+    grimoireId: uuid("grimoire_id")
       .$type<GrimoireId>()
       .references(() => grimoires.id, { onDelete: "set null" }),
     source: text("source").notNull(),
     // A moved check-off still counts where it was earned for fight replay.
-    earnedGrimoireId: uuid("earned_quest_id")
+    earnedGrimoireId: uuid("earned_grimoire_id")
       .$type<GrimoireId>()
       .references(() => grimoires.id, { onDelete: "set null" }),
     earnedSource: text("earned_source"),
@@ -57,7 +57,7 @@ const events = pgTable(
   },
   (table) => [
     index("events_user_id_event_idx").on(table.userId, table.event),
-    index("events_quest_id_event_source_idx").on(
+    index("events_grimoire_id_event_source_idx").on(
       table.grimoireId,
       table.event,
       table.source,

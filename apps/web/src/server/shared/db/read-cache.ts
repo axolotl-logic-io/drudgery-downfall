@@ -36,16 +36,14 @@ const READ_STALE_SECONDS = 300;
 const READ_REVALIDATE_SECONDS = 3600;
 // Next keeps up to this many tags on one cache entry.
 const MAX_TAGS = 128;
-// The older word stays in this tag and in grimoireTag, because two releases can
-// run at once and each must expire what the other one keeps.
-const WIDE_READ_TAG = "wide-quest-reads";
+const WIDE_READ_TAG = "wide-grimoire-reads";
 
 function accountTag(user: UserId): string {
   return `account:${user}`;
 }
 
 function grimoireTag(grimoire: GrimoireId): string {
-  return `quest:${grimoire}`;
+  return `grimoire:${grimoire}`;
 }
 
 // The user's reads that have a tag of their own.

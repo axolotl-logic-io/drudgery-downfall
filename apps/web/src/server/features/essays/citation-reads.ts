@@ -43,7 +43,7 @@ function workKey(library: SQLWrapper, item: Column): SQL<string> {
 }
 
 // The fields of a reference that a paragraph can cite, for a query inside one
-// that reads its zotero_lists row.
+// that reads its zotero_passages row.
 const CITATION_REFERENCE_FIELDS = {
   id: zoteroReferences.id,
   work: workKey(zoteroPassages.zoteroUserId, zoteroReferences.itemKey),
@@ -53,7 +53,7 @@ const CITATION_REFERENCE_FIELDS = {
   buried: zoteroReferences.buried,
 } as const;
 
-// The collections of a query's `quests` row with their imported references,
+// The collections of a query's `grimoires` row with their imported references,
 // including empty collections.
 function citationCollectionsColumn(
   user: UserId,

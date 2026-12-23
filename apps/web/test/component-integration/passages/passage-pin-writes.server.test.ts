@@ -81,7 +81,7 @@ describe("a passage pin change", () => {
         ).resolves.toBe("missing");
       }),
     ).resolves.toStrictEqual(
-      new Set([`account:${owner.id}`, "wide-quest-reads"]),
+      new Set([`account:${owner.id}`, "wide-grimoire-reads"]),
     );
   });
 

@@ -26,7 +26,7 @@ const fightRecords = pgTable(
     startedBy: uuid("started_by")
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    grimoireId: uuid("quest_id")
+    grimoireId: uuid("grimoire_id")
       .$type<GrimoireId>()
       .references(() => grimoires.id, { onDelete: "cascade" }),
     monster: text("monster").notNull(),
@@ -47,14 +47,14 @@ const fightRecords = pgTable(
       sql`(${table.userId} is null) <> (${table.grimoireId} is null)`,
     ),
     index("fights_user_id_started_at_idx").on(table.userId, table.startedAt),
-    index("fights_quest_id_started_at_idx").on(
+    index("fights_grimoire_id_started_at_idx").on(
       table.grimoireId,
       table.startedAt,
     ),
     uniqueIndex("fights_one_open_home_idx")
       .on(table.userId)
       .where(sql`${table.closedAt} is null and ${table.grimoireId} is null`),
-    uniqueIndex("fights_one_open_quest_idx")
+    uniqueIndex("fights_one_open_grimoire_idx")
       .on(table.grimoireId)
       .where(
         sql`${table.closedAt} is null and ${table.grimoireId} is not null`,

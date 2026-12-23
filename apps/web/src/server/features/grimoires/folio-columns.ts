@@ -1,6 +1,6 @@
-// What a grimoire's folio reads, as one field of a query on `quests`.
+// What a grimoire's folio reads, as one field of a query on `grimoires`.
 //
-// Select folioColumn(user) from `quests` joined to the grimoire's owner as
+// Select folioColumn(user) from `grimoires` joined to the grimoire's owner as
 // `users`, under a where clause with grimoireOpenTo(user), and pass each row's
 // value to toFolio in folio-reads.ts. The select can read one grimoire or many.
 // To read the folios of some of a statement's grimoires, read them in a part of
@@ -120,7 +120,7 @@ function referencesColumn(user: UserId): SQL<FolioRow["references"]> {
   );
 }
 
-// The folio of a query's `quests` row, as the comment at the top of this file
+// The folio of a query's `grimoires` row, as the comment at the top of this file
 // explains.
 function folioColumn(user: UserId): SQL<FolioRow> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);

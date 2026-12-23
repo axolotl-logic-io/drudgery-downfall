@@ -65,21 +65,21 @@ function insertedTask(
       ) as today
       from open_grimoire
       where not ${isRecurring}::boolean or not exists (
-        select from list_items
-        where list_id = ${passageId} and quest_id = open_grimoire.id
+        select from tasks
+        where passage_id = ${passageId} and grimoire_id = open_grimoire.id
           and lower(text collate "und-x-icu")
             = lower(${text}::text collate "und-x-icu")
       )
     ),
     number as (
-      update quests
+      update grimoires
       set next_task_number = next_task_number + 1
       where id = (select id from room) and ${isTask}::boolean
       returning next_task_number - 1 as value
     ),
     new_task as (
-      insert into list_items (
-        quest_id, list_id, text, task_number, position,
+      insert into tasks (
+        grimoire_id, passage_id, text, task_number, position,
         recurring, cadence, recurring_since, checked_off, checked_off_on
       )
       select
@@ -88,8 +88,8 @@ function insertedTask(
         ${text},
         (select value from number),
         (
-          select ${position} from list_items
-          where list_id = ${passageId} and quest_id = room.id
+          select ${position} from tasks
+          where passage_id = ${passageId} and grimoire_id = room.id
         ),
         ${isRecurring},
         ${cadence ?? "daily"},
@@ -97,11 +97,11 @@ function insertedTask(
         ${isCheckedOff},
         case when ${isCheckedOff}::boolean then today end
       from room
-      returning id, quest_id, ${SAVED_ROW} as saved
+      returning id, grimoire_id, ${SAVED_ROW} as saved
     ),
     adding as (
-      insert into events (user_id, event, quest_id, source)
-      select ${user}::uuid, 'adding', quest_id, id::text from new_task
+      insert into events (user_id, event, grimoire_id, source)
+      select ${user}::uuid, 'adding', grimoire_id, id::text from new_task
     )
   `;
 }
@@ -124,9 +124,9 @@ async function insertCheckedOff(
       cadence: undefined,
     })},
     passage as (
-      update lists
+      update passages
       set version = version + 2
-      where id = ${passageId} and quest_id = (select quest_id from new_task)
+      where id = ${passageId} and grimoire_id = (select grimoire_id from new_task)
       returning id, version
     ),
     added as (
@@ -136,7 +136,7 @@ async function insertCheckedOff(
       from new_task
     ),
     changes as (
-      insert into list_changes (list_id, version, inverse)
+      insert into passage_changes (passage_id, version, inverse)
       select id, version - 1,
         jsonb_build_object('kind', 'add', 'after', unchecked)
       from passage cross join added

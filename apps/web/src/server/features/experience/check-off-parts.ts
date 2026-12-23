@@ -11,7 +11,7 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 // The grimoire, if it is open to user, for `with open_grimoire as (…)`.
 function openGrimoire(user: UserId, grimoireId: GrimoireId): SQL {
   return sql`
-    select id, user_id from quests
+    select id, user_id from grimoires
     where ${and(eq(grimoires.id, grimoireId), grimoireOpenTo(user))}
   `;
 }
@@ -28,13 +28,13 @@ const SAVED_CHECK_OFF: SQL = sql`
     select jsonb_build_object(
       'id', id,
       'userId', user_id,
-      'questId', quest_id,
+      'questId', grimoire_id,
       'event', event,
       'source', source,
       'gainedAt', ${savedInstant(sql`gained_at`)},
       'recordedAt', ${savedInstant(sql`recorded_at`)},
       'checkOffCadence', check_off_cadence,
-      'earnedQuestId', earned_quest_id,
+      'earnedQuestId', earned_grimoire_id,
       'earnedSource', earned_source,
       'checkOffDay', check_off_day,
       'recipients', array(select user_id from healing order by user_id)
@@ -69,7 +69,7 @@ function newCheckOff(
   return sql`
     check_off as (
       insert into events (
-        user_id, event, quest_id, source,
+        user_id, event, grimoire_id, source,
         check_off_cadence, gained_at, recorded_at
       )
       select
@@ -85,8 +85,8 @@ function newCheckOff(
       from check_off cross join (
         select user_id from open_grimoire
         union all
-        select user_id from quest_members
-        where quest_id = (select id from open_grimoire)
+        select user_id from grimoire_members
+        where grimoire_id = (select id from open_grimoire)
       ) as person
       where check_off.check_off_cadence is not null
         and person.user_id <> check_off.user_id
@@ -104,7 +104,7 @@ function takenBackCheckOff(source: string): SQL {
       delete from events
       where id = (
         select id from events
-        where quest_id = (select id from open_grimoire)
+        where grimoire_id = (select id from open_grimoire)
           and event = 'checking-off'
           and source = ${source}
         order by gained_at desc, id desc

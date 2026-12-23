@@ -67,10 +67,10 @@ describe("users", () => {
     const affected = new Set([
       `account:${user.id}`,
       `user:${user.id}`,
-      `quest:${own}`,
-      `quest:${joined}`,
-      `quest:${pending}`,
-      "wide-quest-reads",
+      `grimoire:${own}`,
+      `grimoire:${joined}`,
+      `grimoire:${pending}`,
+      "wide-grimoire-reads",
     ]);
 
     await expect(

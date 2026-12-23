@@ -56,7 +56,7 @@ function pinPassage(
       // The grimoire's lock keeps another pin from taking this place.
       pinnedPosition = sql`(
         select coalesce(max(pinned_position), -1) + 1
-        from lists where quest_id = ${grimoireId}
+        from passages where grimoire_id = ${grimoireId}
       )`;
     }
     const found = tx
@@ -72,7 +72,7 @@ function pinPassage(
     const { rows } = await tx.execute<{ saved: boolean }>(sql`
       with passage as (${found}),
       saved as (
-        update lists set pinned_position = ${pinnedPosition}, pinned_row = null
+        update passages set pinned_position = ${pinnedPosition}, pinned_row = null
         where id = (
           select id from passage
           where (pinned_position is not null) <> ${shouldPin}::boolean

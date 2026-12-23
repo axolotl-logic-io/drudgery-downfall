@@ -21,7 +21,7 @@ import { readObject } from "@/server/shared/db/read-rows.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 // An events row as an inverse stores it. As in TASK_RECORD, questId and
-// earnedQuestId keep the database's word for a grimoire.
+// earnedQuestId keep an older word for a grimoire.
 const CHECK_OFF = z.object({
   id: z.guid(),
   userId: USER_ID,
@@ -88,9 +88,8 @@ interface SavedChange {
 
 // A task's row, or its columns, under the keys that an inverse stores
 // (TASK_RECORD). This is the one place that translates them: the code calls
-// them grimoireId and passageId, and inverses saved before, or read after a
-// rollback, call them questId and listId. A column renamed in the table file
-// needs its old name here too.
+// them grimoireId and passageId, and every inverse calls them questId and
+// listId. A column renamed in the table file needs its old name here too.
 function asStored<Grimoire, Passage, Rest extends object>({
   grimoireId,
   passageId,
@@ -102,7 +101,7 @@ function asStored<Grimoire, Passage, Rest extends object>({
   return { ...rest, questId: grimoireId, listId: passageId };
 }
 
-// The list_items row that a part of one statement saves, as an inverse holds
+// The tasks row that a part of one statement saves, as an inverse holds
 // it: every column, and each time as savedInstant writes it.
 const SAVED_ROW: SQL = sql`${readObject({
   ...asStored(TASK_COLUMNS),
@@ -136,14 +135,14 @@ async function saveTaskChange(
     with open_grimoire as (${openGrimoire(user, grimoireId)}),
     ${parts},
     passage as (
-      update lists
+      update passages
       set version = version + 1
-      where id = ${passageId} and quest_id = (select id from open_grimoire)
+      where id = ${passageId} and grimoire_id = (select id from open_grimoire)
         and exists (select from task)
       returning id, version
     ),
     change as (
-      insert into list_changes (list_id, version, inverse)
+      insert into passage_changes (passage_id, version, inverse)
       select
         passage.id,
         passage.version,

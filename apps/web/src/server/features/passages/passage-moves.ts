@@ -18,7 +18,7 @@ interface Relocation {
   // same.
   readonly source: GrimoireId;
   readonly destination: GrimoireId;
-  // The list_items rows that may move, as a condition.
+  // The tasks rows that may move, as a condition.
   readonly tasks: SQL;
 }
 
@@ -37,8 +37,8 @@ async function lockRelocation(
   const { rows } = await tx.execute<{ isOpen: boolean; tasks: string[] }>(sql`
     with grimoire as (${grimoire._.sql}),
     task as (
-      select id from list_items
-      where ${tasks} and quest_id = any(array(select id from grimoire))
+      select id from tasks
+      where ${tasks} and grimoire_id = any(array(select id from grimoire))
       order by id
       for update
     )
@@ -83,11 +83,11 @@ async function lockAndRelocate<Saved>(
   return savedAgain;
 }
 
-// The condition that a list_items row is among those that lockRelocation
+// The condition that a tasks row is among those that lockRelocation
 // locked.
 function isLocked(locked: readonly string[]): SQL {
   const ids = `{${locked.join(",")}}`;
-  return sql`list_items.id = any(${ids}::uuid[])`;
+  return sql`tasks.id = any(${ids}::uuid[])`;
 }
 
 // The tasks that a relocation moves, for its part named moving, with what they
@@ -101,8 +101,8 @@ function movingTasks(condition: SQL): SQL {
         task_number as number,
         ${CHECKED_OFF_NOW} as is_checked_off,
         row_number() over (order by position, id) as place
-      from list_items
-      where ${condition} and quest_id = (select id from open_grimoire)
+      from tasks
+      where ${condition} and grimoire_id = (select id from open_grimoire)
     )
   `;
 }
@@ -114,7 +114,7 @@ function movingTasks(condition: SQL): SQL {
 //   (openGrimoire);
 // - moving (movingTasks);
 // - kind, one row whose is_task tells whether the tasks go to a Tasks passage;
-// - placed, with the id, list_id and position of each task to save, which can
+// - placed, with the id, passage_id and position of each task to save, which can
 //   include tasks that only make room.
 //
 // A tally that goes to a Tasks passage takes the next number of the
@@ -136,7 +136,7 @@ function relocatedTasks({
       where is_task and (${isChangingGrimoire}::boolean or number is null)
     ),
     numbers as (
-      update quests
+      update grimoires
       set next_task_number = next_task_number
         + (select count(*)::integer from renumbered)
       where id = (select id from destination)
@@ -153,7 +153,7 @@ function relocatedTasks({
       delete from events
       where id in (
         select distinct on (source) id from events
-        where quest_id = (select id from open_grimoire)
+        where grimoire_id = (select id from open_grimoire)
           and event = 'checking-off'
           and source in (
             select number::text from moving cross join kind
@@ -164,18 +164,18 @@ function relocatedTasks({
     ),
     totals as (
       update tally_days
-      set quest_id = (select id from destination)
+      set grimoire_id = (select id from destination)
       where ${isChangingGrimoire}::boolean
-        and quest_id = (select id from open_grimoire)
-        and list_item_id = any(array(select id from moving))
+        and grimoire_id = (select id from open_grimoire)
+        and task_id = any(array(select id from moving))
     ),
     history as (
       update events
       set
-        quest_id = (select id from destination),
+        grimoire_id = (select id from destination),
         source = numbered.number::text,
-        earned_quest_id = case when events.earned_source is null
-          then events.quest_id else events.earned_quest_id end,
+        earned_grimoire_id = case when events.earned_source is null
+          then events.grimoire_id else events.earned_grimoire_id end,
         earned_source = coalesce(events.earned_source, events.source),
         check_off_day = coalesce(events.check_off_day, (
           select ${dateInTimeZone(sql`events.gained_at`, sql`time_zone`)}
@@ -183,18 +183,18 @@ function relocatedTasks({
         ))
       from moving join numbered on numbered.id = moving.id
       where ${isChangingGrimoire}::boolean
-        and events.quest_id = (select id from open_grimoire)
+        and events.grimoire_id = (select id from open_grimoire)
         and events.event = 'checking-off'
         and events.source = moving.number::text
     ),
     task as (
-      update list_items
+      update tasks
       set
-        list_id = placed.list_id,
+        passage_id = placed.passage_id,
         position = placed.position,
-        quest_id = (select id from destination),
+        grimoire_id = (select id from destination),
         task_number = case
-          when moving.id is null then list_items.task_number
+          when moving.id is null then tasks.task_number
           when is_task then coalesce(numbered.number, moving.number)
         end,
         checked_off = checked_off and not is_converting,
@@ -212,7 +212,7 @@ function relocatedTasks({
           select moving.id is not null
             and (moving.number is not null) <> is_task as is_converting
         ) as conversion
-      where list_items.id = placed.id
+      where tasks.id = placed.id
     )
   `;
 }

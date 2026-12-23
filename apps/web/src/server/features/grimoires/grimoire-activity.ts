@@ -9,7 +9,7 @@ import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 // The outer grimoire of a correlated subquery, written in full so the subquery
 // refers to it.
-const OUTER_GRIMOIRE: SQL = sql.raw(`"quests"."id"`);
+const OUTER_GRIMOIRE: SQL = sql.raw(`"grimoires"."id"`);
 
 // The newest of the grimoire's start, a task added, or the user's own activity
 // in the grimoire.

@@ -1,5 +1,5 @@
 {
-  "id": "63b2539c-3b73-4aa5-8ddb-7c77bf5f6703",
+  "id": "54b8eeb0-0a5e-4c48-a38f-5fb6dd29c491",
   "prevId": "334ce838-763a-4e4a-af91-65148efe0d95",
   "version": "7",
   "dialect": "postgresql",
@@ -214,10 +214,10 @@
         }
       },
       "foreignKeys": {
-        "essay_notes_essay_id_lists_id_fk": {
-          "name": "essay_notes_essay_id_lists_id_fk",
+        "essay_notes_essay_id_passages_id_fk": {
+          "name": "essay_notes_essay_id_passages_id_fk",
           "tableFrom": "essay_notes",
-          "tableTo": "lists",
+          "tableTo": "passages",
           "columnsFrom": [
             "essay_id"
           ],
@@ -354,10 +354,10 @@
         }
       },
       "foreignKeys": {
-        "essay_word_changes_essay_id_lists_id_fk": {
-          "name": "essay_word_changes_essay_id_lists_id_fk",
+        "essay_word_changes_essay_id_passages_id_fk": {
+          "name": "essay_word_changes_essay_id_passages_id_fk",
           "tableFrom": "essay_word_changes",
-          "tableTo": "lists",
+          "tableTo": "passages",
           "columnsFrom": [
             "essay_id"
           ],
@@ -516,10 +516,10 @@
         }
       },
       "foreignKeys": {
-        "essay_outline_nodes_essay_id_lists_id_fk": {
-          "name": "essay_outline_nodes_essay_id_lists_id_fk",
+        "essay_outline_nodes_essay_id_passages_id_fk": {
+          "name": "essay_outline_nodes_essay_id_passages_id_fk",
           "tableFrom": "essay_outline_nodes",
-          "tableTo": "lists",
+          "tableTo": "passages",
           "columnsFrom": [
             "essay_id"
           ],
@@ -605,8 +605,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -617,8 +617,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "earned_quest_id": {
-          "name": "earned_quest_id",
+        "earned_grimoire_id": {
+          "name": "earned_grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -678,11 +678,11 @@
           "method": "btree",
           "with": {}
         },
-        "events_quest_id_event_source_idx": {
-          "name": "events_quest_id_event_source_idx",
+        "events_grimoire_id_event_source_idx": {
+          "name": "events_grimoire_id_event_source_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -720,12 +720,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "events_quest_id_quests_id_fk": {
-          "name": "events_quest_id_quests_id_fk",
+        "events_grimoire_id_grimoires_id_fk": {
+          "name": "events_grimoire_id_grimoires_id_fk",
           "tableFrom": "events",
-          "tableTo": "quests",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "quest_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -733,12 +733,12 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "events_earned_quest_id_quests_id_fk": {
-          "name": "events_earned_quest_id_quests_id_fk",
+        "events_earned_grimoire_id_grimoires_id_fk": {
+          "name": "events_earned_grimoire_id_grimoires_id_fk",
           "tableFrom": "events",
-          "tableTo": "quests",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "earned_quest_id"
+            "earned_grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -870,8 +870,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -941,11 +941,11 @@
           "method": "btree",
           "with": {}
         },
-        "fights_quest_id_started_at_idx": {
-          "name": "fights_quest_id_started_at_idx",
+        "fights_grimoire_id_started_at_idx": {
+          "name": "fights_grimoire_id_started_at_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -973,23 +973,23 @@
             }
           ],
           "isUnique": true,
-          "where": "\"fights\".\"closed_at\" is null and \"fights\".\"quest_id\" is null",
+          "where": "\"fights\".\"closed_at\" is null and \"fights\".\"grimoire_id\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
         },
-        "fights_one_open_quest_idx": {
-          "name": "fights_one_open_quest_idx",
+        "fights_one_open_grimoire_idx": {
+          "name": "fights_one_open_grimoire_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "where": "\"fights\".\"closed_at\" is null and \"fights\".\"quest_id\" is not null",
+          "where": "\"fights\".\"closed_at\" is null and \"fights\".\"grimoire_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -1022,12 +1022,12 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "fights_quest_id_quests_id_fk": {
-          "name": "fights_quest_id_quests_id_fk",
+        "fights_grimoire_id_grimoires_id_fk": {
+          "name": "fights_grimoire_id_grimoires_id_fk",
           "tableFrom": "fights",
-          "tableTo": "quests",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "quest_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1068,13 +1068,13 @@
       "checkConstraints": {
         "fights_one_scope": {
           "name": "fights_one_scope",
-          "value": "(\"fights\".\"user_id\" is null) <> (\"fights\".\"quest_id\" is null)"
+          "value": "(\"fights\".\"user_id\" is null) <> (\"fights\".\"grimoire_id\" is null)"
         }
       },
       "isRLSEnabled": false
     },
-    "public.quest_invitations": {
-      "name": "quest_invitations",
+    "public.grimoire_invitations": {
+      "name": "grimoire_invitations",
       "schema": "",
       "columns": {
         "id": {
@@ -1084,8 +1084,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1123,11 +1123,11 @@
         }
       },
       "indexes": {
-        "quest_invitations_quest_id_invitee_id_idx": {
-          "name": "quest_invitations_quest_id_invitee_id_idx",
+        "grimoire_invitations_grimoire_id_invitee_id_idx": {
+          "name": "grimoire_invitations_grimoire_id_invitee_id_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1144,8 +1144,8 @@
           "method": "btree",
           "with": {}
         },
-        "quest_invitations_invitee_id_idx": {
-          "name": "quest_invitations_invitee_id_idx",
+        "grimoire_invitations_invitee_id_idx": {
+          "name": "grimoire_invitations_invitee_id_idx",
           "columns": [
             {
               "expression": "invitee_id",
@@ -1161,12 +1161,12 @@
         }
       },
       "foreignKeys": {
-        "quest_invitations_quest_id_quests_id_fk": {
-          "name": "quest_invitations_quest_id_quests_id_fk",
-          "tableFrom": "quest_invitations",
-          "tableTo": "quests",
+        "grimoire_invitations_grimoire_id_grimoires_id_fk": {
+          "name": "grimoire_invitations_grimoire_id_grimoires_id_fk",
+          "tableFrom": "grimoire_invitations",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "quest_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1174,9 +1174,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "quest_invitations_invitee_id_users_id_fk": {
-          "name": "quest_invitations_invitee_id_users_id_fk",
-          "tableFrom": "quest_invitations",
+        "grimoire_invitations_invitee_id_users_id_fk": {
+          "name": "grimoire_invitations_invitee_id_users_id_fk",
+          "tableFrom": "grimoire_invitations",
           "tableTo": "users",
           "columnsFrom": [
             "invitee_id"
@@ -1187,9 +1187,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "quest_invitations_inviter_id_users_id_fk": {
-          "name": "quest_invitations_inviter_id_users_id_fk",
-          "tableFrom": "quest_invitations",
+        "grimoire_invitations_inviter_id_users_id_fk": {
+          "name": "grimoire_invitations_inviter_id_users_id_fk",
+          "tableFrom": "grimoire_invitations",
           "tableTo": "users",
           "columnsFrom": [
             "inviter_id"
@@ -1203,8 +1203,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "quest_invitations_token_hash_unique": {
-          "name": "quest_invitations_token_hash_unique",
+        "grimoire_invitations_token_hash_unique": {
+          "name": "grimoire_invitations_token_hash_unique",
           "nullsNotDistinct": false,
           "columns": [
             "token_hash"
@@ -1213,19 +1213,19 @@
       },
       "policies": {},
       "checkConstraints": {
-        "quest_invitations_link_complete": {
-          "name": "quest_invitations_link_complete",
-          "value": "(\"quest_invitations\".\"token_hash\" is null) = (\"quest_invitations\".\"link_expires_at\" is null)"
+        "grimoire_invitations_link_complete": {
+          "name": "grimoire_invitations_link_complete",
+          "value": "(\"grimoire_invitations\".\"token_hash\" is null) = (\"grimoire_invitations\".\"link_expires_at\" is null)"
         }
       },
       "isRLSEnabled": false
     },
-    "public.quest_members": {
-      "name": "quest_members",
+    "public.grimoire_members": {
+      "name": "grimoire_members",
       "schema": "",
       "columns": {
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1245,11 +1245,11 @@
         }
       },
       "indexes": {
-        "quest_members_quest_id_user_id_idx": {
-          "name": "quest_members_quest_id_user_id_idx",
+        "grimoire_members_grimoire_id_user_id_idx": {
+          "name": "grimoire_members_grimoire_id_user_id_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1266,8 +1266,8 @@
           "method": "btree",
           "with": {}
         },
-        "quest_members_user_id_idx": {
-          "name": "quest_members_user_id_idx",
+        "grimoire_members_user_id_idx": {
+          "name": "grimoire_members_user_id_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -1283,12 +1283,12 @@
         }
       },
       "foreignKeys": {
-        "quest_members_quest_id_quests_id_fk": {
-          "name": "quest_members_quest_id_quests_id_fk",
-          "tableFrom": "quest_members",
-          "tableTo": "quests",
+        "grimoire_members_grimoire_id_grimoires_id_fk": {
+          "name": "grimoire_members_grimoire_id_grimoires_id_fk",
+          "tableFrom": "grimoire_members",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "quest_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1296,9 +1296,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "quest_members_user_id_users_id_fk": {
-          "name": "quest_members_user_id_users_id_fk",
-          "tableFrom": "quest_members",
+        "grimoire_members_user_id_users_id_fk": {
+          "name": "grimoire_members_user_id_users_id_fk",
+          "tableFrom": "grimoire_members",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1316,8 +1316,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.library_pins": {
-      "name": "library_pins",
+    "public.grimoire_pins": {
+      "name": "grimoire_pins",
       "schema": "",
       "columns": {
         "user_id": {
@@ -1326,8 +1326,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1344,19 +1344,19 @@
           "primaryKey": false,
           "notNull": false
         },
-        "shown_list_ids": {
-          "name": "shown_list_ids",
+        "shown_passage_ids": {
+          "name": "shown_passage_ids",
           "type": "uuid[]",
           "primaryKey": false,
           "notNull": false
         }
       },
       "indexes": {
-        "library_pins_quest_id_idx": {
-          "name": "library_pins_quest_id_idx",
+        "grimoire_pins_grimoire_id_idx": {
+          "name": "grimoire_pins_grimoire_id_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1369,9 +1369,9 @@
         }
       },
       "foreignKeys": {
-        "library_pins_user_id_users_id_fk": {
-          "name": "library_pins_user_id_users_id_fk",
-          "tableFrom": "library_pins",
+        "grimoire_pins_user_id_users_id_fk": {
+          "name": "grimoire_pins_user_id_users_id_fk",
+          "tableFrom": "grimoire_pins",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1382,12 +1382,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "library_pins_quest_id_quests_id_fk": {
-          "name": "library_pins_quest_id_quests_id_fk",
-          "tableFrom": "library_pins",
-          "tableTo": "quests",
+        "grimoire_pins_grimoire_id_grimoires_id_fk": {
+          "name": "grimoire_pins_grimoire_id_grimoires_id_fk",
+          "tableFrom": "grimoire_pins",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "quest_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1398,12 +1398,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "library_pins_user_id_quest_id_unique": {
-          "name": "library_pins_user_id_quest_id_unique",
+        "grimoire_pins_user_id_grimoire_id_unique": {
+          "name": "grimoire_pins_user_id_grimoire_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "user_id",
-            "quest_id"
+            "grimoire_id"
           ]
         }
       },
@@ -1411,8 +1411,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.quests": {
-      "name": "quests",
+    "public.grimoires": {
+      "name": "grimoires",
       "schema": "",
       "columns": {
         "id": {
@@ -1463,8 +1463,8 @@
         }
       },
       "indexes": {
-        "quests_user_id_idx": {
-          "name": "quests_user_id_idx",
+        "grimoires_user_id_idx": {
+          "name": "grimoires_user_id_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -1480,9 +1480,9 @@
         }
       },
       "foreignKeys": {
-        "quests_user_id_users_id_fk": {
-          "name": "quests_user_id_users_id_fk",
-          "tableFrom": "quests",
+        "grimoires_user_id_users_id_fk": {
+          "name": "grimoires_user_id_users_id_fk",
+          "tableFrom": "grimoires",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1498,23 +1498,23 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "quests_name_valid": {
-          "name": "quests_name_valid",
-          "value": "\"quests\".\"name\" = btrim(\"quests\".\"name\") and char_length(\"quests\".\"name\") between 1 and 80 and \"quests\".\"name\" !~ U&'[\\0001-\\001F\\007F-\\009F\\2028\\2029]'"
+        "grimoires_name_valid": {
+          "name": "grimoires_name_valid",
+          "value": "\"grimoires\".\"name\" = btrim(\"grimoires\".\"name\") and char_length(\"grimoires\".\"name\") between 1 and 80 and \"grimoires\".\"name\" !~ U&'[\\0001-\\001F\\007F-\\009F\\2028\\2029]'"
         },
-        "quests_starting_context_valid": {
-          "name": "quests_starting_context_valid",
-          "value": "\"quests\".\"starting_context\" is null or char_length(\"quests\".\"starting_context\") <= 2000"
+        "grimoires_starting_context_valid": {
+          "name": "grimoires_starting_context_valid",
+          "value": "\"grimoires\".\"starting_context\" is null or char_length(\"grimoires\".\"starting_context\") <= 2000"
         },
-        "quests_status_valid": {
-          "name": "quests_status_valid",
-          "value": "\"quests\".\"status\" in ('active', 'deleted')"
+        "grimoires_status_valid": {
+          "name": "grimoires_status_valid",
+          "value": "\"grimoires\".\"status\" in ('active', 'deleted')"
         }
       },
       "isRLSEnabled": false
     },
-    "public.list_changes": {
-      "name": "list_changes",
+    "public.passage_changes": {
+      "name": "passage_changes",
       "schema": "",
       "columns": {
         "id": {
@@ -1524,8 +1524,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "list_id": {
-          "name": "list_id",
+        "passage_id": {
+          "name": "passage_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1545,12 +1545,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "list_changes_list_id_lists_id_fk": {
-          "name": "list_changes_list_id_lists_id_fk",
-          "tableFrom": "list_changes",
-          "tableTo": "lists",
+        "passage_changes_passage_id_passages_id_fk": {
+          "name": "passage_changes_passage_id_passages_id_fk",
+          "tableFrom": "passage_changes",
+          "tableTo": "passages",
           "columnsFrom": [
-            "list_id"
+            "passage_id"
           ],
           "columnsTo": [
             "id"
@@ -1561,11 +1561,11 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "list_changes_list_id_version_unique": {
-          "name": "list_changes_list_id_version_unique",
+        "passage_changes_passage_id_version_unique": {
+          "name": "passage_changes_passage_id_version_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "list_id",
+            "passage_id",
             "version"
           ]
         }
@@ -1585,8 +1585,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "list_id": {
-          "name": "list_id",
+        "passage_id": {
+          "name": "passage_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1624,11 +1624,11 @@
         }
       },
       "indexes": {
-        "passage_schedules_list_id_idx": {
-          "name": "passage_schedules_list_id_idx",
+        "passage_schedules_passage_id_idx": {
+          "name": "passage_schedules_passage_id_idx",
           "columns": [
             {
-              "expression": "list_id",
+              "expression": "passage_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1641,12 +1641,12 @@
         }
       },
       "foreignKeys": {
-        "passage_schedules_list_id_lists_id_fk": {
-          "name": "passage_schedules_list_id_lists_id_fk",
+        "passage_schedules_passage_id_passages_id_fk": {
+          "name": "passage_schedules_passage_id_passages_id_fk",
           "tableFrom": "passage_schedules",
-          "tableTo": "lists",
+          "tableTo": "passages",
           "columnsFrom": [
-            "list_id"
+            "passage_id"
           ],
           "columnsTo": [
             "id"
@@ -1674,8 +1674,8 @@
       },
       "isRLSEnabled": false
     },
-    "public.lists": {
-      "name": "lists",
+    "public.passages": {
+      "name": "passages",
       "schema": "",
       "columns": {
         "id": {
@@ -1685,8 +1685,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1736,11 +1736,11 @@
         }
       },
       "indexes": {
-        "lists_quest_id_position_idx": {
-          "name": "lists_quest_id_position_idx",
+        "passages_grimoire_id_position_idx": {
+          "name": "passages_grimoire_id_position_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1757,11 +1757,11 @@
           "method": "btree",
           "with": {}
         },
-        "lists_quest_id_name_idx": {
-          "name": "lists_quest_id_name_idx",
+        "passages_grimoire_id_name_idx": {
+          "name": "passages_grimoire_id_name_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1780,12 +1780,12 @@
         }
       },
       "foreignKeys": {
-        "lists_quest_id_quests_id_fk": {
-          "name": "lists_quest_id_quests_id_fk",
-          "tableFrom": "lists",
-          "tableTo": "quests",
+        "passages_grimoire_id_grimoires_id_fk": {
+          "name": "passages_grimoire_id_grimoires_id_fk",
+          "tableFrom": "passages",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "quest_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1796,34 +1796,34 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "lists_quest_id_id_unique": {
-          "name": "lists_quest_id_id_unique",
+        "passages_grimoire_id_id_unique": {
+          "name": "passages_grimoire_id_id_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "quest_id",
+            "grimoire_id",
             "id"
           ]
         }
       },
       "policies": {},
       "checkConstraints": {
-        "lists_name_valid": {
-          "name": "lists_name_valid",
-          "value": "\"lists\".\"name\" = btrim(\"lists\".\"name\") and char_length(\"lists\".\"name\") between 1 and 80 and \"lists\".\"name\" !~ U&'[\\000A\\000D\\2028\\2029]'"
+        "passages_name_valid": {
+          "name": "passages_name_valid",
+          "value": "\"passages\".\"name\" = btrim(\"passages\".\"name\") and char_length(\"passages\".\"name\") between 1 and 80 and \"passages\".\"name\" !~ U&'[\\000A\\000D\\2028\\2029]'"
         },
-        "lists_type_valid": {
-          "name": "lists_type_valid",
-          "value": "\"lists\".\"type\" in ('task', 'tally', 'zotero-collection', 'essay')"
+        "passages_type_valid": {
+          "name": "passages_type_valid",
+          "value": "\"passages\".\"type\" in ('task', 'tally', 'zotero-collection', 'essay')"
         },
-        "lists_essay_word_goal_valid": {
-          "name": "lists_essay_word_goal_valid",
-          "value": "\"lists\".\"essay_word_goal\" is null or (\"lists\".\"type\" = 'essay' and \"lists\".\"essay_word_goal\" > 0)"
+        "passages_essay_word_goal_valid": {
+          "name": "passages_essay_word_goal_valid",
+          "value": "\"passages\".\"essay_word_goal\" is null or (\"passages\".\"type\" = 'essay' and \"passages\".\"essay_word_goal\" > 0)"
         }
       },
       "isRLSEnabled": false
     },
-    "public.list_items": {
-      "name": "list_items",
+    "public.tasks": {
+      "name": "tasks",
       "schema": "",
       "columns": {
         "id": {
@@ -1833,14 +1833,14 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "list_id": {
-          "name": "list_id",
+        "passage_id": {
+          "name": "passage_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1911,11 +1911,11 @@
         }
       },
       "indexes": {
-        "list_items_list_id_position_idx": {
-          "name": "list_items_list_id_position_idx",
+        "tasks_passage_id_position_idx": {
+          "name": "tasks_passage_id_position_idx",
           "columns": [
             {
-              "expression": "list_id",
+              "expression": "passage_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1932,11 +1932,11 @@
           "method": "btree",
           "with": {}
         },
-        "list_items_quest_id_task_number_idx": {
-          "name": "list_items_quest_id_task_number_idx",
+        "tasks_grimoire_id_task_number_idx": {
+          "name": "tasks_grimoire_id_task_number_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1955,16 +1955,16 @@
         }
       },
       "foreignKeys": {
-        "list_items_quest_id_list_id_lists_quest_id_id_fk": {
-          "name": "list_items_quest_id_list_id_lists_quest_id_id_fk",
-          "tableFrom": "list_items",
-          "tableTo": "lists",
+        "tasks_grimoire_id_passage_id_passages_grimoire_id_id_fk": {
+          "name": "tasks_grimoire_id_passage_id_passages_grimoire_id_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "passages",
           "columnsFrom": [
-            "quest_id",
-            "list_id"
+            "grimoire_id",
+            "passage_id"
           ],
           "columnsTo": [
-            "quest_id",
+            "grimoire_id",
             "id"
           ],
           "onDelete": "cascade",
@@ -1975,13 +1975,13 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "list_items_text_valid": {
-          "name": "list_items_text_valid",
-          "value": "\"list_items\".\"text\" = btrim(\"list_items\".\"text\") and char_length(\"list_items\".\"text\") between 1 and 200 and \"list_items\".\"text\" !~ U&'[\\000A\\000D\\2028\\2029]'"
+        "tasks_text_valid": {
+          "name": "tasks_text_valid",
+          "value": "\"tasks\".\"text\" = btrim(\"tasks\".\"text\") and char_length(\"tasks\".\"text\") between 1 and 200 and \"tasks\".\"text\" !~ U&'[\\000A\\000D\\2028\\2029]'"
         },
-        "list_items_cadence_valid": {
-          "name": "list_items_cadence_valid",
-          "value": "\"list_items\".\"cadence\" in ('daily', 'weekly', 'monthly')"
+        "tasks_cadence_valid": {
+          "name": "tasks_cadence_valid",
+          "value": "\"tasks\".\"cadence\" in ('daily', 'weekly', 'monthly')"
         }
       },
       "isRLSEnabled": false
@@ -2315,14 +2315,14 @@
       "name": "tally_days",
       "schema": "",
       "columns": {
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "list_item_id": {
-          "name": "list_item_id",
+        "task_id": {
+          "name": "task_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -2341,11 +2341,11 @@
         }
       },
       "indexes": {
-        "tally_days_list_item_id_local_date_idx": {
-          "name": "tally_days_list_item_id_local_date_idx",
+        "tally_days_task_id_local_date_idx": {
+          "name": "tally_days_task_id_local_date_idx",
           "columns": [
             {
-              "expression": "list_item_id",
+              "expression": "task_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2362,11 +2362,11 @@
           "method": "btree",
           "with": {}
         },
-        "tally_days_quest_id_idx": {
-          "name": "tally_days_quest_id_idx",
+        "tally_days_grimoire_id_idx": {
+          "name": "tally_days_grimoire_id_idx",
           "columns": [
             {
-              "expression": "quest_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2379,12 +2379,12 @@
         }
       },
       "foreignKeys": {
-        "tally_days_quest_id_quests_id_fk": {
-          "name": "tally_days_quest_id_quests_id_fk",
+        "tally_days_grimoire_id_grimoires_id_fk": {
+          "name": "tally_days_grimoire_id_grimoires_id_fk",
           "tableFrom": "tally_days",
-          "tableTo": "quests",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "quest_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -2660,18 +2660,18 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.zotero_lists": {
-      "name": "zotero_lists",
+    "public.zotero_passages": {
+      "name": "zotero_passages",
       "schema": "",
       "columns": {
-        "list_id": {
-          "name": "list_id",
+        "passage_id": {
+          "name": "passage_id",
           "type": "uuid",
           "primaryKey": true,
           "notNull": true
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -2743,16 +2743,16 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "zotero_lists_quest_id_list_id_lists_quest_id_id_fk": {
-          "name": "zotero_lists_quest_id_list_id_lists_quest_id_id_fk",
-          "tableFrom": "zotero_lists",
-          "tableTo": "lists",
+        "zotero_passages_passage_fk": {
+          "name": "zotero_passages_passage_fk",
+          "tableFrom": "zotero_passages",
+          "tableTo": "passages",
           "columnsFrom": [
-            "quest_id",
-            "list_id"
+            "grimoire_id",
+            "passage_id"
           ],
           "columnsTo": [
-            "quest_id",
+            "grimoire_id",
             "id"
           ],
           "onDelete": "cascade",
@@ -2763,9 +2763,9 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "zotero_lists_unavailable_valid": {
-          "name": "zotero_lists_unavailable_valid",
-          "value": "\"zotero_lists\".\"unavailable\" in ('access-ended', 'collection-missing', 'other-account')"
+        "zotero_passages_unavailable_valid": {
+          "name": "zotero_passages_unavailable_valid",
+          "value": "\"zotero_passages\".\"unavailable\" in ('access-ended', 'collection-missing', 'other-account')"
         }
       },
       "isRLSEnabled": false
@@ -2781,14 +2781,14 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "quest_id": {
-          "name": "quest_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "list_id": {
-          "name": "list_id",
+        "passage_id": {
+          "name": "passage_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -2845,11 +2845,11 @@
         }
       },
       "indexes": {
-        "zotero_references_list_id_item_key_idx": {
-          "name": "zotero_references_list_id_item_key_idx",
+        "zotero_references_passage_id_item_key_idx": {
+          "name": "zotero_references_passage_id_item_key_idx",
           "columns": [
             {
-              "expression": "list_id",
+              "expression": "passage_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2866,11 +2866,11 @@
           "method": "btree",
           "with": {}
         },
-        "zotero_references_list_id_position_idx": {
-          "name": "zotero_references_list_id_position_idx",
+        "zotero_references_passage_id_position_idx": {
+          "name": "zotero_references_passage_id_position_idx",
           "columns": [
             {
-              "expression": "list_id",
+              "expression": "passage_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2889,15 +2889,15 @@
         }
       },
       "foreignKeys": {
-        "zotero_references_list_id_zotero_lists_list_id_fk": {
-          "name": "zotero_references_list_id_zotero_lists_list_id_fk",
+        "zotero_references_passage_id_zotero_passages_passage_id_fk": {
+          "name": "zotero_references_passage_id_zotero_passages_passage_id_fk",
           "tableFrom": "zotero_references",
-          "tableTo": "zotero_lists",
+          "tableTo": "zotero_passages",
           "columnsFrom": [
-            "list_id"
+            "passage_id"
           ],
           "columnsTo": [
-            "list_id"
+            "passage_id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
