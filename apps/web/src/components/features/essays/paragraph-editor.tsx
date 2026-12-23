@@ -95,16 +95,41 @@ function CitationDialog({
   );
 }
 
+// Why the last save or join failed, or that a refresh found the paragraph gone.
+function ParagraphProblem({
+  problem,
+  removed,
+  target,
+}: {
+  readonly problem: string;
+  readonly removed: boolean;
+  readonly target: ParagraphTarget;
+}): JSX.Element | undefined {
+  if (problem !== "") {
+    return <Alert>{problem}</Alert>;
+  }
+  if (!removed) {
+    return undefined;
+  }
+  if ("id" in target) {
+    return <Alert>{COPY.paragraphRemoved}</Alert>;
+  }
+  return <Alert>{COPY.unavailable}</Alert>;
+}
+
 function ParagraphEditor({
   address,
   title,
   target,
   view,
+  removed = false,
 }: {
   readonly address: EssayAddress;
   readonly title: string;
   readonly target: ParagraphTarget;
   readonly view: ParagraphEditorView;
+  // The essay no longer has the paragraph, or the place for a new one.
+  readonly removed?: boolean;
 }): JSX.Element {
   const show = useNotification();
   const {
@@ -220,7 +245,11 @@ function ParagraphEditor({
           open={openContext}
         />
       ))}
-      {problem !== "" && <Alert>{problem}</Alert>}
+      <ParagraphProblem
+        problem={problem}
+        removed={removed && !busy && conflict === undefined}
+        target={target}
+      />
       <ParagraphDock
         busy={busy}
         context={context}

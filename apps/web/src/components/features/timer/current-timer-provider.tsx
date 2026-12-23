@@ -84,7 +84,9 @@ function CurrentTimerProvider({
   );
 
   let { history } = initial;
-  if (received.revision > initial.revision) {
+  // At the same revision, keep the history object that is already shown, so
+  // its sprint words stay.
+  if (received.revision >= initial.revision) {
     ({ history } = received);
   }
   const schedule = activeTimer(history);

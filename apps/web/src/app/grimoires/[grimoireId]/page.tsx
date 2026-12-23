@@ -5,7 +5,7 @@ import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { EssayPage } from "@/components/features/essays/essay-page.tsx";
 import { ExportPage } from "@/components/features/essays/export-page.tsx";
-import { ParagraphEditor } from "@/components/features/essays/paragraph-editor.tsx";
+import { ParagraphPage } from "@/components/features/essays/paragraph-page.tsx";
 import {
   type GrimoireDestination,
   grimoireDestination,
@@ -52,9 +52,9 @@ type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
 >;
 
 // Key a new paragraph's editor by its anchor so each new place starts fresh.
-function newParagraphKey(essayId: PassageId, target: ParagraphTarget): string {
+function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
   if ("id" in target) {
-    return `new:${essayId}:`;
+    return target.id;
   }
   return `new:${essayId}:${target.after ?? ""}:${target.inside ?? ""}`;
 }
@@ -128,28 +128,31 @@ function essayPage(
   if (exporting) {
     return <ExportPage key={essayId} essay={essayExport(title, essay)} />;
   }
+  let view: ReturnType<typeof paragraphEditor>;
   if (target !== undefined) {
-    const view = paragraphEditor(essay, target);
-    if (view !== undefined) {
-      const key = view.current?.id ?? newParagraphKey(essayId, target);
-      return (
-        <ParagraphEditor
-          key={key}
-          address={address}
-          title={title}
-          target={target}
-          view={view}
-        />
-      );
-    }
+    view = paragraphEditor(essay, target);
   }
-  return (
+  const outline = view === undefined && (
     <EssayPage
       key={essayId}
       address={address}
       viewer={user}
       outline={essayOutline(essay)}
     />
+  );
+  if (target === undefined) {
+    return <>{outline}</>;
+  }
+  return (
+    <ParagraphPage
+      key={paragraphKey(essayId, target)}
+      address={address}
+      title={title}
+      target={target}
+      view={view}
+    >
+      {outline}
+    </ParagraphPage>
   );
 }
 

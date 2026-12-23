@@ -9,6 +9,7 @@ import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { useSavedWords } from "@/hooks/features/essays/use-saved-words.ts";
 import { sprintStartMs } from "@/util/features/timer/schedule.ts";
 import { isSameSchedule } from "@/util/features/timer/sprints.ts";
+import { systemNowMs } from "@/util/shared/clock.ts";
 
 interface SprintRead {
   readonly account: UserId;
@@ -17,6 +18,8 @@ interface SprintRead {
   readonly saved: string;
   readonly day: number;
   readonly words: SprintWords | undefined;
+  // When the day the words are for ends, by the browser's clock.
+  readonly dayEndsMs: number;
 }
 
 function useSprintWords(
@@ -28,25 +31,29 @@ function useSprintWords(
   const [read, setRead] = useState<SprintRead | undefined>(undefined);
   const [day, setDay] = useState(0);
   let words: SprintWords | undefined;
+  let dayEndsMs = 0;
   const doesReadMatch =
     read !== undefined &&
     read.account === account &&
     read.questId === questId &&
     read.history === history;
   if (doesReadMatch) {
-    ({ words } = read);
+    ({ words, dayEndsMs } = read);
   }
   useEffect((): (() => void) | undefined => {
     if (words === undefined) {
       return undefined;
     }
-    const timeout = setTimeout(() => {
-      setDay((previous) => previous + 1);
-    }, words.msUntilNextDay);
+    const timeout = setTimeout(
+      () => {
+        setDay((previous) => previous + 1);
+      },
+      Math.max(dayEndsMs - systemNowMs(), 0),
+    );
     return (): void => {
       clearTimeout(timeout);
     };
-  }, [words]);
+  }, [words, dayEndsMs]);
   useEffect((): (() => void) | undefined => {
     if (
       account === undefined ||
@@ -73,6 +80,7 @@ function useSprintWords(
             saved,
             day,
             words: answer,
+            dayEndsMs: systemNowMs() + (answer?.msUntilNextDay ?? 0),
           });
         }
       } catch {

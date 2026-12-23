@@ -39,7 +39,8 @@ function InviteForm({
         },
       )
         .then((saved) => {
-          if (saved) {
+          // Keep an address typed while the invitation went out.
+          if (saved && emailRef.current?.value.trim() === email) {
             form.reset();
           }
         })

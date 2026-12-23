@@ -3,7 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
@@ -184,6 +184,44 @@ describe("the Quick Add dialog", () => {
         .element(dialog.getByRole("status"))
         .toHaveTextContent(PASSAGES_COPY.undoneChange);
       expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(historyRequest);
+    });
+
+    test("the notice of a saved task goes as the next one saves", {
+      tags: ["feedback-recovery"],
+    }, async () => {
+      const next = Promise.withResolvers<QuickAddResult>();
+      onTestFinished(() => {
+        next.resolve({ kind: "saved" });
+      });
+      const saveAction = vi
+        .fn<QuickAddInputs["saveAction"]>()
+        .mockResolvedValueOnce({
+          kind: "saved",
+          historyRequest: {
+            questId: FOX_GRIMOIRE.id,
+            listId: PASSAGE_ID.parse(PLANS_ID),
+            change: { kind: "undo", version: 3 },
+          },
+        })
+        .mockReturnValueOnce(next.promise);
+      await openQuickAdd({ saveAction });
+      const dialog = quickAdd.dialog();
+      await quickAdd.text().fill("Glaze the blue bowl");
+      await quickAdd.submitButton().click();
+
+      await expect
+        .element(dialog.getByRole("status"))
+        .toHaveTextContent(
+          QUICK_ADD_COPY.savedToPassage(OTHER_GRIMOIRE.name, "Plans"),
+        );
+
+      await quickAdd.text().fill("Fire on Friday");
+      await quickAdd.submitButton().click();
+
+      await expect
+        .element(dialog.getByRole(...named("button", QUICK_ADD_COPY.saving)))
+        .toBeDisabled();
+      await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
     });
 
     test("a refusal restores the draft and leaves focus ready for a keyboard retry", {

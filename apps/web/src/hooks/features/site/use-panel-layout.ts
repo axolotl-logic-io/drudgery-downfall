@@ -8,17 +8,19 @@ function usePanelLayout(
   canSlide: boolean,
 ): void {
   const shell = use(HeaderPanelContext)?.shell;
-  useLayoutEffect((): (() => void) | undefined => {
-    if (shell === undefined || shell === null) {
-      return undefined;
-    }
-    shell.toggleAttribute(`data-${panel}-open`, isOpen);
-    shell.toggleAttribute(`data-${panel}-slides`, canSlide);
-    return (): void => {
-      shell.removeAttribute(`data-${panel}-open`);
-      shell.removeAttribute(`data-${panel}-slides`);
-    };
+  // Change the attributes in place. Removing one between updates would drop
+  // the transition that slides the page.
+  useLayoutEffect(() => {
+    shell?.toggleAttribute(`data-${panel}-open`, isOpen);
+    shell?.toggleAttribute(`data-${panel}-slides`, canSlide);
   }, [panel, isOpen, shell, canSlide]);
+  useLayoutEffect(
+    () => (): void => {
+      shell?.removeAttribute(`data-${panel}-open`);
+      shell?.removeAttribute(`data-${panel}-slides`);
+    },
+    [panel, shell],
+  );
 }
 
 export { usePanelLayout };

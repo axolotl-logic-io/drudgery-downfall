@@ -2,6 +2,7 @@ import { useRouter } from "next/navigation";
 import {
   type TransitionStartFunction,
   useCallback,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -89,6 +90,11 @@ function useParagraphDraft(
   const clickedRef = useRef<HTMLElement | null>(null);
   const bypassRef = useRef(false);
   const intentRef = useRef<SaveIntent>({});
+  // Next.js keeps this page while another shows. Coming back guards the
+  // draft again.
+  useLayoutEffect(() => {
+    bypassRef.current = false;
+  }, []);
   const hydrated = useIsHydrated();
   const edit = useCallback((text: string): void => {
     bypassRef.current = false;
@@ -150,12 +156,12 @@ function useParagraphDraft(
             citations: citationChanges,
           };
           let change: ParagraphWrite;
-          if ("id" in target) {
-            if (version === undefined) {
-              setProblem(COPY.unavailable);
-              return;
-            }
-            change = { ...prose, id: target.id, version };
+          // A new paragraph has an id once its first save lands.
+          if (saved !== undefined && version !== undefined) {
+            change = { ...prose, id: saved.id, version };
+          } else if ("id" in target) {
+            setProblem(COPY.unavailable);
+            return;
           } else {
             change = { ...prose, after: target.after, inside: target.inside };
           }
@@ -262,9 +268,11 @@ function useParagraphDraft(
   const discardAndLeave = useCallback((): void => {
     if (leaving !== undefined) {
       setLeaving(undefined);
+      setDraft(saved?.text ?? "");
+      clearCitations();
       go(leaving);
     }
-  }, [go, leaving]);
+  }, [clearCitations, go, leaving, saved]);
 
   return {
     back,

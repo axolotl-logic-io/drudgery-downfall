@@ -42,7 +42,13 @@ function useEntry(
         return;
       }
       if ((await add(checked.text)) === "added") {
-        setText("");
+        // Keep what was typed while the item saved.
+        setText((current) => {
+          if (current === text) {
+            return "";
+          }
+          return current;
+        });
       }
       inputRef.current?.focus();
     },

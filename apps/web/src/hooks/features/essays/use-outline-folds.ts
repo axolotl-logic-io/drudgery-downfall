@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { foldsShowing } from "@/components/features/essays/outline-view.ts";
 import {
   NODE_ID,
@@ -41,6 +41,11 @@ function useOutlineFolds(key: string): OutlineFolds {
   if (chosen === undefined && isHydrated) {
     folds = preferences.decode(preferences.snapshot(key));
   }
+  // A save opens its section when it ends, by when the folds may have changed.
+  const latestRef = useRef(folds);
+  useLayoutEffect(() => {
+    latestRef.current = folds;
+  }, [folds]);
 
   const keep = useCallback(
     (next: ReadonlySet<string>): void => {
@@ -61,9 +66,9 @@ function useOutlineFolds(key: string): OutlineFolds {
   );
   const openTo = useCallback(
     (nodes: readonly OutlineNode[], parentId: NodeId | null): void => {
-      keep(foldsShowing(folds, nodes, parentId));
+      keep(foldsShowing(latestRef.current, nodes, parentId));
     },
-    [folds, keep],
+    [keep],
   );
   return { folds, toggle, openTo };
 }

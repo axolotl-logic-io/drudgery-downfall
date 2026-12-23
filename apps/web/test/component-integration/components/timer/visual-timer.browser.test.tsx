@@ -106,5 +106,22 @@ describe("visual Timer", () => {
         .poll(played)
         .toStrictEqual(effects("break-begins", "work-begins"));
     });
+
+    // The server's clock sets the start, and the browser's can be behind it.
+    test("a timer that starts seconds ahead of the browser's clock begins quietly", async () => {
+      const played = listenForSounds();
+      const { returnToTabAt } = await renderTimer(
+        FIFTY_TEN,
+        T - 2 * ONE_SECOND_MS,
+      );
+
+      await expect.element(phaseHeading("Work")).toBeVisible();
+
+      returnToTabAt(T - ONE_SECOND_MS);
+      returnToTabAt(T + ONE_SECOND_MS);
+
+      await expect.element(countdown()).toHaveTextContent("49:59");
+      expect(played()).toStrictEqual([]);
+    });
   });
 });

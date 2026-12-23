@@ -153,28 +153,31 @@ function GrimoiresBrowse({
       <FolioSection aria-labelledby={tableHeadingId}>
         <SectionHead id={tableHeadingId} title={GRIMOIRES_PAGE_COPY.all} />
         {listed.length === 0 && <Notice>{GRIMOIRES_PAGE_COPY.none}</Notice>}
-        <PinTable
-          labelledBy={tableHeadingId}
-          place="grimoires-table"
-          pinned={new Set(pinById.keys())}
-          onPin={pin}
-          rows={listed.map((entry) => {
-            const { quest, resting, passageCount, openTasks, activity } = entry;
-            return {
-              id: quest.id,
-              name: quest.name,
-              glyph: <GrimoireSeal quest={quest} resting={resting} />,
-              href: grimoirePath(quest.id),
-              marks: <GrimoireMarks quest={quest} resting={resting} />,
-              shows: GRIMOIRES_PAGE_COPY.contents(
-                passageCount,
-                openTasks,
-                activity,
-              ),
-              pinnable: quest.status === "active",
-            };
-          })}
-        />
+        {listed.length > 0 && (
+          <PinTable
+            labelledBy={tableHeadingId}
+            place="grimoires-table"
+            pinned={new Set(pinById.keys())}
+            onPin={pin}
+            rows={listed.map((entry) => {
+              const { quest, resting, passageCount, openTasks, activity } =
+                entry;
+              return {
+                id: quest.id,
+                name: quest.name,
+                glyph: <GrimoireSeal quest={quest} resting={resting} />,
+                href: grimoirePath(quest.id),
+                marks: <GrimoireMarks quest={quest} resting={resting} />,
+                shows: GRIMOIRES_PAGE_COPY.contents(
+                  passageCount,
+                  openTasks,
+                  activity,
+                ),
+                pinnable: quest.status === "active",
+              };
+            })}
+          />
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <NewGrimoire />
           <Button

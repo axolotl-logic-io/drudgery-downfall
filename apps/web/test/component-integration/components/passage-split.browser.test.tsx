@@ -121,5 +121,26 @@ describe("list split", () => {
         .element(status)
         .toHaveTextContent(`Task split into ${THIRD} tasks.`);
     });
+
+    test("removing the first part leaves focus on the part that takes its place", {
+      tags: ["keyboard-focus"],
+    }, async () => {
+      await render(list([task(SHOP)]));
+      const dialog = await openSplit();
+      await part(2).fill("Buy yeast");
+      await dialog
+        .getByRole(...named("button", PASSAGES_COPY.split.addPart))
+        .click();
+
+      await expect.element(part(THIRD)).toHaveFocus();
+
+      await dialog
+        .getByRole(...named("button", PASSAGES_COPY.split.removePart(1)))
+        .click();
+
+      await expect.element(part(THIRD)).not.toBeInTheDocument();
+      await expect.element(part(1)).toHaveValue("Buy yeast");
+      await expect.element(part(1)).toHaveFocus();
+    });
   });
 });

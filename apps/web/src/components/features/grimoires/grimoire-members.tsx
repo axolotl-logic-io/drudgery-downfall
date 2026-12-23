@@ -12,7 +12,7 @@ import { InviteForm } from "@/components/features/grimoires/grimoire-invite-form
 import { PersonRow } from "@/components/features/grimoires/grimoire-person-row.tsx";
 import { noteLeftGrimoire } from "@/components/features/grimoires/left-grimoire.ts";
 import { PassageHeader } from "@/components/features/passages/passage-heading.tsx";
-import { HOME_PATH } from "@/constants/shared/routes.ts";
+import { GRIMOIRES_PATH } from "@/constants/shared/routes.ts";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import type { SavedGrimoireAction } from "@/domain/features/grimoires/grimoire-action.ts";
 import type {
@@ -63,7 +63,7 @@ function GrimoireMembers({
         .then((saved) => {
           if (saved && person.id === viewer) {
             noteLeftGrimoire(quest.name);
-            router.replace(HOME_PATH);
+            router.replace(GRIMOIRES_PATH);
           }
         })
         .catch(() => undefined)

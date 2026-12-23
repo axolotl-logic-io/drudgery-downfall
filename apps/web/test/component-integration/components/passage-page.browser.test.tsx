@@ -43,6 +43,7 @@ const ERRANDS: Passage = {
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
+const ANOTHER_PAGE = "Another page";
 
 function task(
   text: string,
@@ -187,6 +188,52 @@ describe("use_case_grimoire_passages", () => {
       .element(
         page.getByText(PASSAGE_PAGE_COPY.added("Call the bank", TASKS.name)),
       )
+      .toBeVisible();
+  });
+
+  test("keeps a task typed while the one before it saves", async () => {
+    const add = holdAction(vi.mocked(changeTaskAction));
+    await renderPage();
+    await addBox().fill("Call the bank");
+    await userEvent.keyboard("{Enter}");
+    await add.called;
+    await addBox().fill("Water the plants");
+    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1));
+
+    await expect
+      .element(
+        page.getByText(PASSAGE_PAGE_COPY.added("Call the bank", TASKS.name)),
+      )
+      .toBeVisible();
+    await expect.element(addBox()).toHaveValue("Water the plants");
+  });
+
+  test("tells the user that Undo undid the change after they leave the list", {
+    tags: ["feedback-recovery"],
+  }, async () => {
+    vi.mocked(changeTaskAction).mockResolvedValueOnce(
+      savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 1),
+    );
+    const view = await render(shownPassage(ITEMS));
+    await addBox().fill("Call the bank");
+    await userEvent.keyboard("{Enter}");
+    const undo = page.getByRole(...named("button", PASSAGES_COPY.undo));
+
+    await expect.element(undo).toBeVisible();
+
+    await view.rerender(<p>{ANOTHER_PAGE}</p>);
+
+    await expect.element(addBox()).not.toBeInTheDocument();
+
+    const undone = holdAction(vi.mocked(changeTaskAction));
+    await undo.click();
+    await undone.called;
+    undone.answer(
+      savedWithHistory(GRIMOIRE_ID, TASKS.id, TASKS.version + 2, "redo"),
+    );
+
+    await expect
+      .element(page.getByText(PASSAGES_COPY.undoneChange))
       .toBeVisible();
   });
 

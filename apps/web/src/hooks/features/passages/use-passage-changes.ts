@@ -76,7 +76,11 @@ function usePassageChangeAction(): PassageChangeAction {
         action: {
           label: PASSAGES_COPY[kind],
           run: (): Promise<boolean> =>
-            save(history, { savedStatus, report: reportChange }),
+            save(history, {
+              savedStatus,
+              report: reportChange,
+              reportsLate: true,
+            }),
         },
       });
     },

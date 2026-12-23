@@ -149,4 +149,24 @@ describe("essay outline", () => {
     await expect.element(outline).toMatchTextContent(FLOODS_FIRST);
     await expect.element(handle).toHaveFocus();
   });
+
+  test("a section folded while a move saves stays folded", async () => {
+    const move = holdAction(vi.mocked(changeOutlineAction));
+    await render(shown());
+    const floods = page.getByRole(...named("button", FLOODS.name));
+    page
+      .getByRole(...named("button", REORDER_COPY.reorder(SECOND.content)))
+      .element()
+      .focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await move.called;
+    await floods.click();
+
+    await expect.element(floods).toHaveAttribute("aria-expanded", "false");
+
+    move.answer({ kind: "saved" });
+
+    await expect.element(page.getByText(ESSAY_COPY.moved)).toBeInTheDocument();
+    await expect.element(floods).toHaveAttribute("aria-expanded", "false");
+  });
 });

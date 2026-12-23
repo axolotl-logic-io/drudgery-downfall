@@ -28,7 +28,6 @@ import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
-import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { checkQuickAddText } from "@/util/features/passages/quick-add.ts";
 
 type SaveQuickAdd = (
@@ -102,13 +101,12 @@ function QuickAddForm({
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const addsCheckedOff = checkedOff && chosenPassage?.type === "task";
   const { run } = useGrimoireAction(saveAction, QUICK_ADD_COPY.failed);
-  const show = useNotification();
   const { report } = usePassageChangeAction();
   useEffect(
     () => (): void => {
-      show(undefined);
+      report({});
     },
-    [show],
+    [report],
   );
   const changeCheckedOff = useCallback(
     (event: ChangeEvent<HTMLInputElement>): void => {
@@ -124,23 +122,14 @@ function QuickAddForm({
         request = { ...request, checkedOff: true };
         savedTo = QUICK_ADD_COPY.savedCheckedOff;
       }
-      show(undefined);
+      report({});
       return run(request, {
         savedStatus: savedTo(chosen?.name ?? "", chosenPassage?.name ?? ""),
         formProblem: refuse,
         report,
       });
     },
-    [
-      addsCheckedOff,
-      chosen,
-      chosenId,
-      chosenPassage,
-      listId,
-      report,
-      run,
-      show,
-    ],
+    [addsCheckedOff, chosen, chosenId, chosenPassage, listId, report, run],
   );
   return (
     <TaskComposer

@@ -110,8 +110,9 @@ function useSplitParts({
   const remove = useCallback(
     (key: number): void => {
       const index = parts.findIndex((part) => part.key === key);
-      focusRef.current = parts[Math.max(index - 1, 0)]?.key;
-      setParts(parts.filter((part) => part.key !== key));
+      const remaining = parts.filter((part) => part.key !== key);
+      focusRef.current = remaining[Math.max(index - 1, 0)]?.key;
+      setParts(remaining);
     },
     [parts],
   );

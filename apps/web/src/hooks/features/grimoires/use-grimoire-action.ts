@@ -21,6 +21,9 @@ interface Outcome<Saved extends SavedGrimoireAction = SavedGrimoireAction> {
   readonly refused?: () => void;
   readonly formProblem?: ((problem: string) => void) | undefined;
   readonly report?: (feedback: Feedback<Saved>) => void;
+  // Reports the answer even after the visit ends, for Undo in a notification
+  // that outlasts the control that made the change.
+  readonly reportsLate?: boolean;
 }
 
 interface Visit {
@@ -49,6 +52,19 @@ interface EditState {
   readonly visit: Visit;
   readonly pending: number;
   readonly problem?: string | undefined;
+}
+
+function answered<Saved extends SavedGrimoireAction>(
+  result: GrimoireActionResult<Saved>,
+  { savedStatus, formProblem }: Outcome<Saved>,
+): Feedback<Saved> {
+  if (result.kind === "saved") {
+    return { status: result.message ?? savedStatus, saved: result };
+  }
+  if (formProblem === undefined) {
+    return { problem: result.text };
+  }
+  return {};
 }
 
 async function send<Request, Saved extends SavedGrimoireAction>(
@@ -131,17 +147,10 @@ function useGrimoireAction<
               return { ...current, pending: current.pending - 1 };
             });
             startTransition(() => {
-              let next: Feedback<Saved> = {};
+              const next = answered(result, outcome);
               if (result.kind === "saved") {
-                next = {
-                  status: result.message ?? outcome.savedStatus,
-                  saved: result,
-                };
                 outcome.keep?.(result);
               } else {
-                if (outcome.formProblem === undefined) {
-                  next = { problem: result.text };
-                }
                 outcome.refused?.();
                 outcome.formProblem?.(result.text);
               }
@@ -153,6 +162,8 @@ function useGrimoireAction<
                 return { ...current, problem: next.problem };
               });
             });
+          } else if (outcome.reportsLate === true) {
+            outcome.report?.(answered(result, outcome));
           }
           resolve(result.kind === "saved");
         });
