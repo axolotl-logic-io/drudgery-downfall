@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type {
@@ -86,11 +86,11 @@ function useParagraphContext(
   const mode =
     context === undefined && isHydrated ? readContext() : (context ?? "none");
 
-  const selectContext = useCallback((choice: ContextMode): void => {
+  function selectContext(choice: ContextMode): void {
     setContext(choice);
     rememberContext(choice);
     setSheet(false);
-  }, []);
+  }
   return {
     previous,
     next,

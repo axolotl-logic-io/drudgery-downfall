@@ -6,7 +6,6 @@ import {
   type JSX,
   type RefObject,
   type SyntheticEvent,
-  useCallback,
   useEffectEvent,
   useId,
   useLayoutEffect,
@@ -157,69 +156,54 @@ function ParagraphField({
     );
   }, [busy, citations, draft, fieldRef, selectedMarker]);
 
-  const input = useCallback(
-    (event: SyntheticEvent<HTMLDivElement>): void => {
-      if (composingRef.current === false) {
-        onText(readProse(event.currentTarget));
-      }
-    },
-    [onText],
-  );
-  const startComposition = useCallback((): void => {
+  function input(event: SyntheticEvent<HTMLDivElement>): void {
+    if (composingRef.current === false) {
+      onText(readProse(event.currentTarget));
+    }
+  }
+  function startComposition(): void {
     composingRef.current = true;
-  }, []);
-  const endComposition = useCallback(
-    (event: SyntheticEvent<HTMLDivElement>): void => {
-      composingRef.current = false;
-      input(event);
-    },
-    [input],
-  );
-  const paste = useCallback(
-    (event: ClipboardEvent<HTMLDivElement>): void => {
-      event.preventDefault();
-      const selection = globalThis.getSelection();
-      if (busy || selection === null || selection.rangeCount === 0) {
-        return;
-      }
-      // Paste plain text at the selection. Strip marker delimiters from
-      // external text.
-      const { currentTarget } = event;
-      const range = selection.getRangeAt(0);
-      if (!currentTarget.contains(range.commonAncestorContainer)) {
-        return;
-      }
-      insertPlainText(
-        range,
-        selection,
-        plainProse(event.clipboardData.getData("text/plain")),
-      );
-      onText(readProse(currentTarget));
-    },
-    [busy, onText],
-  );
-  const drop = useCallback(
-    (event: DragEvent<HTMLDivElement>): void => {
-      event.preventDefault();
-      const text = plainProse(event.dataTransfer.getData("text/plain"));
-      const selection = document.getSelection();
-      if (busy || text === "" || selection === null) {
-        return;
-      }
-      const { currentTarget: field, clientX, clientY } = event;
-      const range = dropRange(field, clientX, clientY);
-      field.focus();
-      insertPlainText(range, selection, text);
-      onText(readProse(field));
-    },
-    [busy, onText],
-  );
-  const rememberCaret = useCallback(
-    (event: SyntheticEvent<HTMLDivElement>): void => {
-      onCaret(paragraphCaret(event.currentTarget));
-    },
-    [onCaret],
-  );
+  }
+  function endComposition(event: SyntheticEvent<HTMLDivElement>): void {
+    composingRef.current = false;
+    input(event);
+  }
+  function paste(event: ClipboardEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    const selection = globalThis.getSelection();
+    if (busy || selection === null || selection.rangeCount === 0) {
+      return;
+    }
+    // Paste plain text at the selection. Strip marker delimiters from
+    // external text.
+    const { currentTarget } = event;
+    const range = selection.getRangeAt(0);
+    if (!currentTarget.contains(range.commonAncestorContainer)) {
+      return;
+    }
+    insertPlainText(
+      range,
+      selection,
+      plainProse(event.clipboardData.getData("text/plain")),
+    );
+    onText(readProse(currentTarget));
+  }
+  function drop(event: DragEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    const text = plainProse(event.dataTransfer.getData("text/plain"));
+    const selection = document.getSelection();
+    if (busy || text === "" || selection === null) {
+      return;
+    }
+    const { currentTarget: field, clientX, clientY } = event;
+    const range = dropRange(field, clientX, clientY);
+    field.focus();
+    insertPlainText(range, selection, text);
+    onText(readProse(field));
+  }
+  function rememberCaret(event: SyntheticEvent<HTMLDivElement>): void {
+    onCaret(paragraphCaret(event.currentTarget));
+  }
   const activateCitation = useEffectEvent((event: MouseEvent): void => {
     if (event.target instanceof Element) {
       const chip = event.target.closest("button");

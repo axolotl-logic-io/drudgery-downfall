@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { ParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
@@ -24,44 +23,38 @@ function useParagraphNavigation(
   { previous, next }: Pick<ParagraphContext, "previous" | "next">,
 ): ParagraphNavigation {
   const saveBeforeNavigation = dirty || conflict !== undefined;
-  const move = useCallback(
-    (
-      direction: "previous" | "next",
-      paragraph: ParagraphView | undefined,
-    ): void => {
-      if (paragraph !== undefined) {
-        if (saveBeforeNavigation) {
-          save({ destination: { kind: direction } });
-        } else {
-          open(paragraph.id);
-        }
-      }
-    },
-    [open, save, saveBeforeNavigation],
-  );
-
-  const openContext = useCallback(
-    (paragraph: ParagraphView): void => {
+  function move(
+    direction: "previous" | "next",
+    paragraph: ParagraphView | undefined,
+  ): void {
+    if (paragraph !== undefined) {
       if (saveBeforeNavigation) {
-        save({
-          destination: {
-            kind: "route",
-            href: paragraphPath(address, { id: paragraph.id }),
-          },
-        });
+        save({ destination: { kind: direction } });
       } else {
         open(paragraph.id);
       }
-    },
-    [address, open, save, saveBeforeNavigation],
-  );
+    }
+  }
 
-  const movePrevious = useCallback((): void => {
+  function openContext(paragraph: ParagraphView): void {
+    if (saveBeforeNavigation) {
+      save({
+        destination: {
+          kind: "route",
+          href: paragraphPath(address, { id: paragraph.id }),
+        },
+      });
+    } else {
+      open(paragraph.id);
+    }
+  }
+
+  function movePrevious(): void {
     move("previous", previous);
-  }, [move, previous]);
-  const moveNext = useCallback((): void => {
+  }
+  function moveNext(): void {
     move("next", next);
-  }, [move, next]);
+  }
   return { openContext, movePrevious, moveNext };
 }
 

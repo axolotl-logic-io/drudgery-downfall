@@ -75,16 +75,13 @@ function usePinSaver<
       }),
     [changePins, request],
   );
-  const pin = useCallback(
-    (id: Id, isPinned: boolean): void => {
-      if (!isPinned) {
-        unpinnedRef.current = id;
-      }
-      const change = { kind: "pin", id, pinned: isPinned } as const;
-      reportAsyncEventFailure(save(change, () => write(change)));
-    },
-    [save, write],
-  );
+  function pin(id: Id, isPinned: boolean): void {
+    if (!isPinned) {
+      unpinnedRef.current = id;
+    }
+    const change = { kind: "pin", id, pinned: isPinned } as const;
+    reportAsyncEventFailure(save(change, () => write(change)));
+  }
   const move = useCallback(
     (
       id: string,

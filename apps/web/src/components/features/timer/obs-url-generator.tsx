@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type JSX, useCallback, useLayoutEffect, useState } from "react";
+import { type JSX, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { buttonAppearance } from "@/components/base/button-appearance.ts";
 import { DialogActions } from "@/components/base/dialog-actions.tsx";
@@ -83,12 +83,12 @@ function ObsUrlGenerator({
     return forget;
   }, [opened, forget, url]);
 
-  const changeTheme = useCallback((value: string): void => {
+  function changeTheme(value: string): void {
     setSelected(parseTimerTheme(value));
-  }, []);
-  const close = useCallback((): void => {
+  }
+  function close(): void {
     setOpened(false);
-  }, []);
+  }
 
   return (
     <FormDialog

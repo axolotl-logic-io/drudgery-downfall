@@ -2,7 +2,6 @@ import {
   type ChangeEvent,
   type RefObject,
   type SubmitEvent,
-  useCallback,
   useRef,
   useState,
 } from "react";
@@ -28,32 +27,29 @@ function useEntry(
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | undefined>();
   const inputRef = useRef<HTMLInputElement>(null);
-  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+  function change(event: ChangeEvent<HTMLInputElement>): void {
     setText(event.currentTarget.value);
     setProblem(undefined);
-  }, []);
-  const submit = useCallback(
-    async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
-      event.preventDefault();
-      const checked = validate(text);
-      if ("problem" in checked) {
-        setProblem(checked.problem);
-        inputRef.current?.focus();
-        return;
-      }
-      if ((await add(checked.text)) === "added") {
-        // Keep what was typed while the item saved.
-        setText((current) => {
-          if (current === text) {
-            return "";
-          }
-          return current;
-        });
-      }
+  }
+  async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    const checked = validate(text);
+    if ("problem" in checked) {
+      setProblem(checked.problem);
       inputRef.current?.focus();
-    },
-    [add, text, validate],
-  );
+      return;
+    }
+    if ((await add(checked.text)) === "added") {
+      // Keep what was typed while the item saved.
+      setText((current) => {
+        if (current === text) {
+          return "";
+        }
+        return current;
+      });
+    }
+    inputRef.current?.focus();
+  }
   return { text, problem, inputRef, change, submit };
 }
 

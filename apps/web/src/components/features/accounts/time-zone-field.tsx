@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useState } from "react";
 import { SelectField } from "@/components/base/field.tsx";
 import { localTimeZone } from "@/components/features/accounts/time-zone.ts";
 import { DEFAULT_TIME_ZONE } from "@/constants/features/accounts/accounts.ts";
@@ -22,9 +22,9 @@ function TimeZoneField({
   const [chosen, setChosen] = useState<string | undefined>(undefined);
   const isHydrated = useIsHydrated();
   const settling = useSettling();
-  const choose = useCallback((timeZone: string): void => {
+  function choose(timeZone: string): void {
     setChosen(timeZone);
-  }, []);
+  }
   let value = chosen ?? saved;
   if (value === undefined && isHydrated) {
     value = localTimeZone(choices);

@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type RefObject, useCallback, useRef } from "react";
+import { type JSX, type RefObject, useRef } from "react";
 import {
   ActionsMenu,
   MenuAction,
@@ -22,9 +22,9 @@ function RepeatAction({
   readonly cadence: Cadence;
   readonly onChange: (cadence: Cadence) => void;
 }): JSX.Element {
-  const repeat = useCallback((): void => {
+  function repeat(): void {
     onChange(cadence);
-  }, [cadence, onChange]);
+  }
   return (
     <MenuAction icon="repeat" onSelect={repeat} value={cadence}>
       {CADENCE_COPY.repeat(cadence)}
@@ -52,23 +52,20 @@ function CadenceMenu({
   readonly inAddBox?: boolean;
 }): JSX.Element {
   const selectedRef = useRef<boolean>(false);
-  const choose = useCallback(
-    (next: Cadence | undefined): void => {
-      selectedRef.current = true;
-      onChange(next);
-    },
-    [onChange],
-  );
-  const oneOff = useCallback((): void => {
+  function choose(next: Cadence | undefined): void {
+    selectedRef.current = true;
+    onChange(next);
+  }
+  function oneOff(): void {
     choose(undefined);
-  }, [choose]);
-  const focusAfterClose = useCallback((): HTMLElement | null | true => {
+  }
+  function focusAfterClose(): HTMLElement | null | true {
     if (selectedRef.current) {
       selectedRef.current = false;
       return inputRef.current;
     }
     return true;
-  }, [inputRef]);
+  }
   const label = CADENCE_COPY.choice(cadence);
   const wide = useIsWideScreen();
   const align: "start" | "end" =

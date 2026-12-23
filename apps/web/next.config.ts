@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: false,
+  // Memoizes components and hooks, so the source needs a useCallback only where
+  // an effect or a store depends on the function's identity.
+  reactCompiler: true,
   // The session gate needs to distinguish a segment prefetch from navigation.
   skipProxyUrlNormalize: true,
   // `next dev` would otherwise write its Next.js rules into apps/web/AGENTS.md
@@ -43,6 +46,8 @@ const nextConfig: NextConfig = {
     // upgrades are deliberate changes, with advisories reported by CI audits.
     agentUpgrade: false,
     globalNotFound: true,
+    // Runs React Compiler inside Turbopack, without its Babel plugin.
+    turbopackRustReactCompiler: true,
     // The header and page render together. Validate instant navigation only
     // for segments that explicitly opt in.
     instantInsights: { validationLevel: "manual-warning" },

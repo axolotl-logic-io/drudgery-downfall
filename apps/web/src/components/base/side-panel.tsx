@@ -7,7 +7,6 @@ import {
   type ReactNode,
   type RefObject,
   type SyntheticEvent,
-  useCallback,
   useId,
   useLayoutEffect,
   useRef,
@@ -156,52 +155,43 @@ function SidePanel({
     focusOnChangeRef.current = undefined;
   }, [dialogRef, open, wide]);
 
-  const expand = useCallback((): void => {
+  function expand(): void {
     triggerRef.current?.focus({ preventScroll: true });
     focusOnChangeRef.current = "close";
     slideFromNow(dialogRef.current);
     onOpenChange(true);
-  }, [dialogRef, onOpenChange]);
-  const collapse = useCallback((): void => {
+  }
+  function collapse(): void {
     focusOnChangeRef.current = "trigger";
     slideFromNow(dialogRef.current);
     onOpenChange(false);
-  }, [dialogRef, onOpenChange]);
-  const cancel = useCallback(
-    (event: SyntheticEvent<HTMLDialogElement>): void => {
-      if (event.target === event.currentTarget) {
-        event.preventDefault();
-        if (event.currentTarget.querySelector("[data-dialog-shade]") === null) {
-          collapse();
-        }
-      }
-    },
-    [collapse],
-  );
-  const closeFromHeading = useCallback(
-    (event: MouseEvent<HTMLLabelElement>): void => {
-      // Native label activation can focus the close button during its slide
-      // out, after the panel has returned focus to the opening toggle.
+  }
+  function cancel(event: SyntheticEvent<HTMLDialogElement>): void {
+    if (event.target === event.currentTarget) {
       event.preventDefault();
-      collapse();
-    },
-    [collapse],
-  );
+      if (event.currentTarget.querySelector("[data-dialog-shade]") === null) {
+        collapse();
+      }
+    }
+  }
+  function closeFromHeading(event: MouseEvent<HTMLLabelElement>): void {
+    // Native label activation can focus the close button during its slide
+    // out, after the panel has returned focus to the opening toggle.
+    event.preventDefault();
+    collapse();
+  }
 
   // Links and Quick Add can close the dialog before their next action.
-  const syncClosed = useCallback(
-    (event: SyntheticEvent<HTMLDialogElement>): void => {
-      if (
-        activeRef.current &&
-        open &&
-        event.target === event.currentTarget &&
-        !event.currentTarget.open
-      ) {
-        onOpenChange(false);
-      }
-    },
-    [onOpenChange, open],
-  );
+  function syncClosed(event: SyntheticEvent<HTMLDialogElement>): void {
+    if (
+      activeRef.current &&
+      open &&
+      event.target === event.currentTarget &&
+      !event.currentTarget.open
+    ) {
+      onOpenChange(false);
+    }
+  }
 
   const icon: IconName = side === "left" ? "menu" : (tabIcon ?? "sidebar");
 

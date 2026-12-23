@@ -182,6 +182,8 @@
             "useReactNativePlatformComponents": "off"
           },
           "performance": {
+            // React Compiler keeps functions stable where that saves a render.
+            "noJsxPropsBind": "off",
             // Solid only:
             "useSolidForComponent": "off",
             // Vue only:

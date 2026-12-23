@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useOptimistic } from "react";
+import { type JSX, useOptimistic } from "react";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
@@ -236,21 +236,18 @@ function StreakTable({
   const { start } = useGrimoireAction(markTaskPeriodAction);
   const changes = usePassageChangeAction();
   const { report } = changes;
-  const onMark = useCallback(
-    (change: Mark): void => {
-      const savedStatus: string = change.done
-        ? PASSAGES_COPY.checkedOff
-        : PASSAGES_COPY.unchecked;
-      start(change, {
-        savedStatus,
-        show: () => {
-          showMark(change);
-        },
-        report,
-      });
-    },
-    [report, showMark, start],
-  );
+  function onMark(change: Mark): void {
+    const savedStatus: string = change.done
+      ? PASSAGES_COPY.checkedOff
+      : PASSAGES_COPY.unchecked;
+    start(change, {
+      savedStatus,
+      show: () => {
+        showMark(change);
+      },
+      report,
+    });
+  }
 
   return (
     <Stack gap={1} className="@container" data-settling={settling}>

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type ChangeEvent,
-  type JSX,
-  type RefObject,
-  useCallback,
-  useState,
-} from "react";
+import { type ChangeEvent, type JSX, type RefObject, useState } from "react";
 import { TextField } from "@/components/base/field.tsx";
 import { FieldHint } from "@/components/base/field-hint.tsx";
 import { paragraphGoal } from "@/components/features/essays/essay-goal.ts";
@@ -22,9 +16,9 @@ function EssayWordGoalField({
   readonly initialValue: string;
 }): JSX.Element {
   const [value, setValue] = useState(initialValue);
-  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+  function change(event: ChangeEvent<HTMLInputElement>): void {
     setValue(event.currentTarget.value);
-  }, []);
+  }
   const { data: wordGoal } = ESSAY_WORD_GOAL.safeParse(value);
   const preview =
     wordGoal !== undefined && wordGoal !== null

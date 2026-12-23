@@ -41,23 +41,17 @@ function NameEditor({
   readonly onCancel: () => void;
 }): JSX.Element {
   const [draft, setDraft] = useState(name ?? "");
-  const save = useCallback(
-    async (previous: FormState, sent: FormData): Promise<FormState> => {
-      const result = await setNameAction(previous, sent);
-      if (result.kind === "saved") {
-        onSaved();
-      }
-      return result;
-    },
-    [onSaved],
-  );
+  async function save(previous: FormState, sent: FormData): Promise<FormState> {
+    const result = await setNameAction(previous, sent);
+    if (result.kind === "saved") {
+      onSaved();
+    }
+    return result;
+  }
   const { state, form, pending } = useFormAction(save, IDLE, saveFailed);
-  const updateDraft = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      setDraft(event.target.value);
-    },
-    [],
-  );
+  function updateDraft(event: ChangeEvent<HTMLInputElement>): void {
+    setDraft(event.target.value);
+  }
   const focusField = useCallback(
     (field: HTMLInputElement | null): void => {
       if (focus) {
@@ -119,14 +113,14 @@ export function NameForm({
     notify(undefined);
     setEditing(true);
   }, [notify]);
-  const close = useCallback((): void => {
+  function close(): void {
     restoreFocusRef.current = true;
     setEditing(false);
-  }, []);
-  const closeSaved = useCallback((): void => {
+  }
+  function closeSaved(): void {
     notify(ACCOUNT_COPY.nameSaved);
     close();
-  }, [close, notify]);
+  }
   let shown: JSX.Element;
   if (editing === true || name === undefined) {
     shown = (

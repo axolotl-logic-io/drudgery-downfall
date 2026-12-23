@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useRef } from "react";
+import { type JSX, useRef } from "react";
 import {
   signOutAction,
   signOutEverywhereAction,
@@ -30,9 +30,9 @@ export function SignOutButtons(): JSX.Element {
     signOutFailed,
   );
   const everywhereFormRef = useRef<HTMLFormElement>(null);
-  const signOutEverywhere = useCallback((): void => {
+  function signOutEverywhere(): void {
     everywhereFormRef.current?.requestSubmit();
-  }, []);
+  }
 
   return (
     <Stack gap={4}>

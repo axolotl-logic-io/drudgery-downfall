@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type ReactNode,
-  use,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type ReactNode, use, useRef, useState } from "react";
 import { SidePanel } from "@/components/base/side-panel.tsx";
 import { Stack } from "@/components/base/stack.tsx";
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
@@ -49,13 +42,10 @@ function GrimoireSidePanel({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [slides, setSlides] = useState(false);
   usePanelLayout("quest", open, slides);
-  const changeOpen = useCallback(
-    (shouldOpen: boolean): void => {
-      setChoice({ location, expanded: shouldOpen });
-      setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
-    },
-    [location],
-  );
+  function changeOpen(shouldOpen: boolean): void {
+    setChoice({ location, expanded: shouldOpen });
+    setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
+  }
   return (
     <div
       className="quest-layout flex min-w-0 flex-1 flex-col motion-safe:data-[slides=true]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--quest-dock-inset)"

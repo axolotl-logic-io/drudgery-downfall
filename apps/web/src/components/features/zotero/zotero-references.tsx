@@ -114,21 +114,18 @@ function ZoteroReferences({
       ),
     [listId, questId, request, showChange],
   );
-  const edit = useCallback(
-    (change: ReferenceChange): void => {
-      if (change.kind === "bury") {
-        let targetId = change.id;
-        if (change.buried) {
-          const { open } = view;
-          const index = open.findIndex(({ id }) => id === change.id);
-          targetId = (open[index + 1] ?? open[index - 1])?.id ?? change.id;
-        }
-        setRequestedFocus({ change, targetId });
+  function edit(change: ReferenceChange): void {
+    if (change.kind === "bury") {
+      let targetId = change.id;
+      if (change.buried) {
+        const { open } = view;
+        const index = open.findIndex(({ id }) => id === change.id);
+        targetId = (open[index + 1] ?? open[index - 1])?.id ?? change.id;
       }
-      reportAsyncEventFailure(save(change));
-    },
-    [save, view],
-  );
+      setRequestedFocus({ change, targetId });
+    }
+    reportAsyncEventFailure(save(change));
+  }
   const move = useCallback(
     (id: string, before: string | undefined): Promise<boolean> =>
       save({ kind: "move", id, before }),

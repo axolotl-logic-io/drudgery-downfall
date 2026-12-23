@@ -41,47 +41,41 @@ function SplitDialog({
 }): JSX.Element {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const clearFailed = useCallback((): void => {
+  function clearFailed(): void {
     setFailed(false);
-  }, []);
+  }
   const { formRef, parts, change, paste, add, remove, check } = useSplitParts({
     maxParts: SPLIT_PARTS.max,
     validate: TASK_EDITOR.validate,
     onWrite: clearFailed,
   });
-  const submit = useCallback(
-    async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
-      event.preventDefault();
-      if (saving === true) {
-        return;
-      }
-      const texts = check();
-      if (texts === undefined) {
-        return;
-      }
-      setSaving(true);
-      setFailed(false);
-      let wasSaved: boolean;
-      try {
-        wasSaved = await onSplit(texts);
-      } catch {
-        wasSaved = false;
-      }
-      setSaving(false);
-      if (wasSaved) {
-        onOpenChange(false);
-        return;
-      }
-      setFailed(true);
-    },
-    [check, onOpenChange, onSplit, saving],
-  );
-  const submitSplit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      reportAsyncEventFailure(submit(event));
-    },
-    [submit],
-  );
+  async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (saving === true) {
+      return;
+    }
+    const texts = check();
+    if (texts === undefined) {
+      return;
+    }
+    setSaving(true);
+    setFailed(false);
+    let wasSaved: boolean;
+    try {
+      wasSaved = await onSplit(texts);
+    } catch {
+      wasSaved = false;
+    }
+    setSaving(false);
+    if (wasSaved) {
+      onOpenChange(false);
+      return;
+    }
+    setFailed(true);
+  }
+  function submitSplit(event: SubmitEvent<HTMLFormElement>): void {
+    reportAsyncEventFailure(submit(event));
+  }
   // The first part takes focus, ready to write in.
   const focusFirstPart = useCallback((popup: HTMLDivElement): boolean => {
     popup.querySelector<HTMLElement>("[data-part]")?.focus();

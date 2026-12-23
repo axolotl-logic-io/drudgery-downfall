@@ -63,11 +63,9 @@ function TaskDialog({
     }
   }
 
-  const validate = useCallback(
-    (text: string): ReturnType<EditorOptions["validate"]> =>
-      validateNewText(contents, text, initial),
-    [contents, initial],
-  );
+  function validate(text: string): ReturnType<EditorOptions["validate"]> {
+    return validateNewText(contents, text, initial);
+  }
   const save = useCallback(
     ({ text, cadence }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       let change: TaskChange;

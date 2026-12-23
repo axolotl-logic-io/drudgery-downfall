@@ -4,7 +4,6 @@ import {
   type JSX,
   type ReactNode,
   type RefObject,
-  useCallback,
   useRef,
   useState,
 } from "react";
@@ -65,19 +64,19 @@ function PassageTasks(props: PassageProps): JSX.Element {
     sectionRef,
     addRef,
   });
-  const startAdding = useCallback((): void => {
+  function startAdding(): void {
     setItemDialog({ kind: "add" });
-  }, []);
-  const editItem = useCallback((item: Task, opener: HTMLElement): void => {
+  }
+  function editItem(item: Task, opener: HTMLElement): void {
     setItemDialog({ kind: "edit", item, opener });
-  }, []);
-  const closeItemDialog = useCallback((): void => {
+  }
+  function closeItemDialog(): void {
     setItemDialog(undefined);
-  }, []);
+  }
   const match = props.view === "matches" ? props.query : "";
   const layout: "rows" | "cards" = type === "tally" ? "cards" : "rows";
-  const row = useCallback(
-    (item: Task): JSX.Element => (
+  function row(item: Task): JSX.Element {
+    return (
       <TaskRow
         key={item.id}
         item={item}
@@ -92,59 +91,44 @@ function PassageTasks(props: PassageProps): JSX.Element {
         showMove={showMove}
         onEdit={editItem}
       />
-    ),
-    [
-      busy,
-      editItem,
-      layout,
-      list,
-      run,
-      match,
-      isOnGrimoires,
-      showMove,
-      shouldShowNumber,
-      tallyCardOf,
-    ],
-  );
-  const group = useCallback(
-    (
-      rows: readonly Task[],
-      label: string,
-      order: "reorderable" | "fixed" = "fixed",
-    ): JSX.Element | null => {
-      let onMove: typeof place | undefined;
-      let zone: ReorderZone | undefined;
-      if (order === "reorderable") {
-        onMove = place;
-        // A pinned passage's tasks move to and from the other pinned
-        // passages, even while it has none.
-        if (view === "pinned") {
-          zone = { key: list.id, area: sectionRef, transfer };
-        }
+    );
+  }
+  function group(
+    rows: readonly Task[],
+    label: string,
+    order: "reorderable" | "fixed" = "fixed",
+  ): JSX.Element | null {
+    let onMove: typeof place | undefined;
+    let zone: ReorderZone | undefined;
+    if (order === "reorderable") {
+      onMove = place;
+      // A pinned passage's tasks move to and from the other pinned
+      // passages, even while it has none.
+      if (view === "pinned") {
+        zone = { key: list.id, area: sectionRef, transfer };
       }
-      if (rows.length === 0 && zone === undefined) {
-        return null;
-      }
-      return (
-        <ReorderableList
-          label={label}
-          className={mergeClasses(
-            "flex min-w-0 flex-col font-body text-base",
-            layout === "rows" && "divide-y divide-line/40",
-            layout === "cards" && "grid grid-cols-editable-cards gap-3",
-            view === "pinned" && "py-1",
-            rows.length === 0 && "hidden",
-          )}
-          layout={layout}
-          onMove={onMove}
-          zone={zone}
-        >
-          {rows.map(row)}
-        </ReorderableList>
-      );
-    },
-    [layout, list.id, place, row, transfer, view],
-  );
+    }
+    if (rows.length === 0 && zone === undefined) {
+      return null;
+    }
+    return (
+      <ReorderableList
+        label={label}
+        className={mergeClasses(
+          "flex min-w-0 flex-col font-body text-base",
+          layout === "rows" && "divide-y divide-line/40",
+          layout === "cards" && "grid grid-cols-editable-cards gap-3",
+          view === "pinned" && "py-1",
+          rows.length === 0 && "hidden",
+        )}
+        layout={layout}
+        onMove={onMove}
+        zone={zone}
+      >
+        {rows.map(row)}
+      </ReorderableList>
+    );
+  }
   let body: JSX.Element | null;
   if (props.view === "pinned" || props.view === "grimoires") {
     const shown = shownItems(list, items);

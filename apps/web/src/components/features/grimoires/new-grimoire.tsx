@@ -73,18 +73,15 @@ function NewGrimoire(): JSX.Element {
   const [entered, setEntered] = useState<Entered>(NOTHING_ENTERED);
   const [problem, setProblem] = useState<string | undefined>();
   const submissionRef = useRef<string | undefined>(undefined);
-  const changeOpen = useCallback(
-    (shouldOpen: boolean): void => {
-      if (shouldOpen && starting) {
-        return;
-      }
-      submissionRef.current = undefined;
-      setEntered(NOTHING_ENTERED);
-      setProblem(undefined);
-      setOpen(shouldOpen);
-    },
-    [starting],
-  );
+  function changeOpen(shouldOpen: boolean): void {
+    if (shouldOpen && starting) {
+      return;
+    }
+    submissionRef.current = undefined;
+    setEntered(NOTHING_ENTERED);
+    setProblem(undefined);
+    setOpen(shouldOpen);
+  }
   const start = useCallback((event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const details = enteredIn(event.currentTarget);

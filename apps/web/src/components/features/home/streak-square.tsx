@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type JSX, useCallback } from "react";
+import type { ComponentProps, JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { CheckSquare } from "@/components/base/check-square.tsx";
 import { Icon } from "@/components/base/icon.tsx";
@@ -59,9 +59,9 @@ function StreakSquare({
   ) => void;
 }): JSX.Element {
   const isDone = mark === "done";
-  const toggle = useCallback((): void => {
+  function toggle(): void {
     onMark({ questId, number, date, done: !isDone });
-  }, [onMark, questId, number, date, isDone]);
+  }
   const period = periodName(cadence, date);
   let square = (
     <CheckSquare mark={STREAK_MARK_STYLE[mark]}>

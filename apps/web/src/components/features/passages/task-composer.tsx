@@ -140,25 +140,25 @@ function TaskComposer({
     inputRef.current?.focus();
   }, []);
 
-  const write = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+  function write(event: ChangeEvent<HTMLInputElement>): void {
     setText(event.currentTarget.value);
     setInvalid(undefined);
     setProblem(undefined);
-  }, []);
-  const changeOpen = useCallback((shouldOpen: boolean): void => {
+  }
+  function changeOpen(shouldOpen: boolean): void {
     if (savingRef.current) {
       return;
     }
     setOpen(shouldOpen);
-  }, []);
+  }
   const closeFocus = dialog?.onCloseAutoFocus;
-  const reset = useCallback((): boolean | HTMLElement => {
+  function reset(): boolean | HTMLElement {
     setText(initial);
     setInvalid(undefined);
     setProblem(undefined);
     setCadence(defaultCadence);
     return closeFocus?.() ?? true;
-  }, [closeFocus, defaultCadence, initial]);
+  }
   const opened = useCallback((): boolean => {
     focusText();
     if (initial !== "") {
@@ -167,50 +167,47 @@ function TaskComposer({
     return false;
   }, [focusText, initial]);
   const isRepeatForm = dialog === undefined;
-  const send = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      if (busy === true || savingRef.current) {
-        return;
-      }
-      const checked = validate(text);
-      if ("problem" in checked) {
-        setInvalid(checked.problem);
-        focusText();
-        return;
-      }
-      setInvalid(undefined);
-      setProblem(undefined);
+  function send(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (busy === true || savingRef.current) {
+      return;
+    }
+    const checked = validate(text);
+    if ("problem" in checked) {
+      setInvalid(checked.problem);
+      focusText();
+      return;
+    }
+    setInvalid(undefined);
+    setProblem(undefined);
 
-      savingRef.current = true;
-      setSaving(true);
-      if (isRepeatForm) {
+    savingRef.current = true;
+    setSaving(true);
+    if (isRepeatForm) {
+      focusText();
+      setText("");
+    }
+    function finish(wasSaved: boolean): void {
+      if (wasSaved) {
+        setOpen(false);
+      } else if (isRepeatForm) {
+        setText((newer) => newer || text);
+      } else {
         focusText();
-        setText("");
       }
-      function finish(wasSaved: boolean): void {
-        if (wasSaved) {
-          setOpen(false);
-        } else if (isRepeatForm) {
-          setText((newer) => newer || text);
-        } else {
-          focusText();
-        }
-      }
-      function settle(): void {
-        savingRef.current = false;
-        setSaving(false);
-      }
-      const draft = { text: checked.text, cadence };
-      reportAsyncEventFailure(
-        Promise.resolve()
-          .then(() => save(draft, setProblem))
-          .then(finish)
-          .finally(settle),
-      );
-    },
-    [busy, cadence, focusText, isRepeatForm, save, text, validate],
-  );
+    }
+    function settle(): void {
+      savingRef.current = false;
+      setSaving(false);
+    }
+    const draft = { text: checked.text, cadence };
+    reportAsyncEventFailure(
+      Promise.resolve()
+        .then(() => save(draft, setProblem))
+        .then(finish)
+        .finally(settle),
+    );
+  }
 
   const body = (
     <>

@@ -138,57 +138,42 @@ function useOutlineEdit(
       ),
     [address, reportProblem, run, show, visit],
   );
-  const submit = useCallback(
-    (change: OutlineChange): void => {
-      if (busy) {
-        return;
-      }
-      show(undefined);
-      start(
-        { ...address, change },
-        {
-          ...(mode === undefined && { formProblem: reportProblem }),
-          show: (): void => {
-            if (change.kind === "move") {
-              focusHandleRef.current = { visit, id: change.id };
-              preview({ visit, id: change.id, to: change.to });
-            }
-          },
-          keep: ({ undo }: SavedOutline): void => {
-            const parent = changedParent(change);
-            if (parent !== undefined) {
-              openTo(outline.nodes, parent);
-            }
-            setMode(undefined);
-            if (undo !== undefined) {
-              show(COPY.removed, {
-                action: {
-                  label: COPY.undo,
-                  run: (): Promise<boolean> => restore(undo),
-                },
-                focus: true,
-              });
-            } else if (change.kind === "move") {
-              show(COPY.moved);
-            }
-          },
+  function submit(change: OutlineChange): void {
+    if (busy) {
+      return;
+    }
+    show(undefined);
+    start(
+      { ...address, change },
+      {
+        ...(mode === undefined && { formProblem: reportProblem }),
+        show: (): void => {
+          if (change.kind === "move") {
+            focusHandleRef.current = { visit, id: change.id };
+            preview({ visit, id: change.id, to: change.to });
+          }
         },
-      );
-    },
-    [
-      address,
-      busy,
-      mode,
-      openTo,
-      outline.nodes,
-      preview,
-      reportProblem,
-      restore,
-      show,
-      start,
-      visit,
-    ],
-  );
+        keep: ({ undo }: SavedOutline): void => {
+          const parent = changedParent(change);
+          if (parent !== undefined) {
+            openTo(outline.nodes, parent);
+          }
+          setMode(undefined);
+          if (undo !== undefined) {
+            show(COPY.removed, {
+              action: {
+                label: COPY.undo,
+                run: (): Promise<boolean> => restore(undo),
+              },
+              focus: true,
+            });
+          } else if (change.kind === "move") {
+            show(COPY.moved);
+          }
+        },
+      },
+    );
+  }
 
   function restoreFocus(): string | undefined {
     if (mode !== undefined) {
@@ -204,9 +189,9 @@ function useOutlineEdit(
     return undefined;
   }
 
-  const closeDialog = useCallback((): void => {
+  function closeDialog(): void {
     setMode(undefined);
-  }, []);
+  }
   const restoreDialogFocus = useCallback((): boolean => {
     if (focusHandleRef.current?.visit !== visit) {
       const target = returnFocusRef.current;

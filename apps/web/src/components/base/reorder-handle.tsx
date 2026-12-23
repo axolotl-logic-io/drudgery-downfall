@@ -6,7 +6,6 @@ import {
   type MouseEvent,
   type PointerEvent,
   use,
-  useCallback,
   useRef,
 } from "react";
 import { Button } from "@/components/base/button.tsx";
@@ -34,74 +33,59 @@ function ReorderHandle({
   const pointerOriginRef = useRef<Point | undefined>(undefined);
   const draggedRef = useRef(false);
 
-  const select = useCallback(
-    (event: MouseEvent<HTMLButtonElement>): void => {
-      if (event.detail === 0 || !draggedRef.current) {
-        reorder?.select?.(id);
-      }
-    },
-    [id, reorder],
-  );
-  const pointerDown = useCallback(
-    (event: PointerEvent<HTMLButtonElement>): void => {
-      if (event.button !== 0 || !event.isPrimary) {
+  function select(event: MouseEvent<HTMLButtonElement>): void {
+    if (event.detail === 0 || !draggedRef.current) {
+      reorder?.select?.(id);
+    }
+  }
+  function pointerDown(event: PointerEvent<HTMLButtonElement>): void {
+    if (event.button !== 0 || !event.isPrimary) {
+      return;
+    }
+    event.preventDefault();
+    event.currentTarget.focus();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    draggedRef.current = false;
+    if (reorder?.select === undefined) {
+      reorder?.start(id);
+    } else {
+      pointerOriginRef.current = { x: event.clientX, y: event.clientY };
+    }
+  }
+  function pointerMove(event: PointerEvent<HTMLButtonElement>): void {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+      return;
+    }
+    const origin = pointerOriginRef.current;
+    if (origin !== undefined && !draggedRef.current) {
+      if (
+        Math.hypot(event.clientX - origin.x, event.clientY - origin.y) <
+        DRAG_THRESHOLD
+      ) {
         return;
       }
+      draggedRef.current = true;
+      reorder?.start(id);
+    }
+    reorder?.move({ x: event.clientX, y: event.clientY });
+  }
+  function pointerUp(event: PointerEvent<HTMLButtonElement>): void {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+      reorder?.drop({ x: event.clientX, y: event.clientY });
+      pointerOriginRef.current = undefined;
+    }
+  }
+  function keyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      event.currentTarget.focus();
-      event.currentTarget.setPointerCapture(event.pointerId);
-      draggedRef.current = false;
-      if (reorder?.select === undefined) {
-        reorder?.start(id);
-      } else {
-        pointerOriginRef.current = { x: event.clientX, y: event.clientY };
-      }
-    },
-    [id, reorder],
-  );
-  const pointerMove = useCallback(
-    (event: PointerEvent<HTMLButtonElement>): void => {
-      if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
-        return;
-      }
-      const origin = pointerOriginRef.current;
-      if (origin !== undefined && !draggedRef.current) {
-        if (
-          Math.hypot(event.clientX - origin.x, event.clientY - origin.y) <
-          DRAG_THRESHOLD
-        ) {
-          return;
-        }
-        draggedRef.current = true;
-        reorder?.start(id);
-      }
-      reorder?.move({ x: event.clientX, y: event.clientY });
-    },
-    [id, reorder],
-  );
-  const pointerUp = useCallback(
-    (event: PointerEvent<HTMLButtonElement>): void => {
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-        reorder?.drop({ x: event.clientX, y: event.clientY });
-        pointerOriginRef.current = undefined;
-      }
-    },
-    [reorder],
-  );
-  const keyDown = useCallback(
-    (event: KeyboardEvent<HTMLButtonElement>): void => {
-      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-        event.preventDefault();
-        const direction: Direction = event.key === "ArrowDown" ? "down" : "up";
-        reorder?.keyboard(id, direction);
-      } else if (event.key === "Escape") {
-        reorder?.cancel();
-        reorder?.closePlacement();
-      }
-    },
-    [id, reorder],
-  );
+      const direction: Direction = event.key === "ArrowDown" ? "down" : "up";
+      reorder?.keyboard(id, direction);
+    } else if (event.key === "Escape") {
+      reorder?.cancel();
+      reorder?.closePlacement();
+    }
+  }
   if (reorder === undefined) {
     return null;
   }

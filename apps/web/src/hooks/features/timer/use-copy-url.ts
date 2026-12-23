@@ -14,7 +14,7 @@ function useCopyUrl(
 ): { readonly copy: () => void; readonly forget: () => void } {
   const show = useNotification();
   const attemptRef = useRef(0);
-  const write = useCallback(async (): Promise<void> => {
+  async function write(): Promise<void> {
     const attempt = attemptRef.current + 1;
     attemptRef.current = attempt;
     let message: string = TIMER_COPY.copied;
@@ -28,10 +28,10 @@ function useCopyUrl(
     if (attemptRef.current === attempt) {
       show(message, { error: hasFailed });
     }
-  }, [failed, show, url]);
-  const copy = useCallback((): void => {
+  }
+  function copy(): void {
     reportAsyncEventFailure(write());
-  }, [write]);
+  }
   const forget = useCallback((): void => {
     attemptRef.current += 1;
     show(undefined);

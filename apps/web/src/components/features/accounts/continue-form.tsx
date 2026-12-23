@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type ChangeEvent,
-  type JSX,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ChangeEvent, type JSX, useEffect, useRef, useState } from "react";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in.ts";
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
@@ -46,12 +39,9 @@ function ContinueForm({
   readonly timeZones: readonly string[];
 }): JSX.Element {
   const [name, setName] = useState("");
-  const changeName = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      setName(event.currentTarget.value);
-    },
-    [],
-  );
+  function changeName(event: ChangeEvent<HTMLInputElement>): void {
+    setName(event.currentTarget.value);
+  }
   const { state, form, pending } = useFormAction(
     continueSignIn,
     IDLE,

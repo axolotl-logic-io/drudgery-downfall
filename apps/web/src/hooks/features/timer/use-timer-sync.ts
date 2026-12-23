@@ -33,9 +33,8 @@ function useTimerSync(
         }
       } catch {
         // Keep showing the last schedule while the device reconnects.
-      } finally {
-        isRefreshing = false;
       }
+      isRefreshing = false;
     }
     function sync(): void {
       if (!document.hidden) {

@@ -108,12 +108,9 @@ function QuickAddForm({
     },
     [report],
   );
-  const changeCheckedOff = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      setCheckedOff(event.target.checked);
-    },
-    [],
-  );
+  function changeCheckedOff(event: ChangeEvent<HTMLInputElement>): void {
+    setCheckedOff(event.target.checked);
+  }
   const save = useCallback(
     ({ text }: TaskDraft, refuse: Refuse): Promise<boolean> => {
       let request: QuickAddRequest = { questId: chosenId, listId, text };

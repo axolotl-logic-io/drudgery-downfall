@@ -35,9 +35,9 @@ function ReferenceChoice({
   readonly reference: CitationReference;
   readonly choose: (reference: CitationReference) => void;
 }): JSX.Element {
-  const select = useCallback((): void => {
+  function select(): void {
     choose(reference);
-  }, [choose, reference]);
+  }
   const { entry, defaultText } = reference;
   return (
     <Button variant="item" disabled={defaultText === null} onClick={select}>
@@ -100,13 +100,13 @@ function CitationPicker({
   useLayoutEffect(() => {
     searchRef.current?.focus();
   }, []);
-  const change = useCallback((value: string): void => {
+  function change(value: string): void {
     setSearch(value);
     setShowBuried(false);
-  }, []);
-  const toggleBuried = useCallback((): void => {
+  }
+  function toggleBuried(): void {
     setShowBuried((shown) => !shown);
-  }, []);
+  }
   if (collections.length === 0) {
     return <p>{COPY.noCitationCollections}</p>;
   }
@@ -171,30 +171,27 @@ function CitationDetails({
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const text = draft ?? citation.text;
   const [problem, setProblem] = useState<string | undefined>(undefined);
-  const submit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      if (draft === undefined) {
-        done(citation.ownText);
-        return;
-      }
-      if (draft.trim() === "") {
-        done(null);
-        return;
-      }
-      const own = CITATION_TEXT.safeParse(draft).data;
-      if (own === undefined) {
-        setProblem(COPY.citationLength);
-      } else {
-        done(own);
-      }
-    },
-    [citation.ownText, done, draft],
-  );
-  const change = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+  function submit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (draft === undefined) {
+      done(citation.ownText);
+      return;
+    }
+    if (draft.trim() === "") {
+      done(null);
+      return;
+    }
+    const own = CITATION_TEXT.safeParse(draft).data;
+    if (own === undefined) {
+      setProblem(COPY.citationLength);
+    } else {
+      done(own);
+    }
+  }
+  function change(event: ChangeEvent<HTMLInputElement>): void {
     setProblem(undefined);
     setDraft(event.currentTarget.value);
-  }, []);
+  }
   return (
     <form className="grid min-w-0 gap-3 wrap-anywhere" onSubmit={submit}>
       <p>

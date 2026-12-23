@@ -4,7 +4,6 @@ import {
   type SubmitEvent,
   startTransition,
   useActionState,
-  useCallback,
 } from "react";
 import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 
@@ -37,19 +36,13 @@ function useFormAction<State>(
   const send: (previous: Awaited<State>, form: FormData) => Promise<State> =
     useIsHydrated() ? attempt : action;
   const [state, dispatch, pending] = useActionState(send, initial);
-  const onSubmit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      const data = new FormData(
-        event.currentTarget,
-        event.nativeEvent.submitter,
-      );
-      startTransition(() => {
-        dispatch(data);
-      });
-    },
-    [dispatch],
-  );
+  function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
+    startTransition(() => {
+      dispatch(data);
+    });
+  }
   return { state, form: { action: dispatch, onSubmit }, pending };
 }
 

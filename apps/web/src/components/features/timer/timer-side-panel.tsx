@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useRef, useState } from "react";
+import { type JSX, useRef, useState } from "react";
 import { SidePanel } from "@/components/base/side-panel.tsx";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
@@ -14,10 +14,10 @@ function TimerSidePanel(): JSX.Element {
   const [open, setOpen] = useState<boolean>(false);
   const [slides, setSlides] = useState(false);
   usePanelLayout("site-timer", open, slides);
-  const changeOpen = useCallback((shouldOpen: boolean): void => {
+  function changeOpen(shouldOpen: boolean): void {
     setOpen(shouldOpen);
     setSlides(dialogRef.current?.hasAttribute("data-slides") === true);
-  }, []);
+  }
 
   return (
     <SidePanel

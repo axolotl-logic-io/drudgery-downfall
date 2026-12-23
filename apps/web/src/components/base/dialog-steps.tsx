@@ -6,7 +6,6 @@ import {
   type JSX,
   type ReactNode,
   use,
-  useCallback,
   useEffect,
   useRef,
 } from "react";
@@ -149,9 +148,9 @@ function DialogChoice<Value extends string>({
   readonly className?: string;
   readonly onChoose: (value: Value) => void;
 }): JSX.Element {
-  const choose = useCallback((): void => {
+  function choose(): void {
     onChoose(value);
-  }, [onChoose, value]);
+  }
   return (
     <label
       className={mergeClasses(

@@ -4,7 +4,6 @@ import {
   type JSX,
   type RefObject,
   type SubmitEvent,
-  useCallback,
   useId,
   useImperativeHandle,
   useState,
@@ -58,11 +57,9 @@ function PassageAdd({
 }): JSX.Element {
   const isTask = list.type === "task";
   const [cadence, setCadence] = useState<Cadence | undefined>();
-  const validate = useCallback(
-    (value: string): ReturnType<EditorOptions["validate"]> =>
-      validateNewText(contents, value),
-    [contents],
-  );
+  function validate(value: string): ReturnType<EditorOptions["validate"]> {
+    return validateNewText(contents, value);
+  }
   async function add(draft: string): Promise<AddOutcome> {
     const isAdded = await runOn(
       list,
@@ -85,12 +82,9 @@ function PassageAdd({
     [inputRef],
   );
   const problemId = useId();
-  const submitEntry = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      reportAsyncEventFailure(submit(event));
-    },
-    [submit],
-  );
+  function submitEntry(event: SubmitEvent<HTMLFormElement>): void {
+    reportAsyncEventFailure(submit(event));
+  }
   const field = PASSAGES_COPY.addTask;
   const describedBy: string | undefined =
     problem === undefined ? undefined : problemId;

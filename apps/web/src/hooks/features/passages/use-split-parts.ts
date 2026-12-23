@@ -63,60 +63,51 @@ function useSplitParts({
     nextKeyRef.current += 1;
     return { key, text: partText };
   }, []);
-  const change = useCallback(
-    (key: number, partText: string): void => {
-      onWrite();
-      setParts((current) =>
-        current.map((part) => {
-          if (part.key !== key) {
-            return part;
-          }
-          return { key, text: partText };
-        }),
-      );
-    },
-    [onWrite],
-  );
+  function change(key: number, partText: string): void {
+    onWrite();
+    setParts((current) =>
+      current.map((part) => {
+        if (part.key !== key) {
+          return part;
+        }
+        return { key, text: partText };
+      }),
+    );
+  }
   // The first line goes in the part pasted into; each other line becomes a
   // part after it, in place of the empty parts that followed it.
-  const paste = useCallback(
-    (key: number, lines: readonly string[]): void => {
-      const index = parts.findIndex((part) => part.key === key);
-      const [first = "", ...rest] = lines;
-      const added = rest.map(fresh);
-      const next = [
-        ...parts.slice(0, index),
-        { key, text: first },
-        ...added,
-        ...parts.slice(index + 1).filter((part) => part.text !== ""),
-      ];
-      while (next.length < FEWEST_PARTS) {
-        next.push(fresh(""));
-      }
-      const kept = next.slice(0, maxParts);
-      // The last pasted line takes focus, or the last part if it was cut.
-      focusRef.current =
-        kept[Math.min(index + added.length, kept.length - 1)]?.key;
-      onWrite();
-      setParts(kept);
-    },
-    [fresh, maxParts, onWrite, parts],
-  );
-  const add = useCallback((): void => {
+  function paste(key: number, lines: readonly string[]): void {
+    const index = parts.findIndex((part) => part.key === key);
+    const [first = "", ...rest] = lines;
+    const added = rest.map(fresh);
+    const next = [
+      ...parts.slice(0, index),
+      { key, text: first },
+      ...added,
+      ...parts.slice(index + 1).filter((part) => part.text !== ""),
+    ];
+    while (next.length < FEWEST_PARTS) {
+      next.push(fresh(""));
+    }
+    const kept = next.slice(0, maxParts);
+    // The last pasted line takes focus, or the last part if it was cut.
+    focusRef.current =
+      kept[Math.min(index + added.length, kept.length - 1)]?.key;
+    onWrite();
+    setParts(kept);
+  }
+  function add(): void {
     const part = fresh("");
     focusRef.current = part.key;
     setParts((current) => [...current, part].slice(0, maxParts));
-  }, [fresh, maxParts]);
-  const remove = useCallback(
-    (key: number): void => {
-      const index = parts.findIndex((part) => part.key === key);
-      const remaining = parts.filter((part) => part.key !== key);
-      focusRef.current = remaining[Math.max(index - 1, 0)]?.key;
-      setParts(remaining);
-    },
-    [parts],
-  );
-  const check = useCallback((): readonly string[] | undefined => {
+  }
+  function remove(key: number): void {
+    const index = parts.findIndex((part) => part.key === key);
+    const remaining = parts.filter((part) => part.key !== key);
+    focusRef.current = remaining[Math.max(index - 1, 0)]?.key;
+    setParts(remaining);
+  }
+  function check(): readonly string[] | undefined {
     const texts: string[] = [];
     const checked = parts.map(({ key, text }): Part => {
       const result = validate(text);
@@ -133,7 +124,7 @@ function useSplitParts({
     focusRef.current = refused.key;
     setParts(checked);
     return undefined;
-  }, [parts, validate]);
+  }
   return { formRef, parts, change, paste, add, remove, check };
 }
 

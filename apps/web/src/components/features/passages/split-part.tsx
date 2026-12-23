@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type ChangeEvent,
-  type ClipboardEvent,
-  type JSX,
-  useCallback,
-  useId,
-} from "react";
+import { type ChangeEvent, type ClipboardEvent, type JSX, useId } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { FIELD_CONTROL } from "@/components/base/field-control-classes.ts";
 import { Alert } from "@/components/base/form-message.tsx";
@@ -41,30 +35,24 @@ function SplitPart({
   const inputId = useId();
   const problemId = useId();
   const { key } = part;
-  const change = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      onChange(key, event.currentTarget.value);
-    },
-    [key, onChange],
-  );
-  const paste = useCallback(
-    (event: ClipboardEvent<HTMLInputElement>): void => {
-      const lines = event.clipboardData
-        .getData("text/plain")
-        .split(LINE_BREAK)
-        .map((line) => line.trim())
-        .filter((line) => line !== "");
-      if (lines.length < 2) {
-        return;
-      }
-      event.preventDefault();
-      onPaste(key, lines);
-    },
-    [key, onPaste],
-  );
-  const remove = useCallback((): void => {
+  function change(event: ChangeEvent<HTMLInputElement>): void {
+    onChange(key, event.currentTarget.value);
+  }
+  function paste(event: ClipboardEvent<HTMLInputElement>): void {
+    const lines = event.clipboardData
+      .getData("text/plain")
+      .split(LINE_BREAK)
+      .map((line) => line.trim())
+      .filter((line) => line !== "");
+    if (lines.length < 2) {
+      return;
+    }
+    event.preventDefault();
+    onPaste(key, lines);
+  }
+  function remove(): void {
     onRemove(key);
-  }, [key, onRemove]);
+  }
   const describedBy: string | undefined =
     part.problem === undefined ? undefined : problemId;
   return (

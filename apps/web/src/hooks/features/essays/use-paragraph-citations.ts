@@ -76,32 +76,26 @@ function useParagraphCitations({
       ([marker, { citation }]): [string, Citation] => [marker, citation],
     ),
   ]);
-  const rememberCaret = useCallback((offset: number): void => {
+  function rememberCaret(offset: number): void {
     caretRef.current = offset;
-  }, []);
-  const openPicker = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>): void => {
-      const field = fieldRef.current;
-      if (field !== null && document.activeElement === field) {
-        caretRef.current = paragraphCaret(field);
-      }
-      citationReturnRef.current = event.currentTarget;
-      setCitationSheet({ kind: "picker" });
-    },
-    [],
-  );
-  const openCitation = useCallback(
-    (marker: string, chip: HTMLButtonElement): void => {
-      citationReturnRef.current = chip;
-      setCitationSheet({ kind: "details", marker });
-    },
-    [],
-  );
-  const closeCitation = useCallback((isOpen: boolean): void => {
+  }
+  function openPicker(event: React.MouseEvent<HTMLButtonElement>): void {
+    const field = fieldRef.current;
+    if (field !== null && document.activeElement === field) {
+      caretRef.current = paragraphCaret(field);
+    }
+    citationReturnRef.current = event.currentTarget;
+    setCitationSheet({ kind: "picker" });
+  }
+  function openCitation(marker: string, chip: HTMLButtonElement): void {
+    citationReturnRef.current = chip;
+    setCitationSheet({ kind: "details", marker });
+  }
+  function closeCitation(isOpen: boolean): void {
     if (!isOpen) {
       setCitationSheet(undefined);
     }
-  }, []);
+  }
   const restoreCitationFocus = useCallback((): boolean => {
     const field = fieldRef.current;
     const offset = focusAtRef.current;
@@ -113,92 +107,86 @@ function useParagraphCitations({
     }
     return false;
   }, []);
-  const selectReference = useCallback(
-    (reference: CitationReference): void => {
-      if (reference.defaultText === null || citationSheet?.kind !== "picker") {
+  function selectReference(reference: CitationReference): void {
+    if (reference.defaultText === null || citationSheet?.kind !== "picker") {
+      return;
+    }
+    const id = crypto.randomUUID();
+    const marker = citationMarker(id);
+    const old = citationSheet.marker;
+    let start = Math.min(caretRef.current ?? draft.length, draft.length);
+    let end = start;
+    if (old !== undefined) {
+      start = draft.indexOf(old);
+      if (start < 0) {
         return;
       }
-      const id = crypto.randomUUID();
-      const marker = citationMarker(id);
-      const old = citationSheet.marker;
-      let start = Math.min(caretRef.current ?? draft.length, draft.length);
-      let end = start;
-      if (old !== undefined) {
-        start = draft.indexOf(old);
-        if (start < 0) {
-          return;
-        }
-        end = start + old.length;
-      }
-      const citation: Citation = {
-        id,
-        referenceId: reference.id,
-        entry: reference.entry,
-        href: reference.href,
-        defaultText: reference.defaultText,
-        text: reference.defaultText,
-        ownText: null,
-      };
-      setCitationDrafts((pendingCitations) =>
-        new Map(pendingCitations).set(marker, {
-          citation,
-          change: { id, referenceId: reference.id, ownText: null },
-        }),
-      );
-      focusAtRef.current = start + marker.length;
-      edit(draft.slice(0, start) + marker + draft.slice(end));
-      setCitationSheet(undefined);
-    },
-    [citationSheet, draft, edit],
-  );
+      end = start + old.length;
+    }
+    const citation: Citation = {
+      id,
+      referenceId: reference.id,
+      entry: reference.entry,
+      href: reference.href,
+      defaultText: reference.defaultText,
+      text: reference.defaultText,
+      ownText: null,
+    };
+    setCitationDrafts((pendingCitations) =>
+      new Map(pendingCitations).set(marker, {
+        citation,
+        change: { id, referenceId: reference.id, ownText: null },
+      }),
+    );
+    focusAtRef.current = start + marker.length;
+    edit(draft.slice(0, start) + marker + draft.slice(end));
+    setCitationSheet(undefined);
+  }
   const activeMarker = citationSheet?.marker;
   const activeCitation = citations.get(activeMarker ?? "");
-  const editCitation = useCallback(
-    (ownText: string | null): void => {
-      if (activeMarker === undefined) {
-        return;
+  function editCitation(ownText: string | null): void {
+    if (activeMarker === undefined) {
+      return;
+    }
+    const original = originals.find(
+      ({ id }) => citationMarker(id) === activeMarker,
+    );
+    setCitationDrafts((pendingCitations) => {
+      const pending = pendingCitations.get(activeMarker);
+      const currentCitation = pending?.citation ?? original;
+      const updated = new Map(pendingCitations);
+      if (original?.ownText === ownText) {
+        updated.delete(activeMarker);
+      } else if (currentCitation !== undefined) {
+        const citation = {
+          ...currentCitation,
+          ownText,
+          text: ownText ?? currentCitation.defaultText,
+        };
+        updated.set(activeMarker, {
+          citation,
+          change: { ...pending?.change, id: citation.id, ownText },
+        });
       }
-      const original = originals.find(
-        ({ id }) => citationMarker(id) === activeMarker,
-      );
-      setCitationDrafts((pendingCitations) => {
-        const pending = pendingCitations.get(activeMarker);
-        const currentCitation = pending?.citation ?? original;
-        const updated = new Map(pendingCitations);
-        if (original?.ownText === ownText) {
-          updated.delete(activeMarker);
-        } else if (currentCitation !== undefined) {
-          const citation = {
-            ...currentCitation,
-            ownText,
-            text: ownText ?? currentCitation.defaultText,
-          };
-          updated.set(activeMarker, {
-            citation,
-            change: { ...pending?.change, id: citation.id, ownText },
-          });
-        }
-        return updated;
-      });
-      setCitationSheet(undefined);
-    },
-    [activeMarker, originals],
-  );
-  const removeCitation = useCallback((): void => {
+      return updated;
+    });
+    setCitationSheet(undefined);
+  }
+  function removeCitation(): void {
     if (activeMarker !== undefined) {
       focusAtRef.current = draft.indexOf(activeMarker);
       edit(draft.replace(activeMarker, ""));
       setCitationSheet(undefined);
     }
-  }, [activeMarker, draft, edit]);
-  const replaceCitation = useCallback((): void => {
+  }
+  function replaceCitation(): void {
     if (activeMarker !== undefined) {
       setCitationSheet({ kind: "picker", marker: activeMarker });
     }
-  }, [activeMarker]);
-  const clearCitations = useCallback((): void => {
+  }
+  function clearCitations(): void {
     setCitationDrafts(new Map());
-  }, []);
+  }
   return {
     fieldRef,
     citationChanges,

@@ -61,16 +61,16 @@ function SettingsForm({
     | typeof saveZoteroPassageSettingsAction = isZotero
     ? saveZoteroPassageSettingsAction
     : savePassageAction;
-  const save = useCallback(
-    async (_previous: FormState, sent: FormData): Promise<FormState> => {
-      const result: FormState = await action({}, sent);
-      if (result.saved === true || typeof result.saved === "string") {
-        onSaved();
-      }
-      return result;
-    },
-    [action, onSaved],
-  );
+  async function save(
+    _previous: FormState,
+    sent: FormData,
+  ): Promise<FormState> {
+    const result: FormState = await action({}, sent);
+    if (result.saved === true || typeof result.saved === "string") {
+      onSaved();
+    }
+    return result;
+  }
   const { state, form, pending } = useFormAction(save, {}, (previous) => ({
     ...previous,
     error: PASSAGES_COPY.saveFailed,
@@ -184,10 +184,10 @@ function PassageSettings(settings: Settings): JSX.Element {
     return true;
   }, []);
   const notify = useNotification();
-  const close = useCallback((): void => {
+  function close(): void {
     notify(PASSAGES_COPY.saved);
     setOpen(false);
-  }, [notify]);
+  }
   const isEssay = "essay" in settings;
   const closeLabel: string = isEssay
     ? ESSAY_COPY.close

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type JSX, useCallback } from "react";
+import type { ComponentProps, JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { ConfirmDialog } from "@/components/base/confirm-dialog.tsx";
 import { Seal } from "@/components/features/grimoires/seal.tsx";
@@ -32,9 +32,9 @@ function RemoveControl({
   readonly busy: boolean;
   readonly onRemove: (person: GrimoirePerson) => void;
 }): JSX.Element | null {
-  const remove = useCallback((): void => {
+  function remove(): void {
     onRemove(person);
-  }, [onRemove, person]);
+  }
   if (role === "owner") {
     return null;
   }

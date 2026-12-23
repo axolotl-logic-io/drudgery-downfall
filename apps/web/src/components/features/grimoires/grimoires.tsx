@@ -1,14 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  type JSX,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { type JSX, useEffect, useRef, useState, useTransition } from "react";
 import { FormStatus } from "@/components/base/form-message.tsx";
 import { SearchField } from "@/components/base/search-field.tsx";
 import { Stack } from "@/components/base/stack.tsx";
@@ -83,9 +76,9 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
     const kept: string | undefined = query === asked ? draft : undefined;
     setField({ shown: query, asked: query, draft: kept });
   }
-  const write = useCallback((text: string): void => {
+  function write(text: string): void {
     setField((current) => ({ ...current, draft: text }));
-  }, []);
+  }
   const value = draft ?? query;
   const search = value.trim();
   useEffect(() => {

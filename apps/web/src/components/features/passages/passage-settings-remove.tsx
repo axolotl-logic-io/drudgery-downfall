@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
@@ -53,7 +53,7 @@ function SettingsConfirmation({
 
 function RemoveEssay({ essay }: { readonly essay: EssayAddress }): JSX.Element {
   const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
-  const remove = useCallback((): void => {
+  function remove(): void {
     // Once the essay is gone, Next opens the quest instead of an answer.
     reportAsyncEventFailure(
       request(async () => ({
@@ -61,7 +61,7 @@ function RemoveEssay({ essay }: { readonly essay: EssayAddress }): JSX.Element {
         message: await removeEssayAction(essay),
       })),
     );
-  }, [essay, request]);
+  }
   return (
     <SettingsConfirmation
       label={ESSAY_COPY.removeEssay}
@@ -82,11 +82,11 @@ function RemoveZotero({
   zotero: { list },
 }: ZoteroSettings): JSX.Element {
   const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
-  const remove = useCallback((): void => {
+  function remove(): void {
     reportAsyncEventFailure(
       request(() => removeZoteroPassageAction(questId, list.id)),
     );
-  }, [list.id, questId, request]);
+  }
   return (
     <SettingsConfirmation
       label={ZOTERO.remove}

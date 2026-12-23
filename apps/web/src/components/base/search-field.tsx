@@ -5,7 +5,6 @@ import {
   type JSX,
   type KeyboardEvent,
   type RefObject,
-  useCallback,
   useRef,
 } from "react";
 import { Button } from "@/components/base/button.tsx";
@@ -31,25 +30,19 @@ function SearchField({
   readonly onValueChange: (value: string) => void;
 }): JSX.Element {
   const ownRef = useRef<HTMLInputElement>(null);
-  const type = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      onValueChange(event.currentTarget.value);
-    },
-    [onValueChange],
-  );
-  const clear = useCallback((): void => {
+  function type(event: ChangeEvent<HTMLInputElement>): void {
+    onValueChange(event.currentTarget.value);
+  }
+  function clear(): void {
     onValueChange("");
     (inputRef?.current ?? ownRef.current)?.focus();
-  }, [inputRef, onValueChange]);
-  const clearOnEscape = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>): void => {
-      if (event.key === "Escape" && event.currentTarget.value !== "") {
-        event.preventDefault();
-        onValueChange("");
-      }
-    },
-    [onValueChange],
-  );
+  }
+  function clearOnEscape(event: KeyboardEvent<HTMLInputElement>): void {
+    if (event.key === "Escape" && event.currentTarget.value !== "") {
+      event.preventDefault();
+      onValueChange("");
+    }
+  }
   return (
     <search
       className={mergeClasses(

@@ -1,13 +1,7 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import {
-  type JSX,
-  useCallback,
-  useEffect,
-  useState,
-  useTransition,
-} from "react";
+import { type JSX, useEffect, useState, useTransition } from "react";
 import {
   readPassageSchedulesAction,
   removePassageScheduleAction,
@@ -55,12 +49,12 @@ function ScheduleRow({
   readonly remove: (schedule: PassageSchedule) => void;
 }): JSX.Element {
   const when = scheduleWhen(schedule);
-  const editThis = useCallback((): void => {
+  function editThis(): void {
     edit(schedule);
-  }, [edit, schedule]);
-  const removeThis = useCallback((): void => {
+  }
+  function removeThis(): void {
     remove(schedule);
-  }, [remove, schedule]);
+  }
   return (
     <li
       className="flex min-h-target items-center gap-2 border-t border-line/40 py-1 first:border-t-0"
@@ -103,69 +97,60 @@ function ScheduleList({
   const [pending, startWork] = useTransition();
   const notify = useNotification();
   const { questId, listId } = passage;
-  const run = useCallback(
-    (
-      action: () => Promise<ScheduleResult>,
-      done: string,
-      after?: () => void,
-    ): void => {
-      setProblem(undefined);
-      startWork(async () => {
-        let result: ScheduleResult;
-        try {
-          result = await action();
-        } catch (error) {
-          unstable_rethrow(error);
-          result = { ok: false, message: PASSAGES_COPY.saveFailed };
-        }
-        if (!result.ok) {
-          setProblem(result.message);
-          return;
-        }
-        setChanged(result.schedules);
-        after?.();
-        notify(done);
-      });
-    },
-    [notify],
-  );
+  function run(
+    action: () => Promise<ScheduleResult>,
+    done: string,
+    after?: () => void,
+  ): void {
+    setProblem(undefined);
+    startWork(async () => {
+      let result: ScheduleResult;
+      try {
+        result = await action();
+      } catch (error) {
+        unstable_rethrow(error);
+        result = { ok: false, message: PASSAGES_COPY.saveFailed };
+      }
+      if (!result.ok) {
+        setProblem(result.message);
+        return;
+      }
+      setChanged(result.schedules);
+      after?.();
+      notify(done);
+    });
+  }
   const edited: PassageSchedule | undefined =
     editing === "add" ? undefined : editing;
   const editedId = edited?.id;
-  const save = useCallback(
-    (schedule: ScheduleRequest): void => {
-      const done: string = editedId === undefined ? COPY.added : COPY.saved;
-      run(
-        () => savePassageScheduleAction(questId, listId, schedule, editedId),
-        done,
-        () => {
-          setEditing(undefined);
-        },
-      );
-    },
-    [editedId, questId, listId, run],
-  );
-  const remove = useCallback(
-    (schedule: PassageSchedule): void => {
-      run(
-        () => removePassageScheduleAction(questId, listId, schedule.id),
-        COPY.removed,
-      );
-    },
-    [questId, listId, run],
-  );
-  const add = useCallback((): void => {
+  function save(schedule: ScheduleRequest): void {
+    const done: string = editedId === undefined ? COPY.added : COPY.saved;
+    run(
+      () => savePassageScheduleAction(questId, listId, schedule, editedId),
+      done,
+      () => {
+        setEditing(undefined);
+      },
+    );
+  }
+  function remove(schedule: PassageSchedule): void {
+    run(
+      () => removePassageScheduleAction(questId, listId, schedule.id),
+      COPY.removed,
+    );
+  }
+  function add(): void {
     setProblem(undefined);
     setEditing("add");
-  }, []);
-  const edit = useCallback((schedule: PassageSchedule): void => {
+  }
+  function edit(schedule: PassageSchedule): void {
     setProblem(undefined);
     setEditing(schedule);
-  }, []);
-  const cancel = useCallback((): void => {
+  }
+  function cancel(): void {
     setProblem(undefined);
     setEditing(undefined);
-  }, []);
+  }
   if (!first.ok) {
     return <Alert>{COPY.loadProblem}</Alert>;
   }

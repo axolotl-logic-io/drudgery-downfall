@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useOptimistic, useState } from "react";
+import { type JSX, useOptimistic, useState } from "react";
 import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -42,11 +42,11 @@ function SyncBar({
     ZOTERO_COPY.problems["zotero-unavailable"],
   );
   const { list } = zotero;
-  const sync = useCallback((): void => {
+  function sync(): void {
     reportAsyncEventFailure(
       request(() => syncZoteroPassageAction(questId, list.id)),
     );
-  }, [list.id, questId, request]);
+  }
   const label: string = syncing ? COPY.syncing : COPY.sync;
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -115,9 +115,9 @@ function ZoteroPassagePage({
 }): JSX.Element {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(false);
-  const clearFilter = useCallback((): void => {
+  function clearFilter(): void {
     setFilter(false);
-  }, []);
+  }
   const { list, checkable } = zotero;
   const hideChecked = checkable && filter;
   const [references, showChange] = useOptimistic(

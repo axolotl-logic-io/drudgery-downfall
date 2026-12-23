@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { mergeClasses } from "@/components/base/merge-classes.ts";
 import { Stack } from "@/components/base/stack.tsx";
@@ -79,26 +79,23 @@ function TallyCard({
   const [open, setOpen] = useState<
     { readonly form: keyof TallyChanges; readonly amount?: string } | undefined
   >();
-  const increment = useCallback((): void => {
+  function increment(): void {
     setOpen({ form: "increment" });
-  }, []);
-  const edit = useCallback((): void => {
+  }
+  function edit(): void {
     setOpen({ form: "setToday" });
-  }, []);
-  const close = useCallback((): void => {
+  }
+  function close(): void {
     setOpen(undefined);
-  }, []);
+  }
   const form = open?.form;
-  const save = useCallback(
-    (amount: string): void => {
-      if (form !== undefined) {
-        changes[form](amount, () => {
-          setOpen({ form, amount });
-        });
-      }
-    },
-    [changes, form],
-  );
+  function save(amount: string): void {
+    if (form !== undefined) {
+      changes[form](amount, () => {
+        setOpen({ form, amount });
+      });
+    }
+  }
   const days = tallyDays(tally, today, TALLY_DAYS);
   const todayTotal = days.at(-1)?.total ?? "0";
   const largest = Math.max(...days.map(({ total }) => Math.abs(Number(total))));
@@ -183,11 +180,11 @@ function CompactTally({
   readonly changes: TallyChanges;
   readonly busy: boolean;
 }): JSX.Element {
-  const increment = useCallback((): void => {
+  function increment(): void {
     changes.increment("1", () => {
       // A refused increment rolls back the total and reports the problem.
     });
-  }, [changes]);
+  }
   const total = tallyDays(tally, today, 1).at(-1)?.total ?? "0";
   return (
     <span className="flex shrink-0 items-center gap-2 text-xs text-muted">

@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useId, useState } from "react";
+import { type JSX, useId, useState } from "react";
 import {
   changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
@@ -80,19 +80,19 @@ function GrimoiresBrowse({
   });
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
   const tableHeadingId = useId();
-  const choosePassages = useCallback(
-    (id: GrimoireId, passages: readonly PassageId[] | null): void => {
-      reportAsyncEventFailure(
-        save({ kind: "shows", id, passages }, () =>
-          setGrimoirePinPassagesAction(id, passages),
-        ),
-      );
-    },
-    [save],
-  );
-  const toggleDeleted = useCallback((): void => {
+  function choosePassages(
+    id: GrimoireId,
+    passages: readonly PassageId[] | null,
+  ): void {
+    reportAsyncEventFailure(
+      save({ kind: "shows", id, passages }, () =>
+        setGrimoirePinPassagesAction(id, passages),
+      ),
+    );
+  }
+  function toggleDeleted(): void {
     setShowDeleted((shown) => !shown);
-  }, []);
+  }
   const byId = new Map(entries.map((entry) => [entry.quest.id, entry]));
   const folioById = new Map(folios.map((folio) => [folio.id, folio]));
   const pinById = new Map(pins.map((each) => [each.id, each]));

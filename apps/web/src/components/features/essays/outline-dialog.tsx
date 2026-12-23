@@ -48,36 +48,29 @@ function OutlineDialog({
     }
     return true;
   }, []);
-  const onSubmit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      const form = new FormData(event.currentTarget);
-      const name = String(form.get("name") ?? "");
-      if (mode.kind === "section") {
-        submit({
-          kind: "add",
-          after: mode.after,
-          inside: mode.inside,
-          node: { kind: mode.kind, name },
-        });
-      } else if (mode.kind === "rename") {
-        submit({ kind: "rename", id: mode.node.id, name });
-      } else {
-        const parentId =
-          NODE_ID.safeParse(form.get("destination")).data ?? null;
-        submit({ kind: "move", id: mode.node.id, to: { parentId } });
-      }
-    },
-    [mode, submit],
-  );
-  const onOpenChange = useCallback(
-    (shouldOpen: boolean): void => {
-      if (!shouldOpen) {
-        close();
-      }
-    },
-    [close],
-  );
+  function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "");
+    if (mode.kind === "section") {
+      submit({
+        kind: "add",
+        after: mode.after,
+        inside: mode.inside,
+        node: { kind: mode.kind, name },
+      });
+    } else if (mode.kind === "rename") {
+      submit({ kind: "rename", id: mode.node.id, name });
+    } else {
+      const parentId = NODE_ID.safeParse(form.get("destination")).data ?? null;
+      submit({ kind: "move", id: mode.node.id, to: { parentId } });
+    }
+  }
+  function onOpenChange(shouldOpen: boolean): void {
+    if (!shouldOpen) {
+      close();
+    }
+  }
   let title: string = COPY.addSection;
   let initialName: string | undefined;
   if (kind === "rename") {

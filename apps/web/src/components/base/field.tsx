@@ -143,12 +143,9 @@ export function NativeSelectField({
     readonly options: ComponentProps<typeof NativeSelect>["options"];
     readonly onValueChange?: ((value: string) => void) | undefined;
   }): JSX.Element {
-  const onChange = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>): void => {
-      onValueChange?.(event.currentTarget.value);
-    },
-    [onValueChange],
-  );
+  function onChange(event: ChangeEvent<HTMLSelectElement>): void {
+    onValueChange?.(event.currentTarget.value);
+  }
   const props = { ...select, onChange };
   return <Field {...props} control={NativeSelect} />;
 }
@@ -176,31 +173,28 @@ export function SelectControl({
       element?.closest<HTMLElement>("dialog, [role=dialog]") ?? null,
     );
   }, []);
-  const choose = useCallback(
-    (
-      option: SelectOption | null,
-      details: Combobox.Root.ChangeEventDetails,
-    ): void => {
-      if (option === null) {
-        details.cancel();
-        if (details.reason === "escape-key") {
-          details.allowPropagation();
-        }
-        return;
-      }
-      onValueChange?.(optionValue(option));
-    },
-    [onValueChange],
-  );
-  // Escape closes the list and keeps the chosen option's text.
-  const edit = useCallback(
-    (_text: string, details: Combobox.Root.ChangeEventDetails): void => {
+  function choose(
+    option: SelectOption | null,
+    details: Combobox.Root.ChangeEventDetails,
+  ): void {
+    if (option === null) {
+      details.cancel();
       if (details.reason === "escape-key") {
-        details.cancel();
+        details.allowPropagation();
       }
-    },
-    [],
-  );
+      return;
+    }
+    onValueChange?.(optionValue(option));
+  }
+  // Escape closes the list and keeps the chosen option's text.
+  function edit(
+    _text: string,
+    details: Combobox.Root.ChangeEventDetails,
+  ): void {
+    if (details.reason === "escape-key") {
+      details.cancel();
+    }
+  }
   const selected = options.find((option) => option.value === value) ?? null;
   const initial =
     options.find((option) => option.value === defaultValue) ??

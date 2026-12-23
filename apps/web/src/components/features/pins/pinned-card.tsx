@@ -7,7 +7,6 @@ import {
   type JSX,
   type ReactNode,
   type Ref,
-  useCallback,
   useId,
 } from "react";
 import { Button } from "@/components/base/button.tsx";
@@ -34,9 +33,9 @@ function FolioPin<Id extends string>({
   place,
   onPin,
 }: FolioPinProps<Id>): JSX.Element {
-  const toggle = useCallback((): void => {
+  function toggle(): void {
     onPin(id, !pinned);
-  }, [id, onPin, pinned]);
+  }
   let label = GRIMOIRE_OVERVIEW_COPY.pin(name);
   let icon: "pin" | "pinned" = "pin";
   if (pinned) {

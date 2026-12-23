@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { FormDialog } from "@/components/base/form-dialog.tsx";
 import { Icon } from "@/components/base/icon.tsx";
@@ -21,9 +21,9 @@ function ContextChoice({
   readonly selected: boolean;
   readonly select: (mode: ContextMode) => void;
 }): JSX.Element {
-  const choose = useCallback((): void => {
+  function choose(): void {
     select(choice);
-  }, [choice, select]);
+  }
   return (
     <Button
       className="justify-start text-start"
@@ -88,9 +88,9 @@ function ContextParagraph({
   readonly busy: boolean;
   readonly open: (paragraph: ParagraphView) => void;
 }): JSX.Element {
-  const select = useCallback((): void => {
+  function select(): void {
     open(paragraph);
-  }, [open, paragraph]);
+  }
   const section = paragraph.section ?? COPY.root;
   const label =
     position === undefined ? section : COPY.contextSection(position, section);

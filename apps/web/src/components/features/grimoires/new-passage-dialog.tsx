@@ -5,7 +5,6 @@ import {
   type JSX,
   type ReactNode,
   type SubmitEvent,
-  useCallback,
   useId,
   useState,
   useTransition,
@@ -61,43 +60,37 @@ function NamedPassageForm({
   const notify = useNotification();
   const [making, setMaking] = useState<boolean>(false);
   const [refused, setRefused] = useState<string | undefined>();
-  const make = useCallback(
-    async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
-      event.preventDefault();
-      const form = new FormData(event.currentTarget);
-      form.set("questId", grimoireId);
-      form.set("type", kind);
-      const name = String(form.get("name") ?? "").trim();
-      setRefused(undefined);
-      setMaking(true);
-      let result: Awaited<ReturnType<typeof savePassageAction>>;
-      try {
-        result = await savePassageAction({}, form);
-      } catch {
-        result = { error: COPY.failed };
-      }
-      setMaking(false);
-      if (result.saved !== true) {
-        setRefused(result.error);
-        return;
-      }
-      onMade();
-      if (kind === "essay" && result.listId !== undefined) {
-        router.push(grimoirePath(grimoireId, result.listId));
-        return;
-      }
-      notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
-    },
-    [onMade, grimoireId, router, kind, notify],
-  );
+  async function make(event: SubmitEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    form.set("questId", grimoireId);
+    form.set("type", kind);
+    const name = String(form.get("name") ?? "").trim();
+    setRefused(undefined);
+    setMaking(true);
+    let result: Awaited<ReturnType<typeof savePassageAction>>;
+    try {
+      result = await savePassageAction({}, form);
+    } catch {
+      result = { error: COPY.failed };
+    }
+    setMaking(false);
+    if (result.saved !== true) {
+      setRefused(result.error);
+      return;
+    }
+    onMade();
+    if (kind === "essay" && result.listId !== undefined) {
+      router.push(grimoirePath(grimoireId, result.listId));
+      return;
+    }
+    notify(GRIMOIRE_OVERVIEW_COPY.allPassages.made(name));
+  }
   const label: string =
     kind === "essay" ? ESSAY_COPY.title : PASSAGES_COPY.fields.name;
-  const submitNewPassage = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      reportAsyncEventFailure(make(event));
-    },
-    [make],
-  );
+  function submitNewPassage(event: SubmitEvent<HTMLFormElement>): void {
+    reportAsyncEventFailure(make(event));
+  }
   return (
     <DialogStepForm onSubmit={submitNewPassage}>
       <TextField
@@ -149,44 +142,38 @@ function NewPassageDialog({
     return "kind";
   });
   const [loading, startLoading] = useTransition();
-  const changeOpen = useCallback(
-    (shouldOpen: boolean): void => {
-      setOpen(shouldOpen);
-      if (shouldOpen) {
-        return;
-      }
-      setKind("task");
-      setStep("kind");
-      if (zotero !== undefined && zotero.setup !== undefined) {
-        router.replace(zotero.back, { scroll: false });
-      }
-    },
-    [router, zotero],
-  );
-  const toDetails = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      setStep("details");
-      if (
-        kind === "zotero-collection" &&
-        zotero !== undefined &&
-        zotero.setup === undefined
-      ) {
-        startLoading(() => {
-          router.replace(zotero.href, { scroll: false });
-        });
-      }
-    },
-    [router, kind, zotero],
-  );
-  const toKind = useCallback((): void => {
+  function changeOpen(shouldOpen: boolean): void {
+    setOpen(shouldOpen);
+    if (shouldOpen) {
+      return;
+    }
+    setKind("task");
     setStep("kind");
-  }, []);
-  const closeWhenMade = useCallback((): void => {
+    if (zotero !== undefined && zotero.setup !== undefined) {
+      router.replace(zotero.back, { scroll: false });
+    }
+  }
+  function toDetails(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    setStep("details");
+    if (
+      kind === "zotero-collection" &&
+      zotero !== undefined &&
+      zotero.setup === undefined
+    ) {
+      startLoading(() => {
+        router.replace(zotero.href, { scroll: false });
+      });
+    }
+  }
+  function toKind(): void {
+    setStep("kind");
+  }
+  function closeWhenMade(): void {
     setOpen(false);
     setKind("task");
     setStep("kind");
-  }, []);
+  }
   const kinds = KINDS.filter(
     (option) => option !== "zotero-collection" || zotero !== undefined,
   );

@@ -6,7 +6,6 @@ import {
   isValidElement,
   type JSX,
   type ReactNode,
-  useCallback,
 } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { DialogSurface } from "@/components/base/dialog-surface.tsx";
@@ -74,22 +73,22 @@ export function FormDialog({
     | undefined;
 }): JSX.Element {
   const { triggerRef, container, changeOpen } = useDialogPortal(onOpenChange);
-  const handleOpenChange = useCallback(
-    (shouldOpen: boolean, details: Dialog.Root.ChangeEventDetails): void => {
-      if (
-        !shouldOpen &&
-        ((details.reason === "outside-press" && closeDisabled === true) ||
-          (details.reason === "escape-key" &&
-            (closeDisabled === true ||
-              willFieldHandleEscape(details.event.target))))
-      ) {
-        details.cancel();
-        return;
-      }
-      changeOpen(shouldOpen);
-    },
-    [changeOpen, closeDisabled],
-  );
+  function handleOpenChange(
+    shouldOpen: boolean,
+    details: Dialog.Root.ChangeEventDetails,
+  ): void {
+    if (
+      !shouldOpen &&
+      ((details.reason === "outside-press" && closeDisabled === true) ||
+        (details.reason === "escape-key" &&
+          (closeDisabled === true ||
+            willFieldHandleEscape(details.event.target))))
+    ) {
+      details.cancel();
+      return;
+    }
+    changeOpen(shouldOpen);
+  }
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       {isValidElement(trigger) && (

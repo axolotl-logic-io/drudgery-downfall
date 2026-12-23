@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type JSX, useCallback, useId, useRef } from "react";
+import { type JSX, useId, useRef } from "react";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import { FolioDivider } from "@/components/base/folio-divider.tsx";
 import { FolioSection } from "@/components/base/folio-section.tsx";
@@ -44,34 +44,31 @@ function GrimoireMembers({
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const peopleId = useId();
-  const removePerson = useCallback(
-    (person: GrimoirePerson): void => {
-      notify(undefined);
-      run(
-        { questId: quest.id, person: person.id },
-        {
-          keep: ({ message }: SavedGrimoireAction): void => {
-            if (person.id !== viewer) {
-              notify(message);
-            }
-          },
-          formProblem: (message: string): void => {
-            notify(message, { error: true });
-          },
-        },
-      )
-        .then((saved) => {
-          if (saved && person.id === viewer) {
-            noteLeftGrimoire(quest.name);
-            router.replace(GRIMOIRES_PATH);
+  function removePerson(person: GrimoirePerson): void {
+    notify(undefined);
+    run(
+      { questId: quest.id, person: person.id },
+      {
+        keep: ({ message }: SavedGrimoireAction): void => {
+          if (person.id !== viewer) {
+            notify(message);
           }
-        })
-        .catch(() => undefined)
-        // The control that was used is gone or was disabled meanwhile.
-        .finally(() => headingRef.current?.focus());
-    },
-    [notify, quest.id, quest.name, router, run, viewer],
-  );
+        },
+        formProblem: (message: string): void => {
+          notify(message, { error: true });
+        },
+      },
+    )
+      .then((saved) => {
+        if (saved && person.id === viewer) {
+          noteLeftGrimoire(quest.name);
+          router.replace(GRIMOIRES_PATH);
+        }
+      })
+      .catch(() => undefined)
+      // The control that was used is gone or was disabled meanwhile.
+      .finally(() => headingRef.current?.focus());
+  }
   const rows = [
     { person: people.owner, role: "owner" as const },
     ...people.members.map((person) => ({ person, role: "member" as const })),

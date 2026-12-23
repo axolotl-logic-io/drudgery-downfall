@@ -4,7 +4,6 @@ import { Tabs } from "@base-ui/react/tabs";
 import {
   type ChangeEvent,
   type JSX,
-  useCallback,
   useId,
   useMemo,
   useRef,
@@ -55,6 +54,46 @@ function selectPreview(preview: HTMLElement | null): void {
   selection.addRange(range);
 }
 
+// Copies or downloads the essay. A download that took a while to prepare is
+// saved only if the user still wants it.
+async function runExport(
+  format: ExportFormat,
+  blocks: ReturnType<typeof exportBlocks>,
+  filename: string,
+  isWanted: () => boolean,
+): Promise<void> {
+  switch (format) {
+    case "plain":
+      await navigator.clipboard.writeText(exportPlain(blocks));
+      break;
+    case "rich":
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([exportHtml(blocks)], { type: "text/html" }),
+          "text/plain": new Blob([exportPlain(blocks)], { type: "text/plain" }),
+        }),
+      ]);
+      break;
+    case "markdown":
+      saveDownload(
+        new Blob([exportMarkdown(blocks)], {
+          type: "text/markdown;charset=utf-8",
+        }),
+        filename,
+      );
+      break;
+    default: {
+      const { exportWord } = await import(
+        "@/components/features/essays/export-word.ts"
+      );
+      const paper = await exportWord(blocks);
+      if (isWanted()) {
+        saveDownload(paper, filename);
+      }
+    }
+  }
+}
+
 function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   const [format, setFormat] = useState<ExportFormat>("rich");
   const [headings, setHeadings] = useState(false);
@@ -78,94 +117,57 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
     action = COPY.preparingDownload;
   }
 
-  const resetFeedback = useCallback((): void => {
+  function resetFeedback(): void {
     requestRef.current += 1;
     setPreparing(false);
     show(undefined);
-  }, [show]);
+  }
 
-  const chooseFormat = useCallback(
-    (value: unknown): void => {
-      const next = FORMATS.find((item) => item === value);
-      if (next !== undefined && next !== format) {
-        resetFeedback();
-        setFormat(next);
-      }
-    },
-    [format, resetFeedback],
-  );
-
-  const chooseHeadings = useCallback(
-    (event: ChangeEvent<HTMLInputElement>): void => {
+  function chooseFormat(value: unknown): void {
+    const next = FORMATS.find((item) => item === value);
+    if (next !== undefined && next !== format) {
       resetFeedback();
-      setHeadings(event.currentTarget.checked);
-    },
-    [resetFeedback],
-  );
+      setFormat(next);
+    }
+  }
 
-  const performExport = useCallback(async (): Promise<void> => {
+  function chooseHeadings(event: ChangeEvent<HTMLInputElement>): void {
+    resetFeedback();
+    setHeadings(event.currentTarget.checked);
+  }
+
+  async function performExport(): Promise<void> {
     const attempt = requestRef.current + 1;
     requestRef.current = attempt;
     show(undefined);
+    setPreparing(format === "word");
+    let hasFailed = false;
     try {
-      switch (format) {
-        case "plain":
-          await navigator.clipboard.writeText(exportPlain(blocks));
-          break;
-        case "rich":
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              "text/html": new Blob([exportHtml(blocks)], {
-                type: "text/html",
-              }),
-              "text/plain": new Blob([exportPlain(blocks)], {
-                type: "text/plain",
-              }),
-            }),
-          ]);
-          break;
-        case "markdown":
-          saveDownload(
-            new Blob([exportMarkdown(blocks)], {
-              type: "text/markdown;charset=utf-8",
-            }),
-            filename,
-          );
-          return;
-        default: {
-          setPreparing(true);
-          const { exportWord } = await import(
-            "@/components/features/essays/export-word.ts"
-          );
-          const paper = await exportWord(blocks);
-          if (requestRef.current === attempt) {
-            saveDownload(paper, filename);
-          }
-          return;
-        }
-      }
-      if (requestRef.current === attempt) {
-        show(COPY.copied);
-      }
+      await runExport(
+        format,
+        blocks,
+        filename,
+        () => requestRef.current === attempt,
+      );
     } catch {
-      if (requestRef.current !== attempt) {
-        return;
-      }
-      if (isCopy) {
-        show(COPY.clipboardRefused, { error: true });
-        selectPreview(previewRef.current);
-      } else {
-        show(COPY.downloadFailed, { error: true });
-      }
-    } finally {
-      if (format === "word" && requestRef.current === attempt) {
-        setPreparing(false);
-      }
+      hasFailed = true;
     }
-  }, [blocks, filename, format, isCopy, show]);
-  const exportNow = useCallback((): void => {
+    if (requestRef.current !== attempt) {
+      return;
+    }
+    setPreparing(false);
+    if (!hasFailed) {
+      show(isCopy ? COPY.copied : undefined);
+    } else if (isCopy) {
+      show(COPY.clipboardRefused, { error: true });
+      selectPreview(previewRef.current);
+    } else {
+      show(COPY.downloadFailed, { error: true });
+    }
+  }
+  function exportNow(): void {
     reportAsyncEventFailure(performExport());
-  }, [performExport]);
+  }
 
   return (
     <PageWorkspace inset="quest" as="article" gap={2} className="list-page">

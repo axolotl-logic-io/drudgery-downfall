@@ -6,7 +6,6 @@ import {
   type ComponentProps,
   type JSX,
   type MouseEvent,
-  useCallback,
   useRef,
   useState,
 } from "react";
@@ -65,60 +64,56 @@ function QuickAdd({
   const isLoading = state === "loading";
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  const openDialog = useCallback(
-    (event: MouseEvent<HTMLButtonElement>): void => {
-      if (isLoading) {
+  function openDialog(event: MouseEvent<HTMLButtonElement>): void {
+    if (isLoading) {
+      return;
+    }
+    const item = event.currentTarget;
+    const drawer = item.closest("dialog");
+    function show(result: QuickAddReply): void {
+      // Closing the drawer while the quests load leaves Quick Add shut.
+      if (drawer !== null && !drawer.open) {
+        setState("closed");
         return;
       }
-      const item = event.currentTarget;
-      const drawer = item.closest("dialog");
-      function show(result: QuickAddReply): void {
-        // Closing the drawer while the quests load leaves Quick Add shut.
-        if (drawer !== null && !drawer.open) {
-          setState("closed");
-          return;
-        }
-        // The site panel (site-panel.tsx) is modal as a drawer over the page.
-        // Closing the drawer gives focus back to its button, where closing
-        // this dialog returns it. A docked panel stays open, and focus
-        // returns to Quick Add, which a click doesn't focus in Safari.
-        returnFocusRef.current = item;
-        if (drawer?.matches(":modal") === true) {
-          drawer.close();
-          returnFocusRef.current = document.querySelector(
-            `button[aria-controls="${CSS.escape(drawer.id)}"][data-opened]`,
-          );
-        }
-        setState({ ...result, open: true });
+      // The site panel (site-panel.tsx) is modal as a drawer over the page.
+      // Closing the drawer gives focus back to its button, where closing
+      // this dialog returns it. A docked panel stays open, and focus
+      // returns to Quick Add, which a click doesn't focus in Safari.
+      returnFocusRef.current = item;
+      if (drawer?.matches(":modal") === true) {
+        drawer.close();
+        returnFocusRef.current = document.querySelector(
+          `button[aria-controls="${CSS.escape(drawer.id)}"][data-opened]`,
+        );
       }
-      setState("loading");
-      loadAction()
-        .then((quests) => {
-          show({
-            kind: "ready",
-            quests,
-            questId: chosenGrimoire(quests, pathname),
-          });
-        })
-        .catch(() => {
-          show({
-            kind: "failed",
-            message: QUICK_ADD_COPY.failed,
-          });
+      setState({ ...result, open: true });
+    }
+    setState("loading");
+    loadAction()
+      .then((quests) => {
+        show({
+          kind: "ready",
+          quests,
+          questId: chosenGrimoire(quests, pathname),
         });
-    },
-    [loadAction, isLoading, pathname],
-  );
-  const restoreFocus = useCallback(
-    (): HTMLElement | true => returnFocusRef.current ?? true,
-    [],
-  );
-  const closeDialog = useCallback((): void => {
+      })
+      .catch(() => {
+        show({
+          kind: "failed",
+          message: QUICK_ADD_COPY.failed,
+        });
+      });
+  }
+  function restoreFocus(): HTMLElement | true {
+    return returnFocusRef.current ?? true;
+  }
+  function closeDialog(): void {
     // Keep the dialog's content through its closing animation.
     if (typeof state === "object") {
       setState({ ...state, open: false });
     }
-  }, [state]);
+  }
   const ready = typeof state === "object" && state.kind === "ready" && state;
   // Quick Add needs a grimoire with a passage to add to.
   let grimoires = 0;

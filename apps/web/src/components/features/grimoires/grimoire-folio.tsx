@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type JSX, useCallback } from "react";
+import type { ComponentProps, JSX } from "react";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { ReorderGroup } from "@/components/base/reorder-group.tsx";
 import { EssayPassageSection } from "@/components/features/essays/essay-passage-section.tsx";
@@ -130,11 +130,9 @@ function GrimoireOverview({
   // Zotero setup in New list, for the quest's owner alone.
   readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
-  const write = useCallback(
-    (change: PinChange<PassageId>): Promise<PinActionResult> =>
-      changePassagePinAction({ questId, change }),
-    [questId],
-  );
+  function write(change: PinChange<PassageId>): Promise<PinActionResult> {
+    return changePassagePinAction({ questId, change });
+  }
   const { pins, pin, move } = usePinSaver({
     saved: savedPins,
     reduce: withPinChange<PassageId>,

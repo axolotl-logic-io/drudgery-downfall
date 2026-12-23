@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { foldsShowing } from "@/components/features/essays/outline-view.ts";
 import {
   NODE_ID,
@@ -47,29 +47,23 @@ function useOutlineFolds(key: string): OutlineFolds {
     latestRef.current = folds;
   }, [folds]);
 
-  const keep = useCallback(
-    (next: ReadonlySet<string>): void => {
-      setChosen(next);
-      preferences.write(key, JSON.stringify([...next]));
-    },
-    [key],
-  );
-  const toggle = useCallback(
-    (id: NodeId): void => {
-      const next = new Set<string>(folds);
-      if (!next.delete(id)) {
-        next.add(id);
-      }
-      keep(next);
-    },
-    [folds, keep],
-  );
-  const openTo = useCallback(
-    (nodes: readonly OutlineNode[], parentId: NodeId | null): void => {
-      keep(foldsShowing(latestRef.current, nodes, parentId));
-    },
-    [keep],
-  );
+  function keep(next: ReadonlySet<string>): void {
+    setChosen(next);
+    preferences.write(key, JSON.stringify([...next]));
+  }
+  function toggle(id: NodeId): void {
+    const next = new Set<string>(folds);
+    if (!next.delete(id)) {
+      next.add(id);
+    }
+    keep(next);
+  }
+  function openTo(
+    nodes: readonly OutlineNode[],
+    parentId: NodeId | null,
+  ): void {
+    keep(foldsShowing(latestRef.current, nodes, parentId));
+  }
   return { folds, toggle, openTo };
 }
 

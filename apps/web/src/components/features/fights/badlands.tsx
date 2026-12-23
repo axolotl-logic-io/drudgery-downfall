@@ -36,20 +36,17 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
     },
     [startedFight],
   );
-  const choose = useCallback(
-    (monster: MonsterId): void => {
-      start(
-        { kind: "start", monster },
-        {
-          keep: () => {
-            setStartedFight(true);
-          },
-          report,
+  function choose(monster: MonsterId): void {
+    start(
+      { kind: "start", monster },
+      {
+        keep: () => {
+          setStartedFight(true);
         },
-      );
-    },
-    [report, start],
-  );
+        report,
+      },
+    );
+  }
   const fightChoice: typeof choose | undefined =
     fight === undefined && blockers.length === 0 ? choose : undefined;
   return (

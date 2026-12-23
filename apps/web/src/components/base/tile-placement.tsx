@@ -6,7 +6,6 @@ import {
   type JSX,
   type KeyboardEvent,
   use,
-  useCallback,
   useId,
   useState,
 } from "react";
@@ -53,17 +52,14 @@ function TilePlacementControls({
   const source = reorder.tiles.find((tile) => tile.id === id);
   const targets = reorder.tiles.filter((tile) => tile.id !== id);
   const target = targets.find((tile) => tile.id === targetId) ?? targets[0];
-  const select = useCallback((event: ChangeEvent<HTMLSelectElement>): void => {
+  function select(event: ChangeEvent<HTMLSelectElement>): void {
     setTargetId(event.currentTarget.value);
-  }, []);
-  const keyDown = useCallback(
-    (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        reorder.closePlacement();
-      }
-    },
-    [reorder],
-  );
+  }
+  function keyDown(event: KeyboardEvent): void {
+    if (event.key === "Escape") {
+      reorder.closePlacement();
+    }
+  }
   if (source === undefined || target === undefined) {
     return null;
   }
@@ -116,9 +112,9 @@ function TilePlacementButton({
   readonly place: Reorder["placeTile"];
   readonly onKeyDown: (event: KeyboardEvent) => void;
 }): JSX.Element {
-  const choose = useCallback((): void => {
+  function choose(): void {
     place(target.id, edge);
-  }, [edge, place, target.id]);
+  }
   const name = REORDER_COPY.place(edge, target.label);
   return (
     <Button

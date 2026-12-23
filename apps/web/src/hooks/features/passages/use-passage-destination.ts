@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { GrimoireChoice } from "@/components/features/grimoires/grimoire-option.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
@@ -41,10 +41,10 @@ function usePassageDestination<
     undefined,
   );
   const questId = chosenGrimoire ?? initialGrimoireId;
-  const chooseGrimoire = useCallback((id?: string): void => {
+  function chooseGrimoire(id?: string): void {
     setChosenGrimoire(id);
     setChosenPassage(undefined);
-  }, []);
+  }
   const { quest, scroll, options } = useMemo(() => {
     const target = quests.find(({ id }) => id === questId);
     const passages =

@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert, FormStatus } from "@/components/base/form-message.tsx";
@@ -70,12 +70,12 @@ export function LinkRequestForm({
 }): JSX.Element {
   const { state, form, pending } = useFormAction(action, IDLE, sendFailed);
   const [edited, setEdited] = useState<boolean>(false);
-  const edit = useCallback((): void => {
+  function edit(): void {
     setEdited(true);
-  }, []);
-  const beginSubmission = useCallback((): void => {
+  }
+  function beginSubmission(): void {
     setEdited(false);
-  }, []);
+  }
   return (
     <Stack
       as="form"

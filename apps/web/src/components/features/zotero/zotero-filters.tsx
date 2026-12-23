@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import {
   ActionsMenu,
   MenuAction,
@@ -24,9 +24,9 @@ function ZoteroFilterMenu({
   readonly hideChecked: boolean;
   readonly onChange: (hideChecked: boolean) => void;
 }): JSX.Element {
-  const clear = useCallback((): void => {
+  function clear(): void {
     onChange(false);
-  }, [onChange]);
+  }
   const on = Number(hideChecked);
   return (
     <ActionsMenu

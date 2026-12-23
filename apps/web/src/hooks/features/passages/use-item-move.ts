@@ -65,35 +65,29 @@ function useItemMove({
     },
     [chooseGrimoire],
   );
-  const move = useCallback(
-    async (subject: Task, target: MovePassage): Promise<void> => {
-      setProblem(undefined);
-      if (
-        await runOn(
-          list,
-          {
-            kind: "move",
-            id: subject.id,
-            destination: target.list.id,
-            destinationGrimoire: target.quest.id,
-          },
-          { formProblem: setProblem },
-        )
-      ) {
-        setOpen(false);
-      }
-    },
-    [list, runOn],
-  );
-  const submit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      if (!busy && item !== undefined && destination !== undefined) {
-        reportAsyncEventFailure(move(item, destination));
-      }
-    },
-    [busy, destination, item, move],
-  );
+  async function move(subject: Task, target: MovePassage): Promise<void> {
+    setProblem(undefined);
+    if (
+      await runOn(
+        list,
+        {
+          kind: "move",
+          id: subject.id,
+          destination: target.list.id,
+          destinationGrimoire: target.quest.id,
+        },
+        { formProblem: setProblem },
+      )
+    ) {
+      setOpen(false);
+    }
+  }
+  function submit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (!busy && item !== undefined && destination !== undefined) {
+      reportAsyncEventFailure(move(item, destination));
+    }
+  }
   const closed = useCallback((): false => {
     const opener = openerRef.current;
     if (opener?.isConnected === true) {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import {
   ActionsMenu,
   MenuAction,
@@ -47,36 +47,36 @@ function EssayNode({
 }): JSX.Element {
   const { node, depth, count } = row;
   const label = preview ?? nodeLabel(node);
-  const fold = useCallback((): void => {
+  function fold(): void {
     toggle(node.id);
-  }, [node.id, toggle]);
-  const moveUp = useCallback((): void => {
+  }
+  function moveUp(): void {
     if (up !== undefined) {
       move(node.id, up);
     }
-  }, [move, node.id, up]);
-  const moveDown = useCallback((): void => {
+  }
+  function moveDown(): void {
     if (down !== undefined) {
       move(node.id, down);
     }
-  }, [down, move, node.id]);
-  const moveTo = useCallback((): void => {
+  }
+  function moveTo(): void {
     open({ kind: "move", node });
-  }, [node, open]);
-  const rename = useCallback((): void => {
+  }
+  function rename(): void {
     open({ kind: "rename", node });
-  }, [node, open]);
-  const unfold = useCallback((): void => {
+  }
+  function unfold(): void {
     if (folded) {
       toggle(node.id);
     }
-  }, [folded, node.id, toggle]);
-  const addInside = useCallback((): void => {
+  }
+  function addInside(): void {
     open({ kind: "section", inside: node.id });
-  }, [node.id, open]);
-  const removeNode = useCallback((): void => {
+  }
+  function removeNode(): void {
     remove(node.id);
-  }, [node.id, remove]);
+  }
   let size = COPY.sectionCount(count);
   let sizeLabel = COPY.paragraphs(count);
   if (node.kind === "paragraph") {

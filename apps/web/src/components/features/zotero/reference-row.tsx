@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type Ref, useCallback } from "react";
+import type { JSX, Ref } from "react";
 import { ActionsMenu, MenuAction } from "@/components/base/actions-menu.tsx";
 import { ReorderHandle } from "@/components/base/reorder-handle.tsx";
 import { ReorderableItem } from "@/components/base/reorderable-item.tsx";
@@ -28,12 +28,12 @@ function ReferenceRow({
   readonly onEdit: (change: ReferenceChange) => void;
 }): JSX.Element {
   const text = plainText(reference.entry);
-  const toggle = useCallback((): void => {
+  function toggle(): void {
     onEdit({ kind: "mark", id: reference.id, checked: !reference.checked });
-  }, [onEdit, reference.checked, reference.id]);
-  const bury = useCallback((): void => {
+  }
+  function bury(): void {
     onEdit({ kind: "bury", id: reference.id, buried: !reference.buried });
-  }, [onEdit, reference.buried, reference.id]);
+  }
   let burialIcon: "bury" | "unbury" = "bury";
   let burialLabel: string = COPY.bury;
   if (reference.buried) {

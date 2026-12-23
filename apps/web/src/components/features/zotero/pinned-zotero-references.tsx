@@ -1,7 +1,7 @@
 "use client";
 
 import type { Route } from "next";
-import { type JSX, useCallback, useId, useState } from "react";
+import { type JSX, useId, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { Icon } from "@/components/base/icon.tsx";
 import type { PinChanger } from "@/components/features/passages/passage-summary.ts";
@@ -29,9 +29,9 @@ function PinnedZoteroReferences({
 }): JSX.Element {
   const buriedId = useId();
   const [expanded, setExpanded] = useState(false);
-  const toggle = useCallback((): void => {
+  function toggle(): void {
     setExpanded((shown) => !shown);
-  }, []);
+  }
   const { open, buried } = splitReferences(references);
   function rows(
     label: string,

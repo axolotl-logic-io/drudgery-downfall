@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useRef } from "react";
+import { type JSX, useRef } from "react";
 import { PageWorkspace } from "@/components/base/page-workspace.tsx";
 import { ReorderableList } from "@/components/base/reorderable-list.tsx";
 import { PassageEmpty } from "@/components/features/passages/passage-heading.tsx";
@@ -48,18 +48,12 @@ function EssayPage({
     sectionRef,
   );
 
-  const move = useCallback(
-    (id: NodeId, to: Destination): void => {
-      submit({ kind: "move", id, to });
-    },
-    [submit],
-  );
-  const remove = useCallback(
-    (id: NodeId): void => {
-      submit({ kind: "remove", id });
-    },
-    [submit],
-  );
+  function move(id: NodeId, to: Destination): void {
+    submit({ kind: "move", id, to });
+  }
+  function remove(id: NodeId): void {
+    submit({ kind: "remove", id });
+  }
 
   function place(
     id: string,
@@ -86,9 +80,9 @@ function EssayPage({
     }
   }
 
-  const addSection = useCallback((): void => {
+  function addSection(): void {
     open({ kind: "section" });
-  }, [open]);
+  }
   let after = outline.lastEdited;
   if (!nodes.some(({ id }) => id === after)) {
     after = undefined;

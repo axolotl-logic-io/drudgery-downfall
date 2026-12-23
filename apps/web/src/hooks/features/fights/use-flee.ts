@@ -1,4 +1,4 @@
-import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
+import { type RefObject, useLayoutEffect, useRef } from "react";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
@@ -27,7 +27,7 @@ function useFlee(fight: FightInProgress | undefined): Flee {
     changeFightAction,
     FIGHTS_COPY.unavailable,
   );
-  const flee = useCallback((): void => {
+  function flee(): void {
     if (fight === undefined) {
       return;
     }
@@ -60,7 +60,7 @@ function useFlee(fight: FightInProgress | undefined): Flee {
         formProblem,
       },
     );
-  }, [fight, run, show, start]);
+  }
   return { busy, flee, headingRef };
 }
 

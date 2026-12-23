@@ -106,53 +106,47 @@ function GrimoireSettings({
   const notify = useNotification();
   const [problem, setProblem] = useState<string | undefined>();
   const [pending, startSaving] = useTransition();
-  const changeOpen = useCallback(
-    (shouldOpen: boolean): void => {
-      if (shouldOpen) {
-        notify(undefined);
-        setProblem(undefined);
+  function changeOpen(shouldOpen: boolean): void {
+    if (shouldOpen) {
+      notify(undefined);
+      setProblem(undefined);
+    }
+    setEditing(shouldOpen);
+  }
+  function saveTitle(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (pending) {
+      return;
+    }
+    const form = new FormData(event.currentTarget);
+    startSaving(async (): Promise<void> => {
+      let result: FormState;
+      try {
+        result = await renameGrimoireAction(IDLE, form);
+      } catch (error) {
+        unstable_rethrow(error);
+        result = { kind: "invalid", message: PASSAGES_COPY.saveFailed };
       }
-      setEditing(shouldOpen);
-    },
-    [notify],
-  );
-  const saveTitle = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      if (pending) {
-        return;
+      if (result.kind === "saved") {
+        notify(GRIMOIRE_COPY.titleSaved);
+        setEditing(false);
+      } else if (result.kind === "invalid") {
+        setProblem(result.message);
       }
-      const form = new FormData(event.currentTarget);
-      startSaving(async (): Promise<void> => {
-        let result: FormState;
-        try {
-          result = await renameGrimoireAction(IDLE, form);
-        } catch (error) {
-          unstable_rethrow(error);
-          result = { kind: "invalid", message: PASSAGES_COPY.saveFailed };
-        }
-        if (result.kind === "saved") {
-          notify(GRIMOIRE_COPY.titleSaved);
-          setEditing(false);
-        } else if (result.kind === "invalid") {
-          setProblem(result.message);
-        }
-      });
-    },
-    [notify, pending],
-  );
+    });
+  }
   const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
     const field = popup.querySelector<HTMLInputElement>("[name=name]");
     field?.focus();
     field?.select();
     return field === null;
   }, []);
-  const close = useCallback((): void => {
+  function close(): void {
     setEditing(false);
-  }, []);
-  const restoreFocus = useCallback((): void => {
+  }
+  function restoreFocus(): void {
     settingsRef.current?.focus({ preventScroll: true });
-  }, []);
+  }
   return (
     <div className="flex min-w-0 items-start gap-2">
       {status === "deleted" && (

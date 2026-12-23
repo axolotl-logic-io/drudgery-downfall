@@ -71,6 +71,22 @@ interface ParagraphDraft {
   readonly citationEditor: ParagraphCitations;
 }
 
+// What to save, or nothing when the paragraph to change is gone. A new
+// paragraph has an id once its first save lands.
+function paragraphWrite(
+  target: ParagraphTarget,
+  id: NodeId | undefined,
+  version: number | undefined,
+  prose: Pick<ParagraphWrite, "text" | "join" | "citations">,
+): ParagraphWrite | undefined {
+  if (id !== undefined && version !== undefined) {
+    return { ...prose, id, version };
+  }
+  return "id" in target
+    ? undefined
+    : { ...prose, after: target.after, inside: target.inside };
+}
+
 function useParagraphDraft(
   address: EssayAddress,
   target: ParagraphTarget,
@@ -96,10 +112,10 @@ function useParagraphDraft(
     bypassRef.current = false;
   }, []);
   const hydrated = useIsHydrated();
-  const edit = useCallback((text: string): void => {
+  function edit(text: string): void {
     bypassRef.current = false;
     setDraft(text);
-  }, []);
+  }
   const citationEditor = useParagraphCitations({
     draft,
     edit,
@@ -138,97 +154,79 @@ function useParagraphDraft(
     [address, go],
   );
 
-  const save = useCallback(
-    (request: SaveIntent = {}, version = saved?.version): void => {
-      if (busy) {
+  function save(request: SaveIntent = {}, version?: number): void {
+    if (busy) {
+      return;
+    }
+    intentRef.current = request;
+    setLeaving(undefined);
+    setProblem("");
+    show(undefined);
+    startSave(async () => {
+      const change = paragraphWrite(
+        target,
+        saved?.id,
+        version ?? saved?.version,
+        {
+          text: draft,
+          join: request.join,
+          citations: citationChanges,
+        },
+      );
+      if (change === undefined) {
+        setProblem(COPY.unavailable);
         return;
       }
-      intentRef.current = request;
-      setLeaving(undefined);
-      setProblem("");
-      show(undefined);
-      startSave(async () => {
-        let result: Awaited<ReturnType<typeof saveParagraphAction>>;
-        try {
-          const prose = {
-            text: draft,
-            join: request.join,
-            citations: citationChanges,
-          };
-          let change: ParagraphWrite;
-          // A new paragraph has an id once its first save lands.
-          if (saved !== undefined && version !== undefined) {
-            change = { ...prose, id: saved.id, version };
-          } else if ("id" in target) {
-            setProblem(COPY.unavailable);
-            return;
-          } else {
-            change = { ...prose, after: target.after, inside: target.inside };
-          }
-          result = await saveParagraphAction({ ...address, change });
-        } catch {
-          setProblem(COPY.failed);
-          return;
-        }
-        if (result.kind === "conflict") {
-          setConflict(result);
-          return;
-        }
-        if (result.kind !== "saved") {
-          setProblem(SAVE_PROBLEMS[result.kind]);
-          return;
-        }
+      let result: Awaited<ReturnType<typeof saveParagraphAction>>;
+      try {
+        result = await saveParagraphAction({ ...address, change });
+      } catch {
+        setProblem(COPY.failed);
+        return;
+      }
+      if (result.kind === "conflict") {
+        setConflict(result);
+        return;
+      }
+      if (result.kind !== "saved") {
+        setProblem(SAVE_PROBLEMS[result.kind]);
+        return;
+      }
 
-        setConflict(undefined);
-        setSaved(result.current);
-        clearCitations();
-        setDraft(result.current?.text ?? "");
-        show(COPY.paragraphSaved);
-        noteSavedWords();
-        const { destination } = request;
-        if (destination?.kind === "previous" || destination?.kind === "next") {
-          const id =
-            destination.kind === "previous" ? result.previous : result.next;
-          if (id !== undefined) {
-            open(id);
-            return;
-          }
-        } else if (
-          destination?.kind === "route" ||
-          destination?.kind === "history"
-        ) {
-          go(destination);
+      setConflict(undefined);
+      setSaved(result.current);
+      clearCitations();
+      setDraft(result.current?.text ?? "");
+      show(COPY.paragraphSaved);
+      noteSavedWords();
+      const { destination } = request;
+      if (destination?.kind === "previous" || destination?.kind === "next") {
+        const id =
+          destination.kind === "previous" ? result.previous : result.next;
+        if (id !== undefined) {
+          open(id);
           return;
         }
-        if (result.current === undefined) {
-          bypassRef.current = true;
-          router.replace(back);
-        } else if (saved?.id === result.current.id) {
-          fieldRef.current?.focus();
-        } else {
-          bypassRef.current = true;
-          router.replace(paragraphPath(address, { id: result.current.id }));
-        }
-      });
-    },
-    [
-      address,
-      back,
-      busy,
-      citationChanges,
-      clearCitations,
-      draft,
-      fieldRef,
-      go,
-      open,
-      router,
-      saved,
-      show,
-      target,
-    ],
-  );
+      } else if (
+        destination?.kind === "route" ||
+        destination?.kind === "history"
+      ) {
+        go(destination);
+        return;
+      }
+      if (result.current === undefined) {
+        bypassRef.current = true;
+        router.replace(back);
+      } else if (saved?.id === result.current.id) {
+        fieldRef.current?.focus();
+      } else {
+        bypassRef.current = true;
+        router.replace(paragraphPath(address, { id: result.current.id }));
+      }
+    });
+  }
 
-  const acceptSaved = useCallback((): void => {
+  function acceptSaved(): void {
     if (conflict === undefined) {
       return;
     }
@@ -244,33 +242,33 @@ function useParagraphDraft(
     setProblem("");
     router.refresh();
     fieldRef.current?.focus();
-  }, [back, clearCitations, conflict, fieldRef, router]);
+  }
 
-  const overwrite = useCallback((): void => {
+  function overwrite(): void {
     if (conflict !== undefined) {
       save(intentRef.current, conflict.version);
     }
-  }, [conflict, save]);
-  const dismissLeave = useCallback((isOpen: boolean): void => {
+  }
+  function dismissLeave(isOpen: boolean): void {
     if (!isOpen) {
       setLeaving(undefined);
     }
-  }, []);
+  }
   const restoreLeaveFocus = useCallback((): boolean => {
     (clickedRef.current ?? fieldRef.current)?.focus();
     return false;
   }, [fieldRef]);
-  const saveAndLeave = useCallback((): void => {
+  function saveAndLeave(): void {
     save({ destination: leaving });
-  }, [leaving, save]);
-  const discardAndLeave = useCallback((): void => {
+  }
+  function discardAndLeave(): void {
     if (leaving !== undefined) {
       setLeaving(undefined);
       setDraft(saved?.text ?? "");
       clearCitations();
       go(leaving);
     }
-  }, [clearCitations, go, leaving, saved]);
+  }
 
   return {
     back,

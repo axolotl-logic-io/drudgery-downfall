@@ -5,7 +5,6 @@ import {
   type JSX,
   type MouseEvent,
   type ReactNode,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -96,17 +95,14 @@ function SitePanelShell({
     }
   }, [location]);
 
-  const changeOpen = useCallback(
-    (shouldOpen: boolean): void => {
-      if (shouldOpen) {
-        dialogRef.current?.removeAttribute("data-leaving");
-        setOpenedAt({ location });
-      } else {
-        setOpenedAt(undefined);
-      }
-    },
-    [location],
-  );
+  function changeOpen(shouldOpen: boolean): void {
+    if (shouldOpen) {
+      dialogRef.current?.removeAttribute("data-leaving");
+      setOpenedAt({ location });
+    } else {
+      setOpenedAt(undefined);
+    }
+  }
 
   // A click beside the docked site panel closes it unless a dialog is in
   // front. A link keeps the breadcrumbs' room until its page shows.

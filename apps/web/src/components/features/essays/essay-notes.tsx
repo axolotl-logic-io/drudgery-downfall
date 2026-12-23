@@ -3,7 +3,6 @@
 import {
   type JSX,
   type MouseEvent,
-  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -48,13 +47,13 @@ function EssayNotes({
   // Edit, by the note's id, or Add a note.
   const refocusRef = useRef<string | undefined>(undefined);
   const busy = editor !== undefined || deleting;
-  const add = useCallback((): void => {
+  function add(): void {
     setEditor("new");
-  }, []);
-  const stop = useCallback((): void => {
+  }
+  function stop(): void {
     refocusRef.current = ADD;
     setEditor(undefined);
-  }, []);
+  }
   useLayoutEffect(() => {
     const target = refocusRef.current;
     if (busy || target === undefined) {
@@ -67,44 +66,35 @@ function EssayNotes({
         ?.focus();
     }
   }, [busy]);
-  const save = useCallback(
-    (text: string): Promise<NoteSaveResult> => {
-      let id: string | undefined;
-      if (editor !== undefined && editor !== "new") {
-        ({ id } = editor);
-      }
-      return saveEssayNoteAction({ ...address, id, text });
-    },
-    [address, editor],
-  );
-  const edit = useCallback(
-    (event: MouseEvent<HTMLButtonElement>): void => {
-      const { note } = event.currentTarget.dataset;
-      setEditor(notes.find(({ id }) => id === note));
-    },
-    [notes],
-  );
-  const remove = useCallback(
-    (event: MouseEvent<HTMLButtonElement>): void => {
-      const { note: id } = event.currentTarget.dataset;
-      const at = notes.findIndex((note) => note.id === id);
-      refocusRef.current = id;
-      reportAsyncEventFailure(
-        request(async () => {
-          const result = await saveEssayNoteAction({
-            ...address,
-            id,
-            text: "",
-          });
-          if (result.ok) {
-            refocusRef.current = (notes[at + 1] ?? notes[at - 1])?.id ?? ADD;
-          }
-          return result;
-        }),
-      );
-    },
-    [address, notes, request],
-  );
+  function save(text: string): Promise<NoteSaveResult> {
+    let id: string | undefined;
+    if (editor !== undefined && editor !== "new") {
+      ({ id } = editor);
+    }
+    return saveEssayNoteAction({ ...address, id, text });
+  }
+  function edit(event: MouseEvent<HTMLButtonElement>): void {
+    const { note } = event.currentTarget.dataset;
+    setEditor(notes.find(({ id }) => id === note));
+  }
+  function remove(event: MouseEvent<HTMLButtonElement>): void {
+    const { note: id } = event.currentTarget.dataset;
+    const at = notes.findIndex((note) => note.id === id);
+    refocusRef.current = id;
+    reportAsyncEventFailure(
+      request(async () => {
+        const result = await saveEssayNoteAction({
+          ...address,
+          id,
+          text: "",
+        });
+        if (result.ok) {
+          refocusRef.current = (notes[at + 1] ?? notes[at - 1])?.id ?? ADD;
+        }
+        return result;
+      }),
+    );
+  }
   function form(initial: string): JSX.Element {
     return (
       <NoteEditor

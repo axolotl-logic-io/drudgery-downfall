@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { type JSX, useCallback } from "react";
+import type { JSX } from "react";
 import {
   ActionsMenu,
   MenuCheck,
@@ -37,16 +37,13 @@ function PassageChoice({
   readonly ids: readonly PassageId[];
   readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
-  const toggle = useCallback(
-    (shouldShow: boolean): void => {
-      if (shouldShow) {
-        save([...ids, id]);
-      } else {
-        save(ids.filter((each) => each !== id));
-      }
-    },
-    [id, ids, save],
-  );
+  function toggle(shouldShow: boolean): void {
+    if (shouldShow) {
+      save([...ids, id]);
+    } else {
+      save(ids.filter((each) => each !== id));
+    }
+  }
   return (
     <MenuCheck checked={ids.includes(id)} onCheckedChange={toggle}>
       {name}
@@ -65,16 +62,13 @@ function ShowsMenu({
   readonly shown: readonly PassageSummary[];
   readonly save: (ids: readonly PassageId[] | null) => void;
 }): JSX.Element {
-  const follow = useCallback(
-    (shouldFollowPins: boolean): void => {
-      if (shouldFollowPins) {
-        save(null);
-      } else {
-        save([]);
-      }
-    },
-    [save],
-  );
+  function follow(shouldFollowPins: boolean): void {
+    if (shouldFollowPins) {
+      save(null);
+    } else {
+      save([]);
+    }
+  }
   const ids = shown.map(({ list }) => list.id);
   let text = shown.map(({ list }) => list.name).join(", ");
   if (text === "") {
@@ -135,12 +129,9 @@ function PinnedGrimoireCard({
 }): JSX.Element {
   const { quest, openTasks, passageCount } = entry;
   const { id } = quest;
-  const save = useCallback(
-    (passages: readonly PassageId[] | null): void => {
-      onShow(id, passages);
-    },
-    [id, onShow],
-  );
+  function save(passages: readonly PassageId[] | null): void {
+    onShow(id, passages);
+  }
   const [first] = shown;
   // An editable passage carries the card's summary and link in its own footer.
   const isFirstEditable =

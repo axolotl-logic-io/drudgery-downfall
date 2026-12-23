@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type SubmitEvent, useCallback } from "react";
+import type { JSX, SubmitEvent } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { TextField } from "@/components/base/field.tsx";
 import { Alert } from "@/components/base/form-message.tsx";
@@ -150,18 +150,15 @@ function ScheduleForm({
   if (pending) {
     submitLabel = COPY.saving;
   }
-  const submit = useCallback(
-    (event: SubmitEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      const asked = requested(new FormData(event.currentTarget));
-      if ("problem" in asked) {
-        refuse(asked.problem);
-      } else {
-        save(asked.schedule);
-      }
-    },
-    [refuse, save],
-  );
+  function submit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const asked = requested(new FormData(event.currentTarget));
+    if ("problem" in asked) {
+      refuse(asked.problem);
+    } else {
+      save(asked.schedule);
+    }
+  }
   return (
     <form
       aria-label={formName}

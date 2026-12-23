@@ -110,7 +110,7 @@ function NotificationProvider({
       ref.current?.focus({ preventScroll: true });
     }
   }, [entry]);
-  const close = useCallback((): void => {
+  function close(): void {
     if (entry === undefined) {
       return;
     }
@@ -134,8 +134,8 @@ function NotificationProvider({
       }
       return current;
     });
-  }, [entry]);
-  const run = useCallback((): void => {
+  }
+  function run(): void {
     if (entry?.action !== undefined && !busy) {
       const { action } = entry;
       ref.current?.focus({ preventScroll: true });
@@ -143,7 +143,7 @@ function NotificationProvider({
         await Promise.resolve().then(action.run).catch(globalThis.reportError);
       });
     }
-  }, [entry, busy]);
+  }
 
   const position = target === undefined ? PAGE_BAR : MODAL_BAR;
   const bar = (

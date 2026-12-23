@@ -4,7 +4,6 @@ import {
   type ChangeEvent,
   type JSX,
   type KeyboardEvent,
-  useCallback,
   useEffect,
   useId,
   useRef,
@@ -53,14 +52,11 @@ function NoteEditor({
   useEffect(() => {
     fieldRef.current?.focus();
   }, []);
-  const change = useCallback(
-    (event: ChangeEvent<HTMLTextAreaElement>): void => {
-      setText(event.target.value);
-      setProblem(undefined);
-    },
-    [],
-  );
-  const save = useCallback((): void => {
+  function change(event: ChangeEvent<HTMLTextAreaElement>): void {
+    setText(event.target.value);
+    setProblem(undefined);
+  }
+  function save(): void {
     setProblem(undefined);
     startSaving(async () => {
       try {
@@ -74,17 +70,14 @@ function NoteEditor({
         setProblem(copy.failed);
       }
     });
-  }, [copy.failed, onDone, onSave, text]);
-  const cancelOnEscape = useCallback(
-    (event: KeyboardEvent<HTMLTextAreaElement>): void => {
-      if (event.key === "Escape" && !saving) {
-        event.preventDefault();
-        event.stopPropagation();
-        onDone();
-      }
-    },
-    [onDone, saving],
-  );
+  }
+  function cancelOnEscape(event: KeyboardEvent<HTMLTextAreaElement>): void {
+    if (event.key === "Escape" && !saving) {
+      event.preventDefault();
+      event.stopPropagation();
+      onDone();
+    }
+  }
   const description = problem === undefined ? hintId : `${hintId} ${problemId}`;
   const saveLabel: string = saving ? copy.saving : copy.save;
   return (

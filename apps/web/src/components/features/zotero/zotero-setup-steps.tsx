@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type ReactNode, useCallback } from "react";
+import type { JSX, ReactNode } from "react";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Button } from "@/components/base/button.tsx";
@@ -60,9 +60,9 @@ function ConnectedStep({
   readonly username: string;
 }): JSX.Element {
   const { busy, request } = useRequest(PASSAGES_COPY.saveFailed);
-  const disconnect = useCallback((): void => {
+  function disconnect(): void {
     reportAsyncEventFailure(request(disconnectZoteroAction));
-  }, [request]);
+  }
   const title = (
     <>
       {STEPS.connected}{" "}

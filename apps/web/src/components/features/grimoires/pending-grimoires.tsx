@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type ReactNode, useCallback, useRef, useState } from "react";
+import { type JSX, type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/base/button.tsx";
 import { SectionLabel } from "@/components/base/section-label.tsx";
 import { Stack } from "@/components/base/stack.tsx";
@@ -28,12 +28,12 @@ function PendingRow({
   readonly busy: boolean;
   readonly onAnswer: (quest: PendingGrimoire, reply: InvitationReply) => void;
 }): JSX.Element {
-  const accept = useCallback((): void => {
+  function accept(): void {
     onAnswer(quest, "accept");
-  }, [onAnswer, quest]);
-  const decline = useCallback((): void => {
+  }
+  function decline(): void {
     onAnswer(quest, "decline");
-  }, [onAnswer, quest]);
+  }
   const invited: ReactNode =
     quest.invitedBy === undefined
       ? PENDING_COPY.invited
@@ -87,46 +87,43 @@ function PendingGrimoires({
   const [busy, setBusy] = useState(false);
   const notify = useNotification();
   const headingRef = useRef<HTMLParagraphElement>(null);
-  const onAnswer = useCallback(
-    (quest: PendingGrimoire, reply: InvitationReply): void => {
-      setBusy(true);
-      notify(undefined);
-      answer({ questId: quest.questId, accept: reply === "accept" })
-        .then((result) => {
-          setSettled((before) => new Set(before).add(quest.questId));
-          if (result.kind === "failed") {
-            notify(PENDING_COPY.failed, { error: true });
-            return;
-          }
-          if (reply === "accept") {
-            notify(
-              <>
-                {PENDING_COPY.accepted(
-                  quest.name,
-                  GRIMOIRE_STATUS_COPY.labels[quest.status],
-                )}{" "}
-                <TextLink href={grimoirePath(quest.questId)}>
-                  {PENDING_COPY.open}
-                </TextLink>
-              </>,
-            );
-          } else {
-            notify(PENDING_COPY.declined(quest.name));
-          }
-        })
-        .catch(() => {
-          notify(PENDING_COPY.failed, {
-            error: true,
-          });
-        })
-        .finally(() => {
-          setBusy(false);
-          // The answered row is gone, or its buttons were disabled.
-          headingRef.current?.focus();
+  function onAnswer(quest: PendingGrimoire, reply: InvitationReply): void {
+    setBusy(true);
+    notify(undefined);
+    answer({ questId: quest.questId, accept: reply === "accept" })
+      .then((result) => {
+        setSettled((before) => new Set(before).add(quest.questId));
+        if (result.kind === "failed") {
+          notify(PENDING_COPY.failed, { error: true });
+          return;
+        }
+        if (reply === "accept") {
+          notify(
+            <>
+              {PENDING_COPY.accepted(
+                quest.name,
+                GRIMOIRE_STATUS_COPY.labels[quest.status],
+              )}{" "}
+              <TextLink href={grimoirePath(quest.questId)}>
+                {PENDING_COPY.open}
+              </TextLink>
+            </>,
+          );
+        } else {
+          notify(PENDING_COPY.declined(quest.name));
+        }
+      })
+      .catch(() => {
+        notify(PENDING_COPY.failed, {
+          error: true,
         });
-    },
-    [answer, notify],
-  );
+      })
+      .finally(() => {
+        setBusy(false);
+        // The answered row is gone, or its buttons were disabled.
+        headingRef.current?.focus();
+      });
+  }
   return (
     <Stack gap={2}>
       <p className="sr-only" ref={headingRef} tabIndex={-1}>

@@ -172,9 +172,9 @@ function ParagraphEditor({
     context,
   );
 
-  const saveHere = useCallback((): void => {
+  function saveHere(): void {
     save();
-  }, [save]);
+  }
   const join = useCallback((): void => {
     save({ join: true });
   }, [save]);

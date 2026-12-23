@@ -44,10 +44,10 @@ export function ConfirmDialog({
   const confirmedRef = useRef<boolean>(false);
   const [open, setOpen] = useState(false);
   const { triggerRef, container, changeOpen } = useDialogPortal(setOpen);
-  const confirm = useCallback((): void => {
+  function confirm(): void {
     confirmedRef.current = true;
     onConfirm();
-  }, [onConfirm]);
+  }
   const cancelRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useCallback((): boolean => {
     const shouldRestoreFocus = !(

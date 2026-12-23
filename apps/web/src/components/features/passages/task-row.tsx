@@ -49,10 +49,10 @@ function TaskActions({
   const [splitDraft, setSplitDraft] = useState(0);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
-  const startSplitting = useCallback((): void => {
+  function startSplitting(): void {
     setSplitDraft((draft) => draft + 1);
     setSplitting(true);
-  }, []);
+  }
   // The dialog takes focus from the closing menu, and gives it back to the
   // menu's button.
   const keepFocusForSplit = useCallback((): boolean => {
@@ -66,19 +66,19 @@ function TaskActions({
     moreRef.current?.focus();
     return false;
   }, []);
-  const editFromMenu = useCallback((): void => {
+  function editFromMenu(): void {
     focusTakenRef.current = true;
     if (moreRef.current !== null) {
       onEdit(item, moreRef.current);
     }
-  }, [item, onEdit]);
-  const moveFromMenu = useCallback((): void => {
+  }
+  function moveFromMenu(): void {
     focusTakenRef.current = true;
     showMove(item, moreRef.current);
-  }, [item, showMove]);
-  const removeItem = useCallback((): void => {
+  }
+  function removeItem(): void {
     reportAsyncEventFailure(run({ kind: "remove", id }));
-  }, [id, run]);
+  }
   const split = useCallback(
     (texts: readonly string[]): Promise<boolean> =>
       run({ kind: "split", id, texts: [...texts] }),
@@ -148,17 +148,14 @@ function TaskRow({
   readonly layout: "rows" | "cards";
 }): JSX.Element {
   const { id, text, checkedOff } = item;
-  const openChange = useCallback(
-    (event: MouseEvent<HTMLButtonElement>): void => {
-      onEdit(item, event.currentTarget);
-    },
-    [item, onEdit],
-  );
-  const toggle = useCallback((): void => {
+  function openChange(event: MouseEvent<HTMLButtonElement>): void {
+    onEdit(item, event.currentTarget);
+  }
+  function toggle(): void {
     reportAsyncEventFailure(
       run({ kind: "check", id, checkedOff: !checkedOff }),
     );
-  }, [id, run, checkedOff]);
+  }
   let toggleLabel: string = PASSAGES_COPY.checkOff;
   if (checkedOff) {
     ({ uncheck: toggleLabel } = PASSAGES_COPY);

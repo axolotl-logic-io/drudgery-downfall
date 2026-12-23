@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type JSX, useCallback, useId, useOptimistic } from "react";
+import { type JSX, useId, useOptimistic } from "react";
 import { reportAsyncEventFailure } from "@/components/base/async-event.ts";
 import { Stack } from "@/components/base/stack.tsx";
 import { TaskCheck } from "@/components/base/task-check.tsx";
@@ -52,9 +52,9 @@ function ScheduledTaskRow({
 }): JSX.Element {
   const checkId = useId();
   const { task } = placed;
-  const change = useCallback((): void => {
+  function change(): void {
     toggle(placed);
-  }, [placed, toggle]);
+  }
   let label: string = HOME_COPY.checkScheduledTask(task.text);
   if (task.checkedOff) {
     label = HOME_COPY.uncheckScheduledTask(task.text);
@@ -144,32 +144,29 @@ function HomeSchedules({
   const { run, busy } = usePassageChangeAction();
   const tasks = shown.flatMap((passage) => passage.tasks);
   const checked = tasks.filter(({ checkedOff }) => checkedOff).length;
-  const toggle = useCallback(
-    ({ task, questId, listId: list }: PlacedTask): void => {
-      const id = TASK_ID.safeParse(task.id).data;
-      const listId = PASSAGE_ID.safeParse(list).data;
-      if (id === undefined || listId === undefined) {
-        return;
-      }
-      const change = {
-        kind: "check",
-        id,
-        checkedOff: !task.checkedOff,
-      } as const;
-      reportAsyncEventFailure(
-        run(
-          { questId, listId, change },
-          {
-            savedStatus: PASSAGES_COPY.changed(change),
-            show: (): void => {
-              showCheck(change);
-            },
+  function toggle({ task, questId, listId: list }: PlacedTask): void {
+    const id = TASK_ID.safeParse(task.id).data;
+    const listId = PASSAGE_ID.safeParse(list).data;
+    if (id === undefined || listId === undefined) {
+      return;
+    }
+    const change = {
+      kind: "check",
+      id,
+      checkedOff: !task.checkedOff,
+    } as const;
+    reportAsyncEventFailure(
+      run(
+        { questId, listId, change },
+        {
+          savedStatus: PASSAGES_COPY.changed(change),
+          show: (): void => {
+            showCheck(change);
           },
-        ),
-      );
-    },
-    [run, showCheck],
-  );
+        },
+      ),
+    );
+  }
 
   let content: JSX.Element;
   if (shown.length === 0) {

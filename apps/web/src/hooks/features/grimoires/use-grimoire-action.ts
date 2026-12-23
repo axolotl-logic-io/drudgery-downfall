@@ -116,12 +116,12 @@ function useGrimoireAction<
     };
   }, [visit]);
 
-  const clearProblem = useCallback((): void => {
+  function clearProblem(): void {
     setState((current) => ({
       ...current,
       problem: undefined,
     }));
-  }, []);
+  }
 
   const run = useCallback(
     (request: Request, outcome: Outcome<Saved> = {}): Promise<boolean> =>
