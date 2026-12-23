@@ -27,6 +27,7 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { TaskMove } from "@/hooks/features/passages/use-task-move.ts";
 import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
+import { useFocusReturn } from "@/hooks/shared/use-focus-return.ts";
 
 interface TaskActionsProps {
   readonly task: Task;
@@ -49,6 +50,7 @@ function TaskActions({
   const [splitDraft, setSplitDraft] = useState(0);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
+  const returnFocusTo = useFocusReturn(!busy);
   function startSplitting(): void {
     setSplitDraft((draft) => draft + 1);
     setSplitting(true);
@@ -76,7 +78,9 @@ function TaskActions({
     focusTakenRef.current = true;
     onOpenMove(task, moreRef.current);
   }
+  // A refused removal leaves the task, and its button takes focus back.
   function removeTask(): void {
+    returnFocusTo(moreRef);
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const split = useCallback(
