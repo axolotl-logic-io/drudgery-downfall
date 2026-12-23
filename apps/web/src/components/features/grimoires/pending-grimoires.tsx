@@ -53,7 +53,7 @@ function PendingRow({
       ? PENDING_COPY.invited
       : PENDING_COPY.invitedBy(grimoire.invitedBy);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-(--rubric) bg-field px-3 py-2 text-sm">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-rubric bg-field px-3 py-2 text-sm">
       <SectionLabel>{PENDING_COPY.notice}</SectionLabel>
       <span className="min-w-0 grow basis-48 wrap-anywhere">
         {invited} <strong>{grimoire.name}</strong>
