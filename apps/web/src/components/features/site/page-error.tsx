@@ -6,7 +6,7 @@ import { reloadForNewerBuild } from "@/components/features/site/newer-build-relo
 import { Button } from "@/components/ui/button.tsx";
 import { ProblemPanel } from "@/components/ui/problem-panel.tsx";
 import { PROBLEMS_COPY } from "@/copy/shared/problems.ts";
-import { useSettling } from "@/hooks/use-hydrated.ts";
+import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import {
   isUnrecognisedCaseName,
   readAppErrorCase,

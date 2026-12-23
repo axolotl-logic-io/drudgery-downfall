@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import { GrimoirePanelTimeLeft } from "@/components/features/grimoires/grimoire-panel-time-left.tsx";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const MINUTE_MS = 60_000;

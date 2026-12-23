@@ -20,15 +20,15 @@ import type {
 import {
   type LeaveTarget,
   useDraftNavigation,
-} from "@/hooks/use-draft-navigation.ts";
-import { useIsHydrated } from "@/hooks/use-hydrated.ts";
-import type { useNotification } from "@/hooks/use-notification.ts";
+} from "@/hooks/features/essays/use-draft-navigation.ts";
 import {
   type ParagraphCitations,
   useParagraphCitations,
-} from "@/hooks/use-paragraph-citations.ts";
-import { useParagraphViewport } from "@/hooks/use-paragraph-viewport.ts";
-import { noteSavedWords } from "@/hooks/use-saved-words.ts";
+} from "@/hooks/features/essays/use-paragraph-citations.ts";
+import { useParagraphViewport } from "@/hooks/features/essays/use-paragraph-viewport.ts";
+import { noteSavedWords } from "@/hooks/features/essays/use-saved-words.ts";
+import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
+import type { useNotification } from "@/hooks/shared/use-notification.ts";
 import { essayPath, paragraphPath } from "@/shared/paths/essay-path.ts";
 
 type Destination = LeaveTarget | { readonly kind: "previous" | "next" };

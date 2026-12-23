@@ -17,12 +17,12 @@ import {
   type ReorderTile,
 } from "@/components/ui/reorder-context.ts";
 import { REORDER_COPY } from "@/copy/shared/reorder.ts";
-import { useReorderFocus } from "@/hooks/use-reorder-focus.ts";
+import { useReorderFocus } from "@/hooks/shared/use-reorder-focus.ts";
 import {
   type Crossing,
   type ReorderZone,
   useReorderGroup,
-} from "@/hooks/use-reorder-group.ts";
+} from "@/hooks/shared/use-reorder-group.ts";
 
 const NO_TILES: readonly ReorderTile[] = [];
 

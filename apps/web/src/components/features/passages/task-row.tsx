@@ -23,8 +23,8 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import { CADENCE_COPY } from "@/copy/features/streaks/cadence.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
-import type { ItemMove } from "@/hooks/use-item-move.ts";
-import type { TallyOf } from "@/hooks/use-tally-cards.ts";
+import type { ItemMove } from "@/hooks/features/passages/use-item-move.ts";
+import type { TallyOf } from "@/hooks/features/tallies/use-tally-cards.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
 

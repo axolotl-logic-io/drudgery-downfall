@@ -28,7 +28,7 @@ import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overv
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 

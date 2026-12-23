@@ -15,14 +15,14 @@ import type {
 } from "@/domain/features/timer/schedule.ts";
 import type { SprintWords } from "@/domain/features/timer/sprints.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useAccountTimer } from "@/hooks/use-account-timer.ts";
-import { rememberDurations } from "@/hooks/use-remembered-durations.ts";
+import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
+import { rememberDurations } from "@/hooks/features/timer/use-remembered-durations.ts";
 import {
   currentSprintWords,
   useSprintWords,
-} from "@/hooks/use-sprint-words.ts";
-import { useTimerNow } from "@/hooks/use-timer-now.ts";
-import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
+} from "@/hooks/features/timer/use-sprint-words.ts";
+import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
+import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { formatRemaining } from "@/shared/format/countdown.ts";
 import { isSameSchedule } from "@/shared/rules/timer/sprints.ts";

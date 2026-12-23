@@ -25,9 +25,9 @@ import type {
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
 import type { GrimoireActionResult } from "@/domain/features/grimoires/grimoire-action.ts";
-import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { useOutlineFolds } from "@/hooks/use-outline-folds.ts";
+import { useOutlineFolds } from "@/hooks/features/essays/use-outline-folds.ts";
+import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 type SavedOutline = Extract<OutlineResult, { kind: "saved" }>;
 

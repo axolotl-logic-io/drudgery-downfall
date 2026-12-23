@@ -20,10 +20,10 @@ import type {
   MarkChange,
 } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useBrowserToday } from "@/hooks/use-browser-today.ts";
-import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useSettling } from "@/hooks/use-hydrated.ts";
-import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
+import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useBrowserToday } from "@/hooks/features/home/use-browser-today.ts";
+import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
+import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {

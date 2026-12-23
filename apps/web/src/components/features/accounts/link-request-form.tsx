@@ -7,7 +7,7 @@ import { Alert, FormStatus } from "@/components/ui/form-message.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { LOGIN_COPY } from "@/copy/features/accounts/login.ts";
 import type { LinkRequestState } from "@/domain/features/accounts/link-request-state.ts";
-import { useFormAction } from "@/hooks/use-form-action.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { IDLE } from "@/shared/constants/link-request.ts";
 
 interface LinkRequestFormWords {

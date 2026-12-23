@@ -12,8 +12,8 @@ import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { ORNAMENT_MASK } from "@/components/ui/ornament-classes.ts";
 import { PanelLabel } from "@/components/ui/panel-section.tsx";
 import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
-import { useSettling } from "@/hooks/use-hydrated.ts";
-import { useThemeChoice } from "@/hooks/use-theme-choice.ts";
+import { useThemeChoice } from "@/hooks/features/appearance/use-theme-choice.ts";
+import { useSettling } from "@/hooks/shared/use-hydrated.ts";
 import { THEME_SWATCHES } from "@/shared/themes/theme-choice.ts";
 
 function chooseThemeOf(event: ChangeEvent<HTMLInputElement>): void {

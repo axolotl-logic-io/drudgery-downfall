@@ -17,7 +17,7 @@ import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
-} from "@/hooks/use-grimoire-action.ts";
+} from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { canHit } from "@/shared/rules/fights/monsters.ts";
 
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {

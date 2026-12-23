@@ -5,7 +5,7 @@ import {
   type NodeId,
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import { useIsHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,

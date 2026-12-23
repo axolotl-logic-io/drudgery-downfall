@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
-import { useIsHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import { formatTime, type TimeDetail } from "@/shared/format/time-format.ts";
 
 // The zone of the time the server renders, the same on every server.

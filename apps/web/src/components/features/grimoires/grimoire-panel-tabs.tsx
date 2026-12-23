@@ -9,7 +9,7 @@ import {
   type GrimoirePanelTab,
   selectGrimoirePanelTab,
   useGrimoirePanelTab,
-} from "@/hooks/use-grimoire-panel-tab.ts";
+} from "@/hooks/features/grimoires/use-grimoire-panel-tab.ts";
 
 const TAB_ICONS = {
   essay: "list-essay",

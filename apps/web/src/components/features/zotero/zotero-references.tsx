@@ -23,7 +23,7 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useRequest } from "@/hooks/use-request.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { REFERENCE_LIST, WORKS_COLUMNS } from "./reference-classes.ts";
 import { ReferenceRow } from "./reference-row.tsx";

@@ -9,7 +9,7 @@ import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import {
   CONTEXT_MODE,
   type ContextMode,
-} from "@/hooks/use-paragraph-context.ts";
+} from "@/hooks/features/essays/use-paragraph-context.ts";
 import { paragraphText } from "@/shared/text/essays/paragraph.ts";
 
 function ContextChoice({

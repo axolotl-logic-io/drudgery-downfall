@@ -8,8 +8,8 @@ import { Stack } from "@/components/ui/stack.tsx";
 import { ACCOUNT_COPY } from "@/copy/features/accounts/account.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { SetTimeZoneState } from "@/domain/features/accounts/set-time-zone-state.ts";
-import { useFormAction } from "@/hooks/use-form-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 const IDLE: SetTimeZoneState = { kind: "idle" };
 

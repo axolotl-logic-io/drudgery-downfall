@@ -28,8 +28,11 @@ import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import { type AddOutcome, useEntry } from "@/hooks/use-entry.ts";
-import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
+import {
+  type AddOutcome,
+  useEntry,
+} from "@/hooks/features/passages/use-entry.ts";
+import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 type TaskGroup = (

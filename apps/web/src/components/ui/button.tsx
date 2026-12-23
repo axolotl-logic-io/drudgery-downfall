@@ -6,7 +6,7 @@ import {
   type TextVariant,
 } from "@/components/ui/button-appearance.ts";
 import { Icon } from "@/components/ui/icon.tsx";
-import { useIsHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 
 type ButtonProps = Omit<
   ComponentProps<"button">,

@@ -13,7 +13,7 @@ import { TimerDisplay } from "@/components/features/timer/timer-display.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import { filledFraction, hasDashedArc } from "../progress-arc-test-kit.ts";
 import { boxOfNow } from "../stable/browser.ts";
 import { named } from "../stable/named.ts";

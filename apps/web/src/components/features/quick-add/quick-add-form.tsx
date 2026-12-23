@@ -25,10 +25,10 @@ import type {
   QuickAddRequest,
 } from "@/domain/features/passages/quick-add.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
-import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
-import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
+import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
+import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { checkQuickAddText } from "@/shared/rules/passages/quick-add.ts";
 
 type SaveQuickAdd = (

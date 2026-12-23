@@ -24,7 +24,7 @@ import type {
   ScheduleRequest,
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { hoursLabel } from "@/shared/format/clock-times.ts";
 
 // The passage whose schedules these are.

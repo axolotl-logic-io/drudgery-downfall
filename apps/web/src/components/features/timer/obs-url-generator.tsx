@@ -16,9 +16,9 @@ import { THEME_COPY } from "@/copy/features/appearance/theme.ts";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { useCopyUrl } from "@/hooks/use-copy-url.ts";
-import { useIsHydrated } from "@/hooks/use-hydrated.ts";
-import { useThemeChoice } from "@/hooks/use-theme-choice.ts";
+import { useThemeChoice } from "@/hooks/features/appearance/use-theme-choice.ts";
+import { useCopyUrl } from "@/hooks/features/timer/use-copy-url.ts";
+import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 import { sharedTimerPath } from "@/shared/paths/shared-timer.ts";
 import { timerPhaseAt } from "@/shared/rules/timer/schedule.ts";
 import {

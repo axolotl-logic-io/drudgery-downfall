@@ -22,8 +22,8 @@ import {
   NotificationContext,
   type NotificationOptions,
   type Publish,
-} from "@/hooks/use-notification.ts";
-import { usePanelLocation } from "@/hooks/use-panel-location.ts";
+} from "@/hooks/shared/use-notification.ts";
+import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
 
 interface Entry extends NotificationOptions {
   readonly owner: string;

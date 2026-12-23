@@ -2,8 +2,8 @@ import {
   SCHEDULE,
   type TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
-import { useAccountTimer } from "@/hooks/use-account-timer.ts";
-import { useBrowserPreference } from "@/hooks/use-browser-preference.ts";
+import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
+import { useBrowserPreference } from "@/hooks/shared/use-browser-preference.ts";
 import {
   createBrowserPreferences,
   parsePreferenceJson,

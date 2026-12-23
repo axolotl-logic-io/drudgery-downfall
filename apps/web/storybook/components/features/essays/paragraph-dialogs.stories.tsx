@@ -6,7 +6,7 @@ import {
   ParagraphLeaveDialog,
   ParagraphMoveDialog,
 } from "@/components/features/essays/paragraph-dialogs.tsx";
-import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
+import type { ContextMode } from "@/hooks/features/essays/use-paragraph-context.ts";
 import preview from "../../../../.storybook/preview.tsx";
 import { shouldReturnFocus } from "../../../fixtures/callbacks.ts";
 import {

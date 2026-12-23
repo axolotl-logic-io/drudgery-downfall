@@ -10,8 +10,8 @@ import { OUTLINE_PROBLEMS } from "@/components/features/essays/outline-view.ts";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { OutlineChange } from "@/domain/features/essays/outline.ts";
-import type { useNotification } from "@/hooks/use-notification.ts";
-import type { ParagraphDraft } from "@/hooks/use-paragraph-draft.ts";
+import type { ParagraphDraft } from "@/hooks/features/essays/use-paragraph-draft.ts";
+import type { useNotification } from "@/hooks/shared/use-notification.ts";
 
 interface ParagraphMove {
   readonly moveRef: RefObject<HTMLButtonElement | null>;

@@ -22,7 +22,7 @@ import { SearchField } from "@/components/ui/search-field.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useRequest } from "@/hooks/use-request.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { ReconnectForm } from "./reconnect-form.tsx";
 import { ZoteroFilterMenu } from "./zotero-filters.tsx";

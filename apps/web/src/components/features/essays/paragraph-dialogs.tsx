@@ -14,8 +14,8 @@ import type {
   ParagraphEditorView,
   ParagraphView,
 } from "@/domain/features/essays/paragraph.ts";
-import type { CitationSheetMode } from "@/hooks/use-paragraph-citations.ts";
-import type { ContextMode } from "@/hooks/use-paragraph-context.ts";
+import type { CitationSheetMode } from "@/hooks/features/essays/use-paragraph-citations.ts";
+import type { ContextMode } from "@/hooks/features/essays/use-paragraph-context.ts";
 import {
   CitationDetails,
   CitationPicker,

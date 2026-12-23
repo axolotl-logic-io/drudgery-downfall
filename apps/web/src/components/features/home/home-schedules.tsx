@@ -13,7 +13,7 @@ import type {
   TodayPassage,
 } from "@/domain/features/schedules/passage-schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { usePassageChangeAction } from "@/hooks/use-passage-changes.ts";
+import { usePassageChangeAction } from "@/hooks/features/passages/use-passage-changes.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import {
   dayOfMonth,

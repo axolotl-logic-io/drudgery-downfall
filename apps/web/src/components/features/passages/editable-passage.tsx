@@ -21,11 +21,11 @@ import { PageWorkspace } from "@/components/ui/page-workspace.tsx";
 import { ReorderableList } from "@/components/ui/reorderable-list.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { useItemMove } from "@/hooks/use-item-move.ts";
-import { usePassageChanges } from "@/hooks/use-passage-changes.ts";
-import type { ReorderZone } from "@/hooks/use-reorder-group.ts";
-import { useTallyCards } from "@/hooks/use-tally-cards.ts";
-import { useTaskRuns } from "@/hooks/use-task-runs.ts";
+import { useItemMove } from "@/hooks/features/passages/use-item-move.ts";
+import { usePassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
+import { useTaskRuns } from "@/hooks/features/passages/use-task-runs.ts";
+import { useTallyCards } from "@/hooks/features/tallies/use-tally-cards.ts";
+import type { ReorderZone } from "@/hooks/shared/use-reorder-group.ts";
 import {
   shownCount,
   shownItems,

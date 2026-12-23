@@ -22,7 +22,7 @@ import { SearchField } from "@/components/ui/search-field.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
 import { GRIMOIRE_MEMBERS_COPY } from "@/copy/features/grimoires/grimoire-members.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
 const SEARCH_DELAY_MS = 250;

@@ -34,8 +34,8 @@ import {
   type Passage,
 } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useFormAction } from "@/hooks/use-form-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 
 const ZOTERO: typeof ZOTERO_COPY.settings = ZOTERO_COPY.settings;

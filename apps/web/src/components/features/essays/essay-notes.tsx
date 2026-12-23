@@ -21,7 +21,7 @@ import { ESSAY_COPY } from "@/copy/features/essays/essay.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { NoteSaveResult } from "@/domain/features/notes/plain-note.ts";
-import { useRequest } from "@/hooks/use-request.ts";
+import { useRequest } from "@/hooks/shared/use-request.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 

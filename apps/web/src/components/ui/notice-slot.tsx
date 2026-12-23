@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX, ReactNode } from "react";
-import { useHeldRoom } from "@/hooks/use-held-room.ts";
+import { useHeldRoom } from "@/hooks/shared/use-held-room.ts";
 
 // Where feedback shows once the page has loaded: the notices a part of the
 // page gives after an action (an Alert for a problem, FormStatus for a

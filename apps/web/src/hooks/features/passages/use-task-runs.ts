@@ -8,7 +8,7 @@ import {
   type Task,
   type TaskChange,
 } from "@/domain/features/passages/task.ts";
-import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
+import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
 import { withCheck } from "@/shared/rules/passages/with-check.ts";
 
 interface TaskRuns {

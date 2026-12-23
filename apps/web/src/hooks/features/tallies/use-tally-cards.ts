@@ -18,7 +18,7 @@ import type { GrimoireId } from "@/domain/shared/ids.ts";
 import {
   useGrimoireAction,
   useGrimoireActionNotification,
-} from "@/hooks/use-grimoire-action.ts";
+} from "@/hooks/features/grimoires/use-grimoire-action.ts";
 import { withTallyChange } from "@/shared/rules/tallies/tally.ts";
 
 // A tally list's counter card for a list item, with its quest's today and

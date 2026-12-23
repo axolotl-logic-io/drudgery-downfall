@@ -3,8 +3,8 @@
 import type { JSX } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { ESSAY_COPY as COPY } from "@/copy/features/essays/essay.ts";
-import type { ParagraphCitations } from "@/hooks/use-paragraph-citations.ts";
-import type { ParagraphContext } from "@/hooks/use-paragraph-context.ts";
+import type { ParagraphCitations } from "@/hooks/features/essays/use-paragraph-citations.ts";
+import type { ParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
 import { EssayDock } from "./essay-dock.tsx";
 import { DOCK_ACTION } from "./essay-dock-classes.ts";
 import { ParagraphContextSheet } from "./paragraph-dialogs.tsx";

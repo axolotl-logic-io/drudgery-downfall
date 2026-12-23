@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { ZOTERO_COPY } from "@/copy/features/zotero/zotero.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useFormAction } from "@/hooks/use-form-action.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 
 function connectFailed(): { readonly error: string } {
   return { error: ZOTERO_COPY.setup.connectFailed };

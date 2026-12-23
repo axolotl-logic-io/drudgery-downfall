@@ -19,8 +19,8 @@ import type {
   GrimoirePerson,
 } from "@/domain/features/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { useGrimoireAction } from "@/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useGrimoireAction } from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
 
 // A quest's Members page, laid out like a list's page under its title in

@@ -14,8 +14,8 @@ import {
   type Feedback,
   type Outcome,
   useGrimoireAction,
-} from "@/hooks/use-grimoire-action.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
+} from "@/hooks/features/grimoires/use-grimoire-action.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 // The list a change is in.
 type ListOf = Pick<Passage, "id" | "type">;

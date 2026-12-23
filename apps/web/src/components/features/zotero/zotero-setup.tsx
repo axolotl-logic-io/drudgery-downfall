@@ -15,7 +15,7 @@ import type {
   ZoteroSetup,
 } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useFormAction } from "@/hooks/use-form-action.ts";
+import { useFormAction } from "@/hooks/shared/use-form-action.ts";
 import { CollectionTree } from "./collection-tree.tsx";
 import { ReconnectForm } from "./reconnect-form.tsx";
 import {

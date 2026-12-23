@@ -25,7 +25,7 @@ import {
   type ControlWiring,
   type FieldWords,
   useFieldIds,
-} from "@/hooks/use-field-ids.ts";
+} from "@/hooks/shared/use-field-ids.ts";
 
 // A control's own attributes. className adds utilities to the field's look,
 // such as a textarea's height.

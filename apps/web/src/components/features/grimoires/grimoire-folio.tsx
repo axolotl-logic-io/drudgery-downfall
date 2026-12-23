@@ -25,7 +25,7 @@ import type {
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { PinActionResult } from "@/domain/shared/pins.ts";
-import { usePinSaver } from "@/hooks/use-pin-saver.ts";
+import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
 import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
 import {
   pinRows,

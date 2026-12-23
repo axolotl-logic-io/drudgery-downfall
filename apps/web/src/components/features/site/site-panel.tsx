@@ -17,8 +17,8 @@ import { slideFromNow } from "@/components/ui/panel-slide.ts";
 import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { CREDITS_COPY } from "@/copy/features/site/credits.ts";
 import { SITE_PANEL_COPY } from "@/copy/shared/site.ts";
-import { usePanelLocation } from "@/hooks/use-panel-location.ts";
-import { useIsWideScreen } from "@/hooks/use-wide-screen.ts";
+import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
+import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
 // Whether a plain click follows a panel link in this tab, which closes the
 // panel at once. A click that opens the link elsewhere leaves it open.

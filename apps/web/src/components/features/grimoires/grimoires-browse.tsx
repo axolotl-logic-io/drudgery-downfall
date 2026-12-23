@@ -25,7 +25,7 @@ import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { usePinSaver } from "@/hooks/use-pin-saver.ts";
+import { usePinSaver } from "@/hooks/features/pins/use-pin-saver.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { grimoirePath } from "@/shared/paths/grimoire-path.ts";
 import {

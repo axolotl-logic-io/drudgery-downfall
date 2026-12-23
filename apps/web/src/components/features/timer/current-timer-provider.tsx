@@ -16,11 +16,11 @@ import {
 } from "@/domain/features/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { useTimerNow } from "@/hooks/use-timer-now.ts";
-import { useTimerSounds } from "@/hooks/use-timer-sounds.ts";
-import { useTimerSync } from "@/hooks/use-timer-sync.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
+import { useTimerNow } from "@/hooks/features/timer/use-timer-now.ts";
+import { useTimerSounds } from "@/hooks/features/timer/use-timer-sounds.ts";
+import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { GLOBAL_START_MS } from "@/shared/constants/timer.ts";
 import { activeTimer } from "@/shared/rules/timer/sprints.ts";

@@ -16,8 +16,8 @@ import type {
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import type { PassageChanges } from "@/hooks/use-passage-changes.ts";
-import { usePassageDestination } from "@/hooks/use-passage-destination.ts";
+import type { PassageChanges } from "@/hooks/features/passages/use-passage-changes.ts";
+import { usePassageDestination } from "@/hooks/features/passages/use-passage-destination.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 interface ItemMove {

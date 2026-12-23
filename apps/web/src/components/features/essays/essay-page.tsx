@@ -13,7 +13,7 @@ import {
   OUTLINE_CHANGE,
 } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { useOutlineEdit } from "@/hooks/use-outline-edit.ts";
+import { useOutlineEdit } from "@/hooks/features/essays/use-outline-edit.ts";
 import { EssayNode } from "./essay-node.tsx";
 import { OutlineDock, OutlineTotals } from "./outline-controls.tsx";
 import { OutlineDialog } from "./outline-dialog.tsx";

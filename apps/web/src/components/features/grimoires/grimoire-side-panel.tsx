@@ -11,10 +11,10 @@ import {
 import { HeaderPanelContext } from "@/components/features/site/header-panel-context.ts";
 import { SidePanel } from "@/components/ui/side-panel.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { useSettling } from "@/hooks/use-hydrated.ts";
-import { usePanelLayout } from "@/hooks/use-panel-layout.ts";
-import { usePanelLocation } from "@/hooks/use-panel-location.ts";
-import { useIsWideScreen } from "@/hooks/use-wide-screen.ts";
+import { usePanelLayout } from "@/hooks/features/site/use-panel-layout.ts";
+import { useSettling } from "@/hooks/shared/use-hydrated.ts";
+import { usePanelLocation } from "@/hooks/shared/use-panel-location.ts";
+import { useIsWideScreen } from "@/hooks/shared/use-wide-screen.ts";
 
 function GrimoireSidePanel({
   children,

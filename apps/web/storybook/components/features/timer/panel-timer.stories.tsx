@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import { PanelTimer } from "@/components/features/timer/panel-timer.tsx";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
-import { TimerContext } from "@/hooks/use-account-timer.ts";
+import { TimerContext } from "@/hooks/features/timer/use-account-timer.ts";
 import preview from "../../../../.storybook/preview.tsx";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000811");

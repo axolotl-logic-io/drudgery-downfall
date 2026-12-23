@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import { useCallback, useTransition } from "react";
-import { useNotification } from "@/hooks/use-notification.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 
 // Sends a change, after show puts it on the page. Resolves to whether it
 // saved, after notifying why when it did not.

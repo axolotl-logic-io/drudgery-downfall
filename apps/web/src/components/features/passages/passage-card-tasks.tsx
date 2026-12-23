@@ -9,7 +9,7 @@ import { Heading } from "@/components/ui/typography.tsx";
 import { GRIMOIRE_OVERVIEW_COPY } from "@/copy/features/grimoires/grimoire-overview.ts";
 import { GRIMOIRES_PAGE_COPY } from "@/copy/features/grimoires/grimoires-page.ts";
 import { PASSAGES_COPY } from "@/copy/features/passages/passages.ts";
-import { useHasCrossingInto } from "@/hooks/use-reorder-group.ts";
+import { useHasCrossingInto } from "@/hooks/shared/use-reorder-group.ts";
 
 // The Overview card and Grimoires card show the same tasks with different
 // headings and add controls.

@@ -11,12 +11,12 @@ import { Stack } from "@/components/ui/stack.tsx";
 import { TIMER_COPY } from "@/copy/features/timer/timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { useAccountTimer } from "@/hooks/use-account-timer.ts";
+import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
 import {
   startBrowserTimer,
   usePanelSchedule,
-} from "@/hooks/use-panel-schedule.ts";
-import { useTimerDurationFields } from "@/hooks/use-timer-duration-fields.ts";
+} from "@/hooks/features/timer/use-panel-schedule.ts";
+import { useTimerDurationFields } from "@/hooks/features/timer/use-timer-duration-fields.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 

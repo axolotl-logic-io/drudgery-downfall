@@ -7,6 +7,10 @@
 
 const LAYERS =
   "^src/(actions|app|components|copy|data|domain|hooks|server|shared)/";
+// The categories whose modules live in features/<feature>/ or shared/.
+const SPLIT = "actions|copy|data|domain|hooks";
+const SPLIT_CATEGORY = `^src/(${SPLIT})/`;
+const SPLIT_FOLDER = `^src/(${SPLIT})/(features/[^/]+|shared)/`;
 // The entry points that Next.js loads from the source root.
 const ROOT_ENTRY =
   "^src/(proxy|middleware|instrumentation|instrumentation-client)[.]ts$";
@@ -33,6 +37,22 @@ function onlyFrom(folder, sources) {
   };
 }
 
+// No module can be at the matched paths. A module is found by its imports, by
+// the modules that import it, or by having neither.
+function misplaced(name, comment, paths) {
+  const rule = { comment, severity: "error" };
+  return [
+    { ...rule, name, from: paths, to: {} },
+    { ...rule, name: `${name}-imported`, from: {}, to: paths },
+    {
+      ...rule,
+      name: `${name}-orphan`,
+      from: { ...paths, orphan: true },
+      to: {},
+    },
+  ];
+}
+
 const RULE_SOURCES = [
   "data",
   "domain",
@@ -42,54 +62,33 @@ const RULE_SOURCES = [
 ];
 const LAYER_COMMENT =
   "Move this module into app/, actions/, components/, copy/, data/, domain/, hooks/, server/, or shared/.";
+const SPLIT_COMMENT =
+  "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
 const APP_COMMENT =
   "Move this implementation out of app/. Keep Next.js entry points and route assets here.";
 
 export default {
   forbidden: [
-    // Where modules live. A module is found by its imports, by the modules
-    // that import it, or by having neither.
+    // Where modules live.
+    ...misplaced("outside-layers", LAYER_COMMENT, {
+      path: "^src/",
+      pathNot: [LAYERS, ROOT_ENTRY],
+    }),
+    ...misplaced("features-or-shared", SPLIT_COMMENT, {
+      path: SPLIT_CATEGORY,
+      pathNot: SPLIT_FOLDER,
+    }),
+    ...misplaced("app-entries-only", APP_COMMENT, {
+      path: APP_CODE,
+      pathNot: APP_ENTRY,
+    }),
     {
-      name: "outside-layers",
-      comment: LAYER_COMMENT,
+      name: "shared-below-features",
+      comment:
+        "A category's shared/ folder cannot import from its features/ folder.",
       severity: "error",
-      from: { path: "^src/", pathNot: [LAYERS, ROOT_ENTRY] },
-      to: {},
-    },
-    {
-      name: "outside-layers-imported",
-      comment: LAYER_COMMENT,
-      severity: "error",
-      from: {},
-      to: { path: "^src/", pathNot: [LAYERS, ROOT_ENTRY] },
-    },
-    {
-      name: "outside-layers-orphan",
-      comment: LAYER_COMMENT,
-      severity: "error",
-      from: { orphan: true, path: "^src/", pathNot: [LAYERS, ROOT_ENTRY] },
-      to: {},
-    },
-    {
-      name: "app-entries-only",
-      comment: APP_COMMENT,
-      severity: "error",
-      from: { path: APP_CODE, pathNot: APP_ENTRY },
-      to: {},
-    },
-    {
-      name: "app-entries-only-imported",
-      comment: APP_COMMENT,
-      severity: "error",
-      from: {},
-      to: { path: APP_CODE, pathNot: APP_ENTRY },
-    },
-    {
-      name: "app-entries-only-orphan",
-      comment: APP_COMMENT,
-      severity: "error",
-      from: { orphan: true, path: APP_CODE, pathNot: APP_ENTRY },
-      to: {},
+      from: { path: `^src/(${SPLIT})/shared/` },
+      to: { path: "^src/$1/features/" },
     },
     {
       name: "app-is-the-top",
@@ -155,13 +154,6 @@ export default {
       severity: "error",
       from: { pathNot: "^src/actions/" },
       to: { path: "^src/actions/shared/" },
-    },
-    {
-      name: "layer-helpers-below-features",
-      comment: "actions/shared/ cannot import the actions that use it.",
-      severity: "error",
-      from: { path: "^src/actions/shared/" },
-      to: { path: "^src/actions/", pathNot: "^src/actions/shared/" },
     },
     {
       name: "server-shared-below-features",

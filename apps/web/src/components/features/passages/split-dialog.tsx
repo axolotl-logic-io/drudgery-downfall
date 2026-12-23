@@ -17,7 +17,10 @@ import { FormDialog } from "@/components/ui/form-dialog.tsx";
 import { Alert } from "@/components/ui/form-message.tsx";
 import { SectionLabel } from "@/components/ui/section-label.tsx";
 import { Stack } from "@/components/ui/stack.tsx";
-import { FEWEST_PARTS, useSplitParts } from "@/hooks/use-split-parts.ts";
+import {
+  FEWEST_PARTS,
+  useSplitParts,
+} from "@/hooks/features/passages/use-split-parts.ts";
 import { reportAsyncEventFailure } from "@/shared/browser/async-event.ts";
 
 // What the open dialog needs to know about the list item and its list.

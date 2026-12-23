@@ -12,8 +12,8 @@ import {
   type TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { useAccountTimer } from "@/hooks/use-account-timer.ts";
-import { useTimerSync } from "@/hooks/use-timer-sync.ts";
+import { useAccountTimer } from "@/hooks/features/timer/use-account-timer.ts";
+import { useTimerSync } from "@/hooks/features/timer/use-timer-sync.ts";
 import type { Theme } from "@/shared/themes/themes.ts";
 
 const SHARED_SCHEDULE = SCHEDULE.nullable();

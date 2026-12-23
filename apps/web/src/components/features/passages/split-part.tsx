@@ -17,7 +17,7 @@ import { Alert } from "@/components/ui/form-message.tsx";
 import { mergeClasses } from "@/components/ui/merge-classes.ts";
 import { formatCount } from "@/copy/shared/count.ts";
 
-import type { Part } from "@/hooks/use-split-parts.ts";
+import type { Part } from "@/hooks/features/passages/use-split-parts.ts";
 
 const LINE_BREAK = /\r?\n/u;
 

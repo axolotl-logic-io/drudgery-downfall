@@ -12,11 +12,11 @@ import type {
   ParagraphEditorView,
   ParagraphTarget,
 } from "@/domain/features/essays/paragraph.ts";
-import { useNotification } from "@/hooks/use-notification.ts";
-import { useParagraphContext } from "@/hooks/use-paragraph-context.ts";
-import { useParagraphDraft } from "@/hooks/use-paragraph-draft.ts";
-import { useParagraphMove } from "@/hooks/use-paragraph-move.ts";
-import { useParagraphNavigation } from "@/hooks/use-paragraph-navigation.ts";
+import { useParagraphContext } from "@/hooks/features/essays/use-paragraph-context.ts";
+import { useParagraphDraft } from "@/hooks/features/essays/use-paragraph-draft.ts";
+import { useParagraphMove } from "@/hooks/features/essays/use-paragraph-move.ts";
+import { useParagraphNavigation } from "@/hooks/features/essays/use-paragraph-navigation.ts";
+import { useNotification } from "@/hooks/shared/use-notification.ts";
 import { ParagraphConflictPanel } from "./paragraph-conflict.tsx";
 import { ContextParagraph } from "./paragraph-context.tsx";
 import {

@@ -6,7 +6,7 @@ import {
   useActionState,
   useCallback,
 } from "react";
-import { useIsHydrated } from "@/hooks/use-hydrated.ts";
+import { useIsHydrated } from "@/hooks/shared/use-hydrated.ts";
 
 // A form's Server Action. Spread form on the <form>: it sends the action
 // itself before hydration, and after that submits without resetting, so what

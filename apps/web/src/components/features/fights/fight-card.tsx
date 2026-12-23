@@ -22,7 +22,7 @@ import { NoticeSlot } from "@/components/ui/notice-slot.tsx";
 import { FIGHTS_COPY } from "@/copy/features/fights/fights.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
-import { useFlee } from "@/hooks/use-flee.ts";
+import { useFlee } from "@/hooks/features/fights/use-flee.ts";
 
 const FIGHT_LINE = "area-fight-line font-heading text-muted text-sm italic";
 
